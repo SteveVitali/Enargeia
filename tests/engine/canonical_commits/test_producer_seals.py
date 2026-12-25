@@ -1,12 +1,22 @@
 """Reserved artifact kinds are bound to their producer's seal, not to a free string (review
-MINOR-2, audit 6, ADR-193 §6): each reserved producer mints its one seal at import, no one mints
-it again, no one constructs, copies or pickles one, and only the owner modules mint."""
+MINOR-2, audit 6, ADR-193 §6), and the seal cannot be borrowed (re-review MINOR-A, ADR-194 §2):
+each reserved producer mints its one seal at import and keeps it in a closure of the function
+that uses it, no module attribute holds a seal or the registry of minted seals, no one mints a
+seal again, constructs, copies or pickles one, and only the owner modules mint. In-process Python
+cannot defend against deliberate reflection (a closure cell is readable): this is a guard against
+misuse among trusted owners."""
 
 from __future__ import annotations
 
-import copy
-import pickle
+import importlib
+import json
+import os
+import pkgutil
 import re
+import subprocess
+import sys
+from datetime import UTC, datetime
+from types import ModuleType
 
 import pytest
 
@@ -15,9 +25,9 @@ from engine.canonical_commits import (
     CommitRefusal,
     ProducerSeal,
     producer_seal,
+    seal_artifact,
 )
 from engine.canonical_commits import artifacts as kernel_artifacts
-from engine.canonical_content import staging
 from engine.native_handles import registration
 from tests.support.paths import REPO_ROOT
 
@@ -26,17 +36,41 @@ MINTERS = {
     "canonical content": "engine/canonical_content/staging.py",
     "native handles": "engine/native_handles/registration.py",
 }
+OWNER_PACKAGES = ("engine.canonical_commits", "engine.canonical_content", "engine.native_handles")
 
 
-def test_each_reserved_producer_has_exactly_its_owner_modules_seal() -> None:
-    assert set(ARTIFACT_KIND_PRODUCERS.values()) == set(MINTERS)
-    seals = {
-        "canonical commits": kernel_artifacts.SEAL,
-        "canonical content": staging._SEAL,
-        "native handles": registration._SEAL,
+def _modules() -> list[ModuleType]:
+    found = []
+    for name in OWNER_PACKAGES:
+        package = importlib.import_module(name)
+        found.append(package)
+        for info in pkgutil.iter_modules(package.__path__, f"{name}."):
+            found.append(importlib.import_module(info.name))
+    return found
+
+
+def _holds_seal(value: object) -> bool:
+    if type(value) is ProducerSeal:
+        return True
+    if isinstance(value, dict):
+        return any(_holds_seal(v) or _holds_seal(k) for k, v in value.items())
+    if isinstance(value, list | tuple | set | frozenset):
+        return any(type(v) is ProducerSeal for v in value)
+    return False
+
+
+def test_no_module_attribute_holds_a_seal_or_the_minted_registry() -> None:
+    """Re-review MINOR-A: ``artifacts._MINTED``, ``artifacts.SEAL``, ``staging._SEAL`` and
+    ``registration._SEAL`` were importable, so any module could borrow a seal."""
+    modules = _modules()
+    assert len(modules) > len(OWNER_PACKAGES)
+    holders = {
+        f"{module.__name__}.{name}"
+        for module in modules
+        for name, value in vars(module).items()
+        if _holds_seal(value) or name in {"_MINTED", "_MINT", "_SEAL", "SEAL"}
     }
-    assert {name: seal.name for name, seal in seals.items()} == {n: n for n in MINTERS}
-    assert all(type(seal) is ProducerSeal for seal in seals.values())
+    assert holders == set()
 
 
 def test_only_the_owner_modules_mint_a_seal() -> None:
@@ -60,42 +94,96 @@ def test_a_name_that_reserves_nothing_has_no_seal() -> None:
         producer_seal("another producer")
 
 
-def test_a_seal_is_never_constructed_copied_or_pickled() -> None:
+def test_a_seal_is_never_constructed() -> None:
     with pytest.raises(TypeError):
         ProducerSeal("canonical content", object())
-    for attempt in (copy.copy, copy.deepcopy, pickle.dumps):
-        with pytest.raises(TypeError):
-            attempt(staging._SEAL)
+
+
+def test_a_forged_seal_object_is_not_a_minted_seal() -> None:
+    """Re-review NIT (R13): an instance made without the constructor, under a reserved name, is
+    refused because it is not the minted object."""
+    forged = object.__new__(ProducerSeal)
+    object.__setattr__(forged, "name", "canonical content")
+    with pytest.raises(CommitRefusal) as caught:
+        kernel_artifacts._producer_name(forged, "PartitionContent")
+    assert (caught.value.code, caught.value.detail) == ("artifact_kind_owned", "not a minted seal")
 
 
 @pytest.mark.parametrize(
     ("producer", "kind"),
-    [
-        (staging._SEAL, "NativeHandleAttachment"),
-        (registration._SEAL, "PartitionContent"),
-        (kernel_artifacts.SEAL, "ContentManifest"),
-        (staging._SEAL, "FixtureRecord"),
-        ("canonical content", "PartitionContent"),
-        ("native handles", "FixtureRecord"),
-    ],
+    [("canonical content", "PartitionContent"), ("native handles", "FixtureRecord")],
 )
-def test_a_seal_writes_its_own_kinds_and_a_reserved_name_needs_its_seal(
-    producer: object, kind: str
-) -> None:
-    owner = ARTIFACT_KIND_PRODUCERS.get(kind)
-    if type(producer) is ProducerSeal and owner is None:
-        assert kernel_artifacts._producer_name(producer, kind) == producer.name
-        return
+def test_a_reserved_name_needs_its_seal(producer: str, kind: str) -> None:
     with pytest.raises(CommitRefusal) as caught:
-        kernel_artifacts._producer_name(producer, kind)  # type: ignore[arg-type]
+        kernel_artifacts._producer_name(producer, kind)
     assert (caught.value.code, caught.value.disposition) == ("artifact_kind_owned", "forbidden")
 
 
-def test_the_owner_seals_write_their_reserved_kinds() -> None:
-    for kind, owner in ARTIFACT_KIND_PRODUCERS.items():
-        seal = {
-            "canonical commits": kernel_artifacts.SEAL,
-            "canonical content": staging._SEAL,
-            "native handles": registration._SEAL,
-        }[owner]
-        assert kernel_artifacts._producer_name(seal, kind) == owner
+def test_the_owner_writers_store_only_their_own_kinds() -> None:
+    """The kernel's writer stores only the transaction's records and only from its own writes;
+    the native owner's writer only attachments: neither stores another kind (refused before the
+    connection is touched)."""
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    foreign = seal_artifact({"note": "x"}, "PartitionContent", "foreign")
+    with pytest.raises(CommitRefusal) as caught:
+        kernel_artifacts._store_kernel_record(
+            None, "A", foreign, producer_ref={}, retention_ref="r", recorded_at=now
+        )
+    assert caught.value.code == "artifact_kind_owned"
+    with pytest.raises(CommitRefusal) as caught:
+        registration._store_attachment(None, "A", foreign, {}, "r", now)
+    assert caught.value.code == "artifact_kind_owned"
+
+
+_CHILD = """
+import copy, json, pickle, sys
+import engine
+from engine.canonical_commits import CommitRefusal, producer_seal
+from engine.canonical_commits import artifacts
+seal = producer_seal("native handles")  # minted before its owner module is imported
+out = {"engine": engine.__file__}
+for name, attempt in (("copy", copy.copy), ("deepcopy", copy.deepcopy), ("pickle", pickle.dumps)):
+    try:
+        attempt(seal)
+        out[name] = "allowed"
+    except TypeError:
+        out[name] = "refused"
+for kind in ("NativeHandleAttachment", "FixtureRecord", "PartitionContent", "CommitGroupReceipt"):
+    try:
+        out[kind] = artifacts._producer_name(seal, kind)
+    except CommitRefusal as refusal:
+        out[kind] = refusal.code
+try:
+    import engine.native_handles.registration
+    out["owner import"] = "imported"
+except RuntimeError as error:
+    out["owner import"] = str(error)
+print(json.dumps(out))
+"""
+
+
+def test_a_seal_writes_only_its_own_kinds_and_its_owner_cannot_be_preempted() -> None:
+    """In a fresh interpreter, a module that mints an owner's seal first: the seal is never
+    copied or pickled, stores its owner's and unreserved kinds only, and the owner's own import
+    then fails loudly (no seal is borrowed from a running owner, ADR-194 §2)."""
+    env = dict(os.environ, PYTHONPATH=str(REPO_ROOT), PYTHONDONTWRITEBYTECODE="1")
+    done = subprocess.run(
+        [sys.executable, "-c", _CHILD], cwd=REPO_ROOT, env=env, capture_output=True, text=True,
+        timeout=120, check=True,
+    )  # fmt: skip
+    out = json.loads(done.stdout)
+    assert out.pop("engine") == str(REPO_ROOT / "engine" / "__init__.py")
+    assert out == {
+        "copy": "refused",
+        "deepcopy": "refused",
+        "pickle": "refused",
+        "NativeHandleAttachment": "native handles",
+        "FixtureRecord": "native handles",
+        "PartitionContent": "artifact_kind_owned",
+        "CommitGroupReceipt": "artifact_kind_owned",
+        "owner import": "the seal of 'native handles' is already minted",
+    }
+
+
+def test_every_reserved_kind_has_a_minting_owner() -> None:
+    assert set(ARTIFACT_KIND_PRODUCERS.values()) == set(MINTERS)

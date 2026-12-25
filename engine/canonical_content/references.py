@@ -28,6 +28,12 @@ admitted bound defer the change (``content_deferred_oversize``), before any is r
 Resolution is structural: it proves the referent exists where the generation may read it, never
 that the reference is semantically apt (the registered handlers judge that, and the assertion
 handler owns its own support and contrary locators, D202 check 0).
+
+Every other reference member of the content belongs to its category's registered handler and is
+not resolved here (ADR-194 §4): the assertion effect's ``replaces`` and
+``observation_clocks[].observation_ref``, a relation plan's embedded ``effect``,
+``publication_reset_obligations`` and the plans' ``impact_manifest_ref``,
+``lineage_manifest_ref`` and ``policy_ref``.
 """
 
 from __future__ import annotations

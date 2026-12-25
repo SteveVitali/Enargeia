@@ -75,14 +75,15 @@ committed the group. An aborted transaction whose savepoint still exists is the 
 a phase that merely raised there propagates its error unchanged. Then the group row must still be
 there (else ``subtype_phase_escaped``: a phase rolled back to the kernel's savepoint).
 
-The subtype's own code never writes the kernel's rows (ADR-193 §4): the transaction's write
-counters of every kernel table (``KERNEL_TABLES``: control scopes, commit points, outboxes,
-heads, groups, members, change sets, frontiers, effect reservations and outcomes, jobs, leases,
-cancellation scopes and roots, inserts, updates or deletes; ``artifact_version`` and
-``accepted_artifact`` updates or deletes, since a phase may insert its own records) are read
-before and after the validator's ``validate`` and before and after the phases; any difference is
-``subtype_kernel_write`` (unavailable), whatever scope or tenant the row belongs to, and nothing is
-accepted. The counters need PostgreSQL's ``track_counts`` (else ``phase_integrity_unavailable``).
+The subtype's own code never writes the kernel's rows (ADR-193 §4, ADR-194 §1,
+``phase_guard``): one baseline of every kernel table's write counters, file node and exclusive
+lock is read before the first phase and replaced only after the kernel's own writes; every phase
+that returns must leave the transaction open (else ``subtype_phase_escaped``, judged by the escape
+check above first) and the tables as the baseline allows: a phase writes only a sealed record in
+an owning scope (``store_artifact``) and an acceptance of it at that scope's assigned commit
+(``accept_artifact``), through the kernel's path. Any other insert, update, delete, TRUNCATE or
+DDL, of any scope or tenant, is ``subtype_kernel_write`` (unavailable), and nothing is accepted.
+The counters need PostgreSQL's ``track_counts`` (else ``phase_integrity_unavailable``).
 
 Objects and partitions are staged before this transaction by their owners; nothing here writes an
 object store or claims a distributed transaction with one.
@@ -118,7 +119,7 @@ from engine.execution import (
 )
 from engine.schemas import InstanceError, schema_validator
 
-from . import allocations, artifacts, frontier
+from . import allocations, artifacts, frontier, phase_guard
 from .proposal import FINGERPRINT_PROFILE, ChangeProposal, Participant, decode_proposal, redecode
 from .refusals import CommitRefusal, Disposition
 from .subtypes import (
@@ -549,31 +550,32 @@ def accept_change[T](
         raise CommitRefusal("transaction_required", "unavailable", "run inside the transaction")
     proposal = redecode(proposal)
     validator = validators.dispatch(proposal)
-    phases = _Phases()
     escaped = False
-    try:
-        with conn.transaction() as savepoint:
-            xid = _xid(conn)
-            try:
-                accepted = _accept_change(conn, proposal, tenant_id, validator, gates,
-                                          retention_ref, phases)  # fmt: skip
-                result: Acceptance | T = accepted
-                if then is not None:
-                    phases.enter(conn)
-                    result = then(conn, accepted)
-            except BaseException:
-                escaped = _ended(conn, xid, savepoint, phases.started)
-                raise
-            escaped = _ended(conn, xid, savepoint, phases.started)
-            if escaped:
-                raise CommitOutcomeUnknown("a subtype phase ended the transaction")
-            _require_group(conn, proposal)
-            phases.leave(conn)
-            return result
-    except BaseException as error:
-        if escaped and not isinstance(error, CommitOutcomeUnknown):
-            raise CommitOutcomeUnknown("a subtype phase ended the transaction") from error
-        raise
+    with phase_guard.guarding(conn, proposal.owning_scopes) as guard:
+        try:
+            with conn.transaction() as savepoint:
+                xid = _xid(conn)
+                try:
+                    accepted = _accept_change(conn, proposal, tenant_id, validator, gates,
+                                              retention_ref, guard)  # fmt: skip
+                    result: Acceptance | T = accepted
+                    if then is not None:
+                        if guard.cuts is None:  # a replay: the original commits
+                            guard.cuts = MappingProxyType(dict(accepted.members))
+                        with guard.phase(conn):  # an escape is judged below, first
+                            result = then(conn, accepted)
+                except BaseException:
+                    escaped = _ended(conn, xid, savepoint, guard.assigned)
+                    raise
+                escaped = _ended(conn, xid, savepoint, guard.assigned)
+                if escaped:
+                    raise CommitOutcomeUnknown("a subtype phase ended the transaction")
+                _require_group(conn, proposal)
+                return result
+        except BaseException as error:
+            if escaped and not isinstance(error, CommitOutcomeUnknown):
+                raise CommitOutcomeUnknown("a subtype phase ended the transaction") from error
+            raise
 
 
 def _xid(conn: Connection) -> int:
@@ -610,76 +612,6 @@ def _ended(conn: Connection, xid: int, savepoint: psycopg.Transaction, phase_sta
     return phase_started
 
 
-# The kernel's own tables (module docstring, ADR-193 §4): a subtype's code may write none of
-# them ("all"), or only insert its own records ("changes": updates and deletes are refused).
-KERNEL_TABLES: Final[Mapping[str, str]] = MappingProxyType(
-    {
-        "g2_contract.control_scope": "all",
-        "g2_contract.commit_point": "all",
-        "g2_contract.outbox": "all",
-        "g2_contract.worker_lease": "all",
-        "j1_contract.job": "all",
-        "j1_contract.root_budget": "all",
-        "j1_contract.cancellation_scope": "all",
-        "j1_contract.lease_scope": "all",
-        "engine_p2.canonical_head": "all",
-        "engine_p2.commit_group": "all",
-        "engine_p2.commit_group_member": "all",
-        "engine_p2.change_set": "all",
-        "engine_p2.commit_requirement": "all",
-        "engine_p2.operation_effect": "all",
-        "engine_p2.operation_effect_outcome": "all",
-        "engine_p2.artifact_version": "changes",
-        "engine_p2.accepted_artifact": "changes",
-    }
-)
-_COUNTERS: Final = (
-    "SELECT current_setting('track_counts'), t.name,"
-    " pg_stat_get_xact_tuples_inserted(t.name::regclass),"
-    " pg_stat_get_xact_tuples_updated(t.name::regclass),"
-    " pg_stat_get_xact_tuples_deleted(t.name::regclass) FROM unnest(%s::text[]) AS t(name)"
-    " ORDER BY t.name"
-)
-
-
-def kernel_writes(conn: Connection) -> tuple[tuple[str, int, int, int], ...]:
-    """This transaction's write counters of every kernel table (inserts counted only where a
-    subtype may not insert): ``(table, inserted, updated, deleted)`` in table order."""
-    rows = conn.execute(_COUNTERS.encode(), (list(KERNEL_TABLES),)).fetchall()
-    if any(row[0] != "on" for row in rows):
-        raise CommitRefusal(
-            "phase_integrity_unavailable", "unavailable", "the server does not count writes"
-        )
-    return tuple(
-        (str(name), int(ins) if KERNEL_TABLES[name] == "all" else 0, int(upd), int(dele))
-        for _, name, ins, upd, dele in rows
-    )
-
-
-def _require_unwritten(conn: Connection, before: tuple[tuple[str, int, int, int], ...]) -> None:
-    if kernel_writes(conn) != before:
-        raise CommitRefusal(
-            "subtype_kernel_write", "unavailable", "a subtype wrote the kernel's rows"
-        )
-
-
-@dataclass(slots=True)
-class _Phases:
-    """Whether a subtype phase has started, and the kernel's write counters when it did."""
-
-    started: bool = False
-    before: tuple[tuple[str, int, int, int], ...] = ()
-
-    def enter(self, conn: Connection) -> None:
-        if not self.started:
-            self.before = kernel_writes(conn)
-            self.started = True
-
-    def leave(self, conn: Connection) -> None:
-        if self.started:
-            _require_unwritten(conn, self.before)
-
-
 def _require_group(conn: Connection, proposal: ChangeProposal) -> None:
     """The accepted group is still in the transaction after the subtype phases: a phase that
     rolled back to the kernel's savepoint and returned removed it (ADR-191 §3)."""
@@ -701,7 +633,7 @@ def _accept_change(
     validator: SubtypeValidator,
     gates: CurrentGates,
     retention_ref: str,
-    phases: _Phases,
+    guard: phase_guard.PhaseGuard,
 ) -> Acceptance:
     artifacts.require_schema_revision(conn)
     now = _now(conn)
@@ -730,7 +662,7 @@ def _accept_change(
         body, group = _receipt_of(conn, proposal.root_budget_id, proposal.effect_key)
         members = tuple((m["commit"]["scope_id"], m["commit"]["sequence"]) for m in body["members"])
         return Acceptance(body, artifacts.ref_of(body), group, members, replayed=True)
-    return _accept(conn, proposal, tenant_id, validator, retention_ref, str(root[0]), now, phases)
+    return _accept(conn, proposal, tenant_id, validator, retention_ref, str(root[0]), now, guard)
 
 
 def _accept(
@@ -741,7 +673,7 @@ def _accept(
     retention_ref: str,
     root_scope: str,
     now: datetime,
-    phases: _Phases,
+    guard: phase_guard.PhaseGuard,
 ) -> Acceptance:
     readable = proposal.readable_scopes
     check = frontier.validate_vector(conn, proposal.input_vector)
@@ -786,9 +718,8 @@ def _accept(
         max_rows=max_rows or allocations.DEFAULT_MAX_ROWS,
     )  # fmt: skip
     pending = _pending(proposal, references, heads, tenant_id, now, stored)
-    unwritten = kernel_writes(conn)
-    validated = _require_result(validator.validate(conn, pending))
-    _require_unwritten(conn, unwritten)  # a validator or its handlers wrote no kernel row
+    with guard.phase(conn):  # a validator or its handlers write no kernel row (ADR-194 §1)
+        validated = _require_result(validator.validate(conn, pending))
     _check_allocations(proposal, validated, stored)
     _check_heads(proposal, validated)
     if owner_digest(FINGERPRINT_PROFILE, proposal.body()).hex != proposal.fingerprint:
@@ -801,10 +732,11 @@ def _accept(
         raise CommitRefusal(
             "identifier_conflict", "conflict", "a derived identity is already in use"
         ) from None
+    guard.kernel_wrote(conn, dict(accepted.members))
     phase = getattr(validator, "apply", None)
     if phase is not None:  # the validator's own post-assignment phase (ADR-191 §3)
-        phases.enter(conn)
-        phase(conn, pending, accepted)
+        with guard.phase(conn):
+            phase(conn, pending, accepted)
     return accepted
 
 
@@ -856,9 +788,9 @@ def _write(
     producer = validator.identity.validator.to_json()
 
     def store(record: Mapping[str, Any]) -> VersionRef:
-        return artifacts.store_artifact(
-            conn, receipt_scope, record, producer=artifacts.SEAL, producer_ref=producer,
-            retention_ref=retention_ref, recorded_at=accepted_at,
+        return artifacts._store_kernel_record(
+            conn, receipt_scope, record, producer_ref=producer, retention_ref=retention_ref,
+            recorded_at=accepted_at,
         )  # fmt: skip
 
     receipt_scope = proposal.owning_scopes[0]

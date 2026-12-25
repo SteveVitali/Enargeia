@@ -16,9 +16,13 @@ from engine.canonical_commits import (
     CommitOutcomeUnknown,
     CommitRefusal,
     ValidatedChange,
+    accept_artifact,
     accept_change,
     commit_change,
+    seal_artifact,
+    store_artifact,
 )
+from engine.codec import VersionRef
 from tests.support.canonical_commits import (
     RETENTION,
     TENANT,
@@ -29,6 +33,7 @@ from tests.support.canonical_commits import (
     only_a,
     single_owner_proposal,
     trusted_handler,
+    validator_ref,
     validators,
 )
 from tests.support.postgres import Connection
@@ -379,20 +384,223 @@ def test_a_subtype_that_writes_a_kernel_row_is_refused(
     assert commit_world.head("B") == head_b
 
 
-def test_a_phase_may_insert_its_own_records(commit_world: CommitWorld) -> None:
-    """Inserting into artifact_version or accepted_artifact is a phase's own record, never
-    refused: only rewriting or removing one is."""
+def test_a_phase_stores_and_accepts_its_own_records_only_through_the_kernel(
+    commit_world: CommitWorld,
+) -> None:
+    """ADR-194 §1 (was: any insert into the artifact tables was a phase's own record, which let
+    an unsealed copy through): a sealed record in an owning scope and its acceptance at that
+    scope's assigned commit, both through the kernel's path, are a phase's own."""
+    record = seal_artifact({"note": "own"}, "FixtureSubtypeRecord", "subtype:own")
 
-    def then(conn: Connection, acceptance: Acceptance) -> str:
-        conn.execute(
-            "INSERT INTO engine_p2.artifact_version SELECT scope_id, kind, artifact_id || '-copy',"
-            " version, schema_uri, schema_version, body, body_object_id, digest, digest_subject,"
-            " digest_codec, producer_ref, retention_ref, recorded_at, producer"
-            " FROM engine_p2.artifact_version WHERE kind = 'ContentManifest'"
-        )
-        return "inserted"
+    def then(conn: Connection, acceptance: Acceptance) -> tuple[str, int]:
+        ref = store_artifact(
+            conn, "A", record, producer="fixture subtype", producer_ref=validator_ref().to_json(),
+            retention_ref=RETENTION, recorded_at=commit_world.now(),
+        )  # fmt: skip
+        return accept_artifact(conn, ref)
 
-    assert accept_writing(commit_world, trusted_handler(shape=only_a), then) == "inserted"
+    bound = accept_writing(commit_world, trusted_handler(shape=only_a), then)
+    assert bound == ("A", commit_world.value(
+        "SELECT knowledge_high_water FROM g2_contract.control_scope WHERE scope_id = 'A'"
+    ))  # fmt: skip
+    assert commit_world.value(
+        "SELECT knowledge_sequence FROM engine_p2.accepted_artifact WHERE artifact_id ="
+        " 'subtype:own'"
+    ) == bound[1]  # fmt: skip
+
+
+# Inserts a phase makes outside the kernel's path, in any scope (ADR-194 §1, re-review MAJOR-1).
+RAW_INSERTS = {
+    "unsealed-copy": "INSERT INTO engine_p2.artifact_version SELECT scope_id, kind,"
+    " artifact_id || '-copy', version, schema_uri, schema_version, body, body_object_id, digest,"
+    " digest_subject, digest_codec, producer_ref, retention_ref, recorded_at, producer"
+    " FROM engine_p2.artifact_version WHERE kind = 'ContentManifest'",
+    "forged-acceptance-in-read-only-scope": "INSERT INTO engine_p2.artifact_version SELECT 'B',"
+    " kind, artifact_id || '-forged', version, schema_uri, schema_version, body, body_object_id,"
+    " digest, digest_subject, digest_codec, producer_ref, retention_ref, recorded_at, producer"
+    " FROM engine_p2.artifact_version WHERE kind = 'ContentManifest' LIMIT 1;"
+    " INSERT INTO engine_p2.accepted_artifact SELECT a.scope_id, a.kind, a.artifact_id,"
+    " a.version, (SELECT knowledge_high_water FROM g2_contract.control_scope WHERE scope_id ="
+    " 'B') FROM engine_p2.artifact_version a WHERE a.artifact_id LIKE '%-forged'",
+    "raw-acceptance-in-own-scope": "INSERT INTO engine_p2.accepted_artifact SELECT a.scope_id,"
+    " a.kind, a.artifact_id, a.version, (SELECT knowledge_high_water FROM"
+    " g2_contract.control_scope WHERE scope_id = 'A') FROM engine_p2.artifact_version a"
+    " WHERE a.scope_id = 'A' AND NOT EXISTS (SELECT 1 FROM engine_p2.accepted_artifact aa"
+    " WHERE (aa.scope_id, aa.kind, aa.artifact_id, aa.version) = (a.scope_id, a.kind,"
+    " a.artifact_id, a.version)) LIMIT 1",
+    "schema-revision": "INSERT INTO engine_p2.schema_revision VALUES ('urn:forged', '1',"
+    " repeat('a', 64), repeat('a', 64), 'id')",
+    "outbox": "INSERT INTO g2_contract.outbox (outbox_id, scope_id, tenant_id, kind, effect_key,"
+    " dependency_id, state, fence, max_attempts, deadline) VALUES ('forged', 'B', NULL,"
+    " 'publish', 'forged', 'forged', 'pending', 0, 1, now())",
+}
+
+
+@pytest.mark.parametrize("at", ["validate", "apply", "then"])
+@pytest.mark.parametrize("forgery", sorted(RAW_INSERTS))
+def test_an_insert_outside_the_kernels_path_is_refused(
+    commit_world: CommitWorld, forgery: str, at: str
+) -> None:
+    """Re-review MAJOR-1 and R06: an unsealed copy, an acceptance the kernel did not make (in a
+    read-only scope or its own) and an insert into any other kernel table are refused, and the
+    base never resolves the forged acceptance afterwards."""
+    statement = RAW_INSERTS[forgery]
+    proposal = decoded(single_owner_proposal(commit_world, ["B"]))
+    before = commit_world.written()
+
+    def then(conn: Connection, acceptance: Acceptance) -> None:
+        conn.execute(statement.encode())
+
+    handler = ApplyWrites(statement, at) if at != "then" else trusted_handler(shape=only_a)
+    with pytest.raises(CommitRefusal) as caught:
+        accept_writing(commit_world, handler, then if at == "then" else None, proposal)
+    assert (caught.value.code, caught.value.disposition) == ("subtype_kernel_write", "unavailable")
+    assert commit_world.written() == before
+    assert commit_world.value(
+        "SELECT count(*) FROM engine_p2.accepted_artifact WHERE scope_id = 'B'"
+    ) == 0  # fmt: skip
+
+
+@pytest.mark.parametrize("nested", [False, True], ids=["flat", "in-a-savepoint"])
+@pytest.mark.parametrize(
+    ("statement", "at"),
+    [
+        ("TRUNCATE j1_contract.lease_scope CASCADE", "apply"),
+        ("TRUNCATE engine_p2.canonical_head CASCADE", "apply"),
+        ("TRUNCATE engine_p2.canonical_head", "validate"),
+        ("TRUNCATE engine_p2.canonical_head", "then"),
+    ],
+    ids=["cascade-apply", "heads-apply", "heads-validate", "heads-then"],
+)
+def test_a_phase_that_truncates_a_kernel_table_is_refused(
+    commit_world: CommitWorld, statement: str, at: str, nested: bool
+) -> None:
+    """Re-review MAJOR-1: TRUNCATE counts no tuple (and resets the level's counters), so it is
+    seen by its exclusive lock and new file node, also inside the phase's own savepoint."""
+    sql = ("SAVEPOINT evil; " if nested else "") + statement
+    proposal = decoded(single_owner_proposal(commit_world, ["B"]))
+    before = commit_world.written()
+    head_b = commit_world.head("B")
+
+    def then(conn: Connection, acceptance: Acceptance) -> None:
+        conn.execute(sql.encode())
+
+    handler = ApplyWrites(sql, at) if at != "then" else trusted_handler(shape=only_a)
+    with pytest.raises(CommitRefusal) as caught:
+        accept_writing(commit_world, handler, then if at == "then" else None, proposal)
+    assert (caught.value.code, caught.value.disposition) == ("subtype_kernel_write", "unavailable")
+    assert commit_world.written() == before
+    assert commit_world.head("B") == head_b
+
+
+def test_an_apply_write_is_refused_before_the_then_phase_runs(commit_world: CommitWorld) -> None:
+    """R07: the baseline is never read again when a phase starts, and every phase is checked
+    when it returns, so an ``apply`` write is refused even when a ``then`` phase follows."""
+    ran: list[str] = []
+
+    def then(conn: Connection, acceptance: Acceptance) -> None:
+        ran.append("then")
+
+    with pytest.raises(CommitRefusal) as caught:
+        accept_writing(commit_world, ApplyWrites(FORGERIES["read-only-head"]), then)
+    assert caught.value.code == "subtype_kernel_write"
+    assert ran == []
+
+
+def test_a_phase_stores_only_in_an_owning_scope(commit_world: CommitWorld) -> None:
+    record = seal_artifact({"note": "elsewhere"}, "FixtureSubtypeRecord", "subtype:elsewhere")
+
+    def then(conn: Connection, acceptance: Acceptance) -> None:
+        store_artifact(
+            conn, "B", record, producer="fixture subtype", producer_ref=validator_ref().to_json(),
+            retention_ref=RETENTION, recorded_at=commit_world.now(),
+        )  # fmt: skip
+
+    with pytest.raises(CommitRefusal) as caught:
+        accept_writing(commit_world, trusted_handler(shape=only_a), then)
+    assert (caught.value.code, caught.value.disposition) == ("phase_write_scope", "forbidden")
+
+
+def test_an_artifact_is_accepted_only_in_a_post_assignment_phase_and_an_owning_scope(
+    commit_world: CommitWorld,
+) -> None:
+    held = VersionRef.from_json(
+        commit_world.stage_sealed("FixtureSubtypeRecord", "subtype:read-only", {"n": 1}, "B")
+    )
+    with pytest.raises(CommitRefusal) as caught:
+        accept_artifact(commit_world.conn, held)
+    assert caught.value.code == "acceptance_phase_required"
+
+    class AcceptsInValidate(ApplyWrites):
+        def validate(self, conn: Connection, change: Any) -> ValidatedChange:
+            accept_artifact(conn, held)
+            raise AssertionError("unreachable")  # pragma: no cover
+
+    with pytest.raises(CommitRefusal) as caught:
+        accept_writing(commit_world, AcceptsInValidate("SELECT 1"))
+    assert caught.value.code == "acceptance_phase_required"
+
+    def then(conn: Connection, acceptance: Acceptance) -> None:
+        accept_artifact(conn, held)  # stored in read-only B
+
+    with pytest.raises(CommitRefusal) as caught:
+        accept_writing(commit_world, trusted_handler(shape=only_a), then)
+    assert (caught.value.code, caught.value.disposition) == ("artifact_unavailable", "unavailable")
+
+
+@pytest.mark.parametrize("how", ["raised-and-swallowed", "rolled-back-then-raw"])
+def test_a_kernel_path_insert_cannot_cover_a_raw_one(commit_world: CommitWorld, how: str) -> None:
+    """An insert through the kernel's path that raised (its tuple may be counted) poisons the
+    guard; one rolled back still counts as an attempt, as the server's counter does, so it never
+    covers a raw insert made afterwards."""
+    record = seal_artifact({"note": "own"}, "FixtureSubtypeRecord", "subtype:twice")
+
+    def then(conn: Connection, acceptance: Acceptance) -> None:
+        def store() -> None:
+            store_artifact(
+                conn, "A", record, producer="fixture subtype",
+                producer_ref=validator_ref().to_json(), retention_ref=RETENTION,
+                recorded_at=commit_world.now(),
+            )  # fmt: skip
+
+        if how == "raised-and-swallowed":
+            store()
+            with contextlib.suppress(psycopg.errors.UniqueViolation), conn.transaction():
+                store()
+            return
+        with contextlib.suppress(RuntimeError), conn.transaction():
+            store()
+            raise RuntimeError("roll the stored record back")
+        conn.execute(RAW_INSERTS["unsealed-copy"].encode())
+
+    with pytest.raises(CommitRefusal) as caught:
+        accept_writing(commit_world, trusted_handler(shape=only_a), then)
+    assert caught.value.code == "subtype_kernel_write"
+
+
+def test_a_kernel_table_already_locked_exclusively_cannot_be_guarded(
+    commit_world: CommitWorld,
+) -> None:
+    commit_world.x("LOCK TABLE engine_p2.canonical_head IN ACCESS EXCLUSIVE MODE")
+    with pytest.raises(CommitRefusal) as caught:
+        accept_writing(commit_world, trusted_handler(shape=only_a))
+    assert (caught.value.code, caught.value.disposition) == (
+        "phase_integrity_unavailable", "unavailable",
+    )  # fmt: skip
+
+
+def test_a_phase_cannot_start_another_acceptance(commit_world: CommitWorld) -> None:
+    proposal = decoded(single_owner_proposal(commit_world, ["B"]))
+
+    def then(conn: Connection, acceptance: Acceptance) -> None:
+        accept_change(
+            conn, proposal, tenant_id=TENANT, validators=validators(trusted_handler()),
+            gates=gates(), retention_ref=RETENTION,
+        )  # fmt: skip
+
+    with pytest.raises(CommitRefusal) as caught:
+        accept_writing(commit_world, trusted_handler(shape=only_a), then)
+    assert caught.value.code == "subtype_kernel_write"
 
 
 def test_without_write_counters_the_kernel_refuses(pg_cluster: Any, storage_factory: Any) -> None:
@@ -402,7 +610,7 @@ def test_without_write_counters_the_kernel_refuses(pg_cluster: Any, storage_fact
 
     db = storage_factory("counters")
     with pg_cluster.role_conn(db.name, None) as conn:
-        assert all(row[1:] == (0, 0, 0) for row in kernel_writes(conn))
+        assert all(row[1:4] == (0, 0, 0) for row in kernel_writes(conn))
         conn.execute("SET LOCAL track_counts = off")
         with pytest.raises(CommitRefusal) as caught:
             kernel_writes(conn)

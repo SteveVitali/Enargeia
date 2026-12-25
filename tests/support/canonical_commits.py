@@ -545,6 +545,6 @@ def kernel_writes_unguarded(monkeypatch: Any) -> None:
     transaction) or a commit-time failure is never counted; tests that simulate one by writing
     from inside a phase switch the guard off for that test only and keep their original intent.
     """
-    from engine.canonical_commits import acceptance
+    from engine.canonical_commits import phase_guard
 
-    monkeypatch.setattr(acceptance, "_require_unwritten", lambda conn, before: None)
+    monkeypatch.setattr(phase_guard, "_require_unwritten", lambda conn, guard: None)

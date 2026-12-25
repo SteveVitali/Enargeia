@@ -21,9 +21,16 @@ produced it (ADR-165 §7); an empty or malformed provenance is refused.
 Logical-artifact kinds are owned (ADR-191 §5, ADR-193 §6, D-DATA02B-9): ``ARTIFACT_KIND_PRODUCERS``
 reserves each kind a sole producer writes to that producer, and the reservation is bound to the
 producer's ``ProducerSeal``, not to a name: each reserved producer mints its one seal with
-``producer_seal`` once per process, when its module loads (a second mint of a name is refused,
-so a module that tried to take an owner's seal first would break that owner's import loudly; the
-minting modules are pinned by a test). ``store_artifact`` refuses, before writing, a reserved kind
+``producer_seal`` once per process, when its module loads, and keeps it only in the closure of
+the function that stores with it (a second mint of a name is refused, so a module that tried to
+take an owner's seal first would break that owner's import loudly; the minting modules are pinned
+by a test). No module attribute holds a seal or the registry of minted seals (ADR-194 §2): a seal
+is not borrowed by importing it, though in-process Python cannot stop deliberate reflection.
+
+Inside a subtype's phase (``phase_guard``) ``store_artifact`` stores only in one of the change's
+owning scopes (``phase_write_scope``), and ``accept_artifact`` is a phase's one way to bind its
+own stored artifact to its scope's assigned commit; both are counted by the phase guard
+(ADR-194 §1). ``store_artifact`` refuses, before writing, a reserved kind
 stored with anything but its producer's own seal object, and a plain producer name that is a
 reserved producer's (``artifact_kind_owned``): a caller cannot borrow an owner's name for its own
 records either. Unreserved kinds take a plain, non-empty producer name.
@@ -36,7 +43,8 @@ revision must already be registered with its pinned digest.
 from __future__ import annotations
 
 import copy
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from datetime import datetime
 from types import MappingProxyType
 from typing import Any, Final
@@ -52,6 +60,7 @@ from engine.codec import (
 )
 from engine.schemas import D201, SchemaDocument
 
+from . import phase_guard
 from .refusals import CommitRefusal
 from .subtypes import StoredArtifact
 
@@ -72,20 +81,15 @@ ARTIFACT_KIND_PRODUCERS: Final[Mapping[str, str]] = MappingProxyType(
 )
 
 
-_MINT: Final = object()
-_MINTED: dict[str, ProducerSeal] = {}
-
-
 class ProducerSeal:
     """A reserved producer's writer identity (module docstring): minted only by
-    ``producer_seal``, compared by identity, never copied or pickled."""
+    ``producer_seal``, compared by identity, never constructed, copied or pickled."""
 
     __slots__ = ("name",)
+    name: str
 
-    def __init__(self, name: str, mint: object) -> None:
-        if mint is not _MINT:
-            raise TypeError("a producer seal is minted only by producer_seal")
-        self.name = name
+    def __init__(self, *_: object) -> None:
+        raise TypeError("a producer seal is minted only by producer_seal")
 
     def __copy__(self) -> ProducerSeal:
         raise TypeError("a producer seal is never copied")
@@ -100,27 +104,43 @@ class ProducerSeal:
         return f"ProducerSeal({self.name!r})"
 
 
-def producer_seal(name: str) -> ProducerSeal:
-    """The one seal of the reserved producer ``name``, minted once per process."""
-    if name not in set(ARTIFACT_KIND_PRODUCERS.values()):
-        raise ValueError(f"{name!r} reserves no artifact kind")
-    if name in _MINTED:
-        raise RuntimeError(f"the seal of {name!r} is already minted")
-    seal = _MINTED[name] = ProducerSeal(name, _MINT)
-    return seal
+def _seal_registry() -> tuple[Callable[[str], ProducerSeal], Callable[[object], str | None]]:
+    """The minting function and the minted-seal test over one registry that only these two
+    closures hold (ADR-194 §2): no module attribute holds a seal or the registry."""
+    minted: dict[str, ProducerSeal] = {}
+
+    def producer_seal(name: str) -> ProducerSeal:
+        """The one seal of the reserved producer ``name``, minted once per process: keep it in
+        the owner's closure, never in a module attribute."""
+        if name not in set(ARTIFACT_KIND_PRODUCERS.values()):
+            raise ValueError(f"{name!r} reserves no artifact kind")
+        if name in minted:
+            raise RuntimeError(f"the seal of {name!r} is already minted")
+        seal = object.__new__(ProducerSeal)
+        object.__setattr__(seal, "name", name)
+        minted[name] = seal
+        return seal
+
+    def minted_name(seal: object) -> str | None:
+        """The producer of ``seal`` if it is exactly a minted seal, else ``None``."""
+        name = getattr(seal, "name", None)
+        return name if type(name) is str and minted.get(name) is seal else None
+
+    return producer_seal, minted_name
 
 
-SEAL: Final = producer_seal(PRODUCER)  # the transaction's own records
+producer_seal, _minted_name = _seal_registry()
 
 
 def _producer_name(producer: str | ProducerSeal, kind: str) -> str:
     owner = ARTIFACT_KIND_PRODUCERS.get(kind)
     if type(producer) is ProducerSeal:
-        if _MINTED.get(producer.name) is not producer:  # pragma: no cover - minted only here
+        name = _minted_name(producer)
+        if name is None:
             raise CommitRefusal("artifact_kind_owned", "forbidden", "not a minted seal")
-        if owner is not None and owner != producer.name:
+        if owner is not None and owner != name:
             raise CommitRefusal("artifact_kind_owned", "forbidden", f"{kind} is {owner}'s")
-        return producer.name
+        return name
     if type(producer) is not str or not producer.strip():
         raise CommitRefusal("artifact_provenance", "invalid", "no producer")
     if owner is not None:
@@ -203,7 +223,42 @@ def store_artifact(
         raise CommitRefusal("artifact_digest", "invalid", "not a sealed logical artifact")
     if schema != D201:
         require_schema_revision(conn, schema)
-    conn.execute(
+    guard = phase_guard.active(conn)
+    in_phase = guard is not None and guard.in_phase
+    if guard is not None and in_phase and scope_id not in guard.owning_scopes:
+        raise CommitRefusal(
+            "phase_write_scope", "forbidden", "a phase stores only in its change's owning scopes"
+        )
+    with _counted(guard if in_phase else None, phase_guard.ARTIFACTS) as count:
+        count(_insert_artifact(conn, scope_id, ref, record, schema, producer_ref, retention_ref,
+                               recorded_at, name))  # fmt: skip
+    return ref
+
+
+@contextmanager
+def _counted(guard: phase_guard.PhaseGuard | None, table: str) -> Iterator[Callable[[int], None]]:
+    """Count a phase's kernel-path inserts into ``table`` (a raised insert poisons the guard:
+    its tuple may or may not have been counted by the server)."""
+    try:
+        yield (lambda rows: guard.count(table, rows)) if guard is not None else (lambda _: None)
+    except BaseException:
+        if guard is not None:
+            guard.poisoned = True
+        raise
+
+
+def _insert_artifact(
+    conn: Connection,
+    scope_id: str,
+    ref: VersionRef,
+    record: Mapping[str, Any],
+    schema: SchemaDocument,
+    producer_ref: Mapping[str, Any],
+    retention_ref: str,
+    recorded_at: datetime,
+    name: str,
+) -> int:
+    return conn.execute(
         b"INSERT INTO engine_p2.artifact_version (scope_id, kind, artifact_id, version,"
         b" schema_uri, schema_version, body, body_object_id, digest, digest_subject,"
         b" digest_codec, producer_ref, retention_ref, recorded_at, producer)"
@@ -213,5 +268,63 @@ def store_artifact(
             jsonb(record), ref.digest, ARTIFACT_PROFILE, CODEC_ID,
             jsonb(dict(producer_ref)), retention_ref, recorded_at, name,
         ),
-    )  # fmt: skip
-    return ref
+    ).rowcount  # fmt: skip
+
+
+def accept_artifact(conn: Connection, ref: VersionRef) -> tuple[str, int]:
+    """Bind the artifact of exactly ``ref`` to its change's assigned commit (ADR-194 §1): only
+    inside a subtype's ``apply`` or ``then`` phase of an acceptance on ``conn``, after the commits
+    are assigned, and only an artifact stored with its exact digest in one of the change's owning
+    scopes, at that scope's commit. The kernel's path for a phase's acceptance rows: any other
+    insert into ``engine_p2.accepted_artifact`` from a phase is ``subtype_kernel_write``. A
+    binding the key already holds raises the database's ``UniqueViolation``."""
+    guard = phase_guard.active(conn)
+    if guard is None or not guard.in_phase or guard.cuts is None:
+        raise CommitRefusal(
+            "acceptance_phase_required", "forbidden",
+            "an artifact is accepted only in its change's post-assignment phase",
+        )  # fmt: skip
+    stored = resolve(conn, ref, scopes=sorted(guard.cuts))
+    if stored is None:
+        raise CommitRefusal("artifact_unavailable", "unavailable", f"{ref.kind} {ref.id}")
+    sequence = guard.cuts[stored.scope_id]
+    with _counted(guard, phase_guard.ACCEPTANCES) as count:
+        count(
+            conn.execute(
+                b"INSERT INTO engine_p2.accepted_artifact (scope_id, kind, artifact_id, version,"
+                b" knowledge_sequence) VALUES (%s, %s, %s, %s, %s)",
+                (stored.scope_id, ref.kind, ref.id, ref.version, sequence),
+            ).rowcount
+        )
+    return stored.scope_id, sequence
+
+
+def _kernel_writer() -> Callable[..., VersionRef]:
+    """The transaction's own record writer, holding the kernel's seal in its closure."""
+    seal = producer_seal(PRODUCER)
+
+    def store_kernel_record(
+        conn: Connection,
+        scope_id: str,
+        record: Mapping[str, Any],
+        *,
+        producer_ref: Mapping[str, Any],
+        retention_ref: str,
+        recorded_at: datetime,
+    ) -> VersionRef:
+        """Store one of the transaction's own records, only from the kernel's own writes."""
+        guard = phase_guard.active(conn)
+        if guard is None or guard.in_phase or ref_of(record).kind not in KERNEL_KINDS:
+            raise CommitRefusal(
+                "artifact_kind_owned", "forbidden", "only the transaction stores its records"
+            )
+        return store_artifact(
+            conn, scope_id, record, producer=seal, producer_ref=producer_ref,
+            retention_ref=retention_ref, recorded_at=recorded_at,
+        )  # fmt: skip
+
+    return store_kernel_record
+
+
+KERNEL_KINDS: Final = frozenset(k for k, p in ARTIFACT_KIND_PRODUCERS.items() if p == PRODUCER)
+_store_kernel_record: Final = _kernel_writer()

@@ -27,6 +27,7 @@ from engine.canonical_content import decode_manifest, decode_partition
 from engine.schemas import D201, D202, InstanceError
 from tests.support.canonical_commits import d201_registry
 from tests.support.canonical_content import d202_example, oracle_valid
+from tests.support.deadlines import time_limit
 
 LONG = "x" * 513
 BAD_DIGEST = "Z" * 64
@@ -262,3 +263,46 @@ def test_deep_nesting_is_refused_typed(
     value = body()
     value["deep"] = nested(5_000)
     assert refusal_of(decoder, value) == code
+
+
+def _cyclic(value: dict[str, Any]) -> None:
+    value["loop"] = value
+
+
+def _cyclic_list(value: dict[str, Any]) -> None:
+    inner: list[Any] = []
+    inner.append(inner)
+    value["loop"] = [inner]
+
+
+def _shared(value: dict[str, Any]) -> None:
+    twice: dict[str, Any] = {"x": [1]}
+    value["first"] = twice
+    value["second"] = [twice]
+
+
+@pytest.mark.parametrize(
+    "graft", [_cyclic, _cyclic_list, _shared], ids=["self-cycle", "list-cycle", "shared"]
+)
+@pytest.mark.parametrize(
+    ("decoder", "body", "code"),
+    [
+        (decode_partition, lambda: d202_example(15)["instance"], "partition_shape"),
+        (decode_manifest, lambda: d202_example(10)["instance"], "content_shape"),
+        (decode_allocation, partitioned_allocation, "allocation_manifest"),
+        (decode_allocation_partition, allocation_partition, "allocation_manifest"),
+    ],
+    ids=["partition", "manifest", "allocation", "allocation-partition"],
+)
+def test_a_cyclic_or_shared_body_is_refused_typed(
+    decoder: Callable[[Any], Any],
+    body: Callable[[], dict[str, Any]],
+    code: str,
+    graft: Callable[[dict[str, Any]], None],
+) -> None:
+    """Re-review MINOR-B: a JSON value is a tree (``instance_problems``), so the copy refuses a
+    cycle or a container met on two paths while walking, instead of never returning."""
+    value = body()
+    graft(value)
+    with time_limit(10):
+        assert refusal_of(decoder, value) == code

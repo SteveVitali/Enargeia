@@ -40,8 +40,9 @@ the allocation with the stored manifest itself.
 
 After the kernel's writes (its post-assignment phase, ``apply``, ADR-191 §3), every verified
 partition is bound to the real commit of the owning scope it is stored in
-(``engine_p2.accepted_artifact``), in the same transaction: a staged chunk is never accepted
-alone, and a partition is never accepted without its manifest.
+(``engine_p2.accepted_artifact``, through the kernel's ``accept_artifact``), in the same
+transaction: a staged chunk is never accepted alone, and a partition is never accepted without
+its manifest.
 
 Nothing is installed in the shipped runtime, and no handler is registered: every content change
 stays refused until the semantic owners register their handlers and an owner installs this
@@ -63,6 +64,7 @@ from engine.canonical_commits import (
     SubtypeValidators,
     ValidatedChange,
     ValidatorIdentity,
+    accept_artifact,
     resolve,
 )
 from engine.codec import VersionRef, encode
@@ -191,11 +193,7 @@ class ContentValidator:
                 raise refuse("partition_unavailable", ref.id, "unavailable")
             try:
                 with conn.transaction():  # a concurrent binding is refused as what it is
-                    conn.execute(
-                        b"INSERT INTO engine_p2.accepted_artifact (scope_id, kind, artifact_id,"
-                        b" version, knowledge_sequence) VALUES (%s, %s, %s, %s, %s)",
-                        (stored.scope_id, ref.kind, ref.id, ref.version, cuts[stored.scope_id]),
-                    )
+                    accept_artifact(conn, ref)  # the kernel's path (ADR-194 §1)
             except psycopg.errors.UniqueViolation:
                 raise refuse("partition_accepted", ref.id, "conflict") from None
 
