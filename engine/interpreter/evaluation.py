@@ -1,15 +1,30 @@
 """The interpreter: a bounded postorder walk of validated C202 IR over an execution frame.
 
-**Bind.** An expression is validated by the one schema validator (C202 ``IRExpression``) and
-walked by the rule owner's bounded typed walk (``engine.semantic_rules.value_citations``: the
-expression bounds, structural selectors and the native-subject handle rule), then every operator it
-uses must be bound by the evaluation's operator registry version (exactly that registry, read and
-judged current through the ``RuleSource`` seam), every grammar, conversion, codebook and transform
-it cites must resolve exactly to a current recorded transform of its own operator whose meaning
-the node restates (precision, zone basis, invalid and unknown behaviour, units and basis), and
-every condition rule a ``case`` cites must resolve to a current condition rule, bound the same way.
-Grammars, conversions, zones, Unicode tables and CRSs are checked at bind; nothing is evaluated
-until the whole expression is bound. A bind failure is a ``RuntimeRefusal``: no value at all.
+**Bind.** An expression is validated by the one schema validator (C202 ``IRExpression``; an exact
+codec number token is checked by its place and kept exact) and walked by the rule owner's bounded
+typed walk (``engine.semantic_rules.value_citations``: the expression bounds, structural selectors
+and the native-subject handle rule), then every operator it uses must be bound by the evaluation's
+operator registry version (exactly that registry, read and judged current through the
+``RuleSource`` seam), every grammar, conversion, codebook and transform it cites must resolve
+exactly to a current recorded transform of its own operator whose meaning the node restates
+(precision, zone basis, invalid and unknown behaviour, units and basis), and every condition rule a
+``case`` cites must resolve to a current condition rule, bound the same way. Each distinct condition
+rule is bound once per ``bind`` (a rule cited many times is shared, never re-bound per citation).
+Grammars, conversions, zones, Unicode tables, CRSs and every program literal (exact, at most
+``MAX_NUMBER_DIGITS`` digits, in every branch) are checked at bind; nothing is evaluated until the
+whole expression is bound. Binding counts one step per bound node against the run's step budget and
+asks for cancellation before each; nesting across citations deeper than ``MAX_COMPOSED_DEPTH`` nodes
+or ``MAX_CITATION_DEPTH`` citations is refused ``exhausted`` (never an interpreter stack overflow).
+A bind failure is a ``RuntimeRefusal``: no value at all.
+
+**Sealed bindings.** A ``BoundExpression`` is made only by ``bind``/``bind_condition`` and sealed by
+identity to the interpreter that made it (so to its exact registry version): it cannot be
+constructed, copied, pickled or changed, and ``evaluate``/``holds`` refuse any other one
+``invalid`` (``expression_not_bound_here``). Each evaluation first judges again everything the
+binding rests on (the registry version, every bound transform and condition rule, the expression's
+citations): what no longer holds is ``stale``, unknown authority ``unavailable``, exactly as at
+bind. ``bind`` judges the registry again too, so an interpreter whose registry went stale binds
+nothing more.
 
 **Evaluate.** Each node is evaluated once, children first; its expression identity is its canonical
 JSON pointer. A ``read`` yields the admitted native cell (present, or its preserved nonpresent
@@ -19,19 +34,26 @@ unknown, abstained or conflicting input propagates unchanged, and a ``null_liter
 unknown. ``case`` evaluates its condition once: true runs ``then``, false runs ``else``, unknown or
 error abstains without running either, and every consulted condition operand enters the result's
 lineage. Conditions are three-valued (``logic``). Model invocations are the C202 gateway's, never
-a pure operator: here they abstain. ``StepBudget`` bounds the walk and cancellation stops it with
-nothing produced.
+a pure operator: here they abstain.
+
+**Budget.** One ``Interpreter`` is one run: its ``StepBudget`` bounds every bind, evaluate and
+holds call it makes together (``max_nodes`` steps in all), and cancellation stops it with nothing
+produced.
 """
 
 from __future__ import annotations
 
+import weakref
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from decimal import Decimal
-from typing import Any, Final
+from typing import Any, Final, NoReturn, final
 
+from engine.codec import JsonNumber, encode
 from engine.schemas import C202, InstanceError, schema_validator
 from engine.semantic_rules import (
+    MAX_CITATION_DEPTH,
+    MAX_NUMBER_DIGITS,
     RuleRefusal,
     exact_number,
     freeze,
@@ -43,8 +65,8 @@ from engine.semantic_rules import (
 
 from .codebooks import lookup_code
 from .dates import bind_zone, parse_date
-from .decimals import Parsed, check_grammar, parse_decimal, plain_decimal
-from .frame import ExecutionFrame
+from .decimals import Parsed, check_grammar, parse_decimal, plain_decimal, plain_digits
+from .frame import ExecutionFrame, shape_view
 from .geometry import bind_geometry, native_geometry, normalize_geometry
 from .keys import key_payload
 from .logic import compare, kleene_and, kleene_not, kleene_or
@@ -74,6 +96,7 @@ from .vocabulary import (
     ERROR,
     FALSE,
     INVALID,
+    MAX_COMPOSED_DEPTH,
     MODEL_OPERATORS,
     MODEL_OWNER,
     TRUE,
@@ -112,6 +135,9 @@ _CHILDREN: Final = {
     "normalize_geometry": ("input",),
     "case": ("then", "else"),
 }
+_CASE_CONDITION: Final = "/condition_rule_ref/body/expression"
+_VALUE: Final = "value"
+_CONDITION: Final = "condition"
 
 
 def version_ref(ref: Doc) -> dict[str, Any]:
@@ -119,24 +145,121 @@ def version_ref(ref: Doc) -> dict[str, Any]:
     return {name: ref[name] for name in ("kind", "id", "version", "digest")}
 
 
+def _ref_key(ref: Doc) -> bytes:
+    return encode(plain(ref))
+
+
 @dataclass(frozen=True, slots=True)
 class _Bound:
     """What one node is bound to: its registry entry and, for a transform, its configuration and
-    pinned tables; for a ``case``, its condition rule's expression."""
+    pinned tables; for a ``case``, its bound condition rule; for a ``literal``, its value."""
 
     entry: Doc = field(repr=False)
     config: Doc | None = field(default=None, repr=False)
     pinned: Any = field(default=None, repr=False)
-    condition: Doc | None = field(default=None, repr=False)
+    rule: _BoundRule | None = field(default=None, repr=False)
+    value: Result | None = field(default=None, repr=False)
 
 
 @dataclass(frozen=True, slots=True)
-class BoundExpression:
-    """A validated expression bound to exact operators, rules, transforms and pinned tables."""
+class _BoundRule:
+    """One bound expression tree: its nodes keyed by their pointer relative to its root (``""``),
+    the operators of its whole closure (cited rules included), its height in nodes and the
+    citation hops below it."""
 
     expression: Doc = field(repr=False)
-    pointer: str
     nodes: Mapping[str, _Bound] = field(repr=False)
+    operators: frozenset[str]
+    height: int
+    hops: int
+
+
+@dataclass(frozen=True, slots=True)
+class _Authority:
+    """Everything one binding rests on, judged again before each evaluation."""
+
+    transforms: tuple[tuple[Doc, str, str], ...]
+    conditions: tuple[tuple[Doc, str], ...]
+    citations: tuple[Any, ...]
+
+
+@dataclass(slots=True)
+class _BindState:
+    """One ``bind`` call: each distinct condition rule bound once, and what the binding rests on."""
+
+    rules: dict[bytes, _BoundRule] = field(default_factory=dict)
+    transforms: dict[bytes, tuple[Doc, str, str]] = field(default_factory=dict)
+    conditions: dict[bytes, tuple[Doc, str]] = field(default_factory=dict)
+
+
+def _sealed_only(*_: Any, **__: Any) -> NoReturn:
+    raise TypeError("a BoundExpression is sealed to the interpreter that bound it")
+
+
+@final
+class BoundExpression:
+    """A validated expression bound to exact operators, rules, transforms and pinned tables,
+    sealed by identity to the interpreter that bound it (module docstring)."""
+
+    __slots__ = ("__weakref__", "_authority", "_base", "_kind", "_root")
+    _root: _BoundRule
+    _base: str
+    _kind: str
+    _authority: _Authority
+
+    def __init__(self, *_: Any, **__: Any) -> None:
+        _sealed_only()
+
+    def __init_subclass__(cls, **_: Any) -> None:
+        _sealed_only()
+
+    @classmethod
+    def _seal(
+        cls, root: _BoundRule, base: str, kind: str, authority: _Authority
+    ) -> BoundExpression:
+        bound: BoundExpression = object.__new__(cls)
+        for name, value in (
+            ("_root", root),
+            ("_base", base),
+            ("_kind", kind),
+            ("_authority", authority),
+        ):
+            object.__setattr__(bound, name, value)
+        return bound
+
+    def __setattr__(self, name: str, value: Any) -> NoReturn:
+        _sealed_only()
+
+    def __delattr__(self, name: str) -> NoReturn:
+        _sealed_only()
+
+    def __copy__(self) -> NoReturn:
+        _sealed_only()
+
+    def __deepcopy__(self, memo: Any) -> NoReturn:
+        _sealed_only()
+
+    def __reduce_ex__(self, protocol: Any) -> NoReturn:
+        _sealed_only()
+
+    def __reduce__(self) -> NoReturn:
+        _sealed_only()
+
+    @property
+    def expression(self) -> Doc:
+        return self._root.expression
+
+    @property
+    def pointer(self) -> str:
+        return self._base
+
+    @property
+    def operators(self) -> frozenset[str]:
+        """Every operator the bound closure runs (cited condition rules included)."""
+        return self._root.operators
+
+    def __repr__(self) -> str:
+        return f"BoundExpression({self._kind} at {self._base!r})"
 
 
 @dataclass(slots=True)
@@ -162,7 +285,7 @@ def _refused(error: RuleRefusal) -> RuntimeRefusal:
 def validate_c202(expression: Any, definition: str, pointer: str) -> None:
     try:
         checked = schema_validator().validate(
-            plain(expression),
+            shape_view(plain(expression)),
             C202.uri,
             f"/$defs/{definition}",
             version=C202.version,
@@ -174,9 +297,12 @@ def validate_c202(expression: Any, definition: str, pointer: str) -> None:
         raise RuntimeRefusal("invalid", "expression_schema_invalid", pointer)
 
 
+@final
 class Interpreter:
-    """One evaluation context: an exact operator registry version, the recorded rules and
-    transforms it reads, the pinned tables and the step budget (module docstring)."""
+    """One run: an exact operator registry version, the recorded rules and transforms it reads,
+    the pinned tables and the step budget every call shares (module docstring)."""
+
+    __slots__ = ("_budget", "_issued", "_operators", "_pinned", "_registry_ref", "_rules", "_spent")
 
     def __init__(
         self,
@@ -186,25 +312,132 @@ class Interpreter:
         budget: StepBudget,
     ) -> None:
         registry = rules.registry(registry_ref, "/operator_registry_ref")
-        self.registry_ref = freeze(plain(registry_ref))
+        self._registry_ref: Doc = freeze(plain(registry_ref))
         self._operators: Mapping[str, Doc] = {str(e["op"]): e for e in registry["operators"]}
         self._rules = rules
         self._pinned = pinned
         self._budget = budget
+        self._spent = 0
+        self._issued: weakref.WeakValueDictionary[int, BoundExpression] = (
+            weakref.WeakValueDictionary()
+        )
 
-    # --- bind -----------------------------------------------------------------------------
+    def __init_subclass__(cls, **_: Any) -> None:
+        raise TypeError("the interpreter is not extensible")
+
+    def __copy__(self) -> NoReturn:
+        raise TypeError("an interpreter is one run")
+
+    def __deepcopy__(self, memo: Any) -> NoReturn:
+        raise TypeError("an interpreter is one run")
+
+    def __reduce_ex__(self, protocol: Any) -> NoReturn:
+        raise TypeError("an interpreter is one run")
+
+    @property
+    def registry_ref(self) -> Doc:
+        return self._registry_ref
+
+    @property
+    def steps(self) -> int:
+        """The steps this run has spent (every bind, evaluate and holds call)."""
+        return self._spent
+
+    # --- the run's budget and authority -------------------------------------------------------
+
+    def _charge(self, pointer: str) -> None:
+        if self._budget.cancelled():
+            raise RuntimeRefusal("cancelled", "evaluation_cancelled", pointer)
+        self._spent += 1
+        if self._spent > self._budget.max_nodes:
+            raise RuntimeRefusal("exhausted", "step_budget_exhausted", pointer)
+
+    def _registry_current(self) -> None:
+        self._rules.registry(self._registry_ref, "/operator_registry_ref")
+
+    def _seal(
+        self, root: _BoundRule, base: str, kind: str, state: _BindState, citations: Any
+    ) -> BoundExpression:
+        authority = _Authority(
+            tuple(state.transforms.values()), tuple(state.conditions.values()), tuple(citations)
+        )
+        bound = BoundExpression._seal(root, base, kind, authority)
+        self._issued[id(bound)] = bound
+        return bound
+
+    def _unsealed(self, bound: Any, kind: str) -> BoundExpression:
+        """``bound`` when this interpreter bound it as ``kind`` and its authority still holds."""
+        if type(bound) is not BoundExpression or self._issued.get(id(bound)) is not bound:
+            raise RuntimeRefusal("invalid", "expression_not_bound_here")
+        if bound._kind != kind:
+            raise RuntimeRefusal("invalid", "bound_kind_mismatch", bound._base)
+        authority = bound._authority
+        self._registry_current()
+        for ref, op, pointer in authority.transforms:
+            self._rules.transform(ref, op, pointer)
+        for ref, pointer in authority.conditions:
+            self._rules.condition(ref, pointer)
+        if authority.citations:
+            self._rules.judge(authority.citations)
+        return bound
+
+    # --- bind ---------------------------------------------------------------------------------
 
     def bind(self, expression: Doc, pointer: str = "") -> BoundExpression:
         """``expression`` validated and bound (module docstring, "Bind")."""
+        self._registry_current()
         validate_c202(expression, "IRExpression", pointer)
         try:
             citations = value_citations(expression, pointer)
         except RuleRefusal as error:
             raise _refused(error) from None
         self._rules.judge(citations)
+        state = _BindState()
+        frozen_expression: Doc = freeze(plain(expression))
+        root = self._bind_root(frozen_expression, pointer, state, _VALUE, 0, 0)
+        return self._seal(root, pointer, _VALUE, state, citations)
+
+    def bind_condition(self, rule_ref: Doc, pointer: str) -> BoundExpression:
+        """The current condition rule ``rule_ref`` names, its expression bound like a ``case``
+        condition (a mapping edge's ``condition_rule_refs``)."""
+        self._registry_current()
+        state = _BindState()
+        root = self._bind_rule(rule_ref, pointer, state, 0, 0)
+        return self._seal(root, f"{pointer}/body/expression", _CONDITION, state, ())
+
+    def _bind_root(
+        self, expression: Doc, base: str, state: _BindState, kind: str, depth: int, hops: int
+    ) -> _BoundRule:
         nodes: dict[str, _Bound] = {}
-        self._bind_value(expression, pointer, nodes, 0)
-        return BoundExpression(freeze(plain(expression)), pointer, freeze(nodes))
+        walk = self._bind_value if kind == _VALUE else self._bind_condition
+        height, below = walk(expression, base, "", nodes, state, depth, hops)
+        operators = frozenset(str(b.entry["op"]) for b in nodes.values()).union(
+            *(b.rule.operators for b in nodes.values() if b.rule is not None)
+        )
+        return _BoundRule(expression, freeze(nodes), operators, height, below)
+
+    def _bind_rule(
+        self, rule_ref: Doc, at: str, state: _BindState, depth: int, hops: int
+    ) -> _BoundRule:
+        """The condition rule ``rule_ref`` names, bound once per bind call and shared."""
+        if hops >= MAX_CITATION_DEPTH:
+            raise RuntimeRefusal("exhausted", "citation_depth_exhausted", at)
+        key = _ref_key(rule_ref)
+        known = state.rules.get(key)
+        if known is not None:
+            if depth + known.height > MAX_COMPOSED_DEPTH:
+                raise RuntimeRefusal("exhausted", "nesting_depth_exhausted", at)
+            if hops + 1 + known.hops > MAX_CITATION_DEPTH:
+                raise RuntimeRefusal("exhausted", "citation_depth_exhausted", at)
+            return known
+        rule = self._rules.condition(rule_ref, at)
+        state.conditions.setdefault(key, (freeze(plain(rule_ref)), at))
+        expression: Doc = freeze(plain(rule["body"]["expression"]))
+        bound = self._bind_root(
+            expression, f"{at}/body/expression", state, _CONDITION, depth, hops + 1
+        )
+        state.rules[key] = bound
+        return bound
 
     def _entry(self, op: str, pointer: str) -> Doc:
         entry = self._operators.get(op)
@@ -212,140 +445,174 @@ class Interpreter:
             raise RuntimeRefusal("invalid", "operator_not_bound", pointer)
         return entry
 
-    def _transform(self, node: Doc, op: str, pointer: str) -> Doc:
+    def _transform(self, node: Doc, op: str, pointer: str, state: _BindState) -> Doc:
         member = _TRANSFORM_REF[op]
-        body = self._rules.transform(node[member], op, f"{pointer}/{member}")
+        at = f"{pointer}/{member}"
+        body = self._rules.transform(node[member], op, at)
         if body["operator"] != op:
-            raise RuntimeRefusal("invalid", "transform_operator_mismatch", f"{pointer}/{member}")
+            raise RuntimeRefusal("invalid", "transform_operator_mismatch", at)
         if not same(body["operator_contract_ref"], self._entry(op, pointer)["contract_ref"]):
             # the transform's contract is the one this evaluation's registry version binds
-            raise RuntimeRefusal("invalid", "transform_contract_not_bound", f"{pointer}/{member}")
+            raise RuntimeRefusal("invalid", "transform_contract_not_bound", at)
         config: Doc = body["config"]
         parameters = config.get("parameters", config)
         for own, theirs in _AGREEMENT.get(op, ()):
             if node[own] != parameters[theirs]:
                 raise RuntimeRefusal("invalid", "parameter_disagrees", f"{pointer}/{own}")
+        state.transforms.setdefault(_ref_key(node[member]), (freeze(plain(node[member])), op, at))
         return config
 
-    def _bind_value(self, node: Doc, pointer: str, nodes: dict[str, _Bound], depth: int) -> None:
+    def _enter(self, pointer: str, depth: int) -> None:
+        if depth > MAX_COMPOSED_DEPTH:
+            raise RuntimeRefusal("exhausted", "nesting_depth_exhausted", pointer)
+        self._charge(pointer)
+
+    def _bind_value(
+        self,
+        node: Doc,
+        base: str,
+        key: str,
+        nodes: dict[str, _Bound],
+        state: _BindState,
+        depth: int,
+        hops: int,
+    ) -> tuple[int, int]:
+        """Bind one value node; its subtree's height in nodes and citation hops below it."""
+        pointer = base + key
+        self._enter(pointer, depth + 1)
         op = str(node["op"])
         entry = self._entry(op, pointer)
         bound = _Bound(entry)
-        if op == "parse_decimal":
-            config = self._transform(node, op, pointer)
+        height, below = 1, 0
+        if op == "literal":
+            bound = _Bound(entry, value=literal_value(node["value"], pointer))
+        elif op == "parse_decimal":
+            config = self._transform(node, op, pointer, state)
             check_grammar(config["parameters"], f"{pointer}/grammar_ref")
             bound = _Bound(entry, config["parameters"])
         elif op == "parse_date":
-            config = self._transform(node, op, pointer)
+            config = self._transform(node, op, pointer, state)
             zone = bind_zone(config["parameters"], self._pinned, f"{pointer}/grammar_ref")
             bound = _Bound(entry, config["parameters"], zone)
         elif op == "convert_unit":
-            config = self._transform(node, op, pointer)
+            config = self._transform(node, op, pointer, state)
             check_conversion(node, config["parameters"], pointer)
             bound = _Bound(entry, config["parameters"])
         elif op == "lookup_codebook":
-            bound = _Bound(entry, self._transform(node, op, pointer))
+            bound = _Bound(entry, self._transform(node, op, pointer, state))
         elif op == "normalize_text":
-            config = self._transform(node, op, pointer)
+            config = self._transform(node, op, pointer, state)
             bound = _Bound(entry, config, bind_text(config, self._pinned, pointer))
         elif op == "normalize_geometry":
-            config = self._transform(node, op, pointer)
+            config = self._transform(node, op, pointer, state)
             bound = _Bound(entry, config, bind_geometry(config, self._pinned, pointer))
         elif op == "case":
-            at = f"{pointer}/condition_rule_ref"
-            rule = self._rules.condition(node["condition_rule_ref"], at)
-            expression: Doc = rule["body"]["expression"]
-            self._bind_condition(expression, f"{at}/body/expression", nodes, depth + 1)
-            bound = _Bound(entry, condition=expression)
-        nodes[pointer] = bound
-        for member in _CHILDREN.get(op, ()):
-            self._bind_value(node[member], f"{pointer}/{member}", nodes, depth + 1)
-        for member in ("components", "inputs"):
-            for i, child in enumerate(node.get(member, ()) if op != "literal" else ()):
-                self._bind_value(child, f"{pointer}/{member}/{i}", nodes, depth + 1)
+            rule = self._bind_rule(
+                node["condition_rule_ref"], f"{pointer}/condition_rule_ref", state, depth + 1, hops
+            )
+            bound = _Bound(entry, rule=rule)
+            height, below = 1 + rule.height, 1 + rule.hops
+        nodes[key] = bound
+        children: list[tuple[str, Doc]] = [(f"/{m}", node[m]) for m in _CHILDREN.get(op, ())]
+        if op != "literal":
+            for member in ("components", "inputs"):
+                children.extend((f"/{member}/{i}", c) for i, c in enumerate(node.get(member, ())))
+        for child, value in children:
+            h, b = self._bind_value(value, base, key + child, nodes, state, depth + 1, hops)
+            height, below = max(height, 1 + h), max(below, b)
+        return height, below
 
     def _bind_condition(
-        self, node: Doc, pointer: str, nodes: dict[str, _Bound], depth: int
-    ) -> None:
+        self,
+        node: Doc,
+        base: str,
+        key: str,
+        nodes: dict[str, _Bound],
+        state: _BindState,
+        depth: int,
+        hops: int,
+    ) -> tuple[int, int]:
+        pointer = base + key
+        self._enter(pointer, depth + 1)
         op = str(node["op"])
-        nodes[pointer] = _Bound(self._entry(op, pointer))
+        nodes[key] = _Bound(self._entry(op, pointer))
+        height, below = 1, 0
+        walks: list[tuple[str, Doc, bool]] = []
         if op in ("all", "any"):
-            for i, child in enumerate(node["conditions"]):
-                self._bind_condition(child, f"{pointer}/conditions/{i}", nodes, depth + 1)
+            walks = [(f"/conditions/{i}", c, True) for i, c in enumerate(node["conditions"])]
         elif op == "not":
-            self._bind_condition(node["condition"], f"{pointer}/condition", nodes, depth + 1)
+            walks = [("/condition", node["condition"], True)]
         else:
-            for member in ("left", "right", "input"):
-                if member in node:
-                    self._bind_value(node[member], f"{pointer}/{member}", nodes, depth + 1)
+            walks = [(f"/{m}", node[m], False) for m in ("left", "right", "input") if m in node]
+        for child, value, is_condition in walks:
+            walk = self._bind_condition if is_condition else self._bind_value
+            h, b = walk(value, base, key + child, nodes, state, depth + 1, hops)
+            height, below = max(height, 1 + h), max(below, b)
+        return height, below
 
-    # --- evaluate -------------------------------------------------------------------------
-
-    def bind_condition(self, rule_ref: Doc, pointer: str) -> BoundExpression:
-        """The current condition rule ``rule_ref`` names, its expression bound like a ``case``
-        condition (a mapping edge's ``condition_rule_refs``)."""
-        rule = self._rules.condition(rule_ref, pointer)
-        expression: Doc = rule["body"]["expression"]
-        at = f"{pointer}/body/expression"
-        nodes: dict[str, _Bound] = {}
-        self._bind_condition(expression, at, nodes, 0)
-        return BoundExpression(freeze(plain(expression)), at, freeze(nodes))
+    # --- evaluate -----------------------------------------------------------------------------
 
     def holds(self, bound: BoundExpression, frame: ExecutionFrame) -> tuple[Truth, Lineage]:
         """The three-valued value of a bound condition over ``frame`` and the lineage of every
         operand it consulted."""
-        return self._condition(bound, bound.expression, bound.pointer, frame, Trace())
+        sealed = self._unsealed(bound, _CONDITION)
+        root = sealed._root
+        return self._condition(root, sealed._base, "", root.expression, frame, Trace())
 
     def evaluate(self, bound: BoundExpression, frame: ExecutionFrame) -> Evaluated:
         """The value of a bound expression over ``frame`` (module docstring, "Evaluate")."""
+        sealed = self._unsealed(bound, _VALUE)
+        root = sealed._root
         trace = Trace()
-        result = self._value(bound, bound.expression, bound.pointer, frame, trace)
+        result = self._value(root, sealed._base, "", root.expression, frame, trace)
         return Evaluated(result, trace)
 
     def _step(self, pointer: str, trace: Trace) -> None:
-        if self._budget.cancelled():
-            raise RuntimeRefusal("cancelled", "evaluation_cancelled", pointer)
+        self._charge(pointer)
         trace.steps += 1
-        if trace.steps > self._budget.max_nodes:
-            raise RuntimeRefusal("exhausted", "step_budget_exhausted", pointer)
 
     def _value(
-        self, bound: BoundExpression, node: Doc, pointer: str, frame: ExecutionFrame, trace: Trace
+        self, scope: _BoundRule, base: str, key: str, node: Doc, frame: ExecutionFrame, trace: Trace
     ) -> Result:
+        pointer = base + key
         self._step(pointer, trace)
         op = str(node["op"])
-        binding = bound.nodes[pointer]
-        result = self._operate(bound, node, op, binding, pointer, frame, trace)
+        binding = scope.nodes[key]
+        result = self._operate(scope, base, key, node, op, binding, frame, trace)
         trace.visited.append(pointer)
         return stamped(result, version_ref(binding.entry["implementation_ref"]))
 
     def _operate(
         self,
-        bound: BoundExpression,
+        scope: _BoundRule,
+        base: str,
+        key: str,
         node: Doc,
         op: str,
         binding: _Bound,
-        pointer: str,
         frame: ExecutionFrame,
         trace: Trace,
     ) -> Result:
+        pointer = base + key
         if op == "read":
             return read_selector(str(node["selector"]), frame, pointer)
         if op == "literal":
-            return literal_value(node["value"], pointer)
+            if binding.value is None:
+                raise RuntimeRefusal("invalid", "literal_not_bound", pointer)
+            return binding.value
         if op == "abstain":
             return Failure(ABSTAINED, str(node["reason"]))
         if op in MODEL_OPERATORS:
             return Failure(ABSTAINED, "model_gateway_unavailable", MODEL_OWNER)
         if op == "case":
-            return self._case(bound, node, binding, pointer, frame, trace)
+            return self._case(scope, base, key, node, binding, frame, trace)
         if op == "compose_key":
             parts = [
-                self._value(bound, c, f"{pointer}/components/{i}", frame, trace)
+                self._value(scope, base, f"{key}/components/{i}", c, frame, trace)
                 for i, c in enumerate(node["components"])
             ]
             return _compose(parts, node)
-        child = self._value(bound, node["input"], f"{pointer}/input", frame, trace)
+        child = self._value(scope, base, f"{key}/input", node["input"], frame, trace)
         if op == "preserve_native":
             if native_cell(child) is not None or isinstance(
                 child, (NativeNonpresent, SubjectHandle)
@@ -359,53 +626,56 @@ class Interpreter:
 
     def _case(
         self,
-        bound: BoundExpression,
+        scope: _BoundRule,
+        base: str,
+        key: str,
         node: Doc,
         binding: _Bound,
-        pointer: str,
         frame: ExecutionFrame,
         trace: Trace,
     ) -> Result:
-        expression = binding.condition
-        if expression is None:
+        pointer = base + key
+        rule = binding.rule
+        if rule is None:
             raise RuntimeRefusal("invalid", "case_not_bound", pointer)
-        at = f"{pointer}/condition_rule_ref/body/expression"
-        value, control = self._condition(bound, expression, at, frame, trace)
+        at = pointer + _CASE_CONDITION
+        value, control = self._condition(rule, at, "", rule.expression, frame, trace)
         if value == TRUE:
-            chosen = self._value(bound, node["then"], f"{pointer}/then", frame, trace)
+            chosen = self._value(scope, base, f"{key}/then", node["then"], frame, trace)
         elif value == FALSE:
-            chosen = self._value(bound, node["else"], f"{pointer}/else", frame, trace)
+            chosen = self._value(scope, base, f"{key}/else", node["else"], frame, trace)
         else:
             reason = "condition_error" if value == ERROR else "condition_unknown"
             return Failure(ABSTAINED, reason, lineage=control)
         return with_lineage(chosen, control)
 
     def _condition(
-        self, bound: BoundExpression, node: Doc, pointer: str, frame: ExecutionFrame, trace: Trace
+        self, scope: _BoundRule, base: str, key: str, node: Doc, frame: ExecutionFrame, trace: Trace
     ) -> tuple[Truth, Lineage]:
         """A C202 ``ConditionExpression`` (every operand is evaluated and recorded: conservative
         control lineage, never short-circuit underreporting)."""
+        pointer = base + key
         self._step(pointer, trace)
         op = str(node["op"])
         value: Truth
         if op in ("all", "any"):
             parts = [
-                self._condition(bound, c, f"{pointer}/conditions/{i}", frame, trace)
+                self._condition(scope, base, f"{key}/conditions/{i}", c, frame, trace)
                 for i, c in enumerate(node["conditions"])
             ]
             combine = kleene_and if op == "all" else kleene_or
             value, lineage = combine(p[0] for p in parts), Lineage().merge(*(p[1] for p in parts))
         elif op == "not":
             inner, lineage = self._condition(
-                bound, node["condition"], f"{pointer}/condition", frame, trace
+                scope, base, f"{key}/condition", node["condition"], frame, trace
             )
             value = kleene_not(inner)
         elif op in ("eq", "not_equal"):
-            left = self._value(bound, node["left"], f"{pointer}/left", frame, trace)
-            right = self._value(bound, node["right"], f"{pointer}/right", frame, trace)
+            left = self._value(scope, base, f"{key}/left", node["left"], frame, trace)
+            right = self._value(scope, base, f"{key}/right", node["right"], frame, trace)
             value, lineage = compare(op, left, right), left.lineage.merge(right.lineage)
         else:
-            operand = self._value(bound, node["input"], f"{pointer}/input", frame, trace)
+            operand = self._value(scope, base, f"{key}/input", node["input"], frame, trace)
             value, lineage = presence(op, operand), operand.lineage
         trace.visited.append(pointer)
         return value, lineage
@@ -461,18 +731,32 @@ def read_selector(selector: str, frame: ExecutionFrame, pointer: str) -> Result:
 
 
 def literal_value(value: Any, pointer: str) -> Result:
-    """A program literal's exact typed value: text, boolean, an exact decimal (never a host
-    float: a binary float is accepted only when its exact value is its shortest decimal form),
-    or the program constant ``null``."""
+    """A program literal's exact typed value: text, boolean, an exact decimal of at most
+    ``MAX_NUMBER_DIGITS`` digits (an ``int``, or a codec ``JsonNumber`` with its written scale;
+    a host binary float only when its exact value is its shortest decimal form, which is all the
+    scale it keeps), or the program constant ``null``. Anything else is refused at bind."""
     if value is None:
         return NullLiteral()
     if type(value) is str:
         return Present(text_payload(value))
     if type(value) is bool:
         return Present(freeze({"kind": "literal", "literal": {"kind": "boolean", "value": value}}))
-    number = Decimal(value) if type(value) is int else exact_number(value)
-    if number is None or (type(value) is float and Decimal(repr(value)) != number):
+    number: Decimal | None = None
+    if type(value) is int:
+        # bounded before any conversion: an int beyond the bound is never expanded to digits
+        number = Decimal(value) if abs(value) < 10**MAX_NUMBER_DIGITS else None
+        if number is None:
+            raise RuntimeRefusal("invalid", "literal_number_unbounded", f"{pointer}/value")
+    elif type(value) is JsonNumber:
+        number = exact_number(value)
+    elif type(value) is float:
+        number = exact_number(value)
+        if number is not None and Decimal(repr(value)) != number:
+            number = None
+    if number is None:
         raise RuntimeRefusal("invalid", "inexact_literal", f"{pointer}/value")
+    if plain_digits(number) > MAX_NUMBER_DIGITS:
+        raise RuntimeRefusal("invalid", "literal_number_unbounded", f"{pointer}/value")
     return Present(decimal_payload(plain_decimal(number), None, None))
 
 
@@ -541,16 +825,20 @@ def _transform(op: str, node: Doc, binding: _Bound, child: Result) -> Result:
                 str(outcome.reason),
                 lineage=lineage,
             )
-        notes: tuple[Doc, ...] = (
-            diagnostic("axis_swapped", "input axis order yx stated as xy", lineage),
-        )
+        notes: tuple[Doc, ...] = ()
+        if outcome.swapped:
+            notes += (diagnostic("axis_swapped", "input axis order yx stated as xy", lineage),)
+        if outcome.crs_order_differs:
+            reason = "the declared input axis order is not the source CRS's stated axis order"
+            notes += (diagnostic("axis_order_not_crs_order", reason, lineage, severity="warning"),)
         payload = freeze({"kind": "geometry", "geometry": plain(outcome.geometry)})
-        return Present(payload, lineage=lineage, diagnostics=notes if outcome.swapped else ())
+        return Present(payload, lineage=lineage, diagnostics=notes)
     text = text_of(child)
-    if text is None:
-        return Failure(INVALID, "input_not_text", lineage=lineage)
-    if not valid_unicode(text):
-        return Failure(INVALID, "invalid_encoding", lineage=lineage)
+    if text is None or not valid_unicode(text):
+        reason = "input_not_text" if text is None else "invalid_encoding"
+        if op in ("parse_decimal", "parse_date"):  # the node's declared invalid behaviour
+            return _failed(Parsed(None, reason), str(node["invalid_behavior"]), lineage)
+        return Failure(INVALID, reason, lineage=lineage)
     config = binding.config or {}
     if op == "parse_decimal":
         parsed = parse_decimal(text, config)
@@ -570,7 +858,9 @@ def _transform(op: str, node: Doc, binding: _Bound, child: Result) -> Result:
         literal = {"kind": "temporal", "value": plain(dated.extent)}
         return Present(freeze({"kind": "literal", "literal": literal}), lineage=lineage)
     if op == "lookup_codebook":
-        cell_ref = lineage.selectors[0] if lineage.selectors else "program_literal"
+        # only a genuine native cell's code is ever kept as a native code: its own selector comes
+        # first in its lineage (control lineage is merged after it, never instead of it)
+        cell_ref = lineage.selectors[0] if native_cell(child) is not None else None
         found = lookup_code(
             text, config, node["codebook_ref"], str(node["unknown_behavior"]), cell_ref
         )

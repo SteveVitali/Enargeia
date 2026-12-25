@@ -6,7 +6,19 @@ connected until its owner lands, so every run is ``unavailable``), checked by th
 validator, and must be the very artifact the run names (``same`` identity: kind, ID, version,
 digest, schema version). The program is the executable: there is no generated code, and the run
 binds exactly its operator registry version. Every mapping edge's source expression is bound
-before any value is produced; a deterministic program holding a model node is refused.
+before any value is produced; a deterministic program holding a model node is refused, whether the
+node is in an edge or in any condition rule an edge or ``case`` cites (the bound closure).
+
+One run is one ``Interpreter``: its ``StepBudget`` spans the binding and every evaluation of every
+observation (``max_nodes`` steps in all, ``max_input_records`` observations).
+
+An edge emits only as its relation allows (the mapping proposal owner's reading, C202 §3, §24):
+an unmapped relation (``no_supported_mapping``, ``not_representable``) never evaluates its
+expression and abstains ``edge_relation_not_emitting``; a broad or approximate edge never emits its
+narrower target, so its value is kept only when it is the source's own native value (a native cell
+or preserved native state, source-qualified: ``emits_target`` false), and a derived value abstains
+``broad_edge_value_not_native``; an equivalent or narrower edge's value may state its target
+(``emits_target`` true). Every ``ProgramValue`` carries its edge's relation and target.
 
 An edge applies under its condition rules (each a current condition rule, all three-valued):
 when every one holds the edge's value carries their operands as control lineage; when one is false
@@ -34,16 +46,29 @@ from .evaluation import BoundExpression, Interpreter, validate_c202
 from .frame import ExecutionFrame
 from .logic import kleene_and
 from .records import CompiledPrograms, PinnedInputs, RuleSource, RuntimeRefusal, StepBudget
-from .values import Failure, Lineage, Result, stamped, with_lineage
-from .vocabulary import ABSTAINED, ERROR, FALSE, MODEL_OPERATORS, TRUE
+from .values import Failure, Lineage, Result, native_cell, stamped, with_lineage
+from .vocabulary import (
+    ABSTAINED,
+    BROAD_RELATIONS,
+    EMITTING_RELATIONS,
+    ERROR,
+    FALSE,
+    MODEL_OPERATORS,
+    TRUE,
+    UNMAPPED_RELATIONS,
+)
 
 
 @dataclass(frozen=True, slots=True)
 class ProgramValue:
-    """One edge's value for one observation, with its effect identity."""
+    """One edge's value for one observation, with its effect identity, its edge's relation and
+    target predicate, and whether the value may state that target (module docstring)."""
 
     effect: tuple[str, str, str, int]
     result: Result
+    relation: str = ""
+    target_predicate_ref: Mapping[str, Any] | None = field(default=None, repr=False)
+    emits_target: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,6 +88,8 @@ def ordered_ids(ids: Sequence[str]) -> list[str]:
 
 
 def _has_model_node(value: Any) -> bool:
+    """Whether a program body names a model node (checked before binding; the bound closure,
+    cited rules included, is checked again after)."""
     if isinstance(value, Mapping):
         return value.get("op") in MODEL_OPERATORS or any(_has_model_node(v) for v in value.values())
     if isinstance(value, (list, tuple)):
@@ -90,9 +117,9 @@ def run_program(
     if program["deterministic"] is True and _has_model_node(program["mapping_edges"]):
         raise RuntimeRefusal("invalid", "deterministic_program_has_model_node", "/mapping_edges")
     interpreter = Interpreter(rules, program["operator_registry_ref"], pinned, budget)
-    bound: list[tuple[str, BoundExpression, list[BoundExpression]]] = [
+    bound: list[tuple[Mapping[str, Any], BoundExpression, list[BoundExpression]]] = [
         (
-            str(edge["edge_id"]),
+            edge,
             interpreter.bind(edge["source_expression"], f"/mapping_edges/{i}/source_expression"),
             [
                 interpreter.bind_condition(ref, f"/mapping_edges/{i}/condition_rule_refs/{j}")
@@ -101,6 +128,10 @@ def run_program(
         )
         for i, edge in enumerate(program["mapping_edges"])
     ]
+    if program["deterministic"] is True and any(
+        b.operators & set(MODEL_OPERATORS) for _, e, c in bound for b in (e, *c)
+    ):
+        raise RuntimeRefusal("invalid", "deterministic_program_has_model_node", "/mapping_edges")
     if len(observations) > budget.max_input_records:
         raise RuntimeRefusal("exhausted", "input_record_budget_exhausted")
     values: list[ProgramValue] = []
@@ -113,7 +144,8 @@ def run_program(
             )
         if budget.cancelled():
             raise RuntimeRefusal("cancelled", "run_cancelled")
-        for edge_id, expression, conditions in bound:
+        for edge, expression, conditions in bound:
+            edge_id, relation = str(edge["edge_id"]), str(edge["relation"])
             effect = (run_effect, observation, edge_id, 0)
             held = [interpreter.holds(c, frame) for c in conditions]
             applies = kleene_and(h[0] for h in held)
@@ -123,13 +155,33 @@ def run_program(
                 continue
             if applies != TRUE:
                 reason = "edge_condition_error" if applies == ERROR else "edge_condition_unknown"
-                result = stamped(
-                    Failure(ABSTAINED, reason, lineage=control), interpreter.registry_ref
+                result: Result = Failure(ABSTAINED, reason, lineage=control)
+            elif relation in UNMAPPED_RELATIONS:
+                result = Failure(ABSTAINED, "edge_relation_not_emitting", lineage=control)
+            else:
+                result = with_lineage(interpreter.evaluate(expression, frame).result, control)
+                if relation in BROAD_RELATIONS and _derived(result):
+                    result = Failure(
+                        ABSTAINED, "broad_edge_value_not_native", lineage=result.lineage
+                    )
+            if result.operator_ref is None:
+                result = stamped(result, interpreter.registry_ref)
+            target = edge["target_predicate_ref"]
+            values.append(
+                ProgramValue(
+                    effect,
+                    result,
+                    relation,
+                    None if target is None else freeze(plain(target)),
+                    relation in EMITTING_RELATIONS and result.state == "present",
                 )
-                values.append(ProgramValue(effect, result))
-                continue
-            evaluated = interpreter.evaluate(expression, frame)
-            values.append(ProgramValue(effect, with_lineage(evaluated.result, control)))
+            )
     return ProgramRun(
         freeze(plain(program_ref)), interpreter.registry_ref, tuple(values), tuple(skipped)
     )
+
+
+def _derived(result: Result) -> bool:
+    """Whether ``result`` is a present value that is not the source's own native value (a present
+    native cell; a preserved nonpresent state or a failure states no target either way)."""
+    return result.state == "present" and native_cell(result) is None

@@ -8,11 +8,16 @@ both ``DD/MM/YYYY`` and ``MM/DD/YYYY`` abstains; ``13/04/2026`` has one). The da
 the Gregorian calendar.
 
 Precision is kept: a year, month or day stays a date of that precision (never an invented UTC
-midnight); a wall time without an offset stays local and, without a documented zone, carries no
-zone and is incomparable to an instant. An instant needs an explicit offset or a documented zone
-resolved through the pinned rules of its exact tz database version: a folded wall time (a DST
-repeat) abstains unless the literal states its offset, and a wall time in a gap does not exist
-(invalid). A documented zone whose rules are not pinned cannot be bound (``unavailable``).
+midnight), and a grammar that declares a year, month or day precision emits a date of exactly that
+precision from the written calendar fields even when its format is finer (the declared precision
+and the value agree); a wall time without an offset stays local and, without a documented zone,
+carries no zone and is incomparable to an instant. An instant needs an explicit offset or a
+documented zone resolved through the pinned rules of its exact tz database version. Under a
+documented zone a folded wall time (a DST repeat) abstains at every time precision, local included,
+unless the literal states its offset (so no ambiguous local value is ever produced, and none is
+compared), and a wall time in a gap does not exist (invalid). A value whose UTC instant falls
+outside the Gregorian years 1-9999 is invalid (``date_out_of_range``), never an interpreter error.
+A documented zone whose rules are not pinned cannot be bound (``unavailable``).
 """
 
 from __future__ import annotations
@@ -164,7 +169,11 @@ def _wall(reading: Reading) -> datetime:
 
 
 def _clock_text(moment: datetime, millis: int | None) -> tuple[str, str]:
-    text = moment.strftime("%Y-%m-%dT%H:%M:%S")
+    # formatted field by field: the platform ``strftime`` does not pad years below 1000 everywhere
+    text = (
+        f"{moment.year:04d}-{moment.month:02d}-{moment.day:02d}"
+        f"T{moment.hour:02d}:{moment.minute:02d}:{moment.second:02d}"
+    )
     if millis is None:
         return text, "second"
     return f"{text}.{moment.microsecond // 1000:03d}", "fractional_second"
@@ -177,6 +186,15 @@ def _offset_label(minutes: int) -> str:
     return f"UTC{sign}{abs(minutes) // 60:02d}:{abs(minutes) % 60:02d}"
 
 
+def _date_text(reading: Reading, precision: str) -> str:
+    text = f"{reading.year:04d}"
+    if precision != "year" and reading.month is not None:
+        text += f"-{reading.month:02d}"
+    if precision == "day" and reading.day is not None:
+        text += f"-{reading.day:02d}"
+    return text
+
+
 def parse_date(literal: str, parameters: Mapping[str, Any], zone: ZoneRules | None) -> DateOutcome:
     """``literal`` parsed under ``parameters`` with the bound zone rules (module docstring)."""
     readings = {r for f in parameters["formats"] if (r := _reading(f, literal)) is not None}
@@ -185,30 +203,44 @@ def parse_date(literal: str, parameters: Mapping[str, Any], zone: ZoneRules | No
     if len(readings) > 1:
         return DateOutcome(None, "abstained", "ambiguous_date_format")
     (reading,) = readings
+    declared = parameters["precision"]
     if reading.precision in ("year", "month", "day"):
-        text = f"{reading.year:04d}"
-        text += "" if reading.month is None else f"-{reading.month:02d}"
-        text += "" if reading.day is None else f"-{reading.day:02d}"
-        return DateOutcome(_point("date", text, reading.precision, None))
+        precision = declared if declared in ("year", "month") else reading.precision
+        return DateOutcome(_point("date", _date_text(reading, precision), precision, None))
     wall = _wall(reading)
-    offsets = () if zone is None else zone.offsets(wall)
+    try:
+        offsets = () if zone is None else zone.offsets(wall)
+    except OverflowError:
+        return DateOutcome(None, "invalid", "date_out_of_range")
     basis = None if zone is None else zone.zone_id
     if zone is not None and not offsets:
         return DateOutcome(None, "invalid", "nonexistent_local_time")
+    if (
+        reading.offset is not None
+        and zone is not None
+        and (timedelta(minutes=reading.offset) not in offsets)
+    ):
+        return DateOutcome(None, "invalid", "offset_not_in_zone")
+    if declared in ("year", "month", "day"):
+        # the declared precision is a date: the written calendar date, at exactly that precision
+        return DateOutcome(_point("date", _date_text(reading, declared), declared, None))
     if reading.offset is not None:
-        offset = timedelta(minutes=reading.offset)
-        if zone is not None and offset not in offsets:
-            return DateOutcome(None, "invalid", "offset_not_in_zone")
-        text, precision = _clock_text(wall - offset, reading.millis)
+        try:
+            text, precision = _clock_text(wall - timedelta(minutes=reading.offset), reading.millis)
+        except OverflowError:
+            return DateOutcome(None, "invalid", "date_out_of_range")
         return DateOutcome(
             _point("instant", text + "Z", precision, basis or _offset_label(reading.offset))
         )
-    if parameters["precision"] != "instant":
+    if len(offsets) > 1:  # a fold: which of its offsets the source meant is not stated
+        return DateOutcome(None, "abstained", "dst_fold_requires_offset")
+    if declared != "instant":
         text, precision = _clock_text(wall, reading.millis)
         return DateOutcome(_point("local", text, precision, basis))
     if zone is None:
         return DateOutcome(None, "abstained", "instant_requires_offset_or_zone")
-    if len(offsets) > 1:
-        return DateOutcome(None, "abstained", "dst_fold_requires_offset")
-    text, precision = _clock_text(wall - offsets[0], reading.millis)
+    try:
+        text, precision = _clock_text(wall - offsets[0], reading.millis)
+    except OverflowError:
+        return DateOutcome(None, "invalid", "date_out_of_range")
     return DateOutcome(_point("instant", text + "Z", precision, basis))

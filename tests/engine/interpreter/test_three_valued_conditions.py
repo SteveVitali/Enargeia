@@ -119,6 +119,11 @@ SELECTOR = {
 }
 
 
+def _admitted(cells: dict[str, Any]) -> Any:
+    """A frame admitted under the selector operands' input schema (ADR-196 §9)."""
+    return frame(cells, schema_ref=SELECTOR["input_schema_ref"])
+
+
 def _parameters(expression: dict[str, Any], depth: int = 4) -> dict[str, Any]:
     return {
         "expression": expression,
@@ -139,13 +144,17 @@ def _text(value: str) -> dict[str, Any]:
 def test_condition_parameters_are_three_valued() -> None:
     eq = {"op": "eq", "left": SELECTOR, "right": _text("A")}
     decoded = decode_condition_parameters(_parameters(eq))
-    assert evaluate_condition_parameters(decoded, frame({"/s": cell("present", "A")})).value == T
-    assert evaluate_condition_parameters(decoded, frame({"/s": cell("present", "B")})).value == F
-    unknown = evaluate_condition_parameters(decoded, frame({"/s": cell("source_omitted")}))
+    assert (
+        evaluate_condition_parameters(decoded, _admitted({"/s": cell("present", "A")})).value == T
+    )
+    assert (
+        evaluate_condition_parameters(decoded, _admitted({"/s": cell("present", "B")})).value == F
+    )
+    unknown = evaluate_condition_parameters(decoded, _admitted({"/s": cell("source_omitted")}))
     assert unknown.value == U and unknown.abstains
     either = {"op": "or", "operands": [eq, {"op": "not", "input": eq}]}
     outcome = evaluate_condition_parameters(
-        decode_condition_parameters(_parameters(either)), frame({"/s": cell("xml_nil")})
+        decode_condition_parameters(_parameters(either)), _admitted({"/s": cell("xml_nil")})
     )
     assert outcome.value == U  # excluded middle does not hold for unknown
 
@@ -153,11 +162,15 @@ def test_condition_parameters_are_three_valued() -> None:
 def test_is_native_state_tests_genuine_native_states_only() -> None:
     nil = {"op": "is_native_state", "input": SELECTOR, "native_state": "xml_nil"}
     decoded = decode_condition_parameters(_parameters(nil))
-    assert evaluate_condition_parameters(decoded, frame({"/s": cell("xml_nil")})).value == T
-    assert evaluate_condition_parameters(decoded, frame({"/s": cell("explicit_null")})).value == F
+    assert evaluate_condition_parameters(decoded, _admitted({"/s": cell("xml_nil")})).value == T
+    assert (
+        evaluate_condition_parameters(decoded, _admitted({"/s": cell("explicit_null")})).value == F
+    )
     present = {"op": "is_native_state", "input": SELECTOR, "native_state": "present"}
     decoded = decode_condition_parameters(_parameters(present))
-    assert evaluate_condition_parameters(decoded, frame({"/s": cell("present", "x")})).value == T
+    assert (
+        evaluate_condition_parameters(decoded, _admitted({"/s": cell("present", "x")})).value == T
+    )
     literal_null = {
         "op": "is_native_state",
         "input": {
@@ -167,7 +180,7 @@ def test_is_native_state_tests_genuine_native_states_only() -> None:
         "native_state": "present",
     }
     decoded = decode_condition_parameters(_parameters(literal_null))
-    assert evaluate_condition_parameters(decoded, frame({})).value == F  # a literal is no cell
+    assert evaluate_condition_parameters(decoded, _admitted({})).value == F  # a literal is no cell
 
 
 def test_condition_parameters_refuse_depth_and_open_members() -> None:
