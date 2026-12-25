@@ -1938,3 +1938,28 @@ with another kind is 422 `target_wrong_kind`. Test worlds: `FixtureReferences.ad
 `contract_statements`, `namespace_claim` (`tests/support/semantic_proposals.py`). New tests:
 `tests/engine/semantic_proposals/test_emission_identity_and_coherence.py`, `test_current_use.py`,
 `test_profile_references.py`, `tests/engine/workbench/semantic_proposals/test_read_currentness.py`.
+
+## 2026-12-25T07:43:51Z — DATA02C engine.canonical_content: the content subtype (ADR-191)
+
+`engine.canonical_content` (layer `canonical_content -> canonical_commits, execution, schemas, codec`;
+library, Django-free, no route, panel or grant) is the sole `ContentManifest` subtype validator: decode
+content and allocation documents only through its `documents` (`decode_manifest`, `decode_partition`,
+`decode_dependencies`, `decode_allocation`, `decode_allocation_partition`; `PartitionContent` and D201
+`EffectAllocationManifest`/`AllocationPartition` are compositions over registered definitions, so the
+registry stays at 180), assemble with `assemble(manifest, resolve, ContentLimits())` (every partition
+verified in order, bounds before work, an overflow `content_deferred_oversize`), and register semantic
+owners with `ContentHandlers().with_handler(h)` (one `ContentHandler` per D202 category returning a
+`Judgement` of exactly its keys and owning-scope owners). A category with items and no handler refuses
+(`semantic_handler_missing`); none is registered in the shipped runtime (D-DATA02C-2). Install with
+`install_validator(SubtypeValidators(), ContentValidator(ref, handlers))`. Stage content only with
+`stage_content(conn, scope, body, job_id=, fence=, context=, producer_ref=, retention_ref=,
+recorded_at=)`; inspection is `inspect_content(conn, ref, tenant_id=)` / `inspect_staged(conn, ref,
+scopes=)` (internal; DATA02E owns the operational surface, D-DATA02C-3). Kernel changes: an installed
+validator may define `apply(conn, change, acceptance)`, called in TX-A's savepoint after its writes and
+before `then`; a phase that ends the caller's transaction makes the outcome `CommitOutcomeUnknown`
+(reconcile by resubmitting), one that rolls back to the savepoint and returns is `subtype_phase_escaped`;
+`store_artifact(..., schema=)` and `ARTIFACT_KIND_PRODUCERS` reserve each derived kind to its producer
+(`artifact_kind_owned`). Tests: `tests/engine/canonical_content/` (fixture `content_world`),
+`tests/engine/canonical_commits/test_subtype_phase_integrity_pg.py`; support
+`tests/support/canonical_content.py` (`d202_example`, `oracle` (the extended-registry test oracle),
+`RuleOwners`, `content_validator`, `two_partitions`, `with_manifest`).
