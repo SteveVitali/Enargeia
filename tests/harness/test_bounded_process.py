@@ -201,10 +201,12 @@ def test_spawns_and_waits():
     if os.environ.get("BOUNDED_BREAK_SWEEP") == "1":
         guard = sys.modules["tests.support.bounded_child"]
 
-        def broken():
+        def broken(*args):
             raise MemoryError("the descendant pass broke")
 
-        guard._sweep_descendants = broken  # the stop's descendant pass raises
+        # every listing the stop's descendant pass makes raises, whichever name it lists by
+        guard.stop_descendants = broken
+        guard.process_table = broken
     grandchild = subprocess.Popen(
         [sys.executable, "-c", "import time; time.sleep(300)"],
         start_new_session=os.environ["BOUNDED_GRANDCHILD_NEW_SESSION"] == "1",
