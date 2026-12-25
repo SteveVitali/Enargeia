@@ -187,3 +187,45 @@ switch of `selector_key` to the codec's `unescape` (codec sole-owner guard) is b
 | build-memory validator (CI pin), tree | see the hand-back (F-040) |
 | build-memory validator, `--range 4a736c1a..HEAD` | see the hand-back (run on the close commit) |
 | from /Users/stevenvitali/Enargeia, UV_PROJECT_ENVIRONMENT unset: `uv run --frozen python -c "import engine;print(engine.__file__)"` | see the hand-back |
+
+## Repair round 2 (ADR-190)
+
+Branch: sem01c-fix2 (worktree /Users/stevenvitali/Enargeia-wt/sem01c), round diff base 104d1123 (the PR #80 head).
+Harness: claude-code/claude-opus-5-5/subagent (one fresh worker).
+Inputs: the focused re-review at 104d1123 (CHANGES REQUIRED: MAJOR-1, MINOR-1..5, survivors R2, R3, R17, R19, R22)
+and its probes, the round-2 and round-1 briefs, the common brief, ADR-189, SEM01B's profile model (ADR-178..180,
+`engine.semantic_knowledge.profiles`). Rule slips: the full DEFERRALS file, SETUP.md and worker-context.md were read
+selectively (a bounded repair).
+
+### Repair table
+
+| finding | fix | test (fails before the fix) | mutant |
+|---|---|---|---|
+| MAJOR-1 (S1) | a profile version is current while its meaning is (body without identity, review snapshot, listed proposals); lineage's latest decision reviews it (`reject`: `profile_withdrawn`); `ProposalProfileReferences` cites only a servable reviewable/approved head, 503 unknown | test_profile_lineage.py (8) | S1a-head-only, S1b-reject, S1c-review-exact, S1d-listing, S1e-servable, S1f-unknown killed |
+| MINOR-1 (S2) | `target_head` judges use (403/503); mapping propose, revise, join diagnostics and extension revise, decide call `current_use` | test_read_currentness.py (2 precondition tests), test_current_use.py (2 command tests) | S2a-target-head, S2b-propose, S2c-revise, S2d-diagnostics, S2e-ext-revise, S2f-ext-decide killed |
+| MINOR-2 (S3) | `relation_contradicted` only where edge scopes overlap (`scopes_disjoint`, structural, fail-closed) | test_edge_scope_coherence.py (5) | S3a-scope, S3b-empty killed |
+| MINOR-3 (S4) | mapping and join `current_use` run the record's full `check` (shared with review) | test_current_use.py (emission rule, ontology refs) | S4a-mapping-read, S4b-join-read killed |
+| MINOR-4 (S5) | sides: grain profile, else the proposal's order; key selector exactly `/fields/<component>` | test_joinability_and_contracts.py (sides, 5 selector cases) | S5a-sides, S5b-selector killed |
+| MINOR-5 (S6) | tests for R2 (code already failed closed), R3, R17, R19 (already judged), R22 | test_current_use.py (R2, R22), test_emission_identity_and_coherence.py (R3), test_profile_lineage.py (R17), test_read_currentness.py (R19) | R2, R3, R17, R19, R22 killed |
+
+No expected value changed. Two existing tests built a "superseded" profile by a same-content revision; they now
+revise its meaning (`change_profile_meaning`) with their assertions kept (ADR-190 §8, flagged). Test support adds
+`revise_profile`, `change_profile_meaning`, `snapshot_profile`, `decide_profile`; `_review_profile` takes `decision`.
+
+Fail-before: a `git archive 104d1123` copy with the round's tests and support overlaid
+(/private/tmp/claude-501/s/634250339942/scratchpad/sem01c-fix2/base, engine.__file__ inside it; one shim: the base
+has no `scopes_disjoint`): 18 failed, 235 passed (failbefore.txt beside it). The pins for guards that already held
+(R2, R3, R19, R22) and the control cases pass on the base by design; their removal mutants are killed.
+Mutants: 23 of 23 killed, each on its own copy of the working tree with engine.__file__ checked inside it, after an
+unmutated control copy passed 253 (runner sem01c-fix2/mutants.py, results mutants.json/mutants.log).
+
+### Repair round 2 commands and results
+
+| command | result |
+|---|---|
+| `make lint` | exit 0 (ruff, format, strict mypy, wire check, tsc/ESLint/Prettier, review checker inventory/map/live PASS) |
+| `uv run mypy --platform linux` | 0 issues, 433 files |
+| `pytest tests/engine/semantic_proposals tests/engine/workbench/semantic_proposals tests/engine/semantic_knowledge tests/engine/workbench/semantic_knowledge tests/engine/semantic_rules tests/engine/ontology tests/architecture` | 1321 passed, 0 skipped |
+| full `make test` | not run (the brief) |
+| frontend | unchanged (no file under `frontend/`) |
+| build-memory validator (CI pin), tree and `--range 4a736c1a..HEAD` | see the hand-back |
