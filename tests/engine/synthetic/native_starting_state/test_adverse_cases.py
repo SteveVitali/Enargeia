@@ -118,6 +118,11 @@ UNAVAILABLE_BODY = [
         "reference:evidence_objects",
         id="pinned-bodiless-reference-changed",
     ),
+    pytest.param(
+        put("/parent_packet/native_continuity/evidence_refs/0/id", "capture-P-1"),
+        "reference:evidence_objects",
+        id="pinned-bodiless-reference-resolved",
+    ),
 ]
 
 RECORDED_HEAD_POLICY = [

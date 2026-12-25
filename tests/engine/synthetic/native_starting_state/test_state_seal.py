@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import dataclasses
 from types import MappingProxyType
 from typing import Any
@@ -79,3 +80,36 @@ def test_a_missing_checkout_file_is_refused(tmp_path: Any) -> None:
     with pytest.raises(StartingStateSourceError) as refused:
         build_native_starting_state(root=tmp_path)
     assert refused.value.code == "source-path"
+
+
+def _views_with(change: Any) -> Any:
+    """The pinned journey's two views with ``change`` applied to a copy of the stdlib view (the
+    build's private selection seam ``factory._select`` is called on them directly)."""
+    from engine.synthetic.native_starting_state import source
+
+    views = source.load_journey_views(_bytes())
+    plain = copy.deepcopy(views.plain)
+    plain = change(plain) or plain
+    return source.JourneyViews(views.exact, plain)
+
+
+def test_views_that_disagree_are_an_inventory_problem() -> None:
+    """A member whose stdlib view differs from its exact view (a float) is reported."""
+    from engine.synthetic.native_starting_state import factory
+
+    def floated(plain: Any) -> None:
+        plain["accepted_batch"]["policy_epoch"] = 3.0
+
+    _, problems = factory._select(_views_with(floated))
+    assert {(p.check, p.pointer) for p in problems} == {("inventory", "/accepted_batch")}
+
+
+def test_owned_members_out_of_journey_order_are_an_inventory_problem() -> None:
+    """Owned members in another order than the journey's are reported."""
+    from engine.synthetic.native_starting_state import factory
+
+    def reordered(plain: Any) -> Any:
+        return {"codec": plain["codec"], **{k: v for k, v in plain.items() if k != "codec"}}
+
+    _, problems = factory._select(_views_with(reordered))
+    assert [(p.check, p.detail) for p in problems] == [("inventory", "owned members out of order")]
