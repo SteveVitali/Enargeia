@@ -388,6 +388,19 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > admission desk's recorded use review and `engine.use_policy.evaluate_use`), so the layer is now
 > `semantic_knowledge -> semantic_intake, review_decisions, ontology, admission, use_policy,
 > schemas, codec`. `engine.review_decisions` honours a target's `single_decision` under its lock.
+>
+> **Update (SEM03A, ADR-182; 2026-12-24):** a new library package `engine/task_configuration/`
+> (`-> semantic_knowledge, admission, use_policy, execution, schemas, codec`), the C202 owner of
+> task policies, model programs, prompts and model observations: `vocabulary` (kinds, enumerations,
+> `KERNEL_OF`: each `BudgetProfile` member's kernel dimension), `records` (the refusal type and the
+> `BudgetProfiles`, `ProcessorAuthority`, `CitedReferences` and `RetrievalPackages` seams),
+> `documents` (closed decoding, server identity), `budget` (`kernel_ceiling`: a budget in
+> `engine.execution`'s dimensions), `processor` (`DeskProcessorAuthority` over the admission desk
+> and `engine.use_policy.evaluate_use`) and `registry` (`TaskConfigurations`), in process. The
+> workbench owner is `engine/workbench/task_configuration/` (`owner`, `projection`;
+> `workbench -> task_configuration`), view `views/task_configuration.py`; no panel is mounted (the
+> shell bundle has no room, F-054). Tests `tests/engine/task_configuration/`,
+> `tests/engine/workbench/task_configuration/`; support `tests/support/task_configuration.py`.
 > **Update (SEM01A repair round 1, ADR-176; 2026-12-24):** current use is judged again at every act
 > (redelivery and repeated delivery included) and read, over an admission bound to the packet's own
 > sources (`SemanticIntake.admission`; the `References` seam adds `stream_sources`) and, for a native
@@ -509,6 +522,10 @@ engine/
                        (refusal, seams), documents (closed decoding, identity), profiles
                        (SourceProfiles, ProfileReviewTarget), packages (KnowledgePackages),
                        retrieval (the bounded trace), evidence (IntakeEvidence)
+  task_configuration/  task policies, model programs, prompts and model observations (library):
+                       vocabulary, records (refusal, seams), documents (closed decoding, identity),
+                       budget (kernel_ceiling), processor (DeskProcessorAuthority), registry
+                       (TaskConfigurations)
   ontology/            the operational ontology and type registry (library): vocabulary (H1-H8,
                        D1-D8 application map, lifecycle), signatures (E201 OntologyVersion,
                        identity), compatibility, registry, conformance (C202 proposals), profiles
@@ -560,6 +577,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.native_acceptance` | the completeness validator and acceptor of C201 §3: preservation profiles bound to exact stream versions, native-only `NativeObservationV2` intakes of finished acquisition runs under a current `extract` evaluation (duplicates kept, conflicts never last-row-wins, re-extraction keeping the capture clock), independent coverage verdicts, acceptance proposals checked against a separate `store` evaluation, one fenced acceptance transaction per proposal (a kernel child job of the run's budget root) writing the `NativeAcceptedBatchV2`, members, adapters and `NativeBatchReady` outbox row and advancing the comparable head only for a complete comparable frame, and the handle-seed handoff (in-process registry; ADR-170) | `NativeIntake`, `accept_batch`, `KernelAcceptances`, `NativeAcceptanceHandler`, `read_native_batch`, `handle_seeds`, `AcceptanceRefusal` (all from `engine.native_acceptance`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.semantic_intake` | the C202 consumer of closed C201 `SemanticPacket`s (metadata-only `source_understanding` and `native_batch_ready`, the batch resolved by exact identity through native acceptance's stored inspection), `ConsumerReceipt`s that never claim activation, task-scoped C202 `SemanticEvidenceView`s with their selection receipts, `EvidenceNeed` proposals that never fetch, and view validation; current use judged again by the one evaluator at every act and read (in-process; ADR-175) | `SemanticIntake`, `EvidenceViews`, `decode_packet`, `IntakeRefusal` (all from `engine.semantic_intake`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.semantic_knowledge` | the C202 owner of source meaning profiles (immutable `SemanticMappingProfile` versions keeping unresolved, hypothesis and contradicted claims, every support and contrary item cited from the exact current evidence view, the declared `propose` transition, the profile kind's review target in the one review-decision book: `reviewed` only over complete validated current evidence) and domain knowledge packages (immutable `DomainKnowledgePackage` versions over exact served ontology versions and exact authored artifacts, explicit definition conflicts and scoped overlays, retirement that stops new use, bounded retrieval traces keeping contrary hits, searched, unsearched and truncated entries and `no_candidate`; precedence by declared ontology scope, never rank) (in-process; ADR-178) | `SourceProfiles`, `ProfileReviewTarget`, `KnowledgePackages`, `IntakeEvidence`, `RetrievalTrace`, `KnowledgeRefusal` (all from `engine.semantic_knowledge`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
+| `engine.task_configuration` | the C202 owner of task configuration: immutable `TaskPolicyVersion` versions (finite and typed: an exact current `BudgetProfile` read in the kernel's dimensions, method and model budget agreeing, tools with tool calls, model programs exact, not awaiting revalidation, with the policy's input and result schemas and a current processor permission), `ModelProgramVersion` versions (a digest over our own configuration that never claims fixed hidden weights; an unknown provider revision stays null; every revision a challenger, a provider substitution visible), E201 `PromptVersion` versions (`expected_previous` compare-and-set) and `ModelCallReceipt` observations judged by the server against the declared identity (a changed observable requires revalidation) (in-process; no model is called; ADR-182) | `TaskConfigurations`, `kernel_ceiling`, `DeskProcessorAuthority`, `ConfigurationRefusal` (all from `engine.task_configuration`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.canonical_commits` | the sole TX-A writer: canonical commit groups and members, change sets, `canonical_change` effects and outcomes, accepted manifests, canonical heads and cumulative dependency frontiers; knowledge-vector validation; the one subtype-validator dispatch port (no installed subtype: never executed; ADR-162) | `decode_proposal`, `accept_change`, `commit_change`, `validate_vector`, `SubtypeValidators`, `CommitRefusal` (all from `engine.canonical_commits`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.execution` | the one durable-execution kernel: job states and transitions, root budget ledgers, dependencies, lease scopes and fences, cancellation scopes, effect identity, retry decisions, the atomic transactions over the installed J1/G2 job rows, read-only snapshots and budget adoption (mounted by `engine.scheduling` and `engine.workbench.jobs`; nothing granted) | `register_job`, `claim`, `renew`, `finish`, `cancel`, `reclaim`, `reconcile`, `promote`, `require_effect_authority`, `root_budget_state`, `RootLedger`, `LeaseScope`, `CurrentContext` (all from `engine.execution`) | wheel-owned by construction (reads no checkout file; library only, no entry point; not yet measured by a wheel build) |
 
@@ -582,7 +600,8 @@ codec      control     checkout          (depend on no engine package)
    workbench -> security, schemas, control, codec, checkout, current_control, ontology, execution,
                 provenance, source_catalog, review_decisions, admission, discovery,
                 native_contracts, acquisition, extraction, canonical_commits,
-                native_handles, native_acceptance, semantic_intake, semantic_knowledge
+                native_handles, native_acceptance, semantic_intake, semantic_knowledge,
+                task_configuration
    execution -> control, codec
    scheduling -> execution, control
    ontology -> codec
@@ -604,6 +623,7 @@ codec      control     checkout          (depend on no engine package)
    semantic_intake -> admission, use_policy, schemas, codec
    semantic_knowledge -> semantic_intake, review_decisions, ontology, admission, use_policy,
                          schemas, codec
+   task_configuration -> semantic_knowledge, admission, use_policy, execution, schemas, codec
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
@@ -663,7 +683,13 @@ codec      control     checkout          (depend on no engine package)
   `workbench -> semantic_knowledge` (ADR-178: evidence views read by exact ref through the intake
   owner, which judges current use again; the profile kind's review target registered in the one
   review-decision book; exact ontology versions from the one ontology registry; every profile
-  checked by the one schema validator; the SEM-C02/SEM-C03 owner `engine.workbench.semantic_knowledge`).
+  checked by the one schema validator; the SEM-C02/SEM-C03 owner `engine.workbench.semantic_knowledge`);
+  `task_configuration -> semantic_knowledge, admission, use_policy, execution, schemas, codec` and
+  `workbench -> task_configuration` (ADR-182: retrieval packages compared by exact ref through the
+  one knowledge package registry; processor permission a recorded desk use review judged again by
+  the one evaluator; budgets in the kernel's own dimensions, never a second ledger; task policies
+  and budgets checked by the one schema validator; the SEM-C06 configuration owner
+  `engine.workbench.task_configuration`).
 - Forbidden examples: `security → database` (until CODEORG04 `fund03.isolation` imported the installers),
   `use_policy → security` (until CODEORG06 the evaluator imported `fund03.authorization`; it now
   imports `engine.control`), any production

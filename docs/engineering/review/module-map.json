@@ -61,6 +61,7 @@
   "engine.native_acceptance": "native_acceptance",
   "engine.semantic_intake": "semantic_intake",
   "engine.semantic_knowledge": "semantic_knowledge",
+  "engine.task_configuration": "task_configuration",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -111,7 +112,8 @@
    "native_handles",
    "native_acceptance",
    "semantic_intake",
-   "semantic_knowledge"
+   "semantic_knowledge",
+   "task_configuration"
   ],
   "execution": [
    "control",
@@ -223,6 +225,14 @@
    "schemas",
    "codec"
   ],
+  "task_configuration": [
+   "semantic_knowledge",
+   "admission",
+   "use_policy",
+   "execution",
+   "schemas",
+   "codec"
+  ],
   "test_support": [
    "database",
    "security",
@@ -251,7 +261,8 @@
    "native_handles",
    "native_acceptance",
    "semantic_intake",
-   "semantic_knowledge"
+   "semantic_knowledge",
+   "task_configuration"
   ]
  },
  "removed_edges": [
