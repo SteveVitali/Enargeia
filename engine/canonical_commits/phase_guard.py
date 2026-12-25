@@ -12,13 +12,15 @@ scope or tenant, except the records the kernel itself lets a phase write for its
 Those calls are counted here, per table, while a phase runs (``PhaseGuard.inserted``). Around
 the phases the guard reads one snapshot of every table in ``KERNEL_TABLES``: PostgreSQL's
 per-transaction tuple counters (inserts, updates, deletes) and whether this backend holds an
-``AccessExclusiveLock`` on it. The baseline is read once, before the first
-phase; the only later reading that replaces it is taken right after the kernel's own writes
-(``kernel_wrote``), which run between ``validate`` and ``apply`` and only after ``validate``'s
-check passed; entering a phase never reads it again. After every phase that returns, the
-snapshot must equal the baseline, except that a ``changes`` table's inserts may exceed it by
-exactly the kernel-path inserts counted since. Anything else is ``subtype_kernel_write``
-(unavailable):
+``AccessExclusiveLock`` on it. The baseline is read once, at the kernel's first statement after
+dispatch and before any validator code runs on the connection (``start``); the only later reading
+that replaces it is taken right after the kernel's own writes (``kernel_wrote``), which run
+between ``validate`` and ``apply``, and only after the snapshot was checked again right before
+them (``require_unwritten``), so validator code run between phases (an attribute it serves, such
+as ``allocation_bounds`` or ``apply``) is never absorbed; entering a phase never reads it. After
+every phase that returns, the snapshot must equal the baseline, except that a ``changes`` table's
+inserts may exceed it by exactly the kernel-path inserts counted since. Anything else is
+``subtype_kernel_write`` (unavailable):
 
 * an insert, update or delete of an ``all`` table, or an update or delete of a ``changes`` table;
 * an insert into ``artifact_version`` or ``accepted_artifact`` that did not go through the
@@ -140,12 +142,17 @@ class PhaseGuard:
     """One acceptance's phase state on its connection (module docstring)."""
 
     owning_scopes: frozenset[str]
-    started: bool = False  # the baseline is read
+    started: bool = False  # a phase started
     assigned: bool = False  # a post-assignment phase (``apply``, ``then``) started
     in_phase: bool = False
     cuts: Mapping[str, int] | None = None
     baseline: tuple[TableState, ...] = ()
     inserted: dict[str, int] = field(default_factory=dict)
+
+    def start(self, conn: Connection) -> None:
+        """Read the baseline: once, at the kernel's first statement after dispatch, before any
+        validator code runs on the connection (module docstring)."""
+        self._rebase(conn)
 
     def _rebase(self, conn: Connection) -> None:
         self.baseline = kernel_writes(conn)
@@ -158,13 +165,11 @@ class PhaseGuard:
 
     @contextmanager
     def phase(self, conn: Connection) -> Iterator[None]:
-        """Run one subtype phase: the baseline is read only if no phase ran before; a phase
-        that returns must leave the transaction open and usable (else ``subtype_phase_escaped``,
-        which the caller's escape check turns into ``CommitOutcomeUnknown`` if the transaction
-        ended) and is then checked (``_require_unwritten``); one that raises propagates."""
-        if not self.started:
-            self._rebase(conn)
-            self.started = True
+        """Run one subtype phase (the baseline is never read here): a phase that returns must
+        leave the transaction open and usable (else ``subtype_phase_escaped``, which the caller's
+        escape check turns into ``CommitOutcomeUnknown`` if the transaction ended) and is then
+        checked (``_require_unwritten``); one that raises propagates."""
+        self.started = True
         self.assigned = self.assigned or self.cuts is not None
         self.in_phase = True
         try:
@@ -178,11 +183,16 @@ class PhaseGuard:
             )
         _require_unwritten(conn, self)
 
+    def require_unwritten(self, conn: Connection) -> None:
+        """Check the baseline outside a phase: right before the kernel's own writes, so that
+        validator code run between phases (an attribute it serves) is never absorbed."""
+        _require_unwritten(conn, self)
+
     def kernel_wrote(self, conn: Connection, cuts: Mapping[str, int]) -> None:
-        """The kernel's own writes are done and the commits assigned (module docstring)."""
+        """The kernel's own writes are done and the commits assigned: the one later reading of
+        the baseline (module docstring)."""
         self.cuts = MappingProxyType(dict(cuts))
-        if self.started:
-            self._rebase(conn)
+        self._rebase(conn)
 
     def count(self, table: str, rows: int) -> None:
         self.inserted[table] = self.inserted.get(table, 0) + rows

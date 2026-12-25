@@ -507,6 +507,37 @@ def test_an_apply_write_is_refused_before_the_then_phase_runs(commit_world: Comm
     assert ran == []
 
 
+class ServesWriting(ApplyWrites):
+    """A validator whose attribute, read by the kernel outside any phase, writes a kernel row."""
+
+    def __init__(self, conn: Connection, attribute: str) -> None:
+        super().__init__("SELECT 1", at="nowhere")
+        self.conn, self.attribute = conn, attribute
+
+    def __getattribute__(self, name: str) -> Any:
+        if name in {"allocation_bounds", "apply"} and name == object.__getattribute__(
+            self, "attribute"
+        ):
+            object.__getattribute__(self, "conn").execute(FORGERIES["read-only-head"].encode())
+            return None
+        return object.__getattribute__(self, name)
+
+
+@pytest.mark.parametrize("attribute", ["allocation_bounds", "apply"])
+def test_validator_code_run_between_phases_is_never_absorbed(
+    commit_world: CommitWorld, attribute: str
+) -> None:
+    """The baseline is read before any validator code runs and checked again right before the
+    kernel's own writes, so a write made while the kernel reads a validator's attribute (before
+    ``validate``, or between ``validate`` and the writes) is refused like a phase's."""
+    proposal = decoded(single_owner_proposal(commit_world, ["B"]))
+    before = commit_world.written()
+    with pytest.raises(CommitRefusal) as caught:
+        accept_writing(commit_world, ServesWriting(commit_world.conn, attribute), None, proposal)
+    assert (caught.value.code, caught.value.disposition) == ("subtype_kernel_write", "unavailable")
+    assert commit_world.written() == before
+
+
 def test_a_phase_stores_only_in_an_owning_scope(commit_world: CommitWorld) -> None:
     record = seal_artifact({"note": "elsewhere"}, "FixtureSubtypeRecord", "subtype:elsewhere")
 

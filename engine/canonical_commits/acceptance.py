@@ -555,6 +555,7 @@ def accept_change[T](
         try:
             with conn.transaction() as savepoint:
                 xid = _xid(conn)
+                guard.start(conn)  # before any validator code runs (ADR-194 §1)
                 try:
                     accepted = _accept_change(conn, proposal, tenant_id, validator, gates,
                                               retention_ref, guard)  # fmt: skip
@@ -724,8 +725,11 @@ def _accept(
     _check_heads(proposal, validated)
     if owner_digest(FINGERPRINT_PROFILE, proposal.body()).hex != proposal.fingerprint:
         raise CommitRefusal("fingerprint_mismatch", "unavailable", "the proposal changed")
+    producer = validator.identity.validator.to_json()
+    phase = getattr(validator, "apply", None)
+    guard.require_unwritten(conn)  # nothing a validator served since its phase wrote
     try:  # only the kernel's own writes: a validator's or a hook's violation is its own
-        accepted = _write(conn, proposal, tenant_id, validator, retention_ref, root_scope, now,
+        accepted = _write(conn, proposal, tenant_id, producer, retention_ref, root_scope, now,
                           validated, prior, [p for p in parents if p is not None],
                           manifest.scope_id)  # fmt: skip
     except psycopg.errors.UniqueViolation:
@@ -733,7 +737,6 @@ def _accept(
             "identifier_conflict", "conflict", "a derived identity is already in use"
         ) from None
     guard.kernel_wrote(conn, dict(accepted.members))
-    phase = getattr(validator, "apply", None)
     if phase is not None:  # the validator's own post-assignment phase (ADR-191 §3)
         with guard.phase(conn):
             phase(conn, pending, accepted)
@@ -744,7 +747,7 @@ def _write(
     conn: Connection,
     proposal: ChangeProposal,
     tenant_id: str,
-    validator: SubtypeValidator,
+    producer: Mapping[str, Any],
     retention_ref: str,
     root_scope: str,
     now: datetime,
@@ -785,7 +788,6 @@ def _write(
         cut: frontier.member_frontier(cut, prior[cut[0]][1], parents, members) for cut in members
     }
     group_frontier = frontier.merge(*frontiers.values())
-    producer = validator.identity.validator.to_json()
 
     def store(record: Mapping[str, Any]) -> VersionRef:
         return artifacts._store_kernel_record(
