@@ -2017,3 +2017,23 @@ minted once in `engine.canonical_commits.artifacts`, `engine.canonical_content.s
 `engine.native_handles.registration`); a string producer never stores one. New tests:
 `tests/engine/canonical_content/test_reference_union.py`, `test_reference_resolution_pg.py`,
 `tests/engine/canonical_commits/test_producer_seals.py`.
+
+## 2026-12-25T11:26:27Z — RES01A engine.interpreter, the pure typed operator and interpreted-program runtime (ADR-195)
+
+`engine.interpreter` (layer `interpreter -> semantic_rules, schemas, codec`) is the one pure runtime of the
+D202 value algebra and validated C202 IR. `Interpreter(rules, registry_ref, pinned, budget)` binds an
+expression (`bind`: the one schema validator, the rule owner's `value_citations`/`judge_citations`, every
+operator bound by the exact registry version, every transform and condition rule read current through the
+`RuleSource` seam, whose implementation is `RecordedRules(SemanticRules, realm, tenant_id)`) and evaluates it
+over an `ExecutionFrame` (`admitted_record`/`execution_frame`: cells checked as C201 `F2_NativeCell`,
+native numbers exact `int`/`JsonNumber`, the subject binding as C202 `NativeSubjectBinding`). Results are the
+five D202 states (`value_result` renders; `value_result_problems` is the semantic check: a schema pass is not
+a semantic pass). Conditions are Kleene with error; `case` abstains on unknown or error and runs neither
+branch. `decode_condition_parameters`/`evaluate_condition_parameters` own the D202 condition artifact.
+`run_program(programs, rules, pinned, budget, ...)` runs a compiled program through `CompiledPrograms`; the
+shipped `NO_COMPILED_PROGRAMS` is `unavailable` until SEM02B (D-RES01A-1). Every table is passed in
+`PinnedInputs` (TZif bytes via `zone_rules`, `interpreter_unicode_tables()`, CRSs, pipelines): never the host
+zone database, locale or clock. Never add a second registry, compiler, selector parser or validator; nothing
+imports it in production and nothing is mounted (D-RES01A-3). Tests: `tests/engine/interpreter/` (fixture
+`interpreter_world`); support `tests/support/interpreter.py` (`interpreter_world`, `pinned_inputs`,
+`fixture_tzif`, `cell`, `frame`, `read`, `literal`, `compose_key`, `validated`).
