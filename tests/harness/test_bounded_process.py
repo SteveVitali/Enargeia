@@ -9,17 +9,23 @@ ADR-201); a grandchild dies when its child passes and when the child's parent di
 channel alone carries the reason, and a failing or blinded watchdog stops the child (ADR-202 §3);
 the child's exit sweep, the parent's listing and its group stop each alone kill a grandchild that
 left the group and that no poll recorded, a failing descendant pass never spares the group, and on
-Linux a double-forked grandchild is adopted by the child and swept (ADR-205 §1).
+Linux a double-forked grandchild is adopted by the child and swept (ADR-205 §1); an interrupted
+listing or sweep leaves no process stopped, a failed exit-sweep listing fails the test, and the
+tests that need the parent to stop a running child trigger it by memory growth that starts in the
+test body, so a slow start-up never decides them; every process they start carries a marker, so a
+check finds each one, written down or not (ADR-208).
 Each control's child is a throwaway test file in ``tmp_path`` (no repository conftest),
 allocating slowly so a bound sees it grow."""
 
 from __future__ import annotations
 
 import os
+import secrets
 import signal
 import subprocess
 import sys
 import time
+from collections.abc import Iterator
 from dataclasses import replace
 from pathlib import Path
 
@@ -80,19 +86,25 @@ def test_talks():
     sys.stdout.write(("y" * 79 + "\\n") * 50_000)  # 4 MB, printed in full with the failure
     assert False, "the child's loud failure"
 """
-SPAWNING = """
+# the grandchild carries the run's marker; growth begins once it is running, so the parent's
+# poll stops the child a fixed amount of work after the test body starts, however long start-up was
+SPAWNING_GROWING = """
 import os
 import subprocess
 import sys
 import time
 
-def test_spawns():
+def test_spawns_and_grows():
     grandchild = subprocess.Popen(
-        [sys.executable, "-c", "import time; time.sleep(300)"],
+        [sys.executable, "-c", "import time; time.sleep(300)", os.environ["BOUNDED_MARKER"]],
         start_new_session=os.environ["BOUNDED_GRANDCHILD_NEW_SESSION"] == "1",
     )
     with open(os.environ["BOUNDED_PID_FILE"], "w", encoding="utf-8") as written:
         written.write(str(grandchild.pid))
+    held = []
+    for _ in range(200):  # the parent's poll stops it near the bound, long before 1.6 GB
+        held.append(b"\\x01" * (8 * 1024 * 1024))
+        time.sleep(0.05)
     time.sleep(300)
 """
 WAITING = """
@@ -155,22 +167,28 @@ import subprocess
 import sys
 import time
 
-# one short sleep every 20 ms until the parent's deadline (4 s): a bounded number of processes
+# a marked sleep every 20 ms, growing 2 MiB each time, so the parent's poll stops the child while
+# processes are still being started (at most 400: a bounded number, whatever the poll does)
 LOOP = (
     "import os, subprocess, time\\n"
+    "marker = os.environ['BOUNDED_MARKER']\\n"
+    "held = []\\n"
     "with open(os.environ['BOUNDED_PID_FILE'], 'a', encoding='utf-8') as written:\\n"
-    "    for _ in range(2000):\\n"
-    "        spawned = subprocess.Popen(['sleep', '60'], start_new_session=True)\\n"
+    "    for _ in range(400):\\n"
+    "        spawned = subprocess.Popen(['sleep', '60.' + marker], start_new_session=True)\\n"
     "        written.write(f'{spawned.pid}\\\\n')\\n"
     "        written.flush()\\n"
+    "        held.append(b'\\\\x01' * (2 * 1024 * 1024))\\n"
     "        time.sleep(0.02)\\n"
+    "time.sleep(300)\\n"
 )
 
 def test_spawns_steadily():
     if os.environ["BOUNDED_SPAWNER"] == "child":
         exec(LOOP)
         return
-    spawner = subprocess.Popen([sys.executable, "-c", LOOP], start_new_session=True)
+    marker = os.environ["BOUNDED_MARKER"]
+    spawner = subprocess.Popen([sys.executable, "-c", LOOP, marker], start_new_session=True)
     with open(os.environ["BOUNDED_PID_FILE"], "a", encoding="utf-8") as written:
         written.write(f"{spawner.pid}\\n")
     time.sleep(300)
@@ -247,12 +265,60 @@ import os
 def test_quits():
     os._exit(3)  # no report, no outcome: only the exit status says what happened
 """
+BLINDING_ITS_EXIT_SWEEP = """
+import os
+import sys
+
+def test_blinds_its_exit_sweep():
+    harness = sys.modules["tests.support.bounded_process"]
+    if os.environ["BOUNDED_LISTING"] == "silent":
+        harness._ps_listing = lambda: None  # ``ps`` answers nothing at the exit sweep
+    else:
+        def broken():
+            raise RuntimeError("the listing broke")
+
+        harness._ps_listing = broken
+"""
+HOLDING = """
+import os
+import subprocess
+import sys
+import time
+
+held = subprocess.Popen(
+    [sys.executable, "-c", "import time; time.sleep(300)", os.environ["BOUNDED_MARKER"]],
+    start_new_session=True,
+)
+with open(os.environ["BOUNDED_PID_FILE"], "w", encoding="utf-8") as written:
+    written.write(str(held.pid))
+time.sleep(300)
+"""
 # bounded by the other two guards when the one under test is removed (a mutant never grows the
 # host past them): the kernel limit at 16 times the bound on Linux, the child's own at 4 times
 POLL_ONLY = Guards(kernel_factor=16, child_factor=4, parent_poll=True)
 CHILD_ONLY = Guards(kernel_factor=16, child_factor=1, parent_poll=False)
 # the parent records no descendant, so only a sweep that lists (or the group kill) finds one
 UNRECORDED = Guards(record_descendants=False)
+# the parent's poll alone stops a growing child (no memory check in the child, whose own stop
+# would sweep first; the kernel limit at 16 times the bound on Linux)
+POLL_STOPS = Guards(kernel_factor=16, child_factor=None, parent_poll=True)
+# and with recording off, so only the parent's listing sweep finds a descendant
+POLL_STOPS_UNRECORDED = replace(POLL_STOPS, record_descendants=False)
+POLL_STOPPED = "parent poll: resident set"
+
+
+@pytest.fixture
+def marker(monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
+    """A random digit string every process the test starts carries in its arguments
+    (``BOUNDED_MARKER``), so a check finds each one, its pid written down or not; every marked
+    process still there at the end is killed."""
+    token = f"{secrets.randbelow(10**12):012d}"
+    monkeypatch.setenv("BOUNDED_MARKER", token)
+    try:
+        yield token
+    finally:
+        for pid in _marked(token):
+            _cleanup(pid)
 
 
 def _node(tmp_path: Path, name: str, body: str, test: str) -> str:
@@ -297,6 +363,32 @@ def _pid_from(path: Path, seconds: float) -> int:
 def _cleanup(pid: int | None) -> None:
     if pid is not None and _alive(pid):
         os.kill(pid, signal.SIGKILL)
+
+
+def _marked(token: str) -> list[int]:
+    """Every live process (not a zombie) whose arguments contain ``token``."""
+    listing = subprocess.run(
+        ["ps", "-A", "-o", "pid=,stat=,args="],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=60,
+    ).stdout
+    found = []
+    for line in listing.splitlines():
+        fields = line.split(None, 2)
+        live = len(fields) == 3 and fields[0].isdigit() and not fields[1].startswith("Z")
+        if live and token in fields[2]:
+            found.append(int(fields[0]))
+    return found
+
+
+def _marked_left(token: str, seconds: float) -> list[int]:
+    """The marked processes still alive after waiting up to ``seconds`` for them to go."""
+    deadline = time.monotonic() + seconds
+    while (left := _marked(token)) and time.monotonic() < deadline:
+        time.sleep(0.1)
+    return left
 
 
 def _written_pids(path: Path) -> list[int]:
@@ -353,21 +445,19 @@ def test_a_child_running_past_its_time_is_killed(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize("new_session", [False, True])
 def test_a_grandchild_dies_with_the_child(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, new_session: bool
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, marker: str, new_session: bool
 ) -> None:
+    # ADR-208 §4: the parent stops the running child on growth that begins in the test body (it
+    # stopped it at a 5 s run time measured from the spawn, which a slow start-up could use up)
     pid_file = tmp_path / "grandchild.pid"
     monkeypatch.setenv("BOUNDED_PID_FILE", str(pid_file))
     monkeypatch.setenv("BOUNDED_GRANDCHILD_NEW_SESSION", "1" if new_session else "0")
-    node = _node(tmp_path, "spawns", SPAWNING, "test_spawns")
-    grandchild: int | None = None
-    try:
-        with pytest.raises(pytest.fail.Exception) as failed:
-            run_bounded(node, seconds=5, max_rss_mib=512)
-        assert "ran longer than 5 s" in str(failed.value)
-        grandchild = _pid_from(pid_file, 1)
-        assert _gone_within(grandchild, 15)
-    finally:
-        _cleanup(grandchild)
+    node = _node(tmp_path, "spawns", SPAWNING_GROWING, "test_spawns_and_grows")
+    with pytest.raises(pytest.fail.Exception) as failed:
+        run_bounded(node, seconds=60, max_rss_mib=192, guards=POLL_STOPS)
+    assert POLL_STOPPED in str(failed.value)
+    assert _written_pids(pid_file)
+    assert _marked_left(marker, 15) == []
 
 
 def test_a_child_dies_with_its_parent(tmp_path: Path) -> None:
@@ -561,48 +651,42 @@ def test_a_grandchild_that_left_the_group_dies_when_the_child_passes_at_once(
 
 
 def test_the_parent_sweep_lists_the_descendants_of_a_running_child(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, marker: str
 ) -> None:
     # re-review round 3 (Y4-descendants survived): a grandchild in a new session that no poll
     # recorded is killed only by the parent's listing (the child is killed by its group, so it
-    # never sweeps; on Linux the grandchild is then adopted by init)
+    # never sweeps; on Linux the grandchild is then adopted by init). ADR-208 §4: the stop is
+    # growth in the test body, not a run time a slow start-up could use up
     pid_file = tmp_path / "grandchild.pid"
     monkeypatch.setenv("BOUNDED_PID_FILE", str(pid_file))
     monkeypatch.setenv("BOUNDED_GRANDCHILD_NEW_SESSION", "1")
-    node = _node(tmp_path, "spawns", SPAWNING, "test_spawns")
-    grandchild: int | None = None
-    try:
-        with pytest.raises(pytest.fail.Exception) as failed:
-            run_bounded(node, seconds=3, max_rss_mib=512, guards=UNRECORDED)
-        assert "ran longer than 3 s" in str(failed.value)
-        grandchild = _pid_from(pid_file, 1)
-        assert _gone_within(grandchild, 15)
-    finally:
-        _cleanup(grandchild or next(iter(_written_pids(pid_file)), None))
+    node = _node(tmp_path, "spawns", SPAWNING_GROWING, "test_spawns_and_grows")
+    with pytest.raises(pytest.fail.Exception) as failed:
+        run_bounded(node, seconds=60, max_rss_mib=192, guards=POLL_STOPS_UNRECORDED)
+    assert POLL_STOPPED in str(failed.value)
+    assert _written_pids(pid_file)
+    assert _marked_left(marker, 15) == []
 
 
 @pytest.mark.parametrize("spawner", ["child", "grandchild"])
 def test_the_parent_sweep_stops_the_group_before_it_lists(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, spawner: str
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, marker: str, spawner: str
 ) -> None:
     # re-review round 3 MINOR-1 (c): a process that keeps starting others in new sessions while
     # the parent lists would start some after the last listing. The child's group is stopped
     # first (``child``), and a spawner outside it is stopped and listed again until a listing
-    # finds nothing new (``grandchild``), so every process started is listed and killed
+    # finds nothing new (``grandchild``), so every process started is listed and killed. ADR-208
+    # §4: the stop is growth while spawning, and the check finds every marked process, also one
+    # started too late for its pid to be written
     pid_file = tmp_path / "spawned.pids"
     monkeypatch.setenv("BOUNDED_PID_FILE", str(pid_file))
     monkeypatch.setenv("BOUNDED_SPAWNER", spawner)
     node = _node(tmp_path, "spawns", SPAWNING_STEADILY, "test_spawns_steadily")
-    try:
-        with pytest.raises(pytest.fail.Exception) as failed:
-            run_bounded(node, seconds=4, max_rss_mib=512, guards=UNRECORDED)
-        assert "ran longer than 4 s" in str(failed.value)
-        spawned = _written_pids(pid_file)
-        assert spawned
-        assert [pid for pid in spawned if not _gone_within(pid, 15)] == []
-    finally:
-        for pid in _written_pids(pid_file):
-            _cleanup(pid)
+    with pytest.raises(pytest.fail.Exception) as failed:
+        run_bounded(node, seconds=60, max_rss_mib=192, guards=POLL_STOPS_UNRECORDED)
+    assert POLL_STOPPED in str(failed.value)
+    assert _written_pids(pid_file)
+    assert _marked_left(marker, 15) == []
 
 
 def test_a_failing_descendant_pass_never_spares_the_group(tmp_path: Path) -> None:
@@ -705,3 +789,92 @@ def test_a_listing_never_lists_its_own_ps() -> None:
         timeout=60,
     )
     assert listed.stdout.strip() == "[]"
+
+
+@pytest.mark.parametrize("listing", ["silent", "raising"])
+def test_a_failed_exit_sweep_listing_fails_the_test(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, listing: str
+) -> None:
+    # re-review 4 MINOR-3 (a), NIT-2: a child whose exit sweep could not list its descendants
+    # (``ps`` silent, or the listing raising) fails closed: never a pass with them unchecked,
+    # never a pytest INTERNALERROR
+    monkeypatch.setenv("BOUNDED_LISTING", listing)
+    node = _node(tmp_path, "blinds", BLINDING_ITS_EXIT_SWEEP, "test_blinds_its_exit_sweep")
+    with pytest.raises(pytest.fail.Exception) as failed:
+        run_bounded(node, seconds=60, max_rss_mib=512)
+    expected = {
+        "silent": "child exit sweep: ps did not answer (fail closed)",
+        "raising": "child exit sweep failed: RuntimeError: the listing broke",
+    }[listing]
+    assert str(failed.value).startswith(f"bounded test {node} stopped: {expected}")
+
+
+def _holder(tmp_path: Path, marker: str) -> tuple[subprocess.Popen[bytes], int]:
+    """A process in its own session holding a marked sleeper in another new session: the sleeper
+    is the holder's only descendant, and no listing that this test makes can see anything else."""
+    pid_file = tmp_path / "held.pid"
+    holder = subprocess.Popen(
+        [sys.executable, "-c", HOLDING],  # the holder itself is unmarked
+        env=os.environ | {"BOUNDED_PID_FILE": str(pid_file), "BOUNDED_MARKER": marker},
+        start_new_session=True,
+    )
+    return holder, _pid_from(pid_file, 60)
+
+
+def _stopped(pid: int) -> bool:
+    state = subprocess.run(
+        ["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True, check=False
+    ).stdout.strip()
+    return state.startswith("T")
+
+
+@pytest.mark.parametrize("error", [KeyboardInterrupt, MemoryError])
+def test_an_interrupted_listing_leaves_no_process_stopped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, marker: str, error: type[BaseException]
+) -> None:
+    # re-review 4 MINOR-1: the second listing raises after the first stopped the sleeper; the
+    # sleeper is killed before the exception propagates, never left stopped in its new session
+    holder, held = _holder(tmp_path, marker)
+    real, calls = bounded_process.process_table, []
+
+    def interrupted() -> dict[int, bounded_process.Listed] | None:
+        calls.append(1)
+        if len(calls) == 2:
+            assert _stopped(held)  # the first listing stopped it
+            raise error("the second listing was interrupted")
+        return real()
+
+    monkeypatch.setattr(bounded_process, "process_table", interrupted)
+    try:
+        with pytest.raises(error):
+            bounded_process.stop_descendants([holder.pid])
+        assert len(calls) == 2
+        assert _marked_left(marker, 15) == []
+    finally:
+        holder.kill()
+        holder.wait(timeout=30)
+
+
+def test_an_interrupted_sweep_leaves_no_recorded_process_stopped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, marker: str
+) -> None:
+    # re-review 4 MINOR-1: the parent's sweep stops a recorded descendant, then its descendant
+    # pass is interrupted; the recorded one and the whole group are still killed
+    holder, held = _holder(tmp_path, marker)
+    table = bounded_process.process_table()
+    assert table is not None and held in table
+
+    def interrupted(roots: object) -> tuple[dict[int, str], bool]:
+        assert _stopped(held)  # the sweep stopped the recorded descendant first
+        raise KeyboardInterrupt("the descendant pass was interrupted")
+
+    monkeypatch.setattr(bounded_process, "stop_descendants", interrupted)
+    try:
+        with pytest.raises(KeyboardInterrupt):
+            bounded_process._sweep(holder.pid, {held: table[held].started})
+        assert _marked_left(marker, 15) == []
+        assert holder.wait(timeout=30) == -signal.SIGKILL
+    finally:
+        if holder.poll() is None:
+            holder.kill()
+            holder.wait(timeout=30)

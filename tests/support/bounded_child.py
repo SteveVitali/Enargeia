@@ -12,10 +12,12 @@ the child's whole process group (the child itself included, ``SIGKILL``); each s
 the one before it raised (a ``MemoryError`` near the address-space limit included). When pytest
 ends in the child (``pytest_unconfigure``: a pass, a failure or an interrupt) the child stops and
 kills every descendant listed under it the same way, while it is still their ancestor, so one
-that left the group does not outlive it unseen. ``faulthandler`` ends the process at the deadline
-too, even while one long C call holds the interpreter lock (the parent's sweep then kills the
-group). The parent-death signal's handler runs only when the main thread next runs Python code: a
-long C call delays it until that deadline, which ends the child without killing its group
+that left the group does not outlive it unseen; a listing there that ``ps`` did not answer, or a
+sweep that raised, is reported as a stop line, so the test fails (ADR-208 §2). Nothing a sweep
+stopped is left stopped, whatever raises (ADR-208 §1). ``faulthandler`` ends the process at the
+deadline too, even while one long C call holds the interpreter lock (the parent's sweep then kills
+the group). The parent-death signal's handler runs only when the main thread next runs Python
+code: a long C call delays it until that deadline, which ends the child without killing its group
 (ADR-205 §1).
 
 Before it kills, a stop reports one line naming why on each channel the parent named
@@ -59,7 +61,7 @@ from .bounded_process import (
     OUTCOME,
     PASSED_ONE,
     STOP_CHANNELS,
-    kill_quietly,
+    kill_all,
     stop_descendants,
 )
 
@@ -122,12 +124,13 @@ def _record(why: str) -> None:
             os.write(_STDERR, line)
 
 
-def _sweep_descendants() -> None:
+def _sweep_descendants() -> bool:
     """Stop, then kill, every descendant ``ps`` lists under this child (one that left the group
-    too). What the listing missed is the module docstring's residual."""
-    stopped, _ = stop_descendants([os.getpid()])
-    for pid in stopped:
-        kill_quietly(pid)
+    too); whether ``ps`` answered every listing. What the listing missed is the module
+    docstring's residual. Nothing it stopped is left stopped, whatever raises (ADR-208 §1)."""
+    stopped, answered = stop_descendants([os.getpid()])
+    kill_all(stopped)
+    return answered
 
 
 def _stop(why: str) -> None:
@@ -190,9 +193,18 @@ def pytest_configure(config: Any) -> None:
 
 def pytest_unconfigure(config: Any) -> None:
     """The child's exit sweep: pytest is ending in a bounded child, which is still the ancestor
-    of every descendant it started (module docstring)."""
-    if os.environ.get(DEATH_FD) is not None:
-        _sweep_descendants()
+    of every descendant it started (module docstring). A listing ``ps`` did not answer, or a
+    sweep that raised, is reported as a stop line the parent reads, so the test fails closed
+    rather than pass with its descendants unchecked (ADR-208 §2)."""
+    if os.environ.get(DEATH_FD) is None:
+        return
+    try:
+        answered = _sweep_descendants()
+    except BaseException as error:  # never a pytest INTERNALERROR: reported, the run fails
+        _record(f"child exit sweep failed: {type(error).__name__}: {error}")
+        return
+    if not answered:
+        _record("child exit sweep: ps did not answer (fail closed)")
 
 
 def pytest_runtest_logreport(report: Any) -> None:
