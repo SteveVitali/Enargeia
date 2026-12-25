@@ -1,0 +1,183 @@
+"""The compositions over registered definitions agree with the original definitions (ADR-191 §2).
+
+``PartitionContent`` (D202) and ``EffectAllocationManifest``/``AllocationPartition`` (D201) are not
+in the production registry; the production decoders judge them through the one validator over
+registered definitions plus their closed member sets. Each decoder's verdict is compared with the
+independent oracle (the one validator over a registry extended with the original definitions) on
+the fixtures and on mutants of every member. This is the schema-validity check D-DATA00F1-2 owed
+for the two corpus bodies (D201 correction_registry/2 ``allocation-AB`` and /18
+``native-allocation-AB``).
+"""
+
+from __future__ import annotations
+
+import copy
+from collections.abc import Callable
+from typing import Any
+
+import pytest
+
+from engine.canonical_commits import CommitRefusal
+from engine.canonical_content import (
+    decode_allocation,
+    decode_allocation_partition,
+    decode_partition,
+)
+from engine.schemas import D201, D202
+from tests.support.canonical_commits import d201_registry
+from tests.support.canonical_content import d202_example, oracle_valid
+
+LONG = "x" * 513
+BAD_DIGEST = "Z" * 64
+
+
+def accepts(decoder: Callable[[Any], Any], body: Any) -> bool:
+    try:
+        decoder(body)
+    except CommitRefusal:
+        return False
+    return True
+
+
+def mutants(body: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    """Every member removed, replaced by a wrong type, an over-long identifier or a bad digest,
+    plus an extra member, applied one at a time (recursively into the first list item)."""
+    found: list[tuple[str, dict[str, Any]]] = []
+
+    def walk(node: Any, path: list[Any]) -> None:
+        if isinstance(node, dict):
+            for key in list(node):
+                for label, value in (
+                    ("removed", None), ("int", 7), ("long", LONG), ("empty", ""),
+                    ("digest", BAD_DIGEST), ("list", []), ("zero", 0),
+                ):  # fmt: skip
+                    mutant = copy.deepcopy(body)
+                    target = mutant
+                    for step in path:
+                        target = target[step]
+                    if label == "removed":
+                        del target[key]
+                    else:
+                        target[key] = value
+                    found.append((f"{'/'.join(map(str, [*path, key]))}:{label}", mutant))
+                walk(node[key], [*path, key])
+            mutant = copy.deepcopy(body)
+            target = mutant
+            for step in path:
+                target = target[step]
+            target["extra"] = True
+            found.append((f"{'/'.join(map(str, path))}:extra", mutant))
+        elif isinstance(node, list) and node:
+            walk(node[0], [*path, 0])
+
+    walk(body, [])
+    return found
+
+
+ALLOCATIONS = {
+    "allocation-AB": d201_registry(2),
+    "native-allocation-AB": d201_registry(18),
+    "two-scope-complete": d202_example(23)["instance"],
+    "two-scope-wrong-owner": d202_example(28)["instance"],
+}
+
+
+@pytest.mark.parametrize("name", sorted(ALLOCATIONS))
+def test_the_allocation_bodies_are_schema_valid_by_the_composition_and_the_oracle(
+    name: str,
+) -> None:
+    body = ALLOCATIONS[name]
+    assert oracle_valid(body, D201, "EffectAllocationManifest")
+    assert accepts(decode_allocation, body)
+
+
+@pytest.mark.parametrize("name", sorted(ALLOCATIONS))
+def test_every_allocation_mutant_gets_the_oracles_verdict(name: str) -> None:
+    disagreements = [
+        label
+        for label, mutant in mutants(copy.deepcopy(ALLOCATIONS[name]))
+        if accepts(decode_allocation, mutant)
+        != oracle_valid(mutant, D201, "EffectAllocationManifest")
+    ]
+    assert disagreements == []
+
+
+def partitioned_allocation() -> dict[str, Any]:
+    return {
+        "artifact": {"kind": "EffectAllocationManifest", "id": "p", "version": "1",
+                     "digest": "0" * 64},
+        "form": "partitioned",
+        "partitions": [
+            {
+                "partition_ref": {"kind": "AllocationPartition", "id": "ap-0", "version": "1",
+                                  "digest": "1" * 64},
+                "first_effect_key": "k0",
+                "last_effect_key": "k1",
+                "count": 2,
+            }
+        ],
+        "total_count": 2,
+        "complete": True,
+    }  # fmt: skip
+
+
+def allocation_partition() -> dict[str, Any]:
+    return {
+        "artifact": {"kind": "AllocationPartition", "id": "ap-0", "version": "1",
+                     "digest": "1" * 64},
+        "allocations": [
+            {"effect_key": "k0", "owning_scope_id": "A"},
+            {"effect_key": "k1", "owning_scope_id": "B"},
+        ],
+        "first_effect_key": "k0",
+        "last_effect_key": "k1",
+        "count": 2,
+    }  # fmt: skip
+
+
+def test_the_partitioned_allocation_form_and_its_partitions_get_the_oracles_verdict() -> None:
+    body = partitioned_allocation()
+    assert accepts(decode_allocation, body)
+    assert oracle_valid(body, D201, "EffectAllocationManifest")
+    part = allocation_partition()
+    assert accepts(decode_allocation_partition, part)
+    assert oracle_valid(part, D201, "AllocationPartition")
+    wrong = [
+        label
+        for label, mutant in mutants(body)
+        if accepts(decode_allocation, mutant)
+        != oracle_valid(mutant, D201, "EffectAllocationManifest")
+    ] + [
+        label
+        for label, mutant in mutants(part)
+        if accepts(decode_allocation_partition, mutant)
+        != oracle_valid(mutant, D201, "AllocationPartition")
+    ]
+    assert wrong == []
+
+
+@pytest.mark.parametrize("index", [15, 16])
+def test_every_partition_mutant_gets_the_oracles_verdict(index: int) -> None:
+    body = d202_example(index)["instance"]
+    assert accepts(decode_partition, body)
+    shallow = [(l, m) for l, m in mutants(body) if l.count("/") <= 1]  # noqa: E741
+    disagreements = [
+        label
+        for label, mutant in shallow
+        if accepts(decode_partition, mutant) != oracle_valid(mutant, D202, "PartitionContent")
+    ]
+    assert disagreements == []
+    assert len(shallow) > 100
+
+
+@pytest.mark.parametrize(
+    ("member", "value"),
+    [("contract_type", "ContentManifest"), ("storage_form", "partitioned"), ("partition_id", "")],
+)
+def test_the_two_members_a_partition_differs_in_are_checked(member: str, value: Any) -> None:
+    body = d202_example(15)["instance"]
+    body[member] = value
+    assert not oracle_valid(body, D202, "PartitionContent")
+    with pytest.raises(CommitRefusal) as caught:
+        decode_partition(body)
+    assert caught.value.code == "partition_shape"

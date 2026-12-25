@@ -1,0 +1,52 @@
+PR-Identity: DATA02C
+
+# DATA02C — Complete inline and partition content validator and inspector
+
+Implements docs/tickets/136_DATA02C__complete-inline-and-partition-content-validator-and-inspector.md (chain
+row 136), including the 2026-12-25T07:14:07Z dispatch note. Decision: ADR-191 (the content subtype: the
+streamed content union validator, the kernel's apply phase, phase integrity and artifact-kind ownership).
+
+Requirements: contributor only (original slice DATA02; consumer-only REQ-P2-ARCH-0001, REQ-P2-RES-0001,
+REQ-P2-RES-0005, REQ-P2-RES-0010).
+
+Acceptance layers:
+
+- AC1 and AC5 are engineered; AC2 and AC3 are fixture-verified (internal only: nothing is installed in the
+  shipped runtime and no route or panel is added); AC4 is staging-verified on a fixture database.
+- AC-AUTH is engineered: the closure test finds every producer body (33 seeds, 26 typed bodies) present, 0
+  missing.
+
+## What changes
+
+- New library `engine.canonical_content` (`-> canonical_commits, execution, schemas, codec`): the sole
+  `ContentManifest` subtype validator. The streamed union verifies every partition (identity, digest, bytes,
+  base, dependency, counts, key range) under finite bounds checked before work; registered per-category
+  semantic handlers decide owners (a missing handler refuses: structure never substitutes); the stored
+  allocation must agree; partitions are bound to their scopes' real commits; content staging runs under the
+  staging job's current authority; internal content and partition inspection.
+- Kernel (`engine.canonical_commits`): an installed validator's `apply` phase inside TX-A's savepoint; a phase
+  that ends the caller's transaction is `CommitOutcomeUnknown`, one that rolls back to the savepoint and returns
+  is `subtype_phase_escaped`; `ARTIFACT_KIND_PRODUCERS` reserves derived kinds to their producer.
+- `PartitionContent` and D201 `EffectAllocationManifest`/`AllocationPartition` are decoded by composition over
+  registered definitions; the registry stays at 180 entries (flagged for the coordinator: ADR-191 §2).
+
+## Evidence
+
+See docs/build/runs/DATA02C.md for the commands, test counts, fail-before, mutants on an isolated copy (55 of
+55 checks killed) and the gap table. The one local full `make test` was interrupted at 78 % by the
+coordinator's disk guard (7487 passed, 1 skipped, 1 guard failure since fixed); targeted suites pass and CI runs
+the full suite. No grant, role, policy, schema object, pinned SQL or frontend byte is added
+(F-018, F-054). Synthetic fixture success supplies no source, runtime, human or production evidence.
+
+## Deferrals
+
+- Opened:
+  - D-DATA02C-1: root-budget charging of validation work;
+  - D-DATA02C-2: the real semantic handlers and runtime installation;
+  - D-DATA02C-3: operational inspection, partition paging and the dedicated views (DATA02E);
+  - D-DATA02C-4: retention of unaccepted staged content.
+- DONE: D-DATA00F1-2 (schema validity by composition), D-DATA02B-9 (kind reservation).
+- PARTIAL: D-DATA02B-1 (kernel half of the apply phase), D-DATA02A-12 (phase escapes detected).
+- Notes: D-FUND06-4 (re-routed), D-DATA02A-2, D-DATA02A-5, D-DATA02A-11.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

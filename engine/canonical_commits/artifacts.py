@@ -17,6 +17,14 @@ with the pinned D201 digest (the transaction never registers a schema).
 public so a subtype owner records its own logical artifacts (in its ``then`` phase) through them
 with its producer provenance: a producer name and the exact ``VersionRef`` of the validator that
 produced it (ADR-165 §7); an empty or malformed provenance is refused.
+
+Logical-artifact kinds are owned (ADR-191 §5, D-DATA02B-9): ``ARTIFACT_KIND_PRODUCERS`` reserves
+each kind a sole producer writes to that producer, and ``store_artifact`` refuses a reserved kind
+from any other producer (``artifact_kind_owned``) before writing, so no other writer can pre-stage
+an identity a reserved producer derives. A record is registered under the D201 contract schema
+revision unless its producer names another registered schema document (``schema=``; the D202
+content documents of the content owner), whose revision must already be registered with its
+pinned digest.
 """
 
 from __future__ import annotations
@@ -24,19 +32,19 @@ from __future__ import annotations
 import copy
 from collections.abc import Mapping, Sequence
 from datetime import datetime
+from types import MappingProxyType
 from typing import Any, Final
 
 import psycopg
 
 from engine.codec import (
     CODEC_ID,
-    D201_CONTRACTS_SHA256,
-    D201_SCHEMA_ID,
     CodecError,
     VersionRef,
     encode,
     owner_digest,
 )
+from engine.schemas import D201, SchemaDocument
 
 from .refusals import CommitRefusal
 from .subtypes import StoredArtifact
@@ -45,6 +53,17 @@ Connection = psycopg.Connection[Any]
 D201_SCHEMA_VERSION: Final = "1"
 ARTIFACT_PROFILE: Final = "logical-artifact/1"
 PRODUCER: Final = "canonical commits"
+# Each reserved logical-artifact kind and the one producer that may store it (module docstring).
+ARTIFACT_KIND_PRODUCERS: Final[Mapping[str, str]] = MappingProxyType(
+    {
+        "CanonicalChangeEffect": PRODUCER,
+        "ChangeAttempt": PRODUCER,
+        "CommitGroupReceipt": PRODUCER,
+        "NativeHandleAttachment": "native handles",
+        "ContentManifest": "canonical content",
+        "PartitionContent": "canonical content",
+    }
+)
 
 
 def jsonb(value: Any) -> str:
@@ -52,16 +71,17 @@ def jsonb(value: Any) -> str:
     return encode(value).decode("utf-8")
 
 
-def require_schema_revision(conn: Connection) -> None:
-    """Refuse unless the D201 contract schema revision is registered with the pinned digest."""
+def require_schema_revision(conn: Connection, document: SchemaDocument = D201) -> None:
+    """Refuse unless ``document``'s schema revision (default the D201 contracts) is registered
+    with its pinned digest."""
     row = conn.execute(
         b"SELECT schema_digest FROM engine_p2.schema_revision WHERE schema_uri = %s"
         b" AND version = %s",
-        (D201_SCHEMA_ID, D201_SCHEMA_VERSION),
+        (document.uri, document.version),
     ).fetchone()
-    if row is None or row[0] != D201_CONTRACTS_SHA256:
+    if row is None or row[0] != document.sha256:
         raise CommitRefusal(
-            "schema_revision_unregistered", "unavailable", "the D201 schema revision is absent"
+            "schema_revision_unregistered", "unavailable", f"{document.uri} is not registered"
         )
 
 
@@ -101,10 +121,12 @@ def store_artifact(
     producer_ref: Mapping[str, Any],
     retention_ref: str,
     recorded_at: datetime,
+    schema: SchemaDocument = D201,
 ) -> VersionRef:
     """Insert one sealed logical artifact (an existing identity is refused by the key) with its
     provenance: ``producer`` (a non-empty name) and ``producer_ref`` (the exact ``VersionRef`` of
-    the producing validator, as JSON)."""
+    the producing validator, as JSON); a reserved kind only from its producer, under ``schema``
+    (module docstring)."""
     try:
         VersionRef.from_json(dict(producer_ref))
     except (CodecError, KeyError, TypeError, ValueError):
@@ -112,15 +134,20 @@ def store_artifact(
     if type(producer) is not str or not producer.strip():
         raise CommitRefusal("artifact_provenance", "invalid", "no producer")
     ref = ref_of(record)
+    owner = ARTIFACT_KIND_PRODUCERS.get(ref.kind)
+    if owner is not None and owner != producer:
+        raise CommitRefusal("artifact_kind_owned", "forbidden", f"{ref.kind} is {owner}'s")
     if owner_digest(ARTIFACT_PROFILE, record).hex != ref.digest:
         raise CommitRefusal("artifact_digest", "invalid", "not a sealed logical artifact")
+    if schema != D201:
+        require_schema_revision(conn, schema)
     conn.execute(
         b"INSERT INTO engine_p2.artifact_version (scope_id, kind, artifact_id, version,"
         b" schema_uri, schema_version, body, body_object_id, digest, digest_subject,"
         b" digest_codec, producer_ref, retention_ref, recorded_at, producer)"
         b" VALUES (%s, %s, %s, %s, %s, %s, %s::jsonb, NULL, %s, %s, %s, %s::jsonb, %s, %s, %s)",
         (
-            scope_id, ref.kind, ref.id, ref.version, D201_SCHEMA_ID, D201_SCHEMA_VERSION,
+            scope_id, ref.kind, ref.id, ref.version, schema.uri, schema.version,
             jsonb(record), ref.digest, ARTIFACT_PROFILE, CODEC_ID,
             jsonb(dict(producer_ref)), retention_ref, recorded_at, producer,
         ),

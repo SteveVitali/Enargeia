@@ -63,8 +63,14 @@ derived identity some other row already holds (a
 unique violation of these kernel writes) is ``identifier_conflict``, never a raw database error;
 a validator's or ``then``'s own database error propagates unchanged.
 
-Then, if the caller passed ``then`` (ADR-165 §1), the subtype owner's own writes run in the same
-savepoint, at the assigned commits.
+Then the validator's own post-assignment phase runs, if it has one (``apply(conn, change,
+acceptance)``, ADR-191 §3: the generic route writes a subtype's rows too), and then, if the caller
+passed ``then`` (ADR-165 §1), the subtype owner's own writes, both in the same savepoint at the
+assigned commits. Neither may issue transaction-control SQL: after them the kernel checks that the
+caller's transaction is still the one it started in (else ``CommitOutcomeUnknown``: a phase that
+committed may have committed the group) and that the group row is still there (else
+``subtype_phase_escaped``: a phase rolled back to the kernel's savepoint), whether the phase
+returned or raised (D-DATA02A-12).
 
 Objects and partitions are staged before this transaction by their owners; nothing here writes an
 object store or claims a distributed transaction with one.
@@ -635,9 +641,60 @@ def accept_change[T](
         raise CommitRefusal("transaction_required", "unavailable", "run inside the transaction")
     proposal = redecode(proposal)
     validator = validators.dispatch(proposal)
-    with conn.transaction():
-        accepted = _accept_change(conn, proposal, tenant_id, validator, gates, retention_ref)
-        return accepted if then is None else then(conn, accepted)
+    escaped = False
+    try:
+        with conn.transaction():
+            xid = _xid(conn)
+            try:
+                accepted = _accept_change(conn, proposal, tenant_id, validator, gates,
+                                          retention_ref)  # fmt: skip
+                result = accepted if then is None else then(conn, accepted)
+            except BaseException:
+                escaped = _ended(conn, xid)
+                raise
+            escaped = _ended(conn, xid)
+            if escaped:
+                raise CommitOutcomeUnknown("a subtype phase ended the transaction")
+            _require_group(conn, proposal)
+            return result
+    except BaseException as error:
+        if escaped and not isinstance(error, CommitOutcomeUnknown):
+            raise CommitOutcomeUnknown("a subtype phase ended the transaction") from error
+        raise
+
+
+def _xid(conn: Connection) -> int:
+    row = _one(conn, "SELECT pg_current_xact_id()::text::bigint")
+    if row is None:  # pragma: no cover - the server always answers
+        raise CommitRefusal("transaction_required", "unavailable", "no transaction id")
+    return int(row[0])
+
+
+def _ended(conn: Connection, xid: int) -> bool:
+    """Whether the caller's transaction ended inside the call (ADR-191 §3): a subtype phase that
+    issued ``COMMIT`` or ``ROLLBACK`` leaves the connection idle, or in another transaction once
+    it ran a statement. An aborted transaction is still the same one, and a lost connection
+    ended nothing it could commit (the server rolls an open transaction back)."""
+    status = conn.info.transaction_status
+    if status == psycopg.pq.TransactionStatus.IDLE:
+        return True
+    if status != psycopg.pq.TransactionStatus.INTRANS:
+        return False
+    return _xid(conn) != xid
+
+
+def _require_group(conn: Connection, proposal: ChangeProposal) -> None:
+    """The accepted group is still in the transaction after the subtype phases: a phase that
+    rolled back to the kernel's savepoint and returned removed it (ADR-191 §3)."""
+    if not _one(
+        conn,
+        "SELECT 1 FROM engine_p2.commit_group WHERE group_id = %s AND root_ledger_id = %s"
+        " AND effect_key = %s",
+        proposal.group_id, proposal.root_budget_id, proposal.effect_key,
+    ):  # fmt: skip
+        raise CommitRefusal(
+            "subtype_phase_escaped", "unavailable", "a subtype phase removed the kernel's rows"
+        )
 
 
 def _accept_change(
@@ -729,13 +786,17 @@ def _accept(
     if owner_digest(FINGERPRINT_PROFILE, proposal.body()).hex != proposal.fingerprint:
         raise CommitRefusal("fingerprint_mismatch", "unavailable", "the proposal changed")
     try:  # only the kernel's own writes: a validator's or a hook's violation is its own
-        return _write(conn, proposal, tenant_id, validator, retention_ref, root_scope, now,
-                      validated, prior, [p for p in parents if p is not None],
-                      manifest.scope_id)  # fmt: skip
+        accepted = _write(conn, proposal, tenant_id, validator, retention_ref, root_scope, now,
+                          validated, prior, [p for p in parents if p is not None],
+                          manifest.scope_id)  # fmt: skip
     except psycopg.errors.UniqueViolation:
         raise CommitRefusal(
             "identifier_conflict", "conflict", "a derived identity is already in use"
         ) from None
+    phase = getattr(validator, "apply", None)
+    if phase is not None:  # the validator's own post-assignment phase (ADR-191 §3)
+        phase(conn, pending, accepted)
+    return accepted
 
 
 def _write(

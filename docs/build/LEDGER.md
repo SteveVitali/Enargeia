@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA02C            # 136 (not yet dispatched); inFlight: SEM01C #80 repair round 1 (CI, re-review) (B74 O1/O6)
-lastCompleted:   SEM01C             # partial (D-SEM01C-1..7 owed; AC-UI direct HTTP only)
+nextTicket:      RES01A             # 137; DATA02C worker closed (D-DATA02C-1..4 owed); inFlight: SEM01C #80 repair round 1 (CI, re-review) (B74 O1/O6)
+lastCompleted:   DATA02C            # internal only (D-DATA02C-1..4 owed; no route or panel)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-sem01c  # PR #80 → …sem02a (draft, partial); #79, #78, #77, #76, #75, #74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-data02c  # DATA02C worker closed on data02c-work (not pushed); #80 → …sem02a (draft, partial); #79, #78, #77, #76, #75, #74 ready; #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-25T07:12:23Z
+updatedAt:       2026-12-25T08:51:09Z
 ```
 
 ## OPEN FINDINGS
@@ -1271,3 +1271,5 @@ updatedAt:       2026-12-25T07:12:23Z
 - 2026-12-25T07:08:48Z — worker-close — SEM01C # 135 repair round 1 (fresh worker; sem01c-fix1 220e05c1..HEAD; ADR-189) · PR #80 (not pushed) · R1 (MAJOR-1; audit 2,3,7,13): predicate identity by id; broad/approximate edges never emit their target (any version, either op) and emit only vouched native predicates; relation_contradicted; structural unmapped selectors. R2 (MAJOR-2; audit 6): cited_stale/profile_superseded at create, review, contract; every read re-judged (403/503), lists partial. R3 (MINOR-1; audit 1,8): contracts bind the reviewed key pairs, sides, authority, grains, endpoints, extent; one contract per approval; join scope within views; key-authority evidence is a key/namespace claim. R4 (MINOR-2): judge_pair fails closed. R5 (MINOR-3/4; audit 9-12): active registry versions; no shared duplicate type; registration under the extension's author (D-SEM01C-8 opened); profile refs only proposed/reviewed. R6 (MINOR-5; audit 14): wrong-kind decision 422; M6/M12/M14 killed. R7: D-SEM03A-8 note (sem_c04_5). No assertion changed; 4 test-support changes (ADR-189 §8). Fail-before 71 failed on a 220e05c1 archive; mutants 32/32 killed on isolated copies. make lint 0; mypy linux 0/433; 7 suites 1338 passed, 0 skipped; full make test not run (brief). · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-25T07:12:23Z — coordinator — SEM01C # 135 first-run gates. CI 51739749352 on 220e05c1: success (Python 9223 + 3 skipped, checker 356, Chromium 165; validator tree 0 and history 0 at ca89962). Coordinator mutants 13/13 killed (join refusals, emission rules, pair guard, independent support). Independent review CHANGES REQUIRED: MAJOR-1 a broad or approximate edge emitted its target at another version or as a non-native predicate; MAJOR-2 reads never re-judged cited evidence use; MINOR-1..5. Adversarial audit: 14 findings, none reachable in the shipped runtime (typed 503); HIGH: contracts bound unreviewed key pairs and authority, and the narrowing paths. Repair round 1 (sem01c-fix1 e5f0e3c8, 9000eb11; ADR-189; D-SEM01C-8 opened; D-SEM03A-8 note names `sem_c04_5`) merged: predicate identity and native-only emission, current use re-judged at every read and citation (403 item, partial list), contracts bind exactly the reviewed proposal and one per approval, fail-closed pair guard, active ontology citations through the one registry, extension authorship. Worker: 1338 targeted passed, fail-before 71, removal mutants 32/32. Coordinator mutants on 9000eb11 12/12 killed (other-version target, ontology-kind and unvouched emission, mapped-and-unmapped overlap, unequal keys, time vocabulary, counts, contract key pairs, one contract per approval, stale contract citation, read re-judged, list omission). Next: CI, focused re-review. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-25T08:51:09Z — DATA02C done — # 136 worker (fresh; data02c-work 0d298231..HEAD; ADR-191) · engine.canonical_content (-> canonical_commits, execution, schemas, codec; library; no route, panel or grant): the sole ContentManifest subtype validator: streamed union of inline or partitioned D202 content (each partition checked for identity, digest, bytes, base, dependency, counts and key range; declared bounds checked before any partition is resolved; an overflow defers the whole change), registered per-category semantic handlers (a missing handler refuses; structure never substitutes), stored-allocation agreement, partitions bound to their scopes' real commits by the validator's apply phase, staging under current authority, internal inspection. Kernel: validator apply phase in TX-A's savepoint; a phase that ends the transaction is CommitOutcomeUnknown, a savepoint escape is subtype_phase_escaped; ARTIFACT_KIND_PRODUCERS. PartitionContent and the D201 allocation documents are decoded by composition (registry stays 180). Verify: make lint 0; mypy linux 0/442; full make test interrupted at 78 % by the coordinator's disk guard (7487 passed, 1 skipped, 1 kernel-guard failure since fixed); targeted suites green (content 113, kernel/native/workbench consumers 220, execution+workbench 1001 before a low-disk stop at 47 %); 55/55 mutants killed; closure 26 bodies, 0 missing. D-DATA02C-1..4 opened; D-DATA00F1-2, D-DATA02B-9 DONE; D-DATA02B-1, D-DATA02A-12 PARTIAL; notes in DEFERRALS. BUILD_INDEX PR #81 assumed. ci: pending (coordinator records at push) · harness: claude-code/claude-opus-5-5/subagent

@@ -64,6 +64,7 @@
   "engine.task_configuration": "task_configuration",
   "engine.semantic_rules": "semantic_rules",
   "engine.semantic_proposals": "semantic_proposals",
+  "engine.canonical_content": "canonical_content",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -249,6 +250,12 @@
    "schemas",
    "codec"
   ],
+  "canonical_content": [
+   "canonical_commits",
+   "execution",
+   "schemas",
+   "codec"
+  ],
   "test_support": [
    "database",
    "security",
@@ -280,7 +287,8 @@
    "semantic_knowledge",
    "task_configuration",
    "semantic_rules",
-   "semantic_proposals"
+   "semantic_proposals",
+   "canonical_content"
   ]
  },
  "removed_edges": [
