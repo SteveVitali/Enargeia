@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES01A             # 137 (not yet dispatched); inFlight: DATA02C #81 first run (CI, coordinator mutants, review + audit); SEM01C #80 repair round 3 CI (B74 O1/O6)
+nextTicket:      RES01A             # 137 (not yet dispatched); inFlight: DATA02C #81 repair round 1 (CI, focused re-review) (B74 O1/O6)
 lastCompleted:   DATA02C            # internal only (D-DATA02C-1..4 owed; no route or panel)
 blockedOn:
 pauseRequested:  false            # B77
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-data02c  # PR #81 → …sem01c (draft); #80 draft (CI, then ready); #79–#74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-data02c  # PR #81 → …sem01c (draft); #80, #79, #78, #77, #76, #75, #74 ready; #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-25T08:56:12Z
+updatedAt:       2026-12-25T10:46:00Z
 ```
 
 ## OPEN FINDINGS
@@ -1285,3 +1285,7 @@ updatedAt:       2026-12-25T08:56:12Z
 - 2026-12-25T08:56:12Z — coordinator — DATA02C # 136 first run merged (data02c-work 0d298231..192987b9 → stevenvitali/enargeia-v09-data02c, --no-ff; ADR-191), then the SEM01C tip 9869cfd0 merged forward (record conflicts kept both sides, the base's first; architecture, semantic_proposals and canonical_content suites 687 passed). Internal only: `engine.canonical_content` (the one content union validator, staging, inspection; no handler installed), the kernel's apply phase, phase integrity and kind reservation; no route, panel, grant or schema object. The worker's one full `make test` was stopped by the coordinator's disk guard at 78% (free 11 GiB; the operator's fseventsd leak): pytest 7487 passed, 1 skipped, 1 failed (`test_disabled_kernel.py` did not list the new stager; fixed, passes); checker, frontend-unit and browser not run locally — CI is the full-suite gate. Deferrals: D-DATA02C-1..4 opened; D-DATA00F1-2 and D-DATA02B-9 DONE (D-DATA00F1-2 by composition of registered definitions, registry unchanged at 180, ADR-191 §2 — for review); D-DATA02B-1 and D-DATA02A-12 PARTIAL. Next: PR #81, CI, coordinator mutants, review + audit. Progress: 57/126 done (51 merged, #74–#79 ready), 69 outstanding; SEM01C and DATA02C in review. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-25T10:26:39Z — worker-close — DATA02C # 136 repair round 1 (fresh worker; data02c-fix1 d2bd12c0..HEAD; ADR-193) · PR #81 (not pushed) · U1 (MAJOR-1): content references resolve in the union or the accepted base (closure_unknown, reference_unresolved; native refs need the owner's seam, D-DATA02C-5 opened). U2 (MAJOR-2): entry dependency_manifest_ref compared. U3 (MINOR-1, h11): COMMIT/ROLLBACK then return, error, close or new transaction is CommitOutcomeUnknown. U4: kernel rows of any scope guarded by per-transaction counters (subtype_kernel_write; no shipped object). U5: staging identities namespaced by scope, identical re-stage idempotent. U6 (MINOR-2): ProducerSeal per reserved producer; D-DATA02B-9 re-closed. U7 (MINOR-3): partition_accepted before handlers. U8 (MINOR-4): one kernel allocation reading, bounded, typed refusals; D-DATA00F1-2 note. U9: M08/M09/M11/M13 tests. U10: not binding, recorded. Verify: make lint 0; mypy linux 0/444; targeted 954 passed; fail-before 54 failed + 6 modules uncollectable; mutants 16/16. Changed tests listed in ADR-193 §10. ci: pending (coordinator records at push)
+
+- 2026-12-25T10:46:00Z — ready — SEM01C PR #80 marked ready 2026-12-25T09:44Z (partial: D-SEM01C-1..8 owed; AC-UI direct HTTP only). CI 51758639562 on 9869cfd0: success (Python 9349 + 3 skipped, checker 356, Chromium 165; validator tree 0 and history 0 at ca89962). Round 3 was verified by coordinator mutants (4 of 4), not a further independent re-review. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-25T10:46:00Z — coordinator — DATA02C # 136 first-run gates and repair round 1. CI 51758935751 on d2bd12c0: success (Python 9468 + 3 skipped, checker 356, Chromium 165; validator tree 0 and history 0) — covers the full suite the worker's guarded local run did not reach. Coordinator mutants 15/16 (h11, the phase-escape check after a normal return, survived; sent to the repair). Independent review CHANGES REQUIRED: MAJOR-1 references inside content never validated (D202 check 15; no deferral); MAJOR-2 a partition entry's `dependency_manifest_ref` unchecked; MINOR-1 escape detection missed COMMIT then error; MINOR-2 self-declared producer for reserved kinds (D-DATA02B-9 overclaimed); MINOR-3 raw `UniqueViolation` for an accepted partition; MINOR-4 a second allocation reader; MINOR-5 four test gaps. Adversarial audit: 10 findings, none reachable in the shipped runtime (no handler installed); top: escape detection, partition lineage, a phase writing other scopes' kernel rows, staging identity squatting. Repair round 1 (data02c-fix1 38d4b9dd; ADR-193 amends ADR-191 §2/3/5/6; D-DATA02C-5 opened; D-DATA02B-9 re-closed with a new dated entry) merged: content references resolve or refuse the generation (`closure_unknown`, `reference_unresolved`; native references behind a seam, `reference_resolver_unavailable`), entry lineage checked, complete escape detection, a per-transaction kernel write guard (PostgreSQL write counters; refuses when `track_counts` is off; five tests that stand in for a concurrent writer switch it off by a test-only monkeypatch), scoped and idempotent staging, sealed producers, one allocation reading bounded by content limits, typed refusals for malformed values. Worker: 954 targeted passed, fail-before 54 (+6 modules), removal mutants 16/16. Coordinator mutants on 38d4b9dd 9/10 killed, 1 equivalent (h11: the outer handler still raises `CommitOutcomeUnknown` because leaving the vanished savepoint fails). Local full runs stay on hold (factory poller; the operator's fseventsd leak). Next: CI, focused re-review; then RES01A dispatch. Progress: 58/126 done (51 merged, #74–#80 ready), 68 outstanding. · harness: claude-code/claude-opus-5-5/coordinator
