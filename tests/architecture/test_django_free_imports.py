@@ -70,6 +70,7 @@ DJANGO_FREE_MODULES = (
     "engine.canonical_commits",
     "engine.workbench.commits",
     "engine.native_handles",
+    "engine.canonical_content",
     "engine.workbench.native_handles",
 )
 
