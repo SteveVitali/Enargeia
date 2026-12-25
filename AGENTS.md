@@ -1884,3 +1884,89 @@ at the citing pointer, before anything it cites is re-judged, and nothing is rec
 32 records. Read it with `SemanticRules.citation_depth(realm, record)`. New tests:
 `tests/engine/semantic_rules/test_citation_depth.py`,
 `tests/engine/workbench/semantic_rules/test_citation_depth_routes.py`.
+
+## 2026-12-25T05:24:21Z — SEM01C engine.semantic_proposals and the SEM-C04/join/SEM-C12 owner (ADR-188)
+
+`engine.semantic_proposals` (layer `semantic_proposals -> semantic_knowledge, semantic_rules, review_decisions,
+ontology, schemas, codec`) owns mapping proposals (`MappingProposals`), joinability proposals
+(`JoinabilityProposals`), approved join contracts (`JoinContracts.record`, library only: E201 has no create
+route) and ontology extension drafts (`OntologyExtensions`), in process and tenant-private (D-SEM01C-1). Nothing
+executes a mapping or a join. C202 bodies decode through the rule owner's `engine.semantic_rules.decode_c202`;
+expressions are walked by `value_citations`/`value_selectors` and judged by `SemanticRules.judge_citations`
+(never a second judge); profiles and views resolve through their owners; every other citation is compared by exact
+identity through the `ProposalReferences` seam, emission rules through `EmissionRules` (neither connected;
+D-SEM01C-2). A broad or approximate edge never emits its narrower target; an unmapped relation has a null target
+and abstains; an extension draft is never a mapping target. A proposed join refuses unknown cardinality or time and
+missing key authority; a contract reviews schema admissibility only (`pair_truth_not_reviewed`); `judge_pair` is
+the pure per-pair guard (null keys, ambiguity, fan-out, unknown time, key authority, endpoint type). Extension
+adjudication is one decision in the one review book through `ExtensionTarget` (approve local/shared, request
+changes needs_evidence, reject reject or `out_of_horizon`); only `register_candidate` (platform scope, no route)
+hands a shared candidate to `OntologyRegistry` as a draft. Review kinds `MappingProposal` and
+`JoinabilityProposal` register `MappingReviewTarget`/`JoinReviewTarget` on the shared `sem_review_decisions_create`
+handler. `ProposalProfileReferences` answers a profile's mapping and joinability refs. The workbench owner is
+`engine.workbench.semantic_proposals` (purpose `semantic proposals`; `sem_c04_4`-`7`,
+`e201_semantic_join_proposals_post`, `sem_c12_4`-`6` via `with_handler`; `OntologyExtensionDraft` via `with_kind`
+for its read; eight reads; routes `routes.SEMANTIC_PROPOSALS_ROUTES`; `sem_c04_7` answers 503
+`join_diagnostics_unavailable` after its guards, D-SEM01C-3; `Runtime.semantic_proposals` is `None` in the shipped
+runtime: typed 503). No panel (+247 gzip bytes measured, 6 left; D-SEM01C-5); six mapping edges exceed 16 KiB
+(D-SEM01C-6). No grant (F-018). Tests: `tests/engine/semantic_proposals/` (fixture `proposals`),
+`tests/engine/workbench/semantic_proposals/` (fixture `proposal_routes`), `tests/engine/semantic_rules/
+test_shared_expression_helpers.py`; support `tests/support/semantic_proposals.py` (`proposals_world`,
+`ProposalsWorld`, `FixtureReferences`, `FixtureEmissions`, `ProposalsProvider`).
+
+## 2026-12-25T07:08:04Z — SEM01C repair round 1: emission identity, current use, reviewed contracts (ADR-189)
+
+Read the SEM01C note above with these changes (kept as written). A predicate's identity is its id: a broad or
+approximate edge never emits its target in any version (`narrower_target_emitted`, also by
+`emit_native_relation`) and emits only a predicate the references seam vouches native at the member
+`native_predicate_ref`, never an ontology kind (`emitted_predicate_not_native`). One source is never both
+mapped and unmapped or related to one target two ways (`relation_contradicted`); unmapped selectors are parsed
+(`checks.selector_key`; a bare field name is a final token) and compared by overlap. `Resolver` takes
+`ontology=` (the one `OntologyRegistry`): ontology refs, ontology targets, extension dependencies and nearest refs
+must be active versions. Cited rules are current (`cited_stale`) and cited profiles their head
+(`profile_superseded`) at create, review and contract binding; each store's `current_use` re-judges a record and
+the owner calls it at every item, history and authored read (403 with the reason, 503 unknown) and omits it from
+lists (`partial`, `use_not_current`). A contract binds exactly its approving review (one contract per approval,
+409 `approval_already_contracted`), key pairs ending in the proposal's components, sides that are the source
+profiles, and the owners' statements through the seam members `key_authority`, `grain`, `relation_endpoints`;
+without a temporal rule its extent rule has mode `unknown`. Join scopes lie within the source views; namespace
+evidence supports a `key`/`namespace` claim. `judge_pair` refuses unequal keys, time words outside
+`TEMPORAL_COMPATIBLE`, counts below one and unknown cardinalities. `register_candidate` registers under the
+extension's author (409 `extension_authors_not_single`, D-SEM01C-8); a shared type equal to a served one is
+`duplicates_served_type`; `ProposalProfileReferences` resolves only `proposed`/`reviewed` heads; `sem_c12_6`
+with another kind is 422 `target_wrong_kind`. Test worlds: `FixtureReferences.add_native`,
+`contract_statements`, `namespace_claim` (`tests/support/semantic_proposals.py`). New tests:
+`tests/engine/semantic_proposals/test_emission_identity_and_coherence.py`, `test_current_use.py`,
+`test_profile_references.py`, `tests/engine/workbench/semantic_proposals/test_read_currentness.py`.
+
+## 2026-12-25T07:54:59Z — SEM01C repair round 2: profile meaning lineage, judged commands (ADR-190)
+
+Read the SEM01C notes above with these changes (kept as written). A cited profile version is current while no
+later version changes its meaning (`profile_meaning`: its body without `PROFILE_LISTING_MEMBERS`, i.e.
+`artifact`, `review_state`, `review_decision_ref` and the listed proposal refs), not while it is the head:
+SEM01B's same-content reviewed snapshot and a version that only lists proposals never supersede it
+(`profile_superseded` only for a meaning change). Its review is the latest decision on its meaning lineage
+(`meaning_lineage`, `lineage_decision`; `Resolver.profile_reviewed`): `reject` withdraws it
+(`profile_withdrawn`), only `reviewed` approves. `ProposalProfileReferences` resolves a proposal ref only
+for a servable `proposed`/`reviewed` head (its `current_use`; unknown control raises SEM01B's
+`unavailable`). `target_head` and the library item acts (mapping propose, revise, join diagnostics; extension
+revise, decide) judge current use as reads do (403/503). Mapping and join `current_use` run the record's full
+`check`. Contradiction is judged only where edge scopes overlap (`scopes_disjoint`: a listed member non-empty
+on both sides with no common item). Contract sides follow the grain profile, else the proposal's source order
+(left first, right last); a key selector reads exactly `/fields/<component>` (`joins.component_tokens`). Test
+support: `revise_profile`, `change_profile_meaning` (build a superseded profile with it, never by a same-content
+revision), `snapshot_profile`, `decide_profile` (`tests/support/semantic_proposals.py`). New tests:
+`tests/engine/semantic_proposals/test_profile_lineage.py`, `test_edge_scope_coherence.py`.
+
+## 2026-12-25T08:39:34Z — SEM01C repair round 3: repairable withheld records, re-judged contract statements (ADR-192)
+
+Read the SEM01C round-2 note with these changes (kept as written). A withheld head refuses only the acts that rely
+on it: `propose`, `join_diagnostics` and an extension approval (403 with the reason). A revision
+(`MappingProposals.revise`, `OntologyExtensions.revise`) is the repair and is refused only by its new body's
+own check; an extension `reject` or `request_changes` is recorded on a withheld draft. Both run the head's
+`current_use` under `engine.semantic_proposals.unless_withheld` (a `forbidden` judgement passes; unknown
+control is still 503). `target_head` serves the head and its ETag for `sem_c04_5`, `sem_c12_5` and
+`sem_c12_6` (the precondition cannot see the decision; the library refuses an approval) and keeps the full
+judgement for `sem_c04_6`/`7`. `JoinContracts.current_use` re-judges the contract's seam statements (key
+authority, endpoints, grains) through `_statements`, the function its recording uses (403 with the reason, 503
+unknown).

@@ -322,6 +322,15 @@ class SemanticRules:
             return [Citation("/body/measure_rule_ref", rule["measure_rule_ref"], "pinned")]
         return []
 
+    def judge_citations(self, realm: str, citations: Sequence[Citation], *, tenant_id: str) -> None:
+        """Judge another owner's expression citations exactly as this owner judges its own (a
+        mapping edge's or an emission's ``value_citations``): the first problem is raised as a
+        ``RuleRefusal``; unknown authority raises ``unavailable`` (ADR-188 §1)."""
+        for citation in citations:
+            problem = self._judge(realm, tenant_id, citation)
+            if problem is not None:
+                raise RuleRefusal(*problem)
+
     def _judge(self, realm: str, tenant_id: str, citation: Citation) -> Problem | None:
         """Why ``citation`` does not resolve as its slot expects now, else ``None`` (unknown
         authority raises ``unavailable``)."""

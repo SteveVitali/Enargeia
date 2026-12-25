@@ -63,6 +63,7 @@
   "engine.semantic_knowledge": "semantic_knowledge",
   "engine.task_configuration": "task_configuration",
   "engine.semantic_rules": "semantic_rules",
+  "engine.semantic_proposals": "semantic_proposals",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -115,7 +116,8 @@
    "semantic_intake",
    "semantic_knowledge",
    "task_configuration",
-   "semantic_rules"
+   "semantic_rules",
+   "semantic_proposals"
   ],
   "execution": [
    "control",
@@ -239,6 +241,14 @@
    "schemas",
    "codec"
   ],
+  "semantic_proposals": [
+   "semantic_knowledge",
+   "semantic_rules",
+   "review_decisions",
+   "ontology",
+   "schemas",
+   "codec"
+  ],
   "test_support": [
    "database",
    "security",
@@ -269,7 +279,8 @@
    "semantic_intake",
    "semantic_knowledge",
    "task_configuration",
-   "semantic_rules"
+   "semantic_rules",
+   "semantic_proposals"
   ]
  },
  "removed_edges": [

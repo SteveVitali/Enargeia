@@ -65,6 +65,9 @@ from .semantic_intake import SEMANTIC_INTAKE_PURPOSE, SemanticIntakeOwner
 from .semantic_knowledge import COMMANDS as SEMANTIC_KNOWLEDGE_COMMANDS
 from .semantic_knowledge import READS as SEMANTIC_KNOWLEDGE_READS
 from .semantic_knowledge import SEMANTIC_KNOWLEDGE_PURPOSE, SemanticKnowledgeOwner
+from .semantic_proposals import COMMANDS as SEMANTIC_PROPOSALS_COMMANDS
+from .semantic_proposals import READS as SEMANTIC_PROPOSALS_READS
+from .semantic_proposals import SEMANTIC_PROPOSALS_PURPOSE, SemanticProposalsOwner
 from .semantic_rules import COMMANDS as SEMANTIC_RULES_COMMANDS
 from .semantic_rules import READS as SEMANTIC_RULES_READS
 from .semantic_rules import SEMANTIC_RULES_PURPOSE, SemanticRulesOwner
@@ -108,6 +111,9 @@ OWNED_PURPOSES: Final = MappingProxyType(
             (*TASK_CONFIGURATION_READS, *TASK_CONFIGURATION_COMMANDS), TASK_CONFIGURATION_PURPOSE
         ),
         **dict.fromkeys((*SEMANTIC_RULES_READS, *SEMANTIC_RULES_COMMANDS), SEMANTIC_RULES_PURPOSE),
+        **dict.fromkeys(
+            (*SEMANTIC_PROPOSALS_READS, *SEMANTIC_PROPOSALS_COMMANDS), SEMANTIC_PROPOSALS_PURPOSE
+        ),
     }
 )
 
@@ -170,6 +176,7 @@ class Runtime:
     # The SEM-C05 typed rule and operator-registry owner (ADR-185): ``None`` in the shipped
     # runtime (typed 503).
     semantic_rules: SemanticRulesOwner | None = None
+    semantic_proposals: SemanticProposalsOwner | None = None
     command_state: CommandState = field(
         default_factory=lambda: CommandState.started(DigestKey.generate(), datetime.now(UTC)),
         repr=False,
@@ -240,6 +247,8 @@ class Runtime:
             return False
         if operation_id in SEMANTIC_RULES_COMMANDS and self.semantic_rules is None:
             return False
+        if operation_id in SEMANTIC_PROPOSALS_COMMANDS and self.semantic_proposals is None:
+            return False
         if operation_id == COMMIT_COMMAND and (
             self.commits is None or not self.commits.provides(operation_id)
         ):
@@ -275,6 +284,7 @@ class Runtime:
         connected |= dict.fromkeys(SEMANTIC_KNOWLEDGE_READS, self.semantic_knowledge is not None)
         connected |= dict.fromkeys(TASK_CONFIGURATION_READS, self.task_configuration is not None)
         connected |= dict.fromkeys(SEMANTIC_RULES_READS, self.semantic_rules is not None)
+        connected |= dict.fromkeys(SEMANTIC_PROPOSALS_READS, self.semantic_proposals is not None)
         connected |= dict.fromkeys(JOBS_READS, True)  # the owner provides it (above)
         connected |= dict.fromkeys(INVENTORY_READS, self.components is not None)
         connected["arch_c01_4"] = True  # this read itself
