@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM02B             # 138 (dispatching; DATA02C #81 ready); inFlight: RES01A #82 repair round 2 (narrow re-review; CI-only under the host hold) (B74 O1/O6)
+nextTicket:      SEM02B             # 138 (dispatched; fresh worker); inFlight: RES01A #82 repair round 2 (narrow re-review; CI-only under the host hold) (B74 O1/O6)
 lastCompleted:   RES01A             # internal only (D-RES01A-1..4 owed; no route, panel or grant)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-25T16:30:40Z
+updatedAt:       2026-12-25T16:32:24Z
 ```
 
 ## OPEN FINDINGS
@@ -1324,3 +1324,5 @@ updatedAt:       2026-12-25T16:30:40Z
 - 2026-12-25T15:44:02Z — worker-close — RES01A # 137 repair round 2 CI fix (fresh worker; res01a-fix2b 686118d2..HEAD; ADR-201) · PR #82 (not pushed) · CI 51805008085: 7 harness failures. CI-1: on Linux the bounded child's watchdog read `ru_maxrss`, which starts at the forking session's resident set (~847 MiB in CI), so every child under that bound stopped on its first tick; it now bounds its own `VmHWM` (macOS `ru_maxrss` unchanged; unreadable = fail-closed stop). Confirmed by a Linux container probe (child `ru_maxrss` 412 MiB, `VmHWM` 12 MiB). CI-2: the stop line went to fd 2 under pytest's capture and died with the kill; it is now appended to the outcome file the parent reads. CI-3: every failure names the exit status and signal plus a diagnostic line. Two new harness tests; no existing assertion changed. HOST HOLD: ruff and mypy clean; harness run, fail-before and suites pending. ci: pending (coordinator records at push)
 
 - 2026-12-25T15:46:07Z — coordinator — RES01A # 137 round-2 CI. #82 was CONFLICTING after DATA02C moved, so no CI ran on e9ff1b1b; DATA02C b530dc16 merged forward (686118d2, ledger resolution corrected in place). CI 51805008085 on 686118d2: FAILURE (7 failed, 9923 passed), all in `tests/harness/test_bounded_process.py`; each failure said only 'failed in its child' with no output. Root cause (CI-fix worker; ADR-201): on Linux a forked child inherits the session's `ru_maxrss` (about 847 MiB in CI), so the child watchdog stopped every child with a smaller bound at its first tick, and its stop line went to captured fd 2 and died with SIGKILL. Fix (res01a-fix2b 43752e6d) merged: the child reads its own peak (`VmHWM` on Linux) and fails closed if it can't; the stop reason goes to the outcome file and the saved original stderr; every failure names its exit code or signal and a diagnostic line; two new harness tests. DATA02C 38bab6b5 merged forward. Worker ran ruff/mypy/validator only (host hold); CI is the test. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-25T16:32:24Z — dispatch — SEM02B # 138 dispatched to a fresh worker on stevenvitali/enargeia-v09-sem02b (forked from the RES01A tip 53552e68 while #82's narrow re-review runs: B74 O1, pipeline depth 2; DATA02C #81 ready). ADRs from ADR-203 (ADR-202 reserved for RES01A). Host hold: targeted suites only through the coordinator's guarded runner if the factory poller agrees; full suite on CI. AC-UI may be direct HTTP only if the 6-byte bundle headroom (F-054) cannot hold the panel. · harness: claude-code/claude-opus-5-5/coordinator
