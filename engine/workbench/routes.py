@@ -295,6 +295,14 @@ SEMANTIC_PROPOSALS_ROUTES = (
     ("/v1/engine/semantic/ontology-extension-proposals/{id}/decide", "POST", "sem_c12_6"),
 )
 
+# The SEM-C05 compiled-program routes: list, item, immutable history and compile (ADR-203).
+SEMANTIC_PROGRAMS_ROUTES = (
+    ("/v1/engine/semantic/programs", "GET", "sem_c05_1"),
+    ("/v1/engine/semantic/programs/{id}", "GET", "sem_c05_2"),
+    ("/v1/engine/semantic/programs/{id}/history", "GET", "sem_c05_3"),
+    ("/v1/engine/semantic/proposals/{id}/compile", "POST", "sem_c05_6"),
+)
+
 # The SEM-C06 task policy, model program, prompt and model routes (ADR-182).
 TASK_CONFIGURATION_ROUTES = (
     ("/v1/engine/semantic/task-policies", "GET", "sem_c06_7"),
@@ -405,6 +413,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *TASK_CONFIGURATION_ROUTES,
         *SEMANTIC_RULES_ROUTES,
         *SEMANTIC_PROPOSALS_ROUTES,
+        *SEMANTIC_PROGRAMS_ROUTES,
     ):
         kind = RequestClass.UNSAFE_JSON if method == "POST" else RequestClass.SAFE_JSON
         add(path, method, kind, (operation,))
