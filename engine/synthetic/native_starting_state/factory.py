@@ -124,13 +124,19 @@ def selection_problems(
     read: Reader | None = None,
 ) -> tuple[list[StartingStateProblem], list[SchemaOutcome]]:
     """Every problem of an owned-member selection (``selector -> stdlib body``) and the schema
-    outcomes. A missing member is an inventory problem and blocks every check that reads it."""
+    outcomes. A missing member is an inventory problem and blocks every check that reads it; a
+    member another producer owns (or any other key) is an inventory problem too."""
     if validator is None:  # never ``or``: a caller's validator is used and recorded
         validator = schema_validator()
     problems = [
         StartingStateProblem("inventory", s, "owned member missing")
         for s in OWNED_SELECTORS
         if s not in selected
+    ]
+    problems += [
+        StartingStateProblem("inventory", str(s), "not an owned member")
+        for s in selected
+        if s not in OWNED_SELECTORS
     ]
     outcomes: list[SchemaOutcome] = []
     for assignment in SCHEMA_ASSIGNMENTS:

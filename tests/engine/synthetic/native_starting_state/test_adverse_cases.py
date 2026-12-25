@@ -113,6 +113,7 @@ UNAVAILABLE_BODY = [
     pytest.param(drop(f"{REG}/D203-preserve"), "digest:registry_refs", id="profile-absent"),
     pytest.param(drop(f"{REG}/D203-coverage"), "digest:registry_refs", id="coverage-absent"),
     pytest.param(drop("/locators"), "inventory", id="owned-member-absent"),
+    pytest.param(put("/correction", {}), "inventory", id="another-producers-member-added"),
     pytest.param(
         put("/parent_packet/native_continuity/evidence_refs/0/id", "invented-capture"),
         "reference:evidence_objects",
