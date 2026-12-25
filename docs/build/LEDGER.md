@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM02B             # 138 (not yet dispatched; after DATA02C is ready); inFlight: DATA02C #81 repair round 2 (CI; coordinator mutants and narrow re-review wait for the host); RES01A #82 repair round 1 (B74 O1/O6)
+nextTicket:      SEM02B             # 138 (not yet dispatched; after DATA02C is ready); inFlight: DATA02C #81 repair round 3 (CI; local checks wait for the host); RES01A #82 repair round 2 (B74 O1/O6)
 lastCompleted:   DATA02C            # internal only (D-DATA02C-1..4 owed; no route or panel)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-25T12:30:13Z
+updatedAt:       2026-12-25T13:50:08Z
 ```
 
 ## OPEN FINDINGS
@@ -1295,3 +1295,5 @@ updatedAt:       2026-12-25T12:30:13Z
 - 2026-12-25T12:30:13Z — coordinator — DATA02C # 136 round-1 gates and repair round 2. CI 51772939834 on bb69db20: success (Python 9581 + 3 skipped, checker 356, Chromium 165; validator 0/0). Focused re-review CHANGES REQUIRED: MAJOR-1 the kernel write guard missed TRUNCATE and inserts into artifact_version/accepted_artifact (forged acceptance in another scope; R06/R07 survived); MINOR-A borrowable seals; MINOR-B cyclic bodies hang; MINOR-C R04/R14 untested. Repair round 2 (data02c-fix2 ef540f8e; ADR-194) merged: `phase_guard` refuses a held exclusive lock on any kernel table (TRUNCATE, DDL), counts inserts in every kernel table, allows artifact rows only through `store_artifact` in an owning scope or the new `accept_artifact`, one baseline before any validator code; closure-held seals; cycles and shared containers refused; R04/R14 tested. Worker: 1011 targeted passed, fail-before 43, mutants 21/21. Coordinator mutants: control and m1 (TRUNCATE lock) killed; m2–m7 and the narrow re-review are held — the factory poller stopped all local test runs at 12:29Z (swap 17.5/18 GB, free disk 9 GiB; the operator's fseventsd leak); CI runs meanwhile. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-25T13:48:35Z — worker-close — DATA02C # 136 repair round 3 (fresh worker; data02c-fix3 6a3573b9..HEAD; ADR-197) · PR #81 (not pushed) · Threat model recorded: the phase guard is a fail-closed detector among cooperating owners, not a sandbox; residuals stated; D-DATA02C-6 opened (database containment, F-018). X1 (MAJOR-1): any kernel-table lock beyond the row modes flagged at baseline and every check; one catalog fingerprint of kernel definitions (children, triggers and functions, rules, policies, indexes) never rebased; deferred triggers fired and checked in a rolled-back SET CONSTRAINTS savepoint. X2: dispatch from the identity copied at install. X3: accept_artifact refuses replays and anything not produced for the dispatched validator (reserved kinds by the producer's bound validator type). X4: guard state private (frozen view, counter issued once). X5: native writer only in its registration. NIT-1..5 fixed. Changed tests in ADR-197 §9. Notes on D-DATA02A-12, D-DATA02B-9. Verify: ruff/format 0; mypy linux 0/445; review live PASS; mutant anchors 19/19; pytest, fail-before and mutants NOT RUN (host hold; commands in the run ledger). ci: pending (coordinator records at push)
+
+- 2026-12-25T13:50:08Z — coordinator — DATA02C # 136 round-2 gates and repair round 3. CI 51785400898 on 6a3573b9: success (Python 9630 + 3 skipped, checker 356, Chromium 165; validator 0/0). Narrow re-review (read-only under the host hold) CHANGES REQUIRED: MAJOR-1 DDL under weaker locks (an INHERITS child forging a cross-scope acceptance, a trigger absorbed by the post-write rebase, deferred triggers); MINOR-1 dispatch runs validator code; MINOR-2 accept_artifact binds another owner's staged artifact and rewrites a commit on replay; MINOR-3 records overclaim, guard state public; MINOR-4 native writer importable. Coordinator decision (ADR-197 §1): the guard is a fail-closed detector among cooperating owners, not a sandbox; database containment (a restricted phase role) is owed to the F-018 grant decision (D-DATA02C-6 OPEN). Repair round 3 (data02c-fix3 797f68af) merged: lock modes, kernel catalog fingerprint, deferred checks forced before return, dispatch from the install snapshot, accept_artifact own-producer only and refused on replay, private guard state, native writer phase-bound, NITs. Worker ran ruff/mypy/validator only (host hold); fail-before, 19 mutants and suites pending; CI is the gate. · harness: claude-code/claude-opus-5-5/coordinator
