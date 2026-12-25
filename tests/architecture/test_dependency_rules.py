@@ -261,7 +261,14 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
         ),
         "interpreter": frozenset({"semantic_rules", "schemas", "codec"}),
         "semantic_programs": frozenset(
-            {"semantic_proposals", "interpreter", "semantic_rules", "schemas", "codec"}
+            {
+                "semantic_proposals",
+                "interpreter",
+                "semantic_rules",
+                "task_configuration",
+                "schemas",
+                "codec",
+            }
         ),
         "test_support": PRODUCTION_LAYERS - {"root"},
     }

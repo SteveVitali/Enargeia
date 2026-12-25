@@ -20,6 +20,7 @@ from tests.support.interpreter import MODEL_REFS
 from tests.support.semantic_knowledge import REALM
 from tests.support.semantic_programs import ProgramsWorld
 from tests.support.semantic_rules import artifact_ref, condition, read
+from tests.support.task_configuration import PROCESSOR
 
 
 def _refused(programs: ProgramsWorld, request: Any, **kw: Any) -> ProgramRefusal:
@@ -53,7 +54,9 @@ def test_a_compile_records_one_immutable_program_and_its_compile_record(
     assert program["mapping_proposal_ref"] == dict(mapping.head.ref)
     assert program["mapping_edges"] == mapping.head.document()["edges"]
     assert program["dependency_manifest_ref"] == dict(manifest.ref)
-    assert program["emission_rule_refs"] == list(programs.emission_refs.values())
+    # only the emission rules an edge cites (ADR-204 §3; was every manifest emission rule)
+    cited = [e["emission_rule_ref"] for e in mapping.head.document()["edges"]]
+    assert program["emission_rule_refs"] == [r for i, r in enumerate(cited) if r not in cited[:i]]
     assert record["program_ref"] == program["artifact"]
     assert record["dependency_manifest_ref"] == program["dependency_manifest_ref"]
     assert (record["status"], record["checks"], record["diagnostic_refs"]) == (
@@ -286,16 +289,33 @@ def test_determinism_is_computed_over_the_transitive_closure(
     transitive = world.compiled(world.proposed_mapping(body)).program.document()
     assert has_model_node(transitive["mapping_edges"]) is False  # only the cited rule holds it
     assert transitive["deterministic"] is False
-    model_program = artifact_ref("ModelProgramVersion", "model-program-1")
-    world.base.artifacts.pin(world.tenant, model_program)
-    declared = world.compiled(models=[model_program]).program.document()
+    # A model program enters only as something the closure cites, read through its sole owner
+    # (ADR-204 §§2-3; it was every manifest ModelProgramVersion entry, pinned as a leaf).
+    recorded = world.model_program()
+    model_program = dict(recorded.head.ref)
+    world.base.artifacts.pin(world.tenant, model_program)  # the rule owner's citation seam
+    cites = {"op": "model_classify", "inputs": [read("permit:/fields/status")],
+             "failure_behavior": "abstain"} | copy.deepcopy(MODEL_REFS)  # fmt: skip
+    cites["model_program_ref"] = model_program
+    rule = rules.create(
+        REALM, "SemanticRule",
+        condition({"op": "eq", "left": cites, "right": read("permit:/fields/status")}),
+        tenant_id=world.tenant, actor="rule-author", command_id=world.command(),
+        operation_id="fixture", now=world.now(),
+    )  # fmt: skip
+    body = world.base.mapping_body()
+    body["edges"][0]["condition_rule_refs"] = [dict(rule.ref)]
+    mapping = world.proposed_mapping(body)
+    declared = world.compiled(mapping).program.document()
     assert declared["deterministic"] is False and declared["model_program_refs"] == [model_program]
-    mapping = world.proposed_mapping()
-    manifest = world.pin(world.draft(mapping, models=[model_program]))
-    world.base.artifacts.unpin(world.tenant, model_program)
+    # an uncited model program in the manifest is ignored: never declared, never stochastic
+    ignored = world.compiled(models=[model_program]).program.document()
+    assert ignored["deterministic"] is True and ignored["model_program_refs"] == []
+    manifest = world.pin(world.draft(mapping))
+    world.processor.set(PROCESSOR, "processor_revoked", tenant=world.tenant)
     with pytest.raises(ProgramRefusal) as refused:
         world.compile(world.request(mapping, manifest.ref))
-    assert refused.value.code == "dependency_unpinned"
+    assert (refused.value.kind, refused.value.code) == ("stale", "dependency_not_current")
 
 
 def test_an_unbound_operator_is_refused(programs: ProgramsWorld) -> None:

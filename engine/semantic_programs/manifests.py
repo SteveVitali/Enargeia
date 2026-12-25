@@ -2,14 +2,16 @@
 
 ``DependencyManifests.pin`` records one immutable manifest under a server-assigned identity after
 the one schema validator and the manifest's own invariants (C202 ``x_digest_contract.closure``):
-each ``(kind, id)`` is pinned once (an exact reference names one version: never "latest"), no
-entry is the program, compile, evaluation, replay, promotion or activation that later binds the
-manifest (no self-reference), every local ``ArtifactRef`` an entry ``requires`` is itself an exact
-entry (``closure_complete``), and the ``requires`` graph has no cycle (``cycles_allowed`` false).
-A C201 ``Ref`` in ``requires`` is the producing owner's citation, kept by shape and never coerced
-to a local entry. Whether each entry still resolves is judged at every compile and run, never
-here. In process (D-SEM02B-1); E201 has no manifest route, so pinning is library-only
-(D-SEM02B-3).
+each entry's ``role`` and ``schema_def`` name its own target (an entry of a kind this owner knows
+takes ``dependency`` or that kind's role, and a ``schema_def`` naming a known kind names its own;
+ADR-204 §4), each ``(kind, id)`` is pinned once (an exact reference names one version: never
+"latest"), no entry is the program, compile, evaluation, replay, promotion or activation that later
+binds the manifest (no self-reference), every local ``ArtifactRef`` an entry ``requires`` is itself
+an exact entry (``closure_complete``), and the ``requires`` graph has no cycle (``cycles_allowed``
+false). A C201 ``Ref`` in ``requires`` is the producing owner's citation, kept by shape and never
+coerced to a local entry (each compile proves an entry's C201 refs are exactly its body's, ADR-204
+§4). Whether each entry still resolves is judged at every compile and run, never here. In process
+(D-SEM02B-1); E201 has no manifest route, so pinning is library-only (D-SEM02B-3).
 """
 
 from __future__ import annotations
@@ -23,7 +25,21 @@ from engine.semantic_rules import RuleRefusal, decode_c202, freeze, same, scoped
 
 from .closure import exact_key, is_artifact_ref
 from .records import ProgramRefusal, Recorded
-from .vocabulary import LATER_KINDS, MANIFEST_KIND
+from .vocabulary import KIND_ROLES, LATER_KINDS, MANIFEST_KIND
+
+# ``evidence`` also names scenario and registry evidence of kinds this owner does not read.
+_KIND_SPECIFIC = frozenset(KIND_ROLES.values()) - {"evidence"}
+
+
+def _target_problem(entry: Mapping[str, Any], at: str) -> None:
+    """The entry's ``role`` and ``schema_def`` name its own target (module docstring)."""
+    kind, role = str(entry["ref"]["kind"]), entry["role"]
+    own = KIND_ROLES.get(kind)
+    if role != "dependency" and role != own and (own is not None or role in _KIND_SPECIFIC):
+        raise ProgramRefusal("invalid", "manifest_role_mismatch", f"{at}/role")
+    named = str(entry["schema_def"]).rsplit("/", 1)[-1]
+    if (own is not None or named in KIND_ROLES) and named != kind:
+        raise ProgramRefusal("invalid", "manifest_schema_def_mismatch", f"{at}/schema_def")
 
 
 def check_manifest(body: Mapping[str, Any]) -> None:
@@ -35,6 +51,7 @@ def check_manifest(body: Mapping[str, Any]) -> None:
         ref = entry["ref"]
         if ref["kind"] in LATER_KINDS:
             raise ProgramRefusal("invalid", "manifest_names_later_artifact", f"/entries/{i}/ref")
+        _target_problem(entry, f"/entries/{i}")
         if (ref["kind"], ref["id"]) in located:
             raise ProgramRefusal("invalid", "manifest_entry_repeated", f"/entries/{i}/ref")
         located.add((ref["kind"], ref["id"]))

@@ -79,3 +79,36 @@ PROFILE_KIND: Final = "SemanticMappingProfile"
 VIEW_KIND: Final = "SemanticEvidenceView"
 ONTOLOGY_VERSION_KIND: Final = "OntologyVersion"
 REVIEW_KIND: Final = "SemanticReviewDecision"
+TASK_POLICY_KIND: Final = "TaskPolicyVersion"
+BUDGET_KIND: Final = "BudgetProfile"
+PROMPT_KIND: Final = "PromptVersion"
+PACKAGE_KIND: Final = "DomainKnowledgePackage"
+# The kinds whose bodies the sole task-configuration owner (``engine.task_configuration``,
+# SEM03A) records or reads and judges current: each is read through it, exactly (ADR-204 §2).
+CONFIGURATION_KINDS: Final = frozenset({TASK_POLICY_KIND, MODEL_PROGRAM_KIND, BUDGET_KIND})
+# A manifest entry's C202 ``role`` names the expected target (C202 owner sections): an entry of
+# a kind this owner knows takes ``dependency`` or its own role; no entry of another kind takes
+# one of these kind-specific roles (ADR-204 §4, D-SEM02B-7).
+KIND_ROLES: Final = MappingProxyType(
+    {
+        "SemanticMappingProfile": "profile",
+        MAPPING_KIND: "proposal",
+        JOIN_KIND: "proposal",
+        ONTOLOGY_VERSION_KIND: "ontology",
+        REGISTRY_KIND: "operator_registry",
+        RULE_KIND: "rule",
+        TRANSFORM_KIND: "rule",
+        EMISSION_KIND: "rule",
+        CONTRACT_KIND: "join",
+        REVIEW_KIND: "review",
+        MODEL_PROGRAM_KIND: "model",
+        PROMPT_KIND: "prompt",
+        TASK_POLICY_KIND: "task_policy",
+        BUDGET_KIND: "budget",
+        PACKAGE_KIND: "package",
+        "SemanticEvidenceView": "evidence",
+    }
+)
+# The bound on one tenant's compiled programs in one realm (each list read pages them and each
+# seam answer re-judges one; ADR-204 §5).
+PROGRAMS_PER_TENANT: Final = 1_024
