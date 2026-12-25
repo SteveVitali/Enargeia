@@ -325,9 +325,15 @@ def test_a_withheld_use_is_403_at_compile_and_at_every_program_read(
     world = program_routes
     _, operation = _compiled(world)
     identifier = operation["target_ref"]["id"]
-    _, request = world.ready()
+    mapping, request = world.ready()
+    session, signed = world.sessions["author"]
+    target = command_target(signed.tenant_id, mapping.record_id)
+    admitted = json.loads(session.precondition(target).content)["admission_etag"]
     population = world.world.base.mapping_body()["scope"]["population_ref"]
     world.world.base.references.drop(population, tenant=world.tenant)
+    assert session.precondition(target).status_code == 403
+    response, _, _, _ = world.command(request, mapping.record_id, if_match=admitted)
+    assert (response.status_code, _body(response)["code"]) == (403, "forbidden"), response.content
     for path in ("", "/history"):
         response = world.get(f"{PROGRAMS}/{identifier}{path}")
         assert (response.status_code, _body(response)["code"]) == (403, "forbidden"), path
