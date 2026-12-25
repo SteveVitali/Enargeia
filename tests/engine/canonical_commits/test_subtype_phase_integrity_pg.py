@@ -687,7 +687,7 @@ DEFINITION_CHANGES = {
     "trigger": FORGE_FUNCTION + " CREATE TRIGGER forge AFTER INSERT ON engine_p2.commit_group"
     " FOR EACH ROW EXECUTE FUNCTION public.forge()",
     # P3, and a disabled trigger: no row changes, a persistent change of a kernel table.
-    "index": "CREATE INDEX ON engine_p2.commit_point (scope_id)",
+    "index": "CREATE INDEX ON g2_contract.commit_point (scope_id)",
     "disable-triggers": "ALTER TABLE engine_p2.commit_group DISABLE TRIGGER USER",
     # No definition changes: only the lock mode tells (mutant K15).
     "lock": "LOCK TABLE engine_p2.canonical_head IN SHARE MODE",
@@ -729,7 +729,7 @@ def test_ddl_under_a_weaker_lock_than_exclusive_is_refused(
     [
         "LOCK TABLE engine_p2.canonical_head IN SHARE ROW EXCLUSIVE MODE",
         "LOCK TABLE engine_p2.commit_group IN SHARE UPDATE EXCLUSIVE MODE",
-        "CREATE INDEX ON engine_p2.commit_point (scope_id)",
+        "CREATE INDEX ON g2_contract.commit_point (scope_id)",
     ],
     ids=["share-row-exclusive", "share-update-exclusive", "index-before"],
 )
@@ -743,6 +743,41 @@ def test_a_kernel_table_already_locked_beyond_its_rows_cannot_be_guarded(
     assert (caught.value.code, caught.value.disposition) == (
         "phase_integrity_unavailable", "unavailable",
     )  # fmt: skip
+
+
+def test_a_serializable_transactions_read_locks_are_not_a_kernel_change(
+    committed_world: Callable[[], Connection],
+) -> None:
+    """ADR-199 §1 (CI 51795085818): at SERIALIZABLE every read takes a ``SIReadLock`` predicate
+    lock on the relation it scans (the kernel's own reads in ``commit_change`` included). It
+    blocks nothing and changes no row or definition, so a caller that already scanned every
+    kernel table in its transaction is accepted (a row mode, never "locked beyond its rows")."""
+    from engine.canonical_commits import phase_guard
+
+    tables = list(phase_guard.KERNEL_TABLES)
+    conn = committed_world()
+    conn.isolation_level = psycopg.IsolationLevel.SERIALIZABLE
+    for setting in ("enable_indexscan", "enable_indexonlyscan", "enable_bitmapscan"):
+        conn.execute(f"SET LOCAL {setting} = off")  # sequential scans: relation-level locks
+    for table in tables:
+        conn.execute(f"SELECT count(*) FROM {table}")
+    for setting in ("enable_indexscan", "enable_indexonlyscan", "enable_bitmapscan"):
+        conn.execute(f"RESET {setting}")
+    held = conn.execute(
+        "SELECT count(DISTINCT l.relation) FROM pg_locks l WHERE l.pid = pg_backend_pid()"
+        " AND l.locktype = 'relation' AND l.mode = 'SIReadLock'"
+        " AND l.relation IN (SELECT to_regclass(t)::oid FROM unnest(%s::text[]) AS t)",
+        (tables,),
+    ).fetchone()
+    assert held == (len(tables),)
+    accepted = accept_change(
+        conn, decoded(accepted_proposal()), tenant_id=TENANT, validators=validators(),
+        gates=gates(), retention_ref=RETENTION,
+    )  # fmt: skip
+    assert not accepted.replayed
+    assert accepted.members == (("A", 2), ("B", 2))
+    conn.rollback()
+    conn.close()
 
 
 def test_a_kernel_table_with_a_child_table_cannot_be_guarded(
@@ -913,9 +948,11 @@ def test_a_phase_accepts_only_what_was_produced_for_its_validator(
             producer_ref=dict(validator_ref().to_json(), id=producer_ref),
             retention_ref=RETENTION, recorded_at=commit_world.now(),
         )  # fmt: skip
+    # The proposal stages its allocation: made before the counts are read (ADR-199 §3).
+    proposal = decoded(single_owner_proposal(commit_world, ["B"]))
     before = commit_world.written()
     with pytest.raises(CommitRefusal) as caught:
-        accept_writing(commit_world, AcceptsInApply(ref))
+        accept_writing(commit_world, AcceptsInApply(ref), proposal=proposal)
     assert (caught.value.code, caught.value.disposition) == ("acceptance_producer", "forbidden")
     assert commit_world.written() == before
 
@@ -1013,8 +1050,10 @@ def test_the_guards_view_cannot_cover_a_raw_insert(commit_world: CommitWorld) ->
         count(conn, phase_guard.ACCEPTANCES, 2)
         conn.execute(RAW_INSERTS["raw-acceptance-in-own-scope"].encode())
 
+    # The proposal stages its allocation: made before the counts are read (ADR-199 §3).
+    proposal = decoded(single_owner_proposal(commit_world, ["B"]))
     before = commit_world.written()
     with pytest.raises(CommitRefusal) as caught:
-        accept_writing(commit_world, trusted_handler(shape=only_a), then)
+        accept_writing(commit_world, trusted_handler(shape=only_a), then, proposal)
     assert caught.value.code == "subtype_kernel_write"
     assert commit_world.written() == before
