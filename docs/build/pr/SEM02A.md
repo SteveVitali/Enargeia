@@ -82,4 +82,16 @@ all hold. Fixed, each with a test that fails on 55842ad8 and a removal mutant on
 Three existing assertions changed with their intent kept (listed in ADR-186). Evidence: docs/build/runs/SEM02A.md,
 "Repair round 1". Deferrals: notes on D-SEM02A-2, -4, -5, D-SEM03A-5 and D-DATA00F1-1; none opened or closed.
 
+## Repair round 2 (ADR-187)
+
+The focused re-review (READY WITH MINORS) found one new MINOR: a chain of `case` citations recursed once per link
+with no bound, so a create past the interpreter's stack answered 503 `outcome_unknown` with nothing recorded and a
+deeper read was a 500. Fixed: a record's citation depth (1, else one more than the deepest record it cites, a
+transform counting its binding registry versions) is fixed at create, and a record deeper than
+`MAX_CITATION_DEPTH` (32) is refused 422 `citation_too_deep` at the citing pointer before its chain is re-judged;
+every read re-judges at most 32 records. Tests in process and over direct HTTP (a chain one past the bound, the tail
+at the bound reads 200); five removal mutants killed on isolated copies. NIT-3: a further D-DATA00F1-1 note
+(activation is SEM04A, 168; the trigger stays SEM02B, 138). NIT-1, -2, -4, -5 are listed in the run ledger,
+unchanged. Deferrals: notes on D-SEM02A-4 and D-DATA00F1-1; none opened or closed.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
