@@ -25,11 +25,11 @@ from typing import Any, Final, Literal
 
 import psycopg
 
-from engine.canonical_commits import CommitRefusal, resolve
+from engine.canonical_commits import CommitRefusal, conforms, resolve
 from engine.codec import VersionRef
 from engine.schemas import D202
 
-from .documents import MANIFEST_KIND, conforms
+from .documents import MANIFEST_KIND
 from .union import ContentLimits, ContentUnion, assemble
 from .validator import resolver
 

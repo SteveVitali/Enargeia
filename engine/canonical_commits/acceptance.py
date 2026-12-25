@@ -67,10 +67,22 @@ Then the validator's own post-assignment phase runs, if it has one (``apply(conn
 acceptance)``, ADR-191 §3: the generic route writes a subtype's rows too), and then, if the caller
 passed ``then`` (ADR-165 §1), the subtype owner's own writes, both in the same savepoint at the
 assigned commits. Neither may issue transaction-control SQL: after them the kernel checks that the
-caller's transaction is still the one it started in (else ``CommitOutcomeUnknown``: a phase that
-committed may have committed the group) and that the group row is still there (else
-``subtype_phase_escaped``: a phase rolled back to the kernel's savepoint), whether the phase
-returned or raised (D-DATA02A-12).
+caller's transaction is still the one it started in, whether the phase returned or raised
+(D-DATA02A-12, ADR-193 §3). The connection idle, in another transaction (another transaction
+id), aborted in a transaction where the kernel's own savepoint no longer exists, or closed or
+broken once a phase started, is ``CommitOutcomeUnknown``: a phase that committed may have
+committed the group. An aborted transaction whose savepoint still exists is the caller's own, so
+a phase that merely raised there propagates its error unchanged. Then the group row must still be
+there (else ``subtype_phase_escaped``: a phase rolled back to the kernel's savepoint).
+
+The subtype's own code never writes the kernel's rows (ADR-193 §4): the transaction's write
+counters of every kernel table (``KERNEL_TABLES``: control scopes, commit points, outboxes,
+heads, groups, members, change sets, frontiers, effect reservations and outcomes, jobs, leases,
+cancellation scopes and roots, inserts, updates or deletes; ``artifact_version`` and
+``accepted_artifact`` updates or deletes, since a phase may insert its own records) are read
+before and after the validator's ``validate`` and before and after the phases; any difference is
+``subtype_kernel_write`` (unavailable), whatever scope or tenant the row belongs to, and nothing is
+accepted. The counters need PostgreSQL's ``track_counts`` (else ``phase_integrity_unavailable``).
 
 Objects and partitions are staged before this transaction by their owners; nothing here writes an
 object store or claims a distributed transaction with one.
@@ -86,11 +98,11 @@ from types import MappingProxyType
 from typing import Any, Final, Protocol, overload
 
 import psycopg
+from psycopg import sql
 
 from engine.codec import (
     D201_CONTRACTS_SHA256,
     D201_SCHEMA_ID,
-    CodecError,
     VersionRef,
     encode,
     owner_digest,
@@ -106,7 +118,7 @@ from engine.execution import (
 )
 from engine.schemas import InstanceError, schema_validator
 
-from . import artifacts, frontier
+from . import allocations, artifacts, frontier
 from .proposal import FINGERPRINT_PROFILE, ChangeProposal, Participant, decode_proposal, redecode
 from .refusals import CommitRefusal, Disposition
 from .subtypes import (
@@ -377,112 +389,6 @@ def _receipt_of(conn: Connection, root: str, effect_key: str) -> tuple[dict[str,
     return row[0], str(row[2])
 
 
-_INLINE: Final = frozenset({"artifact", "form", "allocations", "complete"})
-_PARTITIONED: Final = frozenset({"artifact", "form", "partitions", "total_count", "complete"})
-_ENTRY: Final = frozenset({"partition_ref", "first_effect_key", "last_effect_key", "count"})
-_PARTITION: Final = frozenset(
-    {"artifact", "allocations", "first_effect_key", "last_effect_key", "count"}
-)
-_ROW: Final = frozenset({"effect_key", "owning_scope_id"})
-
-
-def _manifest(detail: str) -> CommitRefusal:
-    return CommitRefusal("allocation_manifest", "invalid", detail)
-
-
-def _closed(value: object, members: frozenset[str], what: str) -> dict[str, Any]:
-    if type(value) is not dict or set(value) != members:
-        raise _manifest(f"not a closed {what}")
-    return value
-
-
-def _count(value: object, what: str) -> int:
-    if type(value) is not int or value < 1:
-        raise _manifest(f"{what}: not a positive count")
-    return value
-
-
-def _rows(listed: object, what: str) -> list[tuple[str, str]]:
-    if type(listed) is not list or not listed:
-        raise _manifest(f"{what}: no allocation")
-    rows = []
-    for row in listed:
-        row = _closed(row, _ROW, "EffectAllocation")
-        key, owner = row["effect_key"], row["owning_scope_id"]
-        if type(key) is not str or type(owner) is not str:
-            raise _manifest(f"{what}: not an EffectAllocation")
-        rows.append((key, owner))
-    return rows
-
-
-def _identity(found: StoredArtifact, body: Mapping[str, Any], what: str) -> None:
-    try:
-        named = VersionRef.from_json(body["artifact"])
-    except (CodecError, KeyError, TypeError, ValueError):
-        raise _manifest(f"{what}: no artifact identity") from None
-    if named != found.ref:
-        raise _manifest(f"{what}: names another artifact")
-
-
-def _stored_allocation(
-    conn: Connection, found: StoredArtifact, readable: Sequence[str]
-) -> list[tuple[str, str]]:
-    """The complete allocation the stored D201 ``EffectAllocationManifest`` seals, in order: an
-    inline manifest's list, or a partitioned one's partitions resolved (each an exact
-    ``AllocationPartition`` in a readable scope, retained inline) and concatenated, every count
-    and bound checked. A closed reading of the shape (the schema is not registered,
-    D-DATA00F1-2); any other body is refused and a body not retained inline is unavailable."""
-    if found.ref.kind != "EffectAllocationManifest":
-        raise _manifest("not an EffectAllocationManifest")
-    if found.body is None:
-        raise CommitRefusal("allocation_unavailable", "unavailable", "not retained inline")
-    body = found.body
-    form = body.get("form") if type(body) is dict else None
-    if form == "inline":
-        body = _closed(body, _INLINE, "inline EffectAllocationManifest")
-        listing = _rows(body["allocations"], "inline")
-    elif form == "partitioned":
-        body = _closed(body, _PARTITIONED, "partitioned EffectAllocationManifest")
-        entries = body["partitions"]
-        if type(entries) is not list or not entries:
-            raise _manifest("no partition")
-        listing = []
-        for index, entry in enumerate(entries):
-            listing += _partition(conn, _closed(entry, _ENTRY, "partition entry"), index, readable)
-        if _count(body["total_count"], "total_count") != len(listing):
-            raise _manifest("not the sealed partition count")
-    else:
-        raise _manifest("not a closed EffectAllocationManifest")
-    if body["complete"] is not True:
-        raise _manifest("not complete")
-    _identity(found, body, "manifest")
-    return listing
-
-
-def _partition(
-    conn: Connection, entry: Mapping[str, Any], index: int, readable: Sequence[str]
-) -> list[tuple[str, str]]:
-    what = f"partition {index}"
-    try:
-        ref = VersionRef.from_json(entry["partition_ref"])
-    except (CodecError, TypeError, ValueError):
-        raise _manifest(f"{what}: not a VersionRef") from None
-    if ref.kind != "AllocationPartition":
-        raise _manifest(f"{what}: not an AllocationPartition")
-    found = artifacts.resolve(conn, ref, scopes=readable)
-    if found is None or found.body is None:
-        raise CommitRefusal("allocation_unavailable", "unavailable", what)
-    body = _closed(found.body, _PARTITION, "AllocationPartition")
-    _identity(found, body, what)
-    rows = _rows(body["allocations"], what)
-    counts = {_count(entry["count"], what), _count(body["count"], what), len(rows)}
-    firsts = {entry["first_effect_key"], body["first_effect_key"], rows[0][0]}
-    lasts = {entry["last_effect_key"], body["last_effect_key"], rows[-1][0]}
-    if len(counts) != 1 or len(firsts) != 1 or len(lasts) != 1:
-        raise _manifest(f"{what}: count or bounds differ")
-    return rows
-
-
 def _check_allocations(
     proposal: ChangeProposal, validated: ValidatedChange, stored: Sequence[tuple[str, str]]
 ) -> None:
@@ -532,16 +438,18 @@ def _pending(
     heads: tuple[HeadState, ...],
     tenant_id: str,
     now: datetime,
+    allocation: tuple[tuple[str, str], ...],
 ) -> PendingChange:
-    """What the validator sees: its own fresh decoding of the proposal and deep copies of the
-    resolved bodies, so nothing it does changes what the transaction checks, stores or
-    fingerprints (ADR-164 §5)."""
+    """What the validator sees: its own fresh decoding of the proposal, deep copies of the
+    resolved bodies and the stored allocation as read, so nothing it does changes what the
+    transaction checks, stores or fingerprints (ADR-164 §5)."""
     copies = {
         role: replace(found, body=copy.deepcopy(found.body)) for role, found in references.items()
     }
     return PendingChange(
-        decode_proposal(proposal.body()), MappingProxyType(copies), heads, tenant_id, now
-    )
+        decode_proposal(proposal.body()), MappingProxyType(copies), heads, tenant_id, now,
+        allocation,
+    )  # fmt: skip
 
 
 def _check_heads(proposal: ChangeProposal, validated: ValidatedChange) -> None:
@@ -641,21 +549,26 @@ def accept_change[T](
         raise CommitRefusal("transaction_required", "unavailable", "run inside the transaction")
     proposal = redecode(proposal)
     validator = validators.dispatch(proposal)
+    phases = _Phases()
     escaped = False
     try:
-        with conn.transaction():
+        with conn.transaction() as savepoint:
             xid = _xid(conn)
             try:
                 accepted = _accept_change(conn, proposal, tenant_id, validator, gates,
-                                          retention_ref)  # fmt: skip
-                result = accepted if then is None else then(conn, accepted)
+                                          retention_ref, phases)  # fmt: skip
+                result: Acceptance | T = accepted
+                if then is not None:
+                    phases.enter(conn)
+                    result = then(conn, accepted)
             except BaseException:
-                escaped = _ended(conn, xid)
+                escaped = _ended(conn, xid, savepoint, phases.started)
                 raise
-            escaped = _ended(conn, xid)
+            escaped = _ended(conn, xid, savepoint, phases.started)
             if escaped:
                 raise CommitOutcomeUnknown("a subtype phase ended the transaction")
             _require_group(conn, proposal)
+            phases.leave(conn)
             return result
     except BaseException as error:
         if escaped and not isinstance(error, CommitOutcomeUnknown):
@@ -670,17 +583,101 @@ def _xid(conn: Connection) -> int:
     return int(row[0])
 
 
-def _ended(conn: Connection, xid: int) -> bool:
-    """Whether the caller's transaction ended inside the call (ADR-191 §3): a subtype phase that
-    issued ``COMMIT`` or ``ROLLBACK`` leaves the connection idle, or in another transaction once
-    it ran a statement. An aborted transaction is still the same one, and a lost connection
-    ended nothing it could commit (the server rolls an open transaction back)."""
-    status = conn.info.transaction_status
-    if status == psycopg.pq.TransactionStatus.IDLE:
-        return True
-    if status != psycopg.pq.TransactionStatus.INTRANS:
-        return False
-    return _xid(conn) != xid
+def _ended(conn: Connection, xid: int, savepoint: psycopg.Transaction, phase_started: bool) -> bool:
+    """Whether the caller's transaction ended inside the call (module docstring, ADR-193 §3).
+
+    Idle: ended. Aborted: the kernel's savepoint decides, since it exists only in the caller's
+    transaction (a phase that committed and then failed a statement aborted a new one): rolling
+    back to it fails there, so ended; it succeeds in the caller's own, whose transaction id is
+    then compared like an open one's. In a transaction: ended exactly when the transaction id is
+    another. Closed, broken or unanswerable: ended once a phase started (it may have committed
+    first); before that the kernel's own statements committed nothing."""
+    try:
+        status = conn.info.transaction_status
+        if status == psycopg.pq.TransactionStatus.IDLE:
+            return True
+        if status == psycopg.pq.TransactionStatus.INERROR:
+            name = savepoint.savepoint_name or ""
+            try:
+                conn.execute(sql.SQL("ROLLBACK TO SAVEPOINT {}").format(sql.Identifier(name)))
+            except psycopg.errors.InvalidSavepointSpecification:
+                return True
+            status = conn.info.transaction_status
+        if status == psycopg.pq.TransactionStatus.INTRANS:
+            return _xid(conn) != xid
+    except psycopg.Error:
+        pass
+    return phase_started
+
+
+# The kernel's own tables (module docstring, ADR-193 §4): a subtype's code may write none of
+# them ("all"), or only insert its own records ("changes": updates and deletes are refused).
+KERNEL_TABLES: Final[Mapping[str, str]] = MappingProxyType(
+    {
+        "g2_contract.control_scope": "all",
+        "g2_contract.commit_point": "all",
+        "g2_contract.outbox": "all",
+        "g2_contract.worker_lease": "all",
+        "j1_contract.job": "all",
+        "j1_contract.root_budget": "all",
+        "j1_contract.cancellation_scope": "all",
+        "j1_contract.lease_scope": "all",
+        "engine_p2.canonical_head": "all",
+        "engine_p2.commit_group": "all",
+        "engine_p2.commit_group_member": "all",
+        "engine_p2.change_set": "all",
+        "engine_p2.commit_requirement": "all",
+        "engine_p2.operation_effect": "all",
+        "engine_p2.operation_effect_outcome": "all",
+        "engine_p2.artifact_version": "changes",
+        "engine_p2.accepted_artifact": "changes",
+    }
+)
+_COUNTERS: Final = (
+    "SELECT current_setting('track_counts'), t.name,"
+    " pg_stat_get_xact_tuples_inserted(t.name::regclass),"
+    " pg_stat_get_xact_tuples_updated(t.name::regclass),"
+    " pg_stat_get_xact_tuples_deleted(t.name::regclass) FROM unnest(%s::text[]) AS t(name)"
+    " ORDER BY t.name"
+)
+
+
+def kernel_writes(conn: Connection) -> tuple[tuple[str, int, int, int], ...]:
+    """This transaction's write counters of every kernel table (inserts counted only where a
+    subtype may not insert): ``(table, inserted, updated, deleted)`` in table order."""
+    rows = conn.execute(_COUNTERS.encode(), (list(KERNEL_TABLES),)).fetchall()
+    if any(row[0] != "on" for row in rows):
+        raise CommitRefusal(
+            "phase_integrity_unavailable", "unavailable", "the server does not count writes"
+        )
+    return tuple(
+        (str(name), int(ins) if KERNEL_TABLES[name] == "all" else 0, int(upd), int(dele))
+        for _, name, ins, upd, dele in rows
+    )
+
+
+def _require_unwritten(conn: Connection, before: tuple[tuple[str, int, int, int], ...]) -> None:
+    if kernel_writes(conn) != before:
+        raise CommitRefusal(
+            "subtype_kernel_write", "unavailable", "a subtype wrote the kernel's rows"
+        )
+
+
+@dataclass(slots=True)
+class _Phases:
+    """Whether a subtype phase has started, and the kernel's write counters when it did."""
+
+    started: bool = False
+    before: tuple[tuple[str, int, int, int], ...] = ()
+
+    def enter(self, conn: Connection) -> None:
+        if not self.started:
+            self.before = kernel_writes(conn)
+            self.started = True
+
+    def leave(self, conn: Connection) -> None:
+        if self.started:
+            _require_unwritten(conn, self.before)
 
 
 def _require_group(conn: Connection, proposal: ChangeProposal) -> None:
@@ -704,6 +701,7 @@ def _accept_change(
     validator: SubtypeValidator,
     gates: CurrentGates,
     retention_ref: str,
+    phases: _Phases,
 ) -> Acceptance:
     artifacts.require_schema_revision(conn)
     now = _now(conn)
@@ -732,7 +730,7 @@ def _accept_change(
         body, group = _receipt_of(conn, proposal.root_budget_id, proposal.effect_key)
         members = tuple((m["commit"]["scope_id"], m["commit"]["sequence"]) for m in body["members"])
         return Acceptance(body, artifacts.ref_of(body), group, members, replayed=True)
-    return _accept(conn, proposal, tenant_id, validator, retention_ref, str(root[0]), now)
+    return _accept(conn, proposal, tenant_id, validator, retention_ref, str(root[0]), now, phases)
 
 
 def _accept(
@@ -743,6 +741,7 @@ def _accept(
     retention_ref: str,
     root_scope: str,
     now: datetime,
+    phases: _Phases,
 ) -> Acceptance:
     readable = proposal.readable_scopes
     check = frontier.validate_vector(conn, proposal.input_vector)
@@ -777,10 +776,19 @@ def _accept(
     ):  # fmt: skip
         raise CommitRefusal("manifest_accepted", "conflict", "the manifest is already accepted")
     heads = _lock_heads(conn, proposal)
-    # Read before the validator runs, so nothing it writes changes the allocation (ADR-165 §6).
-    stored = _stored_allocation(conn, references["allocation_manifest_ref"], readable)
-    pending = _pending(proposal, references, heads, tenant_id, now)
+    # Read before the validator runs, so nothing it writes changes the allocation (ADR-165 §6),
+    # and read once: the validator is handed this reading (ADR-193 §8).
+    bounds = getattr(validator, "allocation_bounds", None)
+    max_partitions, max_rows = bounds if bounds is not None else (None, None)
+    stored = allocations.read_allocation(
+        conn, references["allocation_manifest_ref"], readable,
+        max_partitions=max_partitions or allocations.DEFAULT_MAX_PARTITIONS,
+        max_rows=max_rows or allocations.DEFAULT_MAX_ROWS,
+    )  # fmt: skip
+    pending = _pending(proposal, references, heads, tenant_id, now, stored)
+    unwritten = kernel_writes(conn)
     validated = _require_result(validator.validate(conn, pending))
+    _require_unwritten(conn, unwritten)  # a validator or its handlers wrote no kernel row
     _check_allocations(proposal, validated, stored)
     _check_heads(proposal, validated)
     if owner_digest(FINGERPRINT_PROFILE, proposal.body()).hex != proposal.fingerprint:
@@ -795,6 +803,7 @@ def _accept(
         ) from None
     phase = getattr(validator, "apply", None)
     if phase is not None:  # the validator's own post-assignment phase (ADR-191 §3)
+        phases.enter(conn)
         phase(conn, pending, accepted)
     return accepted
 
@@ -848,7 +857,7 @@ def _write(
 
     def store(record: Mapping[str, Any]) -> VersionRef:
         return artifacts.store_artifact(
-            conn, receipt_scope, record, producer=artifacts.PRODUCER, producer_ref=producer,
+            conn, receipt_scope, record, producer=artifacts.SEAL, producer_ref=producer,
             retention_ref=retention_ref, recorded_at=accepted_at,
         )  # fmt: skip
 
@@ -1048,8 +1057,9 @@ def commit_change[T](
         except _RETRIED:
             conn.rollback()
             continue
-        except BaseException:
-            conn.rollback()
+        except BaseException as error:
+            if not (isinstance(error, CommitOutcomeUnknown) and (conn.closed or conn.broken)):
+                conn.rollback()  # a phase that closed the connection leaves nothing to roll back
             raise
         try:
             conn.commit()

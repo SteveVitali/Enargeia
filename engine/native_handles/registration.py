@@ -56,6 +56,7 @@ from engine.canonical_commits import (
     accept_change,
     commit_change,
     decode_proposal,
+    producer_seal,
     resolve,
     store_artifact,
 )
@@ -74,6 +75,7 @@ from .validator import (
 
 Connection = psycopg.Connection[Any]
 PRODUCER: Final = "native handles"
+_SEAL: Final = producer_seal(PRODUCER)  # the reserved NativeHandleAttachment's writer (ADR-193 §6)
 Handles = tuple[tuple[str, str, int, str], ...]
 _CONSTRAINT: Final = (
     b"SELECT contype, cardinality(conkey) FROM pg_constraint"
@@ -169,7 +171,7 @@ def _write(
             cut=cut, binding=binding,
         )  # fmt: skip
         ref = store_artifact(
-            conn, cut[0], record, producer=PRODUCER, producer_ref=producer_ref,
+            conn, cut[0], record, producer=_SEAL, producer_ref=producer_ref,
             retention_ref=retention, recorded_at=at,
         )  # fmt: skip
         _x(

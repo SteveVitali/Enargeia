@@ -45,6 +45,11 @@ SUBTYPE_TABLES = (
     " sequence bigint NOT NULL, FOREIGN KEY (scope_id, sequence) REFERENCES"
     " g2_contract.commit_point)",  # NOT DEFERRABLE: the commit row must already exist
     "CREATE TABLE fixture_subtype.flag (id text PRIMARY KEY, n integer NOT NULL)",
+    # The subtype's own row naming a commit, checked only at COMMIT (ADR-193 §4: a phase never
+    # writes the kernel's frontier rows, so the deferred break is in the subtype's own table).
+    "CREATE TABLE fixture_subtype.pending (scope_id text NOT NULL, sequence bigint NOT NULL,"
+    " FOREIGN KEY (scope_id, sequence) REFERENCES g2_contract.commit_point"
+    " DEFERRABLE INITIALLY DEFERRED)",
     "INSERT INTO fixture_subtype.flag VALUES ('x', 0), ('y', 0)",
 )
 
@@ -86,7 +91,7 @@ class FixtureSubtype:
         if self.duplicate:
             conn.execute("INSERT INTO fixture_subtype.handle VALUES ('handle-A', 'A', 1)")
         if self.deferred_break:  # a deferred foreign key to a commit that does not exist
-            conn.execute("INSERT INTO engine_p2.commit_requirement VALUES ('A', 1, 'Q', 99)")
+            conn.execute("INSERT INTO fixture_subtype.pending VALUES ('Q', 99)")
         scope, sequence = acceptance.members[0]
         record = seal_artifact(
             {"group_id": acceptance.group_id, "commit": [scope, sequence]},

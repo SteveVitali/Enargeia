@@ -138,3 +138,55 @@ call and the four phase-integrity probes.
   (D-DATA02C-3; bundle). (3) One offline pytest overlapped the mutation runner (different checkouts).
 - Unverified: the rest of `tests/engine/workbench` and the review-checker, frontend-unit and browser steps
   locally (neither interrupted run reached them; no frontend or checker file changed); CI (pending at push); the PR number #81 used in two DEFERRALS `as-of` cells is assumed.
+
+## Repair round 1 (ADR-193)
+
+Branch: data02c-fix1 (worktree /Users/stevenvitali/Enargeia-wt/data02c), round diff base d2bd12c0 (the PR #81 head).
+Harness: claude-code/claude-opus-5-5/subagent (one fresh worker; its context was summarized once during the round).
+Inputs: the independent review at d2bd12c0 (CHANGES REQUIRED: MAJOR-1, MAJOR-2, MINOR-1..5, surviving M08, M09, M11,
+M13), the adversarial audit (findings 1-10 and its probes, inverted as tests), the coordinator's surviving mutant h11,
+the repair brief and the common brief, ADR-191 and the DATA02C DEFERRALS section. Rule slips: the full DEFERRALS file,
+SETUP.md and worker-context.md were read selectively (a bounded repair).
+
+### Repair table
+
+| finding | fix | test (fails before the fix) | mutant |
+|---|---|---|---|
+| review MAJOR-1 (U1) | `references`: every closure, support and plan reference resolves in the union or as the exact artifact accepted in a readable scope by the base cut; native refs only through the owner's seam (`reference_resolver_unavailable`, D-DATA02C-5); bounded by `max_references` | test_reference_union.py (10), test_reference_resolution_pg.py (6), test_d202_oracle_cases.py case 22 | U1-references |
+| review MAJOR-2 / audit 2 (U2) | the entry's own `dependency_manifest_ref` compared too | test_union_checks.py `other_entry_dependency`, test_content_acceptance_pg.py | U2-entry-dependency |
+| review MINOR-1 / audit 1 / h11 (U3) | `_ended`: idle, aborted (savepoint probe), another xid, closed after a phase → `CommitOutcomeUnknown`; no false positive for a phase that only raised; `commit_change` keeps the unknown outcome on a closed connection | test_subtype_phase_integrity_pg.py (commit/rollback-then-return, aborted raised/returned, closed, savepoint-name reuse, apply commits then fails, swallowed failure, lost before any phase) | U3-h11-normal-return, U3-aborted-probe |
+| audit 3 (U4) | per-transaction tuple counters over `KERNEL_TABLES` around validate, apply and then (`subtype_kernel_write`; `phase_integrity_unavailable` without `track_counts`); no shipped object | test_subtype_phase_integrity_pg.py (8 forgeries × phases, own inserts allowed, counters off) | U4-kernel-write-guard |
+| audit 4, 9 (U5) | `<scope>/<name>` identities (`staging_identity_scope`, same answer held or absent, other tenant included); identical re-stage returns its ref, other body conflicts | test_staging_and_inspection_pg.py (namespace, tenancy, idempotence, conflict) | U5-namespace, U5-idempotent |
+| review MINOR-2 / audit 6 (U6) | `ProducerSeal` per reserved producer, minted once in the owner module; a string never stores a reserved kind or uses a reserved name; DATA02B through its seal | test_producer_seals.py (14), test_staging_and_inspection_pg.py reserved-kind tests | U6-reserved-name |
+| review MINOR-3 / audit 5 (U7) | `partition_accepted` (conflict) before any handler; the apply phase maps a racing binding to it | test_content_acceptance_pg.py (changed: was the raw `UniqueViolation`) | U7-early-accepted |
+| review MINOR-4 / audits 7, 8 (U8) | the kernel's one allocation reading (`allocations`), bounded by the validator's `allocation_bounds`; `plain_copy` typed refusals (surrogate, digits, float, NUL, depth) | test_document_compositions.py (5 new), test_content_acceptance_pg.py (bounds) | U8-allocation-bound, U8-nul |
+| review MINOR-5 (U9) | tests for M13, M11, M09, M08 | test_content_acceptance_pg.py (cuts differ, first row), test_union_checks.py (overlap), test_staging_and_inspection_pg.py (digest) | U9-M13-cuts, U9-M11-overlap, U9-M09-first-row, U9-M08-digest |
+| audit 10 (U10) | not binding (example 10 descending); recorded in ADR-193 §9 | test_union_checks.py `test_items_within_a_category_are_a_set_not_a_key_order` | — |
+
+Changed tests (intent kept; ADR-193 §10, flagged): the raw-`UniqueViolation` test now expects `partition_accepted`;
+the allocation-reader tests call the kernel reading (`allocation_manifest`, was `allocation_shape`); staged ids carry
+their scope's namespace; the deferred-break subtype breaks its own `fixture_subtype.pending` foreign key; five tests
+whose phase stands for a concurrent writer or a commit-time failure call `kernel_writes_unguarded`; the fingerprint
+test's `_pending` stand-in takes `allocation`. Support added: `tests.support.canonical_commits.kernel_writes_unguarded`.
+
+Fail-before: a `git archive d2bd12c0` copy with the round's test files and test support overlaid
+(/private/tmp/claude-501/s/634250339942/scratchpad/fix1-before, engine.__file__ inside it): six modules fail at
+collection (test_reference_union, test_reference_resolution_pg, test_producer_seals, test_d202_oracle_cases,
+test_document_compositions, test_content_acceptance_pg: the new names do not exist), and in the other eight 54 failed,
+121 passed (fix1-before.txt beside it; the five `kernel_writes_unguarded` tests fail there on the missing guard
+attribute, a harness shim, not a behaviour).
+Mutants: 16 of 16 killed, one removal per fix (U1, U2, U3 ×2 incl. the coordinator's h11 on the normal-return path,
+U4, U5 ×2, U6, U7, U8 ×2, U9 M13/M11/M09/M08, plus an M11 variant comparing first keys only), each on its own copy
+of the work tree with engine.__file__ checked inside it (runner
+/private/tmp/claude-501/s/634250339942/scratchpad/fix1-mutants/run.py, results results-all.json).
+
+### Repair round 1 commands and results
+
+| command | result |
+|---|---|
+| `make lint` | 0 (ruff, format, mypy 444 files, wire check, tsc/eslint/prettier, review checker inventory/map/live PASS) |
+| `uv run mypy --platform linux` | 0 (444 files) |
+| `pytest tests/engine/canonical_content tests/engine/canonical_commits tests/engine/native_handles tests/architecture` | 954 passed, 0 skipped |
+| `pytest tests/engine/execution/test_disabled_kernel.py` | 9 passed |
+| full `make test` | not run (disk hold in the brief; CI is the full-suite gate) |
+| tests/engine/workbench/canonical_commits | not present |

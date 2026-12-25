@@ -111,14 +111,17 @@ class HeadState:
 class PendingChange:
     """What a validator sees: its own fresh decoding of the proposal, deep copies of its exact
     resolved references (each stored in an owning or read scope of the change), the locked
-    expected heads, the acting tenant and the transaction clock. They are the validator's copies:
-    changing them changes nothing the transaction checks, stores or fingerprints (ADR-164 §5)."""
+    expected heads, the acting tenant, the transaction clock and the stored allocation the
+    transaction read before calling it (``engine.canonical_commits.allocations``, ADR-193 §8: no
+    subtype reads it again). They are the validator's copies: changing them changes nothing the
+    transaction checks, stores or fingerprints (ADR-164 §5)."""
 
     proposal: ChangeProposal
     references: Mapping[str, StoredArtifact]
     heads: tuple[HeadState, ...]
     tenant_id: str
     now: datetime
+    allocation: tuple[tuple[str, str], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)

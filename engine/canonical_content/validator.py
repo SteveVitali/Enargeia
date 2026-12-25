@@ -17,13 +17,19 @@ references and the expected heads, and before any write. In this order it refuse
    dependency manifest that is not the effect's lineage manifest (``content_dependency``), not a
    schema-valid D202 ``DependencyManifest`` or not complete (``dependency_incomplete``); a
    partition stored outside the owning scopes, where it could not be accepted at a real commit
-   (``partition_scope``);
-4. the registered category handlers (``engine.canonical_content.handlers``): a category with
+   (``partition_scope``), or already accepted (``partition_accepted``, conflict, like the
+   transaction's ``manifest_accepted``: before any handler runs, ADR-193 §7);
+4. every cross-item reference of the union (closures, support, identity and relationship
+   references) resolves across the whole generation: in the union itself, accepted in the base
+   snapshot, or through the installed native-reference seam (``closure_unknown``,
+   ``reference_unresolved``, ``reference_resolver_unavailable``;
+   ``engine.canonical_content.references``, ADR-193 §1);
+5. the registered category handlers (``engine.canonical_content.handlers``): a category with
    items and no handler refuses the change (``semantic_handler_missing``); each handler judges
    its items semantically and answers their registered owners;
-5. the stored ``EffectAllocationManifest`` (inline, or partitioned with every
-   ``AllocationPartition`` resolved), decoded by the composition of ADR-191 §2, must be bijective
-   with the union: no key unallocated (``allocation_unallocated``), none extra
+6. the stored allocation, as the transaction read it once before calling the validator
+   (``PendingChange.allocation``, within this validator's ``allocation_bounds``, ADR-193 §8), must
+   be bijective with the union: no key unallocated (``allocation_unallocated``), none extra
    (``allocation_extra``) or repeated (``allocation_duplicate``), and each key owned by exactly
    the scope its handler registered (``allocation_owner_mismatch``: the whole group is refused).
 
@@ -61,16 +67,10 @@ from engine.canonical_commits import (
 )
 from engine.codec import VersionRef, encode
 
-from .documents import (
-    ALLOCATION_KIND,
-    ALLOCATION_PARTITION_KIND,
-    decode_allocation,
-    decode_allocation_partition,
-    decode_dependencies,
-    refuse,
-)
+from .documents import decode_dependencies, refuse
 from .handlers import ContentContext, ContentHandlers, judge_union
-from .union import ContentLimits, ContentUnion, Resolved, assemble
+from .references import NativeRef, NativeReferences, accepted_in_base, require_references
+from .union import ContentLimits, ContentUnion, PartitionView, Resolved, assemble
 
 Connection = psycopg.Connection[Any]
 MANIFEST_KINDS: Final = frozenset({"ContentManifest"})
@@ -103,34 +103,38 @@ def head_version(manifest: VersionRef) -> str:
 class ContentValidator:
     """The ``ContentManifest`` subtype validator (module docstring)."""
 
-    __slots__ = ("handlers", "identity", "limits")
+    __slots__ = ("handlers", "identity", "limits", "native_references")
 
     def __init__(
         self,
         validator: VersionRef,
         handlers: ContentHandlers,
         limits: ContentLimits | None = None,
+        native_references: NativeReferences | None = None,
     ) -> None:
         if type(handlers) is not ContentHandlers:
             raise TypeError("content handlers are a ContentHandlers registry")
         self.identity = ValidatorIdentity(validator, MANIFEST_KINDS, OPERATIONS, REQUIRED_ACTS)
         self.handlers = handlers
         self.limits = ContentLimits() if limits is None else limits
+        self.native_references = native_references
+
+    @property
+    def allocation_bounds(self) -> tuple[int, int]:
+        """The allocation partitions and rows the transaction may read for this validator
+        before it runs (``ContentLimits.max_partitions`` and ``max_items``, ADR-193 §8)."""
+        return (self.limits.max_partitions, self.limits.max_items)
 
     def validate(self, conn: Connection, change: PendingChange) -> ValidatedChange:
         union = self.verify(conn, change)
         context = ContentContext(change.proposal, union, change.tenant_id, change.now)
         owners, handler_heads = judge_union(conn, context, self.handlers)
-        stored = stored_allocation(
-            conn, change.references["allocation_manifest_ref"].body,
-            change.proposal.readable_scopes,
-        )  # fmt: skip
-        require_bijection(union, owners, stored)
+        require_bijection(union, owners, change.allocation)
         allocations = tuple(Allocation(key, owners[key]) for key in union.allocation_keys())
         return ValidatedChange(allocations, _heads(change, union, handler_heads))
 
     def verify(self, conn: Connection, change: PendingChange) -> ContentUnion:
-        """Steps 1-3 of the module docstring: the verified union of the change's manifest."""
+        """Steps 1-4 of the module docstring: the verified union of the change's manifest."""
         manifest = change.references["proposed_content_manifest"]
         if manifest.body is None:
             raise refuse("content_unavailable", "the manifest is not retained", "unavailable")
@@ -152,6 +156,25 @@ class ContentValidator:
         for view in union.partitions:
             if view.scope_id not in owning:
                 raise refuse("partition_scope", f"partition {view.ordinal} is in no owning scope")
+            if _accepted(conn, view):
+                raise refuse(
+                    "partition_accepted", f"partition {view.ordinal} is already accepted",
+                    "conflict",
+                )  # fmt: skip
+        scopes = proposal.readable_scopes
+        seam = self.native_references
+
+        def native(refs: tuple[NativeRef, ...]) -> frozenset[NativeRef]:
+            assert seam is not None
+            return seam.resolve(
+                conn, refs, scopes=scopes, base_snapshot=union.base_snapshot,
+                tenant_id=change.tenant_id,
+            )  # fmt: skip
+
+        require_references(
+            union, accepted_in_base(conn, scopes, union.base_snapshot),
+            None if seam is None else native, self.limits,
+        )  # fmt: skip
         return union
 
     def apply(self, conn: Connection, change: PendingChange, acceptance: Acceptance) -> None:
@@ -166,11 +189,26 @@ class ContentValidator:
             stored = found(ref)
             if stored is None or stored.scope_id not in cuts:  # verified above, same transaction
                 raise refuse("partition_unavailable", ref.id, "unavailable")
-            conn.execute(
-                b"INSERT INTO engine_p2.accepted_artifact (scope_id, kind, artifact_id, version,"
-                b" knowledge_sequence) VALUES (%s, %s, %s, %s, %s)",
-                (stored.scope_id, ref.kind, ref.id, ref.version, cuts[stored.scope_id]),
-            )
+            try:
+                with conn.transaction():  # a concurrent binding is refused as what it is
+                    conn.execute(
+                        b"INSERT INTO engine_p2.accepted_artifact (scope_id, kind, artifact_id,"
+                        b" version, knowledge_sequence) VALUES (%s, %s, %s, %s, %s)",
+                        (stored.scope_id, ref.kind, ref.id, ref.version, cuts[stored.scope_id]),
+                    )
+            except psycopg.errors.UniqueViolation:
+                raise refuse("partition_accepted", ref.id, "conflict") from None
+
+
+def _accepted(conn: Connection, view: PartitionView) -> bool:
+    return (
+        conn.execute(
+            b"SELECT 1 FROM engine_p2.accepted_artifact WHERE scope_id = %s AND kind = %s"
+            b" AND artifact_id = %s AND version = %s",
+            (view.scope_id, view.ref.kind, view.ref.id, view.ref.version),
+        ).fetchone()
+        is not None
+    )
 
 
 def install_validator(
@@ -181,43 +219,6 @@ def install_validator(
     if type(validator) is not ContentValidator:
         raise TypeError("install exactly a ContentValidator")
     return validators.with_validator(validator)
-
-
-def stored_allocation(
-    conn: Connection, body: Mapping[str, Any] | None, scopes: Sequence[str]
-) -> tuple[tuple[str, str], ...]:
-    """The complete allocation the stored ``EffectAllocationManifest`` seals: an inline list, or
-    every ``AllocationPartition`` resolved in ``scopes`` and concatenated, counts and bounds
-    checked (``allocation_shape``; a partition absent or held in an object:
-    ``allocation_unavailable``)."""
-    if body is None:
-        raise refuse("allocation_unavailable", "not retained inline", "unavailable")
-    document = decode_allocation(body)
-    if document.artifact.kind != ALLOCATION_KIND:
-        raise refuse("allocation_shape", "not an EffectAllocationManifest")
-    if document.form == "inline":
-        return document.rows
-    rows: list[tuple[str, str]] = []
-    for index, entry in enumerate(document.entries):
-        ref = entry.partition_ref
-        if ref.kind != ALLOCATION_PARTITION_KIND:
-            raise refuse("allocation_shape", f"partition {index} is not an AllocationPartition")
-        stored = resolve(conn, ref, scopes=scopes)
-        if stored is None or stored.body is None:
-            raise refuse("allocation_unavailable", f"partition {index}", "unavailable")
-        named, held, first, last, count = decode_allocation_partition(stored.body)
-        if named != ref:
-            raise refuse("allocation_shape", f"partition {index} names another artifact")
-        if (
-            len({count, entry.count, len(held)}) != 1
-            or {first, entry.first_effect_key, held[0][0]} != {first}
-            or {last, entry.last_effect_key, held[-1][0]} != {last}
-        ):
-            raise refuse("allocation_shape", f"partition {index} count or bounds differ")
-        rows += held
-    if document.total_count != len(rows):
-        raise refuse("allocation_shape", "total_count is not the sealed partitions' count")
-    return tuple(rows)
 
 
 def require_bijection(

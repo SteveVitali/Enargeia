@@ -1995,3 +1995,25 @@ before `then`; a phase that ends the caller's transaction makes the outcome `Com
 `tests/engine/canonical_commits/test_subtype_phase_integrity_pg.py`; support
 `tests/support/canonical_content.py` (`d202_example`, `oracle` (the extended-registry test oracle),
 `RuleOwners`, `content_validator`, `two_partitions`, `with_manifest`).
+
+## 2026-12-25T10:11:57Z — DATA02C repair round 1: resolved references, phase integrity, sealed producers (ADR-193)
+
+Read the DATA02C note above with these changes (kept as written). Every closure, support and plan
+reference in a content union must resolve (`engine.canonical_content.references`: in the union, or the
+exact artifact accepted in a readable scope by the base cut, `accepted_in_base`), else `closure_unknown`
+/ `reference_unresolved`; a native reference needs the owner's seam `ContentValidator(...,
+native_references=)` (none exists: `reference_resolver_unavailable`, D-DATA02C-5). A partition entry's
+`dependency_manifest_ref` must be the manifest's; an already accepted partition is `partition_accepted`
+before any handler. The kernel owns the one allocation reading (`engine.canonical_commits.allocations`,
+`read_allocation`, `plain_copy`; bounded by a validator's `allocation_bounds`) and hands it to the
+validator as `PendingChange.allocation`. A phase that ends the transaction (COMMIT or ROLLBACK, then
+return, error, close or a new transaction) is `CommitOutcomeUnknown`; validate, apply and then may not
+change the kernel's rows of any scope (`KERNEL_TABLES`, per-transaction counters; `subtype_kernel_write`;
+`track_counts` off is `phase_integrity_unavailable`). A test whose phase stands for a concurrent writer
+calls `tests.support.canonical_commits.kernel_writes_unguarded(monkeypatch)`. Content identities are
+`<scope>/<name>` of the staging scope (`staging_identity_scope`); re-staging the identical body returns its
+ref. Reserved artifact kinds are stored only with the owner's `ProducerSeal` (`producer_seal(name)`,
+minted once in `engine.canonical_commits.artifacts`, `engine.canonical_content.staging` and
+`engine.native_handles.registration`); a string producer never stores one. New tests:
+`tests/engine/canonical_content/test_reference_union.py`, `test_reference_resolution_pg.py`,
+`tests/engine/canonical_commits/test_producer_seals.py`.

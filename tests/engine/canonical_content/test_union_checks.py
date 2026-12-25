@@ -83,6 +83,25 @@ def other_dependency(m: Body, p: list[Body]) -> None:
     p[0] = reseal(p[0], m["partitions"][0])
 
 
+def other_entry_dependency(m: Body, p: list[Body]) -> None:
+    """Review MAJOR-2: the entry's own copy of the dependency manifest is pinned metadata too."""
+    entry = m["partitions"][0]
+    entry["dependency_manifest_ref"] = dict(entry["dependency_manifest_ref"], version="999")
+
+
+def overlapping_ranges(m: Body, p: list[Body]) -> None:
+    """Review M11: partition 0 holds keys either side of partition 1's only key, so the ranges
+    overlap although every key is distinct (canonical §11.4: disjoint and sorted)."""
+    extra = copy.deepcopy(p[0]["assertion_effects"][0])
+    extra["effect_id"] = "expected-z"
+    p[0]["assertion_effects"].append(extra)
+    entry = m["partitions"][0]
+    p[0] = reseal(p[0], entry)
+    entry["counts"] = dict(entry["counts"], assertions=2)
+    entry["last_effect_key"] = '["assertion_effects","expected-z"]'
+    m["total_counts"] = dict(m["total_counts"], assertions=3)
+
+
 def incomplete_partition(m: Body, p: list[Body]) -> None:
     p[0]["complete"] = False
     p[0] = reseal(p[0], m["partitions"][0])
@@ -128,6 +147,8 @@ def incomplete_manifest(m: Body, p: list[Body]) -> None:
         (off_by_one_bytes, "partition_bytes"),
         (other_base, "partition_base"),
         (other_dependency, "partition_dependency"),
+        (other_entry_dependency, "partition_dependency"),
+        (overlapping_ranges, "partition_range"),
         (incomplete_partition, "partition_incomplete"),
         (empty_partition, "partition_empty"),
         (wrong_partition_counts, "partition_counts"),
@@ -221,8 +242,22 @@ def test_the_items_bound_counts_an_inline_manifest_too() -> None:
         {"max_bytes": -1},
         {"max_partition_bytes": 2_000_000},
         {"max_items": 1.5},
+        {"max_references": 0},
     ],
 )
 def test_limits_are_finite_positive_integers(options: dict[str, Any]) -> None:
     with pytest.raises(ValueError):
         ContentLimits(**options)
+
+
+def test_items_within_a_category_are_a_set_not_a_key_order() -> None:
+    """ADR-193 §10 (audit 10): the accepted example 10 lists its assertion effects in descending
+    key order, so the §11.4 effect order binds the allocation (key-byte order, the transaction's
+    check) and the partition ranges, not an item array; the union exposes keys in byte order."""
+    manifest = d202_example(10)["instance"]
+    ids = [e["effect_id"] for e in manifest["assertion_effects"]]
+    assert ids == sorted(ids, reverse=True)
+    union = assemble(manifest, resolving(), ContentLimits())
+    assert list(union.allocation_keys()) == sorted(
+        union.allocation_keys(), key=lambda k: k.encode("utf-8")
+    )
