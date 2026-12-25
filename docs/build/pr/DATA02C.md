@@ -102,6 +102,23 @@ Answers the narrow re-review of 6a3573b9 (MAJOR-1, MINOR-1..4, NIT-1..5; probes 
 - Verification: ruff, format, mypy (445) and the review checker pass. Pytest, fail-before and the 19 mutants
   are pending under the host hold; their commands are in the run ledger.
 
+## Round-3 CI corrections (ADR-199)
+
+CI 51795085818 on 7e1d0053 failed 119 tests and 6 setups, all in the canonical-commit, native-handle,
+native-acceptance and workbench commit and native-handle suites:
+
+- The cause: at SERIALIZABLE every read takes a `SIReadLock` predicate lock, relation-level for a sequential
+  scan. Round 3 counted that mode as "locked beyond its rows". `commit_change` and the native registration
+  (and its fixtures) run SERIALIZABLE, so the baseline, the rebase after the kernel's writes, and the first
+  validate check refused (`phase_integrity_unavailable` and `subtype_kernel_write`).
+- The fix: `SIReadLock` is a read's mode in `phase_guard.ROW_LOCK_MODES`. Every DDL, TRUNCATE and `LOCK TABLE`
+  mode is still refused, at the baseline too. New test: a serializable caller holding a relation-level
+  `SIReadLock` on every kernel table is accepted.
+- Two round-3 probes were written wrong and are corrected, with intent kept: the index probe named
+  `engine_p2.commit_point` (it is `g2_contract`), and two tests read row counts before the proposal staged its
+  allocation (`artifact_version` off by one).
+- Verification: ruff, format and mypy only (host hold). CI is the test run.
+
 ## Deferrals
 
 - Opened:
