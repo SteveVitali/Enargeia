@@ -54,6 +54,7 @@ from engine.canonical_commits import (
     SubtypeValidators,
     SubtypeWrites,
     accept_change,
+    active_phase,
     commit_change,
     decode_proposal,
     producer_seal,
@@ -128,7 +129,11 @@ def _occurrence(conn: Connection, item: Registered) -> None:
 def _attachment_writer() -> Callable[..., VersionRef]:
     """The reserved ``NativeHandleAttachment``'s writer, holding this owner's seal in its
     closure (ADR-193 §6, ADR-194 §2): no module attribute holds the seal, and the seal stores no
-    other owner's reserved kind."""
+    other owner's reserved kind. It writes only inside this owner's own registration flow
+    (re-review MINOR-4, ADR-197 §7): while a registration's slot is set, inside the kernel's
+    post-assignment phase of an acceptance dispatched to exactly a ``NativeRegistrationValidator``,
+    with that validator's reference as the provenance; anything else is ``artifact_kind_owned``,
+    before the connection is touched."""
     seal = producer_seal(PRODUCER)
 
     def store_attachment(
@@ -139,6 +144,21 @@ def _attachment_writer() -> Callable[..., VersionRef]:
         retention: str,
         at: datetime,
     ) -> VersionRef:
+        view = active_phase(conn)
+        kind = record.get("artifact", {}).get("kind") if isinstance(record, Mapping) else None
+        if (
+            kind != documents.ATTACHMENT_KIND
+            or _ACTIVE.get() is None
+            or view is None
+            or not view.in_phase
+            or view.cuts is None
+            or view.validator_type is not NativeRegistrationValidator
+            or dict(producer_ref) != view.validator.to_json()
+        ):
+            raise CommitRefusal(
+                "artifact_kind_owned", "forbidden",
+                "only the native registration stores its attachments",
+            )  # fmt: skip
         return store_artifact(
             conn, scope_id, record, producer=seal, producer_ref=producer_ref,
             retention_ref=retention, recorded_at=at,

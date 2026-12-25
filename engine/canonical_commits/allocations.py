@@ -31,7 +31,7 @@ from typing import Any, Final
 
 import psycopg
 
-from engine.codec import VersionRef
+from engine.codec import MAX_NESTING_DEPTH, VersionRef
 from engine.schemas import D201, InstanceError, SchemaDocument, instance_problems, schema_validator
 
 from . import artifacts
@@ -61,37 +61,49 @@ def plain_copy(body: object, code: str) -> dict[str, Any]:
 
     A JSON value is a tree, as ``instance_problems`` defines it: each container is entered once,
     so one met again on its own path (a cycle) or on another path (shared) is refused with
-    ``code`` while walking, before anything is copied twice (ADR-194 §3)."""
+    ``code`` while walking, before anything is copied twice (ADR-194 §3). The walk keeps every
+    container it entered alive (so an identity is never recycled by a mapping that builds its
+    children on access), refuses nesting deeper than ``MAX_NESTING_DEPTH`` containers as it goes
+    (so a lazily unbounded one ends) and a sequence that yields more members than its length
+    (re-review NIT-4, ADR-197 §8)."""
     if not isinstance(body, Mapping):
         raise CommitRefusal(code, "invalid", "not an object")
     root: dict[str, Any] = {}
     on_path: set[int] = set()  # the containers enclosing the current node
-    walked: set[int] = {id(body)}  # every container entered (``body`` keeps them alive)
-    # (source, target) enters a container; (source, None) leaves it.
-    stack: list[tuple[Any, Any]] = [(body, root)]
+    walked: set[int] = {id(body)}  # every container entered
+    kept: list[object] = [body]  # ... kept alive until the walk ends, so no id is reused
+    # (source, target, depth) enters a container; (source, None, depth) leaves it.
+    stack: list[tuple[Any, Any, int]] = [(body, root, 0)]
     while stack:
-        source, target = stack.pop()
+        source, target, depth = stack.pop()
         if target is None:
             on_path.discard(id(source))
             continue
         on_path.add(id(source))
-        stack.append((source, None))
+        stack.append((source, None, depth))
         pairs = source.items() if isinstance(target, dict) else enumerate(source)
         for key, value in pairs:
             if isinstance(target, dict):
                 if not isinstance(key, str):
                     raise CommitRefusal(code, "invalid", "not plain JSON")
                 _no_nul(key)
+            elif key >= len(target):
+                raise CommitRefusal(code, "invalid", "not plain JSON: a sequence past its length")
             if isinstance(value, Mapping | list | tuple):
                 if type(value) is tuple and not value:
                     child: Any = []  # the interned empty tuple: a value, never a cycle
                 elif id(value) in walked:
                     where = "a cycle" if id(value) in on_path else "a container on two paths"
                     raise CommitRefusal(code, "invalid", f"not plain JSON: {where}")
+                elif depth + 1 >= MAX_NESTING_DEPTH:
+                    raise CommitRefusal(
+                        code, "invalid", f"not plain JSON: deeper than {MAX_NESTING_DEPTH}"
+                    )
                 else:
                     walked.add(id(value))
+                    kept.append(value)
                     child = {} if isinstance(value, Mapping) else [None] * len(value)
-                    stack.append((value, child))
+                    stack.append((value, child, depth + 1))
             elif isinstance(value, str):
                 _no_nul(value)
                 child = str(value)

@@ -13,7 +13,7 @@ for the two corpus bodies (D201 correction_registry/2 ``allocation-AB`` and /18
 from __future__ import annotations
 
 import copy
-from collections.abc import Callable
+from collections.abc import Callable, Iterator, Mapping
 from typing import Any
 
 import pytest
@@ -317,3 +317,69 @@ def test_the_copy_refuses_a_shared_container_that_the_members_would_admit() -> N
         plain_copy({"a": twice, "b": {"c": twice}}, "content_shape")
     assert caught.value.detail == "not plain JSON: a container on two paths"
     assert plain_copy({"a": (), "b": ()}, "content_shape") == {"a": [], "b": []}
+
+
+class _Endless(Mapping[str, Any]):
+    """A mapping that builds a fresh, equally endless child on every access."""
+
+    def __getitem__(self, key: str) -> Any:
+        if key != "next":
+            raise KeyError(key)
+        return _Endless()
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(["next"])
+
+    def __len__(self) -> int:
+        return 1
+
+
+class _Fresh(Mapping[str, Any]):
+    """A mapping that builds fresh children on every access, ``levels`` deep."""
+
+    def __init__(self, levels: int) -> None:
+        self.levels = levels
+
+    def __getitem__(self, key: str) -> Any:
+        if key not in {str(n) for n in range(20)}:
+            raise KeyError(key)
+        return _Fresh(self.levels - 1) if self.levels > 1 else {}
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(str(n) for n in range(20))
+
+    def __len__(self) -> int:
+        return 20
+
+
+class _Longer(list[Any]):
+    """A list that yields more members than its length."""
+
+    def __iter__(self) -> Iterator[Any]:
+        yield from (1, 2, 3)
+
+
+def test_the_copy_bounds_its_walk() -> None:
+    """Re-review NIT-4 (ADR-197 §8): the depth bound is applied while walking (a lazily endless
+    mapping ends), every entered container is kept alive (a mapping that builds its children on
+    access recycles no identity, so it is never "on two paths"), and a sequence that yields past
+    its length is a typed refusal, never a raw ``IndexError``."""
+    with time_limit(10), pytest.raises(CommitRefusal) as caught:
+        plain_copy({"a": _Endless()}, "content_shape")
+    assert (caught.value.code, caught.value.detail) == (
+        "content_shape", "not plain JSON: deeper than 128",
+    )  # fmt: skip
+    deep: dict[str, Any] = {}
+    node = deep
+    for _ in range(127):  # the root and 127 nested containers: the deepest plain JSON
+        node["n"] = {}
+        node = node["n"]
+    assert plain_copy(deep, "content_shape") == deep
+    node["n"] = {}
+    with pytest.raises(CommitRefusal):
+        plain_copy(deep, "content_shape")
+    copied = plain_copy({"fresh": _Fresh(2)}, "content_shape")
+    assert copied == {"fresh": {str(n): {str(m): {} for m in range(20)} for n in range(20)}}
+    with pytest.raises(CommitRefusal) as caught:
+        plain_copy({"a": _Longer([1])}, "content_shape")
+    assert caught.value.detail == "not plain JSON: a sequence past its length"

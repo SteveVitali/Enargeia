@@ -31,12 +31,19 @@ from typing import Any, Final
 
 import psycopg
 
-from engine.canonical_commits import CommitRefusal, Disposition, producer_seal, store_artifact
+from engine.canonical_commits import (
+    CommitRefusal,
+    Disposition,
+    bind_producer_validator,
+    producer_seal,
+    store_artifact,
+)
 from engine.codec import VersionRef
 from engine.execution import CurrentContext, ExecutionRefusal, require_effect_authority
 from engine.schemas import D202
 
 from .documents import MANIFEST_KIND, PARTITION_KIND, decode_manifest, decode_partition, refuse
+from .validator import ContentValidator
 
 Connection = psycopg.Connection[Any]
 PRODUCER: Final = "canonical content"
@@ -45,8 +52,10 @@ _STALE: Final = frozenset({"stale_fence", "lease_expired", "cancelled", "deadlin
 
 def _stager() -> Callable[..., VersionRef]:
     """``stage_content``, holding this owner's seal in its closure (ADR-194 §2): no module
-    attribute holds the seal."""
+    attribute holds the seal. The seal binds the content validator's type once, so only a
+    change dispatched to exactly a ``ContentValidator`` accepts this owner's kinds (ADR-197 §4)."""
     seal = producer_seal(PRODUCER)
+    bind_producer_validator(seal, ContentValidator)
 
     def stage_content(
         conn: Connection,

@@ -25,12 +25,19 @@ producer's ``ProducerSeal``, not to a name: each reserved producer mints its one
 the function that stores with it (a second mint of a name is refused, so a module that tried to
 take an owner's seal first would break that owner's import loudly; the minting modules are pinned
 by a test). No module attribute holds a seal or the registry of minted seals (ADR-194 §2): a seal
-is not borrowed by importing it, though in-process Python cannot stop deliberate reflection.
+is not borrowed by importing it, though in-process Python cannot stop deliberate reflection. A
+reserved producer that accepts its kinds through a subtype validator binds that validator's exact
+type with its seal, once (``bind_producer_validator``, ADR-197 §4).
 
 Inside a subtype's phase (``phase_guard``) ``store_artifact`` stores only in one of the change's
-owning scopes (``phase_write_scope``), and ``accept_artifact`` is a phase's one way to bind its
-own stored artifact to its scope's assigned commit; both are counted by the phase guard
-(ADR-194 §1). ``store_artifact`` refuses, before writing, a reserved kind
+owning scopes (``phase_write_scope``), and ``accept_artifact`` is a phase's one way to bind a
+stored artifact to its scope's assigned commit (ADR-197 §4): only after this transaction
+assigned the commits (never on a replay), and only an artifact produced for the dispatched
+validator: a reserved kind only when the dispatched validator is exactly the type its producer
+bound, an unreserved kind only when its stored ``producer_ref`` is the dispatched validator's
+reference (``acceptance_producer``, forbidden). Both are counted by the phase guard through the
+one counting call it issues, held only in these two functions' closure (ADR-194 §1, ADR-197 §6).
+``store_artifact`` refuses, before writing, a reserved kind
 stored with anything but its producer's own seal object, and a plain producer name that is a
 reserved producer's (``artifact_kind_owned``): a caller cannot borrow an owner's name for its own
 records either. Unreserved kinds take a plain, non-empty producer name.
@@ -46,7 +53,7 @@ import copy
 from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
 from types import MappingProxyType
-from typing import Any, Final
+from typing import Any, Final, Protocol
 
 import psycopg
 
@@ -103,10 +110,17 @@ class ProducerSeal:
         return f"ProducerSeal({self.name!r})"
 
 
-def _seal_registry() -> tuple[Callable[[str], ProducerSeal], Callable[[object], str | None]]:
-    """The minting function and the minted-seal test over one registry that only these two
-    closures hold (ADR-194 §2): no module attribute holds a seal or the registry."""
+def _seal_registry() -> tuple[
+    Callable[[str], ProducerSeal],
+    Callable[[object], str | None],
+    Callable[[ProducerSeal, type], None],
+    Callable[[str], type | None],
+]:
+    """The minting function, the minted-seal test and the producers' bound validator types over
+    one registry that only these closures hold (ADR-194 §2, ADR-197 §4): no module attribute
+    holds a seal or the registry."""
     minted: dict[str, ProducerSeal] = {}
+    bound: dict[str, type] = {}
 
     def producer_seal(name: str) -> ProducerSeal:
         """The one seal of the reserved producer ``name``, minted once per process: keep it in
@@ -125,10 +139,23 @@ def _seal_registry() -> tuple[Callable[[str], ProducerSeal], Callable[[object], 
         name = getattr(seal, "name", None)
         return name if type(name) is str and minted.get(name) is seal else None
 
-    return producer_seal, minted_name
+    def bind_producer_validator(seal: ProducerSeal, validator_type: type) -> None:
+        """Bind the exact subtype-validator type through which the seal's producer accepts its
+        reserved kinds (``accept_artifact``): once per producer, with its own minted seal."""
+        name = minted_name(seal)
+        if name is None or not isinstance(validator_type, type):
+            raise TypeError("a producer binds its validator type with its own minted seal")
+        if name in bound:
+            raise RuntimeError(f"the validator of {name!r} is already bound")
+        bound[name] = validator_type
+
+    def bound_validator(name: str) -> type | None:
+        return bound.get(name)
+
+    return producer_seal, minted_name, bind_producer_validator, bound_validator
 
 
-producer_seal, _minted_name = _seal_registry()
+producer_seal, _minted_name, bind_producer_validator, _bound_validator = _seal_registry()
 
 
 def _producer_name(producer: str | ProducerSeal, kind: str) -> str:
@@ -185,11 +212,20 @@ def resolve(conn: Connection, ref: VersionRef, *, scopes: Sequence[str]) -> Stor
     return StoredArtifact(scope, ref, uri, version, body, object_id)
 
 
+def _logical_digest(record: Mapping[str, Any]) -> str:
+    """The record's ``logical-artifact/1`` digest; a record that is no JSON tree (a cycle, a
+    shared container, too deep) is the typed ``artifact_shape`` (re-review NIT-3)."""
+    try:
+        return owner_digest(ARTIFACT_PROFILE, record).hex
+    except CodecError as error:
+        raise CommitRefusal("artifact_shape", "invalid", f"not plain JSON: {error}") from None
+
+
 def seal_artifact(body: Mapping[str, Any], kind: str, artifact_id: str) -> dict[str, Any]:
     """``body`` as a logical artifact: its ``artifact`` member carries the logical digest."""
     record = copy.deepcopy(dict(body))
     record["artifact"] = {"kind": kind, "id": artifact_id, "version": "1", "digest": "0" * 64}
-    record["artifact"]["digest"] = owner_digest(ARTIFACT_PROFILE, record).hex
+    record["artifact"]["digest"] = _logical_digest(record)
     return record
 
 
@@ -197,43 +233,126 @@ def ref_of(record: Mapping[str, Any]) -> VersionRef:
     return VersionRef.from_json(record["artifact"])
 
 
-def store_artifact(
-    conn: Connection,
-    scope_id: str,
-    record: Mapping[str, Any],
-    *,
-    producer: str | ProducerSeal,
-    producer_ref: Mapping[str, Any],
-    retention_ref: str,
-    recorded_at: datetime,
-    schema: SchemaDocument = D201,
-) -> VersionRef:
-    """Insert one sealed logical artifact (an existing identity is refused by the key) with its
-    provenance: ``producer`` (a reserved producer's seal, or a plain non-empty name) and
-    ``producer_ref`` (the exact ``VersionRef`` of the producing validator, as JSON); a reserved
-    kind only with its producer's seal, under ``schema`` (module docstring)."""
-    try:
-        VersionRef.from_json(dict(producer_ref))
-    except (CodecError, KeyError, TypeError, ValueError):
-        raise CommitRefusal("artifact_provenance", "invalid", "no producer reference") from None
-    ref = ref_of(record)
-    name = _producer_name(producer, ref.kind)
-    if owner_digest(ARTIFACT_PROFILE, record).hex != ref.digest:
-        raise CommitRefusal("artifact_digest", "invalid", "not a sealed logical artifact")
-    if schema != D201:
-        require_schema_revision(conn, schema)
-    guard = phase_guard.active(conn)
-    in_phase = guard is not None and guard.in_phase
-    if guard is not None and in_phase and scope_id not in guard.owning_scopes:
-        raise CommitRefusal(
-            "phase_write_scope", "forbidden", "a phase stores only in its change's owning scopes"
+class _StoreArtifact(Protocol):
+    def __call__(
+        self,
+        conn: Connection,
+        scope_id: str,
+        record: Mapping[str, Any],
+        *,
+        producer: str | ProducerSeal,
+        producer_ref: Mapping[str, Any],
+        retention_ref: str,
+        recorded_at: datetime,
+        schema: SchemaDocument = D201,
+    ) -> VersionRef: ...
+
+
+class _AcceptArtifact(Protocol):
+    def __call__(self, conn: Connection, ref: VersionRef) -> tuple[str, int]: ...
+
+
+def _kernel_paths() -> tuple[_StoreArtifact, _AcceptArtifact]:
+    """``store_artifact`` and ``accept_artifact``, holding the phase guard's one counting call
+    in their closure (ADR-197 §6): no module attribute holds it."""
+    count = phase_guard.counter()
+
+    def store_artifact(
+        conn: Connection,
+        scope_id: str,
+        record: Mapping[str, Any],
+        *,
+        producer: str | ProducerSeal,
+        producer_ref: Mapping[str, Any],
+        retention_ref: str,
+        recorded_at: datetime,
+        schema: SchemaDocument = D201,
+    ) -> VersionRef:
+        """Insert one sealed logical artifact (an existing identity is refused by the key) with
+        its provenance: ``producer`` (a reserved producer's seal, or a plain non-empty name) and
+        ``producer_ref`` (the exact ``VersionRef`` of the producing validator, as JSON); a
+        reserved kind only with its producer's seal, under ``schema`` (module docstring)."""
+        try:
+            VersionRef.from_json(dict(producer_ref))
+        except (CodecError, KeyError, TypeError, ValueError):
+            raise CommitRefusal("artifact_provenance", "invalid", "no producer reference") from None
+        ref = ref_of(record)
+        name = _producer_name(producer, ref.kind)
+        if _logical_digest(record) != ref.digest:
+            raise CommitRefusal("artifact_digest", "invalid", "not a sealed logical artifact")
+        if schema != D201:
+            require_schema_revision(conn, schema)
+        view = phase_guard.active(conn)
+        in_phase = view is not None and view.in_phase
+        if view is not None and in_phase and scope_id not in view.owning_scopes:
+            raise CommitRefusal(
+                "phase_write_scope", "forbidden",
+                "a phase stores only in its change's owning scopes",
+            )  # fmt: skip
+        rows = _insert_artifact(
+            conn, scope_id, ref, record, schema, producer_ref, retention_ref, recorded_at, name
         )
-    rows = _insert_artifact(
-        conn, scope_id, ref, record, schema, producer_ref, retention_ref, recorded_at, name
-    )
-    if guard is not None and in_phase:
-        guard.count(phase_guard.ARTIFACTS, rows)  # a phase's kernel-path insert (ADR-194 §1)
-    return ref
+        if in_phase:
+            count(conn, phase_guard.ARTIFACTS, rows)  # a phase's kernel-path insert (ADR-194 §1)
+        return ref
+
+    def accept_artifact(conn: Connection, ref: VersionRef) -> tuple[str, int]:
+        """Bind the artifact of exactly ``ref`` to its change's assigned commit (module
+        docstring, ADR-197 §4): only inside a subtype's ``apply`` or ``then`` phase of an
+        acceptance on ``conn`` after this transaction assigned the commits (never on a replay),
+        only an artifact stored with its exact digest in one of the change's owning scopes and
+        produced for the dispatched validator, at that scope's commit. The kernel's path for a
+        phase's acceptance rows: any other insert into ``engine_p2.accepted_artifact`` from a
+        phase is ``subtype_kernel_write``. A binding already held at that commit is returned as
+        it is; one at another commit is ``artifact_accepted`` (conflict); only a concurrent
+        transaction's binding raises the database's ``UniqueViolation``."""
+        view = phase_guard.active(conn)
+        if view is None or not view.in_phase or view.cuts is None:
+            raise CommitRefusal(
+                "acceptance_phase_required", "forbidden",
+                "an artifact is accepted only in its change's post-assignment phase",
+            )  # fmt: skip
+        row = conn.execute(
+            b"SELECT scope_id, digest, producer_ref FROM engine_p2.artifact_version"
+            b" WHERE kind = %s AND artifact_id = %s AND version = %s AND scope_id = ANY(%s)",
+            (ref.kind, ref.id, ref.version, sorted(view.cuts)),
+        ).fetchone()
+        if row is None or row[1] != ref.digest:
+            raise CommitRefusal("artifact_unavailable", "unavailable", f"{ref.kind} {ref.id}")
+        scope_id = str(row[0])
+        owner = ARTIFACT_KIND_PRODUCERS.get(ref.kind)
+        if owner is not None:
+            bound = _bound_validator(owner)
+            produced = bound is not None and view.validator_type is bound
+        else:
+            produced = row[2] == view.validator.to_json()
+        if not produced:
+            raise CommitRefusal(
+                "acceptance_producer", "forbidden",
+                f"{ref.kind} {ref.id} was not produced for this change's validator",
+            )  # fmt: skip
+        sequence = view.cuts[scope_id]
+        held = conn.execute(
+            b"SELECT knowledge_sequence FROM engine_p2.accepted_artifact WHERE scope_id = %s"
+            b" AND kind = %s AND artifact_id = %s AND version = %s",
+            (scope_id, ref.kind, ref.id, ref.version),
+        ).fetchone()
+        if held is not None:
+            if int(held[0]) == sequence:
+                return scope_id, sequence
+            raise CommitRefusal("artifact_accepted", "conflict", f"{ref.kind} {ref.id}")
+        rows = conn.execute(
+            b"INSERT INTO engine_p2.accepted_artifact (scope_id, kind, artifact_id, version,"
+            b" knowledge_sequence) VALUES (%s, %s, %s, %s, %s)",
+            (scope_id, ref.kind, ref.id, ref.version, sequence),
+        ).rowcount
+        count(conn, phase_guard.ACCEPTANCES, rows)
+        return scope_id, sequence
+
+    return store_artifact, accept_artifact
+
+
+store_artifact, accept_artifact = _kernel_paths()
 
 
 def _insert_artifact(
@@ -260,32 +379,6 @@ def _insert_artifact(
     ).rowcount  # fmt: skip
 
 
-def accept_artifact(conn: Connection, ref: VersionRef) -> tuple[str, int]:
-    """Bind the artifact of exactly ``ref`` to its change's assigned commit (ADR-194 §1): only
-    inside a subtype's ``apply`` or ``then`` phase of an acceptance on ``conn``, after the commits
-    are assigned, and only an artifact stored with its exact digest in one of the change's owning
-    scopes, at that scope's commit. The kernel's path for a phase's acceptance rows: any other
-    insert into ``engine_p2.accepted_artifact`` from a phase is ``subtype_kernel_write``. A
-    binding the key already holds raises the database's ``UniqueViolation``."""
-    guard = phase_guard.active(conn)
-    if guard is None or not guard.in_phase or guard.cuts is None:
-        raise CommitRefusal(
-            "acceptance_phase_required", "forbidden",
-            "an artifact is accepted only in its change's post-assignment phase",
-        )  # fmt: skip
-    stored = resolve(conn, ref, scopes=sorted(guard.cuts))
-    if stored is None:
-        raise CommitRefusal("artifact_unavailable", "unavailable", f"{ref.kind} {ref.id}")
-    sequence = guard.cuts[stored.scope_id]
-    rows = conn.execute(
-        b"INSERT INTO engine_p2.accepted_artifact (scope_id, kind, artifact_id, version,"
-        b" knowledge_sequence) VALUES (%s, %s, %s, %s, %s)",
-        (stored.scope_id, ref.kind, ref.id, ref.version, sequence),
-    ).rowcount
-    guard.count(phase_guard.ACCEPTANCES, rows)
-    return stored.scope_id, sequence
-
-
 def _kernel_writer() -> Callable[..., VersionRef]:
     """The transaction's own record writer, holding the kernel's seal in its closure."""
     seal = producer_seal(PRODUCER)
@@ -300,8 +393,8 @@ def _kernel_writer() -> Callable[..., VersionRef]:
         recorded_at: datetime,
     ) -> VersionRef:
         """Store one of the transaction's own records, only from the kernel's own writes."""
-        guard = phase_guard.active(conn)
-        if guard is None or guard.in_phase or ref_of(record).kind not in KERNEL_KINDS:
+        view = phase_guard.active(conn)
+        if view is None or view.in_phase or ref_of(record).kind not in KERNEL_KINDS:
             raise CommitRefusal(
                 "artifact_kind_owned", "forbidden", "only the transaction stores its records"
             )
