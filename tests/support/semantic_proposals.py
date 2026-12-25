@@ -45,6 +45,7 @@ from engine.semantic_proposals import (
     Resolver,
     e201_ref,
 )
+from engine.semantic_rules import RULE_KIND
 from engine.workbench.capability_catalog import catalog
 
 from .semantic_knowledge import (
@@ -58,7 +59,7 @@ from .semantic_knowledge import (
     knowledge_world,
     profile_body,
 )
-from .semantic_rules import RULE_KIND, FixtureArtifacts, journey_instance, pinned_refs
+from .semantic_rules import FixtureArtifacts, journey_instance, pinned_refs
 from .source_catalog import CatalogProvider, grant
 
 Doc = dict[str, Any]
@@ -70,6 +71,12 @@ RULE_INDEXES = tuple(range(6, 14))
 
 def unshared(value: Any) -> Any:
     return json.loads(json.dumps(value))
+
+
+def doc(value: Any) -> Doc:
+    """A fresh JSON object copy of ``value``."""
+    copied: Doc = json.loads(json.dumps(value))
+    return copied
 
 
 def _key(ref: Mapping[str, Any]) -> str:
@@ -84,7 +91,9 @@ class FixtureReferences:
     bases: dict[tuple[str, str], str] = field(default_factory=dict)
     unknown: bool = False
 
-    def add(self, ref: Mapping[str, Any], *, tenant: str = TENANT, basis: str | None = None) -> None:
+    def add(
+        self, ref: Mapping[str, Any], *, tenant: str = TENANT, basis: str | None = None
+    ) -> None:
         self.admitted.add((tenant, _key(ref)))
         if basis is not None:
             self.bases[(tenant, _key(ref))] = basis
@@ -111,7 +120,7 @@ class FixtureEmissions:
 
     def add(self, body: Mapping[str, Any], *, tenant: str = TENANT) -> Doc:
         self.rules[(tenant, _key(body["artifact"]))] = unshared(body)
-        return unshared(body["artifact"])
+        return doc(body["artifact"])
 
     def rule(self, realm: str, tenant_id: str, ref: Mapping[str, Any]) -> Mapping[str, Any] | None:
         found = self.rules.get((tenant_id, _key(ref)))
@@ -178,7 +187,7 @@ class ProposalsWorld:
     def join_body(self, **changes: Any) -> Doc:
         body = _rewrite(journey_instance(JOIN_INDEX), self.table)
         body["scope"] = copy.deepcopy(self.scope)
-        return unshared(body | changes)
+        return doc(body | changes)
 
     def mapping_body(self, join: RecordState | None = None, **changes: Any) -> Doc:
         body = _rewrite(journey_instance(MAPPING_INDEX), self.table)
@@ -186,14 +195,14 @@ class ProposalsWorld:
         for edge in body["edges"]:
             edge["scope"] = copy.deepcopy(self.scope)
         body["joinability_proposal_refs"] = [] if join is None else [dict(join.head.ref)]
-        return unshared(body | changes)
+        return doc(body | changes)
 
     def contract_body(self, join: RecordState, review: Mapping[str, Any], **changes: Any) -> Doc:
         body = _rewrite(journey_instance(CONTRACT_INDEX), self.table)
         body["scope"] = copy.deepcopy(self.scope)
         body["proposal_ref"] = dict(join.head.ref)
         body["review_ref"] = dict(review)
-        return unshared(body | changes)
+        return doc(body | changes)
 
     @property
     def scope(self) -> Doc:
@@ -203,16 +212,29 @@ class ProposalsWorld:
     # --- acts -----------------------------------------------------------------------------
 
     def create_join(self, body: Any = None, *, tenant: str = TENANT, actor: str = AUTHOR) -> Any:
-        return self.joins.create(REALM, unshared(body or self.join_body()), tenant_id=tenant,
-                                 actor=actor, command_id=self.command(), now=self.tick())
+        return self.joins.create(
+            REALM,
+            unshared(body or self.join_body()),
+            tenant_id=tenant,
+            actor=actor,
+            command_id=self.command(),
+            now=self.tick(),
+        )
 
     def create_mapping(self, body: Any = None, *, tenant: str = TENANT, actor: str = AUTHOR) -> Any:
-        return self.mappings.create(REALM, unshared(body or self.mapping_body()), tenant_id=tenant,
-                                    actor=actor, command_id=self.command(), now=self.tick())
+        return self.mappings.create(
+            REALM,
+            unshared(body or self.mapping_body()),
+            tenant_id=tenant,
+            actor=actor,
+            command_id=self.command(),
+            now=self.tick(),
+        )
 
     def propose(self, state: RecordState, *, tenant: str = TENANT) -> RecordState:
-        return self.mappings.propose(REALM, state.record_id, state.head.ref, tenant_id=tenant,
-                                     actor=AUTHOR, now=self.tick())
+        return self.mappings.propose(
+            REALM, state.record_id, state.head.ref, tenant_id=tenant, actor=AUTHOR, now=self.tick()
+        )
 
     def review(
         self,
@@ -241,19 +263,34 @@ class ProposalsWorld:
             (),
         )
         return self.book.record(
-            self.targets, REALM, state.tenant_id, request, reviewer_id=reviewer,
+            self.targets,
+            REALM,
+            state.tenant_id,
+            request,
+            reviewer_id=reviewer,
             permissions=frozenset({"engine.meaning.review"}),
-            authority={"id": f"grant-{reviewer}", "version": "1", "kind": "GrantAuthority",
-                       "schema_version": "1", "digest": "b" * 64},
-            command_id=self.command(), now=self.tick(),
+            authority={
+                "id": f"grant-{reviewer}",
+                "version": "1",
+                "kind": "GrantAuthority",
+                "schema_version": "1",
+                "digest": "b" * 64,
+            },
+            command_id=self.command(),
+            now=self.tick(),
         )
 
     def create_extension(
         self, body: Any = None, *, tenant: str = TENANT, actor: str = AUTHOR
     ) -> RecordState:
-        return self.extensions.create(REALM, unshared(body or extension_body(self)),
-                                      tenant_id=tenant, actor=actor, command_id=self.command(),
-                                      now=self.tick())
+        return self.extensions.create(
+            REALM,
+            unshared(body or extension_body(self)),
+            tenant_id=tenant,
+            actor=actor,
+            command_id=self.command(),
+            now=self.tick(),
+        )
 
     def decide(
         self,
@@ -267,11 +304,21 @@ class ProposalsWorld:
         cited = head.document()["evidence_refs"] if readouts is None else readouts
         request = extension_request(state, decision, cited)
         return self.extensions.decide(
-            REALM, state.record_id, request, tenant_id=state.tenant_id, reviewer_id=decider,
+            REALM,
+            state.record_id,
+            request,
+            tenant_id=state.tenant_id,
+            reviewer_id=decider,
             permissions=frozenset({"engine.meaning.decide"}),
-            authority={"id": f"grant-{decider}", "version": "1", "kind": "GrantAuthority",
-                       "schema_version": "1", "digest": "c" * 64},
-            command_id=self.command(), now=self.tick(),
+            authority={
+                "id": f"grant-{decider}",
+                "version": "1",
+                "kind": "GrantAuthority",
+                "schema_version": "1",
+                "digest": "c" * 64,
+            },
+            command_id=self.command(),
+            now=self.tick(),
         )
 
 
@@ -279,8 +326,9 @@ _C202 = "urn:enargeia:design:phase2:C202:contracts:1"
 
 
 def locator(schema_uri: str, ref: Mapping[str, Any]) -> Locator:
-    return Locator(schema_uri, str(ref["kind"]), str(ref["id"]), str(ref["version"]),
-                   str(ref["digest"]))
+    return Locator(
+        schema_uri, str(ref["kind"]), str(ref["id"]), str(ref["version"]), str(ref["digest"])
+    )
 
 
 def extension_request(
@@ -291,16 +339,23 @@ def extension_request(
         locator(SCHEMA_URI[EXTENSION_KIND], head.ref),
         decision,
         EXTENSION_RUBRIC,
-        tuple(Locator(r["schema_uri"], r["kind"], r["id"], r["version"], r["digest"])
-              for r in readouts),
+        tuple(
+            Locator(r["schema_uri"], r["kind"], r["id"], r["version"], r["digest"])
+            for r in readouts
+        ),
         locator(SCHEMA_URI[EXTENSION_KIND], head.ref),
         (),
     )
 
 
 def evidence_ref(identifier: str) -> Doc:
-    return {"schema_uri": E201_SCHEMA, "kind": "EvidenceDocument", "id": identifier,
-            "version": "1", "digest": "d" * 64}
+    return {
+        "schema_uri": E201_SCHEMA,
+        "kind": "EvidenceDocument",
+        "id": identifier,
+        "version": "1",
+        "digest": "d" * 64,
+    }
 
 
 def signature(module_id: str = "permit-extensions", horizons: Sequence[str] = ("H3",)) -> Doc:
@@ -340,7 +395,7 @@ def extension_body(world: ProposalsWorld | None = None, **changes: Any) -> Doc:
         "evaluation_case_refs": [],
         "owner_id": DECIDER,
     }
-    return unshared(body | changes)
+    return doc(body | changes)
 
 
 def proposals_world(now: datetime | None = None) -> ProposalsWorld:
@@ -355,9 +410,16 @@ def proposals_world(now: datetime | None = None) -> ProposalsWorld:
     table: dict[str, Doc] = {}
     for index in RULE_INDEXES:
         body = journey_instance(index)
-        recorded = rules.create(REALM, RULE_KIND, unshared(body), tenant_id=TENANT,
-                                actor="rule-author", command_id=f"rule-{index}",
-                                operation_id="fixture", now=knowledge.clock)
+        recorded = rules.create(
+            REALM,
+            RULE_KIND,
+            unshared(body),
+            tenant_id=TENANT,
+            actor="rule-author",
+            command_id=f"rule-{index}",
+            operation_id="fixture",
+            now=knowledge.clock,
+        )
         table[body["artifact"]["id"]] = dict(recorded.ref)
     mapping, join = journey_instance(MAPPING_INDEX), journey_instance(JOIN_INDEX)
     permit_item = mapping["edges"][0]["support"][0]
@@ -396,13 +458,25 @@ def proposals_world(now: datetime | None = None) -> ProposalsWorld:
     clock = lambda: knowledge.clock + timedelta(seconds=1)  # noqa: E731
     joins = JoinabilityProposals(resolver, knowledge.book, clock=clock)
     mappings = MappingProposals(resolver, joins, knowledge.book, emissions=emissions, clock=clock)
-    extensions = OntologyExtensions(knowledge.ontology, knowledge.book, references=references,
-                                    clock=clock)
+    extensions = OntologyExtensions(
+        knowledge.ontology, knowledge.book, references=references, clock=clock
+    )
     targets = knowledge.targets.with_target(MAPPING_KIND, MappingReviewTarget(mappings))
     targets = targets.with_target(JOIN_KIND, JoinReviewTarget(joins))
     return ProposalsWorld(
-        knowledge, artifacts, references, emissions, resolver, joins, mappings,
-        JoinContracts(joins), extensions, targets, table, profiles, views,
+        knowledge,
+        artifacts,
+        references,
+        emissions,
+        resolver,
+        joins,
+        mappings,
+        JoinContracts(joins),
+        extensions,
+        targets,
+        table,
+        profiles,
+        views,
     )
 
 
@@ -414,8 +488,9 @@ def head_ref(state: RecordState) -> Doc:
     return e201_ref(state.head.ref)
 
 
-def proposals_grant(principal_id: str, tenant_id: str, scope_ref: str, now: datetime,
-                    purpose: str, **changes: Any) -> Any:
+def proposals_grant(
+    principal_id: str, tenant_id: str, scope_ref: str, now: datetime, purpose: str, **changes: Any
+) -> Any:
     """The fixture grant: the semantic proposals purpose's own operations and permissions."""
     from engine.workbench.semantic_proposals import COMMANDS, READS, SEMANTIC_PROPOSALS_PURPOSE
 
@@ -439,9 +514,14 @@ class ProposalsProvider(CatalogProvider):
     def current(self, context: Any, realm: str, purpose: str, now: datetime) -> Any:
         if self.unknown:
             return None
-        scope = proposals_grant(context.principal_id, context.tenant_id,
-                                context.principal_scope_ref, now, purpose,
-                                policy_epoch=self.epoch)
+        scope = proposals_grant(
+            context.principal_id,
+            context.tenant_id,
+            context.principal_scope_ref,
+            now,
+            purpose,
+            policy_epoch=self.epoch,
+        )
         return replace(scope, permissions=scope.permissions - self.removed)
 
     def target_head(self, operation_id: str, path_parameters: Any, scope: Any) -> Any:

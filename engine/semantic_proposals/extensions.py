@@ -399,14 +399,7 @@ class OntologyExtensions:
             known = ("absent", "conflict", "forbidden")
             kind = cast(RefusalKind, refusal.kind if refusal.kind in known else "invalid")
             raise ProposalRefusal(kind, refusal.code) from None
-        registered = record.ref
-        evidence = {
-            "id": registered.id,
-            "version": str(registered.version),
-            "kind": registered.kind,
-            "schema_version": "1",
-            "digest": str(registered.digest),
-        }
+        evidence = record.ref.to_json()  # the registered version's exact E201 ``Ref``
         head = current.head.ref
         self._records.note(
             realm,
