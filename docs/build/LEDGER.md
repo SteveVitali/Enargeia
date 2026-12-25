@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM02B             # 138 (not yet dispatched; pipeline depth 2: after DATA02C is ready); inFlight: RES01A #82 first run (CI, mutants, review + audit); DATA02C #81 repair round 2 (B74 O1/O6)
+nextTicket:      SEM02B             # 138 (not yet dispatched; after DATA02C is ready); inFlight: DATA02C #81 repair round 2 (CI); RES01A #82 repair round 1 (CI; coordinator checks wait for the host) (B74 O1/O6)
 lastCompleted:   RES01A             # internal only (D-RES01A-1..4 owed; no route, panel or grant)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-25T11:32:21Z
+updatedAt:       2026-12-25T12:47:36Z
 ```
 
 ## OPEN FINDINGS
@@ -1295,3 +1295,5 @@ updatedAt:       2026-12-25T11:32:21Z
 - 2026-12-25T11:32:21Z — coordinator — RES01A # 137 first run merged (res01a-work d36a8809..a09a08c6 → stevenvitali/enargeia-v09-res01a, --no-ff; ADR-195). Internal library `engine.interpreter` (D202 value algebra, bind-then-evaluate interpreter over SEM02A's registry; compiler seam refuses `unavailable` until SEM02B); no route, panel, grant or schema object. Worker: 131 own + 1609 neighbouring tests passed, removal controls 32/32, validator 0/0; full `make test` not run (disk hold; CI is the gate). D-RES01A-1..4 opened (compiler seam, operator readings for ratification, mounted AC4 legs, production zone/CRS/Unicode tables). Next: PR #82, CI, coordinator mutants, review + audit. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-25T12:46:24Z — worker-close — RES01A # 137 repair round 1 (fresh worker; res01a-fix1 5b522689..HEAD; ADR-196) · PR #82 (not pushed) · W1 (MAJOR-2; audit 3): bindings sealed to their interpreter, authority re-judged at every evaluation. W2 (audit 1, 2): binding memoized, budgeted, cancellable, typed refusal past 128 composed nodes or 32 citations. W3 (MAJOR-1; audit 5): typed date, exponent and coordinate edges, operator corpus test. W4 folds abstain at every precision. W5 one budget per run. W6 64-digit outputs and literals checked at bind. W7 literals never native. W8 underflow rounds. W9 codebook, invalid behaviour, edge relation, model closure, input schema, date precision, axis order, joins, dedup. W10 coverage incl. k4. W11 literal collapse. Runaway tests bounded in a child (tests.support.bounded_process). Verified: interpreter 220, owners+architecture 1471, mypy linux 0; fail-before 68 failed on 5b522689. Pending (host hold): bounded fail-before of test_bounded_binding, 45 removal mutants, bounded-process harness test, make lint. No row opened or closed; notes on D-RES01A-2/-3, D-SEM01C-4. Changed assertions listed in ADR-196 · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-25T12:47:36Z — coordinator — RES01A # 137 first-run gates and repair round 1. CI 51778438385 on 5b522689: success (Python 9712 + 3 skipped, checker 356, Chromium 165; validator 0/0). Coordinator mutants 11/12 (k4 mis-keyed pinned zone table survived). Review CHANGES REQUIRED: MAJOR-1 calendar-edge dates raise OverflowError; MAJOR-2 a bound expression runs under any interpreter (unsealed, authority checked once). Audit 14 (HIGH: exponential binding outside the budget, RecursionError at depth 31, authority checked once; DST folds present). Repair round 1 (res01a-fix1 3cc2031c; ADR-196) merged: sealed bindings with authority re-checked at evaluation, binding within the run's one budget (each rule once; depth 128/citations 32 typed `exhausted`), typed outcomes for every operator, folds abstain, 64-digit cap, literal-only native states, relation-aware edges, `collapse` without trimming; runaway tests in a bounded child (`tests/support/bounded_process.py`). Worker: 220 + 1471 passed, fail-before 68. Pending (host hold since 12:29Z): bounded fail-before of test_bounded_binding, 45 removal mutants, harness test, local lint; CI is the gate meanwhile. · harness: claude-code/claude-opus-5-5/coordinator
