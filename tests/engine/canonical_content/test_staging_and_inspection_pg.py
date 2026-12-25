@@ -279,14 +279,12 @@ def test_no_name_stores_a_reserved_kind(
     )
 
 
-def test_a_seal_stores_only_its_own_kinds_and_a_reserved_name_only_with_it(
-    content_world: CommitWorld,
-) -> None:
-    from engine.canonical_content import staging
-
-    record = sealed("NativeHandleAttachment", "pre-staged", {"note": "foreign"})
+def test_a_reserved_name_stores_nothing_without_its_seal(content_world: CommitWorld) -> None:
+    """A seal of another producer storing a reserved kind is refused in a fresh interpreter
+    (``tests/engine/canonical_commits/test_producer_seals.py``): no test borrows an owner's seal
+    (ADR-194 §2)."""
     unreserved = sealed("FixtureRecord", "fixture", {"note": "own"})
-    for body, producer in ((record, staging._SEAL), (unreserved, "canonical content")):
+    for body, producer in ((unreserved, "canonical content"),):
         with pytest.raises(CommitRefusal) as caught:
             store_artifact(
                 content_world.conn, "A", body, producer=producer,

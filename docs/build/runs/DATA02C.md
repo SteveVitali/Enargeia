@@ -190,3 +190,60 @@ of the work tree with engine.__file__ checked inside it (runner
 | `pytest tests/engine/execution/test_disabled_kernel.py` | 9 passed |
 | full `make test` | not run (disk hold in the brief; CI is the full-suite gate) |
 | tests/engine/workbench/canonical_commits | not present |
+
+## Repair round 2 (ADR-194)
+
+Branch: data02c-fix2 (worktree /Users/stevenvitali/Enargeia-wt/data02c), round diff base bb69db20 (the PR #81 head).
+Harness: claude-code/claude-opus-5-5/subagent (one fresh worker, no summarization).
+Inputs: the focused re-review at bb69db20 (CHANGES REQUIRED: MAJOR-1, MINOR-A..C, NITs; surviving R04, R06, R07,
+R13, R14; its probes inverted as tests), the repair brief (V1-V4), the round-1 brief, ADR-193 and the DATA02C
+DEFERRALS sections. Rule slips: AGENTS.md, SETUP.md, worker-context.md and the full DEFERRALS file were read
+selectively (a bounded repair; the brief's own reads were complete).
+
+### Repair table (round 2)
+
+| finding | fix | test (fails before the fix) | mutant |
+|---|---|---|---|
+| MAJOR-1 TRUNCATE (V1) | `phase_guard`: refused while this backend holds an `AccessExclusiveLock` on a kernel table (TRUNCATE direct, CASCADE or in a savepoint; DDL); a baseline taken under such a lock is `phase_integrity_unavailable` | test_subtype_phase_integrity_pg.py `test_a_phase_that_truncates_a_kernel_table_is_refused` (8), `test_a_kernel_table_already_locked_exclusively_cannot_be_guarded` | N01, N11 |
+| MAJOR-1 inserts (V1) | every insert into every kernel table counted, in any scope or tenant; the artifact tables admit exactly the kernel-path inserts (`store_artifact` in an owning scope, new `accept_artifact` at the assigned commit); content `apply` uses `accept_artifact`; `schema_revision`, `artifact_head` added to `KERNEL_TABLES` | `test_an_insert_outside_the_kernels_path_is_refused` (5 forgeries × 3 phases), `test_a_phase_stores_only_in_an_owning_scope`, `test_an_artifact_is_accepted_only_in_a_post_assignment_phase_and_an_owning_scope`, `test_a_kernel_path_insert_cannot_cover_a_raw_one` (2), `test_a_phase_cannot_start_another_acceptance`, `test_a_phase_stores_and_accepts_its_own_records_only_through_the_kernel` | N02, N03 (R06), N07, N08, N09, N10, N20 |
+| MAJOR-1 baseline (V1, R07) | one baseline at the kernel's first statement after dispatch (before any validator code), checked again right before the kernel's own writes and replaced only after them; every phase checked on return (validate, apply, then); a phase leaving the transaction unusable is `subtype_phase_escaped` before any query | `test_an_apply_write_is_refused_before_the_then_phase_runs`, `test_validator_code_run_between_phases_is_never_absorbed` (2) | N04 (R07), N04b, N05, N06, N12, N13, N21 |
+| MINOR-A (V2) | seal registry and seals only in closures (`_seal_registry`, `stage_content`, `registration._store_attachment`, `artifacts._store_kernel_record`); no `_MINTED`/`SEAL`/`_SEAL`; `ProducerSeal()` always raises; no test borrows a seal | test_producer_seals.py `test_no_module_attribute_holds_a_seal_or_the_minted_registry`, `test_the_kernels_writer_stores_only_its_records_and_only_from_its_own_writes`, the fresh-interpreter seal test, `test_a_forged_seal_object_is_not_a_minted_seal` (R13) | N14, N15 (R13), N16 |
+| MINOR-B (V3) | `plain_copy` refuses a cycle or a container on two paths while walking (the `instance_problems` tree rule) | test_document_compositions.py `test_a_cyclic_or_shared_body_is_refused_typed` (12), `test_the_copy_refuses_a_shared_container_that_the_members_would_admit` | N17 |
+| MINOR-C (V4) | tests only | test_reference_union.py `test_a_support_attachment_of_the_same_generation_resolves_in_the_union` (3, R04), `test_exactly_the_admitted_number_of_references_is_resolved` (R14) | N18 (R04), N19 (R14) |
+| NITs | fixed: reference-member boundary stated (references.py, ADR-194 §4); `KERNEL_TABLES` scope; R13 forged-seal branch tested (no `pragma: no cover`); `inspect_content` `ORDER BY` before `LIMIT 1`. Not fixed: a raising native seam stays untyped (noted on D-DATA02C-5); the two commit-refusal tests still switch the guard off (a subtype-owned DEFERRABLE FK would keep it on); items stay `MappingProxyType` over mutable nested values | — | — |
+
+Changed tests (intent kept; ADR-194 §5, flagged): `test_a_phase_may_insert_its_own_records` pinned an unsafe
+allowance (a raw, digest-mismatched copy of a reserved-kind record) and is replaced by the kernel-path test, the raw
+copy now being a refused forgery; `test_without_write_counters_the_kernel_refuses` reads `row[1:4]`; the seal tests no
+longer read `staging._SEAL`/`registration._SEAL`/`artifacts.SEAL` (`test_staging_and_inspection_pg.py`'s seal half
+moved to the fresh-interpreter test); `kernel_writes_unguarded` patches `phase_guard._require_unwritten`.
+Simplified during the round: the file-node comparison and a "poisoned" flag were dropped (the lock alone decides
+TRUNCATE; the server counts an attempted tuple even when rolled back, so a failed kernel-path insert never covers a
+raw one; both shown by tests).
+
+Fail-before: a `git archive bb69db20` copy with the round's test files overlaid
+(/private/tmp/claude-501/s/634250339942/scratchpad/fix2/base, engine.__file__ inside it; the phase test file gets a
+one-line `accept_artifact = None` shim, since the name does not exist there): of the new phase-integrity tests 28
+failed and 5 passed (the outbox inserts at all three phases and the flat head TRUNCATE at apply and then, which
+bb69db20 already refused: retention tests for R06 and the lock); test_producer_seals.py 2 failed (no module attribute
+holds a seal; the kernel's writer), 11 passed (the seal rules kept from round 1); test_document_compositions.py 13
+failed (every cyclic or shared body, the cycles by the 10 s time limit). The R04/R14 tests pass there by design
+(boundaries; their mutants are killed).
+Mutants: 21 of 21 killed, one removal per fix, each on its own `git archive HEAD` copy with engine.__file__ checked
+inside it (runner /private/tmp/claude-501/s/634250339942/scratchpad/fix2-tools/run_mutants.py and mutate.py, results
+fix2/mutants-final.jsonl; N06 and N13 re-run on 3cd9c8a3): N01 lock, N02 artifact-table inserts, N03 R06 other-table
+inserts, N04b R07 rebase on every phase entry, N05 apply unchecked, N06 validate unchecked, N07 store scope, N08 accept
+phase, N09 store uncounted, N10 nested acceptance, N11 baseline under a lock, N12 escape before the check, N13 no rebase
+after the kernel's writes, N14 seal leak, N15 R13 forged seal, N16 kernel writer, N17 cycle, N18 R04, N19 R14, N20 raw
+content binding, N21 no pre-write check. An earlier batch on bb8ad330 had R07's literal form (rebase when a phase
+starts) survive as equivalent; the baseline then moved before any validator code with a pre-write check, which made
+it killable (N04b).
+
+### Repair round 2 commands and results
+
+| command | result |
+|---|---|
+| `make lint` | 0 (ruff, format, mypy 445 files, wire check, tsc/eslint/prettier, review checker inventory/map/live PASS) |
+| `uv run mypy --platform linux` | 0 (445 files) |
+| `pytest tests/engine/canonical_content tests/engine/canonical_commits tests/engine/native_handles tests/engine/execution/test_disabled_kernel.py tests/architecture` | 1011 passed, 0 skipped (fb6f7c72); the one test added after it passes |
+| full `make test` | not run (disk hold in the brief; CI is the full-suite gate) |

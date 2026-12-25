@@ -39,7 +39,7 @@ in-TX-A ``SubtypeValidator.apply`` phase stays DATA02C's choice (D-DATA02B-1).
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Final
@@ -60,7 +60,7 @@ from engine.canonical_commits import (
     resolve,
     store_artifact,
 )
-from engine.codec import D201_CONTRACTS_SHA256, encode, parse
+from engine.codec import D201_CONTRACTS_SHA256, VersionRef, encode, parse
 from engine.schemas import json_instance
 
 from . import documents
@@ -75,7 +75,6 @@ from .validator import (
 
 Connection = psycopg.Connection[Any]
 PRODUCER: Final = "native handles"
-_SEAL: Final = producer_seal(PRODUCER)  # the reserved NativeHandleAttachment's writer (ADR-193 §6)
 Handles = tuple[tuple[str, str, int, str], ...]
 _CONSTRAINT: Final = (
     b"SELECT contype, cardinality(conkey) FROM pg_constraint"
@@ -126,6 +125,31 @@ def _occurrence(conn: Connection, item: Registered) -> None:
         raise
 
 
+def _attachment_writer() -> Callable[..., VersionRef]:
+    """The reserved ``NativeHandleAttachment``'s writer, holding this owner's seal in its
+    closure (ADR-193 §6, ADR-194 §2): no module attribute holds the seal, and the seal stores no
+    other owner's reserved kind."""
+    seal = producer_seal(PRODUCER)
+
+    def store_attachment(
+        conn: Connection,
+        scope_id: str,
+        record: Mapping[str, Any],
+        producer_ref: Mapping[str, Any],
+        retention: str,
+        at: datetime,
+    ) -> VersionRef:
+        return store_artifact(
+            conn, scope_id, record, producer=seal, producer_ref=producer_ref,
+            retention_ref=retention, recorded_at=at,
+        )  # fmt: skip
+
+    return store_attachment
+
+
+_store_attachment: Final = _attachment_writer()
+
+
 def _write(
     conn: Connection,
     item: Registered,
@@ -170,10 +194,7 @@ def _write(
             observation_id=pair.observation_id, batch=pair.batch, adapter_id=pair.adapter_id,
             cut=cut, binding=binding,
         )  # fmt: skip
-        ref = store_artifact(
-            conn, cut[0], record, producer=_SEAL, producer_ref=producer_ref,
-            retention_ref=retention, recorded_at=at,
-        )  # fmt: skip
+        ref = _store_attachment(conn, cut[0], record, producer_ref, retention, at)
         _x(
             conn,
             b"INSERT INTO engine_p2.native_handle_attachment (scope_id, artifact_kind,"

@@ -2017,3 +2017,24 @@ minted once in `engine.canonical_commits.artifacts`, `engine.canonical_content.s
 `engine.native_handles.registration`); a string producer never stores one. New tests:
 `tests/engine/canonical_content/test_reference_union.py`, `test_reference_resolution_pg.py`,
 `tests/engine/canonical_commits/test_producer_seals.py`.
+
+## 2026-12-25T11:55:27Z — DATA02C repair round 2: complete kernel write guard, closure-held seals (ADR-194)
+
+Read the round-1 note above with these changes (kept as written). The kernel write guard is
+`engine.canonical_commits.phase_guard` (`KERNEL_TABLES` now also lists `engine_p2.schema_revision` and
+`artifact_head`; `kernel_writes(conn)` returns `(table, inserted, updated, deleted, exclusively_locked)`).
+One baseline is read at the kernel's first statement after dispatch (before any validator code runs),
+checked again right before the kernel's own writes and replaced only after them; every phase (validate,
+apply, then) is checked when it returns. A phase may write kernel rows only through the
+kernel's path: `store_artifact` in one of the change's owning scopes (else `phase_write_scope`) and the
+new `engine.canonical_commits.accept_artifact(conn, ref)`, which binds an artifact stored in an owning
+scope to that scope's assigned commit, only in `apply`/`then` (`acceptance_phase_required`,
+`artifact_unavailable`). Any other insert, update, delete, TRUNCATE or DDL of a kernel table, a phase
+leaving the transaction unusable (`subtype_phase_escaped`) or a nested acceptance on the same connection is
+refused; a kernel table already exclusively locked is `phase_integrity_unavailable`. The content
+validator's `apply` binds partitions with `accept_artifact`. `kernel_writes_unguarded` patches
+`phase_guard._require_unwritten`. Seals: `producer_seal` and its registry live in closures; an owner
+keeps its seal only inside the function that stores with it (`stage_content`,
+`registration._store_attachment`, `artifacts._store_kernel_record`); no module attribute holds a seal
+(`artifacts.SEAL`, `_MINTED`, `staging._SEAL`, `registration._SEAL` are gone; a guard among trusted
+owners, not against reflection). `plain_copy` refuses a cyclic or shared container with the caller's code.
