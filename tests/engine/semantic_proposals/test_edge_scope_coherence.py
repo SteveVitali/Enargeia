@@ -73,3 +73,21 @@ def test_scopes_are_disjoint_only_by_a_listed_member_without_a_common_item(
     ref = {"id": "s", "version": "1", "kind": "SourceRecord", "schema_version": "1",
            "digest": "3" * 64}  # fmt: skip
     assert not scopes_disjoint(base | {"source_refs": [ref]}, base | {"source_refs": [dict(ref)]})
+
+
+@pytest.mark.parametrize(
+    ("member", "mine", "theirs"),
+    [
+        ("family_ids", ["H3"], ["H4"]),
+        ("source_refs", [{"id": "s-1", "version": "1"}], [{"id": "s-2", "version": "1"}]),
+        ("representation_versions", ["rep-1"], ["rep-2"]),
+    ],
+)
+def test_every_listed_scope_member_can_show_two_scopes_disjoint(
+    proposals: ProposalsWorld, member: str, mine: list[object], theirs: list[object]
+) -> None:
+    """ADR-190 §3 (re-review NIT-4): each listed member, not only jurisdictions, shows two
+    scopes disjoint when both list items and none is common; a shared item overlaps."""
+    base = proposals.scope
+    assert scopes_disjoint(base | {member: mine}, base | {member: theirs})
+    assert not scopes_disjoint(base | {member: mine}, base | {member: mine + theirs})

@@ -16,6 +16,8 @@ from tests.support.semantic_knowledge import AUTHOR, REALM, TENANT
 from tests.support.semantic_proposals import (
     ProposalsWorld,
     change_profile_meaning,
+    contract_statements,
+    evidence_ref,
     extension_body,
     journey_instance,
     unshared,
@@ -154,16 +156,19 @@ def _forbidden(act: Any) -> str:
 
 
 def test_an_item_command_judges_use_as_a_read_does(proposals: ProposalsWorld) -> None:
-    """ADR-190 §2: propose, revise and the join diagnostic refuse a mapping its reads withhold."""
+    """ADR-190 §2, as amended by ADR-192 §1: propose and the join diagnostic, which rely on the
+    head, refuse a mapping its reads withhold; a revision is a repair, refused only by its own
+    body's check (here it still cites the superseded profile version: ``invalid``)."""
     join = proposals.create_join()
     state = proposals.create_mapping(proposals.mapping_body(join))
     _revise_profile(proposals, "permit")
     m = proposals.mappings
     assert _forbidden(lambda: proposals.propose(state)) == "profile_superseded"
-    assert _forbidden(lambda: m.revise(
+    found = refused(lambda: m.revise(
         REALM, state.record_id, proposals.mapping_body(), tenant_id=TENANT, actor=AUTHOR,
         command_id=proposals.command(), now=proposals.tick(),
-    )) == "profile_superseded"  # fmt: skip
+    ))  # fmt: skip
+    assert (found.kind, found.code) == ("invalid", "profile_superseded")
     snapshot = {"id": "s", "version": "1", "kind": "AdmittedSnapshot", "schema_version": "1",
                 "digest": "5" * 64}  # fmt: skip
     assert _forbidden(lambda: m.join_diagnostics(
@@ -174,14 +179,78 @@ def test_an_item_command_judges_use_as_a_read_does(proposals: ProposalsWorld) ->
 
 
 def test_an_extension_command_judges_use_as_a_read_does(proposals: ProposalsWorld) -> None:
+    """ADR-192 §1: an approval of a withheld draft is refused with the reason; a revision whose
+    own body still cites the dropped evidence is refused by its own check (``invalid``)."""
     state = proposals.create_extension()
     proposals.references.drop(state.head.document()["evidence_refs"][0])
     body = extension_body(proposals, expected_previous=_e201(state))
-    assert _forbidden(lambda: proposals.extensions.revise(
+    found = refused(lambda: proposals.extensions.revise(
         REALM, state.record_id, body, tenant_id=TENANT, actor=AUTHOR,
         command_id=proposals.command(), now=proposals.tick(),
-    )) == "reference_unresolved"  # fmt: skip
+    ))  # fmt: skip
+    assert (found.kind, found.code) == ("invalid", "reference_unresolved")
     assert _forbidden(lambda: proposals.decide(state)) == "reference_unresolved"
+
+
+def test_a_withheld_mapping_is_repaired_by_a_revision_onto_the_new_meaning(
+    proposals: ProposalsWorld,
+) -> None:
+    """ADR-192 §1 (re-review MINOR-1): the revision citing the profile's new meaning is recorded
+    on the withheld record, which is then served again; unknown control still refuses it."""
+    state = proposals.create_mapping()
+    changed = change_profile_meaning(proposals, "permit")
+    m = proposals.mappings
+    assert _forbidden(lambda: m.current_use(REALM, TENANT, state, proposals.tick())) == (
+        "profile_superseded"
+    )
+    body = proposals.mapping_body(profile_ref=dict(changed.head.ref))
+    proposals.knowledge.evidence.unavailable = True
+    found = refused(lambda: m.revise(
+        REALM, state.record_id, body, tenant_id=TENANT, actor=AUTHOR,
+        command_id=proposals.command(), now=proposals.tick(),
+    ))  # fmt: skip
+    assert found.kind == "unavailable"
+    proposals.knowledge.evidence.unavailable = False
+    repaired = m.revise(REALM, state.record_id, body, tenant_id=TENANT, actor=AUTHOR,
+                        command_id=proposals.command(), now=proposals.tick())  # fmt: skip
+    assert (repaired.record_id, repaired.head.version, repaired.lifecycle) == (
+        state.record_id, "2", "draft"
+    )  # fmt: skip
+    m.current_use(REALM, TENANT, repaired, proposals.tick())
+
+
+def test_a_withheld_extension_is_repaired_rejected_or_returned_but_never_approved(
+    proposals: ProposalsWorld,
+) -> None:
+    """ADR-192 §1 (re-review MINOR-1): a withheld draft may be revised onto evidence that may
+    be cited, rejected (closed) or returned (``request_changes``); an approval stays refused
+    and unknown control refuses every act."""
+    state, other = proposals.create_extension(), proposals.create_extension()
+    proposals.references.drop(state.head.document()["evidence_refs"][0])
+    assert _forbidden(lambda: proposals.decide(state)) == "reference_unresolved"
+    proposals.references.unknown = True
+    assert refused(lambda: proposals.decide(state, "reject")).kind == "unavailable"
+    assert refused(lambda: proposals.decide(state, "approve")).kind == "unavailable"
+    proposals.references.unknown = False
+    decided, record = proposals.decide(state, "reject")
+    assert record.document["decision"] == "reject"
+    assert decided.adjudication == "reject"
+
+    returned, record = proposals.decide(other, "request_changes")
+    assert record.document["decision"] == "needs_evidence"
+    body = extension_body(proposals, expected_previous=_e201(returned),
+                          evidence_refs=[evidence_ref("licence-codebook")])  # fmt: skip
+    repaired = proposals.extensions.revise(
+        REALM,
+        other.record_id,
+        body,
+        tenant_id=TENANT,
+        actor=AUTHOR,
+        command_id=proposals.command(),
+        now=proposals.tick(),
+    )
+    assert repaired.head.version == "2"
+    proposals.extensions.current_use(REALM, TENANT, repaired)
 
 
 def _e201(state: Any) -> Any:
@@ -249,3 +318,35 @@ def test_a_contract_is_withheld_when_its_own_rule_goes_stale(proposals: Proposal
     assert (caught.value.kind, caught.value.code, caught.value.pointer) == (
         "forbidden", "cited_stale", "/key_pairs/0/key_rule_ref"
     )  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("which", "code", "pointer"),
+    [
+        (0, "key_authority_not_evidenced", "/key_pairs/0/namespace"),
+        (-3, "grain_not_proposed", "/left_grain"),
+        (-2, "grain_not_proposed", "/right_grain"),
+        (-1, "endpoint_types_not_declared", "/allowed_subject_types"),
+    ],
+)
+def test_a_contract_read_rejudges_its_own_seam_statements(
+    proposals: ProposalsWorld, which: int, code: str, pointer: str
+) -> None:
+    """ADR-192 §2 (re-review MINOR-3): a contract's read judges the statements its recording
+    asked the references seam to vouch for (each pair's key authority, each side's grain, the
+    relation endpoints) through the same function: one the seam no longer vouches for withholds
+    the contract with the reason; an unknown seam answer is ``unavailable``."""
+    join = proposals.create_join()
+    review = proposals.review(join).document["artifact"]
+    contract = _record(proposals, proposals.contract_body(join, review))
+    statements = contract_statements(contract.head.document(), join.head.document())
+    proposals.contracts.current_use(REALM, TENANT, contract, proposals.tick())
+    proposals.references.unknown = True
+    found = refused(lambda: proposals.contracts.current_use(REALM, TENANT, contract,
+                                                            proposals.tick()))  # fmt: skip
+    assert found.kind == "unavailable"
+    proposals.references.unknown = False
+    proposals.references.drop(statements[which])
+    found = refused(lambda: proposals.contracts.current_use(REALM, TENANT, contract,
+                                                            proposals.tick()))  # fmt: skip
+    assert (found.kind, found.code, found.pointer) == ("forbidden", code, pointer)

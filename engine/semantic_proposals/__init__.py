@@ -25,6 +25,7 @@ from .checks import (
     meaning_lineage,
     profile_meaning,
     scopes_disjoint,
+    unless_withheld,
 )
 from .documents import decode, decode_extension, e201_ref, extension_digest, extension_ref
 from .extensions import EXTENSION_RUBRIC, ExtensionTarget, OntologyExtensions, adjudication
@@ -111,4 +112,5 @@ __all__ = [
     "profile_meaning",
     "rubric_ref",
     "scopes_disjoint",
+    "unless_withheld",
 ]

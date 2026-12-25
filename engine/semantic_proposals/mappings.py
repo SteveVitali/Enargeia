@@ -81,6 +81,7 @@ from .checks import (
     selector_key,
     selectors_overlap,
     structure,
+    unless_withheld,
     unmapped_key,
 )
 from .documents import decode
@@ -448,10 +449,12 @@ class MappingProposals:
     ) -> RecordState:
         """A new immutable version of the path's proposal (``sem_c04_5``) over the head read now
         (the shared If-Match checked it just before; D-SEM03A-8 keeps the admission-to-handler
-        window); the head is re-checked under the book's lock (``proposal_head_changed``)."""
+        window); the head is re-checked under the book's lock (``proposal_head_changed``). A
+        revision is the repair of a withheld head (ADR-192): it relies only on its new body's
+        full ``check``, so the head's withheld use does not refuse it; unknown control does."""
         body = decode(raw, MAPPING_KIND)
         current = self.require(realm, tenant_id, proposal_id)
-        self.current_use(realm, tenant_id, current, now)
+        unless_withheld(lambda: self.current_use(realm, tenant_id, current, now))
         self.check(realm, tenant_id, body, now)
         self._records.append(
             realm,
