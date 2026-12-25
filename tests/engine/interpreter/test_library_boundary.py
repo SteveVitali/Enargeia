@@ -72,6 +72,11 @@ def test_no_clock_file_environment_or_code_execution() -> None:
     assert offending == []
 
 
+# The runtime's one production importer: the closed IR compiler and IR registry binds its IR and
+# connects the compiler seam (SEM02B, D-RES01A-1; ADR-203 §6 records this changed assertion).
+COMPILER_IMPORTERS = ["engine/semantic_programs/compiler.py", "engine/semantic_programs/programs.py"]
+
+
 def test_nothing_in_production_imports_or_mounts_the_runtime() -> None:
     importers: list[str] = []
     for path in sorted((REPO_ROOT / "engine").rglob("*.py")):
@@ -86,7 +91,7 @@ def test_nothing_in_production_imports_or_mounts_the_runtime() -> None:
                 names = [node.module]
             if any(n == "engine.interpreter" or n.startswith("engine.interpreter.") for n in names):
                 importers.append(str(path.relative_to(REPO_ROOT)))
-    assert importers == []
+    assert importers == COMPILER_IMPORTERS
     workbench = REPO_ROOT / "engine" / "workbench"
     mentions = [
         str(p.relative_to(REPO_ROOT))
