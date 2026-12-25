@@ -34,7 +34,7 @@ def test_dispatch_is_by_the_exact_validator_version_reference() -> None:
     """Another digest of the installed validator's identity is not that validator."""
     handler = trusted_handler()
     registry = SubtypeValidators().with_validator(handler)
-    assert registry.dispatch(decoded(accepted_proposal())) is handler
+    assert registry.dispatch(decoded(accepted_proposal())).validator is handler
     body = accepted_proposal()
     body["effect"]["validator_version"]["digest"] = "b" * 64
     with pytest.raises(CommitRefusal) as caught:
@@ -161,3 +161,42 @@ def test_a_registry_built_directly_keeps_each_reservation_exclusive() -> None:
         SubtypeValidators(installed, {"initial_accept": key})  # type: ignore[dict-item]
     with pytest.raises(ValueError, match="reserved to exactly"):
         SubtypeValidators({}, {"initial_accept": key})
+
+
+# --- ADR-197 §5: dispatch runs no validator code (re-review MINOR-1, probe P7) ----------------
+
+
+class IdentityReader:
+    """A validator whose ``identity`` is a property: every read is recorded, and after
+    installation it answers another identity (one that takes no ``initial_accept``)."""
+
+    def __init__(self) -> None:
+        self.inner = trusted_handler()
+        self.reads = 0
+        self.installed = False
+
+    @property
+    def identity(self) -> ValidatorIdentity:
+        self.reads += 1
+        if self.installed:
+            return dataclasses.replace(self.inner.identity, operations=frozenset({"correction"}))
+        return self.inner.identity
+
+    def validate(self, conn: object, change: object) -> object:  # pragma: no cover - unused
+        raise AssertionError("not called")
+
+
+def test_dispatch_uses_the_identity_copied_at_installation() -> None:
+    """``with_validator`` reads ``identity`` once and keeps an exact copy; ``dispatch`` reads
+    only the copy, so a property that changes (or writes) after installation is never run."""
+    handler = IdentityReader()
+    registry = SubtypeValidators().with_validator(handler)  # type: ignore[arg-type]
+    assert handler.reads == 1
+    handler.installed = True
+    found = registry.dispatch(decoded(accepted_proposal()))
+    assert handler.reads == 1
+    assert found.validator is handler
+    assert found.identity == trusted_handler().identity
+    assert type(found.identity.validator) is VersionRef
+    assert registry.installed == (trusted_handler().identity,)
+    assert handler.reads == 1

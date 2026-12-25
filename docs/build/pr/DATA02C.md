@@ -77,6 +77,48 @@ Answers the focused re-review of bb69db20 (MAJOR-1, MINOR-A..C, NITs; surviving 
   allowance and now inserts through the kernel's path; the counters test reads five fields; the seal tests
   use the owners' APIs and a fresh interpreter.
 
+## Repair round 3 (ADR-197)
+
+Answers the narrow re-review of 6a3573b9 (MAJOR-1, MINOR-1..4, NIT-1..5; probes P1-P9; K2, K3, K15):
+
+- Threat model: the phase guard is a fail-closed detector among cooperating owners, not a sandbox. Its residuals
+  (a commit inside a phase, a second connection, a lingering thread, deliberate reflection) are stated, and
+  database containment is owed as D-DATA02C-6 (F-018).
+- The guard flags any kernel-table lock beyond the row modes, and any change of one catalog fingerprint of the
+  kernel tables (children, triggers and their functions, rules, policies, indexes). That fingerprint is read
+  once and never rebased.
+- Deferred triggers are fired and checked in a rolled-back `SET CONSTRAINTS ALL IMMEDIATE` savepoint before
+  the call returns.
+- Dispatch uses the identity copied at installation, so it runs no validator code.
+- `accept_artifact` refuses a replay, and accepts only what was produced for the dispatched validator: a
+  reserved kind through its producer's bound validator type (content binds `ContentValidator`).
+- The guard's state is private: the view is immutable, and the counting call is issued once to the kernel
+  path.
+- The native writer stores only inside its own registration.
+- NITs: a held binding is returned or a typed conflict, non-tree records are typed refusals, `plain_copy`
+  bounds depth while walking, and per-owner seal coverage is restored.
+- Changed tests (intent kept, ADR-197 §9): the dispatch identity assertion, the kernel-writer seal test (a real
+  phase), and the in-transaction `then` test (committed subtype tables).
+- Verification: ruff, format, mypy (445) and the review checker pass. Pytest, fail-before and the 19 mutants
+  are pending under the host hold; their commands are in the run ledger.
+
+## Round-3 CI corrections (ADR-199)
+
+CI 51795085818 on 7e1d0053 failed 119 tests and 6 setups, all in the canonical-commit, native-handle,
+native-acceptance and workbench commit and native-handle suites:
+
+- The cause: at SERIALIZABLE every read takes a `SIReadLock` predicate lock, relation-level for a sequential
+  scan. Round 3 counted that mode as "locked beyond its rows". `commit_change` and the native registration
+  (and its fixtures) run SERIALIZABLE, so the baseline, the rebase after the kernel's writes, and the first
+  validate check refused (`phase_integrity_unavailable` and `subtype_kernel_write`).
+- The fix: `SIReadLock` is a read's mode in `phase_guard.ROW_LOCK_MODES`. Every DDL, TRUNCATE and `LOCK TABLE`
+  mode is still refused, at the baseline too. New test: a serializable caller holding a relation-level
+  `SIReadLock` on every kernel table is accepted.
+- Two round-3 probes were written wrong and are corrected, with intent kept: the index probe named
+  `engine_p2.commit_point` (it is `g2_contract`), and two tests read row counts before the proposal staged its
+  allocation (`artifact_version` off by one).
+- Verification: ruff, format and mypy only (host hold). CI is the test run.
+
 ## Deferrals
 
 - Opened:
@@ -91,5 +133,7 @@ Answers the focused re-review of bb69db20 (MAJOR-1, MINOR-A..C, NITs; surviving 
   (the first closure overclaimed); dated notes on D-DATA00F1-2, D-DATA02A-12 (stays PARTIAL), D-DATA02C-1, -2, -4.
 - Repair round 2: no row opened or closed; dated notes on D-DATA02A-12 (stays PARTIAL), D-DATA02B-9 (stays DONE,
   read as a guard among trusted owners), D-DATA00F1-2, D-DATA02C-5 and D-DATA02C-2.
+- Repair round 3: opened D-DATA02C-6 (database-enforced phase containment, the F-018 grant owner); dated notes on
+  D-DATA02A-12 (stays PARTIAL) and D-DATA02B-9 (stays DONE).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

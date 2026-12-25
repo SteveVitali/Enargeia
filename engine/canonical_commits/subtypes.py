@@ -25,6 +25,11 @@ stored manifest the transaction resolves and reads itself).
   another installed validator already declares. Operations nobody reserves stay shareable (a
   ``correction`` across content families).
 
+``with_validator`` reads the validator's ``identity`` once and keeps an exact copy of it (its
+reference and its manifest kinds, operations and acts as the registry's own exact values,
+ADR-197 §5): ``dispatch`` and the transaction use only that copy, so dispatching runs no
+validator code, and an ``identity`` changed after installation changes nothing.
+
 Nothing is installed in the shipped runtime, so the commit action stays unusable until a subtype
 owner installs its validator.
 """
@@ -159,6 +164,30 @@ class SubtypeValidator(Protocol):
         ...
 
 
+@dataclass(frozen=True, slots=True)
+class Dispatched:
+    """The installed validator of a change and the exact copy of its identity read once at
+    installation (module docstring): the transaction reads the identity only from here."""
+
+    validator: SubtypeValidator
+    identity: ValidatorIdentity
+
+
+def _snapshot(identity: object) -> ValidatorIdentity:
+    """An exact copy of an installed validator's identity: its reference re-decoded, its
+    members as the registry's own exact strings."""
+    if type(identity) is not ValidatorIdentity:
+        raise TypeError("a subtype validator declares a ValidatorIdentity")
+    if type(identity.validator) is not VersionRef:
+        raise TypeError("a validator identity is an exact D201 VersionRef")
+    return ValidatorIdentity(
+        VersionRef.from_json(identity.validator.to_json()),
+        frozenset(k for k in MANIFEST_KINDS if k in frozenset(identity.manifest_kinds)),
+        frozenset(o for o in OPERATIONS if o in frozenset(identity.operations)),
+        frozenset(a for a in F1_ACTS if a in frozenset(identity.required_acts)),
+    )
+
+
 class SubtypeValidators:
     """The immutable registry of installed subtype validators (module docstring)."""
 
@@ -166,12 +195,16 @@ class SubtypeValidators:
 
     def __init__(
         self,
-        installed: Mapping[tuple[str, str], SubtypeValidator] | None = None,
+        installed: Mapping[tuple[str, str], Dispatched | SubtypeValidator] | None = None,
         reserved: Mapping[str, tuple[str, str]] | None = None,
     ) -> None:
-        self._installed: Mapping[tuple[str, str], SubtypeValidator] = MappingProxyType(
-            dict(installed or {})
-        )
+        entries = {  # an identity is read once, here or by ``with_validator``
+            key: entry
+            if isinstance(entry, Dispatched)
+            else Dispatched(entry, _snapshot(entry.identity))
+            for key, entry in (installed or {}).items()
+        }
+        self._installed: Mapping[tuple[str, str], Dispatched] = MappingProxyType(entries)
         self._reserved: Mapping[str, tuple[str, str]] = MappingProxyType(dict(reserved or {}))
         for operation, owner in self._reserved.items():
             declaring = {
@@ -185,9 +218,7 @@ class SubtypeValidators:
     ) -> SubtypeValidators:
         """A new registry with ``validator`` installed and the ``exclusive`` operations (each one
         it declares) reserved to it (module docstring)."""
-        identity = validator.identity
-        if type(identity) is not ValidatorIdentity:
-            raise TypeError("a subtype validator declares a ValidatorIdentity")
+        identity = _snapshot(validator.identity)  # read once (module docstring)
         key = identity.validator.kind, identity.validator.id
         if key in self._installed:
             raise ValueError(f"validator {key} already has a current revision installed")
@@ -205,7 +236,8 @@ class SubtypeValidators:
                 if operation in installed.identity.operations:
                     raise ValueError(f"operation {operation} is already declared by {other}")
         reserved = {**self._reserved, **dict.fromkeys(reserving, key)}
-        return SubtypeValidators({**self._installed, key: validator}, reserved)
+        entry = Dispatched(validator, identity)
+        return SubtypeValidators({**self._installed, key: entry}, reserved)
 
     @property
     def installed(self) -> tuple[ValidatorIdentity, ...]:
@@ -219,8 +251,9 @@ class SubtypeValidators:
     def __bool__(self) -> bool:
         return bool(self._installed)
 
-    def dispatch(self, proposal: ChangeProposal) -> SubtypeValidator:
-        """The installed validator of exactly the proposal's ``validator_version``."""
+    def dispatch(self, proposal: ChangeProposal) -> Dispatched:
+        """The installed validator of exactly the proposal's ``validator_version``, with the
+        identity copied at installation (no validator code runs here)."""
         wanted = proposal.references["validator_version"]
         found = self._installed.get((wanted.kind, wanted.id))
         if found is None or found.identity.validator != wanted:

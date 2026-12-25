@@ -247,3 +247,82 @@ it killable (N04b).
 | `uv run mypy --platform linux` | 0 (445 files) |
 | `pytest tests/engine/canonical_content tests/engine/canonical_commits tests/engine/native_handles tests/engine/execution/test_disabled_kernel.py tests/architecture` | 1011 passed, 0 skipped (fb6f7c72); the one test added after it passes |
 | full `make test` | not run (disk hold in the brief; CI is the full-suite gate) |
+
+## Repair round 3 (ADR-197)
+
+Branch: data02c-fix3 (worktree /Users/stevenvitali/Enargeia-wt/data02c), round diff base 6a3573b9 (the PR #81 head).
+Harness: claude-code/claude-opus-5-5/subagent (one fresh worker, no summarization).
+Inputs: the narrow re-review of round 2 at 6a3573b9 (CHANGES REQUIRED: MAJOR-1, MINOR-1..4, NIT-1..5; probes P1-P9;
+mutants K1-K15), the round-3 brief with the coordinator's threat-model decision, ADR-194 and the round-2 table. Rule
+slips: AGENTS.md, SETUP.md, worker-context.md and the full DEFERRALS file were read selectively (a bounded repair).
+HOST HOLD: no pytest and no database were run in this round (the operator's fseventsd leak; swap 1.1 GB free).
+
+### Repair table (round 3)
+
+| finding | fix | test (expected to fail before the fix) | mutant |
+|---|---|---|---|
+| threat model (brief) | the guard is a fail-closed detector among cooperating owners, not a sandbox; residuals stated in `phase_guard`, `acceptance`, ADR-197 §1, AGENTS, DEFERRALS; D-DATA02C-6 opened (database containment, F-018) | records only | — |
+| MAJOR-1 locks (X1) | any kernel-table relation lock but `ROW_LOCK_MODES` is flagged at the baseline (`phase_integrity_unavailable`) and at every check (`subtype_kernel_write`) | `test_ddl_under_a_weaker_lock_than_exclusive_is_refused` (5 × validate/apply/then: P1 inheritance child with a forged B acceptance, P2 trigger, P3 index, DISABLE TRIGGER, LOCK SHARE), `test_a_kernel_table_already_locked_beyond_its_rows_cannot_be_guarded` (3) | K15 |
+| MAJOR-1 definitions (X1) | one catalog fingerprint (`kernel_definitions`: `pg_inherits`, `pg_trigger` + `tgenabled` + function `pg_proc`, `pg_rewrite`, `pg_policy`, `pg_index`, `pg_class`, by `xmin`) at the baseline, compared at every check, never re-read; a child table at the baseline is unavailable | `test_a_replaced_trigger_function_is_refused_without_any_table_lock`, `test_a_kernel_table_with_a_child_table_cannot_be_guarded` | M02, M03 |
+| MAJOR-1 deferred (X1) | `Guard.settle_deferred`: `SET CONSTRAINTS ALL IMMEDIATE` and a check in a rolled-back savepoint before the call returns; a failing deferred check is left to COMMIT (`commit_refused`) | `test_a_deferred_trigger_writing_a_kernel_row_is_refused_before_the_call_returns` (P4), `test_the_deferred_probe_leaves_the_callers_constraint_modes_and_pending_checks` | M04, M05 |
+| MINOR-1 (X2) | `with_validator` copies the identity once; `dispatch` returns `Dispatched(validator, identity)`; the transaction reads only the copy | `test_dispatch_uses_the_identity_copied_at_installation` (offline), `test_dispatch_never_runs_a_validators_identity_property` (P7) | M10 |
+| MINOR-2 (X3) | (a) a reserved kind only through the validator type its producer bound (`bind_producer_validator`; content binds `ContentValidator`), an unreserved kind only with the dispatched validator's `producer_ref` (`acceptance_producer`); (b) replay: `Guard.replaying()` (escape check) apart from the assigned `cuts`, `accept_artifact` refused | `test_a_phase_accepts_only_what_was_produced_for_its_validator` (3, P6), `test_a_replayed_phase_accepts_no_artifact` (P5), `test_a_replayed_phase_that_ends_the_transaction_is_an_unknown_outcome` (K3), `test_a_producer_binds_its_validator_type_once_and_only_with_its_seal` | M07, M08, M09, K3, M18 |
+| MINOR-3 (X4) | guard state in closures (`_registry`, `Guard`); `active` returns a frozen `PhaseView`; the counting call issued once, held in the closure of `store_artifact`/`accept_artifact` | `test_the_guards_view_cannot_cover_a_raw_insert` (P9), `test_the_guards_counter_is_issued_once` | M11, K2 |
+| MINOR-4 (X5) | `registration._store_attachment` only inside the native registration's own phase (slot, assigned acceptance, exact validator type, its reference) | `test_the_native_writer_stores_nothing_outside_its_registration` (P8) | M12 |
+| NIT-1 | held binding at the same commit returned, at another `artifact_accepted`; content maps it to `partition_accepted` | `test_a_binding_already_held_at_the_same_commit_is_returned`, `test_a_binding_held_at_another_commit_is_a_typed_conflict` | M13 |
+| NIT-2 | TRUNCATE test docstring | — | — |
+| NIT-3 | `artifact_shape` for a non-tree record in `seal_artifact`/`store_artifact` | test_artifact_records.py (2) | M14 |
+| NIT-4 | `plain_copy` depth bound while walking, containers kept alive, past-length sequence refused | `test_the_copy_bounds_its_walk` | M15, M16, M17 |
+| NIT-5 | per-owner seal coverage restored | `test_each_owners_seal_writes_its_own_and_unreserved_kinds_only` (3) | — |
+
+Changed tests (intent kept; ADR-197 §9, flagged): `test_dispatch_is_by_the_exact_validator_version_reference`
+(`.validator is handler`); `test_the_kernels_writer_stores_only_its_records_and_only_from_its_own_writes` (a real
+`guard.phase` on a connection stand-in); `test_then_inside_the_callers_transaction_shares_the_kernels_savepoint`
+(committed `subtype_world`, since in-transaction DDL now locks `commit_point` beyond its rows).
+
+Fail-before, mutants and suites: PENDING (host hold). Commands:
+- fail-before: `/private/tmp/claude-501/s/634250339942/scratchpad/fix3-tools/failbefore.sh` (a `git archive 6a3573b9`
+  copy with the round's test files overlaid and one import shim; engine.__file__ printed inside the copy);
+- mutants: `.venv/bin/python /private/tmp/claude-501/s/634250339942/scratchpad/fix3-tools/run_mutants.py` (19 removal
+  mutants including K2, K3 and K15, each on its own `git archive HEAD` copy with engine.__file__ checked; `--check`
+  verified every anchor occurs exactly once at 04d6129b);
+- targeted: `uv run pytest tests/engine/canonical_commits tests/engine/canonical_content tests/engine/native_handles
+  tests/engine/execution/test_disabled_kernel.py tests/architecture`, then `make test`.
+
+### Repair round 3 commands and results
+
+| command | result |
+|---|---|
+| `uv run ruff check .`, `uv run ruff format --check .` | 0 |
+| `uv run mypy --platform linux` | 0 (445 files) |
+| `check_review.py live` | PASS (0 problems) |
+| `run_mutants.py --check` | 19 of 19 anchors found once |
+| pytest (any), `make test`, fail-before, mutants | NOT RUN (host hold) |
+
+## Round-3 CI corrections (ADR-199)
+
+Branch: data02c-fix3b (worktree /Users/stevenvitali/Enargeia-wt/data02c), base 7e1d0053 (the PR #81 head).
+Harness: claude-code/claude-opus-5-5/subagent (one fresh worker). Input: CI 51795085818 on 7e1d0053 (119 failed,
+6 errors, 9546 passed); every failure and setup error in its log was read. HOST HOLD: no pytest and no database.
+
+| failure group (CI) | root cause | fix | test |
+|---|---|---|---|
+| `phase_integrity_unavailable: … locked beyond its rows` at `start` (native fixtures seeded SERIALIZABLE) and at `kernel_wrote` (native registration, routes, hand-off, commit routes) | a SERIALIZABLE read's relation-level `SIReadLock` (this backend's pid) was counted as a non-row mode | `SIReadLock` added to `phase_guard.ROW_LOCK_MODES` (ADR-199 §1) | `test_a_serializable_transactions_read_locks_are_not_a_kernel_change` (new) |
+| `subtype_kernel_write` at the validate check (`acceptance.py:731`) on every `commit_change` path: races, `committed_world` phase-integrity, subtype writes | the kernel's own reads between baseline and validate took `SIReadLock`s; no kernel-path insert was involved | as above | the CI cases |
+| `set() == {False, True}`; `phase_integrity_unavailable` instead of `commit_refused` and the native refusals; `CommitRefusal` instead of `DivisionByZero`; route 503/400/404 cascades | refused at an earlier check by the same cause | as above | the CI cases |
+| `UndefinedTable engine_p2.commit_point` (index-validate/apply/then, index-before) | probe written wrong: the table is `g2_contract.commit_point` | test corrected (ADR-199 §2) | — |
+| `artifact_version` +1 (P6 × 3, P9) | probe written wrong: counts read before `single_owner_proposal` staged its allocation | proposal built before the counts (ADR-199 §3) | — |
+
+Removal mutant (pending, host hold): S1 removes `"SIReadLock"` from `ROW_LOCK_MODES`; run
+`.venv/bin/python /private/tmp/claude-501/s/634250339942/scratchpad/fix3b-tools/run_mutants.py` (a `git archive HEAD`
+copy with engine.__file__ checked; expected killed by the new test and the race tests).
+
+### Round-3 CI corrections commands and results
+
+| command | result |
+|---|---|
+| `uv run ruff check engine tests`, `uv run ruff format --check engine tests` | 0 |
+| `uv run mypy --platform linux` | 0 |
+| build-memory validator (tree; `--range 9869cfd0..HEAD`) | see the worker close |
+| pytest (any), mutant S1 | NOT RUN (host hold); CI is the run |
+
