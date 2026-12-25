@@ -284,7 +284,9 @@ MINOR-1, NIT-1..7) and the coordinator's guarded mutant run on ffccc509 (98: 85 
 pytest ran through the coordinator's guard (`pytest_guarded.py` terms: host lock, one throwaway PostGIS container per
 call, tree RSS / swap / disk / wall-clock trip) on `git archive` copies with `PYTHONPATH=<copy>` and `engine.__file__`
 asserted inside the copy (driver `/private/tmp/claude-501/s/634250339942/scratchpad/res01a-fix4/drive4.py`, results
-`results.jsonl` beside it). No TRIP occurred; peak pytest-tree RSS 426 MiB.
+`results.jsonl` beside it). No TRIP occurred; peak pytest-tree RSS 523 MiB. Every pytest run listed in this section
+was guarded (all before the host CLEAR at 19:32Z, and the architecture/semantic-rules run after it); the only
+normal (unguarded) run was the full `make test`, which the coordinator stopped (below).
 
 ### Repair table
 
@@ -313,6 +315,7 @@ now spawns at once every 20 ms under a 4 s deadline (91197f5e).
 |---|---|---|---|
 | head baseline `tests/engine/interpreter tests/harness/test_bounded_process.py` | `git archive bb21d9ec` | 289 passed, 1 skipped (Linux-only), 2 failed (the spawner timing above) in 135 s | 389 MiB |
 | head harness rerun `tests/harness/test_bounded_process.py` | head2 (engine and tests equal to 91197f5e) | 29 passed, 1 skipped (Linux-only) in 100 s | 215 MiB |
+| `tests/architecture tests/engine/semantic_rules` (after the CLEAR, still guarded) | head2 | 754 passed in 91 s | 523 MiB |
 | round-1 bounded fail-before `test_bounded_binding.py`, `--bound` | the round-1 copy (`git archive 5b522689` + round-1 overlay and shims, reused from res01a-fix1/fb) | 3 failed (`test_deep_compositions_are_refused_typed_never_a_stack_overflow`: RecursionError; `test_the_deepest_admitted_composition_fits_the_interpreter_stack` and `test_citation_chains_beyond_the_cap_are_refused`: DID NOT RAISE), 2 deselected, no trip, 3 s | 170 MiB |
 | round-2 fail-before, `--bound` | `git archive e2424a4e` + 53552e68's round-2 interpreter tests, harness test and `tests/support/{interpreter,bounded_process,bounded_child}.py`; shims: `frame.require_tree` as a no-op, `semantic_rules.number_digits` = the existing `documents._digits` | 28 failed, 232 passed in 82 s: 23 interpreter tests of round 2 (join fan-out, hostile structures, calendar edges, ambient context, digit owner, budget, re-judge order/cost, run state); 5 harness tests fail with `PermissionError` from the round-2 harness's own `killpg` on macOS (the zombie-only-group `EPERM` fixed in round 3) | 354 MiB |
 | round-3 fail-before, `--bound` | `git archive 53552e68` + ffccc509's round-3 interpreter tests and harness test (base harness support); shim `frame.MAX_TREE_NODES` constant | 24 failed, 256 passed in 165 s: all 11 round-3 interpreter tests (pairs, shared structure, hand-built frame, spent walk, meter, pipeline context) and 13 harness tests (the base harness: grandchild, parent-death, channel, watchdog tests; 6 `EPERM`) | 412 MiB |
@@ -472,5 +475,6 @@ This round's mutants (head2; one guarded job each, `--bound`):
 | `mypy --strict --explicit-package-bases` on the harness files | 0 issues |
 | `make lint`'s other Python parts: `generate_workbench_wire.py --check`; ruff, format, `mypy --strict` and `check_review.py inventory/map/live` on `docs/engineering/review` | clean / PASS (0 problems) |
 | guarded runs and mutants | above |
-| `make test`, browser tests, xdist | not run (brief) |
+| full local `make test` (normal, after the host CLEAR at 19:32Z) | full local make test stopped at 12 GiB free by the coordinator's disk watchdog; CI is the full-suite gate (not a result: neither a pass nor a fail) |
+| browser tests alone, xdist | not run (brief) |
 | Linux-only tests (`test_a_double_forked_grandchild_is_adopted_by_the_child_and_swept`, Z1-subreaper, the Linux `PR_SET_PDEATHSIG` path) | hosted Linux CI only |

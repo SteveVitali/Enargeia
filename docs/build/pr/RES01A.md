@@ -135,9 +135,10 @@ docs/build/runs/RES01A.md has the commands, the counts, the gap table and the mu
 - `require_tree` reads each container's members once (a visit-count test pins it). `deduplicate_witnesses`
   keeps apart a witness value that no copy may walk.
 - The four survivors and nine STALE mutants of the coordinator's run are dispositioned in the run ledger.
-- No existing assertion changed. Guarded local runs (factory-poller terms, no trip, peak 426 MiB): the interpreter
-  and harness suites pass (one Linux-only skip); the four pending fail-befores ran (rounds 1-4); this round's 15
-  removal mutants were all killed (the subreaper mutant is Linux-only). Details in the run ledger.
+- No existing assertion changed. Guarded local runs (factory-poller terms, no trip, peak 523 MiB): the interpreter,
+  harness, architecture and semantic-rules suites pass (one Linux-only skip); the four pending fail-befores ran (rounds 1-4); this round's 15
+  removal mutants were all killed (the subreaper mutant is Linux-only). The full local `make test` was stopped by the coordinator's disk watchdog (not a
+  result); CI is the full-suite gate. Details in the run ledger.
 
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
