@@ -2142,6 +2142,18 @@ new names `DEATH_SIGNAL` (catchable `SIGUSR2` on Linux), `CHANNELS`, `STOP_CHANN
 `process_table`, `descendants`, `kill_quietly`, and `Guards.stop_channels`. A bounded test must not rely on a
 descendant outliving its child.
 
+## 2026-12-25T19:07:47Z — RES01A repair round 4: exact descendant cleanup (ADR-205)
+
+Read the RES01A round-3 note above with these changes (kept as written). `tests.support.bounded_process` no longer
+claims to leave no descendant: its docstring lists exactly what it kills and what it can miss. On Linux the bounded
+child is a child subreaper; the child stops and kills its listed descendants when pytest ends in it
+(`pytest_unconfigure`) and at every stop; the parent's sweep stops the child's group before it lists. New names:
+`STOP_ROUNDS`, `stop_descendants(roots)` (stop, list again until stable; returns what it stopped and whether `ps`
+answered) and `Guards.record_descendants` (a harness seam). The private seam `_ps_listing` returns
+`(listing, ps_pid)`. `engine.interpreter.frame.require_tree` reads a container's members (`_members`) once;
+`deduplicate_witnesses` keeps apart a witness value `require_tree` refuses. Test support `edge_fold_tzif()` builds a
+zone folded on 9999-12-31.
+
 ## 2026-12-25T17:15:57Z — SEM02B engine.semantic_programs and the SEM-C05 program owner (ADR-203)
 
 `engine.semantic_programs` (layer `semantic_programs -> semantic_proposals, interpreter, semantic_rules, schemas,

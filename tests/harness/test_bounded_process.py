@@ -6,7 +6,10 @@ measured fails closed; a grandchild dies with the child, inside its group or out
 dies with its parent; a skipped child fails; a talkative child never blocks on its pipe; a child is
 not charged this session's peak memory and every failure names its exit status (ADR-198 §7,
 ADR-201); a grandchild dies when its child passes and when the child's parent dies, each stop
-channel alone carries the reason, and a failing or blinded watchdog stops the child (ADR-202 §3).
+channel alone carries the reason, and a failing or blinded watchdog stops the child (ADR-202 §3);
+the child's exit sweep, the parent's listing and its group stop each alone kill a grandchild that
+left the group and that no poll recorded, a failing descendant pass never spares the group, and on
+Linux a double-forked grandchild is adopted by the child and swept (ADR-205 §1).
 Each control's child is a throwaway test file in ``tmp_path`` (no repository conftest),
 allocating slowly so a bound sees it grow."""
 
@@ -116,6 +119,77 @@ def test_spawns_and_passes():
         written.write(str(grandchild.pid))
     time.sleep(2)  # long enough for the parent's 50 ms poll to see the grandchild
 """
+SPAWNING_AT_ONCE = """
+import os
+import subprocess
+import sys
+
+def test_spawns_and_passes_at_once():
+    grandchild = subprocess.Popen(
+        [sys.executable, "-c", "import time; time.sleep(300)"], start_new_session=True
+    )
+    with open(os.environ["BOUNDED_PID_FILE"], "w", encoding="utf-8") as written:
+        written.write(str(grandchild.pid))
+"""
+DOUBLE_FORKING = """
+import os
+import subprocess
+import sys
+
+DAEMON = (
+    "import os, subprocess, sys\\n"
+    "detached = subprocess.Popen(\\n"
+    "    [sys.executable, '-c', 'import time; time.sleep(300)'], start_new_session=True\\n"
+    ")\\n"
+    "with open(os.environ['BOUNDED_PID_FILE'], 'w', encoding='utf-8') as written:\\n"
+    "    written.write(str(detached.pid))\\n"
+    "os._exit(0)\\n"
+)
+
+def test_double_forks_and_passes():
+    assert subprocess.run([sys.executable, "-c", DAEMON], check=False).returncode == 0
+"""
+SPAWNING_STEADILY = """
+import os
+import subprocess
+import sys
+import time
+
+# one short sleep every 20 ms until the parent's deadline (4 s): a bounded number of processes
+LOOP = (
+    "import os, subprocess, time\\n"
+    "with open(os.environ['BOUNDED_PID_FILE'], 'a', encoding='utf-8') as written:\\n"
+    "    for _ in range(2000):\\n"
+    "        spawned = subprocess.Popen(['sleep', '60'], start_new_session=True)\\n"
+    "        written.write(f'{spawned.pid}\\\\n')\\n"
+    "        written.flush()\\n"
+    "        time.sleep(0.02)\\n"
+)
+
+def test_spawns_steadily():
+    if os.environ["BOUNDED_SPAWNER"] == "child":
+        exec(LOOP)
+        return
+    spawner = subprocess.Popen([sys.executable, "-c", LOOP], start_new_session=True)
+    with open(os.environ["BOUNDED_PID_FILE"], "a", encoding="utf-8") as written:
+        written.write(f"{spawner.pid}\\n")
+    time.sleep(300)
+"""
+SPAWNING_QUITTING = """
+import os
+import subprocess
+import sys
+import time
+
+def test_spawns_and_quits():
+    grandchild = subprocess.Popen(
+        [sys.executable, "-c", "import time; time.sleep(300)"], start_new_session=True
+    )
+    with open(os.environ["BOUNDED_PID_FILE"], "w", encoding="utf-8") as written:
+        written.write(str(grandchild.pid))
+    time.sleep(2)  # long enough for the parent's 50 ms poll to record the grandchild
+    os._exit(3)  # no exit sweep: only the parent's record finds the grandchild
+"""
 SPAWNING_WAITING = """
 import os
 import subprocess
@@ -123,6 +197,15 @@ import sys
 import time
 
 def test_spawns_and_waits():
+    if os.environ.get("BOUNDED_BREAK_SWEEP") == "1":
+        guard = sys.modules["tests.support.bounded_child"]
+
+        def broken(*args):
+            raise MemoryError("the descendant pass broke")
+
+        # every listing the stop's descendant pass makes raises, whichever name it lists by
+        guard.stop_descendants = broken
+        guard.process_table = broken
     grandchild = subprocess.Popen(
         [sys.executable, "-c", "import time; time.sleep(300)"],
         start_new_session=os.environ["BOUNDED_GRANDCHILD_NEW_SESSION"] == "1",
@@ -168,6 +251,8 @@ def test_quits():
 # host past them): the kernel limit at 16 times the bound on Linux, the child's own at 4 times
 POLL_ONLY = Guards(kernel_factor=16, child_factor=4, parent_poll=True)
 CHILD_ONLY = Guards(kernel_factor=16, child_factor=1, parent_poll=False)
+# the parent records no descendant, so only a sweep that lists (or the group kill) finds one
+UNRECORDED = Guards(record_descendants=False)
 
 
 def _node(tmp_path: Path, name: str, body: str, test: str) -> str:
@@ -212,6 +297,11 @@ def _pid_from(path: Path, seconds: float) -> int:
 def _cleanup(pid: int | None) -> None:
     if pid is not None and _alive(pid):
         os.kill(pid, signal.SIGKILL)
+
+
+def _written_pids(path: Path) -> list[int]:
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    return [int(line) for line in text.split() if line.isdigit()]
 
 
 def test_a_child_growing_past_the_memory_bound_is_killed(tmp_path: Path) -> None:
@@ -448,3 +538,170 @@ def test_a_talkative_child_never_blocks_on_its_pipe(tmp_path: Path) -> None:
     message = str(failed.value)
     assert "failed in its child" in message and "1 failed" in message
     assert "ran longer than" not in message
+
+
+@pytest.mark.parametrize("recorded", [True, False])
+def test_a_grandchild_that_left_the_group_dies_when_the_child_passes_at_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, recorded: bool
+) -> None:
+    # re-review round 3 MINOR-1 (a): the child passes within one poll of starting a grandchild in
+    # a new session, so no poll need see it; the child's exit sweep kills it while it is still
+    # its ancestor (``recorded=False``: that sweep alone)
+    pid_file = tmp_path / "grandchild.pid"
+    monkeypatch.setenv("BOUNDED_PID_FILE", str(pid_file))
+    node = _node(tmp_path, "spawns", SPAWNING_AT_ONCE, "test_spawns_and_passes_at_once")
+    guards = bounded_process.ALL_GUARDS if recorded else UNRECORDED
+    grandchild: int | None = None
+    try:
+        run_bounded(node, seconds=60, max_rss_mib=512, guards=guards)
+        grandchild = _pid_from(pid_file, 1)
+        assert _gone_within(grandchild, 15)
+    finally:
+        _cleanup(grandchild or next(iter(_written_pids(pid_file)), None))
+
+
+def test_the_parent_sweep_lists_the_descendants_of_a_running_child(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # re-review round 3 (Y4-descendants survived): a grandchild in a new session that no poll
+    # recorded is killed only by the parent's listing (the child is killed by its group, so it
+    # never sweeps; on Linux the grandchild is then adopted by init)
+    pid_file = tmp_path / "grandchild.pid"
+    monkeypatch.setenv("BOUNDED_PID_FILE", str(pid_file))
+    monkeypatch.setenv("BOUNDED_GRANDCHILD_NEW_SESSION", "1")
+    node = _node(tmp_path, "spawns", SPAWNING, "test_spawns")
+    grandchild: int | None = None
+    try:
+        with pytest.raises(pytest.fail.Exception) as failed:
+            run_bounded(node, seconds=3, max_rss_mib=512, guards=UNRECORDED)
+        assert "ran longer than 3 s" in str(failed.value)
+        grandchild = _pid_from(pid_file, 1)
+        assert _gone_within(grandchild, 15)
+    finally:
+        _cleanup(grandchild or next(iter(_written_pids(pid_file)), None))
+
+
+@pytest.mark.parametrize("spawner", ["child", "grandchild"])
+def test_the_parent_sweep_stops_the_group_before_it_lists(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, spawner: str
+) -> None:
+    # re-review round 3 MINOR-1 (c): a process that keeps starting others in new sessions while
+    # the parent lists would start some after the last listing. The child's group is stopped
+    # first (``child``), and a spawner outside it is stopped and listed again until a listing
+    # finds nothing new (``grandchild``), so every process started is listed and killed
+    pid_file = tmp_path / "spawned.pids"
+    monkeypatch.setenv("BOUNDED_PID_FILE", str(pid_file))
+    monkeypatch.setenv("BOUNDED_SPAWNER", spawner)
+    node = _node(tmp_path, "spawns", SPAWNING_STEADILY, "test_spawns_steadily")
+    try:
+        with pytest.raises(pytest.fail.Exception) as failed:
+            run_bounded(node, seconds=4, max_rss_mib=512, guards=UNRECORDED)
+        assert "ran longer than 4 s" in str(failed.value)
+        spawned = _written_pids(pid_file)
+        assert spawned
+        assert [pid for pid in spawned if not _gone_within(pid, 15)] == []
+    finally:
+        for pid in _written_pids(pid_file):
+            _cleanup(pid)
+
+
+def test_a_failing_descendant_pass_never_spares_the_group(tmp_path: Path) -> None:
+    # re-review round 3 NIT-1: the child's stop kills its group even when its descendant pass
+    # raises (a ``MemoryError`` near the address-space limit), so with the parent gone a
+    # grandchild in the group still dies
+    pid_file, grandchild_file = tmp_path / "child.pid", tmp_path / "grandchild.pid"
+    node = _node(tmp_path, "spawns", SPAWNING_WAITING, "test_spawns_and_waits")
+    script = (
+        "from tests.support.bounded_process import run_bounded\n"
+        f"run_bounded({node!r}, seconds=300, max_rss_mib=512)\n"
+    )
+    environment = os.environ | {
+        "BOUNDED_PID_FILE": str(pid_file),
+        "BOUNDED_GRANDCHILD_FILE": str(grandchild_file),
+        "BOUNDED_GRANDCHILD_NEW_SESSION": "0",
+        "BOUNDED_BREAK_SWEEP": "1",
+    }
+    parent = subprocess.Popen(
+        [sys.executable, "-c", script],
+        cwd=REPO_ROOT,
+        env=environment,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    child: int | None = None
+    grandchild: int | None = None
+    try:
+        child = _pid_from(pid_file, 60)
+        grandchild = _pid_from(grandchild_file, 1)
+        parent.kill()  # SIGKILL: the parent runs no cleanup at all
+        parent.wait(timeout=30)
+        assert _gone_within(grandchild, 15)
+        assert _gone_within(child, 15)
+    finally:
+        if parent.poll() is None:
+            parent.kill()
+            parent.wait(timeout=30)
+        _cleanup(grandchild)
+        _cleanup(child)
+
+
+@pytest.mark.skipif(
+    not sys.platform.startswith("linux"),
+    reason="Linux only: macOS has no child subreaper (the harness's stated residual)",
+)
+def test_a_double_forked_grandchild_is_adopted_by_the_child_and_swept(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # re-review round 3 MINOR-1 (b): a daemonizing double fork whose middle process exits at
+    # once is never listed under the child unless the child adopts its orphan (the subreaper)
+    pid_file = tmp_path / "detached.pid"
+    monkeypatch.setenv("BOUNDED_PID_FILE", str(pid_file))
+    node = _node(tmp_path, "forks", DOUBLE_FORKING, "test_double_forks_and_passes")
+    detached: int | None = None
+    try:
+        run_bounded(node, seconds=60, max_rss_mib=512, guards=UNRECORDED)
+        detached = _pid_from(pid_file, 1)
+        assert _gone_within(detached, 15)
+    finally:
+        _cleanup(detached or next(iter(_written_pids(pid_file)), None))
+
+
+def test_a_recorded_grandchild_dies_when_the_child_quits_without_its_sweep(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # ADR-205 §1: a child that ends by ``os._exit`` runs no exit sweep, and its grandchild in a new
+    # session is no longer listed under it once it has exited; the parent's record of it is what
+    # kills it
+    pid_file = tmp_path / "grandchild.pid"
+    monkeypatch.setenv("BOUNDED_PID_FILE", str(pid_file))
+    node = _node(tmp_path, "quits", SPAWNING_QUITTING, "test_spawns_and_quits")
+    grandchild: int | None = None
+    try:
+        with pytest.raises(pytest.fail.Exception) as failed:
+            run_bounded(node, seconds=60, max_rss_mib=512)
+        assert "failed in its child (exit code 3)" in str(failed.value)
+        grandchild = _pid_from(pid_file, 1)
+        assert _gone_within(grandchild, 15)
+    finally:
+        _cleanup(grandchild or next(iter(_written_pids(pid_file)), None))
+
+
+def test_a_listing_never_lists_its_own_ps() -> None:
+    # ADR-205 §1: the ``ps`` that lists is its caller's child, and once reaped its pid may be
+    # another process's, so a sweep must never take it for a descendant
+    script = (
+        "import os\n"
+        "from tests.support.bounded_process import descendants, process_table\n"
+        "table = process_table()\n"
+        "assert table is not None\n"
+        "print(descendants(table, os.getpid()))\n"
+    )
+    listed = subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=60,
+    )
+    assert listed.stdout.strip() == "[]"

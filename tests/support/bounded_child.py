@@ -5,10 +5,18 @@ Its watchdog thread stops the child when the parent-death pipe reaches end of fi
 gone: the child is never left running orphaned), when the child's own peak resident set passes
 its bound, or past its deadline; an exception in the watchdog itself is a stop too (fail closed).
 On Linux the parent-death signal (``bounded_process.DEATH_SIGNAL``, catchable) runs the same stop,
-so the kernel never ends the child before its group is killed. A stop kills every descendant of
-the child ``ps`` lists (one that left the group included), then the child's whole process group
-(the child itself included, ``SIGKILL``). ``faulthandler`` ends the process at the deadline too,
-even while one long C call holds the interpreter lock (the parent's sweep then kills the group).
+so the kernel never ends the child before its group is killed. A stop stops and kills every
+descendant of the child ``ps`` lists (``bounded_process.stop_descendants``: one that left the
+group included, and on Linux, where the child is a subreaper, one whose own parent exited), then
+the child's whole process group (the child itself included, ``SIGKILL``); each step runs whatever
+the one before it raised (a ``MemoryError`` near the address-space limit included). When pytest
+ends in the child (``pytest_unconfigure``: a pass, a failure or an interrupt) the child stops and
+kills every descendant listed under it the same way, while it is still their ancestor, so one
+that left the group does not outlive it unseen. ``faulthandler`` ends the process at the deadline
+too, even while one long C call holds the interpreter lock (the parent's sweep then kills the
+group). The parent-death signal's handler runs only when the main thread next runs Python code: a
+long C call delays it until that deadline, which ends the child without killing its group
+(ADR-205 §1).
 
 Before it kills, a stop reports one line naming why on each channel the parent named
 (``bounded_process.CHANNELS``; both by default, each enough alone): it appends it to the outcome
@@ -51,9 +59,8 @@ from .bounded_process import (
     OUTCOME,
     PASSED_ONE,
     STOP_CHANNELS,
-    descendants,
     kill_quietly,
-    process_table,
+    stop_descendants,
 )
 
 _TICK: Final = 0.05
@@ -115,15 +122,24 @@ def _record(why: str) -> None:
             os.write(_STDERR, line)
 
 
+def _sweep_descendants() -> None:
+    """Stop, then kill, every descendant ``ps`` lists under this child (one that left the group
+    too). What the listing missed is the module docstring's residual."""
+    stopped, _ = stop_descendants([os.getpid()])
+    for pid in stopped:
+        kill_quietly(pid)
+
+
 def _stop(why: str) -> None:
     """Report ``why``, kill every descendant of the child, then its whole group (the child
-    included); the process never outlives this call."""
+    included), each step whatever the one before raised; the process never outlives this call."""
     try:
-        _record(why)
-        table = process_table()
-        for pid in [] if table is None else descendants(table, os.getpid()):
-            kill_quietly(pid)  # one that left the group too
-        os.killpg(os.getpgrp(), signal.SIGKILL)  # the child and every process of its group
+        with contextlib.suppress(BaseException):
+            _record(why)
+        with contextlib.suppress(BaseException):
+            _sweep_descendants()
+        with contextlib.suppress(BaseException):
+            os.killpg(os.getpgrp(), signal.SIGKILL)  # the child and every process of its group
     finally:
         os._exit(70)
 
@@ -170,6 +186,13 @@ def pytest_configure(config: Any) -> None:
         daemon=True,
     )
     watchdog.start()
+
+
+def pytest_unconfigure(config: Any) -> None:
+    """The child's exit sweep: pytest is ending in a bounded child, which is still the ancestor
+    of every descendant it started (module docstring)."""
+    if os.environ.get(DEATH_FD) is not None:
+        _sweep_descendants()
 
 
 def pytest_runtest_logreport(report: Any) -> None:
