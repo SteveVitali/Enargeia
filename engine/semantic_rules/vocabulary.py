@@ -148,6 +148,12 @@ MAX_EXPRESSION_NODES: Final = 1024
 # expansion (``1e4000`` is 4001 digits: refused at decode, never stored or served; a reading for the
 # operator, ADR-186 §3, D-SEM02A-4).
 MAX_NUMBER_DIGITS: Final = 64
+# The bound of every chain of records of this owner one record rests on (its citation depth: 1 for
+# a record citing no record of this owner, else one more than the deepest record it cites, a
+# transform's binding registry versions included). C202's "depth/node/record bounded" names no
+# number; a record past it is refused ``citation_too_deep`` at create, so every read re-judges at
+# most this many records deep (a reading for the operator, ADR-187, D-SEM02A-4).
+MAX_CITATION_DEPTH: Final = 32
 
 ARTIFACT_REF_MEMBERS: Final = ("id", "version", "kind", "schema_version", "digest")
 VERSION_REF_MEMBERS: Final = ("kind", "id", "version", "digest")

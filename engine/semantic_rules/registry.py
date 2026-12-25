@@ -47,6 +47,13 @@ operator of this owner is either (ADR-186 §4).
 the records a record cites and a transform's operator binding: a stale dependency is named, never
 hidden; a transform whose binding no longer holds, and a record citing a stale record of this
 owner, are ``disabled``. A create refuses what a read would name. The record itself never changes.
+
+**Citation depth.** A record's citation depth is 1 when it cites no record of this owner, else one
+more than the deepest record it cites (a transform's binding registry versions included: a
+registry version cites only pinned artifacts, so a transform is 2 deep). A record deeper than
+``MAX_CITATION_DEPTH`` is refused ``citation_too_deep`` at the citation that makes it so, before
+anything it cites is re-judged; so a chain of ``case`` citations is bounded and every read
+re-judges at most that many records deep (ADR-187).
 """
 
 from __future__ import annotations
@@ -73,6 +80,7 @@ from .vocabulary import (
     CONFIG_OF,
     FORMAT_PRECISION,
     KINDS,
+    MAX_CITATION_DEPTH,
     MODEL_OPERATORS,
     OPERATORS,
     PRECISION_ORDER,
@@ -154,6 +162,7 @@ class SemanticRules:
         self.clock = clock or (lambda: datetime.now(UTC))
         self._lock = threading.Lock()
         self._records: dict[tuple[str, str, str, str], Recorded] = {}
+        self._depths: dict[tuple[str, str, str, str], int] = {}
 
     # --- reads ----------------------------------------------------------------------------
 
@@ -192,6 +201,12 @@ class SemanticRules:
                 for entry in r.document()["operators"]
             )
         )
+
+    def citation_depth(self, realm: str, recorded: Recorded) -> int:
+        """``recorded``'s citation depth (module docstring, "Citation depth"), fixed at create."""
+        key = (realm, recorded.tenant_id, recorded.kind, recorded.record_id)
+        with self._lock:
+            return self._depths[key]
 
     def currentness(self, realm: str, recorded: Recorded) -> Currentness:
         """What no longer holds for ``recorded`` now (module docstring, "Currentness")."""
@@ -355,7 +370,9 @@ class SemanticRules:
 
     # --- checks ---------------------------------------------------------------------------
 
-    def _check(self, realm: str, tenant_id: str, kind: str, body: Mapping[str, Any]) -> None:
+    def _check(self, realm: str, tenant_id: str, kind: str, body: Mapping[str, Any]) -> int:
+        """Refuse what a read would name; else the new record's citation depth."""
+        depth = 1
         if kind == REGISTRY_KIND:
             _check_registry(body)
         elif kind == TRANSFORM_KIND:
@@ -371,6 +388,10 @@ class SemanticRules:
                 raise RuleRefusal(
                     "unavailable", "current_authority_unknown", "/operator_contract_ref"
                 )
+            bound = self.registrations(
+                realm, body["operator"], body["operator_contract_ref"], tenant_id=tenant_id
+            )
+            depth = 1 + max(self.citation_depth(realm, r) for r in bound)
         else:
             _check_rule(body)
         for citation in self._citations(kind, body):
@@ -379,11 +400,16 @@ class SemanticRules:
                 raise RuleRefusal(*problem)
             owned = self.resolve(realm, citation.ref, tenant_id=tenant_id)
             if owned is not None:  # a record of this owner is cited only while it is current
+                cited = self.citation_depth(realm, owned)
+                if cited >= MAX_CITATION_DEPTH:  # judged first: the re-judgement below is bounded
+                    raise RuleRefusal("invalid", "citation_too_deep", citation.pointer)
+                depth = max(depth, cited + 1)
                 judged = self.currentness(realm, owned)
                 if judged.omissions:
                     raise RuleRefusal("invalid", "cited_stale", citation.pointer)
                 if judged.unknown:
                     raise RuleRefusal("unavailable", "current_authority_unknown", citation.pointer)
+        return depth
 
     def _decoded(self, kind: str, raw: Any) -> dict[str, Any]:
         if kind == RULE_KIND:
@@ -412,7 +438,7 @@ class SemanticRules:
         ``operator_registries_post``) under a server-assigned identity; the client's
         ``artifact`` member is replaced."""
         body = self._decoded(kind, raw)
-        self._check(realm, tenant_id, kind, body)
+        depth = self._check(realm, tenant_id, kind, body)
         record_id = scoped_id(_PREFIX[kind], realm, tenant_id, command_id)
         sealed = seal(body, record_id, "1", kind)
         recorded = Recorded(
@@ -431,6 +457,7 @@ class SemanticRules:
             if key in self._records:
                 raise RuleRefusal("conflict", "identifier_exhausted")
             self._records[key] = recorded
+            self._depths[key] = depth
         return recorded
 
     def require(self, realm: str, kind: str, record_id: str, *, tenant_id: str) -> Recorded:

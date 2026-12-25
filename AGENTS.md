@@ -1875,6 +1875,16 @@ states its codebook's `unknown_behavior`; every date format reaches the declared
 library_input_shapes,grammar_agreement}.py`, `tests/engine/workbench/semantic_rules/
 test_binding_and_served_numbers_routes.py` (route helper `RulesRouteWorld.raw_command`).
 
+## 2026-12-25T04:44:17Z — SEM02A repair round 2: bounded citation depth (ADR-187)
+
+A record of `engine.semantic_rules` has a citation depth fixed at create: 1 when it cites no record of this owner,
+else one more than the deepest record it cites (a transform counts its binding registry versions, so it is 2
+deep). A record deeper than `MAX_CITATION_DEPTH` (32) is refused `citation_too_deep` (422 at the SEM-C05 owner)
+at the citing pointer, before anything it cites is re-judged, and nothing is recorded; every read re-judges at most
+32 records. Read it with `SemanticRules.citation_depth(realm, record)`. New tests:
+`tests/engine/semantic_rules/test_citation_depth.py`,
+`tests/engine/workbench/semantic_rules/test_citation_depth_routes.py`.
+
 ## 2026-12-25T05:24:21Z — SEM01C engine.semantic_proposals and the SEM-C04/join/SEM-C12 owner (ADR-188)
 
 `engine.semantic_proposals` (layer `semantic_proposals -> semantic_knowledge, semantic_rules, review_decisions,
