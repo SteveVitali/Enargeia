@@ -30,6 +30,7 @@ from typing import Any, Final
 from engine.codec import CodecError, encode
 from engine.semantic_rules import plain
 
+from .frame import require_tree
 from .records import RuntimeRefusal
 
 # Whether a left may match many rights, and a right many lefts.
@@ -143,7 +144,9 @@ def deduplicate_witnesses(
     witnesses: Sequence[Mapping[str, Any]], keys: Sequence[str]
 ) -> tuple[Mapping[str, Any], ...]:
     """Witnesses with one kept per value of exactly the declared witness keys (first in the
-    given declared order); a witness missing a declared key is kept apart, never merged."""
+    given declared order); a witness missing a declared key, or whose key value is no bounded
+    JSON tree (``frame.require_tree``: a cycle, too deep, or too large once copied), is kept
+    apart, never merged, and never copied (re-review round 3 NIT-5, ADR-205 §3)."""
     seen: set[tuple[bytes, ...]] = set()
     kept: list[Mapping[str, Any]] = []
     for witness in witnesses:
@@ -151,8 +154,10 @@ def deduplicate_witnesses(
             kept.append(witness)
             continue
         try:
+            for k in keys:
+                require_tree(witness[k], "witness_not_json", "")
             identity = tuple(encode(plain(witness[k])) for k in keys)
-        except (CodecError, TypeError, ValueError):
+        except (CodecError, RuntimeRefusal, TypeError, ValueError):
             kept.append(witness)  # no canonical value: kept apart, never merged
             continue
         if identity not in seen:

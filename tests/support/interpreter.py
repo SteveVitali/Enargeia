@@ -110,6 +110,20 @@ def fixed_tzif(offset_seconds: int, designation: bytes = b"FIX") -> bytes:
     return header + struct.pack(">lbB", offset_seconds, 0, 0) + chars
 
 
+def edge_fold_tzif() -> bytes:
+    """A synthetic TZif version-2 zone with no transitions and the footer rule
+    ``EST5EDT,J1/1,J365/23:30``: daylight time from 01:00 on 1 January to 23:30 on 31 December of
+    every year, so the two fold readings of 23:00 on 31 December differ, on the calendar's last
+    day (9999-12-31) too."""
+    chars = b"EST\x00"
+
+    def block() -> bytes:
+        header = b"TZif2" + b"\x00" * 15 + struct.pack(">6l", 0, 0, 0, 0, 1, len(chars))
+        return header + struct.pack(">lbB", -5 * 3600, 0, 0) + chars
+
+    return block() + block() + b"\nEST5EDT,J1/1,J365/23:30\n"
+
+
 def _scale(position: tuple[Decimal, Decimal]) -> tuple[Decimal, Decimal]:
     return (position[0] * 1000, position[1] * 1000)
 

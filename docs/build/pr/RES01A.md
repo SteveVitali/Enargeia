@@ -125,5 +125,20 @@ docs/build/runs/RES01A.md has the commands, the counts, the gap table and the mu
 - No existing assertion changed. Pending the host hold: fail-before, the 22 scripted mutants, the suites,
   `make lint` and `make test`. Only ruff and mypy ran (both clean).
 
+## Repair round 4 (ADR-205)
+
+- The bounded harness's descendant guarantee is now exact. On Linux the child is a child subreaper. The child
+  stops and kills its listed descendants when pytest ends in it and at every stop. The parent's sweep stops the
+  child's group before it lists, then lists again until nothing new appears. Each step of the child's stop runs
+  whatever the one before raised. The docstrings and ADR-205 §1 name what it can still miss (test-only).
+- The calendar-edge zone overflow is reachable: a zone folded on 9999-12-31 is now tested (`date_out_of_range`).
+- `require_tree` reads each container's members once (a visit-count test pins it). `deduplicate_witnesses`
+  keeps apart a witness value that no copy may walk.
+- The four survivors and nine STALE mutants of the coordinator's run are dispositioned in the run ledger.
+- No existing assertion changed. Guarded local runs (factory-poller terms, no trip, peak 523 MiB): the interpreter,
+  harness, architecture and semantic-rules suites pass (one Linux-only skip); the four pending fail-befores ran (rounds 1-4); this round's 15
+  removal mutants were all killed (the subreaper mutant is Linux-only). The full local `make test` was stopped by the coordinator's disk watchdog (not a
+  result); CI is the full-suite gate. Details in the run ledger.
+
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

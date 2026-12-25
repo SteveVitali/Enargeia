@@ -104,12 +104,14 @@ class ExecutionFrame:
 MAX_TREE_NODES: Final = 1 << 20
 
 
-def _members(node: Any) -> list[Any] | None:
-    if isinstance(node, Mapping):
-        return list(node.values())
-    if isinstance(node, (list, tuple)):
-        return list(node)
-    return None
+def _is_container(node: Any) -> bool:
+    return isinstance(node, (Mapping, list, tuple))
+
+
+def _members(node: Any) -> list[Any]:
+    """A copy of a container's members: the one place ``require_tree`` reads them (the harness
+    seam that counts its visits)."""
+    return list(node.values()) if isinstance(node, Mapping) else list(node)
 
 
 def require_tree(value: Any, code: str, pointer: str) -> None:
@@ -119,9 +121,10 @@ def require_tree(value: Any, code: str, pointer: str) -> None:
     nodes (a shared subtree counts once per path that reaches it, as a copy expands it).
 
     Iterative, so it never raises ``RecursionError``, and linear in the distinct containers and
-    their members: each container is walked once, and a shared container met again is judged by
-    its remembered height and expanded size without walking it again, so a shared nested
-    structure is refused without expanding it (re-review round 2 MINOR-A). It runs before
+    their members: each container's members are read (``_members``) once, and a shared container
+    met again is judged by its remembered height and expanded size before its members are read,
+    so a shared nested structure is refused without expanding it (re-review round 2 MINOR-A,
+    round 3 NIT-4; ADR-205 §3). It runs before
     ``plain``/``freeze`` or the validator copies the value (ADR-198 §4, ADR-202 §1). A shared,
     acyclic subtree within the bounds is left to the validator (a copy unshares it)."""
     walked: dict[int, tuple[int, int]] = {}  # container id: (height in containers, copy size)
@@ -131,8 +134,7 @@ def require_tree(value: Any, code: str, pointer: str) -> None:
     def enter(node: Any, depth: int) -> tuple[int, int] | list[Any]:
         """The measure of a scalar or of a container already walked, or the walk frame of a
         container met for the first time: [node, its members left (reversed), height, size]."""
-        members = _members(node)
-        if members is None:
+        if not _is_container(node):
             return (0, 1)
         known = walked.get(id(node))
         if known is not None:
@@ -143,7 +145,7 @@ def require_tree(value: Any, code: str, pointer: str) -> None:
             raise RuntimeRefusal("invalid", code, pointer)
         on_path.add(id(node))
         alive.append(node)
-        return [node, members[::-1], 1, 1]
+        return [node, _members(node)[::-1], 1, 1]
 
     first = enter(value, 0)
     if isinstance(first, tuple):

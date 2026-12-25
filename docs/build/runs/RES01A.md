@@ -275,3 +275,206 @@ No existing assertion changed.
 | `pytest tests/engine/interpreter tests/engine/semantic_rules tests/harness tests/architecture` (macOS and Linux CI) | **pending (host hold)** |
 | `make lint`, `make test` | **pending (host hold)** |
 
+
+## Repair round 4 (ADR-205)
+
+Branch: res01a-fix4 (worktree /Users/stevenvitali/Enargeia-wt/res01a), round diff base ffccc509 (the PR #82 head).
+Harness: claude-code/claude-opus-5-5/subagent (one fresh worker). Inputs: re-review 3 at ffccc509 (READY WITH MINORS:
+MINOR-1, NIT-1..7) and the coordinator's guarded mutant run on ffccc509 (98: 85 killed, 9 STALE, 4 SURVIVED). Every
+pytest ran through the coordinator's guard (`pytest_guarded.py` terms: host lock, one throwaway PostGIS container per
+call, tree RSS / swap / disk / wall-clock trip) on `git archive` copies with `PYTHONPATH=<copy>` and `engine.__file__`
+asserted inside the copy (driver `/private/tmp/claude-501/s/634250339942/scratchpad/res01a-fix4/drive4.py`, results
+`results.jsonl` beside it). No TRIP occurred; peak pytest-tree RSS 523 MiB. Every pytest run listed in this section
+was guarded (all before the host CLEAR at 19:32Z, and the architecture/semantic-rules run after it); the only
+normal (unguarded) run was the full `make test`, which the coordinator stopped (below).
+
+### Repair table
+
+| item | fix | test (fails before the fix) | mutant |
+|---|---|---|---|
+| Z1 / MINOR-1 (a) | the child's exit sweep (`pytest_unconfigure`): stop and kill every listed descendant | `test_a_grandchild_that_left_the_group_dies_when_the_child_passes_at_once` ×2 | Z1-exit-sweep, Z1-child-sweep: killed |
+| Z1 / MINOR-1 (b) | Linux `PR_SET_CHILD_SUBREAPER` in `preexec_fn` (checked) | `test_a_double_forked_grandchild_is_adopted_by_the_child_and_swept` (Linux only) | Z1-subreaper: Linux CI only |
+| Z1 / MINOR-1 (c) | the parent's sweep stops the group (`SIGSTOP`), then `stop_descendants` lists until stable | `test_the_parent_sweep_stops_the_group_before_it_lists[child/grandchild]` | Z1-group-stop, Z1-fixed-point: killed |
+| Z4 (Y4-descendants) | test with recording off (`Guards.record_descendants`): only the listing kills | `test_the_parent_sweep_lists_the_descendants_of_a_running_child` | Z1-listed: killed |
+| recorded path | test: a child ending by `os._exit` (no exit sweep) | `test_a_recorded_grandchild_dies_when_the_child_quits_without_its_sweep` | Z1-recorded: killed |
+| NIT-1 | each step of `_stop` under its own `suppress(BaseException)`; the parent reaps in a `finally` | `test_a_failing_descendant_pass_never_spares_the_group` | Z1-stop-suppress: killed |
+| own `ps` | `process_table` drops its own `ps` pid | `test_a_listing_never_lists_its_own_ps` | Z1-own-ps: killed |
+| Z2 (W3-zone-overflow) | reachable: a fold on 9999-12-31 (`edge_fold_tzif`) | `test_a_fold_at_the_calendar_edge_is_out_of_range_never_an_error` | Z2-zone-overflow: killed |
+| Z3 (A1-memo), NIT-4 | memo checked before the members are copied; `_members` the one read (seam) | `test_each_shared_container_is_read_once` | Z3-memo, Z3-order: killed |
+| NIT-5 | `deduplicate_witnesses` runs `require_tree` on each key value | `test_a_witness_value_no_copy_may_walk_is_kept_apart` | N5-witness: killed |
+| NIT-2, NIT-3, NIT-6, NIT-7 | stated: `bounded_child` docstring and ADR-205 §1 (NIT-2), §1 residual (NIT-3, left), DEFERRALS note (NIT-6), ADR-205 §6 (NIT-7) | n/a | n/a |
+| wording | module docstrings and ADR-205 §1 list exactly what is killed and what can be missed (ADR-202 §3 corrected) | n/a | n/a |
+
+No existing assertion changed. One correction during the round: the steady spawner first slept 1.5 s under a 2 s
+deadline, and on this loaded host the child's start-up used the margin (baseline: 2 failures, `assert spawned`); it
+now spawns at once every 20 ms under a 4 s deadline (91197f5e).
+
+### Guarded runs
+
+| run | copy | result | peak RSS |
+|---|---|---|---|
+| head baseline `tests/engine/interpreter tests/harness/test_bounded_process.py` | `git archive bb21d9ec` | 289 passed, 1 skipped (Linux-only), 2 failed (the spawner timing above) in 135 s | 389 MiB |
+| head harness rerun `tests/harness/test_bounded_process.py` | head2 (engine and tests equal to 91197f5e) | 29 passed, 1 skipped (Linux-only) in 100 s | 215 MiB |
+| `tests/architecture tests/engine/semantic_rules` (after the CLEAR, still guarded) | head2 | 754 passed in 91 s | 523 MiB |
+| round-1 bounded fail-before `test_bounded_binding.py`, `--bound` | the round-1 copy (`git archive 5b522689` + round-1 overlay and shims, reused from res01a-fix1/fb) | 3 failed (`test_deep_compositions_are_refused_typed_never_a_stack_overflow`: RecursionError; `test_the_deepest_admitted_composition_fits_the_interpreter_stack` and `test_citation_chains_beyond_the_cap_are_refused`: DID NOT RAISE), 2 deselected, no trip, 3 s | 170 MiB |
+| round-2 fail-before, `--bound` | `git archive e2424a4e` + 53552e68's round-2 interpreter tests, harness test and `tests/support/{interpreter,bounded_process,bounded_child}.py`; shims: `frame.require_tree` as a no-op, `semantic_rules.number_digits` = the existing `documents._digits` | 28 failed, 232 passed in 82 s: 23 interpreter tests of round 2 (join fan-out, hostile structures, calendar edges, ambient context, digit owner, budget, re-judge order/cost, run state); 5 harness tests fail with `PermissionError` from the round-2 harness's own `killpg` on macOS (the zombie-only-group `EPERM` fixed in round 3) | 354 MiB |
+| round-3 fail-before, `--bound` | `git archive 53552e68` + ffccc509's round-3 interpreter tests and harness test (base harness support); shim `frame.MAX_TREE_NODES` constant | 24 failed, 256 passed in 165 s: all 11 round-3 interpreter tests (pairs, shared structure, hand-built frame, spent walk, meter, pipeline context) and 13 harness tests (the base harness: grandchild, parent-death, channel, watchdog tests; 6 `EPERM`) | 412 MiB |
+| round-4 fail-before, `--bound` | `git archive ffccc509` + this round's interpreter tests, `tests/support/interpreter.py` and harness test; shim: the `Guards.record_descendants` seam (2 lines) | 7 failed, 58 passed, 1 skipped in 163 s: visit-once, witness, `at_once[False]`, `stops_the_group[child]`, `[grandchild]`, failing descendant pass, own `ps`. Passing at base as designed: the zone-overflow test (the handler existed; it is that mutant's killer), `at_once[True]` (a poll saw it), the listing and recorded-path tests (existing code; their mutants' killers) | 426 MiB |
+
+The fan tests deselected in the round-1 run: `test_shared_rules_are_bound_once_and_binding_is_budgeted` (the known
+exponential binding, 5.3 GB this morning) and `test_binding_asks_for_cancellation_first` (the same fan, two levels).
+
+### Mutants
+
+The coordinator's run on ffccc509 (`/private/tmp/claude-501/s/634250339942/scratchpad/res01a-verify/table.md`), 98
+mutants, no trip, peak 978 MiB:
+
+| id | round | result | tail |
+|---|---|---|---|
+| W1-identity | r1 | killed | 1 failed in 0.22s |
+| W1-kind | r1 | killed | 1 failed, 2 passed in 0.23s |
+| W1-registry | r1 | STALE | W1-registry: occurs 0 |
+| W1-transforms | r1 | STALE | W1-transforms: occurs 0 |
+| W1-conditions | r1 | STALE | W1-conditions: occurs 0 |
+| W1-citations | r1 | STALE | W1-citations: occurs 0 |
+| W2-memo | r1 | killed | 1 failed in 2.86s |
+| W2-bind-charge | r1 | killed | 1 failed in 2.76s |
+| W2-depth | r1 | killed | 1 failed, 2 passed in 5.61s |
+| W2-hops | r1 | killed | 1 failed, 4 passed in 7.29s |
+| W3-date-overflow | r1 | killed | 1 failed in 0.05s |
+| W3-zone-overflow | r1 | SURVIVED | 20 passed in 15.95s |
+| W3-exponent-digits | r1 | killed | 1 failed, 4 passed in 1.01s |
+| W3-error-decimal | r1 | killed | 1 failed, 18 passed in 13.43s |
+| W3-geometry | r1 | killed | 1 failed, 14 passed in 9.14s |
+| W4-fold-local | r1 | killed | 1 failed in 0.19s |
+| W5-per-run | r1 | killed | 1 failed in 0.28s |
+| W6-unit-output | r1 | STALE | W6-unit-output: occurs 0 |
+| W6-unit-factors | r1 | killed | 1 failed, 27 passed in 0.26s |
+| W6-literal-digits | r1 | STALE | W6-literal-digits: occurs 0 |
+| W6-float-exact | r1 | killed | 1 failed, 23 passed in 0.21s |
+| W7-literal-native | r1 | killed | 1 failed in 0.14s |
+| W7-native-cell | r1 | killed | 1 failed, 7 passed in 0.27s |
+| W7-native-state-literal | r1 | STALE | W7-native-state-literal: occurs 0 |
+| W8-underflow | r1 | killed | 1 failed, 4 passed in 1.01s |
+| W9-codebook-native | r1 | killed | 1 failed, 4 passed in 0.21s |
+| W9-invalid-behaviour | r1 | killed | 1 failed, 26 passed in 0.24s |
+| W9-unmapped-edge | r1 | killed | 1 failed, 1 passed in 0.26s |
+| W9-broad-edge | r1 | killed | 1 failed, 3 passed in 0.28s |
+| W9-emits-target | r1 | STALE | W9-emits-target: occurs 0 |
+| W9-model-closure | r1 | killed | 1 failed, 7 passed in 0.31s |
+| W9-input-schema | r1 | killed | 1 failed, 3 passed in 0.14s |
+| W9-day-precision | r1 | killed | 1 failed, 3 passed in 0.23s |
+| W9-axis-order | r1 | killed | 1 failed in 0.20s |
+| W9-join-record | r1 | killed | 1 failed, 1 passed in 0.20s |
+| W9-join-subject | r1 | STALE | W9-join-subject: occurs 0 |
+| W9-dedup-order | r1 | killed | 1 failed, 13 passed in 0.21s |
+| W10-k4-zone-key | r1 | killed | 1 failed, 8 passed in 0.27s |
+| W10-half-up-decimal | r1 | killed | 1 failed, 17 passed in 0.31s |
+| W10-half-even-units | r1 | killed | 1 failed, 25 passed in 0.30s |
+| W10-toward-zero-units | r1 | killed | 1 failed, 26 passed in 0.30s |
+| W11-collapse | r1 | killed | 1 failed, 16 passed in 0.30s |
+| Y1-shared-walk | r2 | killed | 1 failed, 2 passed in 0.23s |
+| Y1-charge | r2 | killed | 1 failed, 2 passed in 0.23s |
+| Y1-charge-transform | r2 | killed | 1 failed, 2 passed in 0.24s |
+| Y5-order | r2 | killed | 1 failed in 0.20s |
+| Y3-transform-replay | r2 | killed | 1 failed, 1 passed in 0.21s |
+| Y3-transform-record | r2 | killed | 1 failed, 1 passed in 0.21s |
+| Y3-reuse-depth | r2 | killed | 1 failed, 6 passed in 9.30s |
+| Y3-reuse-hops | r2 | killed | 1 failed, 7 passed in 10.24s |
+| Y3-native-cell | r2 | killed | 1 failed, 7 passed in 0.25s |
+| R29-pipeline-output | r2 | killed | 1 failed, 16 passed in 10.31s |
+| Y2-abs | r2 | killed | 1 failed, 13 passed in 1.83s |
+| Y6-expression | r2 | killed | 1 failed in 4.85s |
+| Y6-registry | r2 | killed | 1 failed, 2 passed in 0.22s |
+| Y6-rule-ref | r2 | killed | 1 failed, 2 passed in 0.22s |
+| Y6-parameters | r2 | killed | 1 failed, 3 passed in 0.23s |
+| Y6-input-ref | r2 | killed | E   IndentationError: unexpected indent |
+| Y6-schema-ref | r2 | killed | 1 failed, 4 passed in 0.23s |
+| Y6-cell | r2 | killed | E   IndentationError: unexpected indent |
+| Y6-subject | r2 | killed | E   IndentationError: unindent does not match any outer indentation level |
+| Y6-program-ref | r2 | killed | 1 failed, 5 passed in 0.24s |
+| Y6-program | r2 | killed | 1 failed, 5 passed in 0.26s |
+| Y6-depth | r2 | killed | 1 failed in 4.71s |
+| Y6-zone | r2 | killed | 1 failed, 11 passed in 1.81s |
+| Y7-cross-group | r2 | killed | 1 failed, 5 passed in 0.20s |
+| Y7-policy | r2 | killed | 1 failed, 5 passed in 0.20s |
+| NIT1-digits | r2 | killed | 1 failed, 4 passed in 0.24s |
+| NIT2-type | r2 | killed | 1 failed, 5 passed in 0.24s |
+| NIT3-zero | r2 | killed | 1 failed, 6 passed in 0.24s |
+| NIT4-setattr | r2 | killed | 1 failed, 8 passed in 0.30s |
+| NIT5-handle | r2 | killed | 1 failed, 9 passed in 0.44s |
+| Y4-fail-closed | r2 | killed | 1 failed, 3 passed in 16.38s |
+| Y4-drain | r2 | killed | 1 failed, 13 passed in 47.63s |
+| Y4-pass-token | r2 | killed | 1 failed, 19 passed in 72.65s (0:01:12) |
+| A1-memo | r3 | SURVIVED | 14 passed in 9.43s |
+| A2-size | r3 | killed | 1 failed, 7 passed in 4.95s |
+| A3-height | r3 | killed | 1 failed, 9 passed in 1.97s |
+| B1-supported-once | r3 | killed | 1 failed, 8 passed in 0.21s |
+| B2-not-also-candidate | r3 | killed | 1 failed, 12 passed in 0.20s |
+| C1-sweep | r3 | killed | 1 failed, 8 passed in 45.95s |
+| C2-recorded | r3 | killed | 1 failed, 6 passed in 36.13s |
+| C3-death-signal | r3 | killed | 1 failed in 0.21s |
+| C4-child-descendants | r3 | killed | 1 failed, 11 passed in 56.39s |
+| C5-watchdog-fails-closed | r3 | killed | 1 failed, 14 passed in 56.30s |
+| C6-outcome-channel | r3 | killed | 1 failed, 12 passed in 44.60s |
+| C7-stderr-channel | r3 | killed | 1 failed, 13 passed in 46.72s |
+| C8-unreadable-peak | r3 | killed | 1 failed, 15 passed in 58.13s |
+| N3-spent-walk | r3 | killed | 1 failed, 5 passed in 0.28s |
+| N4-pipeline-context | r3 | killed | 1 failed, 17 passed in 10.00s |
+| N6-meter | r3 | killed | 1 failed, 9 passed in 0.28s |
+| N8-frame-records | r3 | killed | 1 failed, 10 passed in 1.88s |
+| Y2-context | r3 | killed | 1 failed, 13 passed in 1.83s |
+| Y4-poll | r3 | killed | 1 failed, 1 passed in 11.78s |
+| Y4-child-memory | r3 | killed | 1 failed, 2 passed in 14.36s |
+| Y4-pdeathsig | r3 | SURVIVED | 21 passed in 74.25s (0:01:14) |
+| Y4-descendants | r3 | SURVIVED | 21 passed in 72.95s (0:01:12) |
+| Y4-parent-death+Y4-pdeathsig | r2+r3 | killed | 1 failed, 7 passed in 39.38s |
+
+Dispositions this round:
+
+- **SURVIVED** `W3-zone-overflow` → reachable; killed as Z2-zone-overflow. `A1-memo` → killed as Z3-memo (the
+  round-3 note "A1 hangs without the fix" was wrong: the 2^20 size cap ends the walk). `Y4-descendants` → killed as
+  Z1-listed (recording off). `Y4-pdeathsig` → a Linux-only redundant layer (the parent-death pipe covers it); killed
+  with the pipe's removal (`Y4-parent-death+Y4-pdeathsig`); its new form is the removed `PR_SET_PDEATHSIG` check,
+  Linux only.
+- **STALE** `W1-registry`, `W1-transforms`, `W1-conditions`, `W1-citations` → rewritten in round 2 as ordered
+  `Authority` acts through one `CurrentnessWalk`; covered by `Y1-*`, `Y5-order`, `Y3-transform-*` (killed).
+  `W7-native-state-literal` → the guard was deleted in round 2 as unreachable (proof in its docstring).
+  `W9-join-subject` → `join_subject_repeated` was removed in round 2 (`Y7-*` killed). `W6-unit-output`,
+  `W6-literal-digits`, `W9-emits-target` → re-expressed below.
+
+This round's mutants (head2; one guarded job each, `--bound`):
+
+| id | removes | result |
+|---|---|---|
+| Z1-exit-sweep | the child's `pytest_unconfigure` sweep | killed (1 failed, 1 passed) |
+| Z1-group-stop | the parent's group `SIGSTOP` before listing | killed |
+| Z1-fixed-point | listing again until stable (one listing only) | killed (`[grandchild]`) |
+| Z1-listed | listing under the child in the parent's sweep | killed |
+| Z1-recorded | the recorded descendants in the parent's sweep | killed |
+| Z1-child-sweep | the child's descendant pass (stop and exit) | killed |
+| Z1-stop-suppress | the descendant pass's own `suppress` in `_stop` | killed |
+| Z1-own-ps | dropping the listing's own `ps` pid | killed |
+| Z1-subreaper | `PR_SET_CHILD_SUBREAPER` | not run here (Linux only; killer skipped on macOS) |
+| Z2-zone-overflow | `except OverflowError` around `zone.offsets` | killed |
+| Z3-memo | the memo (`known = None`) | killed |
+| Z3-order | the members read before the memo | killed |
+| N5-witness | `require_tree` on witness values | killed |
+| W6-unit-output-r4 | the unit output digit bound | killed |
+| W6-literal-digits-r4 | the literal digit bound | killed |
+| W9-emits-target-r4 | `relation in EMITTING_RELATIONS` | killed |
+
+15 run, 15 killed, no trip; one Linux-only, not run.
+
+### Repair round 4 commands and results
+
+| command | result |
+|---|---|
+| `uv run --frozen ruff check .` / `ruff format --check .` | clean (1051 files) |
+| `uv run --frozen mypy` / `mypy --platform linux` | 0 issues, 467 source files |
+| `mypy --strict --explicit-package-bases` on the harness files | 0 issues |
+| `make lint`'s other Python parts: `generate_workbench_wire.py --check`; ruff, format, `mypy --strict` and `check_review.py inventory/map/live` on `docs/engineering/review` | clean / PASS (0 problems) |
+| guarded runs and mutants | above |
+| full local `make test` (normal, after the host CLEAR at 19:32Z) | full local make test stopped at 12 GiB free by the coordinator's disk watchdog; CI is the full-suite gate (not a result: neither a pass nor a fail) |
+| browser tests alone, xdist | not run (brief) |
+| Linux-only tests (`test_a_double_forked_grandchild_is_adopted_by_the_child_and_swept`, Z1-subreaper, the Linux `PR_SET_PDEATHSIG` path) | hosted Linux CI only |
