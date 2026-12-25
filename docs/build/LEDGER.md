@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA00J2           # 139 (dispatching after SEM02B ready) (B74 O1/O6)
+nextTicket:      DATA00J2           # 139 (dispatched; fresh worker) (B74 O1/O6)
 lastCompleted:   SEM02B             # AC-UI direct HTTP only (D-SEM02B-1..7 owed; mounted panel D-SEM02B-5; no grant)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-25T23:21:31Z
+updatedAt:       2026-12-25T23:22:58Z
 ```
 
 ## OPEN FINDINGS
@@ -1359,3 +1359,5 @@ updatedAt:       2026-12-25T23:21:31Z
 - 2026-12-25T21:36:05Z — coordinator — SEM02B # 138 narrow re-review 2 and repair round 3. Re-review 2 (on c0930a44) READY WITH MINORS: both round-1 MAJORs closed on every route and the seam; MINOR 1 `draft_manifest` read the proposal before the owner; MINOR 2 program-level emission rules skipped the unmapped-selector check an edge rule gets; MINOR 3 `misconfigured` untested on reads. Repair round 3 (sem02b-fix3 4ae5ee27; ADR-207) merged: the draft asks the owner first; `program_emission` takes the proposal and refuses `selector_mapped_and_unmapped`; misconfigured reads answer 503 `dependency_unavailable` like the compile; SEM01C-suite tests of `program_emission`. Worker: 866 targeted passed; fail-before 9 failed (guarded); 9/9 removal mutants killed. CI on c0930a44 superseded by this push. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-25T23:21:31Z — ready — SEM02B PR #83 marked ready (partial: D-SEM02B-1..7 owed; AC-UI direct HTTP only, the mounted panel needs ~200 gzip bytes against F-054's 6, D-SEM02B-5; D-SEM02B-7 readings for the operator, incl. the SEM01C `program_emission` and SEM03A `prompt_problems` methods). CI 51857509597 on 1b890c32 (round 3 + RES01A round 5): success (Python 10146 + 3 skipped, checker 356, Chromium 165; validator 0/0). Three repair rounds (ADR-204, 206, 207); narrow re-review 2 READY WITH MINORS, the minors fixed in round 3 (verified by the worker's guarded fail-before, 9 failed, and 9/9 removal mutants; no further re-review). Coordinator mutants 14 (4 survivors closed in round 1). · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-25T23:22:58Z — dispatch — DATA00J2 # 139 dispatched to a fresh worker on stevenvitali/enargeia-v09-data00j2 (forked from the SEM02B tip 916fa494; #82 and #83 ready). ADRs from ADR-209. Home `engine.synthetic`. Targeted local tests; fail-befores and bound-removing mutants through the guarded runner; no local full make test (disk): CI is the full-suite gate. · harness: claude-code/claude-opus-5-5/coordinator
