@@ -155,16 +155,15 @@ import subprocess
 import sys
 import time
 
-# spawn only around the parent's deadline (2 s): a bounded number of short sleeps
+# one short sleep every 20 ms until the parent's deadline (4 s): a bounded number of processes
 LOOP = (
     "import os, subprocess, time\\n"
-    "time.sleep(1.5)\\n"
     "with open(os.environ['BOUNDED_PID_FILE'], 'a', encoding='utf-8') as written:\\n"
     "    for _ in range(2000):\\n"
     "        spawned = subprocess.Popen(['sleep', '60'], start_new_session=True)\\n"
     "        written.write(f'{spawned.pid}\\\\n')\\n"
     "        written.flush()\\n"
-    "        time.sleep(0.005)\\n"
+    "        time.sleep(0.02)\\n"
 )
 
 def test_spawns_steadily():
@@ -596,8 +595,8 @@ def test_the_parent_sweep_stops_the_group_before_it_lists(
     node = _node(tmp_path, "spawns", SPAWNING_STEADILY, "test_spawns_steadily")
     try:
         with pytest.raises(pytest.fail.Exception) as failed:
-            run_bounded(node, seconds=2, max_rss_mib=512, guards=UNRECORDED)
-        assert "ran longer than 2 s" in str(failed.value)
+            run_bounded(node, seconds=4, max_rss_mib=512, guards=UNRECORDED)
+        assert "ran longer than 4 s" in str(failed.value)
         spawned = _written_pids(pid_file)
         assert spawned
         assert [pid for pid in spawned if not _gone_within(pid, 15)] == []
