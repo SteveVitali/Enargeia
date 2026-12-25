@@ -143,3 +143,31 @@ def test_a_listing_profile_never_lists_a_withheld_join(proposals: ProposalsWorld
     assert adapter.resolves(REALM, TENANT, JOINS, dict(join.head.ref))
     proposals.knowledge.evidence.set(proposals.views["licence"], current=False)
     assert not adapter.resolves(REALM, TENANT, JOINS, dict(join.head.ref))
+
+
+def test_an_old_approval_never_approves_a_new_meaning(proposals: ProposalsWorld) -> None:
+    """ADR-190 §1 (re-review Q5): the lineage stops at a meaning change, so v1's approval does
+    not review v2's new meaning and a mapping over v2 is not approvable."""
+    changed = change_profile_meaning(proposals, "permit")
+    state = proposals.propose(
+        proposals.create_mapping(proposals.mapping_body(profile_ref=dict(changed.head.ref)))
+    )
+    with pytest.raises(ReviewRefusal) as caught:
+        proposals.review(state)
+    assert caught.value.code == "profile_not_reviewed"
+
+
+def test_a_join_review_requires_its_profiles_meaning_reviewed(proposals: ProposalsWorld) -> None:
+    """ADR-190 §1 (re-review Q7): a join over a source profile whose current meaning no decision
+    reviewed is not approvable (``profile_not_reviewed``)."""
+    old = dict(proposals.profiles["permit"].head.ref)
+    changed = dict(change_profile_meaning(proposals, "permit").head.ref)
+    body = proposals.join_body()
+    assert old in body["source_profile_refs"]
+    body["source_profile_refs"] = [changed if s == old else s for s in body["source_profile_refs"]]
+    if body["left_grain_ref"] == old:
+        body["left_grain_ref"] = changed
+    join = proposals.create_join(body)
+    with pytest.raises(ReviewRefusal) as caught:
+        proposals.review(join)
+    assert caught.value.code == "profile_not_reviewed"

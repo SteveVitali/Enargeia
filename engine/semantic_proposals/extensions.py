@@ -65,6 +65,7 @@ from engine.ontology import (
     signature_problems,
 )
 from engine.review_decisions import (
+    DECISIONS,
     DecisionRecord,
     EvidenceRole,
     Locator,
@@ -77,7 +78,7 @@ from engine.review_decisions import (
 from engine.semantic_rules import freeze, plain, same, scoped_id
 
 from .book import Snapshot, VersionBook
-from .checks import active_in, as_read_refusal
+from .checks import active_in, as_read_refusal, unless_withheld
 from .documents import decode_extension, e201_ref, extension_ref
 from .records import (
     Event,
@@ -336,7 +337,9 @@ class OntologyExtensions:
         command_id: str,
         now: datetime,
     ) -> RecordState:
-        """A new version over exactly the head its ``expected_previous`` names (``sem_c12_5``)."""
+        """A new version over exactly the head its ``expected_previous`` names (``sem_c12_5``).
+        A revision is the repair of a withheld head (ADR-192): its new body is fully checked, so
+        the head's withheld use does not refuse it; unknown control does."""
         body, signature = decode_extension(raw)
         current = self.require(realm, tenant_id, extension_id)
         expected = body["expected_previous"]
@@ -346,7 +349,7 @@ class OntologyExtensions:
             raise ProposalRefusal("conflict", "extension_registered")
         if plain(expected) != e201_ref(current.head.ref):
             raise ProposalRefusal("conflict", "expected_previous_stale", "/expected_previous")
-        self.current_use(realm, tenant_id, current)
+        unless_withheld(lambda: self.current_use(realm, tenant_id, current))
         self.check(realm, tenant_id, body, signature)
         self._records.append(
             realm,
@@ -371,7 +374,10 @@ class OntologyExtensions:
         command_id: str,
         now: datetime,
     ) -> tuple[RecordState, DecisionRecord]:
-        """The ontology owner's adjudication of exactly the path's head (``sem_c12_6``)."""
+        """The ontology owner's adjudication of exactly the path's head (``sem_c12_6``). Only an
+        approval relies on the head's use (ADR-192): a withheld head refuses it (``forbidden``
+        with the reason), while a ``reject`` or ``request_changes`` that closes or returns the
+        draft is recorded; unknown control refuses every decision."""
         current = self.require(realm, tenant_id, extension_id)
         candidate = request.candidate
         if (candidate.schema_uri, candidate.kind) != (SCHEMA_URI[EXTENSION_KIND], EXTENSION_KIND):
@@ -380,7 +386,10 @@ class OntologyExtensions:
             raise ProposalRefusal("invalid", "target_differs", "/input/candidate_ref")
         if current.lifecycle == "registered":
             raise ProposalRefusal("conflict", "extension_registered")
-        self.current_use(realm, tenant_id, current)
+        if DECISIONS.get(request.decision) == "reviewed":
+            self.current_use(realm, tenant_id, current)
+        else:
+            unless_withheld(lambda: self.current_use(realm, tenant_id, current))
         try:
             record = self.book.record(
                 self.targets,

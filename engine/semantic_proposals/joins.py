@@ -421,15 +421,18 @@ class JoinContracts:
         return tuple(s for s in found if s is not None)
 
     def current_use(self, realm: str, tenant_id: str, state: RecordState, now: datetime) -> None:
-        """Judge the contract's proposal (its source profiles, views and rules) and the
-        contract's own rules again now: ``forbidden`` with the reason, ``unavailable`` for
-        unknown control."""
+        """Judge the contract's proposal (its source profiles, views and rules), the contract's
+        own seam statements (each pair's key authority, the relation endpoints and each side's
+        grain, through ``_statements``, the function its recording uses; ADR-192) and its own
+        rules again now: ``forbidden`` with the reason, ``unavailable`` for unknown control."""
         body = state.head.document()
         proposal = self.proposals.resolve(realm, body["proposal_ref"], tenant_id=tenant_id)
         if proposal is None:
             raise ProposalRefusal("forbidden", "proposal_unresolved", "/proposal_ref")
-        self.proposals.current_use(realm, tenant_id, proposal.document(), now)
+        source = proposal.document()
+        self.proposals.current_use(realm, tenant_id, source, now)
         try:
+            self._statements(realm, tenant_id, body, source)
             self._rules(realm, tenant_id, body)
         except ProposalRefusal as refusal:
             raise as_read_refusal(refusal) from None
@@ -504,9 +507,26 @@ class JoinContracts:
                     "invalid", "valid_extent_not_reviewed", "/valid_extent_rule_ref"
                 )
         self._sides(body, source)
-        self._key_pairs(realm, tenant_id, body, source)
+        self._key_pairs(body, source)
         repeated(body["allowed_subject_types"], "/allowed_subject_types", "type_repeated")
         repeated(body["allowed_target_types"], "/allowed_target_types", "type_repeated")
+        self._statements(realm, tenant_id, body, source)
+        self._rules(realm, tenant_id, body)
+
+    def _statements(
+        self, realm: str, tenant_id: str, body: Mapping[str, Any], source: Mapping[str, Any]
+    ) -> None:
+        """What the contract states only by reference, judged by the references seam at its
+        recording and at every read (ADR-192): each key pair's authority over the proposal's
+        namespace evidence, the relation endpoints and each side's grain text."""
+        for i, pair in enumerate(body["key_pairs"]):
+            authority = {
+                "namespace": pair["namespace"],
+                "issuer": pair["issuer"],
+                "namespace_evidence": plain(source["namespace_evidence"]),
+            }
+            self._stated(realm, tenant_id, "key_authority", authority, f"/key_pairs/{i}/namespace",
+                         "key_authority_not_evidenced")  # fmt: skip
         endpoints = {
             "relation_predicate_ref": plain(body["relation_predicate_ref"]),
             "allowed_subject_types": plain(body["allowed_subject_types"]),
@@ -520,7 +540,6 @@ class JoinContracts:
                 "grain": body[f"{side}_grain"],
             }
             self._stated(realm, tenant_id, "grain", grain, f"/{side}_grain", "grain_not_proposed")
-        self._rules(realm, tenant_id, body)
 
     def _stated(
         self, realm: str, tenant_id: str, member: str, value: Any, pointer: str, code: str
@@ -548,9 +567,8 @@ class JoinContracts:
         if len(profiles) > 1 and same(body["left_profile_ref"], body["right_profile_ref"]):
             raise ProposalRefusal("invalid", "profile_not_proposed", "/right_profile_ref")
 
-    def _key_pairs(
-        self, realm: str, tenant_id: str, body: Mapping[str, Any], source: Mapping[str, Any]
-    ) -> None:
+    @staticmethod
+    def _key_pairs(body: Mapping[str, Any], source: Mapping[str, Any]) -> None:
         pairs = body["key_pairs"]
         components = list(zip(source["left_key_components"], source["right_key_components"],
                               strict=True))  # fmt: skip
@@ -568,13 +586,6 @@ class JoinContracts:
                     tokens != component_tokens(component)
                 ):
                     raise ProposalRefusal("invalid", "key_pairs_differ_from_proposal", here)
-            authority = {
-                "namespace": pair["namespace"],
-                "issuer": pair["issuer"],
-                "namespace_evidence": plain(source["namespace_evidence"]),
-            }
-            self._stated(realm, tenant_id, "key_authority", authority, f"/key_pairs/{i}/namespace",
-                         "key_authority_not_evidenced")  # fmt: skip
 
     def record(
         self, realm: str, raw: Any, *, tenant_id: str, actor: str, command_id: str, now: datetime

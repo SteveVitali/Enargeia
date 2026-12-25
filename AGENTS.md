@@ -1957,3 +1957,16 @@ on both sides with no common item). Contract sides follow the grain profile, els
 support: `revise_profile`, `change_profile_meaning` (build a superseded profile with it, never by a same-content
 revision), `snapshot_profile`, `decide_profile` (`tests/support/semantic_proposals.py`). New tests:
 `tests/engine/semantic_proposals/test_profile_lineage.py`, `test_edge_scope_coherence.py`.
+
+## 2026-12-25T08:39:34Z — SEM01C repair round 3: repairable withheld records, re-judged contract statements (ADR-192)
+
+Read the SEM01C round-2 note with these changes (kept as written). A withheld head refuses only the acts that rely
+on it: `propose`, `join_diagnostics` and an extension approval (403 with the reason). A revision
+(`MappingProposals.revise`, `OntologyExtensions.revise`) is the repair and is refused only by its new body's
+own check; an extension `reject` or `request_changes` is recorded on a withheld draft. Both run the head's
+`current_use` under `engine.semantic_proposals.unless_withheld` (a `forbidden` judgement passes; unknown
+control is still 503). `target_head` serves the head and its ETag for `sem_c04_5`, `sem_c12_5` and
+`sem_c12_6` (the precondition cannot see the decision; the library refuses an approval) and keeps the full
+judgement for `sem_c04_6`/`7`. `JoinContracts.current_use` re-judges the contract's seam statements (key
+authority, endpoints, grains) through `_statements`, the function its recording uses (403 with the reason, 503
+unknown).

@@ -22,7 +22,9 @@ one or more admitted snapshot refs and is then refused 503 ``join_diagnostics_un
 diagnostic executor; no join is executed, D-SEM01C-3). ``decide`` takes the E201 ``ReviewInput``.
 The library's refusals map to absent 404, conflict 409, forbidden 403, invalid meaning 422, stale
 412 and unknown authority 503. ``target_head`` gives the shared admission each record's transport
-ETag and head, so a stale preview is 412. A tenantless grant would act platform-wide: 403
+ETag and head, so a stale preview is 412; a revision's or adjudication's precondition serves a
+withheld head (it may repair or close it; ADR-192) while propose and join diagnostics refuse it
+403. A tenantless grant would act platform-wide: 403
 ``platform_scope_required`` (D-OPS03-10). Nothing is connected in the shipped runtime
 (``Runtime.semantic_proposals`` is ``None``): every route is a typed 503 (ADR-188).
 
@@ -54,6 +56,7 @@ from engine.semantic_proposals import (
     OntologyExtensions,
     ProposalRefusal,
     RecordState,
+    unless_withheld,
 )
 
 from ..capability_catalog import Catalog
@@ -98,6 +101,9 @@ COMMANDS: Final = (
 )
 _MAPPING_ITEMS: Final = ("sem_c04_5", "sem_c04_6", "sem_c04_7")
 _EXTENSION_ITEMS: Final = ("sem_c12_5", "sem_c12_6")
+# Item commands that may repair or close a withheld head (ADR-192): a revision, and the decision
+# whose kind the precondition cannot see (its library act refuses an approval of a withheld head).
+_REPAIR_ITEMS: Final = frozenset({"sem_c04_5", "sem_c12_5", "sem_c12_6"})
 _STATUS: Final = {
     "absent": ("absent", 404),
     "conflict": ("conflict", 409),
@@ -214,9 +220,11 @@ class SemanticProposalsOwner:
     def target_head(
         self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope
     ) -> TargetHead | None:
-        """The proposal's or draft's current transport head for an item command. A record whose
-        reads are 403 (its use not current) is 403 here too, as SEM01B's profile precondition
-        is (ADR-190 §2); unknown control is 503."""
+        """The proposal's or draft's current transport head for an item command. An act that
+        relies on the head (propose, join diagnostics) is 403 when the record's reads are 403
+        (its use not current), as SEM01B's profile precondition is (ADR-190 §2). A revision or
+        an adjudication may repair or close a withheld head, so its precondition serves the head
+        and its ETag (ADR-192). Unknown control is 503 for every item command."""
         identifier = {p.name: p.value for p in path_parameters}.get("id", "")
         tenant = scope.tenant_id
         if tenant is None:
@@ -228,7 +236,18 @@ class SemanticProposalsOwner:
             state = self.extensions.extension(scope.realm, identifier, tenant_id=tenant)
         if state is None:
             return None
-        self._judged(scope.realm, tenant, state, self.mappings.clock())
+        found, acting, now = state, tenant, self.mappings.clock()
+
+        def judge() -> None:
+            self._current_use(scope.realm, acting, found, now)
+
+        try:
+            if operation_id in _REPAIR_ITEMS:
+                unless_withheld(judge)
+            else:
+                judge()
+        except ProposalRefusal as refusal:
+            raise _refused(refusal) from None
         return TargetHead(projection.etag(state), (projection.wire_ref(state.head.ref),))
 
     # --- command handlers -------------------------------------------------------------------
@@ -465,16 +484,20 @@ class SemanticProposalsOwner:
         """Judge ``state``'s current use again now (module docstring): 403 with the reason, 503
         for unknown control."""
         try:
-            if state.kind == MAPPING_KIND:
-                self.mappings.current_use(realm, tenant, state, now)
-            elif state.kind == JOIN_KIND:
-                self.joins.current_use(realm, tenant, state.head.document(), now)
-            elif state.kind == CONTRACT_KIND:
-                self.contracts.current_use(realm, tenant, state, now)
-            else:
-                self.extensions.current_use(realm, tenant, state)
+            self._current_use(realm, tenant, state, now)
         except ProposalRefusal as refusal:
             raise _refused(refusal) from None
+
+    def _current_use(self, realm: str, tenant: str, state: RecordState, now: datetime) -> None:
+        """The owning library's ``current_use`` of ``state`` (its ``ProposalRefusal`` raised)."""
+        if state.kind == MAPPING_KIND:
+            self.mappings.current_use(realm, tenant, state, now)
+        elif state.kind == JOIN_KIND:
+            self.joins.current_use(realm, tenant, state.head.document(), now)
+        elif state.kind == CONTRACT_KIND:
+            self.contracts.current_use(realm, tenant, state, now)
+        else:
+            self.extensions.current_use(realm, tenant, state)
 
     def _use_current(self, realm: str, tenant: str, state: RecordState, now: datetime) -> bool:
         """Whether a listed record is served (an unservable one is omitted; unknown control

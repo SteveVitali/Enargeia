@@ -21,11 +21,15 @@ to the head (``meaning_lineage``): the latest decision on any of them is the pro
 that meaning (``lineage_decision``), so a ``reject`` withdraws it (``profile_withdrawn``) and only
 ``reviewed`` approves it. Unknown authority is ``unavailable``; a missing seam refuses (503)
 rather than resolving nothing.
+
+A withheld head refuses only the acts that rely on it (ADR-192): a revision (whose new body passes
+the full check) and a non-approving decision run under ``unless_withheld``, which lets a
+``forbidden`` judgement of the head pass and still refuses unknown control.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
 from typing import Any, Final
 
@@ -365,6 +369,18 @@ class Resolver:
         if found is None:
             raise ProposalRefusal("invalid", "evidence_view_unresolved", pointer)
         return found
+
+
+def unless_withheld(judge: Callable[[], None]) -> None:
+    """Run ``judge`` (a record's ``current_use``) for an act that does not rely on the judged
+    head: a repair (a revision whose new body is fully checked) or a decision that closes the
+    record (ADR-192). A withheld head (``forbidden``) does not refuse the act; unknown control
+    (``unavailable``) still does."""
+    try:
+        judge()
+    except ProposalRefusal as refusal:
+        if refusal.kind != "forbidden":
+            raise
 
 
 def as_read_refusal(refusal: ProposalRefusal) -> ProposalRefusal:

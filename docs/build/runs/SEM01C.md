@@ -229,3 +229,50 @@ unmutated control copy passed 253 (runner sem01c-fix2/mutants.py, results mutant
 | full `make test` | not run (the brief) |
 | frontend | unchanged (no file under `frontend/`) |
 | build-memory validator (CI pin), tree and `--range 4a736c1a..HEAD` | see the hand-back |
+
+## Repair round 3 (ADR-192)
+
+Branch: sem01c-fix3 (worktree /Users/stevenvitali/Enargeia-wt/sem01c), round diff base ca436008 (the PR #80 head).
+Harness: claude-code/claude-opus-5-5/subagent (one fresh worker, narrow round).
+Inputs: the narrow re-review at ca436008 (READY WITH MINORS: MINOR-1..3, NIT-1..6; survivors Q5, Q7, Q8) and its
+probes Q5/Q7, the round-3 and round-2 briefs, the common brief, ADR-190, SEM01B's `target_head` (ADR-180 §3).
+Rule slips: the recovery reads were selective (a narrow repair); one 1-second in-process pytest run started while
+the DATA02C worker's pytest was running (no PostgreSQL; later runs waited on a non-shell pytest process check).
+
+### Repair table
+
+| finding | fix | test (fails before the fix) | mutant |
+|---|---|---|---|
+| MINOR-1 (T1) | a withheld head refuses only acts relying on it: revisions (mapping, extension) and extension `reject`/`request_changes` run `current_use` under `unless_withheld` (forbidden passes, unknown control 503); approval, propose, diagnostics keep the full judgement; `target_head` serves the head and ETag for `sem_c04_5`, `sem_c12_5`, `sem_c12_6` | test_current_use.py (repair by revision; extension repaired/rejected/returned/never approved; 2 amended command tests), test_read_currentness.py (mapping precondition amended; extension precondition for repair; repair or close over HTTP) | T1-mapping-revise, T1-extension-revise, T1-decide-reject-allowed, T1-decide-approve-judged, T1-unknown-control-kept, T1-precondition-repair-items, T1-precondition-judges-others |
+| MINOR-2 (T2) | Q5 and Q7 pinned | test_profile_lineage.py (old approval never approves a new meaning; join review requires the profile's meaning reviewed) | Q5, Q7 |
+| MINOR-3 (T3) | `JoinContracts._statements` (key authority, endpoints, grains) runs at recording and at every read | test_current_use.py (4 parametrized statements + unknown seam), test_read_currentness.py (403/503 at the contract read) | T3-contract-statements-at-read |
+| NIT-4 | the other `scopes_disjoint` legs pinned | test_edge_scope_coherence.py (3 cases) | Q8 |
+
+Left as nits (ADR-192 Consequences): NIT-1 (listing members broader than SEM01B's snapshot rule; D-SEM01C-7 since
+round 2), NIT-2 (mixed grains refused; fails closed), NIT-3 (`profile_reviewed` pointer `"/"`; cosmetic), NIT-5
+(list cost; in process, D-SEM01C-1), NIT-6 (round-1 NIT-1/NIT-2).
+
+Three tests asserted the behaviour T1 replaces and now assert the new behaviour (ADR-192 §5, flagged):
+`test_an_item_command_judges_use_as_a_read_does` and `test_an_extension_command_judges_use_as_a_read_does` (revision
+leg: now refused by the new body's own check, `invalid`), `test_the_precondition_refuses_a_withheld_mapping_as_its_read_does`
+(`sem_c04_5` 200 on a withheld head); `test_the_precondition_refuses_a_withheld_extension` is replaced by
+`test_the_precondition_serves_a_withheld_extension_for_repair`.
+
+Fail-before: a `git archive ca436008` copy with the round's tests overlaid
+(/private/tmp/claude-501/s/634250339942/scratchpad/sem01c-fix3/base, engine.__file__ inside it): 12 failed, 254
+passed (fail-before.log beside it). The Q5/Q7/Q8 pins pass on the base by design (the behaviour held); their
+removal mutants are killed.
+Mutants: see the round-3 commands table (runner sem01c-fix3/mutants.py, results mutants.json), one at a time on the
+isolated copy with engine.__file__ checked inside it.
+
+### Repair round 3 commands and results
+
+| command | result |
+|---|---|
+| `make lint` | exit 0 (ruff, format, strict mypy, wire check, tsc/ESLint/Prettier, review checker inventory/map/live PASS) |
+| `uv run mypy --platform linux` | 0 issues, 433 files |
+| `pytest tests/engine/semantic_proposals tests/engine/workbench/semantic_proposals tests/engine/semantic_knowledge tests/architecture` | 746 passed, 0 skipped |
+| removal mutants (11, isolated copy, engine.__file__ inside it; unmutated control 266 passed) | 11 of 11 killed: T1-mapping-revise, T1-extension-revise, T1-decide-reject-allowed, T1-decide-approve-judged, T1-unknown-control-kept, T1-precondition-repair-items, T1-precondition-judges-others, T3-contract-statements-at-read, Q5, Q7, Q8 |
+| full `make test` | not run (the brief) |
+| frontend | unchanged (no file under `frontend/`) |
+| build-memory validator (CI pin), tree and `--range 4a736c1a..HEAD` | see the hand-back |

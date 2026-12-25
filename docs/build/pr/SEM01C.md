@@ -120,4 +120,21 @@ test that kills its removal mutant):
 No expected value changed; two tests now build "superseded" by a meaning change (ADR-190 §8). Evidence:
 docs/build/runs/SEM01C.md, "Repair round 2". Deferrals: notes on D-SEM01C-7, D-SEM01B-7, D-SEM03A-8.
 
+## Repair round 3 (ADR-192)
+
+The narrow re-review (READY WITH MINORS: MINOR-1..3) found that judged commands closed the repair and terminal
+paths of a withheld record. Fixed, each with a test that fails on ca436008 (or kills its removal mutant):
+
+- **Withheld records can be repaired and closed** (MINOR-1): a revision of a withheld mapping or extension is
+  refused only by its new body's own check; an extension `reject` or `request_changes` is recorded; an approval,
+  propose and join diagnostics stay refused (403 with the reason); unknown control is 503 throughout
+  (`unless_withheld`). The precondition read serves the head and ETag for `sem_c04_5`, `sem_c12_5`, `sem_c12_6`.
+- **Pinned lineage guards** (MINOR-2): an old approval never approves a new meaning (Q5); a join review requires
+  its profiles' meaning reviewed (Q7); every `scopes_disjoint` leg (Q8).
+- **Contract reads re-judge their seam statements** (MINOR-3): key authority, endpoints and grains through the
+  recording's function (403 with the reason, 503 unknown).
+
+Three tests asserting the replaced behaviour were amended (ADR-192 §5). Evidence: docs/build/runs/SEM01C.md,
+"Repair round 3". Deferrals: notes on D-SEM01C-7, D-SEM03A-8.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
