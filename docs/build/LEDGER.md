@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA00J2           # 139 (not yet dispatched; pipeline depth 2: after RES01A is ready); inFlight: SEM02B #83 repair round 3 (CI); RES01A #82 repair round 4 (CI, narrow re-review 4) (B74 O1/O6)
+nextTicket:      DATA00J2           # 139 (not yet dispatched; after RES01A is ready); inFlight: SEM02B #83 round 3 (CI after the RES01A round-5 forward merge); RES01A #82 repair round 5 (CI) (B74 O1/O6)
 lastCompleted:   SEM02B             # AC-UI direct HTTP only (D-SEM02B-1..6 owed; mounted panel D-SEM02B-5; no grant)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-25T21:36:05Z
+updatedAt:       2026-12-25T22:27:21Z
 ```
 
 ## OPEN FINDINGS
@@ -1333,6 +1333,10 @@ updatedAt:       2026-12-25T21:36:05Z
 - 2026-12-25T19:38:09Z — worker-close — RES01A # 137 repair round 4 (fresh worker; res01a-fix4 ffccc509..HEAD; ADR-205) · PR #82 (not pushed) · Re-review 3 READY WITH MINORS. MINOR-1: the harness claim is now exact and stronger: Linux child subreaper, the child's exit sweep, the parent stops the group and lists until stable; residuals named (macOS double fork, `os._exit` with an unrecorded detached descendant, the child's own thread after its stop's last listing, `lstart` resolution). Survivors: W3-zone-overflow reachable (fold on 9999-12-31, new test); A1-memo pinned by a visit count; Y4-descendants killed with recording off; Y4-pdeathsig a Linux-only redundant layer. NIT-1/4/5 fixed, NIT-2/3/6/7 stated. Guarded runs (no trip, peak 523 MiB): interpreter, harness, architecture, semantic-rules suites pass (1 Linux-only skip); full local make test stopped by the coordinator's disk watchdog (no result); fail-befores rounds 1-4 recorded; 15 of 15 new mutants killed. No existing assertion changed. ci: pending (coordinator records at push)
 
 - 2026-12-25T21:03:47Z — coordinator — RES01A # 137 round-3 gates and repair round 4. CI 51817852623 on ffccc509: success (Python 9981 + 3 skipped, checker 356, Chromium 165; validator 0/0); the job took about 53 of its 60 minutes on a uniformly ~1.5× slower runner (F-058). Narrow re-review 3 READY WITH MINORS: MINOR-1 the harness claimed no descendant survives, more than the code delivered. Host CLEAR 19:32Z; the poller agreed guarded local verification: coordinator removal mutants 98 (85 killed, 9 stale, 4 survived). Repair round 4 (res01a-fix4 ee1d3d07; ADR-205) merged: Linux child subreaper, exit and stop sweeps, SIGSTOP before listing, wording exact; survivors killed or classed (Y4-pdeathsig Linux-only redundant layer); guarded fail-befores rounds 1–4 recorded (the exponential fan tests deselected at 5b522689, as agreed); 15/15 new mutants killed. A local full make test was stopped at 12 GiB free by the coordinator's disk watchdog: no result; CI is the full-suite gate. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-25T22:22:30Z — worker-close — RES01A # 137 repair round 5 (fresh worker; res01a-fix5 90cd716f..HEAD; ADR-208) · PR #82 (not pushed) · Re-review 4 READY WITH MINORS. MINOR-1: an interrupted listing or sweep kills everything it stopped (kill_all in a finally); ADR-205's parent-death window corrected (2 to 33 listings). MINOR-3: the child's exit sweep fails the test when ps does not answer or the sweep raises; the exact list adds a failed listing and a process after the exit sweep. MINOR-2: round-4 records corrected (Z1-listed and Z1-fixed-point had failed by start-up timeouts); parent stops now come from memory growth in the test body, every started process is marked and checked; four existing assertions changed, intent kept (ADR-208 §4). Guarded, clean TMPDIR, no trip: Z1-fixed-point 6/6 killed (2/4 before the back-to-back spawner), Z1-listed 3/3, 4 new mutants 7/7 runs; fail-before at 90cd716f 5 failed. Normal head runs with the default TMPDIR pass (harness + interpreter 296 passed, 1 skipped). No full make test (brief). ci: pending (coordinator records at push)
+
+- 2026-12-25T22:25:47Z — coordinator — RES01A # 137 round-4 gates and repair round 5. CI 51847816667 on 90cd716f: success (Python 9993 + 3 skipped, all 30 harness tests on Linux; checker 356, Chromium 165; validator 0/0). Narrow re-review 4 READY WITH MINORS: MINOR 1 an interrupted listing could leave SIGSTOP'd out-of-group descendants stopped forever; MINOR 2 two round-4 mutant kills (Z1-listed, Z1-fixed-point) were start-up timeouts, not kills; MINOR 3 two cases missing from ADR-205's exact list. Repair round 5 (res01a-fix5 fe425c9c; ADR-208; test support only) merged: kill_all in finally; stops triggered by memory growth, not spawn deadlines; marked-process survivor checks; exit sweep honours `answered`; run ledger corrected. Worker (guarded, clean TMPDIR): fail-before 5 failed; Z1-fixed-point 6/6, Z1-listed 3/3, new mutants 7/7, each read in its log as a real kill. Four harness assertions changed, intent kept (ADR-208 §4). · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-25T16:32:24Z — dispatch — SEM02B # 138 dispatched to a fresh worker on stevenvitali/enargeia-v09-sem02b (forked from the RES01A tip 53552e68 while #82's narrow re-review runs: B74 O1, pipeline depth 2; DATA02C #81 ready). ADRs from ADR-203 (ADR-202 reserved for RES01A). Host hold: targeted suites only through the coordinator's guarded runner if the factory poller agrees; full suite on CI. AC-UI may be direct HTTP only if the 6-byte bundle headroom (F-054) cannot hold the panel. · harness: claude-code/claude-opus-5-5/coordinator
 

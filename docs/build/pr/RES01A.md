@@ -141,4 +141,19 @@ docs/build/runs/RES01A.md has the commands, the counts, the gap table and the mu
   result); CI is the full-suite gate. Details in the run ledger.
 
 
+## Repair round 5 (ADR-208)
+
+- Nothing a harness sweep stopped is left stopped: an interrupted listing or sweep kills every process it stopped
+  before the exception propagates (re-review 4 MINOR-1). ADR-208 corrects ADR-205's parent-death window.
+- The child's exit sweep fails its test when `ps` does not answer or the sweep raises (never an INTERNALERROR). The
+  exact claim now lists a failed listing and a process started after the exit sweep (MINOR-3).
+- The harness tests where the parent stops a running child now trigger the stop by memory growth inside the test
+  body, so slow start-up (a large `$TMPDIR`) never decides them. Every process they start carries a random marker,
+  and the check finds each one whether or not its pid was written. Four existing assertions changed, intent kept
+  (ADR-208 §4).
+- Round 4's mutant records are corrected: `Z1-listed` and `Z1-fixed-point` had failed by start-up timeouts. Guarded
+  reruns with a clean `TMPDIR`: `Z1-fixed-point` 6 of 6 killed (2 of 4 before the spawner starts back to back),
+  `Z1-listed` 3 of 3; the round's 4 new mutants were killed in 7 of 7 runs. Fail-before at 90cd716f: the 5 new tests fail. Full
+  suite: CI. Details are in the run ledger.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

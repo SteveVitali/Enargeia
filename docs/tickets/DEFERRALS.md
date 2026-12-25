@@ -1483,6 +1483,12 @@ No new row; none closed.
 - D-RES01A-2 → status unchanged (OPEN). Wording correction to the round-3 note (f), kept as written (re-review 3 NIT-6): a join pair matched under several keys that no key group supports is retained once as a candidate only under `multiple_matches: retain_candidates`; under `abstain` it is dropped and its groups are counted (`abstained_groups`), as ADR-202 §2 states. Added for the same ratification, not decided by the packet: a witness whose declared key value is no bounded JSON tree (`require_tree`: a cycle, nesting past 128, or more than 2^20 copied nodes) is kept apart, never merged, like a value with no canonical form (re-review 3 NIT-5).
 - D-RES01A-3 → status unchanged (OPEN). The engineered legs gained: `require_tree` reads each distinct container's members once (a visit-once count test); a wall time folded at the calendar's edge is `invalid date_out_of_range`, never an `OverflowError`. Test-harness only (not a runtime leg): the bounded harness's descendant guarantee is now stated exactly (ADR-205 §1, `tests/support/bounded_process.py` docstring), with the Linux child subreaper, the child's exit sweep and a stopped-group sweep; its named residuals (macOS double fork, a child ending by `os._exit` or a signal with an unrecorded detached descendant, the child's own thread spawning after its stop's last listing, `lstart` one-second pid identity) are test-only.
 
+## 2026-12-25T22:17:02Z — RES01A repair round 5 (ADR-208): notes
+
+No new row; none closed.
+
+- D-RES01A-3 → status unchanged (OPEN). Test-harness only (not a runtime leg), correcting the round-4 note (kept as written): a sweep interrupted mid-listing no longer leaves a process stopped (everything stopped is killed in a `finally`); the child's exit sweep fails its test when `ps` does not answer or the sweep raises. Residuals added to the named, test-only list (ADR-208 §3): a descendant a failed listing would have found (silent in the parent when it recorded nothing), one started after the exit sweep's last listing, and the parent's own death during its sweep (2 to 33 listings), which leaves the child and what the sweep stopped stopped.
+
 ## 2026-12-25T17:15:36Z — SEM02B the closed IR compiler, IR registry and the SEM-C05 program owner (ADR-203): new rows and notes
 
 | id | item | why deferred | unblocked by | how to verify | proxy now | status |

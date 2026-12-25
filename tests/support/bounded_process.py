@@ -14,7 +14,9 @@ depth bound (ADR-196 §12, ADR-198 §7, ADR-202 §3, ADR-205 §1):
   a process while it lists, then stops every descendant ``ps`` lists under the child or under a
   recorded descendant that is still the same process, listing again until a listing finds none
   not yet stopped (``stop_descendants``), and then sends ``SIGKILL`` to each of them, to each
-  recorded one and to the child's whole group.
+  recorded one and to the child's whole group. Every process a sweep stopped is killed in a
+  ``finally``, so an exception during a listing (a ``KeyboardInterrupt``, a ``MemoryError``)
+  never leaves one stopped (ADR-208 §1).
 - **The child guards itself** (``tests.support.bounded_child``, loaded with ``-p``): a watchdog
   thread stops the child when its parent is gone (end of file on a parent-death pipe), when its
   own peak resident set passes the bound (its own: never the resident set Linux carries over
@@ -22,7 +24,9 @@ depth bound (ADR-196 §12, ADR-198 §7, ADR-202 §3, ADR-205 §1):
   in the watchdog is a stop too (fail closed). A stop stops and kills every descendant listed
   under the child, then kills its whole group (the child included), each step whatever the one
   before it raised. When pytest ends in the child (``pytest_unconfigure``, a pass included) the
-  child stops and kills every descendant listed under it, while it is still their ancestor.
+  child stops and kills every descendant listed under it, while it is still their ancestor; a
+  listing there that ``ps`` did not answer, or a sweep that raised, is a stop line the parent
+  reads, so the test fails (ADR-208 §2).
   ``faulthandler`` ends the process at the deadline even when one long C call holds the
   interpreter lock. Before it kills, the guard reports the reason on two channels, each enough
   alone: it appends it to the outcome file this side reads (pytest's capture holds the child's
@@ -36,20 +40,32 @@ depth bound (ADR-196 §12, ADR-198 §7, ADR-202 §3, ADR-205 §1):
   address space (``RLIMIT_AS``) to four times the resident bound, so a sudden allocation the
   poll could miss is refused; macOS has neither a subreaper nor that limit.
 
-What this kills, exactly (ADR-205 §1): every descendant listed under the child while the child is
-alive, by a poll (then killed at the sweep while still the same process), by the child's own exit
-sweep or stop, or by the parent's sweep of a child still alive; every member of the child's group;
-and, on Linux, therefore every descendant, however it detached, while the child lives. It can
-miss a descendant outside the child's group that no listing found under the child:
+What this kills, exactly (ADR-205 §1 as amended by ADR-208 §3): every descendant listed under the
+child while the child is alive, by a poll (then killed at the sweep while still the same
+process), by the child's own exit sweep or stop, or by the parent's sweep of a child still alive;
+every member of the child's group; and, on Linux, therefore every descendant, however it
+detached, while the child lives. It can miss a descendant outside the child's group that no
+listing found under the child:
 
 - on macOS, one whose own parent (not the child) exited before any listing (``launchd`` adopts
   it at once: a daemonizing double fork);
 - on both, one alive when the child ended without its exit sweep (``os._exit``, a fatal signal,
   an outside ``SIGKILL``, the ``faulthandler`` deadline) that no poll recorded;
+- on both, one a failed listing would have found: ``ps`` not answering within ``PS_SECONDS``, or
+  the child's stop's descendant pass raising (suppressed, so the group is still killed). The
+  child's exit sweep reports its own failed listing (the test fails); the parent reports one
+  only when it recorded a descendant, so with nothing recorded the miss is silent;
 - on both, one the child's own still-running test thread starts after the last listing of the
   child's own stop (the stop cannot stop its own process before it kills the group), or one a
   fork chain starts faster than ``STOP_ROUNDS`` listings;
+- on both, one started after the exit sweep's last listing (by another thread of the child, a
+  later ``pytest_unconfigure`` hook or an ``atexit`` hook) that no later listing finds;
 - a process given a recorded pid within the same second (``lstart`` has one-second resolution).
+
+If the parent itself is killed (``SIGKILL``) during its sweep, after the group ``SIGSTOP`` and
+before the ``finally`` kills (at least two listings, at most ``STOP_ROUNDS`` + 1), the child and
+every process the sweep stopped so far stay stopped: nothing resumes a stopped process in a new
+session.
 
 The child's output (its stdout and stderr, one pipe) is drained by a reader thread while it runs,
 keeping at most the last ``OUTPUT_CAP`` bytes, so a talkative child never blocks on a full pipe.
@@ -78,7 +94,7 @@ import sys
 import tempfile
 import threading
 import time
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import IO, Any, Final, TypeVar
@@ -225,28 +241,49 @@ def kill_quietly(pid: int, *, group: bool = False) -> None:
     _signal_quietly(pid, signal.SIGKILL, group=group)
 
 
+def kill_all(pids: Iterable[int]) -> None:
+    """``SIGKILL`` to each of ``pids``, every one even when one raises (an interrupt included);
+    the first exception is raised again once all were sent. A stopped process is never left
+    stopped by a raise here (ADR-208 §1)."""
+    raised: BaseException | None = None
+    for pid in pids:
+        try:
+            kill_quietly(pid)
+        except BaseException as error:
+            raised = raised or error
+    if raised is not None:
+        raise raised
+
+
 def stop_descendants(roots: Sequence[int]) -> tuple[dict[int, str], bool]:
     """Stop (``SIGSTOP``) every descendant of ``roots`` that ``ps`` lists, listing again until a
     listing finds none not yet stopped (a stopped process starts no other), at most
     ``STOP_ROUNDS`` listings. The stopped descendants with their start times (the caller kills
     every one: a stopped process cannot exit, so its pid stays its own) and whether ``ps``
-    answered every listing (``False``: the caller fails closed)."""
+    answered every listing (``False``: the caller fails closed). When anything raises here (a
+    ``KeyboardInterrupt`` or a ``MemoryError`` during a listing included) every process it has
+    stopped is killed before the exception propagates, since the caller never receives them: a
+    process left stopped in a new session is never resumed (ADR-208 §1)."""
     stopped: dict[int, str] = {}
-    for _ in range(STOP_ROUNDS):
-        table = process_table()
-        if table is None:
-            return stopped, False
-        fresh = {
-            pid: table[pid].started
-            for root in roots
-            for pid in descendants(table, root)
-            if stopped.get(pid) != table[pid].started
-        }
-        if not fresh:
-            break
-        for pid in fresh:
-            _signal_quietly(pid, signal.SIGSTOP)
-        stopped.update(fresh)
+    try:
+        for _ in range(STOP_ROUNDS):
+            table = process_table()
+            if table is None:
+                return stopped, False
+            fresh = {
+                pid: table[pid].started
+                for root in roots
+                for pid in descendants(table, root)
+                if stopped.get(pid) != table[pid].started
+            }
+            if not fresh:
+                break
+            for pid, started in fresh.items():
+                stopped[pid] = started  # recorded before it is stopped
+                _signal_quietly(pid, signal.SIGSTOP)
+    except BaseException:
+        kill_all(stopped)
+        raise
     return stopped, True
 
 
@@ -255,7 +292,9 @@ def _sweep(child: int, seen: dict[int, str]) -> bool:
     recorded descendant that is still the same process (``stop_descendants``), then kill each of
     them, each recorded one that is still the same process and the whole group (module
     docstring). The caller has not reaped the child, so its group id is still its own. ``False``
-    when ``ps`` could not answer (the descendants could not be listed or checked)."""
+    when ``ps`` could not answer (the descendants could not be listed or checked). Every process
+    it stopped is killed in a ``finally``, whatever raised (ADR-208 §1)."""
+    held: list[int] = []  # every process stopped here, killed whatever raises
     _signal_quietly(child, signal.SIGSTOP, group=True)  # no member starts a process meanwhile
     try:
         table = process_table()
@@ -263,13 +302,16 @@ def _sweep(child: int, seen: dict[int, str]) -> bool:
             return False
         recorded = [pid for pid, at in seen.items() if pid in table and table[pid].started == at]
         for pid in recorded:
+            held.append(pid)  # recorded before it is stopped
             _signal_quietly(pid, signal.SIGSTOP)
         stopped, answered = stop_descendants([child, *recorded])
-        for pid in [*recorded, *stopped]:
-            kill_quietly(pid)
+        held.extend(pid for pid in stopped if pid not in recorded)
         return answered
     finally:
-        kill_quietly(child, group=True)
+        try:
+            kill_all(held)
+        finally:
+            kill_quietly(child, group=True)
 
 
 def _exited(child: subprocess.Popen[bytes]) -> bool:
