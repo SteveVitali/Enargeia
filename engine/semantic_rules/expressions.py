@@ -191,3 +191,31 @@ def condition_citations(expression: Mapping[str, Any], pointer: str) -> list[Cit
     walk = _Walk()
     walk.condition(expression, pointer, 1)
     return walk.citations
+
+
+def value_citations(expression: Mapping[str, Any], pointer: str) -> list[Citation]:
+    """Every exact reference a validated value ``IRExpression`` makes (a mapping edge's source
+    expression, an emission's subject, value and target expressions), after the same bounds,
+    structural selector parse and native-subject handle rule as a condition: a handle may be read
+    or preserved but never fed to a deriving operator (ADR-188 §1)."""
+    walk = _Walk()
+    walk.value(expression, pointer, 1, False)
+    return walk.citations
+
+
+def value_selectors(expression: Mapping[str, Any]) -> list[str]:
+    """Every selector a validated value ``IRExpression`` reads, in document order (the walk's
+    children table; the expression is not evaluated)."""
+    found: list[str] = []
+    stack: list[Mapping[str, Any]] = [expression]
+    while stack:
+        node = stack.pop()
+        if node.get("op") == "read":
+            found.append(str(node["selector"]))
+        children = _CHILDREN.get(str(node.get("op")), ())
+        for member, many in reversed(children):
+            if many:
+                stack.extend(reversed(list(node[member])))
+            else:
+                stack.append(node[member])
+    return found

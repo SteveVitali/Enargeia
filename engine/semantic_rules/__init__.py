@@ -5,11 +5,13 @@ compiled or evaluated here (ADR-185)."""
 
 from .documents import (
     artifact_digest,
+    decode_c202,
     decode_registry,
     decode_rule,
     decode_transform,
     exact,
     exact_number,
+    freeze,
     plain,
     refuse_text,
     require_plain,
@@ -23,6 +25,8 @@ from .expressions import (
     is_source_handle,
     parse_selector,
     require_selector,
+    value_citations,
+    value_selectors,
 )
 from .records import Citation, PinnedArtifacts, RefusalKind, RuleRefusal, Standing
 from .registry import Currentness, Recorded, SemanticRules
@@ -75,11 +79,13 @@ __all__ = [
     "Standing",
     "artifact_digest",
     "condition_citations",
+    "decode_c202",
     "decode_registry",
     "decode_rule",
     "decode_transform",
     "exact",
     "exact_number",
+    "freeze",
     "is_source_handle",
     "parse_selector",
     "plain",
@@ -89,4 +95,6 @@ __all__ = [
     "same",
     "scoped_id",
     "seal",
+    "value_citations",
+    "value_selectors",
 ]
