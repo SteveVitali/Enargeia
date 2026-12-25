@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM01C             # 135 (not yet dispatched); inFlight: SEM02A #79 repair round 1 (CI, focused re-review) (B74 O1/O6)
+nextTicket:      SEM01C             # 135 (dispatched; worker running); inFlight: SEM02A #79 repair round 2 (CI, then ready) (B74 O1/O6)
 lastCompleted:   SEM02A             # partial (D-SEM02A-1..5 owed; AC-UI direct HTTP only)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-24T22:15:53Z
+updatedAt:       2026-12-25T04:46:45Z
 ```
 
 ## OPEN FINDINGS
@@ -1254,3 +1254,5 @@ updatedAt:       2026-12-24T22:15:53Z
 - 2026-12-24T22:15:53Z — coordinator — SEM02A # 134 repair round 1 merged (sem02a-fix1 55842ad8..9a02d120 → stevenvitali/enargeia-v09-sem02a, --no-ff; ADR-186). First-run CI 51657862537 on 55842ad8: success (Python 8863 + 3 skipped, checker 356, Chromium 165; validator tree 0, history 0 at ca89962). First-run coordinator mutants: 12 of 12 killed. Review CHANGES REQUIRED (MAJOR-1 a transform's operator contract never re-judged; MAJOR-2 the `$source_record` handle reached deriving and key operators through nested paths, whitespace, `compose_key` components; MINOR-1 an untested slot guard; MINOR-2 the D-DATA00F1-1 leg) and audit (F1-F8: also served bytes not re-hashing to the digest, `1e4000` expansion, untyped `cited` slots, grammar disagreement, fail-open library input guards) handed to the repair. The worker's one full `make test` (21:10-22:13Z; Python 9073 + 1 skipped, checker 356, frontend unit 246, Chromium 165) ran with a coordinator disk guard (SIGINT below 12 GiB; not fired) after the factory poller session flagged its 8 GB PostGIS volume; the volume was removed at teardown. D-DATA00F1-1's coordinator leg moves to SEM02B (138); the reference-form policy stays the operator's. Repair coordinator mutants on 9a02d120 (control 433 passed): 12 of 12 killed — handle inside a pointer, alias form, cited stale at create, binding at read, binding omission, float servable, digit bound first, decimal servable, shared and cyclic input, every date format, codebook unknown behaviour. Next: push, CI, focused re-review. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-25T04:44:40Z — worker-close — SEM02A # 134 repair round 2 (fresh worker; sem02a-fix2 ded97844..HEAD; ADR-187) · PR #79 (not pushed) · MINOR-1: a record's citation depth (1, else one more than the deepest record it cites; a transform counts its binding registry versions) is fixed at create; a record deeper than MAX_CITATION_DEPTH = 32 is refused 422 citation_too_deep at the citing pointer before its chain is re-judged, nothing recorded; reads walk at most 32 records. Tests in process and over direct HTTP (one past the bound: typed 422, never outcome_unknown; the tail at the bound reads 200; time_limit). NIT-3: further D-DATA00F1-1 note (activation is SEM04A 168; trigger stays SEM02B 138); NIT-1/2/4/5 listed unchanged. No assertion changed. Mutants 5/5 killed on isolated archive copies (engine.__file__ checked). make lint 0; mypy linux 0/417; semantic_rules + workbench semantic_rules + architecture 788 passed, 0 skipped; full make test not run (brief). · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-25T04:46:45Z — coordinator — SEM02A # 134 focused re-review of repair round 1 (ded97844): READY WITH MINORS — every first-round finding fixed (review MAJOR-1/2, MINOR-1/2, NIT-1..4; audit F1-F8); reviewer mutants 25 of 26 (one unreachable). MINOR-1: `case` citation chains recursed without a bound (about 987 deep: raw RecursionError, a create answered `outcome_unknown` with nothing recorded, a read 500), introduced by round 1's create-time currentness check. CI 51676766177 on ded97844: success (Python 9071 + 3 skipped, checker 356, Chromium 165; validator tree 0, history 0 at ca89962). Narrow repair round 2 (sem02a-fix2 ded97844..47355078, merged --no-ff; ADR-187): citation depth fixed at create and capped at 32 (`citation_too_deep`, 422), reads bounded; NIT-3 note on D-DATA00F1-1; no full `make test` (one per ticket). Round-2 coordinator mutants on 47355078 (control 440 passed): 4 of 4 killed — depth refusal, depth propagation, transform depth, off-by-one. Next: push, CI, mark #79 ready, merge forward into SEM01C. · harness: claude-code/claude-opus-5-5/coordinator
