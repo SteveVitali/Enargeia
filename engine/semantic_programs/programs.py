@@ -183,7 +183,7 @@ class SemanticPrograms:
         try:
             self.rejudge(realm, compiled, now)
         except ProgramRefusal as refusal:
-            if refusal.kind == "unavailable":
+            if refusal.kind in ("unavailable", "misconfigured"):  # cannot be judged now
                 return ProgramState(compiled, None, True)
             if refusal.kind == "forbidden":
                 return ProgramState(compiled, refusal.code, False, refusal.code)
@@ -200,6 +200,7 @@ class SemanticPrograms:
         try:
             self.rejudge(realm, found, self.clock())
         except ProgramRefusal as refusal:
-            kind: RuntimeKind = "unavailable" if refusal.kind == "unavailable" else "stale"
+            unjudged = refusal.kind in ("unavailable", "misconfigured")
+            kind: RuntimeKind = "unavailable" if unjudged else "stale"
             raise RuntimeRefusal(kind, refusal.code) from None
         return found.program.document()

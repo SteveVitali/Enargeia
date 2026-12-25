@@ -5,12 +5,12 @@ interpreted C202 ``SemanticProgram`` (``interpreted_ir_v1``, the sole executed f
 
 1. the E201 ``CompileRequest``: exactly its four exact C202 ``ArtifactRef`` members;
 2. the manifest: a pinned ``DependencyManifest`` of the tenant named exactly;
-3. the proposal: the tenant's ``MappingProposal`` version named exactly, still its head, in a
-   compilable lifecycle (``proposed`` or ``reviewed``) and current now by exactly the checks its
-   review makes (the mapping proposal owner's ``current_use``: profile, view, ontology, targets,
-   every rule and every edge's emission rule with its narrowing, native-value and role checks,
-   every expression and seam citation); a use the owner withholds is ``forbidden`` (403), never
-   ``stale`` (ADR-204 §1);
+3. the proposal: first its owner's ``current_use`` of the record (profile, view, ontology,
+   targets, every rule and every edge's emission rule with its narrowing, native-value and role
+   checks, every expression and seam citation): a use the owner withholds is ``forbidden`` (403),
+   never ``stale``, before anything else about the proposal is said (ADR-204 §1, ADR-206 §1); then
+   the version named exactly, still its head, in a compilable lifecycle (``proposed`` or
+   ``reviewed``);
 4. the operator registry version: recorded by the one rule owner, named exactly, current;
 5. the compiler identity: its pinned ``CompilerTarget`` (runtime, transform library, input and
    output schemas, budget profile), never a client value;
@@ -21,24 +21,28 @@ interpreted C202 ``SemanticProgram`` (``interpreted_ir_v1``, the sole executed f
    and evidence views, review decisions the one review-decision book holds exactly, and task
    policies, model programs and budget profiles through the sole task-configuration owner), each
    leaf a pinned artifact of the rule owner's ``PinnedArtifacts`` seam (or an active ontology
-   version, or a citation of a task-configuration body its owner has just judged); a manifest
-   ``EmissionRule`` no edge cites and a ``ModelProgramVersion`` the closure never reaches are
-   ignored: never read, bound or declared, and never deciding determinism (ADR-204 §3), and the
-   compiler's budget profile must have been read (``budget_profile_unread``); one
+   version, or a reference only task-configuration bodies cite, which their owner judged when it
+   read them; decided after the walk, so never by visit order, ADR-206 §5); prompts are read
+   and judged through the task-configuration owner and knowledge packages through their owner
+   (unretired), their C202 citations entering the closure (ADR-206 §4); every manifest
+   ``EmissionRule`` is a root, the program's declared emission ABI, and a rule no edge cites is
+   judged by the mapping owner's ``program_emission`` (refused, never dropped: ADR-206 §2); a
+   ``ModelProgramVersion`` the closure never reaches is ignored (ADR-204 §3); the compiler's
+   budget profile must have been read (``budget_profile_unread``, a server-side 503); one
    ``CurrentnessWalk`` serves every rule judgment of a compile (linear in the closure);
 7. the joins: every approved join contract the manifest pins approves one of the proposal's
    joinability proposals, and every one of them has an approved contract (join, grain, scope);
-8. the IR: every edge's source expression and condition rules, and every emitting rule an edge
-   cites, bound by the one interpreter over the exact registry version (closed types, total
+8. the IR: every edge's source expression and condition rules, and every declared emitting
+   rule, bound by the one interpreter over the exact registry version (closed types, total
    resolution, bounded operations, no hidden code);
 9. determinism: the program is deterministic exactly when no model program and no model
    operator is anywhere in the closure.
 
-The program is a projection of the proposal (its profile, ontology refs and edges verbatim) plus the
-compiler's pinned targets, the emission rules its edges cite, the approved joins and the model
-programs the closure reaches, in manifest order. Preservation of native values and the refusal of
-unsupported narrowing are the proposal owner's checks (step 3) and the interpreter's at run time;
-nothing here weakens them.
+The program is a projection of the proposal (its profile, ontology refs and edges verbatim) plus
+the compiler's pinned targets, every emission rule the manifest declares, the approved joins and
+the model programs the closure reaches, in manifest order. Preservation of native values and the
+refusal of unsupported narrowing are the proposal owner's checks (steps 3 and 6) and the
+interpreter's at run time; nothing here weakens them.
 """
 
 from __future__ import annotations
@@ -93,7 +97,9 @@ from .vocabulary import (
     MAPPING_KIND,
     MODEL_PROGRAM_KIND,
     ONTOLOGY_VERSION_KIND,
+    PACKAGE_KIND,
     PROFILE_KIND,
+    PROMPT_KIND,
     REGISTRY_KIND,
     REVIEW_KIND,
     RULE_KINDS,
@@ -177,11 +183,12 @@ def approved_joins(proposal: Mapping[str, Any], closure: Closure) -> list[dict[s
     return [plain(r) for r in contracts]
 
 
-def edge_emissions(proposal: Mapping[str, Any], index: ManifestIndex) -> list[dict[str, Any]]:
-    """The emission rules the proposal's edges cite, in manifest order (each passed the mapping
-    owner's narrowing, native-value and role checks for its edge, step 3)."""
-    cited = {exact_key(edge["emission_rule_ref"]) for edge in proposal["edges"]}
-    return [r for r in index.of_kind(EMISSION_KIND) if exact_key(r) in cited]
+def declared_emissions(index: ManifestIndex) -> list[dict[str, Any]]:
+    """The program's emission rules: every ``EmissionRule`` entry of the manifest, in manifest
+    order (C202 journey ``program-1`` declares ``emit-scoped-relation`` beside its edge's rule;
+    ADR-206 §2). An edge's rule passed the mapping owner's checks for its edge (step 3); every
+    other one passes ``program_emission`` or the compile is refused."""
+    return index.of_kind(EMISSION_KIND)
 
 
 def project_program(
@@ -196,7 +203,7 @@ def project_program(
 ) -> dict[str, Any]:
     """The program a judged compile records (its ``artifact`` is sealed by the registry): the
     proposal's profile, ontology refs and edges verbatim, the compiler's pinned targets, the
-    emission rules its edges cite, the model programs the closure reaches and the approved joins,
+    manifest's emission rules, the model programs the closure reaches and the approved joins,
     in manifest order."""
     program = {
         "source_profile_ref": proposal["profile_ref"],
@@ -211,7 +218,7 @@ def project_program(
         "deterministic": deterministic,
         "model_program_refs": [r for r in index.of_kind(MODEL_PROGRAM_KIND) if closure.holds(r)],
         "budget_profile_ref": target.budget_profile_ref,
-        "emission_rule_refs": edge_emissions(proposal, index),
+        "emission_rule_refs": declared_emissions(index),
         "execution_mode": EXECUTION_MODE,
         "dependency_manifest_ref": request["dependency_manifest_ref"],
         "approved_join_refs": list(joins),
@@ -224,17 +231,20 @@ def project_program(
 def compile_roots(
     request: Mapping[str, Mapping[str, Any]],
     target: CompilerTarget,
+    emissions: Sequence[Mapping[str, Any]],
     contracts: Sequence[Mapping[str, Any]],
 ) -> list[tuple[str, Mapping[str, Any]]]:
-    """Where a compile's closure starts: the proposal (its edges reach their emission rules),
-    the registry, the compiler and its targets, then the approved join contracts the manifest
-    pins. A model program enters only as something the closure cites (ADR-204 §3)."""
+    """Where a compile's closure starts: the proposal, the registry, the compiler and its
+    targets, then the emission rules the program declares and the approved join contracts the
+    manifest pins (ADR-206 §2). A model program enters only as something the closure cites
+    (ADR-204 §3)."""
     pinned = "/dependency_manifest_ref"
     return [
         ("/proposal_ref", request["proposal_ref"]),
         ("/operator_registry_ref", request["operator_registry_ref"]),
         ("/compiler_ref", request["compiler_ref"]),
         *(("/compiler_ref", ref) for _, ref in target.refs()),
+        *((pinned, ref) for ref in emissions),
         *((pinned, ref) for ref in contracts),
     ]
 
@@ -264,17 +274,34 @@ def _from_configuration(refusal: ConfigurationRefusal, pointer: str) -> NoReturn
 
 class _OwnerReader:
     """The compiler's ``ClosureReader``: every body through its own landed owner, every rule
-    judgment through the compile's one ``CurrentnessWalk``."""
+    judgment through the compile's one ``CurrentnessWalk``. A leaf is judged after the walk
+    (``judge_leaves``) by one owner chosen from everything that reached it, never by visit
+    order (ADR-206 §5)."""
 
     def __init__(
-        self, compiler: Compiler, realm: str, tenant_id: str, now: datetime, walk: CurrentnessWalk
+        self,
+        compiler: Compiler,
+        realm: str,
+        tenant_id: str,
+        now: datetime,
+        walk: CurrentnessWalk,
+        roots: Sequence[tuple[str, Mapping[str, Any]]] = (),
     ) -> None:
         self._c, self._realm, self._tenant, self._now = compiler, realm, tenant_id, now
         self._walk = walk
-        # Citations of a task-configuration body its owner judged when the body was read.
-        self._owner_judged: set[Key] = set()
+        # The kinds of the read bodies citing each reference, and the compile's own roots.
+        self._citers: dict[Key, set[str]] = {}
+        self._roots = {exact_key(r) for _, r in roots}
+        self._leaves: list[tuple[Mapping[str, Any], str]] = []
 
     def body(self, ref: Mapping[str, Any], pointer: str) -> Mapping[str, Any] | None:
+        document = self._read(ref, pointer)
+        if document is not None:
+            for _, cited in cited_refs(document):
+                self._citers.setdefault(exact_key(cited), set()).add(str(ref["kind"]))
+        return document
+
+    def _read(self, ref: Mapping[str, Any], pointer: str) -> Mapping[str, Any] | None:
         c, realm, tenant = self._c, self._realm, self._tenant
         kind = ref["kind"]
         try:
@@ -312,6 +339,10 @@ class _OwnerReader:
             return document
         if kind in CONFIGURATION_KINDS:
             return self._configuration(ref, pointer)
+        if kind == PROMPT_KIND:
+            return self._prompt(ref, pointer)
+        if kind == PACKAGE_KIND:
+            return self._package(ref, pointer)
         if kind == REVIEW_KIND:  # the one review-decision book's exact decision, its body read
             book = c.mappings.book.decisions(realm, tenant)
             decisions = [r.body() for r in book if same(r.document["artifact"], ref)]
@@ -325,33 +356,63 @@ class _OwnerReader:
         task-configuration owner and judged current there now (ADR-204 §2): a budget profile
         decoded, exact and unexpired; a model program available (no revalidation, stale
         dependency or processor permission not current); a task policy version with no
-        omission. Its citations are judged by that owner, so they need no pin."""
+        omission. Its citations are judged by that owner, so a reference only such bodies
+        cite needs no pin (``judge_leaves``)."""
         owner, realm, tenant, now = self._c.configurations, self._realm, self._tenant, self._now
         kind = str(ref["kind"])
         try:
             if kind == BUDGET_KIND:
-                document = owner.budget(realm, tenant, ref, now)
-            else:
-                found = owner.resolve(realm, kind, ref, tenant_id=tenant)
-                if found is None:
-                    self._unresolved(pointer)
-                state, version = found
-                if kind == MODEL_PROGRAM_KIND:
-                    available, _ = owner.availability(realm, state, now, version)
-                    if available == "unknown":
-                        raise ProgramRefusal("unavailable", "current_authority_unknown", pointer)
-                    if available != "available":
-                        raise ProgramRefusal("stale", "dependency_not_current", pointer)
-                else:  # a task policy version as recorded: judged as if it were the head
-                    upto = [v.version for v in state.versions].index(version.version) + 1
-                    if owner.policy_omissions(
-                        realm, replace(state, versions=state.versions[:upto]), now
-                    ):
-                        raise ProgramRefusal("stale", "dependency_not_current", pointer)
-                document = version.document()
+                return owner.budget(realm, tenant, ref, now)
+            found = owner.resolve(realm, kind, ref, tenant_id=tenant)
+            if found is None:
+                self._unresolved(pointer)
+            state, version = found
+            if kind == MODEL_PROGRAM_KIND:
+                available, _ = owner.availability(realm, state, now, version)
+                if available == "unknown":
+                    raise ProgramRefusal("unavailable", "current_authority_unknown", pointer)
+                if available != "available":
+                    raise ProgramRefusal("stale", "dependency_not_current", pointer)
+            else:  # a task policy version as recorded: judged as if it were the head
+                upto = [v.version for v in state.versions].index(version.version) + 1
+                if owner.policy_omissions(
+                    realm, replace(state, versions=state.versions[:upto]), now
+                ):
+                    raise ProgramRefusal("stale", "dependency_not_current", pointer)
+            return version.document()
         except ConfigurationRefusal as refusal:
             _from_configuration(refusal, pointer)
-        self._owner_judged.update(exact_key(r) for _, r in cited_refs(document))
+
+    def _prompt(self, ref: Mapping[str, Any], pointer: str) -> dict[str, Any]:
+        """A model program's prompt read exactly through the task-configuration owner, its
+        schemas, prohibitions and demonstrations resolving now (``prompt_problems``). Those
+        are E201 ``Ref``s, which a C202 manifest cannot state (ADR-206 §4, D-SEM02B-7)."""
+        owner, realm, tenant = self._c.configurations, self._realm, self._tenant
+        try:
+            found = owner.resolve(realm, PROMPT_KIND, ref, tenant_id=tenant)
+            if found is None:
+                self._unresolved(pointer)
+            document = found[1].document()
+            if owner.prompt_problems(realm, tenant, document):
+                raise ProgramRefusal("stale", "dependency_not_current", pointer)
+        except ConfigurationRefusal as refusal:
+            _from_configuration(refusal, pointer)
+        return document
+
+    def _package(self, ref: Mapping[str, Any], pointer: str) -> dict[str, Any]:
+        """A retrieval package read exactly through its owner (the task-configuration owner's
+        packages seam) and unretired; its C202 citations enter the closure (ADR-206 §4)."""
+        found = self._c.configurations.packages.package(
+            self._realm, str(ref["id"]), tenant_id=self._tenant
+        )
+        if found is None:
+            self._unresolved(pointer)
+        version = next((v for v in found.versions if same(ref, v.ref) and ref == dict(v.ref)), None)
+        if version is None:
+            self._unresolved(pointer)
+        if found.lifecycle == "retired":
+            raise ProgramRefusal("stale", "dependency_not_current", pointer)
+        document: dict[str, Any] = plain(version.document())
         return document
 
     @staticmethod
@@ -359,21 +420,31 @@ class _OwnerReader:
         raise ProgramRefusal("stale", "dependency_unresolved", pointer)
 
     def leaf(self, ref: Mapping[str, Any], pointer: str) -> None:
-        c = self._c
         if ref["kind"] == MAPPING_KIND:  # a mapping the owner no longer holds exactly
             self._unresolved(pointer)
-        if exact_key(ref) in self._owner_judged:  # judged by the task-configuration owner
-            return
-        if ref["kind"] == ONTOLOGY_VERSION_KIND:
-            if not c.mappings.resolver.active_ontology(self._realm, ref):
-                raise ProgramRefusal("stale", "dependency_not_current", pointer)
-            return
-        try:
-            standing = c.rules.artifacts.standing(self._realm, self._tenant, "dependency", ref)
-        except RuleRefusal as refusal:
-            _from_rule(refusal, pointer)
-        if standing == "absent":
-            raise ProgramRefusal("stale", "dependency_unpinned", pointer)
+        self._leaves.append((ref, pointer))
+
+    def judge_leaves(self) -> None:
+        """Judge every leaf the walk reached, in visit order, by one owner: a reference only
+        task-configuration bodies cite was judged by that owner when it read them; any other
+        (a root, or one another body cites too) is an active ontology version or a pinned
+        artifact of the rule owner's ``PinnedArtifacts`` seam."""
+        c = self._c
+        for ref, pointer in self._leaves:
+            key = exact_key(ref)
+            citers = self._citers.get(key, set())
+            if key not in self._roots and citers and citers <= CONFIGURATION_KINDS:
+                continue
+            if ref["kind"] == ONTOLOGY_VERSION_KIND:
+                if not c.mappings.resolver.active_ontology(self._realm, ref):
+                    raise ProgramRefusal("stale", "dependency_not_current", pointer)
+                continue
+            try:
+                standing = c.rules.artifacts.standing(self._realm, self._tenant, "dependency", ref)
+            except RuleRefusal as refusal:
+                _from_rule(refusal, pointer)
+            if standing == "absent":
+                raise ProgramRefusal("stale", "dependency_unpinned", pointer)
 
 
 class Compiler:
@@ -436,17 +507,44 @@ class Compiler:
         state = self.mappings.proposal(realm, str(ref["id"]), tenant_id=tenant_id)
         if state is None:
             raise ProgramRefusal("absent", "proposal_absent", at)
+        # The owner first: a record it withholds is forbidden whatever version the program
+        # names and whatever its lifecycle, so no read serves its content (ADR-206 §1).
+        try:
+            self.mappings.current_use(realm, tenant_id, state, now)
+        except ProposalRefusal as refusal:
+            _from_proposal(refusal, at)
         if self.mappings.resolve(realm, ref, tenant_id=tenant_id) is None:
             raise ProgramRefusal("stale", "proposal_not_exact", at)
         if not same(state.head.ref, ref):
             raise ProgramRefusal("stale", "proposal_superseded", at)
         if state.lifecycle not in COMPILABLE:
             raise ProgramRefusal("conflict", "proposal_not_compilable", at)
-        try:
-            self.mappings.current_use(realm, tenant_id, state, now)
-        except ProposalRefusal as refusal:
-            _from_proposal(refusal, at)
         return state.head.document()
+
+    def _declared_abi(
+        self,
+        realm: str,
+        tenant_id: str,
+        proposal: Mapping[str, Any],
+        emissions: Sequence[Mapping[str, Any]],
+    ) -> None:
+        """Every declared emission rule no edge cites passes the mapping owner's emission ABI
+        for a program-level rule (``program_emission``: narrowing, native value, roles); one
+        that fails is refused ``invalid`` with the owner's code, never dropped (ADR-206 §2).
+        An edge's own rule was judged for its edge by the proposal's ``current_use``."""
+        cited = {exact_key(edge["emission_rule_ref"]) for edge in proposal["edges"]}
+        for ref in emissions:
+            if exact_key(ref) in cited:
+                continue
+            try:
+                self.mappings.program_emission(
+                    realm, tenant_id, ref, proposal["edges"], "/dependency_manifest_ref"
+                )
+            except ProposalRefusal as refusal:
+                kind: RefusalKind = (
+                    refusal.kind if refusal.kind in ("invalid", "unavailable") else "stale"
+                )
+                raise ProgramRefusal(kind, refusal.code, "/dependency_manifest_ref") from None
 
     def _target(self, realm: str, tenant_id: str, ref: Mapping[str, Any]) -> CompilerTarget:
         target = self.targets.target(realm, tenant_id, ref)
@@ -468,14 +566,18 @@ class Compiler:
         self.rule_body(realm, tenant_id, registry_ref, "/operator_registry_ref", walk)
         target = self._target(realm, tenant_id, request["compiler_ref"])
         index = ManifestIndex.of(manifest.document())
-        roots = compile_roots(request, target, index.of_kind(CONTRACT_KIND))
-        reader = _OwnerReader(self, realm, tenant_id, now, walk)
+        emissions = declared_emissions(index)
+        roots = compile_roots(request, target, emissions, index.of_kind(CONTRACT_KIND))
+        reader = _OwnerReader(self, realm, tenant_id, now, walk, roots)
         closure = walk_closure(roots, index, reader, limit=COMPILE_STEPS)
+        reader.judge_leaves()
         if exact_key(target.budget_profile_ref) not in closure.bodies:
-            # ``bounded_ops`` rests on the budget profile its owner read (ADR-204 §2)
-            raise ProgramRefusal("invalid", "budget_profile_unread", "/compiler_ref")
+            # ``bounded_ops`` rests on the budget profile its owner read (ADR-204 §2); the
+            # compiler identity's pinned target is the server's, so this is never the client's
+            # error (ADR-206 §7)
+            raise ProgramRefusal("misconfigured", "budget_profile_unread")
         joins = approved_joins(proposal, closure)
-        emissions = edge_emissions(proposal, index)
+        self._declared_abi(realm, tenant_id, proposal, emissions)
         operators = self._bind(realm, tenant_id, registry_ref, proposal, closure, emissions, walk)
         stochastic = bool(operators & set(MODEL_OPERATORS)) or closure_is_stochastic(closure)
         program = project_program(
@@ -499,10 +601,11 @@ class Compiler:
         """A ``DependencyManifest`` draft of the closure a compile of ``proposal_ref`` would
         rest on now (``draft_closure`` over the same owners); pin it with
         ``DependencyManifests.pin``. The edges' own emission rules and every model program the
-        closure cites are reached through the proposal; ``contract_refs`` adds the approved join
-        contracts. ``emission_rule_refs``/``model_program_refs`` add further roots to the draft
-        only: a compile ignores an emission rule no edge cites and a model program the closure
-        never reaches (never read, bound or declared; ADR-204 §3)."""
+        closure cites are reached through the proposal; ``emission_rule_refs`` adds the
+        program-level emission rules a compile declares and judges (ADR-206 §2) and
+        ``contract_refs`` the approved join contracts. ``model_program_refs`` adds further roots
+        to the draft only: a compile ignores a model program the closure never reaches (never
+        read, bound or declared; ADR-204 §3)."""
         request = {
             "proposal_ref": plain(proposal_ref),
             "compiler_ref": plain(compiler_ref),
@@ -512,16 +615,22 @@ class Compiler:
         target = self._target(realm, tenant_id, request["compiler_ref"])
         pinned = "/dependency_manifest_ref"
         roots = [
-            *compile_roots(request, target, [plain(r) for r in contract_refs]),
-            *((pinned, plain(r)) for r in emission_rule_refs),
+            *compile_roots(
+                request,
+                target,
+                [plain(r) for r in emission_rule_refs],
+                [plain(r) for r in contract_refs],
+            ),
             *((pinned, plain(r)) for r in model_program_refs),
         ]
         walk = self.rules.currentness_walk(realm, tenant_id=tenant_id)
-        reader = _OwnerReader(self, realm, tenant_id, now, walk)
+        reader = _OwnerReader(self, realm, tenant_id, now, walk, roots)
+        entries = draft_closure(roots, reader, limit=COMPILE_STEPS)
+        reader.judge_leaves()
         return {
             "artifact": {"id": "draft", "version": "1", "kind": "DependencyManifest",
                          "schema_version": "1", "digest": "0" * 64},
-            "entries": draft_closure(roots, reader, limit=COMPILE_STEPS),
+            "entries": entries,
             "resolution": "exact_digest_only_no_latest_or_network",
             "closure_complete": True,
             "cycles_allowed": False,
@@ -537,8 +646,8 @@ class Compiler:
         emissions: Sequence[Mapping[str, Any]],
         walk: CurrentnessWalk,
     ) -> frozenset[str]:
-        """Bind every edge's IR and the expressions of every emission rule an edge cites over
-        the exact registry (step 8), every read judged through the compile's one ``walk``; the
+        """Bind every edge's IR and the expressions of every declared emission rule over the
+        exact registry (step 8), every read judged through the compile's one ``walk``; the
         operators every binding uses."""
         interpreter = Interpreter(
             RecordedRules(self.rules, realm, tenant_id, walk=walk),

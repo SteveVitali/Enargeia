@@ -22,7 +22,11 @@ from typing import Any, Literal, Protocol
 
 from engine.semantic_rules import plain
 
-RefusalKind = Literal["absent", "conflict", "forbidden", "invalid", "stale", "unavailable"]
+# ``misconfigured``: a server-side configuration the compile cannot rest on (a compiler identity's
+# pinned target its owner does not read; ADR-206 §7), never the client's error.
+RefusalKind = Literal[
+    "absent", "conflict", "forbidden", "invalid", "misconfigured", "stale", "unavailable"
+]
 
 
 class ProgramRefusal(Exception):

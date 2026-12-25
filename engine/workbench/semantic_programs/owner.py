@@ -67,6 +67,7 @@ _STATUS: Final = {
     "conflict": ("conflict", 409),
     "forbidden": ("forbidden", 403),
     "invalid": ("invalid_semantics", 422),
+    "misconfigured": ("dependency_unavailable", 503),
     "stale": ("stale_version", 412),
     "unavailable": ("current_authority_unknown", 503),
 }
