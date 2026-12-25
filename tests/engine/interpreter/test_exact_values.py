@@ -14,7 +14,7 @@ from engine.interpreter import RuntimeRefusal, compare, parse_decimal, plain_dec
 from engine.interpreter.decimals import check_grammar
 from engine.interpreter.units import check_conversion, convert_unit
 from engine.semantic_rules import MAX_NUMBER_DIGITS
-from tests.support.interpreter import InterpreterWorld, cell, frame, literal, number, read
+from tests.support.interpreter import InterpreterWorld, cell, literal, number, read
 from tests.support.semantic_rules import config
 
 DOT = config("decimal")["parameters"]
@@ -119,9 +119,8 @@ def test_program_literals_are_exact(interpreter_world: InterpreterWorld) -> None
     assert interpreter_world.value(literal(big))["value"]["literal"]["value"] == str(big)
     assert interpreter_world.value(literal(0.5))["value"]["literal"]["value"] == "0.5"
     interpreter = interpreter_world.interpreter()
-    bound = interpreter.bind(literal(0.1))  # 0.1 has no exact binary value: never guessed
-    with pytest.raises(RuntimeRefusal) as refused:
-        interpreter.evaluate(bound, frame({}))
+    with pytest.raises(RuntimeRefusal) as refused:  # 0.1 has no exact binary value: refused at bind
+        interpreter.bind(literal(0.1))
     assert refused.value.code == "inexact_literal"
 
 
@@ -159,9 +158,10 @@ def test_native_integer_and_number_cells_are_exact(interpreter_world: Interprete
         "grammar_ref": grammar,
         "invalid_behavior": "abstain",
     }
-    # a native number cell is not text: the decimal grammar parses text only
+    # a native number cell is not text: the decimal grammar parses text only, and the node's
+    # declared invalid behaviour (abstain) applies to it (ADR-196 §9)
     value = interpreter_world.value(node, {"/n": cell("present", number("1.10"), "number")})
-    assert value["state"] == "invalid" and value["reason"] == "input_not_text"
+    assert value["state"] == "abstained" and value["reason"] == "input_not_text"
     cells = {"/n": cell("present", number("1.10"), "number"), "/i": cell("present", 2)}
     exact = interpreter_world.evaluated(read("/n"), cells).result
     integer = interpreter_world.evaluated(read("/i"), cells).result

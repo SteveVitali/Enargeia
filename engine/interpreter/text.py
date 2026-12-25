@@ -2,8 +2,9 @@
 
 The order is fixed: the declared normalization form, then full Unicode case folding, then the
 whitespace policy, all under the tables of the transform's exact Unicode version. ``preserve`` is
-the identity, ``trim`` removes White_Space code points only at both ends and ``collapse`` trims,
-then maps each inner maximal White_Space run to one U+0020 (the XML Schema reading of collapse). A
+the identity, ``trim`` removes White_Space code points only at both ends and ``collapse`` maps
+each maximal White_Space run to one U+0020, at the ends too, without trimming (the packet's literal
+text, 09 §4.5 step 7; the packet names no trimming collapse, so none is offered, ADR-196). A
 transform pinned to a Unicode version whose tables are not the bound ones is refused (the host
 locale never stands in), and so is a declared locale: v1 implements no locale-specific folding,
 transliteration, accent removal or abbreviation expansion, which need a new registered ABI. Text
@@ -46,14 +47,13 @@ def normalize_text(text: str, config: Mapping[str, Any], tables: UnicodeTables) 
     if policy == "preserve":
         return text
     space = tables.white_space
-    start, end = 0, len(text)
-    while start < end and ord(text[start]) in space:
-        start += 1
-    while end > start and ord(text[end - 1]) in space:
-        end -= 1
-    text = text[start:end]
     if policy == "trim":
-        return text
+        start, end = 0, len(text)
+        while start < end and ord(text[start]) in space:
+            start += 1
+        while end > start and ord(text[end - 1]) in space:
+            end -= 1
+        return text[start:end]
     out: list[str] = []
     in_run = False
     for character in text:

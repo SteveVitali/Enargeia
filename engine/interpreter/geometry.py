@@ -8,8 +8,12 @@ least four positions that close; a multipolygon at least one polygon), every pos
 exact numbers within the CRS bounds. Invalid topology is returned invalid, never repaired. An axis
 swap is explicit (the transform's declared input axis order), the pipeline is the exact pinned one
 (an identity pipeline still validates its CRS) and the output states longitude/latitude order for
-a geographic target. The role, precision basis, accuracy and uncertainty are kept as they were:
-digits never prove accuracy, and nothing here infers a site, parcel or rooftop.
+a geographic target. The source CRS's own stated axis order is consulted: a transform whose
+declared input order differs from it is reported (``axis_order_not_crs_order``, a warning), never
+silently reconciled. Every coordinate, input and output, has at most ``MAX_NUMBER_DIGITS`` plain
+digits, counted from its coefficient and exponent before anything is expanded (a longer one is
+invalid ``coordinate_not_representable``). The role, precision basis, accuracy and uncertainty are
+kept as they were: digits never prove accuracy, and nothing here infers a site, parcel or rooftop.
 """
 
 from __future__ import annotations
@@ -20,9 +24,9 @@ from decimal import Decimal
 from typing import Any, Final
 
 from engine.codec import CodecError, parse
-from engine.semantic_rules import exact_number, freeze, plain
+from engine.semantic_rules import MAX_NUMBER_DIGITS, exact_number, freeze, plain
 
-from .decimals import plain_decimal
+from .decimals import plain_decimal, plain_digits
 from .records import CrsDefinition, PinnedInputs, Pipeline, RuntimeRefusal
 
 _TYPES: Final = ("Point", "LineString", "Polygon", "MultiPolygon")
@@ -44,6 +48,7 @@ class GeometryOutcome:
     state: str | None = None
     reason: str | None = None
     swapped: bool = False
+    crs_order_differs: bool = False
 
 
 def _ref_key(ref: Mapping[str, Any]) -> tuple[str, str, str, str]:
@@ -185,11 +190,15 @@ def normalize_geometry(geometry: Mapping[str, Any], bound: BoundGeometry) -> Geo
         for ring in polygon:
             positions: list[tuple[Decimal, Decimal]] = []
             for first, second in ring:
+                if not _representable(first, second):
+                    return GeometryOutcome(None, "invalid", "coordinate_not_representable")
                 x, y = (second, first) if config["axis_order"] == "yx" else (first, second)
                 if not _within(bound.source, x, y):
                     return GeometryOutcome(None, "invalid", "coordinate_out_of_bounds")
                 if bound.pipeline.transform is not None:
                     x, y = bound.pipeline.transform((x, y))
+                    if not _representable(x, y):
+                        return GeometryOutcome(None, "invalid", "coordinate_not_representable")
                 if not _within(bound.target, x, y):
                     return GeometryOutcome(None, "invalid", "coordinate_out_of_bounds")
                 positions.append((x, y))
@@ -201,4 +210,12 @@ def normalize_geometry(geometry: Mapping[str, Any], bound: BoundGeometry) -> Geo
     else:
         coordinates = _rebuild(str(kind), out)
     result = original | {"crs": bound.target.crs_id, "coordinates": coordinates}
-    return GeometryOutcome(freeze(result), swapped=config["axis_order"] == "yx")
+    return GeometryOutcome(
+        freeze(result),
+        swapped=config["axis_order"] == "yx",
+        crs_order_differs=config["axis_order"] != bound.source.axis_order,
+    )
+
+
+def _representable(x: Decimal, y: Decimal) -> bool:
+    return all(c.is_finite() and plain_digits(c) <= MAX_NUMBER_DIGITS for c in (x, y))

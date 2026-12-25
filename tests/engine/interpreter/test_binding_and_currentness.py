@@ -133,21 +133,26 @@ def test_cancellation_and_budget_stop_with_nothing(interpreter_world: Interprete
     for _ in range(5):
         expression = {"op": "preserve_native", "input": expression}
     cells = {"/a": cell("present", "x")}
-    interpreter_world.max_nodes = 5
+    # one run's budget spans its binding (6 nodes) and its evaluation (6 steps): ADR-196 §3
+    interpreter_world.max_nodes = 11
     interpreter = interpreter_world.interpreter()
     bound = interpreter.bind(expression)
     refusal = _refused(lambda: interpreter.evaluate(bound, frame(cells)))
     assert (refusal.kind, refusal.code) == ("exhausted", "step_budget_exhausted")
-    interpreter_world.max_nodes = 6
-    assert interpreter_world.interpreter().evaluate(bound, frame(cells)).trace.steps == 6
+    interpreter_world.max_nodes = 12
+    interpreter = interpreter_world.interpreter()
+    bound = interpreter.bind(expression)
+    assert interpreter.evaluate(bound, frame(cells)).trace.steps == 6
     calls: list[int] = []
 
     def cancelled() -> bool:
         calls.append(1)
-        return len(calls) > 3
+        return len(calls) > 9
 
     interpreter_world.cancelled = cancelled
-    refusal = _refused(lambda: interpreter_world.interpreter().evaluate(bound, frame(cells)))
+    interpreter = interpreter_world.interpreter()
+    bound = interpreter.bind(expression)  # six steps, each asked first
+    refusal = _refused(lambda: interpreter.evaluate(bound, frame(cells)))
     assert (refusal.kind, refusal.code) == ("cancelled", "evaluation_cancelled")
 
 

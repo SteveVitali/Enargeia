@@ -8,8 +8,13 @@ refused. ``eq``/``ne``/``lt``/``le``/``gt``/``ge`` compare typed values exactly 
 a nonpresent, null, invalid or unknown operand is unknown, operands of different types an error.
 ``is_native_state`` tests a genuine native state only: a present native cell is ``present``, a
 preserved nonpresent state is itself, and the program constant ``null`` or a derived literal is
-no native state (false). ``and``/``or``/``not`` are Kleene. Unknown and error both abstain
-(``unknown_behavior`` and ``error_behavior`` are ``abstain``): neither is ever false.
+no native state (false). A literal operand is a program constant, never a native value: a literal
+whose payload claims inherited native provenance is refused at decode, and ``is_native_state``
+reads only selector operands. A selector operand is read only from an admitted record whose input
+schema is exactly its ``input_schema_ref`` (kind, ID, version, digest); any other record, or one
+admitted without a schema ref, makes the operand unknown. ``and``/``or``/``not`` are Kleene.
+Unknown and error both abstain (``unknown_behavior`` and ``error_behavior`` are ``abstain``):
+neither is ever false.
 """
 
 from __future__ import annotations
@@ -19,14 +24,22 @@ from dataclasses import dataclass
 from typing import Any, Final
 
 from engine.schemas import C202, InstanceError, schema_validator
-from engine.semantic_rules import freeze, plain
+from engine.semantic_rules import RuleRefusal, freeze, parse_selector, plain
 
 from .evaluation import read_selector
 from .frame import ExecutionFrame
 from .logic import compare, kleene_and, kleene_not, kleene_or, truth
 from .records import RuntimeRefusal
 from .values import Failure, Lineage, NativeNonpresent, Present, Result, native_cell
-from .vocabulary import FALSE, NATIVE_STATES, ORDER_OPERATORS, TRUE, UNKNOWN_TRUTH, Truth
+from .vocabulary import (
+    FALSE,
+    NATIVE_STATES,
+    ORDER_OPERATORS,
+    TRUE,
+    UNKNOWN,
+    UNKNOWN_TRUTH,
+    Truth,
+)
 
 _COMPARISONS: Final = ("eq", "ne", *ORDER_OPERATORS)
 _VERSION_REF: Final = ("kind", "id", "version", "digest")
@@ -84,6 +97,8 @@ def _operand(value: Any, pointer: str) -> None:
             raise _fail(f"{pointer}/value") from None
         if not checked.valid:
             raise _fail(f"{pointer}/value")
+        if operand["value"].get("kind") == "inherited_native":
+            raise _fail(f"{pointer}/value")  # a program literal never claims native provenance
     else:
         raise _fail(pointer)
 
@@ -143,10 +158,26 @@ def decode_condition_parameters(raw: Any) -> Mapping[str, Any]:
 def _value(operand: Mapping[str, Any], frame: ExecutionFrame, pointer: str) -> Result:
     if operand["kind"] == "literal":
         return Present(freeze(plain(operand["value"])))
-    return read_selector(str(operand["selector"]), frame, pointer)
+    selector = str(operand["selector"])
+    try:
+        parsed = parse_selector(selector, f"{pointer}/selector")
+    except RuleRefusal:
+        raise _fail(f"{pointer}/selector") from None
+    alias = parsed.alias or frame.default_alias
+    record = None if alias is None else frame.records.get(alias)
+    stated = operand["input_schema_ref"]
+    if record is not None and (
+        record.schema_ref is None
+        or any(record.schema_ref[name] != stated[name] for name in _VERSION_REF)
+    ):
+        lineage = Lineage((record.input_ref,), (selector,))
+        return Failure(UNKNOWN, "input_schema_not_admitted", lineage=lineage)
+    return read_selector(selector, frame, pointer)
 
 
-def _native_state(result: Result) -> str | None:
+def _native_state(operand: Mapping[str, Any], result: Result) -> str | None:
+    if operand["kind"] != "source_selector":
+        return None  # a program literal is never a native state
     if native_cell(result) is not None:
         return "present"
     return result.native_state if isinstance(result, NativeNonpresent) else None
@@ -169,7 +200,8 @@ def _evaluate(
         operand = _value(node["input"], frame, f"{pointer}/input")
         if isinstance(operand, Failure) or operand.state == "conflict":
             return UNKNOWN_TRUTH, operand.lineage
-        return truth(_native_state(operand) == node["native_state"]), operand.lineage
+        state = _native_state(node["input"], operand)
+        return truth(state == node["native_state"]), operand.lineage
     left = _value(node["left"], frame, f"{pointer}/left")
     right = _value(node["right"], frame, f"{pointer}/right")
     return compare(op, left, right), left.lineage.merge(right.lineage)

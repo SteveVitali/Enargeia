@@ -6,9 +6,6 @@ incremental equal to full recomputation."""
 from __future__ import annotations
 
 import copy
-from collections.abc import Mapping
-from dataclasses import dataclass, field
-from typing import Any
 
 import pytest
 
@@ -29,59 +26,10 @@ from tests.support.interpreter import (
     logical_ref,
     read,
 )
-from tests.support.semantic_rules import REALM, TENANT, journey_instance
-
-PROGRAM_INDEX = 53  # the review journey's ``program-1`` SemanticProgram
-
-
-@dataclass
-class FixturePrograms:
-    """The fixture compiler seam: answers exactly the programs it holds."""
-
-    programs: dict[str, Mapping[str, Any]] = field(default_factory=dict)
-
-    def program(self, realm: str, tenant_id: str, ref: Mapping[str, Any]) -> Mapping[str, Any]:
-        found = self.programs.get(str(ref["id"]))
-        if found is None or found["artifact"]["digest"] != ref["digest"]:
-            raise RuntimeRefusal("absent", "program_not_compiled")
-        return found
-
-
-def _program(world: InterpreterWorld, **changes: Any) -> dict[str, Any]:
-    program = journey_instance(PROGRAM_INDEX)
-    program["operator_registry_ref"] = world.registry_ref
-    return program | changes
-
-
-def _frames(*observations: str, status: str = "P") -> dict[str, Any]:
-    return {
-        o: execution_frame(
-            {
-                "permit": admitted_record(
-                    logical_ref(o), {"/fields/status": cell("present", status)}
-                )
-            },
-            default_alias="permit",
-        )
-        for o in observations
-    }
-
-
-def _run(
-    world: InterpreterWorld, program: dict[str, Any], frames: dict[str, Any], **kw: Any
-) -> Any:
-    budget = kw.pop("budget", StepBudget(64, 8))
-    return run_program(
-        FixturePrograms({program["artifact"]["id"]: program}),
-        world.source(),
-        world.pinned,
-        budget,
-        realm=REALM,
-        tenant_id=TENANT,
-        program_ref=kw.pop("program_ref", program["artifact"]),
-        run_effect="run-effect-1",
-        observations=frames,
-    )
+from tests.support.interpreter import journey_program as _program
+from tests.support.interpreter import program_frames as _frames
+from tests.support.interpreter import run_journey_program as _run
+from tests.support.semantic_rules import REALM, TENANT
 
 
 def test_without_the_compiler_every_run_is_unavailable(interpreter_world: InterpreterWorld) -> None:

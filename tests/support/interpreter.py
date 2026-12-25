@@ -28,11 +28,14 @@ from engine.interpreter import (
     Interpreter,
     PinnedInputs,
     Pipeline,
+    ProgramRun,
     RecordedRules,
+    RuntimeRefusal,
     StepBudget,
     admitted_record,
     execution_frame,
     interpreter_unicode_tables,
+    run_program,
     value_result,
     value_result_problems,
     zone_rules,
@@ -46,6 +49,7 @@ from .semantic_rules import (
     RulesWorld,
     artifact_ref,
     condition,
+    journey_instance,
     registry_body,
     rules_world,
     transform_body,
@@ -202,8 +206,15 @@ def validated(document: Any, definition: str) -> bool:
     return bool(result.valid)
 
 
-def frame(cells: Mapping[str, Doc], observation: str = "O1", alias: str = "obs") -> ExecutionFrame:
-    record = admitted_record(logical_ref(observation), cells)
+def frame(
+    cells: Mapping[str, Doc],
+    observation: str = "O1",
+    alias: str = "obs",
+    *,
+    schema_ref: Mapping[str, Any] | None = None,
+) -> ExecutionFrame:
+    """A one-observation frame of ``cells`` (admitted under ``schema_ref`` when given)."""
+    record = admitted_record(logical_ref(observation), cells, schema_ref=schema_ref)
     return execution_frame({alias: record}, default_alias=alias)
 
 
@@ -294,3 +305,59 @@ def interpreter_world(*without: str) -> InterpreterWorld:
     _pin_world(world)
     registry = world.create("OperatorRegistryVersion", interpreter_registry_body(*without))
     return InterpreterWorld(world, registry)
+
+
+PROGRAM_INDEX = 53  # the review journey's ``program-1`` SemanticProgram
+
+
+@dataclass
+class FixturePrograms:
+    """The fixture compiler seam: answers exactly the programs it holds."""
+
+    programs: dict[str, Mapping[str, Any]] = field(default_factory=dict)
+
+    def program(self, realm: str, tenant_id: str, ref: Mapping[str, Any]) -> Mapping[str, Any]:
+        found = self.programs.get(str(ref["id"]))
+        if found is None or found["artifact"]["digest"] != ref["digest"]:
+            raise RuntimeRefusal("absent", "program_not_compiled")
+        return found
+
+
+def journey_program(world: InterpreterWorld, **changes: Any) -> dict[str, Any]:
+    """The journey's ``program-1`` bound to ``world``'s registry version, with ``changes``."""
+    program = journey_instance(PROGRAM_INDEX)
+    program["operator_registry_ref"] = world.registry_ref
+    return program | changes
+
+
+def program_frames(*observations: str, status: str = "P") -> dict[str, Any]:
+    """One ``permit`` frame per observation, its status cell ``status``."""
+    return {
+        o: execution_frame(
+            {
+                "permit": admitted_record(
+                    logical_ref(o), {"/fields/status": cell("present", status)}
+                )
+            },
+            default_alias="permit",
+        )
+        for o in observations
+    }
+
+
+def run_journey_program(
+    world: InterpreterWorld, program: dict[str, Any], frames: dict[str, Any], **kw: Any
+) -> ProgramRun:
+    """``program`` run over ``frames`` through the fixture compiler seam."""
+    budget = kw.pop("budget", StepBudget(64, 8))
+    return run_program(
+        FixturePrograms({program["artifact"]["id"]: program}),
+        world.source(),
+        world.pinned,
+        budget,
+        realm=REALM,
+        tenant_id=TENANT,
+        program_ref=kw.pop("program_ref", program["artifact"]),
+        run_effect="run-effect-1",
+        observations=frames,
+    )

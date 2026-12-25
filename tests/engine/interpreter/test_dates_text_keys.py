@@ -122,7 +122,8 @@ TEXT = config("text")
         ({"normalization_form": "NFD", "whitespace": "preserve"}, "\u00e9", "e\u0301"),
         ({"normalization_form": "NFKC"}, "\u2163", "IV"),
         ({"normalization_form": "none", "case_mode": "unicode_casefold"}, "Straße", "strasse"),
-        ({"whitespace": "collapse"}, "\u3000a \t\n b\u2028", "a b"),
+        # the packet's literal collapse: every maximal run, the ends too, becomes one U+0020
+        ({"whitespace": "collapse"}, "\u3000a \t\n b\u2028", " a b "),
         ({"whitespace": "preserve"}, " a ", " a "),
     ],
 )

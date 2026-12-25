@@ -229,7 +229,7 @@ def native_cell(result: Result) -> Doc | None:
     if value["kind"] != "inherited_native" or value["value"].get("kind") != "NativeValue":
         return None
     cell: Doc = value["value"]["cell"]
-    return cell
+    return cell if cell.get("state") == "present" else None
 
 
 def text_payload(text: str) -> Doc:

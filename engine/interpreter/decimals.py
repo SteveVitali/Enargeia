@@ -23,7 +23,6 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import ROUND_CEILING, ROUND_DOWN, ROUND_FLOOR, ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal
 from decimal import Context as DecimalContext
-from fractions import Fraction
 from typing import Any, Final
 
 from engine.semantic_rules import MAX_NUMBER_DIGITS
@@ -108,45 +107,75 @@ def parse_decimal(literal: str, parameters: Mapping[str, Any]) -> Parsed:
         body, negative = body[1:], True
     elif body.startswith("+") and sign == "leading_plus_minus":
         body = body[1:]
-    exponent = 0
+    power: str | None = None
     if parameters["allow_exponent"]:
-        mantissa, marker, power = body.replace("E", "e").partition("e")
+        mantissa, marker, written = body.replace("E", "e").partition("e")
         if marker:
-            if not _EXPONENT.fullmatch(power):
+            if not _EXPONENT.fullmatch(written):
                 return Parsed(None, "decimal_grammar_mismatch")
-            exponent = int(power)
-            body = mantissa
+            power, body = written, mantissa
     whole, separator, fraction = body.partition(parameters["decimal_separator"])
     integer = _integer_part(whole, parameters)
     if integer is None or (separator and not _DIGITS.fullmatch(fraction)):
         return Parsed(None, "decimal_grammar_mismatch")
     digits = integer + fraction
     limit = parameters["max_precision"] + parameters["max_scale"] + len(digits)
-    if abs(exponent) > limit:
-        return Parsed(None, "decimal_overflow")
+    exponent = 0
+    if power is not None:
+        # the exponent's magnitude is bounded by its digit count before it is converted: an
+        # exponent longer than the bound's own digits is beyond it (never an int() of any length)
+        magnitude = power.lstrip("+-").lstrip("0") or "0"
+        beyond = len(magnitude) > len(str(limit))
+        exponent = 0 if beyond else int(magnitude) * (-1 if power.startswith("-") else 1)
+        if beyond or exponent > limit:
+            if not power.startswith("-"):
+                return Parsed(None, "decimal_overflow")
+            # an underflow: below half a unit of any scale the grammar states, it rounds under
+            # an explicit mode exactly as any exponent below -limit does (same sign, nonzero)
+            exponent = -(limit + 1)
+        elif exponent < -limit:
+            exponent = -(limit + 1)
     sign_text = "-" if negative else ""
     value = Decimal(f"{sign_text}{integer}.{fraction or '0'}E{exponent}")
     scale = max(0, len(fraction) - exponent)
-    value = value.quantize(Decimal(1).scaleb(-scale), context=DecimalContext(prec=2 * limit + 2))
+    context = DecimalContext(prec=2 * limit + 4)
+    value = value.quantize(Decimal(1).scaleb(-scale), context=context)
     notes: tuple[tuple[str, str], ...] = ()
     if scale > parameters["max_scale"]:
         mode = parameters["rounding_mode"]
         if mode is None:
             return Parsed(None, "decimal_scale_exceeded")
         rounded = value.quantize(
-            Decimal(1).scaleb(-parameters["max_scale"]),
-            rounding=ROUNDING[mode],
-            context=DecimalContext(prec=2 * limit + 2),
+            Decimal(1).scaleb(-parameters["max_scale"]), rounding=ROUNDING[mode], context=context
         )
-        error = abs(Fraction(rounded) - Fraction(value))
-        notes = (
-            ("rounded", f"pre-round value {plain_decimal(value)} rounded {mode}"),
-            ("error_bound", f"absolute error {error}"),
-        )
+        if power is not None and exponent == -(limit + 1):
+            unit = Decimal(1).scaleb(-parameters["max_scale"])
+            notes = (
+                ("rounded", f"pre-round value {literal} rounded {mode}"),
+                ("error_bound", f"absolute error below {plain_decimal(unit)}"),
+            )
+        else:
+            # exact decimal difference (both terminate), written without an int-string
+            # conversion of a literal of any length
+            error = abs(context.subtract(rounded, value))
+            notes = (
+                ("rounded", f"pre-round value {plain_decimal(value)} rounded {mode}"),
+                ("error_bound", f"absolute error {plain_decimal(error)}"),
+            )
         value = rounded
     if _precision(value) > parameters["max_precision"]:
         return Parsed(None, "decimal_overflow")
     return Parsed(plain_decimal(value), None, notes)
+
+
+def plain_digits(value: Decimal) -> int:
+    """The digits of a finite decimal's plain form, counted from its coefficient and exponent
+    (never by expanding it): integer digits (at least one) plus the scale."""
+    _, digits, raw_exponent = value.as_tuple()
+    exponent = int(raw_exponent)
+    if exponent >= 0:
+        return len(digits) + exponent if any(digits) else 1
+    return len(digits) if len(digits) > -exponent else -exponent + 1
 
 
 def _precision(value: Decimal) -> int:

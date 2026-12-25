@@ -27,6 +27,7 @@ ALLOWED_IMPORTS = frozenset(
         "re",
         "typing",
         "unicodedata",
+        "weakref",
         "zoneinfo",
         "engine.codec",
         "engine.schemas",

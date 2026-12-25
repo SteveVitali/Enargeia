@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from typing import Final, Literal
 
+from engine.semantic_rules import MAX_EXPRESSION_DEPTH
+
 # D202 ValueResult states.
 PRESENT: Final = "present"
 NATIVE_NONPRESENT: Final = "native_nonpresent"
@@ -82,6 +84,19 @@ PARAMETER_CONDITION_OPERATORS: Final = (
     "not",
 )
 ORDER_OPERATORS: Final = ("lt", "le", "gt", "ge")
+
+# The deepest nesting a bound expression may reach across the condition rules it cites, in nodes
+# (each recorded expression is at most ``MAX_EXPRESSION_DEPTH`` deep and each citation chain at
+# most ``MAX_CITATION_DEPTH`` long; their composition is bounded here so the walk never exhausts
+# the interpreter's stack: deeper is refused ``exhausted`` at bind).
+MAX_COMPOSED_DEPTH: Final = 4 * MAX_EXPRESSION_DEPTH
+
+# MappingEdge relations (C202 §3, §24; the mapping proposal owner's own reading, mirrored and
+# pinned equal by a test): an unmapped relation has no target and abstains; a broad or approximate
+# edge never emits its narrower target (only the source's own native value, source-qualified).
+EMITTING_RELATIONS: Final = frozenset({"equivalent_in_scope", "source_narrower_than_target"})
+BROAD_RELATIONS: Final = frozenset({"source_broader_than_target", "approximate"})
+UNMAPPED_RELATIONS: Final = frozenset({"no_supported_mapping", "not_representable"})
 
 # The ordered-key encoding of C202 ``Parameter_KeyParameters`` (length-delimited UTF-8, v1).
 KEY_ENCODING: Final = "length_delimited_utf8_v1"
