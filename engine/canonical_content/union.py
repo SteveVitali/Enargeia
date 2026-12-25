@@ -13,7 +13,7 @@ x_required_semantic_checks/15 and /16, x-semantic-rules/14 and /27):
   change's readable scopes; absent or held in an object: ``partition_unavailable``); its body is
   a schema-valid inline-only ``PartitionContent`` (``partition_shape``), names exactly the
   pinned reference (``partition_identity``), hashes to it under ``logical-artifact/1``
-  (``partition_digest``), is exactly ``byte_count`` engine-cjson/1 bytes (``partition_bytes``),
+  (``partition_digest``), is exactly ``byte_count`` canonical-JSON bytes (``partition_bytes``),
   shares the manifest's base snapshot (``partition_base``) and dependency manifest
   (``partition_dependency``), is complete (``partition_incomplete``), holds at least one item
   (``partition_empty``), and its per-kind counts are the counts of its actual body

@@ -1,8 +1,8 @@
 """The D202 content categories and their exact allocation keys (D201 §4.5, canonical §11.4).
 
-A content item's allocation key is the UTF-8 engine-cjson/1 string of ``[category, identity]``
-(``engine.canonical_commits.allocation_key``, never a hash). The category is the exact
-``ContentManifest`` field name the item is listed under; the identity is:
+A content item's allocation key is the UTF-8 canonical-JSON string (the one codec's encoding)
+of ``[category, identity]`` (``engine.canonical_commits.allocation_key``, never a hash).
+The category is the exact ``ContentManifest`` field name the item is listed under; the identity is:
 
 * an assertion effect (``assertion_effects``): its ``effect_id``;
 * a versioned plan or attachment (``membership_plans``, ``relation_plans``,
