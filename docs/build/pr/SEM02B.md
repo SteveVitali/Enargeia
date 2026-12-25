@@ -79,4 +79,20 @@ Acceptance layers:
 - Evidence: guarded targeted suites, 36 removal mutants on isolated copies (see the run ledger).
 - Deferrals: opened D-SEM02B-7; notes on D-SEM02B-6, D-RES01A-1, D-SEM01C-2.
 
+## Repair round 2 (ADR-206)
+
+- The proposal's owner is asked first: a record SEM01C withholds is 403 on the program item and history
+  (and omitted with `use_not_current`) even after the proposal is superseded or rejected.
+- Every manifest emission rule is the program's again (journey `program-1` reproduced field for field);
+  a rule no edge cites must pass SEM01C's new `program_emission` (native value, narrowing, native predicate,
+  slot roles) or the compile is refused.
+- Prompts are read through SEM03A (new `prompt_problems`); knowledge packages through their owner, their
+  citations entering the manifest; the prompt's E201 refs stay outside it (reading, D-SEM02B-7).
+- Leaves are judged after the walk by one owner; `Closure.holds` is indexed; `budget_profile_unread` is a
+  server-side 503; SEM01C's `current_use` cost recorded under D-SEM01C-2.
+- Restored assertions (the round-1 departures from the packet): the journey comparison, `test_compile.py`'s
+  emission refs, `test_runtime_seam.py`'s emission binding.
+- Evidence: guarded targeted suites and removal mutants on isolated copies (see the run ledger).
+- Deferrals: notes on D-SEM02B-7, D-SEM02B-6, D-SEM01C-2.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

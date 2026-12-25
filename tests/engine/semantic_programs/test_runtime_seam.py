@@ -65,15 +65,12 @@ def test_a_compiled_program_runs_as_the_journey_program_does(programs: ProgramsW
     compiled = programs.compiled()
     journey = _rewrite(journey_program(), programs.base.table)
     held = compiled.program.document()
-    # the journey program bound to this world's recorded proposal, registry and manifest, the
-    # emission rules this world's edges cite and its budget profile under the production
-    # identity (ADR-204 §§2-3)
+    # the journey program bound to this world's recorded proposal, registry and manifest and its
+    # budget profile under the production identity (ADR-204 §2); its declared emission rules
+    # are the journey's, recorded in this world (ADR-206 §2)
     bound = ("mapping_proposal_ref", "mapping_edges", "dependency_manifest_ref",
              "operator_registry_ref", "budget_profile_ref")  # fmt: skip
     journey |= {k: held[k] for k in bound}
-    cited = [edge["emission_rule_ref"] for edge in held["mapping_edges"]]
-    assert held["emission_rule_refs"] == [r for r in journey["emission_rule_refs"] if r in cited]
-    journey["emission_rule_refs"] = held["emission_rule_refs"]
     assert held["budget_profile_ref"] == programs.budget_ref
     journey["approved_join_refs"] = []
     journey["artifact"] = held["artifact"]

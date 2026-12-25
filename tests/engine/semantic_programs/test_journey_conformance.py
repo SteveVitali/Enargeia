@@ -127,7 +127,9 @@ def test_the_compiled_program_is_the_journey_program() -> None:
     index = ManifestIndex.of(manifest)
     request = _request(program)
     target = target_of(program)
-    roots = compile_roots(request, target, index.of_kind("ApprovedJoinContract"))
+    roots = compile_roots(
+        request, target, index.of_kind("EmissionRule"), index.of_kind("ApprovedJoinContract")
+    )
     reader = JourneyReader()
     closure = walk_closure(roots, index, reader, limit=10_000)
     proposal = reader.bodies[("MappingProposal", "mapping-proposal-1")]
@@ -136,25 +138,21 @@ def test_the_compiled_program_is_the_journey_program() -> None:
     projected = project_program(
         request, proposal, target, index, closure, joins, deterministic=not stochastic
     )
-    # program-1 also declares ``emit-scoped-relation``, which no edge of mapping-proposal-1 (and
-    # no other journey body) cites: this compiler declares only the rules an edge cites
-    # (ADR-204 §3, review MINOR-2 / audit F1; the packet conflict is D-SEM02B-7).
+    # program-1 field for field, its declared ``emit-scoped-relation`` included: no edge cites
+    # it, and the journey's ``expected_emission/proposals/1`` (correction R1-scoped-join-output)
+    # is emitted under it through approved-join-1 (ADR-206 §2, restoring ADR-203's comparison)
+    assert projected == {k: v for k, v in program.items() if k != "artifact"}
     cited = [edge["emission_rule_ref"] for edge in proposal["edges"]]
+    assert [r["id"] for r in projected["emission_rule_refs"]] == [
+        "emit-native-status", "emit-scoped-relation"]  # fmt: skip
     assert all(r["id"] != "emit-scoped-relation" for r in cited)
-    assert (
-        projected["emission_rule_refs"]
-        == [r for r in program["emission_rule_refs"] if r in cited]
-        == [r for r in program["emission_rule_refs"] if r["id"] == "emit-native-status"]
-    )
-    expected = {k: v for k, v in program.items() if k != "artifact"}
-    assert projected == expected | {"emission_rule_refs": projected["emission_rule_refs"]}
     assert program["execution_mode"] == EXECUTION_MODE
     # every reached reference is an exact entry; every interpreted body the program names is read
     reached = {r["id"] for r in closure.refs}
     for name in ("mapping_proposal_ref", "source_profile_ref", "operator_registry_ref",
                  "budget_profile_ref", "compiler_ref", "runtime_ref"):  # fmt: skip
         assert program[name]["id"] in reached, name
-    assert {r["id"] for r in projected["emission_rule_refs"]} <= reached
+    assert {r["id"] for r in program["emission_rule_refs"]} <= reached
     assert {r["id"] for r in program["approved_join_refs"]} <= reached
     read = {key[1] for key in closure.bodies}
     assert {"mapping-proposal-1", "permit-profile-1", "approved-join-1", "emit-native-status",
@@ -178,8 +176,12 @@ def test_a_journey_closure_missing_one_entry_is_refused(dropped: str) -> None:
     full = ManifestIndex.of(manifest)
     manifest["entries"] = [e for e in manifest["entries"] if e["ref"]["id"] != dropped]
     index = ManifestIndex.of(manifest)
-    contracts = full.of_kind("ApprovedJoinContract")
-    roots = compile_roots(_request(program), target_of(program), contracts)
+    roots = compile_roots(
+        _request(program),
+        target_of(program),
+        full.of_kind("EmissionRule"),
+        full.of_kind("ApprovedJoinContract"),
+    )
     with pytest.raises(ProgramRefusal) as refused:
         walk_closure(roots, index, JourneyReader(), limit=10_000)
     assert refused.value.code == "dependency_missing"
@@ -192,7 +194,7 @@ def test_a_journey_closure_with_a_substituted_entry_is_refused() -> None:
         if entry["ref"]["id"] == "preserve-native":
             entry["ref"]["digest"] = "f" * 64
     index = ManifestIndex.of(manifest)
-    roots = compile_roots(_request(program), target_of(program), [])
+    roots = compile_roots(_request(program), target_of(program), [], [])
     with pytest.raises(ProgramRefusal) as refused:
         walk_closure(roots, index, JourneyReader(), limit=10_000)
     assert (refused.value.kind, refused.value.code) == ("stale", "dependency_substituted")
@@ -205,7 +207,7 @@ def test_a_journey_entry_whose_requires_omit_a_citation_is_refused() -> None:
         if entry["ref"]["id"] == "emit-native-status":
             entry["requires"] = entry["requires"][1:]
     index = ManifestIndex.of(manifest)
-    roots = compile_roots(_request(program), target_of(program), [])
+    roots = compile_roots(_request(program), target_of(program), [], [])
     with pytest.raises(ProgramRefusal) as refused:
         walk_closure(roots, index, JourneyReader(), limit=10_000)
     assert refused.value.code == "manifest_requires_incomplete"
@@ -214,7 +216,7 @@ def test_a_journey_entry_whose_requires_omit_a_citation_is_refused() -> None:
 def test_a_closure_past_its_bound_is_refused_not_truncated() -> None:
     program = journey_instance(PROGRAM_INDEX)
     index = ManifestIndex.of(journey_instance(MANIFEST_INDEX))
-    roots = compile_roots(_request(program), target_of(program), [])
+    roots = compile_roots(_request(program), target_of(program), [], [])
     whole = walk_closure(roots, index, JourneyReader(), limit=10_000)
     assert len(whole.refs) > 2
     with pytest.raises(ProgramRefusal) as refused:

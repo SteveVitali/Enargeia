@@ -181,13 +181,25 @@ class Closure:
 
     refs: tuple[Mapping[str, Any], ...] = field(repr=False)
     bodies: Mapping[Key, Mapping[str, Any]] = field(repr=False)
+    # The reached refs' exact keys and their four-member (``VersionRef``) prefixes, so that
+    # ``holds`` is one lookup (ADR-206 §6).
+    _exact: frozenset[Key] = field(init=False, repr=False, compare=False)
+    _prefixes: frozenset[tuple[str, ...]] = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        keys = [exact_key(r) for r in self.refs]
+        object.__setattr__(self, "_exact", frozenset(keys))
+        object.__setattr__(self, "_prefixes", frozenset(k[:4] for k in keys))
 
     def kinds(self, kind: str) -> list[dict[str, Any]]:
         return [plain(r) for r in self.refs if r["kind"] == kind]
 
     def holds(self, ref: Mapping[str, Any]) -> bool:
-        """Whether the walk reached ``ref`` exactly."""
-        return any(matches(r, ref) for r in self.refs if r["kind"] == ref["kind"])
+        """Whether the walk reached ``ref`` exactly (``matches``: a ``VersionRef`` on its four
+        members)."""
+        if is_version_ref(ref):
+            return exact_key(ref)[:4] in self._prefixes
+        return exact_key(ref) in self._exact
 
 
 def _requires_problem(

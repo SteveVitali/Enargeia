@@ -385,3 +385,52 @@ def test_a_malformed_request_is_422_at_its_own_location(program_routes: ProgramR
     response, _, _, _ = world.command(extra, mapping.record_id)
     assert response.status_code == 422, response.content
     assert _body(response)["field_errors"][0]["pointer"] in ("/input/extra", "/input")
+
+
+@pytest.mark.parametrize("change", ["revise", "reject"])
+def test_a_withheld_record_is_403_after_its_proposal_is_superseded_or_rejected(
+    program_routes: ProgramRouteWorld, change: str
+) -> None:
+    """Re-review finding 1 (ADR-206 §1, probe ``test_p01``): compile, then supersede (revise) or
+    reject the proposal and withhold its record at SEM01C; no program read answers 200 with the
+    proposal's ``mapping_edges``."""
+    world = program_routes
+    mapping, operation = _compiled(world)
+    identifier = operation["target_ref"]["id"]
+    base = world.world.base
+    if change == "revise":
+        world.world.mappings.revise(
+            REALM, mapping.record_id, base.mapping_body(), tenant_id=world.tenant,
+            actor="principal-author", command_id="revise-p1", now=world.mount.now(),
+        )  # fmt: skip
+    else:
+        base.review(mapping, "reject")
+    item = world.json(f"{PROGRAMS}/{identifier}")  # stale, not withheld: still partial
+    assert item["state"]["availability"] == "partial"
+    base.references.drop(base.mapping_body()["scope"]["population_ref"], tenant=world.tenant)
+    assert world.get(f"/v1/engine/semantic/proposals/{mapping.record_id}").status_code == 403
+    for path in ("", "/history"):
+        response = world.get(f"{PROGRAMS}/{identifier}{path}")
+        assert (response.status_code, _body(response)["code"]) == (403, "forbidden"), path
+        assert b"mapping_edges" not in response.content
+    page = world.json(PROGRAMS)
+    assert (page["items"], page["omission_codes"]) == ([], ["use_not_current"])
+
+
+def test_an_unread_budget_profile_is_a_server_side_503(
+    program_routes: ProgramRouteWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Re-review nit (c) (ADR-206 §7): a compiler target whose budget profile its owner does not
+    read is the server's misconfiguration, never a client 422 at ``/input/compiler_ref``."""
+    from engine.semantic_programs import compiler as compiler_module
+
+    world = program_routes
+    mapping, request = world.ready()
+    world.world.base.artifacts.pin(world.tenant, world.world.budget_ref)
+    kinds = compiler_module.CONFIGURATION_KINDS - {"BudgetProfile"}
+    monkeypatch.setattr(compiler_module, "CONFIGURATION_KINDS", kinds)
+    response, _, _, _ = world.command(request, mapping.record_id)
+    body = _body(response)
+    assert (response.status_code, body["code"], body.get("field_errors", [])) == (
+        503, "dependency_unavailable", []
+    ), response.content  # fmt: skip

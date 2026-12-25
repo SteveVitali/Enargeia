@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import json
 from collections.abc import Mapping
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -18,6 +19,7 @@ from engine.semantic_programs import (
     Closure,
     ManifestIndex,
     ProgramRefusal,
+    body_refs,
     check_manifest,
     closure_is_stochastic,
     decode_request,
@@ -30,13 +32,21 @@ from engine.semantic_programs.compiler import _OwnerReader
 from engine.semantic_proposals import ProposalRefusal
 from engine.semantic_rules import Currentness
 from engine.semantic_rules import registry as rules_registry
-from engine.task_configuration import BUDGET_KIND, POLICY_KIND
+from engine.task_configuration import BUDGET_KIND, POLICY_KIND, PROGRAM_KIND, PROMPT_KIND
 from tests.support.bounded_process import bounded
 from tests.support.interpreter import MODEL_REFS, literal
 from tests.support.semantic_knowledge import REALM
-from tests.support.semantic_programs import ProgramsWorld
+from tests.support.semantic_programs import ProgramsWorld, compiler_ref, journey_program, target_of
 from tests.support.semantic_rules import artifact_ref, condition, read
-from tests.support.task_configuration import POPULATION, budget_body, policy_body
+from tests.support.task_configuration import (
+    INPUT_SCHEMA,
+    POPULATION,
+    budget_body,
+    e201,
+    policy_body,
+    program_body,
+    prompt_body,
+)
 
 Doc = dict[str, Any]
 
@@ -152,7 +162,10 @@ def test_bounded_ops_needs_the_budget_profile_read(
         compiler_module, "CONFIGURATION_KINDS", compiler_module.CONFIGURATION_KINDS - {BUDGET_KIND}
     )
     refused = _refused(programs, request)
-    assert (refused.kind, refused.code) == ("invalid", "budget_profile_unread")
+    # a server-side misconfiguration, never the client's 422 (ADR-206 §7)
+    assert (refused.kind, refused.code, refused.pointer) == (
+        "misconfigured", "budget_profile_unread", None
+    )  # fmt: skip
 
 
 def test_a_model_program_only_pinned_is_refused(full_programs: ProgramsWorld) -> None:
@@ -200,7 +213,7 @@ def test_a_cited_task_policy_is_judged_by_its_owner(full_programs: ProgramsWorld
     assert (refused.kind, refused.code) == ("stale", "dependency_not_current")
 
 
-# --- W3: only the emission rules an edge cites ------------------------------------------------
+# --- W3 / ADR-206 §2: every declared emission rule, each judged by the emission ABI ------------
 
 
 def _emission_body(world: ProgramsWorld, **action: Any) -> Doc:
@@ -220,22 +233,84 @@ def _record_emission(world: ProgramsWorld, body: Doc) -> Doc:
     return dict(recorded.ref)
 
 
-def test_an_uncited_emission_rule_is_ignored(full_programs: ProgramsWorld) -> None:
-    """Review MINOR-2 / audit F1: a rule no edge cites (here one narrowing the broad edge's
-    target with a derived, model-classified value) is never bound, declared or stochastic."""
-    world = full_programs
-    edge = world.base.mapping_body()["edges"][0]
-    narrowing = _record_emission(world, _emission_body(
-        world, predicate_ref=copy.deepcopy(edge["target_predicate_ref"]),
-        value_expression=_model_node(),
-    ))  # fmt: skip
+def test_every_declared_emission_rule_is_in_the_program(programs: ProgramsWorld) -> None:
+    """Re-review finding 2 (ADR-206 §2): the manifest's emission rules are the program's, as
+    the journey ``program-1`` declares ``emit-scoped-relation``, which no edge cites; an
+    explicitly empty declaration leaves only the edge's own rule."""
+    world = programs
     mapping = world.proposed_mapping()
-    plain = world.compile(_compile_request(world, mapping)).program.document()
-    widened_request = _compile_request(world, mapping, emissions=[narrowing])
-    widened = world.compile(widened_request).program.document()
-    keep = [k for k in plain if k not in ("artifact", "dependency_manifest_ref")]
-    assert {k: plain[k] for k in keep} == {k: widened[k] for k in keep}
-    assert narrowing not in widened["emission_rule_refs"] and widened["deterministic"] is True
+    scoped = world.emission_refs["emit-scoped-relation"]
+    cited = [e["emission_rule_ref"] for e in mapping.head.document()["edges"]]
+    assert scoped not in cited
+    declared = world.compile(_compile_request(world, mapping)).program.document()
+    assert declared["emission_rule_refs"] == list(world.emission_refs.values())
+    only_edges = world.compile(_compile_request(world, mapping, emissions=[]))
+    assert only_edges.program.document()["emission_rule_refs"] == cited
+
+
+def _uncited(world: ProgramsWorld, **action: Any) -> Doc:
+    return _record_emission(world, _emission_body(world, **action))
+
+
+def _abi_cases(world: ProgramsWorld) -> dict[str, tuple[Doc, str]]:
+    edge = world.base.mapping_body()["edges"][0]
+    target = copy.deepcopy(edge["target_predicate_ref"])
+    world.base.references.add_native(target, tenant=world.tenant)  # only narrowing refuses it
+    unvouched = artifact_ref("ArtifactDescriptor", "predicate.not-vouched-native")
+    world.base.artifacts.pin(world.tenant, unvouched)
+    selector = edge["emission_rule_ref"]
+    found = world.emissions.resolve(REALM, selector, tenant_id=world.tenant)
+    assert found is not None
+    support = found.document()["action"]["support_selector_refs"][0]
+    return {
+        "derived_value": (_uncited(world, value_expression=_model_node()), "native_value_required"),
+        "narrower_target": (_uncited(world, predicate_ref=target), "narrower_target_emitted"),
+        "not_native": (_uncited(world, predicate_ref=unvouched), "emitted_predicate_not_native"),
+        "role": (_uncited(world, valid_extent_rule_ref=support), "rule_wrong_kind"),
+    }
+
+
+@pytest.mark.parametrize("case", ["derived_value", "narrower_target", "not_native", "role"])
+def test_a_declared_uncited_emission_rule_failing_the_abi_is_refused(
+    full_programs: ProgramsWorld, case: str
+) -> None:
+    """Re-review finding 2 / round-1 protection (ADR-206 §2): a declared rule no edge cites is
+    judged by the mapping owner's emission ABI (native value, narrowing, native predicate, the
+    slots' rule kinds) and refused when it fails, never silently dropped; so it never emits a
+    broad edge's narrower target as present."""
+    world = full_programs
+    rule, code = _abi_cases(world)[case]
+    mapping = world.proposed_mapping()
+    refused = _refused(world, _compile_request(world, mapping, emissions=[rule]))
+    assert (refused.kind, refused.code, refused.pointer) == (
+        "invalid", code, "/dependency_manifest_ref"
+    )  # fmt: skip
+    # the same rule cited by no manifest is never judged: the program compiles without it
+    assert world.compile(_compile_request(world, mapping, emissions=[])).program
+
+
+def test_a_declared_uncited_emission_rule_is_bound_and_decides_determinism(
+    full_programs: ProgramsWorld,
+) -> None:
+    """A declared rule's expressions are bound over the exact registry and a model node in
+    them makes the program stochastic (ADR-206 §2)."""
+    world = full_programs
+    mapping = world.proposed_mapping()
+    stochastic = _uncited(world, subject_expression=_model_node())
+    program = world.compile(_compile_request(world, mapping, emissions=[stochastic]))
+    assert program.program.document()["deterministic"] is False
+    assert program.program.document()["emission_rule_refs"] == [
+        mapping.head.document()["edges"][0]["emission_rule_ref"], stochastic]  # fmt: skip
+
+
+def test_a_declared_uncited_emission_rule_is_bound_over_the_registry(
+    programs: ProgramsWorld,
+) -> None:
+    world = programs
+    unbound = _uncited(world, subject_expression=literal("x"))
+    mapping = world.proposed_mapping()
+    refused = _refused(world, _compile_request(world, mapping, emissions=[unbound]))
+    assert (refused.kind, refused.code) == ("invalid", "operator_not_bound")
 
 
 def test_an_edge_cited_emission_rule_is_bound_over_the_registry(programs: ProgramsWorld) -> None:
@@ -474,9 +549,12 @@ def test_an_inactive_ontology_version_is_not_current(
     ontology = programs.base.mapping_body()["ontology_refs"][0]
     reader = _reader(programs)
     reader.leaf(dict(ontology), "/x")
+    reader.judge_leaves()  # leaves are judged after the walk (ADR-206 §5)
     monkeypatch.setattr(programs.mappings.resolver, "active_ontology", lambda realm, ref: False)
+    reader = _reader(programs)
+    reader.leaf(dict(ontology), "/x")
     with pytest.raises(ProgramRefusal) as refused:
-        reader.leaf(dict(ontology), "/x")
+        reader.judge_leaves()
     assert (refused.value.kind, refused.value.code) == ("stale", "dependency_not_current")
 
 
@@ -560,3 +638,218 @@ def test_a_model_node_in_any_read_body_is_stochastic() -> None:
     registry = ("OperatorRegistryVersion", "o", "1", "d" * 64, "1")
     assert closure_is_stochastic(Closure((), {rule: {"body": {"expression": node}}})) is True
     assert closure_is_stochastic(Closure((), {registry: {"operators": [node]}})) is False
+
+
+# --- ADR-206: repair round 2 ------------------------------------------------------------------
+
+
+def test_a_superseded_or_rejected_proposal_whose_record_is_withheld_is_forbidden(
+    programs: ProgramsWorld,
+) -> None:
+    """Re-review finding 1 (ADR-206 §1): the proposal's owner is asked first, so a record it
+    withholds is ``forbidden`` before ``proposal_superseded`` or ``proposal_not_compilable``."""
+    world = programs
+    population = world.base.mapping_body()["scope"]["population_ref"]
+    for change in ("revise", "reject"):
+        mapping = world.proposed_mapping()
+        request = _compile_request(world, mapping)
+        compiled = world.compile(request)
+        if change == "revise":
+            world.mappings.revise(
+                REALM, mapping.record_id, world.base.mapping_body(), tenant_id=world.tenant,
+                actor="principal-author", command_id=world.command(), now=world.now(),
+            )  # fmt: skip
+        else:
+            world.base.review(mapping, "reject")
+        state = world.programs.state(REALM, compiled, world.now())
+        expected = "proposal_superseded" if change == "revise" else "proposal_not_compilable"
+        assert (state.stale, state.withheld) == (expected, None), change
+        world.base.references.drop(population, tenant=world.tenant)
+        state = world.programs.state(REALM, compiled, world.now())
+        assert state.withheld is not None and not state.unknown, change
+        refused = _refused(world, request)
+        assert (refused.kind, refused.pointer) == ("forbidden", "/proposal_ref"), change
+        world.base.references.add(population, tenant=world.tenant)
+
+
+def test_a_cited_task_policy_version_is_judged_as_recorded_not_as_its_head(
+    full_programs: ProgramsWorld,
+) -> None:
+    """Re-review finding 3: the exact cited version is judged (the history sliced to it), so an
+    omission only the head has never refuses it and one only it has always does."""
+    world = full_programs
+    model = dict(world.model_program().head.ref)
+    world.task_references.add(POPULATION, tenant=world.tenant)
+    first = world.budgets.add(budget_body(), tenant=world.tenant)
+    policy = world.configurations.create(
+        REALM, POLICY_KIND, policy_body(first, [model]), tenant_id=world.tenant,
+        actor="policy-author", command_id=world.command(), operation_id="fixture",
+        now=world.now(),
+    )  # fmt: skip
+    cited = dict(policy.head.ref)
+    second = world.budgets.add(budget_body(), tenant=world.tenant)
+    revised = world.configurations.revise(
+        REALM, POLICY_KIND, policy.record_id, policy_body(second, [model]), expected=cited,
+        tenant_id=world.tenant, actor="policy-author", command_id=world.command(),
+        operation_id="fixture", now=world.now(),
+    )  # fmt: skip
+    assert dict(revised.head.ref) != cited
+    for ref in (model, cited):
+        world.base.artifacts.pin(world.tenant, ref)
+    node = _model_node(model_program_ref=model, task_policy_ref=cited)
+    mapping = _gated(world, _rule(world, {"op": "eq", "left": node,
+                                          "right": read("permit:/fields/status")}))  # fmt: skip
+    request = _compile_request(world, mapping)
+    held = dict(world.budgets.bodies)
+
+    def without(budget: Doc) -> None:
+        world.budgets.bodies.clear()
+        world.budgets.bodies.update(held)
+        del world.budgets.bodies[(world.tenant, budget["id"], "1")]
+
+    without(second)  # only the head's budget is gone
+    assert world.compile(request).program.document()["model_program_refs"] == [model]
+    without(first)  # only the cited version's budget is gone
+    refused = _refused(world, request)
+    assert (refused.kind, refused.code) == ("stale", "dependency_not_current")
+
+
+def _model_gated(world: ProgramsWorld, model: Doc) -> Any:
+    world.base.artifacts.pin(world.tenant, model)  # the rule owner's citation seam
+    node = _model_node(model_program_ref=model)
+    rule = _rule(world, {"op": "eq", "left": node, "right": read("permit:/fields/status")})
+    return _gated(world, rule)
+
+
+def test_a_model_programs_prompt_is_read_and_its_citations_judged(
+    full_programs: ProgramsWorld,
+) -> None:
+    """Re-review finding 4 (ADR-206 §4): the prompt is read exactly through its owner and its
+    prohibitions and demonstrations are judged now (their E201 refs never enter a C202
+    manifest, D-SEM02B-7)."""
+    world = full_programs
+    prohibition = artifact_ref("ArtifactDescriptor", "no-inferred-operator")
+    world.task_references.add(prohibition, tenant=world.tenant)
+    prompt = world.configurations.create(
+        REALM, PROMPT_KIND, prompt_body(prohibition_refs=[e201(prohibition)]),
+        tenant_id=world.tenant, actor="author", command_id=world.command(),
+        operation_id="fixture", now=world.now(),
+    )  # fmt: skip
+    model = world.configurations.create(
+        REALM, PROGRAM_KIND, program_body(prompt.head.ref), tenant_id=world.tenant,
+        actor="author", command_id=world.command(), operation_id="fixture", now=world.now(),
+    )  # fmt: skip
+    mapping = _model_gated(world, dict(model.head.ref))
+    draft = world.draft(mapping)
+    entry = next(e for e in draft["entries"] if e["ref"]["kind"] == PROMPT_KIND)
+    assert entry["ref"] == dict(prompt.head.ref) and entry["requires"] == []
+    request = world.request(mapping, world.pin(draft).ref)
+    assert world.compile(request).program
+    world.task_references.drop(prohibition, tenant=world.tenant)
+    refused = _refused(world, request)
+    assert (refused.kind, refused.code) == ("stale", "dependency_not_current")
+
+
+def test_a_retrieval_packages_citations_enter_the_closure_and_are_judged(
+    full_programs: ProgramsWorld,
+) -> None:
+    """Re-review finding 4 (ADR-206 §4): a model program's knowledge package is read exactly
+    through its owner, unretired, and its C202 citations are manifest entries judged by their
+    owners (here pinned artifacts)."""
+    world = full_programs
+    knowledge = world.base.knowledge
+    package = knowledge.packages.create(
+        REALM, json.loads(json.dumps(knowledge.package_body())), tenant_id=world.tenant,
+        actor="author", command_id=knowledge.command(), now=knowledge.tick(),
+    )  # fmt: skip
+    body = package.head.document()
+    cited = [r for _, r in body_refs(body)]
+    for ref in cited:
+        world.base.artifacts.pin(world.tenant, ref)
+    model = dict(world.model_program(retrieval_package_refs=[dict(package.head.ref)]).head.ref)
+    mapping = _model_gated(world, model)
+    draft = world.draft(mapping)
+    entry = next(e for e in draft["entries"] if e["ref"]["kind"] == "DomainKnowledgePackage")
+    assert entry["ref"] == dict(package.head.ref)
+    assert sorted(map(json.dumps, entry["requires"])) == sorted(map(json.dumps, cited))
+    stated = {(e["ref"]["kind"], e["ref"]["id"]) for e in draft["entries"]}
+    assert {(r["kind"], r["id"]) for r in cited} <= stated
+    request = world.request(mapping, world.pin(draft).ref)
+    assert world.compile(request).program
+    definition = body["definition_refs"][0]
+    world.base.artifacts.unpin(world.tenant, definition)
+    refused = _refused(world, request)
+    assert (refused.kind, refused.code) == ("stale", "dependency_unpinned")
+
+
+def test_a_leaf_a_compiler_target_and_a_model_program_share_is_judged_by_the_rule_owner(
+    full_programs: ProgramsWorld,
+) -> None:
+    """Re-review nit (a) (ADR-206 §5): a leaf is judged after the walk by one owner chosen from
+    all that reached it; a compiler target's schema that a model program also cites is still a
+    pinned artifact of the rule owner, whatever the visit order."""
+    world = full_programs
+    journey = journey_program()
+    target = target_of(journey, world.budget_ref)
+    shared = replace(target, input_schema_ref=copy.deepcopy(INPUT_SCHEMA))
+    world.targets.add(compiler_ref(), shared, tenant=world.tenant)
+    model = dict(world.model_program().head.ref)
+    mapping = _model_gated(world, model)
+    with pytest.raises(ProgramRefusal) as drafted:  # the draft judges its leaves too
+        world.draft(mapping)
+    assert (drafted.value.kind, drafted.value.code) == ("stale", "dependency_unpinned")
+    world.base.artifacts.pin(world.tenant, INPUT_SCHEMA)
+    request = _compile_request(world, mapping)
+    assert world.compile(request).program.document()["input_schema_ref"] == INPUT_SCHEMA
+    world.base.artifacts.unpin(world.tenant, INPUT_SCHEMA)
+    refused = _refused(world, request)
+    assert (refused.kind, refused.code) == ("stale", "dependency_unpinned")
+
+
+class _CountingRefs(tuple):  # type: ignore[type-arg]
+    iterations = 0
+
+    def __iter__(self) -> Any:
+        type(self).iterations += 1
+        return super().__iter__()
+
+
+def test_closure_holds_is_an_index_lookup() -> None:
+    """Re-review nit (b) (ADR-206 §6): ``holds`` never scans the reached refs, and keeps the
+    exact rule (a ``VersionRef`` on its four members)."""
+    exact = artifact_ref("ArtifactDescriptor", "held")
+    version = {k: exact[k] for k in ("kind", "id", "version", "digest")}
+    refs = _CountingRefs([exact, artifact_ref("ArtifactDescriptor", "other")])
+    closure = Closure(refs, {})
+    before = _CountingRefs.iterations
+    assert closure.holds(exact) and closure.holds(version)
+    assert not closure.holds(exact | {"schema_version": "2"})
+    assert not closure.holds(artifact_ref("ArtifactDescriptor", "absent"))
+    assert _CountingRefs.iterations == before
+
+
+def test_a_retired_package_is_not_current_however_it_is_reached(
+    full_programs: ProgramsWorld,
+) -> None:
+    """ADR-206 §4: the reader judges a package itself (unretired), not only through a citing
+    model program's availability."""
+    world = full_programs
+    knowledge = world.base.knowledge
+    package = knowledge.packages.create(
+        REALM, json.loads(json.dumps(knowledge.package_body())), tenant_id=world.tenant,
+        actor="author", command_id=knowledge.command(), now=knowledge.tick(),
+    )  # fmt: skip
+    ref = dict(package.head.ref)
+    assert _reader(world).body(ref, "/p") == package.head.document()
+    knowledge.packages.retire(
+        REALM, package.package_id, package.head.ref,
+        [artifact_ref("DispositionBasis", "superseded")], tenant_id=world.tenant, actor="author",
+        now=knowledge.tick(),
+    )  # fmt: skip
+    with pytest.raises(ProgramRefusal) as refused:
+        _reader(world).body(ref, "/p")
+    assert (refused.value.kind, refused.value.code) == ("stale", "dependency_not_current")
+    other = ref | {"digest": "f" * 64}
+    with pytest.raises(ProgramRefusal) as unresolved:
+        _reader(world).body(other, "/p")
+    assert unresolved.value.code == "dependency_unresolved"

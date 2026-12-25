@@ -411,6 +411,39 @@ class MappingProposals:
             self.resolver.rules_at(realm, tenant_id, side, action[side], at)
         return [s for name in expressions for s in value_selectors(action[name])]
 
+    def program_emission(
+        self,
+        realm: str,
+        tenant_id: str,
+        ref: Mapping[str, Any],
+        edges: Sequence[Mapping[str, Any]],
+        at: str,
+    ) -> None:
+        """The emission ABI of a program-level emission rule that no edge of the proposal cites
+        (SEM02B declares every manifest rule, C202 journey ``program-1``; ADR-206 §2). With no
+        edge vouching a target, it is judged as a rule of an edge with no supported target
+        (a broad relation): it may only abstain, assert a preserved native value
+        (``native_value_required``) under a predicate the references seam vouches as native
+        (``emitted_predicate_not_native``) or emit a source-qualified native relation under one;
+        its valid-extent rule and selectors hold their slots' rule kinds and its expressions are
+        walked, exactly as ``_emission`` judges an edge's rule; and it never emits the target of
+        a broad or approximate edge of the proposal (``narrower_target_emitted``)."""
+        unvouched = {"relation": "approximate", "target_predicate_ref": None,
+                     "emission_rule_ref": ref}  # fmt: skip
+        self._emission(realm, tenant_id, unvouched, at)
+        found = None if self.emissions is None else self.emissions.rule(realm, tenant_id, ref)
+        if found is None:  # ``_emission`` resolved it just now
+            raise ProposalRefusal("invalid", "emission_rule_unresolved", at)
+        action = decode(plain(found), EMISSION_KIND)["action"]
+        emitted = action.get("predicate_ref") or action.get("relation_ref")
+        if emitted is None:  # abstain
+            return
+        for edge in edges:
+            target = edge["target_predicate_ref"]
+            broad = edge["relation"] in BROAD_RELATIONS
+            if broad and target is not None and same_meaning(emitted, target):
+                raise ProposalRefusal("invalid", "narrower_target_emitted", at)
+
     # --- acts -----------------------------------------------------------------------------
 
     def _version(

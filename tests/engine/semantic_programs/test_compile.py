@@ -54,9 +54,8 @@ def test_a_compile_records_one_immutable_program_and_its_compile_record(
     assert program["mapping_proposal_ref"] == dict(mapping.head.ref)
     assert program["mapping_edges"] == mapping.head.document()["edges"]
     assert program["dependency_manifest_ref"] == dict(manifest.ref)
-    # only the emission rules an edge cites (ADR-204 §3; was every manifest emission rule)
-    cited = [e["emission_rule_ref"] for e in mapping.head.document()["edges"]]
-    assert program["emission_rule_refs"] == [r for i, r in enumerate(cited) if r not in cited[:i]]
+    # every manifest emission rule, as the journey's program-1 declares (ADR-206 §2)
+    assert program["emission_rule_refs"] == list(programs.emission_refs.values())
     assert record["program_ref"] == program["artifact"]
     assert record["dependency_manifest_ref"] == program["dependency_manifest_ref"]
     assert (record["status"], record["checks"], record["diagnostic_refs"]) == (

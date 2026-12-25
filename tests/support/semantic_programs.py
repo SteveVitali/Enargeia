@@ -12,7 +12,8 @@ sealed under the production ``logical-artifact/1`` identity by the sole task-con
 ``FixtureBudgets`` holding that budget for both tenants (plus
 ``FixtureReferences``/``FixtureProcessor`` admitting the task-configuration fixtures' schemas and
 processor) and ``SemanticPrograms`` over a ``Compiler`` of them. ``model_program`` records a prompt
-and model program version in that owner. ``compiled`` drafts, pins and compiles a proposal in one
+and model program version in that owner. ``draft`` declares every recorded emission rule by
+default. ``compiled`` drafts, pins and compiles a proposal in one
 step; every leaf the closure reaches is pinned in the rule owner's ``FixtureArtifacts``
 (``pin_leaves``).
 """
@@ -236,6 +237,11 @@ class ProgramsWorld:
         contracts: Sequence[Mapping[str, Any]] = (),
         models: Sequence[Mapping[str, Any]] = (),
     ) -> Doc:
+        """The drafted manifest of ``mapping``; it declares every recorded emission rule unless
+        ``emissions`` names them, as the journey ``program-1`` declares both of its rules
+        (ADR-206 §2)."""
+        if emissions is None:
+            emissions = list(self.emission_refs.values())
         return self.compiler.draft_manifest(
             REALM,
             tenant or self.tenant,
@@ -243,7 +249,7 @@ class ProgramsWorld:
             compiler_ref=compiler_ref(),
             operator_registry_ref=self.registry.ref,
             now=self.now(),
-            emission_rule_refs=emissions or (),
+            emission_rule_refs=emissions,
             contract_refs=contracts,
             model_program_refs=models,
         )
