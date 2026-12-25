@@ -5,6 +5,7 @@ value or a typed refusal (ADR-196 §4)."""
 
 from __future__ import annotations
 
+import decimal
 import json
 import random
 from dataclasses import replace
@@ -13,6 +14,7 @@ from typing import Any
 
 import pytest
 
+from engine.codec import encode
 from engine.interpreter import (
     Conflict,
     Failure,
@@ -193,6 +195,39 @@ def test_a_pipeline_output_past_the_number_bound_is_not_representable(
     assert (value["state"], value["reason"]) == ("invalid", "coordinate_not_representable")
     kept = interpreter_world.value(_geometry(interpreter_world), _point("1." + "1" * 63, "2"))
     assert kept["state"] == "present"
+
+
+def _with_pipeline(world: InterpreterWorld, transform: Any) -> InterpreterWorld:
+    key = tuple(str(SCALING_PIPELINE[m]) for m in ("kind", "id", "version", "digest"))
+    pipelines = dict(world.pinned.pipelines)
+    pipelines[key] = Pipeline(SCALING_PIPELINE, "EPSG:4326", "Fixture:Scaled", transform)
+    return replace(world, pinned=pinned_inputs(pipelines=pipelines))
+
+
+def test_a_pipeline_computes_under_its_own_exact_context(
+    interpreter_world: InterpreterWorld,
+) -> None:
+    # re-review round 2 NIT-4: x = 1, so the ambient 28 digits would round 1 + 1e-70 back to a
+    # representable 1; the pipeline's own context keeps it exact, and past the number bound
+    world = _with_pipeline(interpreter_world, lambda p: (p[0] + Decimal("1e-70"), p[1]))
+    node = _geometry(
+        world, target_crs="Fixture:Scaled", pipeline_ref=dict(SCALING_PIPELINE), axis_order="xy"
+    )
+    value = world.value(node, _point("1"))
+    assert (value["state"], value["reason"]) == ("invalid", "coordinate_not_representable")
+    # nor does a host's narrow ambient precision change a coordinate the pipeline computes
+    nudged = _with_pipeline(interpreter_world, lambda p: (p[0] + Decimal("0.000001"), p[1]))
+    node = _geometry(
+        nudged, target_crs="Fixture:Scaled", pipeline_ref=dict(SCALING_PIPELINE), axis_order="xy"
+    )
+    exact = nudged.value(node, _point("1"))
+    assert exact["state"] == "present"
+    with decimal.localcontext() as ambient:
+        ambient.prec = 5  # 1 + 0.000001 is 1.0000 here
+        narrow = nudged.value(node, _point("1"))
+    assert encode(narrow["value"]["geometry"]["coordinates"]) == encode(
+        exact["value"]["geometry"]["coordinates"]
+    )
 
 
 # --- every operator over an adversarial corpus --------------------------------------------

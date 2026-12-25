@@ -12,9 +12,11 @@ abstained (``abstain``): the declared ``multiple_matches`` policy, never a first
 a refusal of the whole join. ``rights_for_left``/``lefts_for_right`` are those frame-wide counts.
 Matching keys alone do not satisfy the relation: each supported pair still passes the per-pair
 guard of the contract owner (time, authority and endpoint checks) before any emission, with the
-frame counts computed here. A side that repeats a record (the same subject and key) is refused
-(``join_record_repeated``): a duplicate witness is a faulty frame, not a multiple match, so it
-never counts twice (a reading routed to D-RES01A-2, ADR-198 §6).
+frame counts computed here. A pair matched under several keys is one pair: supported once when
+any key group that holds it supports it (and then never also a candidate), else retained once as a
+candidate (ADR-202 §2, a reading routed to D-RES01A-2). A side that repeats a record (the same
+subject and key) is refused (``join_record_repeated``): a duplicate witness is a faulty frame,
+not a multiple match, so it never counts twice (a reading routed to D-RES01A-2, ADR-198 §6).
 Witnesses deduplicate only by their declared witness keys, compared by their canonical encoding
 (member order never matters).
 """
@@ -105,8 +107,10 @@ def join_frame(
             partners[0].setdefault(a, set()).update(rights)
         for b in rights:
             partners[1].setdefault(b, set()).update(lefts)
-    supported: list[JoinedPair] = []
-    candidates: list[JoinedPair] = []
+    # each pair once, however many key groups it matches in (re-review round 2 MINOR-B); a pair's
+    # counts are frame-wide, so every group that holds it holds the same pair
+    supported: dict[tuple[str, str], JoinedPair] = {}
+    candidates: dict[tuple[str, str], JoinedPair] = {}
     abstained = 0
     for lefts, rights in matched:
         pairs = [
@@ -119,15 +123,17 @@ def join_frame(
             for p in pairs
         )
         if not violated:
-            supported.extend(pairs)
+            supported.update(((p.left, p.right), p) for p in pairs)
         elif multiple_matches == "retain_candidates":
-            candidates.extend(pairs)
+            candidates.update(((p.left, p.right), p) for p in pairs)
         else:
             abstained += 1
+    # a pair some key group supports is supported, never also a candidate (ADR-202 §2)
+    retained = [p for pair, p in candidates.items() if pair not in supported]
     by_pair = lambda p: (_order(p.left), _order(p.right))  # noqa: E731
     return JoinOutcome(
-        tuple(sorted(supported, key=by_pair)),
-        tuple(sorted(candidates, key=by_pair)),
+        tuple(sorted(supported.values(), key=by_pair)),
+        tuple(sorted(retained, key=by_pair)),
         tuple(sorted(excluded, key=lambda e: _order(e[0]))),
         abstained,
     )

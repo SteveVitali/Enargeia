@@ -200,3 +200,21 @@ def test_an_interpreter_s_run_state_is_not_assignable(interpreter_world: Interpr
     with pytest.raises(TypeError):
         del interpreter._meter
     assert interpreter.evaluate(interpreter.bind(literal("x")), frame({})).result.state == "present"
+
+
+def test_a_run_s_spent_steps_cannot_be_reset(interpreter_world: InterpreterWorld) -> None:
+    # re-review round 2 NIT-6: the meter itself refuses assignment, so no caller resets the budget
+    interpreter = interpreter_world.interpreter()
+    interpreter.bind(literal("x"))
+    spent = interpreter.steps
+    assert spent > 0
+    meter = interpreter._meter
+    for name in ("spent", "_spent", "x"):
+        with pytest.raises((TypeError, AttributeError)):
+            setattr(meter, name, 0)
+    with pytest.raises((TypeError, AttributeError)):
+        del meter._spent
+    for copier in (copy.copy, copy.deepcopy, pickle.dumps):
+        with pytest.raises(TypeError):
+            copier(meter)
+    assert interpreter.steps == spent
