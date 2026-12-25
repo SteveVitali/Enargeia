@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
+import pytest
+
 from engine.semantic_proposals import MAPPING_RUBRIC, SCHEMA_URI
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.commands import CommandRegistry, command_fingerprint, read_body
@@ -182,6 +184,32 @@ def test_join_diagnostics_guard_then_answer_a_typed_503(
     )
     response, _, _, _ = world.command("sem_c04_7", _control(ref, [snapshot]), ref["id"])
     assert (response.status_code, _body(response)["code"]) == (503, "dependency_unavailable")
+
+
+def test_join_diagnostics_is_a_typed_503_even_if_the_library_answers(
+    proposal_routes: ProposalRouteWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The owner never claims a diagnostic result: with no executor it answers 503 after the
+    # library's guards, whatever the library returns.
+    world = proposal_routes
+    join = world.world.create_join(tenant=world.tenant)
+    ref = _created(world, world.world.mapping_body(join))
+    snapshot = {"schema_uri": C202, "kind": "ArtifactDescriptor", "id": "admitted-snapshot",
+                "version": "1", "digest": "5" * 64}  # fmt: skip
+    world.world.references.add(dict(snapshot), tenant=world.tenant)
+    monkeypatch.setattr(type(world.world.mappings), "join_diagnostics",
+                        lambda self, *a, **k: None)  # fmt: skip
+    response, _, _, _ = world.command("sem_c04_7", _control(ref, [snapshot]), ref["id"])
+    assert (response.status_code, _body(response)["code"]) == (503, "dependency_unavailable")
+
+
+def test_the_commands_are_installed_only_with_the_owner(
+    proposal_routes: ProposalRouteWorld,
+) -> None:
+    world = proposal_routes
+    assert all(world.mount.installed(op) for op in COMMANDS)
+    world.mount.semantic_proposals = None
+    assert not any(world.mount.installed(op) for op in COMMANDS)
 
 
 def test_another_tenant_never_sees_or_changes_a_mapping(

@@ -160,3 +160,17 @@ def test_a_rule_slot_takes_only_its_rule_kind(proposals: ProposalsWorld) -> None
         edge(proposals, native_preservation_rule_ref=wrong)
     ))  # fmt: skip
     assert found.code == "rule_wrong_kind"
+
+
+def test_a_source_expression_is_judged_by_the_rule_owner(proposals: ProposalsWorld) -> None:
+    ref = proposals.table["unknown-validity"]
+    handle = {"op": "normalize_text", "input": {"op": "read", "selector": "permit:$source_record"},
+              "transform_rule_ref": ref}  # fmt: skip
+    fed = refused(lambda: proposals.create_mapping(edge(proposals, source_expression=handle)))
+    assert fed.pointer == "/edges/0/source_expression/input/selector"
+    wrong = {"op": "normalize_text", "input": {"op": "read", "selector": "permit:/fields/status"},
+             "transform_rule_ref": ref}  # fmt: skip
+    found = refused(lambda: proposals.create_mapping(edge(proposals, source_expression=wrong)))
+    assert (found.code, found.pointer) == (
+        "transform_operator_mismatch", "/edges/0/source_expression/transform_rule_ref"
+    )  # fmt: skip

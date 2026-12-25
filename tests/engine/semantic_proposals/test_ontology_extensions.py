@@ -7,12 +7,14 @@ from __future__ import annotations
 from typing import Any
 
 from engine.semantic_proposals import e201_ref
+from engine.semantic_proposals.extensions import ExtensionTarget
 from tests.support.ontology import module_document, type_row
 from tests.support.semantic_knowledge import AUTHOR, REALM, TENANT
 from tests.support.semantic_proposals import (
     ProposalsWorld,
     evidence_ref,
     extension_body,
+    extension_request,
     signature,
 )
 
@@ -188,6 +190,22 @@ def test_readouts_are_the_drafts_own_evidence(proposals: ProposalsWorld) -> None
     state = proposals.create_extension()
     found = refused(lambda: proposals.decide(state, readouts=[evidence_ref("licence-codebook")]))
     assert found.kind in ("invalid", "absent")
+
+
+def test_the_target_itself_refuses_readouts_outside_the_drafts_evidence(
+    proposals: ProposalsWorld,
+) -> None:
+    # The book's evidence check refuses such a readout first; the target's own check holds too,
+    # so a decision through another path never cites evidence the draft does not carry.
+    state = proposals.create_extension()
+    target = ExtensionTarget(proposals.extensions)
+    own = state.head.document()["evidence_refs"]
+    subject = target.subject(REALM, TENANT, extension_request(state, "approve", own).candidate)
+    assert subject is not None
+    for readouts in ([evidence_ref("licence-codebook")], []):
+        request = extension_request(state, "reviewed", readouts)
+        assert target.check(subject, "reviewed", request) == ["readout_not_extension_evidence"]
+    assert target.check(subject, "reviewed", extension_request(state, "reviewed", own)) == []
 
 
 def test_another_tenant_never_sees_a_draft(proposals: ProposalsWorld) -> None:
