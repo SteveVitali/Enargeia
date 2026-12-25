@@ -1,4 +1,4 @@
-"""The kernel write guard of a subtype's phases (ADR-193 §4, ADR-194 §1, ADR-197).
+"""The kernel write guard of a subtype's phases (ADR-193 §4, ADR-194 §1, ADR-197, ADR-199).
 
 What it is (ADR-197 §1): a fail-closed, in-process detector of kernel-row and kernel-definition
 changes made by cooperating subtype owners' code (mistakes, and misuse without deliberate
@@ -25,8 +25,9 @@ the acceptance.
 Around the phases the guard reads one snapshot of every table in ``KERNEL_TABLES``:
 PostgreSQL's per-transaction tuple counters (inserts, updates, deletes) and whether this backend
 holds a relation lock on it in any mode but ``ROW_LOCK_MODES`` (the modes plain reads, row locks
-and DML take, and the only ones the kernel takes). The baseline is read once, at the kernel's
-first statement after dispatch (``start``), before any validator code runs on the connection;
+and DML take, with a SERIALIZABLE read's predicate lock, and the only ones the kernel takes). The
+baseline is read once, at the kernel's first statement after dispatch (``start``), before any
+validator code runs on the connection;
 the only later reading of the counters that replaces it is taken right after the kernel's own
 writes (``kernel_wrote``), and only after the snapshot was checked again right before them
 (``require_unwritten``). Entering a phase never reads it. With the counters the baseline also
@@ -116,8 +117,11 @@ KERNEL_TABLES: Final[Mapping[str, str]] = MappingProxyType(
 ARTIFACTS: Final = "engine_p2.artifact_version"
 ACCEPTANCES: Final = "engine_p2.accepted_artifact"
 # The relation lock modes a plain read, a row lock (``FOR ... SHARE/UPDATE``, a foreign-key
-# check) and DML take: every other mode on a kernel table is DDL, TRUNCATE or LOCK TABLE.
-ROW_LOCK_MODES: Final = ("AccessShareLock", "RowShareLock", "RowExclusiveLock")
+# check) and DML take, and the predicate lock of a read at SERIALIZABLE (``SIReadLock``: it
+# blocks nothing; every serializable transaction's reads take it, the kernel's own
+# ``commit_change`` included; ADR-199 §1): every other mode on a kernel table is DDL, TRUNCATE
+# or LOCK TABLE.
+ROW_LOCK_MODES: Final = ("AccessShareLock", "RowShareLock", "RowExclusiveLock", "SIReadLock")
 _SNAPSHOT: Final = (
     "SELECT current_setting('track_counts'), t.name,"
     " pg_stat_get_xact_tuples_inserted(r.oid), pg_stat_get_xact_tuples_updated(r.oid),"

@@ -298,3 +298,31 @@ Fail-before, mutants and suites: PENDING (host hold). Commands:
 | `check_review.py live` | PASS (0 problems) |
 | `run_mutants.py --check` | 19 of 19 anchors found once |
 | pytest (any), `make test`, fail-before, mutants | NOT RUN (host hold) |
+
+## Round-3 CI corrections (ADR-199)
+
+Branch: data02c-fix3b (worktree /Users/stevenvitali/Enargeia-wt/data02c), base 7e1d0053 (the PR #81 head).
+Harness: claude-code/claude-opus-5-5/subagent (one fresh worker). Input: CI 51795085818 on 7e1d0053 (119 failed,
+6 errors, 9546 passed); every failure and setup error in its log was read. HOST HOLD: no pytest and no database.
+
+| failure group (CI) | root cause | fix | test |
+|---|---|---|---|
+| `phase_integrity_unavailable: … locked beyond its rows` at `start` (native fixtures seeded SERIALIZABLE) and at `kernel_wrote` (native registration, routes, hand-off, commit routes) | a SERIALIZABLE read's relation-level `SIReadLock` (this backend's pid) was counted as a non-row mode | `SIReadLock` added to `phase_guard.ROW_LOCK_MODES` (ADR-199 §1) | `test_a_serializable_transactions_read_locks_are_not_a_kernel_change` (new) |
+| `subtype_kernel_write` at the validate check (`acceptance.py:731`) on every `commit_change` path: races, `committed_world` phase-integrity, subtype writes | the kernel's own reads between baseline and validate took `SIReadLock`s; no kernel-path insert was involved | as above | the CI cases |
+| `set() == {False, True}`; `phase_integrity_unavailable` instead of `commit_refused` and the native refusals; `CommitRefusal` instead of `DivisionByZero`; route 503/400/404 cascades | refused at an earlier check by the same cause | as above | the CI cases |
+| `UndefinedTable engine_p2.commit_point` (index-validate/apply/then, index-before) | probe written wrong: the table is `g2_contract.commit_point` | test corrected (ADR-199 §2) | — |
+| `artifact_version` +1 (P6 × 3, P9) | probe written wrong: counts read before `single_owner_proposal` staged its allocation | proposal built before the counts (ADR-199 §3) | — |
+
+Removal mutant (pending, host hold): S1 removes `"SIReadLock"` from `ROW_LOCK_MODES`; run
+`.venv/bin/python /private/tmp/claude-501/s/634250339942/scratchpad/fix3b-tools/run_mutants.py` (a `git archive HEAD`
+copy with engine.__file__ checked; expected killed by the new test and the race tests).
+
+### Round-3 CI corrections commands and results
+
+| command | result |
+|---|---|
+| `uv run ruff check engine tests`, `uv run ruff format --check engine tests` | 0 |
+| `uv run mypy --platform linux` | 0 |
+| build-memory validator (tree; `--range 9869cfd0..HEAD`) | see the worker close |
+| pytest (any), mutant S1 | NOT RUN (host hold); CI is the run |
+
