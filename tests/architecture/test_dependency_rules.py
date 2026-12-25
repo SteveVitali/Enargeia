@@ -125,6 +125,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.task_configuration": "task_configuration",
         # typed semantic rules, transforms and pinned operator registries (ADR-185)
         "engine.semantic_rules": "semantic_rules",
+        # mapping, joinability and ontology-extension proposals and their review (ADR-188)
+        "engine.semantic_proposals": "semantic_proposals",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
@@ -135,7 +137,7 @@ PRODUCTION_LAYERS = frozenset(
      "provenance", "source_catalog", "review_decisions", "admission", "discovery", "egress",
      "parser_sandbox", "native_contracts", "acquisition", "extraction", "canonical_commits",
      "native_handles", "native_acceptance", "semantic_intake", "semantic_knowledge",
-     "task_configuration", "semantic_rules"}
+     "task_configuration", "semantic_rules", "semantic_proposals"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -174,6 +176,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "semantic_knowledge",
                 "task_configuration",
                 "semantic_rules",
+                "semantic_proposals",
             }
         ),
         "execution": frozenset({"control", "codec"}),
@@ -237,6 +240,16 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
             {"semantic_knowledge", "admission", "use_policy", "execution", "schemas", "codec"}
         ),
         "semantic_rules": frozenset({"schemas", "codec"}),
+        "semantic_proposals": frozenset(
+            {
+                "semantic_knowledge",
+                "semantic_rules",
+                "review_decisions",
+                "ontology",
+                "schemas",
+                "codec",
+            }
+        ),
         "test_support": PRODUCTION_LAYERS - {"root"},
     }
 )

@@ -275,6 +275,26 @@ SEMANTIC_KNOWLEDGE_ROUTES = (
     ("/v1/engine/semantic/packages/{id}/retrieve", "POST", "sem_c03_8"),
 )
 
+# The SEM-C04 mapping, joinability and SEM-C12 ontology-extension routes (ADR-188).
+SEMANTIC_PROPOSALS_ROUTES = (
+    ("/v1/engine/semantic/proposals", "GET", "sem_c04_1"),
+    ("/v1/engine/semantic/proposals", "POST", "sem_c04_4"),
+    ("/v1/engine/semantic/proposals/{id}", "GET", "sem_c04_2"),
+    ("/v1/engine/semantic/proposals/{id}/history", "GET", "sem_c04_3"),
+    ("/v1/engine/semantic/proposals/{id}/revisions", "POST", "sem_c04_5"),
+    ("/v1/engine/semantic/proposals/{id}/revise", "POST", "sem_c04_6"),
+    ("/v1/engine/semantic/proposals/{id}/join-diagnostics", "POST", "sem_c04_7"),
+    ("/v1/engine/semantic/join-proposals", "POST", "e201_semantic_join_proposals_post"),
+    ("/v1/engine/semantic/join-proposals/{id}", "GET", "e201_semantic_join_proposals_get"),
+    ("/v1/engine/semantic/joins/{id}", "GET", "e201_semantic_joins_get"),
+    ("/v1/engine/semantic/ontology-extension-proposals", "GET", "sem_c12_1"),
+    ("/v1/engine/semantic/ontology-extension-proposals", "POST", "sem_c12_4"),
+    ("/v1/engine/semantic/ontology-extension-proposals/{id}", "GET", "sem_c12_2"),
+    ("/v1/engine/semantic/ontology-extension-proposals/{id}/history", "GET", "sem_c12_3"),
+    ("/v1/engine/semantic/ontology-extension-proposals/{id}/revisions", "POST", "sem_c12_5"),
+    ("/v1/engine/semantic/ontology-extension-proposals/{id}/decide", "POST", "sem_c12_6"),
+)
+
 # The SEM-C06 task policy, model program, prompt and model routes (ADR-182).
 TASK_CONFIGURATION_ROUTES = (
     ("/v1/engine/semantic/task-policies", "GET", "sem_c06_7"),
@@ -384,6 +404,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *SEMANTIC_KNOWLEDGE_ROUTES,
         *TASK_CONFIGURATION_ROUTES,
         *SEMANTIC_RULES_ROUTES,
+        *SEMANTIC_PROPOSALS_ROUTES,
     ):
         kind = RequestClass.UNSAFE_JSON if method == "POST" else RequestClass.SAFE_JSON
         add(path, method, kind, (operation,))
