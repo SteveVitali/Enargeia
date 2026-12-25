@@ -28,7 +28,16 @@ class TzifZoneRules:
     _zone: ZoneInfo = field(repr=False)
 
     def offsets(self, local: datetime) -> tuple[timedelta, ...]:
-        """Every offset the naive wall time has: those that round-trip to the same wall time."""
+        """Every offset the naive wall time has. When both fold readings agree the wall time is
+        neither in a gap nor in a fold: that one offset, read on the wall clock alone (so a
+        representable local time at year 1 or 9999 has its offset in any zone, ADR-198). When
+        they differ, those that round-trip to the same wall time (none in a gap, two in a fold);
+        a transition at the very edge of the calendar raises ``OverflowError`` (the caller's
+        typed ``date_out_of_range``)."""
+        readings = {local.replace(tzinfo=self._zone, fold=f).utcoffset() for f in (0, 1)}
+        if len(readings) == 1:
+            (only,) = readings
+            return () if only is None else (only,)
         found: set[timedelta] = set()
         for fold in (0, 1):
             offset = local.replace(tzinfo=self._zone, fold=fold).utcoffset()

@@ -143,9 +143,11 @@ def _json_view(value: Any) -> Any:
     return value
 
 
-def _digits(number: Decimal) -> int:
+def number_digits(number: Decimal) -> int:
     """The decimal digits of ``number``'s exact plain expansion, counted from its exponent and
-    coefficient (never by expanding it)."""
+    coefficient (never by expanding it): the one digit count of ``MAX_NUMBER_DIGITS`` (a value
+    below one counts its fraction digits only: ``0.5`` has one; the value runtime uses this count
+    too, ADR-198)."""
     _, digits, exponent = number.as_tuple()
     assert type(exponent) is int  # a finite decimal
     if exponent >= 0:
@@ -166,11 +168,11 @@ def _number_problem(value: Any) -> str | None:
         own = Decimal(value)
         if Decimal(repr(value)) != own:
             return "number_not_servable"
-        return "number_too_long" if _digits(own) > MAX_NUMBER_DIGITS else None
+        return "number_too_long" if number_digits(own) > MAX_NUMBER_DIGITS else None
     number = exact_number(value)
     if number is None:
         return "number_not_representable"
-    if _digits(number) > MAX_NUMBER_DIGITS:  # before any conversion expands it
+    if number_digits(number) > MAX_NUMBER_DIGITS:  # before any conversion expands it
         return "number_too_long"
     converted = float(number)
     if not math.isfinite(converted) or Decimal(converted) != number:

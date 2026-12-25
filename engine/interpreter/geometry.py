@@ -24,9 +24,9 @@ from decimal import Decimal
 from typing import Any, Final
 
 from engine.codec import CodecError, parse
-from engine.semantic_rules import MAX_NUMBER_DIGITS, exact_number, freeze, plain
+from engine.semantic_rules import MAX_NUMBER_DIGITS, exact_number, freeze, number_digits, plain
 
-from .decimals import plain_decimal, plain_digits
+from .decimals import plain_decimal
 from .records import CrsDefinition, PinnedInputs, Pipeline, RuntimeRefusal
 
 _TYPES: Final = ("Point", "LineString", "Polygon", "MultiPolygon")
@@ -218,4 +218,4 @@ def normalize_geometry(geometry: Mapping[str, Any], bound: BoundGeometry) -> Geo
 
 
 def _representable(x: Decimal, y: Decimal) -> bool:
-    return all(c.is_finite() and plain_digits(c) <= MAX_NUMBER_DIGITS for c in (x, y))
+    return all(c.is_finite() and number_digits(c) <= MAX_NUMBER_DIGITS for c in (x, y))

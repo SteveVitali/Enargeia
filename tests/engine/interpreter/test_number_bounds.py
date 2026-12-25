@@ -12,8 +12,9 @@ from typing import Any
 import pytest
 
 from engine.interpreter import RuntimeRefusal, convert_unit, parse_decimal
+from engine.interpreter.evaluation import literal_value
 from engine.interpreter.units import check_conversion, round_fraction
-from engine.semantic_rules import MAX_NUMBER_DIGITS
+from engine.semantic_rules import MAX_NUMBER_DIGITS, number_digits
 from tests.support.interpreter import InterpreterWorld, cell, literal, number, read
 from tests.support.semantic_rules import config
 
@@ -73,6 +74,35 @@ def test_inexact_literals_are_refused_at_bind_in_every_branch(
     assert (refused.value.code, refused.value.pointer) == ("inexact_literal", "/else/value")
     exact = node | {"else": literal(0.5)}
     assert interpreter_world.value(exact, {"/a": cell("present", "v")})["state"] == "present"
+
+
+def test_digits_are_counted_as_the_rule_owner_counts_them(
+    interpreter_world: InterpreterWorld,
+) -> None:
+    # re-review NIT-1: a value below one counts its fraction digits only (``0.5`` has one), so a
+    # literal the rule owner bounds as 64 digits binds; one digit more does not
+    assert number_digits(Decimal("0.5")) == 1
+    widest = "0." + "1" * MAX_NUMBER_DIGITS
+    value = interpreter_world.value(literal(number(widest)))
+    assert value["value"]["literal"]["value"] == widest
+    with pytest.raises(RuntimeRefusal) as refused:
+        interpreter_world.interpreter().bind(literal(number(widest + "1")))
+    assert refused.value.code == "literal_number_unbounded"
+
+
+def test_a_host_decimal_is_no_literal_token() -> None:
+    # re-review NIT-2: a ``Decimal`` is not a JSON token at all (never ``inexact_literal``)
+    with pytest.raises(RuntimeRefusal) as refused:
+        literal_value(Decimal("1"), "/x")
+    assert (refused.value.code, refused.value.pointer) == ("literal_type_unsupported", "/x/value")
+
+
+def test_a_zero_mantissa_is_zero_under_any_exponent() -> None:
+    # re-review NIT-3: ``0e99999`` is zero, never an overflow; a nonzero mantissa still overflows
+    grammar = DOT | {"allow_exponent": True}
+    for text in ("0e30", "0e99999", "0.000e+99999", "-0e" + "9" * 5000):
+        assert parse_decimal(text, grammar).value == "0"
+    assert parse_decimal("1e30", grammar).reason == "decimal_overflow"
 
 
 # --- rounding: ties and negatives under every mode, in both rounding owners ----------------

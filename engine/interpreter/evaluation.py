@@ -17,14 +17,22 @@ asks for cancellation before each; nesting across citations deeper than ``MAX_CO
 or ``MAX_CITATION_DEPTH`` citations is refused ``exhausted`` (never an interpreter stack overflow).
 A bind failure is a ``RuntimeRefusal``: no value at all.
 
+A caller's structure is checked before anything copies it: a cycle, or nesting deeper than the one
+validator's ``MAX_NESTING_DEPTH`` containers, is ``invalid expression_not_json`` (never a
+``RecursionError``).
+
 **Sealed bindings.** A ``BoundExpression`` is made only by ``bind``/``bind_condition`` and sealed by
-identity to the interpreter that made it (so to its exact registry version): it cannot be
-constructed, copied, pickled or changed, and ``evaluate``/``holds`` refuse any other one
-``invalid`` (``expression_not_bound_here``). Each evaluation first judges again everything the
-binding rests on (the registry version, every bound transform and condition rule, the expression's
-citations): what no longer holds is ``stale``, unknown authority ``unavailable``, exactly as at
-bind. ``bind`` judges the registry again too, so an interpreter whose registry went stale binds
-nothing more.
+identity to the interpreter that made it (so to its exact registry version): through the public
+API it cannot be constructed, copied, pickled or changed (Python's slot descriptors and private
+names are not a security boundary), and ``evaluate``/``holds`` refuse any other one ``invalid``
+(``expression_not_bound_here``). A binding keeps every judgment it rested on in the order bind
+made it (the registry version, the expression's citations, then each transform and condition rule
+read in walk order); each evaluation first replays that list in that order through one shared
+currentness walk (``RuleSource.rejudge``), so it gives the refusal a fresh bind would give: what no
+longer holds is ``stale``, unknown authority ``unavailable``. The replay is charged to the run's
+budget: one step per record and citation it judged (the run's own registry version, judged at
+every call, is the call's fixed cost and is not charged). ``bind`` judges the registry again too,
+so an interpreter whose registry went stale binds nothing more.
 
 **Evaluate.** Each node is evaluated once, children first; its expression identity is its canonical
 JSON pointer. A ``read`` yields the admitted native cell (present, or its preserved nonpresent
@@ -37,8 +45,8 @@ lineage. Conditions are three-valued (``logic``). Model invocations are the C202
 a pure operator: here they abstain.
 
 **Budget.** One ``Interpreter`` is one run: its ``StepBudget`` bounds every bind, evaluate and
-holds call it makes together (``max_nodes`` steps in all), and cancellation stops it with nothing
-produced.
+holds call it makes together (``max_nodes`` steps in all: bound and evaluated nodes and re-judged
+records and citations), and cancellation stops it with nothing produced.
 """
 
 from __future__ import annotations
@@ -57,6 +65,7 @@ from engine.semantic_rules import (
     RuleRefusal,
     exact_number,
     freeze,
+    number_digits,
     parse_selector,
     plain,
     same,
@@ -65,12 +74,12 @@ from engine.semantic_rules import (
 
 from .codebooks import lookup_code
 from .dates import bind_zone, parse_date
-from .decimals import Parsed, check_grammar, parse_decimal, plain_decimal, plain_digits
-from .frame import ExecutionFrame, shape_view
+from .decimals import Parsed, check_grammar, parse_decimal, plain_decimal
+from .frame import ExecutionFrame, require_tree, shape_view
 from .geometry import bind_geometry, native_geometry, normalize_geometry
 from .keys import key_payload
 from .logic import compare, kleene_and, kleene_not, kleene_or
-from .records import PinnedInputs, RuleSource, RuntimeRefusal, StepBudget
+from .records import Authority, PinnedInputs, RuleSource, RuntimeRefusal, StepBudget
 from .text import bind_text, normalize_text, valid_unicode
 from .units import check_conversion, convert_unit
 from .values import (
@@ -174,22 +183,27 @@ class _BoundRule:
     hops: int
 
 
-@dataclass(frozen=True, slots=True)
-class _Authority:
-    """Everything one binding rests on, judged again before each evaluation."""
+@dataclass(slots=True)
+class _BindState:
+    """One ``bind`` call: each distinct condition rule bound once, and every judgment the binding
+    rests on in the order it was made (each distinct record once, at its first read)."""
 
-    transforms: tuple[tuple[Doc, str, str], ...]
-    conditions: tuple[tuple[Doc, str], ...]
-    citations: tuple[Any, ...]
+    rules: dict[bytes, _BoundRule] = field(default_factory=dict)
+    acts: list[Authority] = field(default_factory=list)
+    judged: set[tuple[str, bytes]] = field(default_factory=set)
+
+    def judged_now(self, act: Authority) -> None:
+        key = (act.act, b"" if act.ref is None else _ref_key(act.ref))
+        if act.act == "citations" or key not in self.judged:
+            self.judged.add(key)
+            self.acts.append(act)
 
 
 @dataclass(slots=True)
-class _BindState:
-    """One ``bind`` call: each distinct condition rule bound once, and what the binding rests on."""
+class _Meter:
+    """The steps one run has spent."""
 
-    rules: dict[bytes, _BoundRule] = field(default_factory=dict)
-    transforms: dict[bytes, tuple[Doc, str, str]] = field(default_factory=dict)
-    conditions: dict[bytes, tuple[Doc, str]] = field(default_factory=dict)
+    spent: int = 0
 
 
 def _sealed_only(*_: Any, **__: Any) -> NoReturn:
@@ -205,7 +219,7 @@ class BoundExpression:
     _root: _BoundRule
     _base: str
     _kind: str
-    _authority: _Authority
+    _authority: tuple[Authority, ...]
 
     def __init__(self, *_: Any, **__: Any) -> None:
         _sealed_only()
@@ -215,7 +229,7 @@ class BoundExpression:
 
     @classmethod
     def _seal(
-        cls, root: _BoundRule, base: str, kind: str, authority: _Authority
+        cls, root: _BoundRule, base: str, kind: str, authority: tuple[Authority, ...]
     ) -> BoundExpression:
         bound: BoundExpression = object.__new__(cls)
         for name, value in (
@@ -283,6 +297,7 @@ def _refused(error: RuleRefusal) -> RuntimeRefusal:
 
 
 def validate_c202(expression: Any, definition: str, pointer: str) -> None:
+    require_tree(expression, "expression_not_json", pointer)
     try:
         checked = schema_validator().validate(
             shape_view(plain(expression)),
@@ -302,7 +317,14 @@ class Interpreter:
     """One run: an exact operator registry version, the recorded rules and transforms it reads,
     the pinned tables and the step budget every call shares (module docstring)."""
 
-    __slots__ = ("_budget", "_issued", "_operators", "_pinned", "_registry_ref", "_rules", "_spent")
+    __slots__ = ("_budget", "_issued", "_meter", "_operators", "_pinned", "_registry_ref", "_rules")
+    _budget: StepBudget
+    _issued: weakref.WeakValueDictionary[int, BoundExpression]
+    _meter: _Meter
+    _operators: Mapping[str, Doc]
+    _pinned: PinnedInputs
+    _registry_ref: Doc
+    _rules: RuleSource
 
     def __init__(
         self,
@@ -311,19 +333,27 @@ class Interpreter:
         pinned: PinnedInputs,
         budget: StepBudget,
     ) -> None:
+        require_tree(registry_ref, "reference_not_json", "/operator_registry_ref")
         registry = rules.registry(registry_ref, "/operator_registry_ref")
-        self._registry_ref: Doc = freeze(plain(registry_ref))
-        self._operators: Mapping[str, Doc] = {str(e["op"]): e for e in registry["operators"]}
-        self._rules = rules
-        self._pinned = pinned
-        self._budget = budget
-        self._spent = 0
-        self._issued: weakref.WeakValueDictionary[int, BoundExpression] = (
-            weakref.WeakValueDictionary()
-        )
+        for name, value in (
+            ("_registry_ref", freeze(plain(registry_ref))),
+            ("_operators", {str(e["op"]): e for e in registry["operators"]}),
+            ("_rules", rules),
+            ("_pinned", pinned),
+            ("_budget", budget),
+            ("_meter", _Meter()),
+            ("_issued", weakref.WeakValueDictionary()),
+        ):
+            object.__setattr__(self, name, value)
 
     def __init_subclass__(cls, **_: Any) -> None:
         raise TypeError("the interpreter is not extensible")
+
+    def __setattr__(self, name: str, value: Any) -> NoReturn:
+        raise TypeError("an interpreter's run state is not assignable")
+
+    def __delattr__(self, name: str) -> NoReturn:
+        raise TypeError("an interpreter's run state is not assignable")
 
     def __copy__(self) -> NoReturn:
         raise TypeError("an interpreter is one run")
@@ -340,70 +370,73 @@ class Interpreter:
 
     @property
     def steps(self) -> int:
-        """The steps this run has spent (every bind, evaluate and holds call)."""
-        return self._spent
+        """The steps this run has spent (every bind, evaluate and holds call, and every record
+        and citation an evaluation re-judged)."""
+        return self._meter.spent
 
     # --- the run's budget and authority -------------------------------------------------------
 
-    def _charge(self, pointer: str) -> None:
+    def _charge(self, pointer: str, steps: int = 1) -> None:
         if self._budget.cancelled():
             raise RuntimeRefusal("cancelled", "evaluation_cancelled", pointer)
-        self._spent += 1
-        if self._spent > self._budget.max_nodes:
+        self._meter.spent += steps
+        if self._meter.spent > self._budget.max_nodes:
             raise RuntimeRefusal("exhausted", "step_budget_exhausted", pointer)
+
+    def _charge_judged(self, act: Authority, judged: int) -> None:
+        """One step per record or citation a replay judged (the registry act is the call's fixed
+        cost: module docstring)."""
+        if act.act != "registry" and judged > 0:
+            self._charge(act.pointer, judged)
 
     def _registry_current(self) -> None:
         self._rules.registry(self._registry_ref, "/operator_registry_ref")
 
-    def _seal(
-        self, root: _BoundRule, base: str, kind: str, state: _BindState, citations: Any
-    ) -> BoundExpression:
-        authority = _Authority(
-            tuple(state.transforms.values()), tuple(state.conditions.values()), tuple(citations)
-        )
-        bound = BoundExpression._seal(root, base, kind, authority)
+    def _seal(self, root: _BoundRule, base: str, kind: str, state: _BindState) -> BoundExpression:
+        bound = BoundExpression._seal(root, base, kind, tuple(state.acts))
         self._issued[id(bound)] = bound
         return bound
 
+    def _registry_act(self) -> Authority:
+        return Authority("registry", "/operator_registry_ref", self._registry_ref)
+
     def _unsealed(self, bound: Any, kind: str) -> BoundExpression:
-        """``bound`` when this interpreter bound it as ``kind`` and its authority still holds."""
+        """``bound`` when this interpreter bound it as ``kind`` and its authority still holds
+        (replayed in bind's order, charged: module docstring)."""
         if type(bound) is not BoundExpression or self._issued.get(id(bound)) is not bound:
             raise RuntimeRefusal("invalid", "expression_not_bound_here")
         if bound._kind != kind:
             raise RuntimeRefusal("invalid", "bound_kind_mismatch", bound._base)
-        authority = bound._authority
-        self._registry_current()
-        for ref, op, pointer in authority.transforms:
-            self._rules.transform(ref, op, pointer)
-        for ref, pointer in authority.conditions:
-            self._rules.condition(ref, pointer)
-        if authority.citations:
-            self._rules.judge(authority.citations)
+        self._rules.rejudge(bound._authority, self._charge_judged)
         return bound
 
     # --- bind ---------------------------------------------------------------------------------
 
     def bind(self, expression: Doc, pointer: str = "") -> BoundExpression:
         """``expression`` validated and bound (module docstring, "Bind")."""
+        state = _BindState()
         self._registry_current()
+        state.judged_now(self._registry_act())
         validate_c202(expression, "IRExpression", pointer)
         try:
             citations = value_citations(expression, pointer)
         except RuleRefusal as error:
             raise _refused(error) from None
         self._rules.judge(citations)
-        state = _BindState()
+        state.judged_now(Authority("citations", pointer, citations=tuple(citations)))
         frozen_expression: Doc = freeze(plain(expression))
         root = self._bind_root(frozen_expression, pointer, state, _VALUE, 0, 0)
-        return self._seal(root, pointer, _VALUE, state, citations)
+        return self._seal(root, pointer, _VALUE, state)
 
     def bind_condition(self, rule_ref: Doc, pointer: str) -> BoundExpression:
         """The current condition rule ``rule_ref`` names, its expression bound like a ``case``
         condition (a mapping edge's ``condition_rule_refs``)."""
-        self._registry_current()
         state = _BindState()
+        self._registry_current()
+        state.judged_now(self._registry_act())
+        require_tree(rule_ref, "expression_not_json", pointer)
         root = self._bind_rule(rule_ref, pointer, state, 0, 0)
-        return self._seal(root, f"{pointer}/body/expression", _CONDITION, state, ())
+        return self._seal(root, f"{pointer}/body/expression", _CONDITION, state)
 
     def _bind_root(
         self, expression: Doc, base: str, state: _BindState, kind: str, depth: int, hops: int
@@ -431,7 +464,7 @@ class Interpreter:
                 raise RuntimeRefusal("exhausted", "citation_depth_exhausted", at)
             return known
         rule = self._rules.condition(rule_ref, at)
-        state.conditions.setdefault(key, (freeze(plain(rule_ref)), at))
+        state.judged_now(Authority("condition", at, freeze(plain(rule_ref))))
         expression: Doc = freeze(plain(rule["body"]["expression"]))
         bound = self._bind_root(
             expression, f"{at}/body/expression", state, _CONDITION, depth, hops + 1
@@ -449,6 +482,7 @@ class Interpreter:
         member = _TRANSFORM_REF[op]
         at = f"{pointer}/{member}"
         body = self._rules.transform(node[member], op, at)
+        state.judged_now(Authority("transform", at, freeze(plain(node[member])), op))
         if body["operator"] != op:
             raise RuntimeRefusal("invalid", "transform_operator_mismatch", at)
         if not same(body["operator_contract_ref"], self._entry(op, pointer)["contract_ref"]):
@@ -459,7 +493,6 @@ class Interpreter:
         for own, theirs in _AGREEMENT.get(op, ()):
             if node[own] != parameters[theirs]:
                 raise RuntimeRefusal("invalid", "parameter_disagrees", f"{pointer}/{own}")
-        state.transforms.setdefault(_ref_key(node[member]), (freeze(plain(node[member])), op, at))
         return config
 
     def _enter(self, pointer: str, depth: int) -> None:
@@ -732,9 +765,11 @@ def read_selector(selector: str, frame: ExecutionFrame, pointer: str) -> Result:
 
 def literal_value(value: Any, pointer: str) -> Result:
     """A program literal's exact typed value: text, boolean, an exact decimal of at most
-    ``MAX_NUMBER_DIGITS`` digits (an ``int``, or a codec ``JsonNumber`` with its written scale;
-    a host binary float only when its exact value is its shortest decimal form, which is all the
-    scale it keeps), or the program constant ``null``. Anything else is refused at bind."""
+    ``MAX_NUMBER_DIGITS`` digits as the rule owner counts them (an ``int``; a codec
+    ``JsonNumber`` by its exact value, the codec's canonical number keeping no written scale; a
+    host binary float only when its exact value is its shortest decimal form), or the program
+    constant ``null``. An inexact number is ``inexact_literal``; any other host value (a
+    ``Decimal`` included: never a JSON token) is ``literal_type_unsupported``, at bind."""
     if value is None:
         return NullLiteral()
     if type(value) is str:
@@ -753,9 +788,11 @@ def literal_value(value: Any, pointer: str) -> Result:
         number = exact_number(value)
         if number is not None and Decimal(repr(value)) != number:
             number = None
+    else:
+        raise RuntimeRefusal("invalid", "literal_type_unsupported", f"{pointer}/value")
     if number is None:
         raise RuntimeRefusal("invalid", "inexact_literal", f"{pointer}/value")
-    if plain_digits(number) > MAX_NUMBER_DIGITS:
+    if number_digits(number) > MAX_NUMBER_DIGITS:
         raise RuntimeRefusal("invalid", "literal_number_unbounded", f"{pointer}/value")
     return Present(decimal_payload(plain_decimal(number), None, None))
 

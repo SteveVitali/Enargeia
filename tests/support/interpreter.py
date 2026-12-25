@@ -101,6 +101,15 @@ def fixture_tzif() -> bytes:
     return header + body + chars
 
 
+def fixed_tzif(offset_seconds: int, designation: bytes = b"FIX") -> bytes:
+    """A synthetic TZif v1 zone with no transitions: one fixed UTC offset (never the host zone
+    database)."""
+    chars = designation + b"\x00"
+    header = b"TZif" + b"\x00" + b"\x00" * 15
+    header += struct.pack(">6l", 0, 0, 0, 0, 1, len(chars))
+    return header + struct.pack(">lbB", offset_seconds, 0, 0) + chars
+
+
 def _scale(position: tuple[Decimal, Decimal]) -> tuple[Decimal, Decimal]:
     return (position[0] * 1000, position[1] * 1000)
 

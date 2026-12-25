@@ -4,8 +4,9 @@ comparison and three-valued Kleene logic over selector and literal operands.
 The parameters are decoded closed (every member, constant and bound of the definition and its
 ``Parameter_ConditionExpression``/``Parameter_ConditionOperand`` variants; a literal operand is a
 D202 ``ValuePayload`` checked by the one schema validator); nesting deeper than ``max_depth`` is
-refused. ``eq``/``ne``/``lt``/``le``/``gt``/``ge`` compare typed values exactly (``logic``):
-a nonpresent, null, invalid or unknown operand is unknown, operands of different types an error.
+refused, and a cyclic or over-deep body is refused before anything copies it.
+``eq``/``ne``/``lt``/``le``/``gt``/``ge`` compare typed values exactly (``logic``): a nonpresent,
+null, invalid or unknown operand is unknown, operands of different types an error.
 ``is_native_state`` tests a genuine native state only: a present native cell is ``present``, a
 preserved nonpresent state is itself, and the program constant ``null`` or a derived literal is
 no native state (false). A literal operand is a program constant, never a native value: a literal
@@ -27,7 +28,7 @@ from engine.schemas import C202, InstanceError, schema_validator
 from engine.semantic_rules import RuleRefusal, freeze, parse_selector, plain
 
 from .evaluation import read_selector
-from .frame import ExecutionFrame
+from .frame import ExecutionFrame, require_tree
 from .logic import compare, kleene_and, kleene_not, kleene_or, truth
 from .records import RuntimeRefusal
 from .values import Failure, Lineage, NativeNonpresent, Present, Result, native_cell
@@ -139,6 +140,7 @@ def decode_condition_parameters(raw: Any) -> Mapping[str, Any]:
         "comparison_collation",
         "max_depth",
     )
+    require_tree(raw, "condition_parameters_invalid", "")  # before any recursive copy
     body = _members(raw, names, "")
     for member, constant in (
         ("unknown_behavior", "abstain"),
@@ -175,9 +177,11 @@ def _value(operand: Mapping[str, Any], frame: ExecutionFrame, pointer: str) -> R
     return read_selector(selector, frame, pointer)
 
 
-def _native_state(operand: Mapping[str, Any], result: Result) -> str | None:
-    if operand["kind"] != "source_selector":
-        return None  # a program literal is never a native state
+def _native_state(result: Result) -> str | None:
+    """The genuine native state ``result`` carries. A literal operand never has one, with no
+    operand test needed: decode refuses a literal claiming ``inherited_native`` provenance, so its
+    ``Present`` is never a native cell, and only a selector read yields ``NativeNonpresent``
+    (ADR-198 §3: the former operand-kind guard was an equivalent mutant and is removed)."""
     if native_cell(result) is not None:
         return "present"
     return result.native_state if isinstance(result, NativeNonpresent) else None
@@ -200,7 +204,7 @@ def _evaluate(
         operand = _value(node["input"], frame, f"{pointer}/input")
         if isinstance(operand, Failure) or operand.state == "conflict":
             return UNKNOWN_TRUTH, operand.lineage
-        state = _native_state(node["input"], operand)
+        state = _native_state(operand)
         return truth(state == node["native_state"]), operand.lineage
     left = _value(node["left"], frame, f"{pointer}/left")
     right = _value(node["right"], frame, f"{pointer}/right")

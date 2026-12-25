@@ -97,6 +97,20 @@ class PinnedInputs:
     pipelines: Mapping[tuple[str, str, str, str], Pipeline] = field(default_factory=dict)
 
 
+@dataclass(frozen=True, slots=True)
+class Authority:
+    """One judgment a binding rests on, kept in the order ``bind`` made it so every evaluation
+    replays exactly that order (ADR-198): the run's operator registry version (``registry``),
+    an expression's exact citations (``citations``), a transform read of ``operator``
+    (``transform``) or a condition rule read (``condition``), at ``pointer``."""
+
+    act: Literal["registry", "citations", "transform", "condition"]
+    pointer: str
+    ref: Mapping[str, Any] | None = field(default=None, repr=False)
+    operator: str | None = None
+    citations: tuple[Any, ...] = field(default=(), repr=False)
+
+
 class RuleSource(Protocol):
     """The recorded rules, transforms and operator registry versions one evaluation binds, each
     resolved exactly and judged current at the moment of the read (never by ID alone, never a
@@ -120,6 +134,14 @@ class RuleSource(Protocol):
         """Judge an expression's exact citations (the rule owner's ``value_citations``) as the
         rule owner judges its own: a reference that does not resolve or bind as its slot expects
         raises ``RuntimeRefusal("invalid", ...)``; unknown authority ``unavailable``."""
+        ...
+
+    def rejudge(self, acts: Sequence[Authority], charge: Callable[[Authority, int], None]) -> None:
+        """Judge ``acts`` again in their order, each exactly as ``registry``, ``judge``,
+        ``transform`` or ``condition`` judged it at bind (the first that no longer holds raises as
+        it would there), with one currentness walk shared by the whole call, so each distinct
+        record is judged at most once per call. After each act ``charge(act, n)`` is told the
+        ``n`` records and citations that act newly judged; it may raise to stop the call."""
         ...
 
 

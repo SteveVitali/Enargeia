@@ -17,8 +17,10 @@ an unmapped relation (``no_supported_mapping``, ``not_representable``) never eva
 expression and abstains ``edge_relation_not_emitting``; a broad or approximate edge never emits its
 narrower target, so its value is kept only when it is the source's own native value (a native cell
 or preserved native state, source-qualified: ``emits_target`` false), and a derived value abstains
-``broad_edge_value_not_native``; an equivalent or narrower edge's value may state its target
-(``emits_target`` true). Every ``ProgramValue`` carries its edge's relation and target.
+``broad_edge_value_not_native``; an equivalent or narrower edge's present value may state its
+target (``emits_target`` true), except a native-subject handle, which is no renderable value. Every
+``ProgramValue`` carries its edge's relation and target. A compiled program that is cyclic or nests
+deeper than the validator's bound is ``invalid program_not_json`` before anything copies it.
 
 An edge applies under its condition rules (each a current condition rule, all three-valued):
 when every one holds the edge's value carries their operands as control lineage; when one is false
@@ -43,10 +45,10 @@ from typing import Any
 from engine.semantic_rules import freeze, plain, same
 
 from .evaluation import BoundExpression, Interpreter, validate_c202
-from .frame import ExecutionFrame
+from .frame import ExecutionFrame, require_tree
 from .logic import kleene_and
 from .records import CompiledPrograms, PinnedInputs, RuleSource, RuntimeRefusal, StepBudget
-from .values import Failure, Lineage, Result, native_cell, stamped, with_lineage
+from .values import Failure, Lineage, Result, SubjectHandle, native_cell, stamped, with_lineage
 from .vocabulary import (
     ABSTAINED,
     BROAD_RELATIONS,
@@ -110,7 +112,10 @@ def run_program(
     observations: Mapping[str, ExecutionFrame],
 ) -> ProgramRun:
     """Every mapping edge of the exact program evaluated per observation (module docstring)."""
-    program = plain(programs.program(realm, tenant_id, program_ref))
+    require_tree(program_ref, "program_not_json", "/program_ref")
+    compiled = programs.program(realm, tenant_id, program_ref)
+    require_tree(compiled, "program_not_json", "")
+    program = plain(compiled)
     validate_c202(program, "SemanticProgram", "")
     if not same(program["artifact"], program_ref):
         raise RuntimeRefusal("invalid", "program_identity_mismatch", "/artifact")
@@ -173,7 +178,9 @@ def run_program(
                     result,
                     relation,
                     None if target is None else freeze(plain(target)),
-                    relation in EMITTING_RELATIONS and result.state == "present",
+                    relation in EMITTING_RELATIONS
+                    and result.state == "present"
+                    and not isinstance(result, SubjectHandle),
                 )
             )
     return ProgramRun(

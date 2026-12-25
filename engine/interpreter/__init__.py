@@ -24,6 +24,7 @@ from .pinned import interpreter_unicode_tables, zone_rules
 from .programs import ProgramRun, ProgramValue, run_program
 from .records import (
     NO_COMPILED_PROGRAMS,
+    Authority,
     CompiledPrograms,
     CrsDefinition,
     PinnedInputs,
@@ -53,6 +54,7 @@ __all__ = [
     "NO_COMPILED_PROGRAMS",
     "AdmittedRecord",
     "Alternative",
+    "Authority",
     "BoundExpression",
     "CompiledPrograms",
     "ConditionOutcome",

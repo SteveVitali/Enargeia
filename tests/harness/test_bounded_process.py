@@ -1,16 +1,26 @@
 """The hard bound of ``tests/support/bounded_process.py``: a child test whose memory grows past the
 bound, or that runs past its time, is killed with its process group and fails the test; a child
-test that passes passes and one that fails fails. Each control's child is a throwaway test file in
-``tmp_path`` (no repository conftest), allocating slowly so the poll sees it grow."""
+test that passes passes and one that fails fails. Each bound stops a runaway on its own (the
+parent's poll, on macOS and Linux alike; the child's own watchdog); a resident set that cannot be
+measured fails closed; a grandchild dies with the child, inside its group or out of it; the child
+dies with its parent; a skipped child fails; a talkative child never blocks on its pipe (ADR-198
+§7). Each control's child is a throwaway test file in ``tmp_path`` (no repository conftest),
+allocating slowly so a bound sees it grow."""
 
 from __future__ import annotations
 
+import os
+import signal
+import subprocess
+import sys
 import time
 from pathlib import Path
 
 import pytest
 
-from tests.support.bounded_process import run_bounded
+from tests.support import bounded_process
+from tests.support.bounded_process import Guards, run_bounded
+from tests.support.paths import REPO_ROOT
 
 GROWING = """
 import time
@@ -21,11 +31,26 @@ def test_grows():
         held.append(bytearray(8 * 1024 * 1024))
         time.sleep(0.01)
 """
+SLOW_GROWING = """
+import time
+
+def test_grows():
+    held = []
+    while True:
+        held.append(bytearray(8 * 1024 * 1024))
+        time.sleep(0.05)
+"""
 SLEEPING = """
 import time
 
 def test_sleeps():
     time.sleep(120)
+"""
+BRIEF = """
+import time
+
+def test_naps():
+    time.sleep(2)
 """
 PASSING = """
 def test_passes():
@@ -35,12 +60,87 @@ FAILING = """
 def test_fails():
     assert 1 == 2, "the child's own failure"
 """
+SKIPPING = """
+import pytest
+
+def test_skips():
+    pytest.skip("not here")
+"""
+TALKATIVE = """
+import sys
+
+def test_talks():
+    sys.stdout.write(("y" * 79 + "\\n") * 50_000)  # 4 MB, printed in full with the failure
+    assert False, "the child's loud failure"
+"""
+SPAWNING = """
+import os
+import subprocess
+import sys
+import time
+
+def test_spawns():
+    grandchild = subprocess.Popen(
+        [sys.executable, "-c", "import time; time.sleep(300)"],
+        start_new_session=os.environ["BOUNDED_GRANDCHILD_NEW_SESSION"] == "1",
+    )
+    with open(os.environ["BOUNDED_PID_FILE"], "w", encoding="utf-8") as written:
+        written.write(str(grandchild.pid))
+    time.sleep(300)
+"""
+WAITING = """
+import os
+import time
+
+def test_waits():
+    with open(os.environ["BOUNDED_PID_FILE"], "w", encoding="utf-8") as written:
+        written.write(str(os.getpid()))
+    time.sleep(300)
+"""
+# bounded by the other two guards when the one under test is removed (a mutant never grows the
+# host past them): the kernel limit at 16 times the bound on Linux, the child's own at 4 times
+POLL_ONLY = Guards(kernel_factor=16, child_factor=4, parent_poll=True)
+CHILD_ONLY = Guards(kernel_factor=16, child_factor=1, parent_poll=False)
 
 
 def _node(tmp_path: Path, name: str, body: str, test: str) -> str:
     path = tmp_path / f"test_{name}.py"
     path.write_text(body, encoding="utf-8")
     return f"{path}::{test}"
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    state = subprocess.run(
+        ["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True, check=False
+    ).stdout.strip()
+    return bool(state) and not state.startswith("Z")  # a zombie is gone, only not yet reaped
+
+
+def _gone_within(pid: int, seconds: float) -> bool:
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        if not _alive(pid):
+            return True
+        time.sleep(0.1)
+    return not _alive(pid)
+
+
+def _pid_from(path: Path, seconds: float) -> int:
+    deadline = time.monotonic() + seconds
+    while time.monotonic() < deadline:
+        if path.exists() and path.read_text(encoding="utf-8").strip():
+            return int(path.read_text(encoding="utf-8"))
+        time.sleep(0.1)
+    raise AssertionError(f"no pid written to {path} within {seconds} s")
+
+
+def _cleanup(pid: int | None) -> None:
+    if pid is not None and _alive(pid):
+        os.kill(pid, signal.SIGKILL)
 
 
 def test_a_child_growing_past_the_memory_bound_is_killed(tmp_path: Path) -> None:
@@ -54,6 +154,33 @@ def test_a_child_growing_past_the_memory_bound_is_killed(tmp_path: Path) -> None
     assert "above 192 MiB" in message or "MemoryError" in message
 
 
+def test_the_parent_poll_alone_stops_a_growing_child(tmp_path: Path) -> None:
+    # re-review MINOR-4: on Linux the address-space limit used to stop this child first, so a
+    # poll that measured nothing went unnoticed; here only the poll is within reach
+    node = _node(tmp_path, "grows", SLOW_GROWING, "test_grows")
+    with pytest.raises(pytest.fail.Exception) as failed:
+        run_bounded(node, seconds=8, max_rss_mib=192, guards=POLL_ONLY)
+    assert "parent poll: resident set" in str(failed.value)
+
+
+def test_the_childs_own_watchdog_alone_stops_a_growing_child(tmp_path: Path) -> None:
+    node = _node(tmp_path, "grows", SLOW_GROWING, "test_grows")
+    with pytest.raises(pytest.fail.Exception) as failed:
+        run_bounded(node, seconds=8, max_rss_mib=192, guards=CHILD_ONLY)
+    assert "child watchdog: peak resident set" in str(failed.value)
+
+
+def test_an_unmeasurable_resident_set_fails_closed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # the seam is ``bounded_process._ps_listing`` (conventions 26): ``ps`` answering nothing
+    monkeypatch.setattr(bounded_process, "_ps_listing", lambda: None)
+    node = _node(tmp_path, "naps", BRIEF, "test_naps")
+    with pytest.raises(pytest.fail.Exception) as failed:
+        run_bounded(node, seconds=30, max_rss_mib=512)
+    assert "resident set not measurable" in str(failed.value)
+
+
 def test_a_child_running_past_its_time_is_killed(tmp_path: Path) -> None:
     node = _node(tmp_path, "sleeps", SLEEPING, "test_sleeps")
     started = time.monotonic()
@@ -63,8 +190,72 @@ def test_a_child_running_past_its_time_is_killed(tmp_path: Path) -> None:
     assert "ran longer than 1 s" in str(failed.value)
 
 
+@pytest.mark.parametrize("new_session", [False, True])
+def test_a_grandchild_dies_with_the_child(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, new_session: bool
+) -> None:
+    pid_file = tmp_path / "grandchild.pid"
+    monkeypatch.setenv("BOUNDED_PID_FILE", str(pid_file))
+    monkeypatch.setenv("BOUNDED_GRANDCHILD_NEW_SESSION", "1" if new_session else "0")
+    node = _node(tmp_path, "spawns", SPAWNING, "test_spawns")
+    grandchild: int | None = None
+    try:
+        with pytest.raises(pytest.fail.Exception) as failed:
+            run_bounded(node, seconds=5, max_rss_mib=512)
+        assert "ran longer than 5 s" in str(failed.value)
+        grandchild = _pid_from(pid_file, 1)
+        assert _gone_within(grandchild, 15)
+    finally:
+        _cleanup(grandchild)
+
+
+def test_a_child_dies_with_its_parent(tmp_path: Path) -> None:
+    pid_file = tmp_path / "child.pid"
+    node = _node(tmp_path, "waits", WAITING, "test_waits")
+    script = (
+        "from tests.support.bounded_process import run_bounded\n"
+        f"run_bounded({node!r}, seconds=300, max_rss_mib=512)\n"
+    )
+    parent = subprocess.Popen(
+        [sys.executable, "-c", script],
+        cwd=REPO_ROOT,
+        env=os.environ | {"BOUNDED_PID_FILE": str(pid_file)},
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    child: int | None = None
+    try:
+        child = _pid_from(pid_file, 60)
+        parent.kill()  # SIGKILL: the parent runs no cleanup at all
+        parent.wait(timeout=30)
+        assert _gone_within(child, 15)
+    finally:
+        if parent.poll() is None:
+            parent.kill()
+            parent.wait(timeout=30)
+        _cleanup(child)
+
+
 def test_the_child_outcome_is_the_test_outcome(tmp_path: Path) -> None:
     run_bounded(_node(tmp_path, "passes", PASSING, "test_passes"), seconds=60, max_rss_mib=512)
     with pytest.raises(pytest.fail.Exception) as failed:
         run_bounded(_node(tmp_path, "fails", FAILING, "test_fails"), seconds=60, max_rss_mib=512)
     assert "the child's own failure" in str(failed.value)
+
+
+def test_a_skipped_child_is_not_a_pass(tmp_path: Path) -> None:
+    with pytest.raises(pytest.fail.Exception) as failed:
+        run_bounded(_node(tmp_path, "skips", SKIPPING, "test_skips"), seconds=60, max_rss_mib=512)
+    assert "did not pass in its child" in str(failed.value)
+
+
+def test_a_talkative_child_never_blocks_on_its_pipe(tmp_path: Path) -> None:
+    # a failure report of several MiB, far more than a pipe holds: drained while the child runs
+    node = _node(tmp_path, "talks", TALKATIVE, "test_talks")
+    started = time.monotonic()
+    with pytest.raises(pytest.fail.Exception) as failed:
+        run_bounded(node, seconds=60, max_rss_mib=512)
+    assert time.monotonic() - started < 60
+    message = str(failed.value)
+    assert "failed in its child" in message and "1 failed" in message
+    assert "ran longer than" not in message

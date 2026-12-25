@@ -13,7 +13,12 @@ separator cannot be bound at all (a compile refusal, not a value), and so is one
 exceeds the engine's number bound (``MAX_NUMBER_DIGITS``).
 
 The output is a D201 decimal literal: plain digits, no exponent, the exact scale kept (``1.20``
-stays ``1.20``), leading integer zeros dropped, and zero without a sign.
+stays ``1.20``), leading integer zeros dropped, and zero without a sign. A zero mantissa is zero
+under any exponent (``0e99999`` is ``0``, never an overflow).
+
+All arithmetic runs under an explicit local context of exact precision (``_exact``): the thread's
+ambient decimal context (its precision, rounding, exponent range and traps) never changes a value
+or a diagnostic and never makes a parse raise (ADR-198).
 """
 
 from __future__ import annotations
@@ -21,7 +26,19 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
-from decimal import ROUND_CEILING, ROUND_DOWN, ROUND_FLOOR, ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal
+from decimal import (
+    MAX_EMAX,
+    MIN_EMIN,
+    ROUND_CEILING,
+    ROUND_DOWN,
+    ROUND_FLOOR,
+    ROUND_HALF_EVEN,
+    ROUND_HALF_UP,
+    Decimal,
+    DivisionByZero,
+    InvalidOperation,
+    Overflow,
+)
 from decimal import Context as DecimalContext
 from typing import Any, Final
 
@@ -38,6 +55,22 @@ ROUNDING: Final = {
 }
 _DIGITS: Final = re.compile(r"[0-9]+", re.ASCII)
 _EXPONENT: Final = re.compile(r"[+-]?[0-9]+", re.ASCII)
+
+
+def _exact(precision: int) -> DecimalContext:
+    """A fresh context of ``precision`` digits, every field explicit (never the ambient context
+    or ``DefaultContext``): the widest exponent range, only the three signals an exact operation
+    here cannot raise trapped, no flags."""
+    return DecimalContext(
+        prec=precision,
+        rounding=ROUND_HALF_EVEN,
+        Emin=MIN_EMIN,
+        Emax=MAX_EMAX,
+        capitals=1,
+        clamp=0,
+        flags=[],
+        traps=[InvalidOperation, DivisionByZero, Overflow],
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -127,7 +160,12 @@ def parse_decimal(literal: str, parameters: Mapping[str, Any]) -> Parsed:
         magnitude = power.lstrip("+-").lstrip("0") or "0"
         beyond = len(magnitude) > len(str(limit))
         exponent = 0 if beyond else int(magnitude) * (-1 if power.startswith("-") else 1)
-        if beyond or exponent > limit:
+        positive = not power.startswith("-")
+        if positive and (beyond or exponent > limit) and not digits.strip("0"):
+            # a zero mantissa is zero under any exponent: a positive one only drops the scale
+            # (``limit`` is at least the written fraction length, so the scale becomes zero)
+            exponent = limit
+        elif beyond or exponent > limit:
             if not power.startswith("-"):
                 return Parsed(None, "decimal_overflow")
             # an underflow: below half a unit of any scale the grammar states, it rounds under
@@ -138,18 +176,16 @@ def parse_decimal(literal: str, parameters: Mapping[str, Any]) -> Parsed:
     sign_text = "-" if negative else ""
     value = Decimal(f"{sign_text}{integer}.{fraction or '0'}E{exponent}")
     scale = max(0, len(fraction) - exponent)
-    context = DecimalContext(prec=2 * limit + 4)
-    value = value.quantize(Decimal(1).scaleb(-scale), context=context)
+    context = _exact(2 * limit + 4)
+    value = value.quantize(Decimal(1).scaleb(-scale, context=context), context=context)
     notes: tuple[tuple[str, str], ...] = ()
     if scale > parameters["max_scale"]:
         mode = parameters["rounding_mode"]
         if mode is None:
             return Parsed(None, "decimal_scale_exceeded")
-        rounded = value.quantize(
-            Decimal(1).scaleb(-parameters["max_scale"]), rounding=ROUNDING[mode], context=context
-        )
+        unit = Decimal(1).scaleb(-parameters["max_scale"], context=context)
+        rounded = value.quantize(unit, rounding=ROUNDING[mode], context=context)
         if power is not None and exponent == -(limit + 1):
-            unit = Decimal(1).scaleb(-parameters["max_scale"])
             notes = (
                 ("rounded", f"pre-round value {literal} rounded {mode}"),
                 ("error_bound", f"absolute error below {plain_decimal(unit)}"),
@@ -157,7 +193,7 @@ def parse_decimal(literal: str, parameters: Mapping[str, Any]) -> Parsed:
         else:
             # exact decimal difference (both terminate), written without an int-string
             # conversion of a literal of any length
-            error = abs(context.subtract(rounded, value))
+            error = context.abs(context.subtract(rounded, value))
             notes = (
                 ("rounded", f"pre-round value {plain_decimal(value)} rounded {mode}"),
                 ("error_bound", f"absolute error {plain_decimal(error)}"),
@@ -166,16 +202,6 @@ def parse_decimal(literal: str, parameters: Mapping[str, Any]) -> Parsed:
     if _precision(value) > parameters["max_precision"]:
         return Parsed(None, "decimal_overflow")
     return Parsed(plain_decimal(value), None, notes)
-
-
-def plain_digits(value: Decimal) -> int:
-    """The digits of a finite decimal's plain form, counted from its coefficient and exponent
-    (never by expanding it): integer digits (at least one) plus the scale."""
-    _, digits, raw_exponent = value.as_tuple()
-    exponent = int(raw_exponent)
-    if exponent >= 0:
-        return len(digits) + exponent if any(digits) else 1
-    return len(digits) if len(digits) > -exponent else -exponent + 1
 
 
 def _precision(value: Decimal) -> int:

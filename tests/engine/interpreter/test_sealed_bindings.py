@@ -182,8 +182,21 @@ def test_one_budget_spans_every_call_of_a_run(interpreter_world: InterpreterWorl
         interpreter_world.source(),
         interpreter_world.registry_ref,
         interpreter_world.pinned,
-        StepBudget(4, 1),
+        StepBudget(5, 1),
     )
     condition = held.bind_condition(rule, "/rule")  # two steps
-    assert held.holds(condition, frame(cells))[0] == "true"  # two more
+    # two more, and one for re-judging the condition rule (ADR-198 §1; the registry is uncharged)
+    assert held.holds(condition, frame(cells))[0] == "true"
+    assert held.steps == 5
     assert _refusal(lambda: held.holds(condition, frame(cells))).kind == "exhausted"
+
+
+def test_an_interpreter_s_run_state_is_not_assignable(interpreter_world: InterpreterWorld) -> None:
+    # re-review NIT-4: like a binding, the interpreter refuses assignment through attributes
+    interpreter = interpreter_world.interpreter()
+    for name in ("_meter", "_issued", "_operators", "_rules", "_budget", "_registry_ref", "x"):
+        with pytest.raises(TypeError):
+            setattr(interpreter, name, None)
+    with pytest.raises(TypeError):
+        del interpreter._meter
+    assert interpreter.evaluate(interpreter.bind(literal("x")), frame({})).result.state == "present"

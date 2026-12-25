@@ -1,0 +1,229 @@
+"""Hostile caller structures and host state never escape as untyped errors: a cyclic or over-deep
+expression, rule reference, registry reference, condition parameter body, admitted cell or
+compiled program is refused typed before anything copies it (never a ``RecursionError``); a
+representable local time at year 1 or 9999 has its offset in any zone (never an
+``OverflowError``); and the thread's ambient decimal context never changes a parsed value or its
+rounding diagnostic, nor makes a parse raise (ADR-198 §4, §5)."""
+
+from __future__ import annotations
+
+import decimal
+from typing import Any
+
+import pytest
+
+from engine.interpreter import (
+    Interpreter,
+    RuntimeRefusal,
+    StepBudget,
+    admitted_record,
+    decode_condition_parameters,
+    execution_frame,
+    parse_date,
+    parse_decimal,
+    zone_rules,
+)
+from engine.interpreter.frame import require_tree
+from tests.support.interpreter import (
+    TZDB,
+    ZONE,
+    InterpreterWorld,
+    cell,
+    fixed_tzif,
+    fixture_tzif,
+    journey_program,
+    logical_ref,
+    program_frames,
+    read,
+    run_journey_program,
+)
+from tests.support.semantic_rules import config
+
+DEEP = 1000  # far past the validator's 128 containers and the interpreter's recursion limit
+
+
+def _refusal(call: Any, *args: Any) -> RuntimeRefusal:
+    with pytest.raises(RuntimeRefusal) as refused:
+        call(*args)
+    return refused.value
+
+
+def _deep_expression() -> dict[str, Any]:
+    node: dict[str, Any] = read("/a")
+    for _ in range(DEEP):
+        node = {"op": "preserve_native", "input": node}
+    return node
+
+
+def _cyclic_expression() -> dict[str, Any]:
+    node: dict[str, Any] = {"op": "preserve_native"}
+    node["input"] = node
+    return node
+
+
+@pytest.mark.parametrize("make", [_deep_expression, _cyclic_expression])
+def test_a_hostile_expression_is_refused_before_validation(
+    interpreter_world: InterpreterWorld, make: Any
+) -> None:
+    refusal = _refusal(interpreter_world.interpreter().bind, make())
+    assert (refusal.kind, refusal.code) == ("invalid", "expression_not_json")
+
+
+def test_hostile_references_are_refused_typed(interpreter_world: InterpreterWorld) -> None:
+    rule = interpreter_world.condition({"op": "is_present", "input": read("/a")})
+    looped = dict(rule)
+    looped["self"] = looped
+    refusal = _refusal(interpreter_world.interpreter().bind_condition, looped, "/rule")
+    assert (refusal.kind, refusal.code) == ("invalid", "expression_not_json")
+    registry = dict(interpreter_world.registry_ref)
+    registry["self"] = registry
+    budget = StepBudget(64, 8)
+    refusal = _refusal(
+        Interpreter, interpreter_world.source(), registry, interpreter_world.pinned, budget
+    )
+    assert (refusal.kind, refusal.code) == ("invalid", "reference_not_json")
+
+
+def _deep_list() -> list[Any]:
+    value: list[Any] = []
+    for _ in range(DEEP):
+        value = [value]
+    return value
+
+
+def _parameters(expression: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "expression": expression,
+        "unknown_behavior": "abstain",
+        "error_behavior": "abstain",
+        "comparison_collation": "typed_exact",
+        "max_depth": 4,
+    }
+
+
+def test_hostile_condition_parameters_are_refused_typed() -> None:
+    looped: dict[str, Any] = {"kind": "literal"}
+    looped["value"] = looped
+    deep = {"kind": "literal", "value": {"kind": "literal", "literal": _deep_list()}}
+    nested: dict[str, Any] = {"op": "not", "input": {"op": "not"}}
+    nested["input"]["input"] = nested
+    for left in (looped, deep):
+        expression = {"op": "eq", "left": left, "right": left}
+        refusal = _refusal(decode_condition_parameters, _parameters(expression))
+        assert (refusal.kind, refusal.code) == ("invalid", "condition_parameters_invalid")
+    refusal = _refusal(decode_condition_parameters, _parameters(nested))
+    assert (refusal.kind, refusal.code) == ("invalid", "condition_parameters_invalid")
+
+
+def test_hostile_admitted_records_are_refused_typed() -> None:
+    looped = cell("present", "x")
+    looped["loop"] = looped
+    refusal = _refusal(admitted_record, logical_ref("O1"), {"/a": looped})
+    assert (refusal.kind, refusal.code) == ("invalid", "native_cell_invalid")
+    ref = logical_ref("O1")
+    ref["loop"] = ref
+    refusal = _refusal(admitted_record, ref, {"/a": cell("present", "x")})
+    assert (refusal.kind, refusal.code) == ("invalid", "input_ref_invalid")
+    deep = cell("present", "x") | {"precision": _deep_list()}
+    refusal = _refusal(admitted_record, logical_ref("O1"), {"/a": deep})
+    assert (refusal.kind, refusal.code) == ("invalid", "native_cell_invalid")
+    schema = logical_ref("S1", "schema")
+    schema["loop"] = schema
+    with pytest.raises(RuntimeRefusal) as refused:
+        admitted_record(logical_ref("O1"), {}, schema_ref=schema)
+    assert (refused.value.kind, refused.value.code) == ("invalid", "schema_ref_invalid")
+    record = admitted_record(logical_ref("O1"), {"/a": cell("present", "x")})
+    subject: dict[str, Any] = {"observation_id": "O1"}
+    subject["loop"] = subject
+    with pytest.raises(RuntimeRefusal) as refused:
+        execution_frame({"obs": record}, default_alias="obs", subject=subject)
+    assert (refused.value.kind, refused.value.code) == ("invalid", "subject_binding_invalid")
+
+
+def test_a_hostile_compiled_program_is_refused_typed(interpreter_world: InterpreterWorld) -> None:
+    program = journey_program(interpreter_world)
+    program["loop"] = program
+    refusal = _refusal(run_journey_program, interpreter_world, program, program_frames("O1"))
+    assert (refusal.kind, refusal.code) == ("invalid", "program_not_json")
+    named = dict(journey_program(interpreter_world)["artifact"])
+    named["loop"] = named
+    refusal = _refusal(
+        lambda: run_journey_program(
+            interpreter_world, journey_program(interpreter_world), {}, program_ref=named
+        )
+    )
+    assert (refusal.kind, refusal.code, refusal.pointer) == (
+        "invalid",
+        "program_not_json",
+        "/program_ref",
+    )
+    deep = journey_program(interpreter_world) | {"extra": _deep_list()}
+    refusal = _refusal(run_journey_program, interpreter_world, deep, program_frames("O1"))
+    assert (refusal.kind, refusal.code) == ("invalid", "program_not_json")
+
+
+def test_the_structure_bound_is_the_validators() -> None:
+    # the pre-check refuses only what the one validator would: 128 containers deep is still JSON
+    value: list[Any] = []
+    for _ in range(126):
+        value = [value]
+    require_tree({"a": value}, "too_deep", "/at")  # a mapping and 127 lists: 128 containers
+    refusal = _refusal(require_tree, {"a": [value]}, "too_deep", "/at")  # 129 containers
+    assert (refusal.kind, refusal.code, refusal.pointer) == ("invalid", "too_deep", "/at")
+    shared: list[Any] = ["x"]
+    require_tree({"a": shared, "b": shared}, "too_deep", "/at")  # shared, acyclic: left as is
+
+
+# --- calendar edges in any zone ---------------------------------------------------------------
+
+DATE = config("date")["parameters"]
+ZONED = DATE | {
+    "formats": ["YYYY-MM-DDTHH:mm:ss"],
+    "timezone_basis": "documented",
+    "tzdb_version": TZDB,
+}
+AHEAD = "Fixture/Ahead"
+
+
+@pytest.mark.parametrize(
+    ("zone", "tzif", "text"),
+    [
+        (AHEAD, fixed_tzif(5 * 3600, b"AHD"), "0001-01-01T00:30:00"),
+        (ZONE, fixture_tzif(), "9999-12-31T23:30:00"),
+    ],
+)
+def test_calendar_edge_local_times_have_their_offset_in_any_zone(
+    zone: str, tzif: bytes, text: str
+) -> None:
+    # re-review NIT-6: the wall time is representable; only its instant is not
+    rules = zone_rules(zone, TZDB, tzif)
+    local = parse_date(text, ZONED | {"timezone_id": zone, "precision": "local_datetime"}, rules)
+    assert local.extent is not None and local.extent["lower"]["literal"] == text
+    instant = parse_date(text, ZONED | {"timezone_id": zone, "precision": "instant"}, rules)
+    assert (instant.extent, instant.state, instant.reason) == (
+        None,
+        "invalid",
+        "date_out_of_range",
+    )
+
+
+# --- the ambient decimal context ----------------------------------------------------------------
+
+DOT = config("decimal")["parameters"]
+LONG = "0.12345678901234567890123456789012"  # 32 significant digits: more than the default 28
+
+
+def test_the_rounding_error_is_exact_under_any_ambient_context() -> None:
+    # re-review MINOR-2: the built-in ``abs`` finalized the error at the thread's precision
+    grammar = DOT | {"max_scale": 0, "rounding_mode": "half_even"}
+    exact = ("error_bound", f"absolute error {LONG}")
+    plain = parse_decimal(LONG, grammar)
+    assert (plain.value, plain.notes[1]) == ("0", exact)
+    hostile = decimal.Context(
+        prec=5, Emin=-10, Emax=10, traps=[decimal.Inexact, decimal.Rounded, decimal.Subnormal]
+    )
+    with decimal.localcontext(hostile):
+        parsed = parse_decimal(LONG, grammar)
+        wide = parse_decimal("1e-40", DOT | {"allow_exponent": True, "rounding_mode": "floor"})
+    assert parsed == plain
+    assert wide.value == "0.000000"

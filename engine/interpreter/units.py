@@ -20,9 +20,9 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import Any
 
-from engine.semantic_rules import MAX_NUMBER_DIGITS
+from engine.semantic_rules import MAX_NUMBER_DIGITS, number_digits
 
-from .decimals import Parsed, plain_decimal, plain_digits
+from .decimals import Parsed, plain_decimal
 from .records import RuntimeRefusal
 
 _FACTORS = ("factor_numerator", "factor_denominator", "offset_numerator", "offset_denominator")
@@ -99,6 +99,6 @@ def convert_unit(literal: Mapping[str, Any], parameters: Mapping[str, Any]) -> P
             ("error_bound", f"absolute error {error} within bound {bound}"),
         )
     result = Decimal(f"{integer}e-{scale}")
-    if plain_digits(result) > MAX_NUMBER_DIGITS:
+    if number_digits(result) > MAX_NUMBER_DIGITS:
         return Parsed(None, "decimal_overflow")
     return Parsed(plain_decimal(result), None, notes)
