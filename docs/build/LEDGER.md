@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM02B             # 138 (not yet dispatched; after DATA02C is ready); inFlight: DATA02C #81 repair round 2 (CI); RES01A #82 repair round 1 (CI; coordinator checks wait for the host) (B74 O1/O6)
+nextTicket:      SEM02B             # 138 (not yet dispatched; after DATA02C is ready); inFlight: DATA02C #81 round-3 CI fix; RES01A #82 repair round 2 (CI; local checks wait for the host) (B74 O1/O6)
 lastCompleted:   RES01A             # internal only (D-RES01A-1..4 owed; no route, panel or grant)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-25T12:47:36Z
+updatedAt:       2026-12-25T14:19:52Z
 ```
 
 ## OPEN FINDINGS
@@ -1303,3 +1303,5 @@ updatedAt:       2026-12-25T12:47:36Z
 - 2026-12-25T12:47:36Z — coordinator — RES01A # 137 first-run gates and repair round 1. CI 51778438385 on 5b522689: success (Python 9712 + 3 skipped, checker 356, Chromium 165; validator 0/0). Coordinator mutants 11/12 (k4 mis-keyed pinned zone table survived). Review CHANGES REQUIRED: MAJOR-1 calendar-edge dates raise OverflowError; MAJOR-2 a bound expression runs under any interpreter (unsealed, authority checked once). Audit 14 (HIGH: exponential binding outside the budget, RecursionError at depth 31, authority checked once; DST folds present). Repair round 1 (res01a-fix1 3cc2031c; ADR-196) merged: sealed bindings with authority re-checked at evaluation, binding within the run's one budget (each rule once; depth 128/citations 32 typed `exhausted`), typed outcomes for every operator, folds abstain, 64-digit cap, literal-only native states, relation-aware edges, `collapse` without trimming; runaway tests in a bounded child (`tests/support/bounded_process.py`). Worker: 220 + 1471 passed, fail-before 68. Pending (host hold since 12:29Z): bounded fail-before of test_bounded_binding, 45 removal mutants, harness test, local lint; CI is the gate meanwhile. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-25T14:16:44Z — worker-close — RES01A # 137 repair round 2 (fresh worker; res01a-fix2 e2424a4e..HEAD; ADR-198) · PR #82 (not pushed) · Y1 (MINOR-1) re-judge through one shared currentness walk, charged to the run budget; Y5 (MINOR-6) replayed in bind's order; Y3 (MINOR-3) transform-staleness and memo-reuse depth/hops tests, unreachable `_native_state` guard deleted, `native_cell` guard and R29 tested; Y2 (MINOR-2) exact explicit decimal context; Y6 (MINOR-8, NIT-6) `require_tree` typed refusals of cyclic/over-deep structures, zone offsets without a UTC round trip; Y7 (MINOR-5) fan-out across key groups follows `multiple_matches`; MINOR-7 and the repeated-record refusal routed to D-RES01A-2; Y4 (MINOR-4) bounded children fail closed, die with their parent, drain output, need one pass; NIT-1..7. Three existing assertions changed (the join policy; two budgets now count the re-judge), flagged. Owner change: `semantic_rules.number_digits`, `CurrentnessWalk`. HOST HOLD: ruff and mypy clean; fail-before, 39 mutants and suites pending. ci: pending (coordinator records at push)
+
+- 2026-12-25T14:19:52Z — coordinator — RES01A # 137 round-1 gates and repair round 2. CI 51787564876 on e2424a4e: success (Python 9853 + 3 skipped, checker 356, Chromium 165, lint; validator 0/0). Focused re-review (read-only under the host hold) READY WITH MINORS: MINOR-1 re-judge uncharged and superlinear; MINOR-2 regression, `parse_decimal` diagnostic under the ambient decimal context; MINOR-3 untested guards; MINOR-4 `bounded_process` fail-open, orphan-prone, undrained pipe; MINOR-5 join fan-out across groups; MINOR-6 re-judge order differs from bind; MINOR-7 unrouted readings; MINOR-8 RecursionError on deep input; NITs. Repair round 2 (res01a-fix2 c41a54fd; ADR-198) merged: one charged re-judge walk per call in bind's order, an exact local decimal context, `frame.require_tree` at all 10 entry points, year-1/9999 wall times, join fan-out under `multiple_matches`, a rewritten fail-closed harness (child dies with its parent, drained capped output), NITs; readings routed to D-RES01A-2. Worker ran ruff/mypy/validator only; fail-before, 39 mutants and suites pending (host hold); CI is the gate. · harness: claude-code/claude-opus-5-5/coordinator
