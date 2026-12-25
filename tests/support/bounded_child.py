@@ -14,8 +14,9 @@ ends in the child (``pytest_unconfigure``: a pass, a failure or an interrupt) th
 kills every descendant listed under it the same way, while it is still their ancestor, so one
 that left the group does not outlive it unseen. ``faulthandler`` ends the process at the deadline
 too, even while one long C call holds the interpreter lock (the parent's sweep then kills the
-group); so does the parent-death signal only when the main thread next runs Python code, which a
-long C call delays until that deadline (ADR-205 §1).
+group). The parent-death signal's handler runs only when the main thread next runs Python code: a
+long C call delays it until that deadline, which ends the child without killing its group
+(ADR-205 §1).
 
 Before it kills, a stop reports one line naming why on each channel the parent named
 (``bounded_process.CHANNELS``; both by default, each enough alone): it appends it to the outcome
