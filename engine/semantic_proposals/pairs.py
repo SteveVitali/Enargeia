@@ -7,11 +7,17 @@ candidate pair it has already observed (SEM02B/RES01B; D-SEM01C-4): it reads no 
 join and never makes a pair true. Each shortcut is refused by name (AC2):
 
 * a null or missing key value on either side never equals anything, another null included
-  (``null_key_equality``; C202 §23 "no null-key equality shortcut");
+  (``null_key_equality``; C202 §23 "no null-key equality shortcut"), and two present values pair
+  only when equal under the contract's comparison: each value is what the executor observed after
+  the pair's ``key_rule_ref`` (the comparison is then exact equality: ``key_value_differs``);
 * more than one candidate on the side the cardinality bounds to one is ``ambiguous_candidates``
   (never the first match: the ambiguity policy's ``auto_select_first`` is false), and a fan-out
-  the cardinality forbids is ``cardinality_exceeded``;
-* an unknown temporal relation abstains (``time_unknown``; no unknown-to-false);
+  the cardinality forbids is ``cardinality_exceeded``; a match count below one is
+  ``match_count_invalid`` and a cardinality outside the contract's closed set is
+  ``cardinality_not_admissible`` (fail closed, never an error);
+* the temporal relation is a word of a closed vocabulary (``TEMPORAL_COMPATIBLE``): an unknown
+  relation abstains (``time_unknown``; no unknown-to-false) and any other word is refused
+  (``time_not_compatible``), never passed;
 * a key whose namespace or issuer is not the contract's is ``key_authority_differs``;
 * an endpoint type outside the contract's allowed types is ``endpoint_type_not_allowed``.
 
@@ -26,6 +32,9 @@ from dataclasses import dataclass
 from typing import Any, Final
 
 PAIR_TRUTH: Final = "pair_truth_not_established"
+# The temporal relations an executor may report that admit a pair (``UNKNOWN_TIME`` abstains).
+TEMPORAL_COMPATIBLE: Final = frozenset({"same_snapshot", "overlapping", "as_of_match"})
+UNKNOWN_TIME: Final = "unknown"
 # Cardinality -> (left may match many rights, right may be matched by many lefts).
 _FAN_OUT: Final = {
     "one_one": (False, False),
@@ -75,16 +84,26 @@ def judge_pair(contract: Mapping[str, Any], pair: PairCandidate) -> PairJudgemen
     for spec, left, right in zip(pairs, pair.left_keys, pair.right_keys, strict=False):
         if left.value is None or right.value is None:
             refusals.append("null_key_equality")
+        elif left.value != right.value:
+            refusals.append("key_value_differs")
         for key in (left, right):
             if (key.namespace, key.issuer) != (spec["namespace"], spec["issuer"]):
                 refusals.append("key_authority_differs")
-    left_many, right_many = _FAN_OUT[str(contract["cardinality"])]
-    if pair.rights_for_left > 1 and not left_many:
-        refusals.append("ambiguous_candidates")
-    if pair.lefts_for_right > 1 and not right_many:
-        refusals.append("cardinality_exceeded")
-    if pair.temporal == "unknown":
+    counts = (pair.rights_for_left, pair.lefts_for_right)
+    if any(type(c) is not int or c < 1 for c in counts):
+        refusals.append("match_count_invalid")
+    fan_out = _FAN_OUT.get(str(contract["cardinality"]))
+    if fan_out is None:
+        refusals.append("cardinality_not_admissible")
+    else:
+        if type(pair.rights_for_left) is int and pair.rights_for_left > 1 and not fan_out[0]:
+            refusals.append("ambiguous_candidates")
+        if type(pair.lefts_for_right) is int and pair.lefts_for_right > 1 and not fan_out[1]:
+            refusals.append("cardinality_exceeded")
+    if pair.temporal == UNKNOWN_TIME:
         refusals.append("time_unknown")
+    elif type(pair.temporal) is not str or pair.temporal not in TEMPORAL_COMPATIBLE:
+        refusals.append("time_not_compatible")
     if pair.left_type not in contract["allowed_subject_types"]:
         refusals.append("endpoint_type_not_allowed")
     if pair.right_type not in contract["allowed_target_types"]:

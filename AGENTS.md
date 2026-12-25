@@ -1913,3 +1913,28 @@ runtime: typed 503). No panel (+247 gzip bytes measured, 6 left; D-SEM01C-5); si
 `tests/engine/workbench/semantic_proposals/` (fixture `proposal_routes`), `tests/engine/semantic_rules/
 test_shared_expression_helpers.py`; support `tests/support/semantic_proposals.py` (`proposals_world`,
 `ProposalsWorld`, `FixtureReferences`, `FixtureEmissions`, `ProposalsProvider`).
+
+## 2026-12-25T07:08:04Z — SEM01C repair round 1: emission identity, current use, reviewed contracts (ADR-189)
+
+Read the SEM01C note above with these changes (kept as written). A predicate's identity is its id: a broad or
+approximate edge never emits its target in any version (`narrower_target_emitted`, also by
+`emit_native_relation`) and emits only a predicate the references seam vouches native at the member
+`native_predicate_ref`, never an ontology kind (`emitted_predicate_not_native`). One source is never both
+mapped and unmapped or related to one target two ways (`relation_contradicted`); unmapped selectors are parsed
+(`checks.selector_key`; a bare field name is a final token) and compared by overlap. `Resolver` takes
+`ontology=` (the one `OntologyRegistry`): ontology refs, ontology targets, extension dependencies and nearest refs
+must be active versions. Cited rules are current (`cited_stale`) and cited profiles their head
+(`profile_superseded`) at create, review and contract binding; each store's `current_use` re-judges a record and
+the owner calls it at every item, history and authored read (403 with the reason, 503 unknown) and omits it from
+lists (`partial`, `use_not_current`). A contract binds exactly its approving review (one contract per approval,
+409 `approval_already_contracted`), key pairs ending in the proposal's components, sides that are the source
+profiles, and the owners' statements through the seam members `key_authority`, `grain`, `relation_endpoints`;
+without a temporal rule its extent rule has mode `unknown`. Join scopes lie within the source views; namespace
+evidence supports a `key`/`namespace` claim. `judge_pair` refuses unequal keys, time words outside
+`TEMPORAL_COMPATIBLE`, counts below one and unknown cardinalities. `register_candidate` registers under the
+extension's author (409 `extension_authors_not_single`, D-SEM01C-8); a shared type equal to a served one is
+`duplicates_served_type`; `ProposalProfileReferences` resolves only `proposed`/`reviewed` heads; `sem_c12_6`
+with another kind is 422 `target_wrong_kind`. Test worlds: `FixtureReferences.add_native`,
+`contract_statements`, `namespace_claim` (`tests/support/semantic_proposals.py`). New tests:
+`tests/engine/semantic_proposals/test_emission_identity_and_coherence.py`, `test_current_use.py`,
+`test_profile_references.py`, `tests/engine/workbench/semantic_proposals/test_read_currentness.py`.

@@ -15,12 +15,24 @@ is checked before it is recorded (AC1, C202 §3/§24, 07 §4):
   other relation names a target (``target_required``) that is never an ontology extension draft
   (``target_is_extension_draft``: a source-local extension stays source-native knowledge until the
   ontology registry adopts a new version, 07 §4.2); a broader or approximate edge never emits its
-  target (``narrower_target_emitted``) and asserts only the preserved native value under another
-  predicate (``native_value_required``) or abstains, so an unsupported narrowing abstains; an
-  equivalent or narrower edge needs support (``support_required``) and asserts its own target or
-  a preserved native value (``emission_predicate_differs``); composite and partial mappings are
-  typed expression trees and listed ``unmapped_selectors`` (a selector an edge with a target
-  reads is never also unmapped: ``selector_mapped_and_unmapped``);
+  target, by predicate identity: another version of the target is still the target
+  (``narrower_target_emitted``, an assertion or a native relation alike), and asserts only the
+  preserved native value (``native_value_required``) under a native predicate the references seam
+  vouches as one (``emitted_predicate_not_native``; an ontology predicate never is), or abstains,
+  so an unsupported narrowing abstains (C202 §24); an equivalent or narrower edge needs support
+  (``support_required``) and asserts its own target or a preserved native value
+  (``emission_predicate_differs``); composite and partial mappings are typed expression trees and
+  listed ``unmapped_selectors``, compared structurally (parsed selectors; a selector without an
+  alias names the default observation; a bare native field name is the field a selector reads as
+  its final token): a selector an edge with a target or its emission reads, or one inside or
+  containing it, is never also unmapped (``selector_mapped_and_unmapped``);
+* one proposal relates one source expression (compared structurally) to one target (by predicate
+  identity) by one relation, and never both to a target and as unmapped
+  (``relation_contradicted``);
+* its ontology refs are ``OntologyVersion`` refs active now in the one ontology registry, and so is
+  an ontology-kind target or emitted predicate (``ontology_version_not_current``); its profile is
+  its profile's head (``profile_superseded``) and every cited rule current
+  (``cited_stale``; ADR-189);
 * its expressions are bounded and walked by the rule owner (structural selectors, no derived
   native-subject handle) and every citation resolves exactly: rules through the one rule
   registry with the body kind their slot needs, joinability proposals through
@@ -55,7 +67,19 @@ from engine.review_decisions import (
 from engine.semantic_rules import freeze, plain, same, scoped_id, seal, value_selectors
 
 from .book import Snapshot, VersionBook
-from .checks import Resolver, in_view, repeated, scope_problems
+from .checks import (
+    ONTOLOGY_KINDS,
+    Key,
+    Resolver,
+    as_read_refusal,
+    in_view,
+    repeated,
+    scope_problems,
+    selector_key,
+    selectors_overlap,
+    structure,
+    unmapped_key,
+)
 from .documents import decode
 from .joins import JoinabilityProposals
 from .records import EmissionRules, Event, ProposalRefusal, RecordState, Version
@@ -116,6 +140,11 @@ def names_version(target: Mapping[str, Any], ref: Mapping[str, Any]) -> bool:
     recorded version ``ref``: kind, ID, version and digest."""
     names = ("kind", "id", "version", "digest")
     return all(target.get(n) is not None and target.get(n) == ref.get(n) for n in names)
+
+
+def same_meaning(left: Mapping[str, Any], right: Mapping[str, Any]) -> bool:
+    """Whether two predicate refs name the same predicate whatever its version (its ID)."""
+    return left.get("id") is not None and left.get("id") == right.get("id")
 
 
 def lifecycle(
@@ -210,7 +239,7 @@ class MappingProposals:
         view, _ = r.view(realm, tenant_id, body["evidence_view_ref"], now, "/evidence_view_ref")
         problems = scope_problems(body["scope"], view["scope"], "/scope")
         for i, ref in enumerate(body["ontology_refs"]):
-            r.cited(realm, tenant_id, "ontology_refs", ref, f"/ontology_refs/{i}")
+            r.ontology_ref(realm, ref, f"/ontology_refs/{i}")
         for i, ref in enumerate(body["joinability_proposal_refs"]):
             if self.joins.resolve(realm, ref, tenant_id=tenant_id) is None:
                 raise ProposalRefusal(
@@ -220,20 +249,44 @@ class MappingProposals:
             r.cited(realm, tenant_id, "production_trace_refs", ref, f"/production_trace_refs/{i}")
         r.cited(realm, tenant_id, "population_ref", body["scope"]["population_ref"], "/scope")
         repeated(body["unmapped_selectors"], "/unmapped_selectors", "selector_repeated")
+        unmapped = [
+            unmapped_key(s, f"/unmapped_selectors/{i}")
+            for i, s in enumerate(body["unmapped_selectors"])
+        ]
         repeated([e["edge_id"] for e in body["edges"]], "/edges", "edge_id_repeated")
         for i, edge in enumerate(body["edges"]):
             problems += scope_problems(edge["scope"], body["scope"], f"/edges/{i}/scope")
         if problems:
             raise ProposalRefusal("invalid", problems[0][0], problems[0][1])
         for i, edge in enumerate(body["edges"]):
-            self._edge(realm, tenant_id, edge, body, view, f"/edges/{i}")
+            self._edge(realm, tenant_id, edge, unmapped, view, f"/edges/{i}")
+        self._coherent(body["edges"])
+
+    @staticmethod
+    def _coherent(edges: Sequence[Mapping[str, Any]]) -> None:
+        """One relation per (source expression, target predicate) and never a target beside an
+        unmapped relation for one source (``relation_contradicted``); every expression is
+        already bounded and walked."""
+        by_source: dict[Any, list[tuple[Any, str]]] = {}
+        for i, edge in enumerate(edges):
+            source = structure(edge["source_expression"], f"/edges/{i}/source_expression")
+            target = edge["target_predicate_ref"]
+            meaning = None if target is None else target.get("id")
+            for other, relation in by_source.get(source, []):
+                if (other is None) != (meaning is None) or (
+                    other == meaning and relation != edge["relation"]
+                ):
+                    raise ProposalRefusal(
+                        "invalid", "relation_contradicted", f"/edges/{i}/relation"
+                    )
+            by_source.setdefault(source, []).append((meaning, str(edge["relation"])))
 
     def _edge(
         self,
         realm: str,
         tenant_id: str,
         edge: Mapping[str, Any],
-        body: Mapping[str, Any],
+        unmapped: Sequence[Key],
         view: Mapping[str, Any],
         at: str,
     ) -> None:
@@ -247,12 +300,9 @@ class MappingProposals:
                 raise ProposalRefusal(
                     "invalid", "target_is_extension_draft", f"{at}/target_predicate_ref"
                 )
-            r.cited(realm, tenant_id, "target_predicate_ref", target, f"{at}/target_predicate_ref")
-            unmapped = set(body["unmapped_selectors"])
-            if unmapped & set(value_selectors(edge["source_expression"])):
-                raise ProposalRefusal(
-                    "invalid", "selector_mapped_and_unmapped", f"{at}/source_expression"
-                )
+            r.meaning(
+                realm, tenant_id, "target_predicate_ref", target, f"{at}/target_predicate_ref"
+            )
         r.expression(realm, tenant_id, edge["source_expression"], f"{at}/source_expression")
         r.rules_at(
             realm,
@@ -280,9 +330,30 @@ class MappingProposals:
             raise ProposalRefusal("invalid", "support_required", f"{at}/support")
         for j, ref in enumerate(edge["counterexample_refs"]):
             r.cited(realm, tenant_id, "counterexample_refs", ref, f"{at}/counterexample_refs/{j}")
-        self._emission(realm, tenant_id, edge, f"{at}/emission_rule_ref")
+        emitted = self._emission(realm, tenant_id, edge, f"{at}/emission_rule_ref")
+        if relation not in UNMAPPED_RELATIONS:
+            read = [
+                (selector_key(s, f"{at}/source_expression"), f"{at}/source_expression")
+                for s in value_selectors(edge["source_expression"])
+            ]
+            read += [(selector_key(s, f"{at}/emission_rule_ref"), f"{at}/emission_rule_ref")
+                     for s in emitted]  # fmt: skip
+            for key, where in read:
+                if any(selectors_overlap(key, u) for u in unmapped):
+                    raise ProposalRefusal("invalid", "selector_mapped_and_unmapped", where)
 
-    def _emission(self, realm: str, tenant_id: str, edge: Mapping[str, Any], at: str) -> None:
+    def _native(self, realm: str, tenant_id: str, predicate: Mapping[str, Any], at: str) -> None:
+        """A broad or approximate edge's emitted predicate is a native predicate: never an
+        ontology predicate, and vouched as native by the references seam (C202 §24)."""
+        if predicate.get("kind") in ONTOLOGY_KINDS:
+            raise ProposalRefusal("invalid", "emitted_predicate_not_native", at)
+        references = self.resolver.references
+        if references is None:
+            raise ProposalRefusal("unavailable", "references_unavailable")
+        if not references.resolves(realm, tenant_id, "native_predicate_ref", plain(predicate)):
+            raise ProposalRefusal("invalid", "emitted_predicate_not_native", at)
+
+    def _emission(self, realm: str, tenant_id: str, edge: Mapping[str, Any], at: str) -> list[str]:
         """The edge's emission rule resolves exactly and is compatible with its relation and
         target (C202 §3, §15, §24)."""
         if self.emissions is None:
@@ -300,30 +371,37 @@ class MappingProposals:
         action, relation, target = rule["action"], edge["relation"], edge["target_predicate_ref"]
         op = action["op"]
         if op == "abstain":
-            return
+            return []
         if relation in UNMAPPED_RELATIONS:
             raise ProposalRefusal("invalid", "emission_must_abstain", at)
+        broad = relation in BROAD_RELATIONS
         if op == "emit_assertion":
-            emits_target = target is not None and same(action["predicate_ref"], target)
+            emitted, member = action["predicate_ref"], "predicate_ref"
+            emits_target = target is not None and same_meaning(emitted, target)
             native = action["value_expression"]["op"] == NATIVE_VALUE_OPERATOR
-            if relation in BROAD_RELATIONS and emits_target:
+            if broad and emits_target:
                 raise ProposalRefusal("invalid", "narrower_target_emitted", at)
-            if relation in BROAD_RELATIONS and not native:
+            if broad and not native:
                 raise ProposalRefusal("invalid", "native_value_required", at)
             if not emits_target and not native:
                 raise ProposalRefusal("invalid", "emission_predicate_differs", at)
-            self.resolver.cited(realm, tenant_id, "predicate_ref", action["predicate_ref"], at)
-            for member in ("subject_expression", "value_expression"):
-                self.resolver.expression(realm, tenant_id, action[member], at)
+            expressions: tuple[str, ...] = ("subject_expression", "value_expression")
         else:  # emit_native_relation: a source-qualified native relation, never a canonical fact
-            self.resolver.cited(realm, tenant_id, "relation_ref", action["relation_ref"], at)
-            for member in ("subject_expression", "target_expression"):
-                self.resolver.expression(realm, tenant_id, action[member], at)
+            emitted, member = action["relation_ref"], "relation_ref"
+            if broad and target is not None and same_meaning(emitted, target):
+                raise ProposalRefusal("invalid", "narrower_target_emitted", at)
+            expressions = ("subject_expression", "target_expression")
+        if broad:
+            self._native(realm, tenant_id, emitted, at)
+        self.resolver.meaning(realm, tenant_id, member, emitted, at)
+        for name in expressions:
+            self.resolver.expression(realm, tenant_id, action[name], at)
         self.resolver.rule(
             realm, tenant_id, "valid_extent_rule_ref", action["valid_extent_rule_ref"], at
         )
         for side in ("support_selector_refs", "contrary_selector_refs"):
             self.resolver.rules_at(realm, tenant_id, side, action[side], at)
+        return [s for name in expressions for s in value_selectors(action[name])]
 
     # --- acts -----------------------------------------------------------------------------
 
@@ -448,6 +526,25 @@ class MappingProposals:
                 "proposal_head_changed" if older else "target_differs",
             )
         return current
+
+    def current_use(self, realm: str, tenant_id: str, state: RecordState, now: datetime) -> None:
+        """Judge the head's cited profile, evidence view and rules again now (a read serves a
+        proposal and its evidence only while they are current, as SEM01B serves a profile):
+        ``forbidden`` with the reason (``use_not_current``, ``profile_superseded``,
+        ``cited_stale``, ...), ``unavailable`` for unknown control."""
+        body, r = state.head.document(), self.resolver
+        try:
+            r.profile(realm, tenant_id, body["profile_ref"], "/profile_ref")
+            r.view(realm, tenant_id, body["evidence_view_ref"], now, "/evidence_view_ref")
+            for i, edge in enumerate(body["edges"]):
+                at = f"/edges/{i}"
+                r.rules_at(realm, tenant_id, "condition_rule_refs", edge["condition_rule_refs"],
+                           f"{at}/condition_rule_refs")  # fmt: skip
+                r.rule(realm, tenant_id, "native_preservation_rule_ref",
+                       edge["native_preservation_rule_ref"],
+                       f"{at}/native_preservation_rule_ref")  # fmt: skip
+        except ProposalRefusal as refusal:
+            raise as_read_refusal(refusal) from None
 
     def evidence_problems(self, realm: str, tenant_id: str, version: Version) -> list[str]:
         """Why ``version`` is not complete and current for a ``reviewed`` decision now (empty:

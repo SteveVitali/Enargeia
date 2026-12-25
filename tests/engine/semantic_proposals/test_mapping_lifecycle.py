@@ -6,7 +6,7 @@ from __future__ import annotations
 import pytest
 
 from engine.review_decisions import ReviewRefusal
-from tests.support.semantic_knowledge import AUTHOR, REALM, TENANT
+from tests.support.semantic_knowledge import AUTHOR, REALM, REVIEWER, TENANT
 from tests.support.semantic_proposals import ProposalsWorld
 
 from .support import refused
@@ -121,3 +121,23 @@ def test_another_tenant_never_sees_a_proposal(proposals: ProposalsWorld) -> None
     state = proposals.create_mapping()
     assert proposals.mappings.proposal(REALM, state.record_id, tenant_id="tenant-b") is None
     assert proposals.mappings.proposals(REALM, tenant_id="tenant-b") == ()
+
+
+def test_a_later_versions_author_never_reviews_it(proposals: ProposalsWorld) -> None:
+    """Every version's author is an author of the record, not only the first one's."""
+    state = proposals.create_mapping()
+    revised = proposals.mappings.revise(
+        REALM,
+        state.record_id,
+        proposals.mapping_body(),
+        tenant_id=TENANT,
+        actor=REVIEWER,
+        command_id=proposals.command(),
+        now=proposals.tick(),
+    )
+    assert revised.author_ids == {AUTHOR, REVIEWER}
+    proposed = proposals.propose(revised)
+    with pytest.raises(ReviewRefusal) as caught:
+        proposals.review(proposed, reviewer=REVIEWER)
+    assert caught.value.kind == "forbidden"
+    assert proposals.mappings.require(REALM, TENANT, state.record_id).lifecycle == "proposed"

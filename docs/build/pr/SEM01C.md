@@ -71,4 +71,29 @@ the gap table. No grant, role, policy, schema object, pinned SQL or frontend byt
 - Notes: D-DISC01A-3, D-DISC01A-5, D-ADMIN01B-4, D-ADMIN01A2-2, D-ADMIN01A2-3, D-SEM01B-8, D-SEM03A-8,
   D-OPS03-10, D-FUND05-1, D-FUND05-4.
 
+## Repair round 1 (ADR-189)
+
+The independent review (CHANGES REQUIRED) and the adversarial audit (14 findings) found invariants ADR-188 claimed
+that did not all hold. Fixed, each with a test that fails on 220e05c1 and a removal mutant on an isolated copy:
+
+- **Emission identity** (MAJOR-1; audit 2, 3, 7, 13): a predicate is its id; a broad or approximate edge never
+  emits its target in any version or as a native relation, and emits only a vouched native predicate; one source
+  is never both mapped and unmapped or related to one target two ways; unmapped selectors compare structurally.
+- **Current use** (MAJOR-2; audit 6): stale rules (`cited_stale`) and superseded profiles (`profile_superseded`)
+  are refused at create, review and contract binding; every read re-judges (403 with the reason, 503 unknown) and
+  lists omit unservable records (`partial`).
+- **Contracts bind what was reviewed** (MINOR-1; audit 1, 8): one contract per approval; sides, key pairs, key
+  authority, grains, endpoint types and the valid extent are the reviewed proposal's or its owners' statements;
+  join scope within the source views; key-authority evidence supports a key or namespace claim.
+- **`judge_pair` fails closed** (MINOR-2; audit 4).
+- **Ontology and authorship integrity** (MINOR-3/4; audit 9-12): active registry versions only; no shared
+  duplicate of a served type; registration under the extension's author (co-authored drafts refused,
+  D-SEM01C-8); profile refs resolve only reviewable or approved proposals.
+- **Wrong-kind decision is 422** (MINOR-5; audit 14); the reviewer's M6, M12, M14 are killed.
+- Audit 5 (mapping revision window) stays D-SEM03A-8, with a dated note naming `sem_c04_5`.
+
+No existing assertion changed; four test-support changes are listed in ADR-189 §8. Evidence:
+docs/build/runs/SEM01C.md, "Repair round 1". Deferrals: opened D-SEM01C-8; notes on D-SEM01C-2, D-SEM01C-7,
+D-SEM03A-8, D-FUND05-1, D-SEM01B-6.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
