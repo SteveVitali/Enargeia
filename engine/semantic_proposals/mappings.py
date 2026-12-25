@@ -111,6 +111,13 @@ def locates(ref: Mapping[str, Any], cited: Locator) -> bool:
     )
 
 
+def names_version(target: Mapping[str, Any], ref: Mapping[str, Any]) -> bool:
+    """Whether a transition's target (an E201 ``Ref``: no schema version) names exactly the
+    recorded version ``ref``: kind, ID, version and digest."""
+    names = ("kind", "id", "version", "digest")
+    return all(target.get(n) is not None and target.get(n) == ref.get(n) for n in names)
+
+
 def lifecycle(
     snapshot: Snapshot, decisions: Sequence[Mapping[str, Any]], *, base: str = "draft"
 ) -> str:
@@ -434,8 +441,8 @@ class MappingProposals:
         self, realm: str, tenant_id: str, proposal_id: str, target: Mapping[str, Any]
     ) -> RecordState:
         current = self.require(realm, tenant_id, proposal_id)
-        if not same(target, current.head.ref):
-            older = any(same(target, v.ref) for v in current.versions)
+        if not names_version(target, current.head.ref):
+            older = any(names_version(target, v.ref) for v in current.versions)
             raise ProposalRefusal(
                 "conflict" if older else "invalid",
                 "proposal_head_changed" if older else "target_differs",

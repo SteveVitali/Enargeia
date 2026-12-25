@@ -17,14 +17,13 @@ from __future__ import annotations
 
 import copy
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Any
 
-from engine.ontology import REVIEW_RUBRIC
 from engine.review_decisions import Locator, ReviewRequest, ReviewTargets
-from engine.semantic_knowledge import ProfileState
+from engine.semantic_knowledge import PROFILE_SCHEMA_URI, ProfileState, claim_obligation
 from engine.semantic_proposals import (
     E201_SCHEMA,
     EXTENSION_KIND,
@@ -56,6 +55,7 @@ from .semantic_knowledge import (
     TENANT,
     KnowledgeWorld,
     _seam_profile,
+    admit_pinned_references,
     knowledge_world,
     profile_body,
 )
@@ -169,6 +169,7 @@ class ProposalsWorld:
     table: dict[str, Doc]
     profiles: dict[str, ProfileState]
     views: dict[str, Doc]
+    tenant: str = TENANT
     commands: int = 0
 
     @property
@@ -211,7 +212,10 @@ class ProposalsWorld:
 
     # --- acts -----------------------------------------------------------------------------
 
-    def create_join(self, body: Any = None, *, tenant: str = TENANT, actor: str = AUTHOR) -> Any:
+    def create_join(
+        self, body: Any = None, *, tenant: str | None = None, actor: str = AUTHOR
+    ) -> Any:
+        tenant = tenant or self.tenant
         return self.joins.create(
             REALM,
             unshared(body or self.join_body()),
@@ -221,7 +225,10 @@ class ProposalsWorld:
             now=self.tick(),
         )
 
-    def create_mapping(self, body: Any = None, *, tenant: str = TENANT, actor: str = AUTHOR) -> Any:
+    def create_mapping(
+        self, body: Any = None, *, tenant: str | None = None, actor: str = AUTHOR
+    ) -> Any:
+        tenant = tenant or self.tenant
         return self.mappings.create(
             REALM,
             unshared(body or self.mapping_body()),
@@ -231,7 +238,8 @@ class ProposalsWorld:
             now=self.tick(),
         )
 
-    def propose(self, state: RecordState, *, tenant: str = TENANT) -> RecordState:
+    def propose(self, state: RecordState, *, tenant: str | None = None) -> RecordState:
+        tenant = tenant or self.tenant
         return self.mappings.propose(
             REALM, state.record_id, state.head.ref, tenant_id=tenant, actor=AUTHOR, now=self.tick()
         )
@@ -281,8 +289,9 @@ class ProposalsWorld:
         )
 
     def create_extension(
-        self, body: Any = None, *, tenant: str = TENANT, actor: str = AUTHOR
+        self, body: Any = None, *, tenant: str | None = None, actor: str = AUTHOR
     ) -> RecordState:
+        tenant = tenant or self.tenant
         return self.extensions.create(
             REALM,
             unshared(body or extension_body(self)),
@@ -398,10 +407,43 @@ def extension_body(world: ProposalsWorld | None = None, **changes: Any) -> Doc:
     return doc(body | changes)
 
 
-def proposals_world(now: datetime | None = None) -> ProposalsWorld:
+def _review_profile(knowledge: KnowledgeWorld, state: ProfileState, tenant: str) -> None:
+    """An independent approval of ``state``'s head in ``tenant`` (the knowledge world's own
+    ``review`` acts in its fixed tenant only)."""
+    head = state.head
+    body = head.document()
+    request = ReviewRequest(
+        locator(PROFILE_SCHEMA_URI, head.ref),
+        "approve",
+        locator(_C202, body["assurance_policy_ref"]),
+        (locator(_C202, body["packet_ref"]),),
+        locator(PROFILE_SCHEMA_URI, head.ref),
+        tuple(claim_obligation(head.ref, c) for c in body["required_unresolved_claims"]),
+    )
+    knowledge.book.record(
+        knowledge.targets, REALM, tenant, request, reviewer_id=REVIEWER,
+        permissions=frozenset({"engine.meaning.review"}),
+        authority={"id": f"grant-{REVIEWER}", "version": "1", "kind": "GrantAuthority",
+                   "schema_version": "1", "digest": "b" * 64},
+        command_id=knowledge.command(), now=knowledge.tick(),
+    )  # fmt: skip
+
+
+def proposals_world(
+    now: datetime | None = None,
+    *,
+    tenant: str = TENANT,
+    clock: Callable[[], datetime] | None = None,
+) -> ProposalsWorld:
+    """The world of module docstring, recorded in ``tenant`` (``OTHER`` may cite the same
+    fixture references); ``clock`` (default one second past the knowledge world's) is the
+    registries' review-time clock."""
+    owner_tenant = tenant
     knowledge = knowledge_world(now)
+    admit_pinned_references(knowledge.references, owner_tenant)
+    knowledge.tenant = owner_tenant
     artifacts = FixtureArtifacts()
-    for tenant in (TENANT, OTHER):
+    for tenant in (owner_tenant, OTHER):
         for ref in pinned_refs():
             artifacts.pin(tenant, ref)
     from engine.semantic_rules import SemanticRules
@@ -414,7 +456,7 @@ def proposals_world(now: datetime | None = None) -> ProposalsWorld:
             REALM,
             RULE_KIND,
             unshared(body),
-            tenant_id=TENANT,
+            tenant_id=owner_tenant,
             actor="rule-author",
             command_id=f"rule-{index}",
             operation_id="fixture",
@@ -426,15 +468,19 @@ def proposals_world(now: datetime | None = None) -> ProposalsWorld:
     licence_item = join["namespace_evidence"][0]
     scope = _seam_profile()["scope"]
     views = {
-        "permit": knowledge.evidence.add([permit_item], identifier="view-permit", scope=scope),
-        "licence": knowledge.evidence.add([licence_item], identifier="view-licence", scope=scope),
+        "permit": knowledge.evidence.add(
+            [permit_item], identifier="view-permit", scope=scope, tenant=owner_tenant
+        ),
+        "licence": knowledge.evidence.add(
+            [licence_item], identifier="view-licence", scope=scope, tenant=owner_tenant
+        ),
     }
     profiles = {}
     for name, view in views.items():
-        state = knowledge.create_profile(profile_body(view))
-        state = knowledge.propose(state)
-        knowledge.review(state)
-        found = knowledge.profiles.profile(REALM, state.profile_id, tenant_id=TENANT)
+        state = knowledge.create_profile(profile_body(view), tenant=owner_tenant)
+        state = knowledge.propose(state, tenant=owner_tenant)
+        _review_profile(knowledge, state, owner_tenant)
+        found = knowledge.profiles.profile(REALM, state.profile_id, tenant_id=owner_tenant)
         assert found is not None and found.lifecycle == "reviewed", found
         profiles[name] = found
     table["permit-profile-1"] = dict(profiles["permit"].head.ref)
@@ -444,7 +490,7 @@ def proposals_world(now: datetime | None = None) -> ProposalsWorld:
     references = FixtureReferences()
     emitted = [journey_instance(i) for i in EMISSION_INDEXES]
     seen = _descriptors([mapping, join, journey_instance(CONTRACT_INDEX), scope, *emitted], [])
-    for tenant in (TENANT, OTHER):
+    for tenant in (owner_tenant, OTHER):
         for ref in seen:
             references.add(ref, tenant=tenant)
         references.add(_seam_profile()["workload_binding"], tenant=tenant)
@@ -453,9 +499,9 @@ def proposals_world(now: datetime | None = None) -> ProposalsWorld:
             references.add(evidence_ref(name), tenant=tenant, basis=name)
     emissions = FixtureEmissions()
     for index in EMISSION_INDEXES:
-        emissions.add(_rewrite(journey_instance(index), table))
+        emissions.add(_rewrite(journey_instance(index), table), tenant=owner_tenant)
     resolver = Resolver(rules, knowledge.profiles, knowledge.evidence, references)
-    clock = lambda: knowledge.clock + timedelta(seconds=1)  # noqa: E731
+    clock = clock or (lambda: knowledge.clock + timedelta(seconds=1))
     joins = JoinabilityProposals(resolver, knowledge.book, clock=clock)
     mappings = MappingProposals(resolver, joins, knowledge.book, emissions=emissions, clock=clock)
     extensions = OntologyExtensions(
@@ -477,11 +523,8 @@ def proposals_world(now: datetime | None = None) -> ProposalsWorld:
         table,
         profiles,
         views,
+        owner_tenant,
     )
-
-
-def ontology_rubric() -> Any:
-    return REVIEW_RUBRIC
 
 
 def head_ref(state: RecordState) -> Doc:
@@ -497,7 +540,14 @@ def proposals_grant(
     scope = grant(principal_id, tenant_id, scope_ref, now, purpose)
     if purpose == SEMANTIC_PROPOSALS_PURPOSE:
         operations = frozenset(
-            {"e201_precondition_read", "e201_ops_1", "e201_ops_2", *READS, *COMMANDS}
+            {
+                "e201_precondition_read",
+                "e201_ops_1",
+                "e201_ops_2",
+                "e201_authoring_read",
+                *READS,
+                *COMMANDS,
+            }
         )
         permissions = frozenset(catalog().operation(op).permission for op in operations)
         scope = replace(scope, operations=operations, permissions=scope.permissions | permissions)
