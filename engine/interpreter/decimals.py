@@ -16,7 +16,7 @@ The output is a D201 decimal literal: plain digits, no exponent, the exact scale
 stays ``1.20``), leading integer zeros dropped, and zero without a sign. A zero mantissa is zero
 under any exponent (``0e99999`` is ``0``, never an overflow).
 
-All arithmetic runs under an explicit local context of exact precision (``_exact``): the thread's
+All arithmetic runs under an explicit local context of exact precision (``exact_context``): the
 ambient decimal context (its precision, rounding, exponent range and traps) never changes a value
 or a diagnostic and never makes a parse raise (ADR-198).
 """
@@ -57,7 +57,7 @@ _DIGITS: Final = re.compile(r"[0-9]+", re.ASCII)
 _EXPONENT: Final = re.compile(r"[+-]?[0-9]+", re.ASCII)
 
 
-def _exact(precision: int) -> DecimalContext:
+def exact_context(precision: int) -> DecimalContext:
     """A fresh context of ``precision`` digits, every field explicit (never the ambient context
     or ``DefaultContext``): the widest exponent range, only the three signals an exact operation
     here cannot raise trapped, no flags."""
@@ -176,7 +176,7 @@ def parse_decimal(literal: str, parameters: Mapping[str, Any]) -> Parsed:
     sign_text = "-" if negative else ""
     value = Decimal(f"{sign_text}{integer}.{fraction or '0'}E{exponent}")
     scale = max(0, len(fraction) - exponent)
-    context = _exact(2 * limit + 4)
+    context = exact_context(2 * limit + 4)
     value = value.quantize(Decimal(1).scaleb(-scale, context=context), context=context)
     notes: tuple[tuple[str, str], ...] = ()
     if scale > parameters["max_scale"]:

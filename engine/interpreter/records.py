@@ -66,7 +66,9 @@ class CrsDefinition:
 class Pipeline:
     """One pinned coordinate transform pipeline, named by the exact ``ArtifactRef`` a geometry
     transform cites: its source and target CRS and the pure transform of one ``xy`` position
-    (``None`` is the identity pipeline: no transform, the CRS still validated)."""
+    (``None`` is the identity pipeline: no transform, the CRS still validated). The transform
+    runs under an explicit local decimal context (``geometry.PIPELINE_PRECISION`` digits,
+    half-even, the widest exponent range, ``Inexact`` untrapped), never the host's ambient one."""
 
     ref: Mapping[str, Any] = field(repr=False)
     source_crs: str

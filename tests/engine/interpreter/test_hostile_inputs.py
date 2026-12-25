@@ -13,6 +13,8 @@ from typing import Any
 import pytest
 
 from engine.interpreter import (
+    AdmittedRecord,
+    ExecutionFrame,
     Interpreter,
     RuntimeRefusal,
     StepBudget,
@@ -23,7 +25,8 @@ from engine.interpreter import (
     parse_decimal,
     zone_rules,
 )
-from engine.interpreter.frame import require_tree
+from engine.interpreter.frame import MAX_TREE_NODES, require_tree
+from tests.support.bounded_process import bounded
 from tests.support.interpreter import (
     TZDB,
     ZONE,
@@ -40,6 +43,8 @@ from tests.support.interpreter import (
 from tests.support.semantic_rules import config
 
 DEEP = 1000  # far past the validator's 128 containers and the interpreter's recursion limit
+# a walk that expands a shared structure path by path never ends: the child's bounds stop it
+RUNAWAY = bounded(seconds=60, max_rss_mib=1024)
 
 
 def _refusal(call: Any, *args: Any) -> RuntimeRefusal:
@@ -172,6 +177,93 @@ def test_the_structure_bound_is_the_validators() -> None:
     assert (refusal.kind, refusal.code, refusal.pointer) == ("invalid", "too_deep", "/at")
     shared: list[Any] = ["x"]
     require_tree({"a": shared, "b": shared}, "too_deep", "/at")  # shared, acyclic: left as is
+
+
+def _shared_dag() -> list[Any]:
+    # 101 lists, 101 containers deep: within the depth bound, but 2**101 - 1 nodes once copied
+    value: list[Any] = []
+    for _ in range(100):
+        value = [value, value]
+    return value
+
+
+@RUNAWAY
+def test_a_shared_nested_structure_is_refused_without_expanding_it(
+    interpreter_world: InterpreterWorld,
+) -> None:
+    # re-review round 2 MINOR-A: the walk measures each shared container once, so a structure
+    # that doubles at every level is refused typed at once, never walked path by path
+    dag = _shared_dag()
+    refusal = _refusal(interpreter_world.interpreter().bind, {"op": "literal", "value": dag})
+    assert (refusal.kind, refusal.code) == ("invalid", "expression_not_json")
+    literal_dag = {"kind": "literal", "value": dag}
+    expression = {"op": "eq", "left": literal_dag, "right": literal_dag}
+    refusal = _refusal(decode_condition_parameters, _parameters(expression))
+    assert (refusal.kind, refusal.code) == ("invalid", "condition_parameters_invalid")
+    deep_cell = cell("present", "x") | {"precision": dag}
+    refusal = _refusal(admitted_record, logical_ref("O1"), {"/a": deep_cell})
+    assert (refusal.kind, refusal.code) == ("invalid", "native_cell_invalid")
+    record = admitted_record(logical_ref("O1"), {"/a": cell("present", "x")})
+    with pytest.raises(RuntimeRefusal) as refused:
+        execution_frame({"obs": record}, subject={"observation_id": "O1", "extra": dag})
+    assert (refused.value.kind, refused.value.code) == ("invalid", "subject_binding_invalid")
+    program = journey_program(interpreter_world) | {"extra": dag}
+    refusal = _refusal(run_journey_program, interpreter_world, program, program_frames("O1"))
+    assert (refusal.kind, refusal.code) == ("invalid", "program_not_json")
+
+
+def test_a_shared_structure_is_measured_as_its_copy() -> None:
+    # re-review round 2 MINOR-A: the size bound counts every node a copy makes (a shared subtree
+    # once per path that reaches it), and it is exact
+    assert MAX_TREE_NODES == 1 << 20
+    flat: list[Any] = [0] * (MAX_TREE_NODES - 1)  # the list and its members: exactly the bound
+    require_tree(flat, "too_large", "/at")
+    flat.append(0)
+    refusal = _refusal(require_tree, flat, "too_large", "/at")
+    assert (refusal.kind, refusal.code, refusal.pointer) == ("invalid", "too_large", "/at")
+    leaves: list[Any] = [0] * 1023  # 1024 nodes, shared by every member of the outer list
+    require_tree([leaves] * 1023, "too_large", "/at")  # 1 + 1023 * 1024 nodes
+    refusal = _refusal(require_tree, [leaves] * 1024, "too_large", "/at")  # 1 + 1024 * 1024
+    assert (refusal.kind, refusal.code) == ("invalid", "too_large")
+
+
+def test_a_shared_container_met_again_deeper_is_bound_by_its_height() -> None:
+    # re-review round 2 MINOR-A: a container walked once is judged at its later, deeper places by
+    # its remembered height (127 lists: 128 containers under one list, 129 under two)
+    chain: list[Any] = []
+    for _ in range(126):
+        chain = [chain]
+    require_tree([chain], "too_deep", "/at")
+    refusal = _refusal(require_tree, [chain, [chain]], "too_deep", "/at")
+    assert (refusal.kind, refusal.code) == ("invalid", "too_deep")
+
+
+def test_a_hand_built_frame_is_checked_as_the_factory_checks_it() -> None:
+    # re-review round 2 NIT-8: the public dataclasses check on construction, so building one
+    # directly never bypasses the structure bound or the validator
+    looped = cell("present", "x")
+    looped["loop"] = looped
+    with pytest.raises(RuntimeRefusal) as refused:
+        AdmittedRecord(logical_ref("O1"), {"/a": looped})
+    assert (refused.value.kind, refused.value.code) == ("invalid", "native_cell_invalid")
+    with pytest.raises(RuntimeRefusal) as refused:
+        AdmittedRecord(logical_ref("O1"), {"/a": {"state": "present"}})
+    assert (refused.value.kind, refused.value.code) == ("invalid", "native_cell_invalid")
+    record = AdmittedRecord(logical_ref("O1"), {"/a": cell("present", "x")})
+    assert record == admitted_record(logical_ref("O1"), {"/a": cell("present", "x")})
+    with pytest.raises(RuntimeRefusal) as refused:
+        ExecutionFrame({"obs": {"input_ref": logical_ref("O1"), "cells": {}}})  # type: ignore[dict-item]
+    assert (refused.value.kind, refused.value.code) == ("invalid", "frame_record_not_admitted")
+    with pytest.raises(RuntimeRefusal) as refused:
+        ExecutionFrame({"obs": record}, default_alias="other")
+    assert (refused.value.kind, refused.value.code) == ("invalid", "default_alias_not_admitted")
+    subject: dict[str, Any] = {"observation_id": "O1"}
+    subject["loop"] = subject
+    with pytest.raises(RuntimeRefusal) as refused:
+        ExecutionFrame({"obs": record}, subject=subject)
+    assert (refused.value.kind, refused.value.code) == ("invalid", "subject_binding_invalid")
+    built = ExecutionFrame({"obs": record}, default_alias="obs")
+    assert built == execution_frame({"obs": record}, default_alias="obs")
 
 
 # --- calendar edges in any zone ---------------------------------------------------------------

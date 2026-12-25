@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 
 from engine.interpreter import (
+    JoinedPair,
     JoinRecord,
     RuntimeRefusal,
     deduplicate_witnesses,
@@ -120,6 +121,44 @@ def test_fan_out_is_counted_across_key_groups(cardinality: str, fanned_side: str
     allowed = "one_many" if fanned_side == "left" else "many_one"  # the side that may fan out
     fine = _join(left, right, allowed)
     assert len(fine.supported) == 2 and fine.abstained_groups == 0
+
+
+@pytest.mark.parametrize("cardinality", ["one_one", "one_many", "many_one", "many_many"])
+def test_a_pair_matched_under_two_keys_is_supported_once(cardinality: str) -> None:
+    # re-review round 2 MINOR-B: the same two subjects matching under two keys are one relation,
+    # never two supported pairs (their frame-wide partner counts are one each)
+    left = [JoinRecord("S", ("k1",)), JoinRecord("S", ("k2",))]
+    right = [JoinRecord("R", ("k1",)), JoinRecord("R", ("k2",))]
+    for policy in ("abstain", "retain_candidates"):
+        joined = join_frame(
+            left, right, cardinality=cardinality, missing_key="exclude", multiple_matches=policy
+        )
+        assert joined.supported == (JoinedPair("S", "R", 1, 1),)
+        assert (joined.candidates, joined.abstained_groups) == ((), 0)
+
+
+def test_a_pair_supported_by_one_key_group_is_never_also_a_candidate() -> None:
+    # re-review round 2 MINOR-B: S-R is supported under k1; k2 also holds S-R but is ambiguous
+    # (R2 has two lefts under one_many), so only its other pairs are retained, each once
+    left = [JoinRecord("S", ("k1",)), JoinRecord("S", ("k2",)), JoinRecord("T", ("k3",))]
+    right = [
+        JoinRecord("R", ("k1",)),
+        JoinRecord("R", ("k2",)),
+        JoinRecord("R2", ("k2",)),
+        JoinRecord("R2", ("k3",)),
+    ]
+    kept = join_frame(
+        left,
+        right,
+        cardinality="one_many",
+        missing_key="exclude",
+        multiple_matches="retain_candidates",
+    )
+    assert kept.supported == (JoinedPair("S", "R", 2, 1),)
+    assert kept.candidates == (JoinedPair("S", "R2", 2, 2), JoinedPair("T", "R2", 1, 2))
+    abstained = _join(left, right, "one_many")
+    assert abstained.supported == (JoinedPair("S", "R", 2, 1),)
+    assert (abstained.candidates, abstained.abstained_groups) == ((), 2)
 
 
 def test_witness_deduplication_ignores_member_order() -> None:
