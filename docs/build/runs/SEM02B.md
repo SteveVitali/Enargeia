@@ -157,5 +157,6 @@ Evidence (host CLEAR; no full `make test` per the brief; no TRIP):
 - `make lint` clean (ruff, format, mypy, wire check, frontend lint/prettier, check_review inventory/map/live).
 - Guarded fail-before (c0930a44 engine + HEAD tests, `engine.__file__` in scratchpad/sem02b-fix3/failbefore, probe p00 passed): 9 failed, 1 passed (all 9 new tests; the 5 SEM01C ones by the old `edges` signature, the others by the missing fix).
 - Removal mutants (scratchpad/sem02b-fix3/mut.sh, one `git archive` copy of 9837509b each, p00 identity probe passing; none removes a resource bound, so normal runs): 9/9 killed — m1 draft owner (1 failed), m2 unmapped check (4), m2b same on the SEM01C suite alone (3), m3 state misconfigured branch (2; the reviewer's `me`), m4 seam unjudged (1; the reviewer's `mf`), m5 item code (1), m6 list omission merged (1), m7 list omission dropped (1), m8 state as plain unknown (2).
+- Validator: tree mode no violations (19 warnings, F-040 v0.3 files, none on files added here); `--range c0930a44..HEAD` no violations.
 - Not run: full `make test` and browser (brief: CI is the full-suite gate); CI pending.
 - Deferrals: notes on D-SEM02B-7, D-SEM01C-2 (cost sentence), D-SEM02B-1.
