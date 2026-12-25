@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM02B             # 138 (dispatching; DATA02C #81 ready); inFlight: RES01A #82 repair round 2 (narrow re-review; CI-only under the host hold) (B74 O1/O6)
+nextTicket:      SEM02B             # 138 (dispatched; fresh worker); inFlight: RES01A #82 repair round 3 (CI-only under the host hold) (B74 O1/O6)
 lastCompleted:   RES01A             # internal only (D-RES01A-1..4 owed; no route, panel or grant)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-25T16:30:40Z
+updatedAt:       2026-12-25T16:54:38Z
 ```
 
 ## OPEN FINDINGS
@@ -1326,3 +1326,5 @@ updatedAt:       2026-12-25T16:30:40Z
 - 2026-12-25T15:46:07Z — coordinator — RES01A # 137 round-2 CI. #82 was CONFLICTING after DATA02C moved, so no CI ran on e9ff1b1b; DATA02C b530dc16 merged forward (686118d2, ledger resolution corrected in place). CI 51805008085 on 686118d2: FAILURE (7 failed, 9923 passed), all in `tests/harness/test_bounded_process.py`; each failure said only 'failed in its child' with no output. Root cause (CI-fix worker; ADR-201): on Linux a forked child inherits the session's `ru_maxrss` (about 847 MiB in CI), so the child watchdog stopped every child with a smaller bound at its first tick, and its stop line went to captured fd 2 and died with SIGKILL. Fix (res01a-fix2b 43752e6d) merged: the child reads its own peak (`VmHWM` on Linux) and fails closed if it can't; the stop reason goes to the outcome file and the saved original stderr; every failure names its exit code or signal and a diagnostic line; two new harness tests. DATA02C 38bab6b5 merged forward. Worker ran ruff/mypy/validator only (host hold); CI is the test. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-25T16:52:52Z — worker-close — RES01A # 137 repair round 3 (fresh worker; res01a-fix3 53552e68..HEAD; ADR-202) · PR #82 (not pushed) · Re-review READY WITH MINORS. MINOR-A: `require_tree` walks each container once and caps the copied size at 2^20 nodes, so a doubling shared structure is refused at once. MINOR-B: a join pair under several keys is supported once and is never also a candidate. MINOR-C: the harness sweeps every descendant and the group before reaping (`waitid` WNOWAIT, start-time-checked); on Linux the parent-death signal is catchable `SIGUSR2`, running the child's stop (descendants, then the group). NIT-7: `prctl` checked, no import in `preexec_fn`, `ps` bounded, the watchdog fails closed, each stop channel tested alone. MINOR-D: the packet is silent; D-RES01A-2 (g) states the reading (an offset makes an instant). NIT-3/4/6/8 fixed; NIT-5 listed; NIT-1/2 left with reasons. No existing assertion changed. HOST HOLD: ruff and mypy clean; fail-before, 22 mutants and suites pending. ci: pending (coordinator records at push)
+
+- 2026-12-25T16:54:38Z — coordinator — RES01A # 137 round-2 gates and repair round 3. CI 51809410614 on e3eaa94b: success (Python 9961 + 3 skipped, checker 356, Chromium 165, lint; validator 0/0). Narrow re-review 2 (read-only, host hold) READY WITH MINORS: MINOR-A `require_tree` bounds depth but not size (shared structure takes exponential time); MINOR-B a pair matching under two keys is supported twice; MINOR-C the bounded harness can leave a grandchild alive (child exits first; Linux PDEATHSIG before the group kill); MINOR-D the routed `local_datetime` reading is described backwards; NITs. Repair round 3 (res01a-fix3 259c46b7; ADR-202) merged: `require_tree` visits each container once, `MAX_TREE_NODES` 2^20; each pair supported once; the harness sweeps every descendant before reaping (`waitid` WNOWAIT), Linux parent death via a caught SIGUSR2, fail-closed watchdog; the D-RES01A-2 (g) note corrected; NITs 3/4/6/8 fixed, 1/2 recorded. Worker ran ruff/mypy/validator only (#82 CI-only); CI is the test. · harness: claude-code/claude-opus-5-5/coordinator
