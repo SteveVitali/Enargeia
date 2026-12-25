@@ -108,4 +108,22 @@ docs/build/runs/RES01A.md has the commands, the counts, the gap table and the mu
   `ru_maxrss`. Pending the host hold: the harness run itself (hosted Linux CI is the first run), `make lint` and
   `make test`. Only ruff and mypy ran (both clean).
 
+## Repair round 3 (ADR-202)
+
+- `require_tree` walks each shared container once and bounds the copied size at 2^20 nodes. A structure that
+  doubles at every level is now refused at once, before any copy.
+- A join pair matched under several keys is supported once, and is never also a candidate.
+- The bounded harness sweeps every descendant and the child's group before it reaps the child, however the child
+  ends. On Linux the parent-death signal is catchable and runs the child's own stop, so the group dies first.
+  The child's stop kills its own descendants. A failing watchdog is a stop, `prctl` is checked and `ps` is
+  bounded. Each stop channel is tested alone.
+- Pinned geometry pipelines compute under an explicit exact decimal context.
+- A `CurrentnessWalk` is spent after a raise, the run's meter cannot be reset, and `AdmittedRecord` and
+  `ExecutionFrame` check themselves when they are built.
+- `local_datetime` with an offset: the packet does not decide it. The routed note now states the code's
+  reading (an instant) and the alternative.
+- No existing assertion changed. Pending the host hold: fail-before, the 22 scripted mutants, the suites,
+  `make lint` and `make test`. Only ruff and mypy ran (both clean).
+
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

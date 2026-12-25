@@ -199,11 +199,47 @@ class _BindState:
             self.acts.append(act)
 
 
-@dataclass(slots=True)
+@final
 class _Meter:
-    """The steps one run has spent."""
+    """The steps one run has spent. Only ``_spend`` advances it: the meter refuses attribute
+    assignment and deletion, so the public API cannot reset a run's budget (re-review NIT-6)."""
 
-    spent: int = 0
+    __slots__ = ("_spent",)
+    _spent: int
+
+    def __init__(self) -> None:
+        object.__setattr__(self, "_spent", 0)
+
+    def __init_subclass__(cls, **_: Any) -> None:
+        raise TypeError("a run's meter is not extensible")
+
+    @property
+    def spent(self) -> int:
+        return self._spent
+
+    def __setattr__(self, name: str, value: Any) -> NoReturn:
+        raise TypeError("a run's spent steps are not assignable")
+
+    def __delattr__(self, name: str) -> NoReturn:
+        raise TypeError("a run's spent steps are not assignable")
+
+    def __copy__(self) -> NoReturn:
+        raise TypeError("a run's meter is one run")
+
+    def __deepcopy__(self, memo: Any) -> NoReturn:
+        raise TypeError("a run's meter is one run")
+
+    def __reduce_ex__(self, protocol: Any) -> NoReturn:
+        raise TypeError("a run's meter is one run")
+
+
+def _spend(meter: _Meter, steps: int) -> int:
+    """Advance ``meter`` by ``steps`` (never negative) and return what the run has spent."""
+    if type(steps) is not int or steps < 0:
+        raise TypeError("a run spends a non-negative whole number of steps")
+    spent = meter.spent + steps
+    object.__setattr__(meter, "_spent", spent)
+    return spent
 
 
 def _sealed_only(*_: Any, **__: Any) -> NoReturn:
@@ -379,8 +415,7 @@ class Interpreter:
     def _charge(self, pointer: str, steps: int = 1) -> None:
         if self._budget.cancelled():
             raise RuntimeRefusal("cancelled", "evaluation_cancelled", pointer)
-        self._meter.spent += steps
-        if self._meter.spent > self._budget.max_nodes:
+        if _spend(self._meter, steps) > self._budget.max_nodes:
             raise RuntimeRefusal("exhausted", "step_budget_exhausted", pointer)
 
     def _charge_judged(self, act: Authority, judged: int) -> None:

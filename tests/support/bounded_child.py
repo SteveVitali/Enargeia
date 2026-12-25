@@ -1,14 +1,20 @@
 """The child half of ``tests.support.bounded_process``: a pytest plugin (``-p
 tests.support.bounded_child``) the bounded child loads before anything else.
 
-Its watchdog thread stops the child's whole process group (``SIGKILL``) when the parent-death pipe
-reaches end of file (the parent is gone: the child is never left running orphaned), when the
-child's own peak resident set passes its bound, or past its deadline; ``faulthandler`` ends the
-process at the deadline too, even while one long C call holds the interpreter lock. Before it
-kills, the watchdog appends one line naming why to the outcome file the parent named (the channel
-the parent relies on: pytest's own capture holds file descriptor 2 while a test runs, so a line
-written there dies with the process) and, as a courtesy, to the stderr the child started with
-(duplicated when this plugin is imported, before pytest starts capturing). At the end of the
+Its watchdog thread stops the child when the parent-death pipe reaches end of file (the parent is
+gone: the child is never left running orphaned), when the child's own peak resident set passes
+its bound, or past its deadline; an exception in the watchdog itself is a stop too (fail closed).
+On Linux the parent-death signal (``bounded_process.DEATH_SIGNAL``, catchable) runs the same stop,
+so the kernel never ends the child before its group is killed. A stop kills every descendant of
+the child ``ps`` lists (one that left the group included), then the child's whole process group
+(the child itself included, ``SIGKILL``). ``faulthandler`` ends the process at the deadline too,
+even while one long C call holds the interpreter lock (the parent's sweep then kills the group).
+
+Before it kills, a stop reports one line naming why on each channel the parent named
+(``bounded_process.CHANNELS``; both by default, each enough alone): it appends it to the outcome
+file (pytest's own capture holds file descriptor 2 while a test runs, so a line written there dies
+with the process), and writes it to the stderr the child started with (duplicated when this plugin
+is imported, before pytest starts capturing), which is the parent's output pipe. At the end of the
 session it writes the outcome (``passed 1`` only when exactly one test ran its call phase and
 passed, and nothing failed or was skipped), so a skipped or deselected child never counts as
 passed.
@@ -35,7 +41,20 @@ import threading
 import time
 from typing import Any, Final
 
-from .bounded_process import CHILD_STOPPED, DEADLINE, DEATH_FD, MAX_BYTES, OUTCOME, PASSED_ONE
+from .bounded_process import (
+    CHANNELS,
+    CHILD_STOPPED,
+    DEADLINE,
+    DEATH_FD,
+    DEATH_SIGNAL,
+    MAX_BYTES,
+    OUTCOME,
+    PASSED_ONE,
+    STOP_CHANNELS,
+    descendants,
+    kill_quietly,
+    process_table,
+)
 
 _TICK: Final = 0.05
 _counts: dict[str, int] = {"passed": 0, "failed": 0, "skipped": 0}
@@ -73,30 +92,55 @@ def _peak_bytes() -> int | None:
     return peak if sys.platform == "darwin" else peak * 1024  # macOS bytes, BSD KiB
 
 
+def _channels() -> frozenset[str]:
+    named = os.environ.get(CHANNELS)
+    return frozenset(STOP_CHANNELS if named is None else named.split(","))
+
+
 def _record(why: str) -> None:
-    """Append the stop line to the outcome file, then to the original stderr (best effort)."""
+    """Append the stop line to the outcome file, then write it to the original stderr, each when
+    its channel is named (best effort: module docstring)."""
     line = f"\n{CHILD_STOPPED}{why}\n".encode()
+    channels = _channels()
     path = os.environ.get(OUTCOME)
-    if path is not None:
+    if path is not None and "outcome" in channels:
         with contextlib.suppress(OSError):
             descriptor = os.open(path, os.O_WRONLY | os.O_APPEND)
             try:
                 os.write(descriptor, line)
             finally:
                 os.close(descriptor)
-    with contextlib.suppress(OSError):
-        os.write(_STDERR, line)
+    if "stderr" in channels:
+        with contextlib.suppress(OSError):
+            os.write(_STDERR, line)
 
 
 def _stop(why: str) -> None:
+    """Report ``why``, kill every descendant of the child, then its whole group (the child
+    included); the process never outlives this call."""
     try:
         _record(why)
+        table = process_table()
+        for pid in [] if table is None else descendants(table, os.getpid()):
+            kill_quietly(pid)  # one that left the group too
         os.killpg(os.getpgrp(), signal.SIGKILL)  # the child and every process of its group
     finally:
         os._exit(70)
 
 
+def _on_death_signal(signum: int, frame: Any) -> None:
+    _stop("child watchdog: the parent is gone (death signal)")
+
+
 def _watch(death_fd: int, deadline: float, max_bytes: int) -> None:
+    """The watchdog thread: any exception it raises is a stop (fail closed)."""
+    try:
+        _guard(death_fd, deadline, max_bytes)
+    except BaseException as error:
+        _stop(f"child watchdog failed: {type(error).__name__}: {error}")
+
+
+def _guard(death_fd: int, deadline: float, max_bytes: int) -> None:
     while True:
         ready, _, _ = select.select([death_fd], [], [], _TICK)
         if ready and not os.read(death_fd, 1):
@@ -117,6 +161,7 @@ def pytest_configure(config: Any) -> None:
     if descriptor is None:
         return
     seconds = float(os.environ[DEADLINE])
+    signal.signal(DEATH_SIGNAL, _on_death_signal)  # Linux arms it before ``execve``
     faulthandler.dump_traceback_later(seconds, exit=True, file=_STDERR)
     watchdog = threading.Thread(
         target=_watch,

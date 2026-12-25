@@ -5,7 +5,9 @@ parent's poll, on macOS and Linux alike; the child's own watchdog); a resident s
 measured fails closed; a grandchild dies with the child, inside its group or out of it; the child
 dies with its parent; a skipped child fails; a talkative child never blocks on its pipe; a child is
 not charged this session's peak memory and every failure names its exit status (ADR-198 §7,
-ADR-201). Each control's child is a throwaway test file in ``tmp_path`` (no repository conftest),
+ADR-201); a grandchild dies when its child passes and when the child's parent dies, each stop
+channel alone carries the reason, and a failing or blinded watchdog stops the child (ADR-202 §3).
+Each control's child is a throwaway test file in ``tmp_path`` (no repository conftest),
 allocating slowly so a bound sees it grow."""
 
 from __future__ import annotations
@@ -15,6 +17,7 @@ import signal
 import subprocess
 import sys
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -98,6 +101,63 @@ def test_waits():
         written.write(str(os.getpid()))
     time.sleep(300)
 """
+SPAWNING_PASSING = """
+import os
+import subprocess
+import sys
+import time
+
+def test_spawns_and_passes():
+    grandchild = subprocess.Popen(
+        [sys.executable, "-c", "import time; time.sleep(300)"],
+        start_new_session=os.environ["BOUNDED_GRANDCHILD_NEW_SESSION"] == "1",
+    )
+    with open(os.environ["BOUNDED_PID_FILE"], "w", encoding="utf-8") as written:
+        written.write(str(grandchild.pid))
+    time.sleep(2)  # long enough for the parent's 50 ms poll to see the grandchild
+"""
+SPAWNING_WAITING = """
+import os
+import subprocess
+import sys
+import time
+
+def test_spawns_and_waits():
+    grandchild = subprocess.Popen(
+        [sys.executable, "-c", "import time; time.sleep(300)"],
+        start_new_session=os.environ["BOUNDED_GRANDCHILD_NEW_SESSION"] == "1",
+    )
+    with open(os.environ["BOUNDED_GRANDCHILD_FILE"], "w", encoding="utf-8") as written:
+        written.write(str(grandchild.pid))
+    with open(os.environ["BOUNDED_PID_FILE"], "w", encoding="utf-8") as written:
+        written.write(str(os.getpid()))
+    time.sleep(300)
+"""
+BREAKING_ITS_GUARD = """
+import sys
+import time
+
+def test_breaks_its_guard():
+    guard = sys.modules["tests.support.bounded_child"]
+
+    def broken():
+        raise RuntimeError("the probe broke")
+
+    guard._peak_bytes = broken  # the watchdog's next tick raises
+    time.sleep(5)
+"""
+BLINDING_ITS_GUARD = """
+import sys
+import time
+
+def test_blinds_its_guard():
+    guard = sys.modules["tests.support.bounded_child"]
+    if sys.platform.startswith("linux"):
+        guard._STATUS = "/nonexistent/bounded-child-status"  # VmHWM cannot be read
+    else:
+        guard._peak_bytes = lambda: None
+    time.sleep(5)
+"""
 QUITTING = """
 import os
 
@@ -122,7 +182,11 @@ def _alive(pid: int) -> bool:
     except ProcessLookupError:
         return False
     state = subprocess.run(
-        ["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True, check=False
+        ["ps", "-o", "stat=", "-p", str(pid)],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=bounded_process.PS_SECONDS,
     ).stdout.strip()
     return bool(state) and not state.startswith("Z")  # a zombie is gone, only not yet reaped
 
@@ -241,6 +305,100 @@ def test_a_child_dies_with_its_parent(tmp_path: Path) -> None:
             parent.kill()
             parent.wait(timeout=30)
         _cleanup(child)
+
+
+@pytest.mark.parametrize("new_session", [False, True])
+def test_a_grandchild_dies_when_the_child_passes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, new_session: bool
+) -> None:
+    # re-review round 2 MINOR-C (1): a child that ends on its own (here, it passes) is swept
+    # before it is reaped: its group, and a grandchild that left the group, die with it
+    pid_file = tmp_path / "grandchild.pid"
+    monkeypatch.setenv("BOUNDED_PID_FILE", str(pid_file))
+    monkeypatch.setenv("BOUNDED_GRANDCHILD_NEW_SESSION", "1" if new_session else "0")
+    node = _node(tmp_path, "spawns", SPAWNING_PASSING, "test_spawns_and_passes")
+    grandchild: int | None = None
+    try:
+        run_bounded(node, seconds=60, max_rss_mib=512)
+        grandchild = _pid_from(pid_file, 1)
+        assert _gone_within(grandchild, 15)
+    finally:
+        if grandchild is None and pid_file.exists() and pid_file.read_text(encoding="utf-8"):
+            grandchild = int(pid_file.read_text(encoding="utf-8"))
+        _cleanup(grandchild)
+
+
+@pytest.mark.parametrize("new_session", [False, True])
+def test_a_grandchild_dies_with_the_childs_parent(tmp_path: Path, new_session: bool) -> None:
+    # re-review round 2 MINOR-C (2): when the parent dies, the child's guard kills its group and
+    # every descendant before the child ends; on Linux the parent-death signal runs that guard
+    # rather than ending the child alone (a ``SIGKILL`` there orphaned the group)
+    pid_file, grandchild_file = tmp_path / "child.pid", tmp_path / "grandchild.pid"
+    node = _node(tmp_path, "spawns", SPAWNING_WAITING, "test_spawns_and_waits")
+    script = (
+        "from tests.support.bounded_process import run_bounded\n"
+        f"run_bounded({node!r}, seconds=300, max_rss_mib=512)\n"
+    )
+    environment = os.environ | {
+        "BOUNDED_PID_FILE": str(pid_file),
+        "BOUNDED_GRANDCHILD_FILE": str(grandchild_file),
+        "BOUNDED_GRANDCHILD_NEW_SESSION": "1" if new_session else "0",
+    }
+    parent = subprocess.Popen(
+        [sys.executable, "-c", script],
+        cwd=REPO_ROOT,
+        env=environment,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    child: int | None = None
+    grandchild: int | None = None
+    try:
+        child = _pid_from(pid_file, 60)
+        grandchild = _pid_from(grandchild_file, 1)
+        parent.kill()  # SIGKILL: the parent runs no cleanup at all
+        parent.wait(timeout=30)
+        assert _gone_within(grandchild, 15)
+        assert _gone_within(child, 15)
+    finally:
+        if parent.poll() is None:
+            parent.kill()
+            parent.wait(timeout=30)
+        _cleanup(grandchild)
+        _cleanup(child)
+
+
+@pytest.mark.parametrize("channel", ["outcome", "stderr"])
+def test_each_stop_channel_alone_carries_the_reason(tmp_path: Path, channel: str) -> None:
+    # re-review round 2 NIT-7: the outcome file and the stderr copy each suffice on their own
+    node = _node(tmp_path, "grows", SLOW_GROWING, "test_grows")
+    guards = replace(CHILD_ONLY, stop_channels=(channel,))
+    with pytest.raises(pytest.fail.Exception) as failed:
+        run_bounded(node, seconds=8, max_rss_mib=192, guards=guards)
+    assert str(failed.value).startswith(
+        f"bounded test {node} stopped: child watchdog: peak resident set"
+    )
+
+
+def test_a_failing_watchdog_stops_the_child(tmp_path: Path) -> None:
+    # re-review round 2 NIT-7: an exception in the child's watchdog is a stop (fail closed),
+    # never a guard that silently ends while the test runs on unguarded
+    node = _node(tmp_path, "breaks", BREAKING_ITS_GUARD, "test_breaks_its_guard")
+    with pytest.raises(pytest.fail.Exception) as failed:
+        run_bounded(node, seconds=30, max_rss_mib=512)
+    assert str(failed.value).startswith(
+        f"bounded test {node} stopped: child watchdog failed: RuntimeError: the probe broke"
+    )
+
+
+def test_an_unreadable_peak_stops_the_child(tmp_path: Path) -> None:
+    # re-review round 2 H2: a peak the child cannot read stops it (on Linux, ``VmHWM`` unread)
+    node = _node(tmp_path, "blinds", BLINDING_ITS_GUARD, "test_blinds_its_guard")
+    with pytest.raises(pytest.fail.Exception) as failed:
+        run_bounded(node, seconds=30, max_rss_mib=512)
+    assert str(failed.value).startswith(
+        f"bounded test {node} stopped: child watchdog: peak resident set not measurable"
+    )
 
 
 def test_the_child_outcome_is_the_test_outcome(tmp_path: Path) -> None:

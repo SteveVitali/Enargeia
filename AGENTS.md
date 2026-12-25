@@ -2130,6 +2130,18 @@ fail closed when `ps` cannot measure, and pass only on exactly one passed test. 
 `bounded_process.Guards`, `run_bounded(..., guards=)`. A fixed-offset zone for tests:
 `tests.support.interpreter.fixed_tzif(offset_seconds)`.
 
+## 2026-12-25T16:52:36Z — RES01A repair round 3: structure bound, one join pair, harness sweep (ADR-202)
+
+`engine.interpreter.frame.require_tree` also refuses a value that would copy to more than `MAX_TREE_NODES`
+(2^20) nodes, judging each shared container once. `AdmittedRecord` and `ExecutionFrame` check themselves on
+construction (new refusal `frame_record_not_admitted`); the factories only construct. `join_frame` reports each
+`(left, right)` pair once. Pinned pipelines run under `geometry.PIPELINE_PRECISION` digits (`decimals.exact_context`,
+formerly `_exact`). `engine.semantic_rules.CurrentnessWalk` gains `spent`: after a raise the walk answers nothing more.
+`tests.support.bounded_process` sweeps every descendant and the child's group before reaping (`waitid(WNOWAIT)`);
+new names `DEATH_SIGNAL` (catchable `SIGUSR2` on Linux), `CHANNELS`, `STOP_CHANNELS`, `PS_SECONDS`, `Listed`,
+`process_table`, `descendants`, `kill_quietly`, and `Guards.stop_channels`. A bounded test must not rely on a
+descendant outliving its child.
+
 ## 2026-12-25T17:15:57Z — SEM02B engine.semantic_programs and the SEM-C05 program owner (ADR-203)
 
 `engine.semantic_programs` (layer `semantic_programs -> semantic_proposals, interpreter, semantic_rules, schemas,

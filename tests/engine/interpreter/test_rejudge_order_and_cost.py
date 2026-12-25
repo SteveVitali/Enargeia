@@ -12,6 +12,7 @@ import pytest
 from engine.interpreter import RuntimeRefusal
 from tests.support.interpreter import (
     KEY_NAMESPACE_REF,
+    REALM,
     InterpreterWorld,
     cell,
     compose_key,
@@ -159,3 +160,31 @@ def test_a_re_judge_past_the_budget_is_refused_typed(interpreter_world: Interpre
     refusal = _refusal(lambda: tight.evaluate(tight_bound, frame(CELLS)))
     assert (refusal.kind, refusal.code) == ("exhausted", "step_budget_exhausted")
     assert tight.steps > bound_steps + 3
+
+
+def test_a_currentness_walk_a_judgment_raised_in_is_spent(
+    interpreter_world: InterpreterWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # re-review round 2 NIT-3: a judgment that raises leaves its records half-judged, so the walk
+    # answers nothing more (before, it answered the half-judged rule as current)
+    rules = interpreter_world.world.rules
+    rule = interpreter_world.condition(
+        {"op": "eq", "left": compose_key(read("/a")), "right": literal("x")}
+    )
+    recorded = rules.resolve(REALM, rule, tenant_id=TENANT)
+    assert recorded is not None
+    walk = rules.currentness_walk(REALM, tenant_id=TENANT)
+
+    def broken(*_: Any, **__: Any) -> None:
+        raise RuntimeError("a citation could not be resolved")
+
+    monkeypatch.setattr(rules, "resolve", broken)  # the rule's key-namespace citation
+    with pytest.raises(RuntimeError):
+        walk.currentness(recorded)
+    monkeypatch.undo()
+    assert walk.spent
+    with pytest.raises(ValueError, match="spent"):
+        walk.currentness(recorded)
+    fresh = rules.currentness_walk(REALM, tenant_id=TENANT)
+    answer = fresh.currentness(recorded)
+    assert not fresh.spent and (answer.omissions, answer.unknown) == ((), False)

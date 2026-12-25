@@ -235,3 +235,43 @@ CI 51805008085 on 686118d2: 7 failed (all `tests/harness/test_bounded_process.py
 | `make lint`, `make test` | **pending (host hold)** |
 
 No existing assertion changed.
+
+## Repair round 3 (ADR-202)
+
+Branch: res01a-fix3 (worktree /Users/stevenvitali/Enargeia-wt/res01a), round diff base 53552e68 (the PR #82 head).
+Harness: claude-code/claude-opus-5-5/subagent (one fresh worker). Inputs: the re-review of round 2 and its CI fix
+at e3eaa94b (READY WITH MINORS: MINOR-A..D, NIT-1..8), the repair brief and the common brief, ADR-198, ADR-201.
+HOST HOLD: no pytest and no make in this round; only ruff and mypy ran.
+
+### Repair table
+
+| finding | fix | test (fails before the fix) | mutant |
+|---|---|---|---|
+| MINOR-A (V1) | `require_tree` walks each container once (remembered height and copy size), refuses past `MAX_TREE_NODES` = 2^20 copied nodes | test_hostile_inputs.py: `test_a_shared_nested_structure_is_refused_without_expanding_it` (bounded, 5 entry points), `test_a_shared_structure_is_measured_as_its_copy`, `test_a_shared_container_met_again_deeper_is_bound_by_its_height` | A1-memo, A2-size, A3-height: pending |
+| MINOR-B (V2) | pairs keyed by `(left, right)`: supported once, never also a candidate | test_geometry_and_join_edges.py: `test_a_pair_matched_under_two_keys_is_supported_once` (4 cardinalities × 2 policies), `test_a_pair_supported_by_one_key_group_is_never_also_a_candidate` | B1, B2: pending |
+| MINOR-C (V3) | parent waits `WNOWAIT`, records descendants with start time, sweeps every descendant and the group before reaping; child stop kills its descendants then its group; Linux `DEATH_SIGNAL` = `SIGUSR2` whose handler is the stop | tests/harness: `test_a_grandchild_dies_when_the_child_passes` ×2, `test_a_grandchild_dies_with_the_childs_parent` ×2 | C1, C2, C3 (Linux), C4: pending |
+| NIT-7 | `prctl` result checked; nothing imported in `preexec_fn`; `ps` bounded (`PS_SECONDS`); watchdog exception is a stop; `Guards.stop_channels` | `test_each_stop_channel_alone_carries_the_reason` ×2, `test_a_failing_watchdog_stops_the_child`, `test_an_unreadable_peak_stops_the_child` | C5, C6, C7, C8: pending |
+| MINOR-D (V4) | packet read (09 §4.5 step 5): not decided; D-RES01A-2 (g) states the code's reading and the alternative | `test_dates_folds_and_precision.py::test_a_folded_wall_time_with_its_offset_is_one_instant` (unchanged) | n/a |
+| NIT-3 | `CurrentnessWalk` spent after a raise (`spent`; later calls raise) | test_rejudge_order_and_cost.py: `test_a_currentness_walk_a_judgment_raised_in_is_spent` | N3: pending |
+| NIT-4 | pipelines under `localcontext(exact_context(PIPELINE_PRECISION))` | test_typed_outcomes.py: `test_a_pipeline_computes_under_its_own_exact_context` (x = 1; ambient prec 5) | N4: pending |
+| NIT-6 | `_Meter` final, slotted, unassignable; `_spend` only | test_sealed_bindings.py: `test_a_run_s_spent_steps_cannot_be_reset` | N6: pending |
+| NIT-8 | `AdmittedRecord`/`ExecutionFrame` check in `__post_init__` (`frame_record_not_admitted`) | test_hostile_inputs.py: `test_a_hand_built_frame_is_checked_as_the_factory_checks_it` | N8: pending |
+| NIT-5 | listed in ADR-202 | n/a | n/a |
+| NIT-1, NIT-2 | left, reasons in ADR-202 | n/a | n/a |
+
+No existing assertion changed.
+
+### Repair round 3 commands and results
+
+| command | result |
+|---|---|
+| `uv run --frozen ruff check .` / `ruff format --check .` | clean (1051 files formatted) |
+| `uv run --frozen mypy --platform linux` / `mypy` (darwin) | 0 issues, 467 source files / 0 |
+| `python /private/tmp/claude-501/s/634250339942/scratchpad/res01a-fix3/mutants.py --check` (text check only) | 22 of 22 mutant strings occur exactly once |
+| stdlib-only check of the new `require_tree` algorithm (the function body with a stub refusal, no `engine` import) | the 128/129 depth cases, the exact 2^20 size bound, the shared re-visit height and the 100-level shared DAG (refused in under 1 ms) as the tests expect |
+| `waitid(WNOWAIT)` and `killpg` on a zombie-only group (stdlib probe, macOS) | `waitid` reports without reaping; `killpg` answers `EPERM` (ignored by `kill_quietly`) |
+| fail-before: `git archive 53552e68` into a scratch copy, overlay this round's tests and `tests/support/{bounded_process,bounded_child}.py` where the tests need the new seams, then `pytest tests/engine/interpreter tests/harness/test_bounded_process.py -p no:cacheprovider` | **pending (host hold)** |
+| removal mutants: `git archive HEAD` into a scratch copy, `python /private/tmp/claude-501/s/634250339942/scratchpad/res01a-fix3/mutants.py COPY` (22, incl. the 5 round-2 mutants rewritten for this head; `engine.__file__` asserted in the copy) | **pending (host hold)** |
+| `pytest tests/engine/interpreter tests/engine/semantic_rules tests/harness tests/architecture` (macOS and Linux CI) | **pending (host hold)** |
+| `make lint`, `make test` | **pending (host hold)** |
+

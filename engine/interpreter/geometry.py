@@ -20,16 +20,20 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import Decimal, localcontext
 from typing import Any, Final
 
 from engine.codec import CodecError, parse
 from engine.semantic_rules import MAX_NUMBER_DIGITS, exact_number, freeze, number_digits, plain
 
-from .decimals import plain_decimal
+from .decimals import exact_context, plain_decimal
 from .records import CrsDefinition, PinnedInputs, Pipeline, RuntimeRefusal
 
 _TYPES: Final = ("Point", "LineString", "Polygon", "MultiPolygon")
+# The precision a pinned pipeline computes under: twice the number bound and four more, as
+# ``parse_decimal`` forms its operands, so a sum of two bounded coordinates is exact and a result
+# past the bound is seen past it, never rounded back within it.
+PIPELINE_PRECISION: Final = 2 * MAX_NUMBER_DIGITS + 4
 
 
 @dataclass(frozen=True, slots=True)
@@ -196,7 +200,10 @@ def normalize_geometry(geometry: Mapping[str, Any], bound: BoundGeometry) -> Geo
                 if not _within(bound.source, x, y):
                     return GeometryOutcome(None, "invalid", "coordinate_out_of_bounds")
                 if bound.pipeline.transform is not None:
-                    x, y = bound.pipeline.transform((x, y))
+                    # an explicit local context: the host's ambient precision, rounding or traps
+                    # never change a coordinate (re-review round 2 NIT-4, ADR-202 §4)
+                    with localcontext(exact_context(PIPELINE_PRECISION)):
+                        x, y = bound.pipeline.transform((x, y))
                     if not _representable(x, y):
                         return GeometryOutcome(None, "invalid", "coordinate_not_representable")
                 if not _within(bound.target, x, y):
