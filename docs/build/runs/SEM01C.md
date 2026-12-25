@@ -138,3 +138,52 @@ narrower_target_emitted, native_value_required, target_must_be_null, emission_mu
 - Synthetic fixture success only: no source, runtime, human or production evidence; no mapping or join executed; no grant, role, policy, schema object, pinned SQL or frontend byte added.
 - Deviations: (1) the full `make test` exited 2 on one browser timeout under load (`source-records.spec.ts:74`, 5 s expectation after a 2.0 min test); it passes standalone; not rerun in full (the brief allows one run). (2) `ApprovedJoinContract` has no HTTP producer in E201, so it is recorded by a library act only (ADR-188 §3, D-SEM01C-4). (3) The rule owner gained four public names for this owner's use (ADR-188 §1).
 - Unverified: the staging leg and mounted panels (D-SEM01C-5); CI (pending at push).
+
+## Repair round 1 (ADR-189)
+
+Branch: sem01c-fix1 (worktree /Users/stevenvitali/Enargeia-wt/sem01c), round diff base 220e05c1 (the PR #80 head).
+Harness: claude-code/claude-opus-5-5/subagent (one fresh worker).
+Inputs: the independent review at 220e05c1 (CHANGES REQUIRED: MAJOR-1, MAJOR-2, MINOR-1..5, surviving M6/M12/M14),
+the adversarial audit (findings 1-14 and its probes, inverted as tests where they fit), the repair brief and the
+common brief, the ticket's dispatch note, ADR-188, the SEM01C DEFERRALS section and D-SEM03A-8. Rule slips: the full
+DEFERRALS file, SETUP.md and worker-context.md were read selectively (a bounded repair).
+
+### Repair table
+
+| finding | fix | test (fails before the fix) | mutant |
+|---|---|---|---|
+| review MAJOR-1 / audit 2, 3, 7, 13 (R1) | predicate identity by id; a broad/approximate edge never emits its target (any version, either emission op) and emits only a seam-vouched native predicate, never an ontology kind; one source never mapped and unmapped or related to one target two ways (`relation_contradicted`); unmapped selectors parsed and compared by overlap with every selector the edge reads | test_emission_identity_and_coherence.py (26) | R1-identity, R1-native, R1-coherence, R1-structural killed |
+| review MAJOR-2 / audit 6 (R2) | `cited_stale` and `profile_superseded` at create, review and contract binding; `current_use` on every store; the owner judges every item, history and authored read (403 reason / 503 unknown) and omits from lists (`partial`, `use_not_current`) | test_current_use.py (8), test_read_currentness.py (5 read tests) | R2-reads, R2-stale-rule, R2-superseded killed |
+| review MINOR-1 / audit 1, 8 (R3) | one contract per approval; sides are the source profiles (grain-equal, never one twice); key pairs end in the proposal's components with no foreign alias; key authority, grains and endpoint types are the owners' statements through the seam; without a temporal rule the extent mode is `unknown`; join scope within the source views; namespace evidence supports a key/namespace claim | test_joinability_and_contracts.py (20 new) | R3-key-pairs, -key-authority, -grain, -endpoints, -sides, -valid-extent, -one-contract, -scope, -claimed killed |
+| review MINOR-2 / audit 4 (R4) | `judge_pair`: `key_value_differs`, `time_not_compatible` outside `TEMPORAL_COMPATIBLE`, `match_count_invalid`, `cardinality_not_admissible` (no crash) | test_pair_guard.py (15 new) | R4-key-value, -temporal, -counts, -cardinality killed |
+| review MINOR-3/4 / audit 9-12 (R5) | registration under the extension's author (multi-author refused, D-SEM01C-8); ontology refs, ontology targets, dependencies and nearest refs active in the one registry; shared duplicate of a served type refused; `ProposalProfileReferences` only `proposed`/`reviewed` heads | test_ontology_extensions.py (5 new), test_emission_identity_and_coherence.py (2 ontology tests), test_profile_references.py (3) | R5-author, -revise-author, -single-author, -active-dependency, -active-in, -duplicate, -citable, -ontology-kind killed |
+| review MINOR-5 / audit 14 (R6) | `sem_c12_6` with another kind: 422 `target_wrong_kind`; tests kill reviewer M6, M12, M14 | test_read_currentness.py (route 422), test_ontology_extensions.py (wrong kind, another draft, revise path, later author), test_mapping_lifecycle.py (later author) | R6-wrong-kind, rev-M6, rev-M12, rev-M14 killed |
+| audit 5 (R7) | no C202 expected-head member on `MappingProposal`; shared protocol unchanged: dated note on D-SEM03A-8 naming `sem_c04_5` with the reproduction | (records only) | — |
+
+No existing assertion changed. Test-support changes (ADR-189 §8, flagged): `signature()` type definition, the licence
+profile's namespace claim, `ontology-H3-H4` rewritten to the active `permits` version, `FixtureReferences.native`
+and `contract_statements`.
+
+Fail-before: a `git archive 220e05c1` copy with the round's test files and support overlaid
+(/private/tmp/claude-501/s/634250339942/scratchpad/sem01c-fix1/before, engine.__file__ inside it; two harness shims
+for the base: `Resolver` built without `ontology=`, the module descriptor admitted through the base's seam):
+71 failed, 153 passed (before-results.keep beside it). Every new test fails except the controls (records that
+already held: a supported narrowing, distinct sources, kept unmapped selectors, a side's own alias, the three
+compatible time words) and the M6/M14 guards (existing checks, mutant tests).
+Mutants: 32 of 32 killed (29 fix removals and the reviewer's M6, M12, M14), each on its own full `git archive` copy
+of e5f0e3c8 with engine.__file__ checked inside it, after an unmutated control copy passed 224 (runner
+/private/tmp/claude-501/s/634250339942/scratchpad/sem01c-fix1/tools/mutants.py, results mutants.txt). The later
+switch of `selector_key` to the codec's `unescape` (codec sole-owner guard) is behaviour-equal.
+
+### Repair round 1 commands and results
+
+| command | result |
+|---|---|
+| `make lint` | exit 0 (ruff, format, strict mypy, wire check, tsc/ESLint/Prettier, review checker inventory/map/live PASS) |
+| `uv run mypy --platform linux` | 0 issues, 433 files |
+| `pytest tests/engine/semantic_proposals tests/engine/workbench/semantic_proposals tests/engine/semantic_rules tests/engine/ontology tests/engine/review_decisions tests/architecture tests/engine/workbench/commands` | 1338 passed, 0 skipped |
+| full `make test` | not run (the brief) |
+| frontend | unchanged (no file under `frontend/`) |
+| build-memory validator (CI pin), tree | see the hand-back (F-040) |
+| build-memory validator, `--range 4a736c1a..HEAD` | see the hand-back (run on the close commit) |
+| from /Users/stevenvitali/Enargeia, UV_PROJECT_ENVIRONMENT unset: `uv run --frozen python -c "import engine;print(engine.__file__)"` | see the hand-back |

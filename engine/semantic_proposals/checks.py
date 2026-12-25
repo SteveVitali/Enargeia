@@ -22,6 +22,7 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any
 
+from engine.codec import unescape
 from engine.ontology import ContractRef, OntologyRegistry
 from engine.semantic_knowledge import EvidenceSource, KnowledgeRefusal, SourceProfiles
 from engine.semantic_rules import (
@@ -90,7 +91,7 @@ def selector_key(selector: str, pointer: str) -> Key:
         raise ProposalRefusal("invalid", refusal.code, refusal.pointer) from None
     if parsed.handle:
         return parsed.alias, (), True, False
-    tokens = tuple(t.replace("~1", "/").replace("~0", "~") for t in parsed.target.split("/")[1:])
+    tokens = tuple(unescape(t) for t in parsed.target.split("/")[1:])
     return parsed.alias, tokens, False, False
 
 

@@ -36,7 +36,7 @@ reaches the ontology registry only through ``register_candidate`` (a platform-sc
 until D-OPS03-10), which hands its exact proposed signature to ``OntologyRegistry.create`` or
 ``revise`` as a draft module version authored by the extension's author (so that author fails the
 registry's independent-review check; a draft of several authors cannot be carried by the
-registry's one author and is refused ``extension_authors_not_single``, D-SEM01C-9) for that
+registry's one author and is refused ``extension_authors_not_single``, D-SEM01C-8) for that
 registry's own independent review and activation
 ("never a second registry"; global adoption is B201's module process, 07 §4.2). A local extension
 stays source-native knowledge and is never registered.
