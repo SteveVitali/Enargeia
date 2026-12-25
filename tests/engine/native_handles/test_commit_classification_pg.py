@@ -15,7 +15,7 @@ import pytest
 
 from engine.canonical_commits import CommitRefusal
 from engine.native_handles import accept_registration, register_native_handles, registration
-from tests.support.canonical_commits import TENANT, gates
+from tests.support.canonical_commits import TENANT, gates, kernel_writes_unguarded
 from tests.support.native_handles import (
     RETENTION,
     NativeWorld,
@@ -90,6 +90,7 @@ def test_a_commit_the_database_refuses_is_commit_refused_and_nothing_is_accepted
         )
 
     before = counts(pg_cluster, seeded_db)
+    kernel_writes_unguarded(monkeypatch)  # the kernel row stands for a commit-time failure
     monkeypatch.setattr(registration, "_write", Writes(deferred_violation, lambda n: n == 1))
     with pg_cluster.role_conn(seeded_db.name, seeded_db.migrator) as conn:
         with pytest.raises(CommitRefusal) as refused:

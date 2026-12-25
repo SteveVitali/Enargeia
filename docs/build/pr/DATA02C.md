@@ -38,6 +38,29 @@ coordinator's disk guard (7487 passed, 1 skipped, 1 guard failure since fixed); 
 the full suite. No grant, role, policy, schema object, pinned SQL or frontend byte is added
 (F-018, F-054). Synthetic fixture success supplies no source, runtime, human or production evidence.
 
+## Repair round 1 (ADR-193)
+
+Answers the review of d2bd12c0 (MAJOR-1, MAJOR-2, MINOR-1..5, surviving M08/M09/M11/M13), the audit
+(findings 1-10) and the coordinator's surviving mutant h11:
+
+- Content references resolve: every closure, support and plan reference is in the union or the exact
+  artifact accepted in a readable scope by the base cut (`closure_unknown`, `reference_unresolved`); native
+  references need their owner's seam (`reference_resolver_unavailable` until D-DATA02C-5).
+- A partition entry's `dependency_manifest_ref` must be the manifest's; an accepted partition is
+  `partition_accepted` before any handler.
+- Phase integrity: COMMIT/ROLLBACK in a phase followed by return, error, close or a new transaction is
+  `CommitOutcomeUnknown`; validate, apply and then may change no kernel row of any scope (per-transaction
+  counters, `subtype_kernel_write`; no shipped object).
+- Staging: identities in the staging scope's namespace (`staging_identity_scope`, the same answer whether held
+  or absent); an identical re-stage returns its reference.
+- Reserved kinds are stored only with the owner's `ProducerSeal`; DATA02B stores through its seal.
+- One allocation reading (the kernel's `allocations`), bounded by the validator's limits; lone surrogates,
+  over-limit integers, integral floats, NUL and deep nesting are typed refusals.
+- Effect order inside a partition is not binding (example 10); recorded only.
+- Changed tests (intent kept, listed in ADR-193 §10): the raw-`UniqueViolation` test, the allocation-reader
+  tests, namespaced staging ids, the deferred-break subtype's table, and five tests whose phase stands for a
+  concurrent writer (`kernel_writes_unguarded`).
+
 ## Deferrals
 
 - Opened:
@@ -48,5 +71,7 @@ the full suite. No grant, role, policy, schema object, pinned SQL or frontend by
 - DONE: D-DATA00F1-2 (schema validity by composition), D-DATA02B-9 (kind reservation).
 - PARTIAL: D-DATA02B-1 (kernel half of the apply phase), D-DATA02A-12 (phase escapes detected).
 - Notes: D-FUND06-4 (re-routed), D-DATA02A-2, D-DATA02A-5, D-DATA02A-11.
+- Repair round 1: opened D-DATA02C-5 (the native-reference resolver); D-DATA02B-9 re-closed with producer seals
+  (the first closure overclaimed); dated notes on D-DATA00F1-2, D-DATA02A-12 (stays PARTIAL), D-DATA02C-1, -2, -4.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

@@ -23,6 +23,7 @@ from tests.support.canonical_commits import (
     CommitWorld,
     decoded,
     gates,
+    kernel_writes_unguarded,
     only_a,
     refingerprint,
     single_owner_proposal,
@@ -248,11 +249,13 @@ def test_a_partition_whose_first_bound_disagrees_is_refused(commit_world: Commit
 
 
 def test_the_stored_allocation_is_read_before_the_validator_runs(
-    commit_world: CommitWorld,
+    commit_world: CommitWorld, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Re-review NIT-1 (probe Q3): a validator that rewrote a staged partition row and returned
     the rewritten allocation was accepted; the transaction now compares the allocation it read
-    before calling the validator."""
+    before calling the validator. (The phase guard would refuse the rewrite itself,
+    ``subtype_kernel_write``; it is switched off here so the read-before check stays pinned.)"""
+    kernel_writes_unguarded(monkeypatch)
     ref = partitioned(commit_world, [partition(commit_world, "part-1", [ROW])], 1)
 
     def rewrite(change: Any, result: ValidatedChange) -> ValidatedChange:

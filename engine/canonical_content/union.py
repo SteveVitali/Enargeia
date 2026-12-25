@@ -15,9 +15,10 @@ x_required_semantic_checks/15 and /16, x-semantic-rules/14 and /27):
   a schema-valid inline-only ``PartitionContent`` (``partition_shape``), names exactly the
   pinned reference (``partition_identity``), hashes to it under ``logical-artifact/1``
   (``partition_digest``), is exactly ``byte_count`` canonical-JSON bytes (``partition_bytes``),
-  shares the manifest's base snapshot (``partition_base``) and dependency manifest
-  (``partition_dependency``), is complete (``partition_incomplete``), holds at least one item
-  (``partition_empty``), and its per-kind counts are the counts of its actual body
+  shares the manifest's base snapshot (``partition_base``) and dependency manifest, as does its
+  entry (``partition_dependency``: every pinned partition metadata member is checked), is
+  complete (``partition_incomplete``), holds at least one item (``partition_empty``), and its
+  per-kind counts are the counts of its actual body
   (``partition_counts``); its first and last keys are the least and greatest key of its actual
   items, and ranges ascend without overlap in byte order (``partition_range``); a partition is
   pinned once (``partition_repeated``);
@@ -50,16 +51,21 @@ PARTITION_BODY_LIMIT: Final = 1_048_576  # engine_p2.artifact_version body bound
 
 @dataclass(frozen=True, slots=True)
 class ContentLimits:
-    """The finite bounds one validation may consume (ADR-191 §4): partitions pinned, bytes of
-    every partition body together, bytes of one partition and content items in the union."""
+    """The finite bounds one validation may consume (ADR-191 §4, ADR-193 §1 and §8): partitions
+    pinned (content and allocation partitions alike), bytes of every partition body together,
+    bytes of one partition, content items in the union (and allocation rows), and cross-item
+    references resolved."""
 
     max_partitions: int = 1_024
     max_bytes: int = 64 * 1_048_576
     max_partition_bytes: int = PARTITION_BODY_LIMIT
     max_items: int = 100_000
+    max_references: int = 100_000
 
     def __post_init__(self) -> None:
-        for name in ("max_partitions", "max_bytes", "max_partition_bytes", "max_items"):
+        for name in (
+            "max_partitions", "max_bytes", "max_partition_bytes", "max_items", "max_references",
+        ):  # fmt: skip
             value = getattr(self, name)
             if type(value) is not int or value < 1:
                 raise ValueError(f"{name} must be a positive integer")
@@ -241,7 +247,10 @@ def _partition(
         raise refuse("partition_bytes", f"{what} is not byte_count bytes")
     if body["base_snapshot"] != manifest["base_snapshot"]:
         raise refuse("partition_base", f"{what} has another base snapshot")
-    if body["dependency_manifest_ref"] != manifest["dependency_manifest_ref"]:
+    if (
+        body["dependency_manifest_ref"] != manifest["dependency_manifest_ref"]
+        or entry["dependency_manifest_ref"] != manifest["dependency_manifest_ref"]
+    ):
         raise refuse("partition_dependency", f"{what} has another dependency manifest")
     if body["complete"] is not True:
         raise refuse("partition_incomplete", f"{what} is not complete")

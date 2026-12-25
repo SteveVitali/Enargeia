@@ -6,15 +6,23 @@ leaving the caller's transaction unchanged. Synthetic fixture state only."""
 from __future__ import annotations
 
 import copy
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from dataclasses import replace
 from typing import Any
 
 import pytest
 
-from engine.canonical_commits import CommitRefusal, accept_change
+from engine.canonical_commits import (
+    CommitRefusal,
+    StoredArtifact,
+    accept_change,
+    read_allocation,
+    resolve,
+)
 from engine.canonical_content import (
     NO_HANDLERS,
     ContentHandlers,
+    ContentLimits,
     ContentValidator,
     head_version,
 )
@@ -219,20 +227,72 @@ def test_a_partition_body_changed_after_staging_is_refused(content_world: Commit
     assert found.code == "partition_digest"
 
 
-def test_a_partition_that_raises_in_the_phase_takes_the_whole_acceptance_back(
+def test_an_already_accepted_partition_is_refused_before_any_handler_runs(
     content_world: CommitWorld,
 ) -> None:
-    """The validator's post-assignment phase shares the kernel's savepoint (ADR-191 §3)."""
+    """Review MINOR-3, audit 5 (ADR-193 §7): typed and early, like the transaction's own
+    ``manifest_accepted``. This test formerly pinned the phase's raw ``UniqueViolation``."""
     manifest, _ = two_partitions(content_world)
-    content_world.x(  # the binding row already exists: the phase's insert violates the key
+    content_world.x(  # an earlier generation accepted the partition
         "INSERT INTO engine_p2.accepted_artifact VALUES ('B', 'PartitionContent', 'partition-rel',"
         " '1', 1)"
     )
+    handler = RuleOwners(trace_rule())
+    validator = content_validator(ContentHandlers().with_handler(handler))
+    found = refusal(content_world, with_manifest(manifest["artifact"]), validator=validator)
+    assert (found.code, found.disposition) == ("partition_accepted", "conflict")
+    assert handler.seen == []
+
+
+def test_the_apply_phases_bindings_go_back_with_the_acceptance(content_world: CommitWorld) -> None:
+    """The validator's post-assignment phase shares the kernel's savepoint (ADR-191 §3): a later
+    phase that raises takes the partition bindings back with every kernel row."""
+    manifest, _ = two_partitions(content_world)
+
+    def raises(conn: Any, acceptance: Any) -> None:
+        bound = conn.execute(
+            "SELECT count(*) FROM engine_p2.accepted_artifact WHERE kind = 'PartitionContent'"
+        ).fetchone()
+        assert bound == (2,)
+        raise RuntimeError("after the apply phase")
+
     before = content_world.written()
-    with pytest.raises(Exception) as caught:
-        accept(content_world, with_manifest(manifest["artifact"]))
-    assert type(caught.value).__name__ == "UniqueViolation"
+    with pytest.raises(RuntimeError, match="after the apply phase"):
+        accept_change(
+            content_world.conn, decoded(with_manifest(manifest["artifact"])), tenant_id=TENANT,
+            validators=content_validators(), gates=gates(), retention_ref=RETENTION, then=raises,
+        )  # fmt: skip
     assert content_world.written() == before
+
+
+def test_an_entrys_dependency_manifest_must_be_the_manifests(content_world: CommitWorld) -> None:
+    """Review MAJOR-2, audit 2: partition metadata naming another lineage is refused."""
+    manifest, _ = two_partitions(content_world)
+    body = {k: v for k, v in manifest.items() if k != "artifact"}
+    for entry in body["partitions"]:
+        entry["dependency_manifest_ref"] = {
+            "kind": "DependencyManifest", "id": "not-the-lineage", "version": "7",
+            "digest": "e" * 64,
+        }  # fmt: skip
+    other = sealed("ContentManifest", "dcore-other-lineage", body)
+    content_world.stage(other, "A", D202_SCHEMA_ID)
+    found = refusal(content_world, with_manifest(other["artifact"]))
+    assert found.code == "partition_dependency"
+
+
+def test_each_partition_is_bound_to_its_own_scopes_commit_when_the_cuts_differ(
+    content_world: CommitWorld,
+) -> None:
+    """Review M13: B already has a later commit, so its new commit (3) differs from A's (2)."""
+    manifest, _ = two_partitions(content_world)
+    content_world.base_commit("B", 2)
+    acceptance = accept(content_world, with_manifest(manifest["artifact"]))
+    assert acceptance.members == (("A", 2), ("B", 3))
+    assert accepted_rows(content_world) == [
+        ("A", "ContentManifest", "dcore-two-scope-partitioned", 2),
+        ("B", "PartitionContent", "partition-rel", 3),
+        ("A", "PartitionContent", "partition-status", 2),
+    ]
 
 
 def test_a_replay_returns_the_original_receipt_and_binds_nothing_again(
@@ -355,53 +415,91 @@ def test_a_partitioned_allocation_is_read_whole_before_the_bijection(
     assert acceptance.members == (("A", 2), ("B", 2))
 
 
-@pytest.mark.parametrize(
-    ("changes", "code"),
-    [({"total_count": 3}, "allocation_shape"), ({"form": "inline"}, "allocation_shape")],
-)
-def test_a_stored_allocation_of_another_shape_is_refused_by_the_content_validator(
-    content_world: CommitWorld, changes: dict[str, Any], code: str
+@pytest.mark.parametrize("changes", [{"total_count": 3}, {"form": "inline"}])
+def test_a_stored_allocation_of_another_shape_is_refused_by_the_one_reading(
+    content_world: CommitWorld, changes: dict[str, Any]
 ) -> None:
-    from engine.canonical_content import stored_allocation
-
+    """ADR-193 §8: the transaction's one reading (formerly the content validator's second reader,
+    whose code was ``allocation_shape``)."""
     parts = [
         allocation_partition(content_world, "alloc-rel", RELATION, "B"),
         allocation_partition(content_world, "alloc-status", STATUS, "A"),
     ]
-    stored = content_world.value(
-        "SELECT body FROM engine_p2.artifact_version WHERE artifact_id = %s",
-        partitioned_allocation(content_world, parts)["id"],
-    )
-    stored.update(changes)
+    found = stored(content_world, partitioned_allocation(content_world, parts))
+    body = dict(found.body or {}, **changes)
     with pytest.raises(CommitRefusal) as caught:
-        stored_allocation(content_world.conn, stored, ["A", "B"])
-    assert caught.value.code == code
+        read_allocation(content_world.conn, replace(found, body=body), ["A", "B"])
+    assert caught.value.code == "allocation_manifest"
+
+
+def stored(world: CommitWorld, ref: Mapping[str, Any]) -> StoredArtifact:
+    found = resolve(world.conn, VersionRef.from_json(dict(ref)), scopes=["A", "B"])
+    assert found is not None
+    return found
 
 
 def test_a_stored_allocation_partition_whose_bounds_differ_is_refused(
     content_world: CommitWorld,
 ) -> None:
-    from engine.canonical_content import stored_allocation
-
     parts = [
         allocation_partition(content_world, "alloc-rel", RELATION, "B"),
         allocation_partition(content_world, "alloc-status", STATUS, "A"),
     ]
-    stored = content_world.value(
-        "SELECT body FROM engine_p2.artifact_version WHERE artifact_id = %s",
-        partitioned_allocation(content_world, parts)["id"],
-    )
-    assert stored_allocation(content_world.conn, stored, ["A", "B"]) == (
+    found = stored(content_world, partitioned_allocation(content_world, parts))
+    assert read_allocation(content_world.conn, found, ["A", "B"]) == (
         (RELATION, "B"),
         (STATUS, "A"),
     )
-    stored["partitions"][1]["first_effect_key"] = RELATION
+    body = copy.deepcopy(dict(found.body or {}))
+    body["partitions"][1]["first_effect_key"] = RELATION
     with pytest.raises(CommitRefusal) as caught:
-        stored_allocation(content_world.conn, stored, ["A", "B"])
-    assert caught.value.code == "allocation_shape"
+        read_allocation(content_world.conn, replace(found, body=body), ["A", "B"])
+    assert caught.value.code == "allocation_manifest"
     with pytest.raises(CommitRefusal) as unread:
-        stored_allocation(content_world.conn, stored, ["B"])
+        read_allocation(content_world.conn, found, ["B"])
     assert (unread.value.code, unread.value.disposition) == (
         "allocation_unavailable",
         "unavailable",
     )
+
+
+def test_a_partition_whose_first_row_is_not_its_declared_first_key_is_refused(
+    content_world: CommitWorld,
+) -> None:
+    """Review M09: the entry and the partition agree on the first key, the rows do not."""
+    row = {"effect_key": STATUS, "owning_scope_id": "A"}
+    body = {"allocations": [{"effect_key": RELATION, "owning_scope_id": "B"}, row],
+            "first_effect_key": STATUS, "last_effect_key": STATUS, "count": 2}  # fmt: skip
+    part = dict(content_world.stage_sealed("AllocationPartition", "alloc-first", body))
+    entry = {"partition_ref": part, "first_effect_key": STATUS, "last_effect_key": STATUS,
+             "count": 2}  # fmt: skip
+    ref = content_world.stage_sealed(
+        "EffectAllocationManifest", "alloc-first-manifest",
+        {"form": "partitioned", "partitions": [entry], "total_count": 2, "complete": True},
+    )  # fmt: skip
+    with pytest.raises(CommitRefusal) as caught:
+        read_allocation(content_world.conn, stored(content_world, ref), ["A", "B"])
+    assert (caught.value.code, caught.value.detail) == (
+        "allocation_manifest", "partition 0: count or bounds differ",
+    )  # fmt: skip
+
+
+def test_allocation_partitions_beyond_the_validators_bound_defer_before_any_is_read(
+    content_world: CommitWorld,
+) -> None:
+    """Audit 7 / review MINOR-4: the content validator's ContentLimits bound the transaction's
+    reading of the allocation partitions."""
+    parts = [
+        allocation_partition(content_world, "alloc-rel", RELATION, "B"),
+        allocation_partition(content_world, "alloc-status", STATUS, "A"),
+    ]
+    ref = partitioned_allocation(content_world, parts)
+    body = accepted_proposal()
+    body["effect"]["allocation_manifest_ref"] = dict(ref)
+    content_world.x("DELETE FROM engine_p2.artifact_version WHERE artifact_id = 'alloc-status'")
+    tight = content_validator(limits=ContentLimits(max_partitions=1))
+    found = refusal(content_world, refingerprint(body), validator=tight)
+    assert (found.code, found.disposition) == ("allocation_deferred_oversize", "unavailable")
+    rows = content_validator(limits=ContentLimits(max_items=1))
+    found = refusal(content_world, refingerprint(body), validator=rows)
+    assert found.code == "allocation_deferred_oversize"

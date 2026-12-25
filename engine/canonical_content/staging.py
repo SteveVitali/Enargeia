@@ -6,8 +6,19 @@ authority (``engine.execution.require_effect_authority``: current control, job p
 lease, cancellation, deadline and root), decodes the body (a schema-valid D202 manifest, or a
 ``PartitionContent`` by the composition of ``documents``), and stores it once through the
 kernel's ``store_artifact`` under the registered D202 schema revision with this owner's
-provenance; the kernel reserves both kinds to this producer (ADR-191 §5), so no other writer can
-pre-stage a content identity. Staging is never acceptance: a staged body is unreachable from any
+provenance; the kernel reserves both kinds to this producer's seal (ADR-191 §5, ADR-193 §6), so
+no other writer can pre-stage a content identity.
+
+Content identities are namespaced by scope (ADR-193 §5): the artifact id must be
+``<scope_id>/<name>`` with a non-empty ``name`` holding no ``/``, naming exactly the staging
+scope (scope IDs are globally unique and each belongs to one tenant). An identity of any other
+namespace is refused ``staging_identity_scope`` (forbidden) before anything is read, whether or
+not another scope holds it, so staging neither claims nor reveals another scope's (or tenant's)
+identity. Within its own namespace, staging the identical body again (the same digest, producer
+and producer reference, after a lost acknowledgement) answers the existing reference without
+writing; a different body under a held identity is ``content_identity_held`` (conflict). Text
+holding a NUL is ``nul_character`` and any other non-JSON value the decoder's shape code, both
+before anything is written. Staging is never acceptance: a staged body is unreachable from any
 known snapshot until TX-A accepts the manifest that pins it (``ContentValidator.apply`` binds each
 partition to its real commit).
 """
@@ -20,7 +31,7 @@ from typing import Any, Final
 
 import psycopg
 
-from engine.canonical_commits import CommitRefusal, Disposition, store_artifact
+from engine.canonical_commits import CommitRefusal, Disposition, producer_seal, store_artifact
 from engine.codec import VersionRef
 from engine.execution import CurrentContext, ExecutionRefusal, require_effect_authority
 from engine.schemas import D202
@@ -29,6 +40,7 @@ from .documents import MANIFEST_KIND, PARTITION_KIND, decode_manifest, decode_pa
 
 Connection = psycopg.Connection[Any]
 PRODUCER: Final = "canonical content"
+_SEAL: Final = producer_seal(PRODUCER)
 _STALE: Final = frozenset({"stale_fence", "lease_expired", "cancelled", "deadline"})
 
 
@@ -61,13 +73,30 @@ def stage_content(
         raise refuse("content_shape", "not a ContentManifest or PartitionContent")
     if record["artifact"]["kind"] != kind:
         raise refuse("content_identity", "the artifact kind is not the contract type")
+    namespace, _, name = str(record["artifact"]["id"]).rpartition("/")
+    if namespace != scope_id or not name:
+        raise refuse(
+            "staging_identity_scope", "the identity is not in the staging scope's namespace",
+            "forbidden",
+        )  # fmt: skip
     try:
-        with conn.transaction():  # a held identity is refused as what it is, nothing written
+        with conn.transaction():  # a held identity is judged below, nothing written
             return store_artifact(
-                conn, scope_id, record, producer=PRODUCER, producer_ref=producer_ref,
+                conn, scope_id, record, producer=_SEAL, producer_ref=producer_ref,
                 retention_ref=retention_ref, recorded_at=recorded_at, schema=D202,
             )  # fmt: skip
     except psycopg.errors.UniqueViolation:
-        raise refuse(
-            "content_identity_held", "the identity is already staged", "conflict"
-        ) from None
+        pass
+    ref = VersionRef.from_json(record["artifact"])
+    held = conn.execute(
+        b"SELECT scope_id, digest, producer, producer_ref FROM engine_p2.artifact_version"
+        b" WHERE kind = %s AND artifact_id = %s AND version = %s",
+        (ref.kind, ref.id, ref.version),
+    ).fetchone()
+    if (
+        held is not None
+        and tuple(held[:3]) == (scope_id, ref.digest, PRODUCER)
+        and (held[3] == dict(producer_ref))
+    ):
+        return ref  # the identical body, already staged (a lost acknowledgement)
+    raise refuse("content_identity_held", "the identity is already staged", "conflict")

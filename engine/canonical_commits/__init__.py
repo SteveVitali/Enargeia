@@ -11,6 +11,7 @@ schema). Modules by responsibility:
   torn atomic groups are inconsistent; a missing retained frontier is unavailable);
 * ``subtypes``: the one registered subtype-validator dispatch port (a change with no installed
   validator is refused, never executed);
+* ``allocations``: the one reading of the stored D201 allocation manifest and its partitions;
 * ``artifacts``: exact artifact resolution and the one sealing/insert path of logical artifacts
   (``seal_artifact``, ``store_artifact``: the transaction's own and a subtype owner's, with
   producer provenance);
@@ -27,6 +28,7 @@ every change is refused. See ADR-162.
 
 from .acceptance import (
     ACCEPTED_OUTCOME,
+    KERNEL_TABLES,
     OPERATION_KIND,
     OUTBOX_KIND,
     RECEIPT_KIND,
@@ -38,9 +40,25 @@ from .acceptance import (
     Witness,
     accept_change,
     commit_change,
+    kernel_writes,
+)
+from .allocations import (
+    ALLOCATION_KIND,
+    ALLOCATION_PARTITION_KIND,
+    AllocationDocument,
+    AllocationEntry,
+    AllocationPartitionBody,
+    conforms,
+    decode_allocation,
+    decode_allocation_partition,
+    plain_copy,
+    read_allocation,
 )
 from .artifacts import (
+    ARTIFACT_KIND_PRODUCERS,
     D201_SCHEMA_VERSION,
+    ProducerSeal,
+    producer_seal,
     require_schema_revision,
     resolve,
     seal_artifact,
@@ -90,10 +108,14 @@ from .subtypes import (
 
 __all__ = [
     "ACCEPTED_OUTCOME",
+    "ALLOCATION_KIND",
+    "ALLOCATION_PARTITION_KIND",
+    "ARTIFACT_KIND_PRODUCERS",
     "D201_SCHEMA_VERSION",
     "DISPOSITIONS",
     "F1_ACTS",
     "FINGERPRINT_PROFILE",
+    "KERNEL_TABLES",
     "MANIFEST_KINDS",
     "NO_VALIDATORS",
     "OPERATIONS",
@@ -103,6 +125,9 @@ __all__ = [
     "REFERENCE_ROLES",
     "Acceptance",
     "Allocation",
+    "AllocationDocument",
+    "AllocationEntry",
+    "AllocationPartitionBody",
     "ChangeProposal",
     "CommitOutcomeUnknown",
     "CommitRefusal",
@@ -115,6 +140,7 @@ __all__ = [
     "HeadState",
     "Participant",
     "PendingChange",
+    "ProducerSeal",
     "StoredArtifact",
     "SubtypeValidator",
     "SubtypeValidators",
@@ -128,12 +154,19 @@ __all__ = [
     "allocation_key",
     "check_vector",
     "commit_change",
+    "conforms",
+    "decode_allocation",
+    "decode_allocation_partition",
     "decode_proposal",
     "group_dependencies",
     "group_history",
+    "kernel_writes",
     "list_groups",
     "member_frontier",
     "merge",
+    "plain_copy",
+    "producer_seal",
+    "read_allocation",
     "read_group",
     "require_schema_revision",
     "resolve",

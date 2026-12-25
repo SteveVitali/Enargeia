@@ -15,15 +15,17 @@ from typing import Any
 
 import pytest
 
-from engine.canonical_commits import CommitRefusal
+from engine.canonical_commits import CommitRefusal, decode_allocation
 from engine.canonical_content import (
     ContentLimits,
     assemble,
-    decode_allocation,
     decode_manifest,
     decode_partition,
+    references,
     require_bijection,
+    require_references,
 )
+from engine.codec import VersionRef
 from engine.schemas import D201, D202
 from tests.support.canonical_content import (
     d202_example,
@@ -135,6 +137,35 @@ def test_cases_15_16_a_partition_has_no_standalone_acceptance(index: int) -> Non
     assert caught.value.code == "content_shape"
 
 
+def base_of(*targets: dict[str, Any]) -> Any:
+    """An ``AcceptedInBase`` holding exactly ``targets`` (the declared initial state: old-A
+    accepted in A and old-B in B, at or below the base snapshot)."""
+    held = {VersionRef.from_json(t) for t in targets}
+    return lambda refs: frozenset(r for r in refs if r in held)
+
+
+def closures() -> list[dict[str, Any]]:
+    return list(instance(22)["closure_refs"])
+
+
+def test_case_22_the_closure_targets_resolve_in_the_base_snapshot() -> None:
+    """D202 check 15: the exact old-A/old-B closure targets resolve across the generation."""
+    union = assemble(instance(22), resolving(), LIMITS)
+    assert [r.target for r in references(union)] == [VersionRef.from_json(c) for c in closures()]
+    require_references(union, base_of(*closures()), None, LIMITS)
+
+
+@pytest.mark.parametrize("missing", [0, 1], ids=["old-A", "old-B"])
+def test_case_22_an_unknown_closure_rejects_the_whole_generation(missing: int) -> None:
+    """Canonical §11.4: "unknown closure ... rejects the whole generation even if individual
+    schema/hash checks pass"."""
+    union = assemble(instance(22), resolving(), LIMITS)
+    present = [c for i, c in enumerate(closures()) if i != missing]
+    with pytest.raises(CommitRefusal) as caught:
+        require_references(union, base_of(*present), None, LIMITS)
+    assert (caught.value.code, caught.value.disposition) == ("closure_unknown", "invalid")
+
+
 def test_case_22_23_the_allocation_is_bijective_with_independently_registered_owners() -> None:
     union = assemble(instance(22), resolving(), LIMITS)
     allocation = decode_allocation(instance(23))
@@ -171,7 +202,11 @@ def test_the_case_verdict_table_keeps_schema_and_semantic_validity_distinct() ->
         13: verdict(lambda: assemble(instance(13), partitions(), LIMITS)),
         15: verdict(lambda: assemble(instance(15), resolving(), LIMITS)),
         16: verdict(lambda: assemble(instance(16), resolving(), LIMITS)),
-        22: verdict(lambda: assemble(instance(22), resolving(), LIMITS)),
+        22: verdict(
+            lambda: require_references(
+                assemble(instance(22), resolving(), LIMITS), base_of(*closures()), None, LIMITS
+            )
+        ),
         23: verdict(
             lambda: require_bijection(union22, owners, decode_allocation(instance(23)).rows)
         ),

@@ -18,13 +18,19 @@ public so a subtype owner records its own logical artifacts (in its ``then`` pha
 with its producer provenance: a producer name and the exact ``VersionRef`` of the validator that
 produced it (ADR-165 §7); an empty or malformed provenance is refused.
 
-Logical-artifact kinds are owned (ADR-191 §5, D-DATA02B-9): ``ARTIFACT_KIND_PRODUCERS`` reserves
-each kind a sole producer writes to that producer, and ``store_artifact`` refuses a reserved kind
-from any other producer (``artifact_kind_owned``) before writing, so no other writer can pre-stage
-an identity a reserved producer derives. A record is registered under the D201 contract schema
-revision unless its producer names another registered schema document (``schema=``; the D202
-content documents of the content owner), whose revision must already be registered with its
-pinned digest.
+Logical-artifact kinds are owned (ADR-191 §5, ADR-193 §6, D-DATA02B-9): ``ARTIFACT_KIND_PRODUCERS``
+reserves each kind a sole producer writes to that producer, and the reservation is bound to the
+producer's ``ProducerSeal``, not to a name: each reserved producer mints its one seal with
+``producer_seal`` once per process, when its module loads (a second mint of a name is refused,
+so a module that tried to take an owner's seal first would break that owner's import loudly; the
+minting modules are pinned by a test). ``store_artifact`` refuses, before writing, a reserved kind
+stored with anything but its producer's own seal object, and a plain producer name that is a
+reserved producer's (``artifact_kind_owned``): a caller cannot borrow an owner's name for its own
+records either. Unreserved kinds take a plain, non-empty producer name.
+
+A record is registered under the D201 contract schema revision unless its producer names another
+registered schema document (``schema=``; the D202 content documents of the content owner), whose
+revision must already be registered with its pinned digest.
 """
 
 from __future__ import annotations
@@ -64,6 +70,66 @@ ARTIFACT_KIND_PRODUCERS: Final[Mapping[str, str]] = MappingProxyType(
         "PartitionContent": "canonical content",
     }
 )
+
+
+_MINT: Final = object()
+_MINTED: dict[str, ProducerSeal] = {}
+
+
+class ProducerSeal:
+    """A reserved producer's writer identity (module docstring): minted only by
+    ``producer_seal``, compared by identity, never copied or pickled."""
+
+    __slots__ = ("name",)
+
+    def __init__(self, name: str, mint: object) -> None:
+        if mint is not _MINT:
+            raise TypeError("a producer seal is minted only by producer_seal")
+        self.name = name
+
+    def __copy__(self) -> ProducerSeal:
+        raise TypeError("a producer seal is never copied")
+
+    def __deepcopy__(self, memo: object) -> ProducerSeal:
+        raise TypeError("a producer seal is never copied")
+
+    def __reduce__(self) -> Any:
+        raise TypeError("a producer seal is never pickled")
+
+    def __repr__(self) -> str:
+        return f"ProducerSeal({self.name!r})"
+
+
+def producer_seal(name: str) -> ProducerSeal:
+    """The one seal of the reserved producer ``name``, minted once per process."""
+    if name not in set(ARTIFACT_KIND_PRODUCERS.values()):
+        raise ValueError(f"{name!r} reserves no artifact kind")
+    if name in _MINTED:
+        raise RuntimeError(f"the seal of {name!r} is already minted")
+    seal = _MINTED[name] = ProducerSeal(name, _MINT)
+    return seal
+
+
+SEAL: Final = producer_seal(PRODUCER)  # the transaction's own records
+
+
+def _producer_name(producer: str | ProducerSeal, kind: str) -> str:
+    owner = ARTIFACT_KIND_PRODUCERS.get(kind)
+    if type(producer) is ProducerSeal:
+        if _MINTED.get(producer.name) is not producer:  # pragma: no cover - minted only here
+            raise CommitRefusal("artifact_kind_owned", "forbidden", "not a minted seal")
+        if owner is not None and owner != producer.name:
+            raise CommitRefusal("artifact_kind_owned", "forbidden", f"{kind} is {owner}'s")
+        return producer.name
+    if type(producer) is not str or not producer.strip():
+        raise CommitRefusal("artifact_provenance", "invalid", "no producer")
+    if owner is not None:
+        raise CommitRefusal("artifact_kind_owned", "forbidden", f"{kind} is {owner}'s")
+    if producer in set(ARTIFACT_KIND_PRODUCERS.values()):
+        raise CommitRefusal(
+            "artifact_kind_owned", "forbidden", f"{producer} writes only with its seal"
+        )
+    return producer
 
 
 def jsonb(value: Any) -> str:
@@ -117,26 +183,22 @@ def store_artifact(
     scope_id: str,
     record: Mapping[str, Any],
     *,
-    producer: str,
+    producer: str | ProducerSeal,
     producer_ref: Mapping[str, Any],
     retention_ref: str,
     recorded_at: datetime,
     schema: SchemaDocument = D201,
 ) -> VersionRef:
     """Insert one sealed logical artifact (an existing identity is refused by the key) with its
-    provenance: ``producer`` (a non-empty name) and ``producer_ref`` (the exact ``VersionRef`` of
-    the producing validator, as JSON); a reserved kind only from its producer, under ``schema``
-    (module docstring)."""
+    provenance: ``producer`` (a reserved producer's seal, or a plain non-empty name) and
+    ``producer_ref`` (the exact ``VersionRef`` of the producing validator, as JSON); a reserved
+    kind only with its producer's seal, under ``schema`` (module docstring)."""
     try:
         VersionRef.from_json(dict(producer_ref))
     except (CodecError, KeyError, TypeError, ValueError):
         raise CommitRefusal("artifact_provenance", "invalid", "no producer reference") from None
-    if type(producer) is not str or not producer.strip():
-        raise CommitRefusal("artifact_provenance", "invalid", "no producer")
     ref = ref_of(record)
-    owner = ARTIFACT_KIND_PRODUCERS.get(ref.kind)
-    if owner is not None and owner != producer:
-        raise CommitRefusal("artifact_kind_owned", "forbidden", f"{ref.kind} is {owner}'s")
+    name = _producer_name(producer, ref.kind)
     if owner_digest(ARTIFACT_PROFILE, record).hex != ref.digest:
         raise CommitRefusal("artifact_digest", "invalid", "not a sealed logical artifact")
     if schema != D201:
@@ -149,7 +211,7 @@ def store_artifact(
         (
             scope_id, ref.kind, ref.id, ref.version, schema.uri, schema.version,
             jsonb(record), ref.digest, ARTIFACT_PROFILE, CODEC_ID,
-            jsonb(dict(producer_ref)), retention_ref, recorded_at, producer,
+            jsonb(dict(producer_ref)), retention_ref, recorded_at, name,
         ),
     )  # fmt: skip
     return ref

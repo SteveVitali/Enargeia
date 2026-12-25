@@ -1,4 +1,5 @@
-"""The compositions over registered definitions agree with the original definitions (ADR-191 §2).
+"""The compositions over registered definitions agree with the original definitions (ADR-191 §2,
+ADR-193 §8: the allocation composition is the transaction's one reading).
 
 ``PartitionContent`` (D202) and ``EffectAllocationManifest``/``AllocationPartition`` (D201) are not
 in the production registry; the production decoders judge them through the one validator over
@@ -17,13 +18,13 @@ from typing import Any
 
 import pytest
 
-from engine.canonical_commits import CommitRefusal
-from engine.canonical_content import (
+from engine.canonical_commits import (
+    CommitRefusal,
     decode_allocation,
     decode_allocation_partition,
-    decode_partition,
 )
-from engine.schemas import D201, D202
+from engine.canonical_content import decode_manifest, decode_partition
+from engine.schemas import D201, D202, InstanceError
 from tests.support.canonical_commits import d201_registry
 from tests.support.canonical_content import d202_example, oracle_valid
 
@@ -181,3 +182,83 @@ def test_the_two_members_a_partition_differs_in_are_checked(member: str, value: 
     with pytest.raises(CommitRefusal) as caught:
         decode_partition(body)
     assert caught.value.code == "partition_shape"
+
+
+# ADR-193 §8 (audit 7, 8): what is not JSON, or cannot be stored, is a typed refusal, never a raw
+# error; the composition differs from the oracle only where the decision is recorded.
+
+
+def nested(depth: int) -> Any:
+    value: Any = "leaf"
+    for _ in range(depth):
+        value = [value]
+    return value
+
+
+def refusal_of(decoder: Callable[[Any], Any], body: Any) -> str:
+    with pytest.raises(CommitRefusal) as caught:
+        decoder(body)
+    return caught.value.code
+
+
+def test_a_lone_surrogate_partition_id_is_refused_as_the_oracle_refuses_it() -> None:
+    body = d202_example(15)["instance"]
+    body["partition_id"] = "p-\ud800"
+    with pytest.raises(InstanceError):  # the oracle refuses it as non-JSON
+        oracle_valid(body, D202, "PartitionContent")
+    assert refusal_of(decode_partition, body) == "partition_shape"
+
+
+def test_an_integer_beyond_the_digit_limit_is_refused_as_the_oracle_refuses_it() -> None:
+    body = partitioned_allocation()
+    body["total_count"] = 10**5000
+    with pytest.raises(InstanceError):  # the oracle refuses it as non-JSON
+        oracle_valid(body, D201, "EffectAllocationManifest")
+    assert refusal_of(decode_allocation, body) == "allocation_manifest"
+
+
+def test_an_integral_float_count_is_refused_by_the_recorded_decision() -> None:
+    """JSON Schema's integer admits 1.0; the one codec seals no binary float, so the transaction
+    refuses it (ADR-193 §8: the composition's one deliberate difference)."""
+    body = allocation_partition()
+    body["count"] = 2.0
+    assert oracle_valid(body, D201, "AllocationPartition")
+    assert refusal_of(decode_allocation_partition, body) == "allocation_manifest"
+
+
+@pytest.mark.parametrize(
+    ("decoder", "body", "member"),
+    [
+        (decode_partition, lambda: d202_example(15)["instance"], "partition_id"),
+        (decode_manifest, lambda: d202_example(10)["instance"], "contract_type"),
+        (decode_allocation, partitioned_allocation, "form"),
+    ],
+    ids=["partition", "manifest", "allocation"],
+)
+def test_a_nul_anywhere_is_refused_before_anything_is_stored(
+    decoder: Callable[[Any], Any], body: Callable[[], dict[str, Any]], member: str
+) -> None:
+    value = body()
+    value[member] = str(value[member]) + "\x00"
+    assert refusal_of(decoder, value) == "nul_character"
+    keyed = body()
+    keyed["extra\x00"] = 1
+    assert refusal_of(decoder, keyed) == "nul_character"
+
+
+@pytest.mark.parametrize(
+    ("decoder", "body", "code"),
+    [
+        (decode_partition, lambda: d202_example(15)["instance"], "partition_shape"),
+        (decode_manifest, lambda: d202_example(10)["instance"], "content_shape"),
+        (decode_allocation, partitioned_allocation, "allocation_manifest"),
+        (decode_allocation_partition, allocation_partition, "allocation_manifest"),
+    ],
+    ids=["partition", "manifest", "allocation", "allocation-partition"],
+)
+def test_deep_nesting_is_refused_typed(
+    decoder: Callable[[Any], Any], body: Callable[[], dict[str, Any]], code: str
+) -> None:
+    value = body()
+    value["deep"] = nested(5_000)
+    assert refusal_of(decoder, value) == code
