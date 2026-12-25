@@ -85,3 +85,27 @@ Host hold recorded: every pytest ran through the coordinator's guard (`pytest_gu
 ## Commands and results
 
 See the evidence log. Unverified: browser/mounted legs (D-SEM02B-5), CI (coordinator records at push), `tests/engine/interpreter/test_interpreted_programs.py` against the compiled seam (D-RES01A-1 PARTIAL).
+
+## Repair round 1 (ADR-204)
+
+- **Branch:** sem02b-fix1 from the PR #83 head 3fb34bac; **Harness:** claude-code/claude-opus-5-5/subagent; **Closed:** 2026-12-25T18:33:27Z
+- **Inputs:** review (MAJOR-1/2, MINOR-2..4, M7/M8/M10), audit (F1-F7, M1/M3/M5/M6/M9/M10/M11), coordinator survivors p1/p3/p4/e1.
+
+| Item | Fix | Test (fails without it) |
+|---|---|---|
+| W1 | forbidden kept: compile 403, `ProgramState.withheld`, item/history 403, list `use_not_current`; unknown 503 | test_owner_judgments withheld tests; routes `test_a_withheld_use_is_403_at_compile_and_at_every_program_read` |
+| W2 | TaskPolicy/ModelProgram/Budget through `TaskConfigurations`; `budget_profile_unread` | budget, budget-unread, pinned-only model program, cited task policy tests |
+| W3 | edge-cited emissions bound/declared; reached model programs; uncited ignored | uncited emission ignored; `literal` subject `operator_not_bound`; test_compile determinism |
+| W4 | C201 exact both ways; VersionRefs walked/drafted; leaf requires; role/schema_def | closure unit test; fabricated C201; role/schema_def parametrized |
+| W5 | one `CurrentnessWalk` per compile (`RecordedRules(walk=)`); list pages first; `PROGRAMS_PER_TENANT` | ladder linear test under `bounded`; list `limit=1` judges one; program bound |
+| W6 | request through `schema_validator()` first; 422 `/input/...` | pointer-parametrized library test; non-plain; route 422 |
+| W7 | tests for p1/p3/p4/e1, M7/M8/M10, M1/M3/M5/M6/M9/M11 | test_owner_judgments W7 block |
+
+Changed assertions (ADR-204 §§1, 3; flagged): `test_unknown_authority_is_never_available` (503 item/history), test_journey_conformance `emission_rule_refs` excepted (packet conflict, D-SEM02B-7), test_compile first test (edge-cited) and determinism case (recorded TC model program), test_runtime_seam budget/emission bindings.
+
+Evidence (host hold; every pytest through the guard, no TRIP):
+- Targeted suites (architecture, interpreter, semantic_rules, semantic_proposals, task_configuration, semantic_programs, workbench/semantic_programs): 1506 passed; new tests with `--bound`: 32 passed.
+- `ruff check .`, `ruff format --check .`, `mypy --platform linux` (480 files), `check_review.py inventory|map|live`, `generate_workbench_wire.py --check` clean.
+- Fail-before (base 3fb34bac engine + new tests, `engine.__file__` = scratch copy): 2 failed, 47 errors, 2 passed.
+- Removal mutants (scratchpad/m-sem02b-fix1/run.py; one isolated `git archive` copy each, `engine.__file__` verified, own suites): control survived; 35/35 killed — p1, p3, p4, e1; review M7, M8, M10; audit M3, M5, M6, M9 (M1 = rM10, M10 = rM7, M11 = p1); new n1-n24 (forbidden kept, item 403/503, configuration read, model availability, policy omissions, budget unread, edge emissions, reached models, C201 both ways, VersionRefs walked, leaf requires, role, schema_def, walk in rule_body (also killed by the linear test alone) and binding, program bound, request validated, request pointer, list use_not_current, owner-judged leaves, state withheld, list pages first).
+- Not run: full suite, browser (host hold); CI pending.

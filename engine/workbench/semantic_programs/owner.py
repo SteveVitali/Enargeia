@@ -12,10 +12,15 @@ The compile input is the E201 ``CompileRequest`` at ``/input``; its ``proposal_r
 path's proposal. The compiler's refusals map to absent 404, conflict 409, forbidden 403, invalid
 meaning 422, stale 412 and unknown authority 503, each with its code at the request member whose
 closure holds the problem (``/input/proposal_ref`` for a dependency the proposal reaches, and so
-on; a manifest-wide problem names ``/input/dependency_manifest_ref``). A compile
+on; a manifest-wide problem names ``/input/dependency_manifest_ref``; a malformed request is 422
+``compile_request_shape`` at its own location, ``/input`` for the whole request). A compile
 records an immutable program and its compile record, never an activation. Every read judges the
 compile again now: a stale program is ``partial`` with ``stale:<code>`` (the item) or omitted
-with ``program_not_current`` (the list), unknown authority is never ``available``. The compile
+with ``program_not_current`` (the list); a program resting on a use its owner now withholds is
+403 with the reason (the item and its history: the program's document holds the proposal's
+content) or omitted with ``use_not_current`` (the list); unknown authority is 503 (the item and
+its history) or omitted with ``current_authority_unknown`` (the list), never ``available``
+(ADR-204 §1). The list pages first and judges only the page it serves (ADR-204 §5). The compile
 target's precondition serves the proposal head only while its use is current (403 otherwise).
 A tenantless grant would act platform-wide: 403 ``platform_scope_required`` (D-OPS03-10).
 Nothing is connected in the shipped runtime (``Runtime.semantic_programs`` is ``None``): every
@@ -74,7 +79,10 @@ _ID_MAX: Final = 256
 def _refused(refusal: ProgramRefusal | ProposalRefusal) -> CommandRefusal:
     code, status = _STATUS[refusal.kind]
     errors = []
-    if refusal.pointer is not None:
+    if refusal.code == "compile_request_shape" and refusal.pointer is not None:
+        at = "" if refusal.pointer == "/" else refusal.pointer
+        errors = [FieldError(f"/input{at}", refusal.code)]
+    elif refusal.pointer is not None:
         member = refusal.pointer.split("/")[1] if refusal.pointer.startswith("/") else ""
         member = member if member in _REQUEST_MEMBERS else "dependency_manifest_ref"
         errors = [FieldError(f"/input/{member}", refusal.code)]
@@ -171,49 +179,54 @@ class SemanticProgramsOwner:
         realm, tenant = grant.realm, _tenant(grant.tenant_id)
         if operation_id == "sem_c05_1":
             cursor, limit, only = query_parameters(query)
-            listed = self.programs.programs(realm, tenant_id=tenant)
-            judged = [self._state(grant, c, now) for c in listed]
-            items = [(s.compiled.program.record_id, s.compiled.program.document())
-                     for s in judged if s.stale is None and not s.unknown]  # fmt: skip
+            listed = [
+                (c.program.record_id, c) for c in self.programs.programs(realm, tenant_id=tenant)
+            ]
+            shown, more = _page_of(listed, cursor, limit, only)
+            judged = [self._state(grant, c, now) for c in shown]
+            items = [s.compiled.program.document() for s in judged
+                     if s.stale is None and not s.unknown]  # fmt: skip
             omitted: list[str] = []
-            if any(s.stale is not None for s in judged):
+            if any(s.stale is not None and s.withheld is None for s in judged):
                 omitted.append("program_not_current")
+            if any(s.withheld is not None for s in judged):
+                omitted.append("use_not_current")
             if any(s.unknown for s in judged):
                 omitted.append("current_authority_unknown")
-            return _paged(items, cursor, limit, only, grant, "SemanticProgramPage", omitted)
+            served: dict[str, Any] = servable(
+                page(items, more, omitted, grant, "SemanticProgramPage")
+            )
+            return served
         if operation_id == "sem_c05_2" and query:
             raise CommandRefusal("invalid_request", 400, "query_parameters")
         compiled = self.programs.compiled(realm, _identifier(identifier), tenant_id=tenant)
         if compiled is None:
             raise CommandRefusal("absent", 404, "program_absent")
         state = self._state(grant, compiled, now)
+        if state.withheld is not None:
+            raise CommandRefusal("forbidden", 403, state.withheld)
+        if state.unknown:
+            raise CommandRefusal("current_authority_unknown", 503, "current_authority_unknown")
         if operation_id == "sem_c05_2":
             resource = projection.resource_state(state, grant, now)
-            served: dict[str, Any] = servable(
+            item: dict[str, Any] = servable(
                 {"state": resource, "document": compiled.program.document()}
             )
-            return served
+            return item
         cursor, limit, only = query_parameters(query)
         entries = projection.history(state, grant, self.pseudonyms)
         omissions = [] if state.stale is None else ["program_not_current"]
-        if state.unknown:
-            omissions.append("current_authority_unknown")
         history: dict[str, Any] = history_page(
             entries, cursor, limit, only, grant, "HistoryPage", omissions
         )
         return history
 
 
-def _paged(
-    items: Sequence[tuple[str, dict[str, Any]]],
-    cursor: str | None,
-    limit: int,
-    only: str | None,
-    grant: GrantScope,
-    kind: str,
-    omissions: Sequence[str] = (),
-) -> dict[str, Any]:
-    kept = [(k, d) for k, d in items if only is None or k == only]
+def _page_of(
+    items: Sequence[tuple[str, Compiled]], cursor: str | None, limit: int, only: str | None
+) -> tuple[list[Compiled], str | None]:
+    """The programs one page serves, before any is judged, and the next cursor."""
+    kept = [(k, c) for k, c in items if only is None or k == only]
     start = 0
     if cursor is not None:
         found = [i for i, (k, _) in enumerate(kept) if k == cursor]
@@ -222,10 +235,7 @@ def _paged(
         start = found[0] + 1
     shown = kept[start : start + limit]
     more = shown[-1][0] if shown and start + limit < len(kept) else None
-    served: dict[str, Any] = servable(
-        page([d for _, d in shown], more, list(omissions), grant, kind)
-    )
-    return served
+    return [c for _, c in shown], more
 
 
 def read_semantic_programs(

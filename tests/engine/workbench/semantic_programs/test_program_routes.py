@@ -143,9 +143,11 @@ def test_unknown_authority_is_never_available(program_routes: ProgramRouteWorld)
     world = program_routes
     _, operation = _compiled(world)
     world.world.base.artifacts.unknown = True
-    item = world.json(f"{PROGRAMS}/{operation['target_ref']['id']}")
-    assert item["state"]["availability"] == "partial"
-    assert "current_authority_unknown" in item["state"]["omissions"]
+    # the item and its history serve no document under unknown authority (ADR-204 §1; was a
+    # ``partial`` item with ``current_authority_unknown``)
+    for path in ("", "/history"):
+        response = world.get(f"{PROGRAMS}/{operation['target_ref']['id']}{path}")
+        assert (response.status_code, _body(response)["code"]) == (503, "current_authority_unknown")
     page = world.json(PROGRAMS)
     assert (page["items"], page["omission_codes"]) == ([], ["current_authority_unknown"])
     world.world.base.artifacts.unknown = False
@@ -313,3 +315,73 @@ def test_a_tenantless_grant_is_refused(program_routes: ProgramRouteWorld) -> Non
         world.owner.read("sem_c05_1", tenantless, "", {}, world.mount.now())
     assert (refused.value.status, refused.value.guard) == (403, "platform_scope_required")
     assert world.owner.target_head("sem_c05_6", (), tenantless) is None
+
+
+def test_a_withheld_use_is_403_at_compile_and_at_every_program_read(
+    program_routes: ProgramRouteWorld,
+) -> None:
+    """Review MAJOR-1 (ADR-204 §1): a use the proposal's owner withholds never answers 412 and
+    no program read serves the proposal content the owner withholds."""
+    world = program_routes
+    _, operation = _compiled(world)
+    identifier = operation["target_ref"]["id"]
+    mapping, request = world.ready()
+    session, signed = world.sessions["author"]
+    target = command_target(signed.tenant_id, mapping.record_id)
+    admitted = json.loads(session.precondition(target).content)["admission_etag"]
+    population = world.world.base.mapping_body()["scope"]["population_ref"]
+    world.world.base.references.drop(population, tenant=world.tenant)
+    assert session.precondition(target).status_code == 403
+    response, _, _, _ = world.command(request, mapping.record_id, if_match=admitted)
+    assert (response.status_code, _body(response)["code"]) == (403, "forbidden"), response.content
+    for path in ("", "/history"):
+        response = world.get(f"{PROGRAMS}/{identifier}{path}")
+        assert (response.status_code, _body(response)["code"]) == (403, "forbidden"), path
+        assert b"mapping_edges" not in response.content
+    page = world.json(PROGRAMS)
+    assert (page["items"], page["omission_codes"]) == ([], ["use_not_current"])
+    library = world.world.programs
+    with pytest.raises(Exception) as refused:
+        world.world.compile(request)
+    assert getattr(refused.value, "kind", None) == "forbidden"
+    assert library.state(REALM, library.programs(REALM, tenant_id=world.tenant)[0],
+                         world.mount.now()).withheld is not None  # fmt: skip
+
+
+def test_the_list_pages_before_it_judges(
+    program_routes: ProgramRouteWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Audit F4 / review MINOR-4: only the programs a page serves are judged again."""
+    world = program_routes
+    for _ in range(3):
+        _compiled(world)
+    library = world.world.programs
+    judged: list[str] = []
+    real = library.state
+
+    def counting(realm: str, compiled: Any, now: Any) -> Any:
+        judged.append(compiled.program.record_id)
+        return real(realm, compiled, now)
+
+    monkeypatch.setattr(library, "state", counting)
+    first = world.json(f"{PROGRAMS}?limit=1")
+    assert len(first["items"]) == 1 and len(judged) == 1
+    world.json(f"{PROGRAMS}?limit=1&cursor={first['next_cursor']}")
+    assert len(judged) == 2 and judged[0] != judged[1]
+
+
+def test_a_malformed_request_is_422_at_its_own_location(program_routes: ProgramRouteWorld) -> None:
+    """Audit F6: the CompileRequest is validated first (a malformed digest is never 404/412) and a
+    request-wide refusal names ``/input``."""
+    world = program_routes
+    mapping, request = world.ready()
+    digest = copy.deepcopy(request)
+    digest["dependency_manifest_ref"]["digest"] = "not-hex"
+    response, _, _, _ = world.command(digest, mapping.record_id)
+    assert (response.status_code, _body(response)["field_errors"]) == (
+        422, [{"pointer": "/input/dependency_manifest_ref/digest", "code": "compile_request_shape"}]
+    )  # fmt: skip
+    extra = copy.deepcopy(request) | {"extra": {}}
+    response, _, _, _ = world.command(extra, mapping.record_id)
+    assert response.status_code == 422, response.content
+    assert _body(response)["field_errors"][0]["pointer"] in ("/input/extra", "/input")

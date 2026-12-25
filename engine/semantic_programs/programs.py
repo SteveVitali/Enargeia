@@ -12,8 +12,11 @@ its owner. A refused compile records nothing (the refusal is the typed answer; a
 digest and schema version) only while the compile it came from still holds. Each answer prepares
 the same compile again now and requires the same program body: any changed, superseded,
 substituted or no longer pinned dependency, any changed join or determinism makes the program
-``stale`` (a new exact compile is required); unknown authority is ``unavailable``. ``state``
-answers the same judgment for the reads. In process (D-SEM02B-1).
+``stale`` (a new exact compile is required); a use a dependency's owner now withholds is
+``stale`` at the seam and ``withheld`` for the reads (their content is never served, ADR-204
+§1); unknown authority is ``unavailable``. ``state`` answers the same judgment for the reads.
+A tenant holds at most ``PROGRAMS_PER_TENANT`` compiled programs per realm (``conflict``
+``program_limit_reached``; ADR-204 §5). In process (D-SEM02B-1).
 """
 
 from __future__ import annotations
@@ -29,7 +32,7 @@ from engine.semantic_rules import RuleRefusal, decode_c202, freeze, plain, same,
 
 from .compiler import Compiler, Prepared
 from .records import Compiled, Event, ProgramRefusal, Recorded
-from .vocabulary import CHECKS, COMPILE_KIND, PROGRAM_KIND
+from .vocabulary import CHECKS, COMPILE_KIND, PROGRAM_KIND, PROGRAMS_PER_TENANT
 
 COMPILE_OPERATION = "sem_c05_6"
 RuntimeKind = Literal["stale", "unavailable"]
@@ -62,11 +65,14 @@ def compile_record_body(
 @dataclass(frozen=True, slots=True)
 class ProgramState:
     """A compiled program as a read sees it now: ``stale`` names why the compile no longer
-    holds (``None``: it holds), ``unknown`` whether an authority answer was unknown."""
+    holds (``None``: it holds), ``unknown`` whether an authority answer was unknown and
+    ``withheld`` why a dependency's owner no longer serves a use the program rests on (its
+    content is then never served)."""
 
     compiled: Compiled
     stale: str | None
     unknown: bool
+    withheld: str | None = None
 
 
 class SemanticPrograms:
@@ -90,6 +96,7 @@ class SemanticPrograms:
         now: datetime,
     ) -> Compiled:
         """Compile and record (module docstring)."""
+        self._room(realm, tenant_id)
         prepared = self.compiler.prepare(realm, tenant_id, raw, now)
         program_id = scoped_id("program", realm, tenant_id, command_id)
         program = seal(self._decoded(prepared.program, PROGRAM_KIND), program_id, "1", PROGRAM_KIND)
@@ -110,9 +117,21 @@ class SemanticPrograms:
             key = (realm, tenant_id, program_id)
             if key in self._programs:
                 raise ProgramRefusal("conflict", "identifier_exhausted")
+            self._room(realm, tenant_id, locked=True)
             self._programs[key] = compiled
             self._order.setdefault((realm, tenant_id), []).append(program_id)
         return compiled
+
+    def _room(self, realm: str, tenant_id: str, *, locked: bool = False) -> None:
+        """Refuse a compile past the tenant's bound (checked before the judgment and again
+        inside the lock at the record)."""
+        if locked:
+            held = len(self._order.get((realm, tenant_id), ()))
+        else:
+            with self._lock:
+                held = len(self._order.get((realm, tenant_id), ()))
+        if held >= PROGRAMS_PER_TENANT:
+            raise ProgramRefusal("conflict", "program_limit_reached")
 
     @staticmethod
     def _decoded(body: Mapping[str, Any], kind: str) -> dict[str, Any]:
@@ -166,6 +185,8 @@ class SemanticPrograms:
         except ProgramRefusal as refusal:
             if refusal.kind == "unavailable":
                 return ProgramState(compiled, None, True)
+            if refusal.kind == "forbidden":
+                return ProgramState(compiled, refusal.code, False, refusal.code)
             return ProgramState(compiled, refusal.code, False)
         return ProgramState(compiled, None, False)
 

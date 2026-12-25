@@ -20,6 +20,7 @@ from typing import Any
 
 from engine.semantic_rules import (
     RULE_KIND,
+    CurrentnessWalk,
     RuleRefusal,
     SemanticRules,
     decode_c202,
@@ -53,28 +54,43 @@ class EmissionRuleRegistry:
         self._lock = threading.Lock()
         self._records: dict[tuple[str, str, str], Recorded] = {}
 
-    def _rule(self, realm: str, tenant_id: str, ref: Any, pointer: str) -> None:
+    def _rule(
+        self, realm: str, tenant_id: str, ref: Any, pointer: str, walk: CurrentnessWalk | None
+    ) -> None:
         found = None
         if isinstance(ref, Mapping) and ref.get("kind") == RULE_KIND:
             found = self._rules.resolve(realm, ref, tenant_id=tenant_id)
         if found is None:
             raise ProgramRefusal("invalid", "emission_rule_ref_unresolved", pointer)
-        judged = self._rules.currentness(realm, found)
+        try:
+            judged = (
+                self._rules.currentness(realm, found) if walk is None else walk.currentness(found)
+            )
+        except RuleRefusal as refusal:
+            raise _refusal(refusal) from None
         if judged.unknown:
             raise ProgramRefusal("unavailable", "current_authority_unknown", pointer)
         if judged.omissions:
             raise ProgramRefusal("invalid", "emission_rule_ref_stale", pointer)
 
-    def check(self, realm: str, tenant_id: str, body: Mapping[str, Any]) -> None:
-        """Every rule and expression citation of a decoded emission body holds now."""
+    def check(
+        self,
+        realm: str,
+        tenant_id: str,
+        body: Mapping[str, Any],
+        *,
+        walk: CurrentnessWalk | None = None,
+    ) -> None:
+        """Every rule and expression citation of a decoded emission body holds now (``walk``:
+        the caller's one currentness walk of a compile, else a fresh judgment per rule)."""
         action = body["action"]
         if action["op"] == "abstain":
             return
         self._rule(realm, tenant_id, action["valid_extent_rule_ref"],
-                   "/action/valid_extent_rule_ref")  # fmt: skip
+                   "/action/valid_extent_rule_ref", walk)  # fmt: skip
         for member in _RULE_MEMBERS:
             for i, ref in enumerate(action[member]):
-                self._rule(realm, tenant_id, ref, f"/action/{member}/{i}")
+                self._rule(realm, tenant_id, ref, f"/action/{member}/{i}", walk)
         try:
             for member in _EXPRESSIONS[action["op"]]:
                 citations = value_citations(action[member], f"/action/{member}")

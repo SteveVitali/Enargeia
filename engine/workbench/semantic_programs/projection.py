@@ -4,7 +4,8 @@ refs, its target head and its immutable history.
 A program is one immutable version: its state names its exact ref and digest (the ETag), the
 lifecycle ``compiled`` (a compile never activates), and, when its compile no longer holds now
 (judged again at every read), the omission ``stale:<code>`` with availability ``partial``; unknown
-authority is ``partial`` with ``current_authority_unknown``, never ``available``. It links its
+authority is never ``available`` (the owner answers 503, and 403 for a use a dependency's
+owner withholds, before any document is served; ADR-204 §1). It links its
 history; it offers no action (a changed dependency is a new compile, never an edit).
 """
 

@@ -1,14 +1,20 @@
 """Builders of the compiler and IR registry tests.
 
-``programs_world`` extends ``proposals_world`` (the landed owners over the pinned review
-journey) with this ticket's owners: the journey's two ``EmissionRule`` bodies recorded through
+``programs_world`` extends ``proposals_world`` (the landed owners over the pinned review journey)
+with this ticket's owners: the journey's two ``EmissionRule`` bodies recorded through
 ``EmissionRuleRegistry`` (their refs replace the journey's in the rewrite table, and the mapping
 proposal owner is rebuilt over that registry: the ``EmissionRules`` seam), the journey's
 ``operators-1`` registry recorded by the one rule owner, a ``DependencyManifests`` registry, the
 fixture ``CompilerTargets`` (the journey's ``program-compiler_ref`` naming its runtime, transform
-library, input and output schemas and ``fixture-budget``) and ``SemanticPrograms`` over a
-``Compiler`` of them. ``compiled`` drafts, pins and compiles a proposal in one step; every leaf
-the closure reaches is pinned in the rule owner's ``FixtureArtifacts`` (``pin_leaves``).
+library, input and output schemas and the journey's ``fixture-budget`` body (expiring at ``FAR``)
+sealed under the production ``logical-artifact/1`` identity by the sole task-configuration owner's
+``seal``, the identity its ``budget`` read verifies), a ``TaskConfigurations`` over
+``FixtureBudgets`` holding that budget for both tenants (plus
+``FixtureReferences``/``FixtureProcessor`` admitting the task-configuration fixtures' schemas and
+processor) and ``SemanticPrograms`` over a ``Compiler`` of them. ``model_program`` records a prompt
+and model program version in that owner. ``compiled`` drafts, pins and compiles a proposal in one
+step; every leaf the closure reaches is pinned in the rule owner's ``FixtureArtifacts``
+(``pin_leaves``).
 """
 
 from __future__ import annotations
@@ -40,6 +46,14 @@ from engine.semantic_proposals import (
 )
 from engine.semantic_rules import REGISTRY_KIND
 from engine.semantic_rules import Recorded as RuleRecord
+from engine.task_configuration import (
+    BUDGET_KIND,
+    PROGRAM_KIND,
+    PROMPT_KIND,
+    TaskConfigurations,
+)
+from engine.task_configuration import RecordState as ConfigurationState
+from engine.task_configuration import seal as configuration_seal
 
 from .interpreter import (
     IDENTITY_PIPELINE,
@@ -61,6 +75,18 @@ from .semantic_proposals import (
 )
 from .semantic_rules import journey_instance, registry_body
 from .source_catalog import CatalogProvider
+from .task_configuration import (
+    CHANGE_POLICY,
+    FAR,
+    INPUT_SCHEMA,
+    PROCESSOR,
+    RESULT_SCHEMA,
+    FixtureBudgets,
+    FixtureProcessor,
+    FixtureReferences,
+    program_body,
+    prompt_body,
+)
 
 Doc = dict[str, Any]
 PROGRAM_INDEX, COMPILE_INDEX, MANIFEST_INDEX = 53, 54, 52
@@ -76,14 +102,23 @@ def compiler_ref() -> Doc:
     return ref
 
 
-def target_of(program: Mapping[str, Any]) -> CompilerTarget:
+def target_of(
+    program: Mapping[str, Any], budget: Mapping[str, Any] | None = None
+) -> CompilerTarget:
     return CompilerTarget(
         copy.deepcopy(program["runtime_ref"]),
         copy.deepcopy(program["transform_library_ref"]),
         copy.deepcopy(program["input_schema_ref"]),
         copy.deepcopy(program["output_schema_ref"]),
-        copy.deepcopy(program["budget_profile_ref"]),
+        copy.deepcopy(dict(budget) if budget is not None else program["budget_profile_ref"]),
     )
+
+
+def sealed_budget() -> Doc:
+    """The journey's ``fixture-budget`` body under the production identity (module docstring)."""
+    body = journey_instance(BUDGET_INDEX) | {"expires_at": FAR}  # unexpired at every test clock
+    sealed: Doc = configuration_seal(body, "fixture-budget", "1", BUDGET_KIND)
+    return sealed
 
 
 @dataclass
@@ -118,6 +153,11 @@ class ProgramsWorld:
     programs: SemanticPrograms
     registry: RuleRecord
     emission_refs: dict[str, Doc]
+    configurations: TaskConfigurations
+    budgets: FixtureBudgets
+    task_references: FixtureReferences
+    processor: FixtureProcessor
+    budget_ref: Doc
     tenant: str = TENANT
     commands: int = 0
 
@@ -133,6 +173,19 @@ class ProgramsWorld:
         self.commands += 1
         return f"program-cmd-{self.commands}"
 
+    def model_program(self, *, tenant: str | None = None, **changes: Any) -> ConfigurationState:
+        """A prompt and a model program version recorded in the sole task-configuration owner
+        (its processor permitted and its schemas admitted for ``tenant``)."""
+        who = tenant or self.tenant
+        prompt = self.configurations.create(
+            REALM, PROMPT_KIND, prompt_body(), tenant_id=who, actor=AUTHOR,
+            command_id=self.command(), operation_id="fixture", now=self.now(),
+        )  # fmt: skip
+        return self.configurations.create(
+            REALM, PROGRAM_KIND, program_body(prompt.head.ref, **changes), tenant_id=who,
+            actor=AUTHOR, command_id=self.command(), operation_id="fixture", now=self.now(),
+        )  # fmt: skip
+
     def now(self) -> datetime:
         return self.base.tick()
 
@@ -146,7 +199,11 @@ class ProgramsWorld:
         """A recorded joinability proposal of the journey, its independent approval and the
         approved join contract over it."""
         join = self.base.create_join()
-        review = self.base.review(join).document["artifact"]
+        decision = self.base.review(join)
+        review = decision.document["artifact"]
+        # the decision's own citations are leaves of a compile that binds the contract
+        owned = ("SemanticReviewDecision", JOIN_KIND, MAPPING_KIND)
+        pin_leaves(self.base, [r for _, r in body_refs(decision.body()) if r["kind"] not in owned])
         contract = self.contracts.record(
             REALM, self.base.contract_body(join, review), tenant_id=self.tenant,
             actor="contract-writer", command_id=self.command(), now=self.now(),
@@ -179,8 +236,6 @@ class ProgramsWorld:
         contracts: Sequence[Mapping[str, Any]] = (),
         models: Sequence[Mapping[str, Any]] = (),
     ) -> Doc:
-        if emissions is None:
-            emissions = list(self.emission_refs.values())
         return self.compiler.draft_manifest(
             REALM,
             tenant or self.tenant,
@@ -188,7 +243,7 @@ class ProgramsWorld:
             compiler_ref=compiler_ref(),
             operator_registry_ref=self.registry.ref,
             now=self.now(),
-            emission_rule_refs=emissions,
+            emission_rule_refs=emissions or (),
             contract_refs=contracts,
             model_program_refs=models,
         )
@@ -283,15 +338,28 @@ def programs_world(
         command_id="registry-1", operation_id="fixture", now=base.tick(),
     )  # fmt: skip
     pin_leaves(base, _leaves(base))
+    budgets, task_references, processor = FixtureBudgets(), FixtureReferences(), FixtureProcessor()
+    budget = sealed_budget()
+    budget_ref: Doc = copy.deepcopy(budget["artifact"])
     targets = FixtureTargets()
     for who in (tenant, OTHER):
-        targets.add(compiler_ref(), target_of(journey_program()), tenant=who)
+        budgets.put(budget_ref, budget, tenant=who)
+        for ref in (INPUT_SCHEMA, RESULT_SCHEMA, CHANGE_POLICY):
+            task_references.add(ref, tenant=who)
+        processor.set(PROCESSOR, "permit", tenant=who)
+        targets.add(compiler_ref(), target_of(journey_program(), budget_ref), tenant=who)
+    configurations = TaskConfigurations(
+        budgets, processor, task_references, base.knowledge.packages, clock=lambda: base.tick()
+    )
     manifests = DependencyManifests()
-    compiler = Compiler(base.mappings, base.contracts, emissions, manifests, targets)
+    compiler = Compiler(
+        base.mappings, base.contracts, emissions, manifests, targets, configurations
+    )
     programs = SemanticPrograms(compiler, clock=lambda: base.tick())
     return ProgramsWorld(
-        base, emissions, manifests, targets, compiler, programs, registry, emission_refs, tenant
-    )
+        base, emissions, manifests, targets, compiler, programs, registry, emission_refs,
+        configurations, budgets, task_references, processor, budget_ref, tenant,
+    )  # fmt: skip
 
 
 def programs_grant(

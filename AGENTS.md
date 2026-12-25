@@ -2182,3 +2182,22 @@ Tests are in `tests/engine/semantic_programs/` (fixtures `programs` and `full_pr
 `ProgramsProvider`, `programs_grant`).
 
 The interpreter's boundary test now names the compiler's two importer modules. No grant (F-018).
+
+## 2026-12-25T18:11:57Z — SEM02B repair round 1: withheld uses, owner-read task inputs, complete manifests (ADR-204)
+
+Read the SEM02B note (ADR-203) with these changes. A proposal use its owner withholds is `forbidden`:
+a compile answers 403, `ProgramState.withheld` names the code, the item and history reads are 403, the
+list omits it with `use_not_current`; unknown authority on the item and history is 503. The layer is now
+`semantic_programs -> semantic_proposals, interpreter, semantic_rules, task_configuration, schemas, codec`:
+task policies, model programs and budget profiles are read exactly through
+`engine.task_configuration.TaskConfigurations` (`Compiler(..., configurations)`), and the compiler's
+budget profile must be read (`budget_profile_unread`). `emission_rule_refs` are the EmissionRule entries an
+edge cites and `model_program_refs` those the closure reaches; uncited ones are ignored. The manifest states
+every cited ArtifactRef, D202 VersionRef (drafted with `schema_version` "1") and C201 Ref (exactly) in
+`requires`; leaves state none; `role`/`schema_def` name the entry's kind (`KIND_ROLES`). One
+`CurrentnessWalk` serves a compile (`RecordedRules(..., walk=)`, `EmissionRuleRegistry.check(..., walk=)`,
+`Compiler.rule_body(..., walk)`); the list pages before it judges; `PROGRAMS_PER_TENANT` bounds a tenant.
+The CompileRequest is validated first (422 `compile_request_shape` at `/input/...`). Test worlds:
+`ProgramsWorld.model_program()`, `budget_ref`, `configurations`, `budgets`, `task_references`,
+`processor`; `draft` no longer adds every emission rule. New tests:
+`tests/engine/semantic_programs/test_owner_judgments.py`. Owed: D-SEM02B-7 (readings).
