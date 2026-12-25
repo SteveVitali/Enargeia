@@ -14,7 +14,8 @@ schema, never the truth of any pair (AC2). Before it is recorded:
 * a temporal rule is required exactly for a ruled temporal predicate (``as_of``,
   ``overlapping_valid_intervals``, ``explicit_source_relation``) and absent for ``unknown``;
 * key components pair one to one and are listed once; every source profile is a recorded
-  profile version of the tenant (its profile's head) and a profile-typed grain is one of them;
+  profile version of the tenant whose meaning is current (ADR-190 §1) and a profile-typed grain
+  is one of them;
   key authority evidence is an item of a source profile's evidence view that supports a ``key``
   or ``namespace`` meaning claim of a source profile (``key_authority_not_claimed``: the C202
   ``MeaningClaim`` dimensions of key authority); the scope lies within every source view's
@@ -39,11 +40,13 @@ read route only, ``e201_semantic_joins_get``; D-SEM01C-4) binding exactly what w
 * its cardinality, null, ambiguity and multiplicity rules, relation predicate, scope and temporal
   rule are the proposal's; with no reviewed temporal rule its valid-extent rule asserts no extent
   (mode ``unknown``: ``valid_extent_not_reviewed``);
-* its sides are the proposal's: a profile-typed grain is exactly that side's profile, and two
-  source profiles are never one side twice (``profile_not_proposed``);
+* its sides are the proposal's: a profile-typed grain's profile, else by the proposal's order
+  (left the first source profile, right the last), and two source profiles are never one side
+  twice (``profile_not_proposed``; ADR-190 §5);
 * key pair ``i`` pairs the proposal's ``i``-th left and right components: each selector is
-  structurally parsed, never reads the native-subject handle, reads the component as its final
-  reference token and carries no alias but its side's (``key_pairs_differ_from_proposal``);
+  structurally parsed, never reads the native-subject handle, reads exactly the component's own
+  native field ``/fields/<component>`` and carries no alias but its side's
+  (``key_pairs_differ_from_proposal``);
 * what the proposal states only by reference is the referenced owner's statement, through the
   references seam (D-SEM01C-2): the key authority (namespace and issuer) over the reviewed
   namespace evidence (``key_authority``), each side's grain text over its grain ref (``grain``)
@@ -52,8 +55,9 @@ read route only, ``e201_semantic_joins_get``; D-SEM01C-4) binding exactly what w
 
 ``grants_identity_equivalence`` is the schema's ``false``: an approved contract reviews
 relation-schema admissibility only, never actual pair truth (C202 §22); the per-pair checks are
-``pairs.judge_pair``. A contract is served only while its proposal's cited views, profiles and
-rules and its own rules are current (``current_use``).
+``pairs.judge_pair``. A proposal is served only while its whole ``check`` holds again, and a
+contract only while its proposal is served and its own rules are current (``current_use``,
+ADR-190 §4).
 """
 
 from __future__ import annotations
@@ -147,6 +151,17 @@ def _locates(ref: Mapping[str, Any], cited: Locator) -> bool:
             ("digest", cited.digest),
         )
     )
+
+
+# The native record member whose fields a key component names (the packet's native field
+# selector form, ``/fields/<name>``; ADR-190 §5).
+NATIVE_FIELDS: Final = "fields"
+
+
+def component_tokens(component: str) -> tuple[str, ...]:
+    """The reference tokens of the reviewed key component's own selector: the native field
+    ``/fields/<component>`` (a component is a native field name, never a pointer)."""
+    return (NATIVE_FIELDS, component)
 
 
 class JoinabilityProposals:
@@ -291,24 +306,12 @@ class JoinabilityProposals:
     def current_use(
         self, realm: str, tenant_id: str, body: Mapping[str, Any], now: datetime
     ) -> None:
-        """Judge a recorded body's source profiles (each its profile's head), their evidence
-        views and its rules again now (module docstring of ``mappings``): ``forbidden`` with the
-        reason, ``unavailable`` for unknown control."""
-        r = self.resolver
+        """Judge a recorded body again now by exactly the checks its review makes (``check``:
+        its source profiles' current meaning, their evidence views, its rules and every seam
+        citation; ADR-190 §4): ``forbidden`` with the reason, ``unavailable`` for unknown
+        control."""
         try:
-            for i, ref in enumerate(body["source_profile_refs"]):
-                version = r.profile(realm, tenant_id, ref, f"/source_profile_refs/{i}")
-                r.view(realm, tenant_id, version.document()["packet_ref"], now,
-                       f"/source_profile_refs/{i}")  # fmt: skip
-            for slot in (
-                "null_rule_ref",
-                "ambiguity_rule_ref",
-                "multiplicity_aggregation_rule_ref",
-            ):
-                r.rule(realm, tenant_id, slot, body[slot], f"/{slot}")
-            if body["temporal_rule_ref"] is not None:
-                r.rule(realm, tenant_id, "temporal_rule_ref", body["temporal_rule_ref"],
-                       "/temporal_rule_ref")  # fmt: skip
+            self.check(realm, tenant_id, body, now)
         except ProposalRefusal as refusal:
             raise as_read_refusal(refusal) from None
 
@@ -323,8 +326,7 @@ class JoinabilityProposals:
             return [refusal.code]
         problems = []
         for ref in body["source_profile_refs"]:
-            decided = self.resolver.profiles.decisions_on(realm, tenant_id, ref)
-            if not decided or decided[-1].document["decision"] != "reviewed":
+            if not self.resolver.profile_reviewed(realm, tenant_id, ref, "/source_profile_refs"):
                 problems.append("profile_not_reviewed")
         return problems
 
@@ -419,15 +421,18 @@ class JoinContracts:
         return tuple(s for s in found if s is not None)
 
     def current_use(self, realm: str, tenant_id: str, state: RecordState, now: datetime) -> None:
-        """Judge the contract's proposal (its source profiles, views and rules) and the
-        contract's own rules again now: ``forbidden`` with the reason, ``unavailable`` for
-        unknown control."""
+        """Judge the contract's proposal (its source profiles, views and rules), the contract's
+        own seam statements (each pair's key authority, the relation endpoints and each side's
+        grain, through ``_statements``, the function its recording uses; ADR-192) and its own
+        rules again now: ``forbidden`` with the reason, ``unavailable`` for unknown control."""
         body = state.head.document()
         proposal = self.proposals.resolve(realm, body["proposal_ref"], tenant_id=tenant_id)
         if proposal is None:
             raise ProposalRefusal("forbidden", "proposal_unresolved", "/proposal_ref")
-        self.proposals.current_use(realm, tenant_id, proposal.document(), now)
+        source = proposal.document()
+        self.proposals.current_use(realm, tenant_id, source, now)
         try:
+            self._statements(realm, tenant_id, body, source)
             self._rules(realm, tenant_id, body)
         except ProposalRefusal as refusal:
             raise as_read_refusal(refusal) from None
@@ -502,9 +507,26 @@ class JoinContracts:
                     "invalid", "valid_extent_not_reviewed", "/valid_extent_rule_ref"
                 )
         self._sides(body, source)
-        self._key_pairs(realm, tenant_id, body, source)
+        self._key_pairs(body, source)
         repeated(body["allowed_subject_types"], "/allowed_subject_types", "type_repeated")
         repeated(body["allowed_target_types"], "/allowed_target_types", "type_repeated")
+        self._statements(realm, tenant_id, body, source)
+        self._rules(realm, tenant_id, body)
+
+    def _statements(
+        self, realm: str, tenant_id: str, body: Mapping[str, Any], source: Mapping[str, Any]
+    ) -> None:
+        """What the contract states only by reference, judged by the references seam at its
+        recording and at every read (ADR-192): each key pair's authority over the proposal's
+        namespace evidence, the relation endpoints and each side's grain text."""
+        for i, pair in enumerate(body["key_pairs"]):
+            authority = {
+                "namespace": pair["namespace"],
+                "issuer": pair["issuer"],
+                "namespace_evidence": plain(source["namespace_evidence"]),
+            }
+            self._stated(realm, tenant_id, "key_authority", authority, f"/key_pairs/{i}/namespace",
+                         "key_authority_not_evidenced")  # fmt: skip
         endpoints = {
             "relation_predicate_ref": plain(body["relation_predicate_ref"]),
             "allowed_subject_types": plain(body["allowed_subject_types"]),
@@ -518,7 +540,6 @@ class JoinContracts:
                 "grain": body[f"{side}_grain"],
             }
             self._stated(realm, tenant_id, "grain", grain, f"/{side}_grain", "grain_not_proposed")
-        self._rules(realm, tenant_id, body)
 
     def _stated(
         self, realm: str, tenant_id: str, member: str, value: Any, pointer: str, code: str
@@ -533,19 +554,21 @@ class JoinContracts:
 
     @staticmethod
     def _sides(body: Mapping[str, Any], source: Mapping[str, Any]) -> None:
+        """Each side is exactly the proposal's (ADR-190 §5): the profile its grain names when
+        the grain is a profile, else by the proposal's order (left the first source profile,
+        right the last); two source profiles are never one side twice."""
         profiles = source["source_profile_refs"]
+        positional = {"left": profiles[0], "right": profiles[-1]}
         for side in ("left", "right"):
             ref, grain = body[f"{side}_profile_ref"], source[f"{side}_grain_ref"]
-            if not any(same(ref, p) for p in profiles):
-                raise ProposalRefusal("invalid", "profile_not_proposed", f"/{side}_profile_ref")
-            if grain["kind"] == PROFILE_KIND and not same(ref, grain):
+            expected = grain if grain["kind"] == PROFILE_KIND else positional[side]
+            if not same(ref, expected) or not any(same(ref, p) for p in profiles):
                 raise ProposalRefusal("invalid", "profile_not_proposed", f"/{side}_profile_ref")
         if len(profiles) > 1 and same(body["left_profile_ref"], body["right_profile_ref"]):
             raise ProposalRefusal("invalid", "profile_not_proposed", "/right_profile_ref")
 
-    def _key_pairs(
-        self, realm: str, tenant_id: str, body: Mapping[str, Any], source: Mapping[str, Any]
-    ) -> None:
+    @staticmethod
+    def _key_pairs(body: Mapping[str, Any], source: Mapping[str, Any]) -> None:
         pairs = body["key_pairs"]
         components = list(zip(source["left_key_components"], source["right_key_components"],
                               strict=True))  # fmt: skip
@@ -560,16 +583,9 @@ class JoinContracts:
                     raise ProposalRefusal("invalid", refusal.code, refusal.pointer) from None
                 alias, tokens, _, _ = selector_key(pair[f"{side}_selector"], here)
                 if (alias is not None and alias != body[f"{side}_alias"]) or (
-                    not tokens or tokens[-1] != component
+                    tokens != component_tokens(component)
                 ):
                     raise ProposalRefusal("invalid", "key_pairs_differ_from_proposal", here)
-            authority = {
-                "namespace": pair["namespace"],
-                "issuer": pair["issuer"],
-                "namespace_evidence": plain(source["namespace_evidence"]),
-            }
-            self._stated(realm, tenant_id, "key_authority", authority, f"/key_pairs/{i}/namespace",
-                         "key_authority_not_evidenced")  # fmt: skip
 
     def record(
         self, realm: str, raw: Any, *, tenant_id: str, actor: str, command_id: str, now: datetime

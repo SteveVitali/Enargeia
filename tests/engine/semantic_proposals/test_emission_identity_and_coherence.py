@@ -218,3 +218,14 @@ def test_an_ontology_target_is_an_active_registry_type(proposals: ProposalsWorld
             assert refused(lambda b=body: proposals.create_mapping(b)).code == (
                 "ontology_version_not_current"
             )
+
+
+def test_an_ontology_type_target_carries_its_module_versions_digest(
+    proposals: ProposalsWorld,
+) -> None:
+    """R3: an ``OntologyType`` at the active module version but another digest is refused."""
+    module = proposals.knowledge.module
+    ref = {"kind": "OntologyType", "schema_version": "1", "id": "permits/permit",
+           "version": module["version"], "digest": "f" * 64}  # fmt: skip
+    found = refused(lambda: proposals.create_mapping(edge(proposals, target_predicate_ref=ref)))
+    assert found.code == "ontology_version_not_current"

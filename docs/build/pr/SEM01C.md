@@ -96,4 +96,45 @@ No existing assertion changed; four test-support changes are listed in ADR-189 �
 docs/build/runs/SEM01C.md, "Repair round 1". Deferrals: opened D-SEM01C-8; notes on D-SEM01C-2, D-SEM01C-7,
 D-SEM03A-8, D-FUND05-1, D-SEM01B-6.
 
+## Repair round 2 (ADR-190)
+
+The focused re-review (CHANGES REQUIRED: MAJOR-1, MINOR-1..5) found that head-only profile currentness clashed with
+SEM01B's profile lifecycle. Fixed, each with a test that fails on 104d1123 (or, for a guard that already held, a
+test that kills its removal mutant):
+
+- **Profile meaning lineage** (MAJOR-1): a cited profile version is current while no later version changes its
+  meaning (every member but its identity, review snapshot and listed proposals). SEM01B's same-content reviewed
+  snapshot no longer withdraws the proposals over the profile and a proposal over the snapshot is approvable; a
+  content change still supersedes (`profile_superseded`) and a `reject` of the lineage withdraws
+  (`profile_withdrawn`). A profile may list a servable proposal; `ProposalProfileReferences` resolves only a
+  servable reviewable or approved head (503 for unknown control).
+- **Commands judge use as reads do** (MINOR-1): the precondition read of every item command and the library acts
+  (propose, revise, join diagnostics, extension revise and decide) are 403/503 when the record's reads are.
+- **Scoped contradiction** (MINOR-2): edges with disjoint scopes may relate one source differently; overlapping
+  scopes are still `relation_contradicted`.
+- **One check for read and review** (MINOR-3): mapping and join reads re-run the review's full check.
+- **Exact contract sides and selectors** (MINOR-4): sides follow the grain profile or the proposal's order; a key
+  selector reads exactly `/fields/<component>`.
+- **Survivors killed** (MINOR-5): R2, R3, R17, R19, R22.
+
+No expected value changed; two tests now build "superseded" by a meaning change (ADR-190 §8). Evidence:
+docs/build/runs/SEM01C.md, "Repair round 2". Deferrals: notes on D-SEM01C-7, D-SEM01B-7, D-SEM03A-8.
+
+## Repair round 3 (ADR-192)
+
+The narrow re-review (READY WITH MINORS: MINOR-1..3) found that judged commands closed the repair and terminal
+paths of a withheld record. Fixed, each with a test that fails on ca436008 (or kills its removal mutant):
+
+- **Withheld records can be repaired and closed** (MINOR-1): a revision of a withheld mapping or extension is
+  refused only by its new body's own check; an extension `reject` or `request_changes` is recorded; an approval,
+  propose and join diagnostics stay refused (403 with the reason); unknown control is 503 throughout
+  (`unless_withheld`). The precondition read serves the head and ETag for `sem_c04_5`, `sem_c12_5`, `sem_c12_6`.
+- **Pinned lineage guards** (MINOR-2): an old approval never approves a new meaning (Q5); a join review requires
+  its profiles' meaning reviewed (Q7); every `scopes_disjoint` leg (Q8).
+- **Contract reads re-judge their seam statements** (MINOR-3): key authority, endpoints and grains through the
+  recording's function (403 with the reason, 503 unknown).
+
+Three tests asserting the replaced behaviour were amended (ADR-192 §5). Evidence: docs/build/runs/SEM01C.md,
+"Repair round 3". Deferrals: notes on D-SEM01C-7, D-SEM03A-8.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

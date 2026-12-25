@@ -284,3 +284,57 @@ def test_key_authority_evidence_supports_a_key_or_namespace_claim(
     found = refused(lambda: proposals.create_join(proposals.join_body(
         namespace_evidence=[status_item])))  # fmt: skip
     assert (found.code, found.pointer) == ("key_authority_not_claimed", "/namespace_evidence/0")
+
+
+_GRAIN = {"id": "grain.permit-occurrence", "version": "1", "kind": "ArtifactDescriptor",
+          "schema_version": "1", "digest": "1" * 64}  # fmt: skip
+
+
+def test_sides_follow_the_proposals_order_when_grains_are_not_profiles(
+    proposals: ProposalsWorld,
+) -> None:
+    """ADR-190 §5: with non-profile grains the left side is the first source profile and the
+    right the last; swapping them is refused."""
+    left, right = _GRAIN, dict(_GRAIN, id="grain.licence-occurrence", digest="2" * 64)
+    for grain in (left, right):
+        proposals.references.add(grain)
+    join = proposals.create_join(proposals.join_body(left_grain_ref=left, right_grain_ref=right))
+    review = proposals.review(join).document["artifact"]
+    body = proposals.contract_body(join, review)
+    for side, grain in (("left", left), ("right", right)):
+        proposals.references.add({"grain_ref": grain, "grain": body[f"{side}_grain"]})
+    swapped = copy.deepcopy(body)
+    swapped["left_profile_ref"], swapped["right_profile_ref"] = (
+        body["right_profile_ref"], body["left_profile_ref"]
+    )  # fmt: skip
+    found = refused(lambda: _record(proposals, swapped))
+    assert (found.code, found.pointer) == ("profile_not_proposed", "/left_profile_ref")
+    sources = join.head.document()["source_profile_refs"]
+    assert body["left_profile_ref"] == sources[0] and body["right_profile_ref"] == sources[-1]
+    assert _record(proposals, body).head.version == "1"
+
+
+@pytest.mark.parametrize(
+    ("selector", "ok"),
+    [
+        ("permit:/fields/record_id", True),
+        ("/fields/record_id", True),
+        ("permit:/somewhere/else/record_id", False),
+        ("/record_id", False),
+        ("/fields/record_id/inner", False),
+    ],
+)
+def test_a_key_pair_selector_is_the_components_own_selector(
+    proposals: ProposalsWorld, selector: str, ok: bool
+) -> None:
+    """ADR-190 §5: the reviewed component's selector is its native field ``/fields/<name>``,
+    compared structurally, never by its final token alone."""
+    _, body = _contract(proposals)
+    body["key_pairs"][0]["left_selector"] = selector
+    if ok:
+        assert _record(proposals, body).head.version == "1"
+    else:
+        found = refused(lambda: _record(proposals, body))
+        assert (found.code, found.pointer) == (
+            "key_pairs_differ_from_proposal", "/key_pairs/0/left_selector"
+        )  # fmt: skip

@@ -1939,6 +1939,38 @@ with another kind is 422 `target_wrong_kind`. Test worlds: `FixtureReferences.ad
 `tests/engine/semantic_proposals/test_emission_identity_and_coherence.py`, `test_current_use.py`,
 `test_profile_references.py`, `tests/engine/workbench/semantic_proposals/test_read_currentness.py`.
 
+## 2026-12-25T07:54:59Z — SEM01C repair round 2: profile meaning lineage, judged commands (ADR-190)
+
+Read the SEM01C notes above with these changes (kept as written). A cited profile version is current while no
+later version changes its meaning (`profile_meaning`: its body without `PROFILE_LISTING_MEMBERS`, i.e.
+`artifact`, `review_state`, `review_decision_ref` and the listed proposal refs), not while it is the head:
+SEM01B's same-content reviewed snapshot and a version that only lists proposals never supersede it
+(`profile_superseded` only for a meaning change). Its review is the latest decision on its meaning lineage
+(`meaning_lineage`, `lineage_decision`; `Resolver.profile_reviewed`): `reject` withdraws it
+(`profile_withdrawn`), only `reviewed` approves. `ProposalProfileReferences` resolves a proposal ref only
+for a servable `proposed`/`reviewed` head (its `current_use`; unknown control raises SEM01B's
+`unavailable`). `target_head` and the library item acts (mapping propose, revise, join diagnostics; extension
+revise, decide) judge current use as reads do (403/503). Mapping and join `current_use` run the record's full
+`check`. Contradiction is judged only where edge scopes overlap (`scopes_disjoint`: a listed member non-empty
+on both sides with no common item). Contract sides follow the grain profile, else the proposal's source order
+(left first, right last); a key selector reads exactly `/fields/<component>` (`joins.component_tokens`). Test
+support: `revise_profile`, `change_profile_meaning` (build a superseded profile with it, never by a same-content
+revision), `snapshot_profile`, `decide_profile` (`tests/support/semantic_proposals.py`). New tests:
+`tests/engine/semantic_proposals/test_profile_lineage.py`, `test_edge_scope_coherence.py`.
+
+## 2026-12-25T08:39:34Z — SEM01C repair round 3: repairable withheld records, re-judged contract statements (ADR-192)
+
+Read the SEM01C round-2 note with these changes (kept as written). A withheld head refuses only the acts that rely
+on it: `propose`, `join_diagnostics` and an extension approval (403 with the reason). A revision
+(`MappingProposals.revise`, `OntologyExtensions.revise`) is the repair and is refused only by its new body's
+own check; an extension `reject` or `request_changes` is recorded on a withheld draft. Both run the head's
+`current_use` under `engine.semantic_proposals.unless_withheld` (a `forbidden` judgement passes; unknown
+control is still 503). `target_head` serves the head and its ETag for `sem_c04_5`, `sem_c12_5` and
+`sem_c12_6` (the precondition cannot see the decision; the library refuses an approval) and keeps the full
+judgement for `sem_c04_6`/`7`. `JoinContracts.current_use` re-judges the contract's seam statements (key
+authority, endpoints, grains) through `_statements`, the function its recording uses (403 with the reason, 503
+unknown).
+
 ## 2026-12-25T07:43:51Z — DATA02C engine.canonical_content: the content subtype (ADR-191)
 
 `engine.canonical_content` (layer `canonical_content -> canonical_commits, execution, schemas, codec`;
