@@ -46,14 +46,14 @@ def test_every_seed_and_typed_body_resolves_with_its_recorded_identity() -> None
     for seed in found["seeds"]:
         try:
             body(f"{seed['path']}#{seed['selector']}")
-        except Exception:  # noqa: BLE001 - every failure is a missing body
+        except Exception:  # every failure is a missing body
             missing.append(seed)
     wrong = []
     for edge in found["typed_body_edges"]:
         try:
             body(edge["from"])
             target = body(edge["to"])
-        except Exception:  # noqa: BLE001
+        except Exception:
             missing.append(edge)
             continue
         artifact = target.get("artifact") if isinstance(target, dict) else None
@@ -64,7 +64,7 @@ def test_every_seed_and_typed_body_resolves_with_its_recorded_identity() -> None
     for edge in found["owned_edges"]:
         try:
             body(edge["producer_body"])
-        except Exception:  # noqa: BLE001
+        except Exception:
             missing.append(edge)
     assert (missing, wrong) == ([], [])
 
