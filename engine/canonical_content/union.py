@@ -5,9 +5,10 @@ inline ``ContentManifest`` or a partitioned one and every sealed ``PartitionCont
 x_required_semantic_checks/15 and /16, x-semantic-rules/14 and /27):
 
 * the manifest is a schema-valid D202 ``ContentManifest`` and declares itself ``complete``;
-* bounds before work: the partition list, each partition's declared and actual bytes, the running
-  byte total and the item count stay within ``ContentLimits``; an overflow defers the whole
-  change (``content_deferred_oversize``), never a first-N acceptance;
+* bounds before work: the partition list, the declared bytes and items (checked before any
+  partition is resolved; each partition's actual bytes and counts must then equal its declared
+  ones), each partition's bytes and an inline manifest's items stay within ``ContentLimits``; an
+  overflow defers the whole change (``content_deferred_oversize``), never a first-N acceptance;
 * each partition entry, in list order, is ordinal ``index`` (``partition_order``) and resolves
   exactly through the caller's ``resolve`` (the kernel's exact artifact resolution in the
   change's readable scopes; absent or held in an object: ``partition_unavailable``); its body is
@@ -188,10 +189,11 @@ def _partitioned(
     declared = sum(int(e["byte_count"]) for e in entries)
     if declared > limits.max_bytes:
         raise _oversize("declared partition bytes exceed the admitted bound")
+    if sum(sum(e["counts"].values()) for e in entries) > limits.max_items:
+        raise _oversize("declared content items exceed the admitted bound")
     items: list[ContentItem] = []
     views: list[PartitionView] = []
     seen: set[tuple[str, str, str]] = set()
-    spent = 0
     previous_last: bytes | None = None
     for index, entry in enumerate(entries):
         if entry["ordinal"] != index:
@@ -208,17 +210,12 @@ def _partitioned(
         if found is None or found.body is None:
             raise refuse("partition_unavailable", f"partition {index}", "unavailable")
         view, held = _partition(entry, index, ref, found, body)
-        spent += view.byte_count
-        if spent > limits.max_bytes:
-            raise _oversize("partition bytes exceed the admitted bound")
         first = _byte_order(view.first_effect_key)
         if previous_last is not None and not previous_last < first:
             raise refuse("partition_range", f"partition {index} overlaps or precedes the last")
         previous_last = _byte_order(view.last_effect_key)
         items += held
         views.append(view)
-        if len(items) > limits.max_items:
-            raise _oversize("more content items than the admitted bound")
     return items, views
 
 

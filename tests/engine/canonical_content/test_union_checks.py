@@ -198,7 +198,11 @@ def test_declared_bounds_are_checked_before_any_partition_is_resolved() -> None:
         asked.append(ref)
         return resolving(*parts)(ref)
 
-    for limits in (ContentLimits(max_partitions=1), ContentLimits(max_bytes=12_000)):
+    for limits in (
+        ContentLimits(max_partitions=1),
+        ContentLimits(max_bytes=12_000),
+        ContentLimits(max_items=1),
+    ):
         with pytest.raises(CommitRefusal):
             assemble(manifest, counting, limits)
     assert asked == []

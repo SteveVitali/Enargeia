@@ -70,6 +70,24 @@ def test_a_phase_that_commits_makes_the_outcome_unknown_and_reconciles(
     conn.close()
 
 
+def test_a_phase_that_commits_and_opens_another_transaction_is_detected(
+    committed_world: Callable[[], Connection],
+) -> None:
+    """After its own COMMIT the phase ran a statement: the connection is in a transaction again,
+    but not the caller's (another transaction id)."""
+
+    def commits_and_continues(conn: Connection, acceptance: Acceptance) -> None:
+        conn.execute("COMMIT")
+        conn.execute("BEGIN")
+        conn.execute("SELECT pg_current_xact_id()")
+
+    conn = committed_world()
+    with pytest.raises(CommitOutcomeUnknown):
+        commit(conn, commits_and_continues)
+    assert groups(conn) == 1
+    conn.close()
+
+
 class ApplyCommits:
     """A validator whose ``apply`` phase commits (the generic route's own phase)."""
 

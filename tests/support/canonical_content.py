@@ -1,11 +1,10 @@
 """Content-subtype test support: the pinned D202 schema examples, an independent schema oracle,
 fixture category handlers and partitioned-content builders over the D201 two-scope world.
 
-The handlers are fixture stand-ins for the semantic owners (SEM04E assertion eligibility, the
+The handler is a fixture stand-in for the semantic owners (SEM04E assertion eligibility, the
 resolution owners): ``RuleOwners`` registers each assertion effect's owner by its predicate, as
-the D201 two-scope trace's ``scope_ownership_rule``; ``RegisteredOwners`` answers a fixed owner
-per key (the retained registry of the D202 two-scope closure). They judge no meaning: everything
-here is synthetic fixture state, never source, runtime, human or production evidence.
+the D201 two-scope trace's ``scope_ownership_rule``. It judges no meaning: everything here is
+synthetic fixture state, never source, runtime, human or production evidence.
 """
 
 from __future__ import annotations
@@ -35,7 +34,6 @@ from .canonical_commits import (
     D202_SCHEMA_ID,
     CommitWorld,
     accepted_proposal,
-    d201_registry,
     refingerprint,
     two_scope_trace,
     validator_ref,
@@ -128,22 +126,6 @@ class RuleOwners:
             raise self.refusal
         owners = {i.key: self.rule[str(i.body["predicate"]["id"])] for i in items}
         return Judgement(owners, self.heads)
-
-
-@dataclass
-class RegisteredOwners:
-    """A fixture handler answering a fixed registered owner per key."""
-
-    category: str
-    owners: Mapping[str, str]
-    handler: VersionRef = field(
-        default_factory=lambda: VersionRef("ContentHandler", "fixture-registry", "1", "b" * 64)
-    )
-
-    def judge(
-        self, conn: Any, context: ContentContext, items: tuple[ContentItem, ...]
-    ) -> Judgement:
-        return Judgement({i.key: self.owners[i.key] for i in items})
 
 
 def trace_rule() -> dict[str, str]:
@@ -258,7 +240,3 @@ def two_partitions(world: CommitWorld) -> tuple[dict[str, Any], list[dict[str, A
     manifest = partitioned_of(inline, parts, "dcore-two-scope-partitioned")
     world.stage(manifest, "A", D202_SCHEMA_ID)
     return manifest, parts
-
-
-def allocation_ab() -> dict[str, Any]:
-    return d201_registry(2)

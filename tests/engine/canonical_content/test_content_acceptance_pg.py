@@ -322,3 +322,86 @@ def test_the_validator_is_installed_once_per_identity() -> None:
         install_validator(installed, ContentValidator(validator_ref(), NO_HANDLERS))
     with pytest.raises(TypeError):
         install_validator(installed, object())  # type: ignore[arg-type]
+
+
+def allocation_partition(world: CommitWorld, name: str, key: str, owner: str) -> dict[str, Any]:
+    row = {"effect_key": key, "owning_scope_id": owner}
+    body = {"allocations": [row], "first_effect_key": key, "last_effect_key": key, "count": 1}
+    return dict(world.stage_sealed("AllocationPartition", name, body))
+
+
+def partitioned_allocation(world: CommitWorld, parts: list[dict[str, Any]], **changes: Any) -> Any:
+    keys = [RELATION, STATUS]
+    entries = [
+        {"partition_ref": ref, "first_effect_key": key, "last_effect_key": key, "count": 1}
+        for ref, key in zip(parts, keys, strict=True)
+    ]
+    body = {"form": "partitioned", "partitions": entries, "total_count": 2, "complete": True}
+    body.update(changes)
+    return world.stage_sealed("EffectAllocationManifest", "content-allocation-partitioned", body)
+
+
+def test_a_partitioned_allocation_is_read_whole_before_the_bijection(
+    content_world: CommitWorld,
+) -> None:
+    parts = [
+        allocation_partition(content_world, "alloc-rel", RELATION, "B"),
+        allocation_partition(content_world, "alloc-status", STATUS, "A"),
+    ]
+    ref = partitioned_allocation(content_world, parts)
+    body = accepted_proposal()
+    body["effect"]["allocation_manifest_ref"] = dict(ref)
+    acceptance = accept(content_world, refingerprint(body))
+    assert acceptance.members == (("A", 2), ("B", 2))
+
+
+@pytest.mark.parametrize(
+    ("changes", "code"),
+    [({"total_count": 3}, "allocation_shape"), ({"form": "inline"}, "allocation_shape")],
+)
+def test_a_stored_allocation_of_another_shape_is_refused_by_the_content_validator(
+    content_world: CommitWorld, changes: dict[str, Any], code: str
+) -> None:
+    from engine.canonical_content import stored_allocation
+
+    parts = [
+        allocation_partition(content_world, "alloc-rel", RELATION, "B"),
+        allocation_partition(content_world, "alloc-status", STATUS, "A"),
+    ]
+    stored = content_world.value(
+        "SELECT body FROM engine_p2.artifact_version WHERE artifact_id = %s",
+        partitioned_allocation(content_world, parts)["id"],
+    )
+    stored.update(changes)
+    with pytest.raises(CommitRefusal) as caught:
+        stored_allocation(content_world.conn, stored, ["A", "B"])
+    assert caught.value.code == code
+
+
+def test_a_stored_allocation_partition_whose_bounds_differ_is_refused(
+    content_world: CommitWorld,
+) -> None:
+    from engine.canonical_content import stored_allocation
+
+    parts = [
+        allocation_partition(content_world, "alloc-rel", RELATION, "B"),
+        allocation_partition(content_world, "alloc-status", STATUS, "A"),
+    ]
+    stored = content_world.value(
+        "SELECT body FROM engine_p2.artifact_version WHERE artifact_id = %s",
+        partitioned_allocation(content_world, parts)["id"],
+    )
+    assert stored_allocation(content_world.conn, stored, ["A", "B"]) == (
+        (RELATION, "B"),
+        (STATUS, "A"),
+    )
+    stored["partitions"][1]["first_effect_key"] = RELATION
+    with pytest.raises(CommitRefusal) as caught:
+        stored_allocation(content_world.conn, stored, ["A", "B"])
+    assert caught.value.code == "allocation_shape"
+    with pytest.raises(CommitRefusal) as unread:
+        stored_allocation(content_world.conn, stored, ["B"])
+    assert (unread.value.code, unread.value.disposition) == (
+        "allocation_unavailable",
+        "unavailable",
+    )
