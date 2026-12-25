@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA00J2           # 139 (not yet dispatched; pipeline depth 2: after RES01A is ready); inFlight: SEM02B #83 first run (CI, mutants, review + audit); RES01A #82 repair round 3 (CI-only) (B74 O1/O6)
+nextTicket:      DATA00J2           # 139 (not yet dispatched; pipeline depth 2: after RES01A is ready); inFlight: SEM02B #83 repair round 1 (CI, re-review); RES01A #82 guarded local verification (B74 O1/O6)
 lastCompleted:   SEM02B             # AC-UI direct HTTP only (D-SEM02B-1..6 owed; mounted panel D-SEM02B-5; no grant)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-25T17:20:35Z
+updatedAt:       2026-12-25T18:36:05Z
 ```
 
 ## OPEN FINDINGS
@@ -1336,3 +1336,5 @@ updatedAt:       2026-12-25T17:20:35Z
 - 2026-12-25T17:20:35Z — coordinator — SEM02B # 138 first run merged (sem02b-work 2db638b1..a42a81c8 → stevenvitali/enargeia-v09-sem02b, --no-ff; ADR-203), then the RES01A tip ffccc509 (repair round 3) merged forward. `engine.semantic_programs`: the closed `interpreted_ir_v1` compiler and IR registry connected to RES01A's seam, sem_c05 owner over direct HTTP; the mounted panel needs about 200 gzip bytes against 6 left (F-054, D-SEM02B-5). Worker (guarded targeted runs, no TRIP): 1394 passed, 19 removal mutants killed after two gaps closed. D-SEM02B-1..6 opened; D-RES01A-1, D-SEM01C-2 PARTIAL. Next: PR #83, CI, coordinator mutants (guarded), review + audit. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-25T18:33:44Z — worker-close — SEM02B # 138 repair round 1 (fresh worker; sem02b-fix1 3fb34bac..HEAD; ADR-204) · PR #83 (not pushed) · MAJOR-1: a withheld proposal use is forbidden: compile 403, item/history 403, list `use_not_current`; unknown authority 503. MAJOR-2: task policies, model programs and budgets read exactly through SEM03A `TaskConfigurations` (layer edge added); `budget_profile_unread`. MINOR-2: only edge-cited emission rules bound/declared, closure-reached model programs; uncited ignored (journey `program-1` conflict, D-SEM02B-7). MINOR-3: C201 refs exact, VersionRefs drafted, leaf requires, role/schema_def. MINOR-4: one `CurrentnessWalk` per compile (RES01A `RecordedRules(walk=)`), list pages first, `PROGRAMS_PER_TENANT`. F6: request validated first (422 `/input/...`). Changed assertions listed in ADR-204. Guarded targeted suites 1506 passed (no TRIP); 35/35 removal mutants killed. ci: pending (coordinator records at push)
+
+- 2026-12-25T18:36:05Z — coordinator — SEM02B # 138 first-run gates and repair round 1. CI 51821062112 on 3fb34bac: success (Python 10069 + 3 skipped, checker 356, Chromium 165; validator 0/0). Coordinator mutants (guarded) 10/14 killed: inactive ontology, unknown authority, not-current/disabled dependency and stale emission rule untested. Review CHANGES REQUIRED: MAJOR-1 a stale program read served proposal content its owner withholds (and 412 for a denied use); MAJOR-2 TaskPolicy/ModelProgram/BudgetProfile never resolved through TaskConfigurations; 4 MINOR. Audit: 2 HIGH (uncited emission rules bound unchecked; task leaves judged by ref) and 5 more. Repair round 1 (sem02b-fix1 afc79ffd; ADR-204) merged: W1–W7 per brief; worker 1506 targeted passed, 35/35 removal mutants killed (guarded); D-SEM02B-7 opened. Changed assertions listed in the run ledger. · harness: claude-code/claude-opus-5-5/coordinator
