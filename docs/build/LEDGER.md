@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA02C            # 136 (not yet dispatched); inFlight: SEM01C #80 first run (CI, coordinator mutants, review + audit) (B74 O1/O6)
+nextTicket:      DATA02C            # 136 (not yet dispatched); inFlight: SEM01C #80 repair round 1 (CI, re-review) (B74 O1/O6)
 lastCompleted:   SEM01C             # partial (D-SEM01C-1..7 owed; AC-UI direct HTTP only)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-25T06:28:28Z
+updatedAt:       2026-12-25T07:12:23Z
 ```
 
 ## OPEN FINDINGS
@@ -1269,3 +1269,5 @@ updatedAt:       2026-12-25T06:28:28Z
 - 2026-12-25T06:28:28Z — coordinator — SEM01C # 135 first run merged (sem01c-work 64b277e1..ad70344d → stevenvitali/enargeia-v09-sem01c, --no-ff; ADR-188), then the SEM02A tip 4a736c1a merged forward (record conflicts kept both sides, the base's first; affected suites 964 passed). Closed partial: AC-UI direct HTTP only, panels deferred (D-SEM01C-5: +247 gzip bytes needed, 6 left; F-054); six or more mapping edges exceed 16 KiB (D-SEM01C-6, F-055); mapping revisions carry no expected head (D-SEM03A-8). The worker's one full `make test` (coordinator disk guard, not fired; volume removed): pytest 9218 + 1 skipped, checker 356, frontend unit 246, Chromium 164 + 1 failed (`source-records.spec.ts:74` timed out at 2.0 min under load; passes alone; no frontend change) — CI decides. `engine.semantic_rules` gains four public names for this owner. Next: PR #80, CI, coordinator mutants, review + audit. Progress: 57/126 done (51 merged, #74–#79 ready), 69 outstanding; SEM01C in review. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-25T07:08:48Z — worker-close — SEM01C # 135 repair round 1 (fresh worker; sem01c-fix1 220e05c1..HEAD; ADR-189) · PR #80 (not pushed) · R1 (MAJOR-1; audit 2,3,7,13): predicate identity by id; broad/approximate edges never emit their target (any version, either op) and emit only vouched native predicates; relation_contradicted; structural unmapped selectors. R2 (MAJOR-2; audit 6): cited_stale/profile_superseded at create, review, contract; every read re-judged (403/503), lists partial. R3 (MINOR-1; audit 1,8): contracts bind the reviewed key pairs, sides, authority, grains, endpoints, extent; one contract per approval; join scope within views; key-authority evidence is a key/namespace claim. R4 (MINOR-2): judge_pair fails closed. R5 (MINOR-3/4; audit 9-12): active registry versions; no shared duplicate type; registration under the extension's author (D-SEM01C-8 opened); profile refs only proposed/reviewed. R6 (MINOR-5; audit 14): wrong-kind decision 422; M6/M12/M14 killed. R7: D-SEM03A-8 note (sem_c04_5). No assertion changed; 4 test-support changes (ADR-189 §8). Fail-before 71 failed on a 220e05c1 archive; mutants 32/32 killed on isolated copies. make lint 0; mypy linux 0/433; 7 suites 1338 passed, 0 skipped; full make test not run (brief). · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-25T07:12:23Z — coordinator — SEM01C # 135 first-run gates. CI 51739749352 on 220e05c1: success (Python 9223 + 3 skipped, checker 356, Chromium 165; validator tree 0 and history 0 at ca89962). Coordinator mutants 13/13 killed (join refusals, emission rules, pair guard, independent support). Independent review CHANGES REQUIRED: MAJOR-1 a broad or approximate edge emitted its target at another version or as a non-native predicate; MAJOR-2 reads never re-judged cited evidence use; MINOR-1..5. Adversarial audit: 14 findings, none reachable in the shipped runtime (typed 503); HIGH: contracts bound unreviewed key pairs and authority, and the narrowing paths. Repair round 1 (sem01c-fix1 e5f0e3c8, 9000eb11; ADR-189; D-SEM01C-8 opened; D-SEM03A-8 note names `sem_c04_5`) merged: predicate identity and native-only emission, current use re-judged at every read and citation (403 item, partial list), contracts bind exactly the reviewed proposal and one per approval, fail-closed pair guard, active ontology citations through the one registry, extension authorship. Worker: 1338 targeted passed, fail-before 71, removal mutants 32/32. Coordinator mutants on 9000eb11 12/12 killed (other-version target, ontology-kind and unvouched emission, mapped-and-unmapped overlap, unequal keys, time vocabulary, counts, contract key pairs, one contract per approval, stale contract citation, read re-judged, list omission). Next: CI, focused re-review. · harness: claude-code/claude-opus-5-5/coordinator
