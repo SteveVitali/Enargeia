@@ -132,7 +132,10 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     nothing, ADR-162 §§4-5, ADR-164 §8) and native acceptance's, two modules
     (``engine/native_acceptance/stepping.py``: one deciding job per proposal admitted as a child
     of the run's root, and its ``JobHandler``; ``engine/native_acceptance/acceptance.py``: the
-    effect guard inside the acceptance transaction, ADR-170 §5), and one vocabulary reader
+    effect guard inside the acceptance transaction, ADR-170 §5), the content stager
+    (``engine/canonical_content/staging.py``: the effect guard ``require_effect_authority`` inside
+    the caller's staging transaction; it registers, claims or schedules nothing, ADR-191 §5), and
+    one vocabulary reader
     (``engine/task_configuration/budget.py``: a task policy's budget read as the kernel's own
     ``BUDGET_DIMENSIONS``, ``DECISION_CURRENCIES``, ``Usage`` and ``Limits``, so no second
     dimension list exists; it registers, claims, schedules, reserves, adopts and mounts nothing,
@@ -143,8 +146,8 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     ``Runtime.discovery``, ``Runtime.acquisition``, ``Runtime.commits`` and
     ``Runtime.native_acceptance`` are ``None``) and starts no worker, so no headless scheduler
     or admission exists outside tests. Intent kept from ADR-106; the permitted importers are
-    flagged in ADR-110, ADR-112, ADR-125, ADR-142, ADR-152, ADR-164, ADR-170 and ADR-183 (the
-    bridges named by file: D-DISC02-8 (e))."""
+    flagged in ADR-110, ADR-112, ADR-125, ADR-142, ADR-152, ADR-164, ADR-170, ADR-183 and
+    ADR-191 (the bridges named by file: D-DISC02-8 (e))."""
     controller = REPO_ROOT / "engine" / "current_control"
     operations = REPO_ROOT / "engine" / "workbench" / "operations"
     scheduler = REPO_ROOT / "engine" / "scheduling"
@@ -154,8 +157,9 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     commits = REPO_ROOT / "engine" / "canonical_commits" / "acceptance.py"
     accepting = REPO_ROOT / "engine" / "native_acceptance" / "stepping.py"
     accepted = REPO_ROOT / "engine" / "native_acceptance" / "acceptance.py"
+    staging = REPO_ROOT / "engine" / "canonical_content" / "staging.py"
     allowed = (PACKAGE, controller, scheduler, jobs, discovery, acquisition, commits, accepting,
-               accepted, TASK_BUDGET)  # fmt: skip
+               accepted, staging, TASK_BUDGET)  # fmt: skip
     assert _importers("engine.execution", allowed) == []
     assert _importers("engine.current_control", (controller, operations)) == []
     assert _importers("engine.scheduling", (scheduler,)) == []
