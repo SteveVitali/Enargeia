@@ -529,7 +529,8 @@ class Compiler:
         emissions: Sequence[Mapping[str, Any]],
     ) -> None:
         """Every declared emission rule no edge cites passes the mapping owner's emission ABI
-        for a program-level rule (``program_emission``: narrowing, native value, roles); one
+        for a program-level rule (``program_emission``: narrowing, native value, roles,
+        unmapped selectors, ADR-207 §2); one
         that fails is refused ``invalid`` with the owner's code, never dropped (ADR-206 §2).
         An edge's own rule was judged for its edge by the proposal's ``current_use``."""
         cited = {exact_key(edge["emission_rule_ref"]) for edge in proposal["edges"]}
@@ -538,7 +539,7 @@ class Compiler:
                 continue
             try:
                 self.mappings.program_emission(
-                    realm, tenant_id, ref, proposal["edges"], "/dependency_manifest_ref"
+                    realm, tenant_id, ref, proposal, "/dependency_manifest_ref"
                 )
             except ProposalRefusal as refusal:
                 kind: RefusalKind = (
@@ -605,7 +606,16 @@ class Compiler:
         program-level emission rules a compile declares and judges (ADR-206 §2) and
         ``contract_refs`` the approved join contracts. ``model_program_refs`` adds further roots
         to the draft only: a compile ignores a model program the closure never reaches (never
-        read, bound or declared; ADR-204 §3)."""
+        read, bound or declared; ADR-204 §3). The proposal's owner is asked first, as on every
+        other path: a record it withholds is ``forbidden`` before any of its content is read
+        (ADR-207 §1); a draft takes no not-head or lifecycle refusal."""
+        if proposal_ref["kind"] == MAPPING_KIND:
+            state = self.mappings.proposal(realm, str(proposal_ref["id"]), tenant_id=tenant_id)
+            if state is not None:
+                try:
+                    self.mappings.current_use(realm, tenant_id, state, now)
+                except ProposalRefusal as refusal:
+                    _from_proposal(refusal, "/proposal_ref")
         request = {
             "proposal_ref": plain(proposal_ref),
             "compiler_ref": plain(compiler_ref),

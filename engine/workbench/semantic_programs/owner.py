@@ -20,8 +20,11 @@ with ``program_not_current`` (the list); a program resting on a use its owner no
 403 with the reason (the item and its history: the program's document holds the proposal's
 content) or omitted with ``use_not_current`` (the list); unknown authority is 503 (the item and
 its history) or omitted with ``current_authority_unknown`` (the list), never ``available``
-(ADR-204 §1). The list pages first and judges only the page it serves (ADR-204 §5). The compile
-target's precondition serves the proposal head only while its use is current (403 otherwise).
+(ADR-204 §1); a server-side misconfiguration (``misconfigured``) is answered as the compile
+answers it, 503 ``dependency_unavailable`` with its code (the item and its history), or omitted
+with ``dependency_unavailable`` (the list; ADR-207 §3). The list pages first and judges only
+the page it serves (ADR-204 §5). The compile target's precondition serves the proposal head only
+while its use is current (403 otherwise).
 A tenantless grant would act platform-wide: 403 ``platform_scope_required`` (D-OPS03-10).
 Nothing is connected in the shipped runtime (``Runtime.semantic_programs`` is ``None``): every
 route is a typed 503 (ADR-203).
@@ -192,7 +195,9 @@ class SemanticProgramsOwner:
                 omitted.append("program_not_current")
             if any(s.withheld is not None for s in judged):
                 omitted.append("use_not_current")
-            if any(s.unknown for s in judged):
+            if any(s.misconfigured is not None for s in judged):
+                omitted.append("dependency_unavailable")
+            if any(s.unknown and s.misconfigured is None for s in judged):
                 omitted.append("current_authority_unknown")
             served: dict[str, Any] = servable(
                 page(items, more, omitted, grant, "SemanticProgramPage")
@@ -206,6 +211,8 @@ class SemanticProgramsOwner:
         state = self._state(grant, compiled, now)
         if state.withheld is not None:
             raise CommandRefusal("forbidden", 403, state.withheld)
+        if state.misconfigured is not None:  # the compile's own answer (ADR-207 §3)
+            raise CommandRefusal("dependency_unavailable", 503, state.misconfigured)
         if state.unknown:
             raise CommandRefusal("current_authority_unknown", 503, "current_authority_unknown")
         if operation_id == "sem_c05_2":
