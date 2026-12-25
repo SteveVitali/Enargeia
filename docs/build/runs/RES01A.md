@@ -121,3 +121,51 @@ changed.
 
 Synthetic contract-oracle fixtures only ("synthetic contract oracle design; unexecuted" in D202). No source data,
 runtime deployment, human truth, cost or public claim. The runtime emits values only, never edges or assertions.
+
+## Repair round 1 (ADR-196)
+
+Branch: res01a-fix1 (worktree /Users/stevenvitali/Enargeia-wt/res01a), round diff base 5b522689 (the PR #82 head).
+Harness: claude-code/claude-opus-5-5/subagent (one fresh worker; its context was summarized once).
+Inputs: the independent review at 5b522689 (CHANGES REQUIRED: MAJOR-1, MAJOR-2, MINOR-1..6, NITs), the adversarial
+audit (findings 1-14 and its probes, inverted as tests where they fit), the coordinator's surviving mutant k4, the
+repair brief and the common brief, ADR-195 and the RES01A DEFERRALS section. Rule slip: DEFERRALS, SETUP.md and
+worker-context.md were read selectively (a bounded repair).
+
+### Repair table
+
+| finding | fix | test (fails before the fix) | mutant |
+|---|---|---|---|
+| review MAJOR-2 / audit 3 (W1) | `BoundExpression` sealed by identity to its interpreter (final, not constructible, copyable, picklable or subclassable); `expression_not_bound_here`, `bound_kind_mismatch`; registry, transforms, condition rules and citations re-judged at every evaluate/holds | test_sealed_bindings.py | W1-identity, -kind, -registry, -transforms, -conditions, -citations: pending |
+| audit 1, 2 (W2) | binding charged to the run budget and cancellable; each distinct condition rule bound once (memo); `nesting_depth_exhausted` above 128 composed nodes, `citation_depth_exhausted` above 32 citations | test_bounded_binding.py (bounded child) | W2-memo, -bind-charge, -depth, -hops: pending |
+| review MAJOR-1 / audit 5 (W3) | `date_out_of_range`; exponent bounded by digit count before `int()`; exact decimal error bound; `coordinate_not_representable` before expansion; adversarial and seeded-random corpus over every operator | test_typed_outcomes.py | W3-date-overflow, -zone-overflow, -exponent-digits, -error-decimal, -geometry: pending |
+| audit 4 (W4) | a fold abstains at every time precision unless its offset is written | test_dates_folds_and_precision.py | W4-fold-local: pending |
+| review MINOR-2 / audit 7 (W5) | one step budget per run (every bind/evaluate/holds; `Interpreter.steps`) | test_sealed_bindings.py, test_program_emission.py | W5-per-run: pending |
+| review MINOR-3 / audit 11 (W6) | unit results and factors bounded at 64 digits; literals checked at bind in every branch (int, exact JsonNumber, exact float) | test_number_bounds.py | W6-unit-output, -unit-factors, -literal-digits, -float-exact: pending |
+| review MINOR-5 / audit 6 (W7) | `inherited_native` literal operands refused at decode; `native_cell` only for a present native cell; `is_native_state` judges selector operands only | test_native_provenance.py | W7-literal-native, -native-cell, -native-state-literal: pending |
+| review MINOR-6 (W8) | underflow rounds under an explicit mode, else `decimal_scale_exceeded` | test_typed_outcomes.py | W8-underflow: pending |
+| audit 8, 9, 10, 12, 13, 14 (W9) | codebook `unmapped_code_not_native`; non-text input follows `invalid_behavior`; edge relation honoured (unmapped abstain, broad keep native only, `emits_target`); model check over the bound closure; `input_schema_ref` against the record's `schema_ref`; declared date precision emits a date; `axis_order_not_crs_order`; `join_record_repeated`, `join_subject_repeated`; codec-keyed witness dedup | test_native_provenance.py, test_program_emission.py, test_dates_folds_and_precision.py, test_geometry_and_join_edges.py | W9-* (12): pending |
+| review MINOR-1, k4 (W10) | tests only: `is_native_state` over failed/conflicting operands, rounding matrix in both owners, mis-keyed pinned zone table | test_native_provenance.py, test_number_bounds.py, test_dates_folds_and_precision.py | W10-half-up-decimal, -half-even-units, -toward-zero-units, -k4-zone-key: pending |
+| review MINOR-4 (W11) | `collapse` is the literal reading (no trimming) | test_geometry_and_join_edges.py, test_dates_text_keys.py | W11-collapse: pending |
+
+Existing assertions changed, each with its intent kept (ADR-196, flagged): the budget and cancellation thresholds in
+test_binding_and_currentness.py; the `0.1` literal refused at bind and a native number under `abstain` abstaining in
+test_exact_values.py; the collapse expectation in test_dates_text_keys.py; condition-parameter frames admitted under
+the selector's schema in test_three_valued_conditions.py; `weakref` allowed in test_library_boundary.py. Test support:
+`tests/support/interpreter.py` (`frame(schema_ref=)`, the program helpers moved from test_interpreted_programs.py)
+and the new `tests/support/bounded_process.py` (a hard memory and time bound for runaway-fault tests).
+
+### Repair round 1 commands and results
+
+| command | result |
+|---|---|
+| `pytest tests/engine/interpreter` (before the bounded decorator was added) | 220 passed, 0 skipped |
+| `pytest tests/engine/semantic_rules tests/engine/semantic_proposals tests/engine/codec tests/architecture` | 1471 passed, 0 skipped (`df -g /` 15 GB before the run with the codec suite's `pg` test) |
+| `uv run --frozen mypy --platform linux` | 0 issues, 465 source files (after the bounded decorator) |
+| `ruff check` / `ruff format` over engine/interpreter, tests/engine/interpreter, tests/support, tests/harness | clean |
+| fail-before on `git archive 5b522689` (tests of this round overlaid; scratch-only shims: the new vocabulary constants without behaviour, `frame()` dropping `schema_ref`), test_bounded_binding.py excluded | 68 failed, 147 passed; the new tests that pass at base are coverage tests (rounding matrix, k4, fold at `instant`, trivial collapse cases, one underflow case) |
+| fail-before of test_bounded_binding.py at base, unbounded (before the in-test bound) | the fan test did not finish within 60 s; an unbounded base run grew past 5 GB and the coordinator stopped it; the two chain tests failed `DID NOT RAISE` |
+| bounded fail-before of test_bounded_binding.py | **pending (host hold)** |
+| removal mutants (45, script on the isolated copy; `engine.__file__` asserted in the copy) | **pending (host hold)** |
+| `pytest tests/harness/test_bounded_process.py` and the interpreter suite with the bounded decorator | **pending (host hold)** |
+| `make lint` | **pending (host hold)** |
+| `make test` | not run (disk hold) |

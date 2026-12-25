@@ -60,4 +60,19 @@ docs/build/runs/RES01A.md has the commands, the counts, the gap table and the mu
   - D-RES01A-4: the production zone, CRS, pipeline and Unicode tables.
 - Notes, with status unchanged: D-SEM02A-4, D-SEM02A-2, D-SEM01C-4, D-SEM01B-6 (PARTIAL) and D-DATA00F1-1.
 
+## Repair round 1 (ADR-196)
+
+- A `BoundExpression` is sealed to the interpreter that bound it, and its authority is re-judged at every
+  evaluation. One step budget covers each run, binding included.
+- Binding is memoized, budgeted, cancellable and depth-bounded: 128 composed nodes, 32 citations.
+- Calendar edges, long exponents and long coordinates are typed outcomes.
+- Folds abstain at every time precision. Outputs and literals are bounded at 64 digits. A literal can never
+  claim a native state. Underflow rounds under an explicit rounding mode.
+- `run_program` honours the edge relation, mirroring SEM01C.
+- Codebook, invalid-behaviour, model-closure, input-schema, date-precision, axis-order, join and dedup gaps
+  are closed. `collapse` follows the packet's literal text.
+- Tests that reproduce runaway faults run in a memory- and time-bounded child.
+- Pending the host hold: the bounded fail-before of test_bounded_binding, the removal mutants, the
+  bounded-process harness test and `make lint`. docs/build/runs/RES01A.md has the repair table and results.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

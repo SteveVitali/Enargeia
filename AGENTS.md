@@ -2037,3 +2037,21 @@ zone database, locale or clock. Never add a second registry, compiler, selector 
 imports it in production and nothing is mounted (D-RES01A-3). Tests: `tests/engine/interpreter/` (fixture
 `interpreter_world`); support `tests/support/interpreter.py` (`interpreter_world`, `pinned_inputs`,
 `fixture_tzif`, `cell`, `frame`, `read`, `literal`, `compose_key`, `validated`).
+
+## 2026-12-25T12:34:20Z — RES01A repair round 1: sealed bindings, one budget per run, typed outcomes (ADR-196)
+
+Read the RES01A note above with these changes (kept as written). A `BoundExpression` is sealed to the
+`Interpreter` that bound it: never construct, copy, pickle or hand one to another interpreter
+(`invalid expression_not_bound_here`); `evaluate`/`holds` re-judge its registry, transforms, condition
+rules and citations as bind does (`stale`/`unavailable`). One `Interpreter` is one run: its
+`StepBudget.max_nodes` spans every bind, `bind_condition`, `evaluate` and `holds` (`Interpreter.steps`),
+binding asks for cancellation, binds each distinct condition rule once and refuses compositions deeper than
+`vocabulary.MAX_COMPOSED_DEPTH` (128) or 32 citations (`exhausted`). Program literals are checked at bind
+(64 digits; floats only when exact). `admitted_record(..., schema_ref=)` states the record's D201 schema
+VersionRef: a `ConditionParameters` selector reads only a record admitted under its `input_schema_ref`.
+`ProgramValue` gains `relation`, `target_predicate_ref`, `emits_target` (SEM01C's relation sets are
+mirrored in `engine.interpreter.vocabulary` and held equal by a test). `collapse` never trims. A test that
+reproduces a runaway fault (exponential binding, deep recursion, huge inputs) takes
+`@tests.support.bounded_process.bounded(seconds=, max_rss_mib=)`: it runs in a child pytest killed past a
+memory or time bound. Program-test helpers `journey_program`, `program_frames`, `run_journey_program` are in
+`tests/support/interpreter.py`.
