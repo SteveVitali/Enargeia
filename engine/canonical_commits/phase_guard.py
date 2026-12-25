@@ -11,8 +11,8 @@ scope or tenant, except the records the kernel itself lets a phase write for its
 
 Those calls are counted here, per table, while a phase runs (``PhaseGuard.inserted``). Around
 the phases the guard reads one snapshot of every table in ``KERNEL_TABLES``: PostgreSQL's
-per-transaction tuple counters (inserts, updates, deletes), the relation's file node and whether
-this backend holds an ``AccessExclusiveLock`` on it. The baseline is read once, before the first
+per-transaction tuple counters (inserts, updates, deletes) and whether this backend holds an
+``AccessExclusiveLock`` on it. The baseline is read once, before the first
 phase; the only later reading that replaces it is taken right after the kernel's own writes
 (``kernel_wrote``), which run between ``validate`` and ``apply`` and only after ``validate``'s
 check passed; entering a phase never reads it again. After every phase that returns, the
@@ -24,15 +24,18 @@ exactly the kernel-path inserts counted since. Anything else is ``subtype_kernel
 * an insert into ``artifact_version`` or ``accepted_artifact`` that did not go through the
   kernel's path (an unsealed copy, a row of another scope, an acceptance the kernel did not
   make), in any scope or tenant;
-* a TRUNCATE (directly, by CASCADE, or inside a savepoint), which the counters do not see: it
-  takes an ``AccessExclusiveLock`` held to the end of the transaction and gives the relation a
-  new file node; so does any DDL;
-* a kernel-path insert that raised (its tuple may or may not have been counted).
+* a TRUNCATE (directly, by CASCADE, or inside a savepoint), which the counters do not see (it
+  resets them): it takes an ``AccessExclusiveLock``, held to the end of the transaction unless
+  its savepoint is rolled back, which also undoes it; so does any DDL.
+
+A kernel-path insert is counted once it returned. The server counts an attempted tuple even when
+its statement or savepoint is rolled back, so a rolled-back or failed kernel-path insert never
+covers a raw insert made afterwards.
 
 A baseline taken while this backend already holds an ``AccessExclusiveLock`` on a kernel table
 cannot tell a phase's TRUNCATE apart, and is ``phase_integrity_unavailable``, as is a server
 without ``track_counts``. Nothing is added to the shipped installation (no trigger, grant, policy
-or schema object; F-018): the counters, file nodes and locks are the server's own. A concurrent
+or schema object; F-018): the counters and locks are the server's own. A concurrent
 writer is another transaction and is never counted.
 
 Detection, not prevention, and in-process: a phase is Python code in the engine process and can
@@ -83,16 +86,15 @@ ACCEPTANCES: Final = "engine_p2.accepted_artifact"
 _SNAPSHOT: Final = (
     "SELECT current_setting('track_counts'), t.name,"
     " pg_stat_get_xact_tuples_inserted(r.oid), pg_stat_get_xact_tuples_updated(r.oid),"
-    " pg_stat_get_xact_tuples_deleted(r.oid), pg_relation_filenode(r.oid)::text,"
+    " pg_stat_get_xact_tuples_deleted(r.oid),"
     " EXISTS (SELECT 1 FROM pg_locks l WHERE l.pid = pg_backend_pid()"
     " AND l.locktype = 'relation' AND l.relation = r.oid AND l.mode = 'AccessExclusiveLock')"
     " FROM unnest(%s::text[]) AS t(name) LEFT JOIN LATERAL (SELECT to_regclass(t.name) AS oid) r"
     " ON true ORDER BY t.name"
 )
 
-# (table, inserted, updated, deleted, file node, exclusively locked); a dropped table reads
-# ``None`` counters and file node.
-type TableState = tuple[str, int | None, int | None, int | None, str | None, bool]
+# (table, inserted, updated, deleted, exclusively locked); a dropped table reads ``None`` counters.
+type TableState = tuple[str, int | None, int | None, int | None, bool]
 
 
 def kernel_writes(conn: Connection) -> tuple[TableState, ...]:
@@ -103,8 +105,8 @@ def kernel_writes(conn: Connection) -> tuple[TableState, ...]:
             "phase_integrity_unavailable", "unavailable", "the server does not count writes"
         )
     return tuple(
-        (str(name), _int(ins), _int(upd), _int(dele), node, bool(locked))
-        for _, name, ins, upd, dele, node, locked in rows
+        (str(name), _int(ins), _int(upd), _int(dele), bool(locked))
+        for _, name, ins, upd, dele, locked in rows
     )
 
 
@@ -116,8 +118,8 @@ def _written(guard: PhaseGuard, now: Sequence[TableState]) -> bool:
     """Whether ``now`` differs from the guard's baseline by anything but its counted inserts."""
     if len(now) != len(guard.baseline):
         return True
-    for (name, ins, upd, dele, node, locked), base in zip(now, guard.baseline, strict=True):
-        if locked or name != base[0] or (upd, dele, node) != base[2:5]:
+    for (name, ins, upd, dele, locked), base in zip(now, guard.baseline, strict=True):
+        if locked or name != base[0] or (upd, dele) != base[2:4]:
             return True
         allowed = guard.inserted.get(name, 0) if KERNEL_TABLES[name] == "changes" else 0
         if ins is None or base[1] is None or ins - base[1] != allowed:
@@ -127,7 +129,7 @@ def _written(guard: PhaseGuard, now: Sequence[TableState]) -> bool:
 
 def _require_unwritten(conn: Connection, guard: PhaseGuard) -> None:
     """Refuse unless the kernel's rows are as the guard's baseline allows (module docstring)."""
-    if guard.poisoned or _written(guard, kernel_writes(conn)):
+    if _written(guard, kernel_writes(conn)):
         raise CommitRefusal(
             "subtype_kernel_write", "unavailable", "a subtype wrote the kernel's rows"
         )
@@ -141,14 +143,13 @@ class PhaseGuard:
     started: bool = False  # the baseline is read
     assigned: bool = False  # a post-assignment phase (``apply``, ``then``) started
     in_phase: bool = False
-    poisoned: bool = False
     cuts: Mapping[str, int] | None = None
     baseline: tuple[TableState, ...] = ()
     inserted: dict[str, int] = field(default_factory=dict)
 
     def _rebase(self, conn: Connection) -> None:
         self.baseline = kernel_writes(conn)
-        if any(state[5] for state in self.baseline):
+        if any(state[4] for state in self.baseline):
             raise CommitRefusal(
                 "phase_integrity_unavailable", "unavailable",
                 "a kernel table is already exclusively locked",

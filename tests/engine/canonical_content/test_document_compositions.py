@@ -22,6 +22,7 @@ from engine.canonical_commits import (
     CommitRefusal,
     decode_allocation,
     decode_allocation_partition,
+    plain_copy,
 )
 from engine.canonical_content import decode_manifest, decode_partition
 from engine.schemas import D201, D202, InstanceError
@@ -304,5 +305,15 @@ def test_a_cyclic_or_shared_body_is_refused_typed(
     cycle or a container met on two paths while walking, instead of never returning."""
     value = body()
     graft(value)
-    with time_limit(10):
-        assert refusal_of(decoder, value) == code
+    with time_limit(10), pytest.raises(CommitRefusal) as caught:
+        decoder(value)
+    where = "a container on two paths" if graft is _shared else "a cycle"
+    assert (caught.value.code, caught.value.detail) == (code, f"not plain JSON: {where}")
+
+
+def test_the_copy_refuses_a_shared_container_that_the_members_would_admit() -> None:
+    twice: list[Any] = [1]
+    with pytest.raises(CommitRefusal) as caught:
+        plain_copy({"a": twice, "b": {"c": twice}}, "content_shape")
+    assert caught.value.detail == "not plain JSON: a container on two paths"
+    assert plain_copy({"a": (), "b": ()}, "content_shape") == {"a": [], "b": []}

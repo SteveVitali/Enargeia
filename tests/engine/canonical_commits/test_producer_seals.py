@@ -17,6 +17,7 @@ import subprocess
 import sys
 from datetime import UTC, datetime
 from types import ModuleType
+from typing import Any
 
 import pytest
 
@@ -24,6 +25,7 @@ from engine.canonical_commits import (
     ARTIFACT_KIND_PRODUCERS,
     CommitRefusal,
     ProducerSeal,
+    phase_guard,
     producer_seal,
     seal_artifact,
 )
@@ -36,6 +38,7 @@ MINTERS = {
     "canonical content": "engine/canonical_content/staging.py",
     "native handles": "engine/native_handles/registration.py",
 }
+PRODUCER_REF = {"kind": "SubtypeValidator", "id": "v", "version": "1", "digest": "a" * 64}
 OWNER_PACKAGES = ("engine.canonical_commits", "engine.canonical_content", "engine.native_handles")
 
 
@@ -119,19 +122,30 @@ def test_a_reserved_name_needs_its_seal(producer: str, kind: str) -> None:
     assert (caught.value.code, caught.value.disposition) == ("artifact_kind_owned", "forbidden")
 
 
-def test_the_owner_writers_store_only_their_own_kinds() -> None:
-    """The kernel's writer stores only the transaction's records and only from its own writes;
-    the native owner's writer only attachments: neither stores another kind (refused before the
-    connection is touched)."""
+def test_the_kernels_writer_stores_only_its_records_and_only_from_its_own_writes() -> None:
+    """The kernel's closure writer stores only the transaction's own kinds, only while an
+    acceptance runs on the connection and outside its subtype phases; the native owner's writer
+    stores no other owner's reserved kind (all refused before the connection is touched)."""
     now = datetime(2026, 1, 1, tzinfo=UTC)
+    receipt = seal_artifact({"note": "x"}, "CommitGroupReceipt", "receipt:x")
+    unreserved = seal_artifact({"note": "x"}, "FixtureRecord", "fixture:x")
+    conn: Any = object()
+
+    def store(record: dict[str, Any]) -> str:
+        with pytest.raises(CommitRefusal) as caught:
+            kernel_artifacts._store_kernel_record(
+                conn, "A", record, producer_ref={}, retention_ref="r", recorded_at=now
+            )
+        return caught.value.code
+
+    assert store(receipt) == "artifact_kind_owned"  # no acceptance runs
+    with phase_guard.guarding(conn, ["A"]) as guard:
+        assert store(unreserved) == "artifact_kind_owned"
+        guard.in_phase = True
+        assert store(receipt) == "artifact_kind_owned"  # a subtype phase is running
     foreign = seal_artifact({"note": "x"}, "PartitionContent", "foreign")
     with pytest.raises(CommitRefusal) as caught:
-        kernel_artifacts._store_kernel_record(
-            None, "A", foreign, producer_ref={}, retention_ref="r", recorded_at=now
-        )
-    assert caught.value.code == "artifact_kind_owned"
-    with pytest.raises(CommitRefusal) as caught:
-        registration._store_attachment(None, "A", foreign, {}, "r", now)
+        registration._store_attachment(None, "A", foreign, PRODUCER_REF, "r", now)
     assert caught.value.code == "artifact_kind_owned"
 
 

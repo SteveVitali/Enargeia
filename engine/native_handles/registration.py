@@ -127,7 +127,8 @@ def _occurrence(conn: Connection, item: Registered) -> None:
 
 def _attachment_writer() -> Callable[..., VersionRef]:
     """The reserved ``NativeHandleAttachment``'s writer, holding this owner's seal in its
-    closure (ADR-193 §6, ADR-194 §2): no module attribute holds the seal."""
+    closure (ADR-193 §6, ADR-194 §2): no module attribute holds the seal, and the seal stores no
+    other owner's reserved kind."""
     seal = producer_seal(PRODUCER)
 
     def store_attachment(
@@ -138,8 +139,6 @@ def _attachment_writer() -> Callable[..., VersionRef]:
         retention: str,
         at: datetime,
     ) -> VersionRef:
-        if record["artifact"]["kind"] != documents.ATTACHMENT_KIND:
-            raise CommitRefusal("artifact_kind_owned", "forbidden", "not a native attachment")
         return store_artifact(
             conn, scope_id, record, producer=seal, producer_ref=producer_ref,
             retention_ref=retention, recorded_at=at,

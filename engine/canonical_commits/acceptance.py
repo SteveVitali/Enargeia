@@ -76,7 +76,7 @@ a phase that merely raised there propagates its error unchanged. Then the group 
 there (else ``subtype_phase_escaped``: a phase rolled back to the kernel's savepoint).
 
 The subtype's own code never writes the kernel's rows (ADR-193 §4, ADR-194 §1,
-``phase_guard``): one baseline of every kernel table's write counters, file node and exclusive
+``phase_guard``): one baseline of every kernel table's write counters and exclusive
 lock is read before the first phase and replaced only after the kernel's own writes; every phase
 that returns must leave the transaction open (else ``subtype_phase_escaped``, judged by the escape
 check above first) and the tables as the baseline allows: a phase writes only a sealed record in

@@ -43,8 +43,7 @@ revision must already be registered with its pinned digest.
 from __future__ import annotations
 
 import copy
-from collections.abc import Callable, Iterator, Mapping, Sequence
-from contextlib import contextmanager
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
 from types import MappingProxyType
 from typing import Any, Final
@@ -229,22 +228,12 @@ def store_artifact(
         raise CommitRefusal(
             "phase_write_scope", "forbidden", "a phase stores only in its change's owning scopes"
         )
-    with _counted(guard if in_phase else None, phase_guard.ARTIFACTS) as count:
-        count(_insert_artifact(conn, scope_id, ref, record, schema, producer_ref, retention_ref,
-                               recorded_at, name))  # fmt: skip
+    rows = _insert_artifact(
+        conn, scope_id, ref, record, schema, producer_ref, retention_ref, recorded_at, name
+    )
+    if guard is not None and in_phase:
+        guard.count(phase_guard.ARTIFACTS, rows)  # a phase's kernel-path insert (ADR-194 §1)
     return ref
-
-
-@contextmanager
-def _counted(guard: phase_guard.PhaseGuard | None, table: str) -> Iterator[Callable[[int], None]]:
-    """Count a phase's kernel-path inserts into ``table`` (a raised insert poisons the guard:
-    its tuple may or may not have been counted by the server)."""
-    try:
-        yield (lambda rows: guard.count(table, rows)) if guard is not None else (lambda _: None)
-    except BaseException:
-        if guard is not None:
-            guard.poisoned = True
-        raise
 
 
 def _insert_artifact(
@@ -288,14 +277,12 @@ def accept_artifact(conn: Connection, ref: VersionRef) -> tuple[str, int]:
     if stored is None:
         raise CommitRefusal("artifact_unavailable", "unavailable", f"{ref.kind} {ref.id}")
     sequence = guard.cuts[stored.scope_id]
-    with _counted(guard, phase_guard.ACCEPTANCES) as count:
-        count(
-            conn.execute(
-                b"INSERT INTO engine_p2.accepted_artifact (scope_id, kind, artifact_id, version,"
-                b" knowledge_sequence) VALUES (%s, %s, %s, %s, %s)",
-                (stored.scope_id, ref.kind, ref.id, ref.version, sequence),
-            ).rowcount
-        )
+    rows = conn.execute(
+        b"INSERT INTO engine_p2.accepted_artifact (scope_id, kind, artifact_id, version,"
+        b" knowledge_sequence) VALUES (%s, %s, %s, %s, %s)",
+        (stored.scope_id, ref.kind, ref.id, ref.version, sequence),
+    ).rowcount
+    guard.count(phase_guard.ACCEPTANCES, rows)
     return stored.scope_id, sequence
 
 
