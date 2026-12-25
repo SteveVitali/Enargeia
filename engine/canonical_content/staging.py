@@ -25,7 +25,7 @@ partition to its real commit).
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from datetime import datetime
 from typing import Any, Final
 
@@ -40,63 +40,74 @@ from .documents import MANIFEST_KIND, PARTITION_KIND, decode_manifest, decode_pa
 
 Connection = psycopg.Connection[Any]
 PRODUCER: Final = "canonical content"
-_SEAL: Final = producer_seal(PRODUCER)
 _STALE: Final = frozenset({"stale_fence", "lease_expired", "cancelled", "deadline"})
 
 
-def stage_content(
-    conn: Connection,
-    scope_id: str,
-    body: Mapping[str, Any],
-    *,
-    job_id: str,
-    fence: int,
-    context: CurrentContext,
-    producer_ref: Mapping[str, Any],
-    retention_ref: str,
-    recorded_at: datetime,
-) -> VersionRef:
-    """Stage one sealed content body in ``scope_id`` (module docstring); its exact reference."""
-    if context.scope_id != scope_id:
-        raise refuse("staging_scope", "the staging job acts in another scope", "forbidden")
-    try:
-        require_effect_authority(conn, job_id, fence, context)
-    except ExecutionRefusal as refusal:
-        disposition: Disposition = "stale" if refusal.code in _STALE else "unavailable"
-        raise CommitRefusal(refusal.code, disposition, f"{scope_id}: {refusal.detail}") from None
-    kind = body.get("contract_type") if isinstance(body, Mapping) else None
-    if kind == MANIFEST_KIND:
-        record = decode_manifest(body)
-    elif kind == PARTITION_KIND:
-        record = decode_partition(body)
-    else:
-        raise refuse("content_shape", "not a ContentManifest or PartitionContent")
-    if record["artifact"]["kind"] != kind:
-        raise refuse("content_identity", "the artifact kind is not the contract type")
-    namespace, _, name = str(record["artifact"]["id"]).rpartition("/")
-    if namespace != scope_id or not name:
-        raise refuse(
-            "staging_identity_scope", "the identity is not in the staging scope's namespace",
-            "forbidden",
-        )  # fmt: skip
-    try:
-        with conn.transaction():  # a held identity is judged below, nothing written
-            return store_artifact(
-                conn, scope_id, record, producer=_SEAL, producer_ref=producer_ref,
-                retention_ref=retention_ref, recorded_at=recorded_at, schema=D202,
+def _stager() -> Callable[..., VersionRef]:
+    """``stage_content``, holding this owner's seal in its closure (ADR-194 §2): no module
+    attribute holds the seal."""
+    seal = producer_seal(PRODUCER)
+
+    def stage_content(
+        conn: Connection,
+        scope_id: str,
+        body: Mapping[str, Any],
+        *,
+        job_id: str,
+        fence: int,
+        context: CurrentContext,
+        producer_ref: Mapping[str, Any],
+        retention_ref: str,
+        recorded_at: datetime,
+    ) -> VersionRef:
+        """Stage one sealed content body in ``scope_id`` (module docstring); its exact reference."""
+        if context.scope_id != scope_id:
+            raise refuse("staging_scope", "the staging job acts in another scope", "forbidden")
+        try:
+            require_effect_authority(conn, job_id, fence, context)
+        except ExecutionRefusal as refusal:
+            disposition: Disposition = "stale" if refusal.code in _STALE else "unavailable"
+            raise CommitRefusal(
+                refusal.code, disposition, f"{scope_id}: {refusal.detail}"
+            ) from None
+        kind = body.get("contract_type") if isinstance(body, Mapping) else None
+        if kind == MANIFEST_KIND:
+            record = decode_manifest(body)
+        elif kind == PARTITION_KIND:
+            record = decode_partition(body)
+        else:
+            raise refuse("content_shape", "not a ContentManifest or PartitionContent")
+        if record["artifact"]["kind"] != kind:
+            raise refuse("content_identity", "the artifact kind is not the contract type")
+        namespace, _, name = str(record["artifact"]["id"]).rpartition("/")
+        if namespace != scope_id or not name:
+            raise refuse(
+                "staging_identity_scope", "the identity is not in the staging scope's namespace",
+                "forbidden",
             )  # fmt: skip
-    except psycopg.errors.UniqueViolation:
-        pass
-    ref = VersionRef.from_json(record["artifact"])
-    held = conn.execute(
-        b"SELECT scope_id, digest, producer, producer_ref FROM engine_p2.artifact_version"
-        b" WHERE kind = %s AND artifact_id = %s AND version = %s",
-        (ref.kind, ref.id, ref.version),
-    ).fetchone()
-    if (
-        held is not None
-        and tuple(held[:3]) == (scope_id, ref.digest, PRODUCER)
-        and (held[3] == dict(producer_ref))
-    ):
-        return ref  # the identical body, already staged (a lost acknowledgement)
-    raise refuse("content_identity_held", "the identity is already staged", "conflict")
+        try:
+            with conn.transaction():  # a held identity is judged below, nothing written
+                return store_artifact(
+                    conn, scope_id, record, producer=seal, producer_ref=producer_ref,
+                    retention_ref=retention_ref, recorded_at=recorded_at, schema=D202,
+                )  # fmt: skip
+        except psycopg.errors.UniqueViolation:
+            pass
+        ref = VersionRef.from_json(record["artifact"])
+        held = conn.execute(
+            b"SELECT scope_id, digest, producer, producer_ref FROM engine_p2.artifact_version"
+            b" WHERE kind = %s AND artifact_id = %s AND version = %s",
+            (ref.kind, ref.id, ref.version),
+        ).fetchone()
+        if (
+            held is not None
+            and tuple(held[:3]) == (scope_id, ref.digest, PRODUCER)
+            and (held[3] == dict(producer_ref))
+        ):
+            return ref  # the identical body, already staged (a lost acknowledgement)
+        raise refuse("content_identity_held", "the identity is already staged", "conflict")
+
+    return stage_content
+
+
+stage_content: Final = _stager()

@@ -85,7 +85,7 @@ def inspect_content(
         (
             "SELECT c.group_id, c.manifest_scope, c.manifest_knowledge_sequence"
             " FROM engine_p2.change_set c WHERE c.manifest_kind = %s AND c.manifest_id = %s"
-            " AND c.manifest_version = %s AND" + _VISIBLE + " LIMIT 1"
+            " AND c.manifest_version = %s AND" + _VISIBLE + " ORDER BY c.change_set_id LIMIT 1"
         ).encode(),
         (ref.kind, ref.id, ref.version, tenant_id),
     ).fetchone()

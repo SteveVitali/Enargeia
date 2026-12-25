@@ -61,6 +61,22 @@ Answers the review of d2bd12c0 (MAJOR-1, MAJOR-2, MINOR-1..5, surviving M08/M09/
   tests, namespaced staging ids, the deferred-break subtype's table, and five tests whose phase stands for a
   concurrent writer (`kernel_writes_unguarded`).
 
+## Repair round 2 (ADR-194)
+
+Answers the focused re-review of bb69db20 (MAJOR-1, MINOR-A..C, NITs; surviving R04, R06, R07, R13, R14):
+
+- The kernel write guard covers every write: TRUNCATE and DDL (this backend's `AccessExclusiveLock`), inserts
+  into every kernel table in any scope or tenant, and the two artifact tables except through the kernel's path:
+  `store_artifact` in an owning scope and the new `accept_artifact` at the assigned commit (the content
+  validator binds partitions through it). One baseline before the first phase; every phase checked on return.
+- Seals live only in closures; no module attribute holds a seal or the minted registry, and no test borrows
+  one (a guard among trusted owners, not against reflection).
+- `plain_copy` refuses cyclic and shared bodies (typed) instead of never returning.
+- Tests for an in-union support attachment as referent and the `max_references` boundary.
+- Changed tests (intent kept, ADR-194 §5): `test_a_phase_may_insert_its_own_records` pinned an unsafe
+  allowance and now inserts through the kernel's path; the counters test reads five fields; the seal tests
+  use the owners' APIs and a fresh interpreter.
+
 ## Deferrals
 
 - Opened:
@@ -73,5 +89,7 @@ Answers the review of d2bd12c0 (MAJOR-1, MAJOR-2, MINOR-1..5, surviving M08/M09/
 - Notes: D-FUND06-4 (re-routed), D-DATA02A-2, D-DATA02A-5, D-DATA02A-11.
 - Repair round 1: opened D-DATA02C-5 (the native-reference resolver); D-DATA02B-9 re-closed with producer seals
   (the first closure overclaimed); dated notes on D-DATA00F1-2, D-DATA02A-12 (stays PARTIAL), D-DATA02C-1, -2, -4.
+- Repair round 2: no row opened or closed; dated notes on D-DATA02A-12 (stays PARTIAL), D-DATA02B-9 (stays DONE,
+  read as a guard among trusted owners), D-DATA00F1-2, D-DATA02C-5 and D-DATA02C-2.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

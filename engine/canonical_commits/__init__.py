@@ -14,7 +14,9 @@ schema). Modules by responsibility:
 * ``allocations``: the one reading of the stored D201 allocation manifest and its partitions;
 * ``artifacts``: exact artifact resolution and the one sealing/insert path of logical artifacts
   (``seal_artifact``, ``store_artifact``: the transaction's own and a subtype owner's, with
-  producer provenance);
+  producer provenance; ``accept_artifact``: a phase's acceptance of its own artifact);
+* ``phase_guard``: the kernel write guard of a subtype's phases (``KERNEL_TABLES``,
+  ``kernel_writes``; ADR-194 §1);
 * ``acceptance``: ``accept_change``/``commit_change``, the TX-A transaction (with a subtype
   owner's post-assignment ``then`` phase, ADR-165), and same-effect reconciliation;
 * ``inspection``: read-only snapshots of commit groups, their history and dependencies.
@@ -28,7 +30,6 @@ every change is refused. See ADR-162.
 
 from .acceptance import (
     ACCEPTED_OUTCOME,
-    KERNEL_TABLES,
     OPERATION_KIND,
     OUTBOX_KIND,
     RECEIPT_KIND,
@@ -40,7 +41,6 @@ from .acceptance import (
     Witness,
     accept_change,
     commit_change,
-    kernel_writes,
 )
 from .allocations import (
     ALLOCATION_KIND,
@@ -58,6 +58,7 @@ from .artifacts import (
     ARTIFACT_KIND_PRODUCERS,
     D201_SCHEMA_VERSION,
     ProducerSeal,
+    accept_artifact,
     producer_seal,
     require_schema_revision,
     resolve,
@@ -80,6 +81,7 @@ from .inspection import (
     list_groups,
     read_group,
 )
+from .phase_guard import KERNEL_TABLES, kernel_writes
 from .proposal import (
     FINGERPRINT_PROFILE,
     REFERENCE_ROLES,
@@ -150,6 +152,7 @@ __all__ = [
     "ValidatorIdentity",
     "VectorCheck",
     "Witness",
+    "accept_artifact",
     "accept_change",
     "allocation_key",
     "check_vector",

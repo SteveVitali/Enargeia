@@ -158,3 +158,30 @@ def test_more_references_than_admitted_defer_before_any_is_resolved() -> None:
     union = union_of(closure(), relation(EVIDENCE))
     assert code_of(union, accepted, max_references=1) == "content_deferred_oversize"
     assert accepted.asked == []
+
+
+SUPPORT = {"kind": "SupportAttachment", "id": "s-1", "version": "1", "digest": "5" * 64}
+
+
+@pytest.mark.parametrize(
+    "citing",
+    [
+        lambda: closure(SUPPORT),
+        lambda: membership(support_refs=[SUPPORT]),
+        lambda: relation(SUPPORT),
+    ],
+    ids=["closure", "identity-plan", "relation-plan"],
+)
+def test_a_support_attachment_of_the_same_generation_resolves_in_the_union(citing: Any) -> None:
+    """Re-review MINOR-C (R04): a support attachment's own identity is an in-union referent,
+    never asked of the base."""
+    held = base(OLD)
+    require_references(union_of(support(OLD), citing()), held, None, LIMITS)
+    assert held.asked == [(VersionRef.from_json(OLD),)]
+
+
+def test_exactly_the_admitted_number_of_references_is_resolved() -> None:
+    """Re-review MINOR-C (R14): the bound admits exactly ``max_references``; one more defers."""
+    union = union_of(closure(), relation(EVIDENCE))
+    require_references(union, base(OLD, EVIDENCE), None, ContentLimits(max_references=2))
+    assert code_of(union, base(OLD, EVIDENCE), max_references=1) == "content_deferred_oversize"

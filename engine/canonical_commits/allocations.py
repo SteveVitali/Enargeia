@@ -57,25 +57,41 @@ CODE: Final = "allocation_manifest"
 def plain_copy(body: object, code: str) -> dict[str, Any]:
     """A fresh plain-JSON copy of the object ``body`` (every mapping a ``dict``, every list or
     tuple a ``list``), walked iteratively; refused with ``code`` unless the copy is plain JSON as
-    the one validator defines it, and with ``nul_character`` if any text holds a NUL."""
+    the one validator defines it, and with ``nul_character`` if any text holds a NUL.
+
+    A JSON value is a tree, as ``instance_problems`` defines it: each container is entered once,
+    so one met again on its own path (a cycle) or on another path (shared) is refused with
+    ``code`` while walking, before anything is copied twice (ADR-194 §3)."""
     if not isinstance(body, Mapping):
         raise CommitRefusal(code, "invalid", "not an object")
     root: dict[str, Any] = {}
+    on_path: set[int] = set()  # the containers enclosing the current node
+    walked: set[int] = {id(body)}  # every container entered (``body`` keeps them alive)
+    # (source, target) enters a container; (source, None) leaves it.
     stack: list[tuple[Any, Any]] = [(body, root)]
     while stack:
         source, target = stack.pop()
+        if target is None:
+            on_path.discard(id(source))
+            continue
+        on_path.add(id(source))
+        stack.append((source, None))
         pairs = source.items() if isinstance(target, dict) else enumerate(source)
         for key, value in pairs:
             if isinstance(target, dict):
                 if not isinstance(key, str):
                     raise CommitRefusal(code, "invalid", "not plain JSON")
                 _no_nul(key)
-            if isinstance(value, Mapping):
-                child: Any = {}
-                stack.append((value, child))
-            elif isinstance(value, list | tuple):
-                child = [None] * len(value)
-                stack.append((value, child))
+            if isinstance(value, Mapping | list | tuple):
+                if type(value) is tuple and not value:
+                    child: Any = []  # the interned empty tuple: a value, never a cycle
+                elif id(value) in walked:
+                    where = "a cycle" if id(value) in on_path else "a container on two paths"
+                    raise CommitRefusal(code, "invalid", f"not plain JSON: {where}")
+                else:
+                    walked.add(id(value))
+                    child = {} if isinstance(value, Mapping) else [None] * len(value)
+                    stack.append((value, child))
             elif isinstance(value, str):
                 _no_nul(value)
                 child = str(value)
