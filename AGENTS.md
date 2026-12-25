@@ -2060,3 +2060,16 @@ its producer bound with `bind_producer_validator(seal, type)` (content binds `Co
 binding at the same commit is returned, at another `artifact_accepted`. `registration._store_attachment`
 writes only inside the native registration's own phase. `seal_artifact`/`store_artifact` refuse a
 non-tree record `artifact_shape`; `plain_copy` bounds depth while walking.
+
+## 2026-12-25T15:34:48Z — DATA02C repair round 4: deferred failures refuse, declared kernel hooks (ADR-200)
+
+Read the round-3 note above with these changes (kept as written). A deferred check that fails when
+`Guard.settle_deferred` fires the deferred triggers refuses the acceptance: `commit_refused` with the error as
+its cause, for any SQLSTATE but a serialization failure or deadlock (`phase_guard.RETRIED`, retried by
+`commit_change`); a kernel write made before it is still `subtype_kernel_write`. A caller of `accept_change`
+in its own transaction must satisfy its own deferred checks first. A kernel table with a non-internal trigger
+or a rule other than `phase_guard.INSTALLED_HOOKS` (the packaged `KERNEL_TRIGGERS`, enabled, pinned by
+`tests/engine/canonical_commits/test_kernel_hooks.py`) is `phase_integrity_unavailable` at the baseline: a
+migration that adds one to a kernel table updates `KERNEL_TRIGGERS` and needs an ADR. The guard's SQL names
+everything in `pg_catalog` (operators as functions); keep it so. `registration._store_attachment` stores only
+inside the registration's own `then` (`registration._writing`). A supplied `Dispatched` is re-copied.
