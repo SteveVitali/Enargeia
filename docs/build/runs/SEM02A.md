@@ -221,3 +221,6 @@ inside the copy; control passed 7 of 7 (runner
 | `pytest tests/engine/semantic_rules tests/engine/workbench/semantic_rules tests/architecture` | 788 passed, 0 skipped (33 s) |
 | `make test` | not run (one full run per ticket already spent, per the brief) |
 | frontend | unchanged (no file under `frontend/`) |
+| build-memory validator (CI pin), tree | no violations (19 warnings, none naming a file of this round; F-040) |
+| build-memory validator, `--range 48cedfae..HEAD` | no violations (0 warnings; 20 record dates, 818 protected lines judged; on 9f157ec2) |
+| from /Users/stevenvitali/Enargeia, UV_PROJECT_ENVIRONMENT unset: `uv run --frozen python -c "import engine;print(engine.__file__)"` | `/Users/stevenvitali/Enargeia/engine/__init__.py` |
