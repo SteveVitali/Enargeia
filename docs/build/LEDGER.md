@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES01A             # 137 (not yet dispatched); inFlight: DATA02C #81 repair round 1 (CI, focused re-review) (B74 O1/O6)
+nextTicket:      SEM02B             # 138 (not yet dispatched; after DATA02C is ready); inFlight: DATA02C #81 repair round 2 (CI; coordinator mutants and narrow re-review wait for the host); RES01A #82 repair round 1 (B74 O1/O6)
 lastCompleted:   DATA02C            # internal only (D-DATA02C-1..4 owed; no route or panel)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-25T10:46:00Z
+updatedAt:       2026-12-25T12:30:13Z
 ```
 
 ## OPEN FINDINGS
@@ -1291,3 +1291,5 @@ updatedAt:       2026-12-25T10:46:00Z
 - 2026-12-25T10:46:00Z — coordinator — DATA02C # 136 first-run gates and repair round 1. CI 51758935751 on d2bd12c0: success (Python 9468 + 3 skipped, checker 356, Chromium 165; validator 0/0), covering what the guarded local run missed. Coordinator mutants 15/16 (h11 survived; sent to the repair). Review CHANGES REQUIRED: MAJOR-1 content references never validated; MAJOR-2 entry `dependency_manifest_ref` unchecked; MINOR-1..5 (escape detection, self-declared producer, raw `UniqueViolation`, second allocation reader, test gaps). Audit: 10 findings, none reachable in the shipped runtime. Repair round 1 (data02c-fix1 38d4b9dd; ADR-193; D-DATA02C-5 opened; D-DATA02B-9 re-closed) merged: references resolve or refuse the generation (native ones behind a seam), entry lineage, complete escape detection, a per-transaction kernel write guard (five stand-in tests switch it off by a test-only monkeypatch), scoped idempotent staging, sealed producers, one allocation reading, typed malformed-value refusals. Worker: 954 targeted passed, fail-before 54, mutants 16/16. Coordinator mutants on 38d4b9dd 9/10, 1 equivalent (h11: the outer handler still raises `CommitOutcomeUnknown`). Full local runs on hold (disk). Next: CI, focused re-review, RES01A dispatch. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-25T12:14:33Z — worker-close — DATA02C # 136 repair round 2 (fresh worker; data02c-fix2 bb69db20..HEAD; ADR-194) · PR #81 (not pushed) · V1 (MAJOR-1): kernel write guard (`phase_guard`) refuses TRUNCATE/DDL (backend AccessExclusiveLock), inserts into every kernel table in any scope or tenant, and artifact/acceptance inserts outside the kernel's path (`store_artifact` in an owning scope, new `accept_artifact` at the assigned commit; content apply uses it); one baseline before any validator code, rechecked before the kernel's writes, every phase checked on return (R06, R07 killed). V2 (MINOR-A): seals and their registry only in closures, no importable seal, no test borrows one. V3 (MINOR-B): `plain_copy` refuses cyclic/shared bodies. V4 (MINOR-C): R04, R14 tests. NITs: boundary stated, R13 tested, ORDER BY; rest in run ledger. No row opened or closed; notes on D-DATA02A-12, D-DATA02B-9, D-DATA00F1-2, D-DATA02C-5, -2. Changed tests in ADR-194 §5. Verify: make lint 0; mypy linux 0/445; targeted 1011 passed; fail-before 43 failed; mutants 21/21. ci: pending (coordinator records at push)
+
+- 2026-12-25T12:30:13Z — coordinator — DATA02C # 136 round-1 gates and repair round 2. CI 51772939834 on bb69db20: success (Python 9581 + 3 skipped, checker 356, Chromium 165; validator 0/0). Focused re-review CHANGES REQUIRED: MAJOR-1 the kernel write guard missed TRUNCATE and inserts into artifact_version/accepted_artifact (forged acceptance in another scope; R06/R07 survived); MINOR-A borrowable seals; MINOR-B cyclic bodies hang; MINOR-C R04/R14 untested. Repair round 2 (data02c-fix2 ef540f8e; ADR-194) merged: `phase_guard` refuses a held exclusive lock on any kernel table (TRUNCATE, DDL), counts inserts in every kernel table, allows artifact rows only through `store_artifact` in an owning scope or the new `accept_artifact`, one baseline before any validator code; closure-held seals; cycles and shared containers refused; R04/R14 tested. Worker: 1011 targeted passed, fail-before 43, mutants 21/21. Coordinator mutants: control and m1 (TRUNCATE lock) killed; m2–m7 and the narrow re-review are held — the factory poller stopped all local test runs at 12:29Z (swap 17.5/18 GB, free disk 9 GiB; the operator's fseventsd leak); CI runs meanwhile. · harness: claude-code/claude-opus-5-5/coordinator
