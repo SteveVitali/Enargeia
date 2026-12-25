@@ -137,3 +137,25 @@ Evidence (guarded = through `pytest_guarded.py`; normal = after the host CLEAR a
 - Validator: tree mode no violations (19 warnings, F-040 v0.3 files, none on files added here); `--range d3b3437c..HEAD` no violations.
 - Not run: full `make test` and browser (coordinator: disk tight, no full local run this round; CI runs the full suite after the push); CI pending.
 - Deferrals: notes on D-SEM02B-7 (wording corrected, readings), D-SEM02B-6, D-SEM01C-2 (cost), SEM03A rows.
+
+## Repair round 3 (ADR-207)
+
+- **Branch:** sem02b-fix3 from the PR #83 head c0930a44; **Harness:** claude-code/claude-opus-5-5/subagent; **Closed:** 2026-12-25T21:30:47Z
+- **Input:** the narrow re-review 2 of round 2 (READY WITH MINORS: MINOR 1-3, nits a-c; probes `test_p01`, `test_p02`).
+
+| Item | Fix | Test (fails without it) |
+|---|---|---|
+| V1 | `Compiler.draft_manifest` asks SEM01C `current_use` before the walk reads the proposal; withheld → `forbidden` at `/proposal_ref` | `test_a_draft_over_a_withheld_proposal_is_forbidden` (the p01 probe; asserts no proposal version is resolved) |
+| V2 | `program_emission(realm, tenant_id, ref, proposal, at)` compares the rule's selectors with `unmapped_selectors` (`selector_mapped_and_unmapped`), as `_edge` does | `test_a_declared_uncited_rule_reading_an_unmapped_selector_is_refused` (the p02 probe; same code as the edge); nit a: `tests/engine/semantic_proposals/test_program_emission.py` (5 tests) |
+| V3 | `misconfigured` on reads and the seam tested; nit b: `ProgramState.misconfigured`, item/history 503 `dependency_unavailable`, list omission `dependency_unavailable` (the compile's code) | `test_a_misconfigured_target_is_unjudged_on_reads_and_at_the_seam`; route `test_a_misconfigured_target_after_compile_is_a_503_on_every_read` |
+| c | D-SEM01C-2 cost note sentence | (record) |
+
+No existing assertion changed.
+
+Evidence (host CLEAR; no full `make test` per the brief; no TRIP):
+- Targeted, normal, at 9837509b: semantic_programs, workbench/semantic_programs, semantic_proposals, task_configuration, architecture: 866 passed, 0 skipped.
+- `make lint` clean (ruff, format, mypy, wire check, frontend lint/prettier, check_review inventory/map/live).
+- Guarded fail-before (c0930a44 engine + HEAD tests, `engine.__file__` in scratchpad/sem02b-fix3/failbefore, probe p00 passed): 9 failed, 1 passed (all 9 new tests; the 5 SEM01C ones by the old `edges` signature, the others by the missing fix).
+- Removal mutants (scratchpad/sem02b-fix3/mut.sh, one `git archive` copy of 9837509b each, p00 identity probe passing; none removes a resource bound, so normal runs): 9/9 killed — m1 draft owner (1 failed), m2 unmapped check (4), m2b same on the SEM01C suite alone (3), m3 state misconfigured branch (2; the reviewer's `me`), m4 seam unjudged (1; the reviewer's `mf`), m5 item code (1), m6 list omission merged (1), m7 list omission dropped (1), m8 state as plain unknown (2).
+- Not run: full `make test` and browser (brief: CI is the full-suite gate); CI pending.
+- Deferrals: notes on D-SEM02B-7, D-SEM01C-2 (cost sentence), D-SEM02B-1.
