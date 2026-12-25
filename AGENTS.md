@@ -2153,3 +2153,86 @@ answered) and `Guards.record_descendants` (a harness seam). The private seam `_p
 `(listing, ps_pid)`. `engine.interpreter.frame.require_tree` reads a container's members (`_members`) once;
 `deduplicate_witnesses` keeps apart a witness value `require_tree` refuses. Test support `edge_fold_tzif()` builds a
 zone folded on 9999-12-31.
+
+## 2026-12-25T17:15:57Z — SEM02B engine.semantic_programs and the SEM-C05 program owner (ADR-203)
+
+`engine.semantic_programs` (layer `semantic_programs -> semantic_proposals, interpreter, semantic_rules, schemas,
+codec`) is the one closed IR compiler and IR registry (in process, D-SEM02B-1). The modules are:
+- `EmissionRuleRegistry` (C202 `EmissionRule` versions; `rule()` is the mapping owner's `EmissionRules` seam:
+  build `MappingProposals(..., emissions=registry)`);
+- `DependencyManifests.pin` (closed, acyclic, each `(kind, id)` once, no program/compile/activation entry);
+- `walk_closure`/`draft_closure` (`closure`);
+- `Compiler.prepare` (`compiler`);
+- `SemanticPrograms` (`programs`).
+
+`SemanticPrograms.compile(realm, request, *, tenant_id, actor, command_id)` records an immutable
+`interpreted_ir_v1` `SemanticProgram` and its passed `CompileRecord`, never an activation. A refused compile
+records nothing (D-SEM02B-4).
+
+`SemanticPrograms` is the interpreter's `CompiledPrograms` seam: pass it to `run_program`. It answers the
+exact program only after re-running the compile judgment (stale or unavailable otherwise).
+
+What a compile checks and reads:
+- Every reached reference must be an exact manifest entry stated in its parent entry's `requires`.
+- Bodies are read through their owners. Leaves go through the review book, the ontology resolver or the rule
+  owner's `PinnedArtifacts`.
+- IR is bound by the one `Interpreter`, never a second evaluator.
+- A compiler identity's targets come from the `CompilerTargets` seam (D-SEM02B-2).
+- Manifests and emission rules have no route (D-SEM02B-3).
+
+The workbench owner is `engine.workbench.semantic_programs` (purpose `semantic programs`):
+- `sem_c05_6` is installed via `with_handler`, with the path proposal's precondition head. The path id must
+  equal `proposal_ref.id`.
+- The reads are `sem_c05_1/2/3`.
+- The routes are `routes.SEMANTIC_PROGRAMS_ROUTES`.
+- `Runtime.semantic_programs` is `None` in the shipped runtime, so every route is a typed 503.
+- There is no panel (D-SEM02B-5).
+
+Tests are in `tests/engine/semantic_programs/` (fixtures `programs` and `full_programs`) and
+`tests/engine/workbench/semantic_programs/` (fixture `program_routes`). Support is
+`tests/support/semantic_programs.py` (`programs_world`, `ProgramsWorld`, `FixtureTargets`,
+`ProgramsProvider`, `programs_grant`).
+
+The interpreter's boundary test now names the compiler's two importer modules. No grant (F-018).
+
+## 2026-12-25T18:11:57Z — SEM02B repair round 1: withheld uses, owner-read task inputs, complete manifests (ADR-204)
+
+Read the SEM02B note (ADR-203) with these changes. A proposal use its owner withholds is `forbidden`:
+a compile answers 403, `ProgramState.withheld` names the code, the item and history reads are 403, the
+list omits it with `use_not_current`; unknown authority on the item and history is 503. The layer is now
+`semantic_programs -> semantic_proposals, interpreter, semantic_rules, task_configuration, schemas, codec`:
+task policies, model programs and budget profiles are read exactly through
+`engine.task_configuration.TaskConfigurations` (`Compiler(..., configurations)`), and the compiler's
+budget profile must be read (`budget_profile_unread`). `emission_rule_refs` are the EmissionRule entries an
+edge cites and `model_program_refs` those the closure reaches; uncited ones are ignored. The manifest states
+every cited ArtifactRef, D202 VersionRef (drafted with `schema_version` "1") and C201 Ref (exactly) in
+`requires`; leaves state none; `role`/`schema_def` name the entry's kind (`KIND_ROLES`). One
+`CurrentnessWalk` serves a compile (`RecordedRules(..., walk=)`, `EmissionRuleRegistry.check(..., walk=)`,
+`Compiler.rule_body(..., walk)`); the list pages before it judges; `PROGRAMS_PER_TENANT` bounds a tenant.
+The CompileRequest is validated first (422 `compile_request_shape` at `/input/...`). Test worlds:
+`ProgramsWorld.model_program()`, `budget_ref`, `configurations`, `budgets`, `task_references`,
+`processor`; `draft` no longer adds every emission rule. New tests:
+`tests/engine/semantic_programs/test_owner_judgments.py`. Owed: D-SEM02B-7 (readings).
+
+## 2026-12-25T19:05:11Z — SEM02B repair round 2: owner-first withheld records, declared emission rules (ADR-206)
+
+Read the SEM02B notes (ADR-203, ADR-204) with these changes. The proposal owner's `current_use` is asked
+before any superseded or not-compilable check, so a withheld record is 403 on every program read. Every
+manifest `EmissionRule` is the program's again (`declared_emissions`; `compile_roots(request, target,
+emissions, contracts)`); a rule no edge cites must pass the SEM01C owner method
+`MappingProposals.program_emission` (native value, narrowing, native predicate, slot roles) or the
+compile is refused `invalid`. `ProgramsWorld.draft` declares every recorded emission rule by default
+(`emissions=[]` for none). Prompts are read through `TaskConfigurations` and judged by the new SEM03A
+`prompt_problems`; knowledge packages are read through their owner and their C202 citations are
+manifest entries. `_OwnerReader.leaf` only records: call `judge_leaves()` after a walk. The new
+`RefusalKind` `misconfigured` (`budget_profile_unread`) is 503 `dependency_unavailable`.
+
+## 2026-12-25T21:30:47Z — SEM02B repair round 3: owner-first drafts, unmapped selectors, misconfigured reads (ADR-207)
+
+Read the SEM02B notes (ADR-203, ADR-204, ADR-206) with these changes. `Compiler.draft_manifest` asks
+SEM01C `current_use` before the walk (a withheld record is `forbidden`). The SEM01C method is now
+`MappingProposals.program_emission(realm, tenant_id, ref, proposal, at)` (the recorded proposal body,
+was `edges`): a program-level rule reading a selector the proposal lists unmapped is refused
+`selector_mapped_and_unmapped`; its direct tests are `tests/engine/semantic_proposals/test_program_emission.py`.
+`ProgramState.misconfigured` names a server-side misconfiguration: the item and history answer 503
+`dependency_unavailable` (the compile's code) and the list omits it with `dependency_unavailable`.

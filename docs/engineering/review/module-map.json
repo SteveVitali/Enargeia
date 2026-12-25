@@ -66,6 +66,7 @@
   "engine.semantic_proposals": "semantic_proposals",
   "engine.canonical_content": "canonical_content",
   "engine.interpreter": "interpreter",
+  "engine.semantic_programs": "semantic_programs",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -119,7 +120,8 @@
    "semantic_knowledge",
    "task_configuration",
    "semantic_rules",
-   "semantic_proposals"
+   "semantic_proposals",
+   "semantic_programs"
   ],
   "execution": [
    "control",
@@ -262,6 +264,14 @@
    "schemas",
    "codec"
   ],
+  "semantic_programs": [
+   "semantic_proposals",
+   "interpreter",
+   "semantic_rules",
+   "task_configuration",
+   "schemas",
+   "codec"
+  ],
   "test_support": [
    "database",
    "security",
@@ -295,7 +305,8 @@
    "semantic_rules",
    "semantic_proposals",
    "canonical_content",
-   "interpreter"
+   "interpreter",
+   "semantic_programs"
   ]
  },
  "removed_edges": [
