@@ -371,3 +371,21 @@ Fail-before, mutants and suites: PENDING (host hold). Commands:
 | `run_mutants.py --check` | 15 of 15 anchors found once |
 | build-memory validator (tree; `--range 9869cfd0..HEAD`) | see the worker close |
 | pytest (any), `make test`, fail-before, mutants | NOT RUN (host hold); CI is the first run |
+
+### Coordinator verification, rounds 3 and 4 (2026-12-25T16:29:20Z)
+
+Local checks ran on a guarded serial runner, with the factory poller's agreement under the host hold:
+- one pytest at a time;
+- one throwaway PostGIS container per job (`--memory 1g`, removed after it);
+- a watchdog stopping a job on a pytest-tree RSS above 2 GiB (1 GiB for bound-removing mutants), swap rising more
+  than 1.5 GiB, free disk below 12 GiB, or a hard wall clock.
+
+| check | result |
+|---|---|
+| removal mutants, round 3 (19, K15 re-pointed as K15b at the round-4 `ROW_LOCK_MODES`), round-3 CI fix (S1), round 4 (15) | 35 of 35 killed. M15 (walk depth bound removed) was killed by runaway at the RSS trip, as expected. One mutant (Z3-unqualified-pid) first ran with a `-k` that matched no test; it was rerun with a matching selector and killed. The runner now reports pytest exit 5 as `NO TESTS RAN`. |
+| fail-before round 3 (`git archive 6a3573b9` plus round-3 tests) | 53 failed, 7 passed. `test_the_copy_bounds_its_walk` was **deselected**: on the old code it builds an endless structure and reached 2.67 GiB (watchdog trip), so it was not run on the old code. M15 and CI on the fixed code cover it. |
+| fail-before round 4 (`git archive b530dc16` plus round-4 tests) | 24 failed, 7 passed. The worker predicted some passing cases (Q5 temporary pg_inherits, the new G1 probe). |
+| per-job footprint | pytest tree at most 125 MiB, PostGIS at most 125 MiB, 3–55 s |
+
+Finding: `test_the_copy_bounds_its_walk` has a 10 s time limit but no memory limit. A regression would exhaust memory
+before the time limit (F-057).
