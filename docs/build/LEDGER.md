@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES01A             # 137; DATA02C worker closed (D-DATA02C-1..4 owed); inFlight: SEM01C #80 repair round 1 (CI, re-review) (B74 O1/O6)
+nextTicket:      RES01A             # 137 (not yet dispatched); inFlight: DATA02C #81 first run (CI, coordinator mutants, review + audit); SEM01C #80 repair round 3 CI (B74 O1/O6)
 lastCompleted:   DATA02C            # internal only (D-DATA02C-1..4 owed; no route or panel)
 blockedOn:
 pauseRequested:  false            # B77
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-data02c  # DATA02C worker closed on data02c-work (not pushed); #80 → …sem02a (draft, partial); #79, #78, #77, #76, #75, #74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-data02c  # PR #81 → …sem01c (draft); #80 draft (CI, then ready); #79–#74 ready; #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-25T08:51:09Z
+updatedAt:       2026-12-25T08:56:12Z
 ```
 
 ## OPEN FINDINGS
@@ -1281,3 +1281,5 @@ updatedAt:       2026-12-25T08:51:09Z
 - 2026-12-25T08:53:51Z — coordinator — SEM01C # 135 round-2 gates and repair round 3. CI 51752457181 on ca436008: success (Python 9336 + 3 skipped, checker 356, Chromium 165; validator tree 0 and history 0). Narrow re-review READY WITH MINORS (0 MAJOR): MINOR-1 a withheld mapping or extension could not be revised or closed (extension stuck pending); MINOR-2 two new guards untested (lineage stops at a meaning change; join review requires a reviewed profile); MINOR-3 a contract read did not re-judge its seam statements; six NITs. Round-2 fixes all confirmed. Repair round 3 (sem01c-fix3 d9faf502; ADR-192 amends ADR-190 §2/§4; ADR-191 is DATA02C's) merged: revisions and closing decisions on a withheld head are allowed (unknown control still 503; approve still 403), contract reads and recording share `_statements`, Q5/Q7 and three `scopes_disjoint` legs tested; three existing tests now assert the new repair behaviour (ADR-192 §5). Worker: 746 targeted passed, fail-before 12, removal mutants 11/11. Coordinator mutants on d9faf502 4/4 killed (withheld unknown-control 503, extension approve on a withheld head, contract read and record statements). Local full runs are on hold (factory poller; the operator's fseventsd leak): CI is the full-suite gate. Next: CI, then mark #80 ready. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-25T08:51:09Z — DATA02C done — # 136 worker (fresh; data02c-work 0d298231..HEAD; ADR-191) · engine.canonical_content (-> canonical_commits, execution, schemas, codec; library; no route, panel or grant): the sole ContentManifest subtype validator: streamed union of inline or partitioned D202 content (each partition checked for identity, digest, bytes, base, dependency, counts and key range; declared bounds checked before any partition is resolved; an overflow defers the whole change), registered per-category semantic handlers (a missing handler refuses; structure never substitutes), stored-allocation agreement, partitions bound to their scopes' real commits by the validator's apply phase, staging under current authority, internal inspection. Kernel: validator apply phase in TX-A's savepoint; a phase that ends the transaction is CommitOutcomeUnknown, a savepoint escape is subtype_phase_escaped; ARTIFACT_KIND_PRODUCERS. PartitionContent and the D201 allocation documents are decoded by composition (registry stays 180). Verify: make lint 0; mypy linux 0/442; full make test interrupted at 78 % by the coordinator's disk guard (7487 passed, 1 skipped, 1 kernel-guard failure since fixed); targeted suites green (content 113, kernel/native/workbench consumers 220, execution+workbench 1001 before a low-disk stop at 47 %); 55/55 mutants killed; closure 26 bodies, 0 missing. D-DATA02C-1..4 opened; D-DATA00F1-2, D-DATA02B-9 DONE; D-DATA02B-1, D-DATA02A-12 PARTIAL; notes in DEFERRALS. BUILD_INDEX PR #81 assumed. ci: pending (coordinator records at push) · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-12-25T08:56:12Z — coordinator — DATA02C # 136 first run merged (data02c-work 0d298231..192987b9 → stevenvitali/enargeia-v09-data02c, --no-ff; ADR-191), then the SEM01C tip 9869cfd0 merged forward (record conflicts kept both sides, the base's first; architecture, semantic_proposals and canonical_content suites 687 passed). Internal only: `engine.canonical_content` (the one content union validator, staging, inspection; no handler installed), the kernel's apply phase, phase integrity and kind reservation; no route, panel, grant or schema object. The worker's one full `make test` was stopped by the coordinator's disk guard at 78% (free 11 GiB; the operator's fseventsd leak): pytest 7487 passed, 1 skipped, 1 failed (`test_disabled_kernel.py` did not list the new stager; fixed, passes); checker, frontend-unit and browser not run locally — CI is the full-suite gate. Deferrals: D-DATA02C-1..4 opened; D-DATA00F1-2 and D-DATA02B-9 DONE (D-DATA00F1-2 by composition of registered definitions, registry unchanged at 180, ADR-191 §2 — for review); D-DATA02B-1 and D-DATA02A-12 PARTIAL. Next: PR #81, CI, coordinator mutants, review + audit. Progress: 57/126 done (51 merged, #74–#79 ready), 69 outstanding; SEM01C and DATA02C in review. · harness: claude-code/claude-opus-5-5/coordinator
