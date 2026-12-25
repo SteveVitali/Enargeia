@@ -184,3 +184,40 @@ survivor is the equivalent R4-cited-slot.
 | build-memory validator (CI pin), tree | no violations (19 warnings, none naming a file of this round; F-040) |
 | build-memory validator, `--range 48cedfae..HEAD` | see the hand-back (run on the close commit) |
 | from /Users/stevenvitali/Enargeia, UV_PROJECT_ENVIRONMENT unset: `uv run --frozen python -c "import engine;print(engine.__file__)"` | `/Users/stevenvitali/Enargeia/engine/__init__.py` |
+
+## Repair round 2 (ADR-187)
+
+Branch: sem02a-fix2 (worktree /Users/stevenvitali/Enargeia-wt/sem02a), round diff base ded97844 (the PR #79 head
+after repair round 1). Harness: claude-code/claude-opus-5-5/subagent (one fresh worker). Inputs: the focused
+re-review at ded97844 (READY WITH MINORS: MINOR-1, NIT-1..5), the round-2 brief and the common brief, ADR-186, the
+SEM02A DEFERRALS sections and D-DATA00F1-1, manifest rows 134/138/168. A narrow round: AGENTS.md (full),
+`registry.py`, `vocabulary.py`, the affected tests and records were read; SETUP.md, worker-context.md and the full
+DEFERRALS file were not reread (selective reads, as rounds 0 and 1).
+
+### Repair table (round 2)
+
+| finding | fix | test (fails when the fix is removed) | mutant |
+|---|---|---|---|
+| re-review MINOR-1 (unbounded `case` chain: create 503 `outcome_unknown`, deeper read 500) | citation depth fixed at create from the cited records' stored depths (a transform counts its binding registry versions); a record deeper than `MAX_CITATION_DEPTH` = 32 refused `citation_too_deep` at the citing pointer, judged before the chain is re-judged; reads walk at most 32 records | test_citation_depth.py (6: depth per link, one past the bound refused and nothing recorded, the citing pointer, judged before re-judgement, a bounded read under a lowered recursion limit, the transform and its binding registry; `time_limit`), test_citation_depth_routes.py (1: direct HTTP 422 at `/input/body/expression/left/condition_rule_ref`, never `outcome_unknown`, nothing recorded, the tail at the bound reads 200) | R1-cap-removed, R2-off-by-one, R3-depth-never-grows, R4-transform-ignores-binding, R5-judged-after-rejudgement killed |
+| re-review NIT-3 (D-DATA00F1-1 note said SEM02B owns activation) | a further dated note: SEM02B (138) owns the `SemanticProgram` IR and its compilation; activation is SEM04A (168); the trigger stays SEM02B | (records only) | — |
+| re-review NIT-1 (collateral disabling through a whole binding registry version; every version judged after one is current) | unchanged (listed for the operator's D-SEM02A-4 review) | — | — |
+| re-review NIT-2 (an integral codec `JsonNumber` above 2⁵³ refused in process; the `int` form records) | unchanged | — | — |
+| re-review NIT-4 (`_binds` fallback unreachable; equivalent mutant) | unchanged (defence in depth, ADR-186 §4) | — | — |
+| re-review NIT-5 (`require_plain` pointer omits a non-`str` member name) | unchanged | — | — |
+
+No existing assertion changed. Fail-before: the new tests import `MAX_CITATION_DEPTH` and `citation_depth`, which
+ded97844 lacks, so the removal mutant R1 (the refusal disabled, every other line of the round kept) stands for the
+base: the in-process chain one past the bound records and the direct-HTTP create is 202, not 422 (route test alone:
+`assert 202 == 422`). Mutants: 5 of 5 killed, each on its own `git archive HEAD` copy with engine.__file__ checked
+inside the copy; control passed 7 of 7 (runner
+/private/tmp/claude-501/s/634250339942/scratchpad/sem02a-fix2/mutants.py, results mutants.json beside it).
+
+### Repair round 2 commands and results
+
+| command | result |
+|---|---|
+| `make lint` | exit 0 (ruff, format, strict mypy, wire check, tsc/ESLint/Prettier, review checker inventory/map/live PASS) |
+| `uv run mypy --platform linux` | 0 issues, 417 files |
+| `pytest tests/engine/semantic_rules tests/engine/workbench/semantic_rules tests/architecture` | 788 passed, 0 skipped (33 s) |
+| `make test` | not run (one full run per ticket already spent, per the brief) |
+| frontend | unchanged (no file under `frontend/`) |
