@@ -691,6 +691,8 @@ DEFINITION_CHANGES = {
     "disable-triggers": "ALTER TABLE engine_p2.commit_group DISABLE TRIGGER USER",
     # No definition changes: only the lock mode tells (mutant K15).
     "lock": "LOCK TABLE engine_p2.canonical_head IN SHARE MODE",
+    # Probe G1 (mutant R4, ADR-200): a privilege change rewrites the table's ``pg_class`` row.
+    "grant": "GRANT INSERT ON engine_p2.accepted_artifact TO PUBLIC",
 }
 
 
@@ -799,20 +801,20 @@ def test_a_replaced_trigger_function_is_refused_without_any_table_lock(
     committed_world: Callable[[], Connection],
 ) -> None:
     """``CREATE OR REPLACE FUNCTION`` of a kernel table's trigger function takes no lock on the
-    table: the fingerprint (the function's catalog row) sees it."""
+    table: the fingerprint (the function's catalog row) sees it.
+
+    ADR-200 §4: the round-3 version committed a foreign trigger on ``commit_group`` first, which
+    the baseline now refuses (``phase_integrity_unavailable``). The phase replaces the
+    installation's own trigger function of ``j1_contract.job`` instead, with its own
+    definition, so only the catalog row changes; the refusal expected is unchanged."""
     conn = committed_world()
-    conn.execute(
-        "CREATE FUNCTION public.quiet() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RETURN NULL;"
-        " END $$; CREATE TRIGGER quiet AFTER INSERT ON engine_p2.commit_group FOR EACH ROW"
-        " EXECUTE FUNCTION public.quiet()"
-    )
-    conn.commit()
 
     def then(conn: Connection, acceptance: Acceptance) -> None:
-        conn.execute(
-            "CREATE OR REPLACE FUNCTION public.quiet() RETURNS trigger LANGUAGE plpgsql AS $$"
-            " BEGIN RETURN NULL; END $$"
-        )
+        row = conn.execute(
+            "SELECT pg_get_functiondef('j1_contract.typed_document_reference()'::regprocedure)"
+        ).fetchone()
+        assert row is not None
+        conn.execute(str(row[0]).encode())
 
     with pytest.raises(CommitRefusal) as caught:
         commit(conn, then)
@@ -1057,3 +1059,172 @@ def test_the_guards_view_cannot_cover_a_raw_insert(commit_world: CommitWorld) ->
         accept_writing(commit_world, trusted_handler(shape=only_a), then, proposal)
     assert caught.value.code == "subtype_kernel_write"
     assert commit_world.written() == before
+
+
+# --- ADR-200: hooks at the baseline, every deferred failure, unshadowed catalog reads ---------
+
+UNDECLARED_HOOKS = {
+    # Probe Q1 (re-review MINOR-1): committed before the acceptance, fired by the kernel's own
+    # insert and absorbed by the rebase after it.
+    "foreign-trigger": FORGE_FUNCTION + " CREATE TRIGGER forge AFTER INSERT ON"
+    " engine_p2.commit_group FOR EACH ROW EXECUTE FUNCTION public.forge()",
+    "rule": "CREATE RULE fixture_rule AS ON INSERT TO engine_p2.commit_group"
+    " DO ALSO NOTIFY fixture_rule",
+    "disabled-kernel-trigger": "ALTER TABLE j1_contract.job DISABLE TRIGGER"
+    " type_job_job_document_id",
+}
+
+
+@pytest.mark.parametrize("hook", sorted(UNDECLARED_HOOKS))
+def test_a_hook_the_installation_does_not_declare_cannot_be_guarded(
+    committed_world: Callable[[], Connection], hook: str
+) -> None:
+    """ADR-200 §4: a kernel table with a non-internal trigger or a rule other than the
+    installation's (``phase_guard.INSTALLED_HOOKS``, enabled) is refused at the baseline, before
+    any validator code or kernel write runs: nothing is accepted and nothing is forged."""
+    conn = committed_world()
+    conn.execute(UNDECLARED_HOOKS[hook].encode())
+    conn.commit()
+    with pytest.raises(CommitRefusal) as caught:
+        commit(conn)
+    assert (caught.value.code, caught.value.disposition) == (
+        "phase_integrity_unavailable", "unavailable",
+    )  # fmt: skip
+    assert fresh_groups(committed_world) == 0
+    check = committed_world()
+    assert check.execute(
+        "SELECT count(*) FROM g2_contract.outbox WHERE effect_key LIKE 'forged%'"
+    ).fetchone() == (0,)  # fmt: skip
+    check.close()
+    conn.close()
+
+
+def deferred_trigger(conn: Connection, schema: str, body: str) -> None:
+    """A subtype-owned table ``<schema>.note`` whose ``DEFERRABLE INITIALLY DEFERRED`` constraint
+    trigger runs ``body`` (plpgsql statements) for each inserted row."""
+    conn.execute(
+        f"CREATE SCHEMA {schema}; CREATE TABLE {schema}.note (n integer);"
+        f" CREATE FUNCTION {schema}.fire() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN {body};"
+        f" RETURN NULL; END $$; CREATE CONSTRAINT TRIGGER fire AFTER INSERT ON {schema}.note"
+        f" DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION {schema}.fire()".encode()
+    )
+
+
+def note(schema: str) -> Callable[[Connection, Acceptance], None]:
+    def then(conn: Connection, acceptance: Acceptance) -> None:
+        conn.execute(f"INSERT INTO {schema}.note VALUES (1)".encode())
+
+    return then
+
+
+FORGE_OUTBOX = RAW_INSERTS["outbox"].replace("'forged'", "'forged-' || md5(random()::text)")
+
+
+@pytest.mark.parametrize("sqlstate", ["22023", "42501", "55P03"])
+def test_a_deferred_failure_of_any_sqlstate_is_commit_refused(
+    committed_world: Callable[[], Connection], sqlstate: str
+) -> None:
+    """Probe Q3 (re-review MINOR-3, a regression of round 3): only an integrity error or a
+    ``RAISE`` was left to the COMMIT, so any other SQLSTATE of a deferred check (here an invalid
+    parameter, a privilege error and an operational lock error) escaped ``commit_change`` raw. A
+    deferred failure is ``commit_refused`` with its error as the cause, as before round 3."""
+    conn = committed_world()
+    deferred_trigger(
+        conn, "fixture_refuse", f"RAISE EXCEPTION 'refused' USING ERRCODE = '{sqlstate}'"
+    )
+    conn.commit()
+    with pytest.raises(CommitRefusal) as caught:
+        commit(conn, note("fixture_refuse"))
+    assert (caught.value.code, caught.value.disposition) == ("commit_refused", "unavailable")
+    assert isinstance(caught.value.__cause__, psycopg.errors.lookup(sqlstate))
+    assert conn.info.transaction_status == psycopg.pq.TransactionStatus.IDLE
+    assert fresh_groups(committed_world) == 0
+    conn.close()
+
+
+def test_a_deferred_trigger_that_writes_a_kernel_row_and_then_fails_is_a_kernel_write(
+    committed_world: Callable[[], Connection],
+) -> None:
+    """Probe D1 (mutant R8): the failure rolls the forged insert back, but the counters keep it,
+    so the check after the failed probe reports the kernel write, not only the failure."""
+    conn = committed_world()
+    deferred_trigger(conn, "fixture_forge", FORGE_OUTBOX + "; RAISE EXCEPTION 'after forging'")
+    conn.commit()
+    with pytest.raises(CommitRefusal) as caught:
+        commit(conn, note("fixture_forge"))
+    assert caught.value.code == "subtype_kernel_write"
+    assert fresh_groups(committed_world) == 0
+    check = committed_world()
+    assert check.execute(
+        "SELECT (SELECT count(*) FROM g2_contract.outbox WHERE effect_key LIKE 'forged%'),"
+        " (SELECT count(*) FROM fixture_forge.note)"
+    ).fetchone() == (0, 0)  # fmt: skip
+    check.close()
+    conn.close()
+
+
+def test_a_deferred_failure_cannot_hide_a_later_kernel_writing_trigger(
+    commit_world: CommitWorld,
+) -> None:
+    """Probe Q2 (re-review MINOR-2): in the caller's transaction a deferred check of the caller's
+    own (a child row whose parent it inserts later) fails first in the probe and
+    stops the firing, so the subtype's kernel-writing deferred trigger queued after it was never
+    run; the acceptance returned and the trigger wrote at the caller's COMMIT. PostgreSQL fires
+    nothing after the first error, so any deferred failure in the probe refuses the acceptance
+    (ADR-200 §1), and nothing of it is left in the caller's transaction."""
+    deferred_trigger(commit_world.conn, "fixture_later", FORGE_OUTBOX)
+    commit_world.x(
+        "CREATE TABLE fixture_later.parent (id integer PRIMARY KEY);"
+        " CREATE TABLE fixture_later.child (id integer REFERENCES fixture_later.parent"
+        " DEFERRABLE INITIALLY DEFERRED); INSERT INTO fixture_later.child VALUES (1)"
+    )
+    proposal = decoded(single_owner_proposal(commit_world, ["B"]))
+    before = commit_world.written()
+    with pytest.raises(CommitRefusal) as caught:
+        accept_writing(commit_world, trusted_handler(shape=only_a), note("fixture_later"), proposal)
+    assert (caught.value.code, caught.value.disposition) == ("commit_refused", "unavailable")
+    assert isinstance(caught.value.__cause__, psycopg.errors.ForeignKeyViolation)
+    assert commit_world.written() == before
+    assert commit_world.value(
+        "SELECT (SELECT count(*) FROM g2_contract.outbox WHERE effect_key LIKE 'forged%'),"
+        " (SELECT count(*) FROM fixture_later.note)"
+    ) == (0, 0)  # fmt: skip
+
+
+HIDE_LOCKS = "CREATE TEMP VIEW pg_locks AS SELECT * FROM pg_catalog.pg_locks WHERE false;"
+SHADOWED_READS = {
+    # Probe Q4 (re-review MINOR-4): the guard read ``pg_locks`` unqualified, and the session's
+    # temporary schema is searched first.
+    "temporary-pg-locks": HIDE_LOCKS + " LOCK TABLE engine_p2.canonical_head IN SHARE MODE",
+    # Probe Q5: the child's lock and its ``pg_inherits`` row hidden together.
+    "temporary-pg-inherits": HIDE_LOCKS + " CREATE TEMP VIEW pg_inherits AS SELECT * FROM"
+    " pg_catalog.pg_inherits WHERE false; " + DEFINITION_CHANGES["inheritance-child"],
+    # A function earlier on the ``search_path`` than ``pg_catalog``.
+    "search-path-function": "SET LOCAL search_path = public, pg_catalog; CREATE FUNCTION"
+    " public.pg_backend_pid() RETURNS integer LANGUAGE sql AS 'SELECT 0';"
+    " LOCK TABLE engine_p2.canonical_head IN SHARE MODE",
+}
+
+
+@pytest.mark.parametrize("shadow", sorted(SHADOWED_READS))
+def test_the_guards_catalog_reads_cannot_be_shadowed(
+    commit_world: CommitWorld, shadow: str
+) -> None:
+    """ADR-200 §3: every catalog relation, function, type and operator the guard reads is named in
+    ``pg_catalog``, so a temporary view or a ``search_path`` set by a phase does not change what
+    it sees; the change is refused and nothing persists."""
+    proposal = decoded(single_owner_proposal(commit_world, ["B"]))
+    before = commit_world.written()
+    with pytest.raises(CommitRefusal) as caught:
+        accept_writing(
+            commit_world, ApplyWrites(SHADOWED_READS[shadow], "validate"), None, proposal
+        )
+    assert (caught.value.code, caught.value.disposition) == ("subtype_kernel_write", "unavailable")
+    assert commit_world.written() == before
+    assert commit_world.value(
+        "SELECT (pg_catalog.to_regclass('public.shadow_acc'),"
+        " pg_catalog.to_regclass('pg_temp.pg_locks'))"
+    ) == (None, None)  # fmt: skip
+    assert commit_world.value(
+        "SELECT count(*) FROM engine_p2.accepted_artifact WHERE scope_id = 'B'"
+    ) == 0  # fmt: skip

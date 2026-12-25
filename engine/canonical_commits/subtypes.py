@@ -188,6 +188,16 @@ def _snapshot(identity: object) -> ValidatorIdentity:
     )
 
 
+def _installed_entry(entry: Dispatched | SubtypeValidator) -> Dispatched:
+    """A registry entry with its identity copied by ``_snapshot``, also for a caller-supplied
+    ``Dispatched`` (exactly that type; re-review NIT-A, ADR-200 §6)."""
+    if isinstance(entry, Dispatched):
+        if type(entry) is not Dispatched:
+            raise TypeError("an installed entry is exactly a Dispatched")
+        return Dispatched(entry.validator, _snapshot(entry.identity))
+    return Dispatched(entry, _snapshot(entry.identity))
+
+
 class SubtypeValidators:
     """The immutable registry of installed subtype validators (module docstring)."""
 
@@ -198,11 +208,8 @@ class SubtypeValidators:
         installed: Mapping[tuple[str, str], Dispatched | SubtypeValidator] | None = None,
         reserved: Mapping[str, tuple[str, str]] | None = None,
     ) -> None:
-        entries = {  # an identity is read once, here or by ``with_validator``
-            key: entry
-            if isinstance(entry, Dispatched)
-            else Dispatched(entry, _snapshot(entry.identity))
-            for key, entry in (installed or {}).items()
+        entries = {  # an identity is read once, here or by ``with_validator``, and copied exactly
+            key: _installed_entry(entry) for key, entry in (installed or {}).items()
         }
         self._installed: Mapping[tuple[str, str], Dispatched] = MappingProxyType(entries)
         self._reserved: Mapping[str, tuple[str, str]] = MappingProxyType(dict(reserved or {}))
