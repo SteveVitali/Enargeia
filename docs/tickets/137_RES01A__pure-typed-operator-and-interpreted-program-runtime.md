@@ -108,3 +108,35 @@ Read requirements-owner.json in full: exact root-conserved original compound bod
 - Sole operation handlers: none; prerequisite or integrated verification contribution. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/RES01A.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+## 2026-12-25T10:49:02Z — coordinator dispatch note (after DATA02C)
+
+PR-Identity: RES01A
+
+**Branch.** Branch stevenvitali/enargeia-v09-res01a forks from the DATA02C tip (PR #81, bb69db20). DATA02C's repair round 1 is merged; its CI and focused re-review are running (operator decision B74 O1: pipeline depth 2). The coordinator merges any later DATA02C change forward into this branch. Ancestors through #73 are merged into main, and #74–#80 are ready. The PR targets stevenvitali/enargeia-v09-data02c while #81 is open, else its successor base.
+
+**Paths.** The header's `base_branch: current checkout` is historical, and the Notes' planned anchors are superseded. Name new code by responsibility, never by ticket (docs/engineering/architecture.md and conventions.md). In the same change, add the new layer to the dependency-rules table, the module map and the review checker.
+
+**ADR numbers.** ADR-194 is reserved for a DATA02C round 2. RES01A's ADRs start at ADR-195. Validate with the CI-pinned validator ca89962 (ADR-173), not the installed copy. PHASE LOG entries must stay under 2 KiB (BM-LEDGER-06).
+
+**Packet.** The packet is about 164 KB (companion, owning sections, schema.sql, requirements-owner, closure, budget), with its context profile at docs/build/planning/v09/context-profiles/RES01A.json. Read the mandatory companions per the Load section and the normative values in full. Read the rest selectively.
+
+**Interfaces to consume, never duplicate.** Read them through the dated AGENTS.md notes, ADR-104..193.
+- `engine.semantic_rules` (SEM02A, ADR-185..187): typed rules and transforms, the pinned operator registry and its binding at read, structural selectors (`parse_selector`), the exact-number rule (64-digit cap) and the citation-depth cap. The runtime evaluates operators that registry names; it is never a second operator registry, compiler or selector parser. The C202 compiler/IR registry (SEM02B, 138) does not exist yet: consume its contract shape through an explicit seam and refuse (typed `unavailable`) where it is absent.
+- `engine.codec` (FUND02): exact decimals (`literals`), canonical JSON, digests and pointers. Never a float, a second serializer or a second pointer.
+- `engine.schemas`: the one validator.
+- **Pure and offline:** no network, model, UDF, file or clock access inside an operator. Every input (time zone database, CRS tables, Unicode version) is pinned and passed in; an unknown time zone or CRS is a typed unknown, never a guess.
+- **Three-valued conditions and native states** exactly as D202 defines them. Unknown never collapses to false.
+
+**Internal library only.** RES01B mounts execution. There is no route, panel, grant or schema object here, and nothing is installed in the shipped runtime.
+
+**DEFERRALS.** Read DEFERRALS in full. Close or note every row that names RES01A (137), the operator runtime, value states, three-valued conditions or interpreted programs, and every D-SEM02A row whose consumer is this ticket.
+
+**Full suite: DISK HOLD.** The factory poller has paused full local `make test` runs (the operator's fseventsd leak). Do NOT run the full suite; CI runs it. Record this in the run ledger.
+
+**Scope and isolation:**
+- **Fixtures only:** no network of any kind (no DNS, no package download), no source contact, no held data or metadata, no paid or model call.
+- **Disk is volatile:** check `df -g /` immediately before every PostgreSQL or browser run, and don't start one below 14 GB. Run your own suites, plus `tests/engine/semantic_rules`, `tests/engine/codec`, `tests/engine/schemas` and `tests/architecture`. Run `uv run mypy --platform linux` as well as `make lint`.
+- **One pytest process at a time** on this host. Wait while a real pytest process (not a shell line) is running.
+- **Context:** keep reads selective. Earlier workers peaked between 366k and 780k tokens.
+

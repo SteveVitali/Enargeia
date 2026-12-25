@@ -148,6 +148,51 @@ class Currentness:
     disabled: bool = False
 
 
+class CurrentnessWalk:
+    """One currentness walk shared by several judgments of one tenant's records in one realm:
+    each record is judged at most once however many of the judged records reach it, so judging
+    a set of records costs their combined closure, never one closure per record (the value
+    runtime's re-judge before each evaluation, ADR-198). ``judged`` counts the distinct records
+    this walk has begun judging.
+
+    A walk spans one replay: every judgment through it answers each record as the record stood
+    when the walk first judged it (a change made later is seen only by a new walk), so start a
+    new walk for each call that must see the registry afresh. A judgment that raises leaves the
+    records it had begun half-judged, so the walk is then spent: every later ``currentness``
+    raises ``ValueError``, never answering a half-judged record as current (re-review round 2
+    NIT-3, ADR-202 §5)."""
+
+    __slots__ = ("_owner", "_realm", "_seen", "_spent", "_tenant")
+
+    def __init__(self, owner: SemanticRules, realm: str, tenant_id: str) -> None:
+        self._owner = owner
+        self._realm = realm
+        self._tenant = tenant_id
+        self._seen: dict[str, Currentness] = {}
+        self._spent = False
+
+    @property
+    def judged(self) -> int:
+        return len(self._seen)
+
+    @property
+    def spent(self) -> bool:
+        """Whether a judgment raised in this walk (it then answers nothing more)."""
+        return self._spent
+
+    def currentness(self, recorded: Recorded) -> Currentness:
+        """What no longer holds for ``recorded`` now, as ``SemanticRules.currentness`` answers."""
+        if self._spent:
+            raise ValueError("a currentness walk is spent: a judgment raised in it")
+        if recorded.tenant_id != self._tenant:
+            raise ValueError("a currentness walk judges one tenant's records")
+        try:
+            return self._owner._currentness(self._realm, recorded, self._seen)
+        except BaseException:
+            self._spent = True
+            raise
+
+
 def _ordinal(precision: str) -> int:
     return PRECISION_ORDER.index(precision)
 
@@ -211,6 +256,11 @@ class SemanticRules:
     def currentness(self, realm: str, recorded: Recorded) -> Currentness:
         """What no longer holds for ``recorded`` now (module docstring, "Currentness")."""
         return self._currentness(realm, recorded, {})
+
+    def currentness_walk(self, realm: str, *, tenant_id: str) -> CurrentnessWalk:
+        """A walk that judges several of ``tenant_id``'s records sharing one ``seen`` set
+        (``CurrentnessWalk``)."""
+        return CurrentnessWalk(self, realm, tenant_id)
 
     def _currentness(
         self, realm: str, recorded: Recorded, seen: dict[str, Currentness]
