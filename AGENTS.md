@@ -1826,3 +1826,61 @@ Read the SEM03A notes above with these changes (kept as written).
 - A list page (`sem_c06_7`/`12`/`17`/`22`) withholds a record holding an exact decimal that no JSON float
   equals. It names the record as `exact_number_unservable:<record id>` (`partial`) and pages past it.
   Withheld records do not count toward `limit`. The record's item and model reads stay 503.
+
+## 2026-12-24T18:13:33Z — SEM02A engine.semantic_rules and the SEM-C05 owner (ADR-185)
+
+`engine.semantic_rules` (layer `semantic_rules -> schemas, codec`) is the one in-process registry of C202
+typed semantic rules, transform rules and pinned operator registry versions (`SemanticRules`, per tenant;
+D-SEM02A-1). Nothing in it compiles, activates or executes an operator, rule or transform. Each create
+records one immutable version under a server identity (`scoped_id` from the command; `seal`: the C202
+`ArtifactRef` plus its `logical-artifact/1` digest; the client's `artifact` is replaced). `SemanticRule`
+and `OperatorRegistryVersion` are decoded by the one `schema_validator()`; `TransformRule` by the closed
+`decode_transform` (tests check it against `schema_registry().extend("SEMANTIC-RULES-TEST-ORACLE", ...)`;
+never extend the production registry). Operators are the closed 23 of `OPERATORS` (IR, condition and
+emission; no SQL, Python, shell or network), each once per version; `model_extract`/`model_classify` are
+never deterministic and all others always are; contract and implementation must be reviewed. A transform's
+`operator_contract_ref` must be exactly a recorded registry entry's contract for its operator in the same
+tenant, and its config the operator's own variant. A condition is bounded (`MAX_EXPRESSION_DEPTH` 32,
+`MAX_EXPRESSION_NODES` 1024) and the `$source_record` handle never feeds a deriving operator. Every
+reference resolves exactly (kind, id, version, digest and, when carried, schema version; never a latest
+fallback): this owner's kinds in the registry itself, everything else through the `PinnedArtifacts` seam
+(fixture `tests.support.semantic_rules.FixtureArtifacts`; none in production, D-SEM02A-2); `currentness`
+re-judges citations at every read. The workbench owner is `engine.workbench.semantic_rules` (purpose
+`semantic rules`; the three `e201_semantic_*_post` creates via `with_handler` (catalog mutations with
+`collection_admission`, not authoring kinds), the three item reads; routes `routes.SEMANTIC_RULES_ROUTES`;
+`Runtime.semantic_rules` is `None` in the shipped runtime: typed 503). No panel is mounted (179 gzip bytes
+needed, 6 left; D-SEM02A-3). The JSON form of an exact decimal is the shared
+`engine.workbench.resources.servable` (SEM03A's private copy removed). Tests: `tests/engine/semantic_rules/`
+(fixture `rules`), `tests/engine/workbench/semantic_rules/` (fixture `rule_routes`); support
+`tests/support/semantic_rules.py` (`rules_world`, `FixtureArtifacts`, `registry_body`, `transform_body`,
+`rule_body`, `condition`, `SemanticRulesProvider`). Transport: a 23-operator registry version is 20,137 bytes
+and exceeds the 16 KiB body limit (D-SEM02A-5). No grant (F-018).
+
+## 2026-12-24T20:53:07Z — SEM02A repair round 1: re-judged binding, structural selectors, servable numbers (ADR-186)
+
+Read the SEM02A note above with these changes (kept as written). A transform's operator binding is judged at
+create and at every read: its `operator_contract_ref` must be reviewed and at least one registry version binding
+it must itself be current (`operator_registration_stale` at create; `cited_stale:<registry id>` at read). A
+record citing a stale record of this owner is refused `cited_stale`. `Currentness` gains `disabled` (a third
+field, default `False`): such a record reads `unavailable` with the reasons in `omissions`. Selectors are parsed
+by `engine.semantic_rules.parse_selector` (`Selector`, `require_selector`; `[alias ":"] ("$source_record" |
+JSON pointer)`, else `selector_malformed`) in expression reads, key transform components, extent endpoints and
+evidence selectors; the handle never reaches a key or extent (`source_handle_derived`) or an evidence cell
+(`source_handle_not_allowed`). `require_plain` runs before every decoder (`value_shared`, `value_cyclic`,
+`value_not_plain`, `value_too_deep`); every number has at most `MAX_NUMBER_DIGITS` (64) digits
+(`number_too_long`) and a non-integer must be its float's shortest form (`number_not_servable`), so a served
+document re-hashes to its digest. A measure rule and an uncertainty rule are pinned artifacts only. A lookup node
+states its codebook's `unknown_behavior`; every date format reaches the declared precision. New tests:
+`tests/engine/semantic_rules/test_{operator_binding_currentness,selector_grammar,recorded_numbers,
+library_input_shapes,grammar_agreement}.py`, `tests/engine/workbench/semantic_rules/
+test_binding_and_served_numbers_routes.py` (route helper `RulesRouteWorld.raw_command`).
+
+## 2026-12-25T04:44:17Z — SEM02A repair round 2: bounded citation depth (ADR-187)
+
+A record of `engine.semantic_rules` has a citation depth fixed at create: 1 when it cites no record of this owner,
+else one more than the deepest record it cites (a transform counts its binding registry versions, so it is 2
+deep). A record deeper than `MAX_CITATION_DEPTH` (32) is refused `citation_too_deep` (422 at the SEM-C05 owner)
+at the citing pointer, before anything it cites is re-judged, and nothing is recorded; every read re-judges at most
+32 records. Read it with `SemanticRules.citation_depth(realm, record)`. New tests:
+`tests/engine/semantic_rules/test_citation_depth.py`,
+`tests/engine/workbench/semantic_rules/test_citation_depth_routes.py`.

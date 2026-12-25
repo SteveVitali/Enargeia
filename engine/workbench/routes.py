@@ -297,6 +297,20 @@ TASK_CONFIGURATION_ROUTES = (
     ("/v1/engine/semantic/models/{id}/history", "GET", "sem_c06_24"),
 )
 
+# The SEM-C05 typed rule, transform and operator-registry routes (ADR-185).
+SEMANTIC_RULES_ROUTES = (
+    ("/v1/engine/semantic/operator-registries", "POST", "e201_semantic_operator_registries_post"),
+    (
+        "/v1/engine/semantic/operator-registries/{id}",
+        "GET",
+        "e201_semantic_operator_registries_get",
+    ),
+    ("/v1/engine/semantic/rules", "POST", "e201_semantic_rules_post"),
+    ("/v1/engine/semantic/rules/{id}", "GET", "e201_semantic_rules_get"),
+    ("/v1/engine/semantic/transforms", "POST", "e201_semantic_transforms_post"),
+    ("/v1/engine/semantic/transforms/{id}", "GET", "e201_semantic_transforms_get"),
+)
+
 # The one shared semantic review-decision command (ADR-138).
 REVIEW_DECISION_ROUTES = (
     ("/v1/engine/semantic/review-decisions", "POST", "sem_review_decisions_create"),
@@ -369,6 +383,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *SEMANTIC_INTAKE_ROUTES,
         *SEMANTIC_KNOWLEDGE_ROUTES,
         *TASK_CONFIGURATION_ROUTES,
+        *SEMANTIC_RULES_ROUTES,
     ):
         kind = RequestClass.UNSAFE_JSON if method == "POST" else RequestClass.SAFE_JSON
         add(path, method, kind, (operation,))
