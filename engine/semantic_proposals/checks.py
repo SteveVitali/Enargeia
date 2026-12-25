@@ -9,22 +9,35 @@ view through the profile owner's ``EvidenceSource``, an ontology version or type
 An expression's citations (``engine.semantic_rules.value_citations``: bounded, structurally parsed
 selectors, no derived native-subject handle) are judged by the slot the rule owner assigns them.
 
-Currentness (ADR-189 §2): a cited rule is current only while the rule owner reads it so
-(``SemanticRules.currentness``: ``cited_stale``); a cited profile version only while it is its
-profile's head (``profile_superseded``); an ontology version or type only while that exact
-version is active in the registry (``ontology_version_not_current``). Unknown authority is
-``unavailable``; a missing seam refuses (503) rather than resolving nothing.
+Currentness (ADR-189 §2, ADR-190 §1): a cited rule is current only while the rule owner reads it
+so (``SemanticRules.currentness``: ``cited_stale``); an ontology version or type only while that
+exact version is active in the registry (``ontology_version_not_current``). A cited profile
+version is current while no later version of its profile changes what it means: its meaning is
+its body without its identity, SEM01B's authored review snapshot and the proposal refs it lists
+(``PROFILE_LISTING_MEMBERS``), so SEM01B's same-content reviewed snapshot, or a version that only
+lists the proposals over it, never supersedes it; a later version that changes any other member
+does (``profile_superseded``). Its review lineage is the run of versions carrying that meaning up
+to the head (``meaning_lineage``): the latest decision on any of them is the profile's review of
+that meaning (``lineage_decision``), so a ``reject`` withdraws it (``profile_withdrawn``) and only
+``reviewed`` approves it. Unknown authority is ``unavailable``; a missing seam refuses (503)
+rather than resolving nothing.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from datetime import datetime
-from typing import Any
+from typing import Any, Final
 
 from engine.codec import unescape
 from engine.ontology import ContractRef, OntologyRegistry
-from engine.semantic_knowledge import EvidenceSource, KnowledgeRefusal, SourceProfiles
+from engine.semantic_knowledge import (
+    EvidenceSource,
+    KnowledgeRefusal,
+    ProfileState,
+    ProfileVersion,
+    SourceProfiles,
+)
 from engine.semantic_rules import (
     Recorded,
     RuleRefusal,
@@ -35,7 +48,7 @@ from engine.semantic_rules import (
     value_citations,
 )
 
-from .records import ProposalReferences, ProposalRefusal, RefusalKind, Version
+from .records import ProposalReferences, ProposalRefusal, RefusalKind
 from .vocabulary import (
     E201_SCHEMA,
     ONTOLOGY_TYPE_KIND,
@@ -46,6 +59,50 @@ from .vocabulary import (
     TRANSFORM_KIND,
     VIEW_KIND,
 )
+
+# The profile members that never change what a profile means (ADR-190 §1): its identity and
+# SEM01B's authored review snapshot (the members a same-content reviewed snapshot may change) and
+# the mapping and joinability proposals it lists (each of which cites the profile in turn).
+PROFILE_LISTING_MEMBERS: Final = (
+    "artifact",
+    "review_state",
+    "review_decision_ref",
+    "mapping_proposal_refs",
+    "joinability_proposal_refs",
+)
+
+
+def profile_meaning(body: Mapping[str, Any]) -> dict[str, Any]:
+    """A profile body without ``PROFILE_LISTING_MEMBERS``: what the profile means."""
+    return {k: plain(v) for k, v in body.items() if k not in PROFILE_LISTING_MEMBERS}
+
+
+def meaning_lineage(
+    state: ProfileState, version: ProfileVersion
+) -> tuple[ProfileVersion, ...] | None:
+    """The versions of ``state`` that carry exactly ``version``'s meaning, through the head
+    (``version`` among them); ``None`` when a later version changes that meaning (superseded)."""
+    versions = state.versions
+    index = next(i for i, v in enumerate(versions) if same(v.ref, version.ref))
+    meaning = profile_meaning(version.document())
+    if any(profile_meaning(v.document()) != meaning for v in versions[index + 1 :]):
+        return None
+    start = index
+    while start > 0 and profile_meaning(versions[start - 1].document()) == meaning:
+        start -= 1
+    return versions[start:]
+
+
+def lineage_decision(state: ProfileState, lineage: Sequence[ProfileVersion]) -> str | None:
+    """The latest recorded decision (``reviewed``, ``reject``, ``needs_evidence``) on any version
+    of ``lineage``, in the one book's order; ``None``: none."""
+    found = [
+        d["decision"]
+        for d in state.all_decisions
+        if any(same(d["subject_ref"], v.ref) for v in lineage)
+    ]
+    return str(found[-1]) if found else None
+
 
 # The ref kinds the one ontology registry answers (never the references seam).
 ONTOLOGY_KINDS = frozenset({ONTOLOGY_VERSION_KIND, ONTOLOGY_TYPE_KIND})
@@ -68,6 +125,19 @@ def scope_problems(
         if plain(inner[name]) != plain(outer[name]):
             problems.append(("scope_beyond", f"{pointer}/{name}"))
     return problems
+
+
+def scopes_disjoint(left: Mapping[str, Any], right: Mapping[str, Any]) -> bool:
+    """Whether two C202 ``Scope``s can never hold of one case (ADR-190 §3): some listed member
+    (jurisdictions, families, sources, representation versions) is non-empty on both sides with
+    no item in common, compared structurally. Anything else overlaps, failing closed: an empty
+    list claims no restriction, and differing single members (task kind, classes, population)
+    are not shown disjoint."""
+    for name in _SCOPE_LISTS:
+        mine, theirs = left[name], right[name]
+        if mine and theirs and not any(plain(a) == plain(b) for a in mine for b in theirs):
+            return True
+    return False
 
 
 def repeated(values: Sequence[Any], pointer: str, code: str) -> None:
@@ -253,18 +323,33 @@ class Resolver:
             kind: RefusalKind = "unavailable" if refusal.kind == "unavailable" else "invalid"
             raise ProposalRefusal(kind, refusal.code, refusal.pointer) from None
 
-    def profile(self, realm: str, tenant_id: str, ref: Any, pointer: str) -> Version | Any:
-        """The tenant's profile version named exactly by ``ref``, while it is its profile's head
-        (a superseded profile version is no longer the profile's meaning)."""
+    def _profile(
+        self, realm: str, tenant_id: str, ref: Any, pointer: str
+    ) -> tuple[ProfileState, ProfileVersion, tuple[ProfileVersion, ...]]:
         if ref.get("kind") != PROFILE_KIND:
             raise ProposalRefusal("invalid", "profile_ref_wrong_kind", pointer)
         state = self.profiles.profile(realm, str(ref["id"]), tenant_id=tenant_id)
         version = None if state is None else state.version(str(ref["version"]))
         if state is None or version is None or not same(version.ref, ref):
             raise ProposalRefusal("invalid", "profile_unresolved", pointer)
-        if not same(state.head.ref, ref):
+        lineage = meaning_lineage(state, version)
+        if lineage is None:
             raise ProposalRefusal("invalid", "profile_superseded", pointer)
-        return version
+        if lineage_decision(state, lineage) == "reject":
+            raise ProposalRefusal("invalid", "profile_withdrawn", pointer)
+        return state, version, lineage
+
+    def profile(self, realm: str, tenant_id: str, ref: Any, pointer: str) -> ProfileVersion:
+        """The tenant's profile version named exactly by ``ref``, while its meaning is current
+        (module docstring: never superseded by a later meaning, never withdrawn by a ``reject``
+        of its lineage)."""
+        return self._profile(realm, tenant_id, ref, pointer)[1]
+
+    def profile_reviewed(self, realm: str, tenant_id: str, ref: Any, pointer: str) -> bool:
+        """Whether ``ref``'s current meaning is approved: the latest decision on its lineage
+        is ``reviewed`` (a same-content reviewed snapshot carries its decision's lineage)."""
+        state, _, lineage = self._profile(realm, tenant_id, ref, pointer)
+        return lineage_decision(state, lineage) == "reviewed"
 
     def view(
         self, realm: str, tenant_id: str, ref: Any, now: datetime, pointer: str

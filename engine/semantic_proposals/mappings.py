@@ -27,12 +27,14 @@ is checked before it is recorded (AC1, C202 §3/§24, 07 §4):
   its final token): a selector an edge with a target or its emission reads, or one inside or
   containing it, is never also unmapped (``selector_mapped_and_unmapped``);
 * one proposal relates one source expression (compared structurally) to one target (by predicate
-  identity) by one relation, and never both to a target and as unmapped
-  (``relation_contradicted``);
+  identity) by one relation, and never both to a target and as unmapped, wherever two edges'
+  scopes overlap (``relation_contradicted``; disjoint edge scopes may relate one source
+  differently, ADR-190 §3);
 * its ontology refs are ``OntologyVersion`` refs active now in the one ontology registry, and so is
-  an ontology-kind target or emitted predicate (``ontology_version_not_current``); its profile is
-  its profile's head (``profile_superseded``) and every cited rule current
-  (``cited_stale``; ADR-189);
+  an ontology-kind target or emitted predicate (``ontology_version_not_current``); its profile's
+  meaning is current (no later version changes it: ``profile_superseded``; its lineage not
+  rejected: ``profile_withdrawn``; ADR-190 §1) and every cited rule current (``cited_stale``;
+  ADR-189);
 * its expressions are bounded and walked by the rule owner (structural selectors, no derived
   native-subject handle) and every citation resolves exactly: rules through the one rule
   registry with the body kind their slot needs, joinability proposals through
@@ -75,6 +77,7 @@ from .checks import (
     in_view,
     repeated,
     scope_problems,
+    scopes_disjoint,
     selector_key,
     selectors_overlap,
     structure,
@@ -264,22 +267,26 @@ class MappingProposals:
 
     @staticmethod
     def _coherent(edges: Sequence[Mapping[str, Any]]) -> None:
-        """One relation per (source expression, target predicate) and never a target beside an
-        unmapped relation for one source (``relation_contradicted``); every expression is
-        already bounded and walked."""
-        by_source: dict[Any, list[tuple[Any, str]]] = {}
+        """Where two edges' scopes overlap (``scopes_disjoint``: a relation is scope-qualified,
+        so disjoint scopes may relate one source differently, ADR-190 §3): one relation per
+        (source expression, target predicate) and never a target beside an unmapped relation for
+        one source (``relation_contradicted``); every expression is already bounded and
+        walked."""
+        by_source: dict[Any, list[tuple[Any, str, Mapping[str, Any]]]] = {}
         for i, edge in enumerate(edges):
             source = structure(edge["source_expression"], f"/edges/{i}/source_expression")
             target = edge["target_predicate_ref"]
             meaning = None if target is None else target.get("id")
-            for other, relation in by_source.get(source, []):
+            for other, relation, scope in by_source.get(source, []):
+                if scopes_disjoint(scope, edge["scope"]):
+                    continue
                 if (other is None) != (meaning is None) or (
                     other == meaning and relation != edge["relation"]
                 ):
                     raise ProposalRefusal(
                         "invalid", "relation_contradicted", f"/edges/{i}/relation"
                     )
-            by_source.setdefault(source, []).append((meaning, str(edge["relation"])))
+            by_source.setdefault(source, []).append((meaning, str(edge["relation"]), edge["scope"]))
 
     def _edge(
         self,
@@ -444,6 +451,7 @@ class MappingProposals:
         window); the head is re-checked under the book's lock (``proposal_head_changed``)."""
         body = decode(raw, MAPPING_KIND)
         current = self.require(realm, tenant_id, proposal_id)
+        self.current_use(realm, tenant_id, current, now)
         self.check(realm, tenant_id, body, now)
         self._records.append(
             realm,
@@ -466,12 +474,14 @@ class MappingProposals:
         now: datetime,
     ) -> RecordState:
         """The declared transition ``draft`` -> ``proposed`` of exactly the head (``sem_c04_6``):
-        its evidence view must resolve exactly and be current."""
+        its evidence view must resolve exactly and be current, and the head's use current as a
+        read judges it (``current_use``, ADR-190 §2)."""
         current = self.require_head(realm, tenant_id, proposal_id, target)
         if current.lifecycle != "draft":
             raise ProposalRefusal("conflict", "transition_not_declared")
         view = current.head.document()["evidence_view_ref"]
         self.resolver.view(realm, tenant_id, view, now, "/input/target_ref")
+        self.current_use(realm, tenant_id, current, now)
         ref = current.head.ref
         event = Event(0, now, actor, "proposed", ref, ref, (view,))
         self._records.mark(
@@ -495,6 +505,7 @@ class MappingProposals:
         join is ever executed here, so the request is then refused (``unavailable``
         ``join_diagnostics_unavailable``, D-SEM01C-3). Nothing is recorded."""
         current = self.require_head(realm, tenant_id, proposal_id, target)
+        self.current_use(realm, tenant_id, current, now)
         cited = current.head.document()["joinability_proposal_refs"]
         if not cited:
             raise ProposalRefusal("invalid", "no_joinability_proposal", "/input/target_ref")
@@ -528,21 +539,14 @@ class MappingProposals:
         return current
 
     def current_use(self, realm: str, tenant_id: str, state: RecordState, now: datetime) -> None:
-        """Judge the head's cited profile, evidence view and rules again now (a read serves a
-        proposal and its evidence only while they are current, as SEM01B serves a profile):
-        ``forbidden`` with the reason (``use_not_current``, ``profile_superseded``,
-        ``cited_stale``, ...), ``unavailable`` for unknown control."""
-        body, r = state.head.document(), self.resolver
+        """Judge the head again now by exactly the checks its review makes (``check``, ADR-190
+        §4: the profile, evidence view, ontology refs and targets, every rule, the emission rule
+        and its cited rules, the expression citations and every seam citation): a read, a
+        precondition read and an item command serve a proposal only while they hold, as SEM01B
+        serves a profile. ``forbidden`` with the reason (``use_not_current``,
+        ``profile_superseded``, ``cited_stale``, ...), ``unavailable`` for unknown control."""
         try:
-            r.profile(realm, tenant_id, body["profile_ref"], "/profile_ref")
-            r.view(realm, tenant_id, body["evidence_view_ref"], now, "/evidence_view_ref")
-            for i, edge in enumerate(body["edges"]):
-                at = f"/edges/{i}"
-                r.rules_at(realm, tenant_id, "condition_rule_refs", edge["condition_rule_refs"],
-                           f"{at}/condition_rule_refs")  # fmt: skip
-                r.rule(realm, tenant_id, "native_preservation_rule_ref",
-                       edge["native_preservation_rule_ref"],
-                       f"{at}/native_preservation_rule_ref")  # fmt: skip
+            self.check(realm, tenant_id, state.head.document(), now)
         except ProposalRefusal as refusal:
             raise as_read_refusal(refusal) from None
 
@@ -561,8 +565,7 @@ class MappingProposals:
                 raise
             return [refusal.code]
         problems = [] if state == "valid" else ["evidence_view_not_validated"]
-        decided = self.resolver.profiles.decisions_on(realm, tenant_id, body["profile_ref"])
-        if not decided or decided[-1].document["decision"] != "reviewed":
+        if not self.resolver.profile_reviewed(realm, tenant_id, body["profile_ref"], "/"):
             problems.append("profile_not_reviewed")
         return problems
 

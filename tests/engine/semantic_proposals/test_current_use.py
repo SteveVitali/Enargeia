@@ -10,10 +10,16 @@ from typing import Any
 import pytest
 
 from engine.review_decisions import ReviewRefusal
-from engine.semantic_proposals import ProposalRefusal
+from engine.semantic_proposals import ProposalRefusal, e201_ref
 from engine.semantic_rules import RULE_KIND
 from tests.support.semantic_knowledge import AUTHOR, REALM, TENANT
-from tests.support.semantic_proposals import ProposalsWorld, journey_instance, unshared
+from tests.support.semantic_proposals import (
+    ProposalsWorld,
+    change_profile_meaning,
+    extension_body,
+    journey_instance,
+    unshared,
+)
 
 from .support import refused
 
@@ -37,17 +43,9 @@ def _withdrawable_rule(world: ProposalsWorld) -> dict[str, Any]:
 
 
 def _revise_profile(world: ProposalsWorld, name: str) -> None:
-    profile = world.profiles[name]
-    k = world.knowledge
-    k.profiles.revise(
-        REALM,
-        profile.profile_id,
-        profile.head.document() | {"artifact": dict(profile.head.ref)},
-        tenant_id=TENANT,
-        actor=AUTHOR,
-        command_id=k.command(),
-        now=k.tick(),
-    )
+    """A later profile version that changes its meaning (ADR-190 §1: a same-content version
+    no longer supersedes; ADR-190 §8 lists this setup change)."""
+    change_profile_meaning(world, name)
 
 
 def _record(world: ProposalsWorld, body: Any) -> Any:
@@ -146,3 +144,108 @@ def test_an_extension_is_served_only_while_its_evidence_may_be_cited(
     with pytest.raises(ProposalRefusal) as caught:
         proposals.extensions.current_use(REALM, TENANT, state)
     assert (caught.value.kind, caught.value.code) == ("forbidden", "reference_unresolved")
+
+
+def _forbidden(act: Any) -> str:
+    with pytest.raises(ProposalRefusal) as caught:
+        act()
+    assert caught.value.kind == "forbidden", caught.value
+    return caught.value.code
+
+
+def test_an_item_command_judges_use_as_a_read_does(proposals: ProposalsWorld) -> None:
+    """ADR-190 §2: propose, revise and the join diagnostic refuse a mapping its reads withhold."""
+    join = proposals.create_join()
+    state = proposals.create_mapping(proposals.mapping_body(join))
+    _revise_profile(proposals, "permit")
+    m = proposals.mappings
+    assert _forbidden(lambda: proposals.propose(state)) == "profile_superseded"
+    assert _forbidden(lambda: m.revise(
+        REALM, state.record_id, proposals.mapping_body(), tenant_id=TENANT, actor=AUTHOR,
+        command_id=proposals.command(), now=proposals.tick(),
+    )) == "profile_superseded"  # fmt: skip
+    snapshot = {"id": "s", "version": "1", "kind": "AdmittedSnapshot", "schema_version": "1",
+                "digest": "5" * 64}  # fmt: skip
+    assert _forbidden(lambda: m.join_diagnostics(
+        REALM, state.record_id, state.head.ref, [snapshot], tenant_id=TENANT,
+        now=proposals.tick(),
+    )) == "profile_superseded"  # fmt: skip
+    assert m.require(REALM, TENANT, state.record_id).lifecycle == "draft"
+
+
+def test_an_extension_command_judges_use_as_a_read_does(proposals: ProposalsWorld) -> None:
+    state = proposals.create_extension()
+    proposals.references.drop(state.head.document()["evidence_refs"][0])
+    body = extension_body(proposals, expected_previous=_e201(state))
+    assert _forbidden(lambda: proposals.extensions.revise(
+        REALM, state.record_id, body, tenant_id=TENANT, actor=AUTHOR,
+        command_id=proposals.command(), now=proposals.tick(),
+    )) == "reference_unresolved"  # fmt: skip
+    assert _forbidden(lambda: proposals.decide(state)) == "reference_unresolved"
+
+
+def _e201(state: Any) -> Any:
+    return e201_ref(state.head.ref)
+
+
+def test_a_mapping_read_judges_the_emission_rule_as_its_review_does(
+    proposals: ProposalsWorld,
+) -> None:
+    """ADR-190 §4: one check serves the read and the review: an emission rule no longer
+    answering withholds the mapping."""
+    state = proposals.create_mapping()
+    proposals.mappings.current_use(REALM, TENANT, state, proposals.tick())
+    proposals.emissions.rules.clear()
+    with pytest.raises(ProposalRefusal) as caught:
+        proposals.mappings.current_use(REALM, TENANT, state, proposals.tick())
+    assert (caught.value.kind, caught.value.code) == ("forbidden", "emission_rule_unresolved")
+
+
+def test_a_mapping_read_judges_its_ontology_refs(proposals: ProposalsWorld) -> None:
+    state = proposals.create_mapping()
+    module = proposals.knowledge.module
+    stale = proposals.mapping_body()
+    stale["ontology_refs"] = [dict(module, digest="f" * 64)]
+    with pytest.raises(ProposalRefusal) as caught:
+        proposals.mappings.check(REALM, TENANT, stale, proposals.tick())
+    assert caught.value.code == "ontology_version_not_current"
+    original = proposals.resolver.active_ontology
+    proposals.resolver.active_ontology = lambda realm, ref: False  # type: ignore[method-assign]
+    try:
+        assert (
+            _forbidden(
+                lambda: proposals.mappings.current_use(REALM, TENANT, state, proposals.tick())
+            )
+            == "ontology_version_not_current"
+        )
+    finally:
+        proposals.resolver.active_ontology = original  # type: ignore[method-assign]
+
+
+def test_unknown_rule_currentness_is_unavailable(proposals: ProposalsWorld) -> None:
+    """R2: a cited rule whose currentness the rule owner cannot judge refuses 503, never
+    accepts."""
+    rule = _withdrawable_rule(proposals)
+    proposals.artifacts.unknown = True
+    body = proposals.join_body(multiplicity_aggregation_rule_ref=rule)
+    found = refused(lambda: proposals.create_join(body))
+    assert (found.kind, found.code) == ("unavailable", "current_authority_unknown")
+
+
+def test_a_contract_is_withheld_when_its_own_rule_goes_stale(proposals: ProposalsWorld) -> None:
+    """R22: the contract's own key, extent, condition and evidence-selector rules are judged at
+    read, beside its proposal's."""
+    rule = _withdrawable_rule(proposals)
+    join = proposals.create_join()
+    review = proposals.review(join).document["artifact"]
+    body = proposals.contract_body(join, review)
+    body["key_pairs"][0]["key_rule_ref"] = rule
+    contract = _record(proposals, body)
+    proposals.contracts.current_use(REALM, TENANT, contract, proposals.tick())
+    proposals.artifacts.unpin(TENANT, MEASURE)
+    proposals.joins.current_use(REALM, TENANT, join.head.document(), proposals.tick())
+    with pytest.raises(ProposalRefusal) as caught:
+        proposals.contracts.current_use(REALM, TENANT, contract, proposals.tick())
+    assert (caught.value.kind, caught.value.code, caught.value.pointer) == (
+        "forbidden", "cited_stale", "/key_pairs/0/key_rule_ref"
+    )  # fmt: skip
