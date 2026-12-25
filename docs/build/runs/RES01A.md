@@ -478,3 +478,55 @@ This round's mutants (head2; one guarded job each, `--bound`):
 | full local `make test` (normal, after the host CLEAR at 19:32Z) | full local make test stopped at 12 GiB free by the coordinator's disk watchdog; CI is the full-suite gate (not a result: neither a pass nor a fail) |
 | browser tests alone, xdist | not run (brief) |
 | Linux-only tests (`test_a_double_forked_grandchild_is_adopted_by_the_child_and_swept`, Z1-subreaper, the Linux `PR_SET_PDEATHSIG` path) | hosted Linux CI only |
+
+## Repair round 5 (ADR-208)
+
+Branch: res01a-fix5 (worktree /Users/stevenvitali/Enargeia-wt/res01a), round diff base 90cd716f (the PR #82 head).
+Harness: claude-code/claude-opus-5-5/subagent (one fresh worker). Input: re-review 4 at 90cd716f (READY WITH MINORS:
+MINOR-1..3, NIT-1..7). Tiny round, test support only (no engine code changed). Every run against old code and every
+mutant ran through `pytest_guarded.py --bound` on `git archive` copies (`.venv` symlinked; `engine.__file__` and
+`tests.support.bounded_process.__file__` asserted inside the copy), each with a fresh empty `TMPDIR` (driver
+`/private/tmp/claude-501/s/634250339942/scratchpad/res01a-fix5/drive5.py`, results `results.jsonl` beside it). Each
+recorded kill below was read in its log: every one is a survivor assertion, `DID NOT RAISE` or the child's own
+failure, never a start-up or pid-file timeout. No trip; peak tree RSS 605 MiB.
+
+### Correction to the round-4 mutant records (kept as written above)
+
+- `Z1-listed`: round 4 recorded "killed". Its failure was a start-up timeout ("no pid written … within 1 s"; on this
+  host each harness child spent about 5 s collecting under a `$TMPDIR` of ~43,000 entries). The re-reviewer's
+  clean-`TMPDIR` rerun killed it for the right reason (`_gone_within`).
+- `Z1-fixed-point`: round 4 recorded "killed (`[grandchild]`)". Its failure was a start-up timeout (`assert spawned`);
+  on the re-reviewer's clean-`TMPDIR` reruns it was killed in 2 of 4 runs and survived 2 (one passing run left an
+  orphaned `sleep 60`).
+- So round 4's "15 run, 15 killed" was 13 genuine kills and 2 start-up timeouts. `Z1-subreaper` has never been run as a
+  mutant on any platform: only its killer runs, at head, on hosted Linux CI (re-review 4 NIT-4).
+
+### Repair table
+
+| item | fix | test (fails before the fix) | mutant |
+|---|---|---|---|
+| U1 / MINOR-1 | `kill_all`; `stop_descendants` kills what it stopped before any exception propagates; `_sweep` kills every pid it stopped in a `finally`; ADR-205's parent-death window corrected (2 to 33 listings) | `test_an_interrupted_listing_leaves_no_process_stopped[KeyboardInterrupt/MemoryError]`, `test_an_interrupted_sweep_leaves_no_recorded_process_stopped` | U1-listing-kill 3/3, U1-sweep-kill 2/2 killed |
+| U2 / MINOR-2 | parent stops by growth in the test body (`SPAWNING_GROWING`, `SPAWNING_STEADILY`; guards `POLL_STOPS`, `POLL_STOPS_UNRECORDED`); every started process carries a random marker (`marker` fixture, `_marked_left`; teardown kills every marked process); the steady spawner starts back to back (≤ 40 alive, ≤ 600 starts) | the changed tests pass at base (they kill mutants of existing code) | Z1-listed 3/3, Z1-fixed-point 6/6 (after the back-to-back spawner; 2/4 before it) killed |
+| U3 / MINOR-3, NIT-2 | the exit sweep writes a stop line when `ps` did not answer or the sweep raised (never an INTERNALERROR); the exact list adds a failed listing (silent in the parent with nothing recorded) and a process after the exit sweep's last listing | `test_a_failed_exit_sweep_listing_fails_the_test[silent/raising]` | U3-exit-answered, U3-exit-protect killed |
+
+Existing assertions changed (intent kept; ADR-208 §4): `test_a_grandchild_dies_with_the_child[False/True]` (was
+`seconds=5`, "ran longer than 5 s"), `test_the_parent_sweep_lists_the_descendants_of_a_running_child` (was `seconds=3`)
+and `test_the_parent_sweep_stops_the_group_before_it_lists[child/grandchild]` (was `seconds=4`, each written pid gone):
+each now asserts "parent poll: resident set" and no marked process left. No deadline was raised.
+
+### Runs
+
+| run | where | result |
+|---|---|---|
+| fail-before, guarded | `git archive 90cd716f` + this round's harness test file | 5 failed, 29 passed, 1 skipped (Linux-only) in 80 s: the three U1 tests (sleeper left stopped: `assert [pid] == []`) and the two exit-sweep tests (`DID NOT RAISE`; INTERNALERROR in the child). The changed tests pass at base, as designed |
+| head, normal, default `TMPDIR` (~43,000 entries) | worktree at 96c3324f | the 12 changed and new harness tests: 12 passed in 56 s; `tests/harness/test_bounded_process.py tests/engine/interpreter`: 296 passed, 1 skipped in 209 s. No stopped or marked process afterwards |
+| head, guarded, clean `TMPDIR` | copy of 96c3324f; copy of 48f2070c ×2 | 34 passed, 1 skipped in 35 s; at 48f2070c 34 passed, 1 skipped in 34 s and 33 s (peak 605 MiB) |
+| head, normal, default `TMPDIR` | worktree at 48f2070c | `tests/harness/test_bounded_process.py`: 34 passed, 1 skipped in 204 s. No stopped or marked process afterwards |
+| Z1-fixed-point (one listing), guarded ×4, spawner every 20 ms | copy of 96c3324f | 2 killed (`[grandchild]`: `assert [74703] == []`, `[44093]`), 2 survived: still a race |
+| Z1-fixed-point, guarded ×6, back-to-back spawner | copy of 48f2070c | 6 of 6 killed (`[grandchild]`; 1 to 3 marked survivors each) |
+| Z1-listed, guarded ×3 | copy of 96c3324f | 3 of 3 killed (`assert [pid] == []`) |
+| U1-listing-kill ×3, U1-sweep-kill ×2 | copy of 96c3324f | 5 of 5 killed (the sleeper left stopped) |
+| U3-exit-answered, U3-exit-protect | copy of 96c3324f | 2 of 2 killed (`DID NOT RAISE`; the child's INTERNALERROR) |
+| `make lint` | worktree | exit 0 (ruff, format, mypy, frontend, review checker PASS) |
+| full `make test` | not run (brief: CI is the full-suite gate) | n/a |
+| Linux-only (`test_a_double_forked_grandchild_is_adopted_by_the_child_and_swept`) | hosted Linux CI only | n/a |
