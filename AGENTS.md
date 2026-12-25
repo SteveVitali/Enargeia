@@ -2226,3 +2226,13 @@ compile is refused `invalid`. `ProgramsWorld.draft` declares every recorded emis
 `prompt_problems`; knowledge packages are read through their owner and their C202 citations are
 manifest entries. `_OwnerReader.leaf` only records: call `judge_leaves()` after a walk. The new
 `RefusalKind` `misconfigured` (`budget_profile_unread`) is 503 `dependency_unavailable`.
+
+## 2026-12-25T21:30:47Z — SEM02B repair round 3: owner-first drafts, unmapped selectors, misconfigured reads (ADR-207)
+
+Read the SEM02B notes (ADR-203, ADR-204, ADR-206) with these changes. `Compiler.draft_manifest` asks
+SEM01C `current_use` before the walk (a withheld record is `forbidden`). The SEM01C method is now
+`MappingProposals.program_emission(realm, tenant_id, ref, proposal, at)` (the recorded proposal body,
+was `edges`): a program-level rule reading a selector the proposal lists unmapped is refused
+`selector_mapped_and_unmapped`; its direct tests are `tests/engine/semantic_proposals/test_program_emission.py`.
+`ProgramState.misconfigured` names a server-side misconfiguration: the item and history answer 503
+`dependency_unavailable` (the compile's code) and the list omits it with `dependency_unavailable`.

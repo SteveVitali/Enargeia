@@ -14,7 +14,8 @@ the same compile again now and requires the same program body: any changed, supe
 substituted or no longer pinned dependency, any changed join or determinism makes the program
 ``stale`` (a new exact compile is required); a use a dependency's owner now withholds is
 ``stale`` at the seam and ``withheld`` for the reads (their content is never served, ADR-204
-§1); unknown authority is ``unavailable``. ``state`` answers the same judgment for the reads.
+§1); unknown authority and a server-side misconfiguration are ``unavailable``. ``state``
+answers the same judgment for the reads.
 A tenant holds at most ``PROGRAMS_PER_TENANT`` compiled programs per realm (``conflict``
 ``program_limit_reached``; ADR-204 §5). In process (D-SEM02B-1).
 """
@@ -67,12 +68,15 @@ class ProgramState:
     """A compiled program as a read sees it now: ``stale`` names why the compile no longer
     holds (``None``: it holds), ``unknown`` whether an authority answer was unknown and
     ``withheld`` why a dependency's owner no longer serves a use the program rests on (its
-    content is then never served)."""
+    content is then never served). ``misconfigured`` names a server-side configuration the
+    judgment cannot rest on (then ``unknown`` too: it cannot be judged now); the reads answer it
+    with the compile's own code (ADR-207 §3)."""
 
     compiled: Compiled
     stale: str | None
     unknown: bool
     withheld: str | None = None
+    misconfigured: str | None = None
 
 
 class SemanticPrograms:
@@ -183,7 +187,9 @@ class SemanticPrograms:
         try:
             self.rejudge(realm, compiled, now)
         except ProgramRefusal as refusal:
-            if refusal.kind in ("unavailable", "misconfigured"):  # cannot be judged now
+            if refusal.kind == "misconfigured":  # the server's, cannot be judged now
+                return ProgramState(compiled, None, True, misconfigured=refusal.code)
+            if refusal.kind == "unavailable":  # cannot be judged now
                 return ProgramState(compiled, None, True)
             if refusal.kind == "forbidden":
                 return ProgramState(compiled, refusal.code, False, refusal.code)

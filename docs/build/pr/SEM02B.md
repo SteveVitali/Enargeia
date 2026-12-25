@@ -95,4 +95,15 @@ Acceptance layers:
 - Evidence: guarded targeted suites and removal mutants on isolated copies (see the run ledger).
 - Deferrals: notes on D-SEM02B-7, D-SEM02B-6, D-SEM01C-2.
 
+## Repair round 3 (ADR-207)
+
+- `draft_manifest` asks SEM01C's `current_use` first: a draft over a withheld proposal is `forbidden`.
+- A program-level emission rule gets the edge's unmapped-selector check: SEM01C `program_emission` now takes
+  the proposal body and refuses `selector_mapped_and_unmapped`; SEM01C's suite tests the method directly.
+- A program whose target is now misconfigured is 503 `dependency_unavailable` on the item and history (the
+  compile's code), omitted with `dependency_unavailable` in the list, and `unavailable` at the runtime seam;
+  all tested. D-SEM01C-2 cost note extended.
+- Evidence: targeted suites, guarded fail-before and 9/9 removal mutants on isolated copies (see the run ledger).
+- Deferrals: notes on D-SEM02B-7, D-SEM01C-2, D-SEM02B-1.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

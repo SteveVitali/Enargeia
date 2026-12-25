@@ -853,3 +853,92 @@ def test_a_retired_package_is_not_current_however_it_is_reached(
     with pytest.raises(ProgramRefusal) as unresolved:
         _reader(world).body(other, "/p")
     assert unresolved.value.code == "dependency_unresolved"
+
+
+# --- ADR-207: repair round 3 ------------------------------------------------------------------
+
+
+def test_a_draft_over_a_withheld_proposal_is_forbidden(programs: ProgramsWorld) -> None:
+    """Re-review 2 finding 1 (ADR-207 §1, probe ``test_p01``): ``draft_manifest`` asks the
+    proposal's owner first, as every other path does, so it never reads a withheld record."""
+    world = programs
+    population = world.base.mapping_body()["scope"]["population_ref"]
+    mapping = world.proposed_mapping()
+    assert any(e["ref"]["kind"] == "MappingProposal" for e in world.draft(mapping)["entries"])
+    world.base.references.drop(population, tenant=world.tenant)
+    read: list[Any] = []
+    resolve = world.mappings.resolve
+
+    def counted(*args: Any, **kwargs: Any) -> Any:
+        read.append(args)
+        return resolve(*args, **kwargs)
+
+    world.mappings.resolve = counted  # type: ignore[method-assign]
+    try:
+        with pytest.raises(ProgramRefusal) as refused:
+            world.draft(mapping)
+    finally:
+        world.mappings.resolve = resolve  # type: ignore[method-assign]
+    assert (refused.value.kind, refused.value.pointer) == ("forbidden", "/proposal_ref")
+    assert read == []  # no proposal version was read
+    world.base.references.add(population, tenant=world.tenant)
+    assert world.draft(mapping)["entries"]
+
+
+def test_a_declared_uncited_rule_reading_an_unmapped_selector_is_refused(
+    full_programs: ProgramsWorld,
+) -> None:
+    """Re-review 2 finding 2 (ADR-207 §2, probe ``test_p02``): a program-level rule's selectors
+    are compared with the proposal's ``unmapped_selectors`` exactly as an edge's rule is, so a
+    program never emits from a field its reviewed proposal declares unmapped."""
+    world = full_programs
+    body = world.base.mapping_body()
+    assert body["unmapped_selectors"] == ["physical_operating_state"]
+    native = artifact_ref("ArtifactDescriptor", "predicate.source_operating_state")
+    world.base.artifacts.pin(world.tenant, native)
+    world.base.references.add_native(native, tenant=world.tenant)
+    world.base.references.add(native, tenant=world.tenant)
+    preserved = {"op": "preserve_native", "input": read("permit:/fields/physical_operating_state")}
+    rule = _record_emission(world, _emission_body(
+        world, predicate_ref=native, value_expression=preserved))  # fmt: skip
+    mapping = world.proposed_mapping()
+    refused = _refused(world, _compile_request(world, mapping, emissions=[rule]))
+    assert (refused.kind, refused.code, refused.pointer) == (
+        "invalid", "selector_mapped_and_unmapped", "/dependency_manifest_ref"
+    )  # fmt: skip
+    edge_body = copy.deepcopy(body)
+    edge_body["edges"][0]["emission_rule_ref"] = rule
+    with pytest.raises(ProposalRefusal) as edge:
+        world.base.create_mapping(edge_body)
+    assert edge.value.code == refused.code  # the same answer the edge's rule gets
+    # the same rule over a field the proposal maps compiles
+    kept = {"op": "preserve_native", "input": read("permit:/fields/status")}
+    mapped = _record_emission(world, _emission_body(
+        world, predicate_ref=native, value_expression=kept))  # fmt: skip
+    assert world.compile(_compile_request(world, mapping, emissions=[mapped])).program
+
+
+def _misconfigured(world: ProgramsWorld, monkeypatch: pytest.MonkeyPatch) -> None:
+    """After a compile: the compiler target's budget profile is no longer read by its owner."""
+    world.base.artifacts.pin(world.tenant, world.budget_ref)
+    monkeypatch.setattr(
+        compiler_module, "CONFIGURATION_KINDS", compiler_module.CONFIGURATION_KINDS - {BUDGET_KIND}
+    )
+
+
+def test_a_misconfigured_target_is_unjudged_on_reads_and_at_the_seam(
+    programs: ProgramsWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Re-review 2 finding 3 (ADR-207 §3): a compiled program whose target is now misconfigured
+    is never served as stale: the reads see it unjudged with the compile's own code and the
+    seam answers ``unavailable``."""
+    world = programs
+    compiled = world.compile(_compile_request(world, world.proposed_mapping()))
+    _misconfigured(world, monkeypatch)
+    state = world.programs.state(REALM, compiled, world.now())
+    assert (state.stale, state.unknown, state.withheld, state.misconfigured) == (
+        None, True, None, "budget_profile_unread"
+    )  # fmt: skip
+    with pytest.raises(RuntimeRefusal) as seam:
+        world.programs.program(REALM, world.tenant, compiled.program.ref)
+    assert (seam.value.kind, seam.value.code) == ("unavailable", "budget_profile_unread")

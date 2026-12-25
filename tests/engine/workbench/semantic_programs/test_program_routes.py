@@ -434,3 +434,28 @@ def test_an_unread_budget_profile_is_a_server_side_503(
     assert (response.status_code, body["code"], body.get("field_errors", [])) == (
         503, "dependency_unavailable", []
     ), response.content  # fmt: skip
+
+
+def test_a_misconfigured_target_after_compile_is_a_503_on_every_read(
+    program_routes: ProgramRouteWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Re-review 2 finding 3 and nit (b) (ADR-207 §3): a compiled program whose target is now
+    misconfigured is never served as stale (200 ``partial``): the item and its history answer
+    the compile's 503 ``dependency_unavailable`` and the list omits it with that code."""
+    from engine.semantic_programs import compiler as compiler_module
+
+    world = program_routes
+    _, operation = _compiled(world)
+    identifier = operation["target_ref"]["id"]
+    assert world.json(f"{PROGRAMS}/{identifier}")["state"]["availability"] == "available"
+    world.world.base.artifacts.pin(world.tenant, world.world.budget_ref)
+    kinds = compiler_module.CONFIGURATION_KINDS - {"BudgetProfile"}
+    monkeypatch.setattr(compiler_module, "CONFIGURATION_KINDS", kinds)
+    for path in ("", "/history"):
+        response = world.get(f"{PROGRAMS}/{identifier}{path}")
+        assert (response.status_code, _body(response)["code"]) == (
+            503, "dependency_unavailable"
+        ), path  # fmt: skip
+        assert b"mapping_edges" not in response.content
+    page = world.json(PROGRAMS)
+    assert (page["items"], page["omission_codes"]) == ([], ["dependency_unavailable"])
