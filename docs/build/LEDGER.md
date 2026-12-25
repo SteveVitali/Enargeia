@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA00J2           # 139 (not yet dispatched; after RES01A is ready); inFlight: SEM02B #83 round 3 (CI after the RES01A round-5 forward merge); RES01A #82 repair round 5 (CI) (B74 O1/O6)
-lastCompleted:   SEM02B             # AC-UI direct HTTP only (D-SEM02B-1..6 owed; mounted panel D-SEM02B-5; no grant)
+nextTicket:      DATA00J2           # 139 (dispatching after SEM02B ready) (B74 O1/O6)
+lastCompleted:   SEM02B             # AC-UI direct HTTP only (D-SEM02B-1..7 owed; mounted panel D-SEM02B-5; no grant)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-sem02b  # PR #83 (assumed) → …res01a #82; #81, #80, #79, #78, #77, #76, #75, #74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-sem02b  # PR #83 → …res01a #82; #82, #81, #80, #79, #78, #77, #76, #75, #74 ready; #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-25T22:27:21Z
+updatedAt:       2026-12-25T23:21:31Z
 ```
 
 ## OPEN FINDINGS
@@ -1338,6 +1338,8 @@ updatedAt:       2026-12-25T22:27:21Z
 
 - 2026-12-25T22:25:47Z — coordinator — RES01A # 137 round-4 gates and repair round 5. CI 51847816667 on 90cd716f: success (Python 9993 + 3 skipped, all 30 harness tests on Linux; checker 356, Chromium 165; validator 0/0). Narrow re-review 4 READY WITH MINORS: MINOR 1 an interrupted listing could leave SIGSTOP'd out-of-group descendants stopped forever; MINOR 2 two round-4 mutant kills (Z1-listed, Z1-fixed-point) were start-up timeouts, not kills; MINOR 3 two cases missing from ADR-205's exact list. Repair round 5 (res01a-fix5 fe425c9c; ADR-208; test support only) merged: kill_all in finally; stops triggered by memory growth, not spawn deadlines; marked-process survivor checks; exit sweep honours `answered`; run ledger corrected. Worker (guarded, clean TMPDIR): fail-before 5 failed; Z1-fixed-point 6/6, Z1-listed 3/3, new mutants 7/7, each read in its log as a real kill. Four harness assertions changed, intent kept (ADR-208 §4). · harness: claude-code/claude-opus-5-5/coordinator
 
+- 2026-12-25T23:20:24Z — ready — RES01A PR #82 marked ready (internal library: D-RES01A-1..4 owed; D-RES01A-2 readings incl. the ADR-196/198/202 notes for the operator; no route, panel or grant). CI 51857351752 on f14c32f9: success (Python 9998 + 3 skipped, all harness tests on Linux; checker 356, Chromium 165; validator 0/0). Five repair rounds (ADR-196, 198, 201, 202, 205, 208); narrow re-reviews 2–4 READY WITH MINORS, the round-4 minors fixed in round 5 (test support only; verified by the worker's guarded mutants, each kill read in its log; no further re-review). Coordinator guarded verification after the poller's agreement: 98 removal mutants (85 killed, 9 stale, 4 survivors then killed or classed in round 4); fail-befores of rounds 1–5 recorded (the exponential fan tests deselected at 5b522689, as agreed). F-058 (CI near its 60-min timeout) OPEN for the operator. · harness: claude-code/claude-opus-5-5/coordinator
+
 - 2026-12-25T16:32:24Z — dispatch — SEM02B # 138 dispatched to a fresh worker on stevenvitali/enargeia-v09-sem02b (forked from the RES01A tip 53552e68 while #82's narrow re-review runs: B74 O1, pipeline depth 2; DATA02C #81 ready). ADRs from ADR-203 (ADR-202 reserved for RES01A). Host hold: targeted suites only through the coordinator's guarded runner if the factory poller agrees; full suite on CI. AC-UI may be direct HTTP only if the 6-byte bundle headroom (F-054) cannot hold the panel. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-25T17:16:34Z — SEM02B done — # 138 worker (fresh; sem02b-work 2db638b1..HEAD; ADR-203) · engine.semantic_programs (-> semantic_proposals, interpreter, semantic_rules, schemas, codec; in process): the one closed IR compiler and IR registry: EmissionRule owner (the EmissionRules seam, D-SEM01C-2 PARTIAL), pinned closed acyclic DependencyManifests, exact transitive closure walk, compile over the current proposal head, exact registry, CompilerTargets seam, owner-judged bodies, pinned leaves, approved joins, IR bound by the one interpreter and determinism over the closure; immutable interpreted_ir_v1 SemanticProgram + CompileRecord, never activation; the CompiledPrograms seam re-judged at every answer (D-RES01A-1 PARTIAL). Workbench owner sem_c05_1/2/3/6 (typed 503 shipped); AC-UI direct HTTP only, mounted panel +200 gzip B vs 6 (D-SEM02B-5). Opened D-SEM02B-1..6. Guarded targeted suites 1394 passed; 19 removal mutants killed. ci: pending (coordinator records at push)
@@ -1355,3 +1357,5 @@ updatedAt:       2026-12-25T22:27:21Z
 - 2026-12-25T21:30:47Z — worker-close — SEM02B # 138 repair round 3 (fresh worker; sem02b-fix3 c0930a44..HEAD; ADR-207) · PR #83 (not pushed) · V1: `draft_manifest` asks SEM01C `current_use` first (withheld → forbidden). V2: `program_emission` takes the proposal body and refuses a program-level rule reading an `unmapped_selectors` field (`selector_mapped_and_unmapped`, as an edge's rule); SEM01C-suite tests. V3: `misconfigured` tested on `state()`/`program()` and the routes; reads now answer 503 `dependency_unavailable` (list omission `dependency_unavailable`), the compile's code. D-SEM01C-2 cost sentence. Targeted 866 passed; guarded fail-before 9 failed; 9/9 removal mutants killed. No full make test (disk). ci: pending (coordinator records at push)
 
 - 2026-12-25T21:36:05Z — coordinator — SEM02B # 138 narrow re-review 2 and repair round 3. Re-review 2 (on c0930a44) READY WITH MINORS: both round-1 MAJORs closed on every route and the seam; MINOR 1 `draft_manifest` read the proposal before the owner; MINOR 2 program-level emission rules skipped the unmapped-selector check an edge rule gets; MINOR 3 `misconfigured` untested on reads. Repair round 3 (sem02b-fix3 4ae5ee27; ADR-207) merged: the draft asks the owner first; `program_emission` takes the proposal and refuses `selector_mapped_and_unmapped`; misconfigured reads answer 503 `dependency_unavailable` like the compile; SEM01C-suite tests of `program_emission`. Worker: 866 targeted passed; fail-before 9 failed (guarded); 9/9 removal mutants killed. CI on c0930a44 superseded by this push. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-25T23:21:31Z — ready — SEM02B PR #83 marked ready (partial: D-SEM02B-1..7 owed; AC-UI direct HTTP only, the mounted panel needs ~200 gzip bytes against F-054's 6, D-SEM02B-5; D-SEM02B-7 readings for the operator, incl. the SEM01C `program_emission` and SEM03A `prompt_problems` methods). CI 51857509597 on 1b890c32 (round 3 + RES01A round 5): success (Python 10146 + 3 skipped, checker 356, Chromium 165; validator 0/0). Three repair rounds (ADR-204, 206, 207); narrow re-review 2 READY WITH MINORS, the minors fixed in round 3 (verified by the worker's guarded fail-before, 9 failed, and 9/9 removal mutants; no further re-review). Coordinator mutants 14 (4 survivors closed in round 1). · harness: claude-code/claude-opus-5-5/coordinator
