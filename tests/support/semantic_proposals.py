@@ -85,11 +85,18 @@ def _key(ref: Mapping[str, Any]) -> str:
 
 @dataclass
 class FixtureReferences:
-    """The fixture ``ProposalReferences``: exact refs each tenant may cite and evidence bases."""
+    """The fixture ``ProposalReferences``: exact refs each tenant may cite, evidence bases, the
+    predicates vouched as native (asked at ``native_predicate_ref``) and the owners' statements a
+    contract binds by reference (``key_authority``, ``grain``, ``relation_endpoints``: admitted
+    like a ref, by exact value)."""
 
     admitted: set[tuple[str, str]] = field(default_factory=set)
     bases: dict[tuple[str, str], str] = field(default_factory=dict)
+    native: set[tuple[str, str]] = field(default_factory=set)
     unknown: bool = False
+
+    def add_native(self, ref: Mapping[str, Any], *, tenant: str = TENANT) -> None:
+        self.native.add((tenant, _key(ref)))
 
     def add(
         self, ref: Mapping[str, Any], *, tenant: str = TENANT, basis: str | None = None
@@ -104,6 +111,8 @@ class FixtureReferences:
     def resolves(self, realm: str, tenant_id: str, member: str, ref: Mapping[str, Any]) -> bool:
         if self.unknown:
             raise ProposalRefusal("unavailable", "current_control_unknown")
+        if member == "native_predicate_ref":
+            return (tenant_id, _key(ref)) in self.native
         return (tenant_id, _key(ref)) in self.admitted
 
     def basis(self, realm: str, tenant_id: str, ref: Mapping[str, Any]) -> str | None:
@@ -378,6 +387,9 @@ def signature(module_id: str = "permit-extensions", horizons: Sequence[str] = ("
     base["dependency_refs"] = []
     base["predicate_signatures"] = []
     base["type_signatures"] = base["type_signatures"][:1]
+    # A new meaning, never the active ``permits`` type it is modelled on (a shared extension
+    # duplicating a served type is refused: ADR-189 §5).
+    base["type_signatures"][0]["definition"] = "The operating status of a permit."
     return base
 
 
@@ -477,7 +489,10 @@ def proposals_world(
     }
     profiles = {}
     for name, view in views.items():
-        state = knowledge.create_profile(profile_body(view), tenant=owner_tenant)
+        body = profile_body(view)
+        if name == "licence":  # its key authority: a namespace claim over the licence item
+            body["claims"] = [*body["claims"], namespace_claim(licence_item)]
+        state = knowledge.create_profile(body, tenant=owner_tenant)
         state = knowledge.propose(state, tenant=owner_tenant)
         _review_profile(knowledge, state, owner_tenant)
         found = knowledge.profiles.profile(REALM, state.profile_id, tenant_id=owner_tenant)
@@ -487,6 +502,7 @@ def proposals_world(
     table["licence-profile-1"] = dict(profiles["licence"].head.ref)
     table["view-permit-0007"] = dict(views["permit"])
     table["view-licence-L001"] = dict(views["licence"])
+    table["ontology-H3-H4"] = dict(knowledge.module)  # the active ``permits`` version
     references = FixtureReferences()
     emitted = [journey_instance(i) for i in EMISSION_INDEXES]
     seen = _descriptors([mapping, join, journey_instance(CONTRACT_INDEX), scope, *emitted], [])
@@ -497,10 +513,19 @@ def proposals_world(
         references.add(join["workload_binding"], tenant=tenant)
         for name in ("permit-codebook", "licence-codebook"):
             references.add(evidence_ref(name), tenant=tenant, basis=name)
+        for emitted_rule in emitted:  # the journey's two emitted predicates are native ones
+            action = emitted_rule["action"]
+            references.add_native(action.get("predicate_ref") or action["relation_ref"],
+                                  tenant=tenant)  # fmt: skip
+        contract = _rewrite(journey_instance(CONTRACT_INDEX), table)
+        for statement in contract_statements(contract, _rewrite(join, table)):
+            references.add(statement, tenant=tenant)
     emissions = FixtureEmissions()
     for index in EMISSION_INDEXES:
         emissions.add(_rewrite(journey_instance(index), table), tenant=owner_tenant)
-    resolver = Resolver(rules, knowledge.profiles, knowledge.evidence, references)
+    resolver = Resolver(
+        rules, knowledge.profiles, knowledge.evidence, references, ontology=knowledge.ontology
+    )
     clock = clock or (lambda: knowledge.clock + timedelta(seconds=1))
     joins = JoinabilityProposals(resolver, knowledge.book, clock=clock)
     mappings = MappingProposals(resolver, joins, knowledge.book, emissions=emissions, clock=clock)
@@ -525,6 +550,43 @@ def proposals_world(
         views,
         owner_tenant,
     )
+
+
+def namespace_claim(item: Mapping[str, Any]) -> Doc:
+    """A documented ``namespace`` meaning claim supported by ``item`` (key authority evidence)."""
+    claim: Doc = copy.deepcopy(_seam_profile()["claims"][0])
+    claim.update(
+        claim_id="licence_permit_namespace",
+        dimension="namespace",
+        statement="related_permit_id names a permit in the publisher's permit namespace",
+        basis="documented",
+        support=[doc(item)],
+        unknowns=[],
+    )
+    return claim
+
+
+def contract_statements(contract: Mapping[str, Any], join: Mapping[str, Any]) -> list[Doc]:
+    """The owners' statements the journey contract binds by reference over the journey join:
+    each key pair's authority over the namespace evidence, each side's grain text over its grain
+    ref and the endpoint types over the relation predicate."""
+    found = [
+        {"namespace": pair["namespace"], "issuer": pair["issuer"],
+         "namespace_evidence": doc(join["namespace_evidence"])}
+        for pair in contract["key_pairs"]
+    ]  # fmt: skip
+    found += [
+        {"grain_ref": doc(join[f"{side}_grain_ref"]), "grain": contract[f"{side}_grain"]}
+        for side in ("left", "right")
+    ]
+    found.append(
+        {
+            "relation_predicate_ref": doc(contract["relation_predicate_ref"]),
+            "allowed_subject_types": list(contract["allowed_subject_types"]),
+            "allowed_target_types": list(contract["allowed_target_types"]),
+        }
+    )
+    return found
 
 
 def head_ref(state: RecordState) -> Doc:

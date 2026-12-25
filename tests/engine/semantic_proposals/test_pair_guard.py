@@ -83,3 +83,37 @@ def test_a_key_arity_differing_from_the_contract_is_refused() -> None:
     contract = _contract()
     judged = judge_pair(contract, _pair(contract, left_keys=()))
     assert "key_arity_differs" in judged.refusals
+
+
+def test_unequal_keys_never_pair() -> None:
+    contract = _contract()
+    judged = judge_pair(contract, _pair(contract, right_keys=(_key(contract, "ZZZ-9"),)))
+    assert (judged.admissible, judged.refusals) == (False, ("key_value_differs",))
+
+
+@pytest.mark.parametrize("word", ["disjoint", "outside_validity", "", "UNKNOWN", "same snapshot"])
+def test_a_temporal_word_outside_the_vocabulary_is_refused(word: str) -> None:
+    contract = _contract()
+    judged = judge_pair(contract, _pair(contract, temporal=word))
+    assert (judged.admissible, judged.refusals) == (False, ("time_not_compatible",))
+
+
+@pytest.mark.parametrize("word", ["same_snapshot", "overlapping", "as_of_match"])
+def test_each_compatible_temporal_word_is_admitted(word: str) -> None:
+    contract = _contract()
+    assert judge_pair(contract, _pair(contract, temporal=word)).admissible
+
+
+@pytest.mark.parametrize("counts", [(-5, 1), (1, 0), (0, 0)])
+def test_a_match_count_below_one_is_refused(counts: tuple[int, int]) -> None:
+    contract = _contract()
+    judged = judge_pair(contract, _pair(contract, rights_for_left=counts[0],
+                                        lefts_for_right=counts[1]))  # fmt: skip
+    assert not judged.admissible and "match_count_invalid" in judged.refusals
+
+
+@pytest.mark.parametrize("cardinality", ["unknown", "", "many-many"])
+def test_an_unknown_cardinality_is_a_typed_refusal(cardinality: str) -> None:
+    contract = dict(_contract(), cardinality=cardinality)
+    judged = judge_pair(contract, _pair(contract))
+    assert (judged.admissible, judged.refusals) == (False, ("cardinality_not_admissible",))

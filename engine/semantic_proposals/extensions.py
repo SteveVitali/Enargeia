@@ -9,12 +9,16 @@ the typed expected head of ADR-183). Before a version is recorded:
 
 * its ``proposed_signature`` is decoded and checked by the ontology registry's own
   ``decode_module_version`` and ``signature_problems`` (dependencies resolved exactly in the one
-  ``OntologyRegistry``), its horizons lie within its ``family_ids`` (``signature_beyond_families``)
+  ``OntologyRegistry``, and only while that exact version is active: a draft, reviewed,
+  suspended or superseded version is no dependency), its horizons lie within its ``family_ids``
+  (``signature_beyond_families``)
   and its declared ``backward_compatibility`` agrees with ``engine.ontology.classify`` against the
   module version it would supersede (a breaking change is ``migration_required`` with a migration
   plan: ``compatibility_understated``, ``migration_plan_required``);
-* each ``nearest_existing_refs`` entry names exactly a registered ontology version (or a type of
-  one) in that registry (``nearest_not_registered``); at least one evidence ref is cited and every
+* each ``nearest_existing_refs`` entry names exactly an ontology version (or a type of one)
+  active now in that registry (``nearest_not_registered``); a ``shared`` extension never
+  duplicates a type another module serves now (same definition and grain:
+  ``duplicates_served_type``); at least one evidence ref is cited and every
   evidence, counterexample, evaluation case and migration plan ref resolves through
   ``ProposalReferences``;
 * a ``shared`` (global) extension cites at least two independent evidence bases
@@ -30,7 +34,10 @@ can never adjudicate (``out_of_horizon``); ``abstain`` is not representable in t
 (D-DISC01A-5). An adjudication activates nothing and never edits the ontology: a shared candidate
 reaches the ontology registry only through ``register_candidate`` (a platform-scope act, no route
 until D-OPS03-10), which hands its exact proposed signature to ``OntologyRegistry.create`` or
-``revise`` as a draft module version for that registry's own independent review and activation
+``revise`` as a draft module version authored by the extension's author (so that author fails the
+registry's independent-review check; a draft of several authors cannot be carried by the
+registry's one author and is refused ``extension_authors_not_single``, D-SEM01C-9) for that
+registry's own independent review and activation
 ("never a second registry"; global adoption is B201's module process, 07 §4.2). A local extension
 stays source-native knowledge and is never registered.
 """
@@ -38,6 +45,7 @@ stays source-native knowledge and is never registered.
 from __future__ import annotations
 
 import hashlib
+import threading
 from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from typing import Any, Final, cast
@@ -69,6 +77,7 @@ from engine.review_decisions import (
 from engine.semantic_rules import freeze, plain, same, scoped_id
 
 from .book import Snapshot, VersionBook
+from .checks import active_in, as_read_refusal
 from .documents import decode_extension, e201_ref, extension_ref
 from .records import (
     Event,
@@ -150,6 +159,8 @@ class OntologyExtensions:
         self.clock = clock or (lambda: datetime.now(UTC))
         self.targets = ReviewTargets().with_target(EXTENSION_KIND, ExtensionTarget(self))
         self._records = VersionBook(EXTENSION_KIND)
+        # One registration at a time (the check and the registry write run under it).
+        self._registering = threading.Lock()
 
     # --- reads ----------------------------------------------------------------------------
 
@@ -205,35 +216,40 @@ class OntologyExtensions:
             raise ProposalRefusal("invalid", "reference_unresolved", pointer)
 
     def _nearest(self, realm: str, ref: Mapping[str, Any], pointer: str) -> None:
-        if ref.get("schema_uri") != E201_SCHEMA or "digest" not in ref:
+        if ref.get("schema_uri") != E201_SCHEMA or ref.get("kind") not in (
+            ONTOLOGY_VERSION_KIND,
+            ONTOLOGY_TYPE_KIND,
+        ):
             raise ProposalRefusal("invalid", "nearest_not_registered", pointer)
-        kind, identifier = ref["kind"], str(ref["id"])
-        if kind == ONTOLOGY_VERSION_KIND:
-            found = self.ontology.resolve(
-                realm, ContractRef(E201_SCHEMA, kind, identifier, ref["version"], ref["digest"])
-            )
-            if found is not None:
-                return
-        elif kind == ONTOLOGY_TYPE_KIND and identifier.count("/") == 1:
-            module_id, type_id = identifier.split("/")
-            state = self.ontology.module(realm, module_id)
-            record = (
-                None
-                if state is None
-                else next((v for v in state.versions if v.version.version == ref["version"]), None)
-            )
-            if (
-                record is not None
-                and record.digest == ref["digest"]
-                and record.version.type(type_id)
-            ):
-                return
-        raise ProposalRefusal("invalid", "nearest_not_registered", pointer)
+        if not active_in(self.ontology, realm, ref):
+            raise ProposalRefusal("invalid", "nearest_not_registered", pointer)
+
+    def _active(self, realm: str, ref: ContractRef) -> ModuleVersion | None:
+        """A dependency resolves only while that exact version is active."""
+        if not ref.versioned or not self.ontology.is_active(realm, ref):
+            return None
+        return self.ontology.resolve(realm, ref)
+
+    def _duplicate(self, realm: str, signature: ModuleVersion) -> str | None:
+        """The pointer of a proposed type that another module serves now with the same
+        definition and grain (``None``: none)."""
+        for state in self.ontology.modules(realm):
+            if state.module_id == signature.module_id:
+                continue
+            served = [r for r in state.versions if self.ontology.is_served(realm, r.ref)]
+            for i, mine in enumerate(signature.type_signatures):
+                if any(
+                    (t.definition, t.grain) == (mine.definition, mine.grain)
+                    for record in served
+                    for t in record.version.type_signatures
+                ):
+                    return f"/proposed_signature/type_signatures/{i}"
+        return None
 
     def check(
         self, realm: str, tenant_id: str, body: Mapping[str, Any], signature: ModuleVersion
     ) -> None:
-        problems = signature_problems(signature, lambda ref: self.ontology.resolve(realm, ref))
+        problems = signature_problems(signature, lambda ref: self._active(realm, ref))
         if problems:
             where = f"/proposed_signature{problems[0].pointer}"
             raise ProposalRefusal("invalid", "signature_invalid", where)
@@ -264,6 +280,9 @@ class OntologyExtensions:
                 "/migration_plan_ref",
             )
         if body["scope"] == "shared":
+            duplicate = self._duplicate(realm, signature)
+            if duplicate is not None:
+                raise ProposalRefusal("invalid", "duplicates_served_type", duplicate)
             assert self.references is not None  # checked by the evidence refs above
             bases = set()
             for i, ref in enumerate(body["evidence_refs"]):
@@ -353,7 +372,10 @@ class OntologyExtensions:
     ) -> tuple[RecordState, DecisionRecord]:
         """The ontology owner's adjudication of exactly the path's head (``sem_c12_6``)."""
         current = self.require(realm, tenant_id, extension_id)
-        if request.candidate.id != extension_id:
+        candidate = request.candidate
+        if (candidate.schema_uri, candidate.kind) != (SCHEMA_URI[EXTENSION_KIND], EXTENSION_KIND):
+            raise ProposalRefusal("invalid", "target_wrong_kind", "/input/candidate_ref")
+        if candidate.id != extension_id:
             raise ProposalRefusal("invalid", "target_differs", "/input/candidate_ref")
         if current.lifecycle == "registered":
             raise ProposalRefusal("conflict", "extension_registered")
@@ -384,30 +406,49 @@ class OntologyExtensions:
         if located is None or located[0] != realm:
             raise ProposalRefusal("absent", "extension_absent")
         tenant = located[1]
-        current = self.require(realm, tenant, extension_id)
-        if current.adjudication != "shared_candidate" or current.lifecycle == "registered":
-            raise ProposalRefusal("conflict", "not_a_shared_candidate")
-        signature = decode_module_version(current.head.document()["proposed_signature"])
+        with self._registering:
+            current = self.require(realm, tenant, extension_id)
+            if current.adjudication != "shared_candidate" or current.lifecycle == "registered":
+                raise ProposalRefusal("conflict", "not_a_shared_candidate")
+            if len(current.author_ids) != 1:
+                raise ProposalRefusal("conflict", "extension_authors_not_single")
+            (author,) = current.author_ids
+            signature = decode_module_version(current.head.document()["proposed_signature"])
+            try:
+                if self.ontology.module(realm, signature.module_id) is None:
+                    record = self.ontology.create(realm, signature, author, command_id, now)
+                else:
+                    record = self.ontology.revise(
+                        realm, signature.module_id, signature, author, command_id, now
+                    )
+            except RegistryRefusal as refusal:
+                known = ("absent", "conflict", "forbidden")
+                kind = cast(RefusalKind, refusal.kind if refusal.kind in known else "invalid")
+                raise ProposalRefusal(kind, refusal.code) from None
+            evidence = record.ref.to_json()  # the registered version's exact E201 ``Ref``
+            head = current.head.ref
+            self._records.note(
+                realm,
+                tenant,
+                extension_id,
+                Event(0, now, actor, "registered", head, head, (evidence,)),
+            )
+            return record
+
+    def current_use(self, realm: str, tenant_id: str, state: RecordState) -> None:
+        """Judge the head's cited evidence, counterexample, evaluation case and migration plan
+        refs again now (a read serves a draft only while its evidence may be cited):
+        ``forbidden`` ``reference_unresolved``, ``unavailable`` for unknown control or no seam."""
+        body = state.head.document()
         try:
-            if self.ontology.module(realm, signature.module_id) is None:
-                record = self.ontology.create(realm, signature, actor, command_id, now)
-            else:
-                record = self.ontology.revise(
-                    realm, signature.module_id, signature, actor, command_id, now
-                )
-        except RegistryRefusal as refusal:
-            known = ("absent", "conflict", "forbidden")
-            kind = cast(RefusalKind, refusal.kind if refusal.kind in known else "invalid")
-            raise ProposalRefusal(kind, refusal.code) from None
-        evidence = record.ref.to_json()  # the registered version's exact E201 ``Ref``
-        head = current.head.ref
-        self._records.note(
-            realm,
-            tenant,
-            extension_id,
-            Event(0, now, actor, "registered", head, head, (evidence,)),
-        )
-        return record
+            for member in ("evidence_refs", "counterexample_refs", "evaluation_case_refs"):
+                for i, ref in enumerate(body[member]):
+                    self._cited(realm, tenant_id, member, ref, f"/{member}/{i}")
+            if body["migration_plan_ref"] is not None:
+                self._cited(realm, tenant_id, "migration_plan_ref", body["migration_plan_ref"],
+                            "/migration_plan_ref")  # fmt: skip
+        except ProposalRefusal as refusal:
+            raise as_read_refusal(refusal) from None
 
     def require(self, realm: str, tenant_id: str, extension_id: str) -> RecordState:
         state = self.extension(realm, extension_id, tenant_id=tenant_id)

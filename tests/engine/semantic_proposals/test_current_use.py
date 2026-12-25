@@ -1,0 +1,148 @@
+"""Current use (ADR-189 §2): a stale rule, a superseded profile or a withdrawn view is refused at
+create, at review and at contract binding, and a record is served only while what it cites is
+current (``current_use``, the read-side judgement SEM01B makes for a profile)."""
+
+from __future__ import annotations
+
+import copy
+from typing import Any
+
+import pytest
+
+from engine.review_decisions import ReviewRefusal
+from engine.semantic_proposals import ProposalRefusal
+from engine.semantic_rules import RULE_KIND
+from tests.support.semantic_knowledge import AUTHOR, REALM, TENANT
+from tests.support.semantic_proposals import ProposalsWorld, journey_instance, unshared
+
+from .support import refused
+
+MEASURE = {"id": "measure-rule", "version": "1", "kind": "ArtifactDescriptor",
+           "schema_version": "1", "digest": "4" * 64}  # fmt: skip
+
+
+def _withdrawable_rule(world: ProposalsWorld) -> dict[str, Any]:
+    """A recorded multiplicity rule pinning ``MEASURE`` (current until the measure is unpinned)."""
+    world.artifacts.pin(TENANT, MEASURE)
+    body = copy.deepcopy(journey_instance(13))
+    body["body"]["measure_rule_ref"] = MEASURE
+    body["body"]["aggregate"] = "declared_measure"
+    recorded = world.resolver.rules.create(
+        REALM, RULE_KIND, unshared(body), tenant_id=TENANT, actor="rule-author",
+        command_id=f"rule-withdrawable-{world.command()}", operation_id="fixture",
+        now=world.knowledge.clock,
+    )  # fmt: skip
+    assert world.resolver.rules.currentness(REALM, recorded).omissions == ()
+    return dict(recorded.ref)
+
+
+def _revise_profile(world: ProposalsWorld, name: str) -> None:
+    profile = world.profiles[name]
+    k = world.knowledge
+    k.profiles.revise(
+        REALM,
+        profile.profile_id,
+        profile.head.document() | {"artifact": dict(profile.head.ref)},
+        tenant_id=TENANT,
+        actor=AUTHOR,
+        command_id=k.command(),
+        now=k.tick(),
+    )
+
+
+def _record(world: ProposalsWorld, body: Any) -> Any:
+    return world.contracts.record(REALM, body, tenant_id=TENANT, actor="contract-writer",
+                                  command_id=world.command(), now=world.tick())  # fmt: skip
+
+
+def test_a_stale_rule_is_refused_at_create(proposals: ProposalsWorld) -> None:
+    rule = _withdrawable_rule(proposals)
+    proposals.artifacts.unpin(TENANT, MEASURE)
+    body = proposals.join_body(multiplicity_aggregation_rule_ref=rule)
+    found = refused(lambda: proposals.create_join(body))
+    assert (found.code, found.pointer) == ("cited_stale", "/multiplicity_aggregation_rule_ref")
+
+
+def test_a_rule_withdrawn_after_create_refuses_the_review_and_the_contract(
+    proposals: ProposalsWorld,
+) -> None:
+    rule = _withdrawable_rule(proposals)
+    join = proposals.create_join(proposals.join_body(multiplicity_aggregation_rule_ref=rule))
+    review = proposals.review(join).document["artifact"]
+    proposals.artifacts.unpin(TENANT, MEASURE)
+    body = proposals.contract_body(join, review, multiplicity_rule_ref=rule)
+    found = refused(lambda: _record(proposals, body))
+    assert (found.code, found.pointer) == ("cited_stale", "/proposal_ref")
+    with pytest.raises(ProposalRefusal) as caught:
+        proposals.joins.current_use(REALM, TENANT, join.head.document(), proposals.tick())
+    assert (caught.value.kind, caught.value.code) == ("forbidden", "cited_stale")
+    second = proposals.join_body(multiplicity_aggregation_rule_ref=rule, status="opportunity_only")
+    assert refused(lambda: proposals.create_join(second)).code == "cited_stale"
+
+
+def test_a_stale_rule_refuses_a_review_approval(proposals: ProposalsWorld) -> None:
+    rule = _withdrawable_rule(proposals)
+    join = proposals.create_join(proposals.join_body(multiplicity_aggregation_rule_ref=rule))
+    proposals.artifacts.unpin(TENANT, MEASURE)
+    with pytest.raises(ReviewRefusal) as caught:
+        proposals.review(join)
+    assert caught.value.code == "cited_stale"
+
+
+def test_a_superseded_profile_version_is_refused_at_create_and_review(
+    proposals: ProposalsWorld,
+) -> None:
+    state = proposals.propose(proposals.create_mapping())
+    _revise_profile(proposals, "permit")
+    found = refused(lambda: proposals.create_mapping())
+    assert (found.code, found.pointer) == ("profile_superseded", "/profile_ref")
+    with pytest.raises(ReviewRefusal) as review:
+        proposals.review(state)
+    assert review.value.code == "profile_superseded"
+    assert proposals.mappings.require(REALM, TENANT, state.record_id).lifecycle == "proposed"
+    with pytest.raises(ProposalRefusal) as caught:
+        proposals.mappings.current_use(REALM, TENANT, state, proposals.tick())
+    assert (caught.value.kind, caught.value.code) == ("forbidden", "profile_superseded")
+
+
+def test_a_contract_is_refused_over_a_withdrawn_view_or_superseded_profile(
+    proposals: ProposalsWorld,
+) -> None:
+    join = proposals.create_join()
+    review = proposals.review(join).document["artifact"]
+    proposals.knowledge.evidence.set(proposals.views["licence"], current=False)
+    body = proposals.contract_body(join, review)
+    assert refused(lambda: _record(proposals, body)).code == "use_not_current"
+    proposals.knowledge.evidence.set(proposals.views["licence"], current=True)
+    _revise_profile(proposals, "permit")
+    assert refused(lambda: _record(proposals, body)).code == "profile_superseded"
+
+
+def test_a_recorded_contract_is_served_only_while_current(proposals: ProposalsWorld) -> None:
+    join = proposals.create_join()
+    review = proposals.review(join).document["artifact"]
+    contract = _record(proposals, proposals.contract_body(join, review))
+    proposals.contracts.current_use(REALM, TENANT, contract, proposals.tick())
+    proposals.knowledge.evidence.set(proposals.views["permit"], current=False)
+    with pytest.raises(ProposalRefusal) as caught:
+        proposals.contracts.current_use(REALM, TENANT, contract, proposals.tick())
+    assert (caught.value.kind, caught.value.code) == ("forbidden", "use_not_current")
+
+
+def test_unknown_control_stays_unknown_on_a_read(proposals: ProposalsWorld) -> None:
+    state = proposals.create_mapping()
+    proposals.knowledge.evidence.unavailable = True
+    with pytest.raises(ProposalRefusal) as caught:
+        proposals.mappings.current_use(REALM, TENANT, state, proposals.tick())
+    assert caught.value.kind == "unavailable"
+
+
+def test_an_extension_is_served_only_while_its_evidence_may_be_cited(
+    proposals: ProposalsWorld,
+) -> None:
+    state = proposals.create_extension()
+    proposals.extensions.current_use(REALM, TENANT, state)
+    proposals.references.drop(state.head.document()["evidence_refs"][0])
+    with pytest.raises(ProposalRefusal) as caught:
+        proposals.extensions.current_use(REALM, TENANT, state)
+    assert (caught.value.kind, caught.value.code) == ("forbidden", "reference_unresolved")

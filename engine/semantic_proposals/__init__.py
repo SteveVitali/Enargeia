@@ -23,7 +23,14 @@ from .documents import decode, decode_extension, e201_ref, extension_digest, ext
 from .extensions import EXTENSION_RUBRIC, ExtensionTarget, OntologyExtensions, adjudication
 from .joins import JOIN_RUBRIC, JoinabilityProposals, JoinContracts, JoinReviewTarget
 from .mappings import MAPPING_RUBRIC, MappingProposals, MappingReviewTarget, rubric_ref
-from .pairs import PAIR_TRUTH, KeyValue, PairCandidate, PairJudgement, judge_pair
+from .pairs import (
+    PAIR_TRUTH,
+    TEMPORAL_COMPATIBLE,
+    KeyValue,
+    PairCandidate,
+    PairJudgement,
+    judge_pair,
+)
 from .records import (
     EmissionRules,
     Event,
@@ -64,6 +71,7 @@ __all__ = [
     "RELATIONS",
     "REVIEW_PERMISSION",
     "SCHEMA_URI",
+    "TEMPORAL_COMPATIBLE",
     "EmissionRules",
     "Event",
     "ExtensionTarget",

@@ -25,6 +25,12 @@ The library's refusals map to absent 404, conflict 409, forbidden 403, invalid m
 ETag and head, so a stale preview is 412. A tenantless grant would act platform-wide: 403
 ``platform_scope_required`` (D-OPS03-10). Nothing is connected in the shipped runtime
 (``Runtime.semantic_proposals`` is ``None``): every route is a typed 503 (ADR-188).
+
+Every read judges current use again, as SEM01B's reads do (ADR-189 §2): an item or its history
+whose cited evidence view, profile or rule is no longer current (a join's source profiles and
+views, a contract's proposal and own rules, an extension draft's cited evidence) is 403 with the
+reason (``use_not_current``, ``profile_superseded``, ``cited_stale``, ...); a list omits such a
+record and is ``partial`` with the omission ``use_not_current``; unknown control is 503.
 """
 
 from __future__ import annotations
@@ -36,8 +42,10 @@ from typing import Any, Final
 from engine.review_decisions import Locator, ReviewRequest
 from engine.security import DigestKey, SecurityContext
 from engine.semantic_proposals import (
+    CONTRACT_KIND,
     DECIDE_PERMISSION,
     EXTENSION_KIND,
+    JOIN_KIND,
     MAPPING_KIND,
     SCHEMA_URI,
     JoinabilityProposals,
@@ -380,6 +388,7 @@ class SemanticProposalsOwner:
             chosen = state.head if version is None else state.version(version)
             if chosen is None:
                 return None
+            self._judged(scope.realm, scope.tenant_id, state, now)
             resource = projection.extension_state(state, scope, self.operations, now)
             return resource, projection.authored_document(state, chosen, scope, self.pseudonyms)
 
@@ -396,14 +405,24 @@ class SemanticProposalsOwner:
         """One of the eight reads for ``grant`` (already checked for ``operation_id``)."""
         realm, tenant = grant.realm, _tenant(grant.tenant_id)
         cursor, limit, only = query_parameters(query)
-        if operation_id == "sem_c04_1":
-            listed = self.mappings.proposals(realm, tenant_id=tenant)
-            items = [(s.record_id, s.head.document()) for s in listed]
-            return _paged(items, cursor, limit, only, grant, "MappingProposalPage")
-        if operation_id == "sem_c12_1":
-            found = self.extensions.extensions(realm, tenant_id=tenant)
-            items = [(s.record_id, s.head.document()) for s in found]
-            return _paged(items, cursor, limit, only, grant, "OntologyExtensionDraftPage")
+        if operation_id in ("sem_c04_1", "sem_c12_1"):
+            listed: Sequence[RecordState] = (
+                self.mappings.proposals(realm, tenant_id=tenant)
+                if operation_id == "sem_c04_1"
+                else self.extensions.extensions(realm, tenant_id=tenant)
+            )
+            items = [
+                (s.record_id, s.head.document())
+                for s in listed
+                if self._use_current(realm, tenant, s, now)
+            ]
+            omitted = ["use_not_current"] if len(items) < len(listed) else []
+            kind = (
+                "MappingProposalPage"
+                if operation_id == "sem_c04_1"
+                else ("OntologyExtensionDraftPage")
+            )
+            return _paged(items, cursor, limit, only, grant, kind, omitted)
         if operation_id not in ("sem_c04_3", "sem_c12_3") and query:
             raise CommandRefusal("invalid_request", 400, "query_parameters")
         if not identifier or len(identifier) > _ID_MAX or "\x00" in identifier:
@@ -412,6 +431,7 @@ class SemanticProposalsOwner:
             state = self.mappings.proposal(realm, identifier, tenant_id=tenant)
             if state is None:
                 raise CommandRefusal("absent", 404, "proposal_absent")
+            self._judged(realm, tenant, state, now)
             if operation_id == "sem_c04_2":
                 resource = projection.mapping_state(state, grant, self.operations, now)
                 return _item(resource, state)
@@ -421,19 +441,48 @@ class SemanticProposalsOwner:
             state = self.joins.proposal(realm, identifier, tenant_id=tenant)
             if state is None:
                 raise CommandRefusal("absent", 404, "proposal_absent")
+            self._judged(realm, tenant, state, now)
             return _item(projection.join_state(state, grant, self.operations, now), state)
         if operation_id == "e201_semantic_joins_get":
             state = self.contracts.contract(realm, identifier, tenant_id=tenant)
             if state is None:
                 raise CommandRefusal("absent", 404, "contract_absent")
+            self._judged(realm, tenant, state, now)
             return _item(projection.contract_state(state, grant, now), state)
         state = self.extensions.extension(realm, identifier, tenant_id=tenant)
         if state is None:
             raise CommandRefusal("absent", 404, "extension_absent")
+        self._judged(realm, tenant, state, now)
         if operation_id == "sem_c12_2":
             return _item(projection.extension_state(state, grant, self.operations, now), state)
         entries = projection.history(state, grant, self.pseudonyms)
         return history_page(entries, cursor, limit, only, grant, "HistoryPage")
+
+    def _judged(self, realm: str, tenant: str, state: RecordState, now: datetime) -> None:
+        """Judge ``state``'s current use again now (module docstring): 403 with the reason, 503
+        for unknown control."""
+        try:
+            if state.kind == MAPPING_KIND:
+                self.mappings.current_use(realm, tenant, state, now)
+            elif state.kind == JOIN_KIND:
+                self.joins.current_use(realm, tenant, state.head.document(), now)
+            elif state.kind == CONTRACT_KIND:
+                self.contracts.current_use(realm, tenant, state, now)
+            else:
+                self.extensions.current_use(realm, tenant, state)
+        except ProposalRefusal as refusal:
+            raise _refused(refusal) from None
+
+    def _use_current(self, realm: str, tenant: str, state: RecordState, now: datetime) -> bool:
+        """Whether a listed record is served (an unservable one is omitted; unknown control
+        refuses the whole list, 503)."""
+        try:
+            self._judged(realm, tenant, state, now)
+        except CommandRefusal as refusal:
+            if refusal.status == 403:
+                return False
+            raise
+        return True
 
 
 def _item(resource: dict[str, Any], state: RecordState) -> dict[str, Any]:
@@ -448,6 +497,7 @@ def _paged(
     only: str | None,
     grant: GrantScope,
     kind: str,
+    omissions: Sequence[str] = (),
 ) -> dict[str, Any]:
     kept = [(k, d) for k, d in items if only is None or k == only]
     start = 0
@@ -458,7 +508,9 @@ def _paged(
         start = found[0] + 1
     shown = kept[start : start + limit]
     more = shown[-1][0] if shown and start + limit < len(kept) else None
-    served: dict[str, Any] = servable(page([d for _, d in shown], more, [], grant, kind))
+    served: dict[str, Any] = servable(
+        page([d for _, d in shown], more, list(omissions), grant, kind)
+    )
     return served
 
 
