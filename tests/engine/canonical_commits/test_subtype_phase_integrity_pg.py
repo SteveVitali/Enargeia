@@ -538,6 +538,24 @@ def test_validator_code_run_between_phases_is_never_absorbed(
     assert commit_world.written() == before
 
 
+class WritesAndMisallocates(ApplyWrites):
+    """A validator that writes a kernel row and returns no allocation at all."""
+
+    def validate(self, conn: Connection, change: Any) -> ValidatedChange:
+        conn.execute(FORGERIES["read-only-head"].encode())
+        return ValidatedChange((), ())
+
+
+def test_a_validators_kernel_write_is_refused_before_its_result_is_judged(
+    commit_world: CommitWorld,
+) -> None:
+    """``validate`` is checked when it returns, before the kernel judges its result: the write
+    is the refusal, never the allocation it got wrong."""
+    with pytest.raises(CommitRefusal) as caught:
+        accept_writing(commit_world, WritesAndMisallocates("SELECT 1"))
+    assert caught.value.code == "subtype_kernel_write"
+
+
 def test_a_phase_stores_only_in_an_owning_scope(commit_world: CommitWorld) -> None:
     record = seal_artifact({"note": "elsewhere"}, "FixtureSubtypeRecord", "subtype:elsewhere")
 
