@@ -15,8 +15,8 @@ schema). Modules by responsibility:
 * ``artifacts``: exact artifact resolution and the one sealing/insert path of logical artifacts
   (``seal_artifact``, ``store_artifact``: the transaction's own and a subtype owner's, with
   producer provenance; ``accept_artifact``: a phase's acceptance of its own artifact);
-* ``phase_guard``: the kernel write guard of a subtype's phases (``KERNEL_TABLES``,
-  ``kernel_writes``; ADR-194 §1);
+* ``phase_guard``: the kernel write guard of a subtype's phases, a detector among cooperating
+  owners, not a sandbox (``KERNEL_TABLES``, ``kernel_writes``; ADR-194 §1, ADR-197);
 * ``acceptance``: ``accept_change``/``commit_change``, the TX-A transaction (with a subtype
   owner's post-assignment ``then`` phase, ADR-165), and same-effect reconciliation;
 * ``inspection``: read-only snapshots of commit groups, their history and dependencies.
@@ -59,6 +59,7 @@ from .artifacts import (
     D201_SCHEMA_VERSION,
     ProducerSeal,
     accept_artifact,
+    bind_producer_validator,
     producer_seal,
     require_schema_revision,
     resolve,
@@ -81,7 +82,8 @@ from .inspection import (
     list_groups,
     read_group,
 )
-from .phase_guard import KERNEL_TABLES, kernel_writes
+from .phase_guard import KERNEL_TABLES, PhaseView, kernel_writes
+from .phase_guard import active as active_phase
 from .proposal import (
     FINGERPRINT_PROFILE,
     REFERENCE_ROLES,
@@ -98,6 +100,7 @@ from .subtypes import (
     NO_VALIDATORS,
     OPERATIONS,
     Allocation,
+    Dispatched,
     HeadChange,
     HeadState,
     PendingChange,
@@ -135,6 +138,7 @@ __all__ = [
     "CommitRefusal",
     "CurrentGates",
     "Cut",
+    "Dispatched",
     "Disposition",
     "ExpectedHead",
     "GroupView",
@@ -142,6 +146,7 @@ __all__ = [
     "HeadState",
     "Participant",
     "PendingChange",
+    "PhaseView",
     "ProducerSeal",
     "StoredArtifact",
     "SubtypeValidator",
@@ -154,7 +159,9 @@ __all__ = [
     "Witness",
     "accept_artifact",
     "accept_change",
+    "active_phase",
     "allocation_key",
+    "bind_producer_validator",
     "check_vector",
     "commit_change",
     "conforms",

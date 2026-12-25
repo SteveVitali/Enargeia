@@ -2038,3 +2038,25 @@ keeps its seal only inside the function that stores with it (`stage_content`,
 `registration._store_attachment`, `artifacts._store_kernel_record`); no module attribute holds a seal
 (`artifacts.SEAL`, `_MINTED`, `staging._SEAL`, `registration._SEAL` are gone; a guard among trusted
 owners, not against reflection). `plain_copy` refuses a cyclic or shared container with the caller's code.
+
+## 2026-12-25T13:46:30Z — DATA02C repair round 3: the guard's threat model, definitions, deferred triggers (ADR-197)
+
+Read the DATA02C notes above with these changes (kept as written). The phase guard is a fail-closed
+detector among cooperating owners, not a sandbox (ADR-197 §1): a phase that commits inside itself, a
+second connection from `conn.info`, a thread writing after the last check and deliberate reflection are
+residuals; database containment is D-DATA02C-6 (F-018). Read "TRUNCATE or DDL ... is refused" as: a kernel
+table locked in any mode but `phase_guard.ROW_LOCK_MODES`, or any change of the kernel tables' definition
+fingerprint (`kernel_definitions`: children, triggers and their functions, rules, policies, indexes), is
+`subtype_kernel_write`; already so at the baseline, or with a child table, is
+`phase_integrity_unavailable` (commit DDL before an acceptance). Before `accept_change` returns,
+deferred triggers are fired and checked in a rolled-back savepoint (`Guard.settle_deferred`).
+`SubtypeValidators.dispatch` returns `Dispatched(validator, identity)`; the identity is copied once at
+`with_validator`. `phase_guard.guarding(conn, scopes, *, validator=, validator_type=)` yields a closure
+`Guard`; `active_phase(conn)` (`phase_guard.active`) returns an immutable `PhaseView`; the one
+counting call (`phase_guard.counter()`, issued once) lives in the closure of `store_artifact` and
+`accept_artifact`. `accept_artifact` refuses a replay (`acceptance_phase_required`) and anything not
+produced for the dispatched validator (`acceptance_producer`): a reserved kind needs the validator type
+its producer bound with `bind_producer_validator(seal, type)` (content binds `ContentValidator`); a held
+binding at the same commit is returned, at another `artifact_accepted`. `registration._store_attachment`
+writes only inside the native registration's own phase. `seal_artifact`/`store_artifact` refuse a
+non-tree record `artifact_shape`; `plain_copy` bounds depth while walking.

@@ -75,15 +75,20 @@ committed the group. An aborted transaction whose savepoint still exists is the 
 a phase that merely raised there propagates its error unchanged. Then the group row must still be
 there (else ``subtype_phase_escaped``: a phase rolled back to the kernel's savepoint).
 
-The subtype's own code never writes the kernel's rows (ADR-193 §4, ADR-194 §1,
-``phase_guard``): one baseline of every kernel table's write counters and exclusive
-lock is read before the first phase and replaced only after the kernel's own writes; every phase
-that returns must leave the transaction open (else ``subtype_phase_escaped``, judged by the escape
-check above first) and the tables as the baseline allows: a phase writes only a sealed record in
-an owning scope (``store_artifact``) and an acceptance of it at that scope's assigned commit
-(``accept_artifact``), through the kernel's path. Any other insert, update, delete, TRUNCATE or
-DDL, of any scope or tenant, is ``subtype_kernel_write`` (unavailable), and nothing is accepted.
-The counters need PostgreSQL's ``track_counts`` (else ``phase_integrity_unavailable``).
+The subtype's own code is checked for kernel writes (ADR-193 §4, ADR-194 §1, ADR-197,
+``phase_guard``, a detector among cooperating owners, not a sandbox): one baseline of every kernel
+table's write counters and non-row locks, and one fingerprint of their definitions, is read
+before any validator code runs; the counters are replaced only after the kernel's own writes,
+the fingerprint never. Every phase that returns must leave the transaction open (else
+``subtype_phase_escaped``, judged by the escape check above first) and the tables as the baseline
+allows: a phase writes only a sealed record in an owning scope (``store_artifact``) and an
+acceptance of its validator's record at that scope's assigned commit (``accept_artifact``),
+through the kernel's path. Before the call returns every pending deferred trigger is fired and
+checked once more (``settle_deferred``). Any other insert, update, delete, TRUNCATE, DDL that locks
+a kernel table or changed kernel definition, of any scope or tenant, is ``subtype_kernel_write``
+(unavailable), and nothing is accepted. The counters need PostgreSQL's ``track_counts`` (else
+``phase_integrity_unavailable``). The validator is dispatched from the identity its registry
+copied at installation, so dispatching runs no validator code (ADR-197 §5).
 
 Objects and partitions are staged before this transaction by their owners; nothing here writes an
 object store or claims a distributed transaction with one.
@@ -124,11 +129,11 @@ from .proposal import FINGERPRINT_PROFILE, ChangeProposal, Participant, decode_p
 from .refusals import CommitRefusal, Disposition
 from .subtypes import (
     Allocation,
+    Dispatched,
     HeadChange,
     HeadState,
     PendingChange,
     StoredArtifact,
-    SubtypeValidator,
     SubtypeValidators,
     ValidatedChange,
 )
@@ -281,7 +286,7 @@ def _current_gates(
     proposal: ChangeProposal,
     tenant_id: str,
     gates: CurrentGates,
-    validator: SubtypeValidator,
+    validator: Dispatched,
     epochs: Mapping[str, int],
     now: datetime,
 ) -> None:
@@ -549,29 +554,33 @@ def accept_change[T](
     if conn.info.transaction_status != psycopg.pq.TransactionStatus.INTRANS:
         raise CommitRefusal("transaction_required", "unavailable", "run inside the transaction")
     proposal = redecode(proposal)
-    validator = validators.dispatch(proposal)
+    dispatched = validators.dispatch(proposal)  # runs no validator code (ADR-197 §5)
     escaped = False
-    with phase_guard.guarding(conn, proposal.owning_scopes) as guard:
+    with phase_guard.guarding(
+        conn, proposal.owning_scopes, validator=dispatched.identity.validator,
+        validator_type=type(dispatched.validator),
+    ) as guard:  # fmt: skip
         try:
             with conn.transaction() as savepoint:
                 xid = _xid(conn)
                 guard.start(conn)  # before any validator code runs (ADR-194 §1)
                 try:
-                    accepted = _accept_change(conn, proposal, tenant_id, validator, gates,
+                    accepted = _accept_change(conn, proposal, tenant_id, dispatched, gates,
                                               retention_ref, guard)  # fmt: skip
                     result: Acceptance | T = accepted
                     if then is not None:
-                        if guard.cuts is None:  # a replay: the original commits
-                            guard.cuts = MappingProxyType(dict(accepted.members))
+                        if accepted.replayed:  # the original commits exist; none assigned here
+                            guard.replaying()
                         with guard.phase(conn):  # an escape is judged below, first
                             result = then(conn, accepted)
                 except BaseException:
-                    escaped = _ended(conn, xid, savepoint, guard.assigned)
+                    escaped = _ended(conn, xid, savepoint, guard.assigned())
                     raise
-                escaped = _ended(conn, xid, savepoint, guard.assigned)
+                escaped = _ended(conn, xid, savepoint, guard.assigned())
                 if escaped:
                     raise CommitOutcomeUnknown("a subtype phase ended the transaction")
                 _require_group(conn, proposal)
+                guard.settle_deferred(conn)  # deferred triggers fire now, checked (ADR-197 §3)
                 return result
         except BaseException as error:
             if escaped and not isinstance(error, CommitOutcomeUnknown):
@@ -631,10 +640,10 @@ def _accept_change(
     conn: Connection,
     proposal: ChangeProposal,
     tenant_id: str,
-    validator: SubtypeValidator,
+    validator: Dispatched,
     gates: CurrentGates,
     retention_ref: str,
-    guard: phase_guard.PhaseGuard,
+    guard: phase_guard.Guard,
 ) -> Acceptance:
     artifacts.require_schema_revision(conn)
     now = _now(conn)
@@ -670,11 +679,11 @@ def _accept(
     conn: Connection,
     proposal: ChangeProposal,
     tenant_id: str,
-    validator: SubtypeValidator,
+    validator: Dispatched,
     retention_ref: str,
     root_scope: str,
     now: datetime,
-    guard: phase_guard.PhaseGuard,
+    guard: phase_guard.Guard,
 ) -> Acceptance:
     readable = proposal.readable_scopes
     check = frontier.validate_vector(conn, proposal.input_vector)
@@ -711,7 +720,7 @@ def _accept(
     heads = _lock_heads(conn, proposal)
     # Read before the validator runs, so nothing it writes changes the allocation (ADR-165 §6),
     # and read once: the validator is handed this reading (ADR-193 §8).
-    bounds = getattr(validator, "allocation_bounds", None)
+    bounds = getattr(validator.validator, "allocation_bounds", None)
     max_partitions, max_rows = bounds if bounds is not None else (None, None)
     stored = allocations.read_allocation(
         conn, references["allocation_manifest_ref"], readable,
@@ -720,13 +729,13 @@ def _accept(
     )  # fmt: skip
     pending = _pending(proposal, references, heads, tenant_id, now, stored)
     with guard.phase(conn):  # a validator or its handlers write no kernel row (ADR-194 §1)
-        validated = _require_result(validator.validate(conn, pending))
+        validated = _require_result(validator.validator.validate(conn, pending))
     _check_allocations(proposal, validated, stored)
     _check_heads(proposal, validated)
     if owner_digest(FINGERPRINT_PROFILE, proposal.body()).hex != proposal.fingerprint:
         raise CommitRefusal("fingerprint_mismatch", "unavailable", "the proposal changed")
     producer = validator.identity.validator.to_json()
-    phase = getattr(validator, "apply", None)
+    phase = getattr(validator.validator, "apply", None)
     guard.require_unwritten(conn)  # nothing a validator served since its phase wrote
     try:  # only the kernel's own writes: a validator's or a hook's violation is its own
         accepted = _write(conn, proposal, tenant_id, producer, retention_ref, root_scope, now,

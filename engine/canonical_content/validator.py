@@ -59,6 +59,7 @@ import psycopg
 from engine.canonical_commits import (
     Acceptance,
     Allocation,
+    CommitRefusal,
     HeadChange,
     PendingChange,
     SubtypeValidators,
@@ -193,8 +194,12 @@ class ContentValidator:
                 raise refuse("partition_unavailable", ref.id, "unavailable")
             try:
                 with conn.transaction():  # a concurrent binding is refused as what it is
-                    accept_artifact(conn, ref)  # the kernel's path (ADR-194 §1)
+                    accept_artifact(conn, ref)  # the kernel's path (ADR-194 §1, ADR-197 §4)
             except psycopg.errors.UniqueViolation:
+                raise refuse("partition_accepted", ref.id, "conflict") from None
+            except CommitRefusal as refusal:
+                if refusal.code != "artifact_accepted":
+                    raise
                 raise refuse("partition_accepted", ref.id, "conflict") from None
 
 

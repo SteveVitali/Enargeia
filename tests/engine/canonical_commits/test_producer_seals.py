@@ -8,6 +8,7 @@ misuse among trusted owners."""
 
 from __future__ import annotations
 
+import dataclasses
 import importlib
 import json
 import os
@@ -16,20 +17,23 @@ import re
 import subprocess
 import sys
 from datetime import UTC, datetime
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 from typing import Any
 
+import psycopg
 import pytest
 
 from engine.canonical_commits import (
     ARTIFACT_KIND_PRODUCERS,
     CommitRefusal,
     ProducerSeal,
+    bind_producer_validator,
     phase_guard,
     producer_seal,
     seal_artifact,
 )
 from engine.canonical_commits import artifacts as kernel_artifacts
+from engine.codec import VersionRef
 from engine.native_handles import registration
 from tests.support.paths import REPO_ROOT
 
@@ -40,6 +44,13 @@ MINTERS = {
 }
 PRODUCER_REF = {"kind": "SubtypeValidator", "id": "v", "version": "1", "digest": "a" * 64}
 OWNER_PACKAGES = ("engine.canonical_commits", "engine.canonical_content", "engine.native_handles")
+
+
+class _IdleConnection:
+    """A connection a phase checks for an open transaction but never queries."""
+
+    closed = False
+    info = SimpleNamespace(transaction_status=psycopg.pq.TransactionStatus.INTRANS)
 
 
 def _modules() -> list[ModuleType]:
@@ -122,14 +133,16 @@ def test_a_reserved_name_needs_its_seal(producer: str, kind: str) -> None:
     assert (caught.value.code, caught.value.disposition) == ("artifact_kind_owned", "forbidden")
 
 
-def test_the_kernels_writer_stores_only_its_records_and_only_from_its_own_writes() -> None:
+def test_the_kernels_writer_stores_only_its_records_and_only_from_its_own_writes(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """The kernel's closure writer stores only the transaction's own kinds, only while an
     acceptance runs on the connection and outside its subtype phases; the native owner's writer
     stores no other owner's reserved kind (all refused before the connection is touched)."""
     now = datetime(2026, 1, 1, tzinfo=UTC)
     receipt = seal_artifact({"note": "x"}, "CommitGroupReceipt", "receipt:x")
     unreserved = seal_artifact({"note": "x"}, "FixtureRecord", "fixture:x")
-    conn: Any = object()
+    conn: Any = _IdleConnection()
 
     def store(record: dict[str, Any]) -> str:
         with pytest.raises(CommitRefusal) as caught:
@@ -139,14 +152,89 @@ def test_the_kernels_writer_stores_only_its_records_and_only_from_its_own_writes
         return caught.value.code
 
     assert store(receipt) == "artifact_kind_owned"  # no acceptance runs
-    with phase_guard.guarding(conn, ["A"]) as guard:
+    monkeypatch.setattr(phase_guard, "_require_unwritten", lambda conn, state: None)
+    with phase_guard.guarding(
+        conn, ["A"], validator=VersionRef.from_json(PRODUCER_REF), validator_type=object
+    ) as guard:
         assert store(unreserved) == "artifact_kind_owned"
-        guard.in_phase = True
-        assert store(receipt) == "artifact_kind_owned"  # a subtype phase is running
+        with guard.phase(conn):
+            assert store(receipt) == "artifact_kind_owned"  # a subtype phase is running
     foreign = seal_artifact({"note": "x"}, "PartitionContent", "foreign")
     with pytest.raises(CommitRefusal) as caught:
         registration._store_attachment(None, "A", foreign, PRODUCER_REF, "r", now)
     assert caught.value.code == "artifact_kind_owned"
+
+
+def test_the_native_writer_stores_nothing_outside_its_registration() -> None:
+    """Re-review MINOR-4 (probe P8): the native owner's writer was a module-level function any
+    importer could call to store a reserved ``NativeHandleAttachment`` under the native seal;
+    outside the owner's own registration flow it is refused before the connection is touched."""
+    now = datetime(2026, 1, 1, tzinfo=UTC)
+    attachment = seal_artifact({"note": "x"}, "NativeHandleAttachment", "attachment:x")
+    with pytest.raises(CommitRefusal) as caught:
+        registration._store_attachment(object(), "A", attachment, PRODUCER_REF, "r", now)
+    assert (caught.value.code, caught.value.disposition) == ("artifact_kind_owned", "forbidden")
+
+
+def _closure_seal(writer: Any) -> ProducerSeal:
+    """The one seal in a writer's closure, by deliberate reflection (the stated residual)."""
+    seals = [
+        cell.cell_contents
+        for cell in writer.__closure__ or ()
+        if type(cell.cell_contents) is ProducerSeal
+    ]
+    assert len(seals) == 1
+    return seals[0]
+
+
+def _writers() -> dict[str, Any]:
+    from engine.canonical_content import stage_content
+
+    return {
+        "canonical commits": kernel_artifacts._store_kernel_record,
+        "canonical content": stage_content,
+        "native handles": registration._store_attachment,
+    }
+
+
+@pytest.mark.parametrize("owner", sorted(MINTERS))
+def test_each_owners_seal_writes_its_own_and_unreserved_kinds_only(owner: str) -> None:
+    """Re-review NIT-5: the removed ``test_the_owner_seals_write_their_reserved_kinds`` covered
+    all three owners; the kernel's and the content owner's seals were left to integration paths.
+    Each owner's one seal (taken from its writer's closure) names its owner for its own reserved
+    kinds and for an unreserved kind, and is refused for every other owner's kind."""
+    seal = _closure_seal(_writers()[owner])
+    assert kernel_artifacts._producer_name(seal, "FixtureRecord") == owner
+    for kind, producer in sorted(ARTIFACT_KIND_PRODUCERS.items()):
+        if producer == owner:
+            assert kernel_artifacts._producer_name(seal, kind) == owner
+            continue
+        with pytest.raises(CommitRefusal) as caught:
+            kernel_artifacts._producer_name(seal, kind)
+        assert caught.value.code == "artifact_kind_owned", kind
+
+
+def test_a_producer_binds_its_validator_type_once_and_only_with_its_seal() -> None:
+    """ADR-197 §4: the content owner bound ``ContentValidator`` at import; no second binding,
+    and nothing but a minted seal binds."""
+    from engine.canonical_content import ContentValidator
+
+    seal = _closure_seal(_writers()["canonical content"])
+    with pytest.raises(RuntimeError, match="already bound"):
+        bind_producer_validator(seal, ContentValidator)
+    forged = object.__new__(ProducerSeal)
+    object.__setattr__(forged, "name", "native handles")
+    with pytest.raises(TypeError):
+        bind_producer_validator(forged, object)
+
+
+def test_the_guards_counter_is_issued_once() -> None:
+    """Re-review MINOR-3 (probe P9): the counting call is the kernel path's alone; the guard's
+    view is immutable and holds no counting call."""
+    with pytest.raises(RuntimeError, match="already issued"):
+        phase_guard.counter()
+    fields = {f.name for f in dataclasses.fields(phase_guard.PhaseView)}
+    assert fields == {"in_phase", "owning_scopes", "cuts", "validator", "validator_type"}
 
 
 _CHILD = """
