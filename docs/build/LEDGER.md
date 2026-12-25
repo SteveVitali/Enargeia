@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA00J2           # 139 (not yet dispatched; pipeline depth 2: after RES01A is ready); inFlight: SEM02B #83 repair round 1 (CI, re-review); RES01A #82 guarded local verification (B74 O1/O6)
+nextTicket:      DATA00J2           # 139 (not yet dispatched; pipeline depth 2: after RES01A is ready); inFlight: SEM02B #83 repair round 2 (CI, narrow re-review); RES01A #82 repair round 4 (B74 O1/O6)
 lastCompleted:   SEM02B             # AC-UI direct HTTP only (D-SEM02B-1..6 owed; mounted panel D-SEM02B-5; no grant)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-25T18:36:05Z
+updatedAt:       2026-12-25T21:00:59Z
 ```
 
 ## OPEN FINDINGS
@@ -1340,3 +1340,5 @@ updatedAt:       2026-12-25T18:36:05Z
 - 2026-12-25T18:36:05Z — coordinator — SEM02B # 138 first-run gates and repair round 1. CI 51821062112 on 3fb34bac: success (Python 10069 + 3 skipped, checker 356, Chromium 165; validator 0/0). Coordinator mutants (guarded) 10/14 killed: inactive ontology, unknown authority, not-current/disabled dependency and stale emission rule untested. Review CHANGES REQUIRED: MAJOR-1 a stale program read served proposal content its owner withholds (and 412 for a denied use); MAJOR-2 TaskPolicy/ModelProgram/BudgetProfile never resolved through TaskConfigurations; 4 MINOR. Audit: 2 HIGH (uncited emission rules bound unchecked; task leaves judged by ref) and 5 more. Repair round 1 (sem02b-fix1 afc79ffd; ADR-204) merged: W1–W7 per brief; worker 1506 targeted passed, 35/35 removal mutants killed (guarded); D-SEM02B-7 opened. Changed assertions listed in the run ledger. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-25T20:58:43Z — worker-close — SEM02B # 138 repair round 2 (fresh worker; sem02b-fix2 d3b3437c..HEAD; ADR-206) · PR #83 (not pushed) · X1: the proposal owner's `current_use` runs before superseded/not-compilable, so a withheld record is 403 on item/history (list `use_not_current`) after a revise or reject. X2: every manifest EmissionRule is declared, rooted and bound again (journey `program-1` field for field, round-1 departures restored); an uncited rule passes the new SEM01C `program_emission` (native value, narrowing, native predicate, slot roles) or is refused. X3: non-head task-policy test. X4: prompts read via SEM03A (new `prompt_problems`), packages via their owner with citations in the manifest; prompt E201 refs outside it (D-SEM02B-7 reading). Nits: leaves judged after the walk by one owner, indexed `Closure.holds`, `budget_profile_unread` 503 `dependency_unavailable`, D-SEM01C-2 cost note. Guarded targeted suites 1724 passed; guarded fail-before 29 failed; 30/30 removal mutants killed (27 guarded, 3 normal after CLEAR). No full make test (disk). ci: pending (coordinator records at push)
+
+- 2026-12-25T21:00:59Z — coordinator — SEM02B # 138 round-1 gates and repair round 2. CI 51830277250 on d3b3437c: success (Python 10104 + 3 skipped, checker 356, Chromium 165; validator 0/0). Focused re-review CHANGES REQUIRED: MAJOR 1 the superseded/not-compilable checks ran before the owner's withheld-use answer (item read 200 with mapping_edges); MAJOR 2 binding only edge-cited emission rules contradicts the journey (program-1 `emit-scoped-relation`, expected_emission/proposals/1, R1-scoped-join-output); 2 MINOR. Repair round 2 (sem02b-fix2 1bf4d376; ADR-206) merged: owner first everywhere; manifest emission rules kept, each judged (uncited ones via SEM01C `program_emission`, refused never dropped); prompts/packages through their owners (SEM03A `prompt_problems`); leaves judged after the walk; nits. Worker: 1724 targeted passed, fail-before 29 failed, 30/30 removal mutants killed. Host CLEAR 19:32Z (poller); local full suites stopped for disk: CI is the full-suite gate. · harness: claude-code/claude-opus-5-5/coordinator
