@@ -1,0 +1,195 @@
+"""Ontology extension drafts and the ontology owner's adjudication (``sem_c12_4``-``6``; 07 §4.2):
+a source-local extension stays distinct from global meaning; only an independently adjudicated
+shared candidate reaches the one ontology registry, as a draft module version."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from engine.semantic_proposals import e201_ref
+from tests.support.ontology import module_document, type_row
+from tests.support.semantic_knowledge import AUTHOR, REALM, TENANT
+from tests.support.semantic_proposals import (
+    ProposalsWorld,
+    evidence_ref,
+    extension_body,
+    signature,
+)
+
+from .support import refused
+
+TWO_BASES = [evidence_ref("permit-codebook"), evidence_ref("licence-codebook")]
+
+
+def _revise(world: ProposalsWorld, state: Any, body: Any) -> Any:
+    return world.extensions.revise(REALM, state.record_id, body, tenant_id=TENANT, actor=AUTHOR,
+                                   command_id=world.command(), now=world.tick())  # fmt: skip
+
+
+def test_a_local_extension_is_adjudicated_local_and_never_registered(
+    proposals: ProposalsWorld,
+) -> None:
+    state = proposals.create_extension()
+    assert (state.lifecycle, state.adjudication) == ("draft", None)
+    decided, record = proposals.decide(state)
+    assert (decided.lifecycle, decided.adjudication) == ("reviewed", "local_extension")
+    assert record.document["independent_of_author"] is True
+    assert proposals.knowledge.ontology.module(REALM, "permit-extensions") is None
+    found = refused(lambda: proposals.extensions.register_candidate(
+        REALM, state.record_id, actor="ontology-admin", command_id="reg", now=proposals.tick()
+    ))  # fmt: skip
+    assert found.code == "not_a_shared_candidate"
+
+
+def test_a_shared_extension_needs_two_independent_bases(proposals: ProposalsWorld) -> None:
+    single = extension_body(scope="shared")
+    found = refused(lambda: proposals.create_extension(single))
+    assert (found.code, found.pointer) == ("independent_support_required", "/evidence_refs")
+    copy_ref = evidence_ref("permit-codebook-copy")
+    proposals.references.add(copy_ref, basis="permit-codebook")
+    copies = extension_body(scope="shared", evidence_refs=[TWO_BASES[0], copy_ref])
+    assert refused(lambda: proposals.create_extension(copies)).code == (
+        "independent_support_required"
+    )
+    state = proposals.create_extension(extension_body(scope="shared", evidence_refs=TWO_BASES))
+    assert state.head.document()["scope"] == "shared"
+
+
+def test_a_shared_candidate_is_handed_to_the_one_ontology_registry_as_a_draft(
+    proposals: ProposalsWorld,
+) -> None:
+    state = proposals.create_extension(extension_body(scope="shared", evidence_refs=TWO_BASES))
+    decided, _ = proposals.decide(state)
+    assert decided.adjudication == "shared_candidate"
+    assert proposals.knowledge.ontology.module(REALM, "permit-extensions") is None
+    record = proposals.extensions.register_candidate(
+        REALM, state.record_id, actor="ontology-admin", command_id="reg-1", now=proposals.tick()
+    )
+    module = proposals.knowledge.ontology.module(REALM, "permit-extensions")
+    assert module is not None and module.head.ref == record.ref
+    assert module.lifecycle != "active"  # the registry's own review and activation remain
+    after = proposals.extensions.extension(REALM, state.record_id, tenant_id=TENANT)
+    assert after is not None and after.lifecycle == "registered"
+    assert after.events[-1].evidence == (record.ref.to_json(),)
+    again = refused(lambda: proposals.extensions.register_candidate(
+        REALM, state.record_id, actor="ontology-admin", command_id="reg-2", now=proposals.tick()
+    ))  # fmt: skip
+    assert again.code == "not_a_shared_candidate"
+    revised = extension_body(scope="shared", evidence_refs=TWO_BASES,
+                             expected_previous=e201_ref(after.head.ref))  # fmt: skip
+    assert refused(lambda: _revise(proposals, after, revised)).code == "extension_registered"
+
+
+def test_create_takes_no_expected_previous(proposals: ProposalsWorld) -> None:
+    body = extension_body(expected_previous=evidence_ref("anything"))
+    assert refused(lambda: proposals.create_extension(body)).code == "expected_previous_on_create"
+
+
+def test_a_revision_names_exactly_the_current_head(proposals: ProposalsWorld) -> None:
+    state = proposals.create_extension()
+    missing = refused(lambda: _revise(proposals, state, extension_body()))
+    assert (missing.kind, missing.code) == ("conflict", "expected_previous_missing")
+    exact = extension_body(expected_previous=e201_ref(state.head.ref), name="operating status")
+    revised = _revise(proposals, state, exact)
+    assert [v.version for v in revised.versions] == ["1", "2"]
+    stale = refused(lambda: _revise(proposals, revised, exact))
+    assert (stale.kind, stale.code) == ("conflict", "expected_previous_stale")
+
+
+def test_the_signature_is_checked_by_the_ontology_owner(proposals: ProposalsWorld) -> None:
+    dangling = signature()
+    dangling["dependency_refs"] = [
+        {"schema_uri": "urn:enargeia:phase2:E201:contracts:1", "kind": "OntologyVersion",
+         "id": "absent-module", "version": "1", "digest": "9" * 64}
+    ]  # fmt: skip
+    found = refused(lambda: proposals.create_extension(extension_body(proposed_signature=dangling)))
+    assert found.code == "signature_invalid"
+    assert found.pointer is not None and found.pointer.startswith("/proposed_signature")
+    beyond = extension_body(family_ids=["H4"])
+    assert refused(lambda: proposals.create_extension(beyond)).code == "signature_beyond_families"
+    broken = dict(extension_body(), proposed_signature={"module_id": "x"})
+    assert refused(lambda: proposals.create_extension(broken)).code == "extension_schema_invalid"
+
+
+def test_a_breaking_change_must_declare_its_migration(proposals: ProposalsWorld) -> None:
+    head = proposals.knowledge.ontology.module(REALM, "permits")
+    assert head is not None
+    narrowed = module_document(
+        "permits", "2", ("H3",), [type_row("permit", "permit")], [],
+        parent=head.head.ref.to_json(),
+    )  # fmt: skip
+    body = extension_body(proposed_signature=narrowed)
+    assert refused(lambda: proposals.create_extension(body)).code == "compatibility_understated"
+    declared = extension_body(proposed_signature=narrowed,
+                              backward_compatibility="migration_required")  # fmt: skip
+    assert refused(lambda: proposals.create_extension(declared)).code == "migration_plan_required"
+    plan = evidence_ref("permits-migration")
+    proposals.references.add(plan)
+    planned = extension_body(
+        proposed_signature=narrowed,
+        backward_compatibility="migration_required",
+        migration_plan_ref=plan,
+    )
+    assert proposals.create_extension(planned).head.document()["migration_plan_ref"] == plan
+
+
+def test_nearest_references_are_exact_registered_versions(proposals: ProposalsWorld) -> None:
+    head = proposals.knowledge.ontology.module(REALM, "permits")
+    assert head is not None
+    exact = head.head.ref.to_json()
+    state = proposals.create_extension(extension_body(nearest_existing_refs=[exact]))
+    assert state.head.document()["nearest_existing_refs"] == [exact]
+    as_type = dict(exact, kind="OntologyType", id="permits/permit")
+    assert proposals.create_extension(extension_body(nearest_existing_refs=[as_type]))
+    for wrong in (dict(exact, digest="8" * 64), dict(as_type, id="permits/vehicle")):
+        found = refused(lambda w=wrong: proposals.create_extension(  # type: ignore[misc]
+            extension_body(nearest_existing_refs=[w])
+        ))  # fmt: skip
+        assert found.code == "nearest_not_registered"
+
+
+def test_every_cited_reference_resolves_exactly(proposals: ProposalsWorld) -> None:
+    unknown = extension_body(evidence_refs=[evidence_ref("unadmitted")])
+    assert refused(lambda: proposals.create_extension(unknown)).code == "reference_unresolved"
+    proposals.references.unknown = True
+    assert refused(lambda: proposals.create_extension()).kind == "unavailable"
+
+
+def test_an_out_of_horizon_draft_is_never_approved(proposals: ProposalsWorld) -> None:
+    state = proposals.create_extension(extension_body(family_ids=["H3", "H7"]))
+    assert refused(lambda: proposals.decide(state)).code == "out_of_horizon"
+    decided, _ = proposals.decide(state, "reject")
+    assert (decided.lifecycle, decided.adjudication) == ("rejected", "out_of_horizon")
+
+
+def test_rejection_and_requested_evidence_are_distinct_adjudications(
+    proposals: ProposalsWorld,
+) -> None:
+    rejected, _ = proposals.decide(proposals.create_extension(), "reject")
+    assert rejected.adjudication == "reject"
+    needs, _ = proposals.decide(proposals.create_extension(), "request_changes")
+    assert (needs.lifecycle, needs.adjudication) == ("needs_evidence", "needs_evidence")
+
+
+def test_the_adjudication_is_independent_single_and_representable(
+    proposals: ProposalsWorld,
+) -> None:
+    state = proposals.create_extension()
+    own = refused(lambda: proposals.decide(state, decider=AUTHOR))
+    assert own.kind == "forbidden"
+    abstained = refused(lambda: proposals.decide(state, "abstain"))
+    assert abstained.code == "decision_unrepresentable"
+    proposals.decide(state)
+    second = refused(lambda: proposals.decide(state, decider="principal-other-owner"))
+    assert second.kind in ("conflict", "invalid")
+
+
+def test_readouts_are_the_drafts_own_evidence(proposals: ProposalsWorld) -> None:
+    state = proposals.create_extension()
+    found = refused(lambda: proposals.decide(state, readouts=[evidence_ref("licence-codebook")]))
+    assert found.kind in ("invalid", "absent")
+
+
+def test_another_tenant_never_sees_a_draft(proposals: ProposalsWorld) -> None:
+    state = proposals.create_extension()
+    assert proposals.extensions.extension(REALM, state.record_id, tenant_id="tenant-b") is None
