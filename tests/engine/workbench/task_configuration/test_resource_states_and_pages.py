@@ -14,6 +14,7 @@ import pytest
 
 from engine.codec import owner_digest
 from engine.task_configuration import PROGRAM_KIND, RecordState
+from engine.task_configuration.documents import scoped_id
 from engine.workbench.resources import wire_time
 from engine.workbench.task_configuration import owner as owner_module
 from tests.engine.workbench.support import T0
@@ -220,15 +221,20 @@ def test_a_record_with_an_unservable_decimal_is_withheld_from_list_pages(
     servable = [world.program()["id"] for _ in range(3)]
     prompt = world.prompt()
     seven = {"temperature": Decimal("0.7"), "max_output_tokens": 8, "seed": None}
-    poisoned = world.world.configurations.create(
+    configurations = world.world.configurations
+    for attempt in range(64):  # the withheld record lies between two shown ones in list order:
+        command_id = f"library-0.7-list-{attempt}"  # chosen by its derived id, never by chance
+        if (
+            min(servable)
+            < scoped_id("model-program", "synthetic", world.tenant, command_id)
+            < max(servable)
+        ):
+            break
+    poisoned = configurations.create(
         "synthetic", PROGRAM_KIND, program_body(artifact(prompt), generation=seven),
-        tenant_id=world.tenant, actor="author", command_id="library-0.7-list",
+        tenant_id=world.tenant, actor="author", command_id=command_id,
         operation_id="fixture", now=world.mount.now(),
     ).record_id  # fmt: skip
-    for _ in range(20):  # the withheld record lies between two shown ones in list order
-        if min(servable) < poisoned < max(servable):
-            break
-        servable.append(world.program()["id"])
     assert min(servable) < poisoned < max(servable)
     named = f"exact_number_unservable:{poisoned}"
     whole = world.json(path)
