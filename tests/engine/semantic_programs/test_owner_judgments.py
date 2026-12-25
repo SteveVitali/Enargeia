@@ -826,3 +826,30 @@ def test_closure_holds_is_an_index_lookup() -> None:
     assert not closure.holds(exact | {"schema_version": "2"})
     assert not closure.holds(artifact_ref("ArtifactDescriptor", "absent"))
     assert _CountingRefs.iterations == before
+
+
+def test_a_retired_package_is_not_current_however_it_is_reached(
+    full_programs: ProgramsWorld,
+) -> None:
+    """ADR-206 §4: the reader judges a package itself (unretired), not only through a citing
+    model program's availability."""
+    world = full_programs
+    knowledge = world.base.knowledge
+    package = knowledge.packages.create(
+        REALM, json.loads(json.dumps(knowledge.package_body())), tenant_id=world.tenant,
+        actor="author", command_id=knowledge.command(), now=knowledge.tick(),
+    )  # fmt: skip
+    ref = dict(package.head.ref)
+    assert _reader(world).body(ref, "/p") == package.head.document()
+    knowledge.packages.retire(
+        REALM, package.package_id, package.head.ref,
+        [artifact_ref("DispositionBasis", "superseded")], tenant_id=world.tenant, actor="author",
+        now=knowledge.tick(),
+    )  # fmt: skip
+    with pytest.raises(ProgramRefusal) as refused:
+        _reader(world).body(ref, "/p")
+    assert (refused.value.kind, refused.value.code) == ("stale", "dependency_not_current")
+    other = ref | {"digest": "f" * 64}
+    with pytest.raises(ProgramRefusal) as unresolved:
+        _reader(world).body(other, "/p")
+    assert unresolved.value.code == "dependency_unresolved"

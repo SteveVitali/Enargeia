@@ -2201,3 +2201,16 @@ The CompileRequest is validated first (422 `compile_request_shape` at `/input/..
 `ProgramsWorld.model_program()`, `budget_ref`, `configurations`, `budgets`, `task_references`,
 `processor`; `draft` no longer adds every emission rule. New tests:
 `tests/engine/semantic_programs/test_owner_judgments.py`. Owed: D-SEM02B-7 (readings).
+
+## 2026-12-25T19:05:11Z — SEM02B repair round 2: owner-first withheld records, declared emission rules (ADR-206)
+
+Read the SEM02B notes (ADR-203, ADR-204) with these changes. The proposal owner's `current_use` is asked
+before any superseded or not-compilable check, so a withheld record is 403 on every program read. Every
+manifest `EmissionRule` is the program's again (`declared_emissions`; `compile_roots(request, target,
+emissions, contracts)`); a rule no edge cites must pass the SEM01C owner method
+`MappingProposals.program_emission` (native value, narrowing, native predicate, slot roles) or the
+compile is refused `invalid`. `ProgramsWorld.draft` declares every recorded emission rule by default
+(`emissions=[]` for none). Prompts are read through `TaskConfigurations` and judged by the new SEM03A
+`prompt_problems`; knowledge packages are read through their owner and their C202 citations are
+manifest entries. `_OwnerReader.leaf` only records: call `judge_leaves()` after a walk. The new
+`RefusalKind` `misconfigured` (`budget_profile_unread`) is 503 `dependency_unavailable`.
