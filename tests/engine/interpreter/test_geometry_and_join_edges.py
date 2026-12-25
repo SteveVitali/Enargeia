@@ -168,6 +168,19 @@ def test_witness_deduplication_ignores_member_order() -> None:
     assert [w["k"] for w in kept] == [{"a": 1, "b": 2}, {"a": 1, "b": 3}]
 
 
+def test_a_witness_value_no_copy_may_walk_is_kept_apart() -> None:
+    # re-review round 3 NIT-5: a cyclic or shared-and-doubling witness value is kept apart without
+    # being copied (never a ``RecursionError``, never an exponential copy)
+    looped: dict[str, Any] = {"a": 1}
+    looped["self"] = looped
+    shared: list[Any] = []
+    for _ in range(100):
+        shared = [shared, shared]
+    witnesses = [{"k": looped}, {"k": looped}, {"k": shared}, {"k": shared}, {"k": 1}, {"k": 1}]
+    kept = deduplicate_witnesses(witnesses, ["k"])
+    assert [id(w["k"]) for w in kept] == [id(looped), id(looped), id(shared), id(shared), id(1)]
+
+
 @pytest.mark.parametrize(
     ("text", "collapsed", "trimmed"),
     [

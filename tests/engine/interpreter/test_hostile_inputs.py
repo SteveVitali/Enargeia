@@ -8,6 +8,7 @@ rounding diagnostic, nor makes a parse raise (ADR-198 §4, §5)."""
 from __future__ import annotations
 
 import decimal
+from datetime import datetime
 from typing import Any
 
 import pytest
@@ -25,6 +26,7 @@ from engine.interpreter import (
     parse_decimal,
     zone_rules,
 )
+from engine.interpreter import frame as frame_module
 from engine.interpreter.frame import MAX_TREE_NODES, require_tree
 from tests.support.bounded_process import bounded
 from tests.support.interpreter import (
@@ -32,6 +34,7 @@ from tests.support.interpreter import (
     ZONE,
     InterpreterWorld,
     cell,
+    edge_fold_tzif,
     fixed_tzif,
     fixture_tzif,
     journey_program,
@@ -238,6 +241,25 @@ def test_a_shared_container_met_again_deeper_is_bound_by_its_height() -> None:
     assert (refusal.kind, refusal.code) == ("invalid", "too_deep")
 
 
+def test_each_shared_container_is_read_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    # re-review round 3 (A1-memo survived) and NIT-4: within the size bound a walk without its
+    # memo still ends, so the visit-once property is pinned directly: each distinct container's
+    # members are read once, and a container met again is judged before they are read
+    reads: list[int] = []
+    members = frame_module._members
+
+    def counted(node: Any) -> list[Any]:
+        reads.append(id(node))
+        return members(node)
+
+    monkeypatch.setattr(frame_module, "_members", counted)
+    dag: list[Any] = []
+    for _ in range(17):
+        dag = [dag, dag]  # 18 distinct lists, 2**19 - 1 nodes once copied: within the bound
+    require_tree(dag, "too_large", "/at")
+    assert len(reads) == len(set(reads)) == 18
+
+
 def test_a_hand_built_frame_is_checked_as_the_factory_checks_it() -> None:
     # re-review round 2 NIT-8: the public dataclasses check on construction, so building one
     # directly never bypasses the structure bound or the validator
@@ -275,6 +297,7 @@ ZONED = DATE | {
     "tzdb_version": TZDB,
 }
 AHEAD = "Fixture/Ahead"
+EDGE = "Fixture/EdgeFold"
 
 
 @pytest.mark.parametrize(
@@ -297,6 +320,23 @@ def test_calendar_edge_local_times_have_their_offset_in_any_zone(
         "invalid",
         "date_out_of_range",
     )
+
+
+def test_a_fold_at_the_calendar_edge_is_out_of_range_never_an_error() -> None:
+    # re-review round 3 (W3-zone-overflow survived): a zone whose daylight time ends at 23:30 on
+    # 31 December reads 23:00 of 9999-12-31 two ways, and checking either reading steps past the
+    # calendar: ``offsets`` raises ``OverflowError``, typed ``date_out_of_range``
+    rules = zone_rules(EDGE, TZDB, edge_fold_tzif())
+    with pytest.raises(OverflowError):
+        rules.offsets(datetime(9999, 12, 31, 23, 0))
+    for precision in ("local_datetime", "instant"):
+        grammar = ZONED | {"timezone_id": EDGE, "precision": precision}
+        outcome = parse_date("9999-12-31T23:00:00", grammar, rules)
+        assert (outcome.extent, outcome.state, outcome.reason) == (
+            None,
+            "invalid",
+            "date_out_of_range",
+        )
 
 
 # --- the ambient decimal context ----------------------------------------------------------------

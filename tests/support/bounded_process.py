@@ -3,32 +3,53 @@
 ``@bounded(seconds=..., max_rss_mib=...)`` runs the decorated test in a child pytest process (the
 same node id, the same fixtures, the same repository) and bounds it three ways, so it never runs
 unbounded even against code that expands a shared rule once per citation or recurses without a
-depth bound (ADR-196 §12, ADR-198 §7, ADR-202 §3). It never leaves a descendant alive:
+depth bound (ADR-196 §12, ADR-198 §7, ADR-202 §3, ADR-205 §1):
 
 - **The parent polls** the resident set of the child and every descendant (``ps``, bounded by
   ``PS_SECONDS``) every 50 ms and its run time, and records every descendant it sees with its
   start time. Past either bound it stops the child. A resident set ``ps`` cannot measure is a
   breach (fail closed), never a zero. However the child ends (a pass, a failure, its own guard,
   a kill), the parent then **sweeps** before it reaps the child (``WNOWAIT``, so the unreaped
-  child keeps its group id): ``SIGKILL`` to every descendant ``ps`` lists under the child and to
-  every recorded one that is still the same process (a descendant that left the group, or was
-  reparented once the child exited, included), then to the child's whole process group.
+  child keeps its group id): it stops (``SIGSTOP``) the child's whole group, so no member starts
+  a process while it lists, then stops every descendant ``ps`` lists under the child or under a
+  recorded descendant that is still the same process, listing again until a listing finds none
+  not yet stopped (``stop_descendants``), and then sends ``SIGKILL`` to each of them, to each
+  recorded one and to the child's whole group.
 - **The child guards itself** (``tests.support.bounded_child``, loaded with ``-p``): a watchdog
   thread stops the child when its parent is gone (end of file on a parent-death pipe), when its
   own peak resident set passes the bound (its own: never the resident set Linux carries over
   from this session across ``fork`` and ``execve``, ADR-201), or past its deadline; an exception
-  in the watchdog is a stop too (fail closed). A stop kills every descendant of the child, then
-  its whole group (the child included). ``faulthandler`` ends the process at the deadline even
-  when one long C call holds the interpreter lock. Before it kills, the guard reports the reason
-  on two channels, each enough alone: it appends it to the outcome file this side reads (pytest's
-  capture holds the child's descriptor 2 while a test runs), and writes it to the stderr the
-  child started with, which reaches this side's output pipe.
-  On Linux the kernel also signals the child on parent death (``PR_SET_PDEATHSIG``, its result
-  checked) with ``DEATH_SIGNAL``, a catchable signal whose handler is that same stop, so the
-  kernel never ends the child before its guard has killed the group.
-- **On Linux the kernel limits** the child's address space (``RLIMIT_AS``) to four times the
-  resident bound, so a sudden allocation the poll could miss is refused; macOS does not enforce
-  that limit, so there the poll and the child's guard are the bound.
+  in the watchdog is a stop too (fail closed). A stop stops and kills every descendant listed
+  under the child, then kills its whole group (the child included), each step whatever the one
+  before it raised. When pytest ends in the child (``pytest_unconfigure``, a pass included) the
+  child stops and kills every descendant listed under it, while it is still their ancestor.
+  ``faulthandler`` ends the process at the deadline even when one long C call holds the
+  interpreter lock. Before it kills, the guard reports the reason on two channels, each enough
+  alone: it appends it to the outcome file this side reads (pytest's capture holds the child's
+  descriptor 2 while a test runs), and writes it to the stderr the child started with, which
+  reaches this side's output pipe.
+- **On Linux** the child is a child subreaper (``PR_SET_CHILD_SUBREAPER``, its result checked):
+  a descendant whose own parent exits is adopted by the child, not by ``init``, so while the
+  child lives every descendant is listed under it, a double-forked or new-session one included.
+  The kernel also signals the child on parent death (``PR_SET_PDEATHSIG``, checked) with
+  ``DEATH_SIGNAL``, a catchable signal whose handler is that same stop, and limits the child's
+  address space (``RLIMIT_AS``) to four times the resident bound, so a sudden allocation the
+  poll could miss is refused; macOS has neither a subreaper nor that limit.
+
+What this kills, exactly (ADR-205 §1): every descendant listed under the child while the child is
+alive, by a poll (then killed at the sweep while still the same process), by the child's own exit
+sweep or stop, or by the parent's sweep of a child still alive; every member of the child's group;
+and, on Linux, therefore every descendant, however it detached, while the child lives. It can
+miss a descendant outside the child's group that no listing found under the child:
+
+- on macOS, one whose own parent (not the child) exited before any listing (``launchd`` adopts
+  it at once: a daemonizing double fork);
+- on both, one alive when the child ended without its exit sweep (``os._exit``, a fatal signal,
+  an outside ``SIGKILL``, the ``faulthandler`` deadline) that no poll recorded;
+- on both, one the child's own still-running test thread starts after the last listing of the
+  child's own stop (the stop cannot stop its own process before it kills the group), or one a
+  fork chain starts faster than ``STOP_ROUNDS`` listings;
+- a process given a recorded pid within the same second (``lstart`` has one-second resolution).
 
 The child's output (its stdout and stderr, one pipe) is drained by a reader thread while it runs,
 keeping at most the last ``OUTPUT_CAP`` bytes, so a talkative child never blocks on a full pipe.
@@ -39,7 +60,8 @@ signal that ended it) and a diagnostic line (platform, outcome file, last polled
 this process's own peak), so a failure on a remote runner explains itself.
 
 ``Guards`` is a harness seam: the harness tests (``tests/harness/test_bounded_process.py``)
-switch single bounds or stop channels off, or loosen them, to prove each one on its own.
+switch single bounds, the parent's recording or stop channels off, or loosen them, to prove each
+one on its own.
 """
 
 from __future__ import annotations
@@ -56,7 +78,7 @@ import sys
 import tempfile
 import threading
 import time
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import IO, Any, Final, TypeVar
@@ -81,10 +103,13 @@ DEATH_SIGNAL: Final = signal.SIGUSR2
 # the channels a child's stop reason reaches the parent by (``Guards.stop_channels``)
 STOP_CHANNELS: Final = ("outcome", "stderr")
 PS_SECONDS: Final = 5.0
+# the most listings ``stop_descendants`` makes before it returns what it stopped
+STOP_ROUNDS: Final = 32
 _POLL_SECONDS: Final = 0.05
 _REAP_SECONDS: Final = 10.0
 _CHILD_GRACE_SECONDS: Final = 5.0
 _PR_SET_PDEATHSIG: Final = 1
+_PR_SET_CHILD_SUBREAPER: Final = 36
 _F = TypeVar("_F", bound=Callable[..., Any])
 
 
@@ -94,12 +119,15 @@ class Guards:
     the resident bound (Linux; ``None``: no limit). ``child_factor``: the multiple of the resident
     bound the child's own watchdog stops at (``None``: no memory check in the child; its
     parent-death and deadline checks always run). ``parent_poll``: whether the parent judges the
-    resident set it polls (it always records the descendants it sees). ``stop_channels``: the
-    channels the child reports a stop by (a harness test names one to prove it alone)."""
+    resident set it polls. ``record_descendants``: whether the parent records the descendants
+    its polls see (a harness test turns it off to prove the sweeps that list alone).
+    ``stop_channels``: the channels the child reports a stop by (a harness test names one to
+    prove it alone)."""
 
     kernel_factor: int | None = 4
     child_factor: int | None = 1
     parent_poll: bool = True
+    record_descendants: bool = True
     stop_channels: tuple[str, ...] = STOP_CHANNELS
 
 
@@ -114,22 +142,32 @@ def _node_id() -> str:
     return node
 
 
-def _ps_listing() -> str | None:
-    """``ps``'s ``pid ppid rss lstart`` listing of every process, or ``None`` when it cannot
+def _ps_listing() -> tuple[str, int] | None:
+    """``ps``'s ``pid ppid rss lstart`` listing of every process and that ``ps``'s own pid (it
+    lists itself, and once reaped its pid may be another process's), or ``None`` when it cannot
     answer within ``PS_SECONDS`` (it fails, prints nothing, hangs or cannot even be started)."""
     try:
-        done = subprocess.run(
+        ps = subprocess.Popen(
             ["ps", "-A", "-o", "pid=,ppid=,rss=,lstart="],
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
             text=True,
-            check=False,
-            timeout=PS_SECONDS,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except OSError:
         return None
-    if done.returncode != 0 or not done.stdout.strip():
+    try:
+        listing, _ = ps.communicate(timeout=PS_SECONDS)
+    except subprocess.TimeoutExpired:
+        ps.kill()
+        ps.communicate()
         return None
-    return done.stdout
+    finally:
+        if ps.poll() is None:  # an exception left it running
+            ps.kill()
+            ps.wait()
+    if ps.returncode != 0 or not listing.strip():
+        return None
+    return listing, ps.pid
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,16 +181,19 @@ class Listed:
 
 
 def process_table() -> dict[int, Listed] | None:
-    """Every process ``ps`` lists, by pid, or ``None`` when ``ps`` cannot answer."""
-    listing = _ps_listing()
-    if listing is None:
+    """Every process ``ps`` lists but that ``ps`` itself, by pid, or ``None`` when ``ps`` cannot
+    answer."""
+    answer = _ps_listing()
+    if answer is None:
         return None
+    listing, own = answer
     table: dict[int, Listed] = {}
     for line in listing.splitlines():
         fields = line.split()
         if len(fields) > 3 and all(f.isdigit() for f in fields[:3]):
             pid, parent, kib = (int(f) for f in fields[:3])
-            table[pid] = Listed(parent, kib * 1024, " ".join(fields[3:]))
+            if pid != own:
+                table[pid] = Listed(parent, kib * 1024, " ".join(fields[3:]))
     return table
 
 
@@ -169,32 +210,66 @@ def descendants(table: Mapping[int, Listed], pid: int) -> list[int]:
     return found
 
 
-def kill_quietly(pid: int, *, group: bool = False) -> None:
-    """``SIGKILL`` to ``pid`` (or its process group); already gone is not an error. macOS
+def _signal_quietly(pid: int, signum: int, *, group: bool = False) -> None:
+    """``signum`` to ``pid`` (or its process group); already gone is not an error. macOS
     answers ``EPERM`` for a group whose only member is an unreaped zombie."""
     with contextlib.suppress(ProcessLookupError, PermissionError):
         if group:
-            os.killpg(pid, signal.SIGKILL)
+            os.killpg(pid, signum)
         else:
-            os.kill(pid, signal.SIGKILL)
+            os.kill(pid, signum)
+
+
+def kill_quietly(pid: int, *, group: bool = False) -> None:
+    """``SIGKILL`` to ``pid`` (or its process group); already gone is not an error."""
+    _signal_quietly(pid, signal.SIGKILL, group=group)
+
+
+def stop_descendants(roots: Sequence[int]) -> tuple[dict[int, str], bool]:
+    """Stop (``SIGSTOP``) every descendant of ``roots`` that ``ps`` lists, listing again until a
+    listing finds none not yet stopped (a stopped process starts no other), at most
+    ``STOP_ROUNDS`` listings. The stopped descendants with their start times (the caller kills
+    every one: a stopped process cannot exit, so its pid stays its own) and whether ``ps``
+    answered every listing (``False``: the caller fails closed)."""
+    stopped: dict[int, str] = {}
+    for _ in range(STOP_ROUNDS):
+        table = process_table()
+        if table is None:
+            return stopped, False
+        fresh = {
+            pid: table[pid].started
+            for root in roots
+            for pid in descendants(table, root)
+            if stopped.get(pid) != table[pid].started
+        }
+        if not fresh:
+            break
+        for pid in fresh:
+            _signal_quietly(pid, signal.SIGSTOP)
+        stopped.update(fresh)
+    return stopped, True
 
 
 def _sweep(child: int, seen: dict[int, str]) -> bool:
-    """Kill every descendant of the child, then its whole process group: those ``ps`` lists
-    under it now and every one an earlier poll saw (a descendant reparented once the child
-    exited is no longer listed under it), each only while it is still the same process (the
-    same start time). The caller has not reaped the child, so its group id is still its own.
-    ``False`` when ``ps`` could not answer (the recorded descendants could not be checked)."""
-    table = process_table()
-    if table is not None:
-        for pid in descendants(table, child):
-            seen.setdefault(pid, table[pid].started)
-        for pid, started in seen.items():
-            listed = table.get(pid)
-            if listed is not None and listed.started == started:
-                kill_quietly(pid)
-    kill_quietly(child, group=True)
-    return table is not None
+    """Stop the child's whole group, stop every descendant listed under the child or under a
+    recorded descendant that is still the same process (``stop_descendants``), then kill each of
+    them, each recorded one that is still the same process and the whole group (module
+    docstring). The caller has not reaped the child, so its group id is still its own. ``False``
+    when ``ps`` could not answer (the descendants could not be listed or checked)."""
+    _signal_quietly(child, signal.SIGSTOP, group=True)  # no member starts a process meanwhile
+    try:
+        table = process_table()
+        if table is None:
+            return False
+        recorded = [pid for pid, at in seen.items() if pid in table and table[pid].started == at]
+        for pid in recorded:
+            _signal_quietly(pid, signal.SIGSTOP)
+        stopped, answered = stop_descendants([child, *recorded])
+        for pid in [*recorded, *stopped]:
+            kill_quietly(pid)
+        return answered
+    finally:
+        kill_quietly(child, group=True)
 
 
 def _exited(child: subprocess.Popen[bytes]) -> bool:
@@ -207,35 +282,34 @@ def _exited(child: subprocess.Popen[bytes]) -> bool:
     return state is not None
 
 
-def _death_signal() -> Callable[[], int] | None:
+def _prctl() -> Callable[[int, int], int]:
     """Linux's ``prctl`` bound before the fork (nothing is resolved in the forked child)."""
-    if not sys.platform.startswith("linux"):
-        return None
-    libc = ctypes.CDLL(ctypes.util.find_library("c"), use_errno=True)
-    prctl = libc.prctl
+    prctl = ctypes.CDLL(ctypes.util.find_library("c"), use_errno=True).prctl
 
-    def apply() -> int:
-        return int(prctl(_PR_SET_PDEATHSIG, DEATH_SIGNAL, 0, 0, 0))
+    def call(option: int, value: int) -> int:
+        return int(prctl(option, value, 0, 0, 0))
 
-    return apply
+    return call
 
 
 def _preexec(max_bytes: int, guards: Guards) -> Callable[[], None] | None:
-    """The forked child's Linux setup: the parent-death signal (its result checked: a failure
-    stops the spawn, and ``Popen`` raises) and the address-space limit. Imports nothing."""
+    """The forked child's Linux setup: the parent-death signal and the child subreaper (each
+    result checked: a failure stops the spawn, and ``Popen`` raises; both are kept across
+    ``execve``) and the address-space limit. Imports nothing."""
     if not sys.platform.startswith("linux"):
         return None
-    death = _death_signal()
+    prctl = _prctl()
     parent = os.getpid()
     factor = guards.kernel_factor
     get_errno, set_limit, address_space = ctypes.get_errno, resource.setrlimit, resource.RLIMIT_AS
 
     def apply() -> None:
-        if death is not None:
-            if death() != 0:
-                raise OSError(get_errno(), "prctl(PR_SET_PDEATHSIG) failed")
-            if os.getppid() != parent:  # the parent died before the signal was armed
-                os._exit(70)
+        if prctl(_PR_SET_PDEATHSIG, DEATH_SIGNAL) != 0:
+            raise OSError(get_errno(), "prctl(PR_SET_PDEATHSIG) failed")
+        if os.getppid() != parent:  # the parent died before the signal was armed
+            os._exit(70)
+        if prctl(_PR_SET_CHILD_SUBREAPER, 1) != 0:
+            raise OSError(get_errno(), "prctl(PR_SET_CHILD_SUBREAPER) failed")
         if factor is not None:
             set_limit(address_space, (factor * max_bytes, factor * max_bytes))
 
@@ -347,7 +421,8 @@ def run_bounded(
                 listed = table is not None and child.pid in table
                 if table is not None and listed:
                     tree = descendants(table, child.pid)
-                    seen.update((pid, table[pid].started) for pid in tree if pid not in seen)
+                    if guards.record_descendants:
+                        seen.update((pid, table[pid].started) for pid in tree if pid not in seen)
                     last_resident = sum(table[pid].resident for pid in [child.pid, *tree])
                 if guards.parent_poll and not listed:
                     if _exited(child):
@@ -361,13 +436,17 @@ def run_bounded(
             time.sleep(_POLL_SECONDS)
     finally:
         # always, before reaping: the child's whole group and every descendant it left behind,
-        # whether it stopped on its own (a pass included), was stopped or this side raised
-        checked = _sweep(child.pid, seen)
-        os.close(death_write)  # end of file: a child still alive stops itself
+        # whether it stopped on its own (a pass included), was stopped or this side raised; the
+        # pipe is closed and the child reaped whatever the sweep raised (ADR-205 §1)
+        checked = False
         try:
-            child.wait(timeout=_REAP_SECONDS)
-        except subprocess.TimeoutExpired:
-            breach = breach or "the child could not be reaped"
+            checked = _sweep(child.pid, seen)
+        finally:
+            os.close(death_write)  # end of file: a child still alive stops itself
+            try:
+                child.wait(timeout=_REAP_SECONDS)
+            except subprocess.TimeoutExpired:
+                breach = breach or "the child could not be reaped"
         if not checked and seen:
             breach = breach or "descendants not checked: ps did not answer (fail closed)"
         output = tail.text(_REAP_SECONDS)
