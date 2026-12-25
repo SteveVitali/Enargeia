@@ -34,6 +34,7 @@ from tests.support.canonical_commits import (
     accepted_proposal,
     decoded,
     gates,
+    kernel_writes_unguarded,
     only_a,
     refingerprint,
     single_owner_proposal,
@@ -167,8 +168,10 @@ def test_the_fingerprint_is_recomputed_after_validation(
     """With the validator handed the transaction's own proposal (as before the copies), a change
     of its body is caught by the recomputed fingerprint."""
 
-    def aliased(proposal: Any, references: Any, heads: Any, tenant: str, now: Any) -> Any:
-        return PendingChange(proposal, references, heads, tenant, now)
+    def aliased(
+        proposal: Any, references: Any, heads: Any, tenant: str, now: Any, allocation: Any
+    ) -> Any:
+        return PendingChange(proposal, references, heads, tenant, now, allocation)
 
     def mutate(change: PendingChange, result: ValidatedChange) -> ValidatedChange:
         change.proposal._body["effect"]["requested_operation"] = "retraction"  # type: ignore[index]
@@ -328,9 +331,12 @@ def test_each_outbox_is_owed_until_the_roots_approved_limits_expire(
     assert deadline == ledger.ledger.limits.expires_at
 
 
-def test_a_new_head_written_meanwhile_is_stale(commit_world: CommitWorld) -> None:
+def test_a_new_head_written_meanwhile_is_stale(
+    commit_world: CommitWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """The expected-absent head appears after the heads were locked (here the validator's own
     write stands for a concurrent writer): the insert finds it and the change is stale."""
+    kernel_writes_unguarded(monkeypatch)
 
     def create_first(change: PendingChange, result: ValidatedChange) -> ValidatedChange:
         commit_world.x(
@@ -426,10 +432,11 @@ class Advancing:
 
 
 def test_a_high_water_mark_moved_since_its_prefix_was_read_is_unavailable(
-    commit_world: CommitWorld,
+    commit_world: CommitWorld, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """ADR-165 §3: the prefix frontier is read before the validator, so the commit the write
-    assigns must follow exactly that prefix."""
+    assigns must follow exactly that prefix (the validator stands for a concurrent writer)."""
+    kernel_writes_unguarded(monkeypatch)
     body = single_owner_proposal(commit_world, ["B"])
     refusal = refused(commit_world, body, validators=validators(Advancing()))
     assert (refusal.code, refusal.detail) == ("frontier_unavailable", "A")
