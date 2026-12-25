@@ -75,4 +75,24 @@ docs/build/runs/RES01A.md has the commands, the counts, the gap table and the mu
 - Pending the host hold: the bounded fail-before of test_bounded_binding, the removal mutants, the
   bounded-process harness test and `make lint`. docs/build/runs/RES01A.md has the repair table and results.
 
+## Repair round 2 (ADR-198)
+
+- An evaluation re-judges its authority in bind's order, so it gives the same refusal as a fresh bind. It uses
+  one shared currentness walk, judging each record once, and every record and citation it judges is charged to
+  the run's budget.
+- `parse_decimal` runs under an explicit exact context, so the thread's decimal context never matters.
+- Caller structures that are cyclic or nested more than 128 deep get typed refusals, never a `RecursionError`.
+- A wall time at year 1 or 9999 has its offset in any zone.
+- Join fan-out is counted across key groups and follows `multiple_matches`.
+- New tests catch the removal of: the transform re-judge, the memo-reuse depth and hops bounds, the
+  `native_cell` guard and the post-pipeline check. The unreachable `_native_state` guard is deleted.
+- The bounded-test harness fails closed, kills descendants, never leaves an orphan, drains its output and
+  needs exactly one passed test. Harness tests prove each bound on macOS and Linux.
+- NIT-1..7 are fixed. `number_digits` (the rule owner's) is now the one digit counter.
+- Changed assertions: a one-to-one repeated subject follows `multiple_matches` (it was refused). Two budget tests
+  now count the re-judge charge.
+- Routed to D-RES01A-2: the repeated-record refusal, the 128-node depth and the `local_datetime` reading.
+- Pending the host hold: the fail-before run, the 39 removal mutants (scripted), the suites, `make lint` and
+  `make test`. Only ruff and mypy ran (both clean).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

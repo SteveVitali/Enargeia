@@ -169,3 +169,47 @@ and the new `tests/support/bounded_process.py` (a hard memory and time bound for
 | `pytest tests/harness/test_bounded_process.py` and the interpreter suite with the bounded decorator | **pending (host hold)** |
 | `make lint` | **pending (host hold)** |
 | `make test` | not run (disk hold) |
+
+## Repair round 2 (ADR-198)
+
+Branch: res01a-fix2 (worktree /Users/stevenvitali/Enargeia-wt/res01a), round diff base e2424a4e (the PR #82 head,
+including the DATA02C merge 6a3573b9). Harness: claude-code/claude-opus-5-5/subagent (one fresh worker; its context
+was summarized once). Inputs: the re-review at e2424a4e (READY WITH MINORS: MINOR-1..8, NIT-1..7, proposed mutants
+R01-R41), the repair brief and the common brief, ADR-196 and the RES01A DEFERRALS sections. HOST HOLD: no pytest and
+no make in this round; only ruff and mypy ran.
+
+### Repair table
+
+| finding | fix | test (fails before the fix) | mutant |
+|---|---|---|---|
+| MINOR-1 (Y1) | re-judge replays ordered `Authority` acts through one `CurrentnessWalk` per call (each record once), charged one step per record and citation (registry uncharged) | test_rejudge_order_and_cost.py | Y1-shared-walk, Y1-charge, Y1-charge-transform: pending |
+| MINOR-6 (Y5) | replay in bind's order: the same refusal as a fresh bind | test_rejudge_order_and_cost.py | Y5-order: pending |
+| MINOR-3a (R04) | test only: a transform gone stale alone stops its binding | test_rejudge_order_and_cost.py | Y3-transform-replay, Y3-transform-record: pending |
+| MINOR-3b (R09, R10) | tests only: a memoized rule reused deeper (128 nodes) or further down (32 citations) | test_bounded_binding.py (bounded) | Y3-reuse-depth, Y3-reuse-hops: pending |
+| MINOR-3c (R32) | `conditions._native_state` guard deleted (unreachable; proof in its docstring); `values.native_cell` guard kept and tested | test_native_provenance.py | Y3-native-cell: pending |
+| R29 | test only: a pipeline output past 64 digits | test_typed_outcomes.py | R29-pipeline-output: pending |
+| MINOR-2 (Y2, R26) | `parse_decimal` under one explicit full context; `context.abs(context.subtract(...))` | test_hostile_inputs.py | Y2-context, Y2-abs: pending |
+| MINOR-8 (Y6) | `frame.require_tree` (cycle, > 128 containers) before every copy: expression, rule ref, registry ref, condition parameters, input/schema ref, cell, subject, program ref, compiled program | test_hostile_inputs.py | Y6-expression … Y6-depth (11): pending |
+| NIT-6 (Y6) | zone offset read without a UTC round trip when both folds agree | test_hostile_inputs.py | Y6-zone: pending |
+| MINOR-5 (Y7) | fan-out counted across key groups; a violating group follows `multiple_matches`; `join_subject_repeated` removed; repeated record routed to D-RES01A-2 | test_geometry_and_join_edges.py | Y7-cross-group, Y7-policy: pending |
+| MINOR-7 | routed to D-RES01A-2 (`MAX_COMPOSED_DEPTH` 128; `local_datetime` instant) | n/a | n/a |
+| MINOR-4 (Y4, R40, R41) | `bounded_process` rewritten: fail-closed `ps`, descendants and group killed, parent-death pipe and child watchdog (`bounded_child`), Linux `PR_SET_PDEATHSIG`, drained capped output, exactly one pass | tests/harness/test_bounded_process.py | Y4-fail-closed, -poll, -child-memory, -parent-death+-pdeathsig, -drain, -pass-token, -descendants: pending |
+| NIT-1..5, 7 | `number_digits` (owner) the one counter; `literal_type_unsupported`; zero mantissa; `Interpreter.__setattr__`; `SubjectHandle` never emits; value-chain stack test | test_number_bounds.py, test_sealed_bindings.py, test_program_emission.py, test_bounded_binding.py | NIT1-digits, NIT2-type, NIT3-zero, NIT4-setattr, NIT5-handle: pending |
+
+Existing assertions changed, intent kept (ADR-198, flagged): `test_a_repeated_subject_is_refused_one_to_one` became
+`test_a_repeated_subject_one_to_one_follows_the_multiple_matches_policy`; the re-judge charge moves the condition
+budget in `test_one_budget_spans_every_call_of_a_run` (4 → 5) and the exact budget in
+`test_one_step_budget_spans_the_whole_run` (+1 per condition `holds`). Owner change: `engine.semantic_rules` gains
+`number_digits` (the private `_digits`, unchanged) and `CurrentnessWalk`/`currentness_walk` (its existing walk).
+
+### Repair round 2 commands and results
+
+| command | result |
+|---|---|
+| `uv run --frozen ruff check engine tests tools` / `ruff format --check .` | clean (1049 files formatted) |
+| `uv run --frozen mypy --platform linux` | 0 issues, 467 source files |
+| mutant strings (each occurs exactly once in the tree; a text check) | 39 of 39 |
+| fail-before: `git archive e2424a4e` into a scratch copy, overlay this round's tests and `tests/support/{interpreter,bounded_process,bounded_child}.py`, then `pytest tests/engine/interpreter tests/harness/test_bounded_process.py -p no:cacheprovider` | **pending (host hold)** |
+| removal mutants: `git archive HEAD` into a scratch copy, `python /private/tmp/claude-501/s/634250339942/scratchpad/res01a-fix2/mutants.py COPY` then `… COPY Y4-parent-death+Y4-pdeathsig` | **pending (host hold)** (39; `engine.__file__` asserted in the copy) |
+| `pytest tests/engine/interpreter tests/engine/semantic_rules tests/harness tests/architecture` (on macOS and Linux CI) | **pending (host hold)** |
+| `make lint`, `make test` | **pending (host hold)** |

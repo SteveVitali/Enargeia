@@ -12,11 +12,13 @@ import pytest
 from engine.interpreter import (
     Alternative,
     Conflict,
+    Present,
     RuntimeRefusal,
     decode_condition_parameters,
     evaluate_condition_parameters,
 )
 from engine.interpreter import conditions as condition_module
+from engine.interpreter.values import native_cell, native_payload
 from tests.support.interpreter import InterpreterWorld, cell, frame, literal, logical_ref, read
 
 SCHEMA = {"kind": "schema", "id": "s", "version": "1", "digest": "0" * 64}
@@ -153,3 +155,12 @@ def test_a_non_text_input_follows_the_declared_invalid_behaviour(
             assert [d["code"] for d in value["diagnostics"]] == codes
     boolean = interpreter_world.value(decimal | {"input": literal(True)})
     assert (boolean["state"], boolean["reason"]) == (state, "input_not_text")
+
+
+def test_a_native_cell_is_only_ever_a_present_one() -> None:
+    # re-review MINOR-3 (c): ``read_selector`` builds a ``Present`` only for a present cell, so
+    # only a direct caller of the public ``Present`` reaches this guard
+    nil = Present(native_payload(cell("explicit_null")))
+    assert native_cell(nil) is None
+    found = native_cell(Present(native_payload(cell("present", "x"))))
+    assert found is not None and found["state"] == "present"

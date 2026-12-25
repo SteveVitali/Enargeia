@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import json
 import random
+from dataclasses import replace
+from decimal import Decimal
 from typing import Any
 
 import pytest
@@ -16,6 +18,7 @@ from engine.interpreter import (
     Failure,
     NativeNonpresent,
     NullLiteral,
+    Pipeline,
     Present,
     RuntimeRefusal,
     parse_date,
@@ -36,6 +39,7 @@ from tests.support.interpreter import (
     fixture_tzif,
     frame,
     literal,
+    pinned_inputs,
     read,
     validated,
 )
@@ -171,6 +175,22 @@ def test_tiny_exponent_coordinates_are_not_representable(
     long = "1." + "1" * 64  # 65 plain digits
     value = interpreter_world.value(_geometry(interpreter_world, axis_order="xy"), _point(long))
     assert value["reason"] == "coordinate_not_representable"
+
+
+def test_a_pipeline_output_past_the_number_bound_is_not_representable(
+    interpreter_world: InterpreterWorld,
+) -> None:
+    # re-review R29: the check after the pipeline (its input is representable, its output not)
+    def widen(position: tuple[Decimal, Decimal]) -> tuple[Decimal, Decimal]:
+        return (position[0] + Decimal("1e-70"), position[1])
+
+    key = tuple(str(SCALING_PIPELINE[m]) for m in ("kind", "id", "version", "digest"))
+    pipelines = dict(interpreter_world.pinned.pipelines)
+    pipelines[key] = Pipeline(SCALING_PIPELINE, "EPSG:4326", "Fixture:Scaled", widen)
+    world = replace(interpreter_world, pinned=pinned_inputs(pipelines=pipelines))
+    node = _geometry(world, target_crs="Fixture:Scaled", pipeline_ref=dict(SCALING_PIPELINE))
+    value = world.value(node, _point("1"))
+    assert (value["state"], value["reason"]) == ("invalid", "coordinate_not_representable")
     kept = interpreter_world.value(_geometry(interpreter_world), _point("1." + "1" * 63, "2"))
     assert kept["state"] == "present"
 

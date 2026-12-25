@@ -4,14 +4,17 @@ and multiplicity policy rules).
 
 A record with a missing key component never joins (null never equals null): it is excluded with
 its reason, or the whole join abstains under ``abstain``. Keys match only exactly, component by
-component. Cardinality is checked across the whole declared frame, never per arrival: when a key
-group violates a declared one-side uniqueness its pairs are kept as candidates
-(``retain_candidates``) or dropped with the group abstained (``abstain``); never a first match.
+component. Cardinality is checked across the whole declared frame, never per arrival or per key
+group: a subject's partners are counted over every key group it joins in (a left named under two
+keys that match two rights has two). A key group holding a pair whose subject breaks a declared
+one-side uniqueness keeps its pairs as candidates (``retain_candidates``) or is dropped and
+abstained (``abstain``): the declared ``multiple_matches`` policy, never a first match and never
+a refusal of the whole join. ``rights_for_left``/``lefts_for_right`` are those frame-wide counts.
 Matching keys alone do not satisfy the relation: each supported pair still passes the per-pair
 guard of the contract owner (time, authority and endpoint checks) before any emission, with the
-frame counts computed here. A side that repeats a record (the same subject and key), or under
-``one_one`` names one subject twice, is refused (``join_record_repeated``,
-``join_subject_repeated``): a repeated witness never counts twice nor breaks a one-side uniqueness.
+frame counts computed here. A side that repeats a record (the same subject and key) is refused
+(``join_record_repeated``): a duplicate witness is a faulty frame, not a multiple match, so it
+never counts twice (a reading routed to D-RES01A-2, ADR-198 §6).
 Witnesses deduplicate only by their declared witness keys, compared by their canonical encoding
 (member order never matters).
 """
@@ -83,14 +86,10 @@ def join_frame(
     groups: dict[tuple[str, ...], tuple[list[str], list[str]]] = {}
     for side, records in ((0, left), (1, right)):
         seen: set[tuple[str, tuple[str | None, ...]]] = set()
-        subjects: set[str] = set()
         for record in records:
             if (record.subject, record.key) in seen:
                 raise RuntimeRefusal("invalid", "join_record_repeated", f"/{side}")
-            if cardinality == "one_one" and record.subject in subjects:
-                raise RuntimeRefusal("invalid", "join_subject_repeated", f"/{side}")
             seen.add((record.subject, record.key))
-            subjects.add(record.subject)
             if any(component is None for component in record.key):
                 excluded.append((record.subject, "missing_key"))
                 continue
@@ -98,18 +97,27 @@ def join_frame(
             groups.setdefault(key, ([], []))[side].append(record.subject)
     if excluded and missing_key == "abstain":
         return JoinOutcome((), (), tuple(sorted(excluded, key=lambda e: _order(e[0]))), 0, True)
+    # each subject's distinct partners across the whole frame (every key group it joins in)
+    partners: tuple[dict[str, set[str]], dict[str, set[str]]] = ({}, {})
+    matched = [(lefts, rights) for lefts, rights in groups.values() if lefts and rights]
+    for lefts, rights in matched:
+        for a in lefts:
+            partners[0].setdefault(a, set()).update(rights)
+        for b in rights:
+            partners[1].setdefault(b, set()).update(lefts)
     supported: list[JoinedPair] = []
     candidates: list[JoinedPair] = []
     abstained = 0
-    for lefts, rights in groups.values():
-        if not lefts or not rights:
-            continue
+    for lefts, rights in matched:
         pairs = [
-            JoinedPair(a, b, len(rights), len(lefts))
+            JoinedPair(a, b, len(partners[0][a]), len(partners[1][b]))
             for a in sorted(lefts, key=_order)
             for b in sorted(rights, key=_order)
         ]
-        violated = (len(rights) > 1 and not fan_out[0]) or (len(lefts) > 1 and not fan_out[1])
+        violated = any(
+            (p.rights_for_left > 1 and not fan_out[0]) or (p.lefts_for_right > 1 and not fan_out[1])
+            for p in pairs
+        )
         if not violated:
             supported.extend(pairs)
         elif multiple_matches == "retain_candidates":

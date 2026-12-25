@@ -2075,3 +2075,21 @@ reproduces a runaway fault (exponential binding, deep recursion, huge inputs) ta
 `@tests.support.bounded_process.bounded(seconds=, max_rss_mib=)`: it runs in a child pytest killed past a
 memory or time bound. Program-test helpers `journey_program`, `program_frames`, `run_journey_program` are in
 `tests/support/interpreter.py`.
+
+## 2026-12-25T14:15:45Z — RES01A repair round 2: a charged, ordered re-judge, hostile structures, bounded children (ADR-198)
+
+Read the RES01A notes above with these changes (kept as written). A binding keeps the judgments it rests on as
+ordered `engine.interpreter.Authority` acts; a `RuleSource` must implement `rejudge(acts, charge)` (replay in
+order, report how many records and citations each act judged). `RecordedRules` replays through one
+`engine.semantic_rules.CurrentnessWalk` per call (`SemanticRules.currentness_walk(realm, tenant_id=)`), so each
+record is judged once. The replay is charged to the run's budget, except the registry act. The one digit counter is
+`engine.semantic_rules.number_digits` (the runtime's `plain_digits` is gone). Caller structures pass
+`engine.interpreter.frame.require_tree` before any copy. A cycle or more than 128 nested containers is
+`invalid`: `expression_not_json`, `reference_not_json`, `program_not_json`, `condition_parameters_invalid`
+or the frame's `*_invalid` codes. A non-JSON host literal (a `Decimal`) is `literal_type_unsupported`.
+`parse_decimal` ignores the ambient decimal context. Joins count fan-out across key groups and follow
+`multiple_matches` (`join_subject_repeated` is gone). `Interpreter` refuses attribute assignment.
+`@bounded` children load `tests.support.bounded_child` (parent-death pipe, own memory and deadline watchdog),
+fail closed when `ps` cannot measure, and pass only on exactly one passed test. Harness seam:
+`bounded_process.Guards`, `run_bounded(..., guards=)`. A fixed-offset zone for tests:
+`tests.support.interpreter.fixed_tzif(offset_seconds)`.

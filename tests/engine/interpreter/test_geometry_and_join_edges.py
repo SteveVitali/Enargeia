@@ -1,6 +1,7 @@
-"""Geometry consults its source CRS's stated axis order; joins refuse a repeated witness record or a
-repeated subject under ``one_one``; witness de-duplication ignores member order; ``collapse``
-follows the packet's literal text (ADR-196 §8, §9, §10)."""
+"""Geometry consults its source CRS's stated axis order; joins refuse a repeated witness record,
+count a subject's partners across every key group and send a broken one-side uniqueness to the
+declared ``multiple_matches`` policy; witness de-duplication ignores member order; ``collapse``
+follows the packet's literal text (ADR-196 §8, §9, §10; ADR-198 §6)."""
 
 from __future__ import annotations
 
@@ -70,14 +71,55 @@ def test_a_repeated_record_is_refused(cardinality: str) -> None:
         assert (refused.value.kind, refused.value.code) == ("invalid", "join_record_repeated")
 
 
-def test_a_repeated_subject_is_refused_one_to_one() -> None:
+def test_a_repeated_subject_one_to_one_follows_the_multiple_matches_policy() -> None:
+    # ADR-198 §6 (was ``join_subject_repeated``, a refusal of the whole join): a subject named
+    # under two keys that match two partners breaks one-side uniqueness, so the declared
+    # ``multiple_matches`` policy decides, and it never counts as two unique matches
     left = [JoinRecord("a", ("k",)), JoinRecord("a", ("j",))]
     right = [JoinRecord("b", ("k",)), JoinRecord("c", ("j",))]
-    with pytest.raises(RuntimeRefusal) as refused:
-        _join(left, right, "one_one")
-    assert refused.value.code == "join_subject_repeated"
+    abstained = _join(left, right, "one_one")
+    assert (abstained.supported, abstained.candidates, abstained.abstained_groups) == ((), (), 2)
+    kept = join_frame(
+        left,
+        right,
+        cardinality="one_one",
+        missing_key="exclude",
+        multiple_matches="retain_candidates",
+    )
+    assert [(p.left, p.right, p.rights_for_left) for p in kept.candidates] == [
+        ("a", "b", 2),
+        ("a", "c", 2),
+    ]
+    assert kept.supported == ()
     many = _join(left, right, "many_many")  # a subject with two keys may fan out
     assert [(p.left, p.right) for p in many.supported] == [("a", "b"), ("a", "c")]
+    one = _join(left, [JoinRecord("b", ("k",))], "one_one")  # only one of its keys matches
+    assert [(p.left, p.right, p.rights_for_left) for p in one.supported] == [("a", "b", 1)]
+
+
+@pytest.mark.parametrize(
+    ("cardinality", "fanned_side"), [("many_one", "left"), ("one_many", "right")]
+)
+def test_fan_out_is_counted_across_key_groups(cardinality: str, fanned_side: str) -> None:
+    # one subject under two keys, each key group matching one partner: per group the uniqueness
+    # holds, across the frame it does not (re-review MINOR-5)
+    fanned = [JoinRecord("S", ("k1",)), JoinRecord("S", ("k2",))]
+    partners = [JoinRecord("R1", ("k1",)), JoinRecord("R2", ("k2",))]
+    left, right = (fanned, partners) if fanned_side == "left" else (partners, fanned)
+    abstained = _join(left, right, cardinality)
+    assert abstained.supported == () and abstained.abstained_groups == 2
+    kept = join_frame(
+        left,
+        right,
+        cardinality=cardinality,
+        missing_key="exclude",
+        multiple_matches="retain_candidates",
+    )
+    counts = [(p.rights_for_left, p.lefts_for_right) for p in kept.candidates]
+    assert counts == ([(2, 1), (2, 1)] if fanned_side == "left" else [(1, 2), (1, 2)])
+    allowed = "one_many" if fanned_side == "left" else "many_one"  # the side that may fan out
+    fine = _join(left, right, allowed)
+    assert len(fine.supported) == 2 and fine.abstained_groups == 0
 
 
 def test_witness_deduplication_ignores_member_order() -> None:

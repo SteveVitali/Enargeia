@@ -148,6 +148,33 @@ class Currentness:
     disabled: bool = False
 
 
+class CurrentnessWalk:
+    """One currentness walk shared by several judgments of one tenant's records in one realm:
+    each record is judged at most once however many of the judged records reach it, so judging
+    a set of records costs their combined closure, never one closure per record (the value
+    runtime's re-judge before each evaluation, ADR-198). ``judged`` counts the distinct records
+    this walk has judged so far. A walk is a snapshot helper for one act: start a new one for
+    each act (it never sees a change made after a record was judged)."""
+
+    __slots__ = ("_owner", "_realm", "_seen", "_tenant")
+
+    def __init__(self, owner: SemanticRules, realm: str, tenant_id: str) -> None:
+        self._owner = owner
+        self._realm = realm
+        self._tenant = tenant_id
+        self._seen: dict[str, Currentness] = {}
+
+    @property
+    def judged(self) -> int:
+        return len(self._seen)
+
+    def currentness(self, recorded: Recorded) -> Currentness:
+        """What no longer holds for ``recorded`` now, as ``SemanticRules.currentness`` answers."""
+        if recorded.tenant_id != self._tenant:
+            raise ValueError("a currentness walk judges one tenant's records")
+        return self._owner._currentness(self._realm, recorded, self._seen)
+
+
 def _ordinal(precision: str) -> int:
     return PRECISION_ORDER.index(precision)
 
@@ -211,6 +238,11 @@ class SemanticRules:
     def currentness(self, realm: str, recorded: Recorded) -> Currentness:
         """What no longer holds for ``recorded`` now (module docstring, "Currentness")."""
         return self._currentness(realm, recorded, {})
+
+    def currentness_walk(self, realm: str, *, tenant_id: str) -> CurrentnessWalk:
+        """A walk that judges several of ``tenant_id``'s records sharing one ``seen`` set
+        (``CurrentnessWalk``)."""
+        return CurrentnessWalk(self, realm, tenant_id)
 
     def _currentness(
         self, realm: str, recorded: Recorded, seen: dict[str, Currentness]
