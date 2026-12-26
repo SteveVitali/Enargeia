@@ -4,7 +4,9 @@
 authority. It composes one module per account flow over one store:
 
 * ``store``: the store interface and its in-process implementation (rows, indexes, the lock,
-  rate windows, record readers, the ``snapshot`` inspection seam); Django-free;
+  rate windows, record readers, the ``snapshot`` inspection seam) and the durable records seam
+  (``IdentityRecords``, ``IdentityChange``, ``RecordChange``, ``StoredIdentity``,
+  ``IdentityRecordsUnavailable``, ``IN_PROCESS_RECORDS``; ADR-215); Django-free;
 * ``challenges``: mailbox challenge issue, redemption and consumption, mailbox proof and owner
   eligibility;
 * ``generations``: principal/tenant generation advance;
@@ -29,7 +31,29 @@ if TYPE_CHECKING:  # the type checker sees the real names; at run time they load
     from .challenges import Delivery
     from .recovery import ProofVerifier
     from .sessions import Grant
-    from .store import RateWindow, SafeFailure
+    from .store import (
+        IN_PROCESS_RECORDS,
+        IdentityChange,
+        IdentityRecords,
+        IdentityRecordsUnavailable,
+        RateWindow,
+        RecordChange,
+        SafeFailure,
+        StoredIdentity,
+    )
+
+
+# The store interface (``store``): the durable records seam a backend implements (ADR-215).
+_STORE_NAMES = (
+    "IN_PROCESS_RECORDS",
+    "IdentityChange",
+    "IdentityRecords",
+    "IdentityRecordsUnavailable",
+    "RateWindow",
+    "RecordChange",
+    "SafeFailure",
+    "StoredIdentity",
+)
 
 
 def __getattr__(name: str) -> object:
@@ -55,7 +79,7 @@ def __getattr__(name: str) -> object:
         from . import recovery
 
         value = recovery.ProofVerifier
-    elif name in ("RateWindow", "SafeFailure"):
+    elif name in _STORE_NAMES:
         from . import store
 
         value = getattr(store, name)
@@ -71,11 +95,17 @@ def __dir__() -> list[str]:
 
 __all__ = [
     "ADVANCING",
+    "IN_PROCESS_RECORDS",
     "UNSUPPORTED_ACTIONS",
     "Delivery",
     "Grant",
     "IdentityAuthority",
+    "IdentityChange",
+    "IdentityRecords",
+    "IdentityRecordsUnavailable",
     "ProofVerifier",
     "RateWindow",
+    "RecordChange",
     "SafeFailure",
+    "StoredIdentity",
 ]
