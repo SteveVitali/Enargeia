@@ -92,7 +92,7 @@ def _hex(digest: Any) -> Any:
 
 
 def _instant(text: Any) -> datetime:
-    if type(text) is not str or not text.endswith("Z") or not _UTC_INSTANT.fullmatch(text):
+    if type(text) is not str or not _UTC_INSTANT.fullmatch(text):
         raise ValueError(f"{text!r} is not an RFC 3339 UTC instant")
     return datetime.fromisoformat(text)
 

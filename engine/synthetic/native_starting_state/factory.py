@@ -211,13 +211,13 @@ def _guarded(
 def read_checkout_file(root: Path, path: object) -> bytes:
     """The committed file at ``path`` of the checkout ``root``, read only as the C201
     ``WorkloadBinding`` allows a committed design file: ``path`` is exactly a ``str``, relative,
-    ``/``-separated, without an empty, ``.`` or ``..`` step, NUL or backslash, and stays inside
+    ``/``-separated, without an empty, ``.`` or ``..`` step (so never absolute), NUL or backslash,
+    and stays inside
     ``root``; the file is regular (never a FIFO, device or directory), opened without blocking and
     at most ``MAX_WORKLOAD_BYTES``. Anything else is an ``OSError``."""
     if (
         type(path) is not str
         or not path
-        or path.startswith("/")
         or "\\" in path
         or "\x00" in path
         or any(step in ("", ".", "..") for step in path.split("/"))

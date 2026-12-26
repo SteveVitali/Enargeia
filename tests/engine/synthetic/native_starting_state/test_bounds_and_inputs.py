@@ -171,6 +171,13 @@ def test_a_workload_path_the_schema_does_not_allow_is_never_read(path: object) -
         factory.read_checkout_file(REPO_ROOT, path)
 
 
+def test_a_backslash_path_is_refused_even_when_such_a_file_exists(tmp_path: Path) -> None:
+    """A backslash is a separator elsewhere; a POSIX file whose name holds one is never read."""
+    (tmp_path / "a\\b.json").write_bytes(b"{}")
+    with pytest.raises(OSError, match="not a checkout-relative file path"):
+        factory.read_checkout_file(tmp_path, "a\\b.json")
+
+
 def test_a_fifo_workload_path_is_refused_without_blocking(tmp_path: Path) -> None:
     os.mkfifo(tmp_path / "fifo")
     with time_limit(10), pytest.raises(OSError, match="not a regular file"):

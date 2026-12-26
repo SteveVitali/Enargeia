@@ -251,3 +251,23 @@ def test_the_bodies_are_read_only(native_state: NativeStartingState) -> None:
     with pytest.raises(TypeError):
         bodies["/codec"] = "changed"
     assert native_state.passed is True
+
+
+def test_a_sealed_state_without_the_pinned_conflicts_never_passes(
+    native_state: NativeStartingState,
+) -> None:
+    """Even a state sealed by the factory's own seal passes only while it carries exactly the
+    pinned source conflicts (here none, and nothing else wrong): a conflict is never dropped."""
+    from engine.synthetic.native_starting_state import factory
+
+    cleared = NativeStartingState(
+        native_state.selectors,
+        (),
+        native_state.schema_outcomes,
+        MappingProxyType({s: native_state.selection(s) for s in OWNED_SELECTORS}),
+        source_conflicts=(),
+    )
+    factory._SEALED[cleared] = factory._seal(cleared)
+    assert cleared.passed is False
+    object.__setattr__(cleared, "source_conflicts", native_state.source_conflicts)
+    assert cleared.passed is False  # the seal binds the conflicts it was built with
