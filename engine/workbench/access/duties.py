@@ -5,8 +5,9 @@ accountable owner (the first cell of its H5 §4 table row: the text before its l
 the text after it, without the closing period) and whether E201 lands it on the later customer
 service (``Access & obligations / Later customer service``): those duties stay visible and
 gated, their handlers retained and their prerequisites missing; no commercial execution follows
-(H5 §4, E201 §5 "Access & obligations"). ``tests/engine/workbench/access/test_duty_register.py``
-checks every value against the SHA-256-pinned H5 and E201 bytes, so this table cannot drift.
+(H5 §4, E201 §5 "Access & obligations").
+``tests/engine/workbench/operator_surfaces/test_duty_register.py`` checks every value
+against the SHA-256-pinned H5 and E201 bytes, so this table cannot drift.
 
 The denominator is fixed: a duty never leaves the register, whatever its work items (E201
 ``/fixed_denominator_rule``).

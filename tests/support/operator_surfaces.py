@@ -44,6 +44,7 @@ from engine.workbench.filters import READS as FILTERS_READS
 from engine.workbench.registration import GrantScope
 from engine.workbench.resources import E201
 
+from .jobs import JobsProvider
 from .source_catalog import PROTOCOL_OPERATIONS, CatalogProvider, grant
 
 MEMBER_PURPOSE = "fixture member control"
@@ -201,3 +202,39 @@ def plan_body(
         "membership_digest": digest,
     }
     return body | changes
+
+
+class RealOwnersProvider(JobsProvider):
+    """The provider of the real-owner tests (``test_operator_surfaces_pg.py``): the job owner's
+    grant, heads and budget roots (``JobsProvider``) plus, for the same principal, a grant of
+    every bulk and access operation under its own owner's purpose. ``heads`` answer first."""
+
+    def __init__(self, grant: GrantScope, owner: Any, heads: list[Any]) -> None:
+        super().__init__(grant, owner)
+        self.heads = heads
+        self.removed: frozenset[str] = frozenset()
+
+    def current(
+        self, context: SecurityContext, realm: str, purpose: str, now: datetime
+    ) -> GrantScope | None:
+        if context.principal_id != self.grant.principal_id:
+            return None
+        if purpose == self.grant.purpose:
+            scope = self.grant
+        elif purpose in (BULK_PURPOSE, ACCESS_PURPOSE):
+            operations = PROTOCOL_OPERATIONS | PURPOSE_OPERATIONS[purpose]
+            permissions = frozenset(catalog().operation(op).permission for op in operations)
+            scope = replace(self.grant, purpose=purpose, operations=operations,
+                            permissions=permissions)  # fmt: skip
+        else:
+            return None
+        return replace(scope, permissions=scope.permissions - self.removed)
+
+    def target_head(
+        self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope
+    ) -> TargetHead | None:
+        for owner in self.heads:
+            head: TargetHead | None = owner.target_head(operation_id, path_parameters, scope)
+            if head is not None:
+                return head
+        return super().target_head(operation_id, path_parameters, scope)
