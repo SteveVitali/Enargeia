@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      ADMIN02            # 140 (not yet dispatched; pipeline depth 2: after DATA00J2 #84 is in review); inFlight: DATA00J2 #84 first run (CI, mutants, review + audit) (B74 O1/O6)
+nextTicket:      ADMIN02            # 140 (dispatching; pipeline depth 2); inFlight: DATA00J2 #84 repair round 1 (focused re-review) (B74 O1/O6)
 lastCompleted:   DATA00J2           # static fixture only (D-DATA00J2-1 act-time/journey legs to DATA00J3/PROOF04; D-DATA00J2-2 readings)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-26T00:12:14Z
+updatedAt:       2026-12-26T16:34:54Z
 ```
 
 ## OPEN FINDINGS
@@ -1366,3 +1366,5 @@ updatedAt:       2026-12-26T00:12:14Z
 - 2026-12-26T00:12:14Z — coordinator — DATA00J2 # 139 first run merged (data00j2-work 0a4abb06..6060923e → stevenvitali/enargeia-v09-data00j2, --no-ff; ADR-209). `engine.synthetic.native_starting_state`: the 12 owned D203 members exact against the companion and journey, 27 bodies through the one validator, handles/bindings rebuilt by `engine.native_handles`, the packet decoded by `semantic_intake`, 14 relation checks and the six companion negatives executed. Worker: 141 own + 1726 neighbour tests passed locally; fail-before (guarded) cannot import the package; 31/31 removal mutants killed (guarded). D-DATA00J2-1 (act-time legs → DATA00J3/PROOF04) and -2 (readings) opened. Next: PR #84, CI, coordinator mutants, review + audit. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-26T01:38:10Z — worker-close — DATA00J2 # 139 repair round 1 (fresh worker; data00j2-fix1 eb731ac2..HEAD; ADR-210) · PR #84 (not pushed) · K1: the packet runs through the semantic-intake owner's static rules (new `SemanticIntake.packet_refusal`; `admission`/`batch_binding` over owned-only seams). The committed journey breaks them (admission and batch locators; stream kind behind them): pinned `SOURCE_CONFLICTS`, carried in `source_conflicts`, never vouched for; D-DATA00J2-3 (operator). No fixture or digest edited. K2: the seal binds every `passed` field plus an exact private body copy. K3: handles judged by the registration's `use_binding` (now public). K4: `join:packet_bindings` and the audit's 11 relations. K5: a case per condition. K6: never raises (bounds, one wrapper, `read_checkout_file`). K7: strict RFC 3339 `Z`; oracle type-exact numbers. K8: ADR-210 §6 layering and DISC03B, AGENTS "eight", order-exact tests, escaped pointers. Changed assertions listed in the run ledger. Targeted 232 + 994 passed; guarded native_handles+semantic_intake (PG) 294 passed; make lint PASS; guarded fail-before 84 failed + 1 error; coordinator run.py on bede67c5: 75/75 c.require killed; 35/35 removal mutants; 5/5 bound mutants guarded, no trip. No full make test (brief). ci: pending (coordinator records at push)
+
+- 2026-12-26T16:34:54Z — coordinator — DATA00J2 # 139 first-run gates and repair round 1. CI 51869244253 on eb731ac2: success (Python 10287 + 3 skipped, checker 356, Chromium 165; validator 0/0). Coordinator mutants: each of the 60 `c.require` conditions made vacuous, 34 killed, 26 untested. Review READY WITH MINORS (5 MINOR). Audit: HIGH the sealed packet passes the intake decoder but fails the owner's static consumption rules; 3 MEDIUM (seal, handle binding coverage, unchecked member relations); 4 LOW. Repair round 1 (data00j2-fix1 c2bfb184; ADR-210) merged as c870f37b: the intake rules run on the packet and the committed journey's three conflicts (admission and batch locators; `stream_contract` vs `acquisition_stream`) are pinned as reported `SOURCE_CONFLICTS`, routed to the operator as D-DATA00J2-3 (pinned fixtures untouched); exact seal; bindings judged by `native_handles.use_binding`; every stated relation checked; bounded strict inputs. Worker: fail-before 84 failed; coordinator run.py 75/75 killed; 40/40 own mutants (5 bound-removing, guarded). CI 51879339941 on c870f37b: success (Python 10378 + 3 skipped, checker 356, Chromium 165; validator 0/0). A power warning (2% battery, 01:4xZ) passed without loss; one orphaned guarded PostGIS container was removed with its volume. · harness: claude-code/claude-opus-5-5/coordinator
