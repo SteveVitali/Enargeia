@@ -9,10 +9,11 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from engine.security import DigestKey, IdentityAuthority, SafeFailure, context_problem
+from engine.security import SafeFailure, context_problem
 from engine.security.identity import sessions, store
 from engine.security.identity.store import snapshot
 from engine.security.limits import LIMITS
+from tests.support.identity_store import new_authority
 
 # Deliberate copies of the workbench fixture values these tests used before the move
 # (now in tests/engine/workbench/support.py): the local origin, a fresh
@@ -27,7 +28,7 @@ NEW = "fixture-only holder password"
 @pytest.fixture
 def workbench_authority():
     """A fresh in-process authority configured as the workbench runtime builds it."""
-    return IdentityAuthority(DigestKey.generate(), origin=ORIGIN)
+    return new_authority(ORIGIN)
 
 
 @pytest.fixture

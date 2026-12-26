@@ -12,8 +12,9 @@ import pytest
 from django.template.loader import render_to_string
 from django.test import override_settings
 
-from engine.security import DigestKey, IdentityAuthority, SafeFailure
+from engine.security import SafeFailure
 from engine.security.identity.signup import _public_result_supported
+from tests.support.identity_store import new_authority
 
 # Deliberate copies of the workbench fixture values these tests used before the move
 # (now in tests/engine/workbench/support.py).
@@ -25,7 +26,7 @@ MAILBOX = "owner@example.invalid"
 @pytest.fixture
 def workbench_authority():
     """A fresh in-process authority configured as the workbench runtime builds it."""
-    return IdentityAuthority(DigestKey.generate(), origin=ORIGIN)
+    return new_authority(ORIGIN)
 
 
 @pytest.fixture

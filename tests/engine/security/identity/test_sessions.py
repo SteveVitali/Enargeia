@@ -15,7 +15,7 @@ import pytest
 
 from engine.security import IdentityAuthority, SafeFailure, passwords
 from engine.security.limits import LIMITS
-from engine.security.tokens import DigestKey
+from tests.support.identity_store import new_authority
 
 from ..support import ORIGIN, T0, later
 from .support import Owner, refused
@@ -67,7 +67,7 @@ def test_reauthentication_rotates_the_session_and_logout_revokes(
 
 def test_secrets_from_another_realm_never_authenticate(owner: Owner) -> None:
     """A distinct environment (digest key) is a distinct realm: no credential crosses it."""
-    other = IdentityAuthority(DigestKey.generate(), origin=ORIGIN)
+    other = new_authority(ORIGIN)
     assert refused(other.authenticate_session, owner.session, T0).status == 401
 
 
