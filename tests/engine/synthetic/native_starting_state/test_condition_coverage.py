@@ -28,6 +28,10 @@ DERIVE = f"{HANDLES}/0/policy_binding/f1_evaluation"
 OTHER = [{"id": "other-resource", "version": "1"}]
 
 
+class _Text(str):
+    """A ``str`` subclass equal to its text (only the exact-type guard tells it apart)."""
+
+
 def _reverse(pointer: str) -> Mutation:
     return edit(pointer, lambda items: items.reverse())
 
@@ -387,6 +391,16 @@ CASES: list[Any] = [
         resealed(put("/parent_packet/policy_epoch", "03")),
         ("join:packet_bindings", "/parent_packet/policy_epoch", "not the batch policy epoch"),
         id="packet-epoch-not-canonical",
+    ),
+    pytest.param(
+        resealed(put("/accepted_batch/policy_epoch", "3")),
+        ("join:packet_bindings", "/parent_packet/policy_epoch", "not the batch policy epoch"),
+        id="batch-epoch-a-string",
+    ),
+    pytest.param(
+        resealed(put("/parent_packet/policy_epoch", _Text("3"))),
+        ("join:packet_bindings", "/parent_packet/policy_epoch", "not the batch policy epoch"),
+        id="packet-epoch-a-str-subclass",
     ),
     pytest.param(
         resealed(put("/accepted_batch/coverage_ref", "D203-retention")),

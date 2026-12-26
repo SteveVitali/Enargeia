@@ -91,3 +91,15 @@ Verification (round 1):
 ci: pending (coordinator records at push)
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+## Repair round 2 (ADR-211)
+
+- **Seal (MINOR-1):** a `JsonNumber` in place of a sealed `int` now fails `passed` (the oracle's own number-type
+  walk, applied in `_sealed`).
+- **Journey-spelling relations (MINOR-2):** `checks.ADMISSION_LOCATOR` and `HANDLE_BATCH_LOCATOR` are kept. They
+  are the journey's own relations, not the owner's rule. The code-only pin cannot see a further change of the
+  admission locator, and the owner never reads the handles' batch citations. D-DATA00J2-3 now names the full
+  change set (constants, the `packet-bindings` decisive case, the condition cases, the receipt's `consumed_refs`)
+  and what fires when the journey is corrected.
+- **Nits:** docstring corrected; two cases kill mutant R13 (epoch type guards); AGENTS wording exact.
+- Fail-before 1 failed; 2/2 removal mutants killed (guarded); 583 targeted passed.

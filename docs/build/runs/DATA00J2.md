@@ -132,3 +132,28 @@ Evidence:
 - Repair removal mutants (same runner, own archive copy): 35/35 removal mutants killed (a first pass on 7ae71cd0 had 5 survivors: two implied `passed` conjuncts and a backslash path, now tested; an absolute-path and a separate `Z` condition, removed as subsumed by the empty-step rule and the instant pattern). Bound-removing mutants (guarded `--bound`,
   one archive copy each, `engine.__file__` asserted): 5/5 killed, no trip (value bound, depth bound, unbounded member not blocking, workload size bound, non-blocking regular-file open).
 - Not run: full `make test` (brief: CI is the full-suite gate); browser suite (no frontend change).
+
+## Repair round 2 (ADR-211), 2026-12-26T17:03:10Z
+
+- **Branch:** `data00j2-fix2` from the PR #84 head 4fd5f30e. Harness: claude-code/claude-opus-5-5/subagent.
+- **Input:** focused re-review of repair round 1 (READY WITH MINORS: MINOR-1, MINOR-2, nits a-c).
+
+| Item | Fix | Test (fails without it) |
+|---|---|---|
+| T1 (MINOR-1) | `_sealed` also requires `not _number_types(...)` per member: a `JsonNumber` for a sealed `int` fails `passed` | test_state_seal.py `test_a_rewritten_sealed_state_never_passes[json-number-for-int]` |
+| T2 (MINOR-2) | journey-spelling relations kept and justified (ADR-211 §2: not the owner's rule; the value-free pin cannot see a further change; the owner never reads the handles' citations); the full change set named in a dated D-DATA00J2-3 note (probed on the committed bytes) | no code change; existing cases `packet-bindings`, `admission-id`, `handle-batch-locator`, `handle-batch-id` |
+| nit a | docstring states what the test asserts (the oracle reads the rewritten bodies) | n/a |
+| nit b (R13) | condition cases `batch-epoch-a-string`, `packet-epoch-a-str-subclass` | test_condition_coverage.py |
+| nit c | AGENTS note names the three pinned reports exactly (admission, batch, receipt) | n/a |
+
+No existing assertion changed. No fixture, digest or pin edited.
+
+Evidence:
+- Targeted (worktree): `tests/engine/synthetic/native_starting_state` + `tests/architecture` 583 passed (580 + 3 new).
+- Fail-before (guarded, `git archive` of 4fd5f30e + the two new test files, `engine.__file__` in the copy): exit 1,
+  1 failed (`json-number-for-int`), 93 passed, no trip.
+- Removal mutants (guarded, one `git archive` copy of d7d78924 each, `engine.__file__` in the copy): T1 seal
+  conjunct removed → 1 failed (`json-number-for-int`); R13 both type guards removed → 2 failed
+  (`batch-epoch-a-string`, `packet-epoch-a-str-subclass`). 2/2 killed, no trip. Copies removed.
+- `make lint` and the validator: see the PHASE LOG worker-close entry.
+- Not run: full `make test` (brief); browser suite (no frontend change).

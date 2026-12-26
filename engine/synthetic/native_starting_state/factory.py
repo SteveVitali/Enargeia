@@ -145,14 +145,19 @@ def _seal(state: NativeStartingState) -> _Seal:
 
 
 def _sealed(state: NativeStartingState) -> bool:
-    """The state's fields are the sealed ones and its bodies the sealed copy exactly."""
+    """The state's fields are the sealed ones and its bodies the sealed copy exactly (an exact
+    ``JsonNumber`` where the copy holds an ``int`` is not the copy, ADR-211 §1)."""
     seal = _SEALED.get(state)
     if seal is None or _fields(state) != seal.fields:
         return False
     bodies = state._bodies
     if type(bodies) is not MappingProxyType or list(bodies) != list(seal.bodies):
         return False
-    return all(not typed_problems(seal.bodies[s], bodies[s]) for s in seal.bodies)
+    return all(
+        not typed_problems(seal.bodies[s], bodies[s])
+        and not _number_types(seal.bodies[s], bodies[s])
+        for s in seal.bodies
+    )
 
 
 def _number_types(expected: Any, candidate: object) -> list[str]:

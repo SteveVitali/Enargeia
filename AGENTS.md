@@ -2279,6 +2279,16 @@ add one with any new condition. Other new tests: `test_intake_owner.py`, `test_b
 adds `reported` and `reverse_members`. Importing the package loads control, policy, admission and execution
 through its owners; nothing in it calls them.
 
+## 2026-12-26T17:03:10Z — DATA00J2 repair round 2: type-exact seal, journey-spelling relations (ADR-211)
+
+Read the DATA00J2 notes above with these changes (kept as written). Correction to the round-1 note's "the three
+reports": the three pinned `SOURCE_CONFLICTS` are the admission refusal (`admission_locator_mismatch`), the
+batch refusal (`batch_locator_mismatch`) and the receipt's `accepted`; the stream kind stands behind the batch
+refusal and is not pinned. The seal is type-exact for numbers: a `JsonNumber` where the sealed copy holds an
+`int` fails `passed`. `checks.ADMISSION_LOCATOR` and `checks.HANDLE_BATCH_LOCATOR` are the journey's own
+spellings, kept as relations among the members (the value-free pin cannot see a further change); they belong to
+D-DATA00J2-3's change set and fire when the journey is corrected (ADR-211 §2). Never re-spell them to pass a test.
+
 ## 2026-12-26T17:39:45Z — ADMIN02 operator work and access surfaces: the grant book, bulk, the duty register, filters (ADR-212, ADR-213, ADR-214)
 
 ADMIN02 is partial: the durable identity store is continuation 3 (D-ADMIN02-1). Landed so far:

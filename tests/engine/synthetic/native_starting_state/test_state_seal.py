@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from engine.codec import JsonNumber, parse
 from engine.schemas import SchemaValidator, schema_registry
 from engine.synthetic.native_starting_state import (
     D203_JOURNEY_PATH,
@@ -137,6 +138,13 @@ def _tuple_for_list(state: NativeStartingState) -> None:
     batch["observation_refs"] = tuple(batch["observation_refs"])
 
 
+def _json_number_for_int(state: NativeStartingState) -> None:
+    batch: Any = state._bodies["/accepted_batch"]
+    exact = parse(str(batch["policy_epoch"]).encode())  # the same value, the codec's exact type
+    assert type(batch["policy_epoch"]) is int and type(exact) is JsonNumber
+    batch["policy_epoch"] = exact
+
+
 def _reorder_owned_members(state: NativeStartingState) -> None:
     reordered = dict(reversed(list(state._bodies.items())))
     object.__setattr__(state, "_bodies", MappingProxyType(reordered))
@@ -151,6 +159,7 @@ def _plain_dict_bodies(state: NativeStartingState) -> None:
     [
         pytest.param(_reorder_batch_members, id="member-order-inside-a-body"),
         pytest.param(_tuple_for_list, id="tuple-for-list"),
+        pytest.param(_json_number_for_int, id="json-number-for-int"),
         pytest.param(_reorder_owned_members, id="owned-member-order"),
         pytest.param(_plain_dict_bodies, id="mutable-mapping"),
         pytest.param(
@@ -180,8 +189,9 @@ def test_a_rewritten_sealed_state_never_passes(change: Any) -> None:
 
 
 def test_a_reordered_body_is_not_the_oracle_original() -> None:
-    """The oracle stays the build's exact original after the bodies were rewritten: the rewrite
-    stops the state from passing, and the original order is still what candidates are held to."""
+    """A rewrite of the bodies stops the state from passing. The oracle reads the current
+    (rewritten) bodies, not the seal's copy, so the build's original now differs from them: only a
+    passing state's oracle is the original."""
     state = build_native_starting_state()
     original = state.selection("/accepted_batch")
     _reorder_batch_members(state)
