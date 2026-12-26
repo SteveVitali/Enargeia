@@ -2236,3 +2236,24 @@ was `edges`): a program-level rule reading a selector the proposal lists unmappe
 `selector_mapped_and_unmapped`; its direct tests are `tests/engine/semantic_proposals/test_program_emission.py`.
 `ProgramState.misconfigured` names a server-side misconfiguration: the item and history answer 503
 `dependency_unavailable` (the compile's code) and the list omits it with `dependency_unavailable`.
+
+## 2026-12-25T23:59:03Z — DATA00J2 engine.synthetic.native_starting_state, the D203 native starting state (ADR-209)
+
+`engine.synthetic.native_starting_state` (synthetic realm; production never imports it; layer `synthetic ->
+native_handles, canonical_commits, semantic_intake, schemas, codec, checkout`) owns the twelve native members of
+the SHA-256-pinned `docs/design/engine-phase2/D203-execution-journey.json` (`OWNED_SELECTORS`: `/evidence_class`,
+`/codec`, source document and registry, native observations, accepted batch, native handles, bindings, parent
+packet, consumer receipt, policy authority, locators). `/artifacts` and `/imports` are DATA00J1's and the other ten
+DATA00J3's (`OTHER_PRODUCER_SELECTORS`): never read or replace them. `build_native_starting_state()` returns a
+`NativeStartingState`: `passed` only for the sealed build of the pinned bytes with exactly `schema_validator()`;
+`selection(selector)` copies; `oracle_problems(selector, candidate)` is the exact typed original;
+`selection_problems(selected)` runs every check over a caller's selection (`selector -> stdlib body`): the one
+validator (`SCHEMA_ASSIGNMENTS`; the packet is the registered C201 `SemanticPacket`, `NativeBatchReady` is
+unregistered), the owners (`engine.native_handles.decode_plan`/`handle_body`/`subject_binding`, now exported with
+`SEED_MEMBERS`; `engine.semantic_intake.decode_packet`, kind `native_batch_ready`) and `checks.CHECKS` (digests under
+the fixture codec, references, joins, clocks, recorded policy bindings) plus the workload-binding files. Pinned
+oracles: `UNRESOLVED_IN_SOURCE` (two bodiless native-continuity evidence refs) and `OTHER_PRODUCER_OBSERVATIONS`
+(two correction observations cited by locators). Static only: no registration, acceptance, admission or current
+authority (D-DATA00J2-1 for DATA00J3/PROOF04; readings D-DATA00J2-2). Tests: `tests/engine/synthetic/native_starting_state/`
+(fixtures `native_state`, `owned_selection`; mutation helpers `put`/`drop`/`swap`/`edit`/`combined`/`resealed` in its
+`support.py`; every static check has a sole-reporter case in `test_decisive_checks.py`).

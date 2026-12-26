@@ -27,12 +27,14 @@ from .documents import (
     HANDLE_RECORD_TYPE,
     LEGACY_RECORD_TYPE,
     PLAN_KIND,
+    SEED_MEMBERS,
     BatchRef,
     Plan,
     Seed,
     decode_plan,
     handle_body,
     handle_digest,
+    subject_binding,
 )
 from .reads import Attachment, HandleView, read_handle
 from .registration import Registration, accept_registration, register_native_handles
@@ -53,6 +55,7 @@ __all__ = [
     "OPERATION",
     "PLAN_KIND",
     "REQUIRED_ACTS",
+    "SEED_MEMBERS",
     "Attachment",
     "BatchRef",
     "HandleView",
@@ -67,4 +70,5 @@ __all__ = [
     "install_validator",
     "read_handle",
     "register_native_handles",
+    "subject_binding",
 ]

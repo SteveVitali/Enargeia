@@ -157,7 +157,16 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
         "database": frozenset({"security", "control", "codec"}),
         "use_policy": frozenset({"control", "codec"}),
         "schemas": frozenset({"codec", "checkout"}),
-        "synthetic": frozenset({"schemas", "codec", "checkout"}),
+        "synthetic": frozenset(
+            {
+                "native_handles",
+                "canonical_commits",
+                "semantic_intake",
+                "schemas",
+                "codec",
+                "checkout",
+            }
+        ),
         "workbench": frozenset(
             {
                 "security",
