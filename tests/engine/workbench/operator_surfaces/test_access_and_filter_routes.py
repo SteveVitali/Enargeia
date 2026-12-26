@@ -174,3 +174,43 @@ def test_every_access_route_is_a_typed_503_until_its_owner_is_connected(unconnec
     world.mount.command_provider = world.provider
     for path in ("/v1/engine/authority-grants", "/v1/engine/inherited-duties", FIRST):
         assert code(world.get(path)) == (503, "dependency_unavailable"), path
+
+
+def _advance_scope(world: SurfaceWorld, principal_id: str) -> None:
+    """A scope change of the subject's membership (no account flow changes one yet)."""
+    with world.mount.identity._lock:
+        for row in world.mount.identity._memberships.values():
+            if (row.principal_id, row.tenant_id) == (principal_id, world.tenant):
+                row.scope_revision += 1
+
+
+def test_a_grant_ends_when_its_subjects_membership_generation_moves(surfaces):
+    """D-ADMIN02-8: the provider's ``active_for`` re-reads the generation at every use."""
+    world = surfaces
+    connect_grants(world)
+    world.accepted("e201_filters_create", DRAFT)
+    grant = world.accepted("e201_access_4", world.grant_request())["target_ref"]
+    assert world.json(FIRST, who="member") == DRAFT
+    _advance_scope(world, world.principal("member"))
+    assert code(world.get(FIRST, who="member")) == (403, "forbidden")
+    one = world.json(f"/v1/engine/authority-grants/{grant['id']}")
+    assert one["document"]["active"] is False
+    assert one["state"]["lifecycle"] == "membership_changed"
+    (listed,) = world.json("/v1/engine/authority-grants")["items"]
+    assert listed["active"] is False
+    # the stale grant blocks no grant under the current generation
+    assert world.accepted("e201_access_4", world.grant_request())["target_ref"]["id"] != grant["id"]
+    assert world.json(FIRST, who="member") == DRAFT
+
+
+def test_a_grant_is_not_in_force_while_its_subject_is_suspended(surfaces):
+    world = surfaces
+    connect_grants(world)
+    grant = world.accepted("e201_access_4", world.grant_request())["target_ref"]
+    (version,) = world.grants.grant("synthetic", world.tenant, grant["id"]).versions
+    now = version.recorded_at
+    assert world.grants.in_force(version, now)
+    world.mount.identity.suspend_principal(world.principal("member"), now)
+    assert not world.grants.in_force(version, now)
+    member = world.principal("member")
+    assert world.grants.active_for("synthetic", world.tenant, member, version.purpose, now) is None

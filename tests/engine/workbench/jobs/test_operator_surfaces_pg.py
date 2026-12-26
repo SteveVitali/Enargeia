@@ -45,7 +45,12 @@ class Surfaces:
         self.http, self.world, self.mount = http, http.world, http.mount
         self.bulk = BulkOwner(catalog(), self.mount.commands)
         self.access = AccessOwner(
-            AuthorityGrants(PERMISSION_OF), self.mount.identity, catalog(), work=self.world.owner
+            AuthorityGrants(
+                PERMISSION_OF, membership_generation=self.mount.identity.membership_generation
+            ),
+            self.mount.identity,
+            catalog(),
+            work=self.world.owner,
         )
         self.provider = RealOwnersProvider(http.grant, self.world.owner, [self.bulk])
         registry = self.access.install(self.bulk.install(install(self.world.owner)))
