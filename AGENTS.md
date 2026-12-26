@@ -2278,3 +2278,41 @@ in `tests/engine/synthetic/native_starting_state/test_condition_coverage.py` (ex
 add one with any new condition. Other new tests: `test_intake_owner.py`, `test_bounds_and_inputs.py`; support
 adds `reported` and `reverse_members`. Importing the package loads control, policy, admission and execution
 through its owners; nothing in it calls them.
+
+## 2026-12-26T17:39:45Z — ADMIN02 operator work and access surfaces: the grant book, bulk, the duty register, filters (ADR-212, ADR-213, ADR-214)
+
+ADMIN02 is partial: the durable identity store is continuation 3 (D-ADMIN02-1). Landed so far:
+- `engine.security.AuthorityGrants` (`engine/security/grants.py`) is the root security owner's scoped-grant book.
+  It is not a second identity authority. A grant is one principal, tenant, realm and purpose with exact operations
+  and their catalog permissions (`permission_of`). It needs independent recorded approval, the issuer's step-up and
+  the subject's current `IdentityStore.membership_generation`. There is at most one active grant per subject and
+  purpose (never unioned), no roles, and a final revocation. It is in process (D-ADMIN02-2), and only a command
+  provider applies it (fixture only, D-ADMIN02-8).
+- `Invocation.security` (ADR-213) is the minted context `submit` authenticated. Only the bulk owner (per-member
+  `scope_for`, passed on to each member's handler) and the access owner (step-up proof) read it. Any other reader
+  needs its own ADR. `require_budget_root`, `Guard` and `Scope` are public in `engine.workbench.commands`.
+- `engine.workbench.bulk.BulkOwner` (purpose `operations bulk`; `e201_bulk_1/2`, read `e201_bulk_3`; routes
+  `routes.BULK_ROUTES`). A plan has at most 100 members, each with a server-recomputed `membership_digest`. Only an
+  explicit `selection:<digest>` manifest is accepted (D-ADMIN02-4). Every member is rechecked at its own act and
+  dispatched to its one installed handler as `<plan>:<index>`. Outcomes are
+  `succeeded`/`accepted`/`blocked`/`failed`/`skipped`/`outcome_unknown`. An owner's `cancelled` is `accepted`
+  (D-ADMIN02-9).
+- `engine.workbench.access.AccessOwner` (purpose `access administration`; `e201_access_4/5`, reads
+  `e201_access_1/2/3/6`; routes `routes.ACCESS_ROUTES`). Approvals come through the `Approvals` seam, with none in
+  production (503 `approvals_unavailable`, D-ADMIN02-6).
+- The duty register (`engine.workbench.access.duties.DUTIES`) holds the 28 H5 duties, pinned to the H5 and E201
+  bytes by `test_duty_register.py` (never edit the pins). Each duty's work comes from `JobsOwner.duty_work` (new;
+  SQL helper `work_items.duty_heads`). Without a work source every duty is `unknown`; the later customer-service
+  duties stay `restricted`.
+- `engine.workbench.filters.FiltersOwner` (purpose `catalog filters`; `e201_filters_create`, read
+  `e201_filters_read`; routes `routes.FILTER_ROUTES`) stores closed `FilterDraft`s. The first is `first-filter`.
+  Drafts are immutable and never evaluated (no SQL).
+- `Runtime.bulk`, `.access` and `.filters` are `None` in the shipped runtime, so every route is a typed 503. There
+  is no panel (F-054, D-ADMIN02-5) and no grant (F-018, D-ADMIN02-7).
+- Tests: `tests/engine/workbench/operator_surfaces/` (fixtures in its conftest; `SurfaceWorld` in its
+  `support.py`), `tests/engine/security/test_authority_grants.py`,
+  `tests/engine/security/identity/test_membership_generation.py`, and the PostgreSQL
+  `tests/engine/workbench/jobs/test_operator_surfaces_pg.py` and `test_duty_work_pg.py`. Support
+  `tests/support/operator_surfaces.py` holds `SurfaceProvider` and `RealOwnersProvider`.
+- The durable identity store follows ADR-214: `engine/database/`, a public store seam, the same
+  `IdentityAuthority` API.

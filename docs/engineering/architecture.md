@@ -491,6 +491,15 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `semantic_intake`. `engine.native_handles` exports `SEED_MEMBERS` and `subject_binding`.
 > Production still never imports `engine.synthetic`. Tests `tests/engine/synthetic/native_starting_state/`.
 
+> **Update (ADMIN02, ADR-212, ADR-213; 2026-12-26):** no new layer or edge. `engine/security/grants.py`
+> (`AuthorityGrants`, the scoped-grant book; Django-free) joins `security`. Three workbench owners join
+> `workbench`: `engine/workbench/bulk/` (`e201_bulk_*`), `engine/workbench/access/` (`e201_access_*`,
+> `duties.py`: the 28 pinned H5 duties) and `engine/workbench/filters/` (`e201_filters_*`), with adapters
+> `views/{bulk,access,filters}.py`. `engine.workbench.commands` exports `require_budget_root`, `Guard` and
+> `Scope`, and `Invocation` gains `security`. `JobsOwner.duty_work` and `work_items.duty_heads` serve the
+> duty register. The durable identity store (ADR-214) will add `workbench -> database` by its own ADR.
+> Tests `tests/engine/workbench/operator_surfaces/`, `tests/engine/security/test_authority_grants.py`.
+
 ## What the engine is
 
 The engine is the reusable knowledge engine of the canonical spec
