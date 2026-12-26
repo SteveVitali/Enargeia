@@ -11,6 +11,7 @@ J1 effective-security and E201 authoring additions:
 * ``identity``: principal, membership, credential and challenge generation, verification,
   recovery, revocation and generation advance, one module per account flow over one
   in-process restricted store (``identity.store``, Django-free) behind ``IdentityAuthority``;
+* ``grants``: the scoped engine authority grant book (E201-ACCESS, ADR-212);
 * ``tokens``: 256-bit opaque secrets and keyed verifier digests;
 * ``passwords``: password policy over Django's maintained hashers;
 * ``service_credentials``: separate per-function service credentials, capability envelopes,
@@ -62,6 +63,7 @@ from .browser import (
     security_headers,
 )
 from .context import TRUSTED_AUTHENTICATOR, ContextShapeError, SecurityContext, is_minted
+from .grants import AuthorityGrants, GrantRefusal, GrantRequest, GrantState, GrantVersion
 from .limits import LIMITS, Limits
 from .permissions import (
     API_KEY,
@@ -187,6 +189,7 @@ __all__ = [
     "TRUSTED_AUTHENTICATOR",
     "UNSAFE_METHODS",
     "UNSUPPORTED_ACTIONS",
+    "AuthorityGrants",
     "Capability",
     "ContextShapeError",
     "CorrectionAuthority",
@@ -195,6 +198,10 @@ __all__ = [
     "Delivery",
     "DigestKey",
     "Grant",
+    "GrantRefusal",
+    "GrantRequest",
+    "GrantState",
+    "GrantVersion",
     "IdentityAuthority",
     "Limits",
     "NoticeCheck",

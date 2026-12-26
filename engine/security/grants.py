@@ -1,0 +1,328 @@
+"""Scoped engine authority grants: the root security owner's grant book (E201-ACCESS, ADR-212).
+
+A grant names exactly one principal, tenant, realm and purpose, the exact operations it covers
+(each with the one permission the capability catalog states for it, passed in by the caller),
+its scope references and an expiry. It is issued by a principal other than its subject, with at
+least one independent approval by a principal who is neither the issuer nor the subject, a
+recent step-up of the issuer and the subject's exact current membership generation; it is
+revoked by appending an inactive version. Versions are immutable and the history only grows.
+
+Readings where the contract is silent, each the most restrictive:
+
+* a principal holds at most one active grant per (tenant, realm, purpose): a second issue is a
+  conflict until the first is revoked or expires, so no two grants are ever unioned into one
+  authority (``active_for`` answers one grant or none);
+* a grant names no role: role names never grant a permission (G3 "no role gains a permission
+  because a request names it"), so any role ID is refused until a role table is registered;
+* an expired grant is inactive for every check from its expiry on, without a new version;
+* a revocation is final: an inactive grant takes no further version.
+
+In process under one lock (the durable grant store is D-ADMIN02-2); Django-free; writes no table.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import threading
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from typing import Any, Final, Literal
+
+from engine.codec import encode
+
+from .tokens import new_identifier
+
+RefusalKind = Literal["absent", "conflict", "forbidden", "invalid", "stale"]
+Action = Literal["issued", "revoked"]
+ID_MAX: Final = 256
+OPERATIONS_MAX: Final = 1000
+REFS_MAX: Final = 1000
+
+
+class GrantRefusal(Exception):
+    """A refusal before any change: ``kind`` (its class), ``code`` and the input ``pointer``."""
+
+    def __init__(self, kind: RefusalKind, code: str, pointer: str | None = None) -> None:
+        super().__init__(f"{kind}: {code}")
+        self.kind, self.code, self.pointer = kind, code, pointer
+
+
+@dataclass(frozen=True, slots=True)
+class GrantRequest:
+    """What an issuer asks for (E201 ``PolicyGrantRequest``, decoded by the caller)."""
+
+    principal_id: str
+    role_ids: tuple[str, ...]
+    operation_ids: tuple[str, ...]
+    tenant_id: str | None
+    realm: str
+    purpose: str
+    scope_refs: tuple[Mapping[str, str], ...]
+    expires_at: datetime
+    approval_refs: tuple[Mapping[str, str], ...]
+    expected_membership_generation: int
+
+
+@dataclass(frozen=True, slots=True)
+class GrantVersion:
+    """One immutable grant version."""
+
+    grant_id: str
+    version: int
+    principal_id: str
+    tenant_id: str
+    realm: str
+    purpose: str
+    operations: tuple[str, ...]
+    permissions: tuple[str, ...]
+    scope_refs: tuple[Mapping[str, str], ...]
+    expires_at: datetime
+    control_generation: int
+    membership_generation: int
+    active: bool
+    review_refs: tuple[Mapping[str, str], ...]
+    proof_ref: Mapping[str, str]
+    actor_id: str
+    action: Action
+    command_id: str
+    recorded_at: datetime
+
+    def body(self) -> dict[str, Any]:
+        """The version's canonical body (every member but the derived digest)."""
+        return {
+            "grant_id": self.grant_id,
+            "version": self.version,
+            "principal_id": self.principal_id,
+            "tenant_id": self.tenant_id,
+            "realm": self.realm,
+            "purpose": self.purpose,
+            "operations": list(self.operations),
+            "permissions": list(self.permissions),
+            "scope_refs": [dict(r) for r in self.scope_refs],
+            "expires_at": _instant(self.expires_at),
+            "control_generation": self.control_generation,
+            "membership_generation": self.membership_generation,
+            "active": self.active,
+            "review_refs": [dict(r) for r in self.review_refs],
+            "proof_ref": dict(self.proof_ref),
+            "actor_id": self.actor_id,
+            "action": self.action,
+            "command_id": self.command_id,
+            "recorded_at": _instant(self.recorded_at),
+        }
+
+    @property
+    def digest(self) -> str:
+        return hashlib.sha256(encode(self.body())).hexdigest()
+
+    def current(self, now: datetime) -> bool:
+        """Active and not yet expired at ``now``."""
+        return self.active and now < self.expires_at
+
+
+@dataclass(frozen=True, slots=True)
+class GrantState:
+    """A grant's immutable versions, oldest first."""
+
+    grant_id: str
+    versions: tuple[GrantVersion, ...]
+
+    @property
+    def head(self) -> GrantVersion:
+        return self.versions[-1]
+
+
+def _instant(moment: datetime) -> str:
+    return moment.isoformat().replace("+00:00", "Z")
+
+
+def _utc(moment: object, pointer: str) -> datetime:
+    if type(moment) is not datetime or moment.utcoffset() != timedelta(0):
+        raise GrantRefusal("invalid", "instant_not_utc", pointer)
+    return moment
+
+
+def _text(value: object, pointer: str) -> str:
+    if type(value) is not str or not 1 <= len(value) <= ID_MAX or "\x00" in value:
+        raise GrantRefusal("invalid", "text", pointer)
+    return value
+
+
+class AuthorityGrants:
+    """The grant book (module docstring). ``permission_of`` maps every grantable operation ID
+    to its one catalog permission; an operation outside it is never granted."""
+
+    def __init__(self, permission_of: Mapping[str, str]) -> None:
+        self._permission_of = dict(permission_of)
+        self._lock = threading.RLock()
+        self._grants: dict[tuple[str, str, str], GrantState] = {}
+
+    # --- reads ------------------------------------------------------------------------------
+
+    def grant(self, realm: str, tenant_id: str, grant_id: str) -> GrantState | None:
+        with self._lock:
+            return self._grants.get((realm, tenant_id, grant_id))
+
+    def grants(self, realm: str, tenant_id: str) -> tuple[GrantState, ...]:
+        """Every grant of the tenant in the realm, by identifier."""
+        with self._lock:
+            found = [s for (r, t, _), s in self._grants.items() if (r, t) == (realm, tenant_id)]
+        return tuple(sorted(found, key=lambda s: s.grant_id))
+
+    def active_for(
+        self, realm: str, tenant_id: str, principal_id: str, purpose: str, now: datetime
+    ) -> GrantVersion | None:
+        """The one current grant of ``principal_id`` for ``purpose`` (``None``: none)."""
+        with self._lock:
+            for state in self._grants.values():
+                head = state.head
+                if (head.realm, head.tenant_id, head.principal_id, head.purpose) == (
+                    realm,
+                    tenant_id,
+                    principal_id,
+                    purpose,
+                ) and head.current(now):
+                    return head
+        return None
+
+    # --- writes -----------------------------------------------------------------------------
+
+    def issue(
+        self,
+        request: GrantRequest,
+        *,
+        tenant_id: str,
+        realm: str,
+        issuer_id: str,
+        approvers: Sequence[str | None],
+        membership_generation: int | None,
+        control_generation: int,
+        proof_ref: Mapping[str, str],
+        command_id: str,
+        now: datetime,
+    ) -> GrantState:
+        """Record a new active grant (module docstring), or refuse before any change.
+
+        ``approvers[i]`` is the principal who made ``request.approval_refs[i]`` (``None``: no
+        such recorded approval); ``membership_generation`` the subject's current membership
+        generation in ``tenant_id`` (``None``: no active membership)."""
+        now = _utc(now, "/now")
+        expires = _utc(request.expires_at, "/input/expires_at")
+        principal = _text(request.principal_id, "/input/principal_id")
+        purpose = _text(request.purpose, "/input/scope/purpose")
+        if request.tenant_id != tenant_id:
+            raise GrantRefusal("forbidden", "tenant_differs", "/input/scope/tenant_id")
+        if request.realm != realm:
+            raise GrantRefusal("forbidden", "realm_differs", "/input/scope/realm")
+        if principal == issuer_id:
+            raise GrantRefusal("forbidden", "self_grant", "/input/principal_id")
+        if request.role_ids:
+            raise GrantRefusal("invalid", "role_unregistered", "/input/role_ids/0")
+        operations = request.operation_ids
+        if not operations:
+            raise GrantRefusal("invalid", "operations_required", "/input/operation_ids")
+        if len(operations) > OPERATIONS_MAX or len(set(operations)) != len(operations):
+            raise GrantRefusal("invalid", "operations_repeated", "/input/operation_ids")
+        for index, operation_id in enumerate(operations):
+            if operation_id not in self._permission_of:
+                raise GrantRefusal(
+                    "invalid", "operation_unregistered", f"/input/operation_ids/{index}"
+                )
+        if len(request.scope_refs) > REFS_MAX:
+            raise GrantRefusal("invalid", "scope_refs_max", "/input/scope")
+        if expires <= now:
+            raise GrantRefusal("invalid", "expiry_not_future", "/input/expires_at")
+        if not request.approval_refs:
+            raise GrantRefusal("forbidden", "approval_required", "/input/independent_approval_refs")
+        if len(approvers) != len(request.approval_refs):
+            raise ValueError("one approver answer per approval reference")
+        for index, approver in enumerate(approvers):
+            pointer = f"/input/independent_approval_refs/{index}"
+            if approver is None:
+                raise GrantRefusal("forbidden", "approval_unrecorded", pointer)
+            if approver in (issuer_id, principal):
+                raise GrantRefusal("forbidden", "approval_not_independent", pointer)
+        if membership_generation is None:
+            raise GrantRefusal("forbidden", "principal_not_member", "/input/principal_id")
+        if membership_generation != request.expected_membership_generation:
+            raise GrantRefusal(
+                "stale", "membership_generation_changed", "/input/expected_membership_generation"
+            )
+        with self._lock:
+            if self.active_for(realm, tenant_id, principal, purpose, now) is not None:
+                raise GrantRefusal("conflict", "active_grant_exists", "/input/principal_id")
+            grant_id = new_identifier("grant")
+            version = GrantVersion(
+                grant_id=grant_id,
+                version=1,
+                principal_id=principal,
+                tenant_id=tenant_id,
+                realm=realm,
+                purpose=purpose,
+                operations=tuple(operations),
+                permissions=tuple(sorted({self._permission_of[o] for o in operations})),
+                scope_refs=tuple(dict(r) for r in request.scope_refs),
+                expires_at=expires,
+                control_generation=control_generation,
+                membership_generation=membership_generation,
+                active=True,
+                review_refs=tuple(dict(r) for r in request.approval_refs),
+                proof_ref=dict(proof_ref),
+                actor_id=issuer_id,
+                action="issued",
+                command_id=command_id,
+                recorded_at=now,
+            )
+            state = GrantState(grant_id, (version,))
+            self._grants[realm, tenant_id, grant_id] = state
+            return state
+
+    def revoke(
+        self,
+        realm: str,
+        tenant_id: str,
+        grant_id: str,
+        *,
+        expected_version: str,
+        expected_digest: str,
+        actor_id: str,
+        control_generation: int,
+        command_id: str,
+        now: datetime,
+    ) -> GrantState:
+        """Append the inactive version of the grant's exact current head (or refuse)."""
+        now = _utc(now, "/now")
+        with self._lock:
+            state = self._grants.get((realm, tenant_id, grant_id))
+            if state is None:
+                raise GrantRefusal("absent", "grant_absent", "/input/target_ref")
+            head = state.head
+            if (expected_version, expected_digest) != (str(head.version), head.digest):
+                raise GrantRefusal("stale", "grant_head_changed", "/input/target_ref")
+            if not head.active:
+                raise GrantRefusal("conflict", "grant_revoked", "/input/target_ref")
+            revoked = GrantVersion(
+                **{
+                    **{name: getattr(head, name) for name in GrantVersion.__slots__},
+                    "version": head.version + 1,
+                    "active": False,
+                    "control_generation": control_generation,
+                    "actor_id": actor_id,
+                    "action": "revoked",
+                    "command_id": command_id,
+                    "recorded_at": now,
+                }
+            )
+            updated = GrantState(grant_id, (*state.versions, revoked))
+            self._grants[realm, tenant_id, grant_id] = updated
+            return updated
+
+
+__all__ = [
+    "AuthorityGrants",
+    "GrantRefusal",
+    "GrantRequest",
+    "GrantState",
+    "GrantVersion",
+]

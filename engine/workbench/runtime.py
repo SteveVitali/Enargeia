@@ -11,12 +11,18 @@ from django.conf import settings
 
 from engine.security import Delivery, DigestKey, IdentityAuthority
 
+from .access import ACCESS_PURPOSE, AccessOwner
+from .access import COMMANDS as ACCESS_COMMANDS
+from .access import READS as ACCESS_READS
 from .acquisition import ACQUISITION_PURPOSE, AcquisitionOwner
 from .acquisition import COMMANDS as ACQUISITION_COMMANDS
 from .acquisition import READS as ACQUISITION_READS
 from .admission import ADMISSION_PURPOSE, CandidateAdmissionOwner
 from .admission import COMMANDS as ADMISSION_COMMANDS
 from .admission import READS as ADMISSION_READS
+from .bulk import BULK_PURPOSE, BulkOwner
+from .bulk import COMMANDS as BULK_COMMANDS
+from .bulk import READS as BULK_READS
 from .capability_catalog import catalog
 from .commands import (
     CommandProvider,
@@ -37,6 +43,9 @@ from .discovery import READS as DISCOVERY_READS
 from .extraction import COMMANDS as EXTRACTION_COMMANDS
 from .extraction import EXTRACTION_PURPOSE, ExtractionOwner
 from .extraction import READS as EXTRACTION_READS
+from .filters import COMMANDS as FILTERS_COMMANDS
+from .filters import FILTERS_PURPOSE, FiltersOwner
+from .filters import READS as FILTERS_READS
 from .inventory import INVENTORY_PURPOSE, CapabilityInventory, ComponentSource
 from .inventory import READS as INVENTORY_READS
 from .jobs import JOBS_PURPOSE, JobsOwner
@@ -120,6 +129,9 @@ OWNED_PURPOSES: Final = MappingProxyType(
         **dict.fromkeys(
             (*SEMANTIC_PROGRAMS_READS, *SEMANTIC_PROGRAMS_COMMANDS), SEMANTIC_PROGRAMS_PURPOSE
         ),
+        **dict.fromkeys((*BULK_READS, *BULK_COMMANDS), BULK_PURPOSE),
+        **dict.fromkeys((*ACCESS_READS, *ACCESS_COMMANDS), ACCESS_PURPOSE),
+        **dict.fromkeys((*FILTERS_READS, *FILTERS_COMMANDS), FILTERS_PURPOSE),
     }
 )
 
@@ -185,6 +197,11 @@ class Runtime:
     semantic_proposals: SemanticProposalsOwner | None = None
     # The SEM-C05 compiled-program owner (ADR-203): ``None`` in the shipped runtime (typed 503).
     semantic_programs: SemanticProgramsOwner | None = None
+    # The E201-BULK, E201-ACCESS and saved-filter owners (ADR-212): ``None`` in the shipped
+    # runtime (typed 503).
+    bulk: BulkOwner | None = None
+    access: AccessOwner | None = None
+    filters: FiltersOwner | None = None
     command_state: CommandState = field(
         default_factory=lambda: CommandState.started(DigestKey.generate(), datetime.now(UTC)),
         repr=False,
@@ -259,6 +276,12 @@ class Runtime:
             return False
         if operation_id in SEMANTIC_PROGRAMS_COMMANDS and self.semantic_programs is None:
             return False
+        if operation_id in BULK_COMMANDS and self.bulk is None:
+            return False
+        if operation_id in ACCESS_COMMANDS and self.access is None:
+            return False
+        if operation_id in FILTERS_COMMANDS and self.filters is None:
+            return False
         if operation_id == COMMIT_COMMAND and (
             self.commits is None or not self.commits.provides(operation_id)
         ):
@@ -296,6 +319,9 @@ class Runtime:
         connected |= dict.fromkeys(SEMANTIC_RULES_READS, self.semantic_rules is not None)
         connected |= dict.fromkeys(SEMANTIC_PROPOSALS_READS, self.semantic_proposals is not None)
         connected |= dict.fromkeys(SEMANTIC_PROGRAMS_READS, self.semantic_programs is not None)
+        connected |= dict.fromkeys(BULK_READS, self.bulk is not None)
+        connected |= dict.fromkeys(ACCESS_READS, self.access is not None)
+        connected |= dict.fromkeys(FILTERS_READS, self.filters is not None)
         connected |= dict.fromkeys(JOBS_READS, True)  # the owner provides it (above)
         connected |= dict.fromkeys(INVENTORY_READS, self.components is not None)
         connected["arch_c01_4"] = True  # this read itself

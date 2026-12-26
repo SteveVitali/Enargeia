@@ -41,7 +41,7 @@ from .provider import (
 )
 from .service import CommandService, LookupOutcome
 from .status import G4_PRESENTATION, OPERATION_STATES, Operation, Progress, presentation_state
-from .submission import require_owner_result, submit
+from .submission import require_budget_root, require_owner_result, submit
 from .wire import (
     CommandContext,
     CommandRefusal,
@@ -49,10 +49,12 @@ from .wire import (
     ControlInput,
     FieldError,
     FieldReader,
+    Guard,
     LookupInput,
     PathParameter,
     Ref,
     ReviewInput,
+    Scope,
     decode_context,
     decode_control_input,
     decode_lookup,
@@ -85,6 +87,7 @@ __all__ = [
     "Entry",
     "FieldError",
     "FieldReader",
+    "Guard",
     "Invocation",
     "KindOwner",
     "LookupInput",
@@ -97,6 +100,7 @@ __all__ = [
     "Ref",
     "ResultVisibility",
     "ReviewInput",
+    "Scope",
     "StoredKinds",
     "TargetHead",
     "Tombstone",
@@ -109,6 +113,7 @@ __all__ = [
     "decode_target",
     "presentation_state",
     "read_body",
+    "require_budget_root",
     "require_owner_result",
     "schema_digest",
     "submit",
