@@ -360,6 +360,23 @@ CASES: list[Any] = [
         ),
         id="evidence-respelled-to-a-missing-body",
     ),
+    # RFC 6901 escaped pointers (a member name holding "/" or "~")
+    pytest.param(
+        put(
+            f"{REG}/a~1b~0c", {"kind": "evidence_object", "id": "missing-body", "locator_id": None}
+        ),
+        ("reference:evidence_objects", f"{REG}/a~1b~0c", "no body missing-body"),
+        id="evidence-pointer-escaped",
+    ),
+    pytest.param(
+        put(f"{REG}/x~1y", {"id": "D203-parser", "digest": "0" * 64}),
+        (
+            "digest:registry_refs",
+            f"{REG}/x~1y/digest",
+            "not the digest of registry body D203-parser",
+        ),
+        id="digest-pointer-escaped",
+    ),
     # join:packet_bindings
     pytest.param(
         resealed(put("/parent_packet/policy_epoch", "4")),
