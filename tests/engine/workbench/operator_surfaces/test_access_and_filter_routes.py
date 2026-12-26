@@ -214,3 +214,52 @@ def test_a_grant_is_not_in_force_while_its_subject_is_suspended(surfaces):
     assert not world.grants.in_force(version, now)
     member = world.principal("member")
     assert world.grants.active_for("synthetic", world.tenant, member, version.purpose, now) is None
+
+
+def test_a_tenantless_scope_is_refused_platform_wide(surfaces):
+    """A02: a scope without a tenant would act platform-wide (D-OPS03-10)."""
+    from dataclasses import replace
+    from datetime import UTC, datetime
+
+    from engine.workbench.commands import CommandRefusal
+
+    world = surfaces
+    _, signed = world.sessions["owner"]
+    now = datetime.now(UTC)
+    scope = world.provider.current(signed, "synthetic", "access administration", now)
+    tenantless = replace(scope, tenant_id=None)
+    for operation_id in ("e201_access_1", "e201_access_6"):
+        with pytest.raises(CommandRefusal) as caught:
+            world.access.read(operation_id, tenantless, None, {}, now)
+        assert (caught.value.status, caught.value.guard) == (403, "platform_scope_required")
+
+
+def test_a_revocation_must_target_the_grant_it_names(surfaces):
+    """A03: the target's schema, kind and id must be the path's grant, even with its own
+    version and digest."""
+    world = surfaces
+    grant = world.accepted("e201_access_4", world.grant_request())["target_ref"]
+    head = world.json(f"/v1/engine/authority-grants/{grant['id']}")["state"]["ref"]
+    for wrong in ({"kind": "FilterDraft"}, {"schema_uri": "urn:other"}, {"id": "grant-other"}):
+        control = {"target_ref": head | wrong, "checkpoint_ref": None, "basis_refs": []}
+        refused = world.command("e201_access_5", control, grant["id"])
+        assert refused.status_code == 422, (wrong, refused.content)
+        errors = json.loads(refused.content)["field_errors"]
+        assert errors == [{"pointer": "/input/target_ref", "code": "target_not_the_grant"}]
+    assert world.json(f"/v1/engine/authority-grants/{grant['id']}")["document"]["active"]
+
+
+def test_each_access_read_checks_its_own_operation(surfaces, monkeypatch):
+    """A08: a scope without ``e201_access_6`` opens the grant list but not the duty register."""
+    from dataclasses import replace
+
+    world = surfaces
+    current = world.provider.current
+
+    def without_register(*args):
+        scope = current(*args)
+        return replace(scope, operations=scope.operations - {"e201_access_6"})
+
+    monkeypatch.setattr(world.provider, "current", without_register)
+    assert world.get("/v1/engine/authority-grants").status_code == 200
+    assert code(world.get("/v1/engine/inherited-duties")) == (403, "forbidden")
