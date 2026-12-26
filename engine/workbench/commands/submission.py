@@ -197,7 +197,7 @@ def submit(
         binding = service.binding(context, target, scope, now)
         service.state.admissions.verify(precondition, binding, now, key)
         _check_guard(service, context, command, scope.policy_epoch, now)
-        _require_budget_root(
+        require_budget_root(
             service,
             scope,
             command.guard.budget_root_id,
@@ -222,6 +222,7 @@ def submit(
         input=raw_input,
         scope=scope,
         now=now,
+        security=context,
     )
     try:
         result = require_owner_result(handler(invocation))
@@ -251,12 +252,13 @@ def submit(
     return operation
 
 
-def _require_budget_root(
+def require_budget_root(
     service: CommandService, scope: Any, root_id: str, accepts_exhausted: bool
 ) -> None:
-    """The command's original root: ``admitted`` passes; ``exhausted`` is 429 unless the
-    operation's owner declared it accepts a recorded but exhausted root (then the owner decides);
-    ``absent`` is 422; anything else (current control unknown) is 503 for every operation."""
+    """The command's original root (each bulk member's too, rechecked by the bulk owner):
+    ``admitted`` passes; ``exhausted`` is 429 unless the operation's owner declared it accepts a
+    recorded but exhausted root (then the owner decides); ``absent`` is 422; anything else
+    (current control unknown) is 503 for every operation."""
     state = ask(service.require_provider().budget_root, scope, root_id)
     if state == "admitted":
         return

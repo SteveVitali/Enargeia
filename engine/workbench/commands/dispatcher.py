@@ -35,6 +35,8 @@ from datetime import datetime
 from types import MappingProxyType
 from typing import Any, Final, Protocol
 
+from engine.security import SecurityContext
+
 from ..capability_catalog import Catalog
 from ..registration import GrantScope
 from .status import Progress
@@ -60,6 +62,9 @@ class Invocation:
     input: Any = field(repr=False)
     scope: GrantScope = field(repr=False)
     now: datetime = field(repr=False)
+    # The minted context the command was authenticated under, for an owner that must re-check
+    # current authority per member of its own act (the bulk owner, ADR-212 §3); never a claim.
+    security: SecurityContext | None = field(default=None, repr=False)
 
 
 @dataclass(frozen=True, slots=True)

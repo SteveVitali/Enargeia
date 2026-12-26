@@ -881,6 +881,34 @@ class JobsOwner:
         rows = [i.wire if isinstance(i, work_items.Inspection) else None for i in found]
         return serve(frame, rows, sorted(omissions), "WorkPage")
 
+    def duty_work(
+        self, grant: GrantScope, duty_ids: Sequence[str], per_duty: int
+    ) -> dict[str, tuple[list[dict[str, Any]], frozenset[str]]]:
+        """The caller's work inspections of each manual duty in ``duty_ids``, re-resolved now at
+        their actual owners exactly as ``c201_ui16_5`` shows them (its frame and withholding),
+        at most ``per_duty`` each, with each duty's omissions (``work_items_truncated`` past the
+        bound). Read by the inherited-duty register (``e201_access_6``, ADR-212 §5)."""
+        tenant, visible = grant.tenant_id, self.store.visible(grant)
+
+        def read(conn: Any) -> dict[str, tuple[list[dict[str, Any]], frozenset[str]]]:
+            heads, counts = work_items.duty_heads(conn, tenant, visible, duty_ids, per_duty)
+            found = work_items.inspect(conn, heads, tenant, visible, database_now(conn))
+            shown: dict[str, list[dict[str, Any]]] = {duty: [] for duty in duty_ids}
+            omitted: dict[str, set[str]] = {duty: set() for duty in duty_ids}
+            for head, item in zip(heads, found, strict=True):
+                duty = head.manual_duty_id
+                if isinstance(item, work_items.Withheld):
+                    omitted[duty].add(item.omission)
+                else:
+                    shown[duty].append(item.wire)
+                    omitted[duty] |= item.omissions
+            for duty, count in counts.items():
+                if count > per_duty:
+                    omitted[duty].add("work_items_truncated")
+            return {duty: (shown[duty], frozenset(omitted[duty])) for duty in duty_ids}
+
+        return self.store.snapshot(tenant, read)
+
     # --- reads ------------------------------------------------------------------------------
 
     def read(

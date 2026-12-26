@@ -16,15 +16,18 @@ from django.urls import resolve
 from ..routes import ACCOUNT, BINDINGS
 from ..runtime import runtime
 from . import (
+    access,
     accounts,
     acquisition,
     admission,
     assets,
+    bulk,
     commands,
     commits,
     containment,
     discovery,
     extraction,
+    filters,
     inventory,
     jobs,
     native_acceptance,
@@ -105,6 +108,12 @@ def route_view(route: str) -> View:
             return semantic_proposals.serve(request, runtime(), route)
         if route in semantic_programs.ROUTES:
             return semantic_programs.serve(request, runtime(), route)
+        if route in bulk.ROUTES:
+            return bulk.serve(request, runtime(), route)
+        if route in access.ROUTES:
+            return access.serve(request, runtime(), route)
+        if route in filters.ROUTES:
+            return filters.serve(request, runtime(), route)
         if route.startswith(commands.PREFIX):
             return commands.command(request, runtime(), route)
         if "HTTP_X_ENARGEIA_ENGINE_KEY" in request.META:

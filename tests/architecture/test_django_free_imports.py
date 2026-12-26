@@ -74,6 +74,10 @@ DJANGO_FREE_MODULES = (
     "engine.interpreter",
     "engine.semantic_programs",
     "engine.workbench.native_handles",
+    "engine.security.grants",
+    "engine.workbench.bulk",
+    "engine.workbench.access",
+    "engine.workbench.filters",
 )
 
 _CHILD = """

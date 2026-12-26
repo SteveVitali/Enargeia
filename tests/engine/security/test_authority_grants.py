@@ -1,0 +1,120 @@
+"""The scoped authority grant book (``engine.security.AuthorityGrants``, ADR-212 §2)."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from engine.security import AuthorityGrants, GrantRefusal, GrantRequest
+
+T0 = datetime(2026, 12, 1, tzinfo=UTC)
+PERMISSION_OF = {"e201_filters_read": "engine.catalog.read", "e201_access_1": "engine.access.read"}
+APPROVAL = {"schema_uri": "urn:test", "kind": "AccessApproval", "id": "a-1"}
+PROOF = {"schema_uri": "urn:test", "kind": "RecentAuthentication", "id": "p-1"}
+
+
+def request(**changes):
+    base = GrantRequest(
+        principal_id="subject",
+        role_ids=(),
+        operation_ids=("e201_filters_read",),
+        tenant_id="tenant",
+        realm="synthetic",
+        purpose="catalog filters",
+        scope_refs=(),
+        expires_at=T0 + timedelta(days=1),
+        approval_refs=(APPROVAL,),
+        expected_membership_generation=0,
+    )
+    return replace(base, **changes)
+
+
+def issue(book, req=None, **changes):
+    arguments = dict(
+        tenant_id="tenant", realm="synthetic", issuer_id="issuer", approvers=["approver"],
+        membership_generation=0, control_generation=2, proof_ref=PROOF, command_id="c-1", now=T0,
+    )  # fmt: skip
+    return book.issue(req or request(), **(arguments | changes))
+
+
+def refused(call):
+    with pytest.raises(GrantRefusal) as caught:
+        call()
+    return caught.value.kind, caught.value.code
+
+
+def test_a_grant_holds_exactly_its_operations_permissions_until_it_expires():
+    book = AuthorityGrants(PERMISSION_OF)
+    state = issue(book)
+    head = state.head
+    assert head.permissions == ("engine.catalog.read",) and head.version == 1
+    assert book.active_for("synthetic", "tenant", "subject", "catalog filters", T0) == head
+    later = T0 + timedelta(days=2)
+    assert book.active_for("synthetic", "tenant", "subject", "catalog filters", later) is None
+    assert book.active_for("synthetic", "tenant", "subject", "access administration", T0) is None
+    assert book.active_for("synthetic", "other", "subject", "catalog filters", T0) is None
+
+
+def test_revocation_appends_an_inactive_version_of_the_exact_head():
+    book = AuthorityGrants(PERMISSION_OF)
+    head = issue(book).head
+    arguments = dict(actor_id="issuer", control_generation=3, command_id="c-2", now=T0)
+    stale = refused(lambda: book.revoke(
+        "synthetic", "tenant", head.grant_id, expected_version="1", expected_digest="0" * 64,
+        **arguments,
+    ))  # fmt: skip
+    assert stale == ("stale", "grant_head_changed")
+    state = book.revoke(
+        "synthetic", "tenant", head.grant_id, expected_version="1", expected_digest=head.digest,
+        **arguments,
+    )  # fmt: skip
+    assert [v.active for v in state.versions] == [True, False]
+    assert state.head.digest != head.digest and state.versions[0] == head
+    assert book.active_for("synthetic", "tenant", "subject", "catalog filters", T0) is None
+    again = refused(lambda: book.revoke(
+        "synthetic", "tenant", head.grant_id, expected_version="2",
+        expected_digest=state.head.digest, **arguments,
+    ))  # fmt: skip
+    assert again == ("conflict", "grant_revoked")
+    absent = refused(lambda: book.revoke(
+        "synthetic", "other", head.grant_id, expected_version="2",
+        expected_digest=state.head.digest, **arguments,
+    ))  # fmt: skip
+    assert absent == ("absent", "grant_absent")
+
+
+@pytest.mark.parametrize(
+    ("req", "changes", "expected"),
+    [
+        (request(principal_id="issuer"), {}, ("forbidden", "self_grant")),
+        (request(tenant_id="other"), {}, ("forbidden", "tenant_differs")),
+        (request(realm="production"), {}, ("forbidden", "realm_differs")),
+        (request(role_ids=("tenant_owner",)), {}, ("invalid", "role_unregistered")),
+        (request(operation_ids=()), {}, ("invalid", "operations_required")),
+        (request(operation_ids=("e201_filters_read",) * 2), {}, ("invalid", "operations_repeated")),
+        (request(operation_ids=("e201_access_4",)), {}, ("invalid", "operation_unregistered")),
+        (request(expires_at=T0), {}, ("invalid", "expiry_not_future")),
+        (request(approval_refs=()), {"approvers": []}, ("forbidden", "approval_required")),
+        (request(), {"approvers": [None]}, ("forbidden", "approval_unrecorded")),
+        (request(), {"approvers": ["issuer"]}, ("forbidden", "approval_not_independent")),
+        (request(), {"approvers": ["subject"]}, ("forbidden", "approval_not_independent")),
+        (request(), {"membership_generation": None}, ("forbidden", "principal_not_member")),
+        (request(), {"membership_generation": 1}, ("stale", "membership_generation_changed")),
+    ],
+)
+def test_every_issue_refusal_changes_nothing(req, changes, expected):
+    book = AuthorityGrants(PERMISSION_OF)
+    assert refused(lambda: issue(book, req, **changes)) == expected
+    assert book.grants("synthetic", "tenant") == ()
+
+
+def test_grants_never_union_one_active_grant_per_subject_and_purpose():
+    book = AuthorityGrants(PERMISSION_OF)
+    issue(book)
+    wider = request(operation_ids=("e201_filters_read", "e201_access_1"))
+    assert refused(lambda: issue(book, wider)) == ("conflict", "active_grant_exists")
+    other_purpose = issue(book, request(purpose="access administration"))
+    assert other_purpose.head.purpose == "access administration"
+    assert len(book.grants("synthetic", "tenant")) == 2

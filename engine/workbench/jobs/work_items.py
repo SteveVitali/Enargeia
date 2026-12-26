@@ -334,6 +334,46 @@ def list_heads(
     return [WorkHead(*row) for row in rows]
 
 
+def duty_heads(
+    conn: Connection,
+    tenant_id: str,
+    visible: Collection[str],
+    duty_ids: Collection[str],
+    per_duty: int,
+) -> tuple[list[WorkHead], dict[str, int]]:
+    """The caller's work items of each of ``duty_ids``: at most ``per_duty`` per duty, by duty
+    then identifier (``"C"``), with every duty's total count (for the truncation it names)."""
+    duties = sorted(duty_ids)
+    counts = {
+        row[0]: int(row[1])
+        for row in _rows(
+            conn,
+            "SELECT w.manual_duty_id, count(*)" + _HEAD_FROM + " AND w.manual_duty_id = ANY(%s)"
+            " GROUP BY w.manual_duty_id",
+            tenant_id,
+            sorted(visible),
+            duties,
+        )
+    }
+    rows = _rows(
+        conn,
+        "SELECT * FROM ("
+        + _HEAD.replace(
+            "SELECT ",
+            "SELECT row_number() OVER (PARTITION BY w.manual_duty_id ORDER BY"
+            ' w.work_item_id COLLATE "C") AS rank, ',
+            1,
+        )
+        + " AND w.manual_duty_id = ANY(%s)) h WHERE h.rank <= %s"
+        ' ORDER BY h.manual_duty_id COLLATE "C", h.work_item_id COLLATE "C"',
+        tenant_id,
+        sorted(visible),
+        duties,
+        per_duty,
+    )
+    return [WorkHead(*row[1:]) for row in rows], counts
+
+
 def read_heads(
     conn: Connection, work_ids: Collection[str], tenant_id: str, visible: Collection[str]
 ) -> list[WorkHead]:

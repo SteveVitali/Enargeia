@@ -263,6 +263,25 @@ class IdentityStore:
                 "created_at": m.created_at,
             }
 
+    def membership_generation(self, principal_id: str, tenant_id: str) -> int | None:
+        """The ``scope_revision`` of ``principal_id``'s active membership in ``tenant_id``, under
+        an active principal (``None``: no such membership). Read by the grant owner (ADR-212)."""
+        with self._lock:
+            principal = self._principals.get(principal_id)
+            if type(principal) is not _Principal or vars(principal).get("state") != "active":
+                return None
+            for m in self._memberships.values():
+                if (
+                    type(m) is _Membership
+                    and vars(m).get("principal_id") == principal_id
+                    and vars(m).get("tenant_id") == tenant_id
+                    and vars(m).get("state") == "active"
+                    and _generation(vars(m).get("scope_revision"))
+                ):
+                    revision: int = vars(m)["scope_revision"]
+                    return revision
+            return None
+
     def tenant_generation(self, tenant_id: str) -> int | None:
         with self._lock:
             t = self._tenants.get(tenant_id)
