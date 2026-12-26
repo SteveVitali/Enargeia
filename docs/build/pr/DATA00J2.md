@@ -60,6 +60,34 @@ Acceptance layers:
 Opened D-DATA00J2-1 (act-time and journey-layer legs, DATA00J3 then PROOF04) and D-DATA00J2-2 (readings beyond the
 recipe, operator). Notes on D-DATA00J0-1 and D-DATA02B-2 (both stay OPEN).
 
+## Repair round 1 (ADR-210)
+
+From the review (READY WITH MINORS), the audit (1 HIGH, 3 MEDIUM, 4 LOW) and the coordinator mutants (26/60
+`c.require` survivors):
+
+- **Intake owner (HIGH):** the packet also runs through the semantic-intake owner's static consumption rules.
+  The committed journey breaks them: the admission locator is `scenario://…` (the owner requires
+  `f1-use-evaluation:…`), the batch locator is `synthetic://native-ready-outbox-1` (the owner requires
+  `native-batch:D203-batch`), and behind it the stream kind is `stream_contract` (the owner requires
+  `acquisition_stream`). The three reports are pinned (`SOURCE_CONFLICTS`), carried by the state and never
+  vouched for. The conflict goes to the operator as D-DATA00J2-3. No fixture or digest was edited.
+- **Seal:** it binds every field `passed` reads, plus an exact private copy of the bodies.
+- **Handles:** each handle's derive binding is judged by the registration's own `use_binding` rule (now public).
+- **Relations:** the packet's bindings to its batch, coverage, continuity, stream and admission; parser,
+  projection and field-policy refs; permit and validity windows; evidence refs of any kind.
+- **Never raises:** bounded members, one `unevaluable` wrapper, and a safe workload-file reader.
+- **Strict values:** strict RFC 3339 instants; the oracle is type-exact for numbers.
+- **Tests:** a case for every condition.
+
+Verification (round 1):
+
+- Targeted: 232 passed (package), 994 passed (architecture and synthetic), 294 passed (guarded: native handles
+  and semantic intake, with PostgreSQL).
+- `make lint` PASS.
+- Fail-before: 84 failed and 1 collection error.
+- Mutants: 75/75 `c.require` conditions killed (was 34/60; the round adds 15 conditions) (coordinator `c.require` rerun); 35/35 removal mutants killed (a first pass on 7ae71cd0 had 5 survivors: two implied `passed` conjuncts and a backslash path, now tested; an absolute-path and a separate `Z` condition, removed as subsumed by the empty-step rule and the instant pattern) (repair removal mutants); 5/5 killed, no trip (value bound, depth bound, unbounded member not blocking, workload size bound, non-blocking regular-file open)
+  (bound-removing mutants, guarded).
+
 ci: pending (coordinator records at push)
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

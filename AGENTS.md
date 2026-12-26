@@ -2257,3 +2257,24 @@ oracles: `UNRESOLVED_IN_SOURCE` (two bodiless native-continuity evidence refs) a
 authority (D-DATA00J2-1 for DATA00J3/PROOF04; readings D-DATA00J2-2). Tests: `tests/engine/synthetic/native_starting_state/`
 (fixtures `native_state`, `owned_selection`; mutation helpers `put`/`drop`/`swap`/`edit`/`combined`/`resealed` in its
 `support.py`; every static check has a sole-reporter case in `test_decisive_checks.py`).
+
+## 2026-12-26T00:51:01Z — DATA00J2 repair round 1: intake conflicts, exact seal, bounded checks (ADR-210)
+
+Read the DATA00J2 note above with these changes (kept as written). Correction: DATA00J3 owns the other
+**eight** members (besides the two shared ones), not ten. The packet now also goes through the semantic-intake
+owner's static consumption rules (`owners.intake_problems`: `SemanticIntake.packet_refusal`, new, and
+`admission`/`batch_binding` over seams answering only with owned members). The committed journey breaks them
+(admission and batch locators; behind them the stream kind), so `SOURCE_CONFLICTS` pins the three reports
+(D-DATA00J2-3, the operator's): a state carries them in `source_conflicts` and passes only with exactly those, and
+the receipt's `accepted` is not vouched for. `selection_problems` reports any other refusal, or a pinned one no
+longer holding. Never edit the journey or its pins to clear them. Handles' derive bindings are judged by the
+registration's own rule, `engine.native_handles.use_binding` (now public; `_binding` calls it). The seal binds
+every field `passed` reads and an exact private copy of the bodies (member order, types, list not tuple).
+`selection_problems` never raises: members are bounded (`MAX_MEMBER_DEPTH` 127, `MAX_MEMBER_VALUES` 100,000), every
+leg runs in the `checks.UNEVALUABLE` wrapper, and workload files are read only by `read_checkout_file` (relative,
+inside the root, a regular file, non-blocking, at most 16 MiB). Instants are strict RFC 3339 `...Z`; the oracle
+refuses a `JsonNumber` for the original's int. New check `join:packet_bindings`. Every condition has its own case
+in `tests/engine/synthetic/native_starting_state/test_condition_coverage.py` (exact check, pointer and detail):
+add one with any new condition. Other new tests: `test_intake_owner.py`, `test_bounds_and_inputs.py`; support
+adds `reported` and `reverse_members`. Importing the package loads control, policy, admission and execution
+through its owners; nothing in it calls them.

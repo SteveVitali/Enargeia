@@ -95,8 +95,10 @@ conflicts, schema outcomes, `schema_validated`, qualification) and a private dee
 - each body is exactly the sealed copy by `typed_problems` (member and array order, exact types, a tuple is never
   a list).
 
-The redundant `selectors == OWNED_SELECTORS` conjunct stays, and now has its own test: a state sealed by the
-factory's own seal but one member short.
+The `selectors == OWNED_SELECTORS` and `source_conflicts == SOURCE_CONFLICTS` conjuncts are implied by a build
+(a missing member or a changed conflict is a problem), but they stay as defence in depth. Each has its own test:
+a state sealed by the factory's own seal but one member short, or without the conflicts (whose conflicts, set
+afterwards, are not the sealed ones).
 
 ### 3. Handle coverage through the registration owner
 
@@ -165,7 +167,7 @@ case's exact oracle output, and nothing for the other members.
   object) containers and `MAX_MEMBER_VALUES` (100,000) values. An unbounded member is a `bound` problem and
   blocks the cross-member legs (reported).
 - `read_checkout_file` reads a workload file only as the C201 `WorkloadBinding` allows a committed file: an exact
-  relative `/` path with no empty, `.` or `..` step, NUL or backslash, inside the root, opened `O_NONBLOCK |
+  relative `/` path with no empty, `.` or `..` step (so never absolute), NUL or backslash, inside the root, opened `O_NONBLOCK |
   O_NOFOLLOW`, a regular file of at most 16 MiB. A FIFO, a directory, an absolute path or an escaping symlink is
   an `OSError`, and the file leg reports it.
 
@@ -186,7 +188,8 @@ would mean manufacturing acquisition runs the journey does not record.
 
 - `oracle_problems` adds to `typed_problems` a paired walk: where the original holds an exact `int`, a candidate's
   `JsonNumber` is a difference.
-- `_instant` requires `YYYY-MM-DDTHH:MM:SS[.f]Z` before `fromisoformat`.
+- `_instant` requires `YYYY-MM-DDTHH:MM:SS[.f]Z` (one ASCII full match, which also replaces ADR-209's separate
+  `Z` test) before `fromisoformat`.
 
 ### 8. Wording
 
