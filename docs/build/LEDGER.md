@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      ADMIN02            # 140 (partial: durable identity store, fail-before and mutants owed); inFlight: DATA00J2 #84 final CI (B74 O1/O6)
+nextTicket:      ADMIN02            # 140 (partial, draft PR #85: fail-before, mutants, grant recheck, durable identity store owed); DATA00J2 #84 ready (B74 O1/O6)
 lastCompleted:   DATA00J2           # static fixture only (D-DATA00J2-1 act-time/journey legs to DATA00J3/PROOF04; D-DATA00J2-2 readings)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-26T17:45:16Z
+updatedAt:       2026-12-26T17:51:06Z
 ```
 
 ## OPEN FINDINGS
@@ -1369,6 +1369,8 @@ updatedAt:       2026-12-26T17:45:16Z
 
 - 2026-12-26T16:34:54Z — coordinator — DATA00J2 # 139 first-run gates and repair round 1. CI 51869244253 on eb731ac2: success (Python 10287 + 3 skipped, checker 356, Chromium 165; validator 0/0). Coordinator mutants: each of the 60 `c.require` conditions made vacuous, 34 killed, 26 untested. Review READY WITH MINORS (5 MINOR). Audit: HIGH the sealed packet passes the intake decoder but fails the owner's static consumption rules; 3 MEDIUM (seal, handle binding coverage, unchecked member relations); 4 LOW. Repair round 1 (data00j2-fix1 c2bfb184; ADR-210) merged as c870f37b: the intake rules run on the packet and the committed journey's three conflicts (admission and batch locators; `stream_contract` vs `acquisition_stream`) are pinned as reported `SOURCE_CONFLICTS`, routed to the operator as D-DATA00J2-3 (pinned fixtures untouched); exact seal; bindings judged by `native_handles.use_binding`; every stated relation checked; bounded strict inputs. Worker: fail-before 84 failed; coordinator run.py 75/75 killed; 40/40 own mutants (5 bound-removing, guarded). CI 51879339941 on c870f37b: success (Python 10378 + 3 skipped, checker 356, Chromium 165; validator 0/0). A power warning (2% battery, 01:4xZ) passed without loss; one orphaned guarded PostGIS container was removed with its volume. · harness: claude-code/claude-opus-5-5/coordinator
 - 2026-12-26T17:05:09Z — worker-close — DATA00J2 # 139 repair round 2 (fresh worker; data00j2-fix2 4fd5f30e..HEAD; ADR-211) · PR #84 (not pushed) · T1: the seal is type-exact for numbers (`_sealed` applies the oracle's `_number_types`; a `JsonNumber` for a sealed `int` fails `passed`). T2: `checks.ADMISSION_LOCATOR`/`HANDLE_BATCH_LOCATOR` kept as the journey's own relations (the code-only pin cannot see a further change; the owner never reads the handles' citations); D-DATA00J2-3 note names the full change set and what fires on a corrected journey (probed). Nits: docstring, R13 killed by two epoch cases, AGENTS wording exact. No assertion, fixture or pin changed. Targeted 583 passed; make lint exit 0; guarded fail-before exit 1 (1 failed); 2/2 removal mutants killed (guarded, archive copies removed); validator tree exit 0 (0 violations, 19 pre-existing warnings), --range 4fd5f30e..HEAD exit 0 (0/0). No full make test (brief). ci: pending (coordinator records at push)
+
+- 2026-12-26T17:50:30Z — ready — DATA00J2 # 139 ready for the operator. Focused re-review of round 1: READY WITH MINORS (K1 conflict confirmed real on the committed bytes; validator tree 0 violations; coordinator mutants 75/75 on c870f37b). Tiny repair round 2 (fab286e1, ADR-211): exact number types in the seal; the journey-spelling relations kept and named in D-DATA00J2-3's change set (a corrected journey also fires `join:receipt_packet` and `join:batch_members`); nits. Fail-before and removal mutants guarded, all killed. CI 51980017927 on ebf99c8c: success (Python 10381 + 3 skipped, checker 356, Chromium 165; validator 0/0). Operator decisions: D-DATA00J2-2 (readings), D-DATA00J2-3 (journey packet vs the intake owner's consumption rules). · harness: claude-code/claude-opus-5-5/coordinator
 
 
 - 2026-12-26T16:36:10Z — dispatch — ADMIN02 # 140 dispatched to a fresh worker on stevenvitali/enargeia-v09-admin02 (forked from the DATA00J2 tip 4fd5f30e while #84's focused re-review runs: B74 O1, pipeline depth 2; #83 ready). ADRs from ADR-212 (ADR-211 reserved for DATA00J2). Owns D-FUND03-2's durable identity store and its D-AMEND01-2 grant leg; no runtime grant ships without an F-018 decision (tests grant in throwaway databases only). AC-UI may be direct HTTP only (F-054). Targeted local tests; guarded runner for old code; CI is the full-suite gate. · harness: claude-code/claude-opus-5-5/coordinator
