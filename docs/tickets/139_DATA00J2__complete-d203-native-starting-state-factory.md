@@ -53,3 +53,23 @@ Reconfirm exact current test/schema/fixture provider paths in the authorized iso
 - Sole operation handlers: none; prerequisite or integrated verification contribution. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/DATA00J2.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+## 2026-12-25T23:22:58Z — coordinator dispatch note (after RES01A and SEM02B are ready)
+
+PR-Identity: DATA00J2
+
+**Branch.** stevenvitali/enargeia-v09-data00j2 forks from the SEM02B tip (PR #83, 916fa494). #82 and #83 are ready; ancestors through #73 are merged, #74–#83 ready. The PR targets stevenvitali/enargeia-v09-sem02b while #83 is open. The coordinator merges later SEM02B changes forward.
+
+**Paths.** The header's `base_branch: current checkout` and any ticket-named anchors are superseded: name code by responsibility (docs/engineering/architecture.md, conventions.md). This is a synthetic fixture factory: its home is `engine.synthetic` (beside `review_journey` and `corpus`), never production code; production code must not import it. Add any new module to the dependency-rules table, the module map and the review checker in the same change.
+
+**ADR numbers.** SEM02B ended at ADR-207 and RES01A at ADR-208; DATA00J2's ADRs start at ADR-209. Validate with the CI-pinned validator ca89962 (ADR-173). PHASE LOG entries stay under 2 KiB (BM-LEDGER-06).
+
+**Packet.** About 52 KB (companion, owning sections, schema.sql, requirements-owner, closure, budget); context profile docs/build/planning/v09/context-profiles/DATA00J2.json. Read the mandatory files and every normative value in full.
+
+**Interfaces to consume, never duplicate** (dated AGENTS.md notes): `engine.schemas` (the one registry and validator; DATA00J0's selections), `engine.codec` (digests, pinned loading, refs), `engine.synthetic` (SEM00F's review journey loader and the DATA00F1 corpus; their pins are never edited), `engine.native_handles` (DATA02B), `engine.acquisition` (DISC03B: runs, checkpoints, evidence objects), and the database installers and test fixtures in `tests/support/`. Never a second validator, serializer, registry or loader.
+
+**DEFERRALS.** Read the rows that name DATA00J2 (139), D203, DATA00J0's hand-offs (D-DATA00J0-*), DATA00F1 (D-DATA00F1-*), DATA02B and DISC03B consumers; close or note each one this ticket serves. DEFERRALS is about 580 KB: read by section and row, and record that.
+
+**Testing (host CLEAR 2026-12-25T19:32Z, with limits).** Run targeted suites normally. Run anything against old code (fail-before) and every bound-removing mutant through the coordinator's guarded runner. Do NOT run a full `make test` locally (disk): CI is the full-suite gate. One pytest process at a time on the host.
+
+**Scope and isolation.** Fixtures only: no network, source contact, held data/metadata, paid or model call. Never edit pinned fixtures, digests or expected values to pass a test. Run `uv run mypy --platform linux` and `make lint`. Keep reads selective.
