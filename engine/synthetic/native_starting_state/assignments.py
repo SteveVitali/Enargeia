@@ -15,6 +15,14 @@ decoder (``owners``). The other six owned members declare no schema in the recip
 in its ``/source_registry``; no body is manufactured for them. ``OTHER_PRODUCER_OBSERVATIONS``
 names the observations that locators cite and that live in ``/correction`` (the execution oracle
 adapter's member): their integrated check belongs to that adapter.
+
+``SOURCE_CONFLICTS`` are the refusals the semantic-intake owner's own static consumption rules
+make of the journey's committed packet (ADR-210 §1, D-DATA00J2-3): the packet's admission locator
+is ``scenario://semantic-author-use`` where the owner requires ``f1-use-evaluation:<id>``, its
+batch locator is ``synthetic://native-ready-outbox-1`` where the owner requires
+``native-batch:<id>`` (and, behind it, its ``stream_ref`` kind is ``stream_contract`` where the
+owner requires ``acquisition_stream``), so the receipt's ``accepted`` is not the owner's. They are
+a source/packet conflict for the operator: pinned exactly, never fixed here and never vouched for.
 """
 
 from __future__ import annotations
@@ -23,6 +31,8 @@ from dataclasses import dataclass
 from typing import Final
 
 from engine.schemas import C201, C202, D201, SchemaDocument
+
+from .problems import StartingStateProblem
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,3 +74,14 @@ UNRESOLVED_IN_SOURCE: Final = frozenset(
     }
 )
 OTHER_PRODUCER_OBSERVATIONS: Final = frozenset({"obs-F-A-corrected", "obs-F-A-SPLIT-corrected"})
+
+_INTAKE = "owner:semantic_intake"
+SOURCE_CONFLICTS: Final = (
+    StartingStateProblem(_INTAKE, "/parent_packet/admission", "admission_locator_mismatch"),
+    StartingStateProblem(_INTAKE, "/parent_packet/accepted_batch", "batch_locator_mismatch"),
+    StartingStateProblem(
+        _INTAKE,
+        "/consumer_receipt_boundary/status",
+        "accepted, but the intake owner rejects the packet",
+    ),
+)

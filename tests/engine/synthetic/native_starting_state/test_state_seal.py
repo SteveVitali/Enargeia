@@ -113,3 +113,141 @@ def test_owned_members_out_of_journey_order_are_an_inventory_problem() -> None:
 
     _, problems = factory._select(_views_with(reordered))
     assert [(p.check, p.detail) for p in problems] == [("inventory", "owned members out of order")]
+
+
+# --- the seal binds every field ``passed`` reads and the bodies exactly (ADR-210 §2) -------------
+
+
+def _rewritten(change: Any) -> NativeStartingState:
+    state = build_native_starting_state()
+    assert state.passed is True
+    change(state)
+    return state
+
+
+def _reorder_batch_members(state: NativeStartingState) -> None:
+    batch: Any = state._bodies["/accepted_batch"]
+    items = list(batch.items())[::-1]
+    batch.clear()
+    batch.update(items)
+
+
+def _tuple_for_list(state: NativeStartingState) -> None:
+    batch: Any = state._bodies["/accepted_batch"]
+    batch["observation_refs"] = tuple(batch["observation_refs"])
+
+
+def _reorder_owned_members(state: NativeStartingState) -> None:
+    reordered = dict(reversed(list(state._bodies.items())))
+    object.__setattr__(state, "_bodies", MappingProxyType(reordered))
+
+
+def _plain_dict_bodies(state: NativeStartingState) -> None:
+    object.__setattr__(state, "_bodies", dict(state._bodies))
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        pytest.param(_reorder_batch_members, id="member-order-inside-a-body"),
+        pytest.param(_tuple_for_list, id="tuple-for-list"),
+        pytest.param(_reorder_owned_members, id="owned-member-order"),
+        pytest.param(_plain_dict_bodies, id="mutable-mapping"),
+        pytest.param(
+            lambda s: object.__setattr__(s, "schema_outcomes", ()), id="schema-outcomes-dropped"
+        ),
+        pytest.param(
+            lambda s: object.__setattr__(s, "schema_outcomes", s.schema_outcomes[::-1]),
+            id="schema-outcomes-reordered",
+        ),
+        pytest.param(
+            lambda s: object.__setattr__(s, "source_conflicts", s.source_conflicts[:1]),
+            id="source-conflicts-dropped",
+        ),
+        pytest.param(
+            lambda s: object.__setattr__(s, "qualification", "runtime acceptance"),
+            id="qualification",
+        ),
+        pytest.param(
+            lambda s: object.__setattr__(s, "selectors", list(s.selectors)), id="selectors-list"
+        ),
+    ],
+)
+def test_a_rewritten_sealed_state_never_passes(change: Any) -> None:
+    """Every field ``passed`` reads, and the bodies in member order and exact JSON types, are
+    bound by the seal: a rewrite through the private mapping or the frozen fields fails it."""
+    assert _rewritten(change).passed is False
+
+
+def test_a_reordered_body_is_not_the_oracle_original() -> None:
+    """The oracle stays the build's exact original after the bodies were rewritten: the rewrite
+    stops the state from passing, and the original order is still what candidates are held to."""
+    state = build_native_starting_state()
+    original = state.selection("/accepted_batch")
+    _reorder_batch_members(state)
+    assert state.passed is False
+    assert state.oracle_problems("/accepted_batch", original) != []
+
+
+def test_a_validator_flag_set_after_the_build_never_passes() -> None:
+    """A caller-validator build (sealed with ``schema_validated`` false) stays failed when the
+    flag is set afterwards."""
+    state = build_native_starting_state(validator=SchemaValidator(schema_registry()))
+    object.__setattr__(state, "schema_validated", True)
+    assert state.passed is False
+
+
+def _checkout_copy(tmp_path: Any, charter: bytes | None = None) -> Any:
+    """A checkout root holding the committed journey and workload files (``charter`` replaces
+    the charter's bytes)."""
+    packet = build_native_starting_state().selection("/parent_packet")["workload_binding"]
+    for name in (D203_JOURNEY_PATH, packet["charter_path"], packet["manifest_path"]):
+        target = tmp_path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((REPO_ROOT / name).read_bytes())
+    if charter is not None:
+        (tmp_path / packet["charter_path"]).write_bytes(charter)
+    return tmp_path
+
+
+def test_a_build_reads_the_workload_files_of_its_own_root(tmp_path: Any) -> None:
+    """``root=`` is the checkout the workload files are read from, never the process checkout:
+    a changed charter there is a problem; the unchanged copy passes."""
+    assert build_native_starting_state(root=_checkout_copy(tmp_path / "same")).passed is True
+    state = build_native_starting_state(root=_checkout_copy(tmp_path / "changed", b"changed"))
+    assert [(p.check, p.pointer) for p in state.problems] == [
+        ("file:workload_binding", "/parent_packet/workload_binding/charter_sha256")
+    ]
+    assert state.passed is False
+
+
+def test_problems_cleared_after_the_build_never_pass(tmp_path: Any) -> None:
+    """A sealed state with a problem stays failed when its problems are cleared afterwards."""
+    state = build_native_starting_state(root=_checkout_copy(tmp_path, b"changed"))
+    assert state.problems
+    object.__setattr__(state, "problems", ())
+    assert state.passed is False
+
+
+def test_a_sealed_state_of_other_selectors_never_passes(native_state: NativeStartingState) -> None:
+    """Even a state sealed by the factory's own seal passes only with exactly the owned
+    selectors (here one member short and nothing else wrong)."""
+    from engine.synthetic.native_starting_state import factory
+
+    short = NativeStartingState(
+        OWNED_SELECTORS[:-1],
+        (),
+        native_state.schema_outcomes,
+        MappingProxyType({s: native_state.selection(s) for s in OWNED_SELECTORS[:-1]}),
+        source_conflicts=native_state.source_conflicts,
+    )
+    factory._SEALED[short] = factory._seal(short)
+    assert short.passed is False
+
+
+def test_the_bodies_are_read_only(native_state: NativeStartingState) -> None:
+    """The sealed mapping refuses assignment (a ``MappingProxyType``)."""
+    bodies: Any = native_state._bodies
+    with pytest.raises(TypeError):
+        bodies["/codec"] = "changed"
+    assert native_state.passed is True

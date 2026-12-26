@@ -44,6 +44,7 @@ from .validator import (
     REQUIRED_ACTS,
     NativeRegistrationValidator,
     install_validator,
+    use_binding,
 )
 
 __all__ = [
@@ -71,4 +72,5 @@ __all__ = [
     "read_handle",
     "register_native_handles",
     "subject_binding",
+    "use_binding",
 ]

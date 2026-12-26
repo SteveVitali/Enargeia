@@ -67,6 +67,11 @@ SOLE_REPORTER: list[Any] = [
         id="extraction",
     ),
     pytest.param(
+        resealed(put("/parent_packet/admission/evidence_locator", "scenario://other-use")),
+        "join:packet_bindings",
+        id="packet-bindings",
+    ),
+    pytest.param(
         put("/source_registry/D203-synthetic-authority/environment", "production"),
         "policy:bindings",
         id="policy",
@@ -85,7 +90,7 @@ SOLE_REPORTER: list[Any] = [
         id="capture-clock",
     ),
     pytest.param(
-        resealed(put("/native_observations/0/interpretation_created_at", "2026-11-12T11:00:00Z")),
+        resealed(put("/native_observations/0/interpretation_created_at", "2026-11-12T11:55:00Z")),
         "clock:order",
         id="clock-order",
     ),

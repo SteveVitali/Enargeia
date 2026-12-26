@@ -13,16 +13,22 @@ execution adapter's subject rows), plus the exact relations the members state am
 every digest-bearing reference to a registry body, the locators' representation digests, the
 batch manifest over its observations, the packet fingerprint over the packet, each observation's
 captured row, the batch membership, the capture clocks and their order, and the recorded policy
-bindings against the fixture authority. ADR-209 states each relation's basis.
+bindings against the fixture authority; and (ADR-210 §4) the packet's binding to its batch, coverage
+and continuity, the batch and admission locators, parser, projection and field-policy refs, the
+recorded results and validity windows, and every evidence reference whatever its ``kind``. ADR-209
+and ADR-210 state each relation's basis. Instants are strict RFC 3339 UTC (``...Z``). Pointers are
+RFC 6901 escaped.
 """
 
 from __future__ import annotations
 
 import hashlib
+import re
 from collections.abc import Callable, Iterator, Mapping
 from datetime import datetime
 from typing import Any, Final
 
+from engine.codec import escape
 from engine.codec import fixture_python_json_ascii_sha256 as fixture_sha256
 
 from .assignments import OTHER_PRODUCER_OBSERVATIONS, UNRESOLVED_IN_SOURCE
@@ -34,6 +40,15 @@ _OBSERVATION_KIND: Final = "C201.NativeObservationV2"
 _SOURCE_PREFIX: Final = "D203:"
 # The recipe's bound: a native handle is created before the knowledge commit (sequence 10).
 KNOWLEDGE_COMMIT_SEQUENCE: Final = 10
+# The exceptions a check (or an owner leg) raises on a body whose shape it cannot read.
+UNEVALUABLE: Final = (KeyError, TypeError, IndexError, AttributeError, ValueError)
+# RFC 3339 ``date-time`` in UTC with the ``Z`` designator (seconds required, fraction optional).
+_UTC_INSTANT: Final = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z", re.ASCII)
+# The evidence-reference kinds the members use (``{kind, id, locator_id}`` references).
+EVIDENCE_KINDS: Final = frozenset({"evidence_object", "metadata_observation"})
+# The journey's own spellings of the locators the intake owner reads (ADR-210 §4, D-DATA00J2-2).
+HANDLE_BATCH_LOCATOR: Final = "synthetic://"
+ADMISSION_LOCATOR: Final = "scenario://"
 
 
 class _Checker:
@@ -54,18 +69,19 @@ def _digest_refs(value: Any, pointer: str) -> Iterator[tuple[str, Mapping[str, A
         if "id" in value and "digest" in value:
             yield pointer, value
         for name, item in value.items():
-            yield from _digest_refs(item, f"{pointer}/{name}")
+            yield from _digest_refs(item, f"{pointer}/{escape(str(name))}")
     elif isinstance(value, list):
         for index, item in enumerate(value):
             yield from _digest_refs(item, f"{pointer}/{index}")
 
 
 def _evidence_refs(value: Any, pointer: str) -> Iterator[tuple[str, Mapping[str, Any]]]:
+    """Every evidence reference (an object with a ``locator_id``), whatever its ``kind``."""
     if isinstance(value, Mapping):
-        if value.get("kind") == "evidence_object":
+        if "locator_id" in value:
             yield pointer, value
         for name, item in value.items():
-            yield from _evidence_refs(item, f"{pointer}/{name}")
+            yield from _evidence_refs(item, f"{pointer}/{escape(str(name))}")
     elif isinstance(value, list):
         for index, item in enumerate(value):
             yield from _evidence_refs(item, f"{pointer}/{index}")
@@ -76,8 +92,8 @@ def _hex(digest: Any) -> Any:
 
 
 def _instant(text: Any) -> datetime:
-    if type(text) is not str or not text.endswith("Z"):
-        raise ValueError(f"{text!r} is not a UTC instant")
+    if type(text) is not str or not text.endswith("Z") or not _UTC_INSTANT.fullmatch(text):
+        raise ValueError(f"{text!r} is not an RFC 3339 UTC instant")
     return datetime.fromisoformat(text)
 
 
@@ -116,6 +132,7 @@ def check_evidence_refs(s: Slice, c: _Checker) -> None:
     seen: set[tuple[str, str]] = set()
     for name, body in s.items():
         for pointer, ref in _evidence_refs(body, f"/{name}"):
+            c.require(ref["kind"] in EVIDENCE_KINDS, f"{pointer}/kind", "not an evidence kind")
             if ref["id"] in registry:
                 continue
             seen.add((pointer, ref["id"]))
@@ -132,7 +149,7 @@ def check_locators(s: Slice, c: _Checker) -> None:
     observations = {o["id"]: o for o in s["native_observations"]}
     elsewhere: set[str] = set()
     for locator_id, locator in s["locators"].items():
-        here = f"/locators/{locator_id}"
+        here = f"/locators/{escape(str(locator_id))}"
         capture = registry.get(locator["capture_id"])
         c.require(capture is not None, f"{here}/capture_id", "no registry body")
         if capture is not None:
@@ -234,11 +251,21 @@ def check_batch_members(s: Slice, c: _Checker) -> None:
     c.require(
         packet["accepted_batch"]["id"] == batch["id"], "/parent_packet/accepted_batch/id", "batch"
     )
+    cited = {
+        "contract_owner": packet["accepted_batch"]["contract_owner"],
+        "id": batch["id"],
+        "evidence_locator": HANDLE_BATCH_LOCATOR + str(batch["id"]),
+    }
+    c.require(
+        packet["accepted_batch"]["contract_owner"] == "C201." + str(batch["kind"]),
+        "/parent_packet/accepted_batch/contract_owner",
+        "not the batch's contract",
+    )
     for index, handle in enumerate(s["native_handles"]):
         c.require(
-            [b["id"] for b in handle["accepted_batch_refs"]] == [batch["id"]],
+            handle["accepted_batch_refs"] == [cited],
             f"/native_handles/{index}/accepted_batch_refs",
-            "not the batch",
+            "not the batch under its locator",
         )
     c.require(
         packet["extraction_refs"] == [o["extraction_ref"] for o in observations],
@@ -300,7 +327,7 @@ def check_occurrences(s: Slice, c: _Checker) -> None:
             c.require(
                 cell["native_value"] == cell["representation_value"] == row.get(name)
                 and cell["parse_state"] == "unparsed",
-                f"{here}/fields/{name}",
+                f"{here}/fields/{escape(str(name))}",
                 "not the captured literal",
             )
         c.require(
@@ -410,6 +437,29 @@ def check_extractions(s: Slice, c: _Checker) -> None:
             f"{here}/origin_observation_id",
             "not the capture",
         )
+        profile = registry.get(observation["native_preservation_profile_ref"]["id"], {})
+        parser = profile.get("parser_ref", {})
+        c.require(
+            observation["parser_ref"] == {"id": parser.get("id"), "version": parser.get("version")}
+            and parser.get("id") == record.get("parser"),
+            f"{here}/parser_ref",
+            "not the parser of its extraction and preservation profile",
+        )
+        projection = s["parent_packet"]["projection_ref"]
+        c.require(
+            observation["projection_ref"]
+            == {"id": projection["id"], "version": projection["version"]},
+            f"{here}/projection_ref",
+            "not the packet's projection",
+        )
+        allowed = observation["policy_binding"]["f1_evaluation"]["request_scope"]
+        for name, cell in observation["fields"].items():
+            c.require(
+                cell["policy_ref"]["id"] == record.get("field_policy")
+                and cell["policy_ref"] in allowed["field_policy_versions"],
+                f"{here}/fields/{escape(str(name))}/policy_ref",
+                "not the extraction's field policy in the extract binding",
+            )
 
 
 def check_capture_clocks(s: Slice, c: _Checker) -> None:
@@ -469,6 +519,16 @@ def check_policy(s: Slice, c: _Checker) -> None:
         "/policy_authority",
         "not the registry authority",
     )
+    resource = registered["resource"]
+    stream = s["source_registry"][s["parent_packet"]["stream_ref"]["id"]]
+    catalogs = [s["source_registry"][r["id"]] for r in s["parent_packet"]["catalog_refs"]]
+    c.require(
+        [r["id"] for r in authority["resource_versions"]] == [resource]
+        and stream["resource"] == resource
+        and all(catalog["resource"] == resource for catalog in catalogs),
+        "/policy_authority/resource_versions",
+        "not the resource of the registry authority, the stream and the catalog",
+    )
     epoch = s["accepted_batch"]["policy_epoch"]
     members = [("native_observations", "extract"), ("native_handles", "derive")]
     for name, act in members:
@@ -476,6 +536,18 @@ def check_policy(s: Slice, c: _Checker) -> None:
             binding = body["policy_binding"]
             evaluation = binding["f1_evaluation"]
             here = f"/{name}/{index}/policy_binding"
+            scope = evaluation["request_scope"]
+            at = _instant(body["interpretation_created_at" if act == "extract" else "created_at"])
+            c.require(
+                evaluation["result"] == "permit", f"{here}/f1_evaluation/result", "not a permit"
+            )
+            c.require(
+                _instant(scope["valid_from"]) <= at <= _instant(scope["valid_until"])
+                and at <= _instant(evaluation["valid_until"])
+                and _instant(evaluation["valid_until"]) <= _instant(registered["valid_until"]),
+                f"{here}/f1_evaluation/valid_until",
+                f"not valid at the {act} act within the authority",
+            )
             c.require(
                 binding["gate_act"] == act == evaluation["request_scope"]["act"]
                 and act in authority["act"],
@@ -505,6 +577,60 @@ def check_policy(s: Slice, c: _Checker) -> None:
             )
 
 
+def check_packet_bindings(s: Slice, c: _Checker) -> None:
+    """The packet is its batch's (ADR-210 §4): the packet's policy epoch is the batch's (the
+    canonical decimal the intake owner compares), its coverage is the batch's and is complete over
+    exactly the handles' native ids, its continuity epoch is the batch's and the stream's and its
+    key selectors the stream's, its stream ref is the batch contract, and its admission is named
+    under the journey's locator spelling."""
+    packet = s["parent_packet"]
+    batch = s["accepted_batch"]
+    registry = s["source_registry"]
+    c.require(
+        type(packet["policy_epoch"]) is str
+        and type(batch["policy_epoch"]) is int
+        and packet["policy_epoch"] == str(batch["policy_epoch"]),
+        "/parent_packet/policy_epoch",
+        "not the batch policy epoch",
+    )
+    c.require(
+        batch["coverage_ref"] == packet["coverage_ref"]["id"],
+        "/accepted_batch/coverage_ref",
+        "not the packet's coverage",
+    )
+    coverage = registry.get(packet["coverage_ref"]["id"], {})
+    c.require(
+        coverage.get("finite_ids") == [h["id"] for h in s["native_handles"]]
+        and coverage.get("complete_in_this_invented_frame") is True,
+        f"/source_registry/{escape(str(packet['coverage_ref']['id']))}/finite_ids",
+        "not complete over exactly the batch's handles",
+    )
+    continuity = packet["native_continuity"]
+    stream = registry.get(packet["stream_ref"]["id"], {})
+    c.require(
+        continuity["source_epoch"] == batch["resource_epoch"] == stream.get("epoch"),
+        "/parent_packet/native_continuity/source_epoch",
+        "not the batch's and the stream's epoch",
+    )
+    c.require(
+        continuity["key_selectors"] == stream.get("key"),
+        "/parent_packet/native_continuity/key_selectors",
+        "not the stream's key",
+    )
+    c.require(
+        {"id": packet["stream_ref"]["id"], "version": packet["stream_ref"]["version"]}
+        == batch["contract_ref"],
+        "/parent_packet/stream_ref",
+        "not the batch contract",
+    )
+    admission = packet["admission"]
+    c.require(
+        admission["evidence_locator"] == ADMISSION_LOCATOR + str(admission["id"]),
+        "/parent_packet/admission/evidence_locator",
+        "not the admission's own locator",
+    )
+
+
 CHECKS: Final[tuple[tuple[str, Callable[[Slice, _Checker], None]], ...]] = (
     ("digest:source_document", check_source_document),
     ("digest:registry_refs", check_registry_refs),
@@ -517,6 +643,7 @@ CHECKS: Final[tuple[tuple[str, Callable[[Slice, _Checker], None]], ...]] = (
     ("join:occurrences", check_occurrences),
     ("join:native_identity", check_native_identity),
     ("join:extractions", check_extractions),
+    ("join:packet_bindings", check_packet_bindings),
     ("clock:capture", check_capture_clocks),
     ("clock:order", check_clock_order),
     ("policy:bindings", check_policy),
@@ -530,7 +657,7 @@ def static_problems(selected: Slice) -> list[StartingStateProblem]:
         checker = _Checker(name)
         try:
             check(selected, checker)
-        except (KeyError, TypeError, IndexError, AttributeError, ValueError) as exc:
+        except UNEVALUABLE as exc:
             checker.require(False, "", f"unevaluable: {type(exc).__name__}: {exc}")
         problems += checker.problems
     return problems
@@ -553,6 +680,6 @@ def workload_file_problems(packet: Any, read: Reader) -> list[StartingStateProbl
                 f"/parent_packet/workload_binding/{kind}_sha256",
                 f"not the SHA-256 of {path}",
             )
-    except (KeyError, TypeError) as exc:
+    except UNEVALUABLE as exc:
         checker.require(False, "/parent_packet/workload_binding", f"unevaluable: {exc}")
     return checker.problems

@@ -8,7 +8,6 @@ execution oracle adapter (D-DATA00J0-1, D-DATA00J2-1)."""
 
 from __future__ import annotations
 
-import copy
 from typing import Any
 
 import pytest
@@ -314,30 +313,74 @@ def test_a_missing_or_reordered_member_is_rejected(
     assert check in _problems(owned_selection, mutate)
 
 
-@pytest.mark.parametrize(
-    "mutate",
-    [
-        case.values[0]
-        for group in (
-            CHANGED_BODY_UNCHANGED_DIGEST,
-            CHANGED_REF_SCHEMA_VERSION,
-            RECORDED_HEAD_POLICY,
-            WRONG_JOIN_GRAIN_CLOCK,
-            MISSING_OR_REORDERED,
-        )
-        for case in group
-    ],
-)
-def test_every_changed_member_disagrees_with_the_exact_oracle(
-    native_state: NativeStartingState, owned_selection: dict[str, Any], mutate: Mutation
+ORACLE_CASES = [
+    pytest.param(
+        put(f"{OBS}/0/fields/bin/native_value", "BIN-B"),
+        "/native_observations",
+        ["/0/fields/bin/native_value: 'BIN-A' != 'BIN-B'"],
+        id="value",
+    ),
+    pytest.param(
+        put("/accepted_batch/policy_epoch", True),
+        "/accepted_batch",
+        ["/policy_epoch: 3 != True"],
+        id="bool-for-int",
+    ),
+    pytest.param(
+        put("/accepted_batch/prior_head", ""),
+        "/accepted_batch",
+        ["/prior_head: None != ''"],
+        id="empty-string-for-null",
+    ),
+    pytest.param(
+        edit("/accepted_batch", lambda b: b.update(observation_refs=tuple(b["observation_refs"]))),
+        "/accepted_batch",
+        ["/observation_refs: array shape differs"],
+        id="tuple-for-array",
+    ),
+    pytest.param(
+        swap("/accepted_batch/observation_refs", 0, 1),
+        "/accepted_batch",
+        [
+            "/observation_refs/0: 'obs-P-1' != 'obs-P-2'",
+            "/observation_refs/1: 'obs-P-2' != 'obs-P-1'",
+        ],
+        id="array-order",
+    ),
+    pytest.param(
+        edit("/bindings/0", lambda b: b.update(dict(reversed(list(b.items()))))),
+        "/bindings",
+        [],
+        id="update-in-place-keeps-member-order",
+    ),
+    pytest.param(
+        edit(
+            "/bindings",
+            lambda bindings: bindings.__setitem__(0, dict(reversed(list(bindings[0].items())))),
+        ),
+        "/bindings",
+        ["/0: object members or member order differ"],
+        id="member-order",
+    ),
+]
+
+
+@pytest.mark.parametrize(("mutate", "selector", "expected"), ORACLE_CASES)
+def test_the_exact_oracle_reports_exactly_the_change(
+    native_state: NativeStartingState,
+    owned_selection: dict[str, Any],
+    mutate: Mutation,
+    selector: str,
+    expected: list[str],
 ) -> None:
-    """Every mutant member differs from the exact original under the oracle comparison."""
-    original = copy.deepcopy(owned_selection)
+    """The oracle names each difference where it is and nothing else: value, JSON type (a bool
+    is not an int, an empty string is not null, a tuple is not an array), array and member order;
+    an in-place update that keeps the member order is no difference."""
     mutate(owned_selection)
-    changed = [s for s in OWNED_SELECTORS if owned_selection[s] != original[s]]
-    assert changed
-    for selector in changed:
-        assert native_state.oracle_problems(selector, owned_selection[selector])
+    assert native_state.oracle_problems(selector, owned_selection[selector]) == sorted(expected)
+    for other in OWNED_SELECTORS:
+        if other != selector:
+            assert native_state.oracle_problems(other, owned_selection[other]) == []
 
 
 def test_the_original_selection_has_no_problem(owned_selection: dict[str, Any]) -> None:

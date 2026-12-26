@@ -95,5 +95,21 @@ def resealed(mutate: Mutation) -> Mutation:
     return apply
 
 
+def reverse_members(pointer: str) -> Mutation:
+    """Reverse the member order of the object at ``pointer`` (same members and values)."""
+
+    def mutate(selection: Selection) -> None:
+        node = at(selection, pointer)
+        items = list(node.items())[::-1]
+        node.clear()
+        node.update(items)
+
+    return mutate
+
+
+def reported(problems: Any) -> set[tuple[str, str, str]]:
+    return {(p.check, p.pointer, p.detail) for p in problems}
+
+
 def checks_of(problems: Any) -> set[str]:
     return {p.check for p in problems}
