@@ -98,3 +98,37 @@ equals its input). A handle member no relation reads (occurrence discriminator) 
 ## Evidence report
 
 See docs/build/pr/DATA00J2.md.
+
+## Repair round 1 (ADR-210)
+
+- **Branch:** data00j2-fix1 from the PR #84 head eb731ac2; **Harness:** claude-code/claude-opus-5-5/subagent; **Closed:** 2026-12-26T01:36:42Z
+- **Inputs:** review (READY WITH MINORS: MINOR-1..5, nits a-c, M11/M12), audit (HIGH-1, MEDIUM-2..4, LOW-5..8, mutants A-E/G/O), coordinator `c.require` mutants (26/60 survived).
+
+| Item | Fix | Test (fails without it) |
+|---|---|---|
+| K1 | the intake owner's static rules on the sealed packet (`owners.intake_problems`: new `SemanticIntake.packet_refusal`, `admission`, `batch_binding` over owned-only seams); the journey's conflict pinned (`SOURCE_CONFLICTS`: admission and batch locators, receipt `accepted`), carried in `source_conflicts`, `passed` only with exactly those; other refusals and a pin no longer holding are problems; D-DATA00J2-3 for the operator | test_intake_owner.py (pinned set, stream kind behind the locators, unpinned refusal, pin no longer holds, receipt, batch identity) |
+| K2 | seal of every field `passed` reads plus a private exact copy of the bodies (`typed_problems`; MappingProxyType, member order) | test_state_seal.py rewritten-state cases (member order, tuple, owned order, mutable mapping, outcomes, conflicts, qualification, selectors), validator flag, problems cleared, short sealed state, read-only bodies |
+| K3 | `engine.native_handles.use_binding` (the validator's own rule, now public; `_binding` calls it) on each handle's derive binding; authority/stream/catalog of one resource | test_condition_coverage `derive-binding-not-of-the-handles-resource`, `handle-of-another-resource`, `*-of-another-resource` |
+| K4 | `join:packet_bindings` (epoch, coverage and completeness, continuity epoch/key, stream contract, admission locator); handle batch ref and contract owner; parser/projection/field-policy refs; permit and validity windows; evidence refs of any kind | test_condition_coverage.py (each of the audit's 11 cases and every new condition, exact check/pointer/detail) |
+| K5 | a case per condition (26 survivors + new), M11, M12, strict instants, mutants A-E/G/O; the tautological oracle test replaced by exact-output cases | test_condition_coverage.py, test_state_seal.py, test_adverse_cases.py `test_the_exact_oracle_reports_exactly_the_change` |
+| K6 | one `unevaluable` wrapper for every leg; non-mapping selection; members bounded (127 containers, 100,000 values; blocks cross-member legs); `read_checkout_file` (relative, inside root, regular, non-blocking, 16 MiB) | test_bounds_and_inputs.py |
+| K7 | oracle refuses a `JsonNumber` for the original int; `_instant` strict RFC 3339 `...Z` | test_bounds_and_inputs.py oracle cases; test_condition_coverage strict instants |
+| K8 | ADR-210 §6 (layering exact; why not `engine.acquisition`); AGENTS correction (eight); order-exact companion and assembly tests (shared bodies equal); RFC 6901-escaped pointers | test_exact_selection.py; escaped-pointer cases |
+
+Changed assertions (intent kept, flagged): `test_the_named_check_alone_reports_its_case[clock-order]` moves its
+instant from 11:00 to 11:55 (11:00 is now also outside the extract binding's window, a second reporter);
+`test_each_member_is_the_exact_companion_body` and `test_the_three_producers_assemble_the_complete_journey` are
+stricter (order-exact). `test_every_changed_member_disagrees_with_the_exact_oracle` is removed (tautological) and
+replaced.
+
+Evidence:
+- Targeted (worktree): `tests/engine/synthetic/native_starting_state` 232 passed; `tests/architecture` +
+  `tests/engine/synthetic` (not pg) 994 passed; guarded `tests/engine/native_handles` + `tests/engine/semantic_intake`
+  (PostgreSQL) 294 passed, no trip.
+- `make lint` exit 0 (ruff, format, mypy strict, frontend, check_review inventory/map/live PASS).
+- Fail-before (guarded, `git archive` of eb731ac2 + the new tests, `engine.__file__` in the copy): 84 failed,
+  1 collection error (test_intake_owner), 138 passed.
+- Coordinator mutants rerun (its `run.py`, COPY = `git archive` of bede67c5; scratch m-data00j2-fix1): 75/75 `c.require` conditions killed (was 34/60; the round adds 15 conditions).
+- Repair removal mutants (same runner, own archive copy): 35/35 removal mutants killed (a first pass on 7ae71cd0 had 5 survivors: two implied `passed` conjuncts and a backslash path, now tested; an absolute-path and a separate `Z` condition, removed as subsumed by the empty-step rule and the instant pattern). Bound-removing mutants (guarded `--bound`,
+  one archive copy each, `engine.__file__` asserted): 5/5 killed, no trip (value bound, depth bound, unbounded member not blocking, workload size bound, non-blocking regular-file open).
+- Not run: full `make test` (brief: CI is the full-suite gate); browser suite (no frontend change).

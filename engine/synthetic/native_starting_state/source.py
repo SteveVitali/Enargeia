@@ -7,7 +7,7 @@ journey's own member order: the shared ``/evidence_class`` and ``/codec`` and th
 starting-state members (source document and registry, native observations, the accepted batch,
 native handles and subject bindings, the parent packet, the consumer receipt, the policy
 authority and the locators). The semantic fixture factory owns ``/artifacts`` and ``/imports``
-and the execution oracle adapter owns the other ten members (``OTHER_PRODUCER_SELECTORS``);
+and the execution oracle adapter owns the other eight members (``OTHER_PRODUCER_SELECTORS``);
 nothing here selects, copies or replaces them.
 
 The document is read from the repository checkout (``engine.checkout``) and parsed twice from the

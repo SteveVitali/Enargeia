@@ -61,11 +61,11 @@ def test_owned_selectors_are_the_companion_selections_in_order() -> None:
 
 
 def test_each_member_is_the_exact_companion_body(native_state: NativeStartingState) -> None:
-    """Every owned member equals the decoded companion body: value, JSON type, array order and
-    null (object members compared as sets: the companion's overrides keep their base order)."""
+    """Every owned member is the decoded companion body exactly: value, JSON type, member and
+    array order, null."""
     for selection in _companion_selections("DATA00J2"):
         body = native_state.selection(selection["selector"])
-        assert json.dumps(body, sort_keys=True) == json.dumps(selection["body"], sort_keys=True)
+        assert typed_problems(selection["body"], body) == []
 
 
 def test_each_member_is_the_exact_journey_member(native_state: NativeStartingState) -> None:
@@ -92,11 +92,16 @@ def test_the_three_producers_assemble_the_complete_journey() -> None:
     assert list(SHARED_SELECTORS) + sorted(union, key=order.index) == order
     others = [s for name in ("DATA00J1", "DATA00J3") for s in selected[name][2:]]
     assert sorted(others) == sorted(s for group in OTHER_PRODUCER_SELECTORS.values() for s in group)
-    bodies = {
-        s["selector"]: s["body"] for name in PRODUCER_PACKETS for s in _companion_selections(name)
-    }
+    bodies: dict[str, Any] = {}
+    for name in PRODUCER_PACKETS:
+        for selection in _companion_selections(name):
+            selector = selection["selector"]
+            if selector in bodies:  # a shared member: every producer's body is the same exactly
+                assert selector in SHARED_SELECTORS
+                assert typed_problems(bodies[selector], selection["body"]) == []
+            bodies[selector] = selection["body"]
     assembled = {selector[1:]: bodies[selector] for selector in order}
-    assert json.dumps(assembled, sort_keys=True) == json.dumps(journey, sort_keys=True)
+    assert typed_problems(journey, assembled) == []
 
 
 def test_other_producers_members_are_never_selected(native_state: NativeStartingState) -> None:
