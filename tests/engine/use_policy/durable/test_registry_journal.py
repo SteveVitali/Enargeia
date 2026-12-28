@@ -254,9 +254,8 @@ def test_replay_refuses_a_hold_history_the_live_rules_refuse(released: bool) -> 
     _world, journal = journal_world()
     rows = [x for x in journal.facts if x[1].kind == "registry.SourceHold"]
     install, release = rows[0][1], rows[1][1]
-    extra = release if released else replace(install, version_key="1")
-    if released:
-        extra = replace(release, version_key="2")
+    # In place (version 2 after the install and its release), so only the hold rule refuses.
+    extra = replace(release if released else install, version_key="2")
     last = journal.facts[-1][0]
     with pytest.raises(ReplayRefused, match=r"registry\.SourceHold"):
         PolicyRegistry.load(APPOINTMENTS, store=MemoryJournal([*journal.facts, (last + 1, extra)]))
