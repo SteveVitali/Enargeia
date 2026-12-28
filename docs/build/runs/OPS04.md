@@ -85,7 +85,9 @@ notes), D-SEC01-1, D-ADMIN02-10, D-FUND06-1 and D-OPS02-1. The packet's contract
   (design never observed), licenses (restricted data, product not activated, publisher is deployer), qualification (activation
   const, head CAS, window order, retention max, audit pseudonym and code, eligibility, closed metric check, tenant filter,
   installed()).
-- Validator: see the PHASE LOG entry.
+- Validator (ca89962 copy): tree mode exit 0 after the BUILD_INDEX row (warnings only: nextTicket vs ADMIN02, REPAIR01D
+  reqindex, none naming this ticket's files); `--range a3cfe6f9..HEAD` no violations.
+- BUILD_INDEX: row 141 appended (PR pending; the coordinator records the number at push).
 
 ### Not done (continuation)
 
