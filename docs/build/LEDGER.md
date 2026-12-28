@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      OPS04              # 141 (draft PR #86: repair round 1 merged; CI, focused re-review); ADMIN02 #85 ready (B74 O1/O6)
+nextTicket:      EVAL01A            # 142 (dispatched; fresh worker); inFlight: OPS04 #86 repair round 1 (CI, re-review); ADMIN02 #85 ready (B74 O1/O6)
 lastCompleted:   DATA00J2           # static fixture only (D-DATA00J2-1 act-time/journey legs to DATA00J3/PROOF04; D-DATA00J2-2 readings)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-28T22:20:25Z
+updatedAt:       2026-12-28T22:22:37Z
 ```
 
 ## OPEN FINDINGS
@@ -1397,3 +1397,5 @@ updatedAt:       2026-12-28T22:20:25Z
 - 2026-12-28T22:18:20Z — repair — OPS04 # 141 round 1 (fresh worker; ops04-fix1 d158bdab..d9a048ba; ADR-222). Fixed review MAJOR-1..5, MINOR-1..11 and audit H1, H2, M1-M7, L1-L5: CI exact tables extended; the repair ledger binds the authorized decision by `decision_digest`, spends proposals and decision IDs ledger-wide, keeps failing results per artifact, orders step times, ties the release owner and a named deployer, checks rollback (control, schema compatibility) and records an unplanned recovery before refusing; three distinct approval principals; journal replay through the live rules (`ReplayRefused`), tenant context refused (`TenantContextRefused`), refresh-first snapshots; secrets by value and redacted, role reach, observed classes refused (D-OPS04-11); incidents on later evidence; normalized held paths, path category, manifest digest; per-author ARCH-C17 namespace, typed 503s, NUL-free refs. New D-OPS04-10..13; rerouting replaced by a dated note (39 rows, F-059). **Verify:** make lint 0; offline 1711 passed; guarded PG use_policy 829, policy_registry 22, test_migration 23, role reach 4 (no trip); fail-before on d158bdab: every new regression fails (head-CAS pin passes by design); mutants 41/41 killed (J5a killed after its case was put in place). No grant (F-018). · ci: pending (coordinator records at push) · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-28T22:20:25Z — review — OPS04 # 141: CI 52386678925 on d158bdab red (2 failed, 11102 passed: exact guard tables). Independent review CHANGES REQUIRED (5 MAJOR: CI; tenant-context rebuild read an empty journal; name-only secret check; stale incident evidence; ARCH-C17 read/head disagreement; 11 MINOR) and adversarial audit (2 HIGH: CI, re-dated decision deploys; 7 MEDIUM; 2 LOW; 32 reproducing probes), reports kept under briefs/reports/. Repair round 1 (ops04-fix1 94a46080, ADR-222) merged: 41/41 removal mutants killed (3 PostgreSQL guarded), offline 1711 and guarded use_policy 829 / policy_registry 22 / migration 23 / role reach 4 passed, lint 0. Opened coordinator finding F-059 (39 rerouted deferral legs await the operator). Readings D-OPS04-12 owed to the operator. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-28T22:22:37Z — dispatch — EVAL01A # 142 dispatched to a fresh worker on stevenvitali/enargeia-v09-eval01a (forked from the OPS04 tip 4cb858d7 while #86's repair round 1 is in hosted CI and focused re-review: B74 O1, pipeline depth 2). ADRs from ADR-225 (ADR-218 reserved for ADMIN02, ADR-223/224 for OPS04). No default budget, threshold, label or appointment; no runtime grant without an F-018 decision. Guarded PostgreSQL runs only, none below 16 GiB free; CI is the full-suite gate. · harness: claude-code/claude-opus-5-5/coordinator
