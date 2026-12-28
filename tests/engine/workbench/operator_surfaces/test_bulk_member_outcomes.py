@@ -214,13 +214,17 @@ def test_a_member_head_that_is_not_a_target_head_is_unverifiable(surfaces):
     world.provider.heads.insert(0, lookalikes)
     preview = steady_plan(world, [(CANCEL, "job-0")])
     (shown,) = results(world, preview["id"])
-    assert (shown["state"], shown["problem"]["code"]) == ("blocked", "current_authority_unknown")
+    assert (shown["state"], (shown["problem"] or {}).get("code")) == (
+        "blocked", "current_authority_unknown"
+    )  # fmt: skip
     world.provider.heads.remove(lookalikes)
     plan = steady_plan(world, [(CANCEL, "job-1")])
     world.provider.heads.insert(0, lookalikes)
     world.execute(plan["id"])
     (shown,) = results(world, plan["id"])
-    assert (shown["state"], shown["problem"]["code"]) == ("blocked", "current_authority_unknown")
+    assert (shown["state"], (shown["problem"] or {}).get("code")) == (
+        "blocked", "current_authority_unknown"
+    )  # fmt: skip
     assert world.members.calls == []
     assert TargetHead is bulk_owner.TargetHead
 
