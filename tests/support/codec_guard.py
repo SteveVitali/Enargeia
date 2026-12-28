@@ -71,6 +71,16 @@ ALLOWLIST: Mapping[str, ReviewedModule] = MappingProxyType(
                 ("hashlib", "snapshot_digest"): 1,
             },
         ),
+        "engine/release/records.py": ReviewedModule(
+            "proposal_digest is the G4 release_guard proposal digest, whose contract fixes its own "
+            "preimage (sorted keys, compact separators, ensure_ascii, thirteen named fields, "
+            "lifecycle state excluded); it is G4's contract, not an engine digest profile "
+            "(ADR-220 §3)",
+            {
+                ("sorted-dumps", "_g4_canonical"): 1,
+                ("hashlib", "proposal_digest"): 1,
+            },
+        ),
         "engine/database/core_contract/installer.py": ReviewedModule(
             "InstallationEvidence.to_json is an unhashed evidence rendering; the module imports no "
             "hash module (the migration lock key hash lives in engine/database/migration.py, "
