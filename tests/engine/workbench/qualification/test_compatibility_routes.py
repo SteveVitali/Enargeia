@@ -206,3 +206,19 @@ def test_the_bundle_and_evaluation_kinds_keep_separate_heads(qualification):
     first(world)
     world.accepted("arch_c18_6", bundle(name="pg18-runtime"))
     assert len(world.json(LIST)["items"]) == 1
+
+
+def test_another_tenant_reads_no_history_and_shares_no_head(qualification):
+    world = qualification
+    target = first(world)
+    assert code(world.get(f"{LIST}/{target['id']}/history", who="other")) == (404, "absent")
+    theirs = world.accepted("arch_c17_4", evaluation(), who="other")["target_ref"]
+    assert theirs["id"] != target["id"]
+    assert len(world.json(f"{LIST}/{target['id']}/history")["items"]) == 1
+
+
+def test_a_command_is_installed_only_with_its_owner_handler_and_owner(qualification):
+    world = qualification
+    assert all(world.mount.installed(op) for op in ("arch_c17_4", "arch_c18_6"))
+    world.mount.qualification = None  # the handler stays registered, its owner is gone
+    assert not any(world.mount.installed(op) for op in ("arch_c17_4", "arch_c18_6"))
