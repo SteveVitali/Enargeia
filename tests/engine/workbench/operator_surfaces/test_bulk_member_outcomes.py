@@ -300,3 +300,51 @@ def test_a_member_owner_never_receives_the_minted_context(surfaces):
     registry = world.mount.command_registry
     assert registry.reads_security("e201_bulk_2") and registry.reads_security("e201_access_4")
     assert not registry.reads_security(CANCEL) and not registry.reads_security("e201_access_5")
+
+
+def test_an_interrupted_execution_still_records_the_members_it_ran(surfaces, monkeypatch):
+    """A fault outside any member's own handling (here: building a skipped member's problem)
+    still appends the version reached so far, and the command is unknown, never released."""
+    world = surfaces
+    plan = steady_plan(world, [(CANCEL, "job-1"), (CANCEL, "job-2"), (CANCEL, "job-3")])
+    world.members.hooks["job-1"] = lambda: setattr(
+        world.provider, "removed", frozenset({"engine.operations.cancel"})
+    )
+
+    def interrupted(operation_id: str, guard: str) -> dict[str, Any]:
+        raise RuntimeError("interrupted between members")
+
+    monkeypatch.setattr(bulk_owner, "_skip", interrupted)
+    response = world.execute(plan["id"], key="interrupted")
+    assert (response.status_code, json.loads(response.content)["code"]) == (503, "outcome_unknown")
+    world.provider.removed = frozenset()
+    shown = results(world, plan["id"])
+    assert [r["state"] for r in shown][:2] == ["succeeded", "blocked"]
+    assert world.bulk_read(plan["id"])["state"]["ref"]["version"] == "2"
+    assert calls_of(world, "job-1") == [f"{plan['id']}:0"]
+
+
+def test_the_protocol_passes_the_minted_context_only_to_declared_owners(surfaces, monkeypatch):
+    """ADR-216 §R6: ``submit`` gives ``Invocation.security`` to the grant issue (declared) and
+    ``None`` to the grant revocation (not declared)."""
+    from engine.workbench.access import AccessOwner
+
+    world = surfaces
+    seen: dict[str, object] = {}
+    issue, revoke = AccessOwner.issue, AccessOwner.revoke
+
+    def recording(name: str, original: Any) -> Any:
+        def handler(self: AccessOwner, invocation: Any) -> Any:
+            seen[name] = invocation.security
+            return original(self, invocation)
+
+        return handler
+
+    monkeypatch.setattr(AccessOwner, "issue", recording("issue", issue))
+    monkeypatch.setattr(AccessOwner, "revoke", recording("revoke", revoke))
+    world.connect()
+    grant = world.accepted("e201_access_4", world.grant_request())["target_ref"]
+    head = world.json(f"/v1/engine/authority-grants/{grant['id']}")["state"]["ref"]
+    control = {"target_ref": head, "checkpoint_ref": None, "basis_refs": []}
+    world.accepted("e201_access_5", control, grant["id"])
+    assert seen["issue"] is not None and seen["revoke"] is None
