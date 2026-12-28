@@ -354,6 +354,10 @@ ORIGINAL_BUILTIN_BASE = {
     "RowSecurityRefusedError": RuntimeError,
     "RowSecurityFailedError": RuntimeError,
     "RowSecurityVerificationError": RuntimeError,
+    # The policy-registry journal installer (OPS04, B71, ADR-219; table extended ADR-222).
+    "PolicyRegistryRefusedError": RuntimeError,
+    "PolicyRegistryFailedError": RuntimeError,
+    "PolicyRegistryVerificationError": RuntimeError,
     "_PreStateUnavailableError": RuntimeError,
     # The durable identity records (ADR-215, ADR-216 §R2).
     "_Refused": RuntimeError,

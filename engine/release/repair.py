@@ -48,20 +48,22 @@ proof (the installed artifact and the schema test observed on a real deployment)
 
 from __future__ import annotations
 
+import hashlib
 import threading
-from dataclasses import dataclass, field
-from datetime import datetime
-from typing import Final, Protocol
+from dataclasses import dataclass, field, fields
+from datetime import UTC, datetime
+from typing import Any, Final, Protocol
 
+from engine.codec import encode
 from engine.control import is_available
 
 from .guard import POSTDEPLOY, PREDEPLOY, Current, Registries, check_release
 from .records import (
     AgentResult,
     AgentTask,
+    RecordError,
     ReleaseDecision,
     RepairProposal,
-    decision_digest,
     proposal_digest,
 )
 
@@ -89,6 +91,29 @@ AGENT_ROLE: Final = "agent"
 DEPLOYER_ROLE: Final = "G5 deployer"
 _INDEPENDENT_STEPS: Final = frozenset({"regression", "sandbox_replay", "semantic_policy_impact"})
 _RECOVERY_STATES: Final = frozenset({"rolled_back", "forward_repair_required", "recovery_blocked"})
+
+
+DECISION_LIFECYCLE_FIELDS: Final = ("state", "actual_deployed_artifact_digest")
+
+
+def decision_digest(decision: ReleaseDecision) -> str:
+    """The binding digest of a release decision (ADR-222 §1): SHA-256 of the codec bytes of
+    every ``ReleaseDecision`` member except its lifecycle (``DECISION_LIFECYCLE_FIELDS``),
+    instants as their UTC ISO text. Two decisions with one digest differ at most in state and
+    deployed digest: a re-dated, re-planned or re-owned copy has another digest. The repair
+    ledger's own binding, not a G4 contract preimage."""
+    subject: dict[str, Any] = {}
+    for member in fields(decision):
+        name = member.name
+        if name in DECISION_LIFECYCLE_FIELDS:
+            continue
+        value = getattr(decision, name)
+        if type(value) is datetime:
+            if value.tzinfo is None or value.utcoffset() is None:
+                raise RecordError(f"/{name}", "instant")
+            value = value.astimezone(UTC).isoformat()
+        subject[name] = value
+    return hashlib.sha256(encode(subject)).hexdigest()
 
 
 class RepairRefused(ValueError):
@@ -410,6 +435,7 @@ def check_agent_result(task: AgentTask, result: AgentResult) -> str:
 
 __all__ = [
     "AGENT_ROLE",
+    "DECISION_LIFECYCLE_FIELDS",
     "DEPLOYER_ROLE",
     "REPAIR_STEPS",
     "Appointments",
@@ -421,4 +447,5 @@ __all__ = [
     "StepRecord",
     "authorize_tool",
     "check_agent_result",
+    "decision_digest",
 ]

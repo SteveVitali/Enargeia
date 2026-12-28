@@ -53,7 +53,6 @@ from .records import (
     RecordError,
     ReleaseDecision,
     RepairProposal,
-    decision_digest,
     decode_agent_result,
     decode_agent_task,
     decode_approval,
@@ -69,6 +68,7 @@ from .repair import (
     RepairRefused,
     authorize_tool,
     check_agent_result,
+    decision_digest,
 )
 
 __all__ = [
