@@ -250,7 +250,12 @@ def test_a_recovery_request_is_consumed_once_across_writers(writer: Connection) 
         for c in a._records_rows()["recovery_request"].values()
         if c.after["purpose"] == "reset_password" and c.after["state"] == "pending"
     )
-    consumed = {**request.after, "state": "consumed", "consumed_at": "2026-01-05T12:00:00Z"}
+    # Exactly the record this authority would store for its own consumption (same instant, same
+    # proof): only the single-use document identity, not a body difference, can refuse it.
+    consumed = {
+        **request.after, "state": "consumed", "consumed_at": "2026-01-05T12:00:00Z",
+        "proof_kind": "existing_mailbox", "proof_ref": request.key,
+    }  # fmt: skip
     taken = RecordChange("recovery_request", request.key, request.after, consumed, None)
     store_in(writer).persist(IdentityChange((taken,)))
     prefix = f"G3.RecoveryRequest/{request.key}/consumed"
@@ -261,6 +266,24 @@ def test_a_recovery_request_is_consumed_once_across_writers(writer: Connection) 
         assert snapshot(a) == before
     assert stored_documents(writer, prefix) == 1
     assert a.login(owner.mailbox, owner.password, T0, client_key="ip-again").secret
+
+
+def test_a_document_is_never_stored_again_with_another_body(writer: Connection) -> None:
+    """Stored evidence is immutable: the same record again stores nothing new, and another body
+    under the same document identity is refused before the commit."""
+    a = authority_on(store_in(writer))
+    make_owner(a)
+    evidence = next(iter(a._records_rows()["mailbox_verification"].values()))
+    store = store_in(writer)
+    store.persist(IdentityChange((evidence,)))
+    forged = RecordChange(
+        "mailbox_verification", evidence.key, None, {**evidence.after, "method": "forged"}, None
+    )
+    with pytest.raises(IdentityRecordsUnavailable, match="another body") as refusal:
+        store.persist(IdentityChange((forged,)))
+    assert refusal.value.unknown is False
+    assert stored_documents(writer, f"J1.MailboxVerification/{evidence.key}") == 1
+    assert mirror_problems(a, store) == []
 
 
 def test_a_consumed_request_is_stored_once(writer: Connection) -> None:
