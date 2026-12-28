@@ -22,8 +22,8 @@ import hashlib
 import json
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
-from datetime import datetime
+from dataclasses import dataclass, fields
+from datetime import UTC, datetime
 from typing import Any, Final
 
 PROPOSAL_DIGEST_FIELDS: Final = (
@@ -210,6 +210,29 @@ def decode_proposal(value: object, where: str = "") -> RepairProposal:
 def proposal_digest(proposal: RepairProposal) -> str:
     """The G4 proposal digest (module docstring)."""
     return hashlib.sha256(_g4_canonical(proposal.digest_subject())).hexdigest()
+
+
+DECISION_LIFECYCLE_FIELDS: Final = ("state", "actual_deployed_artifact_digest")
+
+
+def decision_digest(decision: ReleaseDecision) -> str:
+    """The binding digest of a release decision (ADR-222 §1): SHA-256 of the same G4
+    serialization over every ``ReleaseDecision`` member except its lifecycle
+    (``DECISION_LIFECYCLE_FIELDS``); instants as their UTC RFC 3339 text. Two decisions with one
+    digest differ at most in state and deployed digest: a re-dated, re-planned or re-owned copy
+    has another digest. The repair ledger's own binding, not a G4 contract preimage."""
+    subject: dict[str, Any] = {}
+    for member in fields(decision):
+        name = member.name
+        if name in DECISION_LIFECYCLE_FIELDS:
+            continue
+        value = getattr(decision, name)
+        if type(value) is datetime:
+            if value.tzinfo is None or value.utcoffset() is None:
+                raise RecordError(f"/{name}", "instant")
+            value = value.astimezone(UTC).isoformat()
+        subject[name] = value
+    return hashlib.sha256(_g4_canonical(subject)).hexdigest()
 
 
 def _g4_canonical(subject: Mapping[str, Any]) -> bytes:
@@ -422,6 +445,7 @@ def decode_agent_result(value: object, where: str = "") -> AgentResult:
 __all__ = [
     "AGENT_TOOLS",
     "CLASSIFICATIONS",
+    "DECISION_LIFECYCLE_FIELDS",
     "DECISION_STATES",
     "PROPOSAL_DIGEST_FIELDS",
     "PROPOSAL_STATES",
@@ -431,6 +455,7 @@ __all__ = [
     "RecordError",
     "ReleaseDecision",
     "RepairProposal",
+    "decision_digest",
     "decode_agent_result",
     "decode_agent_task",
     "decode_approval",

@@ -25,39 +25,21 @@ from tests.engine.release.support import (
     AUTHOR,
     BASE,
     OTHER,
+    OWNER,
     T0,
+    Appointed,
     ReleaseWorld,
+    authorized,
     current,
     hexdigest,
     proposal_body,
+    proposed,
+    released,
     result_body,
+    step,
     task_body,
+    through_impact,
 )
-
-ROLES = {
-    "incident": "G5 incident owner",
-    "coordinator": "H5 coordinator",
-    AUTHOR: "G4 engineer",
-    "tester": "I2 test owner",
-    "replayer": "F2 replay owner",
-    "semantic": "F4 semantic owner",
-    "releaser": "G5 release owner",
-    "deployer": "G5 deployer",
-}
-
-
-class Appointed:
-    def __init__(self, extra: dict[str, set[str]] | None = None) -> None:
-        self.roles = {who: {role} for who, role in ROLES.items()}
-        for who, roles in (extra or {}).items():
-            self.roles.setdefault(who, set()).update(roles)
-
-    def holds(self, principal_id: str, role: str) -> bool:
-        return role in self.roles.get(principal_id, set())
-
-
-def proposed(**changes):
-    return decode_proposal(proposal_body(state="proposed", **changes))
 
 
 @pytest.fixture
@@ -72,23 +54,6 @@ def ledger(world):
     return book
 
 
-def step(ledger, name, actor, **kw):
-    return ledger.record("repair-1", name, actor, f"evidence:{name}", T0, **kw)
-
-
-def through_impact(ledger, proposal=None):
-    step(ledger, "detect_contain", "incident")
-    step(ledger, "scope_diagnosis", "coordinator")
-    step(ledger, "propose", AUTHOR, proposal=proposal or proposed())
-    step(ledger, "regression", "tester", tests=(RegressionResult("t1", True),))
-    step(ledger, "sandbox_replay", "replayer")
-    step(ledger, "semantic_policy_impact", "semantic")
-
-
-def released(world):
-    world.put_proposal(decode_proposal(proposal_body(state="released")))
-
-
 def test_the_steps_are_g4s_nine_in_order():
     assert [(s.order, s.step) for s in REPAIR_STEPS][::4] == [
         (1, "detect_contain"), (5, "sandbox_replay"), (9, "reconcile_close"),
@@ -98,7 +63,7 @@ def test_the_steps_are_g4s_nine_in_order():
 
 def test_a_complete_repair_releases_through_the_guard_and_closes(world, ledger):
     through_impact(ledger)
-    view = step(ledger, "release_authorization", "releaser", decision=world.decision(),
+    view = step(ledger, "release_authorization", OWNER, decision=world.decision(),
                 current=current())  # fmt: skip
     assert view.records[-1].passed
     released(world)
@@ -158,6 +123,11 @@ def test_failing_results_are_kept_and_block_the_next_step(ledger):
         step(ledger, "sandbox_replay", "replayer")
     with pytest.raises(RepairRefused, match="failing_result_dropped"):
         step(ledger, "regression", "tester", tests=(RegressionResult("t1", True),))
+    # ADR-222 §1: the failing result is kept for its artifact; a pass is a new artifact version.
+    with pytest.raises(RepairRefused, match="failing_result_flipped"):
+        step(ledger, "regression", "tester",
+             tests=(RegressionResult("t1", True), RegressionResult("t2", True)))  # fmt: skip
+    step(ledger, "propose", AUTHOR, proposal=proposed(artifact_digest=hexdigest("fixed")))
     view = step(ledger, "regression", "tester",
                 tests=(RegressionResult("t1", True), RegressionResult("t2", True)))  # fmt: skip
     assert view.records[-1].passed
@@ -197,17 +167,17 @@ def test_the_author_never_authorizes_its_own_release(world):
 
 
 def test_an_agent_never_authorizes_a_release(world):
-    book = RepairLedger(Appointed({"releaser": {AGENT_ROLE}}), world)
+    book = RepairLedger(Appointed({OWNER: {AGENT_ROLE}}), world)
     book.open("repair-1")
     through_impact(book)
     with pytest.raises(RepairRefused, match="agent_authority"):
-        step(book, "release_authorization", "releaser", decision=world.decision(),
+        step(book, "release_authorization", OWNER, decision=world.decision(),
              current=current())  # fmt: skip
 
 
 def test_a_guard_denial_keeps_the_repair_at_authorization(world, ledger):
     through_impact(ledger)
-    view = step(ledger, "release_authorization", "releaser", decision=world.decision(),
+    view = step(ledger, "release_authorization", OWNER, decision=world.decision(),
                 current=current(installed_artifact_digest=OTHER))  # fmt: skip
     assert not view.records[-1].passed
     assert "installed_base_changed" in view.records[-1].reasons
@@ -218,14 +188,8 @@ def test_a_guard_denial_keeps_the_repair_at_authorization(world, ledger):
 def test_a_decision_of_another_proposal_is_refused(world, ledger):
     through_impact(ledger, proposed(artifact_digest=hexdigest("x")))
     with pytest.raises(RepairRefused, match="decision_of_another_proposal"):
-        step(ledger, "release_authorization", "releaser", decision=world.decision(),
+        step(ledger, "release_authorization", OWNER, decision=world.decision(),
              current=current())  # fmt: skip
-
-
-def authorized(world, ledger):
-    through_impact(ledger)
-    step(ledger, "release_authorization", "releaser", decision=world.decision(), current=current())
-    released(world)
 
 
 def test_tested_a_deployed_b_rolls_back_and_spends_the_decision(world, ledger):
@@ -236,7 +200,7 @@ def test_tested_a_deployed_b_rolls_back_and_spends_the_decision(world, ledger):
                 current=current(installed_artifact_digest=BASE))  # fmt: skip
     assert view.state == "rolled_back" and not view.records[-1].passed
     with pytest.raises(RepairRefused, match="step_out_of_order"):
-        step(ledger, "release_authorization", "releaser", decision=world.decision(),
+        step(ledger, "release_authorization", OWNER, decision=world.decision(),
              current=current())  # fmt: skip
     with pytest.raises(RepairRefused, match="proposal_reused"):
         step(ledger, "propose", AUTHOR, proposal=proposed())
@@ -257,7 +221,7 @@ def test_a_declared_forward_repair_is_the_other_recovery(world):
     book.open("repair-1")
     through_impact(book)
     decision = world.decision(rollback_artifact_digest=None, forward_repair_plan_ref="plan-1")
-    step(book, "release_authorization", "releaser", decision=decision, current=current())
+    step(book, "release_authorization", OWNER, decision=decision, current=current())
     released(world)
     deployed = world.deployed(OTHER, rollback_artifact_digest=None,
                               forward_repair_plan_ref="plan-1")  # fmt: skip
@@ -282,7 +246,7 @@ def test_a_spent_decision_never_authorizes_again(world, ledger):
     step(ledger, "sandbox_replay", "replayer")
     step(ledger, "semantic_policy_impact", "semantic")
     with pytest.raises(RepairRefused, match="decision_spent"):
-        step(ledger, "release_authorization", "releaser", decision=world.decision(),
+        step(ledger, "release_authorization", OWNER, decision=world.decision(),
              current=current())  # fmt: skip
 
 

@@ -5,26 +5,45 @@ a guarded release or a recorded recovery (ADR-220 §5; OPS04 AC2).
 append-only and in order:
 
 * the next step is the first not yet passed; a failed step may be recorded again (a new attempt),
-  every later one waits (``step_out_of_order``);
+  every later one waits (``step_out_of_order``); step times strictly increase
+  (``step_time_not_after``; an instant that is not aware is ``time_invalid``);
 * the actor holds the step's owner role by the caller's ``Appointments`` (exactly ``True``; never
   inferred from a name, ``owner_not_appointed``);
 * ``propose`` binds one ``RepairProposal`` by its G4 digest, authored by the actor, in state
-  ``proposed``; a proposal already bound by this repair is refused (``proposal_reused``);
+  ``proposed``; a proposal already bound by any repair of this ledger is refused
+  (``proposal_reused``);
+* the proposal's author never records ``regression``, ``sandbox_replay`` or
+  ``semantic_policy_impact`` on its own proposal (G4 independence, ``self_review``);
 * ``regression`` records test results; every result recorded before stays recorded (a dropped
-  failing result is ``failing_result_dropped``), and the step passes only when every result passes;
-* ``release_authorization`` is never by the proposal's author or an agent (``self_admission``,
-  ``agent_authority``) and needs ``check_release`` permitted before deploy for a decision of the
-  bound proposal digest; ``deploy_observe`` needs it permitted after deploy for that decision;
-* a deploy observation that the guard denies moves the repair to recovery: rolled back (the
-  observed installed artifact is the decision's rollback artifact, which is the approved base) or
-  forward repair required (the decision names a forward-repair plan); otherwise recovery is
-  refused (``recovery_unplanned``). The decision is spent: a repair in recovery restarts at
-  ``propose`` with a new proposal, and a spent decision never authorizes again
-  (``decision_spent``).
+  failing result is ``failing_result_dropped``), and the step passes only when every result passes.
+  A failing result is kept for its artifact across the ledger: a later pass of that test for that
+  artifact is refused (``failing_result_flipped``); a pass is a new result of a new artifact
+  version, so after a failed regression the repair may restart at ``propose``;
+* ``release_authorization`` is recorded by the decision's ``release_owner_id`` (``actor_not_release
+  _owner``), never by the proposal's author or an agent (``self_admission``, ``agent_authority``),
+  names the deployer (``deployer_id``: appointed G5 deployer, not the author, the release owner or
+  an agent) and needs ``check_release`` permitted before deploy for a decision of the bound
+  proposal digest; the authorized decision is bound by its ``decision_digest``. A decision ID is
+  authorized at most once in the ledger (``decision_spent``);
+* ``deploy_observe`` is recorded by the deployer the authorization named
+  (``deployer_not_named``) and observes exactly the authorized decision: its ``decision_digest``
+  equal (only state and deployed digest may differ, else ``decision_not_authorized``), so its
+  expiry, plans, owner and compatibility reference are the authorized ones; it needs
+  ``check_release`` permitted after deploy;
+* a deploy observation that the guard denies moves the repair to recovery. Rolled back needs the
+  observed installed artifact to be the decision's rollback artifact, which is the approved base,
+  the current-control witness available now and the current schema-compatibility reference the
+  decision's (G5 Rollback, G4-JOB-24; ``rollback_control_unavailable``,
+  ``rollback_schema_incompatible``). Otherwise a declared forward-repair plan makes it forward
+  repair required. With neither, the denied observation is recorded first, with
+  ``recovery_unplanned`` among its reasons, the repair is ``recovery_blocked`` and the call raises
+  ``recovery_unplanned``; a later pass never erases that record. The decision is spent in every
+  case: a repair in recovery restarts at ``propose`` with a new proposal.
 
 In process, fixture layer: no step deploys, merges or admits anything, and an agent result is
 never acceptance (``records.decode_agent_result``). Appointments of real owners and the staged
-proposal-to-release rehearsal are gated legs (D-OPS04-3, D-OPS04-6).
+proposal-to-release rehearsal are gated legs (D-OPS04-3, D-OPS04-6); the rollback's runtime
+proof (the installed artifact and the schema test observed on a real deployment) is D-OPS04-10.
 """
 
 from __future__ import annotations
@@ -34,8 +53,17 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Final, Protocol
 
+from engine.control import is_available
+
 from .guard import POSTDEPLOY, PREDEPLOY, Current, Registries, check_release
-from .records import AgentResult, AgentTask, ReleaseDecision, RepairProposal, proposal_digest
+from .records import (
+    AgentResult,
+    AgentTask,
+    ReleaseDecision,
+    RepairProposal,
+    decision_digest,
+    proposal_digest,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +86,9 @@ REPAIR_STEPS: Final = (
 )
 _ORDER: Final = {s.step: s for s in REPAIR_STEPS}
 AGENT_ROLE: Final = "agent"
+DEPLOYER_ROLE: Final = "G5 deployer"
+_INDEPENDENT_STEPS: Final = frozenset({"regression", "sandbox_replay", "semantic_policy_impact"})
+_RECOVERY_STATES: Final = frozenset({"rolled_back", "forward_repair_required", "recovery_blocked"})
 
 
 class RepairRefused(ValueError):
@@ -93,8 +124,8 @@ class _Repair:
     proposals: list[RepairProposal] = field(default_factory=list)
     tests: dict[str, bool] = field(default_factory=dict)
     decision: ReleaseDecision | None = None
-    spent: set[str] = field(default_factory=set)
-    state: str = "open"  # open | rolled_back | forward_repair_required | closed
+    deployer_id: str | None = None
+    state: str = "open"  # open | rolled_back | forward_repair_required | recovery_blocked | closed
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,6 +135,7 @@ class RepairView:
     records: tuple[StepRecord, ...]
     proposal_digest: str | None
     tests: tuple[RegressionResult, ...]
+    deployer_id: str | None = None
 
 
 def _holds(appointments: Appointments, actor: str, role: str) -> bool:
@@ -119,6 +151,11 @@ class RepairLedger:
         self.registries = registries
         self._lock = threading.Lock()
         self._repairs: dict[str, _Repair] = {}
+        # Ledger-wide (ADR-222 §1): proposal digests bound, decision IDs authorized or spent,
+        # and each artifact's failing test results.
+        self._bound: set[str] = set()
+        self._spent: set[str] = set()
+        self._failing: dict[str, set[str]] = {}
 
     def open(self, repair_id: str) -> RepairView:
         with self._lock:
@@ -141,7 +178,9 @@ class RepairLedger:
     def _view(repair: _Repair) -> RepairView:
         bound = proposal_digest(repair.proposals[-1]) if repair.proposals else None
         tests = tuple(RegressionResult(t, p) for t, p in repair.tests.items())
-        return RepairView(repair.repair_id, repair.state, tuple(repair.records), bound, tests)
+        return RepairView(
+            repair.repair_id, repair.state, tuple(repair.records), bound, tests, repair.deployer_id
+        )
 
     @staticmethod
     def _next(repair: _Repair) -> str:
@@ -152,12 +191,24 @@ class RepairLedger:
                 passed = {s for s in passed if _ORDER[s].order < _ORDER["propose"].order}
             if record.passed:
                 passed.add(record.step)
-        if repair.state in ("rolled_back", "forward_repair_required"):
+        if repair.state in _RECOVERY_STATES:
             return "propose"
         for step in REPAIR_STEPS:
             if step.step not in passed:
                 return step.step
         return ""
+
+    def _allowed(self, repair: _Repair) -> frozenset[str]:
+        """The steps that may be recorded now: the next one, and ``propose`` again while the
+        bound artifact has a failing result (a pass needs a new artifact version)."""
+        following = self._next(repair)
+        if (
+            following == "regression"
+            and repair.proposals
+            and self._failing.get(repair.proposals[-1].artifact_digest)
+        ):
+            return frozenset({following, "propose"})
+        return frozenset({following})
 
     def record(
         self,
@@ -171,22 +222,30 @@ class RepairLedger:
         tests: tuple[RegressionResult, ...] = (),
         decision: ReleaseDecision | None = None,
         current: Current | None = None,
+        deployer_id: str | None = None,
     ) -> RepairView:
         with self._lock:
             repair = self._get(repair_id)
             if repair.state == "closed":
                 raise RepairRefused("repair_closed")
-            if step not in _ORDER or step != self._next(repair):
+            if step not in _ORDER or step not in self._allowed(repair):
                 raise RepairRefused("step_out_of_order")
+            if type(now) is not datetime or now.tzinfo is None or now.utcoffset() is None:
+                raise RepairRefused("time_invalid")
+            if repair.records and not now > repair.records[-1].at:
+                raise RepairRefused("step_time_not_after")
             if not evidence_ref:
                 raise RepairRefused("evidence_required")
             if not _holds(self.appointments, actor_id, _ORDER[step].owner):
                 raise RepairRefused("owner_not_appointed")
-            passed, reasons = self._step(repair, step, actor_id, proposal, tests, decision,
-                                         current, now)  # fmt: skip
+            passed, reasons, blocked = self._step(
+                repair, step, actor_id, proposal, tests, decision, current, now, deployer_id
+            )
             repair.records.append(StepRecord(step, actor_id, now, passed, evidence_ref, reasons))
             if step == "reconcile_close" and passed:
                 repair.state = "closed"
+            if blocked:
+                raise RepairRefused("recovery_unplanned")
             return self._view(repair)
 
     def _step(
@@ -199,78 +258,130 @@ class RepairLedger:
         decision: ReleaseDecision | None,
         current: Current | None,
         now: datetime,
-    ) -> tuple[bool, tuple[str, ...]]:
+        deployer_id: str | None,
+    ) -> tuple[bool, tuple[str, ...], bool]:
+        """(passed, reasons, recovery blocked) of one step; refusals raise before any change."""
         if step == "propose":
             if proposal is None or proposal.state != "proposed":
                 raise RepairRefused("proposal_required")
             if proposal.author_id != actor_id:
                 raise RepairRefused("proposal_author_mismatch")
             digest = proposal_digest(proposal)
-            if any(proposal_digest(p) == digest for p in repair.proposals):
+            if digest in self._bound:
                 raise RepairRefused("proposal_reused")
+            self._bound.add(digest)
             repair.proposals.append(proposal)
             repair.tests = {}
             repair.state = "open"
-            return True, ()
+            return True, (), False
         if not repair.proposals:
-            return True, ()  # detect_contain and scope_diagnosis precede any proposal
+            return True, (), False  # detect_contain and scope_diagnosis precede any proposal
         bound = repair.proposals[-1]
+        if step in _INDEPENDENT_STEPS and actor_id == bound.author_id:
+            raise RepairRefused("self_review")
         if step == "regression":
-            if not tests:
-                raise RepairRefused("tests_required")
-            given = {t.test_id: t.passed for t in tests}
-            if len(given) != len(tests):
-                raise RepairRefused("test_repeated")
-            dropped = [t for t in repair.tests if t not in given]
-            if dropped:
-                failing_dropped = any(not repair.tests[t] for t in dropped)
-                raise RepairRefused(
-                    "failing_result_dropped" if failing_dropped else "result_dropped"
-                )
-            repair.tests = given
-            failing = tuple(sorted(t for t, ok in given.items() if not ok))
-            return not failing, tuple(f"failing:{t}" for t in failing)
+            return (*self._regression(repair, bound, tests), False)
         if step == "semantic_policy_impact" and not bound.impact_complete:
-            return False, ("impact_incomplete",)
+            return False, ("impact_incomplete",), False
         if step in ("release_authorization", "deploy_observe"):
-            if actor_id == bound.author_id:
-                raise RepairRefused("self_admission")
-            if _holds(self.appointments, actor_id, AGENT_ROLE):
-                raise RepairRefused("agent_authority")
-            if decision is None or current is None:
-                raise RepairRefused("decision_required")
-            if decision.decision_id in repair.spent:
-                raise RepairRefused("decision_spent")
-            if decision.proposal_digest != proposal_digest(bound):
-                raise RepairRefused("decision_of_another_proposal")
-            if step == "release_authorization":
-                verdict = check_release(decision, PREDEPLOY, now, self.registries, current)
-                if verdict.permitted:
-                    repair.decision = decision
-                return verdict.permitted, verdict.reasons
-            authorized = repair.decision
-            if authorized is None or authorized.decision_id != decision.decision_id:
-                raise RepairRefused("decision_not_authorized")
-            verdict = check_release(decision, POSTDEPLOY, now, self.registries, current)
-            if not verdict.permitted:
-                self._recover(repair, decision, current)
-            return verdict.permitted, verdict.reasons
-        return True, ()
+            return self._release(repair, bound, step, actor_id, decision, current, now, deployer_id)
+        return True, (), False
+
+    def _regression(
+        self, repair: _Repair, bound: RepairProposal, tests: tuple[RegressionResult, ...]
+    ) -> tuple[bool, tuple[str, ...]]:
+        if not tests:
+            raise RepairRefused("tests_required")
+        given = {t.test_id: t.passed for t in tests}
+        if len(given) != len(tests):
+            raise RepairRefused("test_repeated")
+        dropped = [t for t in repair.tests if t not in given]
+        if dropped:
+            failing_dropped = any(not repair.tests[t] for t in dropped)
+            raise RepairRefused("failing_result_dropped" if failing_dropped else "result_dropped")
+        failed_before = self._failing.get(bound.artifact_digest, set())
+        if any(given[t] for t in failed_before if t in given):
+            raise RepairRefused("failing_result_flipped")
+        repair.tests = given
+        failing = tuple(sorted(t for t, ok in given.items() if not ok))
+        if failing:
+            self._failing.setdefault(bound.artifact_digest, set()).update(failing)
+        return not failing, tuple(f"failing:{t}" for t in failing)
+
+    def _release(
+        self,
+        repair: _Repair,
+        bound: RepairProposal,
+        step: str,
+        actor_id: str,
+        decision: ReleaseDecision | None,
+        current: Current | None,
+        now: datetime,
+        deployer_id: str | None,
+    ) -> tuple[bool, tuple[str, ...], bool]:
+        if actor_id == bound.author_id:
+            raise RepairRefused("self_admission")
+        if _holds(self.appointments, actor_id, AGENT_ROLE):
+            raise RepairRefused("agent_authority")
+        if decision is None or current is None:
+            raise RepairRefused("decision_required")
+        if step == "release_authorization" and decision.decision_id in self._spent:
+            raise RepairRefused("decision_spent")
+        if decision.proposal_digest != proposal_digest(bound):
+            raise RepairRefused("decision_of_another_proposal")
+        if step == "release_authorization":
+            if actor_id != decision.release_owner_id:
+                raise RepairRefused("actor_not_release_owner")
+            if (
+                deployer_id is None
+                or deployer_id in (bound.author_id, decision.release_owner_id)
+                or not _holds(self.appointments, deployer_id, DEPLOYER_ROLE)
+                or _holds(self.appointments, deployer_id, AGENT_ROLE)
+            ):
+                raise RepairRefused("deployer_required")
+            verdict = check_release(decision, PREDEPLOY, now, self.registries, current)
+            if verdict.permitted:
+                self._spent.add(decision.decision_id)
+                repair.decision = decision
+                repair.deployer_id = deployer_id
+            return verdict.permitted, verdict.reasons, False
+        authorized = repair.decision
+        if authorized is None or decision_digest(authorized) != decision_digest(decision):
+            raise RepairRefused("decision_not_authorized")
+        if actor_id != repair.deployer_id:
+            raise RepairRefused("deployer_not_named")
+        verdict = check_release(decision, POSTDEPLOY, now, self.registries, current)
+        if verdict.permitted:
+            return True, (), False
+        extra = self._recover(repair, decision, current, now)
+        return False, (*verdict.reasons, *extra), repair.state == "recovery_blocked"
 
     @staticmethod
-    def _recover(repair: _Repair, decision: ReleaseDecision, current: Current) -> None:
-        """A denied deploy observation: roll back to the approved base or require the declared
-        forward repair; the decision is spent either way."""
+    def _recover(
+        repair: _Repair, decision: ReleaseDecision, current: Current, now: datetime
+    ) -> tuple[str, ...]:
+        """A denied deploy observation: roll back to the approved base (with current control and
+        the decision's schema compatibility) or require the declared forward repair, else block;
+        the decision is spent either way. Returns the recovery's own reasons."""
         installed = current.installed_artifact_digest
         rollback = decision.rollback_artifact_digest
+        reasons: list[str] = []
         if rollback is not None and rollback == decision.approved_base_digest == installed:
-            repair.state = "rolled_back"
-        elif decision.forward_repair_plan_ref is not None:
-            repair.state = "forward_repair_required"
-        else:
-            raise RepairRefused("recovery_unplanned")
-        repair.spent.add(decision.decision_id)
+            if not is_available(current.control, current.control_scope, now):
+                reasons.append("rollback_control_unavailable")
+            if current.schema_compatibility_ref != decision.schema_compatibility_ref:
+                reasons.append("rollback_schema_incompatible")
+            if not reasons:
+                repair.state = "rolled_back"
+        if repair.state != "rolled_back":
+            if decision.forward_repair_plan_ref is not None:
+                repair.state = "forward_repair_required"
+            else:
+                repair.state = "recovery_blocked"
+                reasons.append("recovery_unplanned")
         repair.decision = None
+        repair.deployer_id = None
+        return tuple(reasons)
 
 
 def authorize_tool(task: AgentTask, tool: str) -> None:
@@ -299,6 +410,7 @@ def check_agent_result(task: AgentTask, result: AgentResult) -> str:
 
 __all__ = [
     "AGENT_ROLE",
+    "DEPLOYER_ROLE",
     "REPAIR_STEPS",
     "Appointments",
     "RegressionResult",
