@@ -67,6 +67,7 @@
   "engine.canonical_content": "canonical_content",
   "engine.interpreter": "interpreter",
   "engine.semantic_programs": "semantic_programs",
+  "engine.release": "release",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -124,7 +125,8 @@
    "task_configuration",
    "semantic_rules",
    "semantic_proposals",
-   "semantic_programs"
+   "semantic_programs",
+   "release"
   ],
   "execution": [
    "control",
@@ -309,7 +311,12 @@
    "semantic_proposals",
    "canonical_content",
    "interpreter",
-   "semantic_programs"
+   "semantic_programs",
+   "release"
+  ],
+  "release": [
+   "control",
+   "codec"
   ]
  },
  "removed_edges": [

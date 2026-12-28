@@ -82,6 +82,8 @@ DJANGO_FREE_MODULES = (
     "engine.workbench.filters",
     "engine.database.identity_records",
     "engine.database.policy_registry",
+    "engine.release",
+    "engine.workbench.qualification",
 )
 
 _CHILD = """
