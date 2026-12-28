@@ -25,6 +25,7 @@ from engine.release import (
 )
 from engine.release.guard import DEPLOY, POLICY_APPROVAL, SEMANTIC_APPROVAL
 from engine.release.records import ApprovalEvidence
+from engine.release.repair import RegressionResult
 
 T0 = datetime(2026, 12, 28, 12, 0, tzinfo=UTC)
 
@@ -196,6 +197,7 @@ def current(**changes: Any) -> Current:
         replay_manifest_digest=REPLAY,
         impact_manifest_digest=IMPACT,
         installed_artifact_digest=BASE,
+        schema_compatibility_ref="compatibility-1",
     )
     return replace(base, **changes)
 
@@ -225,6 +227,65 @@ def result_body(**changes):
     return body | changes
 
 
+# --- the repair protocol ----------------------------------------------------------------------
+
+ROLES = {
+    "incident": "G5 incident owner",
+    "coordinator": "H5 coordinator",
+    AUTHOR: "G4 engineer",
+    "tester": "I2 test owner",
+    "replayer": "F2 replay owner",
+    "semantic": "F4 semantic owner",
+    OWNER: "G5 release owner",
+    "deployer": "G5 deployer",
+}
+
+
+class Appointed:
+    def __init__(self, extra: dict[str, set[str]] | None = None) -> None:
+        self.roles = {who: {role} for who, role in ROLES.items()}
+        for who, roles in (extra or {}).items():
+            self.roles.setdefault(who, set()).update(roles)
+
+    def holds(self, principal_id: str, role: str) -> bool:
+        return role in self.roles.get(principal_id, set())
+
+
+def proposed(**changes):
+    return decode_proposal(proposal_body(state="proposed", **changes))
+
+
+def at(ledger, repair_id="repair-1"):
+    """The next step time: one second after the repair's last record (step times strictly
+    increase, ADR-222 §1)."""
+    return T0 + timedelta(seconds=len(ledger.view(repair_id).records) + 1)
+
+
+def step(ledger, name, actor, *, repair_id="repair-1", **kw):
+    if name == "release_authorization":
+        kw.setdefault("deployer_id", "deployer")
+    return ledger.record(repair_id, name, actor, f"evidence:{name}", at(ledger, repair_id), **kw)
+
+
+def through_impact(ledger, proposal=None):
+    step(ledger, "detect_contain", "incident")
+    step(ledger, "scope_diagnosis", "coordinator")
+    step(ledger, "propose", AUTHOR, proposal=proposal or proposed())
+    step(ledger, "regression", "tester", tests=(RegressionResult("t1", True),))
+    step(ledger, "sandbox_replay", "replayer")
+    step(ledger, "semantic_policy_impact", "semantic")
+
+
+def released(world):
+    world.put_proposal(decode_proposal(proposal_body(state="released")))
+
+
+def authorized(world, ledger):
+    through_impact(ledger)
+    step(ledger, "release_authorization", OWNER, decision=world.decision(), current=current())
+    released(world)
+
+
 __all__ = [
     "ARTIFACT",
     "AUTHOR",
@@ -235,18 +296,26 @@ __all__ = [
     "POLICY",
     "REPLAY",
     "REVIEWER",
+    "ROLES",
     "SOURCE",
     "T0",
     "TESTS",
     "AlwaysAvailable",
+    "Appointed",
     "ReleaseWorld",
     "approval_body",
+    "at",
+    "authorized",
     "current",
     "decision_body",
     "hexdigest",
     "proposal_body",
+    "proposed",
+    "released",
     "result_body",
     "signer",
+    "step",
     "task_body",
+    "through_impact",
     "wire_time",
 ]

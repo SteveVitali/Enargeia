@@ -16,8 +16,10 @@ unavailable current-control witness.
   digest, source contract, test, replay and impact manifests and the current control reference
   and epoch, and signed by an active, authenticated signer at its current generation holding the
   approval's permission. The semantic signer is the decision's independent reviewer; neither
-  signer, nor the release owner, is the proposal's author (no self-admission). The release owner
-  is active, authenticated and holds ``release.deploy``.
+  signer, nor the release owner, is the proposal's author (no self-admission). The semantic
+  signer, the policy signer and the release owner are three distinct principals
+  (``approvals_not_independent``, ADR-222 §1). The release owner is active, authenticated and
+  holds ``release.deploy``.
 * **Current.** The witness answers exactly ``True`` for the control scope now; policy and
   retention allow the release; the decision's control reference and epoch, the current source
   contract and the accepted test, replay and impact versions are the decision's. Before deploy
@@ -25,7 +27,8 @@ unavailable current-control witness.
   is the approved base; after deploy (``POSTDEPLOY``) it is ``deployed``, its actual deployed
   digest is the tested release artifact and the installed artifact is that digest.
 * **Time.** ``now`` is an aware instant; the decision and both approvals are valid at it
-  (``approved_at <= now < expires_at``).
+  (``approved_at <= now < expires_at``); a decision or approval time that is not an aware
+  instant denies (``time_invalid``), never raises.
 
 This is the finite design guard over trusted registries the G4 contract names, run at the
 fixture layer: it is not deployed-identity verification or signed-evidence proof (G3/G5/I4,
@@ -90,6 +93,9 @@ class Current:
     replay_manifest_digest: str
     impact_manifest_digest: str
     installed_artifact_digest: str | None
+    # The schema-compatibility test reference current for the installed base (G5 Rollback); the
+    # repair ledger's rollback needs it to be the decision's (ADR-222 §1). ``None``: unknown.
+    schema_compatibility_ref: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -105,6 +111,10 @@ class _Unknown(Exception):
     pass
 
 
+class _Invalid(Exception):
+    """A record time that is not an aware instant."""
+
+
 def _ask[T](lookup: Callable[[str], T | None], key: str, kind: type) -> T | None:
     try:
         answer = lookup(key)
@@ -115,7 +125,15 @@ def _ask[T](lookup: Callable[[str], T | None], key: str, kind: type) -> T | None
     return answer
 
 
+def _aware(moment: object) -> bool:
+    return (
+        type(moment) is datetime and moment.tzinfo is not None and (moment.utcoffset() is not None)
+    )
+
+
 def _valid_at(start: datetime, end: datetime, now: datetime) -> bool:
+    if not (_aware(start) and _aware(end)):
+        raise _Invalid
     return start <= now < end
 
 
@@ -264,7 +282,7 @@ def check_release(
     """The verdict of the G4 release guard (module docstring)."""
     if phase not in PHASES:
         return Verdict(("phase_unknown",))
-    if type(now) is not datetime or now.tzinfo is None or now.utcoffset() is None:
+    if not _aware(now):
         return Verdict(("time_invalid",))
     reasons: list[str] = []
     try:
@@ -289,11 +307,19 @@ def check_release(
         signers |= {a.signer_id for a in (semantic, policy) if a is not None}
         if author is None or author in signers:
             reasons.append("self_admission")
+        if (
+            semantic is not None
+            and policy is not None
+            and len({semantic.signer_id, policy.signer_id, decision.release_owner_id}) != 3
+        ):
+            reasons.append("approvals_not_independent")
         reasons += _signer_reasons(
             registries, decision.release_owner_id, DEPLOY, None, "release_owner"
         )
     except _Unknown:
         reasons.append("registry_unknown")
+    except _Invalid:
+        return Verdict(("time_invalid",))
     reasons += _current_reasons(decision, current, phase, now)
     return Verdict(tuple(dict.fromkeys(reasons)))
 

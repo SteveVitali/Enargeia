@@ -2428,3 +2428,31 @@ is `None` in the shipped runtime (typed 503). `engine.workbench.inventory.metric
 metric check. No panel (F-054): AC-UI is direct HTTP. Tests `tests/engine/release/`,
 `tests/engine/workbench/qualification/` (fixtures `qualification`, `unconnected`); support
 `tests/support/qualification.py`. No grant (F-018). Owed: D-OPS04-2…D-OPS04-9.
+
+## 2026-12-28T22:18:07Z — OPS04 repair round 1 (ADR-222)
+
+Read the two OPS04 notes above with these changes (kept as written). Release: `RepairLedger` binds the
+authorized decision by `engine.release.decision_digest` (only state and deployed digest may differ),
+spends proposal digests and decision IDs ledger-wide, keeps a failing result per artifact (a pass needs a
+new artifact version), requires strictly increasing aware step times, refuses the author on regression,
+replay and impact (`self_review`), takes the authorization from the decision's `release_owner_id` with
+`deployer_id=` (only that deployer observes the deploy), and checks rollback against current control and
+`Current.schema_compatibility_ref` (new, default `None`); an unplanned recovery is recorded, then
+raises. `check_release` needs three distinct principals for the two approvals and the release owner.
+Evidence: only `design`/`fixture` are minted (`evidence.require_mintable`; `staging`/`live`/`human` are
+refused until D-OPS04-11). Compatibility redacts every secret-like configuration value (`REDACTED`,
+`secret_reason`) and `observe_roles` reports reachable privileged roles (`RoleObservation.reaches`).
+`OperationalBook` withdraws a pass on any later failure and resolves an incident only on a canary after
+detection and a review after it (`Incident.resolved_class`, `resolved_on`). `check_public_artifact`
+matches held paths after `normalize_path`, checks `path_category` and the manifest (`manifest_digest`).
+Policy registry: replay runs the live write rules with the loading registry's appointments
+(`ReplayRefused`), so load with the appointments the history was written under; `writes_after`,
+`journal_head`, `load` and `refresh` refuse a tenant context (`TenantContextRefused`); `snapshot()`
+refreshes from `journal_head` first and answers `None` when it cannot (`require_fresh` raises
+`StaleRegistry`). The journal trigger guards ordinary roles only: the owner and a superuser can bypass it
+(the notes above saying "the superuser included" overstate; D-OPS04-13). ARCH-C17 records are per author
+within the tenant for reads, history, list and the compare-and-set; any failing source is a typed 503 and
+a NUL in a Ref is 400 `nul_character`. Tests: `tests/engine/release/test_repair_bindings.py`,
+`test_record_controls.py`, `test_role_reach_pg.py`, `tests/engine/workbench/qualification/
+test_owner_boundaries.py`; repair helpers (`Appointed`, `step`, `through_impact`, `authorized`) moved to
+`tests/engine/release/support.py`. Owed: D-OPS04-10…13.

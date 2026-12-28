@@ -674,3 +674,17 @@ def test_two_scopes_writing_two_objects_in_opposite_order_conflict(
     assert len(conflicts) == 1 and "concurrent write" in str(conflicts[0]), outcomes
     assert sorted(o for o in outcomes.values() if o == "stored") == ["stored"]
     assert not any(s.last_outcome_unknown for s in stores.values())
+
+
+def test_the_head_moves_only_from_the_version_the_write_expected(writer: Connection) -> None:
+    """Review MINOR-1 (M19): a fact-less direct write whose expected head is not the stored one
+    is refused by the head compare-and-set, and nothing is stored."""
+    store = store_in(writer, new_scope(writer))
+    first = StoredRecord("F1.SourceResource", "RH", "1", resource_json("RH"), head=True)
+    store.persist(PolicyWrite((first,), T0))
+    stale = StoredRecord("F1.SourceResource", "RH", "2", resource_json("RH", "2"), head=True)
+    with pytest.raises(StoreConflict, match="the stored current version is '1'"):
+        store.persist(PolicyWrite((stale,), T0))
+    moved = replace(stale, expected_head="1")
+    store.persist(PolicyWrite((moved,), T0))
+    assert [(r.version_key, r.current) for r in store.records()] == [("1", False), ("2", True)]

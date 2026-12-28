@@ -130,10 +130,10 @@ def test_another_tenants_evaluation_is_absent_and_a_member_sees_no_receipt(quali
     target = first(world)
     assert code(world.get(f"{LIST}/{target['id']}", who="other")) == (404, "absent")
     assert world.json(LIST, who="other")["items"] == []
-    # A member of the same tenant cannot see the owner's receipt: the item is omitted.
+    # A member of the same tenant reads only its own records (ADR-222 §6): the owner's record
+    # is not in its namespace, so it is absent, never an omission naming it.
     listed = world.json(LIST, who="member")
-    assert listed["items"] == [] and listed["omission_codes"] == ["receipt_unavailable"]
-    assert listed["completeness"] == "partial"
+    assert listed["items"] == [] and listed["omission_codes"] == []
     assert code(world.get(f"{LIST}/{target['id']}", who="member")) == (404, "absent")
 
 

@@ -19,8 +19,10 @@ from engine.use_policy import (
     PolicyWrite,
     RecordError,
     RegistryFact,
+    SourceHold,
     StoreConflict,
     StoredRecord,
+    TenantContextRefused,
 )
 from tests.support.paths import REPO_ROOT
 from tests.support.policy_store import (
@@ -31,7 +33,14 @@ from tests.support.policy_store import (
     store_in,
 )
 from tests.support.postgres import Connection, PgCluster
-from tests.support.use_policy import APPOINTMENTS, T0, World, durable_registries, resource_json
+from tests.support.use_policy import (
+    APPOINTMENTS,
+    R1,
+    T0,
+    World,
+    durable_registries,
+    resource_json,
+)
 
 pytestmark = pytest.mark.pg
 
@@ -40,8 +49,10 @@ import os, sys
 import psycopg
 from engine.use_policy import PolicyRegistry
 from tests.support.policy_store import state_fingerprint, store_in
+from tests.support.use_policy import APPOINTMENTS
 with psycopg.connect(os.environ["POLICY_DSN"], autocommit=False) as conn:
-    registry = PolicyRegistry.load(store=store_in(conn, os.environ["POLICY_SCOPE"], nested=False))
+    store = store_in(conn, os.environ["POLICY_SCOPE"], nested=False)
+    registry = PolicyRegistry.load(APPOINTMENTS, store=store)
     sys.stdout.write(state_fingerprint(registry))
 """
 
@@ -158,10 +169,10 @@ def test_a_journal_changed_behind_the_registrys_back_is_refused(
     admin, scope = stored
     admin.execute(change.encode(), (scope,))
     if error is None:
-        assert PolicyRegistry.load(store=store_in(admin, scope)).epoch > 0
+        assert PolicyRegistry.load(APPOINTMENTS, store=store_in(admin, scope)).epoch > 0
         return
     with pytest.raises(error, match=match):
-        PolicyRegistry.load(store=store_in(admin, scope))
+        PolicyRegistry.load(APPOINTMENTS, store=store_in(admin, scope))
 
 
 def test_a_core_record_that_differs_from_its_journal_row_is_refused(
@@ -175,7 +186,7 @@ def test_a_core_record_that_differs_from_its_journal_row_is_refused(
         (scope,),
     )
     with pytest.raises(StoreConflict, match="stored record differs"):
-        PolicyRegistry.load(store=store_in(admin, scope))
+        PolicyRegistry.load(APPOINTMENTS, store=store_in(admin, scope))
 
 
 def _journal_rows(conn: Connection, scope: str) -> int:
@@ -216,3 +227,52 @@ def test_a_fact_must_be_about_the_record_it_stores(
         with pytest.raises(StoreConflict):
             store.persist(PolicyWrite(records, T0, fact=fact, epoch=1))
         assert store.records() == () and _journal_rows(conn, scope) == 0
+
+
+# --- repair round 1 (ADR-222 §2) -------------------------------------------------------------
+
+
+def test_the_journal_is_never_read_under_a_tenant_context(
+    pg_cluster: PgCluster, committed_policy_db: PolicyStoreDb
+) -> None:
+    """Review MAJOR-2: under a tenant context the journal's row security shows no rows, so
+    ``load``, ``refresh``, ``writes_after`` and ``journal_head`` refuse with a typed error and
+    a registry serves no snapshot, never an empty or stale journal."""
+    db = committed_policy_db
+    with pg_cluster.role_conn(db.name, db.writer) as conn:
+        world, scope = _committed_world(conn)
+        loaded = PolicyRegistry.load(APPOINTMENTS, store=store_in(conn, scope, nested=False))
+        assert loaded.epoch == world.registry.epoch > 0
+        conn.execute("SELECT set_config('app.tenant_id', 'tenant-a', false)")
+        conn.commit()
+        store = store_in(conn, scope, nested=False)
+        with pytest.raises(TenantContextRefused, match="tenant-a"):
+            PolicyRegistry.load(APPOINTMENTS, store=store)
+        with pytest.raises(TenantContextRefused):
+            store.writes_after(0)
+        with pytest.raises(TenantContextRefused):
+            store.journal_head()
+        with pytest.raises(TenantContextRefused):
+            loaded.refresh()
+        assert loaded.snapshot() is None
+        assert loaded.epoch == world.registry.epoch
+
+
+def test_a_stale_registry_serves_the_hold_another_registry_installed(
+    pg_cluster: PgCluster, committed_policy_db: PolicyStoreDb
+) -> None:
+    """Audit M3: registry A, loaded before registry B (another connection, as another process)
+    installs a hold, refreshes before it serves: its snapshot carries the hold."""
+    db = committed_policy_db
+    with (
+        pg_cluster.role_conn(db.name, db.writer) as first,
+        pg_cluster.role_conn(db.name, db.writer) as second,
+    ):
+        _world, scope = _committed_world(first)
+        a = PolicyRegistry.load(APPOINTMENTS, store=store_in(first, scope, nested=False))
+        b = PolicyRegistry.load(APPOINTMENTS, store=store_in(second, scope, nested=False))
+        hold = SourceHold("H9", frozenset({R1}), frozenset({"serve"}), "late", False, "agent", T0)
+        b.install_hold(hold, now=T0)
+        snapshot = a.snapshot()
+        assert snapshot is not None and "H9" in snapshot.holds
+        assert a.epoch == b.epoch

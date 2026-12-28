@@ -117,6 +117,18 @@ class StoreUnavailable(RuntimeError):
         self.unknown = unknown
 
 
+class TenantContextRefused(StoreUnavailable):
+    """The journal is read only outside a tenant context: its row security shows a tenant
+    context no rows, so a read there would be an empty journal (ADR-222 §2). Nothing is read."""
+
+    def __init__(self, context: str) -> None:
+        super().__init__(
+            f"the policy-registry journal is not read under tenant context {context!r}",
+            unknown=False,
+        )
+        self.context = context
+
+
 @dataclass(frozen=True, slots=True)
 class StoredRecord:
     """One record a registry write created, as the store keeps it.
@@ -480,13 +492,35 @@ class DatabaseRecordStore:
             )
 
     # -- reads -----------------------------------------------------------------------------
+    def _refuse_tenant_context(self) -> None:
+        row = self._conn.execute(
+            "SELECT nullif(current_setting('app.tenant_id', true), '')"
+        ).fetchone()
+        if row is not None and row[0] is not None:
+            raise TenantContextRefused(str(row[0]))
+
+    def journal_head(self) -> int:
+        """The journal's last epoch for this scope (0: empty); ``TenantContextRefused`` under a
+        tenant context (the registry's freshness check, ADR-222 §2)."""
+        if self._broken:
+            raise StoreUnavailable("an earlier write's outcome is unknown", unknown=True)
+        with self._conn.transaction():
+            self._refuse_tenant_context()
+            (last,) = self._conn.execute(
+                f"SELECT coalesce(max(epoch), 0) FROM {JOURNAL} WHERE scope_id = %s",
+                (self.scope_id,),
+            ).fetchone() or (0,)
+        return int(last)
+
     def writes_after(self, epoch: int) -> tuple[tuple[int, RegistryFact], ...]:
         """Every registry write this scope's journal keeps after ``epoch``, in epoch order.
 
         Each row's body must hash to its recorded digest and, for a record with a core home, the
         stored validated record must hold the same body; otherwise ``StoreConflict`` (the
-        journal is not what was written) and nothing is returned."""
+        journal is not what was written) and nothing is returned. Under a tenant context it
+        refuses (``TenantContextRefused``), never answering an empty journal."""
         with self._conn.transaction():
+            self._refuse_tenant_context()
             rows = self._conn.execute(
                 "SELECT w.epoch, w.record_kind, w.object_id, w.version_key, w.body,"
                 " w.body_sha256, w.actor, w.purpose_class, w.reviewer, w.recorded_at,"
@@ -600,6 +634,7 @@ __all__ = [
     "StoreConflict",
     "StoreUnavailable",
     "StoredRecord",
+    "TenantContextRefused",
     "body_sha256",
     "storage_id",
 ]

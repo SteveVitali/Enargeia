@@ -99,6 +99,19 @@ class HistoryError(ValueError):
     """The write would rewrite, fork or backdate history (nothing is recorded)."""
 
 
+class ReplayRefused(HistoryError):
+    """A journal row the live write rules refuse (ADR-222 §2): ``load``/``refresh`` fail whole
+    and nothing is applied. ``epoch`` is the row; ``reason`` the live rule's refusal."""
+
+    def __init__(self, epoch: int, kind: str, reason: str) -> None:
+        super().__init__(f"journal epoch {epoch} ({kind}) is refused by the live rules: {reason}")
+        self.epoch, self.kind, self.reason = epoch, kind, reason
+
+
+class StaleRegistry(HistoryError):
+    """The registry cannot confirm it stands at the journal's head (ADR-222 §2)."""
+
+
 class EpochChanged(HistoryError):
     """The write named the policy epoch it was judged at and policy has moved on since
     (``expected_epoch``; nothing is recorded)."""
@@ -170,12 +183,20 @@ class PolicyRegistry:
         self._store: Final = store
         self._failed = False
         self._s = _State()
+        # The thread replaying the journal in ``refresh`` (its writes take no second lock), and
+        # the recorded fact the replayed write must reproduce exactly.
+        self._replaying: int | None = None
+        self._expected: RegistryFact | None = None
 
     @contextmanager
     def _writing(self) -> Iterator[None]:
         """One write under the lock on a working copy of the state: the copy becomes the state
         only when the write returns (a refused write, or one the store refuses, leaves nothing
         behind)."""
+        if self._replaying == threading.get_ident():
+            # A replayed write runs inside ``refresh``'s own working copy and lock.
+            yield
+            return
         with self._lock:
             if self._failed:
                 raise StoreUnavailable("the record store lost a write's outcome", unknown=True)
@@ -225,30 +246,106 @@ class PolicyRegistry:
     ) -> PolicyRegistry:
         """A registry rebuilt from every write ``store`` keeps (a restart or another process).
 
-        The journal's facts are applied in epoch order through the same state transitions a
-        live write makes; the appointments govern only the writes this registry makes next."""
+        Each journal row is replayed through the live write it records (``_replay``): the same
+        appointments, delegations, transition table, independence, time and hold-history rules a
+        live write meets, judged at the row's recorded time with this registry's
+        ``appointments``, and the write must reproduce the row exactly. A row those rules refuse
+        fails the load (``ReplayRefused``); it never loads as authority (ADR-222 §2)."""
         registry = cls(appointments, store=store)
         registry.refresh()
         return registry
 
     def refresh(self) -> int:
         """Apply every write the store keeps after this registry's epoch, all or none, and
-        return the epoch reached. A journal that skips an epoch, or a fact the history cannot
-        take, is refused (``HistoryError``/``RecordError``) and nothing is applied."""
+        return the epoch reached. A journal that skips an epoch, or a row the live rules refuse
+        (``ReplayRefused``), is refused and nothing is applied. A store that cannot read its
+        journal (for example under a tenant context) raises its own refusal, never an empty
+        journal (``durable_records.TenantContextRefused``)."""
         read = getattr(self._store, "writes_after", None)
         if read is None:
             raise TypeError("this record store keeps no registry journal")
         with self._writing():
-            for epoch, fact in read(self._s.epoch):
-                if epoch != self._s.epoch + 1:
-                    raise HistoryError(f"the journal skips from epoch {self._s.epoch} to {epoch}")
-                self._apply(fact, epoch)
-                self._s.epoch = epoch
+            self._replaying = threading.get_ident()
+            try:
+                for epoch, fact in read(self._s.epoch):
+                    if epoch != self._s.epoch + 1:
+                        raise HistoryError(
+                            f"the journal skips from epoch {self._s.epoch} to {epoch}"
+                        )
+                    self._replay(fact, epoch)
+            finally:
+                self._replaying = None
+                self._expected = None
             return self._s.epoch
 
+    def _replay(self, fact: RegistryFact, epoch: int) -> None:
+        """Re-make one journal row's write through its live method at the recorded time."""
+        self._expected = fact
+        now, actor = fact.recorded_at, fact.actor
+        value = fact.decode()  # a row that is not its kind's record: ``RecordError``
+        try:
+            if (fact.object_id, fact.version_key) != self._identity(fact.kind, value):
+                raise HistoryError(
+                    f"{fact.kind} fact {fact.object_id}@{fact.version_key} is out of place"
+                )
+            match fact.kind:
+                case "F1.SourceResource":
+                    self.record_resource(thaw(fact.body), actor=actor, now=now)
+                case "F1.LifecycleTransition":
+                    self.record_transition(thaw(fact.body), now=now, reviewer=fact.reviewer)
+                case "F1.FieldPolicy":
+                    self.record_field_policy(thaw(fact.body), actor=actor, now=now)
+                case "F1.AdmissionDecision":
+                    assert fact.purpose_class is not None  # RegistryFact requires it
+                    self.record_decision(
+                        thaw(fact.body), actor=actor, purpose_class=fact.purpose_class, now=now
+                    )
+                case "F1.ExceptionCase":
+                    self.record_exception(thaw(fact.body), actor=actor, now=now)
+                case "registry.SourceHold":
+                    if value.released_at is None:
+                        self.install_hold(value, now=now)
+                    else:
+                        self.release_hold(value.id, actor=actor, now=now)
+                case "registry.Delegation":
+                    if value.revoked:
+                        if value.supersedes is None:
+                            raise HistoryError("a revocation supersedes a delegation version")
+                        self.revoke_delegation(
+                            value.supersedes, value.ref.version, actor=actor, now=now
+                        )
+                    else:
+                        self.record_delegation(value, now=now)
+                case "registry.CustomerEntitlement":
+                    if value.revoked:
+                        if value.supersedes is None:
+                            raise HistoryError("a revocation supersedes an entitlement version")
+                        self.revoke_entitlement(
+                            value.supersedes, value.ref.version, actor=actor, now=now
+                        )
+                    else:
+                        self.record_entitlement(value, actor=actor, now=now)
+                case "registry.SourceIdentity":
+                    self.record_source_identity(
+                        value.resource_id, value.source_id, actor=actor, now=now
+                    )
+        except (AuthorityError, HistoryError, RecordError) as error:
+            if isinstance(error, ReplayRefused):
+                raise
+            raise ReplayRefused(epoch, fact.kind, str(error)) from error
+        if self._s.epoch != epoch:
+            raise ReplayRefused(epoch, fact.kind, "the row was not replayed")
+
     def _accept(self, fact: RegistryFact, *records: StoredRecord) -> int:
-        """Accept a fully checked write: apply its fact to the working copy, then persist."""
+        """Accept a fully checked write: apply its fact to the working copy, then persist. A
+        replayed write persists nothing; it must reproduce the journal row exactly."""
         epoch = self._s.epoch + 1
+        if self._replaying == threading.get_ident():
+            if fact != self._expected:
+                raise HistoryError("the live write does not reproduce the journal row")
+            self._apply(fact, epoch)
+            self._s.epoch = epoch
+            return epoch
         self._apply(fact, epoch)
         return self._commit(fact.recorded_at, epoch, fact, records)
 
@@ -286,9 +383,10 @@ class PolicyRegistry:
 
     def _apply(self, fact: RegistryFact, epoch: int) -> None:
         """The one state transition of an accepted write (a live write, or one replayed from
-        the journal). It refuses a fact the current history cannot take: a version already
-        recorded, one that does not supersede the current version, a transition from another
-        state, or a fact whose identity is not its record's place in the history."""
+        the journal through its live method). It refuses a fact the current history cannot
+        take: a version already recorded, one that does not supersede the current version, a
+        transition from another state, or a fact whose identity is not its record's place in
+        the history."""
         s, value = self._s, fact.decode()
         if (fact.object_id, fact.version_key) != self._identity(fact.kind, value):
             raise HistoryError(
@@ -332,10 +430,9 @@ class PolicyRegistry:
                 s.exceptions[value.id] = [*s.exceptions.get(value.id, []), value]
                 s.exception_opened.setdefault(value.id, epoch)
             case "registry.SourceHold":
-                history = s.holds.get(value.id, [])
-                if history and (history[-1].released_at is not None or value.released_at is None):
-                    raise HistoryError("a hold version after the first releases an active hold")
-                s.holds[value.id] = [*history, value]
+                # The hold history (a new hold once, then one release of an active hold) is
+                # ``install_hold``/``release_hold``'s, which replay runs too (ADR-222 §2).
+                s.holds[value.id] = [*s.holds.get(value.id, []), value]
             case "registry.Delegation":
                 self._version(value.ref, value.supersedes, s.current_delegation, s.delegations)
                 s.delegations[value.ref] = value
@@ -798,9 +895,39 @@ class PolicyRegistry:
             return self._s.epoch
 
     def snapshot(self) -> PolicySnapshot | None:
-        """The current policy, or ``None`` once the registry failed closed (see the class)."""
+        """The current policy, or ``None`` when it cannot be served: the registry failed closed
+        (see the class), or it cannot stand at its journal's head.
+
+        Freshness (ADR-222 §2): before serving, a registry whose store keeps a journal
+        (``journal_head``) reads the head; behind it, the registry refreshes first (another
+        process wrote). A head that cannot be read, or a refresh that fails, is an unavailable
+        policy source (``None``), never the stale state. A store without a journal
+        (``IN_PROCESS``) is a single-process registry: its state is the whole history."""
+        if not self._fresh():
+            return None
         with self._lock:
             return None if self._failed else self._snapshot()
+
+    def require_fresh(self) -> int:
+        """The epoch after confirming the registry stands at its journal's head (refreshing
+        first); ``StaleRegistry`` when it cannot."""
+        if not self._fresh():
+            raise StaleRegistry("the registry cannot confirm the journal's head")
+        return self.epoch
+
+    def _fresh(self) -> bool:
+        if self._failed:
+            return False  # failed closed: the store is not asked again
+        head = getattr(self._store, "journal_head", None)
+        if head is None:
+            return True
+        try:
+            if head() == self.epoch:
+                return True
+            self.refresh()
+            return bool(head() == self.epoch)
+        except Exception:
+            return False
 
     def _snapshot(self) -> PolicySnapshot:
         s = self._s
@@ -854,4 +981,6 @@ __all__ = [
     "AuthorityError",
     "HistoryError",
     "PolicyRegistry",
+    "ReplayRefused",
+    "StaleRegistry",
 ]

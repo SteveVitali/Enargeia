@@ -128,7 +128,9 @@ def rebuild_problems(registry: PolicyRegistry, store: DatabaseRecordStore) -> li
     transitions, exceptions, holds, delegations, entitlements and source identities)."""
     if registry.snapshot() is None:  # failed closed: the journal may hold an unknown write
         return []
-    rebuilt = PolicyRegistry.load(store=store_in(store.connection, store.scope_id))
+    # Replay runs the live rules (ADR-222 §2), so it is judged with the registry's appointments.
+    appointments = dict(registry._appointments)
+    rebuilt = PolicyRegistry.load(appointments, store=store_in(store.connection, store.scope_id))
     if rebuilt.epoch != registry.epoch:
         return [f"epoch {rebuilt.epoch} != {registry.epoch}"]
     # The whole internal state, compared field by field (test support only).
@@ -231,3 +233,6 @@ class MemoryJournal:
 
     def writes_after(self, epoch: int) -> tuple[tuple[int, RegistryFact], ...]:
         return tuple((e, f) for e, f in self.facts if e > epoch)
+
+    def journal_head(self) -> int:
+        return len(self.facts)

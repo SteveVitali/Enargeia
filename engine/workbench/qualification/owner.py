@@ -25,10 +25,17 @@ only) under the ``operations qualification`` purpose and serves the eight reads:
   what the connected ``OperationalSources`` answer: G5 ``MetricObservation``s (closed, through
   ``inventory.metric_observation``), E201 ``CostReadout``s and ``AuditInspection``s. An audit
   entry's actor is the reader's pseudonym (``resources.actor_display``) and says so in its
-  redaction codes. A missing source is a typed 503; a source that raises, answers ``None`` or
-  out of shape is unknown current state (503), never a placeholder.
+  redaction codes. A missing source is a typed 503; a source that raises (any exception),
+  answers ``None`` or out of shape (a metric record or event whose time is not an aware
+  instant included) is unknown current state (503), never a placeholder or a 500.
 
-Each record belongs to the creating tenant and realm; another tenant's is absent (404). In
+Visibility (ADR-222 §6): each record belongs to its author within the creating tenant and realm,
+the namespace of the recording command's own receipt. Reads, history, list and the
+compare-and-set of a write all use that one namespace: the author reads every record it may
+write, another member's write under the same name is that member's own record (it never moves
+the author's head), and no read or history shows a ref of a record the caller cannot read.
+Another principal's or tenant's record is absent (404). A NUL anywhere in a submitted Ref is
+refused (400 ``nul_character``). In
 process, Django-free (view adapter ``engine.workbench.views.qualification``). ``Runtime.
 qualification`` is ``None`` in the shipped runtime, so every route is a typed 503.
 """
@@ -166,6 +173,9 @@ def _ask[T](lookup: Callable[..., T | None], *args: object) -> T:
         answer = lookup(*args)
     except _DEPENDENCY_ERRORS:
         raise CommandRefusal("current_authority_unknown", 503, "qualification_dependency") from None
+    except Exception:
+        # Any failing source is unknown current state, never a 500 (ADR-222 §6).
+        raise CommandRefusal("current_authority_unknown", 503, "qualification_source") from None
     if answer is None:
         raise CommandRefusal("current_authority_unknown", 503, "qualification_unanswered")
     return answer
@@ -174,6 +184,22 @@ def _ask[T](lookup: Callable[..., T | None], *args: object) -> T:
 def _nul(reader: FieldReader, value: object, pointer: str) -> None:
     if type(value) is str and "\x00" in value:
         reader.fail(pointer, "nul_character")
+
+
+def _aware(moment: object) -> bool:
+    return (
+        type(moment) is datetime and moment.tzinfo is not None and (moment.utcoffset() is not None)
+    )
+
+
+def _ref(reader: FieldReader, value: object, pointer: str) -> Ref:
+    """``reader.ref`` with every member free of a NUL (400 ``nul_character``)."""
+    found = reader.ref(value, pointer)
+    if type(value) is dict:
+        for name, member in value.items():
+            if type(member) is str and "\x00" in member:
+                reader.fail(f"{pointer}/{name}", "nul_character")
+    return found
 
 
 def _texts(reader: FieldReader, got: Mapping[str, Any], name: str, pointer: str) -> list[str]:
@@ -190,7 +216,7 @@ def _refs(
     reader: FieldReader, got: Mapping[str, Any], name: str, pointer: str
 ) -> list[dict[str, Any]]:
     items = reader.items(got.get(name, []), f"{pointer}/{name}", _LIST_MAX)
-    return [reader.ref(item, f"{pointer}/{name}/{i}").wire() for i, item in enumerate(items)]
+    return [_ref(reader, item, f"{pointer}/{name}/{i}").wire() for i, item in enumerate(items)]
 
 
 def _positive(reader: FieldReader, value: object, pointer: str) -> int:
@@ -211,7 +237,7 @@ def _named(reader: FieldReader, got: Mapping[str, Any], pointer: str) -> dict[st
     _nul(reader, name, f"{pointer}/name")
     _nul(reader, version, f"{pointer}/version")
     previous = got.get("expected_previous")
-    expected = None if previous is None else reader.ref(previous, f"{pointer}/expected_previous")
+    expected = None if previous is None else _ref(reader, previous, f"{pointer}/expected_previous")
     return {"name": name, "version": version,
             "expected_previous": None if expected is None else expected.wire()}  # fmt: skip
 
@@ -237,7 +263,7 @@ def decode_evaluation(plain: object, pointer: str = "/input") -> dict[str, Any]:
                  "positive_case_refs", "negative_case_refs"):  # fmt: skip
         draft[name] = _refs(reader, got, name, pointer)
     writer = got.get("writer_version_ref")
-    draft["writer_version_ref"] = reader.ref(writer, f"{pointer}/writer_version_ref").wire()
+    draft["writer_version_ref"] = _ref(reader, writer, f"{pointer}/writer_version_ref").wire()
     draft["format_features"] = _texts(reader, got, "format_features", pointer)
     draft["workload_ids"] = _texts(reader, got, "workload_ids", pointer)
     draft["max_elapsed_ms"] = _positive(
@@ -269,7 +295,7 @@ def decode_bundle(plain: object, pointer: str = "/input") -> dict[str, Any]:
             reader.fail(f"{pointer}/include/{index}", "enum")
     draft["include"] = include
     for name in ("redaction_policy_ref", "recipient_ref"):
-        draft[name] = reader.ref(got.get(name), f"{pointer}/{name}").wire()
+        draft[name] = _ref(reader, got.get(name), f"{pointer}/{name}").wire()
     draft["purpose"] = reader.text(got.get("purpose"), f"{pointer}/purpose", 4096)
     _nul(reader, draft["purpose"], f"{pointer}/purpose")
     draft["retention_seconds"] = _positive(reader, got.get("retention_seconds"),
@@ -319,11 +345,17 @@ class QualificationOwner:
 
     # --- commands -----------------------------------------------------------------------------
 
-    def _mine(self, realm: str, tenant: str, kind: str | None = None) -> list[Recorded]:
+    def _tenants(self, realm: str, tenant: str) -> list[Recorded]:
+        return [r for r in self._records if (r.realm, r.tenant_id) == (realm, tenant)]
+
+    def _mine(
+        self, realm: str, tenant: str, principal: str, kind: str | None = None
+    ) -> list[Recorded]:
+        """The records of one author's namespace (module docstring)."""
         return [
             r
-            for r in self._records
-            if (r.realm, r.tenant_id) == (realm, tenant) and (kind is None or r.kind == kind)
+            for r in self._tenants(realm, tenant)
+            if r.author_id == principal and (kind is None or r.kind == kind)
         ]
 
     def _record(self, invocation: Invocation, kind: str, draft: dict[str, Any]) -> OwnerResult:
@@ -332,9 +364,9 @@ class QualificationOwner:
             raise CommandRefusal("forbidden", 403, "platform_scope_required")
         expected = draft["expected_previous"]
         with self._lock:
-            mine = self._mine(invocation.realm, tenant)
-            if len(mine) >= RECORDS_PER_TENANT:
+            if len(self._tenants(invocation.realm, tenant)) >= RECORDS_PER_TENANT:
                 raise CommandRefusal("capacity", 429, "qualification_records_full")
+            mine = self._mine(invocation.realm, tenant, invocation.principal_id)
             versions = [r for r in mine if (r.kind, r.name) == (kind, draft["name"])]
             head = versions[-1] if versions else None
             if (None if head is None else head.ref().wire()) != expected:
@@ -378,7 +410,7 @@ class QualificationOwner:
         if tenant is None:
             raise CommandRefusal("forbidden", 403, "platform_scope_required")
         with self._lock:
-            mine = self._mine(grant.realm, tenant, EVALUATION_KIND)
+            mine = self._mine(grant.realm, tenant, grant.principal_id, EVALUATION_KIND)
         heads: dict[str, Recorded] = {}
         for record in mine:
             heads[record.record_id] = record
@@ -391,8 +423,8 @@ class QualificationOwner:
         if tenant is None:
             raise CommandRefusal("forbidden", 403, "platform_scope_required")
         with self._lock:
-            found = [r for r in self._mine(grant.realm, tenant, EVALUATION_KIND)
-                     if r.record_id == identifier]  # fmt: skip
+            mine = self._mine(grant.realm, tenant, grant.principal_id, EVALUATION_KIND)
+        found = [r for r in mine if r.record_id == identifier]
         if not found:
             raise CommandRefusal("absent", 404, "evaluation_absent")
         return found
@@ -507,7 +539,13 @@ class QualificationOwner:
 
     def _metric_records(self, grant: GrantScope) -> list[MetricRecord]:
         records = _ask(self._sources().metrics, grant)
-        if type(records) is not tuple or not all(type(r) is MetricRecord for r in records):
+        if type(records) is not tuple or not all(
+            type(r) is MetricRecord
+            and type(r.metric_id) is str
+            and isinstance(r.observation, Mapping)
+            and _aware(r.observed_at)
+            for r in records
+        ):
             raise CommandRefusal("current_authority_unknown", 503, "metric_records")
         return sorted(records, key=lambda r: r.metric_id)
 
@@ -551,7 +589,15 @@ class QualificationOwner:
         if not any(r.metric_id == identifier for r in self._metric_records(grant)):
             raise CommandRefusal("absent", 404, "metric_absent")
         events = _ask(self._sources().metric_history, grant, identifier)
-        if type(events) is not tuple or not all(type(e) is MetricEvent for e in events):
+        if type(events) is not tuple or not all(
+            type(e) is MetricEvent
+            and _aware(e.at)
+            and type(e.actor_id) is str
+            and type(e.action) is str
+            and type(e.evidence_refs) is tuple
+            and all(type(r) is Ref for r in e.evidence_refs)
+            for e in events
+        ):
             raise CommandRefusal("current_authority_unknown", 503, "metric_history")
         entries: list[dict[str, Any]] = [
             {

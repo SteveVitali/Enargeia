@@ -55,6 +55,7 @@ from .durable_records import (
     StoreConflict,
     StoredRecord,
     StoreUnavailable,
+    TenantContextRefused,
     body_sha256,
 )
 from .entitlement import (
@@ -127,6 +128,8 @@ from .registry import (
     EpochChanged,
     HistoryError,
     PolicyRegistry,
+    ReplayRefused,
+    StaleRegistry,
 )
 from .registry_facts import (
     FACT_KINDS,
@@ -294,13 +297,16 @@ __all__ = [
     "RecordVersion",
     "RegistryFact",
     "ReleaseAudience",
+    "ReplayRefused",
     "SchemaError",
     "SourceHold",
     "SourceIdentity",
     "SourceResource",
+    "StaleRegistry",
     "StoreConflict",
     "StoreUnavailable",
     "StoredRecord",
+    "TenantContextRefused",
     "UnresolvedUse",
     "UseRequest",
     "UseScope",

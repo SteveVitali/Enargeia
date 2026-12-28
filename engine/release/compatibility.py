@@ -12,10 +12,18 @@ evidence that observed it:
 * ``mismatch``: the lock, the installation, the runtime or a role departs from it;
 * ``unknown``: it was not observed (``not_installed``, ``unobserved``).
 
-Roles are verified only when they exist and are ``NOSUPERUSER NOBYPASSRLS`` (superusers bypass
-row security). Configuration is endpoints and bounds only: a secret-named entry that carries a
-value is a mismatch (``secret_value_in_configuration``). ``require_verified`` is the one
-reliance check: every named component verified at exactly the required evidence class.
+Roles are verified only when they exist, are ``NOSUPERUSER NOBYPASSRLS`` (superusers bypass
+row security) and cannot reach a superuser or ``BYPASSRLS`` role by membership, direct or
+indirect, whatever its inherit or set options (``SET ROLE``; ``role_reaches_privileged``).
+Configuration is endpoints and bounds only. An entry is secret-like by its name (secret,
+password, token, credential, private, API or access key, a ``KEY`` word, DSN, salt, signing) or
+by its value: a URL with userinfo, a known key shape (provider key prefixes, a
+PEM block, a JWT) or a long high-entropy token. A secret-like entry carrying a value is a
+mismatch (``secret_value_in_configuration:<why>``) and its value is never recorded:
+``Entry.observed``, ``wire()`` and the digest carry ``REDACTED`` instead (ADR-222 §3).
+``require_verified`` is the one reliance check: every named component verified at exactly the
+required evidence class. The matrix is minted only at ``design`` or ``fixture`` class
+(``evidence.require_mintable``; the staging, live and human observers are D-OPS04-11).
 
 ``PLANES``: PostgreSQL 18 with PostGIS is the one plane with canonical authority; the isolated
 DuckDB and growth planes never hold it (``require_canonical_authority``). Neither is locked.
@@ -30,6 +38,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.metadata
+import math
 import re
 import sys
 import tomllib
@@ -40,7 +49,7 @@ from typing import Any, Final
 
 from engine.codec import encode
 
-from .evidence import FIXTURE, require_class, satisfies
+from .evidence import FIXTURE, require_mintable, satisfies
 
 VERIFIED: Final = "verified"
 CANDIDATE_ONLY: Final = "candidate_only"
@@ -84,7 +93,20 @@ PLANES: Final = MappingProxyType(
         "growth": Plane("growth", False, "isolated growth plane; never authority"),
     }
 )
-_SECRET_NAME: Final = re.compile(r"(?i)(secret|password|passwd|token|credential|private[_-]?key)")
+_SECRET_NAME: Final = re.compile(
+    r"(?i)(secret|password|passwd|token|credential|private[_-]?key|api[_-]?key|apikey"
+    r"|access[_-]?key|(^|[_.-])key($|[_.-])|dsn|salt|signing)"
+)
+_URL_USERINFO: Final = re.compile(r"(?i)[a-z][a-z0-9+.\-]*://[^/?#\s]*@")
+_KEY_SHAPES: Final = re.compile(
+    r"(sk|pk|rk)_(live|test)_[0-9A-Za-z]{8,}|sk-[0-9A-Za-z_\-]{16,}|A(KIA|SIA)[0-9A-Z]{16}"
+    r"|gh[pousr]_[0-9A-Za-z]{20,}|github_pat_[0-9A-Za-z_]{20,}|xox[abprs]-[0-9A-Za-z\-]{10,}"
+    r"|AIza[0-9A-Za-z_\-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----"
+    r"|eyJ[0-9A-Za-z_\-]{8,}\.eyJ[0-9A-Za-z_\-]{8,}\."
+)
+_TOKEN: Final = re.compile(r"[0-9A-Za-z+/=_\-]{20,}")
+_ENTROPY_BITS: Final = 3.5
+REDACTED: Final = "[redacted]"
 _PG_SERVER_VERSION: Final = re.compile(r"[1-9][0-9]{4,5}")
 
 
@@ -102,6 +124,8 @@ class RoleObservation:
     exists: bool
     superuser: bool
     bypass_rls: bool
+    # A superuser or BYPASSRLS role reachable by membership (or SET ROLE), by name.
+    reaches: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -189,18 +213,28 @@ def observe_database(conn: Any) -> dict[str, str | None]:
     return {"postgresql": major, "postgis": None if row is None else str(row[0])}
 
 
+_ROLE: Final = (
+    "SELECT r.rolsuper, r.rolbypassrls, ARRAY(SELECT p.rolname FROM pg_catalog.pg_roles p"
+    "  WHERE p.oid <> r.oid AND (p.rolsuper OR p.rolbypassrls)"
+    "  AND pg_catalog.pg_has_role(r.oid, p.oid, 'MEMBER') ORDER BY p.rolname)"
+    " FROM pg_catalog.pg_roles r WHERE r.rolname = %s"
+)
+
+
 def observe_roles(conn: Any, names: Iterable[str]) -> tuple[RoleObservation, ...]:
+    """Each role's own attributes and the superuser or BYPASSRLS roles it reaches by
+    membership, direct or indirect (``pg_has_role(..., 'MEMBER')`` ignores the inherit and
+    set options, so a role that may ``SET ROLE`` to one reaches it)."""
     out = []
     with conn.cursor() as cur:
         for name in names:
-            cur.execute(
-                "SELECT rolsuper, rolbypassrls FROM pg_catalog.pg_roles WHERE rolname = %s", (name,)
-            )
+            cur.execute(_ROLE, (name,))
             row = cur.fetchone()
             if row is None:
                 out.append(RoleObservation(name, False, False, False))
             else:
-                out.append(RoleObservation(name, True, row[0] is True, row[1] is True))
+                reached = tuple(str(r) for r in (row[2] or ()))
+                out.append(RoleObservation(name, True, row[0] is True, row[1] is True, reached))
     return tuple(out)
 
 
@@ -254,15 +288,45 @@ def _role(role: RoleObservation) -> Entry:
         return entry(MISMATCH, "role_superuser")
     if role.bypass_rls:
         return entry(MISMATCH, "role_bypasses_rls")
+    if role.reaches:
+        return entry(MISMATCH, "role_reaches_privileged")
     return entry(VERIFIED, None)
 
 
+def _entropy(text: str) -> float:
+    counts: dict[str, int] = {}
+    for char in text:
+        counts[char] = counts.get(char, 0) + 1
+    size = len(text)
+    return -sum(n / size * math.log2(n / size) for n in counts.values())
+
+
+def secret_reason(name: str, value: str | None) -> str | None:
+    """Why a configuration entry is secret-like (``name``, ``url_userinfo``, ``key_shape``,
+    ``high_entropy``), or ``None``; an entry without a value carries no secret."""
+    if value is None:
+        return None
+    if _SECRET_NAME.search(name) is not None:
+        return "name"
+    if type(value) is not str:
+        return "value_not_text"
+    if _URL_USERINFO.search(value):
+        return "url_userinfo"
+    if _KEY_SHAPES.search(value):
+        return "key_shape"
+    for token in _TOKEN.findall(value):
+        mixed = any(c.isdigit() for c in token) and any(c.isalpha() for c in token)
+        if mixed and _entropy(token) >= _ENTROPY_BITS:
+            return "high_entropy"
+    return None
+
+
 def _configuration(name: str, value: str | None) -> Entry:
-    secret = _SECRET_NAME.search(name) is not None
-    if secret and value is not None:
-        # The value itself is never recorded: the entry names the departure only.
-        return Entry(f"config:{name}", "configuration", None, None, None, MISMATCH,
-                     "secret_value_in_configuration")  # fmt: skip
+    why = secret_reason(name, value)
+    if why is not None:
+        # The value itself is never recorded: a marker and the reason only.
+        return Entry(f"config:{name}", "configuration", None, None, REDACTED, MISMATCH,
+                     f"secret_value_in_configuration:{why}")  # fmt: skip
     return Entry(f"config:{name}", "configuration", None, None, value, VERIFIED, None)
 
 
@@ -278,7 +342,7 @@ def build_matrix(
     evidence_class: str = FIXTURE,
 ) -> CompatibilityMatrix:
     """The matrix of exactly these observations (module docstring)."""
-    require_class(evidence_class)
+    require_mintable(evidence_class)
     packages = {} if lock is None else locked_packages(lock)
     entries: list[Entry] = []
     for candidate in CANDIDATES:
@@ -333,6 +397,7 @@ __all__ = [
     "CANDIDATE_ONLY",
     "MISMATCH",
     "PLANES",
+    "REDACTED",
     "STATES",
     "UNKNOWN",
     "VERIFIED",
@@ -350,4 +415,5 @@ __all__ = [
     "observe_runtime",
     "require_canonical_authority",
     "require_verified",
+    "secret_reason",
 ]

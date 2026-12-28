@@ -68,6 +68,7 @@ from .repair import (
     RepairRefused,
     authorize_tool,
     check_agent_result,
+    decision_digest,
 )
 
 __all__ = [
@@ -108,6 +109,7 @@ __all__ = [
     "check_agent_result",
     "check_public_artifact",
     "check_release",
+    "decision_digest",
     "decode_agent_result",
     "decode_agent_task",
     "decode_approval",
