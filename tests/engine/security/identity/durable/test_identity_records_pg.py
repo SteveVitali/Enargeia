@@ -303,6 +303,53 @@ def test_a_consumed_request_is_stored_once(writer: Connection) -> None:
     assert mirror_problems(a, store_in(writer)) == []
 
 
+# ----- the caller's tenant context and the full compare-and-set (ADR-216 §R6) ---------------
+
+
+def test_a_nested_act_never_clears_the_callers_tenant_context(writer: Connection) -> None:
+    """Audit L7: a nested act restores the caller's ``app.tenant_id`` (set locally in the
+    caller's transaction) when it ends, after writing under its own contexts."""
+    writer.execute("SELECT set_config('app.tenant_id', 'caller-tenant', true)")
+    a = authority_on(store_in(writer))
+    owner = make_owner(a)  # several acts, each a savepoint
+    a.logout(owner.session, T0)
+    row = writer.execute("SELECT current_setting('app.tenant_id', true)").fetchone()
+    assert row is not None and row[0] == "caller-tenant"
+
+
+@pytest.mark.parametrize("column", ["expires_at", "role"])
+def test_a_compare_and_set_compares_every_column_it_writes(writer: Connection, column: str) -> None:
+    """Audit L8: another writer's change of a credential's expiry or a membership's role
+    refuses the act that read the old row (nothing is overwritten)."""
+    a = authority_on(store_in(writer))
+    owner = make_owner(a)
+    if column == "expires_at":
+        credential = a.authenticate_session(owner.session, T0).credential_id
+        other_writer(
+            writer, owner.tenant_id,
+            "UPDATE j1_contract.credential SET expires_at = expires_at + interval '1 second'"
+            " WHERE credential_id = %s", credential,
+        )  # fmt: skip
+        failure = refused(a.logout, owner.session, T0)
+        assert (failure.code, failure.status) == UNAVAILABLE
+        return
+    # The act read a role the stored row no longer has (another writer's change, without a
+    # role table to change it through): the update must not match.
+    row = a._records_rows()["membership"][owner.membership_id]
+    writer.execute("SELECT set_config('app.tenant_id', %s, true)", (owner.tenant_id,))
+    stored_role = writer.execute(
+        "SELECT role FROM j1_contract.membership WHERE membership_id = %s", (owner.membership_id,)
+    ).fetchone()
+    assert stored_role is not None and stored_role[0] == row.after["role"]
+    stale = RecordChange(
+        "membership", row.key, {**row.after, "role": "a-role-it-never-had"},
+        {**row.after, "state": "revoked"}, owner.tenant_id,
+    )  # fmt: skip
+    with pytest.raises(IdentityRecordsUnavailable, match="changed since") as refusal:
+        store_in(writer).persist(IdentityChange((stale,)))
+    assert refusal.value.unknown is False
+
+
 # ----- the writer matrix ----------------------------------------------------------------------
 
 

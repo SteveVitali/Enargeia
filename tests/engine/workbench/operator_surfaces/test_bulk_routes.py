@@ -43,7 +43,11 @@ def test_a_frozen_plan_previews_each_member_and_runs_nothing(surfaces):
     read = world.bulk_read(plan["id"])
     assert shape_problems(read, "Wire_e201_bulk_3") == []
     assert read["state"]["lifecycle"] == "ready"
-    assert states(world, plan["id"]) == ["accepted", "accepted", "accepted"]
+    # Eligible and not run yet: ``skipped`` with no problem, never the dispatched word
+    # ``accepted`` (ADR-216 §R6).
+    assert states(world, plan["id"]) == ["skipped", "skipped", "skipped"]
+    results = read["document"]["results"]
+    assert [(r["problem"], r["operation_id"]) for r in results] == [(None, None)] * 3
     assert world.members.effects == []  # a preview never runs a member
     assert read["document"]["plan_ref"] == plan
     assert [r["id"] for r in read["document"]["remaining_obligation_refs"]] == [

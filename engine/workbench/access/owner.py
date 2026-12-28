@@ -10,10 +10,15 @@ the same current-scope check.
 
 Grants are the root security owner's (``engine.security.AuthorityGrants``); this owner only
 resolves what the book needs from current state: the subject's current membership generation
-(the identity authority), each approval reference's recorded approver (the ``Approvals`` seam;
-none is connected in production, so an issue is 503 ``approvals_unavailable``) and the issuer's
-own recent step-up (its minted context: a reauthentication older than
-``LIMITS.reauthentication_seconds`` is 403 ``reauthentication_required``). The client's
+(the identity authority), each approval reference's recorded approval and exactly what it
+approves (the ``Approvals`` seam; none is connected in production, so an issue is 503
+``approvals_unavailable``), the operations the issuer itself holds now under the grant's purpose
+(its current scope, through the shared command service: an operation it does not hold is 403
+``issuer_lacks_operation``) and the issuer's own recent step-up (its minted context, the only
+handler of this owner installed with ``reads_security``: a reauthentication older than
+``LIMITS.reauthentication_seconds`` is 403 ``reauthentication_required``). An identity store that
+cannot answer is a typed 503 before any change, so the command key is not burned (ADR-216 §R6).
+The client's
 ``recent_auth_proof_ref`` is never evidence: the recorded proof is the server's reference to the
 issuer's own current step-up. No secret is read back and nobody is impersonated: a grant shows
 its subject, scope, permissions, expiry, generations and reviews, never a credential.
@@ -34,24 +39,25 @@ typed 503.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any, Final, Protocol
 
 from engine.security import (
+    Approval,
     AuthorityGrants,
     DigestKey,
     GrantRefusal,
     GrantRequest,
     GrantState,
     GrantVersion,
+    SafeFailure,
     SecurityContext,
     recent_reauthentication,
 )
 
 from ..capability_catalog import Catalog
 from ..commands import (
-    CommandHandler,
     CommandRefusal,
     CommandRegistry,
     CommandService,
@@ -99,10 +105,11 @@ _ID_MAX: Final = 256
 
 
 class Approvals(Protocol):
-    """The recorded approver of an approval reference in the tenant and realm (``None``: no
-    such recorded approval). Its owner is the access-review workflow; none is connected yet."""
+    """The recorded approval an approval reference names in the tenant and realm, with exactly
+    what it approves (``None``: no such recorded approval). Its owner is the access-review
+    workflow; none is connected yet."""
 
-    def approver(self, realm: str, tenant_id: str, ref: Ref) -> str | None: ...
+    def approval(self, realm: str, tenant_id: str, ref: Ref) -> Approval | None: ...
 
 
 class DutyWork(Protocol):
@@ -141,9 +148,22 @@ def _instant(value: object, pointer: str, reader: FieldReader) -> datetime | Non
     return moment
 
 
+def _has_nul(value: object) -> bool:
+    if type(value) is str:
+        return "\x00" in value
+    if type(value) is dict:
+        return any(_has_nul(k) or _has_nul(v) for k, v in value.items())
+    if type(value) is list:
+        return any(_has_nul(item) for item in value)
+    return False
+
+
 def decode_grant_request(plain: object, pointer: str = "/input") -> GrantRequest:
-    """The closed E201 ``PolicyGrantRequest`` at ``pointer`` (400 with every field error)."""
+    """The closed E201 ``PolicyGrantRequest`` at ``pointer`` (400 with every field error; a NUL
+    anywhere is ``nul_character``: stored text never holds one)."""
     reader = FieldReader()
+    if _has_nul(plain):
+        reader.fail(pointer, "nul_character")
     names = ("principal_id", "role_ids", "operation_ids", "scope", "expires_at",
              "independent_approval_refs", "recent_auth_proof_ref",
              "expected_membership_generation")  # fmt: skip
@@ -233,6 +253,7 @@ class AccessOwner:
         identity: IdentityAuthority,
         operations: Catalog,
         *,
+        service: Callable[[], CommandService],
         approvals: Approvals | None = None,
         work: DutyWork | None = None,
         pseudonyms: DigestKey | None = None,
@@ -240,19 +261,18 @@ class AccessOwner:
         self.grants = grants
         self.identity = identity
         self.operations = operations
+        self.service = service
         self.approvals = approvals
         self.work = work
         self.pseudonyms = pseudonyms or DigestKey.generate()
 
     def install(self, registry: CommandRegistry) -> CommandRegistry:
         """``registry`` with the issue and revoke handlers under the access purpose."""
-        handlers: dict[str, CommandHandler] = {
-            "e201_access_4": self.issue,
-            "e201_access_5": self.revoke,
-        }
-        for operation_id, handler in handlers.items():
-            registry = registry.with_handler(operation_id, handler, purpose=ACCESS_PURPOSE)
-        return registry
+        # Only the issue reads the minted context (the issuer's own step-up and held operations).
+        registry = registry.with_handler(
+            "e201_access_4", self.issue, purpose=ACCESS_PURPOSE, reads_security=True
+        )
+        return registry.with_handler("e201_access_5", self.revoke, purpose=ACCESS_PURPOSE)
 
     def target_head(
         self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope
@@ -279,18 +299,20 @@ class AccessOwner:
         approvals = self.approvals
         if approvals is None:
             raise CommandRefusal("dependency_unavailable", 503, "approvals_unavailable")
-        approvers = [
-            approvals.approver(invocation.realm, tenant, Ref(**dict(ref)))
+        found = [
+            approvals.approval(invocation.realm, tenant, Ref(**dict(ref)))
             for ref in request.approval_refs
         ]
-        generation = self.identity.membership_generation(request.principal_id, tenant)
+        held = self._held(context, request, now)
         try:
+            generation = self.identity.membership_generation(request.principal_id, tenant)
             state = self.grants.issue(
                 request,
                 tenant_id=tenant,
                 realm=invocation.realm,
                 issuer_id=invocation.principal_id,
-                approvers=approvers,
+                issuer_operations=held,
+                approvals=found,
                 membership_generation=generation,
                 control_generation=invocation.context.guard.expected_control_generation,
                 proof_ref=proof_ref(context).wire(),
@@ -299,6 +321,10 @@ class AccessOwner:
             )
         except GrantRefusal as refusal:
             raise _refused(refusal) from None
+        except SafeFailure:  # the identity store could not answer: nothing was recorded
+            raise CommandRefusal(
+                "current_authority_unknown", 503, "identity_store_unavailable"
+            ) from None
         target = grant_ref(state.head)
         return OwnerResult(
             target_ref=target,
@@ -308,6 +334,25 @@ class AccessOwner:
             result_refs=(target,),
             audit_ref=Ref(E201, "AuditRecord", invocation.command_id),
         )
+
+    def _held(
+        self, context: SecurityContext, request: GrantRequest, now: datetime
+    ) -> frozenset[str]:
+        """The requested operations the issuer holds now under the grant's purpose (its own
+        current scope; a 403 means not held, any other refusal is passed on typed)."""
+        service = self.service()
+        held = set()
+        for operation_id in dict.fromkeys(request.operation_ids):
+            if operation_id not in self.operations.operation_ids:
+                continue  # the grant book refuses it as unregistered
+            try:
+                service.scope_for(context, request.purpose, operation_id, now)
+            except CommandRefusal as refusal:
+                if refusal.status != 403:
+                    raise
+                continue
+            held.add(operation_id)
+        return frozenset(held)
 
     def revoke(self, invocation: Invocation) -> OwnerResult:
         """``e201_access_5``: the inactive version of the exact current grant head."""

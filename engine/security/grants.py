@@ -1,11 +1,20 @@
 """Scoped engine authority grants: the root security owner's grant book (E201-ACCESS, ADR-212).
 
 A grant names exactly one principal, tenant, realm and purpose, the exact operations it covers
-(each with the one permission the capability catalog states for it, passed in by the caller),
-its scope references and an expiry. It is issued by a principal other than its subject, with at
-least one independent approval by a principal who is neither the issuer nor the subject, a
-recent step-up of the issuer and the subject's exact current membership generation; it is
-revoked by appending an inactive version. Versions are immutable and the history only grows.
+(each with the one permission the capability catalog states for it and the one purpose its owner
+runs it under, both passed in by the caller: an operation of another purpose is refused), its
+scope references and an expiry at most ``GRANT_SECONDS_MAX`` ahead. It opens exactly its named
+operations, never every operation of the same permission (``GrantVersion.opens``). It is issued
+by a principal other than its subject who itself currently holds every operation it grants (the
+caller resolves ``issuer_operations`` from the issuer's current scope), with at least one
+independent approval, a recent step-up of the issuer and the subject's exact current membership
+generation; it is revoked by appending an inactive version. Versions are immutable and the
+history only grows.
+
+An approval (``Approval``, recorded by the access-review workflow) binds exactly what it approves:
+its approver (neither the issuer nor the subject), the subject, tenant, realm, purpose and the
+exact set of operations. It backs one grant only: once a grant cites it, it is consumed for good,
+even after that grant is revoked (ADR-216 §R3).
 
 Readings where the contract is silent, each the most restrictive:
 
@@ -18,8 +27,13 @@ Readings where the contract is silent, each the most restrictive:
 * a revocation is final: an inactive grant takes no further version;
 * a grant is in force only while its subject's membership generation, re-read through the one
   identity store's ``membership_generation`` reader at every use, equals the generation it was
-  issued under (D-ADMIN02-8, ADR-215): a suspension or erasure of the principal, a revocation of
-  the membership or any scope change ends it for every check, without a new version.
+  issued under (D-ADMIN02-8, ADR-215): an erasure of the principal, a revocation of the
+  membership, a closed tenant or any scope change ends it for every check, without a new
+  version. A suspension only pauses it: the reader answers no generation while the principal is
+  suspended, and a recovery that restores the principal leaves the membership's generation where
+  it was, so the grant is in force again (D-ADMIN02-12, routed to the operator);
+* a grant lives at most ``GRANT_SECONDS_MAX`` (90 days, the longest credential lifetime G3 states:
+  ``api_key_default_seconds``; the packet states no grant bound, ADR-216 §R3).
 
 In process under one lock (the durable grant store is D-ADMIN02-2); Django-free; writes no table.
 """
@@ -35,6 +49,7 @@ from typing import Any, Final, Literal
 
 from engine.codec import encode
 
+from .limits import LIMITS
 from .tokens import new_identifier
 
 RefusalKind = Literal["absent", "conflict", "forbidden", "invalid", "stale"]
@@ -42,6 +57,8 @@ Action = Literal["issued", "revoked"]
 ID_MAX: Final = 256
 OPERATIONS_MAX: Final = 1000
 REFS_MAX: Final = 1000
+# The longest a grant may live (module docstring; a reading, ADR-216 §R3).
+GRANT_SECONDS_MAX: Final = LIMITS.api_key_default_seconds
 
 
 class GrantRefusal(Exception):
@@ -50,6 +67,18 @@ class GrantRefusal(Exception):
     def __init__(self, kind: RefusalKind, code: str, pointer: str | None = None) -> None:
         super().__init__(f"{kind}: {code}")
         self.kind, self.code, self.pointer = kind, code, pointer
+
+
+@dataclass(frozen=True, slots=True)
+class Approval:
+    """One recorded independent approval and exactly what it approves (module docstring)."""
+
+    approver_id: str
+    principal_id: str
+    tenant_id: str
+    realm: str
+    purpose: str
+    operation_ids: frozenset[str]
 
 
 @dataclass(frozen=True, slots=True)
@@ -124,6 +153,11 @@ class GrantVersion:
         """Active and not yet expired at ``now``."""
         return self.active and now < self.expires_at
 
+    def opens(self, operation_id: str) -> bool:
+        """Whether this version names ``operation_id`` (a provider applying the grant opens
+        exactly these operations, never another of the same permission)."""
+        return operation_id in self.operations
+
 
 @dataclass(frozen=True, slots=True)
 class GrantState:
@@ -153,24 +187,43 @@ def _text(value: object, pointer: str) -> str:
     return value
 
 
+def _ref_key(ref: Mapping[str, str], pointer: str) -> frozenset[tuple[str, str]]:
+    """A reference's identity (its members); a NUL anywhere is refused (stored text never holds
+    one)."""
+    items = frozenset(dict(ref).items())
+    if any(type(v) is not str or "\x00" in k or "\x00" in v for k, v in items):
+        raise GrantRefusal("invalid", "nul_character", pointer)
+    return items
+
+
 MembershipGeneration = Callable[[str, str], "int | None"]
 
 
 class AuthorityGrants:
     """The grant book (module docstring). ``permission_of`` maps every grantable operation ID
-    to its one catalog permission; an operation outside it is never granted.
+    to its one catalog permission and ``purpose_of`` to the one purpose its owner runs it under;
+    an operation outside them is never granted.
     ``membership_generation(principal_id, tenant_id)`` is the identity store's reader
     (``IdentityAuthority.membership_generation``): it is asked again at every use of a grant."""
 
     def __init__(
-        self, permission_of: Mapping[str, str], *, membership_generation: MembershipGeneration
+        self,
+        permission_of: Mapping[str, str],
+        *,
+        purpose_of: Mapping[str, str],
+        membership_generation: MembershipGeneration,
     ) -> None:
         if not callable(membership_generation):
             raise TypeError("membership_generation is the identity store's reader")
+        if set(purpose_of) != set(permission_of):
+            raise ValueError("every grantable operation has exactly one owning purpose")
         self._permission_of = dict(permission_of)
+        self._purpose_of = dict(purpose_of)
         self._membership_generation = membership_generation
         self._lock = threading.RLock()
         self._grants: dict[tuple[str, str, str], GrantState] = {}
+        # Each approval backs one grant: (realm, tenant, approval identity) -> the grant.
+        self._consumed: dict[tuple[str, str, frozenset[tuple[str, str]]], str] = {}
 
     # --- reads ------------------------------------------------------------------------------
 
@@ -218,7 +271,8 @@ class AuthorityGrants:
         tenant_id: str,
         realm: str,
         issuer_id: str,
-        approvers: Sequence[str | None],
+        issuer_operations: frozenset[str],
+        approvals: Sequence[Approval | None],
         membership_generation: int | None,
         control_generation: int,
         proof_ref: Mapping[str, str],
@@ -227,8 +281,9 @@ class AuthorityGrants:
     ) -> GrantState:
         """Record a new active grant (module docstring), or refuse before any change.
 
-        ``approvers[i]`` is the principal who made ``request.approval_refs[i]`` (``None``: no
-        such recorded approval); ``membership_generation`` the subject's current membership
+        ``approvals[i]`` is the recorded approval ``request.approval_refs[i]`` names (``None``:
+        no such recorded approval); ``issuer_operations`` the operations the issuer holds now
+        under the grant's purpose; ``membership_generation`` the subject's current membership
         generation in ``tenant_id`` (``None``: no active membership)."""
         now = _utc(now, "/now")
         expires = _utc(request.expires_at, "/input/expires_at")
@@ -252,20 +307,45 @@ class AuthorityGrants:
                 raise GrantRefusal(
                     "invalid", "operation_unregistered", f"/input/operation_ids/{index}"
                 )
+            if self._purpose_of[operation_id] != purpose:
+                raise GrantRefusal(
+                    "invalid", "operation_outside_purpose", f"/input/operation_ids/{index}"
+                )
+        if type(issuer_operations) is not frozenset:
+            raise TypeError("issuer_operations is a frozenset")
+        for index, operation_id in enumerate(operations):
+            if operation_id not in issuer_operations:
+                raise GrantRefusal(
+                    "forbidden", "issuer_lacks_operation", f"/input/operation_ids/{index}"
+                )
         if len(request.scope_refs) > REFS_MAX:
             raise GrantRefusal("invalid", "scope_refs_max", "/input/scope")
+        for index, ref in enumerate(request.scope_refs):
+            _ref_key(ref, f"/input/scope/refs/{index}")
         if expires <= now:
             raise GrantRefusal("invalid", "expiry_not_future", "/input/expires_at")
+        if expires - now > timedelta(seconds=GRANT_SECONDS_MAX):
+            raise GrantRefusal("invalid", "expiry_too_far", "/input/expires_at")
         if not request.approval_refs:
             raise GrantRefusal("forbidden", "approval_required", "/input/independent_approval_refs")
-        if len(approvers) != len(request.approval_refs):
-            raise ValueError("one approver answer per approval reference")
-        for index, approver in enumerate(approvers):
+        if len(approvals) != len(request.approval_refs):
+            raise ValueError("one approval answer per approval reference")
+        keys = []
+        wanted = (principal, tenant_id, realm, purpose, frozenset(operations))
+        for index, approval in enumerate(approvals):
             pointer = f"/input/independent_approval_refs/{index}"
-            if approver is None:
+            key = _ref_key(request.approval_refs[index], pointer)
+            if key in keys:
+                raise GrantRefusal("invalid", "approval_repeated", pointer)
+            keys.append(key)
+            if type(approval) is not Approval:
                 raise GrantRefusal("forbidden", "approval_unrecorded", pointer)
-            if approver in (issuer_id, principal):
+            if approval.approver_id in (issuer_id, principal):
                 raise GrantRefusal("forbidden", "approval_not_independent", pointer)
+            bound = (approval.principal_id, approval.tenant_id, approval.realm,
+                     approval.purpose, approval.operation_ids)  # fmt: skip
+            if bound != wanted:
+                raise GrantRefusal("forbidden", "approval_not_for_this_grant", pointer)
         if membership_generation is None:
             raise GrantRefusal("forbidden", "principal_not_member", "/input/principal_id")
         if membership_generation != request.expected_membership_generation:
@@ -273,6 +353,10 @@ class AuthorityGrants:
                 "stale", "membership_generation_changed", "/input/expected_membership_generation"
             )
         with self._lock:
+            for index, key in enumerate(keys):
+                if (realm, tenant_id, key) in self._consumed:
+                    pointer = f"/input/independent_approval_refs/{index}"
+                    raise GrantRefusal("forbidden", "approval_consumed", pointer)
             if self.active_for(realm, tenant_id, principal, purpose, now) is not None:
                 raise GrantRefusal("conflict", "active_grant_exists", "/input/principal_id")
             grant_id = new_identifier("grant")
@@ -299,6 +383,8 @@ class AuthorityGrants:
             )
             state = GrantState(grant_id, (version,))
             self._grants[realm, tenant_id, grant_id] = state
+            for key in keys:
+                self._consumed[realm, tenant_id, key] = grant_id
             return state
 
     def revoke(
@@ -343,6 +429,8 @@ class AuthorityGrants:
 
 
 __all__ = [
+    "GRANT_SECONDS_MAX",
+    "Approval",
     "AuthorityGrants",
     "GrantRefusal",
     "GrantRequest",

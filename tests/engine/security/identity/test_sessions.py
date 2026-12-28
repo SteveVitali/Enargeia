@@ -14,8 +14,9 @@ from typing import Any
 import pytest
 
 from engine.security import IdentityAuthority, SafeFailure, passwords
+from engine.security.identity.store import RATE_KEYS_MAX
 from engine.security.limits import LIMITS
-from tests.support.identity_store import new_authority
+from tests.support.identity_store import in_process_only, new_authority
 
 from ..support import ORIGIN, T0, later
 from .support import Owner, refused
@@ -137,3 +138,15 @@ def test_forged_or_copied_contexts_grant_nothing_extra(
     fresh = authority.authenticate_session(owner.reauth_session, T0)
     assert refused(authority.rotate_api_key, fresh, key.metadata["credential_id"], 0,
                    T0).code == "not_found"  # fmt: skip
+
+
+@in_process_only
+def test_4096_failed_logins_from_invented_clients_never_lock_out_a_real_user(
+    authority: IdentityAuthority, owner: Owner
+) -> None:
+    """ADR-216 §R4 (audit M3): filling both rate windows with invented mailboxes and client keys
+    never throttles a user neither window tracks (the windows are in process on both backends)."""
+    moment = T0 + timedelta(seconds=1)
+    for index in range(RATE_KEYS_MAX):
+        refused(authority.login, f"nobody{index}@example.invalid", "wrong", moment, f"c-{index}")
+    assert authority.login(owner.mailbox, owner.password, moment, "198.51.100.7").secret

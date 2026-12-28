@@ -99,12 +99,40 @@ unrun (PostgreSQL paused).
   operator); notes on D-ADMIN02-8, D-AMEND01-2/D-ADMIN02-7 and D-OPS03-1 (synthetic F1/F6 rows in tests).
 - **Noted:** D-FUND03-2, D-AMEND01-2/D-OPS02-1, D-ADMIN01B-2, D-OPS02-10, D-DISC01A-6, D-CODEORG01-3, D-DISC01B-3 and
   D-OPS03-10.
+- **Repair round 1 (ADR-216):** opened D-ADMIN02-13 (a home for verifiers, sessions, challenges and rate windows:
+  ADR-215 F-B, operator). Corrected D-ADMIN02-3 and the D-ADMIN01B-2 note: bulk members bypass the namespace
+  ledger and get no receipt. D-ADMIN02-1 and D-FUND03-2 are re-homed to the operator's F-B decision, at the latest
+  PROOF04; the dropped cross-tenant `@in_process_only` cases are owed. There are notes on D-ADMIN02-5, -6, -8, -9
+  and -12.
+
+### Repair round 1 (ADR-216)
+
+- Bulk: every per-member step is inside that member's handling. The version reached is appended in a `finally`.
+  The head is re-read under the claim. Refusal codes are typed. Member identities are per dispatch.
+  - `skipped` is the preview word.
+  - `cancelled` is read per operation.
+  - An all-failed plan is `partial`.
+- Grants:
+  - an approval is bound and used once;
+  - the operations must belong to the purpose and be held by the issuer;
+  - a closed tenant ends a grant;
+  - expiry is at most 90 days;
+  - `opens` names the exact operations.
+- `RateWindow` is fail-safe at its key cap.
+- Hosted CI's 3 failures are fixed (ADR-080 errors, `_ActLock._is_owned`).
+- `Invocation.security` is opt-in and pinned by an architecture test.
+- NULs are refused in grant requests and plans.
+- An identity outage is a typed 503.
+- The CAS covers `role`, `expires_at` and `metadata_id`.
+- A nested act restores the caller's tenant context.
 
 ### Not done or unverified
 
 - Restart-safe login, sessions and API keys (no J1 home for verifiers; D-FUND03-2). Shipped writer grants (F-018).
 - Unrun under the PostgreSQL pause: the two sharpened durable tests and the guarded reruns of mutants C02/C03.
 - The mounted panels, staging, human and source evidence.
+- Repair round 1, not yet run: every PostgreSQL leg (R8) and 41 of the 43 removal mutants. The disk guard tripped
+  at 13.9 GiB free.
 - Hosted CI.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

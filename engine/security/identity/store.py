@@ -165,17 +165,20 @@ class _Challenge:
     public_request_id: str = field(default_factory=lambda: new_identifier("req"))
 
 
-# The most keys one rate window tracks (D-CODEORG01-3). Past it, expired keys are swept; if every
-# tracked key is still inside its window, a new key counts as exceeded until one expires (the
-# conservative answer for authentication throttles; nothing is locked beyond one window).
+# The most keys one rate window tracks (D-CODEORG01-3). At the cap a new key evicts the key whose
+# latest hit is oldest (expired keys go first): a full table never throttles a key it does not
+# track, so filling it can never lock other users out (ADR-216 §R4).
 RATE_KEYS_MAX: Final = 4096
 
 
 class RateWindow:
     """Bounded sliding-window counter; windows expire, so no victim is permanently locked.
 
-    A key is tracked only while it has a hit inside the window, and at most ``max_keys`` keys are
-    tracked (``RATE_KEYS_MAX``), so many distinct identifiers never grow the table without bound.
+    A key is tracked only while it has a hit inside the window; at most ``max_keys`` keys are
+    tracked (``RATE_KEYS_MAX``) and each keeps at most its ``limit`` latest hits (all the limit
+    needs: the key is exceeded exactly while its ``limit`` latest hits are inside the window).
+    Keys are kept in the order of their latest hit, so expiry and eviction start at the oldest
+    and every operation touches only the keys it reads or evicts (ADR-216 §R4).
     """
 
     def __init__(self, limit: int, seconds: int, *, max_keys: int = RATE_KEYS_MAX) -> None:
@@ -194,27 +197,23 @@ class RateWindow:
             return None
         return hits
 
-    def _sweep(self, now: datetime) -> None:
-        for key in list(self._hits):
-            self._prune(key, now)
-
     def exceeded(self, key: str, now: datetime) -> bool:
+        """Whether ``key`` has ``limit`` hits inside the window (an untracked key never has)."""
         hits = self._prune(key, now)
-        if hits is None:
-            if len(self._hits) >= self.max_keys:
-                self._sweep(now)
-            return len(self._hits) >= self.max_keys
-        return len(hits) >= self.limit
+        return hits is not None and len(hits) >= self.limit
 
     def record(self, key: str, now: datetime) -> None:
         hits = self._prune(key, now)
         if hits is None:
-            if len(self._hits) >= self.max_keys:
-                self._sweep(now)
-                if len(self._hits) >= self.max_keys:
-                    return  # refused by ``exceeded`` until a tracked key expires
-            hits = self._hits[key] = deque()
+            while len(self._hits) >= self.max_keys:
+                oldest = next(iter(self._hits))  # the key whose latest hit is oldest
+                if self._prune(oldest, now) is not None:
+                    del self._hits[oldest]  # evicted: forgotten, never a lockout of others
+            hits = deque(maxlen=max(self.limit, 1))
+        else:
+            del self._hits[key]  # re-inserted below: the latest hit orders the keys
         hits.append(now)
+        self._hits[key] = hits
 
     def release(self, key: str, now: datetime) -> None:
         """Undo one reservation made at ``now`` (a successful attempt is not a failure)."""
@@ -394,6 +393,12 @@ class _ActLock:
             self._depth -= 1
             self._rlock.release()
 
+    def _is_owned(self) -> bool:
+        """Whether the calling thread holds the lock (``threading.RLock``'s own answer, kept so
+        the lock stays a drop-in ``RLock`` for lock-discipline checks; ADR-216 §R2)."""
+        owned: bool = self._rlock._is_owned()  # type: ignore[attr-defined]
+        return owned
+
     def __enter__(self) -> _ActLock:
         self.acquire()
         return self
@@ -506,10 +511,15 @@ class IdentityStore:
 
     def membership_generation(self, principal_id: str, tenant_id: str) -> int | None:
         """The ``scope_revision`` of ``principal_id``'s active membership in ``tenant_id``, under
-        an active principal (``None``: no such membership). Read by the grant owner (ADR-212)."""
+        an active principal in a tenant that is not closed (``None``: no such membership; a
+        closed tenant ends every grant of its members, ADR-216 §R3). Read by the grant owner
+        (ADR-212)."""
         with self._lock:
             principal = self._principals.get(principal_id)
             if type(principal) is not _Principal or vars(principal).get("state") != "active":
+                return None
+            tenant = self._tenants.get(tenant_id)
+            if type(tenant) is not _Tenant or vars(tenant).get("state") == "closed":
                 return None
             for m in self._memberships.values():
                 if (
@@ -523,6 +533,7 @@ class IdentityStore:
                     stored = self._stored(principal_id, tenant_id, vars(m).get("membership_id"))
                     if stored is not None and (
                         stored.principal_state != "active"
+                        or stored.tenant_state in (None, "closed")
                         or stored.principal_generation != vars(principal).get("security_generation")
                         or stored.membership_state != "active"
                         or stored.membership_revision != revision

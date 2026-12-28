@@ -2346,3 +2346,35 @@ ADMIN02 is partial: the durable identity store is continuation 3 (D-ADMIN02-1). 
   `identity_backend` fixture (the identity and authorization suites run on both backends, with a teardown mirror
   check). A test that plants or tampers with in-process rows outside an act takes `@in_process_only`. Durable-only
   cases are `tests/engine/security/identity/durable/` (fixtures `identity_store_db`, `committed_identity_db`).
+
+## 2026-12-28T18:14:22Z — ADMIN02 repair round 1: bulk outcomes kept, exact grants, a fail-safe rate window (ADR-216)
+
+Read the ADMIN02 notes above with these changes. They are kept as written, and ADR-216 wins where they differ.
+
+- **Bulk** (`engine.workbench.bulk`):
+  - A member's whole check, guard and dispatch run inside `BulkOwner._member`, which never raises.
+  - `execute` re-reads the head under its claim (412 `plan_head_changed`) and appends the version reached in a
+    `finally`.
+  - Members bypass the namespace ledger (no receipt; D-ADMIN02-3). Their identity is `<plan>:<index>`, then
+    `<plan>:<index>:<n>` (`member_identity`, `PlanVersion.attempts`). A recorded dispatch is never resent under
+    one identity.
+  - A member owner's typed refusal adds no work. A refusal outside the closed codes is typed, never a `KeyError`.
+  - A never-run member reads `skipped`. `cancelled` is `succeeded` only for `CANCEL_OPERATIONS`. An all-failed
+    plan is `partial`.
+- **Invocation.security** is `None` unless the owner registers with `with_handler(..., reads_security=True)`.
+  Only the bulk and access owners do. A new reader must be added to `tests/architecture/test_invocation_security_readers.py`.
+- **Grants** (`engine.security.AuthorityGrants(permission_of, *, purpose_of, membership_generation)`):
+  - `issue(..., issuer_operations=, approvals=)` takes `Approval` records that bind subject, tenant, realm,
+    purpose and exact operations. Each one backs one grant.
+  - The operations must be of the purpose and held by the issuer.
+  - Expiry is at most `GRANT_SECONDS_MAX` (90 days).
+  - A closed tenant ends a grant. A grant opens exactly its operations (`GrantVersion.opens`).
+- **Access owner:** `AccessOwner(..., service=mount.commands)`. The `Approvals` seam answers
+  `approval(realm, tenant, ref)`. An identity outage on issue is 503 `current_authority_unknown` and keeps the key.
+- **`RateWindow`:** each key keeps at most `limit` hits. At the key cap the least recently hit key is evicted, and
+  an untracked key is never throttled.
+- **Database errors:** `IdentityRecordsConfigurationError` and `IdentityChangeTypeError` (ADR-080). A nested
+  identity act restores the caller's `app.tenant_id`.
+- **Tests:** `tests/engine/workbench/operator_surfaces/test_bulk_member_outcomes.py` (`FixtureMembers.calls`,
+  `steady`, `answers`, `securities`) and `test_access_grant_bindings.py` (`FixtureApprovals` records
+  `Approval`s).

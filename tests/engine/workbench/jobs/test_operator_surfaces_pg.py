@@ -28,7 +28,7 @@ from engine.workbench.routes import BULK_ROUTES
 from tests.engine.workbench.jobs.support import JobsHttp, problem
 from tests.engine.workbench.support import T0
 from tests.support.jobs import REALM, build_world, install
-from tests.support.operator_surfaces import PERMISSION_OF, RealOwnersProvider
+from tests.support.operator_surfaces import PERMISSION_OF, PURPOSE_OF, RealOwnersProvider
 from tests.support.work_items import FIRST_DETECTED, WorkRows, job_ref
 
 pytestmark = pytest.mark.pg
@@ -46,10 +46,13 @@ class Surfaces:
         self.bulk = BulkOwner(catalog(), self.mount.commands)
         self.access = AccessOwner(
             AuthorityGrants(
-                PERMISSION_OF, membership_generation=self.mount.identity.membership_generation
+                PERMISSION_OF,
+                purpose_of=PURPOSE_OF,
+                membership_generation=self.mount.identity.membership_generation,
             ),
             self.mount.identity,
             catalog(),
+            service=self.mount.commands,
             work=self.world.owner,
         )
         self.provider = RealOwnersProvider(http.grant, self.world.owner, [self.bulk])
@@ -174,9 +177,9 @@ def test_a_bulk_cancel_runs_the_real_job_owner_on_the_original_root(surfaces):
     assert response.status_code == 202, response.content
     read = surfaces.read(plan["id"])
     results = read["document"]["results"]
-    # The cancel's owner answers ``cancelled`` (the job's state), not ``succeeded``: the bulk
-    # owner never infers success, so the member is ``accepted`` (dispatched, the owner's to report).
-    assert [r["state"] for r in results] == ["accepted", "blocked", "blocked"]
+    # The cancel's owner answers ``cancelled`` (the job's terminal state): for a cancel that is
+    # its success, never "still running" (ADR-216 §R6, D-ADMIN02-9).
+    assert [r["state"] for r in results] == ["succeeded", "blocked", "blocked"]
     assert results[0]["operation_id"] == f"{plan['id']}:0" and results[0]["problem"] is None
     assert (results[1]["problem"]["status"], results[1]["problem"]["code"]) == (
         412, "stale_version"
@@ -190,7 +193,7 @@ def test_a_bulk_cancel_runs_the_real_job_owner_on_the_original_root(surfaces):
     assert len(cancelled) == 1
     assert read["state"]["lifecycle"] == "partial"
     remaining = [r["id"] for r in read["document"]["remaining_obligation_refs"]]
-    assert remaining == ["job-c", "job-r", "job-x"]
+    assert remaining == ["job-r", "job-x"]
     again = surfaces.execute(plan["id"], "ledger-job-r")
     assert again.status_code == 202, again.content
     history = http.json("arch_c11_3", "job-c")["items"]
@@ -210,7 +213,9 @@ def test_without_current_control_no_bulk_member_runs(surfaces):
     assert problem(response) == (503, "dependency_unavailable")
     assert job_state(http, "job-w") == "ready"  # the kernel read answers without the witness
     world.owner.store._witness = available
-    assert [r["state"] for r in surfaces.read(plan["id"])["document"]["results"]] == ["accepted"]
+    # Still the frozen preview: eligible and not run (``skipped`` with no problem, ADR-216 §R6).
+    shown = surfaces.read(plan["id"])["document"]["results"]
+    assert [(r["state"], r["problem"]) for r in shown] == [("skipped", None)]
 
 
 def test_a_member_permission_withdrawn_before_execution_blocks_every_member(surfaces):

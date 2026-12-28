@@ -14,7 +14,7 @@ from datetime import timedelta
 from functools import cache
 from typing import Any
 
-from engine.security import AuthorityGrants
+from engine.security import Approval, AuthorityGrants
 from engine.workbench.access import ACCESS_PURPOSE, AccessOwner
 from engine.workbench.bulk import BULK_PURPOSE, BulkOwner
 from engine.workbench.capability_catalog import catalog
@@ -36,6 +36,7 @@ from tests.engine.workbench.support import (
 from tests.support.operator_surfaces import (
     MEMBER_PURPOSE,
     PERMISSION_OF,
+    PURPOSE_OF,
     FixtureMembers,
     SurfaceProvider,
     plan_body,
@@ -152,16 +153,36 @@ def command_target(tenant_id: str, operation_id: str, identifier: str | None) ->
 
 
 class FixtureApprovals:
-    """Recorded approvals by reference id: ``approver(...)`` answers the recorded approver."""
+    """Recorded approvals by reference id: ``approval(...)`` answers the recorded approval and
+    exactly what it approves (by default ``default``: the world's usual filter-read grant to its
+    second member)."""
 
     def __init__(self) -> None:
-        self.recorded: dict[tuple[str, str, str], str] = {}
+        self.recorded: dict[tuple[str, str, str], Approval] = {}
+        self.default: tuple[str, str, tuple[str, ...]] = ("", FILTERS_PURPOSE, ())
 
-    def record(self, tenant_id: str, approval_id: str, approver: str) -> dict[str, str]:
-        self.recorded[REALM, tenant_id, approval_id] = approver
+    def record(
+        self,
+        tenant_id: str,
+        approval_id: str,
+        approver: str,
+        *,
+        principal_id: str | None = None,
+        purpose: str | None = None,
+        operation_ids: tuple[str, ...] | list[str] | None = None,
+    ) -> dict[str, str]:
+        subject, usual_purpose, usual_operations = self.default
+        self.recorded[REALM, tenant_id, approval_id] = Approval(
+            approver_id=approver,
+            principal_id=subject if principal_id is None else principal_id,
+            tenant_id=tenant_id,
+            realm=REALM,
+            purpose=usual_purpose if purpose is None else purpose,
+            operation_ids=frozenset(usual_operations if operation_ids is None else operation_ids),
+        )
         return Ref("urn:enargeia:test:approval:1", "AccessApproval", approval_id).wire()
 
-    def approver(self, realm: str, tenant_id: str, ref: Ref) -> str | None:
+    def approval(self, realm: str, tenant_id: str, ref: Ref) -> Approval | None:
         return self.recorded.get((realm, tenant_id, ref.id))
 
 
@@ -182,11 +203,17 @@ class SurfaceWorld:
         self.sessions["other"] = member_session(mount, OTHER_MAILBOX, None)
         self.members = FixtureMembers()
         self.grants = AuthorityGrants(
-            PERMISSION_OF, membership_generation=mount.identity.membership_generation
+            PERMISSION_OF,
+            purpose_of=PURPOSE_OF,
+            membership_generation=mount.identity.membership_generation,
         )
         self.approvals = FixtureApprovals()
+        self.approvals.default = (self.principal("member"), FILTERS_PURPOSE, ("e201_filters_read",))
         self.filters = FiltersOwner()
-        self.access = AccessOwner(self.grants, mount.identity, catalog(), approvals=self.approvals)
+        self.access = AccessOwner(
+            self.grants, mount.identity, catalog(), service=mount.commands,
+            approvals=self.approvals,
+        )  # fmt: skip
         self.bulk = BulkOwner(catalog(), mount.commands)
         owners = {s[1].principal_id for k, s in self.sessions.items() if k != "member"}
         self.provider = SurfaceProvider(
@@ -195,6 +222,7 @@ class SurfaceWorld:
             owners=frozenset(owners),
         )
         self.keys = 0
+        self.approval_number = 0
         if connect:
             self.connect()
             self.step_up()
@@ -295,11 +323,12 @@ class SurfaceWorld:
     # --- access -----------------------------------------------------------------------------
 
     def grant_request(self, **changes: Any) -> dict[str, Any]:
+        """A grant request for the second member; unless ``changes`` name the approvals, one
+        new approval by the approver is recorded for exactly the request's subject, scope and
+        operations (an approval backs one grant only)."""
         subject = self.principal("member")
-        approval = self.approvals.record(
-            self.tenant, f"approval-{self.keys}", self.principal("approver")
-        )
         generation = self.mount.identity.membership_generation(subject, self.tenant)
+        expires = (self.mount.now() + timedelta(days=30)).isoformat().replace("+00:00", "Z")
         body = {
             "principal_id": subject,
             "role_ids": [],
@@ -311,14 +340,28 @@ class SurfaceWorld:
                 "source_refs": [],
                 "module_refs": [],
             },
-            "expires_at": "2099-01-01T00:00:00Z",
-            "independent_approval_refs": [approval],
+            "expires_at": expires,
+            "independent_approval_refs": [],
             "recent_auth_proof_ref": Ref(
                 "urn:enargeia:phase2:E201:contracts:1", "RecentAuthentication", "client-claim"
             ).wire(),
             "expected_membership_generation": generation,
         }
-        return body | changes
+        body |= changes
+        if "independent_approval_refs" not in changes:
+            self.approval_number += 1
+            scope = body["scope"] if type(body["scope"]) is dict else {}
+            body["independent_approval_refs"] = [
+                self.approvals.record(
+                    self.tenant,
+                    f"approval-{self.approval_number}",
+                    self.principal("approver"),
+                    principal_id=body["principal_id"],
+                    purpose=scope.get("purpose"),
+                    operation_ids=list(body["operation_ids"]),
+                )
+            ]
+        return body
 
 
 __all__ = ["MEMBER_PURPOSE", "FixtureApprovals", "SurfaceWorld", "command_target", "context_body"]
