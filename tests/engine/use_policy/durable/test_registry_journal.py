@@ -18,7 +18,9 @@ from engine.use_policy import (
     PolicyRegistry,
     PolicyWrite,
     RecordError,
+    ReplayRefused,
     SourceHold,
+    StaleRegistry,
 )
 from engine.use_policy.registry_facts import FACT_KINDS, RegistryFact, SourceIdentity
 from tests.support.policy_store import MemoryJournal, record_every_kind, state_fingerprint
@@ -194,3 +196,97 @@ def test_a_registry_write_carries_its_fact_and_a_positive_epoch(
     )  # fmt: skip
     with pytest.raises(ValueError, match="epoch"):
         PolicyWrite((), T0, fact=value if fact else None, epoch=epoch)
+
+
+# --- repair round 1 (ADR-222 §2): replay applies the live rules, reads stay fresh ----------
+
+
+def _forge(journal: MemoryJournal, kind: str, keep_after: bool, **changes: object):
+    """The journal with its first ``kind`` row changed (``body`` members merged)."""
+    i, (epoch, fact) = next((i, x) for i, x in enumerate(journal.facts) if x[1].kind == kind)
+    body = changes.pop("body", None)
+    forged = replace(fact, body={**fact.body, **body} if body else fact.body, **changes)
+    tail = journal.facts[i + 1 :] if keep_after else []
+    return MemoryJournal([*journal.facts[:i], (epoch, forged), *tail]), epoch
+
+
+def test_replay_refuses_a_transition_the_live_rules_refuse() -> None:
+    """Audit M2: discovered -> active by an unappointed actor never loads as authority."""
+    _world, journal = journal_world()
+    forged, epoch = _forge(journal, "F1.LifecycleTransition", False,
+                           body={"to_state": "active", "actor": "nobody-at-all"},
+                           actor="nobody-at-all")  # fmt: skip
+    with pytest.raises(ReplayRefused) as refused:
+        PolicyRegistry.load(APPOINTMENTS, store=forged)
+    assert refused.value.epoch == epoch and refused.value.kind == "F1.LifecycleTransition"
+
+
+def test_replay_refuses_a_decision_recorded_by_an_unappointed_actor() -> None:
+    """Audit M2."""
+    _world, journal = journal_world()
+    forged, _epoch = _forge(journal, "F1.AdmissionDecision", True, actor="nobody-at-all")
+    with pytest.raises(ReplayRefused, match=r"F1\.AdmissionDecision"):
+        PolicyRegistry.load(APPOINTMENTS, store=forged)
+
+
+def test_replay_judges_with_the_loading_registrys_appointments() -> None:
+    """Appointments are the live rule: a registry loaded without them refuses the history."""
+    _world, journal = journal_world()
+    with pytest.raises(ReplayRefused):
+        PolicyRegistry.load({}, store=MemoryJournal(journal.facts))
+
+
+def test_replay_refuses_a_row_its_live_write_does_not_reproduce() -> None:
+    """A row whose recorded time is not its live write's (a transition is stamped ``at ==
+    now``) is refused, even though every state rule would take it."""
+    _world, journal = journal_world()
+    i, (epoch, fact) = next(
+        (i, x) for i, x in enumerate(journal.facts) if x[1].kind == "F1.LifecycleTransition"
+    )
+    moved = replace(fact, recorded_at=fact.recorded_at + timedelta(seconds=1))
+    with pytest.raises(ReplayRefused):
+        PolicyRegistry.load(APPOINTMENTS, store=MemoryJournal([*journal.facts[:i], (epoch, moved)]))
+
+
+@pytest.mark.parametrize("released", [False, True], ids=["second-install", "second-release"])
+def test_replay_refuses_a_hold_history_the_live_rules_refuse(released: bool) -> None:
+    """Review MINOR-2 (M17): a hold version after the first releases an active hold, once."""
+    _world, journal = journal_world()
+    rows = [x for x in journal.facts if x[1].kind == "registry.SourceHold"]
+    install, release = rows[0][1], rows[1][1]
+    extra = release if released else replace(install, version_key="1")
+    if released:
+        extra = replace(release, version_key="2")
+    last = journal.facts[-1][0]
+    with pytest.raises(ReplayRefused, match=r"registry\.SourceHold"):
+        PolicyRegistry.load(APPOINTMENTS, store=MemoryJournal([*journal.facts, (last + 1, extra)]))
+
+
+def test_a_stale_registry_refreshes_before_it_serves_a_snapshot() -> None:
+    """Audit M3: a registry behind the journal catches up before serving, so a hold another
+    process installed is served."""
+    world, journal = journal_world()
+    i = next(i for i, x in enumerate(journal.facts) if x[1].kind == "registry.SourceHold")
+    stale = PolicyRegistry.load(APPOINTMENTS, store=MemoryJournal(journal.facts[:i]))
+    stale._store.facts[:] = journal.facts  # another process installed (and released) the hold
+    snapshot = stale.snapshot()
+    assert snapshot is not None and snapshot.epoch == world.registry.epoch
+    assert "H1" in snapshot.holds
+    assert stale.require_fresh() == world.registry.epoch
+
+
+def test_a_registry_that_cannot_read_its_journal_head_serves_nothing() -> None:
+    """Audit M3: an unreadable head, or a refresh that fails, is an unavailable policy source."""
+    _world, journal = journal_world()
+
+    class Unreadable(MemoryJournal):
+        def journal_head(self) -> int:
+            raise TimeoutError
+
+    loaded = PolicyRegistry.load(APPOINTMENTS, store=Unreadable(journal.facts))
+    assert loaded.snapshot() is None
+    with pytest.raises(StaleRegistry):
+        loaded.require_fresh()
+    behind = PolicyRegistry.load(APPOINTMENTS, store=MemoryJournal(journal.facts[:3]))
+    behind._store.facts[:] = [*journal.facts[:3], (5, journal.facts[4][1])]  # a gap
+    assert behind.snapshot() is None
