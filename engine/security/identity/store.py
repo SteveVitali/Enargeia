@@ -165,17 +165,20 @@ class _Challenge:
     public_request_id: str = field(default_factory=lambda: new_identifier("req"))
 
 
-# The most keys one rate window tracks (D-CODEORG01-3). Past it, expired keys are swept; if every
-# tracked key is still inside its window, a new key counts as exceeded until one expires (the
-# conservative answer for authentication throttles; nothing is locked beyond one window).
+# The most keys one rate window tracks (D-CODEORG01-3). At the cap a new key evicts the key whose
+# latest hit is oldest (expired keys go first): a full table never throttles a key it does not
+# track, so filling it can never lock other users out (ADR-216 §R4).
 RATE_KEYS_MAX: Final = 4096
 
 
 class RateWindow:
     """Bounded sliding-window counter; windows expire, so no victim is permanently locked.
 
-    A key is tracked only while it has a hit inside the window, and at most ``max_keys`` keys are
-    tracked (``RATE_KEYS_MAX``), so many distinct identifiers never grow the table without bound.
+    A key is tracked only while it has a hit inside the window; at most ``max_keys`` keys are
+    tracked (``RATE_KEYS_MAX``) and each keeps at most its ``limit`` latest hits (all the limit
+    needs: the key is exceeded exactly while its ``limit`` latest hits are inside the window).
+    Keys are kept in the order of their latest hit, so expiry and eviction start at the oldest
+    and every operation touches only the keys it reads or evicts (ADR-216 §R4).
     """
 
     def __init__(self, limit: int, seconds: int, *, max_keys: int = RATE_KEYS_MAX) -> None:
@@ -194,27 +197,23 @@ class RateWindow:
             return None
         return hits
 
-    def _sweep(self, now: datetime) -> None:
-        for key in list(self._hits):
-            self._prune(key, now)
-
     def exceeded(self, key: str, now: datetime) -> bool:
+        """Whether ``key`` has ``limit`` hits inside the window (an untracked key never has)."""
         hits = self._prune(key, now)
-        if hits is None:
-            if len(self._hits) >= self.max_keys:
-                self._sweep(now)
-            return len(self._hits) >= self.max_keys
-        return len(hits) >= self.limit
+        return hits is not None and len(hits) >= self.limit
 
     def record(self, key: str, now: datetime) -> None:
         hits = self._prune(key, now)
         if hits is None:
-            if len(self._hits) >= self.max_keys:
-                self._sweep(now)
-                if len(self._hits) >= self.max_keys:
-                    return  # refused by ``exceeded`` until a tracked key expires
-            hits = self._hits[key] = deque()
+            while len(self._hits) >= self.max_keys:
+                oldest = next(iter(self._hits))  # the key whose latest hit is oldest
+                if self._prune(oldest, now) is not None:
+                    del self._hits[oldest]  # evicted: forgotten, never a lockout of others
+            hits = deque(maxlen=max(self.limit, 1))
+        else:
+            del self._hits[key]  # re-inserted below: the latest hit orders the keys
         hits.append(now)
+        self._hits[key] = hits
 
     def release(self, key: str, now: datetime) -> None:
         """Undo one reservation made at ``now`` (a successful attempt is not a failure)."""
