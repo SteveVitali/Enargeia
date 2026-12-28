@@ -394,6 +394,12 @@ class _ActLock:
             self._depth -= 1
             self._rlock.release()
 
+    def _is_owned(self) -> bool:
+        """Whether the calling thread holds the lock (``threading.RLock``'s own answer, kept so
+        the lock stays a drop-in ``RLock`` for lock-discipline checks; ADR-216 §R2)."""
+        owned: bool = self._rlock._is_owned()  # type: ignore[attr-defined]
+        return owned
+
     def __enter__(self) -> _ActLock:
         self.acquire()
         return self

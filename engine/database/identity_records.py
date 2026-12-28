@@ -54,6 +54,8 @@ from engine.security import (
     StoredIdentity,
 )
 
+from .migration import MigrationError
+
 if TYPE_CHECKING:
     import psycopg
 
@@ -85,8 +87,17 @@ def document_id(change: RecordChange) -> str:
     return f"{RECORD_TYPES[kind]}/{_canonical(change.after)[1]}"
 
 
-class _Refused(Exception):
-    """A refusal before the commit (a conflict or a stored history that differs)."""
+class _Refused(MigrationError, RuntimeError):
+    """A refusal before the commit (a conflict or a stored history that differs); internal: the
+    store turns it into ``IdentityRecordsUnavailable(unknown=False)``."""
+
+
+class IdentityRecordsConfigurationError(MigrationError, ValueError):
+    """The store was built without the typed authority rows every document cites."""
+
+
+class IdentityChangeTypeError(MigrationError, TypeError):
+    """``persist`` was given something other than one ``IdentityChange``."""
 
 
 class IdentityRecordStore:
@@ -108,7 +119,9 @@ class IdentityRecordStore:
         nested: bool = False,
     ) -> None:
         if not policy_binding_id or not retention_disposition_id:
-            raise ValueError("a policy binding and a retention disposition storage id are required")
+            raise IdentityRecordsConfigurationError(
+                "a policy binding and a retention disposition storage id are required"
+            )
         self._conn: Final = conn
         self.policy_binding_id: Final = policy_binding_id
         self.retention_disposition_id: Final = retention_disposition_id
@@ -162,7 +175,7 @@ class IdentityRecordStore:
 
     def persist(self, change: IdentityChange) -> None:
         if type(change) is not IdentityChange:
-            raise TypeError("persist takes one IdentityChange")
+            raise IdentityChangeTypeError("persist takes one IdentityChange")
         if not change.changes:
             return
         with self._act():
@@ -377,4 +390,10 @@ class IdentityRecordStore:
         return None if body is None else dict(body[0])
 
 
-__all__ = ["RECORD_TYPES", "IdentityRecordStore", "document_id"]
+__all__ = [
+    "RECORD_TYPES",
+    "IdentityChangeTypeError",
+    "IdentityRecordStore",
+    "IdentityRecordsConfigurationError",
+    "document_id",
+]
