@@ -31,7 +31,8 @@ Outcomes: a write the database refuses before its commit raises
 statement (at COMMIT) raises it with ``unknown=True`` and the store refuses every later call, so
 the identity store fails closed (ADR-132's rule). ``current`` reads under the same transaction
 discipline. ``nested=True`` makes each call a savepoint of the caller's open transaction (the
-tests roll it back).
+tests roll it back); the caller's ``app.tenant_id`` is restored at the end of each call, never
+cleared (ADR-216 §R6). Every compare-and-set compares every column the update writes.
 
 No home exists in the installed schema for credential verifiers, password hashes, session
 timestamps and scopes, challenge verifiers, replayable effects, idempotent actions, signups or
@@ -144,11 +145,15 @@ class IdentityRecordStore:
             state = "idle" if idle else "inside a transaction"
             raise IdentityRecordsUnavailable(f"the connection is {state}", unknown=False)
         written = False
+        caller: str | None = None
+        if self._nested:  # the caller's own tenant context, restored at the end of the act
+            row = conn.execute("SELECT current_setting('app.tenant_id', true)").fetchone()
+            caller = None if row is None else row[0]
         try:
             with conn.transaction():
                 self._context(None)
                 yield
-                self._context(None)
+                self._context(caller)
                 written = True
         except _Refused as refusal:
             raise IdentityRecordsUnavailable(f"refused: {refusal}", unknown=False) from refusal
@@ -282,9 +287,10 @@ class IdentityRecordStore:
             return
         self._cas(
             "UPDATE j1_contract.membership SET role = %s, state = %s, revision = %s,"
-            " document_id = %s WHERE membership_id = %s AND state = %s AND revision = %s",
+            " document_id = %s WHERE membership_id = %s AND role = %s AND state = %s"
+            " AND revision = %s",
             (after["role"], after["state"], after["scope_revision"], document,
-             after["membership_id"], before["state"], before["scope_revision"]),
+             after["membership_id"], before["role"], before["state"], before["scope_revision"]),
             f"membership {after['membership_id']}",
         )  # fmt: skip
 
@@ -301,12 +307,14 @@ class IdentityRecordStore:
                  after["tenant_id"], after["kind"], *values),
             )  # fmt: skip
             return
+        prior = f"{RECORD_TYPES['credential']}/{_canonical(before)[1]}"
         self._cas(
             "UPDATE j1_contract.credential SET state = %s, principal_generation = %s,"
             " tenant_generation = %s, expires_at = %s, metadata_id = %s WHERE credential_id = %s"
-            " AND state = %s AND principal_generation = %s AND tenant_generation = %s",
+            " AND state = %s AND principal_generation = %s AND tenant_generation = %s"
+            " AND expires_at IS NOT DISTINCT FROM %s::timestamptz AND metadata_id = %s",
             (*values, after["credential_id"], before["state"], before["principal_generation"],
-             before["tenant_generation"]),
+             before["tenant_generation"], before["expires_at"], prior),
             f"credential {after['credential_id']}",
         )  # fmt: skip
 

@@ -160,10 +160,16 @@ def test_revocation_appends_an_inactive_version_of_the_exact_head():
             {"issuer_operations": frozenset({"e201_filters_read"})},
             ("forbidden", "issuer_lacks_operation"),
         ),
-        (request(expires_at=T0 + timedelta(seconds=GRANT_SECONDS_MAX + 1)), {},
-         ("invalid", "expiry_too_far")),
-        (request(scope_refs=({"schema_uri": "urn:s", "kind": "Source", "id": "s\x00x"},)), {},
-         ("invalid", "nul_character")),
+        (
+            request(expires_at=T0 + timedelta(seconds=GRANT_SECONDS_MAX + 1)),
+            {},
+            ("invalid", "expiry_too_far"),
+        ),
+        (
+            request(scope_refs=({"schema_uri": "urn:s", "kind": "Source", "id": "s\x00x"},)),
+            {},
+            ("invalid", "nul_character"),
+        ),
         (request(), {"approvers": [None]}, ("forbidden", "approval_unrecorded")),
         (request(), {"approvers": ["issuer"]}, ("forbidden", "approval_not_independent")),
         (request(), {"approvers": ["subject"]}, ("forbidden", "approval_not_independent")),
@@ -193,7 +199,9 @@ def test_the_book_needs_the_identity_reader():
         AuthorityGrants(PERMISSION_OF, purpose_of=PURPOSE_OF)  # type: ignore[call-arg]
     with pytest.raises(TypeError):
         AuthorityGrants(
-            PERMISSION_OF, purpose_of=PURPOSE_OF, membership_generation=0  # type: ignore[arg-type]
+            PERMISSION_OF,
+            purpose_of=PURPOSE_OF,
+            membership_generation=0,  # type: ignore[arg-type]
         )
     with pytest.raises(ValueError, match="owning purpose"):
         AuthorityGrants(PERMISSION_OF, purpose_of={}, membership_generation=Generations())

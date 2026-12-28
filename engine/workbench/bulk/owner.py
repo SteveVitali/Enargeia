@@ -621,9 +621,9 @@ class BulkOwner:
                 security=context if registry.reads_security(op) else None,
             )
         except CommandRefusal as refusal:  # refused before any dispatch
-            refusal = _checked(refusal)
-            lost = refusal.code in _AUTHORITY_LOST
-            return Outcome("blocked", None, _problem(refusal, op)), False, lost
+            typed = _checked(refusal)
+            stop = typed.code in _AUTHORITY_LOST
+            return Outcome("blocked", None, _problem(typed, op)), False, stop
         except Exception:  # an unanswerable check: nothing was dispatched
             failure = CommandRefusal("current_authority_unknown", 503, "member_check_failed")
             return Outcome("blocked", None, _problem(failure, op)), False, False
@@ -642,13 +642,13 @@ class BulkOwner:
             # A typed refusal is made before any effect: no work added, no identity used.
             return Outcome("failed", None, _problem(refusal, op)), False, False
         except Exception:
-            lost = CommandRefusal("outcome_unknown", 503, "member_owner_failed")
-            return Outcome("outcome_unknown", identity, _problem(lost, op)), True, False
+            failed = CommandRefusal("outcome_unknown", 503, "member_owner_failed")
+            return Outcome("outcome_unknown", identity, _problem(failed, op)), True, False
         try:
             return _answered(op, identity, result), True, False
         except Exception:
-            lost = CommandRefusal("outcome_unknown", 503, "member_answer_unreadable")
-            return Outcome("outcome_unknown", identity, _problem(lost, op)), True, False
+            unread = CommandRefusal("outcome_unknown", 503, "member_answer_unreadable")
+            return Outcome("outcome_unknown", identity, _problem(unread, op)), True, False
 
     # --- read -------------------------------------------------------------------------------
 
@@ -693,6 +693,8 @@ _MEMBER_STATE: Final = {
     "blocked": "blocked",
     "outcome_unknown": "outcome_unknown",
 }
+
+
 def _checked(refusal: CommandRefusal) -> CommandRefusal:
     """A pre-dispatch refusal with a code outside the closed ``Problem`` codes is current
     authority that could not be verified (typed, never a ``KeyError``)."""

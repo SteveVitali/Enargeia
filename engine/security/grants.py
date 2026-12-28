@@ -187,10 +187,10 @@ def _text(value: object, pointer: str) -> str:
     return value
 
 
-def _ref_key(ref: Mapping[str, str], pointer: str) -> tuple[tuple[str, str], ...]:
+def _ref_key(ref: Mapping[str, str], pointer: str) -> frozenset[tuple[str, str]]:
     """A reference's identity (its members); a NUL anywhere is refused (stored text never holds
     one)."""
-    items = tuple(sorted(dict(ref).items()))
+    items = frozenset(dict(ref).items())
     if any(type(v) is not str or "\x00" in k or "\x00" in v for k, v in items):
         raise GrantRefusal("invalid", "nul_character", pointer)
     return items
@@ -223,7 +223,7 @@ class AuthorityGrants:
         self._lock = threading.RLock()
         self._grants: dict[tuple[str, str, str], GrantState] = {}
         # Each approval backs one grant: (realm, tenant, approval identity) -> the grant.
-        self._consumed: dict[tuple[str, str, tuple[tuple[str, str], ...]], str] = {}
+        self._consumed: dict[tuple[str, str, frozenset[tuple[str, str]]], str] = {}
 
     # --- reads ------------------------------------------------------------------------------
 
@@ -355,9 +355,8 @@ class AuthorityGrants:
         with self._lock:
             for index, key in enumerate(keys):
                 if (realm, tenant_id, key) in self._consumed:
-                    raise GrantRefusal(
-                        "forbidden", "approval_consumed", f"/input/independent_approval_refs/{index}"
-                    )
+                    pointer = f"/input/independent_approval_refs/{index}"
+                    raise GrantRefusal("forbidden", "approval_consumed", pointer)
             if self.active_for(realm, tenant_id, principal, purpose, now) is not None:
                 raise GrantRefusal("conflict", "active_grant_exists", "/input/principal_id")
             grant_id = new_identifier("grant")

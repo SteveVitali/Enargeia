@@ -126,6 +126,7 @@ class FixtureMembers:
     calls: list[tuple[str, str, str]] = field(default_factory=list)  # every effect, per call
     steady: set[str] = field(default_factory=set)  # targets whose effect never moves the head
     answers: dict[str, str] = field(default_factory=dict)  # target -> scripted producer state
+    securities: list[object] = field(default_factory=list)  # each call's ``Invocation.security``
 
     def add(self, target_id: str) -> None:
         self.revisions[target_id] = 1
@@ -154,6 +155,7 @@ class FixtureMembers:
 
     def handle(self, invocation: Invocation) -> OwnerResult:
         target = next(p.value for p in invocation.path_parameters if p.name == "id")
+        self.securities.append(invocation.security)
         hook = self.hooks.pop(target, None)
         if hook is not None:
             hook()

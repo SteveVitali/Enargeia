@@ -58,7 +58,6 @@ from engine.security import (
 
 from ..capability_catalog import Catalog
 from ..commands import (
-    CommandHandler,
     CommandRefusal,
     CommandRegistry,
     CommandService,
@@ -269,18 +268,11 @@ class AccessOwner:
 
     def install(self, registry: CommandRegistry) -> CommandRegistry:
         """``registry`` with the issue and revoke handlers under the access purpose."""
-        handlers: dict[str, CommandHandler] = {
-            "e201_access_4": self.issue,
-            "e201_access_5": self.revoke,
-        }
-        for operation_id, handler in handlers.items():
-            registry = registry.with_handler(
-                operation_id,
-                handler,
-                purpose=ACCESS_PURPOSE,
-                reads_security=operation_id == "e201_access_4",  # the issuer's own step-up
-            )
-        return registry
+        # Only the issue reads the minted context (the issuer's own step-up and held operations).
+        registry = registry.with_handler(
+            "e201_access_4", self.issue, purpose=ACCESS_PURPOSE, reads_security=True
+        )
+        return registry.with_handler("e201_access_5", self.revoke, purpose=ACCESS_PURPOSE)
 
     def target_head(
         self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope
