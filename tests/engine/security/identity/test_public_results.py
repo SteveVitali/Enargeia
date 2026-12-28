@@ -14,7 +14,7 @@ from django.test import override_settings
 
 from engine.security import SafeFailure
 from engine.security.identity.signup import _public_result_supported
-from tests.support.identity_store import new_authority
+from tests.support.identity_store import in_process_only, new_authority
 
 # Deliberate copies of the workbench fixture values these tests used before the move
 # (now in tests/engine/workbench/support.py).
@@ -38,6 +38,7 @@ def workbench_templates():
         yield
 
 
+@in_process_only
 @pytest.mark.parametrize("purpose", ["verify_email", "reset_password"])
 @pytest.mark.parametrize("historical", [False, True])
 def test_wire_classifier_checks_the_generation_it_will_acknowledge(

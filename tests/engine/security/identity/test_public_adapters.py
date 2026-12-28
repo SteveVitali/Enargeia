@@ -7,6 +7,7 @@ import pytest
 from engine.security import SafeFailure
 from engine.security.identity import challenges
 from engine.security.identity.store import snapshot
+from tests.support.identity_store import in_process_only
 
 from ..support import T0
 
@@ -113,6 +114,7 @@ def test_restricted_and_token_redemption_share_one_atomic_commit(authority):
     assert authority._principals[ids["principal_id"]].password_hash == verifier
 
 
+@in_process_only
 def test_token_only_win_cannot_be_upgraded_and_stale_ack_is_withheld(authority):
     message = authority.begin_signup(MAILBOX, T0, "local")
     with pytest.raises(SafeFailure):
@@ -132,6 +134,7 @@ def test_token_only_win_cannot_be_upgraded_and_stale_ack_is_withheld(authority):
     assert delivery is None
 
 
+@in_process_only
 def test_reset_rechecks_live_mailbox_after_separate_code_was_issued(authority):
     signup = authority.begin_signup(MAILBOX, T0, "client")
     ids = authority.verify_mailbox(signup.code, PASSWORD, KEY, T0)
@@ -193,6 +196,7 @@ def test_expired_reset_can_be_requested_again_without_new_signup(authority):
     )
 
 
+@in_process_only
 def test_stale_generation_and_missing_mailbox_evidence_are_distinct_from_expiry(authority):
     from engine.security.limits import LIMITS
 

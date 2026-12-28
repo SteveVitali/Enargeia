@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import psycopg
+import pytest
 
 from engine.database.identity_records import IdentityRecordStore
 from engine.security import DigestKey, IdentityAuthority, IdentityRecords
@@ -85,6 +86,13 @@ def store_in(conn: Connection, *, nested: bool = True) -> IdentityRecordStore:
     return IdentityRecordStore(
         conn, policy_binding_id=POLICY_BINDING, retention_disposition_id=RETENTION, nested=nested
     )
+
+
+# A test that plants or tampers with the authority's in-process rows outside its acts (a fixture
+# row, a forged generation, a rebound principal) runs on the in-process backend only: such a row
+# never reached the durable records, so the durable backend answers from the stored rows and fails
+# closed instead (ADR-215). Every other identity and authorization test runs on both backends.
+in_process_only = pytest.mark.parametrize("identity_backend", ["in_process"], indirect=True)
 
 
 _BACKEND: ContextVar[
