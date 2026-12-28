@@ -170,3 +170,40 @@ copy is removed):
 | C13 | rate-window cap on `exceeded` | rate (offline, in place, restored) | KILLED (1 failed) |
 
 - `make lint` and the validator: see the PHASE LOG entry of this continuation.
+
+## Repair round 1 (branch admin02-fix1, 309a08c2..HEAD; ADR-216)
+
+Inputs: the review (CHANGES REQUIRED), the audit (1 HIGH, 6 MEDIUM, 9 LOW) and hosted CI run 52344160403 (3 failures).
+Harness: claude-code/claude-opus-5-5/subagent. Commits: afe4fdad (R2), 78003586 (R1, R3, R6), 5233abba (R4),
+9efdda04 and 498584e0 (R1, R5, R6 tests), then the records.
+
+| item | status | evidence |
+|---|---|---|
+| R1 bulk outcomes kept | met-engineered (offline) | `test_bulk_member_outcomes.py` (19): provider fault between members, interleaved stale head, unregistered code, interruption keeps the record, per-dispatch identity; ADR-216 §§1-5 |
+| R2 hosted CI | fixed (offline) | `test_migration.py` (the 2 ADR-080 tests), `test_session_lifecycle.py::test_reset_checks_live_membership_before_commit_and_again_at_replay` pass; the PostgreSQL part of `tests/engine/database` is not run |
+| R3 grant book | met-engineered | `test_authority_grants.py` (39), `test_access_grant_bindings.py` (12) |
+| R4 rate window | met-engineered | `test_rate_window.py`, the 4096-key session test |
+| R5 mutants | partial | the table below |
+| R6 smaller fixes | met offline; the PostgreSQL legs are not run | NUL, outage, `skipped`, `cancelled`, the `reads_security` architecture test; the CAS columns and the nested tenant context are PostgreSQL tests, not run |
+| R8 PostgreSQL | not run | no "PG CLEARED" was received, and the disk guard tripped (13.9 GiB free) |
+
+**Fail-before on 309a08c2** (guarded; one `git archive` copy with `.venv` symlinked, `engine.__file__` = the copy's;
+the new tests copied in, plus the `FixtureMembers` recording fields only; removed afterwards):
+- bulk: 10 of 19 fail. The 7 that pass guard mutants of behaviour already present (X01, X02, X03, X10, X12, R03/R05,
+  R07). The 2 added later were not run on 309a08c2.
+- access bindings: 7 of 12 fail. The 5 that pass are X05, X06, X09, X11 and R12.
+- rate window: 3 fail. The 4096-key session test fails.
+- R2: the session lifecycle test and the 2 migration tests fail (as in CI).
+
+**Removal mutants on the repair head** (guarded, archive copy of 9efdda04; the runner is in
+/private/tmp/claude-501/s/634250339942/scratchpad/admin02-fix1/tools/):
+- B01 (re-read the head under the claim) and B02 (append in a `finally`) are KILLED.
+- The guard then refused to start (free disk 13.9 GiB < 14), and the other 41 (B03-B21, D01, G01-G09, A01-A06,
+  F01-F02, S01-S04: the review's R03/R04/R05/R12 and the audit's X01-X12) were **not run**.
+- R07, as stated, is equivalent (ADR-216 Consequences).
+
+**Offline at 9efdda04:** `make lint` exit 0. `-m "not pg"` over `tests/engine/{database,workbench,security,execution,
+scheduling}` and `tests/architecture`: 2567 passed, 1 failed (the codec guard on `sorted(...items())` in
+`grants.py`, fixed with a frozenset key). Then architecture, grants and operator_surfaces: 463 passed.
+
+**Not done:** R8 (all of it), the 41 mutants, the audit probes `test_f1`/`test_f4`, and the C02/C03 reruns.

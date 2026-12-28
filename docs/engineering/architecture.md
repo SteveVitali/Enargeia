@@ -499,6 +499,16 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `Scope`, and `Invocation` gains `security`. `JobsOwner.duty_work` and `work_items.duty_heads` serve the
 > duty register. The durable identity store (ADR-214) will add `workbench -> database` by its own ADR.
 > Tests `tests/engine/workbench/operator_surfaces/`, `tests/engine/security/test_authority_grants.py`.
+>
+> **Update (ADMIN02 continuations 3-4 and repair round 1, ADR-215, ADR-216; 2026-12-28):** no new layer or
+> edge. `engine/database/identity_records.py` (`IdentityRecordStore`, the J1 backend of the public store seam
+> `IdentityRecords`/`IdentityChange`/`RecordChange`/`StoredIdentity`, exported lazily from `engine.security`)
+> joins `database` (`database -> security`, already allowed). Correction to the sentence above: the workbench
+> is **not** wired to it, and no `workbench -> database` edge exists. Wiring and its edge ADR are D-ADMIN02-10.
+> The same sentence in "Durable identity" below holds with that correction. `Invocation.security` is opt-in
+> (`with_handler(..., reads_security=True)`). Only the bulk and access owners read it, as pinned by
+> `tests/architecture/test_invocation_security_readers.py`. `engine.security.Approval` and
+> `GRANT_SECONDS_MAX` join the grant book.
 
 ## What the engine is
 
