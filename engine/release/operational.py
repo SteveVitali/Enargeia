@@ -203,7 +203,8 @@ class OperationalBook:
             raise OperationalRefused("transition_undeclared")
         if type(at) is not datetime or at.tzinfo is None or at.utcoffset() is None:
             raise OperationalRefused("time_invalid")
-        resolved_class, resolved_on = None, ()
+        resolved_class: str | None = None
+        resolved_on: tuple[int, ...] = ()
         if state == "resolved":
             require_class(evidence_class)
             detected = current.history[0][1]
