@@ -519,6 +519,16 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > view `views/qualification.py`, routes `routes.QUALIFICATION_ROUTES`; `inventory.metric_observation` (the
 > closed G5 check) is now public. No panel (F-054, D-OPS04-8). Tests `tests/engine/release/`,
 > `tests/engine/workbench/qualification/`; support `tests/support/qualification.py`.
+>
+> **Update (EVAL01A, ADR-225; 2026-12-28):** a new library package `engine/evaluation_design/`
+> (layer `evaluation_design -> codec`; Django-free, in process): `vocabulary`, `documents` (the
+> eleven closed E201 decoders, the server's identities), `records` (`DesignRefusal`, versions, the
+> `ReviewerAuthorities` and `EvidenceAccess` seams), `freezing` (split derivation, the frozen frame)
+> and `registry` (`EvaluationDesigns`). New edge `workbench -> evaluation_design`. The E201-EVAL
+> owner is `engine/workbench/evaluation_design/` (`owner`, `projection`), view
+> `views/evaluation_design.py`, routes `routes.EVALUATION_DESIGN_ROUTES`. No panel (F-054,
+> D-EVAL01A-3). Tests `tests/engine/evaluation_design/`, `tests/engine/workbench/evaluation_design/`;
+> support `tests/support/evaluation_design.py`.
 
 ## What the engine is
 
@@ -659,6 +669,9 @@ engine/
   ontology/            the operational ontology and type registry (library): vocabulary (H1-H8,
                        D1-D8 application map, lifecycle), signatures (E201 OntologyVersion,
                        identity), compatibility, registry, conformance (C202 proposals), profiles
+  evaluation_design/   evaluation frames, splits, rubrics, metric policies and labels (library):
+                       vocabulary, documents (closed E201 decoders), records (refusal, seams),
+                       freezing (split derivation, frozen frame), registry (EvaluationDesigns)
   release/             runtime qualification and release control (library): evidence, compatibility
                        (the sole matrix), records (closed G4 records), guard (check_release), repair
                        (RepairLedger), operational (OperationalBook), licenses (LicenseInventory)
@@ -719,6 +732,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.canonical_commits` | the sole TX-A writer: canonical commit groups and members, change sets, `canonical_change` effects and outcomes, accepted manifests, canonical heads and cumulative dependency frontiers; knowledge-vector validation; the one subtype-validator dispatch port (no installed subtype: never executed; ADR-162) | `decode_proposal`, `accept_change`, `commit_change`, `validate_vector`, `SubtypeValidators`, `CommitRefusal` (all from `engine.canonical_commits`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.execution` | the one durable-execution kernel: job states and transitions, root budget ledgers, dependencies, lease scopes and fences, cancellation scopes, effect identity, retry decisions, the atomic transactions over the installed J1/G2 job rows, read-only snapshots and budget adoption (mounted by `engine.scheduling` and `engine.workbench.jobs`; nothing granted) | `register_job`, `claim`, `renew`, `finish`, `cancel`, `reclaim`, `reconcile`, `promote`, `require_effect_authority`, `root_budget_state`, `RootLedger`, `LeaseScope`, `CurrentContext` (all from `engine.execution`) | wheel-owned by construction (reads no checkout file; library only, no entry point; not yet measured by a wheel build) |
 | `engine.release` | runtime qualification and release control at the fixture layer: exact evidence classes, the sole runtime/configuration/schema/role compatibility matrix (candidates, lock, installed, observed database and roles), closed G4 repair, approval, release-decision and agent records with the G4 proposal digest, the release guard before and after deploy, the nine-step bounded repair ledger, operational records that keep their class, the separate software/data/fixture license inventory and the public-artifact control (in process; ADR-220) | `build_matrix`, `require_verified`, `check_release`, `RepairLedger`, `OperationalBook`, `LicenseInventory`, `check_public_artifact` (all from `engine.release`) | wheel-owned by construction (reads no checkout file; the caller passes the lock bytes; library only) |
+| `engine.evaluation_design` | the E201 evaluation design: the six closed authored kinds (`expected_previous` compare-and-set), metric policies (an undefined gating threshold keeps a draft, never a default), split policies (server-derived assignment, partition and contamination refs; a failed check kept), rubrics, frame drafts frozen by an independent appointed freezer into an immutable version over every opportunity with disjoint dependence groups, labels of a frozen opportunity under a current appointment with readable evidence (supersession keeps history; a model proxy is never independent truth) and independent adjudication (in process; ADR-225) | `EvaluationDesigns`, `DesignRefusal`, `ReviewerAuthorities`, `EvidenceAccess`, the `decode_*` decoders (all from `engine.evaluation_design`) | wheel-owned by construction (reads no checkout file; library only) |
 
 The support modes were measured, not assumed: the wheel was built at `df428f29`, installed outside the
 checkout and each entry point probed ([review/baseline-support.json](review/baseline-support.json)).
@@ -769,6 +783,7 @@ codec      control     checkout          (depend on no engine package)
                          codec
    interpreter -> semantic_rules, schemas, codec
    semantic_programs -> semantic_proposals, interpreter, semantic_rules, schemas, codec
+   evaluation_design -> codec   (workbench -> evaluation_design, ADR-225)
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
