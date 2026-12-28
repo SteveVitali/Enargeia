@@ -35,6 +35,7 @@ from . import (
     native_handles,
     ontology_registry,
     operations,
+    qualification,
     review_decisions,
     semantic_intake,
     semantic_knowledge,
@@ -114,6 +115,8 @@ def route_view(route: str) -> View:
             return access.serve(request, runtime(), route)
         if route in filters.ROUTES:
             return filters.serve(request, runtime(), route)
+        if route in qualification.ROUTES:
+            return qualification.serve(request, runtime(), route)
         if route.startswith(commands.PREFIX):
             return commands.command(request, runtime(), route)
         if "HTTP_X_ENARGEIA_ENGINE_KEY" in request.META:

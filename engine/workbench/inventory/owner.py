@@ -132,8 +132,11 @@ def _count(value: object) -> bool:
     return type(value) is int and value >= 0
 
 
-def _metric(value: Mapping[str, Any]) -> dict[str, Any]:
-    """The closed G5 ``MetricObservation``: exact members, types and status."""
+def metric_observation(value: object, guard: str = "health_document") -> dict[str, Any]:
+    """The closed G5 ``MetricObservation``: exact members, types and status (else unknown
+    current state, 503 under ``guard``). Shared with the ARCH-C18 metrics reads."""
+    if type(value) is not dict:
+        raise CommandRefusal("current_authority_unknown", 503, guard)
     texts = ("metric", "window_start", "window_end", "unit", "clock_basis", "scope")
     counts = ("eligible", "success", "failed", "unknown", "excluded_invalid")
     if (
@@ -147,7 +150,7 @@ def _metric(value: Mapping[str, Any]) -> dict[str, Any]:
             for k in ("p50", "p95")
         )
     ):
-        raise CommandRefusal("current_authority_unknown", 503, "health_document")
+        raise CommandRefusal("current_authority_unknown", 503, guard)
     return dict(value)
 
 
@@ -270,7 +273,10 @@ class CapabilityInventory:
         if operation_id == "arch_c01_2":
             return {"state": state, "document": _component(record)}
         if operation_id == "arch_c01_5":
-            return {"state": state, "document": _metric(_ask(source.health, grant, identifier))}
+            return {
+                "state": state,
+                "document": metric_observation(_ask(source.health, grant, identifier)),
+            }
         cursor, limit, only = query_parameters(query)
         entries = [
             {
