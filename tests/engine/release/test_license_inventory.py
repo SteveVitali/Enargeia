@@ -19,7 +19,7 @@ from engine.release import (
     check_public_artifact,
     software_from_lock,
 )
-from engine.release.licenses import LicenseRefused
+from engine.release.licenses import LicenseRefused, manifest_digest
 from tests.engine.release.support import T0, hexdigest
 from tests.support.paths import REPO_ROOT
 
@@ -56,16 +56,18 @@ def file(path, category="software", name="django", version="5.2.19", locator=Non
 
 
 def manifest(*files, products=()):
-    return ArtifactManifest(DIGEST, tuple(files), "deployer", products)
+    """A manifest whose artifact digest its files reproduce (ADR-222 §5)."""
+    return ArtifactManifest(manifest_digest(files), tuple(files), "deployer", products)
 
 
 def check(inventory, m, publications=None):
-    return check_public_artifact(m, inventory, publications or Publications(authorization()), T0)
+    answer = Publications(authorization(artifact_digest=m.artifact_digest))
+    return check_public_artifact(m, inventory, publications or answer, T0)
 
 
 def test_a_clean_authorized_artifact_may_be_published(inventory):
     m = manifest(file("engine/x.py"), file("data/a.json", "data", "permits", "1"),
-                 file("tests/f.json", "fixture", "permitted-sample", "1"))  # fmt: skip
+                 file("tests/fixtures/f.json", "fixture", "permitted-sample", "1"))  # fmt: skip
     assert check(inventory, m) == ()
 
 
@@ -98,7 +100,7 @@ def test_a_recorded_entry_is_never_rewritten(inventory):
     [
         (file("engine/y.py", name="unknown-lib", version="1.0"), "license_unknown"),
         (file("data/b.json", "data", "restricted", "1"), "data_rights_unpermitted"),
-        (file("tests/s.json", "fixture", "sample", "1"), "sample_unpermitted"),
+        (file("tests/fixtures/s.json", "fixture", "sample", "1"), "sample_unpermitted"),
         (file("docs/research/C11_artifacts/x/private/a.json"), "restricted_data"),
         (file("docs/research/D2_artifacts/private/receipt.zip"), "restricted_data"),
         (
@@ -133,6 +135,7 @@ def test_no_customer_or_payment_product_is_activated(inventory):
 )
 def test_publication_is_authorized_for_exactly_this_artifact(inventory, changes, reason):
     m = manifest(file("engine/x.py"))
+    changes = {"artifact_digest": m.artifact_digest, **changes}
     assert check(inventory, m, Publications(authorization(**changes))) == (reason,)
 
 

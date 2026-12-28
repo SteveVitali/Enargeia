@@ -115,7 +115,9 @@ def test_a_role_that_could_bypass_row_security_is_not_verified(role, expected):
 
 def test_a_secret_value_in_configuration_is_a_mismatch_and_is_never_recorded():
     m = matrix(configuration={"database_password": "hunter2", "api_token": None})
-    assert state(m, "config:database_password") == ("mismatch", "secret_value_in_configuration")
+    assert state(m, "config:database_password") == (
+        "mismatch", "secret_value_in_configuration:name",
+    )  # fmt: skip
     assert "hunter2" not in repr(m.wire())
     assert state(m, "config:api_token") == ("verified", None)
 

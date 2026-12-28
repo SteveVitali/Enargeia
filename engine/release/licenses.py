@@ -12,8 +12,19 @@ no license data).
 ``check_public_artifact(manifest, inventory, authorization, now)`` is the one release control at
 the exact public trigger. It refuses (every reason found):
 
-* a file under a restricted path (``RESTRICTED_PATHS``: the held C11 and D2-P31 trees) or
+* a manifest that lists no file (``manifest_empty``), lists one path twice once normalized
+  (``file_repeated``), or whose file digests do not reproduce its artifact digest
+  (``artifact_digest_mismatch``; ``manifest_digest``: SHA-256 of the codec bytes of the sorted
+  ``[normalized path, file digest]`` pairs) (ADR-222 §5);
+* a file under a restricted path (``RESTRICTED_PATHS``: the held C11 and D2-P31 trees, matched
+  on the normalized path: backslashes as ``/``, ``//``, ``.`` and ``..`` collapsed, format
+  characters such as zero-width spaces removed, compared case-insensitively, so a spelling a
+  case-insensitive filesystem resolves to a held file is held too; ``normalize_path``) or
   outside every inventory (``restricted_data``, ``file_uninventoried``);
+* a file whose declared category is not the one its path shows (``category_mismatch``;
+  ``path_category``: a ``fixture``/``fixtures`` directory is fixture, a data extension or a
+  ``data`` directory is data, anything else software), so a data file never rides a software
+  license entry;
 * a secret-bearing locator (credentials in a URL, a token or key parameter, an environment or
   key file; ``secret_bearing_locator``);
 * a data or fixture file without a recorded rights decision that permits public release
@@ -31,20 +42,29 @@ Fixture layer only (D-OPS04-5).
 
 from __future__ import annotations
 
+import hashlib
+import posixpath
 import re
 import threading
+import unicodedata
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Final, Protocol
 
+from engine.codec import encode
+
 from .compatibility import locked_packages
 
 CATEGORIES: Final = ("software", "data", "fixture")
 RESTRICTED_PATHS: Final = (
-    re.compile(r"(^|/)docs/research/C11_artifacts/(.+/)?private(/|$)"),
-    re.compile(r"(^|/)docs/research/D2_artifacts/private(/|$)"),
+    re.compile(r"(^|/)docs/research/C11_artifacts/(.+/)?private(/|$)", re.IGNORECASE),
+    re.compile(r"(^|/)docs/research/D2_artifacts/private(/|$)", re.IGNORECASE),
 )
+DATA_EXTENSIONS: Final = frozenset(
+    {".csv", ".tsv", ".parquet", ".jsonl", ".ndjson", ".geojson", ".xlsx", ".xls", ".sqlite",
+     ".db", ".feather", ".arrow", ".avro", ".orc", ".dta", ".sav"}
+)  # fmt: skip
 _SECRET_LOCATOR: Final = (
     re.compile(r"[a-z][a-z0-9+.-]*://[^/@\s]+:[^/@\s]*@", re.IGNORECASE),
     re.compile(
@@ -146,8 +166,34 @@ def software_from_lock(lock: bytes, inventory: LicenseInventory) -> int:
     return count
 
 
+def normalize_path(path: str) -> str:
+    """The path as matching sees it (module docstring): NFKC, format characters removed,
+    backslashes as ``/``, ``//``, ``.`` and ``..`` collapsed, case folded."""
+    text = unicodedata.normalize("NFKC", path)
+    text = "".join(c for c in text if unicodedata.category(c) != "Cf").replace("\\", "/")
+    collapsed = posixpath.normpath(text) if text else text
+    return collapsed.lstrip("/").casefold()
+
+
+def path_category(path: str) -> str:
+    """The inventory category a file's path shows (module docstring)."""
+    parts = normalize_path(path).split("/")
+    if any(p in ("fixture", "fixtures") for p in parts[:-1]):
+        return "fixture"
+    if posixpath.splitext(parts[-1])[1] in DATA_EXTENSIONS or "data" in parts[:-1]:
+        return "data"
+    return "software"
+
+
+def manifest_digest(files: Iterable[ArtifactFile]) -> str:
+    """The artifact digest a manifest's files reproduce (module docstring)."""
+    pairs = sorted([normalize_path(f.path), f.digest] for f in files)
+    return hashlib.sha256(encode(pairs)).hexdigest()
+
+
 def _restricted(path: str) -> bool:
-    return any(p.search(path) for p in RESTRICTED_PATHS)
+    normalized = normalize_path(path)
+    return any(p.search(normalized) for p in RESTRICTED_PATHS)
 
 
 def _secret(text: str) -> bool:
@@ -162,6 +208,8 @@ def _file_reasons(file: ArtifactFile, inventory: LicenseInventory) -> list[str]:
         reasons.append("secret_bearing_locator")
     if file.category not in CATEGORIES:
         return [*reasons, "file_uninventoried"]
+    if path_category(file.path) != file.category:
+        reasons.append("category_mismatch")
     entry = inventory.entry(file.category, file.entry_name, file.entry_version)
     if entry is None:
         return [*reasons, "file_uninventoried"]
@@ -183,6 +231,13 @@ def check_public_artifact(
 ) -> tuple[str, ...]:
     """Every reason ``manifest`` may not be published now (empty: it may; module docstring)."""
     reasons: list[str] = []
+    if not manifest.files:
+        reasons.append("manifest_empty")
+    paths = [normalize_path(f.path) for f in manifest.files]
+    if len(set(paths)) != len(paths):
+        reasons.append("file_repeated")
+    if manifest_digest(manifest.files) != manifest.artifact_digest:
+        reasons.append("artifact_digest_mismatch")
     for file in manifest.files:
         reasons += _file_reasons(file, inventory)
     if manifest.products:
@@ -211,6 +266,7 @@ def inventory_counts(
 
 __all__ = [
     "CATEGORIES",
+    "DATA_EXTENSIONS",
     "NO_PUBLICATION",
     "RESTRICTED_PATHS",
     "ArtifactFile",
@@ -222,5 +278,8 @@ __all__ = [
     "PublicationSource",
     "check_public_artifact",
     "inventory_counts",
+    "manifest_digest",
+    "normalize_path",
+    "path_category",
     "software_from_lock",
 ]

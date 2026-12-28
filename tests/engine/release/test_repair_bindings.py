@@ -124,8 +124,8 @@ def test_a_spent_decision_id_never_authorizes_in_a_second_repair(world, ledger):
     step(ledger, "deploy_observe", "deployer", decision=world.deployed(OTHER),
          current=current(installed_artifact_digest=BASE))  # fmt: skip
     fresh = proposed(proposal_id="proposal-2", semantic_evidence_ref="evidence-2")
-    world.put_proposal(decode_proposal(proposal_body(proposal_id="proposal-2",
-                                                     semantic_evidence_ref="evidence-2")))  # fmt: skip
+    body = proposal_body(proposal_id="proposal-2", semantic_evidence_ref="evidence-2")
+    world.put_proposal(decode_proposal(body))
     ledger.open("repair-2")
     for name, actor, extra in (
         ("detect_contain", "incident", {}),
