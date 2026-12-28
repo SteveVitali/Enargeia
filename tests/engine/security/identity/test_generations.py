@@ -15,11 +15,13 @@ from engine.security import SafeFailure
 from engine.security.authorization import context_problem
 from engine.security.identity import store
 from engine.security.permissions import API_KEY
+from tests.support.identity_store import in_process_only
 
 from ..support import T0
 from .support import make_owner
 
 
+@in_process_only
 @pytest.mark.parametrize(
     "operation",
     [
@@ -88,6 +90,7 @@ def test_generation_preflight_precedes_first_write(authority, owner, monkeypatch
     assert (denied.value.status, denied.value.code) == (403, "proof_required")
 
 
+@in_process_only
 @pytest.mark.parametrize("counter", ["principal_generation", "tenant_generation"])
 @pytest.mark.parametrize("delta", [-1, 1, "bool", "float"])
 @pytest.mark.parametrize("neighbor", [False, True])
@@ -136,6 +139,7 @@ def test_plan_requires_each_credentials_own_pretransition_generation(
         assert getattr(record, counter) is fault and record.state == "active"
 
 
+@in_process_only
 def test_valid_reset_rebinds_key_and_neighbor_to_their_own_generations(authority, owner):
     a = authority
     neighbor = make_owner(a, tag="neighbor")

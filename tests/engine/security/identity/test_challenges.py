@@ -14,6 +14,7 @@ import pytest
 from engine.security import SafeFailure
 from engine.security.identity import sessions
 from engine.security.identity.store import snapshot
+from tests.support.identity_store import in_process_only
 
 from ..support import T0
 from .support import MAILBOX, PASSWORD, issue, redeem
@@ -126,6 +127,7 @@ def test_redemption_interval_and_boundaries(authority, owner, purpose, public, c
     assert (error.value.status, error.value.code) == expected
 
 
+@in_process_only
 @pytest.mark.parametrize("purpose", ["verify_email", "change_email"])
 @pytest.mark.parametrize("fault", ["before", "expiry", "after", "naive", "missing", "long", "zero"])
 def test_mailbox_evidence_uses_original_event_time(authority, owner, purpose, fault):
@@ -186,6 +188,7 @@ def test_missing_deciding_proof_field_is_a_safe_refusal(authority, public, field
     )
 
 
+@in_process_only
 @pytest.mark.parametrize("purpose", ["verify_email", "reset_password"])
 @pytest.mark.parametrize("row", ["intact", "principal_id"])
 def test_public_entry_refuses_a_rebound_principal_row(authority, owner, purpose, row):
@@ -204,6 +207,7 @@ def test_public_entry_refuses_a_rebound_principal_row(authority, owner, purpose,
     assert snapshot(a) == before
 
 
+@in_process_only
 @pytest.mark.parametrize("row", ["own", "other_id"])
 def test_verified_mailbox_needs_the_exact_principal_row(authority, owner, row):
     a = authority
@@ -277,6 +281,7 @@ def test_same_key_replay_needs_a_utc_event_clock(authority, owner, public, purpo
     assert snapshot(a) == before
 
 
+@in_process_only
 @pytest.mark.parametrize(
     "fault",
     [

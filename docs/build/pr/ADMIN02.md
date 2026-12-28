@@ -12,8 +12,10 @@ Requirements stamped:
 
 Only the engineered and fixture layers are reached; the mounted and staging legs are deferred.
 
-**Status: partial.** The owned durable identity store leg (D-FUND03-2, B22) is continuation 3 (D-ADMIN02-1,
-ADR-214). The fail-before and the 57 written removal mutants are pending under the 2026-12-26 disk hold.
+**Status: partial.** Continuations 3-4 added G1 (a grant is in force only under the subject's current
+membership generation) and the durable identity records (ADR-215). J1 holds only part of the identity, so
+D-FUND03-2 and D-ADMIN02-1 are PARTIAL. Two sharpened durable tests and the guarded reruns of mutants C02/C03 are
+unrun (PostgreSQL paused).
 
 ### Summary
 
@@ -40,6 +42,17 @@ ADR-214). The fail-before and the 57 written removal mutants are pending under t
   `FilterDraft`s (`first-filter` first). They are stored, never evaluated (no SQL).
 - **Protocol** (ADR-213): `Invocation.security` carries the minted context to the two owners that re-derive per-act
   authority. `require_budget_root`, `Guard` and `Scope` are public.
+- **G1** (D-ADMIN02-8): `AuthorityGrants(permission_of, membership_generation=...)` re-reads the identity store's
+  membership generation at every use.
+- **Durable identity records** (ADR-215, accepting and amending ADR-214):
+  - `engine.database.identity_records.IdentityRecordStore` behind the public, lazily exported seam
+    (`engine.security.IdentityRecords`); `IdentityAuthority(..., store=...)`, in process by default.
+  - Each act writes its tenant, principal, membership, credential-metadata, mailbox-verification and
+    recovery-request records in one transaction, with compare-and-set on the current rows. Checks re-read the
+    stored rows. An unknown commit outcome fails the authority closed.
+  - Verifiers, hashes, sessions, challenges and rate windows have no J1 home and stay in process.
+    `RateWindow` is bounded.
+  - Not wired into the workbench (D-ADMIN02-10). No grant ships.
 - Shipped runtime: `Runtime.bulk`, `.access` and `.filters` are `None`, so every route is a typed 503. There is no
   grant (F-018) and no panel (F-054).
 
@@ -48,13 +61,19 @@ ADR-214). The fail-before and the 57 written removal mutants are pending under t
 | AC | required | achieved | status | evidence |
 |---|---|---|---|---|
 | AC1 typed interfaces, sole writers, disabled states | engineered | fixture | met-engineered(D-ADMIN02-5) | typed-503 tests; `test_bulk_routes.py`, `test_access_and_filter_routes.py`, `test_duty_register.py` |
-| AC2 oracles; removal kills | fixture | fixture (oracles) | partial | the route, unit and PostgreSQL tests pass; fail-before and mutants pending (hold) |
+| AC2 oracles; removal kills | fixture | fixture | partial | fail-before exit 4 (coordinator); 57 + 14 mutants, all killed except C02/C03 (rerun owed against sharpened tests) |
 | AC3 mounted parity, real transactions, current-control paths | staging | fixture | met-engineered(D-ADMIN02-5) | `tests/engine/workbench/jobs/test_operator_surfaces_pg.py`, `test_duty_work_pg.py` over the real job owner |
 | Human and gate legs | engineered | engineered | met-engineered(D-ADMIN02-5, D-ADMIN02-7) | DEFERRALS |
-| B22 durable identity store | engineered, fixture | — | not done (D-ADMIN02-1) | ADR-214 plan |
+| B22 durable identity store | engineered, fixture | fixture (J1-representable records) | partial (D-ADMIN02-1, D-FUND03-2) | 266 PostgreSQL legs with the mirror check; 17 durable cases; 11 seam tests; ADR-215 |
 | Universal | agentic | — | partial; CI pending (coordinator) | lint, offline tests, validator |
 
 ### Verification
+
+- Continuation 4 (guarded PostgreSQL): 266 identity and authorization legs passed with the teardown mirror check
+  (18 row-planting tests, 98 cases, run in process only); `test_operator_surfaces_pg.py` 8 passed; durable
+  cases 17 passed. Offline: architecture and security 787 passed, plus 11 seam tests.
+- Coordinator: fail-before on 4fd5f30e plus the new tests exit 4 (collection `ImportError` on `AuthorityGrants`);
+  57 mutants, 50 killed offline, the 7 survivors killed by 4349f858.
 
 - `make lint`: exit 0.
 - Offline subset (`-m "not pg"`): 475 passed (continuation 2).
@@ -75,13 +94,16 @@ ADR-214). The fail-before and the 57 written removal mutants are pending under t
   - D-ADMIN02-7: shipped grants, F-018;
   - D-ADMIN02-8: production provider reading the grant book;
   - D-ADMIN02-9: the `cancelled` → `accepted` reading, for the operator.
+- **Continuations 3-4:** D-ADMIN02-1, D-FUND03-2 and D-CODEORG01-3 → PARTIAL; opened D-ADMIN02-10 (workbench
+  wiring), -11 (mailbox-ref translation, operator) and -12 (grant reactivation after compromise recovery,
+  operator); notes on D-ADMIN02-8, D-AMEND01-2/D-ADMIN02-7 and D-OPS03-1 (synthetic F1/F6 rows in tests).
 - **Noted:** D-FUND03-2, D-AMEND01-2/D-OPS02-1, D-ADMIN01B-2, D-OPS02-10, D-DISC01A-6, D-CODEORG01-3, D-DISC01B-3 and
   D-OPS03-10.
 
 ### Not done or unverified
 
-- The durable identity store and its writer grants (D-ADMIN02-1).
-- The fail-before and the 57 removal mutants (disk hold; the coordinator runs them after).
+- Restart-safe login, sessions and API keys (no J1 home for verifiers; D-FUND03-2). Shipped writer grants (F-018).
+- Unrun under the PostgreSQL pause: the two sharpened durable tests and the guarded reruns of mutants C02/C03.
 - The mounted panels, staging, human and source evidence.
 - Hosted CI.
 

@@ -195,3 +195,49 @@ def test_a_member_whose_owner_is_not_installed_is_blocked_not_run(surfaces):
     problem = world.bulk_read(plan["id"])["document"]["results"][0]["problem"]
     assert problem["code"] == "dependency_unavailable"
     assert world.bulk_read(plan["id"])["state"]["lifecycle"] == "blocked"
+
+
+def test_a_member_appears_at_most_once(surfaces):
+    """B04: the same operation and target twice is refused, never frozen."""
+    world = surfaces
+    world.members.add("job-1")
+    body = plan_body(world.members, [(CANCEL, "job-1")] * 2, budget_root_id=BUDGET_ROOT)
+    refused = world.command("e201_bulk_1", body)
+    assert refused.status_code == 422, refused.content
+    errors = json.loads(refused.content)["field_errors"]
+    assert errors == [{"pointer": "/input/items/1/target_ref", "code": "member_repeated"}]
+
+
+def test_each_member_rechecks_the_original_root_at_its_own_act(surfaces):
+    """B15: the root becomes exhausted while member 1 runs; member 2 is blocked, not run."""
+    world = surfaces
+    plan = world.plan([(CANCEL, "job-1"), (CANCEL, "job-2")])
+    world.members.hooks["job-1"] = lambda: setattr(world.provider, "root", "exhausted")
+    assert world.execute(plan["id"]).status_code == 202
+    assert states(world, plan["id"]) == ["succeeded", "blocked"]
+    problem = world.bulk_read(plan["id"])["document"]["results"][1]["problem"]
+    assert problem["status"] == 429, problem
+    assert [e[1] for e in world.members.effects] == ["job-1"]
+
+
+def test_a_member_reported_failed_carries_the_owners_report(surfaces):
+    """B16: an owner that reports the effect did not happen is ``failed`` with its problem."""
+    world = surfaces
+    plan = world.plan([(CANCEL, "job-fails")])
+    world.members.fail.add("job-fails")
+    world.execute(plan["id"])
+    (result,) = world.bulk_read(plan["id"])["document"]["results"]
+    assert result["state"] == "failed"
+    assert result["problem"] is not None and result["problem"]["code"] == "conflict"
+
+
+def test_execution_needs_the_plans_own_root(surfaces, monkeypatch):
+    """B17: an execute command under another admitted root is refused before any member."""
+    world = surfaces
+    plan = world.plan([(CANCEL, "job-1")])
+    monkeypatch.setattr(world.provider, "budget_root", lambda scope, root: world.provider.root)
+    refused = world.execute(plan["id"], budget_root_id="another-admitted-root")
+    assert refused.status_code == 422, refused.content
+    errors = json.loads(refused.content)["field_errors"]
+    assert errors == [{"pointer": "/context/guard/budget_root_id", "code": "budget_root_differs"}]
+    assert world.members.effects == []

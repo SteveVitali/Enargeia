@@ -206,8 +206,9 @@ def proof_ref(context: SecurityContext) -> Ref:
     return Ref(E201, PROOF_KIND, f"reauthentication:{digest[:32]}", "1", digest)
 
 
-def inspection(version: GrantVersion, now: datetime) -> dict[str, Any]:
-    """The E201 ``AuthorityGrantInspection`` of a grant version: no credential, no secret."""
+def inspection(version: GrantVersion, in_force: bool) -> dict[str, Any]:
+    """The E201 ``AuthorityGrantInspection`` of a grant version: no credential, no secret.
+    ``in_force`` is the grant book's answer at the read (``AuthorityGrants.in_force``)."""
     return {
         "grant_ref": grant_ref(version).wire(),
         "principal_id": version.principal_id,
@@ -218,7 +219,7 @@ def inspection(version: GrantVersion, now: datetime) -> dict[str, Any]:
         "purpose": version.purpose,
         "expires_at": wire_time(version.expires_at),
         "control_generation": version.control_generation,
-        "active": version.current(now),
+        "active": in_force,
         "review_refs": [_wire_ref(r) for r in version.review_refs],
     }
 
@@ -364,7 +365,9 @@ class AccessOwner:
         cursor, limit, only = query_parameters(query)
         if operation_id == "e201_access_1":
             states = self.grants.grants(grant.realm, tenant)
-            items = [(s.grant_id, inspection(s.head, now)) for s in states]
+            items = [
+                (s.grant_id, inspection(s.head, self.grants.in_force(s.head, now))) for s in states
+            ]
             return _paged(items, cursor, limit, only, grant, "AuthorityGrantPage", [])
         if operation_id == "e201_access_6":
             return self._duties(grant, cursor, limit, only)
@@ -378,7 +381,15 @@ class AccessOwner:
                 self._history(state, grant), cursor, limit, only, grant, "HistoryPage"
             )
         head = state.head
-        lifecycle = "active" if head.current(now) else ("revoked" if not head.active else "expired")
+        in_force = self.grants.in_force(head, now)
+        if in_force:
+            lifecycle = "active"
+        elif not head.active:
+            lifecycle = "revoked"
+        elif head.current(now):
+            lifecycle = "membership_changed"  # D-ADMIN02-8: the subject's generation moved
+        else:
+            lifecycle = "expired"
         blocked = None if head.active else "grant_revoked"
         resource = {
             "ref": grant_ref(head).wire(),
@@ -393,7 +404,7 @@ class AccessOwner:
                 {"rel": "history", "operation_id": "e201_access_3", "resource_id": state.grant_id}
             ],
         }
-        return {"state": resource, "document": inspection(head, now)}
+        return {"state": resource, "document": inspection(head, in_force)}
 
     def _history(self, state: GrantState, grant: GrantScope) -> list[dict[str, Any]]:
         entries = []

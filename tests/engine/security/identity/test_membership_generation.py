@@ -10,6 +10,7 @@ from __future__ import annotations
 import pytest
 
 from engine.security import IdentityAuthority
+from tests.support.identity_store import in_process_only
 
 from ..support import T0
 from .support import Owner, make_owner
@@ -19,6 +20,7 @@ def membership(authority: IdentityAuthority, owner: Owner):
     return authority._memberships[owner.membership_id]
 
 
+@in_process_only
 def test_an_active_membership_answers_its_current_scope_revision(
     authority: IdentityAuthority, owner: Owner
 ) -> None:
@@ -48,6 +50,7 @@ def test_a_suspended_principal_has_no_current_membership(
     assert authority.membership_generation(owner.principal_id, owner.tenant_id) is None
 
 
+@in_process_only
 @pytest.mark.parametrize("state", ["suspended", "revoked", "invited"])
 def test_an_inactive_membership_answers_none(
     authority: IdentityAuthority, owner: Owner, state: str
@@ -56,6 +59,7 @@ def test_an_inactive_membership_answers_none(
     assert authority.membership_generation(owner.principal_id, owner.tenant_id) is None
 
 
+@in_process_only
 @pytest.mark.parametrize("revision", [-1, True, "0", 1.0, None])
 def test_a_malformed_generation_is_never_answered(
     authority: IdentityAuthority, owner: Owner, revision: object

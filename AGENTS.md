@@ -2326,3 +2326,23 @@ ADMIN02 is partial: the durable identity store is continuation 3 (D-ADMIN02-1). 
   `tests/support/operator_surfaces.py` holds `SurfaceProvider` and `RealOwnersProvider`.
 - The durable identity store follows ADR-214: `engine/database/`, a public store seam, the same
   `IdentityAuthority` API.
+
+## 2026-12-28T16:56:08Z — ADMIN02 continuations 3-4: grants re-check the membership generation; the durable identity records (ADR-215)
+
+- `engine.security.AuthorityGrants(permission_of, membership_generation=...)` takes the identity store's
+  reader (`IdentityAuthority.membership_generation`) and asks it again at every use (`in_force`): a grant issued
+  under an older membership generation is out of force (G1). Compromise recovery keeps the membership revision,
+  so a grant comes back after it (D-ADMIN02-12, operator).
+- `IdentityAuthority(..., store=...)` takes an `engine.security.IdentityRecords` backend (default
+  `IN_PROCESS_RECORDS`). The J1 backend is `engine.database.identity_records.IdentityRecordStore(conn,
+  policy_binding_id=, retention_disposition_id=, nested=)`, acting as the validated writer. Each outermost hold of
+  the store lock is one act: its tenant, principal, membership, credential metadata, mailbox verification and
+  recovery-request records are written in one transaction (compare-and-set on the current rows); a refusal
+  restores the act and is 503 `identity_store_unavailable`; an unknown commit outcome fails the authority closed.
+  Checks re-read the stored rows. Verifiers, hashes, sessions, challenges and rate windows stay in process (no J1
+  home, D-FUND03-2). `RateWindow` is bounded (`RATE_KEYS_MAX`). Nothing is wired into the workbench
+  (D-ADMIN02-10); no grant ships (D-ADMIN02-7).
+- Tests: build identity authorities with `tests.support.identity_store.new_authority` so they follow the
+  `identity_backend` fixture (the identity and authorization suites run on both backends, with a teardown mirror
+  check). A test that plants or tampers with in-process rows outside an act takes `@in_process_only`. Durable-only
+  cases are `tests/engine/security/identity/durable/` (fixtures `identity_store_db`, `committed_identity_db`).

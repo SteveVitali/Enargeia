@@ -15,6 +15,21 @@ APPROVAL = {"schema_uri": "urn:test", "kind": "AccessApproval", "id": "a-1"}
 PROOF = {"schema_uri": "urn:test", "kind": "RecentAuthentication", "id": "p-1"}
 
 
+class Generations:
+    """A fake identity reader: the subject's current membership generation, counted per read."""
+
+    def __init__(self, generation: int | None = 0) -> None:
+        self.generation, self.reads = generation, 0
+
+    def __call__(self, principal_id: str, tenant_id: str) -> int | None:
+        self.reads += 1
+        return self.generation if (principal_id, tenant_id) == ("subject", "tenant") else None
+
+
+def new_book(generations: Generations | None = None) -> AuthorityGrants:
+    return AuthorityGrants(PERMISSION_OF, membership_generation=generations or Generations())
+
+
 def request(**changes):
     base = GrantRequest(
         principal_id="subject",
@@ -46,7 +61,7 @@ def refused(call):
 
 
 def test_a_grant_holds_exactly_its_operations_permissions_until_it_expires():
-    book = AuthorityGrants(PERMISSION_OF)
+    book = new_book()
     state = issue(book)
     head = state.head
     assert head.permissions == ("engine.catalog.read",) and head.version == 1
@@ -58,7 +73,7 @@ def test_a_grant_holds_exactly_its_operations_permissions_until_it_expires():
 
 
 def test_revocation_appends_an_inactive_version_of_the_exact_head():
-    book = AuthorityGrants(PERMISSION_OF)
+    book = new_book()
     head = issue(book).head
     arguments = dict(actor_id="issuer", control_generation=3, command_id="c-2", now=T0)
     stale = refused(lambda: book.revoke(
@@ -105,16 +120,66 @@ def test_revocation_appends_an_inactive_version_of_the_exact_head():
     ],
 )
 def test_every_issue_refusal_changes_nothing(req, changes, expected):
-    book = AuthorityGrants(PERMISSION_OF)
+    book = new_book()
     assert refused(lambda: issue(book, req, **changes)) == expected
     assert book.grants("synthetic", "tenant") == ()
 
 
 def test_grants_never_union_one_active_grant_per_subject_and_purpose():
-    book = AuthorityGrants(PERMISSION_OF)
+    book = new_book()
     issue(book)
     wider = request(operation_ids=("e201_filters_read", "e201_access_1"))
     assert refused(lambda: issue(book, wider)) == ("conflict", "active_grant_exists")
     other_purpose = issue(book, request(purpose="access administration"))
     assert other_purpose.head.purpose == "access administration"
     assert len(book.grants("synthetic", "tenant")) == 2
+
+
+def test_the_book_needs_the_identity_reader():
+    with pytest.raises(TypeError):
+        AuthorityGrants(PERMISSION_OF)  # type: ignore[call-arg]
+    with pytest.raises(TypeError):
+        AuthorityGrants(PERMISSION_OF, membership_generation=0)  # type: ignore[arg-type]
+
+
+def test_every_use_rereads_the_membership_generation():
+    generations = Generations()
+    book = new_book(generations)
+    head = issue(book).head
+    before = generations.reads
+    for _ in range(3):
+        assert book.active_for("synthetic", "tenant", "subject", "catalog filters", T0) == head
+    assert generations.reads == before + 3
+
+
+@pytest.mark.parametrize(
+    ("current", "meaning"),
+    [(1, "scope change"), (None, "suspension, erasure or membership revocation"), (-1, "lower")],
+)
+def test_a_grant_issued_under_an_older_generation_is_not_in_force(current, meaning):
+    generations = Generations()
+    book = new_book(generations)
+    head = issue(book).head
+    generations.generation = current
+    assert book.active_for("synthetic", "tenant", "subject", "catalog filters", T0) is None, meaning
+    assert not book.in_force(head, T0)
+    assert book.grants("synthetic", "tenant")[0].head == head  # no new version is written
+
+
+@pytest.mark.parametrize("answer", [True, 0.0, "0", object()])
+def test_only_an_exact_integer_generation_keeps_a_grant_in_force(answer):
+    generations = Generations()
+    book = new_book(generations)
+    issue(book)
+    generations.generation = answer
+    assert book.active_for("synthetic", "tenant", "subject", "catalog filters", T0) is None
+
+
+def test_a_stale_grant_no_longer_blocks_a_grant_under_the_current_generation():
+    generations = Generations()
+    book = new_book(generations)
+    old = issue(book).head
+    generations.generation = 1
+    new = issue(book, request(expected_membership_generation=1), membership_generation=1).head
+    assert book.active_for("synthetic", "tenant", "subject", "catalog filters", T0) == new
+    assert not book.in_force(old, T0)

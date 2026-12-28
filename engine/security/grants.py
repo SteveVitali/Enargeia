@@ -15,7 +15,11 @@ Readings where the contract is silent, each the most restrictive:
 * a grant names no role: role names never grant a permission (G3 "no role gains a permission
   because a request names it"), so any role ID is refused until a role table is registered;
 * an expired grant is inactive for every check from its expiry on, without a new version;
-* a revocation is final: an inactive grant takes no further version.
+* a revocation is final: an inactive grant takes no further version;
+* a grant is in force only while its subject's membership generation, re-read through the one
+  identity store's ``membership_generation`` reader at every use, equals the generation it was
+  issued under (D-ADMIN02-8, ADR-215): a suspension or erasure of the principal, a revocation of
+  the membership or any scope change ends it for every check, without a new version.
 
 In process under one lock (the durable grant store is D-ADMIN02-2); Django-free; writes no table.
 """
@@ -24,7 +28,7 @@ from __future__ import annotations
 
 import hashlib
 import threading
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any, Final, Literal
@@ -149,12 +153,22 @@ def _text(value: object, pointer: str) -> str:
     return value
 
 
+MembershipGeneration = Callable[[str, str], "int | None"]
+
+
 class AuthorityGrants:
     """The grant book (module docstring). ``permission_of`` maps every grantable operation ID
-    to its one catalog permission; an operation outside it is never granted."""
+    to its one catalog permission; an operation outside it is never granted.
+    ``membership_generation(principal_id, tenant_id)`` is the identity store's reader
+    (``IdentityAuthority.membership_generation``): it is asked again at every use of a grant."""
 
-    def __init__(self, permission_of: Mapping[str, str]) -> None:
+    def __init__(
+        self, permission_of: Mapping[str, str], *, membership_generation: MembershipGeneration
+    ) -> None:
+        if not callable(membership_generation):
+            raise TypeError("membership_generation is the identity store's reader")
         self._permission_of = dict(permission_of)
+        self._membership_generation = membership_generation
         self._lock = threading.RLock()
         self._grants: dict[tuple[str, str, str], GrantState] = {}
 
@@ -170,10 +184,19 @@ class AuthorityGrants:
             found = [s for (r, t, _), s in self._grants.items() if (r, t) == (realm, tenant_id)]
         return tuple(sorted(found, key=lambda s: s.grant_id))
 
+    def in_force(self, version: GrantVersion, now: datetime) -> bool:
+        """``version`` is current at ``now`` and its subject's membership generation, read now,
+        is exactly the one it was issued under (module docstring)."""
+        if not version.current(now):
+            return False
+        generation = self._membership_generation(version.principal_id, version.tenant_id)
+        return type(generation) is int and generation == version.membership_generation
+
     def active_for(
         self, realm: str, tenant_id: str, principal_id: str, purpose: str, now: datetime
     ) -> GrantVersion | None:
-        """The one current grant of ``principal_id`` for ``purpose`` (``None``: none)."""
+        """The one grant of ``principal_id`` for ``purpose`` in force at ``now`` (``None``:
+        none). The membership generation is re-read at this call (``in_force``)."""
         with self._lock:
             for state in self._grants.values():
                 head = state.head
@@ -182,7 +205,7 @@ class AuthorityGrants:
                     tenant_id,
                     principal_id,
                     purpose,
-                ) and head.current(now):
+                ) and self.in_force(head, now):
                     return head
         return None
 

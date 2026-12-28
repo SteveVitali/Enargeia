@@ -181,7 +181,9 @@ class SurfaceWorld:
         self.sessions["approver"] = member_session(mount, APPROVER_MAILBOX, self.tenant)
         self.sessions["other"] = member_session(mount, OTHER_MAILBOX, None)
         self.members = FixtureMembers()
-        self.grants = AuthorityGrants(PERMISSION_OF)
+        self.grants = AuthorityGrants(
+            PERMISSION_OF, membership_generation=mount.identity.membership_generation
+        )
         self.approvals = FixtureApprovals()
         self.filters = FiltersOwner()
         self.access = AccessOwner(self.grants, mount.identity, catalog(), approvals=self.approvals)
