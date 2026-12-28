@@ -28,7 +28,7 @@ from engine.workbench.routes import BULK_ROUTES
 from tests.engine.workbench.jobs.support import JobsHttp, problem
 from tests.engine.workbench.support import T0
 from tests.support.jobs import REALM, build_world, install
-from tests.support.operator_surfaces import PERMISSION_OF, RealOwnersProvider
+from tests.support.operator_surfaces import PERMISSION_OF, PURPOSE_OF, RealOwnersProvider
 from tests.support.work_items import FIRST_DETECTED, WorkRows, job_ref
 
 pytestmark = pytest.mark.pg
@@ -46,10 +46,13 @@ class Surfaces:
         self.bulk = BulkOwner(catalog(), self.mount.commands)
         self.access = AccessOwner(
             AuthorityGrants(
-                PERMISSION_OF, membership_generation=self.mount.identity.membership_generation
+                PERMISSION_OF,
+                purpose_of=PURPOSE_OF,
+                membership_generation=self.mount.identity.membership_generation,
             ),
             self.mount.identity,
             catalog(),
+            service=self.mount.commands,
             work=self.world.owner,
         )
         self.provider = RealOwnersProvider(http.grant, self.world.owner, [self.bulk])

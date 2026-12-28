@@ -3,13 +3,17 @@
 ``SurfaceProvider`` is the injected ``CommandProvider``: the catalog provider's root, control
 generation and epoch, with every operation of the three owners and of the fixture member kind
 granted under each owner's purpose. When a grant book is connected, a principal other than the
-tenant's owner holds exactly the permissions of its current grant for the purpose (none without
-one), so issuing and revoking a grant changes what that principal can do.
+tenant's owner holds exactly the operations its current grant for the purpose names (with the
+protocol's own precondition and lookup operations), and only their permissions; none without
+one. So issuing and revoking a grant changes what that principal can do, and a grant of one
+operation never opens another of the same permission (ADR-216 §R3).
 
 ``FixtureMembers`` stands in for a member operation's one owner (``arch_c11_6`` cancel and
 ``arch_c11_7`` retry of a job, ``c201_ui08_6`` pause of a schedule): exact heads per target,
 handlers that record each effect once per command identity and can be scripted to refuse, fail,
-lose their answer or run a hook (for a revocation between two members).
+lose their answer or run a hook (for a revocation between two members). ``calls`` records every
+dispatch that reached the effect, never deduplicated, so a repeated dispatch is visible
+(ADR-216 §R1); a ``steady`` target's effect leaves its head where it was.
 """
 
 from __future__ import annotations
@@ -60,8 +64,10 @@ ALL_OPERATIONS = frozenset().union(*PURPOSE_OPERATIONS.values())
 PERMISSIONS = frozenset(
     catalog().operation(op).permission for op in ALL_OPERATIONS | PROTOCOL_OPERATIONS
 )
-# What a grant may name: every operation of the three owners and of the member kind.
+# What a grant may name: every operation of the three owners and of the member kind, each
+# with its one permission and the one purpose its owner runs it under.
 PERMISSION_OF = {op: catalog().operation(op).permission for op in ALL_OPERATIONS}
+PURPOSE_OF = {op: purpose for purpose, ops in PURPOSE_OPERATIONS.items() for op in ops}
 
 
 @dataclass
@@ -85,8 +91,15 @@ class SurfaceProvider(CatalogProvider):
         book = self.grant_book
         if book is not None and context.principal_id not in self.owners:
             held = book.active_for(realm, context.tenant_id, context.principal_id, purpose, now)
-            permissions = frozenset() if held is None else frozenset(held.permissions)
-            scope = replace(scope, permissions=permissions)
+            opened = PROTOCOL_OPERATIONS | (
+                frozenset() if held is None else frozenset(o for o in operations if held.opens(o))
+            )
+            permissions = frozenset(catalog().operation(op).permission for op in opened)
+            scope = replace(
+                scope,
+                operations=opened,
+                permissions=frozenset() if held is None else permissions,
+            )
         return replace(scope, permissions=scope.permissions - self.removed)
 
     def target_head(
@@ -110,6 +123,9 @@ class FixtureMembers:
     lose: set[str] = field(default_factory=set)
     accept: set[str] = field(default_factory=set)  # answered ``running`` (effect in progress)
     hooks: dict[str, Callable[[], None]] = field(default_factory=dict)
+    calls: list[tuple[str, str, str]] = field(default_factory=list)  # every effect, per call
+    steady: set[str] = field(default_factory=set)  # targets whose effect never moves the head
+    answers: dict[str, str] = field(default_factory=dict)  # target -> scripted producer state
 
     def add(self, target_id: str) -> None:
         self.revisions[target_id] = 1
@@ -151,16 +167,20 @@ class FixtureMembers:
                 audit_ref=Ref(E201, "AuditRecord", invocation.command_id),
             )  # fmt: skip
         effect = (invocation.operation_id, target, invocation.command_id)
+        self.calls.append(effect)
         if effect not in self.effects:
             self.effects.append(effect)
-            self.revisions[target] += 1
+            if target not in self.steady:
+                self.revisions[target] += 1
         if target in self.lose:
             raise ConnectionResetError("the member's answer was lost after its effect")
         ref = self.ref(target)
         return OwnerResult(
             target_ref=ref,
             job_id=None,
-            producer_state="running" if target in self.accept else "succeeded",
+            producer_state=self.answers.get(
+                target, "running" if target in self.accept else "succeeded"
+            ),
             progress=Progress(1, 1, "member effect", None),
             result_refs=(ref,),
             audit_ref=Ref(E201, "AuditRecord", invocation.command_id),

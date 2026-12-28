@@ -512,10 +512,14 @@ class IdentityStore:
 
     def membership_generation(self, principal_id: str, tenant_id: str) -> int | None:
         """The ``scope_revision`` of ``principal_id``'s active membership in ``tenant_id``, under
-        an active principal (``None``: no such membership). Read by the grant owner (ADR-212)."""
+        an active principal in a tenant that is not closed (``None``: no such membership; a closed tenant
+        ends every grant of its members, ADR-216 §R3). Read by the grant owner (ADR-212)."""
         with self._lock:
             principal = self._principals.get(principal_id)
             if type(principal) is not _Principal or vars(principal).get("state") != "active":
+                return None
+            tenant = self._tenants.get(tenant_id)
+            if type(tenant) is not _Tenant or vars(tenant).get("state") == "closed":
                 return None
             for m in self._memberships.values():
                 if (
@@ -529,6 +533,7 @@ class IdentityStore:
                     stored = self._stored(principal_id, tenant_id, vars(m).get("membership_id"))
                     if stored is not None and (
                         stored.principal_state != "active"
+                        or stored.tenant_state in (None, "closed")
                         or stored.principal_generation != vars(principal).get("security_generation")
                         or stored.membership_state != "active"
                         or stored.membership_revision != revision

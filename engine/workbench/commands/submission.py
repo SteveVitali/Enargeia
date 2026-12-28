@@ -222,7 +222,7 @@ def submit(
         input=raw_input,
         scope=scope,
         now=now,
-        security=context,
+        security=context if registry.reads_security(operation_id) else None,
     )
     try:
         result = require_owner_result(handler(invocation))

@@ -15,18 +15,29 @@ manifest (``BulkSelection`` ``selection:<digest>``) is accepted (D-ADMIN02-4).
 
 Freezing previews each member independently under the caller's current authority (the member
 operation's own purpose and permission, its installed handler, its exact current head and the
-original root) and records ``accepted`` or ``blocked``; nothing runs. Executing rechecks every
-unresolved member again, in order, immediately before dispatching it to the member operation's
-one installed handler (never a second path), under a member command identity that stays the
-same on every retry (``<plan>:<index>``), so a retry of the plan runs only the members not yet
-resolved and never repeats a success. Each member's outcome is its own: ``succeeded``,
+original root) and records ``skipped`` with no problem (eligible, not run yet) or ``blocked``;
+nothing runs (ADR-216 §R6). Executing holds the plan's one execution claim, re-reads the plan
+head under it (an execution that appended in between is 412 before any member), then rechecks
+every unresolved member again, in order, immediately before dispatching it to the member
+operation's one installed handler (never a second path). Every per-member step (the recheck, the
+member's guard and control generation, the dispatch and the reading of its answer) is that
+member's own: a fault there is that member's outcome, never the plan's, and the version reached
+so far is appended even when the loop is interrupted, so a dispatched member's outcome is never
+lost (ADR-216 §R1). A member's command identity is ``<plan>:<index>`` for its first dispatch that
+may have had an effect and ``<plan>:<index>:<n>`` for its n-th, so a recorded dispatch is never
+sent again under the same identity, while an unrecorded one (a lost process) is resent under the
+identity the owner may already know. Each member's outcome is its own: ``succeeded``,
 ``accepted`` (dispatched, the owner's effect still running), ``blocked`` (refused before any
-effect), ``failed``, ``skipped`` or ``outcome_unknown`` (an answer was lost: never retried here;
-the member owner reconciles it). This is not a cross-source atomic transaction: prior effects
+effect), ``failed``, ``skipped`` or ``outcome_unknown`` (an answer was lost, or an owner answered
+outside its contract: never retried here; the member owner reconciles it). A member owner's typed
+refusal is made before any effect: it adds no work and uses no identity. A terminal
+``cancelled`` answer is ``succeeded`` for a cancel operation and ``failed`` (the effect did not
+happen) for any other (D-ADMIN02-9). This is not a cross-source atomic transaction: prior effects
 remain when a later member fails. A lost authority stops the plan: the member that finds its
 grant revoked is ``blocked`` and every later unresolved member ``skipped``. Members beyond
 ``maximum_new_work`` dispatches are ``skipped``. Every unresolved member's target stays in the
-result's remaining obligations, so skipped or blocked work stays owed.
+result's remaining obligations, so skipped or blocked work stays owed. A plan is ``blocked`` only
+while no member was ever dispatched to an effect.
 
 In process (D-ADMIN02-3); Django-free. Nothing is connected in the shipped runtime
 (``Runtime.bulk`` is ``None``): every route is a typed 503.
@@ -85,6 +96,11 @@ BULK_OPERATIONS: Final = frozenset(
     }
 )  # fmt: skip
 RESOLVED: Final = frozenset({"succeeded", "accepted", "outcome_unknown"})
+# The member operations that cancel their target: a terminal ``cancelled`` answer is their
+# success; for every other member operation it means the effect did not happen (ADR-216 §R6).
+CANCEL_OPERATIONS: Final = frozenset(
+    {"arch_c07_8", "arch_c11_6", "c201_ui05_9", "c201_ui09_8", "res_c09_7", "sem_c06_6"}
+)
 _BLOCKED_STATUSES: Final = frozenset({401, 403, 404, 409, 412, 422, 428, 429})
 _AUTHORITY_LOST: Final = frozenset({"unauthenticated", "forbidden"})
 _ID_MAX: Final = 256
@@ -122,6 +138,8 @@ class PlanVersion:
     dispatched: int
     recorded_at: datetime
     command_id: str
+    # Per member: how many dispatches may have had an effect (each used its own identity).
+    attempts: tuple[int, ...] = ()
 
     def result(self) -> dict[str, Any]:
         """The E201 ``BulkResult`` of this version."""
@@ -157,6 +175,7 @@ class PlanVersion:
             "selection_manifest_ref": self.selection_manifest_ref.wire(),
             "membership_digest": self.membership_digest,
             "dispatched": self.dispatched,
+            "attempts": list(self.attempts),
             "recorded_at": wire_time(self.recorded_at),
             "command_id": self.command_id,
         }
@@ -186,22 +205,46 @@ def selection_ref(digest: str) -> Ref:
     return Ref(E201, SELECTION_KIND, f"selection:{digest}")
 
 
+def member_identity(plan_id: str, index: int, attempts: int) -> str:
+    """The command identity of a member's next dispatch (module docstring)."""
+    return f"{plan_id}:{index}" if attempts == 0 else f"{plan_id}:{index}:{attempts + 1}"
+
+
 def _problem(refusal: CommandRefusal, operation_id: str) -> dict[str, Any]:
-    """The closed E201 ``Problem`` of a member refusal (fixed safe copy only)."""
+    """The closed E201 ``Problem`` of a member refusal (fixed safe copy only). Total: a code
+    outside the closed ``Problem`` codes is never served (callers map it first, ``_typed``)."""
+    code = refusal.code if refusal.code in COMMAND_DETAIL else "current_authority_unknown"
+    status = refusal.status if type(refusal.status) is int and 400 <= refusal.status <= 599 else 503
     return {
         "type": "urn:enargeia:engine:error",
-        "status": refusal.status,
-        "code": refusal.code,
-        "detail": refusal.detail or COMMAND_DETAIL[refusal.code],
+        "status": status,
+        "code": code,
+        "detail": (
+            refusal.detail
+            if type(refusal.detail) is str and refusal.detail
+            else COMMAND_DETAIL[code]
+        ),
         "request_id": new_identifier("req"),
         "operation_id": operation_id,
-        "retryable": refusal.status in (409, 412, 429, 503),
+        "retryable": status in (409, 412, 429, 503),
         "next_operation_ids": list(refusal.next_operation_ids),
         "field_errors": [{"pointer": e.pointer, "code": e.code} for e in refusal.field_errors],
     }
 
 
 _Decoded = tuple[str, Ref, str, Any, ControlInput | None]
+
+
+def has_nul(value: object) -> bool:
+    """Whether any string (member name or value) of a plain JSON value holds a NUL: stored text
+    never holds one (ADR-216 §R6)."""
+    if type(value) is str:
+        return "\x00" in value
+    if type(value) is dict:
+        return any(has_nul(k) or has_nul(v) for k, v in value.items())
+    if type(value) is list:
+        return any(has_nul(item) for item in value)
+    return False
 
 
 def _decode_plan(
@@ -234,8 +277,12 @@ def _decode_plan(
             for error in refusal.field_errors:
                 reader.fail(error.pointer, error.code)
             control = None
+        if has_nul(item):
+            reader.fail(here, "nul_character")
         members.append((str(operation_id), target, etag, raw, control))
     root = reader.text(got.get("budget_root_id"), f"{pointer}/budget_root_id")
+    if has_nul(got.get("budget_root_id")):
+        reader.fail(f"{pointer}/budget_root_id", "nul_character")
     work = got.get("maximum_new_work")
     if type(work) is not int or not 0 <= work <= MEMBERS_MAX:
         reader.fail(f"{pointer}/maximum_new_work", "range")
@@ -317,7 +364,9 @@ class BulkOwner:
             "e201_bulk_2": self.execute,
         }
         for operation_id, handler in handlers.items():
-            registry = registry.with_handler(operation_id, handler, purpose=BULK_PURPOSE)
+            registry = registry.with_handler(
+                operation_id, handler, purpose=BULK_PURPOSE, reads_security=True
+            )
         return registry
 
     def target_head(
@@ -402,10 +451,10 @@ class BulkOwner:
         for member in frozen:
             try:
                 self._check(service, context, member, root, invocation.now)
-                outcomes.append(Outcome("accepted", None, None))
+                outcomes.append(Outcome("skipped", None, None))  # eligible, not run yet
             except CommandRefusal as refusal:
                 outcomes.append(Outcome("blocked", None, _problem(refusal, member.operation_id)))
-        eligible = any(o.state == "accepted" for o in outcomes)
+        eligible = any(o.state == "skipped" for o in outcomes)
         version = PlanVersion(
             plan_id=new_identifier("bulk"),
             version=1,
@@ -422,6 +471,7 @@ class BulkOwner:
             dispatched=0,
             recorded_at=invocation.now,
             command_id=invocation.command_id,
+            attempts=(0,) * len(frozen),
         )
         self.plans.append(version)
         ref = version.ref()
@@ -434,29 +484,38 @@ class BulkOwner:
             audit_ref=Ref(E201, "AuditRecord", invocation.command_id),
         )
 
-    def execute(self, invocation: Invocation) -> OwnerResult:
-        """``e201_bulk_2``: recheck and dispatch every unresolved member (module docstring)."""
-        tenant = _tenant(invocation.tenant_id)
-        control = decode_control_input(invocation.input)
-        identifier = next(p.value for p in invocation.path_parameters if p.name == "id")
+    def _current_head(
+        self, invocation: Invocation, tenant: str, identifier: str, target: Ref
+    ) -> PlanVersion:
+        """The plan's head, which must be exactly the command's target and of its root."""
         head = self.plans.head(invocation.realm, tenant, identifier)
         if head is None:
             raise CommandRefusal("absent", 404, "plan_absent")
-        target = control.target_ref
         if (target.schema_uri, target.kind, target.id) != (E201, PLAN_KIND, identifier):
             raise _invalid("/input/target_ref", "target_not_the_plan")
         if (target.version, target.digest) != (str(head.version), head.digest):
             raise CommandRefusal("stale_version", 412, "plan_head_changed")
         if invocation.context.guard.budget_root_id != head.budget_root_id:
             raise _invalid("/context/guard/budget_root_id", "budget_root_differs")
+        return head
+
+    def execute(self, invocation: Invocation) -> OwnerResult:
+        """``e201_bulk_2``: recheck and dispatch every unresolved member (module docstring)."""
+        tenant = _tenant(invocation.tenant_id)
+        control = decode_control_input(invocation.input)
+        identifier = next(p.value for p in invocation.path_parameters if p.name == "id")
+        target = control.target_ref
+        self._current_head(invocation, tenant, identifier, target)
         context = invocation.security
         if context is None:
             raise CommandRefusal("current_authority_unknown", 503, "member_context_unavailable")
         if not self.plans.claim(invocation.realm, tenant, identifier):
             raise CommandRefusal("conflict", 409, "plan_executing")
         try:
+            # Re-read under the claim: an execution that appended between the first read and
+            # the claim is refused here, before any member runs (ADR-216 §R1).
+            head = self._current_head(invocation, tenant, identifier, target)
             version = self._run(invocation, context, head)
-            self.plans.append(version)
         finally:
             self.plans.release(invocation.realm, tenant, identifier)
         ref = version.ref()
@@ -473,32 +532,69 @@ class BulkOwner:
     def _run(
         self, invocation: Invocation, context: SecurityContext, head: PlanVersion
     ) -> PlanVersion:
-        service = self.service()
+        """Every unresolved member in order; the version reached so far is appended even when
+        the loop is interrupted (module docstring), and returned."""
         outcomes = list(head.outcomes)
+        attempts = list(head.attempts or (0,) * len(head.members))
         dispatched = head.dispatched
         stopped = False
-        for index, member in enumerate(head.members):
-            if outcomes[index].state in RESOLVED and outcomes[index].operation_id is not None:
-                continue  # resolved earlier, or an unknown outcome its owner must reconcile
-            op = member.operation_id
-            if stopped:
-                outcomes[index] = Outcome(
-                    "skipped", None, _skip(op, "stopped_after_authority_loss")
-                )
-                continue
+        try:
+            service = self.service()
+            for index, member in enumerate(head.members):
+                if outcomes[index].state in RESOLVED and outcomes[index].operation_id is not None:
+                    continue  # resolved earlier, or an unknown outcome its owner must reconcile
+                op = member.operation_id
+                if stopped:
+                    outcomes[index] = Outcome(
+                        "skipped", None, _skip(op, "stopped_after_authority_loss")
+                    )
+                    continue
+                outcome, used, stopped = self._member(
+                    service, invocation, context, head, index, member, attempts[index],
+                    dispatched,
+                )  # fmt: skip
+                outcomes[index] = outcome
+                if used:
+                    attempts[index] += 1
+                    dispatched += 1
+        finally:
+            version = replace(
+                head,
+                version=head.version + 1,
+                state=_plan_state(outcomes),
+                outcomes=tuple(outcomes),
+                dispatched=dispatched,
+                recorded_at=invocation.now,
+                command_id=invocation.command_id,
+                attempts=tuple(attempts),
+            )
+            self.plans.append(version)
+        return version
+
+    def _member(
+        self,
+        service: CommandService,
+        invocation: Invocation,
+        context: SecurityContext,
+        head: PlanVersion,
+        index: int,
+        member: Member,
+        attempts: int,
+        dispatched: int,
+    ) -> tuple[Outcome, bool, bool]:
+        """One member's recheck, dispatch and outcome; then whether its dispatch may have had
+        an effect (it used its identity and counts as work) and whether its recheck found the
+        plan's authority lost (later members are skipped). Never raises."""
+        op = member.operation_id
+        try:
             now = service.clock()
-            try:
-                scope, purpose, handler = self._check(
-                    service, context, member, head.budget_root_id, now
-                )
-            except CommandRefusal as refusal:
-                outcomes[index] = Outcome("blocked", None, _problem(refusal, op))
-                stopped = refusal.code in _AUTHORITY_LOST
-                continue
+            scope, purpose, handler = self._check(
+                service, context, member, head.budget_root_id, now
+            )
             if dispatched >= head.maximum_new_work:  # eligible, but past the plan's work bound
-                outcomes[index] = Outcome("skipped", None, _skip(op, "maximum_new_work_reached"))
-                continue
-            identity = f"{head.plan_id}:{index}"
+                return Outcome("skipped", None, _skip(op, "maximum_new_work_reached")), False, False
+            identity = member_identity(head.plan_id, index, attempts)
+            registry = service.registry
             member_invocation = Invocation(
                 operation_id=op,
                 command_id=identity,
@@ -522,50 +618,37 @@ class BulkOwner:
                 input=dict(member.input),
                 scope=scope,
                 now=now,
-                security=context,
+                security=context if registry.reads_security(op) else None,
             )
-            dispatched += 1
-            try:
-                result = require_owner_result(handler(member_invocation))
-            except CommandRefusal as refusal:
-                if refusal.code == "outcome_unknown" or refusal.guard == "owner_result_invalid":
-                    outcomes[index] = Outcome("outcome_unknown", identity, _problem(refusal, op))
-                elif refusal.status in _BLOCKED_STATUSES:
-                    dispatched -= 1  # refused before any effect: no work was added
-                    outcomes[index] = Outcome("blocked", None, _problem(refusal, op))
-                else:
-                    outcomes[index] = Outcome("failed", identity, _problem(refusal, op))
-                continue
-            except Exception:
-                lost = CommandRefusal("outcome_unknown", 503, "member_owner_failed")
-                outcomes[index] = Outcome("outcome_unknown", identity, _problem(lost, op))
-                continue
-            shown = presentation_state(result.producer_state)
-            state = _MEMBER_STATE.get(shown or "", "accepted")
-            if state == "blocked":
-                outcomes[index] = Outcome("blocked", None, _reported(op, "member_reported_blocked"))
-            elif state == "failed":
-                outcomes[index] = Outcome(
-                    "failed", identity, _reported(op, "member_reported_failed")
-                )
-            else:
-                outcomes[index] = Outcome(state, identity, None)
-        states = {o.state for o in outcomes}
-        if states == {"succeeded"}:
-            plan_state = "complete"
-        elif states & {"succeeded", "accepted", "outcome_unknown"}:
-            plan_state = "partial"
-        else:
-            plan_state = "blocked"
-        return replace(
-            head,
-            version=head.version + 1,
-            state=plan_state,
-            outcomes=tuple(outcomes),
-            dispatched=dispatched,
-            recorded_at=invocation.now,
-            command_id=invocation.command_id,
-        )
+        except CommandRefusal as refusal:  # refused before any dispatch
+            refusal = _checked(refusal)
+            lost = refusal.code in _AUTHORITY_LOST
+            return Outcome("blocked", None, _problem(refusal, op)), False, lost
+        except Exception:  # an unanswerable check: nothing was dispatched
+            failure = CommandRefusal("current_authority_unknown", 503, "member_check_failed")
+            return Outcome("blocked", None, _problem(failure, op)), False, False
+        try:
+            result = require_owner_result(handler(member_invocation))
+        except CommandRefusal as refusal:
+            if (
+                refusal.code == "outcome_unknown"
+                or refusal.guard == "owner_result_invalid"
+                or refusal.code not in COMMAND_DETAIL
+            ):  # an answer that may follow an effect, or outside the owner's contract
+                unknown = _problem(_unknown(refusal), op)
+                return Outcome("outcome_unknown", identity, unknown), True, False
+            if refusal.status in _BLOCKED_STATUSES:
+                return Outcome("blocked", None, _problem(refusal, op)), False, False
+            # A typed refusal is made before any effect: no work added, no identity used.
+            return Outcome("failed", None, _problem(refusal, op)), False, False
+        except Exception:
+            lost = CommandRefusal("outcome_unknown", 503, "member_owner_failed")
+            return Outcome("outcome_unknown", identity, _problem(lost, op)), True, False
+        try:
+            return _answered(op, identity, result), True, False
+        except Exception:
+            lost = CommandRefusal("outcome_unknown", 503, "member_answer_unreadable")
+            return Outcome("outcome_unknown", identity, _problem(lost, op)), True, False
 
     # --- read -------------------------------------------------------------------------------
 
@@ -610,6 +693,46 @@ _MEMBER_STATE: Final = {
     "blocked": "blocked",
     "outcome_unknown": "outcome_unknown",
 }
+def _checked(refusal: CommandRefusal) -> CommandRefusal:
+    """A pre-dispatch refusal with a code outside the closed ``Problem`` codes is current
+    authority that could not be verified (typed, never a ``KeyError``)."""
+    if refusal.code in COMMAND_DETAIL:
+        return refusal
+    return CommandRefusal("current_authority_unknown", 503, "member_check_unregistered")
+
+
+def _unknown(refusal: CommandRefusal) -> CommandRefusal:
+    if refusal.code == "outcome_unknown":
+        return refusal
+    return CommandRefusal("outcome_unknown", 503, "member_answer_outside_contract")
+
+
+def _answered(operation_id: str, identity: str, result: OwnerResult) -> Outcome:
+    """The member's outcome from its owner's answer (module docstring)."""
+    shown = presentation_state(result.producer_state)
+    if shown == "cancelled":
+        if operation_id in CANCEL_OPERATIONS:
+            return Outcome("succeeded", identity, None)
+        return Outcome("failed", identity, _reported(operation_id, "member_reported_cancelled"))
+    state = _MEMBER_STATE.get(shown or "", "accepted")
+    if state == "blocked":
+        return Outcome("blocked", None, _reported(operation_id, "member_reported_blocked"))
+    if state == "failed":
+        return Outcome("failed", identity, _reported(operation_id, "member_reported_failed"))
+    return Outcome(state, identity, None)
+
+
+def _plan_state(outcomes: list[Outcome]) -> str:
+    """``complete`` when every member succeeded; ``blocked`` while no member was ever dispatched
+    to an effect (every one blocked or skipped); otherwise ``partial`` (a plan whose members all
+    failed was dispatched: it is never ``blocked``, ADR-216 §R6)."""
+    if all(o.state == "succeeded" for o in outcomes):
+        return "complete"
+    if all(o.state in ("blocked", "skipped") for o in outcomes):
+        return "blocked"
+    return "partial"
+
+
 # A plan state -> the e201_bulk_2 receipt's producer state (a closed Operation state).
 _PLAN_OPERATION_STATE: Final = {"complete": "succeeded", "partial": "partial", "blocked": "blocked"}
 
