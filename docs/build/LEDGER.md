@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      ADMIN02            # 140 (partial, draft PR #85: repair round 2 merged; CI then ready); DATA00J2 #84 ready (B74 O1/O6)
+nextTicket:      OPS04              # 141 (dispatched; fresh worker); inFlight: ADMIN02 #85 repair round 2 (CI) (B74 O1/O6)
 lastCompleted:   DATA00J2           # static fixture only (D-DATA00J2-1 act-time/journey legs to DATA00J3/PROOF04; D-DATA00J2-2 readings)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-28T19:47:29Z
+updatedAt:       2026-12-28T19:48:54Z
 ```
 
 ## OPEN FINDINGS
@@ -1384,3 +1384,5 @@ updatedAt:       2026-12-28T19:47:29Z
 - 2026-12-28T18:15:04Z — ADMIN02 repair r1 — # 140 repair round 1 (fresh worker; admin02-fix1 309a08c2..HEAD) · PR pending (coordinator) · ci: pending · ADR-216: bulk members are handled one at a time with the version appended in a finally, the head re-read under the claim, typed codes and per-dispatch identities (`skipped`, per-operation `cancelled`, all-failed → partial); grants are bound to one approval, of their purpose, held by the issuer, ended by a closed tenant and at most 90 days; RateWindow is fail-safe at its cap; CI's 3 failures are fixed; `Invocation.security` is opt-in; NULs are refused; an outage is a typed 503; the CAS covers more columns; nested acts restore the tenant context. **Verify:** make lint 0; offline 2567+1 (fixed), then 463 passed; fail-before on 309a08c2 guarded (bulk 10/19, bindings 7/12, rate 3, R2 3 fail); mutants B01 and B02 KILLED, the other 41 not run (the disk guard tripped at 13.9 GiB); validator: see the run ledger. **Not run:** every PostgreSQL leg (no PG CLEARED). · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-28T19:46:19Z — ADMIN02 repair r2 — # 140 repair round 2 (fresh worker; admin02-fix2 876d43f1..HEAD) · PR #85 (coordinator) · ADR-217: `Approval.approval_id` is the approval's own identity, and the grant book consumes and de-duplicates by it, so a consumed approval cited in another form is refused (403 `approval_consumed`, where it was 202); the 90-day grant cap routed (D-ADMIN02-14, operator); ADR-212 §5 "handlers are retained" superseded, and the duty-to-handler source routed (D-ADMIN02-15); new tests pin the stored closed-tenant path and the credential CAS `metadata_id`; the B11 lookalike now reaches the head-type check. Coordinator's round-1 results: 42/43 mutants killed (B11 survived, killed here); C02/C03 killed guarded. **Verify:** make lint 0; offline 893 passed; guarded durable identity 23 passed; fail-before on 876d43f1 guarded: 3 failed (the T1 tests), 92 passed; round-2 removal mutants 8/8 KILLED (5 offline, 3 PostgreSQL guarded); validator tree exit 0 (0 violations, 19 F-040 warnings, none on ADMIN02 files), --range 876d43f1..HEAD exit 0 (0/0). AC2: every named removal mutant killed; hosted CI on this head owed. **Not run:** make test. · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-28T19:48:54Z — dispatch — OPS04 # 141 dispatched to a fresh worker on stevenvitali/enargeia-v09-ops04 (forked from the ADMIN02 tip b7cc29ce while #85's repair round 2 is in hosted CI: B74 O1, pipeline depth 2; #84 ready). ADRs from ADR-219 (ADR-218 reserved for ADMIN02). Carries operator decision B71 (D-OPS03-9: a separate policy-registry schema with its own row security). No runtime grant ships without an F-018 decision. Guarded PostgreSQL runs only, none below 16 GiB free; CI is the full-suite gate. · harness: claude-code/claude-opus-5-5/coordinator

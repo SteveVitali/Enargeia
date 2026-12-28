@@ -80,3 +80,34 @@ arch_c17_1, arch_c17_2, arch_c17_3, arch_c17_4, arch_c18_1, arch_c18_2, arch_c18
 - Final full-run context record: docs/build/planning/v09/context-profiles/OPS04.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
 
 > Amended 2026-11-17: [run-time inserts AMEND01 row 110a and SEC01 row 124a; manifest Plan extensions 2026-11-17] runtime qualification covers SEC01's egress and sandbox functions in the H101-approved runtime: namespace egress and identity, approved resolver, real TLS/SNI, proxy behaviour, OS sandbox limits and captured attempts (D-SEC01-1). It also covers AMEND01's amended installation under actual roles (D-AMEND01-1).
+
+## 2026-12-28T19:48:54Z — coordinator dispatch note (while ADMIN02 is in CI)
+
+PR-Identity: OPS04
+
+**Branch.** stevenvitali/enargeia-v09-ops04 forks from the ADMIN02 tip (PR #85, b7cc29ce), whose repair round 2 is in hosted CI (B74 O1: pipeline depth 2; #84 is ready). The coordinator merges later ADMIN02 changes forward. The PR targets stevenvitali/enargeia-v09-admin02 while #85 is open.
+
+**Paths.** The planned anchors `engine/foundation/ops04/`, `tests/engine/foundation/ops04/` and `workbench/operations/` are superseded: name code by responsibility (docs/engineering/architecture.md, conventions.md; `engine/foundation/` is gone). The ARCH-C17/18 workbench owner goes under `engine/workbench/` beside the existing owners (`with_handler`, `serve_owned`, `owned-resource.tsx`). Add every new module to the dependency-rules table, the module map and the review checker in the same change.
+
+**ADR numbers.** ADR-218 is reserved for a later ADMIN02 round; OPS04's ADRs start at ADR-219. Validate with the CI-pinned validator ca89962 (ADR-173). PHASE LOG entries stay under 2 KiB (BM-LEDGER-06).
+
+**Operator decision B71 (2026-12-21) is this ticket's.** D-OPS03-9: "New schema, build at OPS04". The policy records the installed schema cannot hold (F1.LifecycleTransition, F1.ExceptionCase, delegations, holds, entitlements and the registry's record facts; `UNSTORED_WRITES`) get a separate policy-registry schema with its own row security, beside the locked core schema without changing it or its checksums, consumed by `engine.use_policy.durable_records` behind the same `PolicyRegistry` API (ADR-132 pattern). Read D-OPS03-9, D-FUND04-2 and ADR-132..135 first.
+
+**Other owed legs that name OPS04.** Read every DEFERRALS row and note naming OPS04 (about 64 mentions: D-SEC01-1 runtime evidence, D-ADMIN02-10 wiring and multi-process legs, D-FUND06/D-OPS02 runtime legs, H101). Close only what this ticket truly delivers; every runtime, staging, people or provider observation stays its own gated leg (AC-LAYERS): no synthetic, agent or role-label evidence counts.
+
+**Grants.** No operator decision on F-018 is recorded: no runtime grant ships (D-OPS02-1, D-ADMIN02-7). Tests grant only in throwaway databases.
+
+**Interfaces to consume, never duplicate.** See the dated AGENTS.md notes: `engine.execution` and `engine.scheduling` (G4 jobs, budgets, leases), `engine.workbench.commands` (the one command protocol; `reads_security` is opt-in, ADR-216), `engine.security` (grants, identity, the durable identity store), `engine.control`, `engine.provenance`, `engine.use_policy` (one evaluator, registry and durable records), `engine.schemas` (one validator), `engine.codec`, `engine.egress`, `engine.parser_sandbox` and the database installers and verifiers. Never a second scheduler, budget ledger, witness, schema registry, policy evaluator or receipt authority.
+
+**AC-UI and the bundle.** The shell bundle has about 6 bytes of compressed headroom (F-054). If a mounted panel cannot fit, prove AC-UI by direct HTTP and record the mounted leg as a deferral; never raise the budget yourself.
+
+**Size.** The packet is about 228 KB, and B71's schema adds to it. Plan for continuations: commit at coherent points and hand back with what remains rather than overflow.
+
+**Testing: the host is shared and disk is tight.**
+- Run offline tests (`-m "not pg"`) normally.
+- Run EVERY PostgreSQL test only through the coordinator's guarded runner, one at a time.
+- Run no local full `make test`: CI is the full-suite gate.
+- Start no PostgreSQL run below 16 GiB free disk.
+- Stop at once on PAUSE.
+
+**Scope and isolation.** Fixtures only: no network, source contact, held data or metadata, paid or model call, message, deployment or production mutation. Never edit pinned fixtures, digests or expected values to pass a test.
