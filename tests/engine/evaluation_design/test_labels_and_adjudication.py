@@ -11,12 +11,14 @@ from engine.evaluation_design import LABEL_KIND, RUBRIC_KIND, DesignRefusal, dec
 from tests.engine.evaluation_design.support import refusal
 from tests.support.evaluation_design import (
     ADJUDICATOR,
+    FREEZER,
     LABELER,
     REALM,
     VALIDATOR,
     DesignWorld,
     ext_ref,
     rubric_body,
+    rules_body,
 )
 
 
@@ -37,6 +39,15 @@ def test_a_label_needs_an_exact_frozen_included_opportunity(world: DesignWorld) 
     assert (unresolved.code, unresolved.pointer) == ("opportunity_unresolved", "/opportunity_ref")
     draft = world.build()
     assert draft.frozen is None
+
+
+def test_an_excluded_opportunity_takes_no_label(world: DesignWorld) -> None:
+    world.appoint(FREEZER, "freezer")
+    rule = {"field": "opportunity_id", "operator": "eq", "values": ["o1"], "reason": "duplicate"}
+    frame, _ = world.freeze(world.build(exclusion=rules_body("any", rules=[rule])))
+    excluded = refusal(lambda: world.label(frame))
+    assert (excluded.code, excluded.pointer) == ("opportunity_excluded", "/opportunity_ref")
+    assert world.label(frame, opportunity_ref=world.opportunity_ref(frame, "o2")).lifecycle
 
 
 def test_a_label_uses_the_rubric_frozen_with_its_frame(world: DesignWorld) -> None:

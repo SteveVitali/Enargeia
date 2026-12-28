@@ -2456,3 +2456,29 @@ a NUL in a Ref is 400 `nul_character`. Tests: `tests/engine/release/test_repair_
 `test_record_controls.py`, `test_role_reach_pg.py`, `tests/engine/workbench/qualification/
 test_owner_boundaries.py`; repair helpers (`Appointed`, `step`, `through_impact`, `authorized`) moved to
 `tests/engine/release/support.py`. Owed: D-OPS04-10…13.
+
+## 2026-12-28T23:02:15Z — EVAL01A engine.evaluation_design and the E201-EVAL owner (ADR-225)
+
+`engine.evaluation_design` (layer `evaluation_design -> codec`; in process, tenant-private,
+D-EVAL01A-1) is the one evaluation design registry: `EvaluationDesigns(authorities, evidence)` over two
+required seams it never owns, `ReviewerAuthorities` (actual current appointments: `freezer`, `labeler`,
+`adjudicator`; H103, none in production, never inferred) and `EvidenceAccess` (D-EVAL01A-2); an unknown
+answer refuses. It decodes the eleven closed E201 bodies (`decode_*`; tests check them against the one
+validator over a registry extended with the E201 closure, `tests/engine/evaluation_design/support.py`
+`oracle()`), records the six authored kinds (`expected_previous` compare-and-set), metric policies (a null
+gating threshold keeps a `draft` and refuses every freeze citing it; nothing defaults), split policies
+(server-derived assignment, partition and contamination refs; a failed check is kept), rubrics, frame drafts,
+their freeze (`freezing.freeze_frame`: every opportunity in the denominator, exclusions with reasons, disjoint
+dependence groups, strata `inconclusive` below minimum; an immutable `frozen` version, never re-frozen),
+labels (a frozen included opportunity, its frozen rubric, a permitted basis, readable evidence; supersession
+keeps history; only `independent_native`/`independent_human` count as independent) and adjudications (an
+appointed adjudicator who labeled none of the set, a real disagreement). The workbench owner is
+`engine.workbench.evaluation_design` (purpose `evaluation design`; seven handlers via `with_handler`, the
+six kinds via `with_kind` with a real author under their own permission; eight reads: workloads
+`e201_eval_1`-`3` are frames as `StatusDocument`s, the frame and label reads serve the bare bodies; routes
+`routes.EVALUATION_DESIGN_ROUTES`; `Runtime.evaluation_design` is `None` in the shipped runtime: typed 503;
+no panel, F-054, D-EVAL01A-3). A transport number must be exactly a binary float (use 0.5, never 0.95, in HTTP
+fixtures). Tests: `tests/engine/evaluation_design/` (fixture `world`), `tests/engine/workbench/evaluation_design/`
+(fixture `design_routes`: the author, four members of the author's tenant and another tenant); support
+`tests/support/evaluation_design.py` (`design_world`, `DesignWorld`, `FixtureAuthorities`, `FixtureEvidence`,
+`evaluation_grant`, `EvaluationDesignProvider`, the body builders). No grant (F-018).

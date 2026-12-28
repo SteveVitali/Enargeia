@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      EVAL01A            # 142 (dispatched; fresh worker); inFlight: OPS04 #86 repair round 1 (CI, re-review); ADMIN02 #85 ready (B74 O1/O6)
-lastCompleted:   DATA00J2           # static fixture only (D-DATA00J2-1 act-time/journey legs to DATA00J3/PROOF04; D-DATA00J2-2 readings)
+nextTicket:      EVAL01B            # 143; inFlight: OPS04 #86 repair round 1 (CI, re-review); ADMIN02 #85 ready (B74 O1/O6)
+lastCompleted:   EVAL01A            # fixture-verified (D-EVAL01A-1 store, -2 appointments/evidence seams, -3 panel/staging, -4 human legs)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-data00j2  # PR #84 (provisional; coordinator opens) → …sem02b #83; #83, #82, #81, #80, #79, #78, #77, #76, #75, #74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-eval01a  # PR pending (coordinator opens; targets …ops04 while #86 is open) → …ops04 #86 → …data00j2 #84
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-28T22:22:37Z
+updatedAt:       2026-12-28T23:03:28Z
 ```
 
 ## OPEN FINDINGS
@@ -1399,3 +1399,5 @@ updatedAt:       2026-12-28T22:22:37Z
 - 2026-12-28T22:20:25Z — review — OPS04 # 141: CI 52386678925 on d158bdab red (2 failed, 11102 passed: exact guard tables). Independent review CHANGES REQUIRED (5 MAJOR: CI; tenant-context rebuild read an empty journal; name-only secret check; stale incident evidence; ARCH-C17 read/head disagreement; 11 MINOR) and adversarial audit (2 HIGH: CI, re-dated decision deploys; 7 MEDIUM; 2 LOW; 32 reproducing probes), reports kept under briefs/reports/. Repair round 1 (ops04-fix1 94a46080, ADR-222) merged: 41/41 removal mutants killed (3 PostgreSQL guarded), offline 1711 and guarded use_policy 829 / policy_registry 22 / migration 23 / role reach 4 passed, lint 0. Opened coordinator finding F-059 (39 rerouted deferral legs await the operator). Readings D-OPS04-12 owed to the operator. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-28T22:22:37Z — dispatch — EVAL01A # 142 dispatched to a fresh worker on stevenvitali/enargeia-v09-eval01a (forked from the OPS04 tip 4cb858d7 while #86's repair round 1 is in hosted CI and focused re-review: B74 O1, pipeline depth 2). ADRs from ADR-225 (ADR-218 reserved for ADMIN02, ADR-223/224 for OPS04). No default budget, threshold, label or appointment; no runtime grant without an F-018 decision. Guarded PostgreSQL runs only, none below 16 GiB free; CI is the full-suite gate. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-28T23:03:28Z — EVAL01A first run — # 142 first run (all ACs at the engineered and fixture layers; BUILD_INDEX row at close, after the PR exists) (fresh worker; eval01a-work 2803da91..HEAD; ADR-225) · PR pending (coordinator) · engine.evaluation_design (evaluation_design -> codec; in process): eleven closed E201 decoders (oracle-agreeing), authored kinds with expected_previous CAS, metric policies (null gating threshold = draft, refuses freeze), server-derived split refs (failed contamination kept), rubrics, freeze over every opportunity (exclusion reasons, partial frames, disjoint dependence, inconclusive strata; immutable frozen version), labels (frozen included opportunity, frozen rubric, permitted basis, readable evidence, supersession keeps history, proxy never independent) and independent adjudication behind ReviewerAuthorities/EvidenceAccess seams; workbench owner (7 handlers, 6 kinds, 8 reads; typed 503 shipped). Opened D-EVAL01A-1..4; note D-OPS03-3. **Verify:** make lint 0; offline 110 passed + neighbours exit 0; 19/19 removal mutants killed; fail-before collection error; no PG run. **Deviations:** none beyond ADR-225 readings · chainTip → stevenvitali/enargeia-v09-eval01a · next → EVAL01B · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent

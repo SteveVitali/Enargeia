@@ -1,0 +1,45 @@
+PR-Identity: EVAL01A
+
+# EVAL01A — Frozen frames, independent labels and exact rubric/policy authoring
+
+Implements docs/tickets/142_EVAL01A__frozen-frames-independent-labels-and-exact-rubric-policy-authoring.md
+(chain row 142), including the 2026-12-28T22:22:37Z dispatch note. Decision: ADR-225.
+
+Requirement:
+
+- **REQ-QUALITY-0001**: MET-ENGINEERED / fixture-verified at the library and direct-HTTP layers. The
+  durable store is D-EVAL01A-1, actual appointments and evidence access D-EVAL01A-2, the mounted panel and
+  staging D-EVAL01A-3, the human, keyboard, assistive and admitted-source legs D-EVAL01A-4.
+
+Acceptance layers:
+
+- AC1 engineered (direct HTTP; no panel: 6 bytes of bundle left, F-054 → D-EVAL01A-3).
+- AC2 fixture-verified (library and mounted HTTP oracles; 19/19 removal mutants killed).
+- AC3 met-engineered(D-EVAL01A-3); AC4 met-engineered(D-EVAL01A-4).
+
+No budget, threshold, label, appointment or truth value is configured by default: a null gating threshold
+keeps a metric policy a draft and refuses every freeze citing it; nobody is appointed until the appointment
+owner (H103) answers. Synthetic fixture success supplies no source, runtime, human or production evidence.
+No runtime grant ships (F-018).
+
+## What changes
+
+- `engine/evaluation_design/` (layer `evaluation_design -> codec`): closed E201 decoders, authored kinds
+  with `expected_previous` compare-and-set, metric policies, server-derived split refs and contamination,
+  rubrics, the freeze protocol over every opportunity with disjoint dependence groups, labels and
+  independent adjudication, behind the `ReviewerAuthorities` and `EvidenceAccess` seams.
+- `engine/workbench/evaluation_design/` (owner, projection), `views/evaluation_design.py`,
+  `routes.EVALUATION_DESIGN_ROUTES`, runtime wiring (`Runtime.evaluation_design` is `None`: typed 503).
+- Architecture tables (dependency rules, module map, architecture.md); AGENTS.md note.
+
+## Evidence
+
+- `make lint` exit 0; offline new suites 110 passed; neighbours (workbench, architecture, harness) exit 0.
+- Fail-before on 2803da91: collection error (module absent). No PostgreSQL test added or run.
+- CI: pending (coordinator records at push).
+
+## Deferrals
+
+Opened D-EVAL01A-1, -2, -3, -4; note on D-OPS03-3. None closed.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
