@@ -175,7 +175,7 @@ def test_a_stale_admission_is_refused_and_the_same_key_replays_the_same_operatio
 
 def test_a_missing_precondition_is_428(qualification):
     world = qualification
-    session, signed = world.sessions["owner"]
+    session, _signed = world.sessions["owner"]
     sent = {"context": {}, "input": evaluation()}
     response = session.post("/v1/engine/compatibility/evaluations", sent,
                             HTTP_IDEMPOTENCY_KEY="k-428")  # fmt: skip

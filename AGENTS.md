@@ -2404,3 +2404,27 @@ suite's postgres run rebuilds every registry at teardown (`tests.support.policy_
 a test that plants private registry state is marked `planted_registry_state`. Tests grant the writer
 USAGE on `policy_registry` and SELECT, INSERT on the journal only in throwaway databases (F-018). Tests:
 `tests/engine/database/policy_registry/`, `tests/engine/use_policy/durable/test_registry_journal*.py`.
+
+## 2026-12-28T21:03:35Z — OPS04 continuation: engine.release and the ARCH-C17/C18 owner (ADR-220, ADR-221)
+
+`engine.release` (layer `release -> control, codec`; Django-free, in process, fixture layer) owns runtime
+qualification and release control. Never add a second matrix, guard or repair ledger.
+- `evidence`: `design`/`fixture`/`staging`/`live`/`human`; only the exact class satisfies a check and design never
+  passes. This package produces `fixture` only.
+- `compatibility`: `build_matrix(...)` over `CANDIDATES` (historical pins are candidates), `locked_packages(lock
+  bytes)`, `observe_runtime`/`observe_installed`/`observe_database(conn)`/`observe_roles(conn, names)`;
+  `require_verified(matrix, components, evidence_class=)`; PostgreSQL is the only canonical plane
+  (`require_canonical_authority`). Gunicorn and the MFA library are not locked: `candidate_only`.
+- `records`: closed G4 decoders (`RecordError(pointer, code)`) and `proposal_digest` (G4's own JSON
+  serialization; codec-guard ALLOWLIST entry). `guard.check_release(decision, phase, now, registries, current)`
+  returns every reason; unknown denies. `repair.RepairLedger` runs the nine G4 steps (appointed owners,
+  evidence, kept failing results, no self-admission or agent authority, rollback or forward repair after a
+  denied post-deploy check). `operational.OperationalBook`, `licenses.LicenseInventory` and
+  `check_public_artifact` (the shipped `NO_PUBLICATION` refuses every public artifact).
+The ARCH-C17/C18 owner is `engine.workbench.qualification.QualificationOwner` (purpose `operations
+qualification`; `arch_c17_4`/`arch_c18_6` via `with_handler`; eight reads; seams `CaseResults` and
+`OperationalSources`; routes `routes.QUALIFICATION_ROUTES`, view `views/qualification.py`). `Runtime.qualification`
+is `None` in the shipped runtime (typed 503). `engine.workbench.inventory.metric_observation` is the one closed G5
+metric check. No panel (F-054): AC-UI is direct HTTP. Tests `tests/engine/release/`,
+`tests/engine/workbench/qualification/` (fixtures `qualification`, `unconnected`); support
+`tests/support/qualification.py`. No grant (F-018). Owed: D-OPS04-2…D-OPS04-9.

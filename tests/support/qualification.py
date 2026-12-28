@@ -61,7 +61,7 @@ class FixtureCases:
 
 
 def metric_observation(**changes: Any) -> dict[str, Any]:
-    body = {
+    body: dict[str, Any] = {
         "metric": "api_availability", "window_start": "2026-12-28T11:00:00Z",
         "window_end": "2026-12-28T12:00:00Z", "eligible": 20, "success": 19, "failed": 1,
         "unknown": 0, "excluded_invalid": 0, "p50": 0.2, "p95": None, "unit": "seconds",
@@ -71,7 +71,7 @@ def metric_observation(**changes: Any) -> dict[str, Any]:
 
 
 def cost_readout(**changes: Any) -> dict[str, Any]:
-    body = {
+    body: dict[str, Any] = {
         "basis": "scenario", "period_start": "2026-12-01T00:00:00Z",
         "period_end": "2026-12-28T00:00:00Z", "root_refs": [], "lines": [],
         "known_subtotals": [], "unpriced_categories": ["compute"], "whole_cost_known": False,
@@ -82,7 +82,7 @@ def cost_readout(**changes: Any) -> dict[str, Any]:
 
 
 def audit_entry(actor_id: str, **changes: Any) -> dict[str, Any]:
-    body = {
+    body: dict[str, Any] = {
         "id": "audit-1", "at": "2026-12-28T12:00:00Z", "actor_id": actor_id,
         "realm": "synthetic", "operation_id": "arch_c17_4", "target_refs": [],
         "effect_key": None, "result_code": "accepted", "evidence_refs": [],

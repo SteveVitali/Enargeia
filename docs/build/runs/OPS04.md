@@ -7,7 +7,7 @@ Config: implement-spec, autonomous. Live stage offline-only; production mutation
 Harness: claude-code/claude-opus-5-5/subagent
 Skills: ca89962 (CI-pinned validator)
 Started: after the 2026-12-28T19:48:54Z dispatch (B71 commit b2684089)
-Status: PARTIAL. B71 (the policy-registry journal schema, D-OPS03-9) is built and verified. AC1-AC5, AC-UI, AC-LAYERS and the phase gate are not started (D-OPS04-1). There is no BUILD_INDEX row.
+Status: DONE at the fixture layer (continuation 1, branch ops04-cont1 from a3cfe6f9). B71 by the first run; AC1-AC5 and AC-UI (direct HTTP) by the continuation; AC-LAYERS as D-OPS04-2…D-OPS04-9. The phase gate readout is the coordinator's. Earlier status: PARTIAL (first run; B71 only).
 ci: pending (coordinator records at push)
 
 ## Deferrals read
@@ -48,3 +48,46 @@ requirements-owner.json were not read in this run.
 ## Not done
 
 D-OPS04-1 (everything in OPS04 beyond B71). No grant ships (F-018). No panel.
+
+## Continuation 1 (ops04-cont1, a3cfe6f9..HEAD; ADR-220, ADR-221)
+
+Harness: claude-code/claude-opus-5-5/subagent (one compaction). Brief: briefs/ops04-cont1.md.
+
+### Deferrals read (continuation)
+
+The D-OPS04-1 row and every row naming OPS04 (141) in its owner, trigger or verify cell (listed in the new DEFERRALS section's
+notes), D-SEC01-1, D-ADMIN02-10, D-FUND06-1 and D-OPS02-1. The packet's contracts.json (decoded: G4 `/repair_steps`,
+`/release_guard`, `/cases`, `/design_schema`; the ten ARCH-C17/C18 operations and their E201 wire shapes) and prose.md were read.
+
+### What changed
+
+- `engine.release` (new layer `release -> control, codec`): `evidence`, `compatibility` (AC1), `records` + `guard` + `repair`
+  (AC2/AC3), `operational` (AC4), `licenses` (AC5). Codec-guard ALLOWLIST entry for the G4 proposal digest (ADR-220 §3); layer
+  tables (dependency rules, module map, Django-free imports).
+- `engine.workbench.qualification` (AC-UI): `QualificationOwner` (`arch_c17_4`, `arch_c18_6` via `with_handler`; eight reads via
+  `serve_owned`), `routes.QUALIFICATION_ROUTES`, `views/qualification.py`, `Runtime.qualification = None`, `OWNED_PURPOSES`,
+  `installed()`. `inventory._metric` became the public `inventory.metric_observation` (behaviour unchanged). No panel (F-054).
+- Tests: tests/engine/release/ (155, offline), tests/engine/workbench/qualification/ (46, offline, direct HTTP); support
+  tests/support/qualification.py, tests/engine/release/support.py. No existing assertion changed.
+
+### Verification (continuation)
+
+- make lint: exit 0. Offline: release + qualification + architecture 556 passed; architecture + workbench (`-m "not pg"`) 1797
+  passed before the last two tests were added. No PostgreSQL test was needed or run (every new behaviour is offline); CI is the
+  full-suite gate.
+- Fail-before on an archive of a3cfe6f9 with the new tests copied in (engine imported from the copy): tests/engine/release 6
+  collection errors; tests/engine/workbench/qualification conftest ImportError (`engine.workbench.qualification` absent).
+- Removal mutants on an archive copy of 8f879003 (engine imported from the copy; offline pytest): 26 sites; 24 killed at once, 2
+  survived (`installed()`'s owner check; the tenant filter of the record list, masked by the receipt check). Two tests were added
+  (`test_a_command_is_installed_only_with_its_owner_handler_and_owner`, `test_another_tenant_reads_no_history_and_shares_no_head`)
+  and both mutants were then killed: 26/26. Sites: release guard (digest, impact, tested artifact, base, deployed artifact, time,
+  reviewer, self-admission), repair (impact, self-admission, recovery), compatibility (lock differs, evidence class), operational
+  (design never observed), licenses (restricted data, product not activated, publisher is deployer), qualification (activation
+  const, head CAS, window order, retention max, audit pseudonym and code, eligibility, closed metric check, tenant filter,
+  installed()).
+- Validator: see the PHASE LOG entry.
+
+### Not done (continuation)
+
+Every staging, live, human, public and runtime leg: D-OPS04-2…D-OPS04-9. No grant ships (F-018). No mounted panel (D-OPS04-8).
+
