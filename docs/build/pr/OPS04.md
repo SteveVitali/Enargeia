@@ -43,6 +43,18 @@ Only the engineered and fixture layers are reached. Nothing deploys, publishes, 
 `test_a_second_registry_never_forks_a_stored_history`, `test_concurrent_writers_take_distinct_commit_points` (first run). The
 continuation changed no existing assertion.
 
+## Repair round 1 (ops04-fix1, ADR-222)
+
+Fixes the review's 5 MAJOR and 11 MINOR and the audit's 11 findings: CI tables extended (MAJOR-1); the repair ledger binds the
+whole authorized decision by digest, spends ledger-wide, keeps failing results per artifact, orders step times, ties the release
+owner and deployer to the decision, checks rollback and records an unplanned recovery; three distinct approval principals; the
+journal replays through the live rules, refuses a tenant context and a stale registry refreshes before it serves; secrets judged
+by value and redacted, role reach checked, observed evidence classes refused until their owner seam (D-OPS04-11); incidents
+resolve only on later evidence; held paths normalized, categories and manifests checked; one ARCH-C17 visibility rule, typed
+503s, NUL-free refs. ADR-219's "superuser included" is corrected (D-OPS04-13). New deferrals D-OPS04-10…13; the continuation's
+rerouting note is replaced by a dated note (39 rows, pending the operator under F-059). Changed existing assertions are listed in
+ADR-222. Mutants 41/41 killed.
+
 No grant ships (F-018). Synthetic fixture success supplies no source, runtime, human or production evidence.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

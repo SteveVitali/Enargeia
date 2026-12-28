@@ -94,3 +94,45 @@ notes), D-SEC01-1, D-ADMIN02-10, D-FUND06-1 and D-OPS02-1. The packet's contract
 
 Every staging, live, human, public and runtime leg: D-OPS04-2…D-OPS04-9. No grant ships (F-018). No mounted panel (D-OPS04-8).
 
+
+## Repair round 1 (2026-12-28T22:18:07Z, ops04-fix1 from d158bdab; fresh worker, claude-code/claude-opus-5-5/subagent)
+
+Scope: the review's 5 MAJOR and 11 MINOR and the audit's 11 findings (H1, H2, M1-M7, L1-L5). ADR-222.
+
+| Finding | Fix | Regression |
+|---|---|---|
+| MAJOR-1 / H1 | `ORIGINAL_BUILTIN_BASE` +3 errors; dumps allowlist exact list + `engine/release/records.py` | the two original tests (red on d158bdab) pass |
+| H2 | `deploy_observe` compares `decision_digest` | `test_deploy_observe_refuses_a_copy_of_the_authorized_decision` (5) |
+| M1 | proposal digests and decision IDs spent ledger-wide | `test_a_spent_proposal_never_binds_a_second_repair`, `test_a_spent_decision_id_never_authorizes_in_a_second_repair` |
+| MINOR-3 | authorization by `release_owner_id`; named deployer | `test_only_the_decisions_release_owner_records_the_authorization`, deployer tests |
+| MINOR-4 | rollback needs control and schema compatibility | `test_a_rollback_needs_current_control_and_the_compatible_schema` (3) |
+| MINOR-5 | unplanned recovery recorded before the refusal | `test_a_wrong_deploy_without_a_plan_is_recorded_before_the_refusal` |
+| L4, L5 | three principals; `self_review`; per-artifact failing results; step time order; naive time denies | repair_bindings tests |
+| MAJOR-2 / M2 / M3 | tenant context refused; live-rule replay; refresh-first reads | journal tests (offline) + `test_the_journal_is_never_read_under_a_tenant_context`, `test_a_stale_registry_serves_the_hold_another_registry_installed` (PG) |
+| MINOR-1 / -2 | head CAS and hold-history pinned | `test_the_head_moves_only_from_the_version_the_write_expected` (PG), `test_replay_refuses_a_hold_history_the_live_rules_refuse` |
+| MINOR-10 / L3 | ADR-222 §3 corrects ADR-219 §2; verifier already reports a disabled trigger; replica mode deferred | D-OPS04-13 |
+| MAJOR-3 / M4 / M5 / MINOR-9 | secrets by value, redacted; role reach; minted classes | `test_record_controls.py`, `test_role_reach_pg.py` (4) |
+| MAJOR-4 / M6 | later evidence only; resolved class kept; later failure invalidates | `test_record_controls.py` |
+| MINOR-6 / M7 | normalized held paths, path category, manifest checks | `test_record_controls.py` |
+| MAJOR-5 / MINOR-7 / L1 / L2 | per-author namespace; any source error 503; metric times checked; NUL in Ref 400 | `test_owner_boundaries.py` |
+| MINOR-8 / MINOR-11 | readings routed; rerouting replaced by a dated note | D-OPS04-12; DEFERRALS note (39 rows, F-059) |
+
+### Verification (repair round 1)
+
+- make lint: exit 0. Offline (`-m "not pg"`, one process): release + qualification + use_policy + architecture + database + codec
+  1711 passed.
+- Guarded PostgreSQL (one at a time, ≥ 21 GiB free, no trip): tests/engine/use_policy 829 passed; tests/engine/database/policy_registry
+  22 passed; tests/engine/database/test_migration.py 23 passed; tests/engine/release/test_role_reach_pg.py 4 passed.
+- Fail-before on a `git archive` of d158bdab with the new tests (engine from the copy; guarded `--bound`): every new offline
+  regression fails (67 in repair_bindings/record_controls/journal with import stubs for the new names, 13 in owner_boundaries,
+  the changed repair/compatibility-route tests); PG: role reach 4, tenant context 1 and stale read 1 fail; the head-CAS pin passes
+  (a pin of an existing guard: its evidence is the mutant). Controls that pass on d158bdab by design: observed later failures,
+  `NO_PUBLICATION`, a leading-slash held path.
+- Removal mutants on a `git archive` of HEAD (engine from the copy), one at a time: 38 offline (plain pytest) and 3 PostgreSQL
+  (guarded): **41/41 killed**. J5a (install_hold's new-hold guard under replay) first SURVIVED because the forged row was out of
+  place; the case was put in place (5fe65092) and it was then killed.
+- Validator: see the PHASE LOG entry.
+
+### Not done (repair round 1)
+
+No runtime, staging, human or public leg (D-OPS04-2…13). No grant ships (F-018). No full `make test` (CI is the full-suite gate).
