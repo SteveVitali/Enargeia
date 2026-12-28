@@ -1,25 +1,33 @@
-"""The durable policy records: the part of the registry the installed schema can hold.
+"""The durable policy records: every registry write, restart-safe and never forked.
 
 DEFERRALS D-FUND04-2 asks for the policy registry's records in PostgreSQL behind the same
 ``PolicyRegistry`` API. The installed J1/G2 schema holds four of the F1 record types as
 ``g2_contract.validated_record`` rows (core_base.sql:502-505): ``F1.SourceResource``,
 ``F1.FieldPolicy``, ``F1.AdmissionDecision`` (identity ``id+version``) and ``F1.UseEvaluation``
-(identity ``id``, version key ``''``, core_base.sql:75). It holds no ``F1.LifecycleTransition``,
-``F1.ExceptionCase`` or FUND04 delegation, hold or entitlement row, and no column for the
-registry's own facts about a record (a decision's purpose class and recorder, a resource's
-proposer). So the registry's authority stays in process and this store is its durable sink for
-the records that have an installed home (ADR-132). ``UNSTORED_WRITES`` names what it cannot hold.
+(identity ``id``, version key ``''``, core_base.sql:75) (ADR-132). It holds no
+``F1.LifecycleTransition``, ``F1.ExceptionCase``, delegation, hold, entitlement or source
+identity and no column for the registry's own facts about a record, so operator decision B71
+gave those a separate home: the policy-registry schema's append-only journal
+(``engine.database.policy_registry``, ADR-219), one row per accepted write holding the write's
+``RegistryFact``. The registry is rebuilt from the journal (``PolicyRegistry.load``);
+``UNSTORED_WRITES`` is now empty.
 
-A ``RecordStore`` receives each accepted registry write as a ``PolicyWrite``: the records the
-write created that have an installed home, in the order the write created them. The registry
-commits its in-process state only after ``persist`` returns, so a write the database refuses is
-refused whole. ``IN_PROCESS`` persists nothing (the fixture backend). ``DatabaseRecordStore``
-checks each record's body against its F1 type and identity, then writes, in one transaction:
+A ``RecordStore`` receives each accepted registry write as a ``PolicyWrite``: its fact and epoch
+and the records the write created that have a core home, in the order the write created them.
+The registry commits its in-process state only after ``persist`` returns, so a write the database
+refuses is refused whole. ``IN_PROCESS`` persists nothing (the fixture backend).
+``DatabaseRecordStore`` checks each record's body against its F1 type and identity and the fact
+against its records, then writes, in one transaction:
 
-* one ``g2_contract.commit_point`` per write, its ``sequence`` allocated by advancing the
-  registry control scope's ``knowledge_high_water`` (the row lock serializes every writer of the
-  scope), so the commit order of every write (decisions and evaluations included) is the
-  sequence order whatever the records' own timestamps say;
+* one ``g2_contract.commit_point`` per write that stores a core record, its ``sequence``
+  allocated by advancing the registry control scope's ``knowledge_high_water`` (the row lock
+  serializes every writer of the scope), so the commit order of those writes (decisions and
+  evaluations included) is the sequence order whatever the records' own timestamps say;
+* one ``policy_registry.registry_write`` row: the fact at the write's epoch, naming the previous
+  epoch (so the journal is contiguous) and, for a record with a core home, its storage id and
+  commit point (the journal's epoch orders every write, journal-only ones included). The
+  epoch is the journal's primary key with the scope, so a registry that is behind the journal
+  (another process wrote) is refused: it ``refresh``es and judges again;
 * one tenantless ``validated_record`` row per record (an evaluation keeps its own tenant): the
   exact original body, ``storage_revision`` 0, ``validated_at`` the recording clock, the body's
   SHA-256 over its canonical codec bytes and the F1 schema source digest as validator contract;
@@ -32,8 +40,10 @@ checks each record's body against its F1 type and identity, then writes, in one 
   (``HEAD_LOCK_CLASS``): an object current in another registry scope is refused, never given a
   second current version (ADR-133 §7).
 
-Rows are only inserted; the store never updates or deletes a record, an edge or a commit point
-(the head is the one mutable index F1 permits; the scope's high-water mark only advances).
+Rows are only inserted; the store never updates or deletes a record, an edge, a commit point or a
+journal row (the head is the one mutable index F1 permits; the scope's high-water mark only
+advances). ``writes_after(epoch)`` reads the journal back in epoch order, re-checking each row's
+body digest and, for a core record, that the stored record has the same body.
 Tenantless rows are writable only on the AM-02 writer path (``validated_writer``, ADR-014); the
 store adds no grant, role or policy, and refuses to write tenantless records under a tenant
 context.
@@ -62,6 +72,7 @@ from engine.codec import encode
 from .gate import Evaluation
 from .record_schemas import F1_URI, SOURCE_SHA256
 from .records import AdmissionDecision, FieldPolicy, SourceResource, aware, parse_time, thaw
+from .registry_facts import RegistryFact
 
 if TYPE_CHECKING:
     import psycopg
@@ -76,26 +87,10 @@ HEAD_LOCK_CLASS: Final = 0x504F4C48  # "POLH"
 DURABLE_TYPES: Final = frozenset(
     {"F1.SourceResource", "F1.FieldPolicy", "F1.AdmissionDecision", "F1.UseEvaluation"}
 )
-# Registry writes whose records have no installed home, with the constraint that refuses them.
-UNSTORED_WRITES: Final = (
-    (
-        "record_transition",
-        "F1.LifecycleTransition: no g2_contract.schema_catalog row; a J1 document of the type"
-        " needs actual F1.UseEvaluation and F6.RetentionDisposition authority rows",
-    ),
-    (
-        "record_exception",
-        "F1.ExceptionCase: no g2_contract.schema_catalog row; a J1 document of the type needs"
-        " actual F1.UseEvaluation and F6.RetentionDisposition authority rows",
-    ),
-    ("record_delegation", "FUND04 Delegation: no schema or catalog row"),
-    ("revoke_delegation", "FUND04 Delegation: no schema or catalog row"),
-    ("install_hold", "FUND04 SourceHold: no schema or catalog row"),
-    ("release_hold", "FUND04 SourceHold: no schema or catalog row"),
-    ("record_entitlement", "FUND04 CustomerEntitlement: no schema or catalog row"),
-    ("revoke_entitlement", "FUND04 CustomerEntitlement: no schema or catalog row"),
-    ("record_source_identity", "catalog source identity (ADR-136): no schema or catalog row"),
-)
+# Registry writes with no durable home: none since the policy-registry journal (B71, ADR-219).
+UNSTORED_WRITES: Final[tuple[tuple[str, str], ...]] = ()
+# The journal every registry write is kept in (``engine.database.policy_registry``).
+JOURNAL: Final = "policy_registry.registry_write"
 # The F1 view that checks a versioned record's body (the evaluation row comes only from a seal).
 _VIEWS: Final[
     Mapping[str, Callable[[Mapping[str, Any]], SourceResource | FieldPolicy | AdmissionDecision]]
@@ -150,10 +145,20 @@ class StoredRecord:
 
 @dataclass(frozen=True, slots=True)
 class PolicyWrite:
-    """The records one accepted registry write created, at its recording clock."""
+    """One accepted registry write at its recording clock: its fact and the epoch it commits
+    (every registry write has both), and the records it created that have a core home. A write
+    without a fact stores only its records (no registry epoch; a direct store use)."""
 
     records: tuple[StoredRecord, ...]
     recorded_at: datetime
+    fact: RegistryFact | None = None
+    epoch: int | None = None
+
+    def __post_init__(self) -> None:
+        if (self.fact is None) != (self.epoch is None):
+            raise ValueError("a registry write carries both its fact and its epoch")
+        if self.epoch is not None and (type(self.epoch) is not int or self.epoch < 1):
+            raise ValueError("a registry write's epoch is a positive integer")
 
 
 class RecordStore(Protocol):
@@ -234,14 +239,23 @@ class DatabaseRecordStore:
         self._broken = False
         self.last_outcome_unknown = False
 
+    @property
+    def connection(self) -> Connection:
+        """The connection this store writes and reads through."""
+        return self._conn
+
     # -- writes ----------------------------------------------------------------------------
     def persist(self, write: PolicyWrite) -> None:
         self.last_outcome_unknown = False
-        if not write.records:
+        if not write.records and write.fact is None:
             return
         for record in write.records:
             _check(record)
-        self._write(write.records, aware(write.recorded_at), tenant_id=None)
+        journal = None
+        if write.fact is not None:
+            assert write.epoch is not None  # PolicyWrite requires both
+            journal = (write.fact, write.epoch, _fact_record(write.fact, write.records))
+        self._write(write.records, aware(write.recorded_at), tenant_id=None, journal=journal)
 
     def record_evaluation(
         self, evaluation: Evaluation, *, retention_disposition_ref: str | None = None
@@ -269,6 +283,7 @@ class DatabaseRecordStore:
         *,
         tenant_id: str | None,
         retention: str | None = None,
+        journal: tuple[RegistryFact, int, StoredRecord | None] | None = None,
     ) -> None:
         import psycopg
         from psycopg.pq import TransactionStatus
@@ -292,9 +307,16 @@ class DatabaseRecordStore:
                     raise StoreConflict(
                         f"records of tenant {tenant_id!r} are not written under context {context!r}"
                     )
-                sequence = self._commit_point(records)
+                if journal is not None:
+                    self._require_journal_epoch(journal[1])
+                # A commit point orders the core records; a journal-only write has none (the
+                # journal's epoch orders every write).
+                sequence = self._commit_point(records, journal) if records else None
                 for record in records:
+                    assert sequence is not None
                     self._insert(record, sequence, recorded_at, tenant_id, retention)
+                if journal is not None:
+                    self._journal(*journal, sequence)
                 written = True
         except StoreConflict:
             raise
@@ -319,7 +341,11 @@ class DatabaseRecordStore:
                 self._broken = True
             raise
 
-    def _commit_point(self, records: tuple[StoredRecord, ...]) -> int:
+    def _commit_point(
+        self,
+        records: tuple[StoredRecord, ...],
+        journal: tuple[RegistryFact, int, StoredRecord | None] | None,
+    ) -> int:
         conn = self._conn
         row = conn.execute(
             "UPDATE g2_contract.control_scope SET knowledge_high_water = knowledge_high_water + 1"
@@ -329,9 +355,11 @@ class DatabaseRecordStore:
         if row is None:
             raise StoreConflict(f"no control scope {self.scope_id!r}")
         sequence = int(row[0])
-        key = hashlib.sha256(
-            encode([self.scope_id, [[r.record_type, r.object_id, r.version_key] for r in records]])
-        ).hexdigest()
+        written: list[Any] = [[r.record_type, r.object_id, r.version_key] for r in records]
+        if journal is not None:
+            fact, epoch, _ = journal
+            written.append(["epoch", epoch, fact.kind, fact.object_id, fact.version_key])
+        key = hashlib.sha256(encode([self.scope_id, written])).hexdigest()
         conn.execute(
             "INSERT INTO g2_contract.commit_point (scope_id, sequence, commit_id, committed_at,"
             " clock_basis, transaction_acknowledged_at, visibility_observed_at,"
@@ -375,6 +403,45 @@ class DatabaseRecordStore:
         if record.head:
             self._move_head(record, sid)
 
+    def _require_journal_epoch(self, epoch: int) -> None:
+        """Serialize the scope's writers (the control scope's row lock, held to the end of the
+        write) and refuse a write whose epoch is not the journal's next: the registry is behind
+        the store (another registry wrote) and must ``refresh`` before it judges again."""
+        conn = self._conn
+        row = conn.execute(
+            "SELECT 1 FROM g2_contract.control_scope WHERE scope_id = %s FOR UPDATE",
+            (self.scope_id,),
+        ).fetchone()
+        if row is None:
+            raise StoreConflict(f"no control scope {self.scope_id!r}")
+        (last,) = conn.execute(
+            f"SELECT coalesce(max(epoch), 0) FROM {JOURNAL} WHERE scope_id = %s",
+            (self.scope_id,),
+        ).fetchone() or (0,)
+        if int(last) != epoch - 1:
+            raise StoreConflict(
+                f"the registry writes epoch {epoch} but the journal of scope {self.scope_id!r}"
+                f" is at epoch {last}: refresh the registry from the store"
+            )
+
+    def _journal(
+        self, fact: RegistryFact, epoch: int, record: StoredRecord | None, sequence: int | None
+    ) -> None:
+        sid = None if record is None else storage_id(record.record_type, record.object_id,
+                                                     record.version_key)  # fmt: skip
+        self._conn.execute(
+            f"INSERT INTO {JOURNAL} (scope_id, epoch, previous_epoch, record_kind, object_id,"
+            " version_key, body, body_sha256, storage_id, knowledge_sequence, actor,"
+            " purpose_class, reviewer, recorded_at)"
+            " VALUES (%s, %s, %s, %s, %s, %s, %s::jsonb, %s, %s, %s, %s, %s, %s, %s)",
+            (
+                self.scope_id, epoch, None if epoch == 1 else epoch - 1, fact.kind,
+                fact.object_id, fact.version_key, encode(thaw(fact.body)).decode(),
+                body_sha256(fact.body), sid, sequence, fact.actor, fact.purpose_class,
+                fact.reviewer, fact.recorded_at,
+            ),
+        )  # fmt: skip
+
     def _move_head(self, record: StoredRecord, sid: str) -> None:
         conn = self._conn
         conn.execute(
@@ -413,6 +480,42 @@ class DatabaseRecordStore:
             )
 
     # -- reads -----------------------------------------------------------------------------
+    def writes_after(self, epoch: int) -> tuple[tuple[int, RegistryFact], ...]:
+        """Every registry write this scope's journal keeps after ``epoch``, in epoch order.
+
+        Each row's body must hash to its recorded digest and, for a record with a core home, the
+        stored validated record must hold the same body; otherwise ``StoreConflict`` (the
+        journal is not what was written) and nothing is returned."""
+        with self._conn.transaction():
+            rows = self._conn.execute(
+                "SELECT w.epoch, w.record_kind, w.object_id, w.version_key, w.body,"
+                " w.body_sha256, w.actor, w.purpose_class, w.reviewer, w.recorded_at,"
+                " w.storage_id, v.body_sha256, v.record_type, v.object_id, v.version_key"
+                f" FROM {JOURNAL} w LEFT JOIN g2_contract.validated_record v"
+                "  ON v.storage_id = w.storage_id"
+                " WHERE w.scope_id = %s AND w.epoch > %s ORDER BY w.epoch",
+                (self.scope_id, epoch),
+            ).fetchall()
+        out: list[tuple[int, RegistryFact]] = []
+        for row in rows:
+            (number, kind, object_id, version_key, body, digest, actor, purpose, reviewer,
+             recorded_at, sid, stored_digest, *stored_identity) = row  # fmt: skip
+            if body_sha256(body) != digest:
+                raise StoreConflict(f"journal epoch {number}: the body is not its digest")
+            if sid is not None and (
+                stored_digest != digest or stored_identity != [kind, object_id, version_key]
+            ):
+                raise StoreConflict(f"journal epoch {number}: the stored record differs")
+            try:
+                fact = RegistryFact(
+                    kind, object_id, version_key, body, actor, recorded_at,
+                    purpose_class=purpose, reviewer=reviewer,
+                )  # fmt: skip
+            except ValueError as error:
+                raise StoreConflict(f"journal epoch {number}: {error}") from error
+            out.append((int(number), fact))
+        return tuple(out)
+
     def records(self) -> tuple[PersistedRecord, ...]:
         """Every record this registry scope stored, in commit order (then write order), as the
         connection's row security shows them."""
@@ -450,6 +553,23 @@ class DatabaseRecordStore:
         ).fetchall()
 
 
+def _fact_record(fact: RegistryFact, records: tuple[StoredRecord, ...]) -> StoredRecord | None:
+    """The record of ``records`` the fact is about: exactly one for a fact with a core home (the
+    same type, identity and body), none otherwise; else ``StoreConflict``."""
+    if fact.kind not in DURABLE_TYPES:
+        if records:
+            raise StoreConflict(f"a {fact.kind} write creates no core record")
+        return None
+    if len(records) != 1:
+        raise StoreConflict(f"a {fact.kind} write creates exactly its own record")
+    (record,) = records
+    if (record.record_type, record.object_id, record.version_key) != (
+        fact.kind, fact.object_id, fact.version_key,
+    ) or thaw(record.body) != thaw(fact.body):  # fmt: skip
+        raise StoreConflict(f"the {fact.kind} fact is not about the record it stores")
+    return record
+
+
 def _check(record: StoredRecord) -> None:
     """A versioned record's body is its F1 type with the identity the record claims; the
     evaluation row is stored only from a seal (``record_evaluation``)."""
@@ -471,6 +591,7 @@ __all__ = [
     "DURABLE_TYPES",
     "HEAD_LOCK_CLASS",
     "IN_PROCESS",
+    "JOURNAL",
     "UNSTORED_WRITES",
     "DatabaseRecordStore",
     "PersistedRecord",

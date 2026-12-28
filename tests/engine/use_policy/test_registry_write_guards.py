@@ -115,6 +115,7 @@ def test_a_narrowing_role_may_still_be_delegated_to_a_collector(policy_world: Wo
     assert len(policy_world.registry.history("delegation", "DEL-1")) == 1
 
 
+@pytest.mark.planted_registry_state
 def test_a_collector_delegation_already_in_state_records_no_decision(policy_world: World) -> None:
     """Defence in depth: a decision-recording delegation to a collector that is already in the
     registry state (one recorded before this rule, as a durable store could load it) still

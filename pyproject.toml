@@ -33,6 +33,7 @@ addopts = ["--import-mode=importlib", "--strict-markers", "-ra"]
 markers = [
     "pg: needs the isolated PostgreSQL 18 test server (see tests/support/postgres.py)",
     "threat(*case_ids): the G3-SEC threat cases a security test exercises (tests/engine/security/test_threat_coverage.py)",
+    "planted_registry_state: the test writes a policy registry's private state directly, so its durable journal cannot rebuild it (tests/engine/use_policy/conftest.py skips the rebuild comparison)",
 ]
 xfail_strict = true
 
