@@ -69,9 +69,11 @@ def request(**changes):
     return replace(base, **changes)
 
 
-def approval(req: GrantRequest, approver: str = "approver", **changes) -> Approval:
-    """The recorded approval of exactly ``req`` (``changes`` make it approve something else)."""
+def approval(req: GrantRequest, approver: str = "approver", index: int = 0, **changes) -> Approval:
+    """The recorded approval ``req``'s ``index``-th reference names, approving exactly ``req``
+    (``changes`` make it approve something else). Its identity is the reference's ``id``."""
     base = Approval(
+        approval_id=req.approval_refs[index]["id"],
         approver_id=approver,
         principal_id=req.principal_id,
         tenant_id="tenant",
@@ -90,7 +92,7 @@ def issue(book, req=None, *, approvers=None, **changes):
     arguments = dict(
         tenant_id="tenant", realm="synthetic", issuer_id="issuer",
         issuer_operations=frozenset(req.operation_ids),
-        approvals=[None if a is None else approval(req, a) for a in named],
+        approvals=[None if a is None else approval(req, a, i) for i, a in enumerate(named)],
         membership_generation=0, control_generation=2, proof_ref=PROOF, command_id="c-1", now=T0,
     )  # fmt: skip
     return book.issue(req, **(arguments | changes))
@@ -295,3 +297,28 @@ def test_an_approval_backs_one_grant_only_even_after_a_revocation():
     assert len(book.grants("synthetic", "tenant")) == 1
     fresh = issue(book, request())  # a new approval backs a new grant
     assert fresh.head.grant_id != head.grant_id
+
+
+def test_a_consumed_approval_cited_in_another_form_is_still_consumed():
+    """Re-review m1 (ADR-217 §1): consumption is keyed by the approval's own identity, so the
+    same approval cited with ``version`` and ``digest`` added after a revocation backs nothing."""
+    book = new_book()
+    req = request()
+    head = issue(book, req).head
+    book.revoke(
+        "synthetic", "tenant", head.grant_id, expected_version="1", expected_digest=head.digest,
+        actor_id="issuer", control_generation=3, command_id="c-2", now=T0,
+    )  # fmt: skip
+    variant = {**req.approval_refs[0], "version": "1", "digest": "a" * 64}
+    again = request(approval_refs=(variant,))
+    assert refused(lambda: issue(book, again)) == ("forbidden", "approval_consumed")
+    assert len(book.grants("synthetic", "tenant")) == 1
+
+
+def test_one_approval_cited_in_two_forms_counts_once():
+    """Re-review m1 (ADR-217 §1): two references that resolve to one approval are one approval."""
+    book = new_book()
+    plain = approval_ref()
+    twice = request(approval_refs=(plain, {**plain, "version": "1", "digest": "b" * 64}))
+    assert refused(lambda: issue(book, twice)) == ("invalid", "approval_repeated")
+    assert book.grants("synthetic", "tenant") == ()

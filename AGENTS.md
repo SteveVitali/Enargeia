@@ -2378,3 +2378,13 @@ Read the ADMIN02 notes above with these changes. They are kept as written, and A
 - **Tests:** `tests/engine/workbench/operator_surfaces/test_bulk_member_outcomes.py` (`FixtureMembers.calls`,
   `steady`, `answers`, `securities`) and `test_access_grant_bindings.py` (`FixtureApprovals` records
   `Approval`s).
+
+## 2026-12-28T19:20:51Z — ADMIN02 repair round 2: an approval's own identity (ADR-217)
+
+Read the round-1 grants bullet with this change. `engine.security.Approval` has a first field, `approval_id`: the
+source's identifier of the approval itself. The grant book consumes and de-duplicates approvals by
+`(realm, tenant, approval_id)`, never by the form of the reference. An `Approvals` source answers the same
+`approval_id` for every reference form that resolves to one approval (D-ADMIN02-6). The 90-day
+`GRANT_SECONDS_MAX` is a reading taken from G3's default API-key lifetime; the operator confirms it
+(D-ADMIN02-14). A duty row's `required_handler_operation_ids` comes only from the duty's work items; the
+duty-to-handler source is D-ADMIN02-15.

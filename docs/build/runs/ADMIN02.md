@@ -207,3 +207,65 @@ scheduling}` and `tests/architecture`: 2567 passed, 1 failed (the codec guard on
 `grants.py`, fixed with a frozenset key). Then architecture, grants and operator_surfaces: 463 passed.
 
 **Not done:** R8 (all of it), the 41 mutants, the audit probes `test_f1`/`test_f4`, and the C02/C03 reruns.
+
+### Coordinator's round-1 results (recorded here, 2026-12-28)
+
+- Hosted CI 52356510528 on 876d43f1: success (Python 10825 passed, 3 skipped; checker 356; Chromium 165; validator
+  tree 0 and history 0 violations).
+- The 43 round-1 removal mutants, run offline on an archive copy of 876d43f1 by the coordinator: 42 killed, and
+  **B11-X02-head-type survived**. It is killed in round 2 (below).
+- C02 and C03 were rerun guarded and killed (`test_a_recovery_request_is_consumed_once_across_writers`,
+  `test_a_document_is_never_stored_again_with_another_body`).
+
+## Repair round 2 (branch admin02-fix2, 876d43f1..HEAD; ADR-217)
+
+Inputs: the focused re-review (READY WITH MINORS, m1-m4, 12 suggested mutants) and the coordinator's round-1 results.
+Harness: claude-code/claude-opus-5-5/subagent. Commits: 2df1020f (T1, T4), 2f492195 (T4 test assertion), then the
+records.
+
+| item | status | evidence |
+|---|---|---|
+| T1 approval identity (m1) | met-engineered | `Approval.approval_id`; consumption and the repeat check keyed by `(realm, tenant, approval_id)`; `test_a_consumed_approval_cited_in_another_form_is_still_consumed`, `test_one_approval_cited_in_two_forms_counts_once`, the route case in `test_an_approval_is_bound_to_its_grant_and_backs_only_one` (403 `approval_consumed`, where it was 202) |
+| T2 90-day cap (m2) | routed | D-ADMIN02-14 (Kind P, operator); the `grants.py` docstring no longer calls it "the longest credential lifetime G3 states" |
+| T3 duty register (m3) | routed | ADR-217 §4 supersedes ADR-212 §5's "handlers are retained"; D-ADMIN02-15 (Kind P, operator with the E201 design owner, at the latest REC.1) owns the duty-to-handler source; D-ADMIN02-5 note |
+| T4 untested guards (m4, B11) | met-engineered | stored closed tenant and `metadata_id` CAS (PostgreSQL, guarded: 23 passed); B11's lookalike now has every `TargetHead` member, and the preview leg is checked |
+| T5 records | done | ADR-217 and index, AGENTS note, DEFERRALS section, this ledger, PR body, PHASE LOG |
+
+**Fail-before on 876d43f1** (guarded; one `git archive` copy with `.venv` symlinked and `engine.__file__` the copy's;
+the five changed test files copied in, plus the `Approval.approval_id` field only, never read; copy removed):
+3 failed, 92 passed. The three T1 tests fail (two `DID NOT RAISE`, and the route case is a 202). The T4 tests pass on
+876d43f1, because those guards already existed; the removal mutants below show that each test pins its guard.
+
+**Removal mutants on the round-2 head** (archive copy of 2df1020f, `engine.__file__` the copy's; runner
+/private/tmp/claude-501/s/634250339942/scratchpad/admin02-fix2-mut/mutants.py; each run through the guarded runner):
+- offline, all KILLED:
+  - R2-01: approvals keyed by the reference form again (re-review mutant 1);
+  - R2-02: B11, the head-type check removed. It is killed by the preview leg. It was first killed by a `TypeError`;
+    after 2f492195 it fails by assertion (`('skipped', None) != ('blocked', ...)`);
+  - R2-03: `_plan_state` is `blocked` when no member succeeded (mutant 4);
+  - R2-04: `CANCEL_OPERATIONS` empty (mutant 5);
+  - R2-05: the rate window evicts the newest key (mutant 6).
+- PostgreSQL, guarded, all KILLED:
+  - R2-06: the stored `tenant_state` check removed (mutant 2);
+  - R2-07: `AND metadata_id = %s` removed from the CAS (mutant 3);
+  - R2-08: a nested act clears the tenant context (mutant 10).
+- Re-review mutants 7, 8, 9, 11 and 12 are the round-1 mutants S03, B16, B21, A02 and G06, which the coordinator
+  has already killed. They were not rerun.
+
+**Verification:** `make lint` exit 0. Offline (`-m "not pg"`) over `tests/engine/security`,
+`tests/engine/workbench/operator_surfaces` and `tests/architecture`: 893 passed. The guarded durable identity file:
+23 passed (the 21 earlier tests and the 2 new ones). The validator results are in the PHASE LOG entry. `make test`
+was not run (host rules: targeted files only).
+
+**AC2 status, restated:** partial → met-engineered at the fixture layer for the decisive guards named by the
+review, audit and re-review. Every round-1 and round-2 removal mutant is now killed (42 + B11 of round 1; C02 and
+C03 guarded; 8 of round 2). The PostgreSQL legs of AC2 have been run guarded and in hosted CI 52356510528, but not
+yet on this head (CI is pending). Mounted, staging, human and source legs stay with their rows (AC3, D-ADMIN02-5,
+-10).
+
+**Not changed (re-review nits, left for a later round):**
+- the bulk module docstring's "never dispatched" wording;
+- the `finally` that appends a version when no member was touched;
+- the freeze path's missing `_checked`;
+- the duplicate `has_nul`;
+- the D-ADMIN02-3 correction's generalization.

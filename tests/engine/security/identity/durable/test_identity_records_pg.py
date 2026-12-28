@@ -189,6 +189,24 @@ def test_a_stored_revocation_is_seen_on_the_next_check(writer: Connection, chang
     assert generation == (None if change in ("principal", "membership") else revision)
 
 
+def test_a_tenant_another_writer_closed_answers_no_membership_generation(
+    writer: Connection,
+) -> None:
+    """Re-review m4 (ADR-217 §3): the stored path of ``membership_generation``. Another writer
+    closes the tenant; the in-process tenant is still active, yet the reader answers no
+    generation, so every grant of the tenant's members ends (ADR-216 §R3)."""
+    a = authority_on(store_in(writer))
+    owner = make_owner(a)
+    revision = a.membership_generation(owner.principal_id, owner.tenant_id)
+    assert type(revision) is int
+    other_writer(
+        writer, owner.tenant_id,
+        "UPDATE g2_contract.tenant SET state = 'closed' WHERE tenant_id = %s", owner.tenant_id,
+    )  # fmt: skip
+    assert vars(a._tenants[owner.tenant_id])["state"] != "closed"  # only the stored row says so
+    assert a.membership_generation(owner.principal_id, owner.tenant_id) is None
+
+
 # ----- a lost commit outcome ----------------------------------------------------------------
 
 
@@ -317,12 +335,31 @@ def test_a_nested_act_never_clears_the_callers_tenant_context(writer: Connection
     assert row is not None and row[0] == "caller-tenant"
 
 
-@pytest.mark.parametrize("column", ["expires_at", "role"])
+@pytest.mark.parametrize("column", ["expires_at", "metadata_id", "role"])
 def test_a_compare_and_set_compares_every_column_it_writes(writer: Connection, column: str) -> None:
-    """Audit L8: another writer's change of a credential's expiry or a membership's role
-    refuses the act that read the old row (nothing is overwritten)."""
+    """Audit L8: another writer's change of a credential's expiry or metadata document, or of
+    a membership's role, refuses the act that read the old row (nothing is overwritten).
+    ``metadata_id``: re-review m4 (ADR-217 §3); the other writer points the credential at
+    another credential's own ``G3.CredentialMetadata`` document."""
     a = authority_on(store_in(writer))
     owner = make_owner(a)
+    if column == "metadata_id":
+        credential = a.authenticate_session(owner.session, T0).credential_id
+        other = a.authenticate_session(owner.reauth_session, T0).credential_id
+        other_writer(
+            writer, owner.tenant_id,
+            "UPDATE j1_contract.credential SET metadata_id = (SELECT metadata_id FROM"
+            " j1_contract.credential WHERE credential_id = %s) WHERE credential_id = %s",
+            other, credential,
+        )  # fmt: skip
+        failure = refused(a.logout, owner.session, T0)
+        assert (failure.code, failure.status) == UNAVAILABLE
+        stored = store_in(writer).current(
+            owner.principal_id, owner.tenant_id,
+            membership_id=owner.membership_id, credential_id=credential,
+        )  # fmt: skip
+        assert stored.credential_state == "active"  # the logout overwrote nothing
+        return
     if column == "expires_at":
         credential = a.authenticate_session(owner.session, T0).credential_id
         other_writer(

@@ -89,6 +89,13 @@ def test_an_approval_is_bound_to_its_grant_and_backs_only_one(surfaces):
     reused = world.grant_request(independent_approval_refs=[approval])
     again = world.command("e201_access_4", reused)
     assert field_codes(again) == ["approval_consumed"]
+    # Re-review m1 (ADR-217 §1): the same approval cited in another form is still consumed.
+    variant = {**approval, "version": "1", "digest": "a" * 64}
+    reformed = world.grant_request(independent_approval_refs=[variant])
+    refused = world.command("e201_access_4", reformed)
+    assert code(refused) == (403, "forbidden")
+    assert field_codes(refused) == ["approval_consumed"]
+    assert len(world.grants.grants(REALM, world.tenant)) == 1
 
 
 def test_a_grant_ends_when_its_tenant_is_closed(surfaces):

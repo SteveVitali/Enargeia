@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 
 from engine.workbench.bulk import owner as bulk_owner
-from engine.workbench.commands import CommandRefusal, CommandRegistry, TargetHead
+from engine.workbench.commands import CommandRefusal, CommandRegistry, PathParameter, TargetHead
 from tests.engine.workbench.operator_surfaces.support import SurfaceWorld
 from tests.support.operator_surfaces import plan_body
 from tests.support.source_catalog import BUDGET_ROOT
@@ -186,7 +186,10 @@ def test_a_milestone_bound_member_is_never_bulk_work(surfaces, monkeypatch):
 
 @dataclass
 class _LookalikeHeads:
-    """A head owner whose answer has a matching ``etag`` but is not a ``TargetHead``."""
+    """A head owner whose answer has every ``TargetHead`` member, with a matching ``etag``, but
+    is not a ``TargetHead``. (ADR-217 §4: the round-1 lookalike read a ``refs`` member that
+    ``TargetHead`` does not have, so its owner raised before the type check was reached and the
+    removal mutant B11 survived.)"""
 
     members: Any
 
@@ -194,17 +197,34 @@ class _LookalikeHeads:
         head = self.members.target_head(operation_id, path_parameters, scope)
         if head is None:
             return None
-        return type("Lookalike", (), {"etag": head.etag, "refs": head.refs})()
+        members = {"etag": head.etag, "owner_head_refs": head.owner_head_refs}
+        return type("Lookalike", (), members)()
 
 
 def test_a_member_head_that_is_not_a_target_head_is_unverifiable(surfaces):
-    """X02: only an exact ``TargetHead`` is a member's current head."""
+    """X02: only an exact ``TargetHead`` is a member's current head, at the preview and at
+    execution."""
     world = surfaces
+    lookalikes = _LookalikeHeads(world.members)
+    world.members.add("job-0")
+    assert world.members.target_head(CANCEL, (PathParameter("id", "job-0"),), None) is not None
+    assert lookalikes.target_head(CANCEL, (PathParameter("id", "job-0"),), None).etag == (
+        world.members.etag("job-0")
+    )  # the lookalike answers; only its type differs
+    world.provider.heads.insert(0, lookalikes)
+    preview = steady_plan(world, [(CANCEL, "job-0")])
+    (shown,) = results(world, preview["id"])
+    assert (shown["state"], (shown["problem"] or {}).get("code")) == (
+        "blocked", "current_authority_unknown"
+    )  # fmt: skip
+    world.provider.heads.remove(lookalikes)
     plan = steady_plan(world, [(CANCEL, "job-1")])
-    world.provider.heads.insert(0, _LookalikeHeads(world.members))
+    world.provider.heads.insert(0, lookalikes)
     world.execute(plan["id"])
     (shown,) = results(world, plan["id"])
-    assert (shown["state"], shown["problem"]["code"]) == ("blocked", "current_authority_unknown")
+    assert (shown["state"], (shown["problem"] or {}).get("code")) == (
+        "blocked", "current_authority_unknown"
+    )  # fmt: skip
     assert world.members.calls == []
     assert TargetHead is bulk_owner.TargetHead
 

@@ -126,6 +126,18 @@ unrun (PostgreSQL paused).
 - The CAS covers `role`, `expires_at` and `metadata_id`.
 - A nested act restores the caller's tenant context.
 
+### Repair round 2 (ADR-217)
+
+- An approval has its own identity (`Approval.approval_id`). The grant book consumes it and refuses a repeat by
+  that identity, so a consumed approval cited in another form (with `version` and `digest` added) backs no
+  second grant.
+- The 90-day grant cap is routed to the operator (D-ADMIN02-14). The duty-to-handler source is routed too
+  (D-ADMIN02-15), and ADR-212 §5's "handlers are retained" is superseded.
+- New tests: the stored closed-tenant path of `membership_generation` and the credential CAS's `metadata_id`
+  (PostgreSQL). The bulk head-type test now reaches its check; round-1 mutant B11 survived it.
+- Fail-before on 876d43f1: the three approval-identity tests fail. Removal mutants: 8 of 8 are killed (5 offline,
+  3 PostgreSQL, guarded).
+
 ### Not done or unverified
 
 - Restart-safe login, sessions and API keys (no J1 home for verifiers; D-FUND03-2). Shipped writer grants (F-018).
@@ -134,5 +146,7 @@ unrun (PostgreSQL paused).
 - Repair round 1, not yet run: every PostgreSQL leg (R8) and 41 of the 43 removal mutants. The disk guard tripped
   at 13.9 GiB free.
 - Hosted CI.
+- Update for round 2: the coordinator has since run the 41 round-1 mutants (40 killed, B11 survived) and C02/C03
+  (killed, guarded); round 2 kills B11. Not run on the round-2 head: `make test` and hosted CI.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

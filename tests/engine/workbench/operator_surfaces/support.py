@@ -173,6 +173,7 @@ class FixtureApprovals:
     ) -> dict[str, str]:
         subject, usual_purpose, usual_operations = self.default
         self.recorded[REALM, tenant_id, approval_id] = Approval(
+            approval_id=approval_id,
             approver_id=approver,
             principal_id=subject if principal_id is None else principal_id,
             tenant_id=tenant_id,

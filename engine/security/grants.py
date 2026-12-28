@@ -11,10 +11,13 @@ independent approval, a recent step-up of the issuer and the subject's exact cur
 generation; it is revoked by appending an inactive version. Versions are immutable and the
 history only grows.
 
-An approval (``Approval``, recorded by the access-review workflow) binds exactly what it approves:
-its approver (neither the issuer nor the subject), the subject, tenant, realm, purpose and the
-exact set of operations. It backs one grant only: once a grant cites it, it is consumed for good,
-even after that grant is revoked (ADR-216 §R3).
+An approval (``Approval``, recorded by the access-review workflow) has its own identity
+(``approval_id``, assigned by its source) and binds exactly what it approves: its approver
+(neither the issuer nor the subject), the subject, tenant, realm, purpose and the exact set of
+operations. It backs one grant only: once a grant cites it, it is consumed for good, even after
+that grant is revoked (ADR-216 §R3). Consumption and the repeat check are keyed by that identity,
+never by the form of the client's reference, so the same approval cited again in another form
+(with ``version`` and ``digest`` added, say) is still consumed or repeated (ADR-217 §1).
 
 Readings where the contract is silent, each the most restrictive:
 
@@ -32,8 +35,9 @@ Readings where the contract is silent, each the most restrictive:
   version. A suspension only pauses it: the reader answers no generation while the principal is
   suspended, and a recovery that restores the principal leaves the membership's generation where
   it was, so the grant is in force again (D-ADMIN02-12, routed to the operator);
-* a grant lives at most ``GRANT_SECONDS_MAX`` (90 days, the longest credential lifetime G3 states:
-  ``api_key_default_seconds``; the packet states no grant bound, ADR-216 §R3).
+* a grant lives at most ``GRANT_SECONDS_MAX`` (90 days: G3's default API-key lifetime,
+  ``api_key_default_seconds``, taken by analogy; G3 and the packet state no grant maximum, so the
+  operator confirms or sets it, D-ADMIN02-14, ADR-216 §R3, ADR-217 §2).
 
 In process under one lock (the durable grant store is D-ADMIN02-2); Django-free; writes no table.
 """
@@ -57,7 +61,7 @@ Action = Literal["issued", "revoked"]
 ID_MAX: Final = 256
 OPERATIONS_MAX: Final = 1000
 REFS_MAX: Final = 1000
-# The longest a grant may live (module docstring; a reading, ADR-216 §R3).
+# The longest a grant may live (module docstring; a reading, ADR-216 §R3, D-ADMIN02-14).
 GRANT_SECONDS_MAX: Final = LIMITS.api_key_default_seconds
 
 
@@ -71,8 +75,11 @@ class GrantRefusal(Exception):
 
 @dataclass(frozen=True, slots=True)
 class Approval:
-    """One recorded independent approval and exactly what it approves (module docstring)."""
+    """One recorded independent approval: its own identity and exactly what it approves (module
+    docstring). ``approval_id`` is the source's identifier of the approval itself; every
+    reference that resolves to it answers the same identifier."""
 
+    approval_id: str
     approver_id: str
     principal_id: str
     tenant_id: str
@@ -222,8 +229,8 @@ class AuthorityGrants:
         self._membership_generation = membership_generation
         self._lock = threading.RLock()
         self._grants: dict[tuple[str, str, str], GrantState] = {}
-        # Each approval backs one grant: (realm, tenant, approval identity) -> the grant.
-        self._consumed: dict[tuple[str, str, frozenset[tuple[str, str]]], str] = {}
+        # Each approval backs one grant: (realm, tenant, Approval.approval_id) -> the grant.
+        self._consumed: dict[tuple[str, str, str], str] = {}
 
     # --- reads ------------------------------------------------------------------------------
 
@@ -330,16 +337,18 @@ class AuthorityGrants:
             raise GrantRefusal("forbidden", "approval_required", "/input/independent_approval_refs")
         if len(approvals) != len(request.approval_refs):
             raise ValueError("one approval answer per approval reference")
-        keys = []
+        keys: list[str] = []
         wanted = (principal, tenant_id, realm, purpose, frozenset(operations))
         for index, approval in enumerate(approvals):
             pointer = f"/input/independent_approval_refs/{index}"
-            key = _ref_key(request.approval_refs[index], pointer)
+            _ref_key(request.approval_refs[index], pointer)
+            if type(approval) is not Approval:
+                raise GrantRefusal("forbidden", "approval_unrecorded", pointer)
+            # Keyed by the approval's own identity, never the reference's form (ADR-217 §1).
+            key = _text(approval.approval_id, pointer)
             if key in keys:
                 raise GrantRefusal("invalid", "approval_repeated", pointer)
             keys.append(key)
-            if type(approval) is not Approval:
-                raise GrantRefusal("forbidden", "approval_unrecorded", pointer)
             if approval.approver_id in (issuer_id, principal):
                 raise GrantRefusal("forbidden", "approval_not_independent", pointer)
             bound = (approval.principal_id, approval.tenant_id, approval.realm,

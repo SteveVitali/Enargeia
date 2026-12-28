@@ -106,8 +106,9 @@ _ID_MAX: Final = 256
 
 class Approvals(Protocol):
     """The recorded approval an approval reference names in the tenant and realm, with exactly
-    what it approves (``None``: no such recorded approval). Its owner is the access-review
-    workflow; none is connected yet."""
+    what it approves (``None``: no such recorded approval). Every reference form that resolves
+    to one approval answers the same ``Approval.approval_id``: the grant book consumes by it
+    (ADR-217 §1). Its owner is the access-review workflow; none is connected yet."""
 
     def approval(self, realm: str, tenant_id: str, ref: Ref) -> Approval | None: ...
 
