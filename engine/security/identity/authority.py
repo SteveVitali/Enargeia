@@ -32,7 +32,7 @@ class IdentityAuthority(RecoveryFlows, ApiKeyFlows, AccountActionFlows, EmailCha
     no mechanism is selected yet (G5), so the default accepts nothing.
     ``store`` is the durable records backend (``store.IdentityRecords``; ADR-214, ADR-215): the
     default ``IN_PROCESS_RECORDS`` keeps the whole authority in process; a durable backend
-    (``engine.database.IdentityRecordStore``) stores every act's J1 records and is re-read at
+    (``engine.database.identity_records.IdentityRecordStore``) stores every act's J1 records and is re-read at
     every check. There is one authority whatever the backend.
     """
 
