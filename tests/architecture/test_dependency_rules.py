@@ -135,6 +135,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.semantic_programs": "semantic_programs",
         # runtime qualification, bounded repair and release control (ADR-220)
         "engine.release": "release",
+        # evaluation frames, splits, rubrics, metric policies and labels (ADR-225)
+        "engine.evaluation_design": "evaluation_design",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
@@ -146,7 +148,7 @@ PRODUCTION_LAYERS = frozenset(
      "parser_sandbox", "native_contracts", "acquisition", "extraction", "canonical_commits",
      "native_handles", "native_acceptance", "semantic_intake", "semantic_knowledge",
      "task_configuration", "semantic_rules", "semantic_proposals", "canonical_content",
-     "interpreter", "semantic_programs", "release"}
+     "interpreter", "semantic_programs", "release", "evaluation_design"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -197,6 +199,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "semantic_proposals",
                 "semantic_programs",
                 "release",
+                "evaluation_design",
             }
         ),
         "execution": frozenset({"control", "codec"}),
@@ -283,6 +286,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
             }
         ),
         "release": frozenset({"control", "codec"}),
+        "evaluation_design": frozenset({"codec"}),
         "test_support": PRODUCTION_LAYERS - {"root"},
     }
 )

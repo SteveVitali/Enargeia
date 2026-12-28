@@ -68,6 +68,7 @@
   "engine.interpreter": "interpreter",
   "engine.semantic_programs": "semantic_programs",
   "engine.release": "release",
+  "engine.evaluation_design": "evaluation_design",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -126,7 +127,8 @@
    "semantic_rules",
    "semantic_proposals",
    "semantic_programs",
-   "release"
+   "release",
+   "evaluation_design"
   ],
   "execution": [
    "control",
@@ -312,10 +314,14 @@
    "canonical_content",
    "interpreter",
    "semantic_programs",
-   "release"
+   "release",
+   "evaluation_design"
   ],
   "release": [
    "control",
+   "codec"
+  ],
+  "evaluation_design": [
    "codec"
   ]
  },
