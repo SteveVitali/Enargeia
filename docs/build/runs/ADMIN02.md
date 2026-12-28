@@ -7,7 +7,7 @@ Config: implement-spec, autonomous. Live stage offline-only; production mutation
 Harness: claude-code/claude-opus-5-5/subagent
 Skills: ca89962 (CI-pinned validator)
 Started: after the 2026-12-26T16:36:10Z dispatch (first run; WIP commit 35b51370 at 2026-12-26T17:07:47Z)
-Status: PARTIAL. The durable identity store leg (D-FUND03-2, B22) is continuation 3 (D-ADMIN02-1). There is no BUILD_INDEX row yet, and the LEDGER `nextTicket` is the coordinator's.
+Status: PARTIAL. Continuations 3-4 built G1 and the durable identity records (ADR-215); the two sharpened durable tests and the guarded reruns of mutants C02/C03 are unrun (PostgreSQL paused at 12.5 GiB free disk). There is no BUILD_INDEX row yet, and the LEDGER `nextTicket` is the coordinator's.
 ci: pending (coordinator records at push)
 
 ## Deferrals read
@@ -74,6 +74,35 @@ service transactions and current-control adverse paths (staging-verified); the h
 - The AGENTS note, the architecture update note, this ledger, the PR body and one PHASE LOG entry.
 - No code changed. No PostgreSQL test, mutant or archive copy was run (hold).
 
+### Continuation 3 (9ad14594..abe1bbfa, branch admin02-cont3)
+
+- **G1** (f5326e8a): `AuthorityGrants(permission_of, membership_generation=...)` re-reads the subject's membership
+  generation at every use (`in_force`, `active_for`); the access inspection reports `membership_changed`.
+- **Survivor kills** (4349f858): tests in `test_bulk_routes.py` and `test_access_and_filter_routes.py` for the seven
+  coordinator survivors A02, A03, A08, B04, B15, B16 and B17 (see the coordinator's results below).
+- **S1 part 1** (203d9464): the store seam (`IdentityRecords`, `IdentityChange`, `RecordChange`, `StoredIdentity`,
+  `IdentityRecordsUnavailable`, `IN_PROCESS_RECORDS`), each outermost lock hold one durable act, stored rows re-read
+  at authentication, current authority and `membership_generation`; bounded `RateWindow`.
+- **WIP** (abe1bbfa): `engine/database/identity_records.py`, `tests/support/identity_store.py` and the
+  `identity_backend` fixture. No PostgreSQL test ran (hold).
+
+### Continuation 4 (abe1bbfa..HEAD)
+
+- Offline re-run: architecture and security 783 passed (then 787 with the rate-window tests); the codec sole-owner
+  fix holds; `check_review.py live` PASS. The Django-free child-process test covers `engine.database.identity_records`.
+- PostgreSQL (guarded, after "PG CLEARED"): the first run of the 364 identity and authorization cases on PostgreSQL
+  gave 12 failures and 62 teardown mirror errors, all in 18 tests that plant or tamper with in-process rows outside an
+  act. Those take `@in_process_only` (ADR-215 §4; no assertion changed). Then 266 PostgreSQL legs passed with the
+  mirror check, and `test_operator_surfaces_pg.py` 8 passed with the G1 constructor change.
+- Durable-only tests (`tests/engine/security/identity/durable/`, guarded): 17 passed (restart, stored
+  compare-and-set conflict, stored revocation on the next check x4, lost commit outcome, single-use recovery x2,
+  writer matrix: no shipped grant, no grant, five other runtime roles, cross-tenant rows). Then two sharpened
+  (identical cross-writer consumed body; a new immutable-evidence test). These two are not yet run.
+- `tests/engine/security/test_rate_window.py` (4 offline tests, D-CODEORG01-3).
+- `tests/engine/security/test_identity_records_seam.py` (11 offline tests over a fake durable backend: refused
+  write restores the act, unknown write or read fails closed, stored rows decide each check, connection state).
+- Records: ADR-215, DEFERRALS, the AGENTS note, this ledger, the PR body and one PHASE LOG entry.
+
 ## Gap table
 
 | item (spec §) | required layer | achieved layer | status | evidence | if not met |
@@ -107,3 +136,37 @@ service transactions and current-control adverse paths (staging-verified); the h
   - No PostgreSQL test has run in continuation 2; the continuation 1 results above stand.
   - The coordinator runs the fail-before and the mutants after the hold (worker brief).
 - No full local `make test` (briefs). CI is the full-suite gate.
+
+## Continuations 3-4: gap and evidence update (2026-12-28)
+
+| item | required layer | achieved layer | status | evidence | if not met |
+|---|---|---|---|---|---|
+| B22 owned leg: durable identity store (D-FUND03-2) and its writer grants (D-AMEND01-2) | engineered, fixture | fixture-verified (J1-representable records) | partial (D-ADMIN02-1, D-FUND03-2 PARTIAL) | `engine/database/identity_records.py`; 266 PostgreSQL legs with the mirror check; 17 durable cases; ADR-215 | verifiers, hashes, sessions, challenges and rate windows have no J1 home; wiring D-ADMIN02-10; grants D-ADMIN02-7 |
+| G1 grant re-check (D-ADMIN02-8) | engineered | fixture-verified | met-engineered(D-ADMIN02-8, D-ADMIN02-12) | `test_authority_grants.py`, `test_membership_generation.py`, the stored-revocation cases | production provider; compromise-recovery reactivation (operator) |
+| D-CODEORG01-3 bounds | engineered | fixture-verified (rate windows) | partial | `test_rate_window.py` | record dicts unbounded |
+| AC2 removal kills | fixture-verified | fixture-verified except C02/C03 | partial | the coordinator's 57 (50 + 7 killed) and the table below | C02/C03: rerun owed against the sharpened tests (PostgreSQL) |
+
+**Coordinator's results (recorded as reported):**
+- Fail-before on 4fd5f30e plus the new tests, guarded: exit 4, a collection `ImportError` on `AuthorityGrants`.
+- Mutants: 57 written; 50 killed offline. The 7 survivors still survived guarded with the PostgreSQL test added,
+  and are now killed by 4349f858. Summary: /Users/stevenvitali/Enargeia-wt/briefs/admin02-mut/summary.md.
+
+**Continuation 4 removal mutants** (guarded, one `git archive` copy of fd802f63 with `.venv` symlinked,
+`engine.__file__` = the copy's; scripts in /private/tmp/claude-501/s/634250339942/scratchpad/admin02-c4-mut/; the
+copy is removed):
+
+| id | removed check | tests | result |
+|---|---|---|---|
+| C01 | stored compare-and-set refusal (`_cas`) | durable | KILLED (restart) |
+| C02 | single-use recovery document identity (`single_use`) | durable | SURVIVED; test sharpened at ba359022, rerun owed |
+| C03 | stored-body equality for an existing document | durable + identity | SURVIVED; new test at ba359022, rerun owed |
+| C04 | store fails closed after an unknown commit (`_broken`) | durable | KILLED (lost commit) |
+| C05 | connection idle/nested state check | durable | SURVIVED guarded; KILLED offline by `test_identity_records_seam.py` (2 failed; in place, restored) |
+| C06 | each record under its own tenant context | durable | KILLED (restart) |
+| C07 | authority fails closed on an unknown outcome (`_finish_act`) | durable; seam | KILLED (lost commit); also KILLED offline (1 failed) |
+| C08 | restore of the act's rows on a refusal | durable, then seam | guarded run TRIP (host swap +1.71 GiB, our tree 78 MiB); KILLED offline by the seam tests (1 failed) |
+| C09, C10, C11, C14 | stored check in `membership_generation`, in `_authenticate`, in `_current`; fail closed on an unknown read | seam (offline, in place, restored) | KILLED (3, 3, 1, 1 failed); the guarded durable leg not run (PostgreSQL pause) |
+| C12 | rate-window cap on `record` | rate (offline, applied in place in the worktree and restored by `git checkout`) | KILLED (1 failed) |
+| C13 | rate-window cap on `exceeded` | rate (offline, in place, restored) | KILLED (1 failed) |
+
+- `make lint` and the validator: see the PHASE LOG entry of this continuation.
