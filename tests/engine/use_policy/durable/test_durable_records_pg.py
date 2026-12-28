@@ -102,8 +102,9 @@ def test_each_write_keeps_its_exact_records_in_commit_order(writer: Connection) 
 
 
 def test_writes_without_an_installed_home_store_nothing(writer: Connection) -> None:
-    """Transitions, holds, delegations, exceptions and entitlements advance the in-process epoch
-    but have no row (the installed schema has no home for them; ADR-132)."""
+    """Transitions, holds, delegations, exceptions and entitlements advance the epoch but have no
+    core validated-record row (the core schema has no home for them; ADR-132): only the
+    policy-registry journal keeps them (ADR-219), one row per write."""
     store = store_in(writer, new_scope(writer))
     world = durable_world(store)
     world.decide("D1")  # records the decision, then six lifecycle transitions per resource
@@ -112,6 +113,11 @@ def test_writes_without_an_installed_home_store_nothing(writer: Connection) -> N
     assert kinds == {"F1.SourceResource", "F1.FieldPolicy", "F1.AdmissionDecision"}
     assert len(store.records()) == 3 + 6 + 1
     assert world.registry.epoch > len(store.records())
+    journal = store.writes_after(0)
+    assert [epoch for epoch, _ in journal] == list(range(1, world.registry.epoch + 1))
+    assert {fact.kind for _, fact in journal} >= {
+        "F1.LifecycleTransition", "registry.CustomerEntitlement",
+    }  # fmt: skip
 
 
 def test_a_refused_store_write_leaves_the_registry_unchanged(writer: Connection) -> None:
@@ -124,22 +130,33 @@ def test_a_refused_store_write_leaves_the_registry_unchanged(writer: Connection)
 
 
 def test_a_second_registry_never_forks_a_stored_history(writer: Connection) -> None:
-    """A registry that does not know the stored current version (another process, or this one
-    after a restart) cannot record over it: the head moves only from the version it expects."""
+    """A registry that does not know the stored writes (another process, or this one after a
+    restart) cannot record over them: the journal refuses a write that is not its next epoch
+    (ADR-219; ADR-132's head compare-and-set stays beneath it). After ``refresh`` the registry
+    holds the stored history and moves the head only from the version stored."""
     scope = new_scope(writer)
     durable_world(store_in(writer, scope))
     second = PolicyRegistry(APPOINTMENTS, store=store_in(writer, scope))
-    second.record_resource(resource_json("R9"), actor="agent", now=T0)
-    fresh = field_policy_json(FP_ID.id, [ref("R9")], ["PERMIT_NUM"], version="2")
-    with pytest.raises(StoreConflict, match="stored current version is '1'"):
-        second.record_field_policy(fresh, actor="assessor", now=T0)
-    assert second.history("field_policy", FP_ID.id) == ()
+    with pytest.raises(StoreConflict, match="refresh the registry from the store"):
+        second.record_resource(resource_json("R9"), actor="agent", now=T0)
+    assert second.epoch == 0 and second.history("field_policy", FP_ID.id) == ()
     heads = writer.execute(
         "SELECT version_key FROM g2_contract.semantic_head WHERE scope_id = %s"
         " AND record_type = 'F1.FieldPolicy' AND object_id = %s",
         (scope, FP_ID.id),
     ).fetchall()
     assert heads == [("1",)]
+    second.refresh()
+    assert [p.ref.version for p in second.history("field_policy", FP_ID.id)] == ["1"]
+    second.record_resource(resource_json("R9"), actor="agent", now=T0)
+    fresh = field_policy_json(FP_ID.id, [ref("R9")], ["PERMIT_NUM"], version="2")
+    second.record_field_policy(fresh, actor="assessor", now=T0)
+    heads = writer.execute(
+        "SELECT version_key FROM g2_contract.semantic_head WHERE scope_id = %s"
+        " AND record_type = 'F1.FieldPolicy' AND object_id = %s",
+        (scope, FP_ID.id),
+    ).fetchall()
+    assert heads == [("2",)]
 
 
 def test_a_decision_cannot_supersede_a_version_the_store_lacks(writer: Connection) -> None:
@@ -180,8 +197,9 @@ def test_stored_records_survive_a_restart(
 def test_concurrent_writers_take_distinct_commit_points(
     pg_cluster: PgCluster, committed_policy_db: PolicyStoreDb
 ) -> None:
-    """Two writers of one registry scope serialize: the second waits for the first's commit and
-    takes the next commit point instead of colliding with it."""
+    """Two writers of one registry scope serialize: the second waits for the first's commit,
+    is refused as behind the journal (never forking it, ADR-219), and after ``refresh`` takes the
+    next epoch and commit point instead of colliding with the first."""
     db = committed_policy_db
     with pg_cluster.role_conn(db.name, db.writer) as setup:
         scope = new_scope(setup)
@@ -208,7 +226,9 @@ def test_concurrent_writers_take_distinct_commit_points(
         assert thread.is_alive(), "the second writer must wait for the first's commit"
         first.commit()
         thread.join(timeout=30)
-        assert outcome == [1]
+        assert len(outcome) == 1 and isinstance(outcome[0], StoreConflict)
+        assert b.refresh() == 1
+        assert b.record_resource(resource_json("RB"), actor="agent", now=T0) == 2
         rows = second.execute(
             "SELECT object_id, knowledge_sequence FROM g2_contract.validated_record"
             " WHERE scope_id = %s ORDER BY knowledge_sequence",

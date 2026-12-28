@@ -547,6 +547,7 @@ engine/
     storage/             2. platform overlay + D201 engine storage objects
     isolation.py         3. runtime roles, PUBLIC revocations, isolation verifier, tenant_transaction
     row_security/        4. tenant row-level-security and the writer-only tenantless path (AM-02)
+    policy_registry/     5. policy-registry journal schema with its own row security (B71, ADR-219)
     migration.py         shared: lock key, report, runner, errors, connection alias, executor
     pinned_sql.py        shared: packaged-SQL reader, pinned-SQL verifier, sequence digests
     definition.py        shared: definition snapshot and digest machinery

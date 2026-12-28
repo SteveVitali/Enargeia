@@ -2388,3 +2388,19 @@ source's identifier of the approval itself. The grant book consumes and de-dupli
 `GRANT_SECONDS_MAX` is a reading taken from G3's default API-key lifetime; the operator confirms it
 (D-ADMIN02-14). A duty row's `required_handler_operation_ids` comes only from the duty's work items; the
 duty-to-handler source is D-ADMIN02-15.
+
+## 2026-12-28T20:25:57Z — OPS04 the policy-registry journal schema (B71, ADR-219)
+
+Setup step 6 is `engine.database.policy_registry.install_policy_registry(conn, binding)` (after row
+security; pinned SQL `sql/policy_registry.sql`, pinned definition with the writer normalized; verify
+with `require_policy_registry`, which composes `require_row_security`). Its one table
+`policy_registry.registry_write` is the append-only journal of every `PolicyRegistry` write
+(`engine.use_policy.RegistryFact`, nine kinds in `FACT_KINDS`), with forced row security (writer-only
+tenantless SELECT/INSERT) and a trigger refusing UPDATE/DELETE/TRUNCATE for every role. Every write
+applies its fact through `PolicyRegistry._apply`, the one state transition replay also uses; rebuild
+with `PolicyRegistry.load(appointments, store=)` and catch up with `refresh()`; a registry behind the
+journal is refused ("refresh the registry from the store"). `UNSTORED_WRITES` is empty. The use-policy
+suite's postgres run rebuilds every registry at teardown (`tests.support.policy_store.rebuild_problems`);
+a test that plants private registry state is marked `planted_registry_state`. Tests grant the writer
+USAGE on `policy_registry` and SELECT, INSERT on the journal only in throwaway databases (F-018). Tests:
+`tests/engine/database/policy_registry/`, `tests/engine/use_policy/durable/test_registry_journal*.py`.

@@ -15,10 +15,14 @@ A database is set up by these steps, each run once, in this order:
    context every tenant-serving call uses.
 5. ``engine.database.row_security``: the migration owner adds the tenant row-level-security
    policies and the writer-only tenantless path (``apply_row_security``).
+6. ``engine.database.policy_registry``: the migration owner adds the policy-registry schema, the
+   append-only journal of every policy-registry write with its own row security
+   (``install_policy_registry``; operator decision B71, ADR-219). It changes no earlier object.
 
 Each step refuses a database that is not exactly the result of the steps before it, and each
 step's verifier composes the previous ones: after step 4 call
-``isolation.require_isolated_installation``, after step 5 ``row_security.require_row_security``.
+``isolation.require_isolated_installation``, after step 5 ``row_security.require_row_security``,
+after step 6 ``policy_registry.require_policy_registry``.
 Shared pieces: ``migration`` (the connection type, the error base ``MigrationError``, the one
 migration lock, the one runner every step runs through, the statement executor and the
 verification report), ``pinned_sql`` (the packaged-SQL reader and the one verifier of pinned SQL
