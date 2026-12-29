@@ -186,7 +186,16 @@ class TaskJobs(Protocol):
     def job_state(self, realm: str, tenant_id: str, job_id: str) -> str | None:
         """The G4 state the kernel has recorded for the attempt's job now, read-only (``None``:
         not answerable now). An attempt's result and draft are recorded only once this is
-        ``succeeded`` (the kernel's ``finish`` committed): ADR-244 §1."""
+        ``succeeded`` (the kernel's ``finish`` committed): ADR-244 §1. An attempt no worker has
+        claimed yet is followed too: a job the kernel ended before any claim ends the attempt
+        (ADR-245 §1). Asked outside the task store's lock."""
+        ...
+
+    def root_closed(self, realm: str, tenant_id: str, budget_root_id: str) -> str | None:
+        """The kernel's reason the budget root admits no new attempt now, read-only: ``cancelled``
+        (its cancellation scope is cancelled), ``root_<state>`` (its job is final) or
+        ``budget_root_absent``; ``None`` while it is open. Raises when not answerable now. Asked
+        for a ``retry_wait`` task, outside the task store's lock (ADR-245 §1)."""
         ...
 
 

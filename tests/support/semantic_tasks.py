@@ -136,22 +136,32 @@ class FixtureJobs:
     """The kernel bridge's stand-in: records every admission; ``refuse`` refuses it (nothing
     admitted); ``lose`` admits it and then loses the answer (an unknown outcome); ``root`` is
     every root's read-only state (``roots`` counts the questions); ``kernel_state`` is the state the
-    kernel recorded for every job (``succeeded`` unless a test says otherwise)."""
+    kernel recorded for every job a worker claimed (``succeeded`` unless a test says otherwise) and
+    ``unclaimed_state`` the state of a job no worker claimed yet (``ready``; a worker claims it in
+    ``SemanticTaskWorld.run``); ``closed`` is the kernel's reason every root admits no new attempt
+    (``None``: open)."""
 
     admissions: list[AttemptAdmission] = field(default_factory=list)
     refuse: TaskRefusal | None = None
     lose: bool = False
     root: str | None = "admitted"
     roots: int = 0
-    # The state the kernel recorded for every job (``succeeded``: its finish committed).
+    # The state the kernel recorded for every claimed job (``succeeded``: its finish committed).
     kernel_state: str | None = "succeeded"
+    # The state of a job no worker has claimed (``ready``: still queued at the kernel).
+    unclaimed_state: str | None = "ready"
+    claimed: set[str] = field(default_factory=set)
+    closed: str | None = None
 
     def root_state(self, realm: str, tenant_id: str, budget_root_id: str) -> str | None:
         self.roots += 1
         return self.root
 
     def job_state(self, realm: str, tenant_id: str, job_id: str) -> str | None:
-        return self.kernel_state
+        return self.kernel_state if job_id in self.claimed else self.unclaimed_state
+
+    def root_closed(self, realm: str, tenant_id: str, budget_root_id: str) -> str | None:
+        return self.closed
 
     def register(self, admission: AttemptAdmission) -> str:
         if self.refuse is not None:
@@ -471,6 +481,7 @@ class SemanticTaskWorld:
     def run(self, task: TaskState, ordinal: int | None = None) -> Any:
         attempt = task.attempts[-1] if ordinal is None else task.attempts[ordinal - 1]
         assert attempt.job_id is not None
+        self.jobs.claimed.add(attempt.job_id)  # a worker claims the job, then runs the attempt
         return self.tasks.run_attempt(
             REALM, task.tenant_id, task.task_id, attempt.job_id, clock=self.tick
         )

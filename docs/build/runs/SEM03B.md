@@ -303,3 +303,61 @@ folder. No model, provider, paid or network call.
 - None from the brief. Changed existing assertions (intent kept) are listed in ADR-244 and flagged to the
   coordinator. L1 uses a 1 s lease and short real waits, because the kernel takes no clock (its lease runs on
   the database's time); nothing waits 60 s.
+
+## Repair round 3 (sem03b-fix3 from b0bc1a1d; ADR-245)
+
+Harness: claude-code/claude-opus-5-5/subagent. Brief: briefs/sem03b-fix3.md. Input: the second focused re-review
+(`briefs/reports/rereview2-sem03b/report.md`, READY WITH MINORS: 3 MINOR, 2 nits; probes P3, P4 in
+`probes/test_zz_rr2_pg.py`, Q1 in `probes/test_zz_rr2_probes.py`; mutants `tools/mutants2.py`). P3, P4 and Q1 were
+copied into the tests (Q1 inverted, with `locator_ids` filled); nothing was run from the probe folder. No model,
+provider, paid or network call.
+
+### Corrections (dated 2026-12-29T18:04:50Z; earlier text kept as written)
+
+- Repair round 2's MINOR-3 verdict ("a packet `contrary` item is never support") held only when `locator_ids`
+  did not list the locator too (re-review 2 MINOR-2); fixed below. Its MAJOR-A verdict held for attempts that
+  ran, not for an attempt no worker claimed (re-review 2 MINOR-1); fixed below. The D-OPS02-13 note of
+  2026-12-29T15:55:18Z is narrowed by a dated note.
+
+### Finding verdicts
+
+| finding | verdict | evidence (test) |
+|---|---|---|
+| MINOR-1 store follows the kernel before a claim (P3, P4) | FIXED | `test_kernel_agreement.py` (`test_a_job_the_kernel_ended_before_any_claim_ends_the_attempt`, 5 kernel states × read/list; `test_a_retry_wait_task_under_a_closed_root_shows_the_kernels_reason` ×3; `test_an_unanswerable_root_keeps_retry_offered`); route `test_a_retry_wait_task_under_a_closed_root_offers_no_retry`; PG `test_a_root_cancelled_before_any_claim_ends_the_task_as_the_kernel_did` (P3), `test_a_retry_wait_task_under_a_cancelled_root_offers_no_retry` (P4); D-OPS02-13 note |
+| MINOR-2 opposed locator via `locator_ids` (Q1) | FIXED (locator-to-capture binding still D-SEM03B-7) | `test_an_opposed_locator_also_in_locator_ids_is_never_this_roles` (both directions) |
+| MINOR-3 nested role (N8) | FIXED | `test_nested_contrary_is_judged_as_contrary`, `test_nested_support_is_judged_as_support` (claims and edges, through the broker) |
+| nit: DB connection under the store lock | FIXED | `test_the_kernel_is_asked_outside_the_store_lock` (read, list, control); `test_a_staged_answer_is_applied_only_if_nothing_changed`, `test_an_unclaimed_answer_is_applied_only_if_nothing_changed` |
+| nit: heartbeat slack | FIXED | PG `test_a_long_attempt_heartbeats_and_succeeds`: 2 s lease, 4 × 0.8 s waits (1.2 s slack per renewal) |
+
+### Evidence log
+
+- Offline (`-m "not pg"`, one process at a time after `pgrep`): semantic_tasks + workbench/semantic_tasks 248
+  passed, 13 deselected (final head); architecture + workbench/semantic_tasks 381 passed.
+- PostgreSQL (guarded runner, `--bound`, 30-32 GiB free): `test_attempt_jobs_pg.py` 13 passed (peak RSS 122 MiB,
+  final head).
+- Fail-before on a `git archive` of b0bc1a1d with the new tests and test support (guarded runner): 18 offline
+  regressions fail (P3 offline ×10, closed root ×3, unanswerable root (no `root_closed` there), the lock probe
+  `[False, False, False]`, Q1 ×2, the route); both new PG tests fail (P3 `'ready' == 'cancelled'`, P4 no
+  `root_closed`); the 11 existing PG tests pass. The four nested-role tests pass there (the shipped role was
+  already correct: they kill N8). The two later "nothing changed" tests were added after the fail-before run and
+  are mutant-killers (R10, R11). Copy removed.
+- `make lint`: exit 0.
+- Mutants (one `git archive` copy of the head at a time, `.venv` symlinked, `engine.__file__` in the copy; offline
+  with plain pytest `-x` over semantic_tasks + workbench/semantic_tasks, PostgreSQL through the guarded runner;
+  copy removed):
+  - the re-reviewer's 19 (N3, N5 re-anchored on the split settle): 18/19 killed, N8 included. N9 (`if member !=
+    opposed` → `if True`) survived as an equivalent mutant once the opposed list is subtracted; the filter was
+    then removed (one union, then the subtraction), and R8 kills the subtraction's removal;
+  - one removal mutant per fix (R1-R12: admitted attempts asked, the unclaimed answer applied, cancelled/dead
+    letter as no-effect, the root asked, its answer kept, shown only in `retry_wait`, the projection's reason,
+    the opposed subtraction, the kernel asked outside the lock, both "nothing changed" checks, the PG root
+    cancellation read): 12/12 killed;
+  - total 30/31 (one equivalent). Script and output: scratchpad `sem03b-fix3-mut/tools/` (not committed).
+- Validator (pinned script): tree mode no violations (19 warnings, none in files this round added);
+  `--range b0bc1a1d..235e130e` no violations (0 warnings, 2 record dates, 185 changed protected lines judged).
+
+### Deviations
+
+- None from the brief. Changed existing assertions (intent kept) are listed in ADR-245 and flagged to the
+  coordinator: the heartbeat test's lease and waits, and `FixtureJobs` answering `ready` for an unclaimed job.
+  Admission (`register`) still runs under the store lock (ADR-245 §4); the nit named `_settle` only.

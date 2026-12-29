@@ -286,3 +286,82 @@ def test_a_contrary_locator_cited_as_envelope_support_needs_evidence(
     assert (report.status, report.error_code) == ("needs_evidence", "evidence_unverified")
     assert report.output is not None
     assert report.output["unresolveds"] == ["evidence_unverified:/support/0:locator_not_support"]
+
+
+# --- re-review 2: the opposed list wins over ``locator_ids``; nested roles (ADR-245 §§2, 3) ----
+
+
+@pytest.mark.parametrize(("listed", "role"), [("contrary", "support"), ("support", "contrary")])
+def test_an_opposed_locator_also_in_locator_ids_is_never_this_roles(
+    world: SemanticTaskWorld, listed: str, role: str
+) -> None:
+    """Q1 with ``locator_ids`` filled, not emptied: a locator the packet lists as ``contrary``
+    is never support even when ``locator_ids`` lists it too, and the reverse."""
+    view = _packet(world)
+    entry = [{"kind": "metadata_observation", "id": "obs-x", "locator_id": "both-1"}]
+    packet = dict(view.packet) | {
+        listed: entry,
+        "locator_ids": [*view.packet["locator_ids"], "both-1"],
+    }
+    assert view.packet["locator_ids"]  # the fixture's own locators stay listed
+    item = world.evidence(locator="both-1")
+    receipt = receipt_artifact(view.receipt)
+    assert resolve_evidence(item, packet, receipt, role) == (None, f"locator_not_{role}")
+    assert resolve_evidence(item, packet, receipt, listed)[1] == "resolved"
+    assert all("both-1" not in e["locators"] for e in packet_evidence(packet, role))
+
+
+def _nested_run(world: SemanticTaskWorld, kind: str, role: str, locator: str) -> Any:
+    """Run the broker over a packet with a ``contrary`` locator and a ``support`` locator, with
+    one claim's or edge's ``role`` evidence citing ``locator``."""
+    view = _packet(world)
+    packet = dict(view.packet) | {
+        "support": [{"kind": "metadata_observation", "id": "obs-s", "locator_id": "for-1"}],
+        "contrary": [{"kind": "metadata_observation", "id": "obs-c", "locator_id": "against-1"}],
+    }
+    cited = [world.evidence(locator=locator)]
+    if kind == "claims":
+        profile = profile_draft(world)
+        part = profile["claims"][0]
+        outputs = {"profile_outputs": [profile], "mapping_outputs": []}
+        where = "/profile_outputs/0/claims/0"
+    else:
+        mapping = mapping_draft(world.scope, world.evidence())
+        part = mapping["edges"][0]
+        outputs = {"mapping_outputs": [mapping]}
+        where = "/mapping_outputs/0/edges/0"
+    part["support"] = cited if role == "support" else [world.evidence()]
+    part["contrary"] = cited if role == "contrary" else []
+    reservation = {"tool_calls": 4, "input_bytes": 10**5, "records": 10}
+    context = attempt_context(world, None, None, method="deterministic", reservation=reservation)
+    context = dataclasses.replace(context, packet=packet)
+    world.procedures.output = envelope(world, **outputs)
+    broker = Broker(world.configs.configurations, None, world.procedures, None)
+    report = broker.run_method(context, clock=world.tick, cancelled=lambda: False,
+                               command_id="c")  # fmt: skip
+    return report, where
+
+
+@pytest.mark.parametrize("kind", ["claims", "edges"])
+def test_nested_contrary_is_judged_as_contrary(world: SemanticTaskWorld, kind: str) -> None:
+    """Mutant N8: a nested ``contrary`` is resolved in role ``contrary``, never ``support``: a
+    packet support locator cited as nested contrary is refused, a packet contrary locator cited
+    as nested contrary is kept."""
+    report, where = _nested_run(world, kind, "contrary", "for-1")
+    assert (report.status, report.error_code) == ("needs_evidence", "evidence_unverified")
+    assert report.output["unresolveds"] == [
+        f"evidence_unverified:{where}/contrary/0:locator_not_contrary"
+    ]
+    report, _ = _nested_run(world, kind, "contrary", "against-1")
+    assert report.status == "proposed", report.error_code
+
+
+@pytest.mark.parametrize("kind", ["claims", "edges"])
+def test_nested_support_is_judged_as_support(world: SemanticTaskWorld, kind: str) -> None:
+    report, where = _nested_run(world, kind, "support", "against-1")
+    assert (report.status, report.error_code) == ("needs_evidence", "evidence_unverified")
+    assert report.output["unresolveds"] == [
+        f"evidence_unverified:{where}/support/0:locator_not_support"
+    ]
+    report, _ = _nested_run(world, kind, "support", "for-1")
+    assert report.status == "proposed", report.error_code

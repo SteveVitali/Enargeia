@@ -97,6 +97,24 @@ Changed existing assertions are listed in ADR-244 (intent kept): the profile and
 fixtures, the default envelope's edges cite packet evidence, the handler fake takes `heartbeat`, the PG root kind
 and worker routing.
 
+## Repair round 3 (ADR-245)
+
+Fixes the second re-review's three MINORs and two nits:
+
+- the task store follows the kernel before a claim too: an admitted attempt whose job the kernel cancelled (a
+  root cancelled before any claim) or dead-lettered is a known no-effect and the task shows that state, on read
+  and on list; any other final state of a job the store never ran holds it (pinned on PostgreSQL, probe P3);
+- a `retry_wait` task whose budget root admits no new attempt (cancelled scope, final root job, absent root)
+  shows `sem_c13_5` blocked with the kernel's reason (pinned on PostgreSQL, probe P4); cancel stays available;
+- a locator the packet lists as `contrary` is never support, and the reverse, even when `locator_ids` lists it
+  too (probe Q1, with `locator_ids` filled);
+- nested claim and edge `contrary` and `support` are pinned to their own roles (kills mutant N8);
+- the kernel is asked outside the store lock, and a late answer is applied only if its attempt is unchanged;
+- the PostgreSQL heartbeat test has 1.2 s of slack per renewal (2 s lease, 0.8 s steps).
+
+Changed existing assertions are listed in ADR-245 (intent kept): the heartbeat test's lease and steps, and
+`FixtureJobs` answering `ready` for a job no worker claimed.
+
 ## Deferrals
 
 - Opened: D-SEM03B-1 to D-SEM03B-6.
@@ -108,6 +126,8 @@ and worker routing.
   PARTIAL now that MAJOR-1 is fixed), D-SEM03B-1, D-SEM03B-3 and D-OPS02-13.
 - Repair round 2: no row opened or closed; notes on D-OPS02-13 (corrects the round-1 note), D-SEM03B-7 (nested
   evidence and whole-item matching delivered; locator-to-capture binding still owed) and D-SEM03B-1.
+- Repair round 3: no row opened or closed; notes on D-OPS02-13 (narrows the round-2 note) and D-SEM03B-7
+  (the opposed list wins over `locator_ids`).
 
 ci: pending (coordinator records at push)
 
