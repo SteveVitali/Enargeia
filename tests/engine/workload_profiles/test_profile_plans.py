@@ -8,8 +8,11 @@ from typing import Any
 
 import pytest
 
+from engine.ontology import ContractRef
 from engine.workload_profiles import (
     KEY_TESTS,
+    RESOURCE_KIND,
+    RESOURCE_SCHEMA,
     IdentityRefusal,
     KeyQualification,
     WorkloadShapeError,
@@ -30,7 +33,9 @@ def _plan(members, selector: str) -> dict[str, Any]:
 
 
 def _codes(workload, plain) -> set[tuple[str, str]]:
-    return {(p.pointer, p.code) for p in profile_problems(decode_profile(plain), workload.rows)}
+    template = workload.profile(plain["profile_id"])
+    found = profile_problems(decode_profile(plain), workload.rows, template=template)
+    return {(p.pointer, p.code) for p in found}
 
 
 def test_each_plan_names_its_one_source_occurrence_type(workload):
@@ -111,16 +116,40 @@ def test_shape_refusals(members, selector, change, pointer, code):
         # ADR-235 §9: a native code binds a concept only through its codebook lookup.
         (PLUTO, lambda p: p["fields"][1].update(predicate="nyc:land_use_category"),
          "/fields/1/native_type", "native_type_value_kind"),
+        # ADR-236 §3: one single-valued predicate has one field, and a required one keeps it.
+        (NOW, lambda p: p["fields"][2].update(predicate="nyc:permit_status"),
+         "/fields/4/predicate", "predicate_bound_twice"),
+        (NOW, lambda p: p["fields"][2].update(predicate="nyc:permit_status"), "/fields",
+         "required_predicate_unbound:nyc:permit_bin"),
+        (NOW, lambda p: p["fields"][2].update(required_for_path=False), "/fields",
+         "required_predicate_unbound:nyc:permit_bin"),
     ],
     ids=["unregistered", "required-unmapped", "relation-as-field", "date-as-string",
          "count-as-string", "geometry-as-string", "duplicate-selector", "duplicate-key",
-         "two-types", "no-type", "family", "code-as-concept"],
+         "two-types", "no-type", "family", "code-as-concept", "predicate-bound-twice",
+         "required-predicate-lost", "required-predicate-optional"],
 )  # fmt: skip
 def test_profile_refusals(members, workload, selector, change, pointer, code):
     plain = _plan(members, selector)
     assert _codes(workload, plain) == set()
     change(plain)
     assert (pointer, code) in _codes(workload, plain)
+
+
+def test_rebinding_bin_to_the_status_reports_both_problems(members, workload):
+    # The re-review's Q2 (ADR-236 §3): `bin` rebound to `nyc:permit_status`.
+    plain = _plan(members, NOW)
+    plain["fields"][2]["predicate"] = "nyc:permit_status"
+    assert _codes(workload, plain) == {
+        ("/fields/4/predicate", "predicate_bound_twice"),
+        ("/fields", "required_predicate_unbound:nyc:permit_bin"),
+    }
+
+
+def test_a_plan_is_judged_against_its_own_template(members, workload):
+    plan = decode_profile(_plan(members, NOW))
+    found = profile_problems(plan, workload.rows, template=workload.profile("NYC-DOB-BIS-PERMIT"))
+    assert ("/profile_id", "template_profile_differs") in {(p.pointer, p.code) for p in found}
 
 
 def test_an_entity_typed_field_is_not_an_occurrence(members, workload):
@@ -151,6 +180,8 @@ def test_without_qualification_a_row_is_observation_local(workload):
 
 
 KEYS = {test: ref("KeyDiagnostics", f"now-keys-{test}", "1") for test in KEY_TESTS}
+# ADR-236 §2: the cited F1 SourceResource version, as the admission desk cites one.
+RESOURCE = ContractRef(RESOURCE_SCHEMA, RESOURCE_KIND, "nyc-open-data-rbx6-tga4", "1", "a" * 64)
 
 
 def _qualified(plan, **changes: Any) -> KeyQualification:
@@ -159,7 +190,7 @@ def _qualified(plan, **changes: Any) -> KeyQualification:
         "discriminator_selector": "row_discriminator" if plan.requires_row_discriminator else None,
         "evidence": KEYS,
         "profile_ref": ref("SemanticMappingProfile", plan.profile_id, "1"),
-        "resource_ref": ref("SourceResource", "nyc-open-data-rbx6-tga4", "1"),
+        "resource_ref": RESOURCE,
         "epoch": "release-2026-12",
     }
     return KeyQualification(**(fields | changes))
@@ -228,15 +259,31 @@ def test_a_qualified_identity_keeps_its_discriminator_and_bindings(workload):
         ("NYC-DOB-NOW-PERMIT", {"resource_ref": ref("SourceResource", "r")},
          "qualification_resource_not_exact"),
         ("NYC-DOB-NOW-PERMIT", {"epoch": ""}, "qualification_epoch_missing"),
+        # ADR-236 §2: the resource is an F1 SourceResource and the epoch is never blank.
+        ("NYC-DOB-NOW-PERMIT", {"resource_ref": ref("OntologyType", "NYCDOBPermitOccurrence",
+                                                    "1")}, "qualification_resource_kind"),
+        ("NYC-DOB-NOW-PERMIT", {"resource_ref": ref(RESOURCE_KIND, "r", "1")},
+         "qualification_resource_kind"),
+        ("NYC-DOB-NOW-PERMIT", {"epoch": " "}, "qualification_epoch_blank"),
+        ("NYC-DOB-NOW-PERMIT", {"epoch": "\t\u3000\n"}, "qualification_epoch_blank"),
     ],
     ids=["hash", "latest", "order", "post-hoc", "unknown-basis", "no-evidence", "inexact-evidence",
          "fewer-components", "reordered", "no-discriminator", "slot-discriminator",
          "extra-discriminator", "row-order-discriminator", "hash-discriminator",
          "key-discriminator", "receipt-evidence", "partial-evidence", "other-profile",
-         "type-as-profile", "unversioned-profile", "unversioned-resource", "no-epoch"],
+         "type-as-profile", "unversioned-profile", "unversioned-resource", "no-epoch",
+         "type-as-resource", "resource-of-another-schema", "blank-epoch", "whitespace-epoch"],
 )  # fmt: skip
 def test_identity_refusals(workload, profile, changes, code):
     plan = workload.profile(profile)
     with pytest.raises(IdentityRefusal) as refused:
         occurrence_identity(plan, _qualified(plan, **changes))
     assert refused.value.code == code
+
+
+def test_the_resource_kind_is_the_admission_desks():
+    # One cited form of an F1 SourceResource version (ADR-236 §2): the desk's own constants.
+    from engine.admission import RESOURCE_KIND as DESK_KIND
+    from engine.admission import RESOURCE_SCHEMA as DESK_SCHEMA
+
+    assert (RESOURCE_KIND, RESOURCE_SCHEMA) == (DESK_KIND, DESK_SCHEMA)

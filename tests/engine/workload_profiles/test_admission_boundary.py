@@ -149,9 +149,14 @@ class _Altered:
         (_Altered(tenant_id="tenant-b"), "receipt_scope_differs"),
         (_Altered(profile_ref=ref("SemanticMappingProfile", "other", "1")),
          "receipt_profile_differs"),
+        # ADR-236 §1: a receipt of the profile's own kind, any version or id, proves no guard.
+        (_Altered(receipt_ref=ref("SemanticMappingProfile", PROFILE.id, "2")),
+         "receipt_is_a_profile"),
+        (_Altered(receipt_ref=ref("SemanticMappingProfile", "NYC-DOB-BIS-PERMIT", "1")),
+         "receipt_is_a_profile"),
     ],
     ids=["echoed-profile", "one-ref-for-all", "other-guard", "other-realm", "other-tenant",
-         "other-profile"],
+         "other-profile", "profile-version-as-receipt", "other-profile-as-receipt"],
 )  # fmt: skip
 def test_each_receipt_is_bound_to_its_guard_scope_and_profile(owners, code):
     with pytest.raises(AdmissionRefusal) as refused:

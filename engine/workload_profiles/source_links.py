@@ -16,8 +16,9 @@ predicate row (ADR-235 §7):
   ``engine.schemas.schema_validator()`` against C202 ``F3_SubjectRef`` and the link against C202
   ``F3_EntityLinkValue`` (each issue is ``schema:<keyword>`` at its instance path); the proposal
   names only C202 ``AssertionProposalV2`` members (``unvalidated_extension`` otherwise) and holds
-  ``predicate``, ``subject``, ``value`` and ``object`` (``required``), and the inherited value is
-  exactly ``{kind, value}``;
+  ``predicate``, ``subject``, ``value`` and ``object`` (``required``); each other member it holds
+  is validated against ``AssertionProposalV2`` by the same validator (ADR-236 §4), and the
+  inherited value is exactly ``{kind, value}``;
 * the semantic checks are this owner's: the proposal's ``predicate`` is exactly the expected
   registered predicate (``predicate_differs``), ``object`` is null, the value is
   ``inherited_native`` → ``EntityLinkValue``, the targets are ``source_record`` handles, the
@@ -64,6 +65,7 @@ _REQUIRED: Final = ("predicate", "subject", "value", "object")
 _VALUE_MEMBERS: Final = ("kind", "value")
 SUBJECT_REF_SCHEMA: Final = "/$defs/F3_SubjectRef"
 ENTITY_LINK_SCHEMA: Final = "/$defs/F3_EntityLinkValue"
+PROPOSAL_SCHEMA: Final = "/$defs/AssertionProposalV2"
 
 
 def _shape(instance: object, fragment: str, pointer: str, out: list[Problem]) -> bool:
@@ -106,6 +108,29 @@ def _handle(
         out.append(Problem(f"{pointer}/id", mismatch))
 
 
+def _other_members(proposal: Mapping[str, Any], out: list[Problem]) -> None:
+    """Validate the proposal's other ``AssertionProposalV2`` members with the one validator
+    (ADR-236 §4): every issue inside a member this owner does not judge itself. The envelope is a
+    partial proposal, so the root's ``required`` issues are not this check's."""
+    others = [n for n in proposal if n in PROPOSAL_MEMBERS and n not in _REQUIRED]
+    if not others:
+        return
+    try:
+        result = schema_validator().validate(
+            dict(proposal), C202.uri, PROPOSAL_SCHEMA, version=C202.version, digest=C202.sha256
+        )
+    except InstanceError:
+        out.append(Problem("/", "schema:not_json"))
+        return
+    seen: set[tuple[str, str]] = set()
+    for issue in result.issues:
+        member = issue.instance_path.split("/")[1] if issue.instance_path else ""
+        found = (issue.instance_path, f"schema:{issue.keyword}")
+        if member in others and found not in seen:
+            seen.add(found)
+            out.append(Problem(*found))
+
+
 def source_link_problems(
     proposal: Mapping[str, Any],
     predicate: PredicateRow,
@@ -133,6 +158,7 @@ def source_link_problems(
     for name in _REQUIRED:
         if name not in proposal:
             out.append(Problem(f"/{name}", "required"))
+    _other_members(proposal, out)
     named = proposal.get("predicate")
     ref_id, ref_version = predicate_ref
     if named != {"id": ref_id, "version": ref_version} or ref_id.rsplit("/", 1)[-1] != predicate.id:
