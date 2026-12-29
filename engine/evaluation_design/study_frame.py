@@ -1,0 +1,83 @@
+"""The join of a ``StudyProtocolV1`` with the frozen frame it names (EVAL01B, ADR-230).
+
+``frame_problems`` is the SP-AUTHOR gate's frame half (E201 ``x-study-protocol`` ``guard_order``:
+"every frame opportunity has exactly one role/sampling/exposure row; no duplicate or unaccounted
+IDs; exact split and frame equality" and "matching physical partition per original split"). The
+registry resolves the exact frozen frame, its manifest, strata policy, split policy and rubric
+first (an unresolvable one is 404); this module compares the protocol with them and raises
+``DesignRefusal("invalid", <code>, <pointer>)`` (422) at the first difference:
+
+* the protocol names the frame's own manifest, split policy and frozen rubric;
+* its rows are exactly the frozen frame's enumerated opportunities (included and excluded alike:
+  an excluded or unlabeled opportunity is kept, never lost), each once;
+* each row's physical partition and dependence group are exactly its split assignment's
+  partition and group key (an opportunity without an assignment cannot be placed);
+* an estimand's excluded-eligibility rule set is the frame's own exclusion rule set;
+* each row's stratum is a strata cell of the frame whose dimension values the manifest
+  opportunity holds.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any
+
+from .documents import same
+from .records import DesignRefusal
+
+
+def _fail(code: str, pointer: str) -> DesignRefusal:
+    return DesignRefusal("invalid", code, pointer)
+
+
+def frame_problems(
+    body: Mapping[str, Any],
+    frozen: Mapping[str, Any],
+    frame_body: Mapping[str, Any],
+    manifest: Mapping[str, Any],
+    strata: Mapping[str, Any],
+    split: Mapping[str, Any],
+) -> None:
+    """Raise at the first difference between the protocol and its frozen frame (module
+    docstring); return when they join exactly."""
+    if not same(body["opportunity_manifest_ref"], frame_body["opportunity_manifest_ref"]):
+        raise _fail("manifest_not_frame_manifest", "/opportunity_manifest_ref")
+    if not same(body["split_manifest_ref"], frame_body["split_policy_ref"]):
+        raise _fail("split_not_frame_split", "/split_manifest_ref")
+    if not same(body["truth_rubric_ref"], frozen["rubric_ref"]):
+        raise _fail("rubric_not_frozen_with_frame", "/truth_rubric_ref")
+    for index, estimand in enumerate(body["estimands"]):
+        rule = estimand["excluded_eligibility_rule_ref"]
+        if rule is not None and not same(rule, frame_body["exclusion_rules_ref"]):
+            # The frozen eligibility is the frame's own exclusion rule set, never a later one.
+            raise _fail(
+                "exclusion_rule_not_frame_rule",
+                f"/estimands/{index}/excluded_eligibility_rule_ref",
+            )
+    entries = {str(e["opportunity_id"]): e for e in frozen["opportunities"]}
+    opportunities = {str(o["opportunity_id"]): o for o in manifest["opportunities"]}
+    assignments = {str(a["opportunity_id"]): a for a in split["assignments"]}
+    cells = {str(c["cell_id"]): c for c in strata["cells"]}
+    seen: set[str] = set()
+    for index, row in enumerate(body["opportunities"]):
+        pointer = f"/opportunities/{index}"
+        identifier = row["opportunity_id"]
+        if identifier not in entries:
+            raise _fail("opportunity_not_in_frame", f"{pointer}/opportunity_id")
+        seen.add(identifier)
+        assignment = assignments.get(identifier)
+        if assignment is None:
+            raise _fail("opportunity_unassigned", f"{pointer}/physical_partition")
+        if row["physical_partition"] != assignment["partition"]:
+            raise _fail("partition_not_split_assignment", f"{pointer}/physical_partition")
+        if row["dependence_group_id"] != assignment["group_key"]:
+            raise _fail("group_not_split_group", f"{pointer}/dependence_group_id")
+        cell = cells.get(row["stratum_id"])
+        opportunity = opportunities[identifier]
+        if cell is None or not all(
+            opportunity.get(pair["dimension"]) == pair["value"] for pair in cell["dimension_values"]
+        ):
+            raise _fail("stratum_not_frame_stratum", f"{pointer}/stratum_id")
+    missing = [identifier for identifier in entries if identifier not in seen]
+    if missing:
+        raise _fail("opportunity_unaccounted", "/opportunities")

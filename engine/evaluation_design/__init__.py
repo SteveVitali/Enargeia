@@ -4,7 +4,10 @@ metric and split policies (EVAL01A, ADR-225).
 ``EvaluationDesigns`` (``registry``) is the one in-process registry (tenant-private, per realm,
 D-EVAL01A-1) of the six closed authored kinds (opportunity manifests, strata policies, rule sets,
 minimum-sample policies, confidence methods, promotion predicates), metric policies, split policies,
-rubrics, frame drafts and their frozen versions, labels and adjudications. ``freezing`` holds the
+rubrics, frame drafts and their frozen versions, labels and adjudications, and the prospective study
+protocols (E201 ``StudyProtocolV1``, EVAL01B, ADR-230: ``study_documents`` decodes one,
+``study_methods`` checks its weights, roles, groups, estimands, intervals, alphas, looks, stopping
+and exact power, ``study_frame`` joins it to its frozen frame). ``freezing`` holds the
 pure derivations (split inspection, frozen frame); ``documents`` the closed decoders and the
 server's identities; ``records`` the refusal, versions, history and the two seams it reads but never
 owns (``ReviewerAuthorities``: actual human appointments, none connected in production;
@@ -49,6 +52,14 @@ from .records import (
     Version,
 )
 from .registry import DECISIONS, EvaluationDesigns, RecordState
+from .study_documents import decode_study_protocol
+from .study_methods import (
+    EXACT_POWER_BITS,
+    cited_evidence,
+    method_problems,
+    protocol_blockers,
+    tail_probability,
+)
 from .vocabulary import (
     AUTHORED_KINDS,
     CONFIDENCE_KIND,
@@ -63,6 +74,8 @@ from .vocabulary import (
     OWNED_KINDS,
     PARTITION_KIND,
     PROMOTION_KIND,
+    PROTOCOL_KIND,
+    READOUT_KIND,
     RUBRIC_KIND,
     RULES_KIND,
     SPLIT_KIND,
@@ -76,6 +89,7 @@ __all__ = [
     "CONFIDENCE_KIND",
     "DECISIONS",
     "E201",
+    "EXACT_POWER_BITS",
     "FRAME_KIND",
     "FROZEN_VERSION",
     "INDEPENDENT_BASES",
@@ -88,6 +102,8 @@ __all__ = [
     "OWNED_KINDS",
     "PARTITION_KIND",
     "PROMOTION_KIND",
+    "PROTOCOL_KIND",
+    "READOUT_KIND",
     "RUBRIC_KIND",
     "RULES_KIND",
     "SPLIT_KIND",
@@ -103,6 +119,7 @@ __all__ = [
     "ReviewerAuthorities",
     "Standing",
     "Version",
+    "cited_evidence",
     "confidence_undefined",
     "content_digest",
     "decode_confidence",
@@ -116,10 +133,14 @@ __all__ = [
     "decode_rules",
     "decode_split_policy",
     "decode_strata",
+    "decode_study_protocol",
     "derive_split",
     "digest_of",
     "freeze_frame",
     "gating_thresholds_undefined",
+    "method_problems",
     "promotion_undefined",
+    "protocol_blockers",
     "same",
+    "tail_probability",
 ]
