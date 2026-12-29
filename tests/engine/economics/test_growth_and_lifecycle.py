@@ -67,7 +67,8 @@ def test_ec02_the_peak_week_is_illustrative_and_has_no_p95() -> None:
 
 
 def _burdens(basis: str = "actual", value: Any = 1) -> dict[str, BurdenFigure]:
-    return {name: BurdenFigure(None if basis == "unknown" else value, "unit", basis)  # type: ignore[arg-type]
+    refs = EVIDENCE if basis == "actual" else ()
+    return {name: BurdenFigure(None if basis == "unknown" else value, "unit", basis, refs)  # type: ignore[arg-type]
             for name in BURDENS}  # fmt: skip
 
 
@@ -141,7 +142,7 @@ def test_a_lower_lifecycle_cost_claim_needs_every_lifecycle_figure_measured() ->
 
 def _step(identifier: str, platform: str, domain: str, sequence: int,
           basis: str = "actual") -> ReuseStep:  # fmt: skip
-    return ReuseStep(identifier, platform, domain, sequence,
+    return ReuseStep(identifier, platform, domain, f"source-{identifier}", sequence,
                      *(_figure(basis) for _ in range(6)))  # fmt: skip
 
 
@@ -200,3 +201,56 @@ def test_an_expansion_promotes_only_on_actual_evidence_and_keeps_its_options() -
     for option in ("no_addition", "stop", "revisit"):
         assert expansion_increment(option, evidence).decision == option
     assert set(held.options) == {"promote", "no_addition", "stop", "revisit"}
+
+
+def _runtime_alternative(identifier: str, lifecycle_value: Any, runtime_basis: str = "actual",
+                         *, baseline: bool = False, compute: Any = 1) -> Alternative:  # fmt: skip
+    runtime = {name: _figure(runtime_basis) for name in RUNTIME_DIMENSIONS}
+    if runtime_basis == "actual":
+        runtime["inference_index_compute_storage_cost"] = _figure(value=compute)
+    return Alternative(
+        identifier, "shared" if baseline else "specialized", baseline, runtime,
+        {name: _figure(value=lifecycle_value) for name in LIFECYCLE_DIMENSIONS},
+    )  # fmt: skip
+
+
+def test_a_method_decision_needs_every_runtime_figure_measured() -> None:
+    # MAJOR-3 / M1 / P10: unknown runtime figures with a cheaper lifecycle were "supported".
+    base = _runtime_alternative("base", 2, baseline=True)
+    blind = _runtime_alternative("blind", 1, "unknown")
+    decision = method_decision("q", [base, blind], shared_machinery_reused=True,
+                               claim="lower_lifecycle_cost", favoured="blind")  # fmt: skip
+    assert decision.outcome == "inconclusive"
+    assert decision.reasons == tuple(f"unknown:blind:{n}" for n in RUNTIME_DIMENSIONS)
+    scenario = _runtime_alternative("scenario", 1, "scenario")
+    assert method_decision("q", [base, scenario], shared_machinery_reused=True,
+                           claim="lower_lifecycle_cost", favoured="scenario"
+                           ).outcome == "inconclusive"  # fmt: skip
+    # The runtime compute cost is part of the compared total: a cheaper lifecycle with a
+    # dearer compute cost is not supported (7 x 1 + 20 against 7 x 2 + 1).
+    dear = _runtime_alternative("dear", 1, compute=20)
+    assert method_decision("q", [base, dear], shared_machinery_reused=True,
+                           claim="lower_lifecycle_cost", favoured="dear"
+                           ).outcome == "not_supported"  # fmt: skip
+
+
+def test_a_tie_is_never_supported() -> None:
+    # M07: a favoured tie was reported supported under "<=".
+    base = _runtime_alternative("base", 1, baseline=True)
+    same = _runtime_alternative("same", 1)
+    tie = method_decision("q", [base, same], shared_machinery_reused=True,
+                          claim="lower_lifecycle_cost", favoured="same")  # fmt: skip
+    assert tie.outcome == "not_supported"
+
+
+def test_a_negative_figure_is_refused() -> None:
+    # P10c: a lifecycle cost of -100 per dimension won.
+    with pytest.raises(EconomicsRefusal) as negative:
+        _runtime_alternative("neg", -100)
+    assert negative.value.code == "negative_figure"
+    with pytest.raises(EconomicsRefusal) as favoured:
+        method_decision("q", [_runtime_alternative("base", 1, baseline=True),
+                              _runtime_alternative("other", 2)],
+                        shared_machinery_reused=True, claim="lower_lifecycle_cost",
+                        favoured="missing")  # fmt: skip
+    assert favoured.value.code == "favoured_unknown"

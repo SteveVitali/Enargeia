@@ -8,15 +8,22 @@
   upgrades, maintenance/migration, correction/repair labour), each a ``Figure`` with its
   actual/scenario/unknown basis. It names whether the shared machinery (evidence, candidate
   accounting, evaluation, provenance, decision, reversible maintenance) is reused, separately from
-  the policy class it decides. A claim of lower lifecycle cost holds only when every lifecycle
-  figure of the compared alternatives is measured (``actual``) in one unit and currency; a
-  scenario or unknown figure, or a comparison on inference cost alone, keeps it ``inconclusive``.
-  Maintenance labour and integration complexity are reported even when cash is unknown.
-* ``reuse_orders`` / ``reuse_claim`` (REQ-GROWTH-0003, F201 ``reuse``). Each step's order is
-  derived separately within its platform family and within its semantic domain (first, second,
-  third, …). Demonstrated reuse is claimed only against explicitly adopted conditions, with every
-  step's operations evidence ``actual`` and an actual first-product non-degradation record;
-  otherwise the claim is ``portability_only`` (technical evidence) or ``unclaimed``.
+  the policy class it decides. A claim of lower lifecycle cost holds only when every runtime and
+  every lifecycle figure of every compared alternative is measured (``actual``, with its
+  evidence), and the compared total (the seven lifecycle figures plus the runtime
+  inference/index/compute/storage cost) is in one unit and currency; a scenario or unknown
+  figure, on either side, keeps it ``inconclusive`` (O208 §6: runtime precision, recall, useful
+  coverage, uncertainty and scale are reported beside the total, never left out). A favoured
+  alternative is ``supported`` only when its total is strictly lower than every other one: a tie
+  is ``not_supported``. A negative figure is refused. Maintenance labour and integration
+  complexity are reported even when cash is unknown.
+* ``reuse_orders`` / ``reuse_claim`` (REQ-GROWTH-0003, F201 ``reuse``). Each step is one
+  onboarding of a distinct source or slice (``source_id``; a repeat is ``step_source_repeated``).
+  Each step's order is derived separately within its platform family and within its semantic
+  domain (first, second, third, …). Demonstrated reuse is claimed only against explicitly
+  adopted conditions (a full E201 reference), with every step's operations evidence ``actual``
+  and an actual first-product non-degradation record; otherwise the claim is
+  ``portability_only`` (technical evidence) or ``unclaimed``.
 * ``reuse_delta``: incremental retained contribution minus new cash, valued new work and
   migration/exit cost; any unknown term keeps the delta unknown.
 * ``expansion_increment`` (REQ-GROWTH-0002): a promotion names the exact customer decision,
@@ -35,15 +42,17 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import Final, Literal
 
-from .documents import EconomicsRefusal
-from .scenarios import exact_decimal
+from .documents import EconomicsRefusal, exact_decimal, exact_value, maybe_value, require_ref
 from .vocabulary import FIGURE_BASES, LIFECYCLE_DIMENSIONS, POLICY_CLASSES, RUNTIME_DIMENSIONS
+
+# The runtime dimension that is a cost: it joins the lifecycle figures in the compared total.
+RUNTIME_COST: Final = "inference_index_compute_storage_cost"
 
 
 @dataclass(frozen=True, slots=True)
 class Figure:
-    """One compared figure: value (``None``: unknown), unit, currency (cash only), basis and the
-    evidence or readout refs it rests on."""
+    """One compared figure: exact value (``None``: unknown), unit, currency (cash only), basis and
+    the evidence or readout refs it rests on (each a full E201 reference)."""
 
     value: Decimal | int | None
     unit: str
@@ -56,6 +65,13 @@ class Figure:
             raise EconomicsRefusal("invalid", "figure_basis")
         if (self.value is None) != (self.basis == "unknown"):
             raise EconomicsRefusal("invalid", "figure_value_basis")
+        maybe_value(self.value, "figure", minimum=None)
+        if type(self.unit) is not str or not self.unit:
+            raise EconomicsRefusal("invalid", "figure_unit")
+        if type(self.evidence_refs) is not tuple:
+            raise EconomicsRefusal("invalid", "evidence_refs")
+        for evidence in self.evidence_refs:
+            require_ref(evidence, "evidence")
         if self.basis == "actual" and not self.evidence_refs:
             raise EconomicsRefusal("invalid", "actual_figure_unevidenced")
 
@@ -75,6 +91,12 @@ class Alternative:
             expected = RUNTIME_DIMENSIONS if name == "runtime" else LIFECYCLE_DIMENSIONS
             if set(dimensions) != set(expected):
                 raise EconomicsRefusal("invalid", f"{name}_dimensions_incomplete")
+            for figure in dimensions.values():
+                if type(figure) is not Figure:
+                    raise EconomicsRefusal("invalid", "figure")
+                if figure.value is not None and figure.value < 0:
+                    # Every runtime and lifecycle figure is a non-negative quantity or cost.
+                    raise EconomicsRefusal("invalid", "negative_figure")
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,14 +136,19 @@ def method_decision(
     units: set[tuple[str, str | None]] = set()
     for alternative in alternatives:
         total = Fraction(0)
-        for name in LIFECYCLE_DIMENSIONS:
-            figure = alternative.lifecycle[name]
+        # Runtime and lifecycle together (O208 §6): every figure must be measured; the costs
+        # (the lifecycle figures and the runtime compute cost) make the compared total.
+        compared = [(name, alternative.runtime[name], name == RUNTIME_COST)
+                    for name in RUNTIME_DIMENSIONS]  # fmt: skip
+        compared += [(name, alternative.lifecycle[name], True) for name in LIFECYCLE_DIMENSIONS]
+        for name, figure, is_cost in compared:
             if figure.basis != "actual":
                 reasons.append(f"{figure.basis}:{alternative.alternative_id}:{name}")
                 continue
             assert figure.value is not None
-            units.add((figure.unit, figure.currency))
-            total += Fraction(figure.value)
+            if is_cost:
+                units.add((figure.unit, figure.currency))
+                total += exact_value(figure.value, "figure")
         totals[alternative.alternative_id] = total
     if len(units) > 1:
         reasons.append("lifecycle_units_differ")
@@ -138,13 +165,15 @@ def method_decision(
 
 @dataclass(frozen=True, slots=True)
 class ReuseStep:
-    """One onboarding: its platform family and semantic domain, recording position, new and
+    """One onboarding of one distinct source or slice (``source_id``): its platform family and
+    semantic domain, recording position, new and
     reused work, regressions, incidents/support, weekly founder burden and incremental
     contribution, each a ``Figure``."""
 
     step_id: str
     platform_family: str
     domain: str
+    source_id: str
     sequence: int
     new_work: Figure
     reused_work: Figure
@@ -165,6 +194,14 @@ def reuse_orders(steps: Sequence[ReuseStep]) -> tuple[ReuseOrder, ...]:
     """Each step's order within its platform family and, separately, within its domain."""
     if len({s.step_id for s in steps}) != len(steps):
         raise EconomicsRefusal("invalid", "step_repeated")
+    for step in steps:
+        if type(step.source_id) is not str or not step.source_id:
+            raise EconomicsRefusal("invalid", "step_source_required")
+        if type(step.sequence) is not int:
+            raise EconomicsRefusal("invalid", "sequence")
+    if len({s.source_id for s in steps}) != len(steps):
+        # Two onboardings of one source or slice are one unit, never a second reuse step.
+        raise EconomicsRefusal("invalid", "step_source_repeated")
     if len({s.sequence for s in steps}) != len(steps):
         raise EconomicsRefusal("invalid", "sequence_repeated")
     ordered = sorted(steps, key=lambda s: s.sequence)
@@ -201,6 +238,8 @@ def reuse_claim(
         reasons.append("no_second_step")
     if adopted_conditions_ref is None:
         reasons.append("conditions_unadopted")
+    else:
+        require_ref(adopted_conditions_ref, "adoption")
     if first_product_nondegradation is None or first_product_nondegradation.basis != "actual":
         reasons.append("first_product_nondegradation_unmeasured")
     for step in steps:
@@ -226,7 +265,8 @@ def reuse_delta(
     terms = (incremental_contribution, new_cash, valued_new_work, migration_exit_cost)
     if any(t is None for t in terms):
         return None
-    a, b, c, d = (Fraction(t) for t in terms if t is not None)
+    a = exact_value(incremental_contribution, "contribution", minimum=None)
+    b, c, d = (exact_value(t, "cost") for t in terms[1:])
     return exact_decimal(a - b - c - d)
 
 

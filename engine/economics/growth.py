@@ -11,12 +11,14 @@ The F201 ``false_positive_propagation`` model and §19.1's growth arithmetic, ex
   joint tail). ``measured_harm`` is the count of distinct actually affected IDs: a correlated
   copy is one ID, and survival probabilities of correlated copies are never multiplied.
 * ``illustrative_peak_week`` spreads routine monthly hours evenly over the stipulated weeks and adds
-  one incident week; it is illustrative, and its measured p95 is always ``None``.
+  one incident week; it is illustrative, and its measured p95 is always ``None``. An exact value
+  with no finite decimal (100 hours over 3 weeks) is null with its reason, never refused.
 * ``growth_readiness`` is REQ-P2-EVAL-0003's gate: growth promotion needs an explicitly adopted
   absolute envelope for every burden (propagation exposure, recovery, deletion, backfill and peak
-  human work; ``GrowthCaps``, all ``None`` until a person adopts them) and every burden measured
-  (``actual``). A scenario figure is a sensitivity, never operational proof; an unknown figure
-  blocks. Nothing here adopts or defaults a cap or a rate.
+  human work; ``GrowthCaps``, all ``None`` until a person adopts them, its adoption a full E201
+  reference) and every burden measured (``actual``, which needs its evidence references). A
+  scenario figure is a sensitivity, never operational proof; an unknown figure blocks. Nothing
+  here adopts or defaults a cap or a rate.
 
 See ADR-250.
 """
@@ -29,8 +31,14 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import Final, Literal
 
-from .documents import EconomicsRefusal, Number
-from .scenarios import exact_decimal
+from .documents import (
+    EconomicsRefusal,
+    Number,
+    decimal_of,
+    exact_decimal,
+    exact_value,
+    require_ref,
+)
 from .vocabulary import FIGURE_BASES
 
 SENSITIVITY: Final = "arithmetic sensitivity, not independence, measured rate or tolerated loss"
@@ -39,16 +47,11 @@ BURDENS: Final = ("propagation_exposure", "recovery_work", "deletion_work", "bac
 
 
 def _exact(value: Number, what: str) -> Fraction:
-    if type(value) not in (int, Decimal) or (type(value) is Decimal and not value.is_finite()):
-        raise EconomicsRefusal("invalid", f"{what}_not_exact")
-    return Fraction(value)
+    return exact_value(value, what)
 
 
 def _decimal(value: Fraction) -> Decimal:
-    found = exact_decimal(value)
-    if found is None:
-        raise EconomicsRefusal("invalid", "inexact_amount")
-    return found
+    return decimal_of(value)  # sums and products of finite decimals always terminate
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,8 +90,12 @@ def measured_harm(affected_ids: Iterable[str]) -> int:
 
 @dataclass(frozen=True, slots=True)
 class PeakWeek:
-    illustrative_peak_week_hours: Decimal
+    """The illustrative peak week (``None`` with ``reason`` ``non_terminating_decimal`` when its
+    exact value has no finite decimal); the measured p95 is always ``None``."""
+
+    illustrative_peak_week_hours: Decimal | None
     measured_p95: None = None
+    reason: str | None = None
 
 
 def illustrative_peak_week(
@@ -99,22 +106,37 @@ def illustrative_peak_week(
         raise EconomicsRefusal("invalid", "weeks")
     routine = _exact(routine_hours_month, "hours")
     incident = _exact(incident_week_hours, "hours")
-    return PeakWeek(_decimal(routine / weeks + incident))
+    found = exact_decimal(routine / weeks + incident)
+    if found is None:
+        return PeakWeek(None, None, "non_terminating_decimal")
+    return PeakWeek(found)
 
 
 @dataclass(frozen=True, slots=True)
 class BurdenFigure:
-    """One absolute burden: its value (``None``: unknown), unit and evidence basis."""
+    """One absolute burden: its non-negative value (``None``: unknown), unit, evidence basis and
+    the evidence it rests on (each a full E201 reference; required for ``actual``)."""
 
     value: Decimal | int | None
     unit: str
     basis: Literal["actual", "scenario", "unknown"]
+    evidence_refs: tuple[Mapping[str, str], ...] = ()
 
     def __post_init__(self) -> None:
         if self.basis not in FIGURE_BASES:
             raise EconomicsRefusal("invalid", "figure_basis")
         if (self.value is None) != (self.basis == "unknown"):
             raise EconomicsRefusal("invalid", "figure_value_basis")
+        if self.value is not None:
+            _exact(self.value, "burden")
+        if type(self.unit) is not str or not self.unit:
+            raise EconomicsRefusal("invalid", "figure_unit")
+        if type(self.evidence_refs) is not tuple:
+            raise EconomicsRefusal("invalid", "evidence_refs")
+        for evidence in self.evidence_refs:
+            require_ref(evidence, "evidence")
+        if self.basis == "actual" and not self.evidence_refs:
+            raise EconomicsRefusal("invalid", "actual_figure_unevidenced")
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,6 +145,15 @@ class GrowthCaps:
 
     limits: Mapping[str, tuple[Decimal | int, str]]
     adoption_ref: Mapping[str, str]
+
+    def __post_init__(self) -> None:
+        require_ref(self.adoption_ref, "adoption")
+        for name, (limit, unit) in self.limits.items():
+            if name not in BURDENS:
+                raise EconomicsRefusal("invalid", "cap_burden")
+            _exact(limit, "cap")
+            if type(unit) is not str or not unit:
+                raise EconomicsRefusal("invalid", "cap_unit")
 
 
 @dataclass(frozen=True, slots=True)

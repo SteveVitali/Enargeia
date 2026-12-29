@@ -3,29 +3,44 @@
 The F201 models (``attempts``, ``cash``, ``model``, ``human``, ``utility``) and money rules, exactly
 (``Fraction`` inside, ``Decimal`` out; never a float):
 
+* **Values** (ADR-251 §1, §6). Every amount, price, weight, rate and count is exact: an ``int``
+  (never ``bool``) or a finite ``Decimal`` inside the codec bound, never a float; every cost,
+  exposure, outflow, price, fee and denominator is non-negative (a refund is its own direction);
+  every instant carries a timezone (``instant_naive``). Arithmetic is ``Fraction`` throughout.
 * **Attempts** (``attempt_totals``). Every attempt is counted once whatever its outcome (failed,
-  cancelled, retried, rejected, unknown, a child of another); logical effects are deduplicated
-  separately by ``effect_key``. Each attempt keeps its own cost and original currency; an attempt
-  of unknown cost makes that currency's attempt total unknown. An unresolved attempt
-  (``outcome_unknown``/``unsettled``) with no known cost reserves its maximum admitted exposure,
-  shown separately from spent; without a stated maximum the exposure is unknown, never zero.
+  cancelled, retried, rejected, unknown, a child of another; a parent cycle is refused);
+  logical effects are deduplicated separately by ``effect_key``. Each attempt keeps its own cost
+  and original currency; an attempt of unknown cost makes that currency's attempt total unknown.
+  An unresolved attempt (``outcome_unknown``/``unsettled``) reserves its maximum admitted
+  exposure until reconciled, even when a partial cost of it is known (the partial cost is spent,
+  the maximum is reserved and shown apart); without a stated maximum the exposure is unknown,
+  never zero, and spent is complete only when no attempt is unresolved.
 * **Model cost** (``model_cost``). Noncached input, cached input and output tokens are disjoint
   counts, each at its own effective-dated price (the price whose interval holds the attempt's
-  instant), plus tool calls and browser seconds, for every attempt including rejected ones. A
-  missing price or count makes that attempt's model cost unknown.
-* **Cash** (``cash_report``). One payment once: entries are keyed by their payment event (a
-  repeated event with the same content is the same payment; a different one is
-  ``payment_conflict``). Only ``paid``/``reconciled`` outflows and refunds are paid cash, in the
-  UTC month they were paid; committed cash is separate; an estimated, unknown or disputed entry
-  makes the whole cost unknown; a paid entry without a paid instant is in no month. Recurring and
+  instant, its end exclusive), plus tool calls and browser seconds, for every attempt including
+  rejected ones. A missing price or count makes that attempt's model cost unknown. Each attempt
+  keeps its price basis (``quoted``/``actual``/``scenario``) and subtotals are per basis, then
+  per currency: a scenario-priced cost never adds to an actual-priced one.
+* **Cash** (``cash_report``). One payment once (F201 ``C_paid`` = the sum of unique invoice
+  lines/payment events, G6 ``CashEntry``): a repeated ``entry_id`` is ``entry_repeated``; paid or
+  reconciled cash names its payment event (``payment_event_required``) and one payment event is
+  one entry (a second is 409 ``payment_conflict``). Categories are the F201 ``C_all`` categories
+  (``cash_category``); the whole is unknown while any of them has no entry
+  (``missing_categories``) or an estimated, unknown or disputed entry exists. Only
+  ``paid``/``reconciled`` outflows and refunds are paid cash, in the UTC month they were paid;
+  committed cash is separate; a paid entry without a paid instant is in no month. Recurring and
   one-off cash are shown apart. Each reporting view (source, product, …) allocates every payment
   once with non-negative weights summing to exactly one; a view never adds to the company total.
-* **Currencies** never add without an explicit dated conversion policy (``convert_subtotals``),
-  which names its rate, date and fee; a missing policy leaves the converted total unknown.
+* **Currencies** never add without an explicit dated conversion policy (``convert_subtotals``):
+  each policy names a positive rate, its effective instant and its fee; the policy used for a
+  pair is the latest one effective at the conversion instant (a history of policies is allowed;
+  two effective at the same instant are ``conversion_ambiguous``), and a pair with none leaves
+  the converted total unknown.
 * **Work** (``work_hours``). Hours are the union of one physical person's actual intervals (an
   overlap counts once); an open interval makes that person's hours unknown; agent wall time is
   reported apart and is never founder work. Paid labour is cash (a cash entry), never derived
-  from hours; a noncash valuation is a separate figure only when a value per hour is stated.
+  from hours; a noncash valuation (``Valuation``) is a separate figure only when a value per
+  hour is stated, and a null one names its reason.
 * **Whole cost and cost per useful result** (``whole_cost``, ``cost_per_correct_useful``). An
   unpriced required category makes the whole cost unknown and a numeric subtotal names its
   exclusions; a cost per correct useful result needs a known single-currency whole cost and an
@@ -44,28 +59,44 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import Literal
 
-from .documents import EconomicsRefusal, Number
-from .scenarios import exact_decimal
+from .documents import (
+    EconomicsRefusal,
+    decimal_of,
+    exact_decimal,
+    exact_value,
+    maybe_value,
+    require_ref,
+)
 from .vocabulary import (
     ATTEMPT_STATES,
+    CASH_CATEGORIES,
     CASH_DIRECTIONS,
     CASH_STATUSES,
     PAID_STATUSES,
     UNRESOLVED_ATTEMPTS,
 )
 
+PRICE_BASES = ("quoted", "actual", "scenario")
 
-def _fraction(value: Number, what: str) -> Fraction:
-    if type(value) not in (int, Decimal) or (type(value) is Decimal and not value.is_finite()):
-        raise EconomicsRefusal("invalid", f"{what}_not_exact")
-    return Fraction(value)
+
+def _fraction(value: Decimal | int, what: str) -> Fraction:
+    return exact_value(value, what)
 
 
 def _out(value: Fraction) -> Decimal:
-    found = exact_decimal(value)
-    if found is None:  # sums and products of finite decimals always terminate
-        raise EconomicsRefusal("invalid", "inexact_amount")
-    return found
+    return decimal_of(value)  # sums and products of finite decimals always terminate
+
+
+def _aware(moment: object, *, optional: bool = False) -> None:
+    if moment is None and optional:
+        return
+    if type(moment) is not datetime or moment.utcoffset() is None:
+        raise EconomicsRefusal("invalid", "instant_naive")
+
+
+def _text(value: object, code: str) -> None:
+    if type(value) is not str or not value:
+        raise EconomicsRefusal("invalid", code)
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,8 +108,7 @@ class Money:
 
     def __post_init__(self) -> None:
         _fraction(self.amount, "amount")
-        if type(self.currency) is not str or not self.currency:
-            raise EconomicsRefusal("invalid", "currency_required")
+        _text(self.currency, "currency_required")
 
 
 # --- attempts ----------------------------------------------------------------------------------
@@ -100,10 +130,14 @@ class AttemptCost:
     max_exposure: Money | None = None
 
     def __post_init__(self) -> None:
+        _text(self.attempt_id, "attempt_id")
         if self.state not in ATTEMPT_STATES:
             raise EconomicsRefusal("invalid", "attempt_state")
+        maybe_value(self.cost, "cost")
         if self.cost is not None and self.currency is None:
             raise EconomicsRefusal("invalid", "currency_required")
+        if self.max_exposure is not None and type(self.max_exposure) is not Money:
+            raise EconomicsRefusal("invalid", "exposure_not_money")
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,7 +145,8 @@ class AttemptTotals:
     """``attempts`` (every attempt once), ``logical_effects`` (distinct effect keys), the known
     spent per original currency, the currencies whose total an unknown attempt cost leaves
     unknown (``None`` among them: an attempt of unknown currency), the unknown-cost attempts,
-    reserved exposure per currency and whether an unresolved attempt's exposure is unknown."""
+    reserved exposure per currency, whether an unresolved attempt's exposure is unknown, and the
+    unresolved attempts (whose final cost is not yet reconciled)."""
 
     attempts: int
     logical_effects: int
@@ -120,10 +155,11 @@ class AttemptTotals:
     unknown_cost_attempts: tuple[str, ...]
     reserved: Mapping[str, Decimal]
     exposure_unknown: bool
+    unresolved_attempts: tuple[str, ...] = ()
 
     @property
     def spent_complete(self) -> bool:
-        return not self.unknown_cost_attempts
+        return not self.unknown_cost_attempts and not self.unresolved_attempts
 
 
 def attempt_totals(attempts: Sequence[AttemptCost]) -> AttemptTotals:
@@ -133,6 +169,7 @@ def attempt_totals(attempts: Sequence[AttemptCost]) -> AttemptTotals:
     spent: dict[str, Fraction] = {}
     reserved: dict[str, Fraction] = {}
     unknown: list[str] = []
+    unresolved: list[str] = []
     incomplete: set[str | None] = set()
     exposure_unknown = False
     for attempt in attempts:
@@ -146,18 +183,36 @@ def attempt_totals(attempts: Sequence[AttemptCost]) -> AttemptTotals:
         if attempt.cost is not None:
             assert attempt.currency is not None
             _add(spent, attempt.currency, _fraction(attempt.cost, "cost"))
-            continue
-        unknown.append(attempt.attempt_id)
-        incomplete.add(attempt.currency)
+        else:
+            unknown.append(attempt.attempt_id)
+            incomplete.add(attempt.currency)
         if attempt.state in UNRESOLVED_ATTEMPTS:
-            if attempt.max_exposure is None:
+            # Reserved until reconciled, whatever part of its cost is already known.
+            unresolved.append(attempt.attempt_id)
+            e = attempt.max_exposure
+            if e is None:
                 exposure_unknown = True
-            else:
-                e = attempt.max_exposure
-                _add(reserved, e.currency, _fraction(e.amount, "exposure"))
-    missing = {p for p in (a.parent_attempt_id for a in attempts) if p is not None} - ids
-    if missing:
+                continue
+            exposure = _fraction(e.amount, "exposure")
+            cost = attempt.cost
+            if (
+                cost is not None
+                and attempt.currency == e.currency
+                and exposure < _fraction(cost, "cost")
+            ):
+                raise EconomicsRefusal("invalid", "exposure_below_cost")
+            _add(reserved, e.currency, exposure)
+    parents = {a.attempt_id: a.parent_attempt_id for a in attempts}
+    if {p for p in parents.values() if p is not None} - ids:
         raise EconomicsRefusal("invalid", "parent_attempt_missing")
+    for start in parents:
+        walked: set[str] = set()
+        node: str | None = start
+        while node is not None:
+            if node in walked:
+                raise EconomicsRefusal("invalid", "parent_cycle")
+            walked.add(node)
+            node = parents[node]
     return AttemptTotals(
         len(ids),
         len(effects),
@@ -166,6 +221,7 @@ def attempt_totals(attempts: Sequence[AttemptCost]) -> AttemptTotals:
         tuple(unknown),
         {c: _out(v) for c, v in sorted(reserved.items())},
         exposure_unknown,
+        tuple(unresolved),
     )
 
 
@@ -188,6 +244,20 @@ class ModelPrice:
     browser_second: Decimal | int | None
     basis: Literal["quoted", "actual", "scenario"]
 
+    def __post_init__(self) -> None:
+        _aware(self.effective_from)
+        _aware(self.effective_until, optional=True)
+        if self.effective_until is not None and self.effective_until <= self.effective_from:
+            raise EconomicsRefusal("invalid", "price_window_reversed")
+        _text(self.currency, "currency_required")
+        if type(self.token_unit) is not int or self.token_unit < 1:
+            raise EconomicsRefusal("invalid", "token_unit")
+        for price in (self.noncached_input, self.cached_input, self.output, self.tool_call,
+                      self.browser_second):  # fmt: skip
+            maybe_value(price, "price")
+        if self.basis not in PRICE_BASES:
+            raise EconomicsRefusal("invalid", "price_basis")
+
     def holds(self, moment: datetime) -> bool:
         return self.effective_from <= moment and (
             self.effective_until is None or moment < self.effective_until
@@ -208,12 +278,25 @@ class ModelUsage:
     browser_seconds: int | None
     rejected: bool = False
 
+    def __post_init__(self) -> None:
+        _text(self.attempt_id, "attempt_id")
+        _aware(self.at)
+        for count in (self.noncached_input_tokens, self.cached_input_tokens, self.output_tokens,
+                      self.tool_calls, self.browser_seconds):  # fmt: skip
+            if count is not None and (type(count) is not int or count < 0):
+                raise EconomicsRefusal("invalid", "usage_count")
+
 
 @dataclass(frozen=True, slots=True)
 class ModelCost:
+    """Each attempt's model cost (``None``: unknown) and the basis of the price it was costed at
+    (``None``: no price held), the subtotals per price basis then per currency (never one sum of
+    two bases), and the unknown attempts."""
+
     per_attempt: Mapping[str, Money | None]
-    subtotals: Mapping[str, Decimal]
+    subtotals: Mapping[str, Mapping[str, Decimal]]
     unknown_attempts: tuple[str, ...]
+    per_attempt_basis: Mapping[str, str | None] = field(default_factory=dict)
 
 
 def _price(prices: Sequence[ModelPrice], moment: datetime) -> ModelPrice | None:
@@ -226,12 +309,14 @@ def _price(prices: Sequence[ModelPrice], moment: datetime) -> ModelPrice | None:
 def model_cost(usages: Sequence[ModelUsage], prices: Sequence[ModelPrice]) -> ModelCost:
     """Every attempt's model cost at its effective price, rejected ones included."""
     per: dict[str, Money | None] = {}
-    sums: dict[str, Fraction] = {}
+    bases: dict[str, str | None] = {}
+    sums: dict[str, dict[str, Fraction]] = {}
     unknown: list[str] = []
     for usage in usages:
         if usage.attempt_id in per:
             raise EconomicsRefusal("invalid", "attempt_repeated")
         price = _price(prices, usage.at)
+        bases[usage.attempt_id] = None if price is None else price.basis
         terms = (
             (usage.noncached_input_tokens, None if price is None else price.noncached_input, True),
             (usage.cached_input_tokens, None if price is None else price.cached_input, True),
@@ -247,8 +332,6 @@ def model_cost(usages: Sequence[ModelUsage], prices: Sequence[ModelPrice]) -> Mo
                     continue
                 total = None
                 break
-            if type(count) is not int or count < 0:
-                raise EconomicsRefusal("invalid", "usage_count")
             value = Fraction(count) * _fraction(unit_price, "price")
             assert total is not None
             total += value / price.token_unit if per_token else value
@@ -257,8 +340,12 @@ def model_cost(usages: Sequence[ModelUsage], prices: Sequence[ModelPrice]) -> Mo
             unknown.append(usage.attempt_id)
             continue
         per[usage.attempt_id] = Money(_out(total), price.currency)
-        sums[price.currency] = sums.get(price.currency, Fraction(0)) + total
-    return ModelCost(per, {c: _out(v) for c, v in sorted(sums.items())}, tuple(unknown))
+        _add(sums.setdefault(price.basis, {}), price.currency, total)
+    subtotals = {
+        basis: {c: _out(v) for c, v in sorted(currencies.items())}
+        for basis, currencies in sorted(sums.items())
+    }
+    return ModelCost(per, subtotals, tuple(unknown), bases)
 
 
 # --- cash --------------------------------------------------------------------------------------
@@ -280,17 +367,30 @@ class CashEntry:
     allocations: Mapping[str, Mapping[str, Decimal | int]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        _text(self.entry_id, "entry_id")
         if self.direction not in CASH_DIRECTIONS:
             raise EconomicsRefusal("invalid", "cash_direction")
         if self.status not in CASH_STATUSES:
             raise EconomicsRefusal("invalid", "cash_status")
+        if self.category not in CASH_CATEGORIES:
+            raise EconomicsRefusal("invalid", "cash_category")
+        if self.amount is not None and type(self.amount) is not Money:
+            raise EconomicsRefusal("invalid", "amount_not_money")
+        _aware(self.paid_at, optional=True)
+        if self.payment_event_id is not None:
+            _text(self.payment_event_id, "payment_event_id")
+        elif self.status in PAID_STATUSES:
+            raise EconomicsRefusal("invalid", "payment_event_required")
+        if type(self.recurring) is not bool:
+            raise EconomicsRefusal("invalid", "recurring")
 
 
 @dataclass(frozen=True, slots=True)
 class CashReport:
     """Paid company cash per currency (each payment once), committed cash, paid-month cash
     (``YYYY-MM`` → currency → amount) split recurring/one-off, entries paid with no instant, the
-    unknown entries, and each view's allocation (view → key → currency → amount)."""
+    unknown entries, each view's allocation (view → key → currency → amount), and the F201
+    ``C_all`` categories no entry covers."""
 
     company_paid: Mapping[str, Decimal]
     committed: Mapping[str, Decimal]
@@ -298,10 +398,11 @@ class CashReport:
     unplaced: tuple[str, ...]
     unknown_entries: tuple[str, ...]
     views: Mapping[str, Mapping[str, Mapping[str, Decimal]]]
+    missing_categories: tuple[str, ...] = CASH_CATEGORIES
 
     @property
     def whole_known(self) -> bool:
-        return not self.unknown_entries
+        return not self.unknown_entries and not self.missing_categories
 
 
 def _weights(entry: CashEntry) -> dict[str, dict[str, Fraction]]:
@@ -322,17 +423,22 @@ def cash_report(entries: Sequence[CashEntry], *, views: Iterable[str] = ()) -> C
     """The paid-month and allocation views of ``entries`` (module docstring). Each name in
     ``views`` must be allocated by every paid entry (``allocation_missing``)."""
     required = tuple(views)
-    by_event: dict[str, CashEntry] = {}
+    lines: set[str] = set()
+    events: set[str] = set()
     kept: list[CashEntry] = []
     for entry in entries:
+        if type(entry) is not CashEntry:
+            raise EconomicsRefusal("invalid", "cash_entry")
+        if entry.entry_id in lines:
+            raise EconomicsRefusal("invalid", "entry_repeated")  # one invoice line once
+        lines.add(entry.entry_id)
         key = entry.payment_event_id
-        if key is not None and key in by_event:
-            if by_event[key] != entry:
-                raise EconomicsRefusal("conflict", "payment_conflict")
-            continue  # the same payment, once
         if key is not None:
-            by_event[key] = entry
+            if key in events:
+                raise EconomicsRefusal("conflict", "payment_conflict")  # one payment once
+            events.add(key)
         kept.append(entry)
+    covered = {entry.category for entry in kept if entry.direction != "inflow"}
     paid: dict[str, Fraction] = {}
     committed: dict[str, Fraction] = {}
     months: dict[str, dict[str, dict[str, Fraction]]] = {}
@@ -375,12 +481,14 @@ def cash_report(entries: Sequence[CashEntry], *, views: Iterable[str] = ()) -> C
         tuple(unplaced),
         tuple(unknown),
         {v: {k: done(c) for k, c in sorted(keys.items())} for v, keys in view_totals.items()},
+        tuple(category for category in CASH_CATEGORIES if category not in covered),
     )
 
 
 @dataclass(frozen=True, slots=True)
 class ConversionPolicy:
-    """An explicit dated conversion of one currency into another, with its fee treatment."""
+    """An explicit dated conversion of one currency into another, with its fee treatment: a
+    positive rate effective from ``as_of`` (an aware instant) and a non-negative fee."""
 
     source: str
     target: str
@@ -388,10 +496,23 @@ class ConversionPolicy:
     as_of: datetime
     fee: Decimal | int
 
+    def __post_init__(self) -> None:
+        _text(self.source, "currency_required")
+        _text(self.target, "currency_required")
+        if self.source == self.target:
+            raise EconomicsRefusal("invalid", "conversion_identity")
+        if _fraction(self.rate, "rate") <= 0:
+            raise EconomicsRefusal("invalid", "conversion_rate")
+        if self.as_of is None:
+            raise EconomicsRefusal("invalid", "conversion_undated")
+        _aware(self.as_of)
+        _fraction(self.fee, "fee")
+
 
 @dataclass(frozen=True, slots=True)
 class Converted:
-    """A converted total (``None``: a currency had no policy) and the policies it used."""
+    """A converted total (``None``: a currency had no policy effective at the conversion
+    instant) and the policies it used."""
 
     target: str
     total: Decimal | None
@@ -400,9 +521,15 @@ class Converted:
 
 
 def convert_subtotals(
-    subtotals: Mapping[str, Decimal], target: str, policies: Sequence[ConversionPolicy]
+    subtotals: Mapping[str, Decimal],
+    target: str,
+    policies: Sequence[ConversionPolicy],
+    *,
+    at: datetime,
 ) -> Converted:
-    """One total in ``target`` only through an explicit policy per foreign currency."""
+    """One total in ``target`` only through an explicit policy per foreign currency, each the
+    latest one effective at ``at`` (module docstring)."""
+    _aware(at)
     total = Fraction(0)
     used, missing = [], []
     for currency, amount in sorted(subtotals.items()):
@@ -410,10 +537,15 @@ def convert_subtotals(
             total += _fraction(amount, "amount")
             continue
         found = [p for p in policies if p.source == currency and p.target == target]
-        if len(found) != 1:
+        effective = [p for p in found if p.as_of <= at]
+        if not effective:
             missing.append(currency)
             continue
-        policy = found[0]
+        latest = max(p.as_of for p in effective)
+        chosen = [p for p in effective if p.as_of == latest]
+        if len(chosen) != 1:
+            raise EconomicsRefusal("invalid", "conversion_ambiguous")
+        policy = chosen[0]
         total += _fraction(amount, "amount") * _fraction(policy.rate, "rate") + _fraction(
             policy.fee, "fee"
         )
@@ -435,6 +567,16 @@ class WorkInterval:
     start: datetime
     end: datetime | None
     paid: bool
+
+    def __post_init__(self) -> None:
+        _text(self.work_id, "work_id")
+        _text(self.actor_id, "actor_id")
+        if self.actor_kind not in ("person", "agent"):
+            raise EconomicsRefusal("invalid", "actor_kind")
+        _aware(self.start)
+        _aware(self.end, optional=True)
+        if type(self.paid) is not bool:
+            raise EconomicsRefusal("invalid", "paid")
 
 
 @dataclass(frozen=True, slots=True)
@@ -503,13 +645,27 @@ def work_hours(intervals: Sequence[WorkInterval]) -> WorkHours:
     )
 
 
-def noncash_valuation(seconds: Decimal | None, value_per_hour: Money | None) -> Money | None:
+@dataclass(frozen=True, slots=True)
+class Valuation:
+    """A separate hypothetical valuation of unpaid hours (never cash): its value (``None`` with
+    its ``reason``: ``value_unstated``, ``hours_unknown`` or ``non_terminating_decimal``, the
+    exact value having no finite decimal) in its currency."""
+
+    value: Money | None
+    reason: str | None = None
+
+
+def noncash_valuation(seconds: Decimal | None, value_per_hour: Money | None) -> Valuation:
     """A separate hypothetical valuation of unpaid hours; never added to cash."""
-    if seconds is None or value_per_hour is None:
-        return None
+    if value_per_hour is None:
+        return Valuation(None, "value_unstated")
+    if seconds is None:
+        return Valuation(None, "hours_unknown")
     hours = _fraction(seconds, "seconds") / 3600
     found = exact_decimal(hours * _fraction(value_per_hour.amount, "value"))
-    return None if found is None else Money(found, value_per_hour.currency)
+    if found is None:
+        return Valuation(None, "non_terminating_decimal")
+    return Valuation(Money(found, value_per_hour.currency))
 
 
 # --- whole cost and cost per useful result -----------------------------------------------------
@@ -526,6 +682,8 @@ class WholeCost:
 
 def whole_cost(known: Mapping[str, Decimal], unpriced: Sequence[str]) -> WholeCost:
     """The whole cost is known only when no required category is unpriced."""
+    for amount in known.values():
+        _fraction(amount, "amount")
     exclusions = tuple(unpriced)
     return WholeCost(dict(known), exclusions, None if exclusions else dict(known))
 
@@ -538,6 +696,14 @@ class UsefulDenominator:
     count: int | None
     basis: Literal["independent", "self_reported", "unverified"]
     readout_ref: Mapping[str, str] | None = None
+
+    def __post_init__(self) -> None:
+        if self.count is not None and (type(self.count) is not int or self.count < 0):
+            raise EconomicsRefusal("invalid", "useful_count")
+        if self.basis not in ("independent", "self_reported", "unverified"):
+            raise EconomicsRefusal("invalid", "useful_basis")
+        if self.readout_ref is not None:
+            require_ref(self.readout_ref, "readout")
 
 
 @dataclass(frozen=True, slots=True)

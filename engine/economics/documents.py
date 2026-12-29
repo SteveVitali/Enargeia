@@ -9,6 +9,17 @@ arithmetic of ``engine.economics.scenarios`` and ``engine.economics.accounting``
 ``date-time`` is an RFC 3339 instant with an offset (asserted here: the one validator treats
 ``format`` as an annotation).
 
+Exact numbers (ADR-251 §1). Every sum, product and ratio of the package is a ``Fraction``; no
+arithmetic runs in a ``Decimal`` context, so nothing rounds. A number is admitted only inside the
+codec's numeric bound (``MAX_NUMERIC_TOKEN``: its last digit's place at least ``10^-4096``, its
+first below ``10^4096``, at most 4096 digits; else ``number_out_of_range``), which is checked on
+the written exponent before any fraction is built, so an exponent-form token such as
+``1E-200000`` is refused at once. ``exact_value`` is the one reader of a library input: an ``int``
+(never ``bool``) or a finite ``Decimal`` (never a float), non-negative unless the caller says
+otherwise. ``exact_decimal`` is the one writer of a result: the finite decimal exactly equal to a
+fraction, or ``None`` when none exists (a non-terminating ratio such as 1/3, which each caller
+reports with its reason, never as zero), and ``number_out_of_range`` beyond the bound.
+
 The relational rules JSON Schema does not state (``scenario_problems``, ``readout_problems``) are
 the owner's (``x-economics-protocol``, the F201 E201 binding): one volume per dimension, every rate
 joined to exactly one volume and never a second rate of the same stage and dimension (alternatives
@@ -28,12 +39,13 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
+from fractions import Fraction
 from typing import Any, Final
 
-from engine.codec import CodecError, JsonNumber
+from engine.codec import MAX_NUMERIC_TOKEN, CodecError, JsonNumber
 
 from .vocabulary import (
-    ALL_ATTEMPT_DIMENSION,
+    ATTEMPT_ROLE,
     E201,
     LINE_BASES,
     LIST_MAX,
@@ -65,6 +77,89 @@ class EconomicsRefusal(Exception):
         self.kind = kind
         self.code = code
         self.pointer = pointer
+
+
+# The codec's numeric bound (ADR-251 §1): places and digit counts, and the integer and fraction
+# sizes they allow. Integer comparisons only: a bounded value is never converted to text first.
+_PLACES: Final = MAX_NUMERIC_TOKEN
+_INT_BOUND: Final[int] = 10**MAX_NUMERIC_TOKEN
+_FRACTION_BOUND: Final[int] = 10 ** (2 * MAX_NUMERIC_TOKEN)
+
+
+def in_bounds(number: Number) -> bool:
+    """Whether an ``int`` or finite ``Decimal`` lies inside the codec's numeric bound (module
+    docstring). Only a decimal's written exponent and digit count are read."""
+    if type(number) is int:
+        return -_INT_BOUND < number < _INT_BOUND
+    assert type(number) is Decimal and number.is_finite()
+    parts = number.as_tuple()
+    assert isinstance(parts.exponent, int)
+    return (
+        parts.exponent >= -_PLACES and number.adjusted() < _PLACES and len(parts.digits) <= _PLACES
+    )
+
+
+def exact_value(value: Any, what: str, *, minimum: int | None = 0) -> Fraction:
+    """The exact value of one library input (module docstring): ``{what}_not_exact`` for anything
+    but an ``int`` or a finite ``Decimal`` (a ``bool`` or a float included),
+    ``number_out_of_range`` outside the codec bound, ``negative_{what}`` below ``minimum``."""
+    if type(value) is not int and (type(value) is not Decimal or not value.is_finite()):
+        raise EconomicsRefusal("invalid", f"{what}_not_exact")
+    if not in_bounds(value):
+        raise EconomicsRefusal("invalid", "number_out_of_range")
+    if minimum is not None and value < minimum:
+        raise EconomicsRefusal("invalid", f"negative_{what}")
+    return Fraction(value)
+
+
+def maybe_value(value: Any, what: str, *, minimum: int | None = 0) -> Fraction | None:
+    return None if value is None else exact_value(value, what, minimum=minimum)
+
+
+def exact_decimal(value: Fraction | Number) -> Decimal | None:
+    """The finite decimal exactly equal to ``value``, built digit by digit (no context, never
+    rounded), else ``None`` when no finite decimal equals it; ``number_out_of_range`` when the
+    value or its decimal lies outside the codec bound (module docstring)."""
+    fraction = value if type(value) is Fraction else exact_value(value, "number", minimum=None)
+    if abs(fraction.numerator) >= _FRACTION_BOUND or fraction.denominator >= _FRACTION_BOUND:
+        raise EconomicsRefusal("invalid", "number_out_of_range")
+    rest = fraction.denominator
+    twos = (rest & -rest).bit_length() - 1
+    rest >>= twos
+    fives = 0
+    while rest % 5 == 0:
+        rest //= 5
+        fives += 1
+    if rest != 1:
+        return None
+    places = max(twos, fives)
+    if places > _PLACES:
+        raise EconomicsRefusal("invalid", "number_out_of_range")
+    scaled = fraction.numerator * 10**places // fraction.denominator
+    if not -_INT_BOUND < scaled < _INT_BOUND:
+        raise EconomicsRefusal("invalid", "number_out_of_range")
+    digits = tuple(int(c) for c in str(abs(scaled)))
+    found = Decimal((1 if scaled < 0 else 0, digits, -places))
+    if not in_bounds(found):
+        raise EconomicsRefusal("invalid", "number_out_of_range")
+    return found
+
+
+def decimal_of(value: Fraction) -> Decimal:
+    """``exact_decimal`` of a sum or product of finite decimals, which always terminates."""
+    found = exact_decimal(value)
+    if found is None:
+        raise EconomicsRefusal("invalid", "non_terminating_decimal")
+    return found
+
+
+def require_ref(value: Any, what: str) -> dict[str, str]:
+    """A full E201 ``Ref`` (``VersionedRef`` or ``UnversionedRef``) as a plain copy, else
+    ``{what}_ref_invalid``: an empty or partial mapping is never a reference (ADR-251 §5)."""
+    try:
+        return _R.ref(value, "")
+    except EconomicsRefusal:
+        raise EconomicsRefusal("invalid", f"{what}_ref_invalid") from None
 
 
 def exact_number(value: Any) -> Number | None:
@@ -144,6 +239,8 @@ class _Reader:
         number = exact_number(value)
         if number is None:
             raise self.fail(pointer, "type")
+        if not in_bounds(number):
+            raise self.fail(pointer, "number_out_of_range")
         if minimum is not None and number < minimum:
             raise self.fail(pointer, "minimum")
         return number
@@ -154,6 +251,8 @@ class _Reader:
     def integer(self, value: Any, pointer: str, minimum: int, maximum: int | None = None) -> int:
         """A JSON Schema ``integer`` (a number whose exact value is integral), as the ``int``."""
         number = exact_number(value)
+        if number is not None and not in_bounds(number):
+            raise self.fail(pointer, "number_out_of_range")
         if isinstance(number, Decimal):
             if number != number.to_integral_value() or number.adjusted() >= _INTEGER_DIGITS:
                 raise self.fail(pointer, "type")
@@ -282,6 +381,29 @@ def decode_economic_scenario(value: Any, pointer: str = "") -> dict[str, Any]:
     return body
 
 
+def volume_role(volume: Mapping[str, Any]) -> str:
+    """What a volume counts, read from its unit and dimension, never from one exact field name:
+    ``attempt`` when either names attempts (``attempted_task``, ``attempts``, ``AttemptedTasks``),
+    so the volume already holds every first attempt, retry, failed and unsettled attempt (F201
+    retry convention); otherwise its unit, case-folded with a plural ``s`` dropped (ADR-251 §6)."""
+    unit = str(volume["unit"]).casefold()
+    if ATTEMPT_ROLE in unit or ATTEMPT_ROLE in volume["dimension"].casefold():
+        return ATTEMPT_ROLE
+    return unit[:-1] if unit.endswith("s") and len(unit) > 1 else unit
+
+
+def line_ids(body: Mapping[str, Any]) -> list[str]:
+    """The scenario readout's line ids: ``name:stage``, with ``:dimension`` for a stage priced
+    on more than one volume."""
+    stages = [rate["stage"] for rate in body["rates"]]
+    return [
+        f"{body['name']}:{rate['stage']}"
+        if stages.count(rate["stage"]) == 1
+        else f"{body['name']}:{rate['stage']}:{rate['denominator_dimension']}"
+        for rate in body["rates"]
+    ]
+
+
 def scenario_problems(body: Mapping[str, Any], pointer: str = "") -> None:
     """The owner rules of a decoded scenario (module docstring); raises at the first."""
     dimensions: dict[str, int] = {}
@@ -292,9 +414,12 @@ def scenario_problems(body: Mapping[str, Any], pointer: str = "") -> None:
     joined: set[tuple[str, str]] = set()
     for index, rate in enumerate(body["rates"]):
         at = f"{pointer}/rates/{index}"
-        key = (rate["stage"], rate["denominator_dimension"])
         if rate["denominator_dimension"] not in dimensions:
             raise _R.fail(f"{at}/denominator_dimension", "rate_volume_unmatched")
+        volume = body["volumes"][dimensions[rate["denominator_dimension"]]]
+        # Structural: two prices of one stage over volumes counting the same thing are
+        # alternatives, whatever the dimensions are called (F201-R3, ADR-251 §6).
+        key = (rate["stage"], volume_role(volume))
         if key in joined:
             # Alternative prices are separate scenario versions, never rows of one (F201-R3).
             raise _R.fail(at, "alternative_rates_in_one_scenario")
@@ -311,9 +436,14 @@ def scenario_problems(body: Mapping[str, Any], pointer: str = "") -> None:
             raise _R.fail(f"{at}/price_observed_at", "assumed_price_observed")
     if (body["founder_value_per_hour"] is None) != (body["founder_value_currency"] is None):
         raise _R.fail(f"{pointer}/founder_value_currency", "founder_value_currency")
-    if ALL_ATTEMPT_DIMENSION in dimensions and body["retry_multiplier"] != 1:
-        # The all-attempt volume already counts every retry (F201 retry convention).
+    if body["retry_multiplier"] != 1 and any(
+        volume_role(volume) == ATTEMPT_ROLE for volume in body["volumes"]
+    ):
+        # An all-attempt volume already counts every retry (F201 retry convention).
         raise _R.fail(f"{pointer}/retry_multiplier", "retries_counted_twice")
+    if any(len(line_id) > SHORT for line_id in line_ids(body)):
+        # The served readout's ``line_id`` (``name:stage[:dimension]``) is an E201 short text.
+        raise _R.fail(f"{pointer}/name", "line_id_too_long")
 
 
 def _line(value: Any, pointer: str) -> dict[str, Any]:
@@ -371,19 +501,37 @@ def decode_cost_readout(value: Any, pointer: str = "") -> dict[str, Any]:
     return body
 
 
+def _ref_key(value: Mapping[str, str]) -> tuple[tuple[str, str], ...]:
+    return tuple(sorted(value.items()))
+
+
 def readout_problems(body: Mapping[str, Any], pointer: str = "") -> None:
-    """The owner rules of a decoded readout (module docstring); raises at the first."""
+    """The owner rules of a decoded readout (module docstring); raises at the first. Every sum
+    and ratio is exact (``Fraction``)."""
     if parse_instant(body["period_end"]) < parse_instant(body["period_start"]):
         raise _R.fail(f"{pointer}/period_end", "period_reversed")
     seen: set[str] = set()
+    attempts: set[str] = set()
+    receipts: set[tuple[tuple[str, str], ...]] = set()
     branches: set[tuple[str, ...]] = set()
-    sums: dict[str, Number] = {}
-    unknown_cash = False
+    sums: dict[str, Fraction] = {}
+    unknown_cash = unreceipted = False
     for index, line in enumerate(body["lines"]):
         at = f"{pointer}/lines/{index}"
         if line["line_id"] in seen:
             raise _R.fail(f"{at}/line_id", "line_repeated")
         seen.add(line["line_id"])
+        # One attempt is one line and one receipt is one line: a second line of either would
+        # count the same cost twice (F201 ``attempts``/``cash``, ADR-251 §2).
+        if line["attempt_id"] is not None:
+            if line["attempt_id"] in attempts:
+                raise _R.fail(f"{at}/attempt_id", "attempt_repeated")
+            attempts.add(line["attempt_id"])
+        if line["receipt_ref"] is not None:
+            receipt = _ref_key(line["receipt_ref"])
+            if receipt in receipts:
+                raise _R.fail(f"{at}/receipt_ref", "receipt_repeated")
+            receipts.add(receipt)
         scenario = line["scenario_ref"]
         if body["basis"] == "actual" and (line["basis"] == "scenario" or scenario is not None):
             raise _R.fail(at, "scenario_line_in_actual_readout")
@@ -394,6 +542,11 @@ def readout_problems(body: Mapping[str, Any], pointer: str = "") -> None:
         if line["receipt_ref"] is not None and line["basis"] != "actual":
             # A receipt is only ever an actual one, never a scenario number (F201 E201 binding).
             raise _R.fail(f"{at}/receipt_ref", "receipt_not_actual")
+        if line["basis"] == "unknown" and line["cash"] is not None:
+            # An unknown line is never a known amount (ADR-251 §5).
+            raise _R.fail(f"{at}/cash", "unknown_line_valued")
+        if line["basis"] != "actual" or line["receipt_ref"] is None:
+            unreceipted = True
         if scenario is not None:
             branches.add(tuple(scenario[name] for name in sorted(scenario)))
         if len(branches) > 1:
@@ -403,24 +556,29 @@ def readout_problems(body: Mapping[str, Any], pointer: str = "") -> None:
         elif line["currency"] is None:
             raise _R.fail(f"{at}/currency", "currency_required")
         else:
-            sums[line["currency"]] = sums.get(line["currency"], 0) + line["cash"]
-    stated: dict[str, Number] = {}
+            currency = line["currency"]
+            sums[currency] = sums.get(currency, Fraction(0)) + Fraction(line["cash"])
+    stated: dict[str, Fraction] = {}
     for index, subtotal in enumerate(body["known_subtotals"]):
         if subtotal["currency"] in stated:
             raise _R.fail(f"{pointer}/known_subtotals/{index}", "subtotal_currency_repeated")
-        stated[subtotal["currency"]] = subtotal["amount"]
+        stated[subtotal["currency"]] = Fraction(subtotal["amount"])
     if stated != sums:
         raise _R.fail(f"{pointer}/known_subtotals", "subtotal_disagrees")
     unpriced = bool(body["unpriced_categories"]) or unknown_cash
     if body["whole_cost_known"] and unpriced:
         raise _R.fail(f"{pointer}/whole_cost_known", "whole_cost_unknown")
+    if body["whole_cost_known"] and unreceipted:
+        # A whole cost is known only when every line is an actual one with its receipt: the
+        # producer's own word is never a whole (ADR-251 §5).
+        raise _R.fail(f"{pointer}/whole_cost_known", "whole_cost_unreceipted")
     per_useful = body["cost_per_correct_useful"]
     if per_useful is not None:
         count = body["correct_useful_count"]
         if not body["whole_cost_known"] or not count or len(sums) != 1:
             raise _R.fail(f"{pointer}/cost_per_correct_useful", "cost_per_useful_undefined")
         (total,) = sums.values()
-        if Decimal(total) != Decimal(per_useful) * count:
+        if total != Fraction(per_useful) * count:
             raise _R.fail(f"{pointer}/cost_per_correct_useful", "cost_per_useful_disagrees")
 
 
