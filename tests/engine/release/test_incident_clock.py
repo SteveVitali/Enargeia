@@ -61,12 +61,25 @@ def test_a_review_counts_only_when_recorded_after_the_canary():
 
 
 def test_a_later_failure_withdraws_a_pass_by_recording_order_not_by_its_time():
-    """Re-review RR5: the failure is recorded after the pass but dated before it."""
+    """Re-review RR5: a failure of another class, recorded after the pass but dated before it,
+    still withdraws it (the latest record at the class stays the pass)."""
     book = OperationalBook(BookClock())
     record(book, "canary", "r", T0 + timedelta(hours=2))
     assert book.passes("canary", "r", FIXTURE)
-    record(book, "canary", "r", T0 + timedelta(hours=1), outcome="failed")
+    book.record("canary", "r", "design", observed=False, outcome="failed", observer_id="p",
+                at=T0 + timedelta(hours=1))  # fmt: skip
     assert not book.passes("canary", "r", FIXTURE)
+
+
+def test_the_last_record_before_the_detection_never_counts():
+    """The canary recorded just before the detection is not after it (``>``, not ``>=``)."""
+    clock = BookClock()
+    book = OperationalBook(clock)
+    record(book, "canary", "release-A", T0)
+    to_canary(book)
+    record(book, "incident_review", "inc-1", T0)
+    with pytest.raises(OperationalRefused, match="canary_unobserved"):
+        book.advance("inc-1", "resolved", "op", evidence_class=FIXTURE)
 
 
 def test_transitions_are_stamped_by_the_books_clock_and_strictly_increase():

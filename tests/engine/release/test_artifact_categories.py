@@ -63,8 +63,12 @@ def test_every_data_extension_is_data_wherever_it_sits(extension, where):
     assert path_category(where + extension.upper()) == "data"
 
 
-@pytest.mark.parametrize("path", ["a/x.csv.gz", "a/x.json.zip", "a/x.tar.gz", "a/v1.2.parquet"])
+@pytest.mark.parametrize(
+    "path",
+    ["a/x.csv.gz", "a/x.json.zip", "a/x.tar.gz", "a/v1.2.parquet", "a/x.json.txt", "a/x.sql.enc"],
+)
 def test_a_compound_extension_is_data(path):
+    """Any suffix counts, not only the last (``x.json.txt`` is data, not software)."""
     assert path_category(path) == "data"
 
 

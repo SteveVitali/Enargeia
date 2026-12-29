@@ -119,3 +119,37 @@ def test_two_writer_threads_and_a_reader_keep_one_history(
     with pg_cluster.role_conn(db.name, db.writer) as fresh:
         rebuilt = PolicyRegistry.load(APPOINTMENTS, store=store_in(fresh, scope, nested=False))
         assert state_fingerprint(rebuilt) == state_fingerprint(registry)
+
+
+def test_a_direct_store_read_beside_registry_writes_waits_for_the_store(
+    pg_cluster: PgCluster, committed_policy_db: PolicyStoreDb
+) -> None:
+    """The store's own lock: a caller reading the store directly (``records``) from another
+    thread never opens a transaction inside a registry write's."""
+    db = committed_policy_db
+    with pg_cluster.role_conn(db.name, db.writer) as conn:
+        registry, _scope = _committed_registry(conn)
+        store = registry._store
+        start = registry.epoch
+        errors: list[str] = []
+        stop = threading.Event()
+
+        def reader() -> None:
+            while not stop.is_set():
+                try:
+                    store.records()  # type: ignore[attr-defined]
+                except Exception as error:
+                    errors.append(f"reader {type(error).__name__}: {error}")
+
+        thread = threading.Thread(target=reader)
+        thread.start()
+        try:
+            for i in range(30):
+                try:
+                    registry.record_resource(resource_json(f"RS{i}"), actor="agent", now=T0)
+                except Exception as error:
+                    errors.append(f"writer {type(error).__name__}: {error}")
+        finally:
+            stop.set()
+            thread.join()
+        assert errors == [] and registry.epoch == start + 30 and not registry._failed

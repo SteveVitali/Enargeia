@@ -196,6 +196,27 @@ def test_the_cause_clears_once_the_registry_serves_again() -> None:
     assert registry.snapshot() is not None and registry.unavailable_cause is None
 
 
+def test_a_journal_that_moves_during_the_refresh_serves_nothing() -> None:
+    """Re-review RR2: another process writes while the registry refreshes, so the registry is
+    still behind its head afterwards: unavailable, never the refreshed-but-stale state."""
+    _world, journal = journaled_world()
+    facts = list(journal.facts)
+
+    class Moving(MemoryJournal):
+        def writes_after(self, epoch: int) -> tuple[tuple[int, RegistryFact], ...]:
+            found = super().writes_after(epoch)
+            if len(self.facts) < len(facts):
+                self.facts.append(facts[len(self.facts)])  # the other process's next write
+            return found
+
+    store = Moving(facts[:-2])
+    registry = PolicyRegistry.load(APPOINTMENTS, store=store)  # the journal moved meanwhile
+    assert registry.epoch == len(facts) - 2 and store.journal_head() == len(facts) - 1
+    assert registry.snapshot() is None  # refreshed to n-1 while the journal moved to n
+    assert isinstance(registry.unavailable_cause, StaleRegistry)
+    assert registry.snapshot() is not None and registry.epoch == len(facts)
+
+
 def test_replay_refuses_a_delegation_revocation_that_supersedes_nothing() -> None:
     """Re-review RR12: a revoked delegation row without ``supersedes`` never replays."""
     _world, journal = journaled_world()
