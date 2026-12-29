@@ -96,3 +96,19 @@ valuation, budget, cap or scenario value may be invented or defaulted.
   owner's; connecting them to `e201_cost_inspect` is D-EVAL03-2.
 - Real buyer, founder-burden, expansion and reuse evidence stays at G-GENERALIZE/G-COMMERCIAL
   (D-EVAL03-4); every outcome here is fixture-verified only.
+
+## Alternatives considered
+
+- One readout totalling the low/mid/high branches, or a branch row inside one scenario: refused,
+  F201-R3 (alternatives never add).
+- Extending the job owner's `cost_readouts` with scenario lines: refused; actual and scenario lines
+  never share a readout, and the job owner keeps its root readouts.
+- A mounted panel: refused for now; the shell bundle has no headroom (F-054).
+- Defaulting a missing rate, conversion, cap or denominator to zero or one: refused; every unknown
+  stays null with its reason.
+
+## Revisit trigger
+
+An installed durable home (D-EVAL03-1), a `MetricReadout` or allocation-policy producer
+(D-EVAL03-2, D-OPS02-13), an F-054 bundle decision (D-EVAL03-3), adopted growth caps or reuse
+conditions (D-EVAL03-4, -5), or the operator's ruling on the readings (D-EVAL03-6).
