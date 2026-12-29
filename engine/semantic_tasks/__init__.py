@@ -31,7 +31,9 @@ from .documents import (
     digest_of,
     effect_fingerprint,
     implementation_ref,
+    packet_evidence,
     resolve_evidence,
+    scope_within,
 )
 from .packets import IntakePackets
 from .records import (
@@ -39,6 +41,7 @@ from .records import (
     DeterministicProcedures,
     Event,
     GatewayFailure,
+    LeaseLost,
     ModelGateway,
     ModelRequest,
     ModelResponse,
@@ -116,6 +119,7 @@ __all__ = [
     "GatewayFailure",
     "IntakePackets",
     "KernelTasks",
+    "LeaseLost",
     "ModelGateway",
     "ModelRequest",
     "ModelResponse",
@@ -136,8 +140,10 @@ __all__ = [
     "digest_of",
     "effect_fingerprint",
     "implementation_ref",
+    "packet_evidence",
     "payload_of",
     "resolve_evidence",
+    "scope_within",
     "seal_outputs",
     "task_of",
 ]

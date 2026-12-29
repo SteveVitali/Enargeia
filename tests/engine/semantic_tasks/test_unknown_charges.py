@@ -99,7 +99,9 @@ class _Reports:
     def reservation(self, realm: str, tenant: str, task: str, job: str) -> Any:
         return ({"model_calls": 1}, 5)
 
-    def run_attempt(self, realm: str, tenant: str, task: str, job: str, *, clock: Any) -> Any:
+    def run_attempt(
+        self, realm: str, tenant: str, task: str, job: str, *, clock: Any, heartbeat: Any = None
+    ) -> Any:
         return self.report
 
 

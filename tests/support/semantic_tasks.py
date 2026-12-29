@@ -135,17 +135,23 @@ def o207_valid(instance: Any, definition: str = "DraftProductionV1") -> bool:
 class FixtureJobs:
     """The kernel bridge's stand-in: records every admission; ``refuse`` refuses it (nothing
     admitted); ``lose`` admits it and then loses the answer (an unknown outcome); ``root`` is
-    every root's read-only state (``roots`` counts the questions)."""
+    every root's read-only state (``roots`` counts the questions); ``kernel_state`` is the state the
+    kernel recorded for every job (``succeeded`` unless a test says otherwise)."""
 
     admissions: list[AttemptAdmission] = field(default_factory=list)
     refuse: TaskRefusal | None = None
     lose: bool = False
     root: str | None = "admitted"
     roots: int = 0
+    # The state the kernel recorded for every job (``succeeded``: its finish committed).
+    kernel_state: str | None = "succeeded"
 
     def root_state(self, realm: str, tenant_id: str, budget_root_id: str) -> str | None:
         self.roots += 1
         return self.root
+
+    def job_state(self, realm: str, tenant_id: str, job_id: str) -> str | None:
+        return self.kernel_state
 
     def register(self, admission: AttemptAdmission) -> str:
         if self.refuse is not None:
@@ -262,21 +268,47 @@ def unverified_evidence(locator: str = "locator-1") -> Doc:
     }
 
 
-def mapping_draft(scope: Mapping[str, Any] | None = None) -> Doc:
+def mapping_draft(
+    scope: Mapping[str, Any] | None = None, evidence: Mapping[str, Any] | None = None
+) -> Doc:
+    """The journey's mapping proposal: with ``scope``, it and each of its edges are in that scope;
+    with ``evidence``, each edge's support is exactly that ``EvidenceRef`` and it has no contrary
+    (the journey's own edge evidence is not a task packet's: ADR-244 §2)."""
     body = journey("/artifacts/25/instance")
     body["artifact"] = artifact_ref("MappingProposal", "client-proposed")
     if scope is not None:
         body["scope"] = unshared(scope)
+        for edge in body["edges"]:
+            edge["scope"] = unshared(scope)
+    if evidence is not None:
+        for edge in body["edges"]:
+            edge["support"], edge["contrary"] = [unshared(evidence)], []
+    return body
+
+
+def profile_draft(world: SemanticTaskWorld) -> Doc:
+    """The journey's mapping profile for ``world``'s task: its exact packet and scope, each claim
+    in the task's scope and supported only by the packet's own evidence."""
+    body: Doc = journey("/artifacts/3/instance") | {
+        "packet_ref": world.packet_ref,
+        "scope": world.scope,
+    }
+    for claim in body["claims"]:
+        claim["scope"] = world.scope
+        claim["support"], claim["contrary"] = [world.evidence()], []
     return body
 
 
 def envelope(world: SemanticTaskWorld, status: str = "proposed", **changes: Any) -> Doc:
-    """A method's output for ``world``'s task: a mapping draft in the task's scope supported by
-    one ``EvidenceRef`` that resolves against the task's exact packet and receipt."""
+    """A method's output for ``world``'s task: a mapping draft (and each of its edges) in the
+    task's scope, the draft and its edges supported by one ``EvidenceRef`` that resolves against
+    the task's exact packet and receipt."""
     body: Doc = {
         "status": status,
         "profile_outputs": [],
-        "mapping_outputs": [mapping_draft(world.scope)] if status == "proposed" else [],
+        "mapping_outputs": (
+            [mapping_draft(world.scope, world.evidence())] if status == "proposed" else []
+        ),
         "join_outputs": [],
         "support": [world.evidence()] if status == "proposed" else [],
         "contrary": [],
