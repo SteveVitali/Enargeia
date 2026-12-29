@@ -70,4 +70,14 @@ D-OPS04-14) and refusals keep their cause; ARCH-C17 capacity is per author; the 
 failed-closed registry and never refreshes it. Mutants 31/31 killed (RR1-RR12 rerun over the repaired code plus 19
 removal mutants). Changed existing assertions are listed in ADR-223. No grant ships (F-018).
 
+## Repair round 3 (ops04-fix3, ADR-224)
+
+Fixes the second re-review's 5 MINOR: secret names are matched by exact token (so `SESSION_TIMEOUT`,
+`OAUTH_ISSUER_URL`, `BYPASS_CACHE` and `AUTHOR` verify) and quoted pairs, `--password x`, `-p x` in a password
+context, Oracle `user/pass@host` and `*_PW`/`CREDS` names are redacted; a regression names its proposal's test
+manifest, every manifest test runs and a failing test ID binds every later artifact of its lineage (renaming or
+splitting never satisfies it); an `appointment_history` past the journal head is refused at `load` and later rows
+fail closed until a covering reload; S2 and S10 are pinned; an incident step is one critical section. Mutants 25/25
+killed. Changed existing assertions are listed in ADR-224. No grant ships (F-018).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

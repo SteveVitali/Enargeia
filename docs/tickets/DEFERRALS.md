@@ -1693,3 +1693,11 @@ Read in full: D-OPS04-1…13, the 39 rows of the repair-round-1 rerouting note, 
 - D-OPS04-11 → status unchanged (OPEN). Note 2026-12-29T01:27:07Z (ADR-223 §6): a `CompatibilityMatrix` built directly can no longer claim `staging`, `live` or `human`, and `require_verified` refuses a forced class; `OperationalBook` records on its own injected clock (ADR-223 §7).
 - D-OPS04-4 → status unchanged (OPEN). Note 2026-12-29T01:27:07Z: incident evidence is ordered by the book's recording sequence and stamped by its clock; the real observers stay this row's.
 - D-OPS04-5 → status unchanged (OPEN). Note 2026-12-29T01:27:07Z (ADR-223 §8): a file's category comes from every suffix of its name and an unknown extension is refused (`category_unknown`); the human license review stays this row's.
+
+## 2026-12-29T02:20:14Z — OPS04 repair round 3 (ADR-224): notes only
+
+Read in full: D-OPS04-1…14, D-FUND04-2 and the 39 rows of the repair-round-1 rerouting note (no change to any of them).
+
+- D-OPS04-12 → status unchanged (OPEN). Note 2026-12-29T02:20:14Z (ADR-224 §2): adds reading (f), the repair ledger's failing-test binding: a regression names its proposal's test manifest by `regression_manifest_digest` (SHA-256 of the codec bytes of the sorted test IDs; G4 names `test_manifest_digest` but not its preimage), and a failing test ID binds every later regression of its lineage, which is the repair it failed in plus every proposal of the ledger with the same `base_release_digest`. Both are the ledger's provisional readings. Owner and trigger unchanged (the operator).
+- D-OPS04-14 → status unchanged (OPEN). Note 2026-12-29T02:20:14Z (ADR-224 §3): an operator-supplied `appointment_history` is now bounded by the journal head `load` reads first. An entry past that head is refused, and a row written after it (by another process) fails closed (`ReplayRefused` `appointment_history_not_covering`) until a new `load` gives a history covering it. Recording appointments in the journal stays this row's.
+- D-FUND04-2 → status unchanged (PARTIAL; as-of #86). Note 2026-12-29T02:20:14Z (ADR-224 §3): adds to the multi-process rule: a registry loaded with an `appointment_history` does not follow other processes' later writes. It is reloaded with a history that covers them (D-OPS04-14 removes that need). Legs (a) grants (F-018) and (c) sealed evaluations in process stay.
