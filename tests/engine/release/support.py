@@ -25,7 +25,7 @@ from engine.release import (
 )
 from engine.release.guard import DEPLOY, POLICY_APPROVAL, SEMANTIC_APPROVAL
 from engine.release.records import ApprovalEvidence
-from engine.release.repair import RegressionResult
+from engine.release.repair import RegressionResult, regression_manifest_digest
 
 T0 = datetime(2026, 12, 28, 12, 0, tzinfo=UTC)
 
@@ -38,7 +38,11 @@ BASE = hexdigest("base")
 ARTIFACT = hexdigest("artifact")
 OTHER = hexdigest("other-artifact")
 SOURCE = hexdigest("source")
-TESTS = hexdigest("tests")
+# The regression test manifests (ADR-224 §2): a proposal names its manifest by digest.
+MANIFEST = ("t1",)
+MANIFEST2 = ("t1", "t2")
+TESTS = regression_manifest_digest(MANIFEST)
+TESTS2 = regression_manifest_digest(MANIFEST2)
 REPLAY = hexdigest("replay")
 IMPACT = hexdigest("impact")
 AUTHOR, REVIEWER, POLICY, OWNER = "author", "reviewer", "policy-signer", "release-owner"
@@ -278,8 +282,12 @@ def at(ledger, repair_id="repair-1"):
 
 
 def step(ledger, name, actor, *, repair_id="repair-1", **kw):
+    """Record one step at the next time; a regression runs ``MANIFEST`` unless it names its
+    own ``manifest``."""
     if name == "release_authorization":
         kw.setdefault("deployer_id", "deployer")
+    if name == "regression":
+        kw.setdefault("manifest", MANIFEST)
     return ledger.record(repair_id, name, actor, f"evidence:{name}", at(ledger, repair_id), **kw)
 
 
@@ -307,6 +315,8 @@ __all__ = [
     "AUTHOR",
     "BASE",
     "IMPACT",
+    "MANIFEST",
+    "MANIFEST2",
     "OTHER",
     "OWNER",
     "POLICY",
@@ -316,6 +326,7 @@ __all__ = [
     "SOURCE",
     "T0",
     "TESTS",
+    "TESTS2",
     "AlwaysAvailable",
     "Appointed",
     "BookClock",

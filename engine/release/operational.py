@@ -182,7 +182,13 @@ class OperationalBook:
         or a failed record of the kind and subject is later than it."""
         require_class(evidence_class)
         with self._lock:
-            mine = [r for r in self._records if (r.kind, r.subject) == (kind, subject)]
+            return self._deciding_pass_held(kind, subject, evidence_class, after=after)
+
+    def _deciding_pass_held(
+        self, kind: str, subject: str, evidence_class: str, *, after: int | None = None
+    ) -> OperationalRecord | None:
+        """``_deciding_pass`` with ``_lock`` held (the caller checked the class)."""
+        mine = [r for r in self._records if (r.kind, r.subject) == (kind, subject)]
         latest = None
         for r in mine:
             if r.evidence_class == evidence_class:
@@ -228,7 +234,9 @@ class OperationalBook:
 
     def advance(self, incident_id: str, state: str, actor: str, *, evidence_class: str) -> Incident:
         """Move an incident one G5 step at the book's clock; ``resolved`` needs the canary and
-        review recorded after the detection (module docstring)."""
+        review recorded after the detection (module docstring). The state check, the clock
+        reading, the canary and review lookup and the transition are one critical section, so a
+        resolution is never stamped before evidence it relies on (ADR-224 §5)."""
         if state == "resolved":
             require_class(evidence_class)
         with self._lock:
@@ -240,23 +248,20 @@ class OperationalBook:
             now = self._now()
             if not now > current.history[-1][1]:
                 raise OperationalRefused("transition_time_not_after")
-        resolved_class: str | None = None
-        resolved_on: tuple[int, ...] = ()
-        if state == "resolved":
-            canary = self._deciding_pass(
-                "canary", current.subject, evidence_class, after=current.detected_after
-            )
-            if canary is None:
-                raise OperationalRefused("canary_unobserved")
-            review = self._deciding_pass(
-                "incident_review", incident_id, evidence_class, after=canary.sequence
-            )
-            if review is None:
-                raise OperationalRefused("review_unobserved")
-            resolved_class, resolved_on = evidence_class, (canary.sequence, review.sequence)
-        with self._lock:
-            if self._incidents.get(incident_id) is not current:
-                raise OperationalRefused("incident_changed")
+            resolved_class: str | None = None
+            resolved_on: tuple[int, ...] = ()
+            if state == "resolved":
+                canary = self._deciding_pass_held(
+                    "canary", current.subject, evidence_class, after=current.detected_after
+                )
+                if canary is None:
+                    raise OperationalRefused("canary_unobserved")
+                review = self._deciding_pass_held(
+                    "incident_review", incident_id, evidence_class, after=canary.sequence
+                )
+                if review is None:
+                    raise OperationalRefused("review_unobserved")
+                resolved_class, resolved_on = evidence_class, (canary.sequence, review.sequence)
             moved = Incident(
                 current.incident_id, current.subject, current.severity, state,
                 (*current.history, (state, now, actor)), resolved_class, resolved_on,

@@ -20,6 +20,7 @@ from engine.use_policy import (
     PolicyWrite,
     ReplayRefused,
     StaleRegistry,
+    StoreUnavailable,
 )
 from engine.use_policy.registry_facts import RegistryFact
 from tests.support.policy_store import MemoryJournal, journaled_world, state_fingerprint
@@ -230,3 +231,98 @@ def test_replay_refuses_a_delegation_revocation_that_supersedes_nothing() -> Non
             APPOINTMENTS, store=MemoryJournal([*journal.facts[:i], (epoch, forged)])
         )
     assert refused.value.epoch == epoch
+
+
+# --- the history is bounded by the head it is given at (ADR-224 §3) ---------------------------
+
+
+@pytest.mark.parametrize("beyond", [1, 10**9])
+def test_a_history_covering_an_epoch_beyond_the_head_is_refused_at_load(beyond: int) -> None:
+    """Re-review 2 MINOR-3: an entry whose last epoch lies past the journal head."""
+    _world, journal = journaled_world()
+    head = len(journal.facts)
+    with pytest.raises(ValueError, match="beyond the journal head"):
+        PolicyRegistry.load(
+            WITHOUT_AGENT,
+            store=MemoryJournal(journal.facts),
+            appointment_history=((head + beyond, APPOINTMENTS),),
+        )
+    loaded = PolicyRegistry.load(
+        WITHOUT_AGENT, store=MemoryJournal(journal.facts),
+        appointment_history=((head, APPOINTMENTS),),
+    )  # fmt: skip
+    assert loaded.epoch == head
+
+
+def test_a_removed_actors_later_row_never_rides_the_history() -> None:
+    """Re-review 2 MINOR-3, the probe: loaded before the agent's last row, with a history to
+    that head; another process then writes the agent's row. The history is never applied past
+    the head it was given at: the row fails closed until a history covering it is given."""
+    _world, journal = journaled_world()
+    facts = list(journal.facts)
+    agent_rows = [e for e, f in facts if f.actor == "agent"]
+    cut = agent_rows[-1] - 1
+    store = MemoryJournal(facts[:cut])
+    loaded = PolicyRegistry.load(
+        WITHOUT_AGENT, store=store, appointment_history=((cut, APPOINTMENTS),)
+    )
+    assert loaded.epoch == cut
+    store.facts.extend(facts[cut:])  # another process writes on
+    assert loaded.snapshot() is None and loaded.epoch == cut
+    cause = loaded.unavailable_cause
+    assert isinstance(cause, ReplayRefused)
+    assert (cause.epoch, cause.reason) == (cut + 1, "appointment_history_not_covering")
+    with pytest.raises(StaleRegistry) as stale:
+        loaded.require_fresh()
+    assert stale.value.__cause__ is loaded.unavailable_cause
+    # A row the current appointments allow fails closed too: past the head, the history says
+    # nothing, so the registry never guesses.
+    other = MemoryJournal(facts[:2])
+    early = PolicyRegistry.load(APPOINTMENTS, store=other, appointment_history=((2, APPOINTMENTS),))
+    other.facts.extend(facts[2:3])
+    assert early.snapshot() is None
+    # A new load with a history covering the rows serves them.
+    fresh = PolicyRegistry.load(
+        WITHOUT_AGENT, store=store, appointment_history=((agent_rows[-1], APPOINTMENTS),)
+    )
+    assert fresh.snapshot() is not None and fresh.epoch == len(facts)
+
+
+def test_the_first_history_entry_covering_a_row_judges_it() -> None:
+    """Re-review 2 S2: the agent was appointed through epoch 3, removed through epoch 29, and is
+    appointed again. Its rows 1-3 are judged by the first entry, not by a later one."""
+    _world, journal = journaled_world()
+    agent_rows = [e for e, f in journal.facts if f.actor == "agent"]
+    assert agent_rows[:3] == [1, 2, 3] and all(e > 29 for e in agent_rows[3:])
+    loaded = PolicyRegistry.load(
+        APPOINTMENTS,
+        store=MemoryJournal(journal.facts),
+        appointment_history=((3, APPOINTMENTS), (29, WITHOUT_AGENT)),
+    )
+    assert loaded.epoch == len(journal.facts)
+    with pytest.raises(ReplayRefused) as refused:
+        PolicyRegistry.load(
+            APPOINTMENTS,
+            store=MemoryJournal(journal.facts),
+            appointment_history=((2, APPOINTMENTS), (29, WITHOUT_AGENT)),
+        )
+    assert refused.value.epoch == 3
+
+
+def test_a_lost_commit_outcome_is_kept_as_the_cause() -> None:
+    """Re-review 2 S10 (ADR-223 §5): the registry fails closed on the store's own error, and
+    that error, not a generic one, is the cause it reports and chains."""
+    lost = StoreUnavailable("the commit outcome is unknown", unknown=True)
+
+    class Losing(MemoryJournal):
+        def persist(self, write: PolicyWrite) -> None:
+            raise lost
+
+    registry = PolicyRegistry(APPOINTMENTS, store=Losing())
+    with pytest.raises(StoreUnavailable):
+        registry.record_source_identity("RZ", "src-z", actor="agent", now=T0)
+    assert registry.snapshot() is None
+    assert registry.unavailable_cause is lost
+    with pytest.raises(StaleRegistry) as stale:
+        registry.require_fresh()
+    assert stale.value.__cause__ is lost

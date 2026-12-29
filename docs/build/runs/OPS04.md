@@ -177,3 +177,36 @@ Scope: the focused re-review of 4cb858d7 (3 MAJOR, 9 MINOR; mutants RR1-RR12). A
 
 Appointments are not recorded in the journal (needs new pinned SQL: D-OPS04-14, the operator). No runtime, staging, human or
 public leg (D-OPS04-2…14). No grant ships (F-018). No full `make test` (CI is the full-suite gate).
+
+## Repair round 3 (2026-12-29T02:20Z, ops04-fix3 from d934b9e8; fresh worker, claude-code/claude-opus-5-5/subagent)
+
+Scope: the second focused re-review of d934b9e8 (READY WITH MINORS: 5 MINOR; survivors S2, S10). ADR-224.
+
+| Finding | Fix | Regression |
+|---|---|---|
+| MINOR-1 secrets | names by exact token (`name_tokens`, `SECRET_TOKENS`); quoted pair keys; `--name value` and `-p` in a password context (`flag`); Oracle `user/pass@host`; `Bearer`/`Basic`; docstring states the rules | `test_configuration_secrets.py`: one table of every example of both re-reviews, positives and negatives (52 rows) |
+| MINOR-2 failing results on a new artifact | the regression names its proposal's manifest (`regression_manifest_digest`); every manifest test runs, nothing outside counts; a failing test ID binds its lineage (repair and base release) on every later artifact | `test_failing_results_bind_the_artifact.py` (the probe exactly, renamed, split, later artifact, new repair of the base, base change, manifest checks) |
+| MINOR-3 history bounds | `load` refuses an entry past the head; rows past that head fail closed (`appointment_history_not_covering`) until a new `load` | `test_registry_reads_and_appointment_history.py` (beyond-head, removed-actor later row) |
+| MINOR-4 S2, S10 | pinned | first covering entry judges a row; the lost outcome is the exact cause |
+| MINOR-5 advance | state, clock, canary/review lookup and transition in one critical section | `test_a_resolution_is_never_stamped_before_the_evidence_it_relies_on` |
+
+### Verification (repair round 3)
+
+- Offline (`-m "not pg"`, one process): release + qualification + use_policy + architecture 1348 passed, 432 deselected.
+- Guarded PostgreSQL (one at a time, 19-23 GiB free, no trip): tests/engine/use_policy 856 passed (286 s, PG 301 MiB);
+  tests/engine/database/policy_registry 22 passed.
+- Fail-before on a `git archive` of d934b9e8 (engine from the copy) with the new tests: 65 fail (every new secret row
+  and name case, the advance race, the beyond-head and removed-actor history cases); the re-review's two probes pass
+  there (attacks work) and fail on HEAD (`failing_result_dropped`; `ValueError` beyond the head). The new repair tests
+  need the new `manifest=` argument, so on the old code their evidence is the probe. S2/S10 pin existing behaviour:
+  their evidence is the mutant.
+- Mutants on a `git archive` of HEAD (engine from the copy), offline, one at a time: 17 removal mutants (F1a-f, F2a-h,
+  F3a-b, F5 = the d934b9e8 `operational.py`) plus the re-review's S2, S3, S4 (re-targeted at the flip line), S6, S7, S9,
+  S10, S11. **25/25 killed.** The copy was byte-identical to HEAD afterwards. M1 (PostgreSQL reader role) is not rerun:
+  its code is unchanged.
+- Validator: see the PHASE LOG entry.
+
+### Not done (repair round 3)
+
+Secret detection is still a deny-list (exact and stated; no allowlist owner). Appointments are not recorded in the journal
+(D-OPS04-14). No runtime, staging, human or public leg. No grant ships (F-018). No full `make test` (CI is the gate).

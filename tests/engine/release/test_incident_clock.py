@@ -4,6 +4,8 @@ was recorded after the detection, and transition times strictly increase."""
 
 from __future__ import annotations
 
+import threading
+from collections.abc import Callable
 from datetime import datetime, timedelta
 
 import pytest
@@ -110,3 +112,43 @@ def test_the_default_clock_is_utc_now():
     before = datetime.now().astimezone()
     incident = book.detect("inc-1", "release-A", "P0", "op")
     assert incident.history[0][1] >= before and incident.history[0][1].utcoffset() is not None
+
+
+class _ReleaseHook:
+    """The book's lock, wrapped: once ``armed`` is set and the lock is next released, it runs
+    ``then`` (outside the lock), as another thread would between two critical sections."""
+
+    def __init__(self) -> None:
+        self._inner = threading.Lock()
+        self.armed = False
+        self.then: Callable[[], None] = lambda: None
+
+    def __enter__(self) -> None:
+        self._inner.acquire()
+
+    def __exit__(self, *exc: object) -> None:
+        self._inner.release()
+        if self.armed:
+            self.armed = False
+            self.then()
+
+
+def test_a_resolution_is_never_stamped_before_the_evidence_it_relies_on():
+    """Re-review 2 MINOR-5: a canary and review recorded right after the resolution's clock
+    reading never resolve it, since the lookup and the stamp are one critical section."""
+    clock = BookClock()
+    book = OperationalBook(clock)
+    to_canary(book)
+    hook = _ReleaseHook()
+    book._lock = hook  # type: ignore[assignment]
+    hook.then = lambda: (record(book, "canary", "release-A", T0),
+                         record(book, "incident_review", "inc-1", T0))  # fmt: skip
+    hook.armed = True
+    try:
+        moved = book.advance("inc-1", "resolved", "op", evidence_class=FIXTURE)
+    except OperationalRefused as refused:
+        assert refused.code == "canary_unobserved"
+        moved = book.advance("inc-1", "resolved", "op", evidence_class=FIXTURE)
+    stamped = moved.history[-1][1]
+    relied = [r for r in book.records() if r.sequence in moved.resolved_on]
+    assert len(relied) == 2 and all(r.recorded_at < stamped for r in relied)

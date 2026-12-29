@@ -2477,3 +2477,17 @@ Secret-like configuration adds `key_value_pair` and the names `pass`, `pwd`, `pr
 `cookie`, `session`. ARCH-C17 capacity is per author (`RECORDS_PER_AUTHOR`). The suite's rebuild
 comparison skips only a failed-closed registry and never refreshes it (`tests/support/policy_store.py`,
 `journaled_world` there too). Owed: D-OPS04-14.
+
+## 2026-12-29T02:20:14Z — OPS04 repair round 3 (ADR-224)
+
+Read the OPS04 notes above with these changes (kept as written). Secret-like configuration names are
+matched by exact token (`engine.release.compatibility.name_tokens`, `SECRET_TOKENS`; `session` and
+`oauth` are not secret tokens), and values add quoted pair keys, `flag` (`--name value`; `-p x` only in
+a `PASSWORD_CONTEXT`) and `oracle_credential`; the module docstring states the rules. `RepairLedger`
+regressions take `manifest=` (the test IDs whose `regression_manifest_digest` is the proposal's
+`test_manifest_digest`; every listed test runs, nothing outside counts); a failing test ID binds every
+later regression of its repair and of its `base_release_digest`. Release tests' `step` defaults the
+manifest to `MANIFEST` (`TESTS`); two-test cases use `MANIFEST2`/`TESTS2`. `PolicyRegistry.load`
+refuses an `appointment_history` entry past the journal head, and a registry loaded with one refuses
+later rows (`appointment_history_not_covering`) until reloaded. `OperationalBook.advance` is one
+critical section.
