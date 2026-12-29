@@ -82,3 +82,49 @@ Read landing-boundary.md in full. Its exact earlier/later acceptance ownership a
 - Sole operation handlers: sem_c07_1, sem_c07_4, sem_c07_2, sem_c07_3, sem_c07_8, sem_c07_11, sem_c07_9, sem_c07_10, sem_c07_12, e201_eval_4, e201_eval_5, e201_eval_6, c201_ui18_1, c201_ui18_3. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/EVAL02A.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+## 2026-12-29T14:48:40Z — coordinator dispatch note (while SEM03B is in re-review)
+
+PR-Identity: EVAL02A
+
+**Branch.** `stevenvitali/enargeia-v09-eval02a` forks from the SEM03B tip (PR #91, 1a57b42e), whose repair round 1 is in hosted CI and a focused re-review (B74 O1: pipeline depth 2; PROOF03A #90 is ready). The coordinator merges later SEM03B changes forward. The PR targets `stevenvitali/enargeia-v09-sem03b` while #91 is open.
+
+**What this is.** Trusted evaluation charter, run and StudyReadout production over the frozen frames, study protocols and milestone protocols EVAL01A, EVAL01B and PROOF03A built. Every opportunity, truth, uncertainty and cost reference is complete, under the exact current author and run controls. All metric and weighting semantics are owned here. The independent lock and invalidation hooks are defined here but operated by EVAL02C: no run self-certifies promotion. The C201-UI18 acquisition evaluation listing and typed evaluation-plan authoring are EVAL02A's sole handlers. Truth labels, human results, model outputs and costs are never invented: a readout over fixtures says so, and is never presented as an actual study result.
+
+**Owed consumer duties to close or advance** (read each row):
+- D-EVAL01A-* (the EVAL02 readout legs);
+- D-EVAL01B-4, which says `runnable_protocol(realm, ref, tenant_id=, now=)` must be passed the server's admission time as `now`;
+- D-PROOF03A-3, under which EVAL02A calls the milestone guard and `CommandRegistry.read_invocation` for its reads;
+- D-SEM03B-*, the drafts and results a run may cite;
+- D-ADMIN02-* and D-OPS02-*.
+
+**Paths and owners.** Name code by responsibility (docs/engineering/architecture.md, conventions.md); never by ticket and never under `engine/foundation`, `engine/data`, `engine/semantics` or `engine/admin`. Reuse the sole owners, never a second registry, validator, scheduler, budget ledger, writer or command path:
+- `engine.evaluation_design` (frames, labels, protocols, milestones, `runnable_protocol`);
+- `engine.execution` and `engine.scheduling` (runs as kernel jobs of an adopted root; budgets only from an appointed owner's decision);
+- `engine.workbench.commands`;
+- the SEM03B semantic-task owner;
+- the ADMIN02 durable identity;
+- `engine.schemas` and `engine.codec`.
+
+A new module goes into the dependency-rules table, the module map and the review checker in the same change, and every exact guard table it touches is updated too.
+
+**ADR numbers.** ADR-244 and ADR-245 are reserved for SEM03B's later rounds; EVAL02A's ADRs start at ADR-246. Validate with the CI-pinned validator in BOTH tree and range mode. PHASE LOG entries stay under 2 KiB, use the layout's closed kinds in canonical shape (`- <time> — <kind> — <ID> …`; never `first run`, and never `done` before the BUILD_INDEX row exists), and carry a `**Deferrals:**` field. Never edit LEDGER CURRENT STATE, OPEN FINDINGS or GATE DECISIONS.
+
+**Never inferred.** No truth label, adjudication, metric value, weight, threshold, cost, budget, appointment or gate answer is invented or defaulted.
+
+**Owed legs.** Read the FULL DEFERRALS file. Close only what this ticket truly delivers. Stamp requirement IDs per ID, saying which part is delivered and which is owed. AC3 (staging) and the human legs stay their own gated deferrals: record `met-engineered(D-id)`.
+
+**Grants.** No operator decision on F-018 is recorded: no runtime grant ships.
+
+**AC-UI and the bundle.** The shell bundle has about 6 bytes of compressed headroom (F-054). If a mounted panel can't fit, prove the HTTP leg directly and record the mounted leg as a deferral; never raise the budget yourself.
+
+**Size.** The packet is about 244 KB, the largest yet. Plan for continuations: commit at coherent points and hand back with what remains rather than overflow.
+
+**Testing: the host is shared.**
+- Run offline tests (`-m "not pg"`) one pytest process at a time.
+- Run EVERY PostgreSQL test only through the guarded runner, one at a time, none below 16 GiB free.
+- Run no local full `make test`; CI is the full-suite gate.
+- Stop at once on PAUSE.
+- Under operator decision B76, remove only the scratch copies you create yourself.
+
+**Scope and isolation.** No network, source contact, held data or metadata, paid or model call, message, deployment or production mutation. Never edit pinned fixtures, digests or expected values to pass a test.
