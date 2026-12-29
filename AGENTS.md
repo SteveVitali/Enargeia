@@ -2548,3 +2548,24 @@ any form of its claim on that opportunity (`labeler_adjudicated_claim`) or read 
 (`labeler_read_verdicts`). A labeler is still refused the set's adjudication. `e201_eval_1?filter_ref=` naming
 no frame of the caller's tenant is 404. Labels are indexed by opportunity: use `labels_on` / `labels_in`,
 never a scan of the tenant's labels.
+
+## 2026-12-29T03:37:46Z — EVAL01B prospective study protocols (ADR-230)
+
+`StudyProtocolV1` is a closed authoring kind of the one evaluation design registry
+(`engine.evaluation_design`, `PROTOCOL_KIND`). It is recorded only through `EvaluationDesigns.author`
+on the generic `e201_authoring_create` / `e201_authoring_read`, behind SP-AUTHOR (422 at the body
+pointer): `study_documents.decode_study_protocol` (exact numbers, asserted date-times),
+`study_methods.method_problems` (designs, weights = 1/pi exactly, roles, protected groups, estimators,
+intervals with alpha = 1 − confidence, Bonferroni allocations, looks and stopping, exact-binomial power
+recomputed by `tail_probability`, freeze order) and `study_frame.frame_problems` (rows exactly the frozen
+frame's, partitions and groups the split's, strata the frame's). An undecided cap, count, end, seed or
+resample count, or an exposed or unknown-exposure untouched row, keeps the protocol a `draft`
+(`protocol_blockers`, named on read). Run, lock and readout owners call
+`EvaluationDesigns.runnable_protocol` (404 inexact, 409 `protocol_blocked:<reason>`) or `study_protocol`.
+Never re-check the body rules or default a null. Cited evidence must be readable by the author, and on
+read each unreadable item is named (`evidence_inaccessible:<pointer>`), never dropped. The fixture's
+non-binary decimals (0.1, 0.05, 0.95) cannot cross the shared transport (D-SEM03A-5): HTTP tests use
+`tests.support.evaluation_design.http_protocol`, library tests use `fixture_protocol` (exact decimals),
+and both are rebound to a frame frozen from `study_bodies()` (`DesignWorld.study()`,
+`DesignRouteWorld.study()`). `binomial_protocol` is the exact-binomial variant. No panel (F-054,
+D-EVAL01B-1); no grant (F-018).

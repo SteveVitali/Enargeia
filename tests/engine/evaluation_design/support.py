@@ -37,6 +37,7 @@ ROOTS = (
     "MinimumSamplePolicy",
     "PromotionPredicate",
     "StrataPolicy",
+    "StudyProtocolV1",
     "Operation",
     "Problem",
     "Wire_e201_eval_1",

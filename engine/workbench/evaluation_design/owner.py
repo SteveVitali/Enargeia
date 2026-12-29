@@ -8,7 +8,10 @@ under the ``evaluation design`` purpose, so every one runs after the shared prot
 idempotency, scope, policy-epoch, control-generation and budget-root checks and the browser and
 API clients reach the same handler. It installs the six closed authored kinds
 (``EvaluationOpportunityManifest``, ``StrataPolicy``, ``EvaluationRuleSet``,
-``MinimumSamplePolicy``, ``ConfidenceMethod``, ``PromotionPredicate``) with ``with_kind``: the
+``MinimumSamplePolicy``, ``ConfidenceMethod``, ``PromotionPredicate``) and the prospective study
+protocol (``StudyProtocolV1``: SP-AUTHOR in the registry, EVAL01B, ADR-230; its authoring read
+names the protocol's undecided values and each cited evidence item the reader may not read now)
+with ``with_kind``: the
 generic authoring create reaches this owner's author under the kind's own permission, and only
 under the evaluation design purpose. ``read_evaluation_design`` serves the eight reads
 (``e201_eval_1``-``3``, the frame, label, metric-policy, split-policy and rubric reads) after the
@@ -52,12 +55,15 @@ from engine.evaluation_design import (
     METRIC_KIND,
     OPPORTUNITY_KIND,
     PARTITION_KIND,
+    PROTOCOL_KIND,
     RUBRIC_KIND,
     SPLIT_KIND,
     STRATUM_KIND,
     DesignRefusal,
     EvaluationDesigns,
     RecordState,
+    Version,
+    cited_evidence,
 )
 from engine.security import DigestKey, SecurityContext
 
@@ -84,6 +90,9 @@ from ..resources import E201, history_page, page, query_parameters, servable
 from . import projection
 
 EVALUATION_DESIGN_PURPOSE: Final = "evaluation design"
+# The closed authoring kinds this owner installs: the six authored kinds and the prospective
+# study protocol (EVAL01B, ADR-230), which passes its own SP-AUTHOR gate in the registry.
+OWNED_AUTHORING_KINDS: Final = (*AUTHORED_KINDS, PROTOCOL_KIND)
 # Each command: (record kind, create | freeze | adjudicate).
 _COMMANDS: Final = {
     "e201_evaluation_frames_create": (FRAME_KIND, "create"),
@@ -195,7 +204,7 @@ class EvaluationDesignOwner:
                 operation_id, handler, purpose=EVALUATION_DESIGN_PURPOSE
             )
         lookup = stored_kinds or self.stored_kind
-        for kind in AUTHORED_KINDS:
+        for kind in OWNED_AUTHORING_KINDS:
             owner = KindOwner(author=self._author(kind), read=self._authored_reader(kind))
             registry = registry.with_kind(kind, owner, lookup)
         return registry
@@ -203,7 +212,7 @@ class EvaluationDesignOwner:
     def stored_kind(self, tenant_id: str, realm: str, artifact_id: str) -> tuple[str, str] | None:
         """``(kind, purpose)`` of the caller's tenant's authored artifact."""
         record = self.designs.record(realm, artifact_id, tenant_id=tenant_id)
-        if record is None or record.kind not in AUTHORED_KINDS:
+        if record is None or record.kind not in OWNED_AUTHORING_KINDS:
             return None
         return record.kind, EVALUATION_DESIGN_PURPOSE
 
@@ -312,12 +321,15 @@ class EvaluationDesignOwner:
             chosen = record.head if version is None else record.version(version)
             if chosen is None:
                 return None
+            omissions = projection.authored_omissions(chosen)
+            if kind == PROTOCOL_KIND:
+                omissions += self._evidence_omissions(chosen, scope, now)
             state = projection.resource_state(
                 record,
                 scope,
                 self.operations,
                 now,
-                omissions=projection.authored_omissions(chosen),
+                omissions=omissions,
                 actions=[],
                 links=[],
             )
@@ -325,6 +337,19 @@ class EvaluationDesignOwner:
             return servable(state), servable(document)
 
         return read
+
+    def _evidence_omissions(self, chosen: Version, scope: GrantScope, now: datetime) -> list[str]:
+        """Each evidence item a protocol version cites that the reader may not read now, by
+        pointer (the body keeps every ref: an inaccessible item is named, never dropped)."""
+        omissions = []
+        for pointer, item in cited_evidence(chosen.body()):
+            access = self.designs.evidence.access(
+                scope.realm, _tenant(scope.tenant_id), scope.principal_id, item, now
+            )
+            if access != "accessible":
+                reason = "inaccessible" if access == "inaccessible" else "access_unknown"
+                omissions.append(f"evidence_{reason}:{pointer}")
+        return omissions
 
     def read(
         self,

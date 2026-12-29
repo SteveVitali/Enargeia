@@ -143,3 +143,86 @@ DIMENSION_MEMBER: Final = MappingProxyType(
 LIST_MAX: Final = 1000
 SHORT: Final = 256
 LONG: Final = 4096
+
+# --- the prospective study protocol (E201 ``StudyProtocolV1``, EVAL01B, ADR-230) ----------------
+# A closed authoring kind (``AuthoringArtifactInput`` oneOf 9) with its own relational checks
+# (``x-study-protocol``; ``study_methods``, ``study_frame``): it is not one of the six generic
+# authored kinds, though it shares their ``expected_previous`` compare-and-set.
+PROTOCOL_KIND: Final = "StudyProtocolV1"
+READOUT_KIND: Final = "StudyReadout"
+ANALYTIC_ROLES: Final = (
+    "development",
+    "calibration",
+    "untouched_representative",
+    "purposive_challenge",
+)
+UNTOUCHED: Final = "untouched_representative"
+CHALLENGE: Final = "purposive_challenge"
+SAMPLING_DESIGNS: Final = ("finite_census", "probability_sample", "purposive_challenge")
+SELECTION_METHODS: Final = (
+    "complete_enumeration",
+    "independent_bernoulli",
+    "stratified_cluster_probability",
+    "purposive_selection",
+)
+WEIGHT_RULES: Final = ("unit_census", "inverse_inclusion_probability", "none_descriptive")
+CLAIM_SCOPES: Final = ("finite_frame_only", "sampled_population", "descriptive_only")
+EXPOSURE_STATES: Final = ("unexposed", "exposed", "unknown")
+EXPOSURE_KINDS: Final = (
+    "none",
+    "public_diagnostic",
+    "candidate_training",
+    "candidate_selection",
+    "prior_evaluation",
+    "unknown",
+)
+TEMPORAL_CLAIMS: Final = ("prospective", "retrospective_descriptive")
+ESTIMATORS: Final = (
+    "census_ratio",
+    "hajek_ipw_ratio",
+    "horvitz_thompson_total",
+    "descriptive_only",
+)
+OUTCOME_CODINGS: Final = (
+    "correct_is_one",
+    "material_error_is_one",
+    "useful_is_one",
+    "numeric_measure",
+)
+UNKNOWN_HANDLING: Final = "retain_identification_bounds"
+INTERVAL_METHODS: Final = (
+    "none_descriptive",
+    "finite_census_bounds",
+    "exact_binomial_independent",
+    "grouped_design_bootstrap",
+)
+# The interval methods that make a confidence claim (they need alpha, a confidence level, a
+# tail and a multiplicity allocation); the other two are descriptive or identification bounds.
+INFERENTIAL_METHODS: Final = frozenset({"exact_binomial_independent", "grouped_design_bootstrap"})
+TAILS: Final = ("none", "lower", "upper", "two_sided")
+STUDY_GROUPING_DIMENSIONS: Final = (
+    "publisher_lineage",
+    "copy_cluster",
+    "entity_cluster",
+    "revision_family",
+    "correction_family",
+    "sampling_unit",
+    "source_cycle",
+)
+VARIANCE_BASES: Final = ("not_applicable", "independent_units", "sampling_design_clusters")
+INSUFFICIENT_GROUPS_ACTION: Final = "descriptive_inconclusive"
+MULTIPLICITY_METHODS: Final = ("fixed_bonferroni", "no_inferential_claim")
+STOPPING_MODES: Final = ("fixed_n", "fixed_end_time")
+LOOK_PURPOSES: Final = ("final_inference", "harm_only")
+HARM_STOP_RESULT: Final = "inconclusive_preserve_all_attempts"
+POWER_CLAIMS: Final = ("superiority", "noninferiority")
+UNKNOWN_POLICY: Final = "preserve_unknown_and_block_dependent_claim"
+# The protected groups of an opportunity (E201 ``StudyOpportunity``): none may span two
+# analytic roles or two physical partitions (``required_group_disjointness``).
+PROTECTED_GROUPS: Final = (
+    "dependence_group_id",
+    "copy_cluster_id",
+    "entity_cluster_id",
+    "revision_family_id",
+    "correction_family_id",
+)

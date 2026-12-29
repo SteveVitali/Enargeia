@@ -186,8 +186,10 @@ class DesignRouteWorld:
     def authored(self, kind: str, body: Any, **kw: Any) -> dict[str, Any]:
         return self.created("e201_authoring_create", {"kind": kind, "body": body}, **kw)
 
-    def design(self) -> dict[str, Any]:
-        """The complete synthetic design over HTTP; returns the frame draft's ref."""
+    def design(self, **overrides: Any) -> dict[str, Any]:
+        """The complete synthetic design over HTTP; returns the frame draft's ref. ``overrides``
+        replace bodies by name (``manifest``, ``strata``, ``inclusion``, ``minimum``,
+        ``promotion``, ``split``; ``s.study_bodies()`` is the study frame)."""
         for name, kind, body in (
             ("manifest", "EvaluationOpportunityManifest", s.manifest_body()),
             ("strata", "StrataPolicy", s.strata_body()),
@@ -197,7 +199,7 @@ class DesignRouteWorld:
             ("confidence", "ConfidenceMethod", s.confidence_body()),
             ("promotion", "PromotionPredicate", s.promotion_body()),
         ):
-            self.refs[name] = self.authored(kind, body)
+            self.refs[name] = self.authored(kind, overrides.get(name, body))
         authored = {
             "MinimumSamplePolicy": self.refs["minimum"],
             "ConfidenceMethod": self.refs["confidence"],
@@ -208,7 +210,9 @@ class DesignRouteWorld:
             "e201_evaluation_metric_policies_post",
             s.metric_policy_body(authored, metrics=[gating]),
         )
-        self.refs["split"] = self.created("e201_evaluation_split_policies_post", s.split_body())
+        self.refs["split"] = self.created(
+            "e201_evaluation_split_policies_post", overrides.get("split", s.split_body())
+        )
         inspection = self.json(f"{SPLITS}/{self.refs['split']['id']}")["document"]
         self.refs["contamination"] = inspection["contamination_check_ref"]
         self.refs["rubric"] = self.created("e201_evaluationrubric_propose", s.rubric_body())
@@ -247,14 +251,19 @@ class DesignRouteWorld:
             "e201_evaluation_frames_decide", self.review(frame, **changes), frame["id"], who
         )[0]
 
-    def frozen(self) -> dict[str, Any]:
+    def frozen(self, **overrides: Any) -> dict[str, Any]:
         """A frozen frame: designed by the author, frozen by the appointed freezer."""
-        self.design()
+        self.design(**overrides)
         self.appoint("freezer", "freezer")
         response = self.freeze()
         assert response.status_code == 202, response.content
         self.refs["frame"] = body_of(response)["target_ref"]
         return self.refs["frame"]
+
+    def study(self) -> dict[str, Any]:
+        """The two-study fixture's frame, frozen over HTTP; the refs a protocol binds."""
+        self.frozen(**s.study_bodies())
+        return {name: self.refs[name] for name in ("frame", "split", "manifest", "rubric")}
 
     def corpus(self, who: str = "author", frame_id: str | None = None) -> list[dict[str, Any]]:
         """Every item of the frame's workload corpus page by page, over HTTP only."""
