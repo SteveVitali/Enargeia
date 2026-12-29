@@ -57,4 +57,27 @@ ADR-222. Mutants 41/41 killed.
 
 No grant ships (F-018). Synthetic fixture success supplies no source, runtime, human or production evidence.
 
+## Repair round 2 (ops04-fix2, ADR-223)
+
+Fixes the focused re-review's 3 MAJOR and 9 MINOR: every policy-registry store call, reads included, runs under the
+registry lock and the store's own lock (a reader beside 60 writes no longer breaks them or fails the registry closed);
+credentials inside libpq, ADO, JDBC and query strings and the wider secret names are redacted; a failing regression
+result binds its artifact digest across proposals and repairs; a matrix cannot claim an unminted evidence class; incident
+evidence and transitions use the operational book's injected clock and recording order; data files are recognised by
+every suffix and an unknown extension is refused; the journal is read only by a role row security lets read it whole;
+replay judges each row by the appointments in force at its epoch (`appointment_history`; journal recording is
+D-OPS04-14) and refusals keep their cause; ARCH-C17 capacity is per author; the suite's rebuild check skips only a
+failed-closed registry and never refreshes it. Mutants 31/31 killed (RR1-RR12 rerun over the repaired code plus 19
+removal mutants). Changed existing assertions are listed in ADR-223. No grant ships (F-018).
+
+## Repair round 3 (ops04-fix3, ADR-224)
+
+Fixes the second re-review's 5 MINOR: secret names are matched by exact token (so `SESSION_TIMEOUT`,
+`OAUTH_ISSUER_URL`, `BYPASS_CACHE` and `AUTHOR` verify) and quoted pairs, `--password x`, `-p x` in a password
+context, Oracle `user/pass@host` and `*_PW`/`CREDS` names are redacted; a regression names its proposal's test
+manifest, every manifest test runs and a failing test ID binds every later artifact of its lineage (renaming or
+splitting never satisfies it); an `appointment_history` past the journal head is refused at `load` and later rows
+fail closed until a covering reload; S2 and S10 are pinned; an incident step is one critical section. Mutants 25/25
+killed. Changed existing assertions are listed in ADR-224. No grant ships (F-018).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

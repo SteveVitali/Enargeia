@@ -21,10 +21,13 @@ the exact public trigger. It refuses (every reason found):
   characters such as zero-width spaces removed, compared case-insensitively, so a spelling a
   case-insensitive filesystem resolves to a held file is held too; ``normalize_path``) or
   outside every inventory (``restricted_data``, ``file_uninventoried``);
-* a file whose declared category is not the one its path shows (``category_mismatch``;
-  ``path_category``: a ``fixture``/``fixtures`` directory is fixture, a data extension or a
-  ``data`` directory is data, anything else software), so a data file never rides a software
-  license entry;
+* a file whose declared category is not the one its path shows (``category_mismatch``), or
+  whose path shows none (``category_unknown``). ``path_category`` (ADR-223 §8): a
+  ``fixture``/``fixtures`` directory is fixture; any suffix of the file name in
+  ``DATA_EXTENSIONS`` (so compound names such as ``.csv.gz`` too), wherever the file sits, or a
+  ``data`` directory is data; a final suffix in ``SOFTWARE_EXTENSIONS`` or a name in
+  ``SOFTWARE_NAMES`` is software; anything else is ``None``, refused, never software by
+  default. So a data file never rides a software license entry;
 * a secret-bearing locator (credentials in a URL, a token or key parameter, an environment or
   key file; ``secret_bearing_locator``);
 * a data or fixture file without a recorded rights decision that permits public release
@@ -62,8 +65,21 @@ RESTRICTED_PATHS: Final = (
     re.compile(r"(^|/)docs/research/D2_artifacts/private(/|$)", re.IGNORECASE),
 )
 DATA_EXTENSIONS: Final = frozenset(
-    {".csv", ".tsv", ".parquet", ".jsonl", ".ndjson", ".geojson", ".xlsx", ".xls", ".sqlite",
-     ".db", ".feather", ".arrow", ".avro", ".orc", ".dta", ".sav"}
+    {".csv", ".tsv", ".json", ".jsonl", ".ndjson", ".parquet", ".sql", ".zip", ".gz", ".xlsx",
+     ".geojson", ".sqlite", ".db", ".arrow", ".feather", ".xls", ".avro", ".orc", ".dta", ".sav",
+     ".tar", ".tgz", ".bz2", ".xz", ".zst", ".7z", ".dump", ".bak", ".pickle", ".pkl", ".npy",
+     ".npz", ".h5", ".hdf5", ".sqlite3", ".duckdb", ".xml", ".kml", ".shp", ".gpkg"}
+)  # fmt: skip
+# Source, configuration and documentation of the software itself (the final suffix).
+SOFTWARE_EXTENSIONS: Final = frozenset(
+    {".py", ".pyi", ".ts", ".tsx", ".js", ".mjs", ".cjs", ".jsx", ".css", ".html", ".md",
+     ".rst", ".txt", ".toml", ".cfg", ".ini", ".yaml", ".yml", ".sh", ".lock", ".typed",
+     ".svg", ".map"}
+)  # fmt: skip
+# Extensionless files of the software itself (the whole name, case-folded).
+SOFTWARE_NAMES: Final = frozenset(
+    {"license", "licence", "notice", "readme", "makefile", "dockerfile", "copying", "authors",
+     ".gitignore", ".python-version", ".node-version"}
 )  # fmt: skip
 _SECRET_LOCATOR: Final = (
     re.compile(r"[a-z][a-z0-9+.-]*://[^/@\s]+:[^/@\s]*@", re.IGNORECASE),
@@ -175,14 +191,26 @@ def normalize_path(path: str) -> str:
     return collapsed.lstrip("/").casefold()
 
 
-def path_category(path: str) -> str:
-    """The inventory category a file's path shows (module docstring)."""
+def path_category(path: str) -> str | None:
+    """The inventory category a file's path shows, or ``None`` when it shows none (module
+    docstring)."""
     parts = normalize_path(path).split("/")
+    name = parts[-1]
     if any(p in ("fixture", "fixtures") for p in parts[:-1]):
         return "fixture"
-    if posixpath.splitext(parts[-1])[1] in DATA_EXTENSIONS or "data" in parts[:-1]:
+    suffixes = _suffixes(name)
+    if any(x in DATA_EXTENSIONS for x in suffixes) or "data" in parts[:-1]:
         return "data"
-    return "software"
+    if (suffixes and suffixes[-1] in SOFTWARE_EXTENSIONS) or name in SOFTWARE_NAMES:
+        return "software"
+    return None
+
+
+def _suffixes(name: str) -> list[str]:
+    """Every ``.suffix`` of a (normalized) file name after its stem: ``a.csv.gz`` has
+    ``.csv`` and ``.gz``; a leading dot is part of the name (``.env`` has none)."""
+    body = name.lstrip(".")
+    return ["." + x for x in body.split(".")[1:] if x]
 
 
 def manifest_digest(files: Iterable[ArtifactFile]) -> str:
@@ -208,7 +236,10 @@ def _file_reasons(file: ArtifactFile, inventory: LicenseInventory) -> list[str]:
         reasons.append("secret_bearing_locator")
     if file.category not in CATEGORIES:
         return [*reasons, "file_uninventoried"]
-    if path_category(file.path) != file.category:
+    shown = path_category(file.path)
+    if shown is None:
+        reasons.append("category_unknown")
+    elif shown != file.category:
         reasons.append("category_mismatch")
     entry = inventory.entry(file.category, file.entry_name, file.entry_version)
     if entry is None:
@@ -269,6 +300,8 @@ __all__ = [
     "DATA_EXTENSIONS",
     "NO_PUBLICATION",
     "RESTRICTED_PATHS",
+    "SOFTWARE_EXTENSIONS",
+    "SOFTWARE_NAMES",
     "ArtifactFile",
     "ArtifactManifest",
     "LicenseEntry",

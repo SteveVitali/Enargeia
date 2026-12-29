@@ -14,13 +14,20 @@ pass, which never stays green
 (ADR-222 §4). A fixture record never satisfies a staging, live or human requirement. Records are
 minted only at the ``design`` and ``fixture`` classes (``evidence.require_mintable``, D-OPS04-11).
 
+Time (ADR-223 §7): the book's own injected ``clock`` (UTC by default) stamps every record
+(``recorded_at``) and every incident transition; the caller never supplies either. A record's
+``at`` is the caller's account of when it observed, and is refused when it is after the book's
+clock (``time_in_future``); it never orders incident evidence. Incident transitions strictly
+follow one another in the book's time (``transition_time_not_after``).
+
 Incidents follow G5 §6: detected → contained → assessed → recovering → scoped_canary →
 resolved, with awaiting_authority reachable from any open state. ``resolved`` needs evidence
-recorded after the detection: a passing canary for the incident's subject at the required class
-observed after the incident was detected (``canary_unobserved``) and a passing post-incident
-review recorded after that canary (``review_unobserved``). The resolved incident keeps the class
-it was resolved under (``Incident.resolved_class``) and the two records it relied on; queue
-closure or a model's answer never resolves one.
+recorded after the detection, in the book's own recording order (record sequences, never the
+caller's ``at``): a passing canary for the incident's subject at the required class recorded
+after the incident was detected (``canary_unobserved``) and a passing post-incident review
+recorded after that canary (``review_unobserved``). The resolved incident keeps the class it was
+resolved under (``Incident.resolved_class``) and the two records it relied on; queue closure or
+a model's answer never resolves one.
 
 Runbooks are G5 §5's RB1-RB7; a restore record names its runbook. Metric observations are G5
 ``MetricObservation``s: ``measured_only`` keeps ``measured`` ones; a ``synthetic`` or
@@ -33,9 +40,9 @@ gated legs (D-OPS04-4).
 from __future__ import annotations
 
 import threading
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any, Final
 
 from .evidence import DESIGN, require_class, require_mintable, satisfies
@@ -77,6 +84,7 @@ class OperationalRecord:
     at: datetime
     evidence_refs: tuple[str, ...]
     runbook: str | None = None
+    recorded_at: datetime | None = None  # the book's clock when it was recorded
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,13 +96,33 @@ class Incident:
     history: tuple[tuple[str, datetime, str], ...]  # (state, at, actor)
     resolved_class: str | None = None
     resolved_on: tuple[int, ...] = ()  # the canary and review record sequences relied on
+    detected_after: int = 0  # the last record sequence before the detection
+
+
+def _utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
+def _aware(value: object) -> bool:
+    return type(value) is datetime and value.tzinfo is not None and value.utcoffset() is not None
 
 
 class OperationalBook:
-    def __init__(self) -> None:
+    def __init__(self, clock: Callable[[], datetime] = _utc_now) -> None:
+        self._clock: Final = clock
         self._lock = threading.Lock()
         self._records: list[OperationalRecord] = []
         self._incidents: dict[str, Incident] = {}
+
+    def _now(self) -> datetime:
+        """The book's clock (``clock_invalid`` when it answers anything but an aware instant)."""
+        try:
+            now = self._clock()
+        except Exception:
+            raise OperationalRefused("clock_invalid") from None
+        if not _aware(now):
+            raise OperationalRefused("clock_invalid")
+        return now
 
     def record(
         self,
@@ -110,7 +138,7 @@ class OperationalBook:
         runbook: str | None = None,
     ) -> OperationalRecord:
         require_mintable(evidence_class)
-        if type(at) is not datetime or at.tzinfo is None or at.utcoffset() is None:
+        if not _aware(at):
             raise OperationalRefused("time_invalid")
         if kind not in KINDS:
             raise OperationalRefused("kind_unknown")
@@ -128,9 +156,12 @@ class OperationalBook:
         if observed and not refs:
             raise OperationalRefused("evidence_required")
         with self._lock:
+            now = self._now()
+            if at > now:
+                raise OperationalRefused("time_in_future")
             entry = OperationalRecord(
                 len(self._records) + 1, kind, subject, evidence_class, observed, outcome,
-                observer_id, at, refs, runbook,
+                observer_id, at, refs, runbook, now,
             )  # fmt: skip
             self._records.append(entry)
             return entry
@@ -144,14 +175,20 @@ class OperationalBook:
         return self._deciding_pass(kind, subject, evidence_class) is not None
 
     def _deciding_pass(
-        self, kind: str, subject: str, evidence_class: str, *, after: datetime | None = None
+        self, kind: str, subject: str, evidence_class: str, *, after: int | None = None
     ) -> OperationalRecord | None:
-        """The observed passed record that decides ``passes``, observed after ``after`` when
-        given; ``None`` when the latest record at the class is not one, or a failed record of the
-        kind and subject is later than it."""
+        """The observed passed record that decides ``passes``, recorded after the record
+        sequence ``after`` when given; ``None`` when the latest record at the class is not one,
+        or a failed record of the kind and subject is later than it."""
         require_class(evidence_class)
         with self._lock:
-            mine = [r for r in self._records if (r.kind, r.subject) == (kind, subject)]
+            return self._deciding_pass_held(kind, subject, evidence_class, after=after)
+
+    def _deciding_pass_held(
+        self, kind: str, subject: str, evidence_class: str, *, after: int | None = None
+    ) -> OperationalRecord | None:
+        """``_deciding_pass`` with ``_lock`` held (the caller checked the class)."""
+        mine = [r for r in self._records if (r.kind, r.subject) == (kind, subject)]
         latest = None
         for r in mine:
             if r.evidence_class == evidence_class:
@@ -163,7 +200,7 @@ class OperationalBook:
             return None
         if any(r.outcome == "failed" and r.sequence > latest.sequence for r in mine):
             return None
-        if after is not None and not latest.at > after:
+        if after is not None and not latest.sequence > after:
             return None
         return latest
 
@@ -173,17 +210,18 @@ class OperationalBook:
 
     # --- incidents ----------------------------------------------------------------------------
 
-    def detect(
-        self, incident_id: str, subject: str, severity: str, actor: str, at: datetime
-    ) -> Incident:
+    def detect(self, incident_id: str, subject: str, severity: str, actor: str) -> Incident:
+        """Open an incident at the book's clock (module docstring)."""
         if severity not in SEVERITIES:
             raise OperationalRefused("severity_unknown")
         with self._lock:
             if incident_id in self._incidents:
                 raise OperationalRefused("incident_exists")
+            now = self._now()
             incident = Incident(
-                incident_id, subject, severity, "detected", (("detected", at, actor),)
-            )
+                incident_id, subject, severity, "detected", (("detected", now, actor),),
+                detected_after=len(self._records),
+            )  # fmt: skip
             self._incidents[incident_id] = incident
             return incident
 
@@ -194,33 +232,40 @@ class OperationalBook:
             raise OperationalRefused("incident_unknown")
         return found
 
-    def advance(
-        self, incident_id: str, state: str, actor: str, at: datetime, *, evidence_class: str
-    ) -> Incident:
-        """Move an incident one G5 step; ``resolved`` needs the observed canary and review."""
-        current = self.incident(incident_id)
-        if state not in _NEXT.get(current.state, frozenset()):
-            raise OperationalRefused("transition_undeclared")
-        if type(at) is not datetime or at.tzinfo is None or at.utcoffset() is None:
-            raise OperationalRefused("time_invalid")
-        resolved_class: str | None = None
-        resolved_on: tuple[int, ...] = ()
+    def advance(self, incident_id: str, state: str, actor: str, *, evidence_class: str) -> Incident:
+        """Move an incident one G5 step at the book's clock; ``resolved`` needs the canary and
+        review recorded after the detection (module docstring). The state check, the clock
+        reading, the canary and review lookup and the transition are one critical section, so a
+        resolution is never stamped before evidence it relies on (ADR-224 §5)."""
         if state == "resolved":
             require_class(evidence_class)
-            detected = current.history[0][1]
-            canary = self._deciding_pass("canary", current.subject, evidence_class, after=detected)
-            if canary is None:
-                raise OperationalRefused("canary_unobserved")
-            review = self._deciding_pass(
-                "incident_review", incident_id, evidence_class, after=canary.at
-            )
-            if review is None or not review.at <= at:
-                raise OperationalRefused("review_unobserved")
-            resolved_class, resolved_on = evidence_class, (canary.sequence, review.sequence)
         with self._lock:
+            current = self._incidents.get(incident_id)
+            if current is None:
+                raise OperationalRefused("incident_unknown")
+            if state not in _NEXT.get(current.state, frozenset()):
+                raise OperationalRefused("transition_undeclared")
+            now = self._now()
+            if not now > current.history[-1][1]:
+                raise OperationalRefused("transition_time_not_after")
+            resolved_class: str | None = None
+            resolved_on: tuple[int, ...] = ()
+            if state == "resolved":
+                canary = self._deciding_pass_held(
+                    "canary", current.subject, evidence_class, after=current.detected_after
+                )
+                if canary is None:
+                    raise OperationalRefused("canary_unobserved")
+                review = self._deciding_pass_held(
+                    "incident_review", incident_id, evidence_class, after=canary.sequence
+                )
+                if review is None:
+                    raise OperationalRefused("review_unobserved")
+                resolved_class, resolved_on = evidence_class, (canary.sequence, review.sequence)
             moved = Incident(
                 current.incident_id, current.subject, current.severity, state,
-                (*current.history, (state, at, actor)), resolved_class, resolved_on,
+                (*current.history, (state, now, actor)), resolved_class, resolved_on,
+                current.detected_after,
             )  # fmt: skip
             self._incidents[incident_id] = moved
             return moved

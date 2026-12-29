@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      EVAL01A            # 142 (draft PR #87: repair round 1 merged; CI, focused re-review); inFlight: OPS04 #86 repair round 2; ADMIN02 #85 ready (B74 O1/O6)
+nextTicket:      EVAL01A            # 142 (draft PR #87: repair round 2 merged; CI, focused re-review); inFlight: OPS04 #86 round 3 (CI then ready); ADMIN02 #85 ready (B74 O1/O6)
 lastCompleted:   ADMIN02            # ready #85, fixture/engineered layers (D-ADMIN02-1..15 owed; durable identity, staging, mounted and grant legs)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-29T01:38:10Z
+updatedAt:       2026-12-29T02:34:24Z
 ```
 
 ## OPEN FINDINGS
@@ -1400,6 +1400,10 @@ updatedAt:       2026-12-29T01:38:10Z
 - 2026-12-28T22:20:25Z — review — OPS04 # 141: CI 52386678925 on d158bdab red (2 failed, 11102 passed: exact guard tables). Independent review CHANGES REQUIRED (5 MAJOR: CI; tenant-context rebuild read an empty journal; name-only secret check; stale incident evidence; ARCH-C17 read/head disagreement; 11 MINOR) and adversarial audit (2 HIGH: CI, re-dated decision deploys; 7 MEDIUM; 2 LOW; 32 reproducing probes), reports kept under briefs/reports/. Repair round 1 (ops04-fix1 94a46080, ADR-222) merged: 41/41 removal mutants killed (3 PostgreSQL guarded), offline 1711 and guarded use_policy 829 / policy_registry 22 / migration 23 / role reach 4 passed, lint 0. Opened coordinator finding F-059 (39 rerouted deferral legs await the operator). Readings D-OPS04-12 owed to the operator. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-29T00:54:29Z — gate — B75 (operator, F-058): CI job timeout raised from 60 to 90 minutes in .github/workflows/ci.yml after OPS04's run 52398015998 took 58.5 minutes (EVAL01A's 52405308468 took 57). OPS04 CI on 4cb858d7 green (11196 + 3 skipped, checker 356, Chromium 165, validator 0/0); focused re-review CHANGES REQUIRED (3 MAJOR, 9 MINOR), repair round 2 next. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-29T01:49:47Z — repair — OPS04 # 141 round 2 (fresh worker; ops04-fix2 e9f813fb..7ca4efd8; ADR-223). Fixed the focused re-review's MAJOR-1..3 and MINOR-1..9: every policy-registry store call, reads included, under the registry lock and the store's own lock (reader + 60 writes on one connection: all stored, never failed closed); credential pairs in libpq/ADO/JDBC/query strings and wider secret names redacted (`key_value_pair`); a failing result binds its artifact across proposals and repairs; matrix evidence class sealed; `OperationalBook(clock)` with sequence-ordered incident evidence, `time_in_future`, strictly increasing transitions; data files by every suffix, unknown refused; `JournalReaderRefused` on the table owner; `load(appointment_history=)`, `ReplayRefused.fact`, `unavailable_cause`; ARCH-C17 capacity per author; rebuild check skips only a failed-closed registry. New D-OPS04-14 (appointments in the journal: the operator); D-OPS04-12 (e) and the D-OPS01-2 wording note (38 OPEN listed). **Verify:** make lint 0; offline 1222 + 677 passed; guarded PG use_policy 851, policy_registry + role reach 26 (no trip); fail-before on e9f813fb: offline 93 and PG 6 of the new regressions fail (RR pins pass by design); mutants 31/31 killed (RR1-RR12 rerun + 19 removals, 3 PG; 4 first-pass survivors killed by added tests); validator tree 0 violations, range e9f813fb..HEAD 0. No grant (F-018). · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-29T02:25:57Z — repair — OPS04 # 141 round 3 (fresh worker; ops04-fix3 d934b9e8..2760e5cc; ADR-224). Fixed the second re-review's MINOR-1..5: secret names by exact token (`SESSION_TIMEOUT`, `OAUTH_ISSUER_URL`, `BYPASS_CACHE`, `AUTHOR` verify), quoted pairs, `--password x`, `-p x` in a password context, Oracle `user/pass@host`, `*_PW`/`CREDS` redacted (one 52-row table of both re-reviews); a regression names its proposal's test manifest and a failing test ID binds every later artifact of its lineage (repair, base release), so the A→B rename is refused; `appointment_history` past the head refused at `load`, later rows fail closed until a covering reload; S2, S10 pinned; `OperationalBook.advance` one critical section. Notes on D-OPS04-12 (f), D-OPS04-14, D-FUND04-2. **Verify:** make lint 0; offline 1348 passed; guarded PG use_policy 856, policy_registry 22 (no trip); fail-before on d934b9e8: 65 new regressions fail, both re-review probes pass there and fail on HEAD; mutants 25/25 killed (17 removals + S2, S3, S4, S6, S7, S9, S10, S11); validator tree 0 violations, range d934b9e8..HEAD 0. No grant (F-018). · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-28T22:22:37Z — dispatch — EVAL01A # 142 dispatched to a fresh worker on stevenvitali/enargeia-v09-eval01a (forked from the OPS04 tip 4cb858d7 while #86's repair round 1 is in hosted CI and focused re-review: B74 O1, pipeline depth 2). ADRs from ADR-225 (ADR-218 reserved for ADMIN02, ADR-223/224 for OPS04). No default budget, threshold, label or appointment; no runtime grant without an F-018 decision. Guarded PostgreSQL runs only, none below 16 GiB free; CI is the full-suite gate. · harness: claude-code/claude-opus-5-5/coordinator
 
