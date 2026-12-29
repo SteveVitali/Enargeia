@@ -237,3 +237,17 @@ def test_ordinary_operations_keep_only_their_own_gates(
         assert (plain.phase, plain.milestone, plain.inputs) == (phase, False, None)
     constituent = _admit(guards, world, "sem_c09_5", "ordinary_constituent", ref)
     assert (constituent.milestone, constituent.inputs) == (False, None)
+
+
+def test_a_tenantless_grant_never_acts_on_a_milestone(
+    recorded: tuple[m.MilestoneWorld, dict[str, Any]],
+) -> None:
+    world, ref = recorded
+    guards = MilestonePhases(world.designs, catalog(), role_chain=FixtureRoleChain())
+    invocation = _invocation("sem_c07_4", "run", None, world.world.clock)  # type: ignore[arg-type]
+    assert _refusal(
+        lambda: guards.admit(
+            invocation, stored_protocol_ref=ref, stored_task_kind=m.TASK_KINDS["business"],
+            submitted_role="business",
+        )
+    ) == (403, "platform_scope_required")  # fmt: skip
