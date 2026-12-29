@@ -68,4 +68,16 @@ Changed existing assertions (intent kept): the unbound-ref count (clocks and B20
 envelope cases now report `schema:<keyword>`; identity fixtures carry the evidence mapping, profile, resource
 and epoch; fixture grains are the D201 scopes and temporal bindings moved to `clocks`.
 
+## Repair round 2 (ADR-236)
+
+Fixes the focused re-review's MINOR-2..4 and its three nits. A guard receipt of the `SemanticMappingProfile`
+kind (any version, any id) is refused; no per-guard receipt kind is pinned, so owners stay trusted on other kinds
+(D-PROOF01A-3 note). A key qualification's resource must be the cited F1 `SourceResource` (pinned equal to the
+admission desk's constants) and its epoch non-blank. `profile_problems` takes the pinned plan as `template=` and
+refuses two fields on one single-valued predicate and a required predicate left without a required field. The
+other `AssertionProposalV2` members of a source-link proposal go through `schema_validator()`. Nits N3/N4 are
+dated notes on D-PROOF01A-10. MINOR-1 (audit F11, the FUND05 registry's, pre-existing) is routed to the
+coordinator. Changed test inputs (intent kept): the identity tests' `resource_ref`, and `_codes` passes the
+template.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
