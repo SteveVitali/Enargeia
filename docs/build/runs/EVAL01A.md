@@ -135,3 +135,36 @@ Changed assertions (intent kept; ADR-226 §11): the synthetic inclusion rule set
 ### Not done (repair round 1)
 
 No PostgreSQL test is added or run (none touches the in-process registry). No full `make test` (CI is the full-suite gate). The readout, decision and reuse legs are D-EVAL01A-5; the readings are D-EVAL01A-6.
+
+
+## Repair round 2 (recorded 2026-12-29T02:32:26Z, eval01a-fix2 from 8283e783; fresh worker, claude-code/claude-opus-5-5/subagent)
+
+Scope: the focused re-review's 2 MAJOR and 3 MINOR (briefs/eval01a-fix2.md; re-review mutants Q01-Q29). ADR-227.
+
+| Finding | Fix | Regression |
+|---|---|---|
+| MAJOR-1 | a label is refused from a principal who adjudicated any form of the claim (`labeler_adjudicated_claim`) or read a label of it as adjudicator (`labeler_read_verdicts`; `EvaluationDesigns.read_label` records the read, and the owner's label read uses it); a labeler never adjudicates (unchanged), both orders pinned | `test_labeler_adjudicator_separation.py` (library), `test_label_separation_routes.py` (HTTP) |
+| MAJOR-2 Q10 | every cross-tenant corpus read is 404; a `filter_ref` naming no frame of the caller's tenant is 404 (was an empty page) | `test_another_tenant_reads_no_corpus_member` |
+| MAJOR-2 Q07 | test only | `test_the_corpus_names_only_the_labels_the_reader_may_read` |
+| MAJOR-2 Q29 | test only | model-proxy, synthetic-expected and revoked tests in `test_labeler_adjudicator_separation.py` |
+| MINOR-1 Q09, Q12, Q20/Q21 | tests only | `test_a_corpus_page_stops_before_its_byte_bound`, `test_evidence_of_an_excluded_opportunity_is_read_by_the_freezer_too` (×2), `test_progress_counts_only_labeled_members` |
+| MINOR-2 | labels indexed by opportunity (`labels_on`, `labels_in`); note with the durable bound on D-EVAL01A-1 | the whole suite; mutants R2-6/R2-7 |
+| MINOR-3 | dated status notes on D-EVAL01A-5 and -6 (append-only) | validator |
+
+No existing assertion, fixture or digest changed.
+
+### Verification (repair round 2)
+
+- Offline (`-m "not pg"`, one process, `pgrep` checked first): tests/engine/evaluation_design + tests/engine/workbench + tests/architecture: 2001 passed, 426 deselected. The two EVAL01A suites: 188 passed.
+- make lint: exit 0.
+- Fail-before: on a `git archive` copy of 8283e783 with this round's tests (engine from the copy), 12 failed and 176 passed. Every MAJOR-1 regression (library and HTTP) and the Q10 test fail there. The 8 new tests that pass there pin guards that already existed (Q07, Q09, Q12 ×2, Q20/Q21, synthetic-expected, read-nothing, label-then-adjudicate). Their evidence is the mutants below.
+- Mutants on a `git archive` copy of 39fa9744 (`.venv` symlinked, engine.__file__ inside the copy, plain pytest, one at a time; copy removed):
+  - the re-reviewer's 12: Q01, Q02, Q04, Q06, Q07, Q09, Q10, Q12, Q20, Q21, Q23, Q29, **12/12 killed**;
+  - one removal per fix: R2-1 (adjudicated-claim check), R2-2 (read-verdicts check), R2-3 (read not recorded), R2-5 (cross-tenant filter 404), R2-6 (labeled ignores the label index), R2-7 (workload labels truncated), **6/6 killed**;
+  - total 18/18; R2-1..3 are also killed by the HTTP tests alone (3/3).
+- No PostgreSQL test is added or run; no guarded run was needed.
+- Validator: see the PHASE LOG entry.
+
+### Not done (repair round 2)
+
+No full `make test` (CI is the full-suite gate). The durable store of label reads is D-EVAL01A-1. The readings stay with the operator (D-EVAL01A-6).
