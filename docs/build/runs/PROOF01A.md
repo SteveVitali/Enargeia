@@ -115,3 +115,69 @@ modules, codebook); two literal types in `engine.ontology`; the guard tables; te
 The pinned D203 contract decodes closed and agrees with itself; the templates register only after every
 synthetic reference is bound by its caller, and registration stays a draft that admits and activates nothing.
 Synthetic fixture success supplies no source, runtime, human or production evidence.
+
+## Repair round 1 (2026-12-29T09:43:20Z, ADR-235)
+
+Harness: claude-code/claude-opus-5-5/subagent. Branch `proof01a-fix1` from e65e3c19; no push, no PR.
+Inputs read: AGENTS.md, the briefs (worker-common, proof01a, proof01a-fix1), the ticket contract and its dispatch
+note, ADR-234, this run ledger, the review (CHANGES REQUIRED: MAJOR-1/2, MINOR-1..11) and the audit (F1-F10) with
+their probes. DEFERRALS.md was read in full, all 1789 lines, sequentially; this replaces the first run's
+search-only read (review MINOR-11).
+
+**Note 2026-12-29T09:43:20Z (review MINOR-9):** AC1 above reads "MET". It is corrected to
+**met-engineered(D-PROOF01A-1)**: the co-delivered task-specific UI is not mounted, and the profile-plan,
+identity, admission and codebook surfaces have no HTTP read route (named in D-PROOF01A-1).
+
+### Fixes
+
+| finding | fix (ADR-235) |
+|---|---|
+| review MAJOR-1, audit F1 | identity policy id = the row's scope (`identity_grain_differs_from_row`); fixtures bind `source_occurrence` (§1) |
+| audit F2 | entity reuse only to the named B201 version (`b201`), whose types must have the row's grain and definition (§2) |
+| audit F3 | `OntologyRegistry.register_family_check` seam; `register_workload_checks` puts the same check on create/revise, so ONT-REG returns 422 (§4) |
+| audit F4, review MINOR-2 | placeholders checked by row; role-keyed clocks; one clock per role in an authored version (§3) |
+| audit F5/F10, review MINOR-7 | `AdmissionReceipt` bound to guard/realm/tenant/profile; distinct, not the profile; `unchecked_steps` (§6) |
+| audit F6, review MINOR-1 | subject/link validated by `schema_validator()` (C202); predicate compared; closed members; tenant-scoped handles (§7) |
+| review MINOR-3 | template test moves a predicate to another subject type (M16 killed) |
+| review MINOR-4 | `string` → no `concept`; LandUse→`nyc:land_use_category` refused (§9) |
+| review MINOR-5, audit F8 | readings carry candidate status, namespace, dictionary version; text-only decode; closed relation; contract ref kept (§9) |
+| review MINOR-6, audit F7 | discriminator kept, a plain column, not a refused basis or key component; evidence per pinned key test; qualification bound to profile, resource, epoch (§8) |
+| audit F9, review MINOR-10 | entity rows exactly `real_world_candidate`; action word corrected (§1) |
+| review MINOR-8 | `/x_evaluation_templates`, `/x_normative_execution_companions` routed (D-PROOF01A-9) |
+| review MAJOR-2 | the per-ID table below; owed parts in D-PROOF01A-7/-8/-9 and the notes |
+| audit F11 (NUL, pre-existing) | not changed: the registry is the FUND05 owner's; reported to the coordinator |
+
+### Requirement IDs: delivered and owed
+
+| ID | delivered here (engineered/fixture) | owed (row) |
+|---|---|---|
+| REQ-NYCPERMIT-0001 | profile registration admits nothing; guard order over bound owner receipts; `unavailable` without owners | actual admission and receipts (D-PROOF01A-2/-3); human layer (D-PROOF01A-7) |
+| REQ-NYCPERMIT-0002 | the five pinned plans decoded closed; versioned drafts; revisions judged by the same check | coverage versioning and staged migration (D-PROOF01A-7) |
+| REQ-NYCPERMIT-0003 | NOW/BIS kept as separate plans with grain/key as written; observation-local identity unless qualified; `source_occurrence` grain | parser qualification on admitted data (D-PROOF01A-2) |
+| REQ-NYCPERMIT-0006 | `summable` false under `unit_rule=none` | estimate/fee fields, uncertainty, never-sum on data (D-PROOF01A-7) |
+| REQ-NYCPERMIT-0007 | statuses/types kept native (no concept without lookup); "not project or completed work" definition enforced; LandUse namespace kept | source-native counterexamples (D-PROOF01A-2); human layer (D-PROOF01A-7) |
+| REQ-NYCPERMIT-0008 | each predicate's clock is the caller's clock for its row role; swaps refused | four clocks, semantic-change and live-cycle tests (D-PROOF01A-7); role storage (D-PROOF01A-6) |
+| REQ-P2-ONT-0010 | nothing selects launch scope (fixtures are synthetic) | the selection statement (D-PROOF01A-8 (b)) |
+| REQ-P2-NYC-0001 | H2/H3 modules and plans typed and registered as drafts | H1/H4 workflows (D-PROOF01A-8 (a), PROOF02); actual workload (D-PROOF01A-2) |
+| REQ-P2-NYC-0002 | closed plans; observation-local identity; bound qualification; admission refusals | admitted profiles (D-PROOF01A-2); coverage/closure/replay (D-PROOF01A-3) |
+| REQ-P2-NYC-0003 | source records at `source_occurrence`, Building/Parcel only from B201 at `real_world_candidate`; envelope asserts no identity; base/unit/billing refs kept | sentinel/placeholder cases and NumBldgs lineage on data (D-PROOF01A-2; PROOF01B/01C) |
+| REQ-P2-NYC-0004 | LandUse codes, unknown states, candidate status on every reading; no broader use | versioned directional mapping (D-PROOF01A-4, PROOF01C) |
+| REQ-P2-NYC-0005 | registration only through `OntologyRegistry`, family check on both write paths; envelope via the one validator; exact closure | D201 rows (D-PROOF01A-6); staging parity (D-PROOF01A-1); runtime connection (D-PROOF01A-10) |
+
+### Evidence
+
+- Offline (one pytest at a time, `pgrep -f pytest` checked first): workload_profiles, workbench/ontology_registry,
+  ontology and architecture: see the PHASE LOG entry for counts. No PostgreSQL test was added or run.
+- Fail-before (a `git archive` copy of e65e3c19 under the session scratchpad, `.venv` symlinked, `engine.__file__`
+  asserted inside the copy): the new test files fail to import there (new API). Twelve old-API regressions, one
+  per fix, written in the copy only, all fail: grain, fixture scope, B201, HTTP 422, swapped clock, one receipt,
+  unchecked steps, envelope, LandUse concept, namespace, row-order discriminator, entity scope. The copy was
+  removed afterwards.
+- Mutants (a `git archive` copy of the repair head; one pytest at a time; the copy was removed afterwards):
+  - the reviewer's 27: 26 killed, and M24 survives as an equivalent;
+  - the first run's 10: 10 killed;
+  - 40 removal mutants, one per repair: 40 killed. F2-depdef first survived; a test was added for it.
+  - Total: 76 of 77 counted. Four of the first run's ten are the reviewer's M1, M26, M27 and M28, so there
+    were 73 distinct runs and 72 were killed.
+- Gap: audit F11 (NUL accepted by ONT-REG create) predates this change and lies in the FUND05 registry. It is
+  not fixed here and is reported to the coordinator.

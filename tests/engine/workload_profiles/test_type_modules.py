@@ -423,3 +423,18 @@ def test_without_a_named_b201_version_an_entity_reuse_is_refused():
     with pytest.raises(RegistryRefusal) as refused:
         registry.create("synthetic", authored, "author", "h2", T0)
     assert "entity_type_not_b201" in {p.code for p in refused.value.problems}
+
+
+def test_a_named_b201_version_with_another_building_meaning_is_refused():
+    """The named B201 version's ``Building`` has the entity grain but another definition: the
+    registry's family check refuses the H2 module that reuses it."""
+    registry = OntologyRegistry()
+    doc = b201_physical().document()
+    for t in doc["type_signatures"]:
+        t["definition"] = "not a physical building"
+    other = registry.create("synthetic", decode_module_version(doc), "author", "b", T0).ref
+    register_workload_checks(registry, b201=other)
+    h2 = NycModules(checked=False).h2
+    with pytest.raises(RegistryRefusal) as refused:
+        registry.create("synthetic", authored_version(h2, bindings(h2, other)), "author", "h2", T0)
+    assert "dependency_definition_differs_from_row" in {p.code for p in refused.value.problems}
