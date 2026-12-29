@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      PROOF03A           # 145 (draft PR #90: repair round 2 merged; CI then ready); inFlight: SEM03B #91 (review, audit) (B74 O1/O6)
-lastCompleted:   PROOF01A           # ready #89, fixture/engineered layers (D-PROOF01A-1..10 owed: panel/staging, source/human legs, owners, readings, durable rows, NYC legs)
+nextTicket:      SEM03B             # 146 (draft PR #91: review/audit CHANGES REQUIRED; repair round 1 running) (B74 O1/O6)
+lastCompleted:   PROOF03A           # ready #90, fixture/engineered layers (D-PROOF03A-1..5 owed: panel/staging, human legs, consumers/seams, readings, durable store)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-proof01a  # PR #89 ready → …eval01b #88 → …eval01a #87; #89–#74 ready; #73 merged; in flight: …proof03a #90 (draft)
+chainTip:        stevenvitali/enargeia-v09-proof03a  # PR #90 ready → …proof01a #89 → …eval01b #88; #90–#74 ready; #73 merged; in flight: …sem03b #91 (draft)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-29T12:58:49Z
+updatedAt:       2026-12-29T13:51:49Z
 ```
 
 ## OPEN FINDINGS
@@ -1449,3 +1449,5 @@ updatedAt:       2026-12-29T12:58:49Z
 - 2026-12-29T11:55:17Z — repair — PROOF03A # 145 round 1 (fresh worker; proof03a-fix1 from 7c96642b; ADR-239). Fixed review MAJOR-1 and MINOR-1..6 and audit M1–M4, LOW-5..8: with no stored protocol, a milestone task kind or submitted role is 409 milestone_protocol_required (read names it); cited study versions judged (superseded/expired/draft); pending and role inputs recomputed at each read and run (CitedReferences/EvidenceAccess re-asked); criteria_unadopted per role; CommandRegistry.read_invocation mints the GET read phase for every AuthoredReader and the milestone read goes through the guard; one readiness owner (Invocation.complete_readiness), superseded/unknown refused first; library author only under e201_authoring_create; the whole O208 fixture authored. **Verify:** make lint 0; offline evaluation_design + workbench + architecture 2316 passed; fail-before on 7c96642b: every new or changed test fails (9/11 library tests on behaviour with an API shim); mutants 44/47 killed (M15, M25 equivalent as reviewed, one ill-formed); no PG run. **Deferrals:** notes on D-PROOF03A-3, D-PROOF03A-4 ((b) note, (f) amended, (j)–(m)), D-SEM01B-8 (17, not 18; whole fixture), D-ADMIN01B-4; none opened or closed. **Deviations:** AuthoredReader takes a fifth argument (all kind owners); changed assertions listed in ADR-239 §4; AC2 reworded and Started corrected by dated run-ledger notes. chainTip → unchanged (coordinator) · next → coordinator re-review · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-29T12:57:33Z — repair — PROOF03A # 145 round 2 (fresh worker; proof03a-fix2 from b0e0bdaa; ADR-240). Fixed re-review MINOR-1 (tests pin the expiry instant at authoring, read and run; R04 killed) and MINOR-2 (dated run-ledger note and ADR-240 §2 list all three round-1 changed assertions; ADR-239 untouched). Nits: N2 fixed (submit reads complete_readiness once); N5 fixed (a tenantless grant on a bound or claimed record is 403 platform_scope_required before any milestone state); N1 (ReadInvocation unsealed) and N4 (denied as a seam outcome) kept with reasons in ADR-240; N3 is MINOR-2. **Verify:** make lint 0; offline evaluation_design + workbench + architecture 2321 passed; fail-before on b0e0bdaa: N2/N5 tests fail, expiry tests fail under R04; mutants 25/25 killed (the re-reviewer's 22 + 3 own); no PG run. **Deferrals:** notes on D-PROOF03A-3 and D-OPS03-10; none opened or closed. **Deviations:** none; no existing assertion changed. chainTip → unchanged (coordinator) · next → coordinator re-check · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-29T13:51:49Z — ready — PROOF03A # 145 ready for the operator (engineered and fixture layers; owns no requirement ID). Review CHANGES REQUIRED (MAJOR: omission demoted a milestone run/lock) and audit (4 MEDIUM: head-not-cited study version, pending list fixed at authoring, roles without criteria, caller-built read phase) closed by repair round 1 (ADR-239: 409 milestone_protocol_required, cited-version lifecycle, current-state recompute and re-asked references, criteria_unadopted, trusted read phase via CommandRegistry.read_invocation, one readiness owner); focused re-review READY WITH MINORS closed by round 2 (ADR-240: expiry-instant tests, changed assertions recorded, readiness read once, 403 platform_scope_required before milestone state). Mutants 11+44/47+25 killed (survivors equivalent or ill-formed). CI 52525740114 on 1baf24bb: success (Python 12241 + 3 skipped with PostgreSQL, checker 356, Chromium 165; validator 0/0; 50 min). Operator readings: D-PROOF03A-4 (a)–(m), including reading (k) (a protocol-less milestone read is served, naming milestone_protocol_required). · harness: claude-code/claude-opus-5-5/coordinator
