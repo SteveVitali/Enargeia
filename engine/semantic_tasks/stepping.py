@@ -12,12 +12,18 @@ kernel, charged to the task's original budget root (07 §6.3; G4; AC2).
   The G4 kind is ``normalize`` (G4's closed list has no semantic kind: ADR-242 §6,
   D-SEM03B-5) with the payload ``semantic-task:<realm>/<tenant>/<task>``, composed with other
   owners' handlers by exact payload prefix (``PayloadHandlers``).
+  ``job_state`` reads the state the kernel recorded for an attempt's job, read-only: the task
+  store records a staged result and draft only once it is ``succeeded`` (ADR-244 §1).
 * ``SemanticTaskHandler`` is the ``JobHandler`` the one scheduler runs: its reservation is the
   attempt's worst case frozen at admission (one attempt plus what remains of the task's profile,
-  cash included); ``run`` runs the attempt and reports its actual usage. An attempt whose outcome,
-  charge or usage is unknown raises, so the scheduler records an unknown effect and the
-  reservation stays held (never a timeout-as-zero-cost); the task store holds it too
-  (``reconciliation_hold``, no result or draft). Nothing else is guessed.
+  cash included); ``run`` runs the attempt and reports its actual usage. The broker renews the
+  claim through the worker's own ``heartbeat`` before every step (never a second lease path): a
+  refused renewal (``ExecutionRefusal``: expired, reclaimed, or the root's cancellation scope
+  cancelled) is ``LeaseLost`` and stops the attempt as unknown. An attempt whose outcome, charge
+  or usage is unknown raises, so the scheduler records an unknown effect and the reservation stays
+  held (never a timeout-as-zero-cost); the task store holds it too (``reconciliation_hold``, no
+  result or draft). Nothing else is guessed. Only payloads of this owner reach the handler when
+  it is installed through ``PayloadHandlers`` under ``PAYLOAD_PREFIX``.
 
 Nothing here grants, schedules or mounts anything (F-018, D-OPS02-1).
 """
@@ -47,7 +53,7 @@ from engine.execution import (
     stored_policy_epoch,
 )
 
-from .records import AttemptAdmission, RefusalKind, TaskRefusal
+from .records import AttemptAdmission, LeaseLost, RefusalKind, TaskRefusal
 from .tasks import SemanticTasks
 from .vocabulary import INVOCATION_SCHEMA_URI, JOB_KIND, PAYLOAD_PREFIX
 
@@ -107,6 +113,19 @@ class KernelTasks:
             state = root_budget_state(conn, budget_root_id, context)
             conn.commit()
             return None if state is None else str(state)
+        except ExecutionRefusal:
+            conn.rollback()
+            return None
+        finally:
+            conn.close()
+
+    def job_state(self, realm: str, tenant_id: str, job_id: str) -> str | None:
+        conn = self._connect()
+        try:
+            conn.execute(b"SELECT set_config('app.tenant_id', %s, false)", (tenant_id,))
+            view = read_job(conn, job_id, (self.scope_id,), tenant_id)
+            conn.commit()
+            return None if view is None else str(view.state)
         except ExecutionRefusal:
             conn.rollback()
             return None
@@ -212,7 +231,16 @@ class SemanticTaskHandler:
         if known is None:
             return AttemptOutcome(claim.attempt_id, "known_no_effect", "payload", nothing)
         (realm, tenant, task_id), _, _ = known
-        report = self.tasks.run_attempt(realm, tenant, task_id, job.job_id, clock=self.clock)
+
+        def renew() -> datetime:
+            try:
+                return heartbeat()
+            except ExecutionRefusal as refusal:
+                raise LeaseLost(refusal.code) from None
+
+        report = self.tasks.run_attempt(
+            realm, tenant, task_id, job.job_id, clock=self.clock, heartbeat=renew
+        )
         if report is None:
             return AttemptOutcome(claim.attempt_id, "known_no_effect", "stale_head", nothing)
         if report.status == "outcome_unknown" or report.cash_used is None or report.usage_unknown:

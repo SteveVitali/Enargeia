@@ -14,6 +14,7 @@ from tests.support.semantic_tasks import (
     envelope,
     journey,
     o207_valid,
+    profile_draft,
     response,
     semantic_task_world,
 )
@@ -93,8 +94,7 @@ def test_a_profile_must_cite_the_tasks_exact_packet() -> None:
 
 def test_a_profile_citing_the_packet_is_produced() -> None:
     world = semantic_task_world()
-    profile = journey("/artifacts/3/instance") | {"packet_ref": world.packet_ref,
-                                                   "scope": world.scope}  # fmt: skip
+    profile = profile_draft(world)
     world.procedures.output = envelope(world, profile_outputs=[profile], mapping_outputs=[])
     task = produced(world)
     assert task.status == "proposed"

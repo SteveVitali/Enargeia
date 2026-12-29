@@ -12,10 +12,14 @@ no model call at all (``budget_exhausted``), an unknown or invalid maximum charg
   against what remains after it (no timeout-as-zero-cost). An attempt with any unknown charge
   ends ``outcome_unknown`` (``charge_unknown``) whatever its method returned: it is never a
   success, a proposal or a trusted draft until reconciled (ADR-243 §1).
-* Limits and cancel: before every model call, every tool call and the output, the broker asks
-  the cancellation generation (``cancelled``) and the attempt's deadline (the invocation's
-  deadline and the profile's remaining wall time, ``AttemptContext.deadline``); either stops the
-  attempt (``cancelled``, ``budget_exhausted``/``deadline_reached``).
+* Limits and cancel: before every model call, every tool call and the output, the broker first
+  renews the attempt's kernel claim through the worker's ``heartbeat`` (when the kernel runs the
+  attempt), then asks the cancellation generation (``cancelled``) and the attempt's deadline (the
+  invocation's deadline and the profile's remaining wall time, ``AttemptContext.deadline``). A
+  refused heartbeat (an expired or reclaimed claim, or a cancel of the root's cancellation scope:
+  ``LeaseLost``) or one that fails stops the attempt ``outcome_unknown`` (``lease_lost:<code>``,
+  ``lease_unknown:<type>``): the kernel holds that job, so the task is held too (ADR-244 §1).
+  A cancel or the deadline stops it ``cancelled``, ``budget_exhausted``/``deadline_reached``.
 * Tools: only the effective tools (the policy's, narrowed by the invocation; never the sink tool,
   which the registry refuses at invoke) are callable, with a flat object of strings as
   arguments; ``read_packet_section`` answers one closed section of the exact packet as a bounded
@@ -33,10 +37,14 @@ no model call at all (``budget_exhausted``), an unknown or invalid maximum charg
 * Output: the structured-output envelope (``decode_output``): an invalid one is
   ``failed_contract`` (never coerced into a positive), a provider refusal is ``abstained``
   (``provider_refusal``). Each draft's scope is the task's, a profile cites the task's exact
-  packet and claims no review or activation (``self_claimed_review``); support, contrary and
-  namespace evidence are resolved against the packet and its receipt (``resolve_evidence``):
-  the evidence class is derived from where the capture came from, and evidence that does not
-  resolve is dropped, named in ``unresolveds`` and keeps the result at ``needs_evidence``.
+  packet and claims no review or activation (``self_claimed_review``); a profile claim's and a
+  mapping edge's own ``scope`` lies within the task's (``scope_within``, else
+  ``scope_not_task``). Every ``EvidenceRef`` a draft can hold is resolved against the packet and
+  its receipt (``resolve_evidence``, each against one packet evidence item for its role): the
+  envelope's support and contrary, each join's ``namespace_evidence``, and each profile claim's
+  and mapping edge's ``support`` and ``contrary`` (ADR-244 §2). The evidence class is derived
+  from where the capture came from, and evidence that does not resolve is dropped, named in
+  ``unresolveds`` and keeps the result at ``needs_evidence``.
   Drafts are sealed by the registry (``seal_outputs``) once the attempt's trace exists.
 """
 
@@ -57,12 +65,14 @@ from .documents import (
     digest_of,
     plain,
     resolve_evidence,
+    scope_within,
     scoped_id,
     wire_time,
 )
 from .records import (
     DeterministicProcedures,
     GatewayFailure,
+    LeaseLost,
     ModelGateway,
     ModelRequest,
     ModelResponse,
@@ -73,6 +83,7 @@ from .vocabulary import (
     ADAPTIVE,
     JOIN_STATUSES,
     MAPPING_STATUSES,
+    NESTED_EVIDENCE,
     OUTPUT_KINDS,
     PACKET_SECTIONS,
     PACKET_TOOL,
@@ -186,6 +197,7 @@ class Broker:
         clock: Callable[[], datetime],
         cancelled: Callable[[], bool],
         command_id: str,
+        heartbeat: Callable[[], object] | None = None,
     ) -> AttemptReport:
         meter = Meter(dict(context.reservation), context.cash)
         steps: list[dict[str, Any]] = []
@@ -194,7 +206,7 @@ class Broker:
         output: dict[str, Any] | None = None
         status: str = "failed_contract"
         code: str | None = "no_output"
-        guard = _Guard(context, clock, cancelled)
+        guard = _Guard(context, clock, cancelled, heartbeat)
         try:
             if context.method == "deterministic":
                 raw = self._deterministic(context, meter, steps, guard)
@@ -488,10 +500,21 @@ class Broker:
                         raise Stop("failed_contract", f"self_claimed_review:{where}")
                     item["namespace_evidence"] = self._resolved(
                         context, item["namespace_evidence"], f"{where}/namespace_evidence",
-                        unverified,
+                        unverified, "support",
                     )  # fmt: skip
+                nested = NESTED_EVIDENCE.get(kind)
+                for j, part in enumerate(item[nested] if nested else ()):
+                    at = f"{where}/{nested}/{j}"
+                    if not scope_within(part["scope"], context.scope):
+                        raise Stop("failed_contract", f"scope_not_task:{at}")
+                    for role in ("support", "contrary"):
+                        part[role] = self._resolved(
+                            context, part[role], f"{at}/{role}", unverified, role
+                        )
         for member in ("support", "contrary"):
-            output[member] = self._resolved(context, output[member], f"/{member}", unverified)
+            output[member] = self._resolved(
+                context, output[member], f"/{member}", unverified, member
+            )
         output["unresolveds"] = [*output["unresolveds"], *unverified]
         status, code = output["status"], None
         if status in ("proposed", "completed_typed_judgment") and unverified:
@@ -502,11 +525,15 @@ class Broker:
 
     @staticmethod
     def _resolved(
-        context: AttemptContext, items: Sequence[Any], pointer: str, unverified: list[str]
+        context: AttemptContext,
+        items: Sequence[Any],
+        pointer: str,
+        unverified: list[str],
+        role: str,
     ) -> list[dict[str, Any]]:
         kept = []
         for i, item in enumerate(items):
-            resolved, reason = resolve_evidence(item, context.packet, context.receipt_ref)
+            resolved, reason = resolve_evidence(item, context.packet, context.receipt_ref, role)
             if resolved is None:
                 unverified.append(f"evidence_unverified:{pointer}/{i}:{reason}"[:256])
             else:
@@ -519,9 +546,14 @@ class _Guard:
     procedure that catches it still ends there)."""
 
     def __init__(
-        self, context: AttemptContext, clock: Callable[[], datetime], cancelled: Callable[[], bool]
+        self,
+        context: AttemptContext,
+        clock: Callable[[], datetime],
+        cancelled: Callable[[], bool],
+        heartbeat: Callable[[], object] | None,
     ) -> None:
         self.context, self.clock, self.cancelled = context, clock, cancelled
+        self.heartbeat = heartbeat
         self.first: Stop | None = None
 
     def stop(self, status: str, code: str) -> Stop:
@@ -536,6 +568,16 @@ class _Guard:
 
     def check(self) -> None:
         self.reraise()
+        if self.heartbeat is not None:
+            # The kernel's claim first: once it is lost the kernel holds the job, so nothing more
+            # is dispatched and the attempt is held too, whatever the task's own state.
+            try:
+                self.heartbeat()
+            except LeaseLost as lost:
+                raise self.stop("outcome_unknown", f"lease_lost:{lost.code}"[:256]) from None
+            except Exception as error:
+                code = f"lease_unknown:{type(error).__name__}"[:256]
+                raise self.stop("outcome_unknown", code) from None
         if self.cancelled():
             raise self.stop("cancelled", "cancel_requested")
         if self.clock() >= self.context.deadline:

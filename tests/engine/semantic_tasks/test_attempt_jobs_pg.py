@@ -8,12 +8,13 @@ provider or network (ADR-242)."""
 
 from __future__ import annotations
 
+import time
 from typing import Any
 
 import pytest
 
-from engine.execution import Appointment
-from engine.scheduling import JobWorker
+from engine.execution import Appointment, cancel
+from engine.scheduling import JobWorker, PayloadHandlers
 from engine.semantic_tasks import (
     JOB_KIND,
     PAYLOAD_PREFIX,
@@ -21,6 +22,7 @@ from engine.semantic_tasks import (
     KernelTasks,
     SemanticTaskHandler,
     TaskRefusal,
+    ToolCall,
 )
 from tests.support.execution import AvailableWitness
 from tests.support.jobs import BUDGET_OWNER, JobsWorld
@@ -35,9 +37,11 @@ def _root(jobs: JobsWorld) -> str:
     global _ROOTS
     _ROOTS += 1
     root = f"root-semantic-{jobs.uid}-{_ROOTS}"
+    # The root owns the budget: another kind than the attempts', so no worker here claims it
+    # (it stays a healthy, unclaimed parent: ADR-244 §6).
     jobs.admit(
         root,
-        changes={"kind": "normalize"},
+        changes={"kind": "accept"},
         input_bytes=10**6,
         records=1000,
         tool_calls=100,
@@ -59,14 +63,20 @@ def _world(jobs: JobsWorld) -> tuple[SemanticTaskWorld, KernelTasks]:
     return world, kernel
 
 
-def _worker(jobs: JobsWorld, world: SemanticTaskWorld) -> JobWorker:
+def _worker(
+    jobs: JobsWorld, world: SemanticTaskWorld, *, lease_seconds: int = 60, handler: Any = None
+) -> JobWorker:
+    """The one scheduler with this owner installed by payload prefix: only attempt jobs reach
+    ``SemanticTaskHandler``."""
+    owner = handler or SemanticTaskHandler(world.tasks, world.tick)
     return JobWorker(
         jobs.connect,
         lambda conn, scope: AvailableWitness(),
         jobs.scope_id,
         jobs.tenant_id,
-        {JOB_KIND: SemanticTaskHandler(world.tasks, world.tick)},
+        {JOB_KIND: PayloadHandlers({PAYLOAD_PREFIX: owner})},
         budget_owners=(Appointment(jobs.tenant_id, BUDGET_OWNER),),
+        lease_seconds=lease_seconds,
     )
 
 
@@ -200,3 +210,113 @@ def test_the_root_is_answered_before_the_packet_is_read(semantic_jobs: JobsWorld
     with pytest.raises(TaskRefusal, match="budget_root_absent"):
         world.invoke(world.invocation(world.policy(), budget_root_id="ledger-absent"))
     assert world.packets.reads == reads
+
+
+# --- the task store and the kernel job agree (ADR-244 §1; re-review probes L1, L2) -------------
+
+READ = ToolCall("read_packet_section", {"section": "catalog_refs"})
+
+
+class _Paced:
+    """A deterministic procedure that waits ``pause`` real seconds before each of its reads and
+    before it returns (the kernel takes no clock: its lease runs on the database's time, so the
+    lease is short and the waits are a few seconds, never the 60 s default)."""
+
+    def __init__(self, output: Any, reads: int, pause: float, hook: Any = None) -> None:
+        self.output, self.reads, self.pause, self.hook = output, reads, pause, hook
+        self.served = 0
+
+    def run(self, task_kind: str, read: Any, tools: Any) -> Any:
+        for i in range(self.reads):
+            time.sleep(self.pause)
+            if self.hook is not None and i == 1:
+                self.hook()
+            read(READ)
+            self.served += 1
+        time.sleep(self.pause)
+        return self.output
+
+
+def _cancel_root(jobs: JobsWorld, root: str) -> None:
+    conn = jobs.connect()
+    try:
+        conn.execute(b"SELECT set_config('app.tenant_id', %s, false)", (jobs.tenant_id,))
+        cancel(conn, f"cancel-{root}", "operator", jobs.context(conn))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def test_a_long_attempt_heartbeats_and_succeeds(semantic_jobs: JobsWorld) -> None:
+    """L1, positive: an attempt three times its lease renews the claim between steps."""
+    root = _root(semantic_jobs)
+    world, _ = _world(semantic_jobs)
+    task = world.invoke(world.invocation(world.policy(), budget_root_id=f"ledger-{root}"))
+    world.tasks.broker.procedures = _Paced(envelope(world), 3, 0.75)
+    tick = _worker(semantic_jobs, world, lease_seconds=1).run_once()
+    assert [d.state for d in tick.dispatched] == ["succeeded"], tick
+    assert _job(semantic_jobs, task.attempts[-1].job_id)[3] == "succeeded"
+    current = world.current(task)
+    assert current.state == "succeeded" and current.status == "proposed"
+    assert current.draft() is not None
+    assert _job(semantic_jobs, root)[3] == "ready"  # the root is never claimed
+
+
+def test_a_step_past_the_lease_is_held_by_both(semantic_jobs: JobsWorld) -> None:
+    """L1: a step longer than the lease loses the claim; the kernel reclaims the job and holds
+    it, and the task is held with no result and no trusted draft (never ``proposed``)."""
+    root = _root(semantic_jobs)
+    world, _ = _world(semantic_jobs)
+    task = world.invoke(world.invocation(world.policy(), budget_root_id=f"ledger-{root}"))
+    world.tasks.broker.procedures = _Paced(envelope(world), 0, 2.5)
+    worker = _worker(semantic_jobs, world, lease_seconds=1)
+    worker.run_once()
+    worker.run_once()  # the expired claim is reclaimed
+    job_id = task.attempts[-1].job_id
+    assert _job(semantic_jobs, job_id)[3] == "reconciliation_hold"
+    held = world.current(task)
+    assert held.state == "reconciliation_hold" and held.attempts[-1].state == "unknown"
+    assert held.result() is None and held.draft() is None
+    _, outstanding = _ledger(semantic_jobs, f"ledger-{root}")
+    assert outstanding != {}  # the whole reservation stays held
+    assert _job(semantic_jobs, root)[3] == "ready"
+
+
+def test_a_root_cancel_mid_attempt_is_seen_at_the_next_step(semantic_jobs: JobsWorld) -> None:
+    """L2: a cancel of the root's cancellation scope during the attempt stops it at its next
+    step (no further read); both owners hold it, with no result and no trusted draft."""
+    root = _root(semantic_jobs)
+    world, _ = _world(semantic_jobs)
+    task = world.invoke(world.invocation(world.policy(), budget_root_id=f"ledger-{root}"))
+    procedure = _Paced(envelope(world), 3, 0.0, lambda: _cancel_root(semantic_jobs, root))
+    world.tasks.broker.procedures = procedure
+    _worker(semantic_jobs, world).run_once()
+    assert procedure.served == 1  # the read after the cancel was never served
+    kernel = _job(semantic_jobs, task.attempts[-1].job_id)[3]
+    held = world.current(task)
+    assert kernel == held.state == "reconciliation_hold"
+    assert held.result() is None and held.draft() is None
+
+
+def test_a_finish_refused_after_the_attempt_records_nothing(semantic_jobs: JobsWorld) -> None:
+    """The attempt ran to its end, then the root was cancelled before the worker's ``finish``:
+    the kernel holds the job and the staged result and draft are never recorded."""
+    root = _root(semantic_jobs)
+    world, _ = _world(semantic_jobs)
+    task = world.invoke(world.invocation(world.policy(), budget_root_id=f"ledger-{root}"))
+    inner = SemanticTaskHandler(world.tasks, world.tick)
+
+    class CancelledBeforeFinish:
+        def reservation(self, job: Any) -> Any:
+            return inner.reservation(job)
+
+        def run(self, job: Any, claim: Any, heartbeat: Any) -> Any:
+            outcome = inner.run(job, claim, heartbeat)
+            _cancel_root(semantic_jobs, root)
+            return outcome
+
+    _worker(semantic_jobs, world, handler=CancelledBeforeFinish()).run_once()
+    kernel = _job(semantic_jobs, task.attempts[-1].job_id)[3]
+    held = world.current(task)
+    assert kernel == held.state == "reconciliation_hold"
+    assert held.result() is None and held.draft() is None and held.results() == []

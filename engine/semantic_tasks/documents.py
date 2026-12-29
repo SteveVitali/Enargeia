@@ -41,6 +41,7 @@ from .vocabulary import (
     IMPLEMENTATION_VERSION,
     INVOCATION_MEMBERS,
     LOCATOR_SOURCES,
+    OPPOSED_LOCATOR_SOURCES,
     OUTPUT_KINDS,
     OUTPUT_MEMBERS,
     OUTPUT_STATUSES,
@@ -330,56 +331,137 @@ def decode_output(raw: Any) -> dict[str, Any]:
     return body
 
 
-def _c202_of(ref: Any) -> tuple[Any, ...] | None:
-    """The exact identity (kind, ID, version, digest hex) of a C201 ``Ref``, else ``None``."""
-    if not isinstance(ref, Mapping) or not isinstance(ref.get("digest"), Mapping):
-        return None
-    return (ref.get("kind"), ref.get("id"), ref.get("version"), ref["digest"].get("hex"))
-
-
 def _identity(ref: Mapping[str, Any]) -> tuple[Any, ...]:
     return (ref["kind"], ref["id"], ref["version"], ref["digest"])
 
 
-def resolve_evidence(
-    item: Mapping[str, Any], packet: Mapping[str, Any], receipt_ref: Mapping[str, Any]
-) -> tuple[dict[str, Any] | None, str]:
-    """A decoded C202 ``EvidenceRef`` resolved against the task's exact packet and its accepted
-    consumer receipt (07 §6.1 "a matching string or existing ID is insufficient"), with the
-    evidence class the capture's provenance gives it; else ``(None, reason)``.
+def _cited(ref: Any, schema_version: Any) -> dict[str, Any] | None:
+    """The C202 ``ArtifactRef`` a packet C201 ``Ref`` is cited as: its kind, ID and version, the
+    packet's schema version and its SHA-256 hex. ``None``: not citable (no SHA-256 digest)."""
+    if not isinstance(ref, Mapping) or not isinstance(ref.get("digest"), Mapping):
+        return None
+    if ref["digest"].get("algorithm") != "sha256":
+        return None
+    return {
+        "id": ref.get("id"),
+        "version": ref.get("version"),
+        "kind": ref.get("kind"),
+        "schema_version": schema_version,
+        "digest": ref["digest"].get("hex"),
+    }
 
-    * ``capture_ref``: exactly (kind, ID, version, digest) one of the packet's ``catalog_refs``
-      (publisher documentation) or ``extraction_refs`` (publisher observation);
-    * ``representation_ref``: exactly the packet's ``projection_ref`` or ``schema_ref``;
-    * ``locator``: one of the packet's ``locator_ids`` or a ``locator_id`` of its C201 evidence;
-    * ``current_use_ref``: exactly the packet's accepted consumer receipt (the record under which
-      its current use was judged permitted).
+
+def _representation_of(capture: Mapping[str, Any]) -> str:
+    """The packet member that represents a capture: a capture of the native schema is read
+    through the packet's ``schema_ref``, every other capture through its selected projection."""
+    digest = capture.get("digest")
+    subject = digest.get("subject") if isinstance(digest, Mapping) else None
+    return "schema_ref" if subject == "schema" else "projection_ref"
+
+
+def packet_evidence(packet: Mapping[str, Any], role: str) -> list[dict[str, Any]]:
+    """The packet's evidence items a cited ``EvidenceRef`` of ``role`` (``support``/``contrary``)
+    may be: for each citable capture, its exact cited ref, the class its source gives it, the
+    exact cited ref of the one representation that reads it and the locators the role may cite
+    (the packet's ``locator_ids`` and the locators of its C201 evidence lists, never those of the
+    opposed list: a packet ``contrary`` item is never support). The packet binds no locator to a
+    capture, so the locators are the packet's for that role (ADR-244 §5, D-SEM03B-7)."""
+    version = packet["envelope"]["schema_version"]
+    opposed = OPPOSED_LOCATOR_SOURCES[role]
+    locators = set(packet["locator_ids"]) | {
+        e.get("locator_id")
+        for member in LOCATOR_SOURCES
+        if member != opposed
+        for e in packet[member]
+    }
+    locators.discard(None)
+    items = []
+    for member, evidence_class in CAPTURE_SOURCES.items():
+        for capture in packet[member]:
+            cited = _cited(capture, version)
+            source = _representation_of(capture) if cited is not None else None
+            representation = None if source is None else _cited(packet[source], version)
+            if cited is None or representation is None:
+                continue
+            items.append(
+                {
+                    "capture_ref": cited,
+                    "evidence_class": evidence_class,
+                    "representation_ref": representation,
+                    "locators": frozenset(locators),
+                }
+            )
+    return items
+
+
+def resolve_evidence(
+    item: Mapping[str, Any],
+    packet: Mapping[str, Any],
+    receipt_ref: Mapping[str, Any],
+    role: str = "support",
+) -> tuple[dict[str, Any] | None, str]:
+    """A decoded C202 ``EvidenceRef`` cited as ``role`` resolved against the task's exact packet
+    and its accepted consumer receipt (07 §6.1 "a matching string or existing ID is
+    insufficient"), with the evidence class the capture's provenance gives it; else
+    ``(None, reason)``. The item must be **one** packet evidence item (``packet_evidence``) as a
+    whole (ADR-244 §5):
+
+    * ``capture_ref``: exactly (kind, ID, version, schema version, SHA-256 digest) one of the
+      packet's ``catalog_refs`` (publisher documentation) or ``extraction_refs`` (publisher
+      observation);
+    * ``representation_ref``: exactly that capture's representation (``schema_ref`` for a schema
+      capture, else ``projection_ref``);
+    * ``locator``: one the packet offers for the role (never a packet ``contrary`` locator as
+      support, nor a packet ``support`` locator as contrary);
+    * ``current_use_ref``: exactly (every member) the packet's accepted consumer receipt (the
+      record under which its current use was judged permitted).
 
     A packet C201 ``EvidenceRef`` (no version or digest) and its F1 ``UseEvaluation`` admission
     (no version or digest) cannot be resolved exactly here (ADR-243 §2, D-SEM03B-7). The
     method's ``evidence_class`` is replaced, never trusted."""
-    capture = _identity(item["capture_ref"])
-    classes = {
-        _c202_of(ref): evidence_class
-        for member, evidence_class in CAPTURE_SOURCES.items()
-        for ref in packet[member]
-    }
-    if capture not in classes:
+    items = packet_evidence(packet, role)
+    captured = [e for e in items if e["capture_ref"] == dict(item["capture_ref"])]
+    if not captured:
         return None, "capture_not_in_packet"
-    representations = {_c202_of(packet[member]) for member in REPRESENTATION_SOURCES}
-    if _identity(item["representation_ref"]) not in representations:
-        return None, "representation_not_in_packet"
-    locators = set(packet["locator_ids"]) | {
-        e.get("locator_id") for member in LOCATOR_SOURCES for e in packet[member]
+    version = packet["envelope"]["schema_version"]
+    representations = {
+        _identity(r)
+        for r in (_cited(packet[member], version) for member in REPRESENTATION_SOURCES)
+        if r is not None
     }
-    locators.discard(None)
-    if item["locator"] not in locators:
+    matched = [e for e in captured if e["representation_ref"] == dict(item["representation_ref"])]
+    if not matched:
+        if _identity(item["representation_ref"]) in representations:
+            return None, "representation_not_the_captures"
+        return None, "representation_not_in_packet"
+    located = [e for e in matched if item["locator"] in e["locators"]]
+    if not located:
+        everywhere = {
+            e.get("locator_id") for member in LOCATOR_SOURCES for e in packet[member]
+        } | set(packet["locator_ids"])
+        if item["locator"] in everywhere:
+            return None, f"locator_not_{role}"
         return None, "locator_not_in_packet"
-    if _identity(item["current_use_ref"]) != _identity(receipt_ref):
+    if dict(item["current_use_ref"]) != dict(receipt_ref):
         return None, "current_use_not_receipt"
     resolved: dict[str, Any] = plain(item)
-    resolved["evidence_class"] = classes[capture]
+    resolved["evidence_class"] = located[0]["evidence_class"]
     return resolved, "resolved"
+
+
+def scope_within(part: Mapping[str, Any], task: Mapping[str, Any]) -> bool:
+    """A claim's or edge's own C202 ``Scope`` equals, or falls within, the task's: the same task
+    kind, relation and consequence class and population, and each list (families, sources,
+    jurisdictions, representation versions) a subset of the task's (an empty task list admits
+    only an empty one: no list widens the task)."""
+    for name in ("task_kind", "relation_class", "consequence_class", "population_ref"):
+        if part.get(name) != task.get(name):
+            return False
+    for name in ("family_ids", "source_refs", "jurisdictions", "representation_versions"):
+        allowed = [plain(v) for v in task.get(name, ())]
+        if any(plain(v) not in allowed for v in part.get(name, ())):
+            return False
+    return True
 
 
 def receipt_artifact(receipt: Mapping[str, Any]) -> dict[str, Any]:
