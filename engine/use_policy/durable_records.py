@@ -61,6 +61,7 @@ any write could be stored (nothing stored: the registry keeps serving, ADR-134 �
 from __future__ import annotations
 
 import hashlib
+import threading
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
@@ -127,6 +128,21 @@ class TenantContextRefused(StoreUnavailable):
             unknown=False,
         )
         self.context = context
+
+
+class JournalReaderRefused(StoreUnavailable):
+    """The connection's role is not one row security lets read the whole journal: the
+    journal's own SELECT policy names the validated writer, so any other role that is neither a
+    superuser nor ``BYPASSRLS`` (the table owner under forced row security, a tenant role) sees
+    no rows, and a read there would be an empty journal (ADR-223 §4). Nothing is read."""
+
+    def __init__(self, current_user: str, session_user: str) -> None:
+        super().__init__(
+            f"the policy-registry journal is not read as {current_user!r} (session"
+            f" {session_user!r}): row security shows that role none of it",
+            unknown=False,
+        )
+        self.current_user, self.session_user = current_user, session_user
 
 
 @dataclass(frozen=True, slots=True)
@@ -250,6 +266,8 @@ class DatabaseRecordStore:
         self._nested: Final = nested
         self._broken = False
         self.last_outcome_unknown = False
+        # One transaction at a time on the one connection, whichever thread calls (ADR-223 §1).
+        self._lock = threading.RLock()
 
     @property
     def connection(self) -> Connection:
@@ -296,6 +314,17 @@ class DatabaseRecordStore:
         tenant_id: str | None,
         retention: str | None = None,
         journal: tuple[RegistryFact, int, StoredRecord | None] | None = None,
+    ) -> None:
+        with self._lock:
+            self._write_held(records, recorded_at, tenant_id, retention, journal)
+
+    def _write_held(
+        self,
+        records: tuple[StoredRecord, ...],
+        recorded_at: datetime,
+        tenant_id: str | None,
+        retention: str | None,
+        journal: tuple[RegistryFact, int, StoredRecord | None] | None,
     ) -> None:
         import psycopg
         from psycopg.pq import TransactionStatus
@@ -499,13 +528,35 @@ class DatabaseRecordStore:
         if row is not None and row[0] is not None:
             raise TenantContextRefused(str(row[0]))
 
+    def _refuse_partial_reader(self) -> None:
+        """Refuse a role row security does not let read the whole journal (``JournalReader
+        Refused``): the role must be named by a permissive SELECT policy of the journal (the
+        installer generates exactly one, for the binding's validated writer) or be a superuser
+        or ``BYPASSRLS`` role. ``current_user`` is the role row security judges."""
+        row = self._conn.execute(
+            "SELECT current_user::text, session_user::text,"
+            " coalesce((SELECT r.rolsuper OR r.rolbypassrls FROM pg_catalog.pg_roles r"
+            "  WHERE r.rolname = current_user), false),"
+            " EXISTS (SELECT 1 FROM pg_catalog.pg_policies p"
+            "  WHERE p.schemaname = 'policy_registry' AND p.tablename = 'registry_write'"
+            "  AND p.cmd = 'SELECT' AND p.permissive = 'PERMISSIVE'"
+            "  AND current_user = ANY (p.roles))"
+        ).fetchone()
+        if row is None or not (row[2] is True or row[3] is True):
+            current, session = (row[0], row[1]) if row is not None else ("?", "?")
+            raise JournalReaderRefused(str(current), str(session))
+
+    def _refuse_unreadable(self) -> None:
+        self._refuse_tenant_context()
+        self._refuse_partial_reader()
+
     def journal_head(self) -> int:
         """The journal's last epoch for this scope (0: empty); ``TenantContextRefused`` under a
         tenant context (the registry's freshness check, ADR-222 §2)."""
         if self._broken:
             raise StoreUnavailable("an earlier write's outcome is unknown", unknown=True)
-        with self._conn.transaction():
-            self._refuse_tenant_context()
+        with self._lock, self._conn.transaction():
+            self._refuse_unreadable()
             (last,) = self._conn.execute(
                 f"SELECT coalesce(max(epoch), 0) FROM {JOURNAL} WHERE scope_id = %s",
                 (self.scope_id,),
@@ -519,8 +570,8 @@ class DatabaseRecordStore:
         stored validated record must hold the same body; otherwise ``StoreConflict`` (the
         journal is not what was written) and nothing is returned. Under a tenant context it
         refuses (``TenantContextRefused``), never answering an empty journal."""
-        with self._conn.transaction():
-            self._refuse_tenant_context()
+        with self._lock, self._conn.transaction():
+            self._refuse_unreadable()
             rows = self._conn.execute(
                 "SELECT w.epoch, w.record_kind, w.object_id, w.version_key, w.body,"
                 " w.body_sha256, w.actor, w.purpose_class, w.reviewer, w.recorded_at,"
@@ -553,7 +604,7 @@ class DatabaseRecordStore:
     def records(self) -> tuple[PersistedRecord, ...]:
         """Every record this registry scope stored, in commit order (then write order), as the
         connection's row security shows them."""
-        with self._conn.transaction():
+        with self._lock, self._conn.transaction():
             rows = self._read()
         return tuple(
             PersistedRecord(
@@ -628,6 +679,7 @@ __all__ = [
     "JOURNAL",
     "UNSTORED_WRITES",
     "DatabaseRecordStore",
+    "JournalReaderRefused",
     "PersistedRecord",
     "PolicyWrite",
     "RecordStore",

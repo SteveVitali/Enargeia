@@ -251,6 +251,22 @@ class Appointed:
         return role in self.roles.get(principal_id, set())
 
 
+class BookClock:
+    """The operational book's injected clock (ADR-223 §7): it starts a day after ``T0`` and moves
+    on ``step`` at every reading (``step`` zero: a clock that stands still); ``set`` moves it."""
+
+    def __init__(self, start: datetime | None = None, step: timedelta = timedelta(seconds=1)):
+        self.now = start or T0 + timedelta(days=1)
+        self.step = step
+
+    def __call__(self) -> datetime:
+        self.now += self.step
+        return self.now
+
+    def set(self, moment: datetime) -> None:
+        self.now = moment
+
+
 def proposed(**changes):
     return decode_proposal(proposal_body(state="proposed", **changes))
 
@@ -302,6 +318,7 @@ __all__ = [
     "TESTS",
     "AlwaysAvailable",
     "Appointed",
+    "BookClock",
     "ReleaseWorld",
     "approval_body",
     "at",

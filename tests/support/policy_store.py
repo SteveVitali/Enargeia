@@ -94,10 +94,13 @@ def store_in(conn: Connection, scope: str, *, nested: bool = True) -> DatabaseRe
 
 def mirror_problems(registry: PolicyRegistry, store: DatabaseRecordStore) -> list[str]:
     """Where the store's records differ from the registry's: every resource, field policy and
-    decision version, its body, the version it supersedes and whether it is current."""
-    snapshot = registry.snapshot()
-    if snapshot is None:  # failed closed: nothing to compare
+    decision version, its body, the version it supersedes and whether it is current. The registry
+    is read as it stands (never refreshed: ``snapshot()`` would catch it up first); a registry
+    that failed closed is skipped (ADR-223 §10)."""
+    if registry._failed:  # failed closed: the store may hold a write of unknown outcome
         return []
+    with registry._lock:
+        snapshot = registry._snapshot()
     expected: dict[tuple[str, str, str], tuple[Any, str | None, bool]] = {}
     for ref, resource in snapshot.resources.items():
         expected["F1.SourceResource", ref.id, ref.version] = (thaw(resource.raw), None, False)
@@ -125,16 +128,26 @@ def rebuild_problems(registry: PolicyRegistry, store: DatabaseRecordStore) -> li
     """Where a registry rebuilt from the store's journal (``PolicyRegistry.load`` over a new
     store object in the same scope) differs from ``registry``: its epoch and every part of its
     state (records, heads, lifecycle, proposers, recorders, purpose classes, commit order,
-    transitions, exceptions, holds, delegations, entitlements and source identities)."""
-    if registry.snapshot() is None:  # failed closed: the journal may hold an unknown write
+    transitions, exceptions, holds, delegations, entitlements and source identities).
+
+    Skipped only when the registry actually failed closed (``_failed``: the journal may hold a
+    write of unknown outcome). The registry under comparison is never refreshed: its own state
+    is compared with a fresh ``load`` (ADR-223 §10)."""
+    if registry._failed:
         return []
     # Replay runs the live rules (ADR-222 §2), so it is judged with the registry's appointments.
     appointments = dict(registry._appointments)
-    rebuilt = PolicyRegistry.load(appointments, store=store_in(store.connection, store.scope_id))
-    if rebuilt.epoch != registry.epoch:
-        return [f"epoch {rebuilt.epoch} != {registry.epoch}"]
+    rebuilt = PolicyRegistry.load(
+        appointments,
+        store=store_in(store.connection, store.scope_id),
+        appointment_history=registry._history,
+    )
+    with registry._lock:
+        mine = dict(vars(registry._s))
+    if rebuilt.epoch != mine["epoch"]:
+        return [f"epoch {rebuilt.epoch} != {mine['epoch']}"]
     # The whole internal state, compared field by field (test support only).
-    mine, theirs = vars(registry._s), vars(rebuilt._s)
+    theirs = vars(rebuilt._s)
     return [f"{name}: {mine[name]!r} != {theirs[name]!r}" for name in mine
             if mine[name] != theirs[name]]  # fmt: skip
 
@@ -180,6 +193,15 @@ def record_every_kind(world: World) -> None:
     r.install_hold(hold, now=T0)
     r.release_hold("H1", actor="operator", now=T0)
     r.record_source_identity("R1", "source-1", actor="agent", now=T0)
+
+
+def journaled_world() -> tuple[World, MemoryJournal]:
+    """A world whose registry kept every write of every kind in an offline ``MemoryJournal``."""
+    journal = MemoryJournal()
+    with fixture.durable_registries(lambda: journal):
+        world = World()
+    record_every_kind(world)
+    return world, journal
 
 
 def _exception(state: str) -> dict[str, Any]:

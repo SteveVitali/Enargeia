@@ -2456,3 +2456,24 @@ a NUL in a Ref is 400 `nul_character`. Tests: `tests/engine/release/test_repair_
 `test_record_controls.py`, `test_role_reach_pg.py`, `tests/engine/workbench/qualification/
 test_owner_boundaries.py`; repair helpers (`Appointed`, `step`, `through_impact`, `authorized`) moved to
 `tests/engine/release/support.py`. Owed: D-OPS04-10…13.
+
+## 2026-12-29T01:27:26Z — OPS04 repair round 2 (ADR-223)
+
+Read the three OPS04 notes above with these changes (kept as written). Policy registry: every store call,
+reads included, runs under the registry lock (and `DatabaseRecordStore`'s own lock), so never call a
+store from inside one of its callbacks. `PolicyRegistry.load(appointments, store=, appointment_history=)`
+takes `((last_epoch, appointments), ...)`: each replayed row is judged by the appointments in force
+through its epoch, later rows by `appointments` (the journal does not record them: D-OPS04-14).
+`ReplayRefused` has `.fact`; `PolicyRegistry.unavailable_cause` says why `snapshot()` answered `None`
+(`StaleRegistry` chains it). `journal_head`/`writes_after` raise `JournalReaderRefused` unless the
+role is named by the journal's SELECT policy (the binding's writer) or is a superuser/BYPASSRLS role.
+Release: a failing result binds its artifact digest for good (every later regression of it carries the
+test, still failing). `CompatibilityMatrix` refuses an unmintable class and `require_verified` an
+unminted matrix. `OperationalBook(clock)` stamps records and transitions; `detect(id, subject,
+severity, actor)` and `advance(id, state, actor, *, evidence_class)` take no time; a record's `at`
+after the clock is `time_in_future`; tests inject `tests.engine.release.support.BookClock`.
+`path_category` returns `None` for an unknown extension (`category_unknown`) and reads every suffix.
+Secret-like configuration adds `key_value_pair` and the names `pass`, `pwd`, `private`, `auth`,
+`cookie`, `session`. ARCH-C17 capacity is per author (`RECORDS_PER_AUTHOR`). The suite's rebuild
+comparison skips only a failed-closed registry and never refreshes it (`tests/support/policy_store.py`,
+`journaled_world` there too). Owed: D-OPS04-14.
