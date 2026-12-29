@@ -20,7 +20,7 @@
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
 nextTicket:      PROOF03A           # 145 (draft PR #90: review CHANGES REQUIRED + audit 4 MEDIUM; repair round 1 running) (B74 O1/O6)
-lastCompleted:   PROOF01A           # ready #89, fixture/engineered layers (D-PROOF01A-1..10 owed: panel/staging, source/human legs, admission/handle owners, LandUse mapping, readings, durable rows, NYCPERMIT legs, H1/H4, evaluation companions, family-check connection)
+lastCompleted:   PROOF01A           # ready #89, fixture/engineered layers (D-PROOF01A-1..10 owed: panel/staging, source/human legs, owners, readings, durable rows, NYC legs)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-29T11:47:37Z
+updatedAt:       2026-12-29T11:48:29Z
 ```
 
 ## OPEN FINDINGS
