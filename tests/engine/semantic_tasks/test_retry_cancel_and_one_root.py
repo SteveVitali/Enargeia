@@ -1,6 +1,7 @@
-"""AC2: every attempt, retry and challenger keeps the task's one root and one profile; an unknown
-outcome holds its whole reservation; retry and cancel act on the current head only; a change
-between admission and the attempt blocks without dispatch."""
+"""AC2: every attempt and retry keeps the task's one root and one profile (challenger programs are
+D-SEM03B-6); an unknown outcome holds its whole reservation; retry and cancel act on the current
+head only and follow G4; a retry appends its records; a change between admission and the attempt
+blocks without dispatch."""
 
 from __future__ import annotations
 
@@ -124,3 +125,65 @@ def _read() -> object:
     from engine.semantic_tasks import ToolCall
 
     return ToolCall("read_packet_section", {"section": "catalog_refs"})
+
+
+def test_a_retry_appends_its_result_and_draft(world: SemanticTaskWorld) -> None:
+    """MP-PRODUCE: attempt 1's TaskResult and DraftProductionV1 stay readable after a retry."""
+    _, task = model_task(world)
+    world.gateway.script = [GatewayFailure("connect", sent=False), response(envelope(world))]
+    world.run(task)  # type: ignore[arg-type]
+    first = world.current(task)  # type: ignore[arg-type]
+    first_draft, first_ref = first.drafts()[0]
+    world.run(world.retry(first))
+    done = world.current(task)  # type: ignore[arg-type]
+    assert [r["status"] for r in done.results()] == ["failed_transient", "proposed"]
+    (kept, kept_ref), (second, second_ref) = done.drafts()
+    assert (kept, kept_ref) == (first_draft, first_ref) and second_ref["id"] != kept_ref["id"]
+    assert kept["result"]["status"] == "failed_transient"
+    assert second["result"] == done.result() and done.draft_ref == second_ref
+    traces = [r["trace_manifest_ref"]["id"] for r in done.results()]
+    assert len(set(traces)) == 2 and all(done.record(t) is not None for t in traces)
+
+
+def test_the_lifecycle_is_an_exact_g4_state(world: SemanticTaskWorld) -> None:
+    from engine.execution import JOB_STATES
+
+    _, task = model_task(world, attempts=1)
+    world.gateway.script = [GatewayFailure("connect", sent=False)]
+    world.run(task)  # type: ignore[arg-type]
+    spent = world.current(task)  # type: ignore[arg-type]
+    assert spent.state == "dead_letter"  # a transient failure with no attempt left
+    with pytest.raises(TaskRefusal) as caught:
+        world.cancel(spent)
+    assert caught.value.code == "task_terminal"
+    from engine.semantic_tasks import (
+        CANCEL_REQUESTED,
+        CANCELLED,
+        DEAD_LETTER,
+        QUEUED,
+        RETRY_WAIT,
+        RUNNING,
+        SUCCEEDED,
+        TERMINAL,
+        UNKNOWN,
+    )  # fmt: skip
+
+    states = (QUEUED, RUNNING, CANCEL_REQUESTED, RETRY_WAIT, SUCCEEDED, CANCELLED, DEAD_LETTER,
+              UNKNOWN)  # fmt: skip
+    assert set(states) <= set(JOB_STATES)
+    from engine.execution.vocabulary import TERMINAL_STATES
+
+    assert set(TERMINAL) == set(TERMINAL_STATES)
+
+
+def test_a_retry_wait_task_cancels_at_once(world: SemanticTaskWorld) -> None:
+    _, task = model_task(world)
+    world.gateway.script = [GatewayFailure("connect", sent=False)]
+    world.run(task)  # type: ignore[arg-type]
+    waiting = world.current(task)  # type: ignore[arg-type]
+    assert waiting.state == "retry_wait"
+    cancelled = world.cancel(waiting)
+    assert cancelled.state == "cancelled" and cancelled.status == "cancelled"
+    with pytest.raises(TaskRefusal) as caught:
+        world.retry(cancelled)
+    assert caught.value.code == "task_not_retryable"

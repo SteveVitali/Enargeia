@@ -238,3 +238,63 @@ def test_the_decoder_asserts_the_deadline_format_the_validator_only_annotates(
 def test_text_the_column_cannot_hold_is_refused(world: SemanticTaskWorld, text: str) -> None:
     body = world.invocation(world.policy(), budget_root_id=text)
     assert refused(world, body).code in ("nul_character", "lone_surrogate")
+
+
+@pytest.mark.parametrize("member", ["package_ref", "current_authority_ref"])
+def test_cited_refs_are_judged_before_the_packet_is_read(world: SemanticTaskWorld,
+                                                         member: str) -> None:  # fmt: skip
+    body = world.invocation(world.policy(), **{member: artifact_ref("CurrentAuthority", "nope")})
+    assert refused(world, body).code == "reference_unresolved"
+    assert world.packets.reads == 0 and world.jobs.roots == 0
+
+
+@pytest.mark.parametrize(
+    ("root", "kind", "code"),
+    [("absent", "invalid", "budget_root_absent"), ("exhausted", "exhausted", "budget_exhausted"),
+     (None, "unavailable", "budget_root_unknown")],
+)  # fmt: skip
+def test_the_budget_root_is_judged_before_the_packet_is_read(
+    world: SemanticTaskWorld, root: str | None, kind: str, code: str
+) -> None:
+    world.jobs.root = root
+    caught = refused(world, world.invocation(world.policy()))
+    assert (caught.kind, caught.code, caught.pointer) == (kind, code, "/budget_root_id")
+    assert world.packets.reads == 0 and world.jobs.admissions == []
+    assert world.tasks.tasks(REALM, tenant_id=TENANT) == ()
+
+
+def test_a_lost_admission_is_reconciled_by_the_same_command(world: SemanticTaskWorld) -> None:
+    world.jobs.lose = True
+    body = world.invocation(world.policy())
+    with pytest.raises(RuntimeError):
+        world.invoke(body, command_id="lost")
+    other = world.invocation(world.policy(), deadline="2028-06-01T00:00:00Z")
+    assert refused(world, other, command_id="lost").code == "command_reused"
+    again = world.invoke(body, command_id="lost")  # asks the kernel again: the same admission
+    assert again.state == "ready" and again.attempts[0].job_id is not None
+    first, second = world.jobs.admissions
+    assert first == second  # never a new attempt
+    actions = [e.action for e in again.events]
+    assert actions == ["invoked:admission_unknown", "admission_reconciled"]
+    assert again.document()["deadline"] == body["deadline"]
+
+
+def test_a_reconciled_refused_admission_stops_the_task(world: SemanticTaskWorld) -> None:
+    world.jobs.lose = True
+    body = world.invocation(world.policy())
+    with pytest.raises(RuntimeError):
+        world.invoke(body, command_id="lost")
+    world.jobs.refuse = TaskRefusal("exhausted", "budget_exhausted")
+    assert refused(world, body, command_id="lost").code == "budget_exhausted"
+    [task] = world.tasks.tasks(REALM, tenant_id=TENANT)
+    assert task.state == "dead_letter" and task.attempts[0].state == "no_effect"
+    assert [e.action for e in task.events][-1] == "admission_refused:budget_exhausted"
+
+
+def test_a_lost_admission_is_reconciled_by_retry(world: SemanticTaskWorld) -> None:
+    world.jobs.lose = True
+    with pytest.raises(RuntimeError):
+        world.invoke(world.invocation(world.policy()), command_id="lost")
+    [held] = world.tasks.tasks(REALM, tenant_id=TENANT)
+    again = world.retry(held)
+    assert again.state == "ready" and len(again.attempts) == 1

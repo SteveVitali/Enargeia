@@ -6,13 +6,22 @@ deferred (F-054, D-SEM03B-2)."""
 from __future__ import annotations
 
 import json
+from datetime import timedelta
 from typing import Any
 
 import pytest
 
 from engine.semantic_tasks import GatewayFailure
+from engine.workbench.capability_catalog import catalog
+from engine.workbench.commands import CommandRegistry
 from engine.workbench.routes import SEMANTIC_TASKS_ROUTES
-from tests.engine.workbench.semantic_tasks.support import OPERATIONS, TASKS, TaskRunWorld
+from tests.engine.workbench.semantic_tasks.support import (
+    OPERATIONS,
+    TASKS,
+    TaskRunWorld,
+    command_target,
+    context_body,
+)
 from tests.support.semantic_tasks import envelope, o207_valid, response
 from tests.support.source_catalog import BUDGET_ROOT
 
@@ -26,12 +35,23 @@ def reason(response: Any) -> str:
 def test_every_route_is_a_typed_503_without_an_owner(workbench_mount: Any,
                                                      workbench_client: Any) -> None:  # fmt: skip
     world = TaskRunWorld(workbench_mount, workbench_client)
+    # The shipped runtime: no owner, no handler, no head.
     workbench_mount.semantic_tasks = None
-    for path, method, _ in SEMANTIC_TASKS_ROUTES:
+    world.provider.tasks_owner = None
+    workbench_mount.command_registry = CommandRegistry(catalog())
+    commands = 0
+    for path, method, operation_id in SEMANTIC_TASKS_ROUTES:
         concrete = path.replace("{id}", "task-x")
         if method == "GET":
             got = world.get(concrete)
-            assert got.status_code == 503, (path, got.content)
+        else:
+            body = {"context": context_body(world.tenant), "input": world.invocation()}
+            got = world.sessions["author"][0].post(
+                concrete, body, HTTP_IDEMPOTENCY_KEY=f"k-{operation_id}", HTTP_IF_MATCH="m"
+            )
+            commands += 1
+        assert got.status_code == 503, (operation_id, got.content)
+    assert commands == 3 and world.world.jobs.admissions == []
 
 
 def test_an_invocation_runs_and_reads_back_with_its_trusted_draft(task_runs: TaskRunWorld) -> None:
@@ -44,6 +64,9 @@ def test_an_invocation_runs_and_reads_back_with_its_trusted_draft(task_runs: Tas
     body = task_runs.json(f"{TASKS}/{target['id']}")
     assert body["state"]["lifecycle"] == "succeeded"
     assert "status:proposed" in body["state"]["omissions"]
+    assert {a["operation_id"]: a["state"] for a in body["state"]["actions"]}["sem_c06_6"] == (
+        "blocked"
+    )
     assert o207_valid(body["draft_production"])
     assert body["draft_production"]["task_invocation"] == body["document"]
     result = task_runs.json(f"{OPERATIONS}/{target['id']}")
@@ -76,6 +99,7 @@ def test_the_task_root_is_the_admitted_root(task_runs: TaskRunWorld) -> None:
     [
         ({"canonical_write_authority": True}, 422, "canonical_write_refused"),
         ({"allowed_tool_operations": ["submit_proposal"]}, 403, "tool_not_permitted"),
+        ({"allowed_tool_operations": ["lookup_definition"]}, 403, "tool_not_permitted"),
         ({"output_sink": "evaluation_staging"}, 422, "sink_not_policy"),
         ({"extra": 1}, 422, "invocation_schema_invalid"),
     ],
@@ -99,9 +123,19 @@ def test_permission_is_judged_on_every_read_and_command(task_runs: TaskRunWorld)
     task_runs.provider.removed = frozenset({"engine.meaning.read"})
     assert task_runs.get(f"{TASKS}/{target['id']}").status_code in (403, 404)
     assert task_runs.get(TASKS).status_code in (403, 404)
+    task_runs.provider.removed = frozenset()
+    body = task_runs.invocation()
+    moment = task_runs.mount.now() + timedelta(seconds=1)
+    task_runs.mount.now = lambda: moment
+    pre = task_runs.sessions["author"][0].precondition(
+        command_target(task_runs.tenant, "sem_c06_4", None)
+    )
+    assert pre.status_code == 200, pre.content
+    valid = json.loads(pre.content)["admission_etag"]
     task_runs.provider.removed = frozenset({"engine.meaning.create"})
-    got, _, _, _ = task_runs.command("sem_c06_4", task_runs.invocation(), if_match='"x"')
-    assert got.status_code in (403, 404, 412)
+    got, _, _, _ = task_runs.command("sem_c06_4", body, if_match=valid)
+    assert got.status_code in (403, 404), got.content  # never 412: the If-Match is valid
+    assert len(task_runs.world.jobs.admissions) == 1  # only the first invocation was admitted
 
 
 def test_another_tenant_never_sees_the_task(task_runs: TaskRunWorld) -> None:
@@ -194,3 +228,66 @@ def _context(world: TaskRunWorld) -> dict[str, Any]:
 def test_there_is_no_route_that_writes_a_draft() -> None:
     posts = {path for path, method, _ in SEMANTIC_TASKS_ROUTES if method == "POST"}
     assert posts == {TASKS, f"{TASKS}/{{id}}/cancel", f"{OPERATIONS}/{{id}}/retry"}
+
+
+def test_a_milestone_scope_task_kind_needs_a_protocol(task_runs: TaskRunWorld) -> None:
+    """The guard judges the policy's scope task kind too, not only its own task kind."""
+    world = task_runs.world
+    scope = world.scope | {"task_kind": "milestone_source_drafting"}
+    policy = world.policy(scope=scope)
+    got, _, _, _ = task_runs.command("sem_c06_4", task_runs.invocation(policy))
+    assert got.status_code == 409 and reason(got) == "milestone_protocol_required"
+    assert world.packets.reads == 0 and world.jobs.admissions == []
+
+
+def test_a_cancel_while_running_is_cancel_requested_and_never_succeeds(
+    task_runs: TaskRunWorld,
+) -> None:
+    target = task_runs.invoke()
+    seen: dict[str, Any] = {}
+
+    class Cancelling:
+        def run(self, task_kind: str, read: Any, tools: Any) -> Any:
+            head = task_runs.head(target["id"])
+            got, _, _, _ = task_runs.command("sem_c06_6", task_runs.control(head), target["id"])
+            seen["cancel"] = got.status_code
+            seen["lifecycle"] = task_runs.json(f"{TASKS}/{target['id']}")["state"]["lifecycle"]
+            return envelope(task_runs.world)
+
+    task_runs.world.tasks.broker.procedures = Cancelling()
+    task_runs.run(target["id"])
+    assert seen == {"cancel": 202, "lifecycle": "cancel_requested"}
+    body = task_runs.json(f"{TASKS}/{target['id']}")
+    assert body["state"]["lifecycle"] == "cancelled"
+    assert body["draft_production"]["result"]["status"] == "cancelled"
+
+
+def test_a_refused_receipt_is_held_over_http(task_runs: TaskRunWorld) -> None:
+    from engine.semantic_tasks import ToolCall
+
+    policy, _ = task_runs.world.model_policy(method="adaptive_proposal")
+    target = task_runs.invoke(task_runs.invocation(policy))
+    task_runs.world.gateway.script = [
+        response(tool_call=ToolCall("read_packet_section", {"section": "catalog_refs"})),
+        response(envelope(task_runs.world)),  # repeats the first provider response ID
+    ]
+    task_runs.run(target["id"])
+    body = task_runs.json(f"{TASKS}/{target['id']}")
+    assert body["state"]["lifecycle"] == "reconciliation_hold"
+    assert {"outcome_unknown", "cost_unknown"} <= set(body["state"]["omissions"])
+    assert task_runs.json(f"{OPERATIONS}/{target['id']}/attempts")["document"] is not None
+
+
+def test_a_lost_admission_is_reconciled_through_retry(task_runs: TaskRunWorld) -> None:
+    task_runs.world.jobs.lose = True
+    got, _, _, _ = task_runs.command("sem_c06_4", task_runs.invocation())
+    assert got.status_code == 503, got.content
+    [task] = task_runs.world.tasks.tasks("synthetic", tenant_id=task_runs.tenant)
+    assert task.state == "reconciliation_hold"
+    head = task_runs.head(task.task_id)
+    got, _, _, _ = task_runs.command("sem_c13_5", task_runs.control(head), task.task_id)
+    assert got.status_code == 202, got.content
+    body = task_runs.json(f"{TASKS}/{task.task_id}")
+    assert body["state"]["lifecycle"] == "ready"
+    first, second = task_runs.world.jobs.admissions
+    assert first == second  # the same admission again, never a second attempt
