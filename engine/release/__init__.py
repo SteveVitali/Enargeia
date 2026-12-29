@@ -69,6 +69,7 @@ from .repair import (
     authorize_tool,
     check_agent_result,
     decision_digest,
+    regression_manifest_digest,
 )
 
 __all__ = [
@@ -122,6 +123,7 @@ __all__ = [
     "observe_runtime",
     "parse_instant",
     "proposal_digest",
+    "regression_manifest_digest",
     "require_canonical_authority",
     "require_verified",
     "software_from_lock",

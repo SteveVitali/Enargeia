@@ -119,7 +119,8 @@ class StaleRegistry(HistoryError):
 
 
 # The appointments in force through each epoch (ADR-223 §5): ``(last epoch, appointments)``,
-# last epochs strictly increasing; an epoch after the last entry is judged by the current ones.
+# last epochs strictly increasing; an epoch after the last entry, up to the journal head the
+# history was given at, is judged by the current ones; past that head, by nothing (ADR-224 §3).
 AppointmentHistory = tuple[tuple[int, Mapping[str, frozenset[str]]], ...]
 
 
@@ -197,6 +198,9 @@ class PolicyRegistry:
         # Each journal epoch's appointments when they differ from the current ones (``load``'s
         # ``appointment_history``); a replayed write is judged by its own epoch's.
         self._history: AppointmentHistory = ()
+        # The journal head ``load`` stood at when the history was given: the history is never
+        # applied past it, and while a history is held a later row fails closed (ADR-224 §3).
+        self._history_head: int | None = None
         self._replay_epoch: int | None = None
         # Why ``snapshot`` last answered ``None`` (or ``require_fresh`` raised), else ``None``.
         self._cause: BaseException | None = None
@@ -298,9 +302,28 @@ class PolicyRegistry:
         authorized unloadable (ADR-223 §5). The journal does not record appointments
         (D-OPS04-14): the operator supplies their history. A row those rules refuse fails the
         load (``ReplayRefused`` with its epoch, fact and reason); it never loads as authority
-        (ADR-222 §2). New writes are judged by ``appointments`` alone."""
+        (ADR-222 §2). New writes are judged by ``appointments`` alone.
+
+        The history is bounded by the journal head it is given at (ADR-224 §3): ``load`` reads
+        the head first and refuses (``ValueError``) an entry whose last epoch lies beyond it.
+        The history covers exactly the epochs up to that head. A row past it, which another
+        process wrote later, is never judged by the history: a later ``refresh`` refuses it
+        (``ReplayRefused`` with reason ``appointment_history_not_covering``; ``snapshot`` is
+        ``None`` and ``require_fresh`` raises ``StaleRegistry``) until a new ``load`` gives a
+        history covering it. Without a history every row is judged by ``appointments``."""
         registry = cls(appointments, store=store)
-        registry._history = _checked_history(appointment_history)
+        history = _checked_history(appointment_history)
+        if history:
+            read_head = getattr(store, "journal_head", None)
+            if read_head is None:
+                raise TypeError("an appointment history needs a store that reads its head")
+            head = read_head()
+            if history[-1][0] > head:
+                raise ValueError(
+                    f"appointment history covers epoch {history[-1][0]}, beyond the journal "
+                    f"head {head}"
+                )
+            registry._history, registry._history_head = history, head
         registry.refresh()
         return registry
 
@@ -325,6 +348,10 @@ class PolicyRegistry:
                     if epoch != self._s.epoch + 1:
                         raise HistoryError(
                             f"the journal skips from epoch {self._s.epoch} to {epoch}"
+                        )
+                    if self._history_head is not None and epoch > self._history_head:
+                        raise ReplayRefused(
+                            epoch, fact.kind, "appointment_history_not_covering", fact
                         )
                     self._replay_epoch = epoch
                     self._replay(fact, epoch)

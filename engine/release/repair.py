@@ -14,14 +14,20 @@ append-only and in order:
   (``proposal_reused``);
 * the proposal's author never records ``regression``, ``sandbox_replay`` or
   ``semantic_policy_impact`` on its own proposal (G4 independence, ``self_review``);
-* ``regression`` records test results; every result recorded before stays recorded (a dropped
-  failing result is ``failing_result_dropped``), and the step passes only when every result passes.
-  A failing result binds its artifact digest for good, across every proposal, every repair and
-  the whole ledger (ADR-223 §3): every later regression of that artifact must carry the test
-  (``failing_result_dropped``) and may not pass it (``failing_result_flipped``), so re-proposing
-  the same artifact, or binding it in a second repair, never drops a failure. A pass needs a
-  different artifact digest that the test passed against, so after a failed regression the
-  repair may restart at ``propose``;
+* ``regression`` records test results against the bound proposal's test manifest: the caller
+  gives the manifest's test IDs (``manifest``), whose ``regression_manifest_digest`` must be the
+  proposal's ``test_manifest_digest`` (``test_manifest_required``, ``test_manifest_invalid``,
+  ``test_manifest_mismatch``); every manifest test runs (``test_not_run``) and no result outside
+  it counts (``test_outside_manifest``). Every result recorded before for the proposal stays
+  recorded (a dropped failing result is ``failing_result_dropped``), and the step passes only
+  when every result passes. A failing test binds by its test ID for good (ADR-224 §2): every
+  later regression of the same proposal lineage, whatever its artifact, must have that ID in its
+  manifest and run it (``failing_result_dropped``; a renamed or split test never satisfies it).
+  The lineage of a proposal is its repair and every proposal of the ledger with the same
+  ``base_release_digest``; the artifact the test failed against stays bound ledger-wide too.
+  Against an artifact it failed on, the test may never pass (``failing_result_flipped``); it
+  passes only by that same test ID run passing against another artifact digest, so after a
+  failed regression the repair may restart at ``propose``;
 * ``release_authorization`` is recorded by the decision's ``release_owner_id`` (``actor_not_release
   _owner``), never by the proposal's author or an agent (``self_admission``, ``agent_authority``),
   names the deployer (``deployer_id``: appointed G5 deployer, not the author, the release owner or
@@ -151,6 +157,7 @@ class _Repair:
     records: list[StepRecord] = field(default_factory=list)
     proposals: list[RepairProposal] = field(default_factory=list)
     tests: dict[str, bool] = field(default_factory=dict)
+    failed: set[str] = field(default_factory=set)  # every test ID that failed in this repair
     decision: ReleaseDecision | None = None
     deployer_id: str | None = None
     state: str = "open"  # open | rolled_back | forward_repair_required | recovery_blocked | closed
@@ -173,6 +180,20 @@ def _holds(appointments: Appointments, actor: str, role: str) -> bool:
         return False
 
 
+def regression_manifest_digest(test_ids: tuple[str, ...] | frozenset[str]) -> str:
+    """The digest of a regression test manifest (ADR-224 §2): SHA-256 of the codec bytes of its
+    test IDs, sorted. A proposal's ``test_manifest_digest`` names its manifest by this digest."""
+    return hashlib.sha256(encode(sorted(test_ids))).hexdigest()
+
+
+def _manifest_ids(manifest: tuple[str, ...] | None) -> frozenset[str]:
+    if manifest is None or type(manifest) is not tuple or not manifest:
+        raise RepairRefused("test_manifest_required")
+    if any(type(t) is not str or not t for t in manifest) or len(set(manifest)) != len(manifest):
+        raise RepairRefused("test_manifest_invalid")
+    return frozenset(manifest)
+
+
 class RepairLedger:
     def __init__(self, appointments: Appointments, registries: Registries) -> None:
         self.appointments = appointments
@@ -180,10 +201,12 @@ class RepairLedger:
         self._lock = threading.Lock()
         self._repairs: dict[str, _Repair] = {}
         # Ledger-wide (ADR-222 §1): proposal digests bound, decision IDs authorized or spent,
-        # and each artifact's failing test results.
+        # each artifact's failing test IDs and each base release's failing test IDs (the
+        # lineage binding, ADR-224 §2).
         self._bound: set[str] = set()
         self._spent: set[str] = set()
         self._failing: dict[str, set[str]] = {}
+        self._lineage: dict[str, set[str]] = {}
 
     def open(self, repair_id: str) -> RepairView:
         with self._lock:
@@ -248,6 +271,7 @@ class RepairLedger:
         *,
         proposal: RepairProposal | None = None,
         tests: tuple[RegressionResult, ...] = (),
+        manifest: tuple[str, ...] | None = None,
         decision: ReleaseDecision | None = None,
         current: Current | None = None,
         deployer_id: str | None = None,
@@ -267,8 +291,9 @@ class RepairLedger:
             if not _holds(self.appointments, actor_id, _ORDER[step].owner):
                 raise RepairRefused("owner_not_appointed")
             passed, reasons, blocked = self._step(
-                repair, step, actor_id, proposal, tests, decision, current, now, deployer_id
-            )
+                repair, step, actor_id, proposal, tests, manifest, decision, current, now,
+                deployer_id,
+            )  # fmt: skip
             repair.records.append(StepRecord(step, actor_id, now, passed, evidence_ref, reasons))
             if step == "reconcile_close" and passed:
                 repair.state = "closed"
@@ -283,6 +308,7 @@ class RepairLedger:
         actor_id: str,
         proposal: RepairProposal | None,
         tests: tuple[RegressionResult, ...],
+        manifest: tuple[str, ...] | None,
         decision: ReleaseDecision | None,
         current: Current | None,
         now: datetime,
@@ -308,7 +334,7 @@ class RepairLedger:
         if step in _INDEPENDENT_STEPS and actor_id == bound.author_id:
             raise RepairRefused("self_review")
         if step == "regression":
-            return (*self._regression(repair, bound, tests), False)
+            return (*self._regression(repair, bound, tests, manifest), False)
         if step == "semantic_policy_impact" and not bound.impact_complete:
             return False, ("impact_incomplete",), False
         if step in ("release_authorization", "deploy_observe"):
@@ -316,28 +342,46 @@ class RepairLedger:
         return True, (), False
 
     def _regression(
-        self, repair: _Repair, bound: RepairProposal, tests: tuple[RegressionResult, ...]
+        self,
+        repair: _Repair,
+        bound: RepairProposal,
+        tests: tuple[RegressionResult, ...],
+        manifest: tuple[str, ...] | None,
     ) -> tuple[bool, tuple[str, ...]]:
         if not tests:
             raise RepairRefused("tests_required")
         given = {t.test_id: t.passed for t in tests}
         if len(given) != len(tests):
             raise RepairRefused("test_repeated")
+        listed = _manifest_ids(manifest)
+        if regression_manifest_digest(listed) != bound.test_manifest_digest:
+            raise RepairRefused("test_manifest_mismatch")
         dropped = [t for t in repair.tests if t not in given]
         if dropped:
             failing_dropped = any(not repair.tests[t] for t in dropped)
             raise RepairRefused("failing_result_dropped" if failing_dropped else "result_dropped")
-        # A failing result binds its artifact for good (ADR-223 §3): every later regression of
-        # that artifact, in any proposal and any repair of the ledger, carries it, still failing.
-        failed_before = self._failing.get(bound.artifact_digest, set())
-        if failed_before - given.keys():
+        # A failing test binds by its ID (ADR-224 §2): every later regression of its lineage (the
+        # repair, the base release) and of its artifact lists it in the manifest and runs it.
+        binding = (
+            repair.failed
+            | self._lineage.get(bound.base_release_digest, set())
+            | self._failing.get(bound.artifact_digest, set())
+        )
+        if binding - listed or binding - given.keys():
             raise RepairRefused("failing_result_dropped")
-        if any(given[t] for t in failed_before):
+        # Against an artifact it failed on, a test never passes (ADR-223 §3).
+        if any(given[t] for t in self._failing.get(bound.artifact_digest, set())):
             raise RepairRefused("failing_result_flipped")
+        if given.keys() - listed:
+            raise RepairRefused("test_outside_manifest")
+        if listed - given.keys():
+            raise RepairRefused("test_not_run")
         repair.tests = given
         failing = tuple(sorted(t for t, ok in given.items() if not ok))
         if failing:
             self._failing.setdefault(bound.artifact_digest, set()).update(failing)
+            self._lineage.setdefault(bound.base_release_digest, set()).update(failing)
+            repair.failed.update(failing)
         return not failing, tuple(f"failing:{t}" for t in failing)
 
     def _release(
@@ -455,4 +499,5 @@ __all__ = [
     "authorize_tool",
     "check_agent_result",
     "decision_digest",
+    "regression_manifest_digest",
 ]

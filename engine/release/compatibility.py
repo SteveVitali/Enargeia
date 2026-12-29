@@ -15,20 +15,33 @@ evidence that observed it:
 Roles are verified only when they exist, are ``NOSUPERUSER NOBYPASSRLS`` (superusers bypass
 row security) and cannot reach a superuser or ``BYPASSRLS`` role by membership, direct or
 indirect, whatever its inherit or set options (``SET ROLE``; ``role_reaches_privileged``).
-Configuration is endpoints and bounds only. An entry is secret-like (``secret_reason``, ADR-223
-§2), case-insensitively:
+Configuration is endpoints and bounds only. An entry is secret-like (``secret_reason``, ADR-224
+§1, replacing ADR-223 §2's substring rule), checked in this order:
 
-* by its name (``name``): it contains ``secret``, ``pass`` (so ``password``, ``passwd``,
-  ``PGPASS``, ``DB_PASS``), ``pwd``, ``token``, ``credential``, ``private``, ``auth``,
-  ``cookie``, ``session``, ``dsn``, ``salt`` or ``signing``, an API or access key
-  (``api_key``, ``api-key``, ``apikey``, ``access_key``, ``access-key``, ``accesskey``), or a
-  ``key`` word delimited by the name's start or end or ``_``, ``.`` or ``-``;
-* by its value: a URL with userinfo (``url_userinfo``); a ``key=value`` or ``key: value`` pair
-  anywhere in the value whose key is a secret-like name by the rule above (``key_value_pair``:
-  libpq keyword DSNs such as ``password=``, ADO connection strings such as ``Pwd=``, JDBC and
-  URL query strings such as ``&password=``, any such list); a known key shape (provider key
-  prefixes, a PEM block, a JWT; ``key_shape``); or a token of 20 or more characters mixing
-  letters and digits with at least 3.5 bits of entropy per character (``high_entropy``).
+* by its name (``name``): the name's tokens include one of ``SECRET_TOKENS``. Tokens are the
+  name split at every character that is not an ASCII letter or digit (``_``, ``-``, ``.``,
+  spaces, quotes), at each lower-to-upper case boundary (``apiKey``), before the last capital of
+  a capital run followed by a lower-case letter (``PGPass``) and between letters and digits,
+  then lower-cased. A token matches only whole: ``BYPASS_CACHE``, ``AUTHOR``,
+  ``SESSION_TIMEOUT``, ``OAUTH_ISSUER_URL`` and ``MONKEY`` have no secret token (``pass``,
+  ``auth`` and ``key`` are whole tokens; ``session`` and ``oauth`` are not secret tokens);
+* by its value, when it is text: a URL with userinfo (``url_userinfo``); a pair, ``key=value``
+  or ``key: value``, anywhere in the value whose key, bare (one or two words of letters, digits,
+  ``_``, ``.`` or ``-``) or in single or double quotes, has a secret token
+  (``key_value_pair``: libpq keyword DSNs such as ``password=``, ADO strings such as ``Pwd=``,
+  JDBC and URL query strings such as ``&password=``, ``--password=x``, JSON and Python-literal
+  objects such as ``{"password": "x"}`` and ``{'pwd': 'x'}``); a long option followed by a
+  value, ``--name value``, whose name has a secret token (``flag``); the short option ``-p``
+  followed by a value (``-p x``, ``-px``) only where the key context names a password: the
+  entry's name, or a word of the value, has a token of ``PASSWORD_CONTEXT`` (``flag``; so
+  ``mysql -u app -p x`` is caught and ``psql -p 5432`` is not); an Oracle easy-connect
+  credential ``user/password@host`` at the value's start or after a space, ``=``, ``:`` or a
+  quote, its password holding no space, quote, ``/``, ``:`` or ``@`` and its host not a
+  ``sha<n>:`` digest (``oracle_credential``; so ``image/name@sha256:...`` is not one); a known
+  key shape (provider key prefixes, a PEM block, a JWT, an HTTP ``Bearer`` or ``Basic``
+  credential of 6 or more token characters holding a digit, ``+``, ``/`` or ``=``;
+  ``key_shape``); or a token of 20 or more characters mixing letters and digits with at least
+  3.5 bits of entropy per character (``high_entropy``).
 
 A secret-like entry carrying a value is a mismatch (``secret_value_in_configuration:<why>``) and
 its value is never recorded: ``Entry.observed``, ``wire()`` and the digest carry ``REDACTED``
@@ -105,18 +118,44 @@ PLANES: Final = MappingProxyType(
         "growth": Plane("growth", False, "isolated growth plane; never authority"),
     }
 )
-_SECRET_NAME: Final = re.compile(
-    r"(?i)(secret|pass|pwd|token|credential|private|auth|cookie|session|dsn|salt|signing"
-    r"|api[_-]?key|access[_-]?key|(^|[_.-])key($|[_.-]))"
+# The exact secret tokens of a name or pair key (module docstring): every token is matched
+# whole, never as a substring.
+SECRET_TOKENS: Final = frozenset({
+    "secret", "secrets", "clientsecret", "secretkey",
+    "password", "passwords", "passwd", "passphrase", "pass", "pgpass", "sslpassword",
+    "pw", "pwd", "oldpwd",
+    "token", "tokens", "apitoken", "accesstoken", "refreshtoken",
+    "credential", "credentials", "cred", "creds",
+    "private", "privkey", "privatekey",
+    "auth", "authorization", "cookie", "cookies",
+    "dsn", "salt", "signing", "bearer",
+    "key", "keys", "apikey", "accesskey", "sessionkey", "sessiontoken",
+})  # fmt: skip
+# The tokens that make ``-p`` a password option (module docstring).
+PASSWORD_CONTEXT: Final = frozenset({
+    "password", "passwd", "pass", "pwd", "pw",
+    "mysql", "mysqldump", "mysqladmin", "mysqlimport", "mariadb", "sshpass",
+})  # fmt: skip
+_NAME_SPLIT: Final = re.compile(r"[^0-9A-Za-z]+")
+_CASE_BOUNDARY: Final = re.compile(
+    r"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[A-Za-z])(?=[0-9])|(?<=[0-9])(?=[A-Za-z])"
 )
-# A ``key=value`` or ``key: value`` pair inside a value (its key is judged by ``_SECRET_NAME``).
-_PAIR_KEY: Final = re.compile(r"([0-9A-Za-z_.\-]+(?: [0-9A-Za-z_.\-]+)?)\s*[=:]")
+# A pair inside a value: a quoted or a bare key, then ``=`` or ``:``.
+_PAIR_KEY: Final = re.compile(
+    r"(?:\"([^\"]{1,128})\"|'([^']{1,128})'|([0-9A-Za-z_.\-]+(?: [0-9A-Za-z_.\-]+)?))\s*[=:]"
+)
+_LONG_FLAG: Final = re.compile(r"(?:^|(?<=[\s\"'=]))--([A-Za-z][0-9A-Za-z_.\-]*)\s+(?=\S)")
+_SHORT_P: Final = re.compile(r"(?:^|(?<=[\s\"'=]))-p(?:\s+(?=\S)|(?=[^\s=-]))")
+_ORACLE: Final = re.compile(
+    r"(?:^|(?<=[\s=:\"']))[A-Za-z][0-9A-Za-z_$#.\-]*/[^\s/@\"':]+@(?!sha[0-9]+:)\S"
+)
 _URL_USERINFO: Final = re.compile(r"(?i)[a-z][a-z0-9+.\-]*://[^/?#\s]*@")
 _KEY_SHAPES: Final = re.compile(
     r"(sk|pk|rk)_(live|test)_[0-9A-Za-z]{8,}|sk-[0-9A-Za-z_\-]{16,}|A(KIA|SIA)[0-9A-Z]{16}"
     r"|gh[pousr]_[0-9A-Za-z]{20,}|github_pat_[0-9A-Za-z_]{20,}|xox[abprs]-[0-9A-Za-z\-]{10,}"
     r"|AIza[0-9A-Za-z_\-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----"
     r"|eyJ[0-9A-Za-z_\-]{8,}\.eyJ[0-9A-Za-z_\-]{8,}\."
+    r"|(?i:\b(?:bearer|basic)\s+)(?=[^\s]*[0-9+/=])[0-9A-Za-z+/=._~\-]{6,}"
 )
 _TOKEN: Final = re.compile(r"[0-9A-Za-z+/=_\-]{20,}")
 _ENTROPY_BITS: Final = 3.5
@@ -323,20 +362,45 @@ def _entropy(text: str) -> float:
     return -sum(n / size * math.log2(n / size) for n in counts.values())
 
 
+def name_tokens(name: str) -> tuple[str, ...]:
+    """The lower-cased tokens of a configuration name or pair key (module docstring)."""
+    return tuple(
+        token.lower()
+        for part in _NAME_SPLIT.split(name)
+        for token in _CASE_BOUNDARY.split(part)
+        if token
+    )
+
+
+def secret_name(name: str) -> bool:
+    """Whether a name or pair key has a token of ``SECRET_TOKENS``."""
+    return not SECRET_TOKENS.isdisjoint(name_tokens(name))
+
+
+def _password_context(name: str, value: str) -> bool:
+    return not PASSWORD_CONTEXT.isdisjoint((*name_tokens(name), *name_tokens(value)))
+
+
 def secret_reason(name: str, value: str | None) -> str | None:
     """Why a configuration entry is secret-like (``name``, ``url_userinfo``, ``key_value_pair``,
-    ``key_shape``, ``high_entropy``; module docstring), or ``None``; an entry without a value
-    carries no secret."""
+    ``flag``, ``oracle_credential``, ``key_shape``, ``high_entropy``; module docstring), or
+    ``None``; an entry without a value carries no secret."""
     if value is None:
         return None
-    if _SECRET_NAME.search(name) is not None:
+    if secret_name(name):
         return "name"
     if type(value) is not str:
         return "value_not_text"
     if _URL_USERINFO.search(value):
         return "url_userinfo"
-    if any(_SECRET_NAME.search(key) for key in _PAIR_KEY.findall(value)):
+    if any(secret_name("".join(key)) for key in _PAIR_KEY.findall(value)):
         return "key_value_pair"
+    if any(secret_name(flag) for flag in _LONG_FLAG.findall(value)):
+        return "flag"
+    if _SHORT_P.search(value) and _password_context(name, value):
+        return "flag"
+    if _ORACLE.search(value):
+        return "oracle_credential"
     if _KEY_SHAPES.search(value):
         return "key_shape"
     for token in _TOKEN.findall(value):
@@ -428,8 +492,10 @@ __all__ = [
     "CANDIDATES",
     "CANDIDATE_ONLY",
     "MISMATCH",
+    "PASSWORD_CONTEXT",
     "PLANES",
     "REDACTED",
+    "SECRET_TOKENS",
     "STATES",
     "UNKNOWN",
     "VERIFIED",
@@ -441,11 +507,13 @@ __all__ = [
     "RoleObservation",
     "build_matrix",
     "locked_packages",
+    "name_tokens",
     "observe_database",
     "observe_installed",
     "observe_roles",
     "observe_runtime",
     "require_canonical_authority",
     "require_verified",
+    "secret_name",
     "secret_reason",
 ]

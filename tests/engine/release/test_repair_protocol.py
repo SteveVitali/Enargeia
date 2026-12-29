@@ -24,9 +24,11 @@ from tests.engine.release.support import (
     ARTIFACT,
     AUTHOR,
     BASE,
+    MANIFEST2,
     OTHER,
     OWNER,
     T0,
+    TESTS2,
     Appointed,
     ReleaseWorld,
     authorized,
@@ -115,20 +117,23 @@ def test_the_proposal_is_the_actors_own_and_proposed(ledger):
 def test_failing_results_are_kept_and_block_the_next_step(ledger):
     step(ledger, "detect_contain", "incident")
     step(ledger, "scope_diagnosis", "coordinator")
-    step(ledger, "propose", AUTHOR, proposal=proposed())
-    view = step(ledger, "regression", "tester",
+    step(ledger, "propose", AUTHOR, proposal=proposed(test_manifest_digest=TESTS2))
+    view = step(ledger, "regression", "tester", manifest=MANIFEST2,
                 tests=(RegressionResult("t1", True), RegressionResult("t2", False)))  # fmt: skip
     assert not view.records[-1].passed and view.records[-1].reasons == ("failing:t2",)
     with pytest.raises(RepairRefused, match="step_out_of_order"):
         step(ledger, "sandbox_replay", "replayer")
     with pytest.raises(RepairRefused, match="failing_result_dropped"):
-        step(ledger, "regression", "tester", tests=(RegressionResult("t1", True),))
+        step(ledger, "regression", "tester", manifest=MANIFEST2,
+             tests=(RegressionResult("t1", True),))  # fmt: skip
     # ADR-222 §1: the failing result is kept for its artifact; a pass is a new artifact version.
     with pytest.raises(RepairRefused, match="failing_result_flipped"):
-        step(ledger, "regression", "tester",
+        step(ledger, "regression", "tester", manifest=MANIFEST2,
              tests=(RegressionResult("t1", True), RegressionResult("t2", True)))  # fmt: skip
-    step(ledger, "propose", AUTHOR, proposal=proposed(artifact_digest=hexdigest("fixed")))
-    view = step(ledger, "regression", "tester",
+    step(ledger, "propose", AUTHOR,
+         proposal=proposed(artifact_digest=hexdigest("fixed"),
+                           test_manifest_digest=TESTS2))  # fmt: skip
+    view = step(ledger, "regression", "tester", manifest=MANIFEST2,
                 tests=(RegressionResult("t1", True), RegressionResult("t2", True)))  # fmt: skip
     assert view.records[-1].passed
     assert next(r.reasons for r in view.records if r.step == "regression") == ("failing:t2",)
@@ -137,15 +142,17 @@ def test_failing_results_are_kept_and_block_the_next_step(ledger):
 def test_a_passing_result_cannot_be_dropped_either(ledger):
     step(ledger, "detect_contain", "incident")
     step(ledger, "scope_diagnosis", "coordinator")
-    step(ledger, "propose", AUTHOR, proposal=proposed())
+    step(ledger, "propose", AUTHOR, proposal=proposed(test_manifest_digest=TESTS2))
     step(
         ledger,
         "regression",
         "tester",
+        manifest=MANIFEST2,
         tests=(RegressionResult("t1", False), RegressionResult("t2", True)),
     )
     with pytest.raises(RepairRefused, match="result_dropped"):
-        step(ledger, "regression", "tester", tests=(RegressionResult("t1", True),))
+        step(ledger, "regression", "tester", manifest=MANIFEST2,
+             tests=(RegressionResult("t1", True),))  # fmt: skip
 
 
 def test_an_incomplete_impact_does_not_pass(ledger):
