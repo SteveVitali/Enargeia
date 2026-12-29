@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      PROOF01A           # 144 (draft PR #89: repair round 1 merged; CI, focused re-review) (B74 O1/O6)
+nextTicket:      PROOF01A           # 144 (draft PR #89: repair round 2 merged; CI then ready); inFlight: PROOF03A #90 (review, audit) (B74 O1/O6)
 lastCompleted:   EVAL01B            # ready #88, fixture/engineered layers (D-EVAL01B-1..4 owed: panel/staging, human legs, operator readings (a)–(p), EVAL02A/C consumers)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-29T09:51:05Z
+updatedAt:       2026-12-29T10:50:38Z
 ```
 
 ## OPEN FINDINGS
@@ -185,6 +185,7 @@ updatedAt:       2026-12-29T09:51:05Z
 - 2026-12-25T16:29:20Z · F-057 · from DATA02C (coordinator mutant M15) · `tests/engine/canonical_content/test_document_compositions.py::test_the_copy_bounds_its_walk` bounds only wall time (10 s). With the walk's depth bound removed, it grew to 2.27–2.67 GiB before that limit. Owner: DATA02C or its next consumer; give it a memory bound (for example RES01A's `tests/support/bounded_process.bounded` once both are on one branch). · OPEN
 - 2026-12-25T21:03:47Z · F-058 · from RES01A (coordinator, CI 51817852623) · The single CI job took about 53 of its 60-minute `timeout-minutes` on a uniformly ~1.5× slower hosted runner (pytest 2100 s vs 1379 s; the unchanged checker suite 178 s vs 117 s). As the suite grows, a slow runner will time out. Raising the timeout or splitting the job is an operator choice (CI configuration); the coordinator changed nothing. · OPEN
 - 2026-12-28T22:20:25Z · F-059 · from OPS04 (coordinator; review MINOR-11) · OPS04's continuation 1 rerouted the "at the latest OPS04" and "OPS04/PROOF04 return-pass" runtime, staging, people and provider legs of 39 DEFERRALS rows to PROOF04 or the coordinator with no operator decision. Repair round 1 (ADR-222) recorded them honestly in a dated DEFERRALS note: the OPS04 trigger was reached, the legs were not delivered and stay OPEN, and PROOF04 is the proposed next trigger. Accepting PROOF04 as their next trigger, or choosing another, is the operator's; until then they are OPEN past their trigger.
+- 2026-12-29T10:50:38Z · F-060 · from PROOF01A (coordinator; audit F11, re-review MINOR-1) · The ONT-REG create path (FUND05, `engine.workbench.ontology_registry`) accepts and stores a module definition whose text holds a NUL character with 202, where every later owner refuses NUL with 400 `invalid_request` / `nul_character`. It predates PROOF01A (reproduced on its base). Owner: the FUND05 ontology registry; proposed fix: refuse NUL in every stored ONT-REG text member with 400, as the other owners do. Until fixed, a stored definition can hold a NUL. · OPEN
 
 ## GATE DECISIONS
 
