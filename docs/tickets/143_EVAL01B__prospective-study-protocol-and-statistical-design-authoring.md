@@ -70,3 +70,35 @@ Contributor only; no additional sole requirement ownership.
 - Sole operation handlers: none; prerequisite or integrated verification contribution. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/EVAL01B.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+## 2026-12-29T03:09:24Z — coordinator dispatch note (while EVAL01A is in re-review)
+
+
+PR-Identity: EVAL01B
+
+**Branch.** `stevenvitali/enargeia-v09-eval01b` forks from the EVAL01A tip (PR #87, 0c649e2f), whose repair round 2 is in hosted CI and a second focused re-review (B74 O1: pipeline depth 2; OPS04 #86 and ADMIN02 #85 are ready). The coordinator merges later EVAL01A changes forward. The PR targets `stevenvitali/enargeia-v09-eval01a` while #87 is open.
+
+**Paths.** Name code by responsibility (docs/engineering/architecture.md, conventions.md); never by ticket, never under `engine/foundation`, `engine/data`, `engine/semantics` or `engine/admin`. A domain library for evaluation frames, splits, rubrics, metrics, studies and labels sits beside the existing owners (for example `engine/evaluation/`), and its workbench owner goes under `engine/workbench/` (`with_handler`, `with_kind` where an authoring kind is closed, `serve_owned`, `owned-resource.tsx`). Add every new module to the dependency-rules table, the module map and the review checker in the same change. Update every exact guard table a new module touches (for example `ORIGINAL_BUILTIN_BASE` for a new database error, the codec digest allowlist test); OPS04's CI failed on exactly these.
+
+**ADR numbers.** ADR-218 is reserved for ADMIN02 and ADR-228/229 for EVAL01A's later rounds; EVAL01B's ADRs start at ADR-230. Validate with the CI-pinned validator (ADR-173). PHASE LOG entries stay under 2 KiB (BM-LEDGER-06) and use the layout's closed kinds.
+
+**Never inferred.** No actual budget, threshold, label, appointment, study participant or truth value is configured by default (deliverable 2): a null stays draft and disables the dependent act. Independent actors are actual distinct principals checked by the one security authority; agent agreement or a role label is never independence.
+
+**Interfaces to consume, never duplicate** (dated AGENTS.md notes): `engine.ontology` (FUND05 registry, `check_proposal`), `engine.review_decisions` (one review owner per exact kind), `engine.workbench.commands` (the one command protocol), `engine.security` (identity, grants, `reads_security` opt-in), `engine.control`, `engine.schemas` (one validator), `engine.codec`, `engine.use_policy`, `engine.execution`/`engine.scheduling` (any job or budget root), `engine.provenance`, `engine.release` (OPS04) and `engine.evaluation_design` (EVAL01A: frames, splits, labels, independence, the frozen-frame read). Never a second writer, validator, evaluator, scheduler, budget ledger or review handler.
+
+**Owed legs.** Read every DEFERRALS row naming EVAL01B or EVAL01 (and D-EVAL01A-1..6, which name EVAL01B consumers). Close only what this ticket truly delivers. AC3 (staging) and the human/assistive legs stay their own gated deferrals: record `met-engineered(D-id)`.
+
+**Grants.** No operator decision on F-018 is recorded: no runtime grant ships. Tests grant only in throwaway databases.
+
+**AC-UI and the bundle.** The shell bundle has about 6 bytes of compressed headroom (F-054). If a mounted panel cannot fit, prove the HTTP leg directly and record the mounted leg as a deferral; never raise the budget yourself.
+
+**Size.** The packet is about 164 KB. Plan for continuations: commit at coherent points and hand back with what remains rather than overflow.
+
+**Testing: the host is shared and disk is tight.**
+- Run offline tests (`-m "not pg"`) normally, one pytest process on the host at a time.
+- Run EVERY PostgreSQL test only through the coordinator's guarded runner, one at a time.
+- Run no local full `make test`: CI is the full-suite gate.
+- Start no PostgreSQL run below 16 GiB free disk.
+- Stop at once on PAUSE.
+
+**Scope and isolation.** Fixtures only: no network, source contact, held data or metadata, paid or model call, human study, message, deployment or production mutation. Never edit pinned fixtures, digests or expected values to pass a test.

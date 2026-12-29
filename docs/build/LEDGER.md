@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      EVAL01A            # 142 (draft PR #87: repair round 2 merged; CI, focused re-review); inFlight: OPS04 #86 round 3 (CI then ready); ADMIN02 #85 ready (B74 O1/O6)
+nextTicket:      EVAL01B            # 143 (dispatched; fresh worker); inFlight: EVAL01A #87 round 2 (CI, second re-review) (B74 O1/O6)
 lastCompleted:   ADMIN02            # ready #85, fixture/engineered layers (D-ADMIN02-1..15 owed; durable identity, staging, mounted and grant legs)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-29T02:34:24Z
+updatedAt:       2026-12-29T03:09:24Z
 ```
 
 ## OPEN FINDINGS
@@ -1412,3 +1412,5 @@ updatedAt:       2026-12-29T02:34:24Z
 - 2026-12-29T01:36:47Z — repair — EVAL01A # 142 round 1 (fresh worker; eval01a-fix1 from b534473c; ADR-226). Fixed the review's MAJOR-1..4 and 8 MINOR, and the audit's H1, H2, M1-M7 and the LOW items: the freezer is independent of every input (`author_can_lock`, pinned per input); the frozen corpus is served over HTTP (e201_eval_1 filter_ref, e201_eval_2), and labels and adjudication run over HTTP alone; the decoders use fullmatch and take integral numbers; checked: `rules_empty`, `denominator_undefined`, an empty stratum is inconclusive, `dependence_unverifiable`, the promotion predicate at freeze, manifest evidence; label sets are keyed by the complete claim identity, labels are protected, only appointed independent bases count; `command_reused` is refused; a NUL is 400. **Verify:** make lint 0; offline evaluation_design + workbench + architecture 1981 passed; fail-before on b534473c: 52 failed (pins of existing guards pass and are killed by mutants); mutants 72/72 killed, 4 equivalent; no PG run. **Deferrals:** opened D-EVAL01A-5 (REQ-QUALITY-0001 readout, decision and reuse legs → EVAL02A/02C/03) and D-EVAL01A-6 (operator readings); notes on D-SEM01B-8, D-EVAL01A-3 and D-EVAL01A-4. **Deviations:** six fixture and assertion changes, intent kept (ADR-226 §11); REQ-QUALITY-0001 restamped PARTIAL. harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-29T02:32:37Z — repair — EVAL01A # 142 round 2 (fresh worker; eval01a-fix2 from 8283e783; ADR-227). Fixed the focused re-review's MAJOR-1..2 and MINOR-1..3: a principal who adjudicated any form of a claim, or read one of its labels as adjudicator (`read_label` records it), is refused a label of it, and a labeler is still refused the adjudication, pinned in both orders in the library and over HTTP; every cross-tenant corpus read is 404; tests for Q07, Q09, Q10, Q12, Q20, Q21 and Q29; labels indexed by opportunity. **Verify:** make lint 0; offline evaluation_design + workbench + architecture 2001 passed; fail-before on 8283e783: 12 failed (pins of existing guards pass and are killed by mutants); mutants 18/18 killed (the re-reviewer's 12 + 6 removals); no PG run. **Deferrals:** notes on D-EVAL01A-1 (durable read bound, label reads), D-EVAL01A-5 and D-EVAL01A-6 (dated status; readings (e), (h)); none opened or closed. **Deviations:** a filter_ref of an unknown frame is now 404, not an empty page (ADR-227 §5). harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-29T03:09:24Z — dispatch — EVAL01B # 143 dispatched to a fresh worker on stevenvitali/enargeia-v09-eval01b (forked from the EVAL01A tip 0c649e2f while #87's round 2 is in hosted CI and a second focused re-review: B74 O1, pipeline depth 2; OPS04 #86 ready). ADRs from ADR-230 (ADR-228/229 reserved for EVAL01A). Extends engine.evaluation_design; no default budget, threshold, label or appointment; no runtime grant without an F-018 decision. Guarded PostgreSQL runs only, none below 16 GiB free; CI is the full-suite gate. · harness: claude-code/claude-opus-5-5/coordinator
