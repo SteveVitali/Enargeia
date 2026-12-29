@@ -8,7 +8,8 @@ as an omission (``status:<status>``), that cost is never zero when unknown (``co
 attempt's spend is unknown), the milestone states the read guard names and whether the outcome
 awaits reconciliation (``partial``). Its actions are cancel and retry under the caller's exact
 permission, blocked by the head's state; retry is offered for a task held only because its
-admission answer was lost, which it reconciles. History is immutable, in order, each entry
+admission answer was lost, which it reconciles, and blocked with the kernel's reason when the task's
+budget root admits no new attempt (``root_closed``). History is immutable, in order, each entry
 naming the operation that made it; another principal is a tenant-scoped pseudonym.
 """
 
@@ -77,11 +78,13 @@ def resource_state(
         "cancel_requested": "cancel_already_requested",
     }.get(task.state, "task_terminal" if task.state in TERMINAL else None)
     # Retry admits a new attempt of a retryable failure, and reconciles a task held only because
-    # its admission answer was lost (the same admission again): both are offered (ADR-244 §4).
+    # its admission answer was lost (the same admission again): both are offered (ADR-244 §4),
+    # unless the kernel's budget root admits no new attempt: blocked with its reason (ADR-245 §1).
     retry_blocked = (
         None
-        if (task.state == "retry_wait" and task.status == "failed_transient")
-        or task.admission_unknown
+        if task.admission_unknown
+        else task.root_closed
+        if task.state == "retry_wait" and task.status == "failed_transient"
         else ("outcome_unknown" if task.state == "reconciliation_hold" else "task_not_retryable")
     )
     held = omissions(task, pending)

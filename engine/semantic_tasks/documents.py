@@ -364,16 +364,17 @@ def packet_evidence(packet: Mapping[str, Any], role: str) -> list[dict[str, Any]
     may be: for each citable capture, its exact cited ref, the class its source gives it, the
     exact cited ref of the one representation that reads it and the locators the role may cite
     (the packet's ``locator_ids`` and the locators of its C201 evidence lists, never those of the
-    opposed list: a packet ``contrary`` item is never support). The packet binds no locator to a
-    capture, so the locators are the packet's for that role (ADR-244 §5, D-SEM03B-7)."""
+    opposed list, even when ``locator_ids`` or another list names them too: a packet ``contrary``
+    locator is never support, a packet ``support`` locator never contrary). The packet binds no
+    locator to a capture, so the locators are the packet's for that role (ADR-244 §5, ADR-245 §2,
+    D-SEM03B-7)."""
     version = packet["envelope"]["schema_version"]
     opposed = OPPOSED_LOCATOR_SOURCES[role]
     locators = set(packet["locator_ids"]) | {
-        e.get("locator_id")
-        for member in LOCATOR_SOURCES
-        if member != opposed
-        for e in packet[member]
+        e.get("locator_id") for member in LOCATOR_SOURCES for e in packet[member]
     }
+    # Subtracted after the union: the opposed list's locators are never this role's.
+    locators -= {e.get("locator_id") for e in packet[opposed]}
     locators.discard(None)
     items = []
     for member, evidence_class in CAPTURE_SOURCES.items():

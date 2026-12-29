@@ -13,7 +13,10 @@ kernel, charged to the task's original budget root (07 §6.3; G4; AC2).
   D-SEM03B-5) with the payload ``semantic-task:<realm>/<tenant>/<task>``, composed with other
   owners' handlers by exact payload prefix (``PayloadHandlers``).
   ``job_state`` reads the state the kernel recorded for an attempt's job, read-only: the task
-  store records a staged result and draft only once it is ``succeeded`` (ADR-244 §1).
+  store records a staged result and draft only once it is ``succeeded`` (ADR-244 §1), and follows
+  a job the kernel ended before any claim (ADR-245 §1). ``root_closed`` reads, read-only, whether
+  the root still admits a child (its cancellation scope and its job's state), so a ``retry_wait``
+  task under a closed root offers no retry (ADR-245 §1).
 * ``SemanticTaskHandler`` is the ``JobHandler`` the one scheduler runs: its reservation is the
   attempt's worst case frozen at admission (one attempt plus what remains of the task's profile,
   cash included); ``run`` runs the attempt and reports its actual usage. The broker renews the
@@ -37,6 +40,7 @@ from typing import Any, Final
 
 from engine.control import CurrentControl
 from engine.execution import (
+    TERMINAL_STATES,
     AttemptOutcome,
     Claim,
     CurrentContext,
@@ -128,6 +132,28 @@ class KernelTasks:
             return None if view is None else str(view.state)
         except ExecutionRefusal:
             conn.rollback()
+            return None
+        finally:
+            conn.close()
+
+    def root_closed(self, realm: str, tenant_id: str, budget_root_id: str) -> str | None:
+        conn = self._connect()
+        try:
+            conn.execute(b"SELECT set_config('app.tenant_id', %s, false)", (tenant_id,))
+            scopes = (self.scope_id,)
+            ledger = read_ledger(conn, budget_root_id, scopes, tenant_id)
+            root = (
+                None
+                if ledger is None
+                else read_job(conn, ledger.ledger.root_job_id, scopes, tenant_id)
+            )
+            conn.commit()
+            if root is None:
+                return "budget_root_absent"
+            if root.cancellation.cancelled:
+                return "cancelled"  # the kernel's refusal of a child in a cancelled scope
+            if root.state in TERMINAL_STATES:
+                return f"root_{root.state}"
             return None
         finally:
             conn.close()

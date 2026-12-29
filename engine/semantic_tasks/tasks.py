@@ -41,9 +41,15 @@ attempt). A known report is only **staged**: its result and draft are recorded o
 control of the task. While the job is in flight the task stays ``running`` with no new result or
 draft; if the kernel ends the job any other way (an expired or reclaimed claim, a cancel of the
 root's cancellation scope: ``reconciliation_hold``), the task takes that state, with no result
-and no trusted draft. A failure of the run-time recheck itself is a known no-effect
-``failed_transient`` (``recheck_error:<type>``): nothing was dispatched, and retry and cancel
-follow G4.
+and no trusted draft. An attempt no worker has claimed yet is followed too (ADR-245 §1): a job
+the kernel cancelled (the root's cancellation scope) or dead-lettered before any claim ends the
+attempt as a known no-effect and the task in that state; any other final state of a job this store
+never ran holds it (``reconciliation_hold``). A ``retry_wait`` task whose budget root admits no new
+attempt (``TaskJobs.root_closed``: a cancelled scope, a final root job) keeps the kernel's reason
+(``TaskState.root_closed``), so no retry is offered. The kernel is asked outside the store lock;
+each answer is applied under it only if its attempt is still in the state it was asked for. A
+failure of the run-time recheck itself is a known no-effect ``failed_transient``
+(``recheck_error:<type>``): nothing was dispatched, and retry and cancel follow G4.
 
 The task's lifecycle is a G4 job state (07 §6.2): ``ready``, ``running``, ``cancel_requested``,
 ``retry_wait`` (a transient failure with an attempt left), ``succeeded``, ``cancelled``,
@@ -183,6 +189,9 @@ class _Task:
     events: list[Event] = field(default_factory=list)
     receipts: list[dict[str, Any]] = field(default_factory=list)
     records: dict[str, dict[str, Any]] = field(default_factory=dict)
+    # The kernel's reason the budget root admits no new attempt (asked in ``retry_wait``; a
+    # closed root never reopens, so the answer is kept): ADR-245 §1.
+    root_closed: str | None = None
 
     @property
     def result(self) -> dict[str, Any] | None:
@@ -255,6 +264,8 @@ class TaskState:
     draft_ref: Mapping[str, Any] | None = field(repr=False)
     # Held only because the last admission answer was lost (``retry`` reconciles it).
     admission_unknown: bool
+    # In ``retry_wait``: the kernel's reason the budget root admits no new attempt, else ``None``.
+    root_closed: str | None
     _invocation: Mapping[str, Any] = field(repr=False)
     _results: tuple[Mapping[str, Any], ...] = field(repr=False)
     _drafts: tuple[tuple[Mapping[str, Any], Mapping[str, Any]], ...] = field(repr=False)
@@ -313,18 +324,17 @@ class SemanticTasks:
     # --- reads ---------------------------------------------------------------------------------
 
     def task(self, realm: str, task_id: str, *, tenant_id: str) -> TaskState | None:
+        key = (realm, tenant_id, task_id)
+        self._settle([key])
         with self._lock:
-            entry = self._tasks.get((realm, tenant_id, task_id))
-            if entry is None:
-                return None
-            self._settle(entry)
-            return _state(entry)
+            entry = self._tasks.get(key)
+            return None if entry is None else _state(entry)
 
     def tasks(self, realm: str, *, tenant_id: str) -> tuple[TaskState, ...]:
         with self._lock:
             keys = sorted(k for k in self._tasks if k[:2] == (realm, tenant_id))
-            for key in keys:
-                self._settle(self._tasks[key])
+        self._settle(keys)
+        with self._lock:
             return tuple(_state(self._tasks[k]) for k in keys)
 
     def reservation(self, realm: str, tenant_id: str, task_id: str, job_id: str) -> Any:
@@ -353,11 +363,14 @@ class SemanticTasks:
         key = (realm, tenant_id, command_id)
         with self._lock:
             known = self._commands.get(key)
+        if known is not None:
+            self._settle([(realm, tenant_id, known)])
+        with self._lock:
+            known = self._commands.get(key)
             if known is not None:
                 entry = self._tasks[(realm, tenant_id, known)]
                 if entry.submitted != body:
                     raise _refuse("conflict", "command_reused")
-                self._settle(entry)
                 if _admission_unknown(entry):
                     self._reconcile_admission(entry, actor, now, operation_id)
                 return _state(entry)
@@ -640,6 +653,7 @@ class SemanticTasks:
         now: datetime,
     ) -> TaskState:
         """Raise the cancellation generation (module docstring)."""
+        self._settle([(realm, tenant_id, task_id)])
         with self._lock:
             entry = self._require(realm, tenant_id, task_id, expected)
             if entry.state in TERMINAL:
@@ -675,6 +689,7 @@ class SemanticTasks:
         now: datetime,
     ) -> TaskState:
         """Admit a new attempt under the same effect identity and root (module docstring)."""
+        self._settle([(realm, tenant_id, task_id)])
         with self._lock:
             entry = self._require(realm, tenant_id, task_id, expected)
             if entry.state == UNKNOWN:
@@ -701,7 +716,6 @@ class SemanticTasks:
         entry = self._tasks.get((realm, tenant_id, task_id))
         if entry is None:
             raise _refuse("absent", "task_absent")
-        self._settle(entry)
         if not same(expected, entry.ref()):
             raise _refuse("stale", "task_head_changed", "/target_ref")
         return entry
@@ -829,37 +843,88 @@ class SemanticTasks:
             return "failed_transient", f"recheck_error:{type(error).__name__}"[:256]
         return None
 
-    def _settle(self, entry: _Task) -> None:
-        """Record each staged attempt once the kernel committed its job; take the kernel's
-        state when it ended the job any other way (module docstring). Called under the lock."""
-        for attempt in entry.attempts:
-            if attempt.state != "staged":
-                continue
-            assert attempt.job_id is not None and attempt.report is not None
-            try:
-                state = self.jobs.job_state(entry.realm, entry.tenant_id, attempt.job_id)
-            except Exception:
-                state = None  # not answerable now: still staged, asked again at the next read
-            if state is None or state in KERNEL_IN_FLIGHT:
-                continue
-            report, at = attempt.report, attempt.completed_at
-            assert at is not None
-            if state == "succeeded":
-                if entry.invocation["cancellation_generation"] != attempt.generation and (
-                    report.status != "cancelled"
-                ):
-                    _cancel_report(report)
-                attempt.state = "recorded"
-                self._record_result(entry, attempt, report.status, report.error_code, report, at)
-                continue
-            # Not committed by the kernel: no result and no trusted draft; the task shows the
-            # kernel's state (held for reconciliation unless the kernel ended it otherwise).
-            attempt.state = "unknown"
-            before = entry.ref()
-            entry.state = state if state in (CANCELLED, DEAD_LETTER, UNKNOWN) else UNKNOWN
-            entry.revision += 1
-            entry.event(at, "semantic task broker", f"kernel_not_committed:{state}"[:256],
-                        "sem_c06_4", before, _job_ref(attempt))  # fmt: skip
+    def _settle(self, keys: Sequence[tuple[str, str, str]]) -> None:
+        """Follow the kernel for the tasks ``keys`` names (module docstring; ADR-244 §1, ADR-245
+        §1). Never called under the store lock: what to ask is read under it, the kernel is asked
+        outside it (it opens a database connection), and each answer is applied under it again
+        only when its attempt is still in the state it was asked for (else it is asked again at
+        the next read)."""
+        asks: list[tuple[_Task, _Attempt | None, str]] = []
+        with self._lock:
+            for key in keys:
+                entry = self._tasks.get(key)
+                if entry is None:
+                    continue
+                for each in entry.attempts:
+                    if each.job_id is not None and each.state in ("admitted", "staged"):
+                        asks.append((entry, each, each.state))
+                if entry.state == RETRY_WAIT and entry.root_closed is None:
+                    asks.append((entry, None, RETRY_WAIT))
+        answers = [(task, held, asked, self._ask(task, held)) for task, held, asked in asks]
+        with self._lock:
+            for task, held, asked, answer in answers:
+                if answer is None:
+                    continue  # open, in flight or not answerable now: asked again later
+                if held is None:
+                    task.root_closed = answer  # a closed root never reopens
+                elif held.state == asked == "staged":
+                    self._settle_staged(task, held, answer)
+                elif held.state == asked == "admitted":
+                    self._settle_unclaimed(task, held, answer)
+
+    def _ask(self, entry: _Task, attempt: _Attempt | None) -> str | None:
+        """The kernel's answer for one question, outside the lock (``None``: open, in flight or
+        not answerable now)."""
+        try:
+            if attempt is None:
+                return self.jobs.root_closed(
+                    entry.realm, entry.tenant_id, entry.invocation["budget_root_id"]
+                )
+            assert attempt.job_id is not None
+            state = self.jobs.job_state(entry.realm, entry.tenant_id, attempt.job_id)
+        except Exception:
+            return None  # not answerable now: asked again at the next read
+        return None if state is None or state in KERNEL_IN_FLIGHT else state
+
+    def _settle_staged(self, entry: _Task, attempt: _Attempt, state: str) -> None:
+        """Record a staged attempt the kernel committed; take the kernel's state when it ended
+        the job any other way (module docstring). Under the lock."""
+        assert attempt.report is not None
+        report, at = attempt.report, attempt.completed_at
+        assert at is not None
+        if state == "succeeded":
+            if entry.invocation["cancellation_generation"] != attempt.generation and (
+                report.status != "cancelled"
+            ):
+                _cancel_report(report)
+            attempt.state = "recorded"
+            self._record_result(entry, attempt, report.status, report.error_code, report, at)
+            return
+        # Not committed by the kernel: no result and no trusted draft; the task shows the
+        # kernel's state (held for reconciliation unless the kernel ended it otherwise).
+        attempt.state = "unknown"
+        before = entry.ref()
+        entry.state = state if state in (CANCELLED, DEAD_LETTER, UNKNOWN) else UNKNOWN
+        entry.revision += 1
+        entry.event(at, "semantic task broker", f"kernel_not_committed:{state}"[:256],
+                    "sem_c06_4", before, _job_ref(attempt))  # fmt: skip
+
+    def _settle_unclaimed(self, entry: _Task, attempt: _Attempt, state: str) -> None:
+        """An attempt no worker ran whose job the kernel ended (ADR-245 §1): a job cancelled
+        (its root's cancellation scope) or dead-lettered before any claim is a known no-effect
+        and the task takes that state; any other final state of a job this store never ran is
+        held (``reconciliation_hold``, the whole reservation). No result and no draft. Under the
+        lock; the event is dated at the task's last recorded time (the kernel's view carries
+        none)."""
+        before = entry.ref()
+        if state in (CANCELLED, DEAD_LETTER):
+            attempt.state, entry.state = "no_effect", state
+        else:
+            attempt.state, entry.state = "unknown", UNKNOWN
+        entry.revision += 1
+        at = entry.events[-1].at if entry.events else attempt.admitted_at
+        entry.event(at, "semantic task broker", f"kernel_ended_unclaimed:{state}"[:256],
+                    "sem_c06_4", before, _job_ref(attempt))  # fmt: skip
 
     # --- records -------------------------------------------------------------------------------
 
@@ -1078,6 +1143,7 @@ def _state(entry: _Task) -> TaskState:
         tuple(freeze(r) for r in entry.receipts),
         None if latest is None else freeze(latest),
         _admission_unknown(entry),
+        entry.root_closed if entry.state == RETRY_WAIT else None,
         freeze(plain(entry.invocation)),
         tuple(freeze(r) for r, _ in entry.results),
         tuple((freeze(d), freeze(r)) for d, r in entry.drafts),

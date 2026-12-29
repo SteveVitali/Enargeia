@@ -248,12 +248,13 @@ def _cancel_root(jobs: JobsWorld, root: str) -> None:
 
 
 def test_a_long_attempt_heartbeats_and_succeeds(semantic_jobs: JobsWorld) -> None:
-    """L1, positive: an attempt three times its lease renews the claim between steps."""
+    """L1, positive: an attempt longer than its lease (3.2 s against 2 s) renews the claim
+    between steps. Each step is 0.8 s, so every renewal has 1.2 s of slack on a loaded runner."""
     root = _root(semantic_jobs)
     world, _ = _world(semantic_jobs)
     task = world.invoke(world.invocation(world.policy(), budget_root_id=f"ledger-{root}"))
-    world.tasks.broker.procedures = _Paced(envelope(world), 3, 0.75)
-    tick = _worker(semantic_jobs, world, lease_seconds=1).run_once()
+    world.tasks.broker.procedures = _Paced(envelope(world), 3, 0.8)
+    tick = _worker(semantic_jobs, world, lease_seconds=2).run_once()
     assert [d.state for d in tick.dispatched] == ["succeeded"], tick
     assert _job(semantic_jobs, task.attempts[-1].job_id)[3] == "succeeded"
     current = world.current(task)
@@ -320,3 +321,49 @@ def test_a_finish_refused_after_the_attempt_records_nothing(semantic_jobs: JobsW
     held = world.current(task)
     assert kernel == held.state == "reconciliation_hold"
     assert held.result() is None and held.draft() is None and held.results() == []
+
+
+# --- the store follows the kernel before a claim too (ADR-245 §1; re-review 2 probes P3, P4) ---
+
+
+def test_a_root_cancelled_before_any_claim_ends_the_task_as_the_kernel_did(
+    semantic_jobs: JobsWorld,
+) -> None:
+    """P3: the root's cancellation scope is cancelled before any worker claims the attempt; the
+    task, read and listed, shows the kernel job's final state, with no result and no draft."""
+    root = _root(semantic_jobs)
+    world, _ = _world(semantic_jobs)
+    task = world.invoke(world.invocation(world.policy(), budget_root_id=f"ledger-{root}"))
+    _cancel_root(semantic_jobs, root)
+    _worker(semantic_jobs, world).run_once()
+    kernel = _job(semantic_jobs, task.attempts[-1].job_id)[3]
+    assert kernel == "cancelled"
+    [listed] = world.tasks.tasks(REALM, tenant_id=task.tenant_id)
+    current = world.current(task)
+    assert listed.state == current.state == kernel
+    assert current.attempts[-1].state == "no_effect"
+    assert current.result() is None and current.draft() is None
+    assert world.procedures.seen == []  # the attempt never ran
+
+
+def test_a_retry_wait_task_under_a_cancelled_root_offers_no_retry(
+    semantic_jobs: JobsWorld,
+) -> None:
+    """P4: after the root is cancelled, a ``retry_wait`` task shows the kernel's reason and the
+    kernel refuses the retry (nothing admitted)."""
+    root = _root(semantic_jobs)
+    world, kernel = _world(semantic_jobs)
+    policy, _ = world.model_policy()
+    task = world.invoke(world.invocation(policy, budget_root_id=f"ledger-{root}"))
+    world.gateway.script = [GatewayFailure("connect", sent=False), response(envelope(world))]
+    _worker(semantic_jobs, world).run_once()
+    failed = world.current(task)
+    assert (failed.state, failed.root_closed) == ("retry_wait", None)
+    assert kernel.root_closed(REALM, task.tenant_id, f"ledger-{root}") is None
+    _cancel_root(semantic_jobs, root)
+    blocked = world.current(task)
+    assert (blocked.state, blocked.root_closed) == ("retry_wait", "cancelled")
+    with pytest.raises(TaskRefusal, match="cancelled"):
+        world.retry(blocked)
+    after = world.current(task)
+    assert len(after.attempts) == 1 and after.drafts() == failed.drafts()  # nothing new

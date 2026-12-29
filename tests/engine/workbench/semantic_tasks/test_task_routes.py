@@ -330,3 +330,21 @@ def test_a_lost_admission_offers_the_retry_that_reconciles_it(task_runs: TaskRun
     actions = {a["operation_id"]: (a["state"], a["reason_code"]) for a in state["actions"]}
     assert state["lifecycle"] == "reconciliation_hold"
     assert actions["sem_c13_5"] == ("blocked", "outcome_unknown")
+
+
+def test_a_retry_wait_task_under_a_closed_root_offers_no_retry(task_runs: TaskRunWorld) -> None:
+    """ADR-245 §1 (re-review 2 probe P4): a ``retry_wait`` task whose budget root admits no new
+    attempt shows ``sem_c13_5`` blocked with the kernel's reason; cancel stays available."""
+    policy, _ = task_runs.world.model_policy()
+    target = task_runs.invoke(task_runs.invocation(policy))
+    task_runs.world.gateway.script = [GatewayFailure("connect", sent=False)]
+    task_runs.run(target["id"])
+    state = task_runs.json(f"{TASKS}/{target['id']}")["state"]
+    actions = {a["operation_id"]: (a["state"], a["reason_code"]) for a in state["actions"]}
+    assert (state["lifecycle"], actions["sem_c13_5"]) == ("retry_wait", ("available", None))
+    task_runs.world.jobs.closed = "cancelled"
+    state = task_runs.json(f"{TASKS}/{target['id']}")["state"]
+    actions = {a["operation_id"]: (a["state"], a["reason_code"]) for a in state["actions"]}
+    assert state["lifecycle"] == "retry_wait"
+    assert actions["sem_c13_5"] == ("blocked", "cancelled")
+    assert actions["sem_c06_6"] == ("available", None)
