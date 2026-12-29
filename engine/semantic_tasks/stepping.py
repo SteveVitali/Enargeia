@@ -111,8 +111,15 @@ class KernelTasks:
             conn.commit()  # a rollback would also undo the tenant setting above
             now: datetime = row[0]
             limits = ledger.ledger.limits
+            # Bound to the root ledger too: the in-process task store restarts with the same
+            # deterministic task ids, and the durable kernel must never return another root's job.
             job_id = scoped_ref(
-                "semantic-task", admission.realm, tenant, admission.task_id, str(admission.ordinal)
+                "semantic-task",
+                admission.realm,
+                tenant,
+                ledger.ledger.ledger_id,
+                admission.task_id,
+                str(admission.ordinal),
             )
             payload = payload_of(admission.realm, tenant, admission.task_id)
             plan = JobPlan(
