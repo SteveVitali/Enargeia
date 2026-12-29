@@ -547,6 +547,13 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > panel (F-054, D-PROOF01A-1); the authored modules use the ONT-REG routes. Tests
 > `tests/engine/workload_profiles/`, `tests/engine/workbench/ontology_registry/test_nyc_type_modules.py`;
 > support `tests/support/workload_profiles.py`.
+>
+> **Update (PROOF01A repair round 1, ADR-235; 2026-12-29):** the layer is now `workload_profiles ->
+> ontology, schemas, codec, checkout` (the source-link envelope is validated by the one validator).
+> `engine.ontology.OntologyRegistry` gains the module-family check seam
+> (`register_family_check`): a family owner registers its conformance check for its module ids and
+> `create`/`revise` run it on every write path; `engine.workload_profiles.register_workload_checks`
+> registers the NYC one. The registry depends on no family owner.
 
 ## What the engine is
 

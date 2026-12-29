@@ -9,16 +9,18 @@ Modules by responsibility:
 * ``vocabulary``: the closed D201 storage domains and profile values;
 * ``registry_rows``: the type/predicate rows, decoded closed and checked by registered class;
 * ``profiles``: the plans, their field/key checks and the occurrence identity they permit;
-* ``modules``: template conformance and ``author_module`` (owner refs replace synthetic ones);
+* ``modules``: template conformance, ``author_module`` (owner refs replace synthetic ones) and
+  the NYC module-family check the registry runs on every create and revise
+  (``register_workload_checks``, ADR-235 §4);
 * ``admission``: the guard-ordered admission outcome over owner receipts;
 * ``source_links``: the ``SourceRecordHandle`` envelope of a source-record relation;
 * ``codebook``: the LandUse codebook and its native reading.
 
 ``load_workload()`` decodes every member once and returns the immutable ``Workload``; its
-``problems()`` lists every disagreement (empty for the pinned contract). Library only, Django-free,
-layer ``workload_profiles -> ontology, codec, checkout``: it registers type modules only through
-``engine.ontology.OntologyRegistry`` and admits no source, activates no profile, reads no row and
-writes no storage. See ADR-234.
+``problems()`` lists every disagreement (empty for the pinned contract). Library only,
+Django-free, layer ``workload_profiles -> ontology, schemas, codec, checkout``: it registers type
+modules only through ``engine.ontology.OntologyRegistry`` and admits no source, activates no
+profile, reads no row and writes no storage. See ADR-234 and ADR-235.
 """
 
 from __future__ import annotations
@@ -28,16 +30,30 @@ from pathlib import Path
 
 from engine.ontology import ModuleVersion, Problem
 
-from .admission import AdmissionOutcome, AdmissionOwners, AdmissionRefusal, admission_outcome
+from .admission import (
+    AdmissionOutcome,
+    AdmissionOwners,
+    AdmissionReceipt,
+    AdmissionRefusal,
+    admission_outcome,
+)
 from .codebook import CodeReading, LandUseCodebook, decode_land_use
 from .modules import (
+    WORKLOAD_FAMILY,
     AuthoringBindings,
     AuthoringRefusal,
     author_module,
     authored_problems,
     authored_version,
+    conformance_problems,
+    dependency_problems,
+    inferred_bindings,
     module_templates,
+    placeholder_problems,
+    register_workload_checks,
     template_problems,
+    template_view,
+    workload_module_check,
 )
 from .profiles import (
     IdentityRefusal,
@@ -72,8 +88,16 @@ from .source import (
     WorkloadSourceError,
     workload_members,
 )
-from .source_links import HandleTypes, source_link_problems
-from .vocabulary import ADMISSION_GUARDS, ELIGIBLE, UNAVAILABLE
+from .source_links import HandleTypes, ResolvedHandle, source_link_problems
+from .vocabulary import (
+    ACTIVATION_STEPS,
+    ADMISSION_GUARDS,
+    ELIGIBLE,
+    KEY_TESTS,
+    PROFILE_KIND,
+    UNAVAILABLE,
+    UNCHECKED_STEPS,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -120,13 +144,19 @@ def load_workload(root: Path | None = None) -> Workload:
 
 
 __all__ = [
+    "ACTIVATION_STEPS",
     "ADMISSION_GUARDS",
     "D203_CONTRACTS_PATH",
     "D203_CONTRACTS_SHA256",
     "ELIGIBLE",
+    "KEY_TESTS",
+    "PROFILE_KIND",
     "UNAVAILABLE",
+    "UNCHECKED_STEPS",
+    "WORKLOAD_FAMILY",
     "AdmissionOutcome",
     "AdmissionOwners",
+    "AdmissionReceipt",
     "AdmissionRefusal",
     "AuthoringBindings",
     "AuthoringRefusal",
@@ -140,6 +170,7 @@ __all__ = [
     "ProfileField",
     "ProfilePlan",
     "RegistryRows",
+    "ResolvedHandle",
     "TypeRow",
     "Workload",
     "WorkloadError",
@@ -149,19 +180,26 @@ __all__ = [
     "author_module",
     "authored_problems",
     "authored_version",
+    "conformance_problems",
     "decode_land_use",
     "decode_profile",
     "decode_registry",
     "decode_workload",
+    "dependency_problems",
+    "inferred_bindings",
     "load_workload",
     "module_templates",
     "occurrence_identity",
     "occurrence_type",
+    "placeholder_problems",
     "profile_plans",
     "profile_problems",
+    "register_workload_checks",
     "registry_problems",
     "required_bindings",
     "source_link_problems",
     "template_problems",
+    "template_view",
     "workload_members",
+    "workload_module_check",
 ]

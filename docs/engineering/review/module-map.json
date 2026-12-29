@@ -328,6 +328,7 @@
   ],
   "workload_profiles": [
    "ontology",
+   "schemas",
    "codec",
    "checkout"
   ]

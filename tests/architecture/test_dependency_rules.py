@@ -289,7 +289,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
         ),
         "release": frozenset({"control", "codec"}),
         "evaluation_design": frozenset({"codec"}),
-        "workload_profiles": frozenset({"ontology", "codec", "checkout"}),
+        "workload_profiles": frozenset({"ontology", "schemas", "codec", "checkout"}),
         "test_support": PRODUCTION_LAYERS - {"root"},
     }
 )

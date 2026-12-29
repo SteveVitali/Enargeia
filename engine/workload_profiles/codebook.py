@@ -12,7 +12,10 @@ the template's own relation word (``equivalent_in_scope``, kept, never translate
 registry's mapping relations: D-PROOF01A-4); a native unknown state (``null``, ``empty``,
 ``not_in_schema``, ``unavailable``) stays that state; any other code is ``unrecognized_code`` and
 unmapped, never forced to a neighbour. The codebook is a candidate documentary basis: its entries
-still require source-produced verification before any profile binding.
+still require source-produced verification before any profile binding, and every reading says so
+(its candidate status, namespace and dictionary version). Every member is read as text (a
+``null`` or a number is refused, never stringified), the lookup relation is one of the pinned
+words (``LAND_USE_RELATIONS``) and the operator contract ref is retained.
 """
 
 from __future__ import annotations
@@ -22,6 +25,7 @@ from types import MappingProxyType
 from typing import Final
 
 from .registry_rows import Reader
+from .vocabulary import CANDIDATE_CODEBOOK, LAND_USE_RELATIONS
 
 LAND_USE_MEMBERS: Final = (
     "candidate_dictionary_version",
@@ -42,10 +46,17 @@ NO_SUPPORTED_MAPPING: Final = "no_supported_mapping"
 
 @dataclass(frozen=True, slots=True)
 class CodeReading:
+    """One observed value's reading. Every reading carries the codebook's candidate status
+    (``candidate_requires_source_verification``), its source namespace and dictionary version,
+    so a consumer never mistakes it for a verified reading (ADR-235 §9)."""
+
     native: str | None
     state: str
     concept: str | None
     relation: str | None
+    status: str
+    source_namespace: str
+    dictionary_version: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,6 +68,13 @@ class LandUseCodebook:
     source_namespace: str
     relations: MappingProxyType[str, str]
     lookup_artifact: tuple[str, str, str, str, str]
+    operator_contract_ref: tuple[str, str, str, str, str]
+
+    def _reading(
+        self, native: str | None, state: str, concept: str | None, relation: str | None
+    ) -> CodeReading:
+        return CodeReading(native, state, concept, relation, CANDIDATE_CODEBOOK,
+                           self.source_namespace, self.dictionary_version)  # fmt: skip
 
     def read_code(self, native: str | None, state: str = "present") -> CodeReading:
         """The reading of one observed value: ``state`` is the observation's own state
@@ -64,17 +82,23 @@ class LandUseCodebook:
         if state != "present":
             if state not in self.native_unknowns or state == UNRECOGNIZED:
                 raise ValueError(f"native state {state!r} is not declared")
-            return CodeReading(None, state, None, None)
+            return self._reading(None, state, None, None)
         if type(native) is not str:
             raise ValueError("a present value is its native lexeme")
         found = self.entries.get(native)
         if found is None:
-            return CodeReading(native, UNRECOGNIZED, None, None)
-        return CodeReading(native, "present", found[1], self.relations[native])
+            return self._reading(native, UNRECOGNIZED, None, None)
+        return self._reading(native, "present", found[1], self.relations[native])
 
     def broader_use(self) -> None:
         """There is no supported mapping to building, tenant or unit use."""
         raise ValueError(self.broader_use_mapping)
+
+
+def _ref(r: Reader, value: object, pointer: str) -> tuple[str, str, str, str, str]:
+    got = r.members(value, pointer, REF_MEMBERS)
+    a, b, c, d, e = (r.text(got.get(n), f"{pointer}/{n}") for n in REF_MEMBERS)
+    return (a, b, c, d, e)
 
 
 def decode_land_use(plain: object, pointer: str = "/x_land_use") -> LandUseCodebook:
@@ -100,11 +124,12 @@ def decode_land_use(plain: object, pointer: str = "/x_land_use") -> LandUseCodeb
         r.fail(f"{pointer}/broader_use_mapping", "broader_use_mapping")
     lp = f"{pointer}/lookup_template"
     lookup = r.members(got.get("lookup_template"), lp, LOOKUP_MEMBERS)
-    artifact = r.members(lookup.get("artifact"), f"{lp}/artifact", REF_MEMBERS)
-    r.members(lookup.get("operator_contract_ref"), f"{lp}/operator_contract_ref", REF_MEMBERS)
+    artifact = _ref(r, lookup.get("artifact"), f"{lp}/artifact")
+    contract = _ref(r, lookup.get("operator_contract_ref"), f"{lp}/operator_contract_ref")
     if lookup.get("operator") != "lookup_codebook":
         r.fail(f"{lp}/operator", "operator")
     config = r.members(lookup.get("config"), f"{lp}/config", CONFIG_MEMBERS)
+    namespace = r.text(config.get("source_namespace"), f"{lp}/config/source_namespace")
     if config.get("kind") != "lookup":
         r.fail(f"{lp}/config/kind", "enum")
     if config.get("unknown_behavior") != "preserve_unmapped":
@@ -117,7 +142,7 @@ def decode_land_use(plain: object, pointer: str = "/x_land_use") -> LandUseCodeb
         target = r.text(e.get("target_code"), f"{p}/target_code")
         if code in relations or code not in entries or entries[code][1] != target:
             r.fail(p, "lookup_disagrees_with_codebook")
-        relations[code] = r.text(e.get("relation"), f"{p}/relation")
+        relations[code] = r.enum(e.get("relation"), f"{p}/relation", LAND_USE_RELATIONS)
     if set(relations) != set(entries):
         r.fail(f"{lp}/config/entries", "lookup_disagrees_with_codebook")
     r.finish()
@@ -126,7 +151,8 @@ def decode_land_use(plain: object, pointer: str = "/x_land_use") -> LandUseCodeb
         MappingProxyType(entries),
         unknowns,
         broader,
-        str(config.get("source_namespace")),
+        namespace,
         MappingProxyType(relations),
-        tuple(str(artifact.get(n)) for n in REF_MEMBERS),  # type: ignore[arg-type]
+        artifact,
+        contract,
     )

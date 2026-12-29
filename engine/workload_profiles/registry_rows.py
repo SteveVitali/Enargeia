@@ -10,8 +10,9 @@ to state a mixed source/entity target, is ``target_not_single``) and returns imm
 registered type and class, never by a spelling convention:
 
 * a type's class, identity scope and registration action are the closed D201 values, a
-  source-record type has the ``source_occurrence`` scope and an entity type never has it (an
-  entity reuses its existing B201 type at an exact registry version);
+  source-record type has exactly the ``source_occurrence`` scope and an entity type exactly
+  ``real_world_candidate`` (an entity reuses its existing B201 type at an exact registry version,
+  ``reuse_existing_B201_type_with_exact_registry_version``; ADR-235 §1);
 * a predicate's value kind, relation semantics, multiplicity and unit rule are the closed
   ``predicate_revision`` values; a literal has no target and a literal value kind; a relation's
   target is a registered type, ``source_link`` exactly when it is a source-record type and
@@ -30,6 +31,7 @@ from typing import Any, Final
 from engine.ontology import HORIZONS, Problem
 
 from .vocabulary import (
+    CLASS_SCOPES,
     ENTITY,
     IDENTITY_SCOPE_KINDS,
     LITERAL,
@@ -39,7 +41,6 @@ from .vocabulary import (
     REGISTRATION_ACTIONS,
     RELATION_SEMANTICS,
     SOURCE_LINK,
-    SOURCE_OCCURRENCE,
     SOURCE_RECORD,
     TYPE_CLASSES,
     UNIT_RULES,
@@ -222,7 +223,7 @@ def _type_problems(rows: RegistryRows) -> list[Problem]:
             continue
         if t.identity_scope_kind not in IDENTITY_SCOPE_KINDS:
             out.append(Problem(f"{p}/identity_scope_kind", "identity_scope_kind"))
-        elif (t.identity_scope_kind == SOURCE_OCCURRENCE) != (t.type_class == SOURCE_RECORD):
+        elif t.identity_scope_kind != CLASS_SCOPES[t.type_class]:
             code = "source_record_scope" if t.type_class == SOURCE_RECORD else "entity_scope"
             out.append(Problem(f"{p}/identity_scope_kind", code))
         if t.registration_action != REGISTRATION_ACTIONS[t.type_class]:

@@ -2621,3 +2621,28 @@ connected, no panel (F-054), no grant (F-018). Tests: `tests/engine/workload_pro
 `members`, `nyc_modules`), `tests/engine/workbench/ontology_registry/test_nyc_type_modules.py`; support
 `tests/support/workload_profiles.py` (`NycModules`, `bindings`, `b201_physical`, `FixtureOwners`, `profile_cases`).
 Owed: D-PROOF01A-1…6.
+
+## 2026-12-29T09:43:20Z — PROOF01A repair round 1: identity grain, B201 reuse, the module-family check (ADR-235)
+
+Read the PROOF01A note above with these changes (kept as written). The layer is `workload_profiles -> ontology,
+schemas, codec, checkout`. `engine.ontology.OntologyRegistry.register_family_check(family, module_ids, check)` is
+the module-family seam (`ModuleFamilyCheck = (version, resolve) -> problems`, run by `create`/`revise` under the
+registry lock after the signature checks pass; registers once, before any version of its modules; `family_of`).
+Register the NYC check with `engine.workload_profiles.register_workload_checks(registry, b201=<exact B201
+OntologyVersion ref>)` before registering NYC modules; ONT-REG create/revise then return 422 for any version that
+is not the template under consistent bindings. Authoring is
+`AuthoringBindings(policies, dependencies, clocks, b201)`:
+- identity policies must be `IdentityPolicy/<the row's identity_scope_kind>` (`source_occurrence`);
+- clocks are keyed by temporal role, never by a `time-` placeholder;
+- evidence requirements carry their placeholder id;
+- reused entity types (`Building`, `Parcel`) bind only to `b201`;
+- an H2 source type binds only to the module declaring it.
+
+`authored_problems(..., resolve)` also checks dependency types' grain and definition. Admission owners return
+`AdmissionReceipt(guard, realm, tenant_id, profile_ref, receipt_ref)`; the profile is an exact
+`SemanticMappingProfile`; `AdmissionOutcome.unchecked_steps` names the D203 steps not asked. `KeyQualification(components,
+discriminator_selector, evidence={null, collision, multiplicity, reuse: ref}, profile_ref, resource_ref, epoch)`.
+`source_link_problems(..., predicate_ref=, tenant_id=, handle_types=)` with `HandleTypes -> ResolvedHandle(type_id,
+type_version, tenant_id)`; shapes are `schema:<keyword>`. `CodeReading` carries `status`, `source_namespace`,
+`dictionary_version`. Test support: `bindings(template, b201, **deps)`, `fixture_clocks`, `NycModules(checked=)`.
+Owed: D-PROOF01A-7…10.
