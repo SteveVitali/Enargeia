@@ -1855,6 +1855,13 @@ Read for this round: the PROOF03A section (lines 1820-1839) and every row it nam
 - D-SEM01B-8 → status unchanged (OPEN 2026-12-24). Note 2026-12-29T11:54:02Z, correcting the 2026-12-29T10:26:55Z note (review MINOR-4): the O208 fixture protocol has 17 current dependency refs, not eighteen (the `http_milestone` docstring said 18, now 17). The earlier note's "The full fixture body is proved through the library" held only for decoding; the whole fixture body, all 21 thresholds (draft and resolution undecided; business decided over seven-entry policies in ratio, seconds, USD and work units) and its 17 dependencies, is now authored through the registry and its read and business run pinned (`tests/engine/evaluation_design/test_milestone_current_state.py`). Over HTTP it is still trimmed.
 - D-ADMIN01B-4 → status unchanged (OPEN 2026-11-27). Note 2026-12-29T11:54:02Z (ADR-239 §4): every kind owner's `AuthoredReader` now receives a fifth argument, the shared protocol's trusted `ReadInvocation` (operation, BR-PROOF phase, principal, tenant, realm, purpose); later kind owners take it.
 
+## 2026-12-29T12:54:13Z — PROOF03A repair round 2 (ADR-240): notes
+
+Read for this round: the PROOF03A section and its round-1 notes, D-OPS03-10, and a search of the whole file for `ReadInvocation`, `read_invocation`, `complete_readiness`, `expires_at` and `platform_scope_required`. No row is opened or closed: this round delivers nothing owed whole.
+
+- D-PROOF03A-3 → status unchanged (OPEN 2026-12-29T10:26:55Z). Note 2026-12-29T12:54:13Z (ADR-240 §§4-5): (a) `ReadInvocation` and `Invocation` are not identity-sealed, so a consumer (EVAL02A, SEM03B, and the others named in (a)) passes the `ReadInvocation` minted by `CommandRegistry.read_invocation` and never builds one; a forged one can neither choose nor demote a phase. A tenantless grant on a bound or claimed record is now 403 `platform_scope_required` before any milestone state is judged or named.
+- D-OPS03-10 → status unchanged (OPEN 2026-12-21). Note 2026-12-29T12:54:13Z (ADR-240 §4): the milestone guard refuses a tenantless grant before it names a missing protocol association or an unproven complete claim; an ordinary record's tenantless act stays its owner's.
+
 ## 2026-12-29T12:42:02Z — SEM03B bounded broker execution and trusted draft production (ADR-242): new rows and notes
 
 Read in full: all 1856 lines of this file, sequentially, by a read-only subagent; then the rows it found were reread directly. Two rows name SEM03B: D-SEM03A-6 (owner) and D-PROOF03A-3 (a) (one of the owners). Nothing is closed, because no OPEN row is delivered whole by this ticket.

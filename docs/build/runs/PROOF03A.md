@@ -233,3 +233,40 @@ nothing was run from those folders. Decision record: ADR-239.
   - one or more removal mutants per fix: 15 of 16 killed. The survivor, F-MINOR3-own-seam, was ill-formed and
     equivalent: an absent owner still gives 503;
   - total 44 of 47.
+
+## 2026-12-29T12:57:17Z — note: the changed assertions of repair round 1 (re-review MINOR-2)
+
+ADR-239 §4 names one changed existing assertion; repair round 1 changed three, each keeping its intent (the list in
+the round-1 section above is the complete one; ADR-240 §2 records the correction to ADR-239 §4):
+- `test_a_protocol_is_authored_and_read_exactly`: a proposed head's read omissions gain `role_chain_unavailable`
+  before `MILESTONE_DUTIES`, because the read now passes through the guard;
+- `test_ordinary_operations_keep_only_their_own_gates`: now a non-milestone task kind and no role; the old inputs
+  were the MAJOR-1 defect, which `test_omitting_the_stored_protocol_never_demotes_a_milestone_role` refuses;
+- the phase tests in `test_milestone_phases.py` build their reads with `read_invocation` (`_read`), because the
+  guard accepts a `read` only on a minted `ReadInvocation`.
+
+## Repair round 2 (2026-12-29T12:57:17Z)
+
+Branch `proof03a-fix2` from b0e0bdaa (fresh worker; brief briefs/proof03a-fix2.md). Input: the focused re-review
+(READY WITH MINORS: 2 minors, 5 nits). Decision record: ADR-240. No existing assertion changed in this round.
+
+| finding | disposition | regression |
+|---|---|---|
+| MINOR-1 (expiry instant, R04 survived) | tests only: equal instant is expired at authoring, read and run | `test_a_study_expiring_exactly_at_the_authoring_instant_is_expired`, `..._at_the_read_or_run_instant_is_expired` |
+| MINOR-2, N3 (changed assertions) | dated note above; ADR-240 §2 | — |
+| N1 (`ReadInvocation` unsealed) | not sealed; why in ADR-240 §5; D-PROOF03A-3 note | existing trusted-phase test |
+| N2 (readiness read twice) | fixed: `submit` reads it once | `test_the_readiness_owner_is_read_once_so_a_swap_cannot_reach_the_handler` |
+| N4 (`denied` as a seam outcome) | kept; why in ADR-240 §6 | — |
+| N5 (409 before 403) | fixed: a tenantless grant on a bound or claimed record is 403 first | `test_a_tenantless_grant_is_refused_before_any_milestone_state_is_named` |
+
+**Evidence:**
+- `make lint` exit 0 (review checker inventory, map and live PASS).
+- Offline `-m "not pg"` evaluation_design + workbench + architecture: 2321 passed, 426 deselected (`pgrep -f pytest`
+  empty first; one process at a time).
+- No PostgreSQL test was run; none was added or changed.
+- **Fail-before** on a `git archive` of b0e0bdaa with the new tests (`engine.__file__` asserted inside the copy in
+  the pytest session): unmutated, the N2 and N5 tests fail and the expiry tests pass (behaviour already right);
+  with R04 applied both expiry tests fail; with the same mutation of `runnable_protocol` the read-or-run test fails.
+- **Mutants** on that copy brought to this round's code: the re-reviewer's 22 (R01 and R11 re-expressed on the
+  changed lines) all killed, and 3 own (the run-boundary R04, readiness read twice, no scope-before-state check)
+  all killed: 25 of 25. The copy was removed afterwards.

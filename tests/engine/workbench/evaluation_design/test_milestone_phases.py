@@ -353,3 +353,41 @@ def test_a_tenantless_grant_never_acts_on_a_milestone(
             submitted_role="business",
         )
     ) == (403, "platform_scope_required")  # fmt: skip
+
+
+def test_a_tenantless_grant_is_refused_before_any_milestone_state_is_named(
+    recorded: tuple[m.MilestoneWorld, dict[str, Any]],
+) -> None:
+    """Re-review nit N5 (ADR-240): scope before state. With no stored protocol, a tenantless run,
+    lock, read or complete claim of a claimed record is 403 ``platform_scope_required``, not
+    409 ``milestone_protocol_required`` or ``complete_readiness_unproven``; an ordinary
+    record's own gates stay its owner's."""
+    world, _ = recorded
+    guards = MilestonePhases(world.designs, catalog(), role_chain=FixtureRoleChain())
+    now = world.world.clock
+
+    def tenantless(operation: str, phase: str, role: str | None, submitted: Any) -> Any:
+        invocation: Any = (
+            _read(operation, None, now) if phase == "read" else
+            _invocation(operation, phase, None, now)
+        )  # fmt: skip
+        return guards.admit(
+            invocation, stored_protocol_ref=None,
+            stored_task_kind=m.TASK_KINDS[role] if role else "semantic_mapping",
+            submitted_role=submitted,
+        )  # fmt: skip
+
+    for operation, phase in (("sem_c07_4", "run"), ("sem_c06_4", "run"),
+                             ("sem_c07_6", "descriptive_lock"), ("sem_c07_2", "read")):  # fmt: skip
+        for role, submitted in (("business", None), (None, "business")):
+            assert _refusal(
+                lambda o=operation, p=phase, r=role, b=submitted: tenantless(o, p, r, b)
+            ) == (403, "platform_scope_required"), (operation, role, submitted)
+        plain = tenantless(operation, phase, None, None)
+        assert (plain.phase, plain.milestone) == (phase, False)
+    for operation in ("sem_c09_5", "sem_c09_4", "arch_c04_5"):
+        assert _refusal(lambda o=operation: tenantless(o, "complete_claim", None, None)) == (
+            403, "platform_scope_required",
+        )  # fmt: skip
+    constituent = tenantless("sem_c09_5", "ordinary_constituent", "business", "business")
+    assert (constituent.phase, constituent.milestone) == ("ordinary_constituent", False)

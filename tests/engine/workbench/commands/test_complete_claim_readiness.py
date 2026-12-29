@@ -65,3 +65,19 @@ def test_an_ordinary_constituent_carries_no_readiness_owner(
     seen, _readiness = _connected(command_world, workbench_mount, False)
     _submitted(workbench_mount, command_world[1], signed_in, command_world[0], "key-ordinary")
     assert seen == [("ordinary_constituent", None)]
+
+
+def test_the_readiness_owner_is_read_once_so_a_swap_cannot_reach_the_handler(
+    command_world, signed_in, workbench_mount, monkeypatch
+):
+    """Re-review nit N2 (ADR-240): ``submit`` reads ``provider.complete_readiness`` once, so the
+    handler receives the very object phase selection checked, even when a later read of the
+    provider would answer differently."""
+    seen, _readiness = _connected(command_world, workbench_mount, True)
+    checked = object()
+    answers = iter((checked, None, object()))
+    monkeypatch.setattr(
+        type(command_world[1]), "complete_readiness", property(lambda _self: next(answers))
+    )
+    _submitted(workbench_mount, command_world[1], signed_in, command_world[0], "key-swap")
+    assert seen == [("complete_claim", checked)]
