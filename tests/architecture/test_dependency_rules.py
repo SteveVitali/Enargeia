@@ -143,6 +143,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.semantic_tasks": "semantic_tasks",
         # evaluation charters, runs and trusted study readouts (ADR-246)
         "engine.evaluation_runs": "evaluation_runs",
+        # all-in accounting, scenario branches and lifecycle/reuse decisions (ADR-250)
+        "engine.economics": "economics",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
@@ -155,7 +157,7 @@ PRODUCTION_LAYERS = frozenset(
      "native_handles", "native_acceptance", "semantic_intake", "semantic_knowledge",
      "task_configuration", "semantic_rules", "semantic_proposals", "canonical_content",
      "interpreter", "semantic_programs", "release", "evaluation_design", "workload_profiles",
-     "semantic_tasks", "evaluation_runs"}
+     "semantic_tasks", "evaluation_runs", "economics"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -209,6 +211,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "evaluation_design",
                 "semantic_tasks",
                 "evaluation_runs",
+                "economics",
             }
         ),
         "execution": frozenset({"control", "codec"}),
@@ -301,6 +304,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
             {"semantic_intake", "task_configuration", "execution", "control", "schemas", "codec"}
         ),
         "evaluation_runs": frozenset({"evaluation_design", "execution", "control", "codec"}),
+        "economics": frozenset({"codec"}),
         "test_support": PRODUCTION_LAYERS - {"root"},
     }
 )

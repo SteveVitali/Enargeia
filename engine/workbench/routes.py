@@ -339,6 +339,13 @@ SEMANTIC_TASKS_ROUTES = (
     ("/v1/engine/semantic/operations/{id}/trace", "GET", "sem_c13_7"),
 )
 
+# The E201 economic scenario and cost readout owner (EVAL03, ADR-250).
+ECONOMICS_ROUTES = (
+    ("/v1/engine/cost-scenarios", "POST", "e201_economicscenario_propose"),
+    ("/v1/engine/cost-scenarios/{id}", "GET", "e201_economicscenario_inspect"),
+    ("/v1/engine/cost-readouts/{id}", "GET", "e201_cost_inspect"),
+)
+
 # The SEM-C07 charter and run owner, its E201-EVAL readouts and the C201-UI18 plan surface
 # (EVAL02A, ADR-246); lock and invalidate are EVAL02C's.
 EVALUATION_RUNS_ROUTES = (
@@ -504,6 +511,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *TASK_CONFIGURATION_ROUTES,
         *SEMANTIC_TASKS_ROUTES,
         *EVALUATION_RUNS_ROUTES,
+        *ECONOMICS_ROUTES,
         *EVALUATION_DESIGN_ROUTES,
         *SEMANTIC_RULES_ROUTES,
         *SEMANTIC_PROPOSALS_ROUTES,
