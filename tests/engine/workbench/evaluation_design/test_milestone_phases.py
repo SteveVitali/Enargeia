@@ -391,3 +391,38 @@ def test_a_tenantless_grant_is_refused_before_any_milestone_state_is_named(
         )  # fmt: skip
     constituent = tenantless("sem_c09_5", "ordinary_constituent", "business", "business")
     assert (constituent.phase, constituent.milestone) == ("ordinary_constituent", False)
+
+
+def test_a_descriptive_lock_is_not_blocked_by_its_own_bound_runs_exposure() -> None:
+    """Re-review MINOR-2 through the guard: on a descriptive lock the lock owner's stored bound
+    run admission instant is passed to the inputs, so its own served outcomes never block it;
+    without it, and on a run admission (which ignores it), every recorded exposure blocks."""
+    world = m.milestone_world()
+    ref = dict(world.author(world.body()).head.ref)
+    chain = FixtureRoleChain()
+    guards = MilestonePhases(world.designs, catalog(), role_chain=chain)
+    frame = world.chains["business"]["frame"]
+    found = world.designs.record(s.REALM, str(frame["id"]), tenant_id=world.world.tenant)
+    assert found is not None and found.frozen is not None
+    admitted = world.world.tick()
+    world.designs.record_outcome_exposure(
+        s.REALM, frame,
+        [str(e["opportunity_id"]) for e in found.frozen["opportunities"]
+         if e["disposition"] == "included"],
+        tenant_id=world.world.tenant, exposed_by={"id": "run-own"}, at=world.world.tick(),
+    )  # fmt: skip
+    world.world.tick()
+
+    def admit(operation: str, phase: str, at: datetime | None) -> Any:
+        invocation = _invocation(operation, phase, world.world.tenant, world.world.clock)
+        return guards.admit(
+            invocation, stored_protocol_ref=ref, stored_task_kind=m.TASK_KINDS["business"],
+            submitted_role="business", stored_run_admitted_at=at,
+        )  # fmt: skip
+
+    lock = admit("sem_c07_6", "descriptive_lock", admitted)
+    assert lock.inputs is not None and lock.pending[-1] == "descriptive_inconclusive"
+    blocked = (409, "protocol_blocked:untouched_exposed")
+    assert _refusal(lambda: admit("sem_c07_6", "descriptive_lock", None)) == blocked
+    assert _refusal(lambda: admit("sem_c07_4", "run", admitted)) == blocked
+    assert chain.calls == [("descriptive_lock", "business")]
