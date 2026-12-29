@@ -2854,3 +2854,23 @@ which an excluded actor recorded and never lets one's adjudication decide (only 
 lock owner passes its bound run's admission instant so that run's own served outcomes never block
 its lock; a run passes none. "Confirmed useful" = independently supported is an operator
 ratification item (D-EVAL02A-7).
+
+## 2026-12-29T23:12:00Z — EVAL03 engine.economics and the scenario/cost readout owner (ADR-250)
+
+`engine.economics` (layer `economics -> codec`; Django-free, in process, D-EVAL03-1) is the one
+arithmetic owner of all-in accounting, scenario branches and lifecycle/reuse decisions. It never
+reserves, charges or authorizes spending (`engine.execution` stays the only spend record). Modules:
+`documents` (`decode_economic_scenario`, `decode_cost_readout`, their owner rules; `EconomicsRefusal`
+with kind invalid/conflict/absent/stale/forbidden), `scenarios` (`ScenarioBook`, `scenario_readout`,
+`branch_table`: alternatives are separate versions and never add), `accounting` (`attempt_totals`,
+`cash_report`, `convert_subtotals`, `work_hours`, `whole_cost`, `cost_per_correct_useful`: unknowns
+and unverified denominators stay null with a reason), `growth` (sensitivities, `growth_readiness`
+only under adopted caps) and `lifecycle` (`method_decision`, `reuse_orders`, `reuse_claim`,
+`expansion_increment`). Never add a second cost arithmetic or invent a price, rate, conversion,
+hours, valuation, cap or scenario value. The owner is `engine.workbench.economics` (purpose `cost
+accounting`; `e201_economicscenario_propose` via `with_handler`, reads `e201_economicscenario_inspect`
+and `e201_cost_inspect`; actual readouts only through the re-checked `ActualCostReadouts` seam,
+D-EVAL03-2; routes `routes.ECONOMICS_ROUTES`; `Runtime.economics` is `None` in the shipped runtime:
+typed 503; no panel, F-054, D-EVAL03-3; no grant, F-018). Tests: `tests/engine/economics/`,
+`tests/engine/workbench/economics/` (fixture `economics_routes`; one command per instant, HTTP numbers
+binary floats only); support `tests/support/economics.py` (SHA-256-pinned F201 and G6 oracles).
