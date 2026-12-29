@@ -15,12 +15,24 @@ evidence that observed it:
 Roles are verified only when they exist, are ``NOSUPERUSER NOBYPASSRLS`` (superusers bypass
 row security) and cannot reach a superuser or ``BYPASSRLS`` role by membership, direct or
 indirect, whatever its inherit or set options (``SET ROLE``; ``role_reaches_privileged``).
-Configuration is endpoints and bounds only. An entry is secret-like by its name (secret,
-password, token, credential, private, API or access key, a ``KEY`` word, DSN, salt, signing) or
-by its value: a URL with userinfo, a known key shape (provider key prefixes, a
-PEM block, a JWT) or a long high-entropy token. A secret-like entry carrying a value is a
-mismatch (``secret_value_in_configuration:<why>``) and its value is never recorded:
-``Entry.observed``, ``wire()`` and the digest carry ``REDACTED`` instead (ADR-222 §3).
+Configuration is endpoints and bounds only. An entry is secret-like (``secret_reason``, ADR-223
+§2), case-insensitively:
+
+* by its name (``name``): it contains ``secret``, ``pass`` (so ``password``, ``passwd``,
+  ``PGPASS``, ``DB_PASS``), ``pwd``, ``token``, ``credential``, ``private``, ``auth``,
+  ``cookie``, ``session``, ``dsn``, ``salt`` or ``signing``, an API or access key
+  (``api_key``, ``api-key``, ``apikey``, ``access_key``, ``access-key``, ``accesskey``), or a
+  ``key`` word delimited by the name's start or end or ``_``, ``.`` or ``-``;
+* by its value: a URL with userinfo (``url_userinfo``); a ``key=value`` or ``key: value`` pair
+  anywhere in the value whose key is a secret-like name by the rule above (``key_value_pair``:
+  libpq keyword DSNs such as ``password=``, ADO connection strings such as ``Pwd=``, JDBC and
+  URL query strings such as ``&password=``, any such list); a known key shape (provider key
+  prefixes, a PEM block, a JWT; ``key_shape``); or a token of 20 or more characters mixing
+  letters and digits with at least 3.5 bits of entropy per character (``high_entropy``).
+
+A secret-like entry carrying a value is a mismatch (``secret_value_in_configuration:<why>``) and
+its value is never recorded: ``Entry.observed``, ``wire()`` and the digest carry ``REDACTED``
+instead (ADR-222 §3).
 ``require_verified`` is the one reliance check: every named component verified at exactly the
 required evidence class. The matrix is minted only at ``design`` or ``fixture`` class
 (``evidence.require_mintable``; the staging, live and human observers are D-OPS04-11).
@@ -49,7 +61,7 @@ from typing import Any, Final
 
 from engine.codec import encode
 
-from .evidence import FIXTURE, require_mintable, satisfies
+from .evidence import FIXTURE, EvidenceClassError, require_mintable, satisfies
 
 VERIFIED: Final = "verified"
 CANDIDATE_ONLY: Final = "candidate_only"
@@ -94,9 +106,11 @@ PLANES: Final = MappingProxyType(
     }
 )
 _SECRET_NAME: Final = re.compile(
-    r"(?i)(secret|password|passwd|token|credential|private[_-]?key|api[_-]?key|apikey"
-    r"|access[_-]?key|(^|[_.-])key($|[_.-])|dsn|salt|signing)"
+    r"(?i)(secret|pass|pwd|token|credential|private|auth|cookie|session|dsn|salt|signing"
+    r"|api[_-]?key|access[_-]?key|(^|[_.-])key($|[_.-]))"
 )
+# A ``key=value`` or ``key: value`` pair inside a value (its key is judged by ``_SECRET_NAME``).
+_PAIR_KEY: Final = re.compile(r"([0-9A-Za-z_.\-]+(?: [0-9A-Za-z_.\-]+)?)\s*[=:]")
 _URL_USERINFO: Final = re.compile(r"(?i)[a-z][a-z0-9+.\-]*://[^/?#\s]*@")
 _KEY_SHAPES: Final = re.compile(
     r"(sk|pk|rk)_(live|test)_[0-9A-Za-z]{8,}|sk-[0-9A-Za-z_\-]{16,}|A(KIA|SIA)[0-9A-Z]{16}"
@@ -152,9 +166,17 @@ class Entry:
 
 @dataclass(frozen=True, slots=True)
 class CompatibilityMatrix:
+    """A matrix of one evidence class. Its constructor refuses a class this package may not
+    mint (``evidence.require_mintable``: ``staging``, ``live`` and ``human`` need their owner
+    seams, D-OPS04-11), so a matrix built directly claims no more than ``build_matrix`` could
+    (ADR-223 §6); ``require_verified`` checks the class again."""
+
     entries: tuple[Entry, ...]
     lock_digest: str | None
     evidence_class: str
+
+    def __post_init__(self) -> None:
+        require_mintable(self.evidence_class)
 
     def entry(self, component: str) -> Entry | None:
         return next((e for e in self.entries if e.component == component), None)
@@ -302,8 +324,9 @@ def _entropy(text: str) -> float:
 
 
 def secret_reason(name: str, value: str | None) -> str | None:
-    """Why a configuration entry is secret-like (``name``, ``url_userinfo``, ``key_shape``,
-    ``high_entropy``), or ``None``; an entry without a value carries no secret."""
+    """Why a configuration entry is secret-like (``name``, ``url_userinfo``, ``key_value_pair``,
+    ``key_shape``, ``high_entropy``; module docstring), or ``None``; an entry without a value
+    carries no secret."""
     if value is None:
         return None
     if _SECRET_NAME.search(name) is not None:
@@ -312,6 +335,8 @@ def secret_reason(name: str, value: str | None) -> str | None:
         return "value_not_text"
     if _URL_USERINFO.search(value):
         return "url_userinfo"
+    if any(_SECRET_NAME.search(key) for key in _PAIR_KEY.findall(value)):
+        return "key_value_pair"
     if _KEY_SHAPES.search(value):
         return "key_shape"
     for token in _TOKEN.findall(value):
@@ -371,7 +396,14 @@ def require_verified(
     matrix: CompatibilityMatrix, components: Iterable[str], *, evidence_class: str
 ) -> None:
     """Refuse reliance unless the matrix is of exactly ``evidence_class`` and every named
-    component is ``verified`` (an absent component is refused)."""
+    component is ``verified`` (an absent component is refused). A matrix whose class this package
+    may not mint (however it was built) is refused (``evidence_owner_unconnected``)."""
+    if type(matrix) is not CompatibilityMatrix:
+        raise CompatibilityRefused("matrix_not_minted")
+    try:
+        require_mintable(matrix.evidence_class)
+    except EvidenceClassError:
+        raise CompatibilityRefused("evidence_owner_unconnected") from None
     if not satisfies(matrix.evidence_class, evidence_class):
         raise CompatibilityRefused("evidence_class_mismatch")
     for component in components:

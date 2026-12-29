@@ -16,9 +16,12 @@ append-only and in order:
   ``semantic_policy_impact`` on its own proposal (G4 independence, ``self_review``);
 * ``regression`` records test results; every result recorded before stays recorded (a dropped
   failing result is ``failing_result_dropped``), and the step passes only when every result passes.
-  A failing result is kept for its artifact across the ledger: a later pass of that test for that
-  artifact is refused (``failing_result_flipped``); a pass is a new result of a new artifact
-  version, so after a failed regression the repair may restart at ``propose``;
+  A failing result binds its artifact digest for good, across every proposal, every repair and
+  the whole ledger (ADR-223 §3): every later regression of that artifact must carry the test
+  (``failing_result_dropped``) and may not pass it (``failing_result_flipped``), so re-proposing
+  the same artifact, or binding it in a second repair, never drops a failure. A pass needs a
+  different artifact digest that the test passed against, so after a failed regression the
+  repair may restart at ``propose``;
 * ``release_authorization`` is recorded by the decision's ``release_owner_id`` (``actor_not_release
   _owner``), never by the proposal's author or an agent (``self_admission``, ``agent_authority``),
   names the deployer (``deployer_id``: appointed G5 deployer, not the author, the release owner or
@@ -324,8 +327,12 @@ class RepairLedger:
         if dropped:
             failing_dropped = any(not repair.tests[t] for t in dropped)
             raise RepairRefused("failing_result_dropped" if failing_dropped else "result_dropped")
+        # A failing result binds its artifact for good (ADR-223 §3): every later regression of
+        # that artifact, in any proposal and any repair of the ledger, carries it, still failing.
         failed_before = self._failing.get(bound.artifact_digest, set())
-        if any(given[t] for t in failed_before if t in given):
+        if failed_before - given.keys():
+            raise RepairRefused("failing_result_dropped")
+        if any(given[t] for t in failed_before):
             raise RepairRefused("failing_result_flipped")
         repair.tests = given
         failing = tuple(sorted(t for t, ok in given.items() if not ok))

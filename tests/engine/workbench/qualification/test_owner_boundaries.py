@@ -91,3 +91,30 @@ def test_a_nul_in_a_ref_is_a_400_over_http(qualification):
     body = evaluation(writer_version_ref=ref("Writer", "w\x00", "1"))
     response = qualification.command("arch_c17_4", body)
     assert response.status_code == 400 and b"nul_character" in response.content
+
+
+# --- repair round 2 (ADR-223 §9, §11) --------------------------------------------------------
+
+
+def test_capacity_counts_only_the_callers_own_records(qualification, monkeypatch):
+    """Re-review MINOR-6: one member filling its own namespace never fills the tenant's, and
+    the 429 is about the caller's records only."""
+    monkeypatch.setattr("engine.workbench.qualification.owner.RECORDS_PER_AUTHOR", 2)
+    world = qualification
+    world.accepted("arch_c17_4", evaluation(name="a"))
+    world.accepted("arch_c17_4", evaluation(name="b"))
+    full = world.command("arch_c17_4", evaluation(name="c"))
+    assert code(full) == (429, "capacity")
+    world.accepted("arch_c17_4", evaluation(name="a"), who="member")
+    world.accepted("arch_c17_4", evaluation(name="b"), who="member")
+
+
+@pytest.mark.parametrize("member", ["id", "kind", "schema_uri", "version"])
+def test_a_nul_in_the_expected_previous_ref_is_refused(member):
+    """Re-review RR8."""
+    value = ref("CompatibilityEvaluationDraft", "evaluation-1", "1")
+    value[member] = value[member][:1] + "\x00" + value[member][1:]
+    with pytest.raises(CommandRefusal) as refused:
+        decode_evaluation(evaluation(expected_previous=value))
+    assert refused.value.status == 400
+    assert "nul_character" in repr(refused.value.field_errors)

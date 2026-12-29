@@ -18,14 +18,14 @@ from engine.release import (
     measured_only,
 )
 from engine.release.evidence import EvidenceClassError
-from tests.engine.release.support import T0
+from tests.engine.release.support import T0, BookClock
 
 SUBJECT = "release:" + "a" * 64
 
 
 @pytest.fixture
 def book():
-    return OperationalBook()
+    return OperationalBook(BookClock())
 
 
 def passed(book, kind="canary", subject=SUBJECT, evidence_class=FIXTURE, at=T0, **kw):
@@ -102,37 +102,36 @@ def test_closed_vocabularies(book):
                     observer_id="o", at=T0, evidence_refs=("r",))  # fmt: skip
 
 
-def walk(book, *states, evidence_class=FIXTURE, at=T0):
+def walk(book, *states, evidence_class=FIXTURE):
     for state in states:
-        book.advance("incident-1", state, "operator", at, evidence_class=evidence_class)
+        book.advance("incident-1", state, "operator", evidence_class=evidence_class)
 
 
 def test_an_incident_resolves_only_after_an_observed_canary_and_review(book):
-    book.detect("incident-1", SUBJECT, "P1", "operator", T0)
+    book.detect("incident-1", SUBJECT, "P1", "operator")
     walk(book, "contained", "assessed", "recovering", "scoped_canary")
-    later = T0 + timedelta(hours=2)
     with pytest.raises(OperationalRefused, match="canary_unobserved"):
-        walk(book, "resolved", at=later)
+        walk(book, "resolved")
     passed(book, at=T0 + timedelta(minutes=10))
     with pytest.raises(OperationalRefused, match="canary_unobserved"):
-        walk(book, "resolved", evidence_class=STAGING, at=later)
+        walk(book, "resolved", evidence_class=STAGING)
     with pytest.raises(OperationalRefused, match="review_unobserved"):
-        walk(book, "resolved", at=later)
+        walk(book, "resolved")
     passed(book, kind="incident_review", subject="incident-1", at=T0 + timedelta(minutes=20))
-    walk(book, "resolved", at=later)
+    walk(book, "resolved")
     assert book.incident("incident-1").state == "resolved"
     assert [s for s, _, _ in book.incident("incident-1").history][-1] == "resolved"
 
 
 def test_incident_transitions_are_g5s(book):
-    book.detect("incident-1", SUBJECT, "P0", "operator", T0)
+    book.detect("incident-1", SUBJECT, "P0", "operator")
     with pytest.raises(OperationalRefused, match="transition_undeclared"):
         walk(book, "recovering")
     walk(book, "awaiting_authority", "contained")
     with pytest.raises(OperationalRefused, match="incident_exists"):
-        book.detect("incident-1", SUBJECT, "P0", "operator", T0)
+        book.detect("incident-1", SUBJECT, "P0", "operator")
     with pytest.raises(OperationalRefused, match="severity_unknown"):
-        book.detect("incident-2", SUBJECT, "P9", "operator", T0)
+        book.detect("incident-2", SUBJECT, "P9", "operator")
 
 
 def test_only_measured_metrics_count_as_measured():

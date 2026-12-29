@@ -34,8 +34,11 @@ the namespace of the recording command's own receipt. Reads, history, list and t
 compare-and-set of a write all use that one namespace: the author reads every record it may
 write, another member's write under the same name is that member's own record (it never moves
 the author's head), and no read or history shows a ref of a record the caller cannot read.
-Another principal's or tenant's record is absent (404). A NUL anywhere in a submitted Ref is
-refused (400 ``nul_character``). In
+Another principal's or tenant's record is absent (404). Capacity is per author namespace too
+(``RECORDS_PER_AUTHOR``; ADR-223 §9): the 429 ``qualification_records_full`` counts only the
+caller's own records, so one member never fills the tenant and the refusal reveals nothing of
+another member's records. A NUL anywhere in a submitted Ref is refused (400
+``nul_character``). In
 process, Django-free (view adapter ``engine.workbench.views.qualification``). ``Runtime.
 qualification`` is ``None`` in the shipped runtime, so every route is a typed 503.
 """
@@ -91,7 +94,9 @@ DIAGNOSTIC_RETENTION_MAX: Final = 30 * 86400
 BUNDLE_INCLUDES: Final = (
     "configuration_metadata", "health", "metrics", "safe_audit", "error_codes", "effect_receipts",
 )  # fmt: skip
-RECORDS_PER_TENANT: Final = 1000
+# Capacity is per author namespace (ADR-223 §9): a 429 counts only the caller's own records, so
+# it says nothing about another member's.
+RECORDS_PER_AUTHOR: Final = 1000
 CASE_STATES: Final = ("pass", "fail", "unknown", "unexecuted")
 _LIST_MAX: Final = 1000
 _ID_MAX: Final = 256
@@ -364,9 +369,9 @@ class QualificationOwner:
             raise CommandRefusal("forbidden", 403, "platform_scope_required")
         expected = draft["expected_previous"]
         with self._lock:
-            if len(self._tenants(invocation.realm, tenant)) >= RECORDS_PER_TENANT:
-                raise CommandRefusal("capacity", 429, "qualification_records_full")
             mine = self._mine(invocation.realm, tenant, invocation.principal_id)
+            if len(mine) >= RECORDS_PER_AUTHOR:
+                raise CommandRefusal("capacity", 429, "qualification_records_full")
             versions = [r for r in mine if (r.kind, r.name) == (kind, draft["name"])]
             head = versions[-1] if versions else None
             if (None if head is None else head.ref().wire()) != expected:

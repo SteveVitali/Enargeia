@@ -29,7 +29,7 @@ from engine.release import (
 from engine.release.compatibility import REDACTED, secret_reason
 from engine.release.evidence import EvidenceClassError
 from engine.release.licenses import manifest_digest, normalize_path, path_category
-from tests.engine.release.support import T0, hexdigest
+from tests.engine.release.support import T0, BookClock, hexdigest
 
 # --- configuration secrets ----------------------------------------------------------------
 
@@ -89,7 +89,7 @@ def test_an_observed_class_is_never_the_callers_word(evidence_class):
         build_matrix(lock=None, python_version_file=None, runtime=None, installed={},
                      evidence_class=evidence_class)  # fmt: skip
     with pytest.raises(EvidenceClassError, match="evidence_owner_unconnected"):
-        OperationalBook().record("canary", "r", evidence_class, observed=True,
+        OperationalBook(BookClock()).record("canary", "r", evidence_class, observed=True,
                                  outcome="passed", observer_id="o", at=T0,
                                  evidence_refs=("e",))  # fmt: skip
 
@@ -104,37 +104,33 @@ def _record(book, kind, subject, at, outcome="passed", observed=True):
 
 
 def _to_canary(book, incident="inc-1", subject="release-A"):
-    book.detect(incident, subject, "P0", "op", T0)
+    book.detect(incident, subject, "P0", "op")
     for state in ("contained", "assessed", "recovering", "scoped_canary"):
-        book.advance(incident, state, "op", T0, evidence_class=FIXTURE)
+        book.advance(incident, state, "op", evidence_class=FIXTURE)
 
 
 def test_a_canary_and_review_from_before_the_detection_never_resolve_it():
-    """Review MAJOR-4, audit M6."""
-    book = OperationalBook()
+    """Review MAJOR-4, audit M6; ADR-223 §7: the book's recording order decides, so a review
+    recorded before its canary never resolves the incident, whatever its ``at`` says."""
+    book = OperationalBook(BookClock())
     _record(book, "canary", "release-A", T0 - timedelta(days=30))
     _record(book, "incident_review", "inc-1", T0 - timedelta(days=29))
     _to_canary(book)
-    later = T0 + timedelta(hours=1)
     with pytest.raises(OperationalRefused, match="canary_unobserved"):
-        book.advance("inc-1", "resolved", "op", later, evidence_class=FIXTURE)
+        book.advance("inc-1", "resolved", "op", evidence_class=FIXTURE)
+    _record(book, "incident_review", "inc-1", T0 + timedelta(minutes=6))  # before the canary
     _record(book, "canary", "release-A", T0 + timedelta(minutes=5))
     with pytest.raises(OperationalRefused, match="review_unobserved"):
-        book.advance("inc-1", "resolved", "op", later, evidence_class=FIXTURE)
-    canary_at = T0 + timedelta(minutes=5)
-    _record(book, "incident_review", "inc-1", canary_at)  # not after the canary
-    with pytest.raises(OperationalRefused, match="review_unobserved"):
-        book.advance("inc-1", "resolved", "op", later, evidence_class=FIXTURE)
+        book.advance("inc-1", "resolved", "op", evidence_class=FIXTURE)
 
 
 def test_a_resolved_incident_keeps_its_class_and_evidence():
     """Review MAJOR-4: the class it was resolved under and the records it relied on."""
-    book = OperationalBook()
+    book = OperationalBook(BookClock())
     _to_canary(book)
     canary = _record(book, "canary", "release-A", T0 + timedelta(minutes=5))
     review = _record(book, "incident_review", "inc-1", T0 + timedelta(minutes=6))
-    done = book.advance("inc-1", "resolved", "op", T0 + timedelta(hours=1),
-                        evidence_class=FIXTURE)  # fmt: skip
+    done = book.advance("inc-1", "resolved", "op", evidence_class=FIXTURE)
     assert (done.state, done.resolved_class) == ("resolved", FIXTURE)
     assert done.resolved_on == (canary.sequence, review.sequence)
     assert book.incident("inc-1").resolved_class == FIXTURE
@@ -145,7 +141,7 @@ def test_a_resolved_incident_keeps_its_class_and_evidence():
 )
 def test_a_later_failed_or_unobserved_canary_invalidates_a_pass(outcome, observed):
     """Audit M6: an earlier pass never stays green."""
-    book = OperationalBook()
+    book = OperationalBook(BookClock())
     _record(book, "canary", "r", T0)
     assert book.passes("canary", "r", FIXTURE)
     _record(book, "canary", "r", T0 + timedelta(hours=1), outcome=outcome, observed=observed)
@@ -153,7 +149,7 @@ def test_a_later_failed_or_unobserved_canary_invalidates_a_pass(outcome, observe
 
 
 def test_a_later_design_failure_of_another_class_still_invalidates():
-    book = OperationalBook()
+    book = OperationalBook(BookClock())
     _record(book, "canary", "r", T0)
     book.record("canary", "r", "design", observed=False, outcome="failed", observer_id="p",
                 at=T0 + timedelta(hours=1))  # fmt: skip

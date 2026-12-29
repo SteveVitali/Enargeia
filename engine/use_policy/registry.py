@@ -101,15 +101,36 @@ class HistoryError(ValueError):
 
 class ReplayRefused(HistoryError):
     """A journal row the live write rules refuse (ADR-222 §2): ``load``/``refresh`` fail whole
-    and nothing is applied. ``epoch`` is the row; ``reason`` the live rule's refusal."""
+    and nothing is applied. ``epoch`` is the row, ``fact`` the recorded ``RegistryFact`` (``None``
+    only for a row that never reached replay), ``kind`` its kind and ``reason`` the live rule's
+    refusal (ADR-223 §5)."""
 
-    def __init__(self, epoch: int, kind: str, reason: str) -> None:
+    def __init__(
+        self, epoch: int, kind: str, reason: str, fact: RegistryFact | None = None
+    ) -> None:
         super().__init__(f"journal epoch {epoch} ({kind}) is refused by the live rules: {reason}")
-        self.epoch, self.kind, self.reason = epoch, kind, reason
+        self.epoch, self.kind, self.reason, self.fact = epoch, kind, reason, fact
 
 
 class StaleRegistry(HistoryError):
-    """The registry cannot confirm it stands at the journal's head (ADR-222 §2)."""
+    """The registry cannot confirm it stands at the journal's head (ADR-222 §2). The cause (the
+    store's refusal, or the ``ReplayRefused`` of a refresh) is chained as ``__cause__`` and kept
+    as ``PolicyRegistry.unavailable_cause`` (ADR-223 §5)."""
+
+
+# The appointments in force through each epoch (ADR-223 §5): ``(last epoch, appointments)``,
+# last epochs strictly increasing; an epoch after the last entry is judged by the current ones.
+AppointmentHistory = tuple[tuple[int, Mapping[str, frozenset[str]]], ...]
+
+
+def _checked_appointments(
+    appointments: Mapping[str, frozenset[str]] | None,
+) -> Mapping[str, frozenset[str]]:
+    supplied = dict(appointments or {})
+    for actor, roles in supplied.items():
+        if not roles <= ROLES:
+            raise ValueError(f"unknown roles for {actor!r}: {sorted(roles - ROLES)}")
+    return MappingProxyType(supplied)
 
 
 class EpochChanged(HistoryError):
@@ -172,11 +193,15 @@ class PolicyRegistry:
         *,
         store: RecordStore = IN_PROCESS,
     ) -> None:
-        supplied = dict(appointments or {})
-        for actor, roles in supplied.items():
-            if not roles <= ROLES:
-                raise ValueError(f"unknown roles for {actor!r}: {sorted(roles - ROLES)}")
-        self._appointments: Final = MappingProxyType(supplied)
+        self._appointments: Final = _checked_appointments(appointments)
+        # Each journal epoch's appointments when they differ from the current ones (``load``'s
+        # ``appointment_history``); a replayed write is judged by its own epoch's.
+        self._history: AppointmentHistory = ()
+        self._replay_epoch: int | None = None
+        # Why ``snapshot`` last answered ``None`` (or ``require_fresh`` raised), else ``None``.
+        self._cause: BaseException | None = None
+        # Every store call (reads included) runs under this one lock: the store's connection is
+        # shared and never carries two transactions at once (ADR-223 §1).
         self._lock = threading.Lock()
         # Epochs are per-registry counters: an evaluation is bound to the registry instance.
         self._authority_id: Final = f"policy-registry-{secrets.token_hex(16)}"
@@ -197,16 +222,32 @@ class PolicyRegistry:
             # A replayed write runs inside ``refresh``'s own working copy and lock.
             yield
             return
-        with self._lock:
-            if self._failed:
-                raise StoreUnavailable("the record store lost a write's outcome", unknown=True)
-            prior = self._s
-            self._s = prior.copy()
-            try:
-                yield
-            except BaseException:
-                self._s = prior
-                raise
+        with self._lock, self._working_copy():
+            yield
+
+    @contextmanager
+    def _working_copy(self) -> Iterator[None]:
+        """The working copy of one write (the caller holds ``_lock``)."""
+        if self._failed:
+            raise StoreUnavailable("the record store lost a write's outcome", unknown=True)
+        prior = self._s
+        self._s = prior.copy()
+        try:
+            yield
+        except BaseException:
+            self._s = prior
+            raise
+
+    def _appointed(self, actor: str) -> frozenset[str]:
+        """The roles ``actor`` holds by appointment for this write: during replay, those in force
+        at the replayed row's epoch (``appointment_history``), else the current ones."""
+        appointments: Mapping[str, frozenset[str]] = self._appointments
+        if self._replay_epoch is not None and self._replaying == threading.get_ident():
+            for last, recorded in self._history:
+                if self._replay_epoch <= last:
+                    appointments = recorded
+                    break
+        return appointments.get(actor, frozenset())
 
     # -- authority -----------------------------------------------------------------------
     def _authority(
@@ -220,7 +261,7 @@ class PolicyRegistry:
         delegable: bool = True,
     ) -> tuple[str, bool]:
         """The first of ``roles`` the actor holds now: ``(role, delegated)``."""
-        appointed = self._appointments.get(actor, frozenset())
+        appointed = self._appointed(actor)
         for role in sorted(roles & appointed):
             return role, False
         if not delegable:
@@ -243,15 +284,23 @@ class PolicyRegistry:
         appointments: Mapping[str, frozenset[str]] | None = None,
         *,
         store: RecordStore,
+        appointment_history: AppointmentHistory | None = None,
     ) -> PolicyRegistry:
         """A registry rebuilt from every write ``store`` keeps (a restart or another process).
 
         Each journal row is replayed through the live write it records (``_replay``): the same
         appointments, delegations, transition table, independence, time and hold-history rules a
-        live write meets, judged at the row's recorded time with this registry's
-        ``appointments``, and the write must reproduce the row exactly. A row those rules refuse
-        fails the load (``ReplayRefused``); it never loads as authority (ADR-222 §2)."""
+        live write meets, judged at the row's recorded time, and the write must reproduce the row
+        exactly. A row is judged by the appointments in force at its epoch: the first entry of
+        ``appointment_history`` (``(last epoch, appointments)`` pairs, last epochs strictly
+        increasing) whose last epoch is at or after the row's, else this registry's
+        ``appointments``; so removing an appointment later never makes the history it
+        authorized unloadable (ADR-223 §5). The journal does not record appointments
+        (D-OPS04-14): the operator supplies their history. A row those rules refuse fails the
+        load (``ReplayRefused`` with its epoch, fact and reason); it never loads as authority
+        (ADR-222 §2). New writes are judged by ``appointments`` alone."""
         registry = cls(appointments, store=store)
+        registry._history = _checked_history(appointment_history)
         registry.refresh()
         return registry
 
@@ -261,10 +310,15 @@ class PolicyRegistry:
         (``ReplayRefused``), is refused and nothing is applied. A store that cannot read its
         journal (for example under a tenant context) raises its own refusal, never an empty
         journal (``durable_records.TenantContextRefused``)."""
-        read = getattr(self._store, "writes_after", None)
-        if read is None:
+        if getattr(self._store, "writes_after", None) is None:
             raise TypeError("this record store keeps no registry journal")
-        with self._writing():
+        with self._lock:
+            return self._refresh_held()
+
+    def _refresh_held(self) -> int:
+        """``refresh`` with ``_lock`` held: the journal read and the replay run under it."""
+        read = self._store.writes_after  # type: ignore[attr-defined]
+        with self._working_copy():
             self._replaying = threading.get_ident()
             try:
                 for epoch, fact in read(self._s.epoch):
@@ -272,9 +326,11 @@ class PolicyRegistry:
                         raise HistoryError(
                             f"the journal skips from epoch {self._s.epoch} to {epoch}"
                         )
+                    self._replay_epoch = epoch
                     self._replay(fact, epoch)
             finally:
                 self._replaying = None
+                self._replay_epoch = None
                 self._expected = None
             return self._s.epoch
 
@@ -332,9 +388,9 @@ class PolicyRegistry:
         except (AuthorityError, HistoryError, RecordError) as error:
             if isinstance(error, ReplayRefused):
                 raise
-            raise ReplayRefused(epoch, fact.kind, str(error)) from error
+            raise ReplayRefused(epoch, fact.kind, str(error), fact) from error
         if self._s.epoch != epoch:
-            raise ReplayRefused(epoch, fact.kind, "the row was not replayed")
+            raise ReplayRefused(epoch, fact.kind, "the row was not replayed", fact)
 
     def _accept(self, fact: RegistryFact, *records: StoredRecord) -> int:
         """Accept a fully checked write: apply its fact to the working copy, then persist. A
@@ -459,15 +515,17 @@ class PolicyRegistry:
         try:
             self._store.persist(PolicyWrite(records, now, fact=fact, epoch=epoch))
         except StoreUnavailable as error:
-            self._failed = self._failed or error.unknown
+            if error.unknown and not self._failed:
+                self._failed, self._cause = True, error
             raise
         except StoreConflict:
             raise
-        except BaseException:
+        except BaseException as error:
             # Any other interruption: fail closed unless the store knows nothing was stored
             # (an exception before any write reached it, ADR-134 §6).
             known = getattr(self._store, "last_outcome_unknown", True) is False
-            self._failed = self._failed or not known
+            if not known and not self._failed:
+                self._failed, self._cause = True, error
             raise
         self._s.epoch = epoch
         return epoch
@@ -479,12 +537,12 @@ class PolicyRegistry:
             d = delegation
             if d.role not in ROLES or d.role in NON_DELEGABLE_ROLES:
                 raise AuthorityError(f"role {d.role!r} cannot be delegated")
-            if d.role not in self._appointments.get(d.delegator, frozenset()):
+            if d.role not in self._appointed(d.delegator):
                 raise AuthorityError("the delegator must hold the role by appointment")
             if d.role in DECISION_RECORDING_ROLES:
                 # A collector making a rights judgment is not a delegated assessor (F1 section 5),
                 # and an actor with no appointment is nobody the registry knows.
-                held = self._appointments.get(d.delegate, frozenset())
+                held = self._appointed(d.delegate)
                 if "collector" in held:
                     raise AuthorityError(
                         "a decision-recording role is not delegated to a collector"
@@ -629,7 +687,7 @@ class PolicyRegistry:
             forward
             and t.to_state != "sampled"
             and t.actor == proposer
-            and (delegated or self._appointments.get(t.actor, frozenset()) & AGENT_ROLES)
+            and (delegated or self._appointed(t.actor) & AGENT_ROLES)
         ):
             raise AuthorityError("an agent cannot promote the source it proposed")
         if t.to_state == "qualified":
@@ -678,7 +736,7 @@ class PolicyRegistry:
             )
             if actor not in (decision.assessor, decision.accountable_operator):
                 raise AuthorityError("only the named assessor or operator records a decision")
-            if delegated and "collector" in self._appointments.get(actor, frozenset()):
+            if delegated and "collector" in self._appointed(actor):
                 raise AuthorityError("a collector records no decision under a delegation")
             reviewer = decision.reviewer
             if reviewer.known and reviewer.value in (decision.assessor, actor):
@@ -686,9 +744,7 @@ class PolicyRegistry:
             if delegated and not scope.channels <= INTERNAL_CHANNELS:
                 raise AuthorityError("delegated authority records internal-channel decisions only")
             self._no_self_admission(actor, scope.resource_versions, delegated=delegated)
-            if "accountable_operator" not in self._appointments.get(
-                decision.accountable_operator, frozenset()
-            ):
+            if "accountable_operator" not in self._appointed(decision.accountable_operator):
                 raise AuthorityError("the named accountable operator is not appointed")
             if purpose_class not in PURPOSE_CLASSES:
                 raise RecordError(f"unknown purpose class {purpose_class!r}")
@@ -716,7 +772,7 @@ class PolicyRegistry:
         self, actor: str, resources: frozenset[RecordVersion], *, delegated: bool
     ) -> None:
         """An agent (or a delegate) never admits a source it proposed itself."""
-        agent = bool(self._appointments.get(actor, frozenset()) & AGENT_ROLES)
+        agent = bool(self._appointed(actor) & AGENT_ROLES)
         if (agent or delegated) and any(self._s.proposer.get(r) == actor for r in resources):
             raise AuthorityError("an agent cannot admit the source it proposed")
 
@@ -903,31 +959,53 @@ class PolicyRegistry:
         process wrote). A head that cannot be read, or a refresh that fails, is an unavailable
         policy source (``None``), never the stale state. A store without a journal
         (``IN_PROCESS``) is a single-process registry: its state is the whole history."""
-        if not self._fresh():
-            return None
         with self._lock:
-            return None if self._failed else self._snapshot()
+            if not self._fresh_held():
+                return None
+            return self._snapshot()
 
     def require_fresh(self) -> int:
         """The epoch after confirming the registry stands at its journal's head (refreshing
-        first); ``StaleRegistry`` when it cannot."""
-        if not self._fresh():
-            raise StaleRegistry("the registry cannot confirm the journal's head")
-        return self.epoch
+        first); ``StaleRegistry`` when it cannot, its cause chained."""
+        with self._lock:
+            if not self._fresh_held():
+                raise StaleRegistry(
+                    f"the registry cannot confirm the journal's head: {self._cause!r}"
+                ) from self._cause
+            return self._s.epoch
 
-    def _fresh(self) -> bool:
+    @property
+    def unavailable_cause(self) -> BaseException | None:
+        """Why the last ``snapshot`` answered ``None`` (or ``require_fresh`` raised): the store's
+        refusal, a refresh's ``ReplayRefused``, or the lost outcome that failed the registry
+        closed; ``None`` once it serves again (ADR-223 §5)."""
+        with self._lock:
+            return self._cause
+
+    def _fresh_held(self) -> bool:
+        """Whether the registry stands at its journal's head (refreshing first), ``_lock`` held:
+        the head read, the refresh and the snapshot are one critical section, so no store call
+        of a reader ever shares the connection with a write (ADR-223 §1)."""
         if self._failed:
-            return False  # failed closed: the store is not asked again
+            # Failed closed: the store is not asked again.
+            self._cause = self._cause or StoreUnavailable(
+                "the record store lost a write's outcome", unknown=True
+            )
+            return False
         head = getattr(self._store, "journal_head", None)
         if head is None:
+            self._cause = None
             return True
         try:
-            if head() == self.epoch:
-                return True
-            self.refresh()
-            return bool(head() == self.epoch)
-        except Exception:
+            if head() != self._s.epoch:
+                self._refresh_held()
+                if head() != self._s.epoch:
+                    raise StaleRegistry("the journal moved during the refresh")
+        except Exception as error:
+            self._cause = error
             return False
+        self._cause = None
+        return True
 
     def _snapshot(self) -> PolicySnapshot:
         s = self._s
@@ -959,6 +1037,17 @@ class PolicyRegistry:
         )
 
 
+def _checked_history(history: AppointmentHistory | None) -> AppointmentHistory:
+    """``appointment_history`` checked: last epochs positive and strictly increasing, each
+    entry's appointments of known roles."""
+    out: list[tuple[int, Mapping[str, frozenset[str]]]] = []
+    for last, appointments in history or ():
+        if type(last) is not int or last < 1 or (out and last <= out[-1][0]):
+            raise ValueError("appointment history epochs are positive and strictly increase")
+        out.append((last, _checked_appointments(appointments)))
+    return tuple(out)
+
+
 def _stored(
     record_type: str,
     ref: RecordVersion,
@@ -978,6 +1067,7 @@ def _stored(
 
 __all__ = [
     "NON_DELEGABLE_ROLES",
+    "AppointmentHistory",
     "AuthorityError",
     "HistoryError",
     "PolicyRegistry",
