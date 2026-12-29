@@ -89,7 +89,13 @@ VERSION_STATES: Final = (DRAFT, REVIEWED, ACTIVE, SUSPENDED, SUPERSEDED, RETIRED
 
 REVIEW_DECISIONS: Final = ("approve", "reject", "abstain", "request_changes")
 # D201 /$defs/Literal kinds; ``entity`` endpoints are relations (object_type_ref) instead.
-LITERAL_TYPES: Final = ("text", "decimal", "boolean", "concept", "temporal", "identifier")
+# ``geometry`` and ``native`` are the D201 storage value kinds of ``predicate_revision``
+# (D203 §3: "Predicate literal kinds are already supported"; ADR-234 §3): a predicate may declare
+# them, but no C202 literal has their shape, so their values stay native evidence and are never
+# a canonical literal (``conformance``).
+LITERAL_TYPES: Final = (
+    "text", "decimal", "boolean", "concept", "temporal", "identifier", "geometry", "native"
+)  # fmt: skip
 # D201 /$defs/Extent shape enum: the temporal mode a predicate's temporal policy names.
 TEMPORAL_MODES: Final = ("point", "state_interval", "change_window", "unknown")
 CARDINALITIES: Final = ("one", "many")

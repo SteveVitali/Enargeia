@@ -84,10 +84,12 @@ from .signatures import (
 )
 from .vocabulary import (
     APPLICATIONS,
+    E201_CONTRACTS,
     HELD_HORIZONS,
     HORIZONS,
     LITERAL_TYPES,
     TEMPORAL_MODES,
+    TYPE_KIND,
     VERSION_STATES,
     Application,
 )
@@ -97,6 +99,7 @@ __all__ = [
     "BREAKING",
     "CANONICAL",
     "COMPATIBLE",
+    "E201_CONTRACTS",
     "HELD_HORIZONS",
     "HORIZONS",
     "INITIAL",
@@ -106,6 +109,7 @@ __all__ = [
     "REFUSED",
     "REVIEW_RUBRIC",
     "TEMPORAL_MODES",
+    "TYPE_KIND",
     "VERSION_STATES",
     "Application",
     "Change",
