@@ -54,6 +54,7 @@ import threading
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
+from fractions import Fraction
 from typing import Any, Final
 
 from .documents import (
@@ -407,6 +408,7 @@ class EvaluationDesigns:
         tenant_id: str,
         basis: str,
         now: datetime,
+        label_cutoff: Fraction | None = None,
     ) -> ResolvedTruth:
         """The truth of one claim on one frozen opportunity for a trusted evaluation run (the
         run owner never reads a verdict otherwise and never shows one to an arm, ADR-246 §5).
@@ -417,9 +419,17 @@ class EvaluationDesigns:
         too. The verdict is the labels' ``original_truth_verdict`` (the operational verdict
         never replaces it): one answer among the counting labels, else the answer of the label
         an ``approve`` adjudication of exactly the current set chose. No counting label is
-        ``truth_unlabeled``, an unsettled disagreement ``truth_disputed``; nothing is guessed."""
+        ``truth_unlabeled``, an unsettled disagreement ``truth_disputed``; nothing is guessed.
+        Under a study protocol's ``label_cutoff`` (exact POSIX seconds) only labels whose current
+        version was recorded by then count; when only later ones exist the reason is
+        ``truth_after_label_cutoff`` (EVAL02A, ADR-247 §5)."""
         labels = self.labels_of(realm, tenant_id, opportunity_id, claim)
         current = [s for s in labels if s.lifecycle != "superseded"]
+        if label_cutoff is not None:
+            timely = [s for s in current if instant_of(s.head.recorded_at) <= label_cutoff]
+            if current and not timely:
+                return ResolvedTruth(None, "truth_after_label_cutoff", ())
+            current = timely
         of_basis = [s for s in current if s.head.body()["truth_basis"] == basis]
         if basis in INDEPENDENT_BASES:
             counting = self._counting(realm, tenant_id, of_basis, now)

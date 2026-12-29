@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any, Literal, Protocol
 
 RefusalKind = Literal[
@@ -53,7 +54,9 @@ class Observation:
     """What one arm did on one opportunity: ``status`` (``OBSERVATIONS``), the claim an emitted
     output asserts (its complete typed ref), whether the output was confirmed useful (``None``:
     unresolved), the output and cost references the producer recorded, and a harm stop it
-    reported. Never a verdict."""
+    reported, and ``features_at``: when the latest feature or input the output used was
+    observed (``None``: not reported; a protocol-bound run then never counts the output). Never a
+    verdict."""
 
     status: str
     claim_ref: Mapping[str, Any] | None = None
@@ -61,6 +64,7 @@ class Observation:
     output_refs: tuple[Mapping[str, Any], ...] = ()
     cost_refs: tuple[Mapping[str, Any], ...] = ()
     harm_stop: bool = False
+    features_at: datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)

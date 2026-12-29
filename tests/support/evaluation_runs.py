@@ -37,6 +37,7 @@ from .evaluation_design import (
     ext_ref,
     fixture_protocol,
     plain_ref,
+    retime,
 )
 
 Doc = dict[str, Any]
@@ -90,6 +91,9 @@ class FixtureObservations:
     """The producer's reports: ``reports[(arm id, opportunity)]`` overrides the default."""
 
     reports: dict[tuple[str, str], Observation | None] = field(default_factory=dict)
+    # When the default emitted outputs' latest feature was observed (``run_world``: the
+    # protocol's ``feature_cutoff``, the latest time it allows; ``None``: unreported).
+    features_at: datetime | None = None
 
     def observe(
         self, realm: str, tenant_id: str, run_id: str, arm_ref: Mapping[str, Any],
@@ -103,6 +107,7 @@ class FixtureObservations:
                 "emitted", claim(opportunity_id),
                 output_refs=(ext_ref("Draft", f"draft-{arm_ref['id']}-{opportunity_id}"),),
                 cost_refs=(ext_ref("UsageRecord", f"usage-{arm_ref['id']}-{opportunity_id}"),),
+                features_at=self.features_at,
             )  # fmt: skip
         return Observation("abstained")
 
@@ -272,7 +277,15 @@ def run_world(
         design.realm = realm
     refs = design.study()
     body = None if study is None else (protocol or (lambda r: fixture_protocol(study, r)))(refs)
+    if body is not None and "frame_frozen_at" not in refs:
+        # The protocol's instants moved to the world's clock (its order and gaps kept), so labels
+        # recorded now fall within its ``label_cutoff`` (ADR-247 §5).
+        body = retime(body, design.clock)
     recorded = None if body is None else design.protocol(body)
     artifacts, observations, jobs = FixtureArtifacts(), FixtureObservations(), FixtureJobs()
+    if recorded is not None:
+        observations.features_at = datetime.fromisoformat(
+            str(recorded.head.body()["feature_cutoff"]).replace("Z", "+00:00")
+        )
     runs = EvaluationRuns(design.designs, artifacts, observations, jobs)
     return RunWorld(design, runs, artifacts, observations, jobs, refs, recorded)

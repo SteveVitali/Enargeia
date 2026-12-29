@@ -59,7 +59,14 @@ from engine.evaluation_design import (
 
 from .documents import artifact_ref, decode_charter, decode_run_request, ref_key
 from .estimation import RowOutcome, compute_metric, released_bounds
-from .records import RunAdmission, RunArtifacts, RunJobs, RunObservations, RunRefusal
+from .records import (
+    Observation,
+    RunAdmission,
+    RunArtifacts,
+    RunJobs,
+    RunObservations,
+    RunRefusal,
+)
 from .vocabulary import (
     BINDING_KIND,
     BUCKETS,
@@ -526,13 +533,26 @@ class EvaluationRuns:
         return found
 
     def _truth(
-        self, realm: str, tenant_id: str, entry: Mapping[str, Any], claim: Mapping[str, Any],
-        basis: str, now: datetime,
+        self, realm: str, tenant_id: str, entry: Mapping[str, Any], observed: Observation,
+        basis: str, protocol: Mapping[str, Any] | None, now: datetime,
     ) -> tuple[str, list[dict[str, Any]], str | None]:  # fmt: skip
+        """An emitted output's bucket. Under a study protocol its features must obey the
+        protocol's ``feature_cutoff`` (the producer's ``features_at``; unreported or later is
+        ``unknown_truth``, never relabeled) and only labels recorded by its ``label_cutoff``
+        count (``resolved_truth``)."""
+        assert observed.claim_ref is not None
+        cutoff = None
+        if protocol is not None:
+            if observed.features_at is None:
+                return "unknown_truth", [], "feature_time_unreported"
+            if instant_of(observed.features_at) > parse_instant(protocol["feature_cutoff"]):
+                return "unknown_truth", [], "feature_after_cutoff"
+            cutoff = parse_instant(protocol["label_cutoff"])
         try:
             truth = self.designs.resolved_truth(
-                realm, str(entry["ref"]["id"]), claim, tenant_id=tenant_id, basis=basis, now=now
-            )
+                realm, str(entry["ref"]["id"]), observed.claim_ref, tenant_id=tenant_id,
+                basis=basis, now=now, label_cutoff=cutoff,
+            )  # fmt: skip
         except DesignRefusal as refusal:
             raise _refused(refusal) from None
         refs = [copy.deepcopy(dict(r)) for r in truth.label_refs]
@@ -564,8 +584,9 @@ class EvaluationRuns:
                 if observed.claim_ref is None:
                     raise RunRefusal("invalid", f"claim_missing:{arm['id']}/{identifier}")
                 bucket, labels, reason = self._truth(
-                    realm, tenant_id, entry, observed.claim_ref, basis, now
-                )
+                    realm, tenant_id, entry, observed, basis,
+                    None if protocol is None else protocol.body(), now,
+                )  # fmt: skip
             elif observed.status == "cancelled":
                 bucket, reason = "failed", "cancelled"
             else:
@@ -718,8 +739,13 @@ class EvaluationRuns:
             if observed is None or observed.claim_ref is None:
                 reasons.append(f"invalidated:observation_unavailable:{identifier}")
                 continue
+            protocol = self.designs.study_protocol(
+                realm, document["study_protocol_ref"], tenant_id=tenant_id
+            )
+            if protocol is None:
+                raise RunRefusal("unavailable", "study_protocol_unavailable")
             bucket, _, _ = self._truth(
-                realm, tenant_id, by_id[identifier], observed.claim_ref, basis, now
+                realm, tenant_id, by_id[identifier], observed, basis, protocol.body(), now
             )
             if bucket != held["bucket"]:
                 reasons.append(f"invalidated:truth_changed:{identifier}")
