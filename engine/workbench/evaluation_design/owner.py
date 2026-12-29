@@ -11,7 +11,11 @@ API clients reach the same handler. It installs the six closed authored kinds
 ``MinimumSamplePolicy``, ``ConfidenceMethod``, ``PromotionPredicate``) and the prospective study
 protocol (``StudyProtocolV1``: SP-AUTHOR in the registry, EVAL01B, ADR-230; its authoring read
 names the protocol's undecided values and each cited evidence item the reader may not read now)
-with ``with_kind``: the
+and the first-complete milestone protocol (``MilestoneProtocolV1``: MP-AUTHOR in the registry,
+PROOF03A, ADR-238; authored only under the trusted BR-PROOF ``author`` phase, else 503
+``milestone_phase_untrusted``; its authoring read names the head's pending decisions and checks
+and the later duties it leaves, ``MILESTONE_DUTIES``, and a superseded version) with
+``with_kind``: the
 generic authoring create reaches this owner's author under the kind's own permission, and only
 under the evaluation design purpose. ``read_evaluation_design`` serves the eight reads
 (``e201_eval_1``-``3``, the frame, label, metric-policy, split-policy and rubric reads) after the
@@ -58,6 +62,8 @@ from engine.evaluation_design import (
     FRAME_KIND,
     LABEL_KIND,
     METRIC_KIND,
+    MILESTONE_KIND,
+    MILESTONE_ROLE_NAMES,
     OPPORTUNITY_KIND,
     PARTITION_KIND,
     PROTOCOL_KIND,
@@ -69,6 +75,7 @@ from engine.evaluation_design import (
     RecordState,
     Version,
     cited_evidence,
+    same,
 )
 from engine.security import DigestKey, SecurityContext
 
@@ -95,9 +102,19 @@ from ..resources import E201, history_page, page, query_parameters, servable
 from . import projection
 
 EVALUATION_DESIGN_PURPOSE: Final = "evaluation design"
-# The closed authoring kinds this owner installs: the six authored kinds and the prospective
-# study protocol (EVAL01B, ADR-230), which passes its own SP-AUTHOR gate in the registry.
-OWNED_AUTHORING_KINDS: Final = (*AUTHORED_KINDS, PROTOCOL_KIND)
+# The closed authoring kinds this owner installs: the six authored kinds, the prospective
+# study protocol (EVAL01B, ADR-230), which passes its own SP-AUTHOR gate in the registry, and the
+# first-complete milestone protocol (PROOF03A, ADR-238), which passes MP-AUTHOR there.
+OWNED_AUTHORING_KINDS: Final = (*AUTHORED_KINDS, PROTOCOL_KIND, MILESTONE_KIND)
+# The duties a milestone protocol leaves to later acts, named on every read of its head (never a
+# prerequisite of authoring or a run; BR-PROOF ``author``: "Save draft with explicit pending
+# duties").
+MILESTONE_DUTIES: Final = (
+    *(f"pending_duty:{role}_run" for role in MILESTONE_ROLE_NAMES),
+    *(f"pending_duty:{role}_readout" for role in MILESTONE_ROLE_NAMES),
+    "pending_duty:descriptive_lock",
+    "pending_duty:complete_readiness",
+)
 # Each command: (record kind, create | freeze | adjudicate).
 _COMMANDS: Final = {
     "e201_evaluation_frames_create": (FRAME_KIND, "create"),
@@ -311,6 +328,10 @@ class EvaluationDesignOwner:
             """The generic authoring create of one closed authored kind."""
             if invocation.purpose != EVALUATION_DESIGN_PURPOSE:
                 raise CommandRefusal("forbidden", 403, "purpose_differs")
+            if kind == MILESTONE_KIND and invocation.phase != "author":
+                # BR-PROOF: the shared protocol selects the author phase from the operation ID;
+                # any other phase (or none) is not a trusted milestone authoring.
+                raise CommandRefusal("dependency_unavailable", 503, "milestone_phase_untrusted")
             common = self._common(invocation, invocation.operation_id)
             raw = invocation.input
             body = raw.get("body") if type(raw) is dict else None
@@ -347,6 +368,8 @@ class EvaluationDesignOwner:
             omissions = projection.authored_omissions(chosen)
             if kind == PROTOCOL_KIND:
                 omissions += self._evidence_omissions(chosen, scope, now)
+            if kind == MILESTONE_KIND:
+                omissions += self._milestone_omissions(record, chosen)
             state = projection.resource_state(
                 record,
                 scope,
@@ -360,6 +383,15 @@ class EvaluationDesignOwner:
             return servable(state), servable(document)
 
         return read
+
+    @staticmethod
+    def _milestone_omissions(record: RecordState, chosen: Version) -> list[str]:
+        """A milestone protocol version's pending decisions and checks (its head's, recorded when
+        it was authored) and the later duties it leaves; a superseded version is named so."""
+        if not same(chosen.ref, record.head.ref):
+            return ["superseded"]
+        pending = [str(p) for p in (record.derived or {}).get("pending", ())]
+        return [*pending, *MILESTONE_DUTIES]
 
     def _evidence_omissions(self, chosen: Version, scope: GrantScope, now: datetime) -> list[str]:
         """Each evidence item a protocol version cites that the reader may not read now, by

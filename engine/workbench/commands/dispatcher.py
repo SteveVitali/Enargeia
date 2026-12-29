@@ -123,8 +123,9 @@ class KindOwner:
     read: AuthoredReader
 
 
-def _phases(catalog: Catalog) -> Mapping[str, tuple[str, ...]]:
-    """Operation ID -> its BR-PROOF phases, from the stored O208 handler guard."""
+def proof_phases(catalog: Catalog) -> Mapping[str, tuple[str, ...]]:
+    """Operation ID -> its BR-PROOF phases, from the stored O208 handler guard (the one reading:
+    the registry selects a phase from it, a milestone guard checks a phase against it)."""
     phases: dict[str, tuple[str, ...]] = {}
     for guard in catalog.guard_definitions().get("O208", []):
         if guard["id"] != "BR-PROOF":
@@ -166,7 +167,7 @@ class CommandRegistry:
             for op in catalog.operation_ids
             if "x-precondition" in catalog.operation(op).http()["operation"]
         )
-        self._phases = _phases(catalog)
+        self._phases = proof_phases(catalog)
         self._handlers = MappingProxyType(dict(handlers or {}))
         self._kinds = MappingProxyType(dict(kinds or {}))
         self._stored_kinds = stored_kinds

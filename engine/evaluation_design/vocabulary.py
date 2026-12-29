@@ -240,3 +240,93 @@ GROUPING_MEMBER: Final = MappingProxyType(
         "source_cycle": None,
     }
 )
+
+# --- the first-complete milestone protocol (O207 ``MilestoneProtocolV1`` with the O208 overlay,
+# PROOF03A, ADR-238) -----------------------------------------------------------------------------
+# The one milestone kind a browser or API client may author (E201 ``AuthoringArtifactInput``
+# oneOf 10, ``x-milestone-storage.authorable_kinds``): its ref names the O207 schema URI and its
+# digest is the SHA-256 of the whole body's engine-cjson bytes (``x-milestone-storage.identity``:
+# "whole-body engine-cjson excluding no fields"). ``DraftProductionV1`` and ``MilestoneReadoutV1``
+# are trusted worker outputs, never authored here.
+O207: Final = "urn:enargeia:phase2:O207:contracts:1"
+O208: Final = "urn:enargeia:phase2:O208:contracts:1"
+MILESTONE_KIND: Final = "MilestoneProtocolV1"
+# ``x-milestone-study-roles`` (effective O207 + O208): the stored task kind that selects each role
+# and the protocol members that bind its study, frame, metric policy and truth rubric (a dotted
+# path is an exact nested member: the business role's members live in ``business_protocol``).
+MILESTONE_ROLES: Final = MappingProxyType(
+    {
+        "draft": MappingProxyType(
+            {
+                "task_kind": "milestone_source_drafting",
+                "study": ("draft_study_ref",),
+                "frame": ("draft_frame_ref",),
+                "metric": ("draft_metric_policy_ref",),
+                "rubric": ("draft_truth_rubric_ref",),
+            }
+        ),
+        "resolution": MappingProxyType(
+            {
+                "task_kind": "milestone_entity_resolution",
+                "study": ("resolution_study_ref",),
+                "frame": ("resolution_frame_ref",),
+                "metric": ("resolution_metric_policy_ref",),
+                "rubric": ("resolution_truth_rubric_ref",),
+            }
+        ),
+        "business": MappingProxyType(
+            {
+                "task_kind": "milestone_business_relationship",
+                "study": ("business_protocol", "study_ref"),
+                "frame": ("business_protocol", "frame_ref"),
+                "metric": ("business_protocol", "metric_policy_ref"),
+                "rubric": ("business_protocol", "rubric_ref"),
+            }
+        ),
+    }
+)
+# ``Threshold`` (effective O207): its ``duty`` is the role whose metric policy it binds.
+THRESHOLD_DUTIES: Final = ("draft", "resolution", "business")
+THRESHOLD_METRICS: Final = (
+    "correctness",
+    "useful_yield",
+    "minor_edit_work",
+    "major_rewrite_rate",
+    "candidate_recall",
+    "pair_correctness",
+    "group_correctness",
+    "ambiguity_handling",
+    "human_work",
+    "cash_cost",
+    "all_attempt_work",
+)
+THRESHOLD_DIRECTIONS: Final = ("at_least", "at_most")
+POPULATION_ROLES: Final = ("contributing", "truth_only")
+POPULATION_RELATIONSHIPS: Final = ("independent_publication", "shared_origin", "mirror", "unknown")
+IDENTITY_CLAIM: Final = "same_scoped_entity"
+FORBIDDEN_SUBSTITUTES: Final = ("native_key_dedup", "record_copy", "cross_domain_relation")
+EXCLUSION_APPLIES_TO: Final = (
+    "direct_inputs",
+    "retrieval",
+    "demonstrations",
+    "cache",
+    "reusable_rules",
+)
+REQUIRED_COST_STAGES: Final = (
+    "source_admission",
+    "onboarding",
+    "truth_review",
+    "query_baseline_ablation",
+    "runtime_attempts",
+    "refresh",
+    "correction_recovery",
+    "api_admin",
+    "maintenance",
+)
+# D201 ``Extent`` and ``Point`` (the identity scope's ``valid_scope``).
+EXTENT_SHAPES: Final = ("point", "state_interval", "change_window", "unknown")
+EXTENT_STATES: Final = ("known", "unknown", "unbounded")
+EXTENT_BOUNDS: Final = ("[)", "[]", "(]", "()", "closed_point", "unknown")
+POINT_DOMAINS: Final = ("date", "local", "instant")
+POINT_PRECISIONS: Final = ("year", "month", "day", "second", "fractional_second")
+D201_ID_MAX: Final = 512
