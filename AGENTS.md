@@ -2599,3 +2599,25 @@ classified once in `study_methods.REF_FIELDS`: a new evidence location goes ther
 fixture's freeze. `DesignRouteWorld.study()` adds `frame_frozen_at`, and `s.rebind` then moves a body's
 instants with `retime`. Tests: `test_study_protocol_reliance_and_frame_join.py`,
 `test_study_protocol_inference_consistency.py` and `test_study_protocol_evidence_and_time.py`.
+
+## 2026-12-29T08:15:51Z — PROOF01A engine.workload_profiles: NYC native occurrence profiles and type modules (ADR-234)
+
+`engine.workload_profiles` (layer `workload_profiles -> ontology, codec, checkout`; Django-free, in process, no
+writer) is the one reader of the pinned D203 first-workload members (`D203_CONTRACTS_SHA256`; `load_workload()`,
+`workload_members()` deep copies): the five NYC profile plans (`decode_profile`, `profile_problems`,
+`occurrence_type`, `required_bindings`), the type and predicate rows (`decode_registry`, `registry_problems`), the
+H2/H3 module templates (`module_templates`, `template_problems`) and the PLUTO LandUse codebook (`decode_land_use`,
+`LandUseCodebook.read_code`; no broader use mapping). Templates are not registrable as they stand: author them with
+`author_module(template, AuthoringBindings(policies, dependencies))` (every synthetic policy/plan ref bound to a
+caller-supplied owner ref, every non-own type to a versioned ref into a named dependency module; nothing
+defaulted) and register through `OntologyRegistry` / the ONT-REG routes, the sole writer. `occurrence_identity(plan,
+None)` is observation-local; only a `KeyQualification` of the plan's exact components with exact evidence refs is
+source-scoped. `admission_outcome(owners, ...)` asks the `AdmissionOwners` seam for one exact receipt per
+`ADMISSION_GUARDS` guard (current authority first) and never activates; `None` owners is
+`unavailable:admission_owners_not_connected`. `source_link_problems` judges the `SourceRecordHandle` envelope by the
+`HandleTypes` seam (never `check_proposal`). `engine.ontology.LITERAL_TYPES` gains `geometry` and `native` (never
+canonical). The ONT-REG module state of a head with dependencies is readable again (ADR-234 §11). No seam is
+connected, no panel (F-054), no grant (F-018). Tests: `tests/engine/workload_profiles/` (fixtures `workload`,
+`members`, `nyc_modules`), `tests/engine/workbench/ontology_registry/test_nyc_type_modules.py`; support
+`tests/support/workload_profiles.py` (`NycModules`, `bindings`, `b201_physical`, `FixtureOwners`, `profile_cases`).
+Owed: D-PROOF01A-1…6.
