@@ -130,3 +130,13 @@ def test_unreported_observations_leave_the_run_admitted(world: RunWorld) -> None
     _refused(lambda: world.produce(run), "unavailable",
              f"observations_unreported:{world.arms[1]['id']}/u2")  # fmt: skip
     assert world.runs.run(REALM, run.run_id, tenant_id=world.design.tenant).state == "admitted"  # type: ignore[union-attr]
+
+
+def test_neither_the_charter_nor_the_protocol_author_evaluates(world: RunWorld) -> None:
+    """The charter's author and the study protocol's author are each refused as evaluator."""
+    charter = world.charter(actor="charter-author")
+    _refused(lambda: world.admit(charter, actor="charter-author"), "forbidden",
+             "evaluator_not_independent")  # fmt: skip
+    _refused(lambda: world.admit(charter, actor=AUTHOR), "forbidden", "evaluator_not_independent")
+    assert world.runs.runs(REALM, tenant_id=world.design.tenant) == ()
+    assert world.admit(charter).state == "admitted"

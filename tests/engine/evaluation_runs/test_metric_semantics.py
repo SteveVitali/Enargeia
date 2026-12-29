@@ -139,3 +139,14 @@ def test_descriptive_roles_are_descriptive() -> None:
     ).result
     assert result["disposition"] == "descriptive" and result["opportunity_ids"] == ["dev"]
     assert result["estimate"] == 1
+
+
+def test_unknown_truth_is_never_coded_as_no_error() -> None:
+    body = _protocol()
+    estimand = body["estimands"][0] | {"outcome_coding": "material_error_is_one"}
+    rows = {"u1": RowOutcome("correct"), "u2": RowOutcome("unknown_truth")}
+    result = compute_metric(body, estimand, rows, harm_stopped=False).result
+    assert result["estimate"] is None and result["unknown_outcome_ids"] == ["u2"]
+    assert result["identification_lower"] == 0 and result["identification_upper"] == Decimal(
+        float(Fraction(10, 11))
+    )

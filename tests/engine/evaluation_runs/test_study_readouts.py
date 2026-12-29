@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 from fractions import Fraction
+from typing import Any
 
 import pytest
 
@@ -100,3 +101,48 @@ def test_harm_stop_never_creates_success(world: RunWorld) -> None:
     assert readout["actual_stop"] == "harm_stop"
     assert "harm_stopped" in readout["metrics"][0]["reason_codes"]
     assert readout["current_eligibility"] == "inconclusive"
+
+
+def _rows(run: Any) -> dict[str, Any]:
+    return {r["opportunity_id"]: r for r in run.outcomes[0].accounting["rows"]}
+
+
+def test_a_label_of_another_truth_basis_is_no_truth(world: RunWorld) -> None:
+    world.label_truth("u1", "supported")
+    world.label_truth("u2", "contradicted", truth_basis="model_proxy")
+    rows = _rows(world.produce(world.admit(world.charter())))
+    assert rows["u1"]["bucket"] == "correct"
+    assert (rows["u2"]["bucket"], rows["u2"]["reason"]) == ("unknown_truth", "truth_unlabeled")
+
+
+def test_a_lapsed_labeler_appointment_is_no_truth(world: RunWorld) -> None:
+    from tests.support.evaluation_design import LABELER
+
+    world.label_truth("u1", "supported")
+    world.label_truth("u2", "contradicted")
+    run = world.admit(world.charter())
+    world.design.authorities.appointed.discard((LABELER, "labeler"))
+    rows = _rows(world.produce(run))
+    assert rows["u1"]["bucket"] == rows["u2"]["bucket"] == "unknown_truth"
+
+
+def test_a_non_independent_basis_needs_an_appointed_labeler_too() -> None:
+    from tests.support.evaluation_design import LABELER
+
+    world = run_world(None)
+    world.label_truth("u1", "supported", truth_basis="synthetic_expected")
+    run = world.admit(world.charter(truth_basis="synthetic_expected"))
+    assert _rows(world.produce(run))["u1"]["bucket"] == "correct"
+    world = run_world(None)
+    world.label_truth("u1", "supported", truth_basis="synthetic_expected")
+    run = world.admit(world.charter(truth_basis="synthetic_expected"))
+    world.design.authorities.appointed.discard((LABELER, "labeler"))
+    assert _rows(world.produce(run))["u1"]["bucket"] == "unknown_truth"
+
+
+def test_an_independent_label_of_another_independent_basis_is_no_truth() -> None:
+    """A charter of ``independent_native`` truth never counts an ``independent_human`` label."""
+    world = run_world(None)
+    world.label_truth("u1", "supported")
+    run = world.admit(world.charter(truth_basis="independent_native"))
+    assert _rows(world.produce(run))["u1"]["reason"] == "truth_unlabeled"
