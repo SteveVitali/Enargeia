@@ -66,6 +66,8 @@ def test_unknown_kernel_state_changes_nothing(world: RunWorld) -> None:
     ("answer", "reason"),
     [
         (lambda s: JobOutcome("cancelled", s.attempt_id, "handoff_unknown", None), "cancelled"),
+        # The attempt reported its commit but a cancellation decided the job: never served.
+        (lambda s: JobOutcome("cancelled", s.attempt_id, "committed", s.result_ref), "cancelled"),
         (lambda s: JobOutcome("dead_letter", s.attempt_id, "known_no_effect", None),
          "dead_letter"),
         (lambda s: JobOutcome("succeeded", "attempt-other", "committed", s.result_ref),
