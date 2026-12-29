@@ -18,8 +18,9 @@
   never an activation or a source admission); ``ACTIVATION_STEPS``: the eight D203 activation
   steps, ``GUARD_STEPS`` the step each guard answers and ``UNCHECKED_STEPS`` the steps (or step
   parts) no guard here answers (ADR-235 §6).
-* ``PROFILE_KIND``: the kind of the profile an admission outcome names; ``KEY_TESTS``: the four
-  candidate-key tests a qualification cites evidence for (the plans' admission test
+* ``PROFILE_KIND``: the kind of the profile an admission outcome names; ``RESOURCE_KIND`` and
+  ``RESOURCE_SCHEMA``: the cited F1 ``SourceResource`` a key qualification names; ``KEY_TESTS``:
+  the four candidate-key tests a qualification cites evidence for (the plans' admission test
   "candidate-key null/collision/multiplicity/reuse tests").
 * ``TIME_PLACEHOLDER`` / ``EVIDENCE_PLACEHOLDER`` / ``IDENTITY_PLACEHOLDER``: the template's
   synthetic reference ids (``time-<temporal_role>``, ``evidence-<predicate id>``,
@@ -126,6 +127,10 @@ UNCHECKED_STEPS: Final = (
     "evaluation_replay_impact_and_current_activation_authority",
 )
 PROFILE_KIND: Final = "SemanticMappingProfile"
+# The resource a key qualification is bound to: an exact F1 ``SourceResource`` version, cited as
+# the admission desk cites one (``engine.admission.RESOURCE_KIND``/``RESOURCE_SCHEMA``; ADR-236 §2).
+RESOURCE_KIND: Final = "F1.SourceResource"
+RESOURCE_SCHEMA: Final = "urn:enargeia:schema:F1:1.0.0#/$defs/SourceResource"
 KEY_TESTS: Final = ("null", "collision", "multiplicity", "reuse")
 UNAVAILABLE: Final = "unavailable:admission_owners_not_connected"
 

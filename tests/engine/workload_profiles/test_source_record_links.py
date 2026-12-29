@@ -141,3 +141,27 @@ def test_the_audits_combined_envelope_attack_is_refused(workload):
         ("/smuggled", "unvalidated_extension"),
         ("/value/value/target/id", "handle_tenant_differs"),
     } <= _problems(workload, proposal)
+
+
+def test_the_other_proposal_members_are_schema_valid_when_well_formed(workload):
+    proposal = _proposal() | {"polarity": "asserts", "origin": "native_field", "cause": "initial",
+                              "anomaly_codes": ["a"], "conflict_group": None}  # fmt: skip
+    assert _problems(workload, proposal) == set()
+
+
+@pytest.mark.parametrize(
+    ("member", "value", "pointer", "code"),
+    [
+        ("polarity", "maybe", "/polarity", "schema:enum"),
+        ("effect_id", "", "/effect_id", "schema:minLength"),
+        ("knowledge_commit", "commit-1", "/knowledge_commit", "schema:const"),
+        ("support", [{"x": 1}], "/support/0", "schema:additionalProperties"),
+        ("anomaly_codes", [""], "/anomaly_codes/0", "schema:minLength"),
+    ],
+    ids=["polarity", "effect-id", "knowledge-commit", "support-item", "anomaly-code"],
+)  # fmt: skip
+def test_each_other_proposal_member_is_validated_by_the_one_validator(
+    workload, member, value, pointer, code
+):
+    # ADR-236 §4 (re-review nit): never accepted by name only.
+    assert (pointer, code) in _problems(workload, _proposal() | {member: value})

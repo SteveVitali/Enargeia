@@ -14,14 +14,19 @@ notes), so the native meaning the source states survives as written.
   nonmapping field, never a path requirement;
 * the field's native type may bind the predicate's value kind (``NATIVE_VALUE_KINDS``);
 * a ``#binding:`` selector is a binding slot, not a publisher column; candidate key components
-  and selectors are unique.
+  and selectors are unique;
+* against the pinned ``template`` (the D203 plan of the same id, ADR-236 §3): no two fields bind
+  one multiplicity-``one`` predicate (``predicate_bound_twice``), and every predicate a required
+  field of the template binds is still bound by a required field
+  (``required_predicate_unbound:<predicate>``).
 
 ``occurrence_identity`` answers how a captured row is identified. Without a key qualification it
 is ``observation_local``: the accepted observation plus the source row locator, continuity
 ``unknown``, no recurrent distinct-occurrence count and no refresh deduplication. A qualified key
 names its exact profile version (a ``SemanticMappingProfile`` of the plan's id), its exact
-resource and epoch, cites an exact evidence ref for each pinned candidate-key test, names exactly
-the plan's candidate components in order and binds the qualified row discriminator to one plain
+resource (an F1 ``SourceResource`` version, ``RESOURCE_KIND``) and a non-blank epoch, cites an
+exact evidence ref for each pinned candidate-key test, names exactly the plan's candidate
+components in order and binds the qualified row discriminator to one plain
 source column (never a binding slot, an expression, a key component or a refused basis such as
 ``source_row_order``); the identity keeps all of them. A content hash, latest timestamp, source
 row order or composite chosen after the results is refused. Nothing here admits a source or reads
@@ -51,6 +56,8 @@ from .vocabulary import (
     PROFILE_KIND,
     QUALIFIED_KEY,
     REFUSED_IDENTITY_BASES,
+    RESOURCE_KIND,
+    RESOURCE_SCHEMA,
     ROW_DISCRIMINATOR_SLOT,
     SOURCE_RECORD,
 )
@@ -162,11 +169,22 @@ def occurrence_type(plan: ProfilePlan, rows: RegistryRows) -> str | None:
     return next(iter(subjects)) if len(subjects) == 1 else None
 
 
-def profile_problems(plan: ProfilePlan, rows: RegistryRows, pointer: str = "") -> list[Problem]:
-    """Every problem of ``plan`` against the registry ``rows`` (module docstring)."""
+def _required_predicates(plan: ProfilePlan) -> frozenset[str]:
+    """The predicates ``plan`` binds by a ``required_for_path`` field."""
+    return frozenset(f.predicate for f in plan.fields if f.required_for_path and f.predicate)
+
+
+def profile_problems(
+    plan: ProfilePlan, rows: RegistryRows, pointer: str = "", *, template: ProfilePlan
+) -> list[Problem]:
+    """Every problem of ``plan`` against the registry ``rows`` and its pinned ``template`` (the
+    D203 plan of the same profile id; module docstring)."""
     out: list[Problem] = []
+    if template.profile_id != plan.profile_id:
+        out.append(Problem(f"{pointer}/profile_id", "template_profile_differs"))
     selectors: set[str] = set()
     subjects: set[str] = set()
+    bound: dict[str, str] = {}
     for i, f in enumerate(plan.fields):
         p = f"{pointer}/fields/{i}"
         if f.candidate_selector in selectors:
@@ -180,11 +198,18 @@ def profile_problems(plan: ProfilePlan, rows: RegistryRows, pointer: str = "") -
         if row is None:
             out.append(Problem(f"{p}/predicate", "predicate_unregistered"))
             continue
+        if f.predicate in bound and row.multiplicity == "one":
+            # Two source fields for one single-valued predicate (ADR-236 §3).
+            out.append(Problem(f"{p}/predicate", "predicate_bound_twice"))
+        bound.setdefault(f.predicate, f.candidate_selector)
         subjects.add(row.subject_type)
         if row.target_type is not None or row.relation_semantics != LITERAL:
             out.append(Problem(f"{p}/predicate", "field_predicate_not_literal"))
         if row.value_kind not in NATIVE_VALUE_KINDS.get(f.native_type, frozenset()):
             out.append(Problem(f"{p}/native_type", "native_type_value_kind"))
+    for name in sorted(_required_predicates(template) - _required_predicates(plan)):
+        # A predicate the pinned plan's path requires keeps a required field (ADR-236 §3).
+        out.append(Problem(f"{pointer}/fields", f"required_predicate_unbound:{name}"))
     if len(set(plan.candidate_key_components)) != len(plan.candidate_key_components):
         out.append(Problem(f"{pointer}/candidate_key_components", "duplicate_key_component"))
     if len(subjects) > 1:
@@ -264,10 +289,15 @@ def occurrence_identity(
     profile = qualification.profile_ref
     if not _exact(profile) or profile.kind != PROFILE_KIND or profile.id != plan.profile_id:
         raise IdentityRefusal("qualification_profile_differs")
-    if not _exact(qualification.resource_ref):
+    resource = qualification.resource_ref
+    if not _exact(resource):
         raise IdentityRefusal("qualification_resource_not_exact")
+    if (resource.kind, resource.schema_uri) != (RESOURCE_KIND, RESOURCE_SCHEMA):
+        raise IdentityRefusal("qualification_resource_kind")
     if type(qualification.epoch) is not str or not qualification.epoch:
         raise IdentityRefusal("qualification_epoch_missing")
+    if not qualification.epoch.strip():
+        raise IdentityRefusal("qualification_epoch_blank")
     if qualification.components != plan.candidate_key_components:
         raise IdentityRefusal("key_components_differ")
     selector = qualification.discriminator_selector
