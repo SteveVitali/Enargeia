@@ -86,3 +86,24 @@ This round fixes the review's MAJOR-1 and MINOR-1..6 and the audit's M1–M4 and
   equivalent.
 - No PostgreSQL test was run.
 - CI: pending (coordinator records at push).
+
+## Repair round 2 (ADR-240)
+
+- **The expiry instant.** A study whose `expires_at` equals the instant it is judged at is expired: at authoring and
+  at a read (`study_expired`) and at a run (`protocol_expired`). New tests pin all three (no behaviour change).
+- **The changed assertions.** Repair round 1 changed three existing assertions, not the one ADR-239 §4 names. A
+  dated run-ledger note and ADR-240 §2 list all three; each keeps its intent.
+- **Readiness read once.** `submit` reads `provider.complete_readiness` once, so the handler gets the very object
+  phase selection checked.
+- **Scope before state.** A tenantless grant on a bound or claimed record is 403 `platform_scope_required` before
+  the guard names a missing association or an unproven complete claim. Ordinary records are unchanged.
+- **Kept, with reasons in ADR-240:** `ReadInvocation` stays unsealed (a forged one can neither choose nor demote a
+  phase; consumers use `read_invocation`), and the `denied` phase cases stay a disclosed seam outcome.
+
+**Verification.**
+- `make lint` exit 0.
+- Offline evaluation_design + workbench + architecture: 2321 passed.
+- Fail-before on b0e0bdaa: the readiness and scope tests fail; the expiry tests fail with R04 applied.
+- Mutants: the re-reviewer's 22 and 3 own, 25 of 25 killed.
+- No PostgreSQL test was run.
+- CI: pending (coordinator records at push).

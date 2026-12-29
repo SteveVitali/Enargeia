@@ -1,4 +1,4 @@
-"""The prospective milestone guard of the BR-PROOF operations (PROOF03A, ADR-238, ADR-239).
+"""The prospective milestone guard of the BR-PROOF operations (PROOF03A, ADR-238 to ADR-240).
 
 ``MilestonePhases.admit`` is the one hook a milestone-bound operation's owner calls inside its
 handler, after its own existing guards, with what its *stored* record says: the exact
@@ -35,7 +35,8 @@ demote it.
   the operation's own gates stay its owner's.
 
 Refusals: the registry's (absent 404, conflict 409, invalid 422, unknown authority 503) at the
-request pointer; a tenantless grant is 403 ``platform_scope_required`` (D-OPS03-10). Nothing is
+request pointer; a tenantless grant is 403 ``platform_scope_required`` (D-OPS03-10), before any
+milestone state of a bound or claimed record is judged or named (ADR-240). Nothing is
 connected in the shipped runtime (no owner calls this yet: D-PROOF03A-3); the evaluation design
 owner's authoring read of a milestone protocol is its one caller today.
 """
@@ -134,8 +135,18 @@ class MilestonePhases:
             # A read's phase is only the one the shared protocol mints for a GET; a command
             # never carries it, and a read never carries another.
             raise _untrusted()
+        claimed = (
+            stored_protocol_ref is not None
+            or phase == "complete_claim"
+            or role_of_task_kind(stored_task_kind) is not None
+            or submitted_role is not None
+        )
+        if claimed and phase != "ordinary_constituent":
+            # Scope before state (ADR-240): a tenantless grant is 403 before any milestone
+            # state, bound or not, is judged or named.
+            _tenant(invocation.tenant_id)
         if stored_protocol_ref is None:
-            return self._unbound(phase, stored_task_kind, submitted_role)
+            return self._unbound(phase, claimed)
         if phase == "ordinary_constituent":
             return MilestoneAdmission(phase, False, stored_protocol_ref)
         tenant_id = _tenant(invocation.tenant_id)
@@ -185,13 +196,12 @@ class MilestonePhases:
         return MilestoneAdmission(phase, True, version.ref, inputs, states)
 
     @staticmethod
-    def _unbound(
-        phase: str, stored_task_kind: object, submitted_role: object
-    ) -> MilestoneAdmission:
-        """A record with no stored protocol association: omission never demotes a claim."""
+    def _unbound(phase: str, claimed: bool) -> MilestoneAdmission:
+        """A record with no stored protocol association: omission never demotes a claim
+        (``claimed``: its stored task kind selects a role, or a role is submitted, or it is a
+        complete claim)."""
         if phase == "complete_claim":
             raise CommandRefusal("conflict", 409, "complete_readiness_unproven")
-        claimed = role_of_task_kind(stored_task_kind) is not None or submitted_role is not None
         if not claimed or phase == "ordinary_constituent":
             return MilestoneAdmission(phase, False)
         if phase == "read":

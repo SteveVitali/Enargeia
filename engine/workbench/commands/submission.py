@@ -152,12 +152,14 @@ def submit(
     if (scope_ref.tenant_id, scope_ref.realm) != (context.tenant_id, service.realm):
         raise CommandRefusal("forbidden", 403, "guard_scope_differs")
     provider = service.require_provider()
+    # Read once: phase selection checks this object and the handler receives the same one.
+    readiness = provider.complete_readiness
     phase = registry.phase(
         operation_id,
         lambda: ask(
             provider.stored_claim_reliance, operation_id, target.sorted_parameters(), scope
         ),
-        provider.complete_readiness,
+        readiness,
     )
     namespace = Namespace(
         context.principal_id,
@@ -223,8 +225,8 @@ def submit(
         scope=scope,
         now=now,
         security=context if registry.reads_security(operation_id) else None,
-        # The one readiness owner: the very provider seam phase selection checked (ADR-239).
-        complete_readiness=provider.complete_readiness if phase == "complete_claim" else None,
+        # The one readiness owner: the very object phase selection checked (ADR-239, ADR-240).
+        complete_readiness=readiness if phase == "complete_claim" else None,
     )
     try:
         result = require_owner_result(handler(invocation))

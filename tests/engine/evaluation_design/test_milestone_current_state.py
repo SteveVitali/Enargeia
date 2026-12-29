@@ -121,6 +121,43 @@ def test_a_study_already_expired_at_authoring_is_named() -> None:
     assert found.code == "protocol_expired"
 
 
+@pytest.mark.parametrize(("after", "pending"), [(0, ("study_expired",)), (1, ())])
+def test_a_study_expiring_exactly_at_the_authoring_instant_is_expired(
+    after: int, pending: tuple[str, ...]
+) -> None:
+    """Re-review MINOR-1 (mutant R04, ADR-240): ``expires_at`` equal to the authoring instant is
+    not after it, so the study is expired there, as ``runnable_protocol`` judges a run; one
+    second later it is live."""
+    world = m.milestone_world()
+    # The revision takes the next tick; authoring takes the one after it.
+    authoring = world.world.clock + timedelta(seconds=2)
+    expiry = authoring + timedelta(seconds=after)
+    world.chains["business"]["study"] = _ref(
+        _revise_study(world, "business", expires_at=expiry.isoformat())
+    )
+    assert world.world.clock + timedelta(seconds=1) == authoring
+    state = world.author(world.body())
+    assert (state.derived or {})["pending"] == tuple(f"{p}:{STUDY['business']}" for p in pending)
+    assert state.lifecycle == ("draft" if pending else "proposed")
+
+
+def test_a_study_expiring_exactly_at_the_read_or_run_instant_is_expired() -> None:
+    """Re-review MINOR-1 (ADR-240): at the expiry instant itself a read names ``study_expired``
+    and a run is ``protocol_expired``; one second earlier both are live."""
+    world = m.milestone_world()
+    expiry = world.world.clock + timedelta(days=1)
+    world.chains["draft"]["study"] = _ref(
+        _revise_study(world, "draft", expires_at=expiry.isoformat())
+    )
+    ref = _ref(world.author(world.body()))
+    before = expiry - timedelta(seconds=1)
+    assert _pending(world, ref, now=before) == ()
+    assert _inputs(world, ref, "draft", now=before).role == "draft"
+    assert _pending(world, ref, now=expiry) == (f"study_expired:{STUDY['draft']}",)
+    found = refusal(lambda: _inputs(world, ref, "draft", now=expiry))
+    assert (found.kind, found.code) == ("conflict", "protocol_expired")
+
+
 def test_a_draft_role_study_keeps_a_named_draft_and_blocks_only_its_role() -> None:
     """Review MINOR-1 (mutant M04): a role study that is not proposed is a pending blocker of
     that role alone."""
