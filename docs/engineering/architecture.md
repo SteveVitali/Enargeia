@@ -592,6 +592,11 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `tests/support/evaluation_runs.py`. The SEM-C07, E201-EVAL readout and C201-UI18 owner is
 > `engine/workbench/evaluation_runs/` (`workbench -> evaluation_runs`; tests
 > `tests/engine/workbench/evaluation_runs/`). No panel (F-054).
+>
+> **Update (EVAL02A continuation 1, ADR-247; 2026-12-29):** the layer is now `evaluation_runs ->
+> evaluation_design, execution, control, codec`: the kernel bridge `stepping` (`KernelRuns`,
+> `EvaluationRunHandler`) is the package's only importer of `engine.execution`/`engine.control`. Runs are
+> `normalize` child jobs of the charter's root; readouts are served only after the kernel commits.
 
 ## What the engine is
 

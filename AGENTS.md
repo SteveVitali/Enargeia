@@ -2776,3 +2776,28 @@ New tests:
 
 Owed: D-SEM03B-7 (evidence the packet cannot resolve), D-SEM03B-8 (fixed-model evidence
 assembly), D-SEM03B-9 (the SEM-C13 `{id}` reading).
+
+## 2026-12-29T16:07:15Z — EVAL02A engine.evaluation_runs and the SEM-C07 / E201-EVAL / C201-UI18 owner (ADR-246, ADR-247)
+
+`engine.evaluation_runs` (layer `evaluation_runs -> evaluation_design, execution, control, codec`; the
+kernel only in `stepping`) is the one registry of evaluation charters, runs and their trusted readouts:
+`EvaluationRuns(designs, artifacts, observations, jobs)`, in process (D-EVAL02A-1). Charters bind an exact
+frozen frame, its split and metric policy, current arms and oracle and, optionally, a study protocol and a
+milestone binding. `admit_run` is SP-RUN (`runnable_protocol` at the server's now, one run per protocol,
+evaluator neither the charter's nor the protocol's author, the charter's root admitted) and registers the
+run as a kernel job **before** recording it. Truth is read only through
+`EvaluationDesigns.resolved_truth(..., label_cutoff=)`; never read a verdict from a label body. Results
+are produced only by the job handler: `stage` (inside the claimed attempt; `step` is the heartbeat),
+`settle` (served only when `RunJobs.outcome` says the kernel committed exactly that attempt and
+`result_ref`; cancelled or dead-lettered is `withheld`), `discard`; never add a path that serves a
+result before the kernel's `finish`. The bridge is `engine/evaluation_runs/stepping.py` (`KernelRuns`,
+`EvaluationRunHandler`; G4 kind `normalize`, payload `evaluation-run:`, composed through
+`PayloadHandlers`; named in `test_disabled_kernel.py`). Under a protocol an output counts only with
+`Observation.features_at` at or before `feature_cutoff`. The workbench owner is
+`engine.workbench.evaluation_runs` (purpose `evaluation runs`; `sem_c07_4/11/12` and `c201_ui18_3` via
+`with_handler`; ten reads, each settling first; MP-RUN through `MilestonePhases.admit`, the read through
+`CommandRegistry.read_invocation`; `Runtime.evaluation_runs` is `None`: typed 503; no panel, F-054).
+Tests: `tests/engine/evaluation_runs/` (fixture `world`; PostgreSQL `test_run_jobs_pg.py`, fixture
+`evaluation_jobs`), `tests/engine/workbench/evaluation_runs/` (fixture `evaluation_routes`); support
+`tests/support/evaluation_runs.py` (`run_world` retimes the library protocol to the world clock;
+`RunWorld.stage`/`produce`, `FixtureJobs.commit`). No grant (F-018).
