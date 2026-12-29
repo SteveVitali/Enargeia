@@ -348,6 +348,8 @@
   ],
   "evaluation_runs": [
    "evaluation_design",
+   "execution",
+   "control",
    "codec"
   ]
  },

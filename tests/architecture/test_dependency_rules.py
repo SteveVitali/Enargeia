@@ -300,7 +300,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
         "semantic_tasks": frozenset(
             {"semantic_intake", "task_configuration", "execution", "control", "schemas", "codec"}
         ),
-        "evaluation_runs": frozenset({"evaluation_design", "codec"}),
+        "evaluation_runs": frozenset({"evaluation_design", "execution", "control", "codec"}),
         "test_support": PRODUCTION_LAYERS - {"root"},
     }
 )

@@ -184,7 +184,9 @@ class EvaluationRouteWorld:
         run_id = json.loads(response.content)["target_ref"]["id"]
         self.world.label_truth("u1", "supported")
         self.world.label_truth("u2", "contradicted")
-        return self.world.runs.produce(REALM, self.tenant, run_id, now=self.world.design.tick())
+        run = self.world.runs.run(REALM, run_id, tenant_id=self.tenant)
+        assert run is not None
+        return self.world.produce(run)
 
 
 WIRES = (

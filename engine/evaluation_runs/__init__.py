@@ -6,10 +6,13 @@ trusted results the run owner alone produces from them: per arm, complete outcom
 C202 ``EvaluationBinding`` and, for a run bound to a ``StudyProtocolV1``, one E201 ``StudyReadout``.
 ``documents`` holds the closed decoders, ``estimation`` every metric and weighting rule (11 §3),
 ``records`` the refusal and the three seams it reads but never owns (``RunArtifacts``,
-``RunObservations``, ``RunJobs``; none connected in production). The readout lock, invalidation
-and comparison are EVAL02C's and EVAL02B's; nothing here locks, promotes or activates. No truth
-label, metric value, weight, threshold, cost or budget is invented or defaulted. Layer
-``evaluation_runs -> evaluation_design, codec``.
+``RunObservations``, ``RunJobs``; none connected in production), ``stepping`` the kernel bridge
+(``KernelRuns`` implements ``RunJobs`` over ``engine.execution``; ``EvaluationRunHandler`` is the
+``JobHandler`` the one scheduler runs; imported by its own path, ADR-247). The readout lock,
+invalidation and comparison are EVAL02C's and EVAL02B's; nothing here locks, promotes or
+activates. No truth label, metric value, weight, threshold, cost or budget is invented or defaulted.
+Layer ``evaluation_runs -> evaluation_design, execution, control, codec`` (``execution`` and
+``control`` only in ``stepping``).
 """
 
 from .documents import artifact_ref, decode_charter, decode_run_request, ref_key
@@ -24,6 +27,7 @@ from .estimation import (
 )
 from .records import (
     ArmBinding,
+    JobOutcome,
     Observation,
     RefusalKind,
     RunAdmission,
@@ -35,12 +39,14 @@ from .records import (
 from .registry import (
     ADMITTED,
     COMPLETED,
+    WITHHELD,
     ArmOutcome,
     CharterState,
     EvaluationRuns,
     HistoryEvent,
     Recorded,
     RunState,
+    Staged,
 )
 from .vocabulary import (
     BINDING_KIND,
@@ -64,11 +70,13 @@ __all__ = [
     "READOUT_KIND",
     "REASON_CODES",
     "RUN_KIND",
+    "WITHHELD",
     "ArmBinding",
     "ArmOutcome",
     "CharterState",
     "EvaluationRuns",
     "HistoryEvent",
+    "JobOutcome",
     "MetricComputation",
     "Observation",
     "Recorded",
@@ -80,6 +88,7 @@ __all__ = [
     "RunObservations",
     "RunRefusal",
     "RunState",
+    "Staged",
     "artifact_ref",
     "binomial_cdf",
     "compute_metric",

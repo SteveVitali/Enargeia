@@ -19,8 +19,12 @@ owns (``records``). It is tenant-private and per realm.
   current, an environment no gate admits refused 503, the charter's root the admitted root and
   recorded (``RunJobs.root_state``: absent 422, exhausted 429, unknown 503). The run is
   admitted as a kernel child job **before** it is recorded; a refusal records nothing.
-* **Readouts** (``produce``: the trusted handler's act, never a route): each arm's report on
-  every included frozen opportunity (``RunObservations``; an unreported one leaves the run
+* **Readouts** (``stage`` then ``settle``: the trusted job handler's act, never a route; ADR-247):
+  ``stage`` computes them inside a claimed kernel attempt and keeps them unserved; ``settle``
+  serves them only once the kernel committed exactly that attempt (``RunJobs.outcome``:
+  ``succeeded``, the staged attempt and its ``result_ref``); a cancelled, dead-lettered or
+  other attempt's job withholds them, any other kernel state keeps them unserved. Each arm's
+  report on every included frozen opportunity (``RunObservations``; an unreported one leaves the run
   admitted, 503 ``observations_unreported``), truth from the label owner only
   (``EvaluationDesigns.resolved_truth`` under the charter's truth basis), complete accounting
   (``BUCKETS`` summing to the opportunity count; released-output and useful-yield bounds; the
@@ -37,7 +41,7 @@ from __future__ import annotations
 
 import copy
 import threading
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Any, Final
@@ -63,12 +67,16 @@ from .vocabulary import (
     E201,
     EVIDENCE_CLASS,
     GATED_ENVIRONMENTS,
+    PAYLOAD_PREFIX,
     READOUT_KIND,
     RUN_KIND,
 )
 
 ADMITTED: Final = "admitted"
 COMPLETED: Final = "completed"
+WITHHELD: Final = "withheld"
+# Kernel states after which a staged result can never be committed (G4 terminal states).
+_KERNEL_FINAL: Final = frozenset({"succeeded", "cancelled", "dead_letter"})
 _OUTSIDE_CHARTER: Final = ("oracle_ref",)
 _OUTSIDE_RUN: Final = ("oracle_ref", "artifact_manifest_ref")
 
@@ -123,6 +131,17 @@ class ArmOutcome:
 
 
 @dataclass(frozen=True, slots=True)
+class Staged:
+    """Results computed inside one claimed kernel attempt, not yet served (ADR-247 §3)."""
+
+    job_id: str
+    attempt_id: str
+    result_ref: str
+    outcomes: tuple[ArmOutcome, ...]
+    at: datetime
+
+
+@dataclass(frozen=True, slots=True)
 class RunState:
     run_id: str
     tenant_id: str
@@ -133,6 +152,7 @@ class RunState:
     events: tuple[HistoryEvent, ...]
     outcomes: tuple[ArmOutcome, ...] = field(default=())
     omissions: tuple[str, ...] = field(default=())
+    staged: Staged | None = field(default=None, repr=False)
 
 
 def _versioned(ref: Mapping[str, Any], pointer: str) -> None:
@@ -412,14 +432,21 @@ class EvaluationRuns:
 
     # --- trusted production ---------------------------------------------------------------------
 
-    def produce(self, realm: str, tenant_id: str, run_id: str, *, now: datetime) -> RunState:
-        """The trusted readouts of an admitted run (module docstring)."""
+    def stage(
+        self, realm: str, tenant_id: str, run_id: str, *, job_id: str, attempt_id: str,
+        now: datetime, step: Callable[[], object] = lambda: None,
+    ) -> Staged:  # fmt: skip
+        """Compute an admitted run's trusted results inside the kernel attempt ``attempt_id`` of
+        its own job, calling ``step`` (the attempt's heartbeat) before each arm; nothing is
+        kept when it raises. The results stay unserved until ``settle`` (module docstring)."""
         with self._lock:
             run = self._runs.get((realm, tenant_id, run_id))
             if run is None:
                 raise RunRefusal("absent", "run_absent")
             if run.state != ADMITTED:
                 raise RunRefusal("conflict", "run_not_admitted")
+            if job_id != run.job_id:
+                raise RunRefusal("conflict", "job_not_the_runs")
             charter = self._charter_version(realm, tenant_id, run.charter_ref)
             frozen = self._frozen_frame(realm, tenant_id, run.request.body["frame_ref"])
             entries = [e for e in frozen["opportunities"] if e["disposition"] == "included"]
@@ -432,15 +459,65 @@ class EvaluationRuns:
                     raise RunRefusal("unavailable", "study_protocol_unavailable")
             outcomes = []
             for arm in run.request.body["arm_refs"]:
+                step()
                 outcomes.append(
                     self._arm(realm, tenant_id, run, charter, arm, entries, protocol, now)
                 )
-            event = HistoryEvent("completed", "evaluation run owner", now, "trusted_readout",
-                                 run.request.ref)  # fmt: skip
-            run = replace(run, state=COMPLETED, outcomes=tuple(outcomes),
-                          events=(*run.events, event))  # fmt: skip
+            # Within G4's 256-character reference bound whatever the realm and tenant names.
+            digest = content_digest([realm, tenant_id, run_id, attempt_id, [
+                [o.binding.ref, None if o.readout is None else o.readout.ref] for o in outcomes
+            ]])  # fmt: skip
+            result_ref = f"{PAYLOAD_PREFIX}{digest}"
+            staged = Staged(job_id, attempt_id, result_ref, tuple(outcomes), now)
+            self._runs[(realm, tenant_id, run_id)] = replace(run, staged=staged)
+            return staged
+
+    def discard(self, realm: str, tenant_id: str, run_id: str, attempt_id: str) -> None:
+        """Drop what attempt ``attempt_id`` staged (its attempt stopped before it reported)."""
+        with self._lock:
+            run = self._runs.get((realm, tenant_id, run_id))
+            if run is not None and run.staged is not None and run.staged.attempt_id == attempt_id:
+                self._runs[(realm, tenant_id, run_id)] = replace(run, staged=None)
+
+    def settle(self, realm: str, tenant_id: str, run_id: str, *, now: datetime) -> RunState:
+        """Serve a staged result once the kernel committed exactly its attempt, withhold it when
+        the job ended otherwise, else keep it unserved (module docstring). Unknown kernel state
+        changes nothing."""
+        with self._lock:
+            run = self._runs.get((realm, tenant_id, run_id))
+            if run is None:
+                raise RunRefusal("absent", "run_absent")
+            if run.state != ADMITTED:
+                return run
+            answer = self.jobs.outcome(realm, tenant_id, run.job_id)
+            if answer is None or answer.state not in _KERNEL_FINAL:
+                return run
+            staged = run.staged
+            committed = (
+                staged is not None and answer.state == "succeeded"
+                and answer.attempt_id == staged.attempt_id
+                and answer.effect_state == "committed" and answer.result_ref == staged.result_ref
+            )  # fmt: skip
+            if committed:
+                assert staged is not None
+                event = HistoryEvent("completed", "evaluation run owner", now, "trusted_readout",
+                                     run.request.ref)  # fmt: skip
+                run = replace(run, state=COMPLETED, outcomes=staged.outcomes, staged=None,
+                              events=(*run.events, event))  # fmt: skip
+            else:
+                reason = "attempt_not_committed" if answer.state == "succeeded" else answer.state
+                event = HistoryEvent(f"withheld:{reason}", "evaluation run owner", now,
+                                     "trusted_readout", run.request.ref)  # fmt: skip
+                run = replace(run, state=WITHHELD, staged=None, omissions=(f"kernel_{reason}",),
+                              events=(*run.events, event))  # fmt: skip
             self._runs[(realm, tenant_id, run_id)] = run
             return run
+
+    def settle_pending(self, realm: str, tenant_id: str, *, now: datetime) -> None:
+        """``settle`` every admitted run of the tenant that has a staged result."""
+        for run in self.runs(realm, tenant_id=tenant_id):
+            if run.state == ADMITTED and run.staged is not None:
+                self.settle(realm, tenant_id, run.run_id, now=now)
 
     def _charter_version(self, realm: str, tenant_id: str, ref: Mapping[str, Any]) -> Recorded:
         state = self._charters[(realm, tenant_id, str(ref["id"]))]

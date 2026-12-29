@@ -58,6 +58,9 @@ STOPS: Final = ("planned_complete", "harm_stop", "budget_stop", "cancelled", "un
 ELIGIBILITY: Final = ("eligible_scoped", "descriptive_only", "inconclusive", "invalidated")
 DESCRIPTIVE_ROLES: Final = frozenset({"development", "calibration", "purposive_challenge"})
 
-# G4 has no evaluation job kind; an evaluation run's work item is ``evaluate`` (ADR-246 §7).
-JOB_KIND: Final = "evaluate"
+# G4 §3's closed kind list has no evaluation kind: a run is a ``normalize`` job told apart by its
+# exact payload prefix, composed with the semantic task owner's through ``PayloadHandlers``
+# (ADR-247 §2, D-EVAL02A-2, as D-SEM03B-5).
+JOB_KIND: Final = "normalize"
+RUN_SCHEMA_URI: Final = f"{E201}#/$defs/{RUN_KIND}"
 PAYLOAD_PREFIX: Final = "evaluation-run:"

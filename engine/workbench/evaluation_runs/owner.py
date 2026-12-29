@@ -12,14 +12,16 @@ current-scope check.
 (``MilestonePhases.admit`` with the stored charter's milestone protocol, task kind and the run's
 role; a milestone-bound run is 503 until the role-chain owner exists, D-PROOF03A-3); the run is
 admitted as a kernel job of the admitted root before it is recorded. The readouts are produced
-only by the trusted run owner (``EvaluationRuns.produce``): no route authors a binding or a
-readout. ``sem_c07_2`` serves the C202 ``EvaluationBinding``, the E201 ``StudyReadout`` of a
-protocol-bound run with its current eligibility judged now (SP-READ), and the BR-PROOF read
-phase's pending states as omissions; ``milestone_readout`` is PROOF03B's and is never served
-(``milestone_readout_unavailable``). Refusals map to absent 404, conflict 409, forbidden 403,
-invalid meaning 422, stale 412, exhausted 429 and unknown authority 503. A tenantless grant is 403
-``platform_scope_required`` (D-OPS03-10). Nothing is connected in the shipped runtime
-(``Runtime.evaluation_runs`` is ``None``): every route is a typed 503 (ADR-246).
+only by the trusted run owner inside the run's kernel attempt (``EvaluationRunHandler``) and are
+served only after the kernel committed that attempt (``EvaluationRuns.settle``, run by every read
+before it answers; ADR-247): no route authors a binding or a readout. ``sem_c07_2`` serves the
+C202 ``EvaluationBinding``, the E201 ``StudyReadout`` of a protocol-bound run with its current
+eligibility judged now (SP-READ), and the BR-PROOF read phase's pending states as omissions;
+``milestone_readout`` is PROOF03B's and is never served (``milestone_readout_unavailable``).
+Refusals map to absent 404, conflict 409, forbidden 403, invalid meaning 422, stale 412, exhausted
+429 and unknown authority 503. A tenantless grant is 403 ``platform_scope_required`` (D-OPS03-10).
+Nothing is connected in the shipped runtime (``Runtime.evaluation_runs`` is ``None``): every route
+is a typed 503 (ADR-246).
 """
 
 from __future__ import annotations
@@ -207,6 +209,8 @@ class EvaluationRunsOwner:
         realm, tenant = grant.realm, _tenant(grant.tenant_id)
         shape = _READS[operation_id]
         try:
+            # A staged result is served only once the kernel committed its attempt.
+            self.runs.settle_pending(realm, tenant, now=now)
             body = self._read(realm, tenant, shape, grant, identifier, query, now, invocation)
         except RunRefusal as refusal:
             raise _refused(refusal) from None

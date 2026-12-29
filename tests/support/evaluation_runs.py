@@ -5,8 +5,9 @@
 ``FixtureArtifacts`` (every cited outside artifact current unless revoked or unknown; one C202
 identity per arm), ``FixtureObservations`` (the producer's report: by default every arm emits
 claim ``claim-<opportunity>`` on the untouched rows and abstains elsewhere) and ``FixtureJobs``
-(the root's state and the admitted child jobs). Truth comes only from labels recorded by an
-appointed labeler (``RunWorld.label_truth``); an outcome is never declared to the registry.
+(the root's state, the admitted child jobs and what the kernel committed for each). Truth comes
+only from labels recorded by an appointed labeler (``RunWorld.label_truth``); an outcome is never
+declared to the registry.
 """
 
 from __future__ import annotations
@@ -20,10 +21,12 @@ from engine.evaluation_design import LABEL_KIND, RecordState
 from engine.evaluation_runs import (
     ArmBinding,
     EvaluationRuns,
+    JobOutcome,
     Observation,
     RunAdmission,
     RunRefusal,
     RunState,
+    Staged,
 )
 
 from .evaluation_design import (
@@ -106,9 +109,22 @@ class FixtureObservations:
 
 @dataclass
 class FixtureJobs:
+    """The root's state, the admitted child jobs and the kernel's recorded outcome per job
+    (``outcomes``: what ``finish`` committed; no entry: the job is still ``running``)."""
+
     state: str | None = "admitted"
     refuse: str | None = None
     admitted: list[RunAdmission] = field(default_factory=list)
+    outcomes: dict[str, JobOutcome | None] = field(default_factory=dict)
+
+    def outcome(self, realm: str, tenant_id: str, job_id: str) -> JobOutcome | None:
+        return self.outcomes.get(job_id, JobOutcome("running", None, None, None))
+
+    def commit(self, staged: Staged) -> None:
+        """The kernel's ``finish`` of exactly the staged attempt."""
+        self.outcomes[staged.job_id] = JobOutcome(
+            "succeeded", staged.attempt_id, "committed", staged.result_ref
+        )
 
     def root_state(self, realm: str, tenant_id: str, budget_root_id: str) -> str | None:
         return self.state
@@ -216,9 +232,18 @@ class RunWorld:
         self.design.appoint(actor, "labeler")
         return self.design.create(LABEL_KIND, body | changes, actor=actor)
 
+    def stage(self, run: RunState) -> Staged:
+        """The trusted handler's staging inside a claimed attempt of the run's own job."""
+        return self.runs.stage(
+            self.design.realm, run.tenant_id, run.run_id, job_id=run.job_id,
+            attempt_id=f"attempt-{run.job_id}", now=self.design.tick(),
+        )  # fmt: skip
+
     def produce(self, run: RunState) -> RunState:
-        return self.runs.produce(
-            self.design.realm, self.design.tenant, run.run_id, now=self.design.tick()
+        """Stage, the kernel's commit of exactly that attempt, then settlement."""
+        self.jobs.commit(self.stage(run))
+        return self.runs.settle(
+            self.design.realm, run.tenant_id, run.run_id, now=self.design.tick()
         )
 
     def completed(self, outcomes: Mapping[str, str] | None = None) -> RunState:

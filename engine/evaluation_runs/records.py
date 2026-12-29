@@ -8,10 +8,12 @@
   (the claim it emitted, an abstention, a failure, a cancellation, nothing): the observed output
   and its cost references, never a verdict. Truth comes only from the label owner
   (``EvaluationDesigns.resolved_truth``). ``None`` means the producer has not reported.
-* ``RunJobs`` admits a run as a kernel child job of its charter's one budget root (``KernelRuns``
-  is owed, D-EVAL02A-2) and answers the root's state read-only before anything is recorded.
+* ``RunJobs`` admits a run as a kernel child job of its charter's one budget root, answers the
+  root's state read-only before anything is recorded, and the job's state with its last recorded
+  attempt outcome (``outcome``), from which alone a staged result is served (``KernelRuns`` in
+  ``stepping``, ADR-247).
 
-None of them is connected in production: every run is then unavailable (D-EVAL02A-2).
+None of them is connected in production: every run is then unavailable (F-018, D-EVAL02A-2).
 """
 
 from __future__ import annotations
@@ -73,6 +75,17 @@ class RunAdmission:
     extra: Mapping[str, Any] = field(default_factory=dict)
 
 
+@dataclass(frozen=True, slots=True)
+class JobOutcome:
+    """The kernel's word on a run's job: its G4 state and its last recorded attempt outcome
+    (``None`` members: no outcome recorded yet)."""
+
+    state: str
+    attempt_id: str | None
+    effect_state: str | None
+    result_ref: str | None
+
+
 class RunArtifacts(Protocol):
     def current(self, realm: str, tenant_id: str, ref: Mapping[str, Any]) -> bool | None:
         """Whether ``ref`` names an exact recorded current artifact (``None``: unknown)."""
@@ -104,4 +117,8 @@ class RunJobs(Protocol):
     def register(self, admission: RunAdmission) -> str:
         """Admit the run as a kernel child job of its root; returns the job ID or raises
         ``RunRefusal``."""
+        ...
+
+    def outcome(self, realm: str, tenant_id: str, job_id: str) -> JobOutcome | None:
+        """The job's state and last attempt outcome (``None``: unknown or unreadable)."""
         ...
