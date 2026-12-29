@@ -90,9 +90,9 @@ model, provider or paid call may be made; nothing may be defaulted or inferred.
    `milestone_readout_unavailable` (PROOF03B's field). The stored readout never changes. A
    protocol number no JSON float equals (pi 0.1, alpha 0.05) makes the read the fail-safe 503
    `exact_number_unservable` (D-SEM03A-5), never a different number.
-10. **Kernel bridge and job kind.** The `RunJobs` seam names the G4 kind `evaluate` and payload
-    prefix `evaluation-run:`; the kernel bridge over `engine.execution`/`engine.scheduling` and
-    its PostgreSQL test are owed (D-EVAL02A-2).
+10. **Kernel bridge and job kind.** The `RunJobs` seam and the payload prefix `evaluation-run:`;
+    the bridge, its G4 kind (`normalize`, not a kind of its own) and its PostgreSQL proof are
+    ADR-247 (the job kind `evaluate` first named here is superseded there).
 
 ## Consequences
 
