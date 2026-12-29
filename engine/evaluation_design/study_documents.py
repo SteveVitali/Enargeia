@@ -101,6 +101,30 @@ def _instant(value: Any, pointer: str) -> str:
     return value
 
 
+# The decimal scale bound (ADR-232 §1). Every decimal the packet admits is a probability (a
+# rate, ``pi``, an alpha, a confidence level, a power or a type I error), a weight (an inverse
+# probability) or a difference of two rates. The exact expansion of every finite binary64, which
+# is what the one transport carries (D-SEM03A-5), has its last digit at 10^-1074 or coarser and
+# its first at 10^308 or finer, so these bounds admit every such value. A decimal outside them is
+# refused before any fraction is built: an exponent-form token is short while the fraction it
+# names grows with its exponent (``1E-10000000`` is 11 characters and a 33-million-bit integer).
+DECIMAL_FINEST_PLACE: Final = -1074
+DECIMAL_LARGEST_PLACE: Final = 308
+
+
+def _scaled(number: Number, pointer: str) -> Number:
+    """``number`` if it is an ``int`` or a decimal within the scale bound (its last written
+    digit's place at least ``DECIMAL_FINEST_PLACE``, its first at most
+    ``DECIMAL_LARGEST_PLACE``), else the closed refusal ``number_exponent_out_of_range``. Only the
+    decimal's written exponent and digit count are read, never its value."""
+    if isinstance(number, Decimal):
+        exponent = number.as_tuple().exponent
+        assert isinstance(exponent, int)  # a finite decimal (``exact_number``)
+        if exponent < DECIMAL_FINEST_PLACE or number.adjusted() > DECIMAL_LARGEST_PLACE:
+            raise _R.fail(pointer, "number_exponent_out_of_range")
+    return number
+
+
 def _kept(number: Number, pointer: str) -> Number:
     """``number`` if the sole codec keeps it exactly (its canonical token is within the codec's
     bound), else the closed refusal ``number_not_kept``: a protocol is recorded only as the codec
@@ -129,6 +153,7 @@ def _number(
     if number is None:
         raise _R.fail(pointer, "type")
     _kept(number, pointer)
+    _scaled(number, pointer)
     if above is not None and not number > above:
         raise _R.fail(pointer, "exclusive_minimum")
     if at_least is not None and number < at_least:

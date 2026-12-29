@@ -1770,6 +1770,13 @@ Read in full: D-EVAL01B-1…4, D-EVAL01A-1, D-EVAL01A-5 and D-SEM03A-5.
 - D-EVAL01A-1 → status unchanged (OPEN 2026-12-28). Note 2026-12-29T07:37:58Z: the durable store keeps the frozen frame's `frozen_at` exactly, because a protocol is refused `frozen_before_frame` against it (ADR-231 §4).
 - D-SEM03A-5 → status unchanged (OPEN). Note 2026-12-29T07:37:58Z: route tests move a protocol's instants onto the frame frozen at the server's now (`tests.support.evaluation_design.retime`). The transport limit on exact decimals is unchanged.
 
+## 2026-12-29T08:37:57Z — EVAL01B repair round 2 (ADR-232): notes
+
+Read in full: D-EVAL01B-1…4 and D-SEM03A-5.
+
+- D-EVAL01B-3 → status unchanged (OPEN 2026-12-29T03:37:46Z). Note 2026-12-29T08:37:57Z (ADR-232), still provisional owner readings. (n) `tail` names the one-sided confidence bound an exact-binomial interval reports (`upper` an upper bound, `lower` a lower one), as prose 11 §3 uses it ("upper bound is 1−alpha^(1/n)"; "error upper bound", "useful-yield lower bound"). An interval of a power plan's estimand therefore has the tail opposite the plan's rejection region: a lower region (an error rate) takes `upper`, an upper region (a useful yield) takes `lower`. This reverses the round-1 pairing; the packet's headline case is pinned as `tail: upper`. EVAL02A computes the bound on the named side. (f) Reading (f) departs from guard_order's "every frame opportunity has exactly one role/sampling/exposure row; no duplicate or unaccounted IDs": excluded opportunities are accounted for by the exactly bound frozen frame, not as rows. Listing assigned excluded opportunities filtered out of every estimand was weighed and not adopted (ADR-232 §3: it still cannot row an unassigned or unstratified one, invents role/pi/weight/exposure for units outside the population, and needs a filter in every consumer). The n = 3 attack stays refused. (p) A decimal is kept only within the scale bound (last digit at 10^-1074 or coarser, first at 10^308 or finer: every finite binary64), else 422 `number_exponent_out_of_range`.
+- D-SEM03A-5 → status unchanged (OPEN). Note 2026-12-29T08:37:57Z: the decimal scale bound (ADR-232 §1) admits every finite binary64, so it refuses nothing the transport carries today; when the transport carries exact decimals, the bound still applies.
+
 ## 2026-12-29T08:15:51Z — PROOF01A NYC native occurrence profiles and type modules through the ontology registry (ADR-234): new rows and notes
 
 Read in full: no row names PROOF01A or PROOF01 (searched); D-FUND05-1, D-FUND05-6, D-FUND05-7 and D-SEM01B-8 (the rows of the owners this ticket extends or meets).

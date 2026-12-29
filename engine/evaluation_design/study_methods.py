@@ -11,7 +11,11 @@ weight is exactly ``1/pi``, an interval's alpha is exactly ``1 - confidence_leve
 allocated alpha, an exact-binomial power plan's rejection sums are recomputed exactly. The total
 exact-power work of the body is bounded first (``EXACT_POWER_BITS``); instants compare at their
 full written precision (``study_documents.parse_instant``). ADR-231 adds the scope, tail, look,
-group, cutoff and precision rules its sections name.
+group, cutoff and precision rules its sections name. An exact-binomial interval's ``tail`` names
+the one-sided confidence bound it reports (prose 11 §3: "upper bound is 1-alpha^(1/n)", "error
+upper bound", "useful-yield lower bound"), so it is the side opposite its power plan's rejection
+region (ADR-232 §2). The decoder bounds every decimal's scale before any fraction is built
+(``study_documents.DECIMAL_FINEST_PLACE``, ADR-232 §1).
 
 ``protocol_blockers`` names what the protocol leaves undecided or ineligible: a null stopping cap
 or count, a grouped bootstrap without its seed or resamples, a probability sample without its
@@ -463,10 +467,14 @@ def _agrees(declared: Decimal | int, computed: Fraction) -> bool:
 
 def _power_agrees_with_plans(body: Mapping[str, Any], plan: Mapping[str, Any], upper: bool) -> None:
     """An exact-binomial power plan and the plans it rests on agree (guard_order: "rejection
-    counts and direction consistent"; ADR-231 §3): every exact-binomial interval of its estimand
-    is one-sided in the region's direction (``upper`` for an upper rejection tail), and no
-    final-inference look of a fixed-n study comes before its planned ``n``."""
-    tail = "upper" if upper else "lower"
+    counts and direction consistent"; ADR-231 §3, ADR-232 §2): every exact-binomial interval of
+    its estimand reports the one-sided bound that decides the region's test, and no
+    final-inference look of a fixed-n study comes before its planned ``n``. ``tail`` names the
+    bound reported: a lower rejection region (few events reject a high null, as for an error
+    rate's upper bound, prose 11 §3 "upper bound is 1-alpha^(1/n)") is decided by an ``upper``
+    bound, and an upper rejection region (many events reject a low null, as for a useful-yield
+    lower bound) by a ``lower`` one."""
+    tail = "lower" if upper else "upper"
     for index, interval in enumerate(body["interval_plans"]):
         if (
             interval["estimand_id"] == plan["estimand_id"]

@@ -178,3 +178,37 @@ Deviations: an excluded opportunity is no longer a protocol row (ADR-230 §3 sai
 alike"); `EXACT_POWER_BITS` is now a per-body total of 2^17 (was 2^22 per plan); `_retrospective`'s
 unreachable power loop is removed. No fixture, digest or expected value changed; the library world freezes
 the study frame at 2026-01-01 and route worlds retime bodies (ADR-231 Consequences).
+
+## Repair round 2 (2026-12-29, ADR-232)
+
+Harness: claude-code/claude-opus-5-5/subagent. Branch `eval01b-fix2` from 57617184 (worktree
+/Users/stevenvitali/Enargeia-wt/eval01b). Inputs: briefs/eval01b-fix2.md, the focused re-review report (READY
+WITH MINORS, MINOR-1..4, its mutants and probes), ADR-230, ADR-231, this ledger's repair-round-1 section, the
+packet's guard_order and prose 11 §3, and the DEFERRALS rows named in the new section.
+
+| finding | fix | regression |
+|---|---|---|
+| MINOR-1 exponent-form decimals | decoder scale bound: last digit ≥ 10^-1074, first ≤ 10^308 (every finite binary64), 422 `number_exponent_out_of_range`, before any fraction; ADR-231 §6 "judged first" corrected | `test_study_protocol_evidence_and_time.py` (time-limited 0.1 s) |
+| MINOR-2 reading (n), `tail` | `tail` names the reported bound; a lower region takes `upper` (the error-rate headline case), an upper region `lower` | `test_study_protocol_inference_consistency.py` |
+| MINOR-3 reading (f) | the guard_order sentence named; the middle option weighed and not adopted (ADR-232 §3) | records only; the n = 3 attack pin is unchanged |
+| MINOR-4 unpinned promises | pins: an excluded unstratified opportunity keeps the frame joinable; expiry and supersession before any blocker; the work-bound pointer names the crossing plan | `test_study_protocol_reliance_and_frame_join.py`, inference file |
+
+Evidence:
+- `make lint` exit 0.
+- Offline (`-m "not pg"`, `pgrep -f pytest` before each run, one process): tests/engine/evaluation_design,
+  tests/engine/workbench/evaluation_design and tests/architecture, 771 passed (739 + 32 new). No PostgreSQL
+  test was added or run.
+- Fail-before (a `git archive` of 57617184, the new tests and support copied in, `engine.__file__` inside the
+  copy): 27 regressions fail (25 by assertion; the two `1E-999999999` cases for a rate and for `pi` were still
+  running after 30 s and were killed by their own PID). 8 pass: four binary64 boundary cases that are kept,
+  the `two_sided` case, and the three MINOR-4 pins (behaviour that already held; they kill mutants C and F).
+- Mutants (the same copy brought to the fix, `.venv` symlinked, `engine.__file__` asserted inside it, one
+  pytest at a time, the six study-protocol test files, 300 s cap): the re-reviewer's 12 **11/12 killed** (C, F
+  and J now killed; D, the tail check across every estimand, survives: over-strict, a nit); removal mutants
+  **4/4 killed** (scale bound removed, largest-place clause removed, finest place off by one, the round-1 tail
+  pairing restored). In all 15 of 16. The copy was removed (B76).
+
+Deviations: the round-1 tail pairing is reversed. `binomial_protocol`'s interval `tail` changed from `upper` to
+`lower`, and two inference tests changed their refused or accepted tail with the same intent (ADR-232 §2
+lists them). A positional decimal with more than 1,074 places is now refused. No digest or packet fixture
+changed.

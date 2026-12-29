@@ -2,7 +2,9 @@
 (ADR-231 §3, §5, §6).
 
 A descriptive-only scope makes no inferential claim on any branch; an exact-binomial interval is
-one-sided in its power region's direction, and no final look comes before the power ``n``; a
+one-sided and reports the bound that decides its power region's test (``tail`` names the bound,
+ADR-232 §2: an error rate's upper bound for a lower region), and no final look comes before the
+power ``n``; a
 grouped bootstrap resamples only groups every row carries; declared power and type I error agree
 at their exact written precision while the target is judged on the recomputed power; the total
 exact-power work of one body is bounded before anything else runs; and each estimand reads
@@ -124,9 +126,9 @@ def test_a_retrospective_protocol_makes_no_inferential_claim(
 
 @pytest.mark.parametrize(
     ("tail", "code"),
-    [("two_sided", "binomial_tail_not_one_sided"), ("lower", "binomial_tail_not_power_direction")],
+    [("two_sided", "binomial_tail_not_one_sided"), ("upper", "binomial_tail_not_power_direction")],
 )
-def test_a_binomial_interval_is_one_sided_in_its_power_direction(
+def test_a_binomial_interval_is_one_sided_and_reports_its_regions_bound(
     world: DesignWorld, study_refs: Doc, tail: str, code: str
 ) -> None:
     body = _binomial(study_refs, lambda b: b["interval_plans"][0].update(tail=tail))
@@ -134,20 +136,39 @@ def test_a_binomial_interval_is_one_sided_in_its_power_direction(
 
 
 def _lower(body: Doc) -> None:
-    # reject on 0 successes of 2: type I 0.25 under rate 0.5, power 0.765625 under rate 0.125
+    # reject on 0 events of 2: type I 0.25 under rate 0.5, power 0.765625 under rate 0.125
     body["power"][0].update(alternative_rate=0.125, rejection_counts=[0])
 
 
-def test_a_lower_power_region_takes_a_lower_interval(world: DesignWorld, study_refs: Doc) -> None:
-    def lower(body: Doc) -> None:
-        _lower(body)
-        body["interval_plans"][0]["tail"] = "lower"
+def test_an_error_rate_upper_bound_decides_a_lower_region(
+    world: DesignWorld, study_refs: Doc
+) -> None:
+    """The packet's headline case (prose 11 §3: "With zero errors, upper bound is
+    1-alpha^(1/n)"): an error rate shown below its null by a one-sided upper bound is a lower
+    rejection region, written ``tail: upper``; a lower bound cannot decide it."""
 
-    assert world.protocol(_binomial(study_refs, lower)).lifecycle == "proposed"
+    def upper(body: Doc) -> None:
+        _lower(body)
+        body["interval_plans"][0]["tail"] = "upper"
+
+    assert world.protocol(_binomial(study_refs, upper)).lifecycle == "proposed"
     assert _invalid(world, _binomial(study_refs, _lower)) == (
         "binomial_tail_not_power_direction",
         "/interval_plans/0/tail",
     )
+
+
+def test_a_useful_yield_lower_bound_decides_an_upper_region(
+    world: DesignWorld, study_refs: Doc
+) -> None:
+    """Prose 11 §3's "useful-yield lower bound": many events reject a low null (the fixture's
+    upper region, reject on 2 of 2), written ``tail: lower``."""
+    body = _binomial(study_refs)
+    assert (body["power"][0]["rejection_counts"], body["interval_plans"][0]["tail"]) == (
+        [2],
+        "lower",
+    )
+    assert world.protocol(body).lifecycle == "proposed"
 
 
 def test_no_final_look_comes_before_the_power_n(world: DesignWorld, study_refs: Doc) -> None:
@@ -269,6 +290,8 @@ def test_the_power_work_bound_is_judged_first(world: DesignWorld, study_refs: Do
     def costly(body: Doc) -> None:
         body["power"][0]["planned_independent_n"] = 10**6  # 4 bits of denominator each
         body["opportunities"][U1]["analysis_weight"] = 10  # a body error the bound precedes
+        # a later plan: the refusal names the plan that crosses the bound (ADR-231 §6)
+        body["power"].append({"method": "descriptive_no_power_claim", "reason": "a later plan"})
 
     body = s.rebind(
         _binomial(study_refs, costly),

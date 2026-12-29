@@ -106,6 +106,49 @@ def test_expiry_is_judged_at_full_precision(world: DesignWorld, study_refs: Doc)
     assert _runnable(world, state.head.ref, datetime(2026, 1, 3, tzinfo=UTC)).ref == state.head.ref
 
 
+def _blocked(body: Doc) -> None:
+    # an undecided bootstrap seed: a draft whose first blocker is ``undefined``
+    body["interval_plans"][0]["bootstrap_seed"] = None
+
+
+def test_expiry_is_judged_before_any_blocker(world: DesignWorld, study_refs: Doc) -> None:
+    """ADR-231 §1 and D-EVAL01B-4: superseded and expired are the protocol's reliance, judged
+    before what it leaves undecided (re-review MINOR-4, mutant F)."""
+
+    def expiring_draft(body: Doc) -> None:
+        _blocked(body)
+        body["expires_at"] = "2026-01-03T00:00:00Z"
+
+    state = world.protocol(_a(study_refs, expiring_draft))
+    assert state.lifecycle == "draft"
+    expiry = datetime(2026, 1, 3, tzinfo=UTC)
+    before = refusal(lambda: _runnable(world, state.head.ref, expiry - timedelta(microseconds=1)))
+    assert (before.code, before.pointer) == (
+        "protocol_blocked:undefined",
+        "/interval_plans/0/bootstrap_seed",
+    )
+    found = refusal(lambda: _runnable(world, state.head.ref, expiry))
+    assert (found.kind, found.code, found.pointer) == (
+        "conflict",
+        "protocol_expired",
+        "/expires_at",
+    )
+
+
+def test_supersession_is_judged_before_any_blocker(world: DesignWorld, study_refs: Doc) -> None:
+    first = world.protocol(_a(study_refs, _blocked))
+    assert first.lifecycle == "draft"
+    revised = _a(study_refs, lambda b: b.update(version="2", question="a revised question"))
+    revised["expected_previous"] = s.plain_ref(first.head.ref)
+    world.protocol(revised)
+    found = refusal(lambda: _runnable(world, first.head.ref))
+    assert (found.kind, found.code, found.pointer) == (
+        "conflict",
+        "protocol_superseded",
+        "/study_protocol_ref",
+    )
+
+
 # --- excluded opportunities (M2, M3) -----------------------------------------------------------
 
 
@@ -180,6 +223,21 @@ def test_a_frame_with_an_unstratified_opportunity_is_refused_by_name(world: Desi
             "frame_opportunity_unstratified",
             "/frame_ref",
         )
+
+
+def test_an_excluded_unstratified_opportunity_leaves_the_frame_joinable(
+    world: DesignWorld,
+) -> None:
+    """Only an included opportunity needs a stratum a row can name: one the frozen eligibility
+    excluded, outside every strata cell, keeps the frame joinable (re-review MINOR-4, mutant C)."""
+    refs = _frame_with_x(world, task_kind="other", jurisdiction="elsewhere", assigned=False)
+    frame = world.designs.record(s.REALM, refs["frame"]["id"], tenant_id=world.tenant)
+    assert frame is not None and frame.frozen is not None
+    entry = next(e for e in frame.frozen["opportunities"] if e["opportunity_id"] == "x")
+    assert entry["disposition"] == "excluded"
+    state = world.protocol(s.fixture_protocol("A", refs))
+    assert state.lifecycle == "proposed"
+    assert _runnable(world, state.head.ref).ref == state.head.ref
 
 
 # --- the frozen frame version and its freeze time ----------------------------------------------
