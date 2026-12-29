@@ -134,7 +134,8 @@
    "release",
    "evaluation_design",
    "semantic_tasks",
-   "evaluation_runs"
+   "evaluation_runs",
+   "economics"
   ],
   "execution": [
    "control",

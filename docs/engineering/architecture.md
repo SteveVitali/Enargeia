@@ -1093,4 +1093,8 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > `EconomicScenario`/`CostReadout` decoders and owner rules, the in-process `ScenarioBook`, scenario,
 > actual-accounting, growth and lifecycle arithmetic. It never reserves, charges or authorizes
 > spending (`engine.execution` stays the only spend record). Tests `tests/engine/economics/`; support
-> `tests/support/economics.py` (the SHA-256-pinned F201 and G6 oracles).
+> `tests/support/economics.py` (the SHA-256-pinned F201 and G6 oracles). The owner of
+> `e201_economicscenario_propose`, `e201_economicscenario_inspect` and `e201_cost_inspect` is
+> `engine/workbench/economics/` (`workbench -> economics`; purpose `cost accounting`; routes
+> `routes.ECONOMICS_ROUTES`; `Runtime.economics` is `None` in the shipped runtime: typed 503; tests
+> `tests/engine/workbench/economics/`). No panel (F-054).
