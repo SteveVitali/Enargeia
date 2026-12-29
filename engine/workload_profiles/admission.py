@@ -12,15 +12,17 @@ registration or a source admission.
 
 A receipt is bound to what it proves (ADR-235 §6): an ``AdmissionReceipt`` names its guard, the
 realm, the tenant and the exact profile version, and cites one exact versioned receipt ref that is
-neither the profile itself nor the receipt of another guard. Anything else is refused
+neither the profile itself nor the receipt of another guard, and never of the profile's own kind
+(``SemanticMappingProfile``: any version, any id; ADR-236 §1). Anything else is refused
 (``receipt_not_exact``, ``receipt_guard_differs``, ``receipt_scope_differs``,
-``receipt_profile_differs``, ``receipt_is_the_profile``, ``receipt_reused``): one ref can never
-stand for every guard. The profile is an exact versioned ``SemanticMappingProfile`` ref
-(``profile_ref_not_exact``, ``profile_ref_kind``) and the realm and tenant are named
-(``scope_missing``). There are no client-supplied facts: a Boolean is refused, and an owner that
-fails leaves the outcome unknown (its error propagates). With no owners connected
-(``owners=None``, the shipped runtime) the outcome is
-``unavailable:admission_owners_not_connected``, never a guard verdict.
+``receipt_profile_differs``, ``receipt_is_the_profile``, ``receipt_is_a_profile``,
+``receipt_reused``): one ref can never stand for every guard. The packet pins no receipt kind per
+guard, so any other kind is the owner's word: owners are trusted on it (D-PROOF01A-3). The
+profile is an exact versioned ``SemanticMappingProfile`` ref (``profile_ref_not_exact``,
+``profile_ref_kind``) and the realm and tenant are named (``scope_missing``). There are no
+client-supplied facts: a Boolean is refused, and an owner that fails leaves the outcome unknown
+(its error propagates). With no owners connected (``owners=None``, the shipped runtime) the
+outcome is ``unavailable:admission_owners_not_connected``, never a guard verdict.
 
 The eight D203 activation steps are not all asked here: ``AdmissionOutcome.unchecked_steps``
 names those no guard answers (population and temporal coverage, the complete dependency closure,
@@ -92,6 +94,9 @@ def _checked(
         raise AdmissionRefusal("receipt_profile_differs")
     if receipt == profile_ref:
         raise AdmissionRefusal("receipt_is_the_profile")
+    if receipt.kind == PROFILE_KIND:
+        # Another version, or another profile: a profile never proves a guard (ADR-236 §1).
+        raise AdmissionRefusal("receipt_is_a_profile")
     return receipt
 
 

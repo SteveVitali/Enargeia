@@ -181,3 +181,39 @@ identity, admission and codebook surfaces have no HTTP read route (named in D-PR
     were 73 distinct runs and 72 were killed.
 - Gap: audit F11 (NUL accepted by ONT-REG create) predates this change and lies in the FUND05 registry. It is
   not fixed here and is reported to the coordinator.
+
+## Repair round 2 (2026-12-29T10:48:13Z, ADR-236)
+
+Harness: claude-code/claude-opus-5-5/subagent. Branch `proof01a-fix2` from 0a3d4e0d; no push, no PR.
+Inputs read: AGENTS.md, the briefs (worker-common, proof01a, proof01a-fix2), ADR-234, ADR-235, this run ledger's
+repair-round-1 section and the focused re-review (READY WITH MINORS: MINOR-1..4 and three nits) with its mutant
+scripts. DEFERRALS.md: the PROOF01A sections, the EVAL01B notes merged in at 0a3d4e0d and D-FUND05-1/-2 (a
+targeted read; round 1 recorded the full one).
+
+### Fixes
+
+| finding | fix (ADR-236) |
+|---|---|
+| re-review MINOR-1, audit F11 (NUL in an ONT-REG create definition; FUND05, pre-existing) | not changed here: routed to the coordinator |
+| re-review MINOR-2 (receipt kind) | a receipt of the `SemanticMappingProfile` kind is `receipt_is_a_profile`; no per-guard kind is pinned, so the trust in owners on other kinds is a D-PROOF01A-3 note (§1) |
+| re-review MINOR-3 (key qualification) | `resource_ref` must be the cited F1 `SourceResource` (`qualification_resource_kind`), pinned equal to the admission desk's constants; whitespace epoch `qualification_epoch_blank`; D-PROOF01A-5 (d) note (§2) |
+| re-review MINOR-4 (`profile_problems`) | `template=` the pinned plan; `predicate_bound_twice`, `required_predicate_unbound:<predicate>`, `template_profile_differs`; Q2 reports both (§3) |
+| nit: other `AssertionProposalV2` members by name only | validated by `schema_validator()` against C202 `AssertionProposalV2`; issues inside those members reported (§4) |
+| nits N3, N4 (type names outside the family; first registrant of module ids) | dated notes on D-PROOF01A-10 (§5) |
+
+### Evidence
+
+- Offline, one pytest at a time (`pgrep -f pytest` checked before each run; I waited while another session's
+  pytest ran): workload_profiles + ontology + workbench/ontology_registry 415 passed; architecture 355 passed; the
+  review checker's tests 356 passed. `make lint` exit 0 (inventory, map and live PASS). No PostgreSQL test was
+  added or run.
+- Fail-before: a `git archive` copy of 0a3d4e0d under the session scratchpad (`.venv` symlinked,
+  `engine.__file__` inside the copy), given the three new test files plus a shim of only the new names (the two
+  constants and an ignored `template=` keyword, no check): 16 of 16 new regressions fail; 212 pass. One earlier
+  attempt failed at collection only (the names were missing). The copy was removed.
+- Mutants on a `git archive` copy of 93a51df7 (`PYTHONDONTWRITEBYTECODE=1`, `engine.__file__` inside the
+  copy, removed afterwards): 7 of 7 removal mutants killed (profile-kind receipt, resource kind, blank epoch,
+  bound twice, required predicate, template id, other members); the re-reviewer's script rerun: 21 of 21 (R1-R21)
+  and 5 of 5 adapted (M5a, M9a, M10a, M12a, M29a) killed. In all, 33 of 33.
+- Changed test inputs (intent kept): the identity tests' `resource_ref` is the cited F1 form; `_codes` passes
+  the template. No pinned fixture, digest or oracle changed.

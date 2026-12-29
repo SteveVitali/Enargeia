@@ -95,6 +95,8 @@ from .vocabulary import (
     ELIGIBLE,
     KEY_TESTS,
     PROFILE_KIND,
+    RESOURCE_KIND,
+    RESOURCE_SCHEMA,
     UNAVAILABLE,
     UNCHECKED_STEPS,
 )
@@ -118,7 +120,7 @@ class Workload:
     def problems(self) -> list[Problem]:
         out = registry_problems(self.rows)
         for i, plan in enumerate(self.profiles):
-            out += profile_problems(plan, self.rows, f"{PROFILE_SELECTORS[i]}")
+            out += profile_problems(plan, self.rows, f"{PROFILE_SELECTORS[i]}", template=plan)
         for selector, template in zip(MODULE_SELECTORS, self.templates, strict=True):
             out += [
                 Problem(f"{selector}{p.pointer}", p.code)
@@ -151,6 +153,8 @@ __all__ = [
     "ELIGIBLE",
     "KEY_TESTS",
     "PROFILE_KIND",
+    "RESOURCE_KIND",
+    "RESOURCE_SCHEMA",
     "UNAVAILABLE",
     "UNCHECKED_STEPS",
     "WORKLOAD_FAMILY",
