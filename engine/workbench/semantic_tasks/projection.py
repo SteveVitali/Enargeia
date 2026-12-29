@@ -1,14 +1,14 @@
 """The SEM-C06/SEM-C13 task wire documents: the E201 ``ResourceState`` of a task and of its
 operation, their E201 refs and their immutable history.
 
-A task's state names its exact head (``TaskInvocation`` ref, version = revision), its G4-shaped
-lifecycle (``ready``, ``running``, ``succeeded``, ``failed``, ``cancelled``,
-``reconciliation_hold``), the semantic result status as an omission (``status:<status>``), that cost
-is never zero when unknown (``cost_unknown`` when an attempt's spend is unknown), the milestone
-states the read guard names and whether the outcome awaits reconciliation (``partial``). Its
-actions are cancel and retry under the caller's exact permission, blocked by the head's state.
-History is immutable, in order, each entry naming the operation that made it; another principal
-is a tenant-scoped pseudonym.
+A task's state names its exact head (``TaskInvocation`` ref, version = revision), its
+lifecycle as an exact G4 job state (``ready``, ``running``, ``cancel_requested``, ``retry_wait``,
+``succeeded``, ``cancelled``, ``dead_letter``, ``reconciliation_hold``), the semantic result status
+as an omission (``status:<status>``), that cost is never zero when unknown (``cost_unknown`` when an
+attempt's spend is unknown), the milestone states the read guard names and whether the outcome
+awaits reconciliation (``partial``). Its actions are cancel and retry under the caller's exact
+permission, blocked by the head's state. History is immutable, in order, each entry naming the
+operation that made it; another principal is a tenant-scoped pseudonym.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from datetime import datetime
 from typing import Any, Final
 
 from engine.security import DigestKey
+from engine.semantic_tasks import TERMINAL as TERMINAL
 from engine.semantic_tasks import Event, TaskState
 
 from ..capability_catalog import Catalog
@@ -26,7 +27,6 @@ from ..registration import GrantScope
 from ..resources import action, actor_display, wire_time
 
 ROLE: Final = "semantic task author"
-TERMINAL: Final = ("succeeded", "failed", "cancelled")
 
 
 def wire_ref(raw: Mapping[str, Any]) -> Ref:
@@ -71,12 +71,13 @@ def resource_state(
     pending: Sequence[str] = (),
     operation: bool = False,
 ) -> dict[str, Any]:
-    cancel_blocked = "task_terminal" if task.state in TERMINAL else None
-    if task.state == "reconciliation_hold":
-        cancel_blocked = "outcome_unknown"
+    cancel_blocked = {
+        "reconciliation_hold": "outcome_unknown",
+        "cancel_requested": "cancel_already_requested",
+    }.get(task.state, "task_terminal" if task.state in TERMINAL else None)
     retry_blocked = (
         None
-        if task.state == "failed" and task.status == "failed_transient"
+        if task.state == "retry_wait" and task.status == "failed_transient"
         else ("outcome_unknown" if task.state == "reconciliation_hold" else "task_not_retryable")
     )
     held = omissions(task, pending)

@@ -23,7 +23,7 @@ provider client exists here: a model call is only ever the ``ModelGateway`` seam
 connects in the shipped runtime. See ADR-242.
 """
 
-from .broker import AttemptContext, AttemptReport, Broker
+from .broker import AttemptContext, AttemptReport, Broker, seal_outputs
 from .documents import (
     OutputProblem,
     decode_invocation,
@@ -31,6 +31,7 @@ from .documents import (
     digest_of,
     effect_fingerprint,
     implementation_ref,
+    resolve_evidence,
 )
 from .packets import IntakePackets
 from .records import (
@@ -51,17 +52,21 @@ from .records import (
 )
 from .stepping import KernelTasks, OutcomeUnknown, SemanticTaskHandler, payload_of, task_of
 from .tasks import (
+    CANCEL_REQUESTED,
     CANCELLED,
-    FAILED,
+    DEAD_LETTER,
     QUEUED,
+    RETRY_WAIT,
     RUNNING,
     SUCCEEDED,
+    TERMINAL,
     UNKNOWN,
     AttemptView,
     SemanticTasks,
     TaskState,
 )
 from .vocabulary import (
+    ADAPTIVE,
     BROKERED,
     DISCRETION,
     DRAFT_KIND,
@@ -78,11 +83,13 @@ from .vocabulary import (
 )
 
 __all__ = [
+    "ADAPTIVE",
     "BROKERED",
     "CANCELLED",
+    "CANCEL_REQUESTED",
+    "DEAD_LETTER",
     "DISCRETION",
     "DRAFT_KIND",
-    "FAILED",
     "INVOCATION_KIND",
     "JOB_KIND",
     "O207_SCHEMA",
@@ -93,9 +100,11 @@ __all__ = [
     "PAYLOAD_PREFIX",
     "QUEUED",
     "RESULT_KIND",
+    "RETRY_WAIT",
     "RUNNING",
     "STATUSES",
     "SUCCEEDED",
+    "TERMINAL",
     "UNKNOWN",
     "AttemptAdmission",
     "AttemptContext",
@@ -128,5 +137,7 @@ __all__ = [
     "effect_fingerprint",
     "implementation_ref",
     "payload_of",
+    "resolve_evidence",
+    "seal_outputs",
     "task_of",
 ]

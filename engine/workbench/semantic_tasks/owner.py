@@ -12,7 +12,8 @@ history).
 closed schema failure is 422 with its pointer; the client's ``task_id``, generation and effect
 fingerprint are replaced by the server's) and admits the first attempt as a kernel child job of
 ``budget_root_id``. Before that, BR-PROOF: ``MilestonePhases.admit`` judges the trusted ``run``
-phase with the stored task kind of the exact policy the input names. A C202 task policy stores no
+phase with each stored task kind of the exact policy the input names: its own ``task_kind`` and
+its scope's (ADR-243 §6). A C202 task policy stores no
 milestone protocol association and a task invocation no role (ADR-242 §7, D-SEM03B-3), so the
 association passed is ``None``: a milestone role task kind is refused 409
 ``milestone_protocol_required``, never run as ordinary. ``sem_c06_2`` runs the same guard in the
@@ -187,20 +188,37 @@ class SemanticTasksOwner:
 
     # --- the guard ------------------------------------------------------------------------------
 
-    def _task_kind(self, realm: str, tenant: str, raw: Any) -> object:
-        """The stored task kind of the exact policy ``raw`` names (``None``: none resolves; the
-        library then refuses the invocation itself)."""
+    def _task_kinds(self, realm: str, tenant: str, raw: Any) -> tuple[object, ...]:
+        """The stored task kinds of the exact policy ``raw`` names: its own ``task_kind`` and
+        its scope's (the invocation's scope must equal it), each judged by the guard, so a
+        milestone kind in either is refused (``(None,)``: none resolves; the library then
+        refuses the invocation itself)."""
         ref = raw.get("task_policy_ref") if type(raw) is dict else None
         if type(ref) is not dict:
-            return None
+            return (None,)
         found = self.tasks.configurations.resolve(realm, POLICY_KIND, ref, tenant_id=tenant)
-        return None if found is None else found[1].document()["task_kind"]
+        if found is None:
+            return (None,)
+        policy = found[1].document()
+        kinds = [policy["task_kind"], policy["scope"]["task_kind"]]
+        scope = raw.get("scope")
+        if type(scope) is dict and "task_kind" in scope:
+            kinds.append(scope["task_kind"])
+        return tuple(dict.fromkeys(k if type(k) is str else repr(k) for k in kinds))
 
-    def _admit(self, invocation: Invocation | ReadInvocation, task_kind: object) -> tuple[str, ...]:
-        admission = self.milestones.admit(
-            invocation, stored_protocol_ref=None, stored_task_kind=task_kind, submitted_role=None
-        )
-        return admission.pending
+    def _admit(
+        self, invocation: Invocation | ReadInvocation, task_kinds: tuple[object, ...]
+    ) -> tuple[str, ...]:
+        pending: list[str] = []
+        for task_kind in task_kinds:
+            admission = self.milestones.admit(
+                invocation,
+                stored_protocol_ref=None,
+                stored_task_kind=task_kind,
+                submitted_role=None,
+            )
+            pending += [p for p in admission.pending if p not in pending]
+        return tuple(pending)
 
     # --- command handlers -----------------------------------------------------------------------
 
@@ -215,7 +233,7 @@ class SemanticTasksOwner:
                     if type(raw) is dict and raw.get("budget_root_id") != root:
                         # One root: the task's root is the one the shared protocol admitted.
                         raise TaskRefusal("invalid", "budget_root_not_admitted", "/budget_root_id")
-                    self._admit(invocation, self._task_kind(realm, tenant, raw))
+                    self._admit(invocation, self._task_kinds(realm, tenant, raw))
                     task = self.tasks.invoke(
                         realm,
                         invocation.input,
@@ -321,9 +339,10 @@ class SemanticTasksOwner:
             return history_page(entries, cursor, limit, only, grant, "HistoryPage")
         if shape == "item":
             assert invocation is not None
-            kind = self._task_kind(realm, tenant, {"task_policy_ref": task.document()[
-                "task_policy_ref"]})  # fmt: skip
-            pending = self._admit(invocation, kind)
+            document = task.document()
+            cited = {"task_policy_ref": document["task_policy_ref"], "scope": document["scope"]}
+            kinds = self._task_kinds(realm, tenant, cited)
+            pending = self._admit(invocation, kinds)
             state = projection.resource_state(task, grant, self.operations, now, pending=pending)
             body: dict[str, Any] = {"state": state, "document": task.document()}
             draft = task.draft()

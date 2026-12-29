@@ -81,8 +81,9 @@ def test_a_client_supplied_identity_never_survives(world: SemanticTaskWorld) -> 
 
 
 def test_a_profile_must_cite_the_tasks_exact_packet() -> None:
-    profile = journey("/artifacts/3/instance")
-    world = semantic_task_world(output=envelope(profile_outputs=[profile], mapping_outputs=[]))
+    world = semantic_task_world()
+    profile = journey("/artifacts/3/instance") | {"scope": world.scope}
+    world.procedures.output = envelope(world, profile_outputs=[profile], mapping_outputs=[])
     task = produced(world)
     assert task.status == "failed_contract"
     assert task.result()["error_code"].startswith("profile_packet_mismatch")  # type: ignore[index]
@@ -92,8 +93,9 @@ def test_a_profile_must_cite_the_tasks_exact_packet() -> None:
 
 def test_a_profile_citing_the_packet_is_produced() -> None:
     world = semantic_task_world()
-    profile = journey("/artifacts/3/instance") | {"packet_ref": world.packet_ref}
-    world.procedures.output = envelope(profile_outputs=[profile], mapping_outputs=[])
+    profile = journey("/artifacts/3/instance") | {"packet_ref": world.packet_ref,
+                                                   "scope": world.scope}  # fmt: skip
+    world.procedures.output = envelope(world, profile_outputs=[profile], mapping_outputs=[])
     task = produced(world)
     assert task.status == "proposed"
     draft = task.draft()
@@ -101,7 +103,7 @@ def test_a_profile_citing_the_packet_is_produced() -> None:
 
 
 def test_a_non_proposal_carries_no_outputs(world: SemanticTaskWorld) -> None:
-    world.procedures.output = envelope(status="abstained")
+    world.procedures.output = envelope(world, status="abstained")
     task = produced(world)
     draft = task.draft()
     assert task.status == "abstained" and draft is not None and o207_valid(draft)
@@ -122,7 +124,7 @@ def test_an_unknown_outcome_produces_no_draft(world: SemanticTaskWorld) -> None:
 def test_a_model_draft_joins_its_receipts(world: SemanticTaskWorld) -> None:
     policy, _ = world.model_policy()
     task = world.invoke(world.invocation(policy))
-    world.gateway.script = [response(envelope(), provider_response_id="r-9")]
+    world.gateway.script = [response(envelope(world), provider_response_id="r-9")]
     world.run(task)
     task = world.current(task)
     draft = task.draft()

@@ -108,7 +108,7 @@ def test_a_retry_is_a_second_child_of_the_same_root(semantic_jobs: JobsWorld) ->
     world, _ = _world(semantic_jobs)
     policy, _ = world.model_policy()
     task = world.invoke(world.invocation(policy, budget_root_id=f"ledger-{root}"))
-    world.gateway.script = [GatewayFailure("connect", sent=False), response(envelope())]
+    world.gateway.script = [GatewayFailure("connect", sent=False), response(envelope(world))]
     worker = _worker(semantic_jobs, world)
     worker.run_once()
     failed = world.current(task)

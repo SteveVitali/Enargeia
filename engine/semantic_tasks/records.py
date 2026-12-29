@@ -118,7 +118,8 @@ class ModelGateway(Protocol):
         ...
 
     def call(self, request: ModelRequest) -> ModelResponse:
-        """One bounded model call (raises ``GatewayFailure``)."""
+        """One bounded model call (raises ``GatewayFailure``; any other exception is treated as a
+        call that may have been sent: ``outcome_unknown`` with its bound held)."""
         ...
 
 
@@ -139,7 +140,8 @@ class ToolServices(Protocol):
     def invoke(
         self, realm: str, tenant_id: str, tool: str, arguments: Mapping[str, str]
     ) -> Mapping[str, Any] | None:
-        """A tool's bounded result (``None``: the tool is unavailable)."""
+        """A tool's bounded result (``None``: the tool is unavailable). An exception is a known
+        no-effect failure of the read (``failed_transient``)."""
         ...
 
 
@@ -157,6 +159,12 @@ class AttemptAdmission:
 
 
 class TaskJobs(Protocol):
+    def root_state(self, realm: str, tenant_id: str, budget_root_id: str) -> str | None:
+        """The tenant's budget root as the kernel answers it now, read-only: ``admitted``,
+        ``exhausted``, ``absent`` (another tenant's root is absent) or ``None`` (current
+        control unavailable). Asked before the packet is read."""
+        ...
+
     def register(self, admission: AttemptAdmission) -> str:
         """Admit the attempt as a kernel child job of its budget root's job (its job ID; the
         same admission repeated after a lost answer is the same job); ``TaskRefusal`` when the

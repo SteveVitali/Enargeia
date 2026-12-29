@@ -24,6 +24,7 @@ from engine.schemas import C202, SchemaDocument, SchemaValidator, Selection, sch
 from engine.semantic_intake import PacketState
 from engine.semantic_tasks import (
     AttemptAdmission,
+    AttemptContext,
     GatewayFailure,
     IntakePackets,
     ModelRequest,
@@ -33,6 +34,7 @@ from engine.semantic_tasks import (
     TaskState,
     ToolCall,
 )
+from engine.semantic_tasks.documents import receipt_artifact
 from engine.synthetic import REALM as JOURNEY_REALM
 from engine.synthetic.review_journey import load_journey
 from engine.task_configuration import POLICY_KIND, PROGRAM_KIND, PROMPT_KIND, RecordState
@@ -132,11 +134,18 @@ def o207_valid(instance: Any, definition: str = "DraftProductionV1") -> bool:
 @dataclass
 class FixtureJobs:
     """The kernel bridge's stand-in: records every admission; ``refuse`` refuses it (nothing
-    admitted); ``lose`` admits it and then loses the answer (an unknown outcome)."""
+    admitted); ``lose`` admits it and then loses the answer (an unknown outcome); ``root`` is
+    every root's read-only state (``roots`` counts the questions)."""
 
     admissions: list[AttemptAdmission] = field(default_factory=list)
     refuse: TaskRefusal | None = None
     lose: bool = False
+    root: str | None = "admitted"
+    roots: int = 0
+
+    def root_state(self, realm: str, tenant_id: str, budget_root_id: str) -> str | None:
+        self.roots += 1
+        return self.root
 
     def register(self, admission: AttemptAdmission) -> str:
         if self.refuse is not None:
@@ -233,7 +242,14 @@ def journey(pointer: str) -> Doc:
     return value
 
 
-def evidence(locator: str = "/catalog_refs/0") -> Doc:
+def c202_ref(ref: Mapping[str, Any]) -> Doc:
+    """The C202 ``ArtifactRef`` of an exact C201 ``Ref`` (its digest's hex)."""
+    return {"id": ref["id"], "version": ref["version"], "kind": ref["kind"],
+            "schema_version": "1", "digest": ref["digest"]["hex"]}  # fmt: skip
+
+
+def unverified_evidence(locator: str = "locator-1") -> Doc:
+    """An ``EvidenceRef`` that cites nothing the packet holds (it never counts as support)."""
     return {
         "capture_ref": artifact_ref("Capture", "capture-1"),
         "representation_ref": artifact_ref("Representation", "representation-1"),
@@ -246,24 +262,51 @@ def evidence(locator: str = "/catalog_refs/0") -> Doc:
     }
 
 
-def mapping_draft() -> Doc:
+def mapping_draft(scope: Mapping[str, Any] | None = None) -> Doc:
     body = journey("/artifacts/25/instance")
     body["artifact"] = artifact_ref("MappingProposal", "client-proposed")
+    if scope is not None:
+        body["scope"] = unshared(scope)
     return body
 
 
-def envelope(status: str = "proposed", **changes: Any) -> Doc:
+def envelope(world: SemanticTaskWorld, status: str = "proposed", **changes: Any) -> Doc:
+    """A method's output for ``world``'s task: a mapping draft in the task's scope supported by
+    one ``EvidenceRef`` that resolves against the task's exact packet and receipt."""
     body: Doc = {
         "status": status,
         "profile_outputs": [],
-        "mapping_outputs": [mapping_draft()] if status == "proposed" else [],
+        "mapping_outputs": [mapping_draft(world.scope)] if status == "proposed" else [],
         "join_outputs": [],
-        "support": [evidence()] if status == "proposed" else [],
+        "support": [world.evidence()] if status == "proposed" else [],
         "contrary": [],
         "checkable_rationale": "the packet's catalog ref names the permit status field",
         "unresolveds": [],
     }
     return body | changes
+
+
+def attempt_context(
+    world: SemanticTaskWorld,
+    program: Mapping[str, Any] | None,
+    prompt: Mapping[str, Any] | None,
+    *,
+    method: str = "fixed_model",
+    tools: tuple[str, ...] = ("read_packet_section",),
+    reservation: Mapping[str, int],
+    cash: int = 0,
+    deadline: datetime | None = None,
+) -> AttemptContext:
+    """An ``AttemptContext`` of ``world``'s exact packet and receipt for the broker tests (the
+    registry builds the real one in ``run_attempt``)."""
+    view = world.packets.inner.packet(REALM, world.tenant, world.packet_ref, world.configs.clock)
+    assert not isinstance(view, str), view
+    return AttemptContext(
+        REALM, world.tenant, "task-1", 1, method, "execute_reviewed_mapping", tools, view.packet,
+        world.packet_ref, program, prompt, dict(reservation), cash,
+        deadline or world.configs.clock + timedelta(hours=1), world.scope, view.receipt,
+        receipt_artifact(view.receipt),
+    )  # fmt: skip
 
 
 # --- the world -----------------------------------------------------------------------------
@@ -292,6 +335,31 @@ class SemanticTaskWorld:
     def command(self) -> str:
         self.commands += 1
         return f"task-cmd-{self.commands}"
+
+    @property
+    def scope(self) -> Doc:
+        """The scope of the world's policies (``policy_body``)."""
+        scope: Doc = policy_body(self.budget_ref)["scope"]
+        return scope
+
+    def evidence(self, locator: str = "locator-1", **changes: Any) -> Doc:
+        """An ``EvidenceRef`` citing only what the task's exact packet and its accepted consumer
+        receipt hold: the packet's first catalog ref, its projection, one of its locators and the
+        receipt (``evidence_class`` is the server's to derive)."""
+        view = self.packets.inner.packet(REALM, self.tenant, self.packet_ref, self.configs.clock)
+        assert not isinstance(view, str), view
+        packet = view.packet
+        body: Doc = {
+            "capture_ref": c202_ref(packet["catalog_refs"][0]),
+            "representation_ref": c202_ref(packet["projection_ref"]),
+            "locator": locator,
+            "coordinate_system": "json_pointer",
+            "extraction_version": "1",
+            "evidence_class": "model_hypothesis",
+            "uncertainties": [],
+            "current_use_ref": receipt_artifact(view.receipt),
+        }
+        return body | changes
 
     @property
     def packet_ref(self) -> Doc:
@@ -415,7 +483,7 @@ def semantic_task_world(
     budget_ref = configs.budgets.add(budget_body(**(zero_model | budget)), tenant=tenant)
     jobs, gateway, tools = FixtureJobs(), ScriptedGateway(), FixtureTools()
     procedures = FixtureProcedures(
-        envelope() if output is None else output,
+        output,
         [ToolCall("read_packet_section", {"section": "catalog_refs"})] if reads is None else reads,
     )
     packets = CountingPackets(IntakePackets(intake.intake))
@@ -424,6 +492,8 @@ def semantic_task_world(
     world = SemanticTaskWorld(configs, intake, jobs, packets, gateway, procedures, tools, tasks,
                               packet, budget_ref, tenant)  # fmt: skip
     world.tick()
+    if output is None:
+        procedures.output = envelope(world)
     return world
 
 

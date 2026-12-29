@@ -141,7 +141,10 @@ def test_a_checkpoint_is_not_applicable(task_runs: TaskRunWorld) -> None:
 def test_retry_of_a_transient_failure_keeps_the_root(task_runs: TaskRunWorld) -> None:
     policy, _ = task_runs.world.model_policy()
     target = task_runs.invoke(task_runs.invocation(policy))
-    task_runs.world.gateway.script = [GatewayFailure("connect", sent=False), response(envelope())]
+    task_runs.world.gateway.script = [
+        GatewayFailure("connect", sent=False),
+        response(envelope(task_runs.world)),
+    ]
     task_runs.run(target["id"])
     head = task_runs.head(target["id"])
     got, _, _, _ = task_runs.command("sem_c13_5", task_runs.control(head), target["id"])

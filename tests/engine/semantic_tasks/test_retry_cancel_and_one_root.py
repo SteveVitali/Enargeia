@@ -13,16 +13,16 @@ from tests.support.task_configuration import REALM
 
 def model_task(world: SemanticTaskWorld, **budget: int) -> tuple[SemanticTaskWorld, object]:
     ref = world.configs.budget(tool_calls=4, **budget) if budget else None
-    policy, _ = world.model_policy(budget=ref)
+    policy, _ = world.model_policy(budget=ref, method="adaptive_proposal")
     return world, world.invoke(world.invocation(policy))
 
 
 def test_a_retry_keeps_the_root_and_the_effect_identity(world: SemanticTaskWorld) -> None:
     _, task = model_task(world)
-    world.gateway.script = [GatewayFailure("connect", sent=False), response(envelope())]
+    world.gateway.script = [GatewayFailure("connect", sent=False), response(envelope(world))]
     world.run(task)  # type: ignore[arg-type]
     failed = world.current(task)  # type: ignore[arg-type]
-    assert failed.state == "failed" and failed.status == "failed_transient"
+    assert failed.state == "retry_wait" and failed.status == "failed_transient"
     again = world.retry(failed)
     assert again.document()["effect_fingerprint"] == failed.document()["effect_fingerprint"]
     first, second = world.jobs.admissions

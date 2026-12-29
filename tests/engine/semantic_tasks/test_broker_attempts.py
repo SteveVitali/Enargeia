@@ -12,6 +12,7 @@ import pytest
 from engine.semantic_tasks import AttemptContext, Broker, GatewayFailure, ToolCall
 from tests.support.semantic_tasks import (
     FixtureProcedures,
+    attempt_context,
     FixtureTools,
     ScriptedGateway,
     SemanticTaskWorld,
@@ -38,11 +39,9 @@ def context(
         REALM, "PromptVersion", program["prompt_artifact_ref"], tenant_id=TENANT
     )
     assert prompt is not None
-    return AttemptContext(
-        REALM, TENANT, "task-1", 1, method, "execute_reviewed_mapping", tools,
-        world.packet.document(), world.packet_ref, program, prompt[1].document(),
-        dict(FULL if reservation is None else reservation), cash,
-    )  # fmt: skip
+    return attempt_context(world, program, prompt[1].document(), method=method, tools=tools,
+                           reservation=dict(FULL if reservation is None else reservation),
+                           cash=cash)  # fmt: skip
 
 
 def run(world: SemanticTaskWorld, ctx: AttemptContext, gateway: Any = None,
@@ -53,37 +52,37 @@ def run(world: SemanticTaskWorld, ctx: AttemptContext, gateway: Any = None,
 
 @pytest.mark.parametrize("dimension", ["model_calls", "input_tokens", "output_tokens"])
 def test_a_zero_model_cap_dispatches_nothing(world: SemanticTaskWorld, dimension: str) -> None:
-    gateway = ScriptedGateway([response(envelope())])
+    gateway = ScriptedGateway([response(envelope(world))])
     report = run(world, context(world, reservation=FULL | {dimension: 0}), gateway)
     assert report.status == "budget_exhausted" and gateway.requests == []
     assert report.used.get("model_calls", 0) == 0
 
 
 def test_an_unknown_maximum_charge_blocks_the_call(world: SemanticTaskWorld) -> None:
-    gateway = ScriptedGateway([response(envelope())], charge_bound=None)
+    gateway = ScriptedGateway([response(envelope(world))], charge_bound=None)
     report = run(world, context(world), gateway)
     assert (report.status, report.error_code) == ("blocked_policy", "price_unknown")
     assert gateway.requests == []
 
 
 def test_a_paid_call_needs_an_authorized_cash_reservation(world: SemanticTaskWorld) -> None:
-    gateway = ScriptedGateway([response(envelope(), charge=5)], charge_bound=5)
+    gateway = ScriptedGateway([response(envelope(world), charge=5)], charge_bound=5)
     report = run(world, context(world, cash=0), gateway)
     assert (report.status, report.error_code) == ("blocked_policy", "paid_dispatch_blocked")
     assert gateway.requests == []
-    paid = run(world, context(world, cash=5), ScriptedGateway([response(envelope(), charge=5)],
+    paid = run(world, context(world, cash=5), ScriptedGateway([response(envelope(world), charge=5)],
                                                                charge_bound=5))  # fmt: skip
     assert paid.status == "proposed" and paid.cash_used == 5
 
 
 def test_a_charge_beyond_the_bound_is_an_unknown_spend(world: SemanticTaskWorld) -> None:
-    gateway = ScriptedGateway([response(envelope(), charge=9)], charge_bound=5)
+    gateway = ScriptedGateway([response(envelope(world), charge=9)], charge_bound=5)
     report = run(world, context(world, cash=5), gateway)
     assert report.status == "outcome_unknown" and report.cash_used is None
 
 
 def test_usage_beyond_the_reservation_is_an_unknown_spend(world: SemanticTaskWorld) -> None:
-    gateway = ScriptedGateway([response(envelope(), output_tokens=5000)])
+    gateway = ScriptedGateway([response(envelope(world), output_tokens=5000)])
     report = run(world, context(world), gateway)
     assert (report.status, report.error_code) == ("outcome_unknown", "usage_exceeds_reservation")
     assert report.usage_unknown and report.cash_used is None
@@ -105,14 +104,16 @@ def test_a_call_that_did_not_answer(world: SemanticTaskWorld, failure: GatewayFa
 def test_the_model_may_request_only_the_effective_tools(world: SemanticTaskWorld) -> None:
     gateway = ScriptedGateway([response(tool_call=ToolCall("lookup_definition", {"term": "x"}))])
     tools = FixtureTools({"lookup_definition": {"definition": "x"}})
-    report = run(world, context(world), gateway, tools=tools)
+    report = run(world, context(world, method="adaptive_proposal"), gateway, tools=tools)
     assert report.status == "blocked_policy" and report.error_code.startswith("tool_not_permitted")
     assert tools.calls == []
 
 
 def test_a_sink_tool_is_never_dispatched(world: SemanticTaskWorld) -> None:
     tools = FixtureTools({"submit_proposal": {"accepted": True}})
-    procedures = FixtureProcedures(envelope(), [ToolCall("submit_proposal", {"to": "canonical"})])
+    procedures = FixtureProcedures(
+        envelope(world), [ToolCall("submit_proposal", {"to": "canonical"})]
+    )
     ctx = context(world, method="deterministic", tools=("read_packet_section", "submit_proposal"))
     report = run(world, ctx, procedures=procedures, tools=tools)
     assert (report.status, report.error_code) == (
@@ -131,7 +132,7 @@ def test_packet_text_is_data_never_a_capability(world: SemanticTaskWorld) -> Non
     ctx = AttemptContext(**{**{f: getattr(ctx, f) for f in ctx.__dataclass_fields__},
                             "packet": packet})  # fmt: skip
     section = ToolCall("read_packet_section", {"section": "candidate_family_ids"})
-    procedures = FixtureProcedures(envelope(), [section])
+    procedures = FixtureProcedures(envelope(world), [section])
     report = run(world, ctx, procedures=procedures)
     assert procedures.seen[0]["data"] == packet["candidate_family_ids"]
     assert set(procedures.seen[0]) == {"tool", "section", "data"}
@@ -142,13 +143,13 @@ def test_packet_text_is_data_never_a_capability(world: SemanticTaskWorld) -> Non
     "arguments", [{"section": "envelope"}, {"section": "catalog_refs", "x": "y"}, {"section": 3}]
 )
 def test_a_packet_read_names_one_closed_section(world: SemanticTaskWorld, arguments: Any) -> None:
-    procedures = FixtureProcedures(envelope(), [ToolCall("read_packet_section", arguments)])
+    procedures = FixtureProcedures(envelope(world), [ToolCall("read_packet_section", arguments)])
     report = run(world, context(world, method="deterministic"), procedures=procedures)
     assert report.status == "failed_contract"
 
 
 def test_tool_calls_stop_at_the_cap(world: SemanticTaskWorld) -> None:
-    procedures = FixtureProcedures(envelope(), [READ] * 3)
+    procedures = FixtureProcedures(envelope(world), [READ] * 3)
     ctx = context(world, method="deterministic", reservation=FULL | {"tool_calls": 2})
     report = run(world, ctx, procedures=procedures)
     assert (report.status, report.error_code) == ("budget_exhausted", "tool_calls_exhausted")
@@ -157,31 +158,31 @@ def test_tool_calls_stop_at_the_cap(world: SemanticTaskWorld) -> None:
 
 def test_evidence_bytes_stop_at_the_cap(world: SemanticTaskWorld) -> None:
     ctx = context(world, method="deterministic", reservation=FULL | {"input_bytes": 10})
-    report = run(world, ctx, procedures=FixtureProcedures(envelope(), [READ]))
+    report = run(world, ctx, procedures=FixtureProcedures(envelope(world), [READ]))
     assert (report.status, report.error_code) == ("budget_exhausted", "input_bytes_exhausted")
 
 
 @pytest.mark.parametrize(
-    "output",
+    "mutate",
     [
-        "a string",
-        envelope() | {"extra": 1},
-        envelope(status="failed_transient"),
-        envelope(mapping_outputs=[{"artifact": "x"}]),
-        envelope(support=[{"locator": "x"}]),
-        envelope(checkable_rationale=""),
-        envelope(status="proposed", mapping_outputs=[]),
-        envelope(status="abstained", mapping_outputs=envelope()["mapping_outputs"]),
+        lambda w: "a string",
+        lambda w: envelope(w) | {"extra": 1},
+        lambda w: envelope(w, status="failed_transient"),
+        lambda w: envelope(w, mapping_outputs=[{"artifact": "x"}]),
+        lambda w: envelope(w, support=[{"locator": "x"}]),
+        lambda w: envelope(w, checkable_rationale=""),
+        lambda w: envelope(w, status="proposed", mapping_outputs=[]),
+        lambda w: envelope(w, status="abstained", mapping_outputs=envelope(w)["mapping_outputs"]),
     ],
 )
-def test_an_invalid_output_is_never_coerced(world: SemanticTaskWorld, output: Any) -> None:
-    report = run(world, context(world), ScriptedGateway([response(output)]))
+def test_an_invalid_output_is_never_coerced(world: SemanticTaskWorld, mutate: Any) -> None:
+    report = run(world, context(world), ScriptedGateway([response(mutate(world))]))
     assert report.status == "failed_contract" and report.output is None
 
 
 def test_a_records_cap_bounds_the_outputs(world: SemanticTaskWorld) -> None:
     ctx = context(world, reservation=FULL | {"records": 0})
-    report = run(world, ctx, ScriptedGateway([response(envelope())]))
+    report = run(world, ctx, ScriptedGateway([response(envelope(world))]))
     assert (report.status, report.error_code) == ("budget_exhausted", "records_exhausted")
 
 
@@ -191,14 +192,14 @@ def test_a_provider_refusal_abstains(world: SemanticTaskWorld) -> None:
 
 
 def test_a_proposal_without_support_needs_evidence(world: SemanticTaskWorld) -> None:
-    report = run(world, context(world), ScriptedGateway([response(envelope(support=[]))]))
+    report = run(world, context(world), ScriptedGateway([response(envelope(world, support=[]))]))
     assert (report.status, report.error_code) == ("needs_evidence", "support_missing")
 
 
 def test_every_answered_call_is_a_server_judged_receipt(world: SemanticTaskWorld) -> None:
     gateway = ScriptedGateway([response(tool_call=READ, provider_response_id="r-1"),
-                               response(envelope(), provider_response_id="r-2")])  # fmt: skip
-    ctx = context(world)
+                               response(envelope(world), provider_response_id="r-2")])  # fmt: skip
+    ctx = context(world, method="adaptive_proposal")
     report = run(world, ctx, gateway)
     assert report.status == "proposed" and len(report.receipt_refs) == 2
     assert ctx.program is not None
@@ -211,8 +212,8 @@ def test_every_answered_call_is_a_server_judged_receipt(world: SemanticTaskWorld
 
 def test_a_changed_model_stops_the_attempt(world: SemanticTaskWorld) -> None:
     gateway = ScriptedGateway([response(tool_call=READ, returned_model_id="other-model"),
-                               response(envelope())])  # fmt: skip
-    report = run(world, context(world), gateway)
+                               response(envelope(world))])  # fmt: skip
+    report = run(world, context(world, method="adaptive_proposal"), gateway)
     assert (report.status, report.error_code) == ("blocked_policy", "model_revalidation_required")
     assert len(gateway.requests) == 1
 

@@ -132,6 +132,29 @@ BROKERED: Final = ("deterministic", "fixed_model", "adaptive_proposal")
 # fixed steps; only an adaptive proposal workflow chooses).
 ADAPTIVE: Final = "adaptive_proposal"
 
+# What a method's drafts may say of their own review state (C202): a review, rejection,
+# supersession or activation is never a method's to claim (SEAM-REVIEW-UNSUPPORTED; ADR-243 §2).
+PROFILE_REVIEW_STATES: Final = ("draft", "proposed", "needs_evidence")
+MAPPING_STATUSES: Final = ("proposed", "needs_evidence")
+JOIN_STATUSES: Final = ("opportunity_only", "proposed", "needs_evidence")
+# Where a cited capture may come from in the task's exact packet, and the evidence class that
+# provenance gives it (the method never chooses the class; ADR-243 §2).
+CAPTURE_SOURCES: Final = MappingProxyType(
+    {"catalog_refs": "publisher_documentation", "extraction_refs": "publisher_observation"}
+)
+# The packet members whose exact refs are a cited representation.
+REPRESENTATION_SOURCES: Final = ("projection_ref", "schema_ref")
+# The packet's C201 evidence lists whose ``locator_id`` values are cited locators (with
+# ``locator_ids``).
+LOCATOR_SOURCES: Final = (
+    "evidence_refs",
+    "support",
+    "contrary",
+    "temporal_evidence_refs",
+    "discovery_lineage_refs",
+    "extraction_unknown_refs",
+)
+
 # The tool the broker answers itself: one closed section of the exact packet.
 PACKET_TOOL: Final = "read_packet_section"
 PACKET_SECTIONS: Final = (
