@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM03B             # 146 (dispatched; fresh worker); inFlight: PROOF03A #90 repair round 1 (CI, re-review) (B74 O1/O6)
+nextTicket:      SEM03B             # 146 (draft PR, first run merged; review and audit next); inFlight: PROOF03A #90 small repair round 2 (B74 O1/O6)
 lastCompleted:   PROOF01A           # ready #89, fixture/engineered layers (D-PROOF01A-1..10 owed: panel/staging, source/human legs, owners, readings, durable rows, NYC legs)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-29T11:58:36Z
+updatedAt:       2026-12-29T12:55:07Z
 ```
 
 ## OPEN FINDINGS
@@ -1449,3 +1449,5 @@ updatedAt:       2026-12-29T11:58:36Z
 - 2026-12-29T11:55:17Z — repair — PROOF03A # 145 round 1 (fresh worker; proof03a-fix1 from 7c96642b; ADR-239). Fixed review MAJOR-1 and MINOR-1..6 and audit M1–M4, LOW-5..8: with no stored protocol, a milestone task kind or submitted role is 409 milestone_protocol_required (read names it); cited study versions judged (superseded/expired/draft); pending and role inputs recomputed at each read and run (CitedReferences/EvidenceAccess re-asked); criteria_unadopted per role; CommandRegistry.read_invocation mints the GET read phase for every AuthoredReader and the milestone read goes through the guard; one readiness owner (Invocation.complete_readiness), superseded/unknown refused first; library author only under e201_authoring_create; the whole O208 fixture authored. **Verify:** make lint 0; offline evaluation_design + workbench + architecture 2316 passed; fail-before on 7c96642b: every new or changed test fails (9/11 library tests on behaviour with an API shim); mutants 44/47 killed (M15, M25 equivalent as reviewed, one ill-formed); no PG run. **Deferrals:** notes on D-PROOF03A-3, D-PROOF03A-4 ((b) note, (f) amended, (j)–(m)), D-SEM01B-8 (17, not 18; whole fixture), D-ADMIN01B-4; none opened or closed. **Deviations:** AuthoredReader takes a fifth argument (all kind owners); changed assertions listed in ADR-239 §4; AC2 reworded and Started corrected by dated run-ledger notes. chainTip → unchanged (coordinator) · next → coordinator re-review · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-29T11:58:36Z — dispatch — SEM03B # 146 dispatched to a fresh worker on stevenvitali/enargeia-v09-sem03b (forked from the PROOF03A tip b0e0bdaa while #90's repair round 1 is in hosted CI and a focused re-review: B74 O1, pipeline depth 2; PROOF01A #89 ready). ADRs from ADR-242 (ADR-240/241 reserved for PROOF03A). Bounded broker execution and trusted draft production through the SEM03A, OPS02, ADMIN01B and PROOF03A owners; fixture or test-double broker only, no model or paid call; nothing defaulted; no runtime grant without an F-018 decision. Guarded PostgreSQL runs only; CI is the full-suite gate. · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-29T12:53:23Z — done — SEM03B # 146 worker (fresh; sem03b-work 8c1ead49..HEAD; ADR-242; BUILD_INDEX row at close, after the PR exists) · PR pending (coordinator) · base 8c1ead49 · engine.semantic_tasks: invocation judged (policy head, least-discretionary method, tools, scope, budget, deadline) before any packet read; metered Broker (zero caps dispatch nothing, unknown charge and unbounded paid calls blocked, record_receipt per call, revalidation stops); attempts are kernel child jobs of the task's one root; trusted O207 DraftProductionV1 from the actual records; engine.workbench.semantic_tasks owns sem_c06_1/2/3/4/6, sem_c13_1/2/3/5/6/7 (MilestonePhases.admit; typed 503 unconnected). No model/provider/paid/network call; no grant. **Verify:** lint (Python half) 0; offline 3624 passed, 0 skipped; guarded PG 4 passed; fail-before on 8c1ead49 fails at collection; mutants 7/7 killed. **Deferrals:** opened D-SEM03B-1..6; notes D-SEM03A-6 (ready to flip PARTIAL as-of the PR), D-PROOF03A-3, D-SEM03A-1/-3/-4, D-FUND06-1/-5, D-OPS02-1/-13, D-ADMIN01B-4; none closed. **Deviations:** disabled-kernel importer table extended (ADR-242); AC-UI met-engineered(D-SEM03B-2); CURRENT STATE not edited (task instruction). chainTip → unchanged (coordinator) · next → coordinator review · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent

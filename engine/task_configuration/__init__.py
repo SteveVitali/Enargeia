@@ -54,6 +54,7 @@ from .vocabulary import (
     E201_SCHEMA,
     E201_VERSION,
     INSPECTION_KIND,
+    MODEL_METHODS,
     POLICY_KIND,
     POLICY_SCHEMA_URI,
     PROGRAM_KIND,
@@ -62,6 +63,7 @@ from .vocabulary import (
     PROMPT_SCHEMA_URI,
     RECEIPT_KIND,
     RECEIPT_SCHEMA_URI,
+    TOOLS,
 )
 
 __all__ = [
@@ -71,6 +73,7 @@ __all__ = [
     "E201_VERSION",
     "INSPECTION_KIND",
     "KINDS",
+    "MODEL_METHODS",
     "POLICY_KIND",
     "POLICY_SCHEMA_URI",
     "PROCESSOR_ACT",
@@ -81,6 +84,7 @@ __all__ = [
     "PROMPT_SCHEMA_URI",
     "RECEIPT_KIND",
     "RECEIPT_SCHEMA_URI",
+    "TOOLS",
     "BudgetProfiles",
     "CitedReferences",
     "ConfigurationRefusal",
