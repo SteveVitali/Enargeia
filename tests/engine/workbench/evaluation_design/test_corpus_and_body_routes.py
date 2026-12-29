@@ -1,15 +1,20 @@
 """The frozen corpus over HTTP (ADR-226 §2), the undefined values an authored read names, the
-transport's body refusals and lost freeze and adjudication answers (AC1, AC2)."""
+transport's body refusals and lost freeze and adjudication answers; the corpus guards: tenancy,
+protected label refs, the page byte bound and progress (ADR-227) (AC1, AC2)."""
 
 from __future__ import annotations
 
 import json
 from typing import Any
 
+import pytest
+
+from engine.workbench.evaluation_design import owner as design_owner
 from tests.engine.evaluation_design.support import oracle_valid
 from tests.engine.workbench.evaluation_design.support import (
     AUTHORING,
     FRAMES,
+    LABELS,
     WORKLOADS,
     DesignRouteWorld,
     body_of,
@@ -214,3 +219,107 @@ def test_a_lost_adjudication_answer_is_outcome_unknown_and_recorded_once(
     assert _problem(again)[:2] == (503, "outcome_unknown")
     state = world.designs.record(REALM, first["id"], tenant_id=world.tenant)
     assert state is not None and len(state.decisions) == 1
+
+
+# --- corpus guards (repair round 2, ADR-227) --------------------------------------------------
+
+
+def test_another_tenant_reads_no_corpus_member(design_routes: DesignRouteWorld) -> None:
+    world = design_routes
+    frame = world.frozen()
+    label = body_of(world.label())["target_ref"]
+    opportunity = world.opportunity_ref()
+    paths = (
+        f"{WORKLOADS}/{opportunity['id']}",
+        f"{WORKLOADS}?filter_ref={frame['id']}",
+        f"{WORKLOADS}/{frame['id']}",
+        f"{WORKLOADS}/{frame['id']}/history",
+        f"{LABELS}/{label['id']}",
+    )
+    for path in paths[:4]:
+        assert world.get(path).status_code == 200, path  # the author's own tenant reads them
+    for path in paths:
+        response = world.get(path, who="other")
+        assert response.status_code == 404, (path, response.content)
+    # Another tenant's frame and an unknown one are the same safe absent.
+    assert world.get(f"{WORKLOADS}?filter_ref=frame-unknown").status_code == 404
+
+
+def _label_ids(items: list[dict[str, Any]]) -> list[str]:
+    return [r["id"] for i in items for r in i["related_refs"] if r["kind"] == "LabelDecision"]
+
+
+def test_the_corpus_names_only_the_labels_the_reader_may_read(
+    design_routes: DesignRouteWorld,
+) -> None:
+    world = design_routes
+    world.frozen()
+    first = body_of(world.label())["target_ref"]
+    world.appoint("adjudicator", "adjudicator")
+    assert _label_ids(world.corpus("labeler")) == [first["id"]]
+    for who in ("author", "freezer", "validator", "adjudicator"):
+        items = world.corpus(who)
+        assert _label_ids(items) == [], who
+        assert first["id"] not in json.dumps(items), who
+    second = body_of(
+        world.label("validator", verdict="unsupported", original_truth_verdict="contradicted")
+    )["target_ref"]
+    assert _label_ids(world.corpus("validator")) == [second["id"]]
+    assert first["id"] not in json.dumps(world.corpus("validator"))
+    assert _label_ids(world.corpus("author")) == []
+    # Labeling has closed: the appointed independent adjudicator now finds both.
+    assert sorted(_label_ids(world.corpus("adjudicator"))) == sorted([first["id"], second["id"]])
+
+
+def test_a_corpus_page_stops_before_its_byte_bound(
+    design_routes: DesignRouteWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world = design_routes
+    frame = world.frozen()
+    query = f"{WORKLOADS}?filter_ref={frame['id']}&limit=200"
+    whole = world.json(query)["items"]
+    assert len(whole) == 9
+    sizes = [len(json.dumps(i, separators=(",", ":")).encode()) for i in whole]
+    monkeypatch.setattr(design_owner, "PAGE_BYTES", sizes[0] + sizes[1] + 1)
+    page = world.json(query)
+    assert page["items"] == whole[:2]
+    assert page["next_cursor"] == whole[1]["state"]["ref"]["id"]
+    monkeypatch.setattr(design_owner, "PAGE_BYTES", 1)  # an item above the bound is still shown
+    shown: list[dict[str, Any]] = []
+    cursor = None
+    while True:
+        page = world.json(query + ("" if cursor is None else f"&cursor={cursor}"))
+        assert len(page["items"]) == 1
+        shown += page["items"]
+        cursor = page["next_cursor"]
+        if cursor is None:
+            break
+    assert shown == whole
+
+
+def test_progress_counts_only_labeled_members(design_routes: DesignRouteWorld) -> None:
+    world = design_routes
+    world.frozen()
+
+    def progress() -> tuple[list[int], dict[str, tuple[int, int]]]:
+        items = world.corpus()
+        opportunities = [
+            i["progress"]["completed"] for i in items if i["kind"] == "EvaluationOpportunity"
+        ]
+        partitions = {
+            i["state"]["lifecycle"]: (i["progress"]["completed"], i["progress"]["total"])
+            for i in items
+            if i["kind"] == "EvaluationPartition"
+        }
+        return opportunities, partitions
+
+    assert progress() == (
+        [0, 0, 0, 0], {"training": (0, 1), "development": (0, 1), "heldout": (0, 2)}
+    )  # fmt: skip
+    heldout = world.opportunity_ref(2)  # o3, a heldout opportunity
+    assert world.label(opportunity_ref=heldout).status_code == 202
+    assert progress() == (
+        [0, 0, 1, 0], {"training": (0, 1), "development": (0, 1), "heldout": (1, 2)}
+    )  # fmt: skip
+    frame = world.json(f"{WORKLOADS}/{world.refs['frame']['id']}")
+    assert frame["document"]["progress"]["completed"] == 1

@@ -2503,3 +2503,13 @@ refused. Over HTTP, `e201_eval_1?filter_ref=<frame id>` lists the frame and then
 `nul_character`. Route tests read every cited ref over HTTP (`DesignRouteWorld.corpus`, `opportunity_ref`).
 The fixture inclusion rule set holds `INCLUDE_RELATIONS`, and `DesignWorld.build(by={input: principal})`
 names an input's author. Readings: D-EVAL01A-6.
+
+## 2026-12-29T02:32:37Z — EVAL01A repair round 2: labelers and adjudicator separate in both orders (ADR-227)
+
+Read the EVAL01A notes above with these changes (kept as written). Read a label's verdict only through
+`EvaluationDesigns.read_label(realm, label_id, *, tenant_id, reader, now)`. It answers what `label_readable`
+allows and records any reader but the labeler. A label is then refused (403) from a principal who adjudicated
+any form of its claim on that opportunity (`labeler_adjudicated_claim`) or read a label of it as adjudicator
+(`labeler_read_verdicts`). A labeler is still refused the set's adjudication. `e201_eval_1?filter_ref=` naming
+no frame of the caller's tenant is 404. Labels are indexed by opportunity: use `labels_on` / `labels_in`,
+never a scan of the tenant's labels.

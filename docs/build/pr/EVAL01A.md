@@ -65,4 +65,23 @@ Evidence: make lint 0; offline evaluation_design + workbench + architecture 1981
 52 failed (pins of existing guards pass there and are killed by their mutants); removal mutants 72/72 killed, 4 equivalent
 (ADR-226 §10). No PostgreSQL test. CI: pending (coordinator records at push).
 
+## Repair round 2 (eval01a-fix2 from 8283e783; ADR-227)
+
+Fixes the focused re-review's 2 majors and 3 minors:
+
+- the labelers and the adjudicator stay separate in both orders: a principal who adjudicated any form of a claim,
+  or read one of its labels as adjudicator (recorded by `EvaluationDesigns.read_label`), is refused a label of it;
+  a labeler is still refused its adjudication; pinned in the library and over HTTP;
+- every cross-tenant corpus read is 404 (a `filter_ref` naming no frame of the caller's tenant included);
+- tests for the corpus label refs, non-counting disagreements, the page byte bound, excluded-opportunity evidence
+  and `progress.completed` (re-review Q07, Q09, Q10, Q12, Q20, Q21, Q29);
+- labels are indexed by opportunity, so a read no longer scans every label of the tenant.
+
+REQ-QUALITY-0001 stays PARTIAL (D-EVAL01A-5). Notes on D-EVAL01A-1 (the durable store's read bound), D-EVAL01A-5 and
+D-EVAL01A-6 (dated status; readings (e) and (h)).
+
+Evidence: make lint 0; offline evaluation_design + workbench + architecture 2001 passed; fail-before on 8283e783
+12 failed (pins of existing guards pass there and are killed by their mutants); mutants 18/18 killed (the re-reviewer's
+12 and one removal per fix). No PostgreSQL test. CI: pending (coordinator records at push).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
