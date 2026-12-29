@@ -96,3 +96,75 @@ Each is delivered in part, at the engineered and fixture layers only.
 | PR checks | ci: pending (coordinator records at push) |
 | BUILD_INDEX row 148 | the coordinator writes it once the PR exists |
 | LEDGER CURRENT STATE | not edited (task instruction); one PHASE LOG entry only |
+
+## Repair round 1 (eval03-fix1, ADR-251)
+
+Started: 2026-12-29T23:38:07Z (first clock read of the round). Closed: 2026-12-29T23:58:06Z (provisional; the
+coordinator confirms after re-review and CI). Base d698bfca (the coordinator's merge of the first
+run); branch `eval03-fix1` in /Users/stevenvitali/Enargeia-wt/eval03; fresh worker, no compaction.
+Inputs: briefs/eval03-fix1.md, the review report (CHANGES REQUIRED, 5 MAJOR, 10 MINOR) and its
+mutants and probe, the audit report (3 HIGH, 5 MEDIUM, 5 LOW) and its probes (copied into tests as
+regressions; nothing run from those folders). No model, provider, paid or network call.
+
+### Findings → disposition
+
+| finding | fix |
+|---|---|
+| H1 exactness | `Fraction` arithmetic, digit-built `exact_decimal`, codec bound, floats refused on library input, unservable readouts refused 422 at propose (§1) |
+| MAJOR-1, H3, MINOR-8 | `entry_repeated`, `payment_event_required`, one event one entry; readout `attempt_repeated`/`receipt_repeated` refused (reading); `parent_cycle` (§2) |
+| MAJOR-2 | `cash_category`, `missing_categories`, `whole_known`; `whole_cost_unreceipted`, `unknown_line_valued` (§3) |
+| MAJOR-3, M1 | runtime dimensions required; runtime compute cost in the total; tie never supported; `negative_figure` (§4) |
+| MAJOR-4, H2, M2, MINOR-9 | `require_ref` on every evidence/adoption/readout ref; evidenced actual burdens; seam 503 `denominator_unverified`; `ReuseStep.source_id` distinct (§5) |
+| M3–M8, MINOR-1, -2 | exact types, no negatives, `token_unit` ≥ 1, per-basis model subtotals, dated positive conversions by date, aware instants, UTC months, unresolved attempts reserve their maximum, structural guards (§6) |
+| MAJOR-5, L5 | tests kill M06–M12 and M16; refusal-code table |
+| MINOR-3, -4 | D-EVAL03-7, D-EVAL03-8 (exact selectors) |
+| MINOR-5, L1, L2, L3, L4 | D-SEM03A-5 note; own 503 details; typed 503 for a raising seam; `line_id_too_long`; parent cycles; null values name their reason (§1, §7) |
+| MINOR-6 | stamps corrected below; D-EVAL03-9 |
+| MINOR-7 | dated correction note in DEFERRALS; round-1 records kept as written |
+
+### Requirements (corrected stamps; supersede the round-1 stamps above, which are kept)
+
+All at the engineered and fixture layers only.
+- **REQ-P2-ALE-0003**: delivered the "missing cost never zero" leg: unknown attempt cost, rate,
+  line, category, whole and denominator stay null with a reason; unresolved exposure is reserved or
+  unknown. Owed: per-capability readiness outcomes and cursors (D-EVAL03-9); actual records
+  (D-EVAL03-4, -5).
+- **REQ-P2-EVAL-0003**: delivered `growth_readiness` over evidenced actual burdens and an adopted
+  cap whose adoption is a full E201 ref, sensitivities as sensitivities, `measured_p95` null.
+  Owed: adopted caps and measured burdens (D-EVAL03-4, -5); the correction, deletion, backfill and
+  storage instruments (D-EVAL03-8).
+- **REQ-P2-REFINE-0003**: delivered `method_decision` over every runtime and lifecycle dimension
+  measured with evidence, the compute cost in the total, ties not supported. Owed: actual evidence
+  (D-EVAL03-4).
+- **REQ-GROWTH-0003**: delivered `reuse_orders`/`reuse_claim` over distinct sources and adopted
+  conditions given as a full E201 ref, `reuse_delta`. Owed: staged runs and actual evidence
+  (D-EVAL03-3, -4).
+- **REQ-GROWTH-0002**: delivered `expansion_increment` and the cash instruments (one line and one
+  payment once, `C_all` categories, paid months). Owed: per-view hour allocation (D-EVAL03-7),
+  actual records and buyer decisions (D-EVAL03-4).
+- **REQ-P2-ONT-0009**: unchanged from round 1 (six branches, never added). Owed: D-EVAL03-4; the
+  HTTP leg of the 0.02/0.2 branches (F-056, D-SEM03A-5).
+
+### Evidence
+
+- Offline (one pytest at a time, `pgrep` checked): economics + workbench economics 150 passed;
+  economics + workbench + execution + architecture 2275 passed, 519 deselected (pg). No
+  PostgreSQL test is added or touched, so none was run.
+- `make lint`: exit 0 (ruff, format, mypy, wire check, frontend ESLint/Prettier, review checker
+  inventory/map/live). `frontend/node_modules` was missing: `npm ci --ignore-scripts --no-audit
+  --no-fund --offline` installed it from the cache.
+- Fail-before on a `git archive d698bfca` copy with the new tests (`engine.__file__` inside it):
+  64 failed and 1 collection error (`test_exact_arithmetic.py`, 11 tests: ImportError of
+  `exact_value`); the 503-detail table was replaced by a stub there, since `owner.DETAILS` does
+  not exist at d698bfca. The new tests that pass there pin guards that already existed (the
+  reviewer's surviving mutants). The copy was removed.
+- Mutants on a `git archive` copy of a930bdab (`engine.__file__` inside it): the reviewer's 16
+  (re-targeted to the new code where their text moved) 16/16 killed; 42 removal mutants, one or
+  more per fix, 42/42 killed after N04 (fraction bound) gained a test in 82ad68d3. Total 58/58.
+  The copy was removed.
+
+### Changed existing assertions (shape only, intent kept; ADR-251)
+
+`test_model_cost_counts_cached_input_once_at_its_own_price`, `test_ec04_one_payment_once_with_views_that_never_add`,
+`test_currencies_add_only_through_an_explicit_dated_policy`, `test_people_are_counted_once_and_agents_apart`, and
+the growth/reuse helpers of `test_growth_and_lifecycle.py`.

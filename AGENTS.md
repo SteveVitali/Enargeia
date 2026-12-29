@@ -2874,3 +2874,22 @@ D-EVAL03-2; routes `routes.ECONOMICS_ROUTES`; `Runtime.economics` is `None` in t
 typed 503; no panel, F-054, D-EVAL03-3; no grant, F-018). Tests: `tests/engine/economics/`,
 `tests/engine/workbench/economics/` (fixture `economics_routes`; one command per instant, HTTP numbers
 binary floats only); support `tests/support/economics.py` (SHA-256-pinned F201 and G6 oracles).
+
+## 2026-12-29T23:57:12Z — EVAL03 repair round 1: exact numbers, counting once, the caller's word (ADR-251)
+
+Read the EVAL03 note above with these changes (kept as written; its stamp 2026-12-29T23:12:00Z is a
+rounded time, see DEFERRALS). Arithmetic in `engine.economics` is `Fraction` throughout, never a
+`Decimal` context: read a library input with `documents.exact_value` (exact `int`/finite `Decimal`
+only; floats and bools refused; non-negative unless `minimum=None`) and write a result with
+`exact_decimal` (`None` when no finite decimal exists: report its reason, never zero) or
+`decimal_of`; both refuse values outside `engine.codec.MAX_NUMERIC_TOKEN` (`number_out_of_range`).
+References are decoded with `require_ref` (a full E201 Ref). API changes: `convert_subtotals(...,
+at=)` (latest dated policy per pair); `ModelCost.subtotals` is basis → currency → amount
+(`per_attempt_basis`); `noncash_valuation` returns `Valuation(value, reason)`; `PeakWeek` and
+`ScenarioFigures` carry a `reason`/`founder_value_reason`; `ReuseStep` takes `source_id` after
+`domain`; `BurdenFigure` takes `evidence_refs`; `CashReport.missing_categories`;
+`AttemptTotals.unresolved_attempts`; `ScenarioBook.propose(admit=)` (the owner refuses an
+unservable readout 422). Cash: one `entry_id` once, paid cash names its payment event, categories are
+F201 `C_all`. The seam withholds a self-reported count (503 `denominator_unverified`); every owner
+503 has its own detail (`owner.DETAILS`). Test builders `actual_body`/`receipted_line` are in
+`tests/support/economics.py`.
