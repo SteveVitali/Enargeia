@@ -74,6 +74,29 @@ Changed existing assertions are listed in ADR-243 (intent kept): `failed` → `r
 `adaptive_proposal`, `envelope(world, ...)`, scoped profile fixtures, the lease key value, the `FAILED` export,
 and the typed-503 and permission route tests.
 
+## Repair round 2 (ADR-244)
+
+Fixes the focused re-review's MAJOR-A, MAJOR-B and minors 1-5:
+
+- the task store follows the kernel job: the broker renews the claim through the worker's own heartbeat before
+  every step, and a refused renewal (expired or reclaimed claim, cancelled root scope) stops the attempt as
+  unknown; a known result and its trusted draft are recorded only once the kernel's `finish` committed the job,
+  and any other kernel outcome leaves the task in the kernel's state with no result or draft (pinned on
+  PostgreSQL: a long attempt heartbeats and succeeds, a step past the lease and a root cancel mid-attempt are held
+  by both, a cancel before `finish` records nothing);
+- every `EvidenceRef` of a draft is resolved, including profile claims' and mapping edges' `support`/`contrary`,
+  with the class derived; a claim's or edge's scope must lie within the task's; the fixtures cite only packet
+  evidence;
+- each cited item matches one packet evidence item as a whole (capture, its own representation, a locator of its
+  role, schema version, SHA-256 digest, the receipt in every member); a packet `contrary` item is never support;
+- a recheck failure is a recorded `failed_transient` (retry and cancel follow G4); a lost admission offers
+  `sem_c13_5`; the PostgreSQL fixture routes by payload prefix and keeps its root healthy; a raising pricing seam
+  is held, conservatively (ADR-244 §7).
+
+Changed existing assertions are listed in ADR-244 (intent kept): the profile and trace tests use the corrected
+fixtures, the default envelope's edges cite packet evidence, the handler fake takes `heartbeat`, the PG root kind
+and worker routing.
+
 ## Deferrals
 
 - Opened: D-SEM03B-1 to D-SEM03B-6.
@@ -83,6 +106,8 @@ and the typed-503 and permission route tests.
 - Repair round 1: opened D-SEM03B-7 (evidence the packet cannot resolve), D-SEM03B-8 (fixed-model evidence
   assembly), D-SEM03B-9 (the SEM-C13 `{id}` reading); notes on D-SEM03B-6 (challengers), D-SEM03A-6 (ready for
   PARTIAL now that MAJOR-1 is fixed), D-SEM03B-1, D-SEM03B-3 and D-OPS02-13.
+- Repair round 2: no row opened or closed; notes on D-OPS02-13 (corrects the round-1 note), D-SEM03B-7 (nested
+  evidence and whole-item matching delivered; locator-to-capture binding still owed) and D-SEM03B-1.
 
 ci: pending (coordinator records at push)
 

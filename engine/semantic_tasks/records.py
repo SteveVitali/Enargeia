@@ -14,7 +14,9 @@ fixture in the tests and none connected in the shipped runtime:
 * ``ToolServices``: the typed read tools other than ``read_packet_section`` (none connected:
   such a call is answered ``tool_unavailable`` and the method abstains or continues);
 * ``TaskJobs``: the one durable-execution kernel's admission of a task attempt as a child job of
-  its budget root (``KernelTasks`` is the PostgreSQL bridge).
+  its budget root, and the state the kernel recorded for that job (``KernelTasks`` is the
+  PostgreSQL bridge). An attempt run by the kernel's worker renews its claim through the
+  worker's heartbeat; a refused renewal is ``LeaseLost`` (ADR-244 §1).
 
 A method sees untrusted packet data only through ``read_packet_section`` results: bounded data
 envelopes, never instructions. A string a source or model returns is data, never a capability.
@@ -145,6 +147,16 @@ class ToolServices(Protocol):
         ...
 
 
+class LeaseLost(Exception):
+    """The kernel refused the attempt's heartbeat (the claim expired, was reclaimed, or its
+    cancellation scope was cancelled): the attempt stops at once and its outcome is the
+    kernel's to hold (ADR-244 §1)."""
+
+    def __init__(self, code: str) -> None:
+        super().__init__(code)
+        self.code = code
+
+
 @dataclass(frozen=True, slots=True)
 class AttemptAdmission:
     """What the kernel bridge needs to admit one attempt (never read back from the registry)."""
@@ -169,6 +181,12 @@ class TaskJobs(Protocol):
         """Admit the attempt as a kernel child job of its budget root's job (its job ID; the
         same admission repeated after a lost answer is the same job); ``TaskRefusal`` when the
         kernel refuses (nothing admitted). Any other exception is an unknown outcome."""
+        ...
+
+    def job_state(self, realm: str, tenant_id: str, job_id: str) -> str | None:
+        """The G4 state the kernel has recorded for the attempt's job now, read-only (``None``:
+        not answerable now). An attempt's result and draft are recorded only once this is
+        ``succeeded`` (the kernel's ``finish`` committed): ADR-244 §1."""
         ...
 
 

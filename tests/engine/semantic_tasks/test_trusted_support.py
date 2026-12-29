@@ -142,7 +142,7 @@ def test_a_draft_in_another_scope_is_refused(world: SemanticTaskWorld) -> None:
 
 
 def test_the_production_trace_is_the_servers(world: SemanticTaskWorld) -> None:
-    item = mapping_draft(world.scope)
+    item = mapping_draft(world.scope, world.evidence())
     item["production_trace_refs"] = [artifact_ref("ArtifactDescriptor", "not-the-server-trace")]
     world.procedures.output = envelope(world, mapping_outputs=[item])
     task = produced(world)

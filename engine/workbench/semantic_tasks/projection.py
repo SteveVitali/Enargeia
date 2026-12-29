@@ -7,8 +7,9 @@ lifecycle as an exact G4 job state (``ready``, ``running``, ``cancel_requested``
 as an omission (``status:<status>``), that cost is never zero when unknown (``cost_unknown`` when an
 attempt's spend is unknown), the milestone states the read guard names and whether the outcome
 awaits reconciliation (``partial``). Its actions are cancel and retry under the caller's exact
-permission, blocked by the head's state. History is immutable, in order, each entry naming the
-operation that made it; another principal is a tenant-scoped pseudonym.
+permission, blocked by the head's state; retry is offered for a task held only because its
+admission answer was lost, which it reconciles. History is immutable, in order, each entry
+naming the operation that made it; another principal is a tenant-scoped pseudonym.
 """
 
 from __future__ import annotations
@@ -75,9 +76,12 @@ def resource_state(
         "reconciliation_hold": "outcome_unknown",
         "cancel_requested": "cancel_already_requested",
     }.get(task.state, "task_terminal" if task.state in TERMINAL else None)
+    # Retry admits a new attempt of a retryable failure, and reconciles a task held only because
+    # its admission answer was lost (the same admission again): both are offered (ADR-244 §4).
     retry_blocked = (
         None
-        if task.state == "retry_wait" and task.status == "failed_transient"
+        if (task.state == "retry_wait" and task.status == "failed_transient")
+        or task.admission_unknown
         else ("outcome_unknown" if task.state == "reconciliation_hold" else "task_not_retryable")
     )
     held = omissions(task, pending)

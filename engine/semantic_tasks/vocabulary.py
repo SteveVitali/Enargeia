@@ -142,6 +142,14 @@ JOIN_STATUSES: Final = ("opportunity_only", "proposed", "needs_evidence")
 CAPTURE_SOURCES: Final = MappingProxyType(
     {"catalog_refs": "publisher_documentation", "extraction_refs": "publisher_observation"}
 )
+# The member of each draft kind whose parts carry their own ``scope``, ``support`` and
+# ``contrary`` (C202 ``MeaningClaim``, ``MappingEdge``): resolved like the envelope's (ADR-244 §2).
+NESTED_EVIDENCE: Final = MappingProxyType(
+    {"SemanticMappingProfile": "claims", "MappingProposal": "edges"}
+)
+# The evidence lists of a packet a cited locator may not come from, by the citing role: a packet
+# ``contrary`` item is never support, a packet ``support`` item never contrary (ADR-244 §5).
+OPPOSED_LOCATOR_SOURCES: Final = MappingProxyType({"support": "contrary", "contrary": "support"})
 # The packet members whose exact refs are a cited representation.
 REPRESENTATION_SOURCES: Final = ("projection_ref", "schema_ref")
 # The packet's C201 evidence lists whose ``locator_id`` values are cited locators (with

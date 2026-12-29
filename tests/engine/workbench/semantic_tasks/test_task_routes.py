@@ -310,3 +310,23 @@ def test_the_guard_judges_the_stored_policy_scope_first(task_runs: TaskRunWorld)
     body["scope"] = world.scope
     got, _, _, _ = task_runs.command("sem_c06_4", body)
     assert got.status_code == 409 and reason(got) == "milestone_protocol_required"
+
+
+def test_a_lost_admission_offers_the_retry_that_reconciles_it(task_runs: TaskRunWorld) -> None:
+    """ADR-244 §4: a task held only because its admission answer was lost offers ``sem_c13_5``
+    (which reconciles it); any other unknown outcome keeps it blocked."""
+    task_runs.world.jobs.lose = True
+    got, _, _, _ = task_runs.command("sem_c06_4", task_runs.invocation())
+    assert got.status_code == 503, got.content
+    [task] = task_runs.world.tasks.tasks("synthetic", tenant_id=task_runs.tenant)
+    state = task_runs.json(f"{TASKS}/{task.task_id}")["state"]
+    actions = {a["operation_id"]: (a["state"], a["reason_code"]) for a in state["actions"]}
+    assert actions["sem_c13_5"] == ("available", None)
+    assert actions["sem_c06_6"] == ("blocked", "outcome_unknown")
+    held = task_runs.invoke()
+    task_runs.world.jobs.kernel_state = "reconciliation_hold"
+    task_runs.run(held["id"])
+    state = task_runs.json(f"{TASKS}/{held['id']}")["state"]
+    actions = {a["operation_id"]: (a["state"], a["reason_code"]) for a in state["actions"]}
+    assert state["lifecycle"] == "reconciliation_hold"
+    assert actions["sem_c13_5"] == ("blocked", "outcome_unknown")
