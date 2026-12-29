@@ -9,6 +9,7 @@ from typing import Any
 import pytest
 
 from engine.workload_profiles import (
+    KEY_TESTS,
     IdentityRefusal,
     KeyQualification,
     WorkloadShapeError,
@@ -107,10 +108,13 @@ def test_shape_refusals(members, selector, change, pointer, code):
         (NOW, lambda p: [f.update(predicate=None, required_for_path=False) for f in p["fields"]],
          "/fields", "occurrence_type_unknown"),
         (NOW, lambda p: p.update(family="H2"), "/family", "family_differs_from_type"),
+        # ADR-235 §9: a native code binds a concept only through its codebook lookup.
+        (PLUTO, lambda p: p["fields"][1].update(predicate="nyc:land_use_category"),
+         "/fields/1/native_type", "native_type_value_kind"),
     ],
     ids=["unregistered", "required-unmapped", "relation-as-field", "date-as-string",
          "count-as-string", "geometry-as-string", "duplicate-selector", "duplicate-key",
-         "two-types", "no-type", "family"],
+         "two-types", "no-type", "family", "code-as-concept"],
 )  # fmt: skip
 def test_profile_refusals(members, workload, selector, change, pointer, code):
     plain = _plan(members, selector)
@@ -146,11 +150,17 @@ def test_without_qualification_a_row_is_observation_local(workload):
         assert identity.components == ()
 
 
+KEYS = {test: ref("KeyDiagnostics", f"now-keys-{test}", "1") for test in KEY_TESTS}
+
+
 def _qualified(plan, **changes: Any) -> KeyQualification:
     fields: dict[str, Any] = {
         "components": plan.candidate_key_components,
         "discriminator_selector": "row_discriminator" if plan.requires_row_discriminator else None,
-        "evidence_refs": (ref("KeyDiagnostics", "now-keys", "1"),),
+        "evidence": KEYS,
+        "profile_ref": ref("SemanticMappingProfile", plan.profile_id, "1"),
+        "resource_ref": ref("SourceResource", "nyc-open-data-rbx6-tga4", "1"),
+        "epoch": "release-2026-12",
     }
     return KeyQualification(**(fields | changes))
 
@@ -160,6 +170,17 @@ def test_a_qualified_key_counts_occurrences(workload):
     identity = occurrence_identity(plan, _qualified(plan))
     assert (identity.kind, identity.continuity) == ("qualified_key", "source_scoped")
     assert identity.components == plan.candidate_key_components and identity.recurrent_counts
+
+
+def test_a_qualified_identity_keeps_its_discriminator_and_bindings(workload):
+    plan = workload.profile("NYC-DOB-NOW-PERMIT")
+    qualification = _qualified(plan)
+    identity = occurrence_identity(plan, qualification)
+    assert identity.discriminator_selector == "row_discriminator"
+    assert (identity.profile_ref, identity.resource_ref, identity.epoch) == (
+        qualification.profile_ref, qualification.resource_ref, "release-2026-12"
+    )  # fmt: skip
+    assert identity.evidence_refs == tuple(KEYS[t] for t in KEY_TESTS)
 
 
 @pytest.mark.parametrize(
@@ -173,8 +194,8 @@ def test_a_qualified_key_counts_occurrences(workload):
         ("NYC-DOB-NOW-PERMIT", {"basis": "post_hoc_composite"},
          "identity_basis_refused:post_hoc_composite"),
         ("NYC-DOB-NOW-PERMIT", {"basis": "anything"}, "identity_basis_unknown"),
-        ("NYC-DOB-NOW-PERMIT", {"evidence_refs": ()}, "key_evidence_missing"),
-        ("NYC-DOB-NOW-PERMIT", {"evidence_refs": (ref("KeyDiagnostics", "x"),)},
+        ("NYC-DOB-NOW-PERMIT", {"evidence": {}}, "key_evidence_missing"),
+        ("NYC-DOB-NOW-PERMIT", {"evidence": KEYS | {"null": ref("KeyDiagnostics", "x")}},
          "key_evidence_missing"),
         ("NYC-DOB-NOW-PERMIT", {"components": ("work_permit", "sequence_number")},
          "key_components_differ"),
@@ -185,10 +206,34 @@ def test_a_qualified_key_counts_occurrences(workload):
         ("NYC-DOB-NOW-PERMIT", {"discriminator_selector": "#binding:row"},
          "row_discriminator_not_source_selector"),
         ("NYC-OTI-FOOTPRINT", {"discriminator_selector": "row"}, "row_discriminator_not_in_plan"),
+        # ADR-235 §8: the discriminator is one plain source column, never a refused basis or an
+        # expression; the evidence covers each pinned key test; the qualification is bound.
+        ("NYC-DOB-NOW-PERMIT", {"discriminator_selector": "source_row_order"},
+         "row_discriminator_refused"),
+        ("NYC-DOB-NOW-PERMIT", {"discriminator_selector": "sha256(content)"},
+         "row_discriminator_refused"),
+        ("NYC-DOB-NOW-PERMIT", {"discriminator_selector": "work_permit"},
+         "row_discriminator_is_a_key_component"),
+        ("NYC-DOB-NOW-PERMIT", {"evidence": {"uniqueness": ref("OwnerReceipt", "any", "1")}},
+         "key_evidence_tests_differ"),
+        ("NYC-DOB-NOW-PERMIT", {"evidence": {t: KEYS[t] for t in KEY_TESTS[:3]}},
+         "key_evidence_tests_differ"),
+        ("NYC-DOB-NOW-PERMIT", {"profile_ref": ref("SemanticMappingProfile", "NYC-DOB-BIS-PERMIT",
+                                                   "1")}, "qualification_profile_differs"),
+        ("NYC-DOB-NOW-PERMIT", {"profile_ref": ref("OntologyType", "NYC-DOB-NOW-PERMIT", "1")},
+         "qualification_profile_differs"),
+        ("NYC-DOB-NOW-PERMIT", {"profile_ref": ref("SemanticMappingProfile",
+                                                   "NYC-DOB-NOW-PERMIT")},
+         "qualification_profile_differs"),
+        ("NYC-DOB-NOW-PERMIT", {"resource_ref": ref("SourceResource", "r")},
+         "qualification_resource_not_exact"),
+        ("NYC-DOB-NOW-PERMIT", {"epoch": ""}, "qualification_epoch_missing"),
     ],
     ids=["hash", "latest", "order", "post-hoc", "unknown-basis", "no-evidence", "inexact-evidence",
          "fewer-components", "reordered", "no-discriminator", "slot-discriminator",
-         "extra-discriminator"],
+         "extra-discriminator", "row-order-discriminator", "hash-discriminator",
+         "key-discriminator", "receipt-evidence", "partial-evidence", "other-profile",
+         "type-as-profile", "unversioned-profile", "unversioned-resource", "no-epoch"],
 )  # fmt: skip
 def test_identity_refusals(workload, profile, changes, code):
     plan = workload.profile(profile)

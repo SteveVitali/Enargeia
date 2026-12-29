@@ -9,7 +9,8 @@ Modules by responsibility:
   signatures, their meaning checks and the version identity (the codec's artifact digest);
 * ``compatibility``: version classification, breaking-change declarations, typed consumer
   incompatibility and version-pinned count frames;
-* ``registry``: ``OntologyRegistry``, immutable versions under the guarded lifecycle;
+* ``registry``: ``OntologyRegistry``, immutable versions under the guarded lifecycle, and the
+  module-family check seam a family owner registers its conformance check into (ADR-235 §4);
 * ``conformance``: C202 assertion proposals checked against their registered predicate;
 * ``profiles``: source-profile codebook intervals that never remap prior meaning.
 
@@ -39,6 +40,7 @@ from .compatibility import (
 from .conformance import (
     CANONICAL,
     NATIVE_EVIDENCE,
+    PROPOSAL_MEMBERS,
     REFUSED,
     ProposalCheck,
     ResolvedPredicate,
@@ -56,6 +58,7 @@ from .profiles import (
 from .registry import (
     REVIEW_RUBRIC,
     Event,
+    ModuleFamilyCheck,
     ModuleState,
     OntologyRegistry,
     RegistryRefusal,
@@ -69,6 +72,7 @@ from .registry import (
 from .signatures import (
     ONTOLOGY_VERSION_SCHEMA,
     ContractRef,
+    DependencyTypes,
     ModuleVersion,
     OntologyError,
     PredicateSignature,
@@ -85,11 +89,15 @@ from .signatures import (
 from .vocabulary import (
     APPLICATIONS,
     E201_CONTRACTS,
+    EVIDENCE_REQUIREMENT_KIND,
     HELD_HORIZONS,
     HORIZONS,
+    IDENTITY_POLICY_KIND,
     LITERAL_TYPES,
     TEMPORAL_MODES,
+    TEMPORAL_POLICY_KIND,
     TYPE_KIND,
+    VERSION_KIND,
     VERSION_STATES,
     Application,
 )
@@ -100,16 +108,21 @@ __all__ = [
     "CANONICAL",
     "COMPATIBLE",
     "E201_CONTRACTS",
+    "EVIDENCE_REQUIREMENT_KIND",
     "HELD_HORIZONS",
     "HORIZONS",
+    "IDENTITY_POLICY_KIND",
     "INITIAL",
     "LITERAL_TYPES",
     "NATIVE_EVIDENCE",
     "ONTOLOGY_VERSION_SCHEMA",
+    "PROPOSAL_MEMBERS",
     "REFUSED",
     "REVIEW_RUBRIC",
     "TEMPORAL_MODES",
+    "TEMPORAL_POLICY_KIND",
     "TYPE_KIND",
+    "VERSION_KIND",
     "VERSION_STATES",
     "Application",
     "Change",
@@ -119,10 +132,12 @@ __all__ = [
     "ConsumerRequirement",
     "ContractRef",
     "CountedAssertion",
+    "DependencyTypes",
     "Event",
     "Frame",
     "Incompatibility",
     "Interpretation",
+    "ModuleFamilyCheck",
     "ModuleState",
     "ModuleVersion",
     "OntologyError",

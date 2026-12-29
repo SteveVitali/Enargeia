@@ -7,6 +7,8 @@ from __future__ import annotations
 import json
 from dataclasses import replace
 
+import pytest
+
 from engine.workload_profiles import author_module
 from tests.support.ontology import REALM
 from tests.support.workload_profiles import NycModules, bindings
@@ -49,3 +51,65 @@ def test_an_unregistered_dependency_version_is_refused_over_http(ontology_world)
     assert refused.status_code == 422, refused.content
     assert "dependency_unregistered" in refused.content.decode()
     assert ontology_world.registry.module(REALM, "nyc-first-h3") is None
+
+
+def _rejected(response):
+    assert response.status_code == 422, response.content
+    return {e["code"] for e in json.loads(response.content).get("field_errors", [])} | {
+        json.loads(response.content).get("reason_code")
+    }
+
+
+def test_a_raw_nyc_module_with_changed_meanings_is_refused_over_http(ontology_world):
+    """Audit probe H3: the ONT-REG write path runs the NYC module-family check (ADR-235 §4): a
+    changed definition, a text issued date and a redeclared ``Building`` are 422."""
+    nyc = _world(ontology_world)
+    document = author_module(nyc.h3, nyc.h3_bindings)
+    changed = json.loads(json.dumps(document))
+    changed["type_signatures"][0]["definition"] = "a completed construction project"
+    issued = next(s for s in changed["predicate_signatures"]
+                  if s["predicate_id"] == "nyc:permit_issued_date")  # fmt: skip
+    issued["literal_type"] = "text"
+    building = json.loads(json.dumps(changed["type_signatures"][0]))
+    building["type_id"] = "Building"
+    changed["type_signatures"].append(building)
+    codes = _rejected(ontology_world.command("ont_reg_4", changed)[0])
+    assert {
+        "type_definition_differs",
+        "literal_type_differs_from_registry",
+        "entity_type_redeclared",
+    } <= codes
+    assert ontology_world.registry.module(REALM, "nyc-first-h3") is None
+
+
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        (lambda d: d["type_signatures"][0].update(definition="A permit."),
+         "type_definition_differs"),
+        (lambda d: next(s for s in d["predicate_signatures"]
+                        if s["predicate_id"] == "nyc:permit_issued_date").update(
+            literal_type="text"), "literal_type_differs_from_registry"),
+        (lambda d: d["type_signatures"][0]["identity_policy_ref"].update(
+            id="real_world_candidate"), "identity_grain_differs_from_row"),
+    ],
+    ids=["definition", "text-issued-date", "entity-grain"],
+)  # fmt: skip
+def test_each_changed_meaning_is_refused_over_http(ontology_world, change, code):
+    nyc = _world(ontology_world)
+    document = json.loads(json.dumps(author_module(nyc.h3, nyc.h3_bindings)))
+    change(document)
+    assert code in _rejected(ontology_world.command("ont_reg_4", document)[0])
+
+
+def test_a_revision_with_a_changed_meaning_is_refused_over_http(ontology_world):
+    nyc = _world(ontology_world)
+    document = author_module(nyc.h3, nyc.h3_bindings)
+    assert ontology_world.command("ont_reg_4", document)[0].status_code == 202
+    head = ontology_world.registry.module(REALM, "nyc-first-h3").head
+    revision = json.loads(json.dumps(document)) | {"version": "2",
+                                                   "parent_ref": head.ref.to_json()}  # fmt: skip
+    revision["type_signatures"][0]["definition"] = "a completed construction project"
+    codes = _rejected(ontology_world.command("ont_reg_5", revision, "nyc-first-h3")[0])
+    assert "type_definition_differs" in codes
+    assert len(ontology_world.registry.module(REALM, "nyc-first-h3").versions) == 1

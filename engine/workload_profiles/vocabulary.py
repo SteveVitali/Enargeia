@@ -15,7 +15,15 @@
 * ``REFUSED_IDENTITY_BASES``: what never proves occurrence identity.
 * ``ADMISSION_GUARDS``: the profile admission guard order (D203 §2, the ``profile_cases``
   oracle) and ``ELIGIBLE``, its only positive outcome (eligibility for the owners' activation,
-  never an activation or a source admission).
+  never an activation or a source admission); ``ACTIVATION_STEPS``: the eight D203 activation
+  steps, ``GUARD_STEPS`` the step each guard answers and ``UNCHECKED_STEPS`` the steps (or step
+  parts) no guard here answers (ADR-235 §6).
+* ``PROFILE_KIND``: the kind of the profile an admission outcome names; ``KEY_TESTS``: the four
+  candidate-key tests a qualification cites evidence for (the plans' admission test
+  "candidate-key null/collision/multiplicity/reuse tests").
+* ``TIME_PLACEHOLDER`` / ``EVIDENCE_PLACEHOLDER`` / ``IDENTITY_PLACEHOLDER``: the template's
+  synthetic reference ids (``time-<temporal_role>``, ``evidence-<predicate id>``,
+  ``identity-<type id>``); ``LAND_USE_RELATIONS``: the pinned LandUse lookup relation words.
 
 Every table is immutable. Nothing here admits a source or activates a profile.
 """
@@ -29,6 +37,7 @@ from typing import Final
 SOURCE_RECORD: Final = "source_record"
 ENTITY: Final = "entity"
 TYPE_CLASSES: Final = (SOURCE_RECORD, ENTITY)
+REUSE_B201: Final = "reuse_existing_B201_type_with_exact_registry_version"
 SOURCE_OCCURRENCE: Final = "source_occurrence"
 REAL_WORLD_CANDIDATE: Final = "real_world_candidate"
 IDENTITY_SCOPE_KINDS: Final = (
@@ -38,8 +47,13 @@ IDENTITY_SCOPE_KINDS: Final = (
 REGISTRATION_ACTIONS: Final[Mapping[str, str]] = MappingProxyType(
     {
         SOURCE_RECORD: "add_source_record_type",
-        ENTITY: "reuse_existing_B201_type_with_exact_registry_version",
+        ENTITY: REUSE_B201,
     }
+)
+# The identity scope of each type class (D203 §3: source records ``source_occurrence``; a physical
+# entity reuses its B201 type at its real-world identity scope).
+CLASS_SCOPES: Final[Mapping[str, str]] = MappingProxyType(
+    {SOURCE_RECORD: SOURCE_OCCURRENCE, ENTITY: REAL_WORLD_CANDIDATE}
 )
 
 OBJECT: Final = "object"
@@ -57,7 +71,8 @@ UNIT_RULES: Final = ("none", "explicit_unit", "explicit_currency", "source_quant
 NATIVE_TYPES: Final = ("string", "date_literal", "integer_literal", "geometry")
 NATIVE_VALUE_KINDS: Final[Mapping[str, frozenset[str]]] = MappingProxyType(
     {
-        "string": frozenset({"identifier", "text", "native", "concept"}),
+        # A native code never binds a concept directly: only through its codebook lookup.
+        "string": frozenset({"identifier", "text", "native"}),
         "date_literal": frozenset({"temporal"}),
         "integer_literal": frozenset({"decimal"}),
         "geometry": frozenset({"geometry"}),
@@ -84,9 +99,43 @@ ADMISSION_GUARDS: Final = (
     "program_evaluated",
 )
 ELIGIBLE: Final = "eligible_for_owner_activation"
+ACTIVATION_STEPS: Final = (
+    "current_authority",
+    "schema_metadata_epoch_compatibility",
+    "required_field_bindings_and_grammar",
+    "grain_key_multiplicity_qualification",
+    "population_and_temporal_coverage",
+    "profile_review",
+    "compiled_program_and_dependency_closure",
+    "evaluation_replay_impact_and_current_activation_authority",
+)
+GUARD_STEPS: Final[Mapping[str, str]] = MappingProxyType(
+    {
+        "current_authority": ACTIVATION_STEPS[0],
+        "metadata_match": ACTIVATION_STEPS[1],
+        "all_required_bindings_verified": ACTIVATION_STEPS[2],
+        "key_contract_verified": ACTIVATION_STEPS[3],
+        "reviewed": ACTIVATION_STEPS[5],
+        # The compiled program's exact evaluation only: its complete dependency closure is not.
+        "program_evaluated": ACTIVATION_STEPS[6],
+    }
+)
+UNCHECKED_STEPS: Final = (
+    "population_and_temporal_coverage",
+    "complete_dependency_closure",
+    "evaluation_replay_impact_and_current_activation_authority",
+)
+PROFILE_KIND: Final = "SemanticMappingProfile"
+KEY_TESTS: Final = ("null", "collision", "multiplicity", "reuse")
 UNAVAILABLE: Final = "unavailable:admission_owners_not_connected"
 
 # The SourceRecordHandle transport envelope of a source-record relation (D203 §3).
 INHERITED_NATIVE: Final = "inherited_native"
 ENTITY_LINK_VALUE: Final = "EntityLinkValue"
 ENVELOPE_TARGET_TYPE: Final = "SourceRecordHandle"
+
+TIME_PLACEHOLDER: Final = "time-"
+EVIDENCE_PLACEHOLDER: Final = "evidence-"
+IDENTITY_PLACEHOLDER: Final = "identity-"
+LAND_USE_RELATIONS: Final = ("equivalent_in_scope",)
+CANDIDATE_CODEBOOK: Final = "candidate_requires_source_verification"

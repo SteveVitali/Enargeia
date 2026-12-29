@@ -19,15 +19,19 @@ notes), so the native meaning the source states survives as written.
 ``occurrence_identity`` answers how a captured row is identified. Without a key qualification it
 is ``observation_local``: the accepted observation plus the source row locator, continuity
 ``unknown``, no recurrent distinct-occurrence count and no refresh deduplication. A qualified key
-must cite its evidence, name exactly the plan's candidate components in order and bind the
-qualified row discriminator to a source selector (never a binding slot). A content hash, latest
-timestamp, source row order or composite chosen after the results is refused. Nothing here admits
-a source or reads a row.
+names its exact profile version (a ``SemanticMappingProfile`` of the plan's id), its exact
+resource and epoch, cites an exact evidence ref for each pinned candidate-key test, names exactly
+the plan's candidate components in order and binds the qualified row discriminator to one plain
+source column (never a binding slot, an expression, a key component or a refused basis such as
+``source_row_order``); the identity keeps all of them. A content hash, latest timestamp, source
+row order or composite chosen after the results is refused. Nothing here admits a source or reads
+a row.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import re
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final
 
@@ -38,11 +42,13 @@ from .vocabulary import (
     BINDING_SLOT_PREFIX,
     CONTINUITY_UNKNOWN,
     DOCUMENTARY_BINDING,
+    KEY_TESTS,
     LITERAL,
     NATIVE_TYPES,
     NATIVE_VALUE_KINDS,
     OBSERVATION_LOCAL,
     PLAN_STATE,
+    PROFILE_KIND,
     QUALIFIED_KEY,
     REFUSED_IDENTITY_BASES,
     ROW_DISCRIMINATOR_SLOT,
@@ -61,6 +67,8 @@ PROFILE_MEMBERS: Final = (
     "admission_tests",
     "notes",
 )
+# A row discriminator is one plain source column name (never an expression such as a hash).
+_SELECTOR: Final = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 FIELD_MEMBERS: Final = (
     "candidate_selector",
     "semantic_role",
@@ -201,13 +209,19 @@ class IdentityRefusal(WorkloadError):
 
 @dataclass(frozen=True, slots=True)
 class KeyQualification:
-    """A source-established key: the exact candidate components, the qualified row
-    discriminator's source selector (when the plan requires one) and the cited evidence of
-    uniqueness, nulls, collisions and reuse. Verifying the evidence is its producer's act."""
+    """A source-established key of one exact profile version over one admitted resource epoch
+    (ADR-235 §8): the exact candidate components, the qualified row discriminator's source
+    selector (when the plan requires one) and the cited evidence of each pinned candidate-key test
+    (``KEY_TESTS``: null, collision, multiplicity and reuse). Verifying the evidence, and that the
+    selector is a column the admitted native schema declares, is its producer's act
+    (D-PROOF01A-5)."""
 
     components: tuple[str, ...]
     discriminator_selector: str | None
-    evidence_refs: tuple[ContractRef, ...]
+    evidence: Mapping[str, ContractRef]
+    profile_ref: ContractRef
+    resource_ref: ContractRef
+    epoch: str
     basis: str = QUALIFIED_KEY
 
 
@@ -219,6 +233,14 @@ class OccurrenceIdentity:
     recurrent_counts: bool
     refresh_dedupe: bool
     evidence_refs: tuple[ContractRef, ...] = ()
+    discriminator_selector: str | None = None
+    profile_ref: ContractRef | None = None
+    resource_ref: ContractRef | None = None
+    epoch: str | None = None
+
+
+def _exact(ref: object) -> bool:
+    return type(ref) is ContractRef and ref.versioned
 
 
 def occurrence_identity(
@@ -231,10 +253,21 @@ def occurrence_identity(
         raise IdentityRefusal(f"identity_basis_refused:{qualification.basis}")
     if qualification.basis != QUALIFIED_KEY:
         raise IdentityRefusal("identity_basis_unknown")
-    if not qualification.evidence_refs or any(
-        type(ref) is not ContractRef or not ref.versioned for ref in qualification.evidence_refs
-    ):
+    evidence = qualification.evidence
+    if not isinstance(evidence, Mapping) or not evidence:
         raise IdentityRefusal("key_evidence_missing")
+    if set(evidence) != set(KEY_TESTS):
+        raise IdentityRefusal("key_evidence_tests_differ")
+    refs = tuple(evidence[test] for test in KEY_TESTS)
+    if not all(_exact(ref) for ref in refs):
+        raise IdentityRefusal("key_evidence_missing")
+    profile = qualification.profile_ref
+    if not _exact(profile) or profile.kind != PROFILE_KIND or profile.id != plan.profile_id:
+        raise IdentityRefusal("qualification_profile_differs")
+    if not _exact(qualification.resource_ref):
+        raise IdentityRefusal("qualification_resource_not_exact")
+    if type(qualification.epoch) is not str or not qualification.epoch:
+        raise IdentityRefusal("qualification_epoch_missing")
     if qualification.components != plan.candidate_key_components:
         raise IdentityRefusal("key_components_differ")
     selector = qualification.discriminator_selector
@@ -243,6 +276,10 @@ def occurrence_identity(
             raise IdentityRefusal("row_discriminator_unbound")
         if type(selector) is not str or not selector or selector.startswith(BINDING_SLOT_PREFIX):
             raise IdentityRefusal("row_discriminator_not_source_selector")
+        if selector in REFUSED_IDENTITY_BASES or not _SELECTOR.fullmatch(selector):
+            raise IdentityRefusal("row_discriminator_refused")
+        if selector in plan.candidate_key_components:
+            raise IdentityRefusal("row_discriminator_is_a_key_component")
     elif selector is not None:
         raise IdentityRefusal("row_discriminator_not_in_plan")
     return OccurrenceIdentity(
@@ -251,7 +288,11 @@ def occurrence_identity(
         plan.candidate_key_components,
         True,
         True,
-        qualification.evidence_refs,
+        refs,
+        selector,
+        profile,
+        qualification.resource_ref,
+        qualification.epoch,
     )
 
 

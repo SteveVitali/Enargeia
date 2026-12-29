@@ -42,6 +42,14 @@ CASES: list[tuple[str, Callable[[Rows], None], str, str]] = [
      "source_record_scope"),
     ("entity_scope", lambda r: _type(r, "Building").update(identity_scope_kind="source_occurrence"),
      "/x_types/8/identity_scope_kind", "entity_scope"),
+    # Audit P8 / review MINOR-10 (ADR-235 §1): an entity row is exactly real_world_candidate.
+    ("entity_scope_reference", lambda r: _type(r, "Building").update(
+        identity_scope_kind="reference"), "/x_types/8/identity_scope_kind", "entity_scope"),
+    ("entity_scope_issuer", lambda r: _type(r, "Parcel").update(
+        identity_scope_kind="issuer_program"), "/x_types/7/identity_scope_kind", "entity_scope"),
+    ("source_scope_epoch", lambda r: _type(r, "NYCFootprintRecord").update(
+        identity_scope_kind="jurisdiction_epoch"), "/x_types/1/identity_scope_kind",
+     "source_record_scope"),
     ("scope_domain", lambda r: _type(r, "Building").update(identity_scope_kind="anything"),
      "/x_types/8/identity_scope_kind", "identity_scope_kind"),
     ("action", lambda r: _type(r, "Parcel").update(registration_action="add_source_record_type"),
