@@ -173,3 +173,75 @@ A semantic task runs only under its exact current policy and program, inside a r
 root. Its method is chosen before anything untrusted is read. Its draft is produced by the trusted owner from what
 the attempt actually recorded. Every unknown is held, never guessed. Synthetic fixtures and test doubles supply no
 source, provider, runtime, human or production evidence.
+
+## Repair round 1 (sem03b-fix1 from f31df2ab; ADR-243)
+
+Harness: claude-code/claude-opus-5-5/subagent. Brief: briefs/sem03b-fix1.md. Inputs: the review
+(`briefs/reports/review-sem03b/report.md`, 2 MAJOR, 11 MINOR) and the audit
+(`briefs/reports/audit-sem03b/report.md`, 1 HIGH, 7 MEDIUM, 4 LOW, probes). The probes were copied into
+tests as regressions with their assertions inverted; nothing was run from the probe folders.
+
+### Corrections (dated 2026-12-29T14:14:21Z; earlier text kept as written)
+
+- The AC2 bullet "Challengers spend from the same task profile under the same root" and the
+  REQ-P2-SEM-0007 bullet "Challengers and retries are bounded children of one root" overstated the first run:
+  challenger programs are not implemented (each task names one program; retries are children of one root).
+  Challengers stay with D-SEM03B-6.
+- The AC2 bullet "An unknown charge is blocked" held only for an unknown price before dispatch. An answered call
+  whose charge was unknown took nothing from the cash left and its task succeeded with a trusted draft
+  (MAJOR-1/HIGH-1); fixed by ADR-243 §1.
+- AC3's "from what the attempt actually recorded" did not hold for support: the method's evidence was trusted
+  as cited (MAJOR-2); fixed by ADR-243 §2.
+- The PHASE LOG entry `2026-12-29T12:53:23Z — done — SEM03B # 146 …` puts the kind before the ID, so the
+  validator parses no ticket ID for it and skips the done ↔ BUILD_INDEX check (review MINOR-11). It also records
+  a first-run close as `done` before the BUILD_INDEX row and PR exist; a `done` marks a landed row. It is kept as
+  written: read it as the first run's close, not a landing. The coordinator picks the kind it records at
+  landing. This round's entry is `— SEM03B repair —` in the canonical shape.
+
+### Finding verdicts
+
+| finding | verdict | evidence (test) |
+|---|---|---|
+| MAJOR-1 / HIGH-1 unknown charge | FIXED | `test_unknown_charges.py` (5/5, 100/60, task hold, handler, store's own rule); PG `test_an_unknown_charge_is_held_by_both_owners` |
+| MAJOR-2 / M7 trusted support | FIXED (rest D-SEM03B-7) | `test_trusted_support.py` (resolution, derived class, digest, contrary, join, review, scope, trace) |
+| M2, MINOR-1/-2 receipts and exceptions | FIXED | `test_attempt_exceptions_and_receipts.py` |
+| M3, MINOR-5 `submit_proposal` | FIXED | `test_the_sink_tool_is_refused_before_the_packet_is_read` (3 methods) |
+| M4 milestone guard scope kind | FIXED | `test_a_milestone_scope_task_kind_needs_a_protocol`, `test_the_guard_judges_the_stored_policy_scope_first` |
+| M5/M6, MINOR-8 cancel and limits | FIXED | `test_attempt_limits_and_discretion.py` (deterministic, tool-call and last-step cancel, deadline, wall seconds) |
+| M8, MINOR-4 discretion | FIXED (assembly D-SEM03B-8) | `test_a_fixed_model_is_offered_no_tools_and_may_not_choose_one` |
+| MINOR-3 lifecycle | FIXED | `test_the_lifecycle_is_an_exact_g4_state`, `test_a_retry_wait_task_cancels_at_once`, route cancel_requested test |
+| MINOR-6 challengers | ROUTED | D-SEM03B-6 note; corrections above |
+| MINOR-7 retries append | FIXED | `test_a_retry_appends_its_result_and_draft` |
+| MINOR-9 test gaps | FIXED | M13 killed by `test_support_the_packet_does_not_hold_keeps_needs_evidence`; typed 503 posts the 3 commands; permission test uses a valid If-Match (403/404) |
+| MINOR-10 SEM-C13 `{id}` | ROUTED | ADR-243 §11, D-SEM03B-9 |
+| MINOR-11 PHASE LOG | FIXED | one canonical repair entry; correction above |
+| LOW root/authority before packet | FIXED | `test_cited_refs_are_judged_before_the_packet_is_read`, `test_the_budget_root_is_judged_before_the_packet_is_read`, PG `test_the_root_is_answered_before_the_packet_is_read` |
+| LOW lease key by root | FIXED | PG `test_the_attempt_lease_is_scoped_by_the_root` |
+| LOW lost admission | FIXED | `test_a_lost_admission_is_reconciled_*`, `test_a_reconciled_refused_admission_stops_the_task` |
+| LOW negatives | FIXED | `test_negative_or_untyped_usage_is_unreported`, `test_an_invalid_charge_bound_blocks_dispatch`, `test_a_negative_or_untyped_charge_is_an_unknown_spend` |
+| D-SEM03A-6 | NOTE | ready for PARTIAL (coordinator flips) |
+
+### Evidence log
+
+- Offline (`-m "not pg"`, one process each, after `pgrep`): semantic_tasks + workbench/semantic_tasks 174 passed;
+  workbench, execution, scheduling, architecture, task_configuration, semantic_tasks 2392 passed, 550 deselected.
+- PostgreSQL (guarded runner, `--bound`, 36 GiB free): `test_attempt_jobs_pg.py` 7 passed (peak RSS 119 MiB).
+- `make lint`: exit 0.
+- Fail-before on a `git archive` of f31df2ab with the new tests and a copy-only import shim in the test support:
+  every new regression fails (behavioural assertions: unknown charge `succeeded`, invented support `proposed`,
+  receipt conflict raised, task stuck `running`, etc.); the PG three fail (kernel job `succeeded`, shared lease
+  key, no `root_state`). Controls that pass on the base: the known-charge, adaptive-choice and handler-commit
+  tests, the `-1` charge and the two already-held handler cases. Copy removed.
+- Mutants (one `git archive` copy of HEAD at a time, `.venv` symlinked, `engine.__file__` in the copy, removed):
+  - the reviewer's 20: 17 killed; M10, M15, M16 survive (equivalent, as the reviewer judged); M13 and M18 (now an
+    offline handler test) are killed; M18 on PostgreSQL survives as equivalent (the broker reports
+    `outcome_unknown` itself);
+  - the auditor's report lists no mutants (its probes became the regressions above);
+  - one removal mutant per fix: 39/39 killed (37 offline, 2 PostgreSQL). Five first survived (M01, the store's own
+    hold, the stored policy scope, the check before output, the projection's `cancel_requested`) and are now
+    killed by tests added in 6bd8d40c.
+
+### Deviations
+
+- None from the brief. Changed existing assertions (intent kept) are listed in ADR-243 and flagged to the
+  coordinator.
