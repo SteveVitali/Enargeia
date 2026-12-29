@@ -124,7 +124,7 @@ class DesignRouteWorld:
         self.authorities = s.FixtureAuthorities()
         self.evidence = s.FixtureEvidence()
         self.designs = LosingDesigns(self.authorities, self.evidence)
-        self.owner = EvaluationDesignOwner(self.designs, catalog())
+        self.owner = EvaluationDesignOwner(self.designs, catalog(), clock=lambda: mount.now())
         self.provider = s.EvaluationDesignProvider(None, design_owner=self.owner)
         mount.command_provider = self.provider
         mount.command_registry = self.owner.install(CommandRegistry(catalog()))

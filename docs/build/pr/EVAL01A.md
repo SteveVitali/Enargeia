@@ -84,4 +84,24 @@ Evidence: make lint 0; offline evaluation_design + workbench + architecture 2001
 12 failed (pins of existing guards pass there and are killed by their mutants); mutants 18/18 killed (the re-reviewer's
 12 and one removal per fix). No PostgreSQL test. CI: pending (coordinator records at push).
 
+## Repair round 3 (eval01a-fix3 from 0c649e2f; ADR-228)
+
+Fixes the second focused re-review's 2 minors:
+
+- no verdict is recoverable from a served ref: the corpus and workload reads name a label's ref and evidence
+  omissions only to its labeler (re-review probe H4 pinned over HTTP), and their shape is the same before and after
+  labeling closes;
+- the adjudication precondition hands a label's head only through `read_label`, which records the read; anyone the
+  read rules refuse gets the safe absent 404 with no head or ETag;
+- tests kill the surviving mutants S5 (the index after supersession), S7 (a read bars one opportunity's claim) and
+  S9 (`labels_in` covers every opportunity).
+
+ADR-228 corrects ADR-227 §2 and §3. REQ-QUALITY-0001 stays PARTIAL (D-EVAL01A-5). Notes on D-EVAL01A-6 (reading (e):
+the case and two readings, label-set discovery outside the corpus and the per-opportunity bar), D-EVAL01A-3 and
+D-EVAL01A-1.
+
+Evidence: make lint 0; offline evaluation_design + workbench + architecture 2014 passed; fail-before on 0c649e2f
+7 failed (the MINOR-2 pins pass there and are killed by S5/S7/S9); mutants 14/14 killed (the re-reviewer's 10 and
+one removal per fix). No PostgreSQL test. CI: pending (coordinator records at push).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
