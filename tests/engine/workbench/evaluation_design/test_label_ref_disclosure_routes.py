@@ -116,12 +116,15 @@ def test_the_corpus_shape_does_not_reveal_that_labeling_has_closed(
     world = design_routes
     world.frozen()
     world.appoint("adjudicator", "adjudicator")
-    body_of(world.label())
+    cited = [s.ext_ref("EvidenceSpan", "span-1"), s.ext_ref("EvidenceSpan", "span-hidden")]
+    first = body_of(world.label(evidence_refs=cited))["target_ref"]
+    world.evidence.inaccessible.add("span-hidden")  # an omission the adjudicator could be named
     readers = ("adjudicator", "author", "freezer")
     before = {who: _timeless(_served(world, who)) for who in readers}
     body_of(world.label("validator", **DISAGREE))  # labeling closes: two appointed disagree
     after = {who: _timeless(_served(world, who)) for who in readers}
     assert after == before
+    assert first["id"] not in json.dumps(after)
 
 
 def test_the_precondition_hands_a_label_head_only_through_a_recorded_read(
