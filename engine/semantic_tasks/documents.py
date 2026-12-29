@@ -371,10 +371,7 @@ def packet_evidence(packet: Mapping[str, Any], role: str) -> list[dict[str, Any]
     version = packet["envelope"]["schema_version"]
     opposed = OPPOSED_LOCATOR_SOURCES[role]
     locators = set(packet["locator_ids"]) | {
-        e.get("locator_id")
-        for member in LOCATOR_SOURCES
-        if member != opposed
-        for e in packet[member]
+        e.get("locator_id") for member in LOCATOR_SOURCES for e in packet[member]
     }
     # Subtracted after the union: the opposed list's locators are never this role's.
     locators -= {e.get("locator_id") for e in packet[opposed]}
