@@ -153,3 +153,20 @@ def test_the_fixtures_exact_tenth_cannot_travel_the_shared_transport(
     response = _post(world, body)[0]
     assert response.status_code == 400, response.content
     assert world.designs.records(REALM, PROTOCOL_KIND, tenant_id=world.tenant) == ()
+
+
+def test_a_library_recorded_exact_tenth_is_not_served_as_a_float(
+    design_routes: DesignRouteWorld,
+) -> None:
+    """The read half of D-SEM03A-5: an exact 0.1 is never rounded into a JSON float; the read is
+    the shared typed 503 until the transport carries exact decimals."""
+    world = design_routes
+    refs = world.study()
+    state = world.designs.author(
+        REALM, PROTOCOL_KIND, s.fixture_protocol("A", refs), tenant_id=world.tenant,
+        actor=world.principal("author"), command_id="library", operation_id="fixture",
+        now=world.mount.now(),
+    )  # fmt: skip
+    response = world.get(f"{AUTHORING}/{state.record_id}")
+    assert response.status_code == 503, response.content
+    assert body_of(response)["code"] == "dependency_unavailable"  # guard exact_number_unservable

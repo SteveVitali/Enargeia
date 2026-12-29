@@ -529,6 +529,12 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `views/evaluation_design.py`, routes `routes.EVALUATION_DESIGN_ROUTES`. No panel (F-054,
 > D-EVAL01A-3). Tests `tests/engine/evaluation_design/`, `tests/engine/workbench/evaluation_design/`;
 > support `tests/support/evaluation_design.py`.
+>
+> **Update (EVAL01B, ADR-230; 2026-12-29):** three more modules of `engine/evaluation_design/` (no
+> new layer or edge): `study_documents` (the closed `StudyProtocolV1` decoder), `study_methods` (the
+> SP-AUTHOR body rules, the exact binomial `tail_probability`, `protocol_blockers`) and
+> `study_frame` (the join with the frozen frame). The workbench owner installs the kind on the
+> generic authoring routes. No panel (F-054, D-EVAL01B-1).
 
 ## What the engine is
 
