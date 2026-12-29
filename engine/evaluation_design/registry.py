@@ -114,6 +114,10 @@ from .vocabulary import (
     STRATA_KIND,
 )
 
+# MP-AUTHOR's one operation: the library records a milestone protocol only under it (ADR-239).
+MILESTONE_AUTHORING: Final = "e201_authoring_create"
+# A role study's currentness, which its run check names itself (``runnable_protocol``).
+_STUDY_CURRENCY: Final = frozenset({"study_superseded", "study_expired"})
 _PREFIX: Final = {
     MANIFEST_KIND: "opportunity-manifest",
     STRATA_KIND: "strata-policy",
@@ -574,22 +578,30 @@ class EvaluationDesigns:
         now: datetime,
     ) -> RecordState:
         """Record one ``MilestoneProtocolV1`` version behind MP-AUTHOR (BR-PROOF ``author``):
-        the closed effective body (``milestone_documents``), its own relational rules
+        only under the generic authoring create, MP-AUTHOR's one operation (else 503
+        ``milestone_operation_untrusted``: the library has no other entry, ADR-239); the closed
+        effective body (``milestone_documents``), its own relational rules
         (``milestone_rules.body_problems``), the ``expected_previous`` compare-and-set, each
         role's exact frozen frame, the metric policy and rubric frozen with it, its exact study
         protocol over that frame and rubric, the business split and manifest of its frame,
-        every threshold against its role's frozen metric-policy entry, readable dependence and
-        origin evidence and every outside reference its owner confirms
-        (``_milestone_pending``). A protocol with a pending decision or check is kept a
-        ``draft`` (the pending list is its ``derived`` state), else ``proposed``; no run,
-        readout, label, proof or lock is required (no future evidence, ADR-238)."""
+        every threshold against its role's frozen metric-policy entry (``_milestone_bindings``),
+        readable dependence and origin evidence and every outside reference its owner confirms
+        (``_milestone_state``). A protocol with a pending decision or check is kept a ``draft``
+        (the pending list is its ``derived`` state, as of its authoring), else ``proposed``; no
+        run, readout, label, proof or lock is required (no future evidence, ADR-238)."""
+        if operation_id != MILESTONE_AUTHORING:
+            raise DesignRefusal("unavailable", "milestone_operation_untrusted")
         body = decode_milestone_protocol(raw)
         body_problems(body)
         with self._lock:
             record_id, state = self._authored_target(
                 realm, tenant_id, MILESTONE_KIND, body, command_id
             )
-            pending = self._milestone_pending(realm, tenant_id, actor, body, now)
+            self._milestone_bindings(realm, tenant_id, body)
+            pending = [
+                item
+                for _, item in self._milestone_state(realm, tenant_id, actor, body, now, "author")
+            ]
             digest = content_digest(body)
             version = Version(
                 freeze({"schema_uri": O207, "kind": MILESTONE_KIND, "id": record_id,
@@ -607,12 +619,12 @@ class EvaluationDesigns:
             )  # fmt: skip
             return self._store(realm, replace(recorded, derived=freeze({"pending": pending})))
 
-    def _milestone_pending(
-        self, realm: str, tenant_id: str, actor: str, body: Mapping[str, Any], now: datetime
-    ) -> list[str]:
-        """The protocol's pending decisions and checks (``<reason>:<pointer>``), after refusing
-        its first unbound present input (``_author_milestone``)."""
-        pending: list[str] = []
+    def _milestone_bindings(self, realm: str, tenant_id: str, body: Mapping[str, Any]) -> None:
+        """Refuse the first unbound present input of a protocol being authored: each role's
+        exact frozen frame, metric policy and rubric frozen with it, exact study over that frame
+        and rubric, the business frame's own split and manifest, and every threshold against its
+        role's frozen policy entry (``_author_milestone``). Recorded versions never change, so
+        these hold for as long as the protocol is."""
         policies: dict[str, Mapping[str, Any]] = {}
         for role in MILESTONE_ROLES:
             members = role_members(body, role)
@@ -638,9 +650,6 @@ class EvaluationDesigns:
                 raise DesignRefusal("invalid", "study_frame_differs", study_pointer)
             if not same(study_body["truth_rubric_ref"], rubric):
                 raise DesignRefusal("invalid", "study_rubric_differs", study_pointer)
-            study_state = self._records[(realm, tenant_id, str(cited["id"]))]
-            if study_state.lifecycle != "proposed":
-                pending.append(f"study_{study_state.lifecycle}:{study_pointer}")
             if role == "business":
                 frame_body = frame.head.body()
                 business = body["business_protocol"]
@@ -654,23 +663,87 @@ class EvaluationDesigns:
                             f"/business_protocol/{member}",
                         )  # fmt: skip
         threshold_problems(body, policies)
-        pending += undecided_thresholds(body)
+
+    def _milestone_state(
+        self,
+        realm: str,
+        tenant_id: str,
+        principal_id: str,
+        body: Mapping[str, Any],
+        now: datetime,
+        mode: str,
+    ) -> list[tuple[str | None, str]]:
+        """The protocol's pending decisions and checks *now*, each ``(role, item)`` (``role``:
+        the one role it blocks, ``None``: a shared input that blocks every role; ``item``:
+        ``<reason>:<pointer>``), judged against current state every time it is asked (MP-READ
+        "current unavailable/invalidated state"; landing-boundary "current revocation ... at
+        each actual consumer"):
+
+        * each role's cited study version itself (never its record's head): ``study_superseded``
+          (a later version is the head), ``study_expired`` (its ``expires_at`` is not after
+          ``now``), ``study_draft`` (its own blockers, ``protocol_blockers``);
+        * ``criteria_unadopted`` at a role's metric policy member when the role has no
+          threshold row (BR-PROOF run: "adopted non-null criteria for that executed role");
+        * ``threshold_undefined`` at each null threshold, blocking its duty only;
+        * shared: each dependence and origin evidence item ``principal_id`` may not read now
+          (``EvidenceAccess``) and each outside reference its owner does not confirm now
+          (``CitedReferences``; ``reference_unchecked`` while no owner is connected).
+
+        ``mode``: ``author`` refuses an evidence or reference answer that is not a confirmation
+        (422, or 503 when it is unknown); ``run`` refuses only an unknown answer (503) and names
+        a revoked one (its run is then blocked); ``read`` names every one."""
+        items: list[tuple[str | None, str]] = []
+        for role in MILESTONE_ROLES:
+            members = role_members(body, role)
+            study_pointer, cited = members["study"]
+            items += [
+                (role, f"{reason}:{study_pointer}")
+                for reason in self._study_states(realm, tenant_id, cited, now)
+            ]
+            if not any(threshold["duty"] == role for threshold in body["thresholds"]):
+                items.append((role, f"criteria_unadopted:{members['metric'][0]}"))
+        items += undecided_thresholds(body)
         for pointer, item in lineage_evidence(body):
-            access = self.evidence.access(realm, tenant_id, actor, item, now)
-            if access is None:
-                raise DesignRefusal("unavailable", "evidence_access_unknown", pointer)
-            if access != "accessible":
-                raise DesignRefusal("invalid", "evidence_inaccessible", pointer)
-        for pointer, item in owned_elsewhere(body):
-            if self.references is None:
-                pending.append(f"reference_unchecked:{pointer}")
+            access = self.evidence.access(realm, tenant_id, principal_id, item, now)
+            if access == "accessible":
                 continue
-            answer = self.references.resolves(realm, tenant_id, pointer, item)
-            if answer is None:
-                raise DesignRefusal("unavailable", "reference_owner_unknown", pointer)
-            if answer is not True:
-                raise DesignRefusal("invalid", "reference_unresolved", pointer)
-        return pending
+            reason = "evidence_access_unknown" if access is None else "evidence_inaccessible"
+            if mode == "author" or (mode == "run" and access is None):
+                raise DesignRefusal("unavailable" if access is None else "invalid", reason, pointer)
+            items.append((None, f"{reason}:{pointer}"))
+        for pointer, cited in owned_elsewhere(body):
+            if self.references is None:
+                items.append((None, f"reference_unchecked:{pointer}"))
+                continue
+            answer = self.references.resolves(realm, tenant_id, pointer, cited)
+            if answer is True:
+                continue
+            reason = "reference_owner_unknown" if answer is None else "reference_unresolved"
+            if mode == "author" or (mode == "run" and answer is None):
+                raise DesignRefusal("unavailable" if answer is None else "invalid", reason, pointer)
+            items.append((None, f"{reason}:{pointer}"))
+        return items
+
+    def _study_states(
+        self, realm: str, tenant_id: str, cited: Mapping[str, Any], now: datetime
+    ) -> list[str]:
+        """What keeps the exact cited study version from being a runnable role study now: a
+        later head, its expiry and its own blockers (``runnable_protocol`` refuses each at a
+        run; here they are named)."""
+        with self._lock:
+            version = self.study_protocol(realm, cited, tenant_id=tenant_id)
+            if version is None:
+                return ["study_unresolved"]
+            state = self._records[(realm, tenant_id, str(cited["id"]))]
+            superseded = not same(state.head.ref, version.ref)
+        study = version.body()
+        states = ["study_superseded"] if superseded else []
+        expires = study["expires_at"]
+        if expires is not None and not parse_instant(expires) > instant_of(now):
+            states.append("study_expired")
+        if protocol_blockers(study):
+            states.append("study_draft")
+        return states
 
     def _milestone_frame(
         self, realm: str, tenant_id: str, pointer: str, cited: Mapping[str, Any]
@@ -694,19 +767,34 @@ class EvaluationDesigns:
             chosen = state.version(str(cited.get("version")))
             return chosen if chosen is not None and same(cited, chosen.ref) else None
 
-    def milestone_pending(
-        self, realm: str, cited: Mapping[str, Any], *, tenant_id: str
-    ) -> tuple[str, ...] | None:
-        """The pending decisions and checks recorded with the head of the protocol ``cited``
-        names (``None``: no such protocol). Only a head's list is kept: a revision records its
-        own."""
+    def milestone_head(self, realm: str, cited: Mapping[str, Any], *, tenant_id: str) -> bool:
+        """Whether ``cited`` names the exact head of its milestone protocol record."""
         with self._lock:
-            if self.milestone_protocol(realm, cited, tenant_id=tenant_id) is None:
-                return None
+            version = self.milestone_protocol(realm, cited, tenant_id=tenant_id)
+            if version is None:
+                return False
             state = self._records[(realm, tenant_id, str(cited["id"]))]
-            if not same(state.head.ref, cited):
-                return None
-            return tuple(str(p) for p in (state.derived or {}).get("pending", ()))
+            return same(state.head.ref, version.ref)
+
+    def milestone_pending(
+        self,
+        realm: str,
+        cited: Mapping[str, Any],
+        *,
+        tenant_id: str,
+        principal_id: str,
+        now: datetime,
+    ) -> tuple[str, ...] | None:
+        """The pending decisions and checks of the head of the protocol ``cited`` names, judged
+        now for ``principal_id`` (``_milestone_state``, ``read``: every unconfirmed answer is
+        named, nothing is refused); ``None``: no such protocol, or ``cited`` is not its head (a
+        superseded version is read as superseded)."""
+        if not self.milestone_head(realm, cited, tenant_id=tenant_id):
+            return None
+        version = self.milestone_protocol(realm, cited, tenant_id=tenant_id)
+        assert version is not None
+        state = self._milestone_state(realm, tenant_id, principal_id, version.body(), now, "read")
+        return tuple(item for _, item in state)
 
     def milestone_inputs(
         self,
@@ -714,21 +802,25 @@ class EvaluationDesigns:
         cited: Mapping[str, Any],
         *,
         tenant_id: str,
+        principal_id: str,
         task_kind: object,
         submitted_role: object,
         now: datetime,
     ) -> MilestoneRoleInputs:
         """The present inputs of the role a stored task kind selects, for a run or lock
         (BR-PROOF ``run``/``descriptive_lock``; the role-chain owner binds the charter, run and
-        readout closure). ``task_kind`` is the stored task policy's kind (never a request
-        field); ``submitted_role`` is the request's ``milestone_role``, which must equal the
-        role it selects. Refused: absent (404) ``milestone_protocol_unresolved``; conflict (409)
-        ``milestone_protocol_superseded``, ``milestone_role_differs`` and
-        ``milestone_blocked:<reason>`` at a pending decision or check of this role (an undecided
-        threshold of its duty, its study not proposed) or of the shared inputs (an unchecked
-        outside reference); invalid (422) ``milestone_role_unselected``; then the role study's
-        own runnable checks (``runnable_protocol``). Another role's pending decisions never
-        block this role (no other role result is a prerequisite)."""
+        readout closure), judged now for the acting ``principal_id``. ``task_kind`` is the stored
+        task policy's kind (never a request field); ``submitted_role`` is the request's
+        ``milestone_role``, which must equal the role it selects. Refused: absent (404)
+        ``milestone_protocol_unresolved``; conflict (409) ``milestone_protocol_superseded``,
+        ``milestone_role_differs`` and ``milestone_blocked:<reason>`` at a current pending
+        decision or check of this role (an undecided threshold of its duty, no threshold row,
+        its cited study a draft) or of the shared inputs (an unconfirmed or revoked outside
+        reference, evidence the principal may not read now); unavailable (503) when an owner
+        cannot answer now; invalid (422) ``milestone_role_unselected``; then the role study's
+        own runnable checks (``runnable_protocol``: superseded, expired, blocked). Another
+        role's pending decisions never block this role (no other role result is a
+        prerequisite)."""
         role = role_of_task_kind(task_kind)
         with self._lock:
             version = self.milestone_protocol(realm, cited, tenant_id=tenant_id)
@@ -736,25 +828,24 @@ class EvaluationDesigns:
                 raise DesignRefusal(
                     "absent", "milestone_protocol_unresolved", "/milestone_protocol_ref"
                 )
-            state = self._records[(realm, tenant_id, str(cited["id"]))]
-            if not same(state.head.ref, version.ref):
+            if not self.milestone_head(realm, cited, tenant_id=tenant_id):
                 raise DesignRefusal(
                     "conflict", "milestone_protocol_superseded", "/milestone_protocol_ref"
                 )
-            pending = [str(p) for p in (state.derived or {}).get("pending", ())]
         if role is None:
             raise DesignRefusal("invalid", "milestone_role_unselected", "/milestone_role")
         if type(submitted_role) is not str or submitted_role != role:
             raise DesignRefusal("conflict", "milestone_role_differs", "/milestone_role")
         body = version.body()
         members = role_members(body, role)
-        own = {*undecided_thresholds(body, role)}
         study_pointer = members["study"][0]
-        for item in pending:
+        for owner, item in self._milestone_state(realm, tenant_id, principal_id, body, now, "run"):
             reason, pointer = item.split(":", 1)
-            mine = item in own or (pointer == study_pointer and reason.startswith("study_"))
-            if mine or reason == "reference_unchecked":
-                raise DesignRefusal("conflict", f"milestone_blocked:{reason}", pointer)
+            if owner is not None and owner != role:
+                continue
+            if pointer == study_pointer and reason in _STUDY_CURRENCY:
+                continue  # the role study's own run check names it (runnable_protocol)
+            raise DesignRefusal("conflict", f"milestone_blocked:{reason}", pointer)
         study = self.runnable_protocol(realm, members["study"][1], tenant_id=tenant_id, now=now)
         with self._lock:
             frame = self._records[(realm, tenant_id, str(members["frame"][1]["id"]))]

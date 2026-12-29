@@ -56,7 +56,7 @@ import json
 from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, datetime
 from functools import partial
-from typing import Any, Final
+from typing import TYPE_CHECKING, Any, Final
 
 from engine.evaluation_design import (
     AUTHORED_KINDS,
@@ -94,6 +94,7 @@ from ..commands import (
     OwnerResult,
     PathParameter,
     Progress,
+    ReadInvocation,
     Ref,
     TargetHead,
     decode_review_input,
@@ -101,6 +102,9 @@ from ..commands import (
 from ..registration import GrantScope
 from ..resources import E201, history_page, page, query_parameters, servable
 from . import projection
+
+if TYPE_CHECKING:
+    from .milestone_phases import MilestonePhases
 
 EVALUATION_DESIGN_PURPOSE: Final = "evaluation design"
 # The closed authoring kinds this owner installs: the six authored kinds, the prospective
@@ -211,9 +215,15 @@ class EvaluationDesignOwner:
         *,
         pseudonyms: DigestKey | None = None,
         clock: Callable[[], datetime] | None = None,
+        milestones: MilestonePhases | None = None,
     ) -> None:
+        from .milestone_phases import MilestonePhases
+
         self.designs = designs
         self.operations = operations
+        # The one BR-PROOF guard the authoring read of a milestone protocol asks (MP-READ); a
+        # runtime that connects a role-chain owner passes the guard it built (ADR-239).
+        self.milestones = milestones or MilestonePhases(designs, operations)
         self.pseudonyms = pseudonyms or DigestKey.generate()
         # The shared service's clock (the runtime that connects this owner passes it): the
         # adjudication precondition judges the caller's label read at this time.
@@ -355,9 +365,14 @@ class EvaluationDesignOwner:
 
     def _authored_reader(self, kind: str) -> AuthoredReader:
         def read(
-            scope: GrantScope, artifact_id: str, version: str | None, now: datetime
+            scope: GrantScope,
+            artifact_id: str,
+            version: str | None,
+            now: datetime,
+            invocation: ReadInvocation,
         ) -> tuple[dict[str, Any], dict[str, Any]] | None:
-            """The authoring read of one authored-kind version."""
+            """The authoring read of one authored-kind version (``invocation``: the shared
+            protocol's trusted read, which a milestone protocol's read hands to the guard)."""
             if scope.tenant_id is None:
                 return None
             record = self.designs.record(scope.realm, artifact_id, tenant_id=scope.tenant_id)
@@ -371,8 +386,15 @@ class EvaluationDesignOwner:
                 omissions += self._evidence_omissions(chosen, scope, now)
             actions: list[dict[str, Any]] = []
             if kind == MILESTONE_KIND:
-                omissions += self._milestone_omissions(record, chosen)
+                # MP-READ through the one guard, under the read phase the shared protocol
+                # selected: the version's current pending state, judged now for the reader.
+                admitted = self.milestones.admit(
+                    invocation, stored_protocol_ref=chosen.ref, stored_task_kind=None,
+                    submitted_role=None,
+                )  # fmt: skip
+                omissions += admitted.pending
                 if same(chosen.ref, record.head.ref):
+                    omissions += MILESTONE_DUTIES
                     actions = projection.milestone_actions(self.operations, chosen.ref)
             state = projection.resource_state(
                 record,
@@ -387,15 +409,6 @@ class EvaluationDesignOwner:
             return servable(state), servable(document)
 
         return read
-
-    @staticmethod
-    def _milestone_omissions(record: RecordState, chosen: Version) -> list[str]:
-        """A milestone protocol version's pending decisions and checks (its head's, recorded when
-        it was authored) and the later duties it leaves; a superseded version is named so."""
-        if not same(chosen.ref, record.head.ref):
-            return ["superseded"]
-        pending = [str(p) for p in (record.derived or {}).get("pending", ())]
-        return [*pending, *MILESTONE_DUTIES]
 
     def _evidence_omissions(self, chosen: Version, scope: GrantScope, now: datetime) -> list[str]:
         """Each evidence item a protocol version cites that the reader may not read now, by

@@ -51,6 +51,9 @@ TASK_KINDS = {
     "resolution": "milestone_entity_resolution",
     "business": "milestone_business_relationship",
 }
+# The synthetic E201 metric of each fixture policy entry, by index (``precision`` follows them).
+E201_METRICS = ("recall", "yield", "latency", "abstention", "human_work", "cash_cost",
+                "fabrication")  # fmt: skip
 THRESHOLD_METRIC = {"draft": "correctness", "resolution": "pair_correctness",
                     "business": "correctness"}  # fmt: skip
 
@@ -95,11 +98,14 @@ class MilestoneWorld:
         return self.world.author(MILESTONE_KIND, body, actor)
 
 
-def build_chains(world: s.DesignWorld) -> dict[str, Doc]:
-    """Each role's frozen frame, metric policy, rubric, split, manifest and study protocol."""
+def build_chains(
+    world: s.DesignWorld, metrics: Mapping[str, list[Doc]] | None = None
+) -> dict[str, Doc]:
+    """Each role's frozen frame, metric policy, rubric, split, manifest and study protocol
+    (``metrics``: a role's own policy entries)."""
     chains: dict[str, Doc] = {}
     for role in ROLES:
-        refs: dict[str, Any] = dict(world.study())
+        refs: dict[str, Any] = dict(world.study((metrics or {}).get(role)))
         refs["metric"] = world.refs["metric"]
         study = world.protocol(s.fixture_protocol("A", refs))
         refs["study"] = world.ref_of(study)
@@ -108,12 +114,55 @@ def build_chains(world: s.DesignWorld) -> dict[str, Doc]:
     return chains
 
 
-def milestone_world(*, references: bool = True) -> MilestoneWorld:
+def fixture_metrics(role: str) -> list[Doc]:
+    """A frozen metric policy for ``role`` that every one of the O208 fixture protocol's
+    thresholds of that duty binds exactly: one entry per row at its ``metric_policy_index``
+    (its unit and direction; its adopted threshold the row's value when the row decides one,
+    else a synthetic adopted value the null row leaves undecided), then the ``precision`` entry
+    the promotion predicate requires."""
+    rows = sorted(
+        (t for t in fixture_protocol()["thresholds"] if t["duty"] == role),
+        key=lambda t: int(t["metric_policy_index"]),
+    )
+    assert [int(t["metric_policy_index"]) for t in rows] == list(range(len(rows)))
+    # E201 metric names are their own closed vocabulary (not O207's families): each row binds its
+    # entry by index, unit, direction and value (D-PROOF03A-4(b)).
+    entries = [
+        s.metric(
+            E201_METRICS[index],
+            unit=t["unit"],
+            direction=t["direction"],
+            threshold=1 if t["value"] is None else t["value"],
+        )
+        for index, t in enumerate(rows)
+    ]
+    return [*entries, s.metric(direction="at_least", threshold=0.5)]
+
+
+def fixture_chains(world: s.DesignWorld) -> dict[str, Doc]:
+    """``build_chains`` with each role's ``fixture_metrics`` policy (the full O208 protocol)."""
+    return build_chains(world, metrics={role: fixture_metrics(role) for role in ROLES})
+
+
+def fixture_milestone(chains: Mapping[str, Doc]) -> Doc:
+    """The whole O208 fixture protocol rebound to ``fixture_chains``: every one of its 21
+    thresholds, 17 current dependencies and populations kept, only the role refs rebound."""
+    body = protocol_body(chains)
+    thresholds = copy.deepcopy(fixture_protocol()["thresholds"])
+    for row in thresholds:
+        row["metric_policy_ref"] = copy.deepcopy(chains[row["duty"]]["metric"])
+    body["thresholds"] = thresholds
+    return body
+
+
+def milestone_world(*, references: bool = True, fixture: bool = False) -> MilestoneWorld:
+    """``fixture``: each role's chain is ``fixture_chains`` (its policy binds the O208 rows)."""
     authorities, evidence = s.FixtureAuthorities(), s.FixtureEvidence()
     seam = FixtureReferences() if references else None
     designs = EvaluationDesigns(authorities, evidence, seam)
     world = s.DesignWorld(designs, authorities, evidence, s.T0)
-    return MilestoneWorld(world, seam, build_chains(world))
+    chains = fixture_chains(world) if fixture else build_chains(world)
+    return MilestoneWorld(world, seam, chains)
 
 
 def threshold(chains: Mapping[str, Doc], role: str, value: Any = 0.5, **changes: Any) -> Doc:

@@ -136,12 +136,13 @@ def threshold_problems(body: Mapping[str, Any], policies: Mapping[str, Mapping[s
             raise _fail("invalid", "threshold_value_differs", f"{pointer}/value")
 
 
-def undecided_thresholds(body: Mapping[str, Any], role: str | None = None) -> list[str]:
-    """``threshold_undefined:<pointer>`` of every null threshold (of ``role`` only, when given)."""
+def undecided_thresholds(body: Mapping[str, Any]) -> list[tuple[str, str]]:
+    """``(duty, threshold_undefined:<pointer>)`` of every null threshold, in body order (each
+    blocks only its own duty's run)."""
     return [
-        f"threshold_undefined:/thresholds/{index}/value"
+        (str(threshold["duty"]), f"threshold_undefined:/thresholds/{index}/value")
         for index, threshold in enumerate(body["thresholds"])
-        if threshold["value"] is None and (role is None or threshold["duty"] == role)
+        if threshold["value"] is None
     ]
 
 

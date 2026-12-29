@@ -24,7 +24,13 @@ command: no generic, legacy or idempotent shortcut bypasses an uninstalled owner
 The phase of a milestone-bound operation (E201/O208 ``BR-PROOF``) is selected here from the
 authenticated operation ID and the owner's *stored* claim purpose, never from a client field.
 ``complete_claim`` additionally needs the complete-readiness provider; while none is installed
-that branch refuses with a typed 503, and every other branch keeps its own original guards.
+that branch refuses with a typed 503, and every other branch keeps its own original guards. The
+provider's readiness owner is the only one: the shared protocol hands the very object it checked
+to the handler (``Invocation.complete_readiness``), so no owner connects a second one (ADR-239).
+A BR-PROOF read is a GET, so it never reaches the command path: ``CommandRegistry.read_invocation``
+selects its phase from the same table and mints the ``ReadInvocation`` the read owner receives
+(the authoring read passes it to every kind owner's ``AuthoredReader``); no caller builds a read
+phase.
 """
 
 from __future__ import annotations
@@ -67,6 +73,26 @@ class Invocation:
     # step-up); never a claim. Only an owner installed with ``reads_security=True`` receives
     # it (ADR-216 §R6); every other owner gets ``None``.
     security: SecurityContext | None = field(default=None, repr=False)
+    # The complete-readiness owner the shared protocol checked when it selected
+    # ``complete_claim`` (the provider's ``complete_readiness``; ``None`` on every other phase):
+    # the one readiness seam, never connected twice (ADR-239).
+    complete_readiness: object | None = field(default=None, repr=False)
+
+
+@dataclass(frozen=True, slots=True)
+class ReadInvocation:
+    """What a read owner receives for a GET: the trusted BR-PROOF phase the shared protocol
+    selected from the operation ID (``CommandRegistry.read_invocation``; ``None``: not
+    milestone-bound) and only server-derived identity and scope."""
+
+    operation_id: str
+    phase: str | None
+    principal_id: str
+    tenant_id: str | None
+    realm: str
+    purpose: str
+    scope: GrantScope = field(repr=False)
+    now: datetime = field(repr=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,10 +112,16 @@ class CommandHandler(Protocol):
 
 
 class AuthoredReader(Protocol):
-    """A kind owner's immutable read: ``(state, document)`` or ``None`` when absent."""
+    """A kind owner's immutable read: ``(state, document)`` or ``None`` when absent;
+    ``invocation`` is the trusted read the shared protocol minted (its BR-PROOF ``read`` phase)."""
 
     def __call__(
-        self, scope: GrantScope, artifact_id: str, version: str | None, now: datetime
+        self,
+        scope: GrantScope,
+        artifact_id: str,
+        version: str | None,
+        now: datetime,
+        invocation: ReadInvocation,
     ) -> tuple[dict[str, Any], dict[str, Any]] | None: ...
 
 
@@ -344,3 +376,24 @@ class CommandRegistry:
         if len(phases) != 1:
             raise ValueError(f"{operation_id} has ambiguous phases {phases}")
         return phases[0]
+
+    def read_invocation(
+        self,
+        operation_id: str,
+        *,
+        principal_id: str,
+        tenant_id: str | None,
+        realm: str,
+        purpose: str,
+        scope: GrantScope,
+        now: datetime,
+    ) -> ReadInvocation:
+        """The trusted ``ReadInvocation`` of the GET ``operation_id``: its phase is selected here
+        from the same BR-PROOF table as a command's (``read`` for a milestone-bound read,
+        ``None`` otherwise), never by the read owner or a request field. Only a catalog GET
+        has one (``ValueError`` otherwise: a mutation's phase is the submission's)."""
+        if self._catalog.operation(operation_id).http()["method"] != "get":
+            raise ValueError(f"{operation_id} is not a read")
+        phase = self.phase(operation_id, lambda: None, None)
+        return ReadInvocation(operation_id, phase, principal_id, tenant_id, realm, purpose,
+                              scope, now)  # fmt: skip

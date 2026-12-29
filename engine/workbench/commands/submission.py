@@ -223,6 +223,8 @@ def submit(
         scope=scope,
         now=now,
         security=context if registry.reads_security(operation_id) else None,
+        # The one readiness owner: the very provider seam phase selection checked (ADR-239).
+        complete_readiness=provider.complete_readiness if phase == "complete_claim" else None,
     )
     try:
         result = require_owner_result(handler(invocation))

@@ -328,7 +328,7 @@ def milestone_chains(world: DesignRouteWorld) -> dict[str, dict[str, Any]]:
 
 def http_milestone(chains: dict[str, dict[str, Any]], **changes: Any) -> dict[str, Any]:
     """The milestone body of ``chains`` that fits the shared transport's 16,384-byte body bound
-    (D-SEM01B-8): the O208 fixture protocol with one current dependency ref (of its 18)."""
+    (D-SEM01B-8): the O208 fixture protocol with one current dependency ref (of its 17)."""
     body = protocol_body(chains, **changes)
     body["current_dependency_refs"] = body["current_dependency_refs"][:1]
     return body

@@ -17,7 +17,7 @@ import json
 from typing import Any
 
 from engine.codec import encode, parse
-from engine.evaluation_design import MILESTONE_KIND, O207
+from engine.evaluation_design import MILESTONE_KIND, O207, PROTOCOL_KIND
 from engine.workbench.commands import CommandRefusal, Invocation
 from engine.workbench.evaluation_design import MILESTONE_DUTIES
 from tests.engine.evaluation_design.support import milestone_valid
@@ -72,7 +72,9 @@ def test_a_protocol_is_authored_and_read_exactly(design_routes: DesignRouteWorld
     exact = hashlib.sha256(encode(parse(json.dumps(document["body"]).encode()))).hexdigest()
     assert target["digest"] == exact
     assert state["lifecycle"] == "proposed"
-    assert state["omissions"] == list(MILESTONE_DUTIES)
+    # The read reaches the BR-PROOF guard under the shared protocol's read phase: it names the
+    # absent role-chain owner, then the later duties (ADR-239 §4).
+    assert state["omissions"] == ["role_chain_unavailable", *MILESTONE_DUTIES]
     assert state["availability"] == "partial"
     # Each later duty names its next operation and owner, unsupported on the milestone branch.
     owners = {a["operation_id"]: (a["state"], a["reason_code"], a["owner_role"])
@@ -157,3 +159,31 @@ def test_only_the_trusted_author_phase_records_a_protocol(design_routes: DesignR
         else:
             raise AssertionError(f"a milestone protocol was recorded under phase {phase!r}")
     assert _recorded(world) == ()
+
+
+def test_the_read_reports_current_state_not_the_authoring_snapshot(
+    design_routes: DesignRouteWorld,
+) -> None:
+    """H2 (MP-READ "current unavailable/invalidated state"): a role study revised, and an
+    outside reference revoked, after authoring are named by the next read, which the shared
+    protocol routes through the BR-PROOF guard under its own read phase (ADR-239)."""
+    world = design_routes
+    references = FixtureReferences()
+    world.designs.references = references
+    chains = milestone_chains(world)
+    target = body_of(_post(world, http_milestone(chains))[0])["target_ref"]
+    path = f"{AUTHORING}/{target['id']}"
+    assert world.json(path)["state"]["omissions"] == ["role_chain_unavailable", *MILESTONE_DUTIES]
+    study = chains["business"]["study"]
+    revised = s.http_protocol(chains["business"], expected_previous=study, version="A-2")
+    response = world.command("e201_authoring_create", {"kind": PROTOCOL_KIND, "body": revised})[0]
+    assert response.status_code == 202, response.content
+    references.refused.add("/scope/population_ref")
+    state = world.json(path)["state"]
+    assert state["lifecycle"] == "proposed"  # as recorded; the read names what holds now
+    assert state["omissions"] == [
+        "study_superseded:/business_protocol/study_ref",
+        "reference_unresolved:/scope/population_ref",
+        "role_chain_unavailable",
+        *MILESTONE_DUTIES,
+    ]

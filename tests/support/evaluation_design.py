@@ -330,11 +330,17 @@ class DesignWorld:
     def ref_of(self, state: RecordState) -> Doc:
         return plain_ref(state.head.ref)
 
-    def build(self, by: Mapping[str, str] | None = None, **overrides: Doc) -> RecordState:
+    def build(
+        self,
+        by: Mapping[str, str] | None = None,
+        metrics: list[Doc] | None = None,
+        **overrides: Doc,
+    ) -> RecordState:
         """The complete synthetic design and its frame draft; ``overrides`` replace bodies by
         kind name (``manifest``, ``strata``, ``inclusion``, ``exclusion``, ``minimum``,
         ``confidence``, ``promotion``, ``metric``, ``split``, ``rubric``); ``by`` names another
-        author of an input by the same names (default: ``AUTHOR``)."""
+        author of an input by the same names (default: ``AUTHOR``); ``metrics`` replaces the
+        metric policy's entries (its other members stay the default's)."""
         authors = dict(by or {})
         bodies = {
             "manifest": (MANIFEST_KIND, manifest_body()),
@@ -353,7 +359,12 @@ class DesignWorld:
                     PROMOTION_KIND: self.refs["promotion"]}  # fmt: skip
         metric_state = self.create(
             METRIC_KIND,
-            overrides.get("metric", metric_policy_body(authored)),
+            overrides.get(
+                "metric",
+                metric_policy_body(authored)
+                if metrics is None
+                else metric_policy_body(authored, metrics=metrics),
+            ),
             authors.get("metric", AUTHOR),
         )
         self.refs["metric"] = self.ref_of(metric_state)
@@ -413,16 +424,16 @@ class DesignWorld:
         state, _ = self.freeze(frame)
         return state
 
-    def study(self, **overrides: Doc) -> dict[str, Doc]:
+    def study(self, metrics: list[Doc] | None = None, **overrides: Doc) -> dict[str, Doc]:
         """The two-study fixture's frame (``study_bodies``, with ``overrides``), designed and
         frozen by an appointed independent freezer at ``STUDY_FRAME_AT`` (before the fixture
         protocols' own ``frozen_at``, which a protocol may not predate: ADR-231 §4); the clock
         then returns to where it was. Returns the refs a protocol binds (``frame`` is the
-        frozen version)."""
+        frozen version); ``metrics`` replaces its metric policy's entries."""
         self.appoint(FREEZER, "freezer")
         resume, self.clock = self.clock, STUDY_FRAME_AT
         try:
-            frame = self.build(**(study_bodies() | overrides))
+            frame = self.build(metrics=metrics, **(study_bodies() | overrides))
             state, _ = self.freeze(frame)
         finally:
             self.clock = max(resume, self.clock)
