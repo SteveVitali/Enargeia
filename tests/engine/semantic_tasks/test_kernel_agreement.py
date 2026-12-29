@@ -104,6 +104,20 @@ def test_a_cancel_while_staged_never_succeeds(world: SemanticTaskWorld) -> None:
     assert done.draft() is not None and done.draft()["mapping_outputs"] == []
 
 
+def test_a_control_settles_before_it_judges_the_head(world: SemanticTaskWorld) -> None:
+    """A cancel against the head read while staged meets the kernel's committed outcome first:
+    the head has moved (412), so a success the kernel committed is never turned into a cancel."""
+    task = world.invoke(world.invocation(world.policy()))
+    world.jobs.kernel_state = "running"
+    world.run(task)
+    staged = world.current(task)
+    world.jobs.kernel_state = "succeeded"
+    with pytest.raises(TaskRefusal, match="task_head_changed"):
+        world.cancel(staged)
+    done = world.current(task)
+    assert done.state == "succeeded" and done.status == "proposed"
+
+
 # --- the heartbeat ------------------------------------------------------------------------------
 
 

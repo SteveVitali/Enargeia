@@ -245,3 +245,60 @@ tests as regressions with their assertions inverted; nothing was run from the pr
 
 - None from the brief. Changed existing assertions (intent kept) are listed in ADR-243 and flagged to the
   coordinator.
+
+## Repair round 2 (sem03b-fix2 from 1a57b42e; ADR-244)
+
+Harness: claude-code/claude-opus-5-5/subagent. Brief: briefs/sem03b-fix2.md. Input: the focused re-review
+(`briefs/reports/rereview-sem03b/report.md`, CHANGES REQUIRED: 2 MAJOR, 5 MINOR; probes
+`probes/test_rr_probes.py`, `probes/test_rr_lease_pg.py`; mutants `tools/mutants.py`). The probes R1-R4, R10, L1
+and L2 were copied into the tests as regressions with their assertions inverted; nothing was run from the probe
+folder. No model, provider, paid or network call.
+
+### Corrections (dated 2026-12-29T15:55:18Z; earlier text kept as written)
+
+- Repair round 1's verdicts "MAJOR-1 / HIGH-1 unknown charge FIXED" and "MAJOR-2 / M7 trusted support FIXED"
+  were each half true: the store recorded a trusted draft before the kernel's `finish` (MAJOR-A), and nested
+  claim and edge evidence was never resolved (MAJOR-B). Both are fixed below. The D-OPS02-13 note of
+  2026-12-29T14:14:21Z and ADR-243's Consequences sentence on support are corrected (DEFERRALS note, ADR-244).
+
+### Finding verdicts
+
+| finding | verdict | evidence (test) |
+|---|---|---|
+| MAJOR-A store vs kernel (heartbeat, root cancel, record after finish) | FIXED | `test_kernel_agreement.py` (staged until `succeeded`, refused finish in 5 kernel states, held not retried, unanswerable kernel, cancel while staged, heartbeat before every step, refused/failing heartbeat, model call after a lost lease, handler wraps the worker heartbeat); PG `test_a_long_attempt_heartbeats_and_succeeds` (L1 +), `test_a_step_past_the_lease_is_held_by_both` (L1), `test_a_root_cancel_mid_attempt_is_seen_at_the_next_step` (L2), `test_a_finish_refused_after_the_attempt_records_nothing` |
+| MAJOR-B nested evidence (R1-R3) | FIXED (rest D-SEM03B-7) | `test_nested_evidence.py` (default fixture, journey edge, derived edge class both roles, edge scope, claim support/contrary, claim class, claim scope, `scope_within` table) |
+| minor-1 recheck exception (R10) | FIXED | `test_an_exception_in_the_recheck_is_recorded_and_follows_g4`, `test_a_recheck_failure_can_be_cancelled`, `test_a_configuration_failure_in_the_recheck_is_recorded` |
+| minor-2 lost admission action | FIXED | `test_a_lost_admission_offers_the_retry_that_reconciles_it` (route) |
+| minor-3 whole-item matching (R4) | FIXED (locator-to-capture binding: D-SEM03B-7) | `test_nested_evidence.py` (schema not a catalog capture's representation, schema capture through schema, schema version, receipt every member, SHA-256 only, contrary/support locators by role, through the broker) |
+| minor-4 PG roots quarantined | FIXED | `test_attempt_jobs_pg.py` `_worker` uses `PayloadHandlers`; `accept` root asserted `ready` |
+| minor-5 pricing seam raising | RECORDED | ADR-244 §7 (conservative, intended) |
+
+### Evidence log
+
+- Offline (`-m "not pg"`, one process at a time after `pgrep`): semantic_tasks + workbench/semantic_tasks 224
+  passed (final head); semantic_tasks, workbench, execution, scheduling, architecture 2305 passed, 554 deselected
+  (before the last added test).
+- PostgreSQL (guarded runner, `--bound`, 26 GiB free): `test_attempt_jobs_pg.py` 11 passed (peak RSS 131 MiB).
+- Fail-before on a `git archive` of 1a57b42e with the new tests and support (a copy-only shim stands in for
+  `LeaseLost`, `packet_evidence` and `scope_within`): all 49 new offline regressions fail; of the PG file the 4 new
+  tests fail and the 7 existing pass (with the new `accept` root and payload routing). The later
+  `test_a_control_settles_before_it_judges_the_head` fails there too. Copies removed.
+- `make lint`: exit 0.
+- Mutants (one `git archive` copy of the head at a time, `.venv` symlinked, `engine.__file__` in the copy; offline
+  with plain pytest `-x` over semantic_tasks + workbench/semantic_tasks, PostgreSQL through the guarded runner;
+  copy removed):
+  - the re-reviewer's 18 (M4-M6, M11 and M18 re-anchored on the changed code): 18/18 killed;
+  - one removal mutant per fix of this round (A1-A22: heartbeat in the guard and the handler, the kernel
+    question, success-only recording, in-flight states, settling on reads and controls, nested resolution and
+    scope, `scope_within` lists and scalars, representation binding, opposed locators, schema version, SHA-256,
+    receipt in every member, recheck exceptions, the projection's retry, the `LeaseLost` wrap, the PG root kind):
+    22/22 killed. A21 (controls never settle) first survived; `test_a_control_settles_before_it_judges_the_head`
+    now kills it.
+  - total 40/40. Script and output: scratchpad `sem03b-fix2-tools/` (not committed).
+- Validator (pinned script): tree mode and `--range 1a57b42e..HEAD`, results in the hand-back.
+
+### Deviations
+
+- None from the brief. Changed existing assertions (intent kept) are listed in ADR-244 and flagged to the
+  coordinator. L1 uses a 1 s lease and short real waits, because the kernel takes no clock (its lease runs on
+  the database's time); nothing waits 60 s.

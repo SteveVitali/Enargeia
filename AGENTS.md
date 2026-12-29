@@ -2776,3 +2776,30 @@ New tests:
 
 Owed: D-SEM03B-7 (evidence the packet cannot resolve), D-SEM03B-8 (fixed-model evidence
 assembly), D-SEM03B-9 (the SEM-C13 `{id}` reading).
+
+## 2026-12-29T15:55:18Z — SEM03B repair round 2: kernel agreement, nested evidence, whole-item matching (ADR-244)
+
+Read the two SEM03B notes above with these changes (kept as written):
+
+- **The store follows the kernel job.** `SemanticTaskHandler` passes the worker's own heartbeat to
+  `run_attempt(..., heartbeat=)`; the broker renews before every step, and a refusal
+  (`engine.semantic_tasks.LeaseLost`) stops the attempt `outcome_unknown` (`lease_lost:<code>`). A
+  known report is `staged` (task `running`) and recorded with its draft only once
+  `TaskJobs.job_state(realm, tenant_id, job_id)` is `succeeded`, at the next read or control; any
+  other final kernel state leaves the task in that state (or `reconciliation_hold`) with no result
+  or draft. `FixtureJobs.kernel_state` (default `succeeded`) is the offline answer.
+- **Every EvidenceRef is resolved.** Profile claims' and mapping edges' `support`/`contrary` too
+  (`NESTED_EVIDENCE`), and their own `scope` must lie within the task's (`scope_within`).
+  `resolve_evidence(item, packet, receipt_ref, role)` matches one item of
+  `packet_evidence(packet, role)` as a whole: capture, its own representation (`schema_ref` for a
+  schema capture, else `projection_ref`), a locator of the role (never the packet's opposed list),
+  schema version, SHA-256 digest, the receipt in every member.
+- **Fixtures.** `mapping_draft(scope, evidence)` and `profile_draft(world)` cite only packet
+  evidence; `envelope(world)` uses them.
+- **Recheck failures** are `failed_transient` (`recheck_error:<type>`). A lost admission offers
+  `sem_c13_5` (`TaskState.admission_unknown`).
+- **PostgreSQL tests** install the handler by payload prefix (`PayloadHandlers`) and use an
+  `accept` root, which stays `ready`.
+
+New tests: `tests/engine/semantic_tasks/test_kernel_agreement.py`, `test_nested_evidence.py`, and
+four kernel-agreement tests in `test_attempt_jobs_pg.py`.
