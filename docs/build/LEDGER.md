@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      PROOF01A           # 144 (draft PR #89: repair round 2 merged; CI then ready); inFlight: PROOF03A #90 (review, audit) (B74 O1/O6)
-lastCompleted:   EVAL01B            # ready #88, fixture/engineered layers (D-EVAL01B-1..4 owed: panel/staging, human legs, operator readings (a)–(p), EVAL02A/C consumers)
+nextTicket:      PROOF03A           # 145 (draft PR #90: review CHANGES REQUIRED + audit 4 MEDIUM; repair round 1 running) (B74 O1/O6)
+lastCompleted:   PROOF01A           # ready #89, fixture/engineered layers (D-PROOF01A-1..10 owed: panel/staging, source/human legs, admission/handle owners, LandUse mapping, readings, durable rows, NYCPERMIT legs, H1/H4, evaluation companions, family-check connection)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-eval01b  # PR #88 ready → …eval01a #87 → …ops04 #86; #88–#74 ready; #73 merged; in flight: …proof01a #89 (draft)
+chainTip:        stevenvitali/enargeia-v09-proof01a  # PR #89 ready → …eval01b #88 → …eval01a #87; #89–#74 ready; #73 merged; in flight: …proof03a #90 (draft)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-29T10:50:38Z
+updatedAt:       2026-12-29T11:47:37Z
 ```
 
 ## OPEN FINDINGS
@@ -1439,3 +1439,5 @@ updatedAt:       2026-12-29T10:50:38Z
 - 2026-12-29T09:48:39Z — PROOF01A repair — # 144 round 1 (fresh worker; proof01a-fix1 from e65e3c19; ADR-235) · PR #89 · base e65e3c19 · Fixed review MAJOR-1/2, MINOR-1..11 and audit F1–F10: identity policy = the row's pinned scope (source_occurrence; entities real_world_candidate, action reuse_existing_B201_type_with_exact_registry_version); entity reuse only to the named exact B201 version, grain and definition checked; per-role clocks and row placeholders; OntologyRegistry.register_family_check seam runs the one NYC check on create/revise (ONT-REG 422); receipts bound to guard/realm/tenant/profile, unchecked_steps named; envelope through schema_validator() with predicate, closed members, tenant; bound key qualification; candidate codebook readings; string no longer concept. **Verify:** make lint 0; offline workload_profiles + ontology_registry + ontology + architecture 752 passed, review checker 356 passed; fail-before on e65e3c19: 12/12 old-API regressions fail; mutants: reviewer 26/27 (M24 equivalent), first run 10/10, removal 40/40; no PG run. **Deferrals:** opened D-PROOF01A-7..10; notes on D-PROOF01A-1, -3, -5, -6; none closed. **Deviations:** AC1 corrected to met-engineered(D-PROOF01A-1) by a dated run-ledger note; changed assertions listed in ADR-235; audit F11 (NUL, FUND05 registry, pre-existing) not fixed, reported. chainTip → unchanged (coordinator) · next → coordinator re-review · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-29T10:49:09Z — PROOF01A repair — # 144 round 2 (fresh worker; proof01a-fix2 from 0a3d4e0d; ADR-236) · PR #89 · base 0a3d4e0d · Fixed re-review MINOR-2..4 and its nits: a receipt of the SemanticMappingProfile kind (any version or id) is receipt_is_a_profile (no per-guard kind pinned: owners trusted on others); KeyQualification.resource_ref must be the cited F1 SourceResource (pinned equal to engine.admission's constants) and the epoch non-blank; profile_problems(template=) refuses predicate_bound_twice and required_predicate_unbound (Q2 reports both); other AssertionProposalV2 members validated by schema_validator(). **Verify:** make lint 0; offline workload_profiles + ontology + ontology_registry 415 passed, architecture 355, review checker 356; fail-before on 0a3d4e0d 16/16; mutants 7/7 removal + reviewer 21/21 + adapted 5/5; no PG run. **Deferrals:** notes on D-PROOF01A-3, -5, -10 (nits N3/N4); none opened or closed. **Deviations:** MINOR-1 (audit F11, FUND05, pre-existing) routed to the coordinator, not fixed; identity-test resource_ref input changed (ADR-236). chainTip → unchanged (coordinator) · next → coordinator re-review · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-29T11:47:37Z — ready — PROOF01A # 144 ready for the operator (engineered and fixture layers; per-ID requirement table in the run ledger). Review CHANGES REQUIRED (2 MAJOR: wrong identity grain accepted; blanket requirement stamp) and audit (2 HIGH: identity scope unchecked, B201 reuse rule unenforced; 4 MEDIUM) closed by repair round 1 (ADR-235: identity grain is the row's scope, exact B201 reuse, one module-family check seam in engine.ontology on ONT-REG writes, per-role clocks, bound receipts, source links through the one validator); focused re-review READY WITH MINORS closed by round 2 (ADR-236). Mutants 10+72/73+33 killed (survivor equivalent). CI 52504766447 on a65199b5: success (Python 12162 + 3 skipped with PostgreSQL, checker 356, Chromium 165; validator 0/0; 55 min). Coordinator finding F-060 (NUL accepted by ONT-REG create; FUND05, predates). Operator readings: D-PROOF01A-5; owed legs D-PROOF01A-7..10. · harness: claude-code/claude-opus-5-5/coordinator
