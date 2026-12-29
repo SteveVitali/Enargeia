@@ -132,7 +132,8 @@
    "semantic_programs",
    "release",
    "evaluation_design",
-   "semantic_tasks"
+   "semantic_tasks",
+   "evaluation_runs"
   ],
   "execution": [
    "control",

@@ -43,6 +43,9 @@ from .discovery import READS as DISCOVERY_READS
 from .evaluation_design import COMMANDS as EVALUATION_DESIGN_COMMANDS
 from .evaluation_design import EVALUATION_DESIGN_PURPOSE, EvaluationDesignOwner
 from .evaluation_design import READS as EVALUATION_DESIGN_READS
+from .evaluation_runs import COMMANDS as EVALUATION_RUNS_COMMANDS
+from .evaluation_runs import EVALUATION_RUNS_PURPOSE, EvaluationRunsOwner
+from .evaluation_runs import READS as EVALUATION_RUNS_READS
 from .extraction import COMMANDS as EXTRACTION_COMMANDS
 from .extraction import EXTRACTION_PURPOSE, ExtractionOwner
 from .extraction import READS as EXTRACTION_READS
@@ -133,6 +136,9 @@ OWNED_PURPOSES: Final = MappingProxyType(
         ),
         **dict.fromkeys((*SEMANTIC_TASKS_READS, *SEMANTIC_TASKS_COMMANDS), SEMANTIC_TASKS_PURPOSE),
         **dict.fromkeys(
+            (*EVALUATION_RUNS_READS, *EVALUATION_RUNS_COMMANDS), EVALUATION_RUNS_PURPOSE
+        ),
+        **dict.fromkeys(
             (*EVALUATION_DESIGN_READS, *EVALUATION_DESIGN_COMMANDS), EVALUATION_DESIGN_PURPOSE
         ),
         **dict.fromkeys((*SEMANTIC_RULES_READS, *SEMANTIC_RULES_COMMANDS), SEMANTIC_RULES_PURPOSE),
@@ -208,6 +214,7 @@ class Runtime:
     # The SEM-C06/SEM-C13 task execution owner (ADR-242): ``None`` in the shipped runtime (typed
     # 503); its model gateway, procedures, tools and kernel bridge are fixtures only.
     semantic_tasks: SemanticTasksOwner | None = None
+    evaluation_runs: EvaluationRunsOwner | None = None
     # The E201-EVAL frame, label and policy owner (ADR-225): ``None`` in the shipped runtime
     # (typed 503); its reviewer-appointment and evidence-access seams are fixtures only.
     evaluation_design: EvaluationDesignOwner | None = None
@@ -294,6 +301,8 @@ class Runtime:
             return False
         if operation_id in SEMANTIC_TASKS_COMMANDS and self.semantic_tasks is None:
             return False
+        if operation_id in EVALUATION_RUNS_COMMANDS and self.evaluation_runs is None:
+            return False
         if operation_id in EVALUATION_DESIGN_COMMANDS and self.evaluation_design is None:
             return False
         if operation_id in SEMANTIC_RULES_COMMANDS and self.semantic_rules is None:
@@ -345,6 +354,7 @@ class Runtime:
         connected |= dict.fromkeys(SEMANTIC_KNOWLEDGE_READS, self.semantic_knowledge is not None)
         connected |= dict.fromkeys(TASK_CONFIGURATION_READS, self.task_configuration is not None)
         connected |= dict.fromkeys(SEMANTIC_TASKS_READS, self.semantic_tasks is not None)
+        connected |= dict.fromkeys(EVALUATION_RUNS_READS, self.evaluation_runs is not None)
         connected |= dict.fromkeys(EVALUATION_DESIGN_READS, self.evaluation_design is not None)
         connected |= dict.fromkeys(SEMANTIC_RULES_READS, self.semantic_rules is not None)
         connected |= dict.fromkeys(SEMANTIC_PROPOSALS_READS, self.semantic_proposals is not None)

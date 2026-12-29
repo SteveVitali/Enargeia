@@ -589,7 +589,9 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > (`EvaluationRuns`: charters, SP-RUN admission, the trusted C202 `EvaluationBinding` and E201
 > `StudyReadout` per arm, current reliance). Truth comes only from
 > `EvaluationDesigns.resolved_truth` (new). Tests `tests/engine/evaluation_runs/`; support
-> `tests/support/evaluation_runs.py`.
+> `tests/support/evaluation_runs.py`. The SEM-C07, E201-EVAL readout and C201-UI18 owner is
+> `engine/workbench/evaluation_runs/` (`workbench -> evaluation_runs`; tests
+> `tests/engine/workbench/evaluation_runs/`). No panel (F-054).
 
 ## What the engine is
 
@@ -859,7 +861,7 @@ codec      control     checkout          (depend on no engine package)
    evaluation_design -> codec   (workbench -> evaluation_design, ADR-225)
    semantic_tasks -> semantic_intake, task_configuration, execution, control, schemas, codec
                      (workbench -> semantic_tasks, ADR-242)
-   evaluation_runs -> evaluation_design, codec   (ADR-246)
+   evaluation_runs -> evaluation_design, codec   (workbench -> evaluation_runs, ADR-246)
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;

@@ -208,6 +208,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "release",
                 "evaluation_design",
                 "semantic_tasks",
+                "evaluation_runs",
             }
         ),
         "execution": frozenset({"control", "codec"}),

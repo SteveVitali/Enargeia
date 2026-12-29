@@ -186,14 +186,14 @@ class EvaluationRuns:
         with self._lock:
             return tuple(self._runs[k] for k in self._order if k[:2] == (realm, tenant_id))
 
-    def readout(
-        self, realm: str, readout_id: str, *, tenant_id: str
+    def evaluation(
+        self, realm: str, evaluation_id: str, *, tenant_id: str
     ) -> tuple[RunState, ArmOutcome] | None:
-        """The run and arm whose readout (or, for a legacy run, binding) has ``readout_id``."""
+        """The run and arm whose C202 ``EvaluationBinding`` has ``evaluation_id`` (the
+        evaluation's identity; its study readout, if any, is the arm's)."""
         for run in self.runs(realm, tenant_id=tenant_id):
             for outcome in run.outcomes:
-                produced = outcome.readout or outcome.binding
-                if produced.ref["id"] == readout_id:
+                if outcome.binding.ref["id"] == evaluation_id:
                     return run, outcome
         return None
 

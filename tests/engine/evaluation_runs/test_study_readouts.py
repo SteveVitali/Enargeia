@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 
 from engine.evaluation_runs import BUCKETS
-from tests.support.evaluation_design import study_fixtures
+from tests.support.evaluation_design import binomial_protocol, http_protocol, study_fixtures
 from tests.support.evaluation_runs import RunWorld, run_world
 
 
@@ -146,3 +146,20 @@ def test_an_independent_label_of_another_independent_basis_is_no_truth() -> None
     world.label_truth("u1", "supported")
     run = world.admit(world.charter(truth_basis="independent_native"))
     assert _rows(world.produce(run))["u1"]["reason"] == "truth_unlabeled"
+
+
+def test_an_exact_binomial_study_with_its_power_plan_is_eligible_scoped() -> None:
+    """Two independent untouched rows, both correct, at confidence 0.75: the one-sided lower
+    bound is alpha^(1/n) = 0.5; the power plan names the estimand; nothing is promoted."""
+    world = run_world("A", protocol=lambda refs: binomial_protocol(http_protocol(refs)))
+    run = world.completed({"u1": "supported", "u2": "supported"})
+    readout = run.outcomes[0].readout.document()["document"]  # type: ignore[union-attr]
+    (metric,) = readout["metrics"]
+    assert (metric["estimate"], metric["confidence_lower"], metric["confidence_upper"]) == (
+        1,
+        0.5,
+        1,
+    )
+    assert metric["disposition"] == "eligible_scoped" and metric["reason_codes"] == ["none"]
+    assert readout["current_eligibility"] == "eligible_scoped" and readout["locked"] is False
+    assert run.outcomes[0].binding.body["result"] == "inconclusive"

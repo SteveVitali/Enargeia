@@ -339,6 +339,25 @@ SEMANTIC_TASKS_ROUTES = (
     ("/v1/engine/semantic/operations/{id}/trace", "GET", "sem_c13_7"),
 )
 
+# The SEM-C07 charter and run owner, its E201-EVAL readouts and the C201-UI18 plan surface
+# (EVAL02A, ADR-246); lock and invalidate are EVAL02C's.
+EVALUATION_RUNS_ROUTES = (
+    ("/v1/engine/semantic/evaluations", "GET", "sem_c07_1"),
+    ("/v1/engine/semantic/evaluations", "POST", "sem_c07_4"),
+    ("/v1/engine/semantic/evaluations/{id}", "GET", "sem_c07_2"),
+    ("/v1/engine/semantic/evaluations/{id}/history", "GET", "sem_c07_3"),
+    ("/v1/engine/semantic/evaluation-charters", "GET", "sem_c07_8"),
+    ("/v1/engine/semantic/evaluation-charters", "POST", "sem_c07_11"),
+    ("/v1/engine/semantic/evaluation-charters/{id}", "GET", "sem_c07_9"),
+    ("/v1/engine/semantic/evaluation-charters/{id}/history", "GET", "sem_c07_10"),
+    ("/v1/engine/semantic/evaluation-charters/{id}/revisions", "POST", "sem_c07_12"),
+    ("/v1/engine/evaluation-readouts", "GET", "e201_eval_4"),
+    ("/v1/engine/evaluation-readouts/{id}", "GET", "e201_eval_5"),
+    ("/v1/engine/evaluation-readouts/{id}/history", "GET", "e201_eval_6"),
+    ("/v1/engine/acquisition-evaluations", "GET", "c201_ui18_1"),
+    ("/v1/engine/evaluation-plans", "POST", "c201_ui18_3"),
+)
+
 # The E201-EVAL frame, label, metric-policy, split-policy and rubric routes (ADR-225).
 EVALUATION_DESIGN_ROUTES = (
     ("/v1/engine/workloads", "GET", "e201_eval_1"),
@@ -484,6 +503,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *SEMANTIC_KNOWLEDGE_ROUTES,
         *TASK_CONFIGURATION_ROUTES,
         *SEMANTIC_TASKS_ROUTES,
+        *EVALUATION_RUNS_ROUTES,
         *EVALUATION_DESIGN_ROUTES,
         *SEMANTIC_RULES_ROUTES,
         *SEMANTIC_PROPOSALS_ROUTES,

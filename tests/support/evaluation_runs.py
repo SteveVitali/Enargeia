@@ -11,8 +11,9 @@ appointed labeler (``RunWorld.label_truth``); an outcome is never declared to th
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any
 
 from engine.evaluation_design import LABEL_KIND, RecordState
@@ -24,10 +25,10 @@ from engine.evaluation_runs import (
     RunRefusal,
     RunState,
 )
+
 from .evaluation_design import (
     AUTHOR,
     LABELER,
-    REALM,
     DesignWorld,
     design_world,
     ext_ref,
@@ -131,7 +132,7 @@ class RunWorld:
 
     @property
     def frame(self) -> RecordState:
-        found = self.design.designs.record(REALM, self.refs["frame"]["id"],
+        found = self.design.designs.record(self.design.realm, self.refs["frame"]["id"],
                                            tenant_id=self.design.tenant)  # fmt: skip
         assert found is not None
         return found
@@ -162,7 +163,8 @@ class RunWorld:
 
     def charter(self, actor: str = AUTHOR, **changes: Any) -> Any:
         return self.runs.create_charter(
-            REALM, self.charter_body(**changes), tenant_id=self.design.tenant, actor=actor,
+            self.design.realm, self.charter_body(**changes), tenant_id=self.design.tenant,
+            actor=actor,
             command_id=self.design.command(), operation_id="sem_c07_11", now=self.design.tick(),
         )  # fmt: skip
 
@@ -183,7 +185,8 @@ class RunWorld:
     def admit(self, charter: Any, actor: str = EVALUATOR, root: str = ROOT,
               **changes: Any) -> RunState:  # fmt: skip
         return self.runs.admit_run(
-            REALM, self.run_body(charter, **changes), tenant_id=self.design.tenant, actor=actor,
+            self.design.realm, self.run_body(charter, **changes), tenant_id=self.design.tenant,
+            actor=actor,
             command_id=self.design.command(), operation_id="sem_c07_4", now=self.design.tick(),
             admitted_root=root,
         )  # fmt: skip
@@ -214,7 +217,9 @@ class RunWorld:
         return self.design.create(LABEL_KIND, body | changes, actor=actor)
 
     def produce(self, run: RunState) -> RunState:
-        return self.runs.produce(REALM, self.design.tenant, run.run_id, now=self.design.tick())
+        return self.runs.produce(
+            self.design.realm, self.design.tenant, run.run_id, now=self.design.tick()
+        )
 
     def completed(self, outcomes: Mapping[str, str] | None = None) -> RunState:
         """A charter, run and produced readouts with ``outcomes`` truth (default u1 supported,
@@ -225,10 +230,24 @@ class RunWorld:
         return self.produce(self.admit(self.charter()))
 
 
-def run_world(study: str | None = "A") -> RunWorld:
-    design = design_world()
+def run_world(
+    study: str | None = "A",
+    *,
+    tenant: str | None = None,
+    now: datetime | None = None,
+    realm: str | None = None,
+    protocol: Callable[[Mapping[str, Any]], Doc] | None = None,
+) -> RunWorld:
+    """A run world over study ``study``'s frozen frame and protocol (``protocol`` builds another
+    protocol body from the frame's refs, e.g. ``http_protocol``; ``None`` study: no protocol)."""
+    design = design_world(now)
+    if tenant is not None:
+        design.tenant = tenant
+    if realm is not None:
+        design.realm = realm
     refs = design.study()
-    protocol = None if study is None else design.protocol(fixture_protocol(study, refs))
+    body = None if study is None else (protocol or (lambda r: fixture_protocol(study, r)))(refs)
+    recorded = None if body is None else design.protocol(body)
     artifacts, observations, jobs = FixtureArtifacts(), FixtureObservations(), FixtureJobs()
     runs = EvaluationRuns(design.designs, artifacts, observations, jobs)
-    return RunWorld(design, runs, artifacts, observations, jobs, refs, protocol)
+    return RunWorld(design, runs, artifacts, observations, jobs, refs, recorded)
