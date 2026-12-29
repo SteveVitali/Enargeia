@@ -2548,3 +2548,16 @@ any form of its claim on that opportunity (`labeler_adjudicated_claim`) or read 
 (`labeler_read_verdicts`). A labeler is still refused the set's adjudication. `e201_eval_1?filter_ref=` naming
 no frame of the caller's tenant is 404. Labels are indexed by opportunity: use `labels_on` / `labels_in`,
 never a scan of the tenant's labels.
+
+## 2026-12-29T03:30:28Z — EVAL01A repair round 3: label refs only to their labeler (ADR-228)
+
+Read the EVAL01A notes above with these changes (kept as written). The corpus and workload reads (`e201_eval_1`,
+`e201_eval_2`) name a label's ref and its evidence omissions only to the label's own labeler. They never name
+another's label, not even to an adjudicator who may read it. Their shape is the same before and after labeling
+closes. A non-labeler gets a label's ref only through `read_label`: the label read, or the adjudication
+precondition, whose `target_head` reads the label as the caller. That hand-over is recorded, so the caller never
+labels the claim on that opportunity. A caller the read rules refuse gets the safe absent 404 there.
+`EvaluationDesignOwner(..., clock=)` takes the shared service's clock (the route world passes `mount.now`). Never
+serve a label digest to anyone else: it is the verdict under a dictionary. Tests:
+`tests/engine/workbench/evaluation_design/test_label_ref_disclosure_routes.py` and
+`tests/engine/evaluation_design/test_label_index_and_read_scope.py`.

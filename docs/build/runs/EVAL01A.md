@@ -168,3 +168,36 @@ No existing assertion, fixture or digest changed.
 ### Not done (repair round 2)
 
 No full `make test` (CI is the full-suite gate). The durable store of label reads is D-EVAL01A-1. The readings stay with the operator (D-EVAL01A-6).
+
+
+## Repair round 3 (recorded 2026-12-29T03:30:28Z, eval01a-fix3 from 0c649e2f; fresh worker, claude-code/claude-opus-5-5/subagent)
+
+Scope: the second focused re-review's 2 MINOR (briefs/eval01a-fix3.md; probe H4, mutants S1-S10). ADR-228.
+
+| Finding | Fix | Regression |
+|---|---|---|
+| MINOR-1 refs | the corpus names only the reader's own labels (related refs) and the workload only the reader's own labels' evidence omissions; nobody else, adjudicator included | `test_a_dictionary_over_the_served_corpus_recovers_no_verdict` (H4), `test_the_corpus_names_only_the_readers_own_labels` |
+| MINOR-1 closure bit | the same corpus and workload shape before and after the set closes | `test_the_corpus_shape_does_not_reveal_that_labeling_has_closed` |
+| MINOR-1 precondition | `target_head` of a label adjudication reads through `read_label` (recorded; refused → 404, no head, no ETag); owner `clock=` | `test_the_precondition_hands_a_label_head_only_through_a_recorded_read`, `test_a_refused_precondition_records_no_read` |
+| MINOR-1 records | ADR-228 corrects ADR-227 §2/§3; no nonce needed (no digest reaches a non-reader); readings ADR-228 §6 (discovery), §7 (per-opportunity bar) on D-EVAL01A-6 (e) | records |
+| MINOR-2 S5 | test only | `test_a_superseded_label_stays_indexed_once`; HTTP `test_the_workload_names_own_labels_on_every_opportunity_once` |
+| MINOR-2 S7 | test only (reading ADR-228 §7) | `test_a_verdict_read_bars_that_claim_on_that_opportunity_only` |
+| MINOR-2 S9 | test only | `test_labels_in_covers_every_opportunity_of_the_frame`; the HTTP test above |
+
+Changed assertions (intent kept; ADR-228 §9): the route journey's adjudicator finds no label in the corpus and takes the IDs from the labelers' results; the labeler and the unappointed member are refused at the precondition (404) instead of at submission (403); the renamed corpus test names neither label to the adjudicator after closure; the labeler's 403 is asserted on its own label's adjudication.
+
+### Verification (repair round 3)
+
+- Offline (`-m "not pg"`, one process, `pgrep` checked first): tests/engine/evaluation_design + tests/engine/workbench + tests/architecture: 2014 passed, 426 deselected. The two EVAL01A suites: 196 passed.
+- make lint: exit 0.
+- Fail-before: on a `git archive` copy of 0c649e2f with this round's tests (engine from the copy), 7 failed and 189 passed. Every MINOR-1 regression fails there (H4, the closure shape, the two precondition tests, the renamed corpus test, the journey and the labeler-precondition test). The MINOR-2 tests pass there by design (the code was right); their evidence is S5, S7 and S9 below.
+- Mutants on a `git archive` copy of 2f25eba4 (`.venv` symlinked, engine.__file__ inside the copy, plain pytest, one at a time; copy removed):
+  - the re-reviewer's 10, S1-S10: **10/10 killed** (S5, S7, S9 by the new library tests);
+  - one removal per fix: F1 (corpus refs of readable labels), F2 (workload omissions of readable labels), F3 (precondition ungated), F4 (precondition gated but unrecorded): **4/4 killed**. F2 first survived; the closure-shape test now cites another's hidden evidence (7ecfd4c8), and kills it;
+  - total 14/14.
+- No PostgreSQL test is added or run; no guarded run was needed.
+- Validator: see the PHASE LOG entry.
+
+### Not done (repair round 3)
+
+No full `make test` (CI is the full-suite gate). Label-set discovery and the per-opportunity bar are readings for the operator (D-EVAL01A-6 (e)). The durable store of label reads is D-EVAL01A-1.
