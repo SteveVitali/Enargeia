@@ -353,7 +353,8 @@ provider, paid or network call.
     the opposed subtraction, the kernel asked outside the lock, both "nothing changed" checks, the PG root
     cancellation read): 12/12 killed;
   - total 30/31 (one equivalent). Script and output: scratchpad `sem03b-fix3-mut/tools/` (not committed).
-- Validator (pinned script): see the validator lines below.
+- Validator (pinned script): tree mode no violations (19 warnings, none in files this round added);
+  `--range b0bc1a1d..235e130e` no violations (0 warnings, 2 record dates, 185 changed protected lines judged).
 
 ### Deviations
 
