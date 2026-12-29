@@ -295,7 +295,8 @@ folder. No model, provider, paid or network call.
     22/22 killed. A21 (controls never settle) first survived; `test_a_control_settles_before_it_judges_the_head`
     now kills it.
   - total 40/40. Script and output: scratchpad `sem03b-fix2-tools/` (not committed).
-- Validator (pinned script): tree mode and `--range 1a57b42e..HEAD`, results in the hand-back.
+- Validator (pinned script): tree mode no violations (19 warnings, none in files this round added);
+  `--range 1a57b42e..HEAD` no violations (2 record dates, 230 changed protected lines judged).
 
 ### Deviations
 
