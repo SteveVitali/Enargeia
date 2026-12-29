@@ -158,5 +158,7 @@ class MilestonePhases:
             raise _refused(refusal) from None
         if self.role_chain is None:
             raise CommandRefusal("dependency_unavailable", 503, "milestone_role_chain_unavailable")
-        states = self.role_chain.bind(phase, version, inputs, invocation)
+        # The other roles' pending decisions stay named: a role run confers no complete status.
+        recorded = self.designs.milestone_pending(realm, stored_protocol_ref, tenant_id=tenant_id)
+        states = (*(recorded or ()), *self.role_chain.bind(phase, version, inputs, invocation))
         return MilestoneAdmission(phase, True, version.ref, inputs, states)
