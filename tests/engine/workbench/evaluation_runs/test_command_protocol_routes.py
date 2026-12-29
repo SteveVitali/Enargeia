@@ -165,3 +165,21 @@ def test_the_evaluation_read_runs_the_guard_through_read_invocation(
     inspected = w.json(f"{EVALUATIONS}/{binding_id}")
     assert calls == ["sem_c07_2"]
     assert "milestone_readout_unavailable" in inspected["state"]["omissions"]
+
+
+def test_a_read_serves_a_result_only_once_the_kernel_committed_it(
+    evaluation_routes: EvaluationRouteWorld,
+) -> None:
+    """Every read settles first: a staged result is not listed while the job runs, and is
+    served by the next read once the kernel committed exactly that attempt."""
+    w = evaluation_routes
+    response, _, _, _ = w.command("sem_c07_4", w.world.run_body(w.charter()))
+    run = w.world.runs.run(REALM, _body(response)["target_ref"]["id"], tenant_id=w.tenant)
+    assert run is not None
+    w.world.label_truth("u1", "supported")
+    staged = w.world.stage(run)
+    pending = w.json(EVALUATIONS)
+    assert pending["items"] == [] and "runs_pending:1" in pending["omission_codes"]
+    w.world.jobs.commit(staged)
+    served = w.json(EVALUATIONS)
+    assert len(served["items"]) == 3 and "runs_pending:1" not in served["omission_codes"]
