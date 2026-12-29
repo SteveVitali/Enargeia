@@ -348,11 +348,13 @@ def test_the_kernel_is_asked_outside_the_store_lock(world: SemanticTaskWorld) ->
     answer = world.jobs.job_state
 
     def probe(realm: str, tenant_id: str, job_id: str) -> str | None:
-        other = threading.Thread(target=world.tasks.reservation, args=(REALM, tenant_id, "x", "y"))
+        # A daemon thread and a bounded wait only: with the lock held it would never finish.
+        other = threading.Thread(
+            target=world.tasks.reservation, args=(REALM, tenant_id, "x", "y"), daemon=True
+        )
         other.start()
         other.join(timeout=2)
         free.append(not other.is_alive())
-        other.join()
         return answer(realm, tenant_id, job_id)
 
     world.jobs.job_state = probe  # type: ignore[method-assign]
@@ -360,3 +362,43 @@ def test_the_kernel_is_asked_outside_the_store_lock(world: SemanticTaskWorld) ->
     world.tasks.tasks(REALM, tenant_id=task.tenant_id)
     world.cancel(staged)
     assert len(free) == 3 and all(free), free
+
+
+def test_a_staged_answer_is_applied_only_if_nothing_changed(world: SemanticTaskWorld) -> None:
+    """Between the question and its answer another read records the attempt: the late answer
+    is not applied again (one result, one draft)."""
+    task = world.invoke(world.invocation(world.policy()))
+    world.jobs.kernel_state = "running"
+    world.run(task)
+    world.jobs.kernel_state = "succeeded"
+    answer, raced = world.jobs.job_state, []
+
+    def probe(realm: str, tenant_id: str, job_id: str) -> str | None:
+        if not raced:
+            raced.append(True)
+            world.current(task)  # another reader settles meanwhile
+        return answer(realm, tenant_id, job_id)
+
+    world.jobs.job_state = probe  # type: ignore[method-assign]
+    done = world.current(task)
+    assert raced and done.status == "proposed"
+    assert len(done.results()) == 1 and len(done.drafts()) == 1
+
+
+def test_an_unclaimed_answer_is_applied_only_if_nothing_changed(world: SemanticTaskWorld) -> None:
+    """Between the question and its answer the task is cancelled in the store: the kernel's
+    late answer for the admitted attempt is not applied over it."""
+    task = world.invoke(world.invocation(world.policy()))
+    raced: list[bool] = []
+
+    def probe(realm: str, tenant_id: str, job_id: str) -> str | None:
+        if raced:
+            return "ready"  # the nested reads of the cancel: still queued
+        raced.append(True)
+        world.cancel(task)
+        return "dead_letter"
+
+    world.jobs.job_state = probe  # type: ignore[method-assign]
+    shown = world.current(task)
+    assert raced and (shown.state, shown.attempts[-1].state) == ("cancelled", "no_effect")
+    assert not any(e.action.startswith("kernel_ended_unclaimed") for e in shown.events)
