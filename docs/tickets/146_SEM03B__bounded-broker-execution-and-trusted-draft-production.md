@@ -76,3 +76,42 @@ Read landing-boundary.md in full. PROOF03A present/prospective provider is requi
 ## 2026-11-18T18:10:07Z — ADMIN01A reviewed successor routing (B42/B43)
 
 Shared-HTTP producer/common-component references to historical ADMIN01A now route shell/identity/read client to ADMIN01A1, §7 common inspection/accessibility to ADMIN01A2, commands/receipts to ADMIN01B. Domain handler/writer and all other dependencies remain unchanged. See manifest Plan extensions and docs/build/planning/v09/admin01a-split/review3.md. Frozen companion packets and original source requirements remain unchanged.
+
+## 2026-12-29T11:58:36Z — coordinator dispatch note (while PROOF03A is in re-review)
+
+PR-Identity: SEM03B
+
+**Branch.** `stevenvitali/enargeia-v09-sem03b` forks from the PROOF03A tip (PR #90, b0e0bdaa), whose repair round 1 is in hosted CI and a focused re-review (B74 O1: pipeline depth 2; PROOF01A #89 is ready). The coordinator merges later PROOF03A changes forward. The PR targets `stevenvitali/enargeia-v09-proof03a` while #90 is open.
+
+**What this is.** Bounded broker execution and trusted draft production for the listed operations (sem_c06_1/2/3/4/6, sem_c13_1/2/3/5/6/7), through the sole owners SEM03A installed (task configurations, receipts, D-SEM03A-6) and PROOF03A's prospective guard, which SEM03B consumes before its run (D-PROOF03A-3). **NO MODEL OR PAID CALL OF ANY KIND:** the broker executes only against a fixture or deterministic test double behind its existing seam. No provider client, network, API key or account. Draft production is trusted only as the packet defines it, and a fixture output is never presented as model, source, human or public evidence.
+
+**Paths and owners.** Name code by responsibility (docs/engineering/architecture.md, conventions.md); never by ticket and never under `engine/foundation`, `engine/data`, `engine/semantics` or `engine/admin`. Reuse the sole owners, never a second registry, validator, scheduler, budget ledger, writer or command path:
+- the SEM03A task-configuration and receipt owners (their AGENTS notes and ADRs);
+- `engine.execution` and `engine.scheduling` (OPS02: jobs, budget roots, `JobWorker`, `PayloadHandlers`);
+- `engine.workbench.commands` (ADMIN01B, now with `read_invocation`, ADR-239);
+- the PROOF03A milestone guard (`MilestonePhases`, ADR-238/239);
+- the SEM01C owners;
+- `engine.schemas` and `engine.codec`.
+
+Shared generic known-kind dispatch stays ADMIN01's: contribute only the existing exact const-kind branches. A new module goes into the dependency-rules table, the module map and the review checker in the same change, and every exact guard table it touches is updated too.
+
+**ADR numbers.** ADR-229 and ADR-233 stay unused, ADR-237 is unused, and ADR-240 and ADR-241 are reserved for PROOF03A's later rounds; SEM03B's ADRs start at ADR-242. Validate with the CI-pinned validator in BOTH tree and range mode. PHASE LOG entries stay under 2 KiB, use the layout's closed kinds (never `first run`), and carry a `**Deferrals:**` field. LEDGER CURRENT STATE lines are ≤ 256 B; the coordinator owns them.
+
+**Never inferred.** No budget, limit, appointment, model result, label or gate answer is invented or defaulted. Budgets come only from an appointed owner's recorded decision (OPS02).
+
+**Owed legs.** Read the FULL DEFERRALS file. Close only what this ticket truly delivers, among them the SEM03A rows (D-SEM03A-6 and others) and D-PROOF03A-3 (a). Stamp requirement IDs per ID, saying which part is delivered and which is owed. AC3 (staging) and the human legs stay their own gated deferrals: record `met-engineered(D-id)`.
+
+**Grants.** No operator decision on F-018 is recorded: no runtime grant ships.
+
+**AC-UI and the bundle.** The shell bundle has about 6 bytes of compressed headroom (F-054). If a mounted panel can't fit, prove the HTTP leg directly and record the mounted leg as a deferral; never raise the budget yourself.
+
+**Size.** The packet is about 188 KB. Plan for continuations: commit at coherent points and hand back with what remains rather than overflow.
+
+**Testing: the host is shared.**
+- Run offline tests (`-m "not pg"`) one pytest process at a time.
+- Run EVERY PostgreSQL test only through the guarded runner, one at a time, none below 16 GiB free.
+- Run no local full `make test`; CI is the full-suite gate.
+- Stop at once on PAUSE.
+- Under operator decision B76, remove only the scratch copies you create yourself.
+
+**Scope and isolation.** No network, source contact, held data or metadata, paid or model call, message, deployment or production mutation. Never edit pinned fixtures, digests or expected values to pass a test.
