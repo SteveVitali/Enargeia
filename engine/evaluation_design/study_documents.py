@@ -19,9 +19,12 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
+from fractions import Fraction
 from typing import Any, Final
+
+from engine.codec import CodecError, encode
 
 from .documents import _Reader, exact_number
 from .vocabulary import (
@@ -63,9 +66,29 @@ _CURRENCY: Final = re.compile(r"[A-Z]{3}")
 Number = Decimal | int
 
 
-def parse_instant(text: str) -> datetime:
-    """The instant a decoded ``date-time`` names (always offset-aware)."""
-    return datetime.fromisoformat(text.replace("z", "Z").replace("t", "T").replace("Z", "+00:00"))
+_EPOCH: Final = datetime(1970, 1, 1, tzinfo=UTC)
+
+
+def instant_of(moment: datetime) -> Fraction:
+    """The exact POSIX seconds of an offset-aware ``datetime`` (its microseconds included)."""
+    elapsed = moment - _EPOCH
+    return Fraction(elapsed.days * 86400 + elapsed.seconds) + Fraction(elapsed.microseconds, 10**6)
+
+
+def parse_instant(text: str) -> Fraction:
+    """The exact POSIX seconds a decoded ``date-time`` names, at its full written precision
+    (``datetime`` keeps only microseconds: the fraction is read from the text, never truncated,
+    so ``...00.0000009Z`` is after ``...00Z``; ADR-231 §4)."""
+    found = _DATE_TIME.fullmatch(text)
+    if found is None:
+        raise ValueError(f"not an RFC 3339 instant: {text!r}")
+    fraction = found.group(1) or ""
+    whole = text[: found.start(1)] + text[found.end(1) :] if fraction else text
+    moment = datetime.fromisoformat(
+        whole.replace("z", "Z").replace("t", "T").replace("Z", "+00:00")
+    )
+    digits = fraction[1:]
+    return instant_of(moment) + (Fraction(int(digits), 10 ** len(digits)) if digits else 0)
 
 
 def _instant(value: Any, pointer: str) -> str:
@@ -76,6 +99,17 @@ def _instant(value: Any, pointer: str) -> str:
     except ValueError:
         raise _R.fail(pointer, "format") from None
     return value
+
+
+def _kept(number: Number, pointer: str) -> Number:
+    """``number`` if the sole codec keeps it exactly (its canonical token is within the codec's
+    bound), else the closed refusal ``number_not_kept``: a protocol is recorded only as the codec
+    can hash and serve it, never as a 500 at its digest (ADR-231 §4)."""
+    try:
+        encode(number)
+    except CodecError:
+        raise _R.fail(pointer, "number_not_kept") from None
+    return number
 
 
 def _maybe_instant(value: Any, pointer: str) -> str | None:
@@ -94,6 +128,7 @@ def _number(
     number = exact_number(value)
     if number is None:
         raise _R.fail(pointer, "type")
+    _kept(number, pointer)
     if above is not None and not number > above:
         raise _R.fail(pointer, "exclusive_minimum")
     if at_least is not None and number < at_least:

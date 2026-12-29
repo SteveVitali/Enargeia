@@ -8,11 +8,16 @@ and ``x-study-enforcement`` ``SP-AUTHOR``: ``weight_design_consistency``,
 ``DesignRefusal("invalid", <code>, <pointer>)`` (422) at the first violated rule, in the order
 the module lists them. Every comparison is exact (``Fraction`` of the exact decoded values): a
 weight is exactly ``1/pi``, an interval's alpha is exactly ``1 - confidence_level`` and exactly its
-allocated alpha, an exact-binomial power plan's rejection sums are recomputed exactly.
+allocated alpha, an exact-binomial power plan's rejection sums are recomputed exactly. The total
+exact-power work of the body is bounded first (``EXACT_POWER_BITS``); instants compare at their
+full written precision (``study_documents.parse_instant``). ADR-231 adds the scope, tail, look,
+group, cutoff and precision rules its sections name.
 
 ``protocol_blockers`` names what the protocol leaves undecided or ineligible: a null stopping cap
-or count, a grouped bootstrap without its seed or resamples, an untouched-representative
-opportunity that is exposed, has exposure provenance or an unknown exposure. A protocol with a
+or count, a grouped bootstrap without its seed or resamples, a probability sample without its
+draw seed, a stratified cluster design under inference without its joint-inclusion manifest, an
+untouched-representative opportunity that is exposed, has exposure provenance, an unknown
+exposure or an exposure established only up to a cutoff before the freeze. A protocol with a
 blocker is recorded and kept a ``draft``; it disables the act that depends on it (the run's
 SP-RUN, a claim), never the saving of the draft (deliverable 2: nothing defaults).
 """
@@ -23,17 +28,26 @@ from collections.abc import Mapping, Sequence
 from decimal import Decimal
 from fractions import Fraction
 from math import comb
+from types import MappingProxyType
 from typing import Any, Final
 
 from .documents import same
 from .records import DesignRefusal
 from .study_documents import parse_instant
-from .vocabulary import CHALLENGE, INFERENTIAL_METHODS, PROTECTED_GROUPS, UNTOUCHED
+from .vocabulary import (
+    CHALLENGE,
+    GROUPING_MEMBER,
+    INFERENTIAL_METHODS,
+    PROTECTED_GROUPS,
+    UNTOUCHED,
+)
 
 # The exact recomputation of an exact-binomial power plan works on integers of about
-# ``n * log2(denominator)`` bits; a plan beyond this many bits is refused rather than computed
-# (a work bound of the recomputation, not a methodological limit or a default; ADR-230 §5).
-EXACT_POWER_BITS: Final = 1 << 22
+# ``n * log2(denominator)`` bits, and its cost grows with the square of that size. A body whose
+# exact-binomial plans together need more than this many bits is refused before any
+# recomputation, lock or frame lookup (a work bound of the recomputation per body, not a
+# methodological limit or a default; ADR-230 §5 as amended by ADR-231 §6).
+EXACT_POWER_BITS: Final = 1 << 17
 
 _DESIGN_RULES: Final = {
     # design: (selection methods, weight rule, permitted claim scopes)
@@ -220,6 +234,21 @@ def _binomial_problem(
     return None
 
 
+def _carried(
+    body: Mapping[str, Any], estimand: Mapping[str, Any], plan: Mapping[str, Any], pointer: str
+) -> None:
+    """A grouped bootstrap "needs exact sampled dependence groups": every row the estimand reads
+    carries a group on each grouping dimension the plan resamples (``source_cycle`` is carried
+    by no opportunity member, so it never names exact groups; ADR-231 §3)."""
+    rows = _estimand_rows(body, estimand)
+    for position, dimension in enumerate(plan["grouping_dimensions"]):
+        member = GROUPING_MEMBER[dimension]
+        if member is None or any(row[member] is None for row in rows):
+            raise _fail(
+                "grouping_dimension_not_carried", f"{pointer}/grouping_dimensions/{position}"
+            )
+
+
 def _intervals(
     body: Mapping[str, Any],
     designs: Mapping[str, tuple[int, Mapping[str, Any]]],
@@ -251,6 +280,10 @@ def _intervals(
             continue
         if estimand["estimator"] == "descriptive_only":
             raise _fail("inference_on_descriptive_estimand", f"{pointer}/method")
+        if design["claim_scope"] == "descriptive_only":
+            # A descriptive-only scope makes no inferential claim on any branch: no bootstrap,
+            # interval, test or power (ADR-231 §3).
+            raise _fail("inference_on_descriptive_scope", f"{pointer}/method")
         for member in ("confidence_level", "alpha"):
             if plan[member] is None:
                 raise _fail("inference_without_confidence", f"{pointer}/{member}")
@@ -266,9 +299,14 @@ def _intervals(
                 raise _fail(
                     "independence_evidence_missing", f"{pointer}/independence_evidence_refs"
                 )
-        elif design["design"] != "probability_sample" or estimand["estimator"] == "census_ratio":
-            # A grouped design bootstrap resamples the sampled groups of a probability design.
-            raise _fail("bootstrap_design_not_sample", f"{pointer}/method")
+            if plan["tail"] == "two_sided":
+                # "use one-sided exact binomial bounds" (11_evaluation_proof §3; ADR-231 §3).
+                raise _fail("binomial_tail_not_one_sided", f"{pointer}/tail")
+        else:
+            if design["design"] != "probability_sample" or estimand["estimator"] == "census_ratio":
+                # A grouped design bootstrap resamples the sampled groups of a probability design.
+                raise _fail("bootstrap_design_not_sample", f"{pointer}/method")
+            _carried(body, estimand, plan, pointer)
         inferential[plan["estimand_id"]].append(index)
     for estimand_id, (index, _) in estimands.items():
         if not planned[estimand_id]:
@@ -284,6 +322,7 @@ def _looks(body: Mapping[str, Any]) -> dict[str, tuple[int, Mapping[str, Any]]]:
     frozen = parse_instant(body["frozen_at"])
     looks: dict[str, tuple[int, Mapping[str, Any]]] = {}
     basis = "after_units" if stopping["mode"] == "fixed_n" else "at"
+    other = "at" if basis == "after_units" else "after_units"
     previous: Any = None
     for index, look in enumerate(stopping["looks"]):
         pointer = f"/stopping/looks/{index}"
@@ -292,6 +331,10 @@ def _looks(body: Mapping[str, Any]) -> dict[str, tuple[int, Mapping[str, Any]]]:
         value = look[basis]
         if value is None:
             raise _fail("look_basis_missing", f"{pointer}/{basis}")
+        if look[other] is not None:
+            # A look is placed by its mode's basis alone: a second, unchecked basis is not a
+            # consistent look (ADR-231 §3).
+            raise _fail("look_basis_not_mode", f"{pointer}/{other}")
         moment = value if basis == "after_units" else parse_instant(value)
         if previous is not None and not moment > previous:
             raise _fail("looks_not_ordered", f"{pointer}/{basis}")
@@ -395,13 +438,16 @@ def tail_probability(n: int, rate: Fraction, counts: Sequence[int]) -> Fraction:
 
 def _declared_precision(value: Decimal | int) -> Fraction:
     """Half a unit in the last place of a declared number, as it was written: a decimal
-    literal's own digits, a binary float's shortest round-trip form."""
+    literal's own digits (``1.000000`` is written to six places, ``0.50`` to two), and a binary
+    float's shortest round-trip form only when the value is exactly a float's own expansion (the
+    decoder keeps a float as that expansion, so its written digits are its ``repr``; ADR-231 §5).
+    """
     if type(value) is int:
         return Fraction(0)  # a JSON integer is written exactly
     number = Decimal(value)
     try:
         as_float = float(number)
-        if Decimal(as_float) == number:
+        if Decimal(as_float).as_tuple() == number.as_tuple():
             number = Decimal(repr(as_float))
     except OverflowError:  # pragma: no cover - decoded values are within [0, 1]
         pass
@@ -413,6 +459,43 @@ def _declared_precision(value: Decimal | int) -> Fraction:
 def _agrees(declared: Decimal | int, computed: Fraction) -> bool:
     """Whether a declared probability is the recomputed one at the precision it was written."""
     return abs(exact(declared) - computed) <= _declared_precision(declared)
+
+
+def _power_agrees_with_plans(body: Mapping[str, Any], plan: Mapping[str, Any], upper: bool) -> None:
+    """An exact-binomial power plan and the plans it rests on agree (guard_order: "rejection
+    counts and direction consistent"; ADR-231 §3): every exact-binomial interval of its estimand
+    is one-sided in the region's direction (``upper`` for an upper rejection tail), and no
+    final-inference look of a fixed-n study comes before its planned ``n``."""
+    tail = "upper" if upper else "lower"
+    for index, interval in enumerate(body["interval_plans"]):
+        if (
+            interval["estimand_id"] == plan["estimand_id"]
+            and interval["method"] == "exact_binomial_independent"
+            and interval["tail"] != tail
+        ):
+            raise _fail("binomial_tail_not_power_direction", f"/interval_plans/{index}/tail")
+    stopping = body["stopping"]
+    if stopping["mode"] != "fixed_n":
+        return
+    for index, look in enumerate(stopping["looks"]):
+        if (
+            look["purpose"] == "final_inference"
+            and look["after_units"] < plan["planned_independent_n"]
+        ):
+            raise _fail("final_look_before_power_n", f"/stopping/looks/{index}/after_units")
+
+
+def _power_work(body: Mapping[str, Any]) -> None:
+    """The total exact-power work of the body is within ``EXACT_POWER_BITS``, judged before any
+    other rule (so before any recomputation, the lock and the frame lookup; ADR-231 §6)."""
+    total = 0
+    for index, plan in enumerate(body["power"]):
+        if plan["method"] != "exact_binomial_rejection_region":
+            continue
+        rates = (exact(plan["null_rate"]), exact(plan["alternative_rate"]))
+        total += plan["planned_independent_n"] * max(r.denominator.bit_length() for r in rates)
+        if total > EXACT_POWER_BITS:
+            raise _fail("power_recomputation_unbounded", f"/power/{index}/planned_independent_n")
 
 
 def _power(
@@ -432,6 +515,8 @@ def _power(
             raise _fail("estimand_unknown", f"{pointer}/estimand_id")
         estimand = found[1]
         design = designs[estimand["sampling_design_id"]][1]
+        if design["claim_scope"] == "descriptive_only":
+            raise _fail("inference_on_descriptive_scope", f"{pointer}/estimand_id")
         problem = _binomial_problem(body, estimand, design)
         if problem is not None:
             raise _fail(problem, f"{pointer}/estimand_id")
@@ -461,9 +546,7 @@ def _power(
             # The region is the tail in the alternative's direction (a one-sided single-rate
             # test: never a paired or two-arm difference).
             raise _fail("rejection_region_not_directional_tail", f"{pointer}/rejection_counts")
-        bits = n * max(null.denominator.bit_length(), alternative.denominator.bit_length())
-        if bits > EXACT_POWER_BITS:
-            raise _fail("power_recomputation_unbounded", f"{pointer}/planned_independent_n")
+        _power_agrees_with_plans(body, plan, upper)
         type_i = tail_probability(n, null, ordered)
         if type_i > alpha:
             raise _fail("rejection_region_exceeds_alpha", f"{pointer}/rejection_counts")
@@ -472,6 +555,8 @@ def _power(
         achieved = tail_probability(n, alternative, ordered)
         if not _agrees(plan["achieved_power"], achieved):
             raise _fail("power_not_recomputed", f"{pointer}/achieved_power")
+        # The target is judged on the recomputed power, never the declared one (reading (d)'s
+        # tolerance only admits a declared value; it never moves the target check).
         if achieved < exact(plan["target_power"]):
             raise _fail("power_below_target", f"{pointer}/target_power")
 
@@ -480,9 +565,29 @@ def _power(
 
 
 def _times(body: Mapping[str, Any]) -> None:
+    """The freeze order and the declared cutoffs (guard_order: "freeze/candidate selection before
+    first outcome, and features/evidence/labels obey exact declared cutoffs"), every instant
+    compared at its full written precision. Owner readings (ADR-231 §4, D-EVAL01B-3): candidates
+    are selected, and the evidence and features cut, by the freeze; a prospective protocol's
+    labels are not cut before its freeze (labels of outcomes it has not yet seen); a recorded
+    first exposure is within its row's exposure cutoff."""
     frozen = parse_instant(body["frozen_at"])
     if parse_instant(body["candidate_selection_at"]) > frozen:
         raise _fail("candidate_selection_after_freeze", "/candidate_selection_at")
+    for member in ("evidence_cutoff", "feature_cutoff"):
+        if parse_instant(body[member]) > frozen:
+            raise _fail(f"{member}_after_freeze", f"/{member}")
+    if body["temporal_claim"] == "prospective" and parse_instant(body["label_cutoff"]) < frozen:
+        raise _fail("label_cutoff_before_freeze", "/label_cutoff")
+    for index, row in enumerate(body["opportunities"]):
+        exposure = row["exposure"]
+        first_exposed = exposure["first_exposed_at"]
+        if first_exposed is not None and parse_instant(first_exposed) > parse_instant(
+            exposure["exposure_cutoff"]
+        ):
+            raise _fail(
+                "exposure_after_cutoff", f"/opportunities/{index}/exposure/first_exposed_at"
+            )
     first = body["first_outcome_exposure_at"]
     if first is not None:
         moment = parse_instant(first)
@@ -494,14 +599,13 @@ def _times(body: Mapping[str, Any]) -> None:
 
 
 def _retrospective(body: Mapping[str, Any]) -> None:
-    """A retrospective protocol is descriptive: it makes no confidence or power claim."""
+    """A retrospective protocol is descriptive: it makes no confidence or power claim. Every
+    inferential interval and every exact power plan needs a fixed Bonferroni family
+    (``_multiplicity``, ``_power``), so a retrospective protocol without one makes neither."""
     if body["temporal_claim"] != "retrospective_descriptive":
         return
     if body["multiplicity"]["method"] != "no_inferential_claim":
         raise _fail("retrospective_inference", "/multiplicity/method")
-    for index, plan in enumerate(body["power"]):
-        if plan["method"] != "descriptive_no_power_claim":
-            raise _fail("retrospective_inference", f"/power/{index}/method")
 
 
 def _candidates(body: Mapping[str, Any]) -> None:
@@ -519,6 +623,7 @@ def _candidates(body: Mapping[str, Any]) -> None:
 
 def method_problems(body: Mapping[str, Any]) -> None:
     """Raise at the first violated body rule (module docstring); return when there is none."""
+    _power_work(body)
     _candidates(body)
     _unique(body["opportunities"], "opportunity_id", "/opportunities", "opportunity_duplicate")
     designs = _designs(body)
@@ -547,6 +652,8 @@ def protocol_blockers(body: Mapping[str, Any]) -> list[str]:
             for member in ("bootstrap_resamples", "bootstrap_seed"):
                 if plan[member] is None:
                     blockers.append(f"undefined:/interval_plans/{index}/{member}")
+    blockers += _design_blockers(body)
+    frozen = parse_instant(body["frozen_at"])
     for index, row in enumerate(body["opportunities"]):
         if row["analytic_role"] != UNTOUCHED:
             continue
@@ -561,12 +668,77 @@ def protocol_blockers(body: Mapping[str, Any]) -> list[str]:
         ):
             # Never relabeled: the row keeps its role and exposure and blocks the run.
             blockers.append(f"untouched_exposed:/opportunities/{index}/exposure")
+        elif parse_instant(exposure["exposure_cutoff"]) < frozen:
+            # Unexposed only up to a cutoff before the freeze: its exposure through the freeze
+            # is not established, so it is unknown (ADR-231 §4).
+            blockers.append(
+                f"untouched_exposure_not_established:/opportunities/{index}/exposure/exposure_cutoff"
+            )
     return blockers
 
 
+def _design_blockers(body: Mapping[str, Any]) -> list[str]:
+    """A probability sample's undecided draw seed, and the joint-inclusion manifest that the
+    design variance of a stratified cluster sample needs when an inferential plan reads it
+    (guard_order: "Missing required joint-inclusion/design variance evidence yields
+    descriptive_inconclusive"; ADR-231 §2)."""
+    inferential = {
+        estimand["sampling_design_id"]
+        for estimand in body["estimands"]
+        for plan in body["interval_plans"]
+        if plan["estimand_id"] == estimand["estimand_id"] and plan["method"] in INFERENTIAL_METHODS
+    }
+    blockers: list[str] = []
+    for index, design in enumerate(body["sampling_designs"]):
+        if design["design"] != "probability_sample":
+            continue
+        if design["random_seed"] is None:
+            blockers.append(f"undefined:/sampling_designs/{index}/random_seed")
+        if (
+            design["selection_method"] == "stratified_cluster_probability"
+            and design["design_id"] in inferential
+            and design["joint_inclusion_manifest_ref"] is None
+        ):
+            blockers.append(
+                f"design_variance_evidence_missing:/sampling_designs/{index}/joint_inclusion_manifest_ref"
+            )
+    return blockers
+
+
+# Every exact reference a ``StudyProtocolV1`` body carries, by schema location (``*``: each
+# item), and what checks it (ADR-231 §2): ``compare_and_set`` (the revision's head),
+# ``frozen_frame`` (resolved under the lock and joined, ``study_frame``), ``cited_for_run``
+# (an exact candidate, resolved by the run owner, SP-RUN) and ``evidence`` (``cited_evidence``:
+# readable by the author on save, else 422 or 503, and named per reader on read).
+REF_FIELDS: Final = MappingProxyType(
+    {
+        "/expected_previous": "compare_and_set",
+        "/frame_ref": "frozen_frame",
+        "/split_manifest_ref": "frozen_frame",
+        "/opportunity_manifest_ref": "frozen_frame",
+        "/truth_rubric_ref": "frozen_frame",
+        "/sampling_designs/*/frame_ref": "frozen_frame",
+        "/estimands/*/frame_ref": "frozen_frame",
+        "/estimands/*/excluded_eligibility_rule_ref": "frozen_frame",
+        "/candidate_artifact_refs/*": "cited_for_run",
+        "/sampling_designs/*/joint_inclusion_manifest_ref": "evidence",
+        "/opportunities/*/exposure/provenance_refs/*": "evidence",
+        "/opportunities/*/evidence_refs/*": "evidence",
+        "/interval_plans/*/independence_evidence_refs/*": "evidence",
+        "/power/*/development_basis_refs/*": "evidence",
+        "/power/*/independence_evidence_refs/*": "evidence",
+    }
+)
+
+
 def cited_evidence(body: Mapping[str, Any]) -> list[tuple[str, Mapping[str, Any]]]:
-    """Every evidence item the protocol cites, by pointer, in body order."""
+    """Every evidence item the protocol cites (each ``evidence`` location of ``REF_FIELDS``), by
+    pointer, in body order."""
     cited: list[tuple[str, Mapping[str, Any]]] = []
+    for index, design in enumerate(body["sampling_designs"]):
+        manifest = design["joint_inclusion_manifest_ref"]
+        if manifest is not None:
+            cited.append((f"/sampling_designs/{index}/joint_inclusion_manifest_ref", manifest))
     for index, row in enumerate(body["opportunities"]):
         for position, item in enumerate(row["evidence_refs"]):
             cited.append((f"/opportunities/{index}/evidence_refs/{position}", item))

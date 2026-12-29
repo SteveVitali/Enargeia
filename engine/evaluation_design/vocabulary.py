@@ -226,3 +226,17 @@ PROTECTED_GROUPS: Final = (
     "revision_family_id",
     "correction_family_id",
 )
+# The opportunity member that carries each grouping dimension an interval plan may resample
+# (``None``: no ``StudyOpportunity`` member carries it, so it names no exact sampled group;
+# ADR-231 §3).
+GROUPING_MEMBER: Final = MappingProxyType(
+    {
+        "publisher_lineage": "publisher_lineage_id",
+        "copy_cluster": "copy_cluster_id",
+        "entity_cluster": "entity_cluster_id",
+        "revision_family": "revision_family_id",
+        "correction_family": "correction_family_id",
+        "sampling_unit": "sampling_unit_id",
+        "source_cycle": None,
+    }
+)

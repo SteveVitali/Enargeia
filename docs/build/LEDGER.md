@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      EVAL01B            # 143 (draft PR #88: review READY WITH MINORS, audit 6 MEDIUM; repair round 1); EVAL01A #87 ready (B74 O1/O6)
+nextTicket:      EVAL01B            # 143 (draft PR #88: repair round 1 merged; CI, focused re-review); EVAL01A #87 ready (B74 O1/O6)
 lastCompleted:   EVAL01A            # ready #87, fixture/engineered layers (D-EVAL01A-1..6 owed: durable store, appointment/evidence seams, panel/staging, human legs, EVAL02 readout legs, operator readings)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-29T07:12:08Z
+updatedAt:       2026-12-29T07:43:02Z
 ```
 
 ## OPEN FINDINGS
@@ -1424,3 +1424,5 @@ updatedAt:       2026-12-29T07:12:08Z
 - 2026-12-29T03:09:24Z — dispatch — EVAL01B # 143 dispatched to a fresh worker on stevenvitali/enargeia-v09-eval01b (forked from the EVAL01A tip 0c649e2f while #87's round 2 is in hosted CI and a second focused re-review: B74 O1, pipeline depth 2; OPS04 #86 ready). ADRs from ADR-230 (ADR-228/229 reserved for EVAL01A). Extends engine.evaluation_design; no default budget, threshold, label or appointment; no runtime grant without an F-018 decision. Guarded PostgreSQL runs only, none below 16 GiB free; CI is the full-suite gate. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-29T03:41:05Z — EVAL01B first run — # 143 first run (all ACs at the engineered and fixture layers; BUILD_INDEX row at close, after the PR exists) (fresh worker; eval01b-work 7d7a620b..HEAD; ADR-230) · PR pending (coordinator) · StudyProtocolV1 is a closed authoring kind of engine.evaluation_design (no new layer): closed exact-number decoder; the SP-AUTHOR body rules (designs, weights exactly 1/pi, roles, protected groups, estimators, intervals with alpha = 1 − confidence, Bonferroni allocations, looks and stopping, exact-binomial power recomputed exactly, freeze order); the join with the exact frozen frame (rows, partitions, groups, strata, rubric, exclusion rule). Null caps, seeds and counts and exposed untouched rows keep a draft; runnable_protocol gives 409 for EVAL02A. Cited evidence must be readable (422/503) and is named on read, never dropped. The owner installs the kind on the generic authoring routes. Opened D-EVAL01B-1..4; notes on D-EVAL01A-1/2/3/5, D-SEM03A-5, D-SEM01B-8, D-OPS03-3. **Verify:** make lint 0; offline new suites 127 passed, neighbours 1137 passed; 10/10 removal mutants killed; fail-before collection error; no PG run. **Deviations:** ADR-230 §6 readings (D-EVAL01B-3); CURRENT STATE not edited (task instruction) · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-12-29T07:40:01Z — repair — EVAL01B # 143 round 1 (fresh worker; eval01b-fix1 from da166e88; ADR-231). Fixed the audit's M1–M6 and L1–L5 and the review's MINOR-1..7: runnable_protocol(now) refuses superseded and expired protocols (409); rows are the frozen frame's included opportunities (excluded refused, so the n = 3 attack is closed; unstratified frames refused by name; frozen_at not before the frame's freeze); one descriptive-scope refusal on every branch; one-sided exact-binomial tails in the power direction and no final look before the power n; joint-inclusion manifest cited and REF_FIELDS checked against the schema; null sample seed and missing joint manifest block; cutoffs checked; exact instants, codec-kept numbers, exact written precision, a 2^17-bit power-work total judged first. **Verify:** make lint 0; offline evaluation_design + workbench + architecture 739 passed; fail-before on da166e88: 40 failed (28 controls and pins pass); mutants: review 25/25, audit 14/15 (family_sum equivalent), new 29/29 killed; no PG run. **Deferrals:** notes on D-EVAL01B-3 (readings (f)–(o), reading (d) tolerance exact), D-EVAL01B-4 (EVAL02A passes now), D-EVAL01A-1, D-SEM03A-5; none opened or closed. **Deviations:** excluded opportunities are no longer rows; EXACT_POWER_BITS is a per-body total; the run ledger corrects AC1 to met-engineered(D-EVAL01B-1) by a dated note. harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)

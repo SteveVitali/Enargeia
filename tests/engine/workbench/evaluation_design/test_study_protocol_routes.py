@@ -53,7 +53,9 @@ def test_a_protocol_is_authored_and_read_in_its_contract_shapes(
     assert read["state"]["omissions"] == []
     assert read["state"]["ref"] == target
     # the validator for the protocol's own consumers: it resolves only the exact ref
-    found = world.designs.runnable_protocol(REALM, target, tenant_id=world.tenant)
+    found = world.designs.runnable_protocol(
+        REALM, target, tenant_id=world.tenant, now=world.mount.now()
+    )
     assert found.ref == target
 
 
@@ -170,3 +172,45 @@ def test_a_library_recorded_exact_tenth_is_not_served_as_a_float(
     response = world.get(f"{AUTHORING}/{state.record_id}")
     assert response.status_code == 503, response.content
     assert body_of(response)["code"] == "dependency_unavailable"  # guard exact_number_unservable
+
+
+def test_an_unreadable_joint_inclusion_manifest_is_refused_and_named(
+    design_routes: DesignRouteWorld,
+) -> None:
+    """ADR-231 §2: the joint-inclusion manifest is cited evidence: unreadable on save is 422,
+    unknown is 503, and once recorded it is named on read when the reader cannot read it."""
+    world = design_routes
+    refs = world.study()
+    body = s.http_protocol(refs)
+    body["sampling_designs"][1]["joint_inclusion_manifest_ref"] = s.ext_ref(
+        "JointInclusionManifest", "joint-manifest"
+    )
+    pointer = "/sampling_designs/1/joint_inclusion_manifest_ref"
+    world.evidence.inaccessible.add("joint-manifest")
+    assert _problem(_post(world, body)[0])[2] == [
+        (f"/input/body{pointer}", "evidence_inaccessible")
+    ]
+    world.evidence.inaccessible.clear()
+    world.evidence.unknown = True
+    assert _problem(_post(world, body)[0])[:2] == (503, "current_authority_unknown")
+    world.evidence.unknown = False
+    assert world.designs.records(REALM, PROTOCOL_KIND, tenant_id=world.tenant) == ()
+    target = body_of(_post(world, body)[0])["target_ref"]
+    world.evidence.inaccessible.add("joint-manifest")
+    read = world.json(f"{AUTHORING}/{target['id']}")
+    assert read["state"]["omissions"] == [f"evidence_inaccessible:{pointer}"]
+
+
+def test_unknown_evidence_access_on_read_is_named_per_item(
+    design_routes: DesignRouteWorld,
+) -> None:
+    world = design_routes
+    refs = world.study()
+    target = body_of(_post(world, s.binomial_protocol(s.http_protocol(refs)))[0])["target_ref"]
+    world.evidence.unknown = True
+    read = world.json(f"{AUTHORING}/{target['id']}")
+    assert read["state"]["omissions"] == [
+        "evidence_access_unknown:/interval_plans/0/independence_evidence_refs/0",
+        "evidence_access_unknown:/power/0/development_basis_refs/0",
+        "evidence_access_unknown:/power/0/independence_evidence_refs/0",
+    ]
