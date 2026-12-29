@@ -761,11 +761,8 @@ class SemanticTasks:
                             f"outcome_unknown:{report.error_code}"[:256], "sem_c06_4",
                             before)  # fmt: skip
                 return report
-            if entry.invocation["cancellation_generation"] != generation and (
-                report.status != "cancelled"
-            ):
-                _cancel_report(report)
-            # Staged: recorded only once the kernel committed the job (``_settle``).
+            # Staged: recorded only once the kernel committed the job (``_settle``, which also
+            # ends a cancel accepted meanwhile in ``cancelled``).
             attempt.state, attempt.generation = "staged", generation
             attempt.completed_at = clock()
             return report
