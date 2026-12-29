@@ -7,7 +7,12 @@ from __future__ import annotations
 from typing import Any
 
 from engine.evaluation_design import LABEL_KIND
-from tests.engine.workbench.evaluation_design.support import LABELS, DesignRouteWorld, body_of
+from tests.engine.workbench.evaluation_design.support import (
+    LABELS,
+    DesignRouteWorld,
+    body_of,
+    command_target,
+)
 from tests.support import evaluation_design as s
 from tests.support.source_catalog import REALM
 
@@ -83,10 +88,19 @@ def test_a_labeler_of_the_claim_is_refused_its_adjudication_and_the_other_verdic
     first, second = _closed(world)
     world.appoint("validator", "adjudicator")
     assert world.get(f"{LABELS}/{first['id']}", who="validator").status_code == 404
+    # The other verdict's head is never handed to its labeler: the precondition is the safe
+    # absent 404 (ADR-228), so the adjudication cannot even be sent.
+    target = command_target(world.tenant, "e201_evaluation_labels_decide", first["id"])
+    hidden = world.sessions["validator"][0].precondition(target)
+    assert hidden.status_code == 404, hidden.content
+    assert first["digest"][:32] not in hidden.content.decode()
+    # Its own label's head is handed to it, and its adjudication is refused (the library's
+    # adjudicator_not_independent).
     refused = world.command(
-        "e201_evaluation_labels_decide", _review(world, first, [first, second]), first["id"],
+        "e201_evaluation_labels_decide", _review(world, second, [first, second]), second["id"],
         who="validator",
     )[0]  # fmt: skip
     assert refused.status_code == 403, refused.content
-    state = world.designs.record(REALM, first["id"], tenant_id=world.tenant)
-    assert state is not None and state.decisions == ()
+    for label in (first, second):
+        state = world.designs.record(REALM, label["id"], tenant_id=world.tenant)
+        assert state is not None and state.decisions == ()

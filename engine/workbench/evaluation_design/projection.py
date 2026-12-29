@@ -5,8 +5,9 @@ immutable history.
 A **frame**'s state names its lifecycle (``draft``, ``frozen``, ``rejected``) and, as omissions,
 why a draft cannot be frozen as it stands (``freeze_blocked:<code>``), a partial frozen denominator
 (``frame_partial``), every stratum below its minimum (``stratum_inconclusive:<cell>``) and every
-cited evidence item of its labels the reader may not read now
-(``evidence_inaccessible:<label>:<pointer>``, never dropped). Its workload progress counts the
+cited evidence item of the reader's own labels the reader may not read now
+(``evidence_inaccessible:<label>:<pointer>``, never dropped; another's label is never named,
+ADR-228). Its workload progress counts the
 frozen frame's labeled included opportunities against all included ones (``total`` is null until
 the frame is frozen: no denominator is guessed). A **metric policy** with an undefined gating
 threshold is a ``draft`` (``threshold_undefined:<pointer>``, ``partial``); a **split policy**
@@ -17,7 +18,8 @@ tenant-scoped pseudonym.
 A **frozen frame's corpus** (ADR-226 §2, a reading for the operator: the packet defines no
 frozen-frame document, so each member is the nearest exact E201 shape, a ``StatusDocument``) is
 served by the workload reads: one ``EvaluationOpportunity`` per enumerated opportunity (its server
-ref, which a label cites; ``lifecycle`` ``included`` or ``excluded``; each exclusion named by the
+ref, which a label cites; the reader's own current labels as related refs, never another's;
+``lifecycle`` ``included`` or ``excluded``; each exclusion named by the
 rule that decided it, ``excluded_by:<pointer>``, the reason readable at that pointer of the cited
 rule set, or ``inclusion_rules_not_met``; its partition, sources and evidence kept, each evidence
 item the reader may not read now named, never dropped; progress 1 of 1 once labeled, 0 of 0 when

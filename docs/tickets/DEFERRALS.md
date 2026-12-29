@@ -1734,6 +1734,14 @@ Read in full: D-EVAL01A-1…6.
 - D-EVAL01A-5 → status unchanged: OPEN 2026-12-29. Note 2026-12-29T02:32:05Z: dated status (opened by repair round 1 at 2026-12-29T01:22:00Z, ADR-226). The row's bare `OPEN` dates from then. Unchanged by this round.
 - D-EVAL01A-6 → status unchanged: OPEN 2026-12-29. Note 2026-12-29T02:32:05Z: dated status (opened by repair round 1 at 2026-12-29T01:22:00Z, ADR-226). The row's bare `OPEN` dates from then. Reading (e) now also covers ADR-227 §§1-4. A principal who adjudicated a claim, or read one of its labels as adjudicator, never labels it, and the packet's "blind to arm/model answer" sets no stricter rule between labelers. Reading (h) is new: a `filter_ref` naming no frame of the caller's tenant is 404 (ADR-227 §5).
 
+## 2026-12-29T03:30:28Z — EVAL01A repair round 3 (ADR-228): notes
+
+Read in full: D-EVAL01A-1…6.
+
+- D-EVAL01A-6 → status unchanged: OPEN 2026-12-29. Note 2026-12-29T03:30:28Z: reading (e) now also covers ADR-228. Its case: at 0c649e2f a verdict was recoverable from a served ref without a recorded read. Once the set closed, the corpus served the adjudicator the labels' refs, and the adjudication precondition served a label's head ref and ETag to any member who knew its ID. The unsalted digest, over a small verdict space, inverts under a dictionary (re-review probe H4). The adjudicator then labeled and counted as independent. Now the corpus and workload name a label's ref and omissions only to its labeler. The precondition hands a head only through `read_label`, which records the read; anyone the read rules refuse gets 404. ADR-227 §2 and §3 are corrected in ADR-228 §§3-4. Two readings are added. First, the packet lists no label set, so an adjudicator is handed the IDs outside the corpus (ADR-228 §6). Second, a verdict read bars its reader from that claim on that opportunity only (ADR-228 §7).
+- D-EVAL01A-3 → status unchanged (OPEN 2026-12-28). Note 2026-12-29T03:30:28Z: the direct-HTTP journey now takes the label IDs from the labelers' command results. The adjudicator then reads each label and is handed its head by the precondition, both recorded reads. The corpus no longer names another's label to anyone (ADR-228 §6).
+- D-EVAL01A-1 → status unchanged (OPEN 2026-12-28). Note 2026-12-29T03:30:28Z: the durable store must record the adjudication precondition's hand-over as a label read too (ADR-228 §2).
+
 ## 2026-12-29T03:37:46Z — EVAL01B prospective study protocols behind the SP-AUTHOR gate (ADR-230): new rows and notes
 
 Read in full: D-EVAL01A-1…6, D-SEM01B-8, D-SEM03A-5 and D-OPS03-3 (the rows naming EVAL01B, EVAL01 or the evaluation design owner).
