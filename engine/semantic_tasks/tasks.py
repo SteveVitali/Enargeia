@@ -97,14 +97,15 @@ C201_SCHEMA = "urn:enargeia:phase2:c201:candidate:1"
 RECORDS_SCHEMA = "urn:enargeia:engine:semantic-tasks:records:1"
 KERNEL_JOB_KIND = "KernelJob"
 
-# The G4-shaped job state of a task (the semantic result status is separate).
+# The G4 job state of a task (the semantic result status is separate): ``ready`` while the attempt
+# is admitted, ``reconciliation_hold`` while an outcome is unknown.
 QUEUED, RUNNING, SUCCEEDED, FAILED, CANCELLED, UNKNOWN = (
-    "queued",
+    "ready",
     "running",
     "succeeded",
     "failed",
     "cancelled",
-    "handoff_unknown",
+    "reconciliation_hold",
 )
 TERMINAL = (SUCCEEDED, FAILED, CANCELLED)
 _STATE_OF = {"cancelled": CANCELLED, "outcome_unknown": UNKNOWN, "failed_transient": FAILED}

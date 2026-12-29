@@ -116,7 +116,7 @@ def test_an_unknown_outcome_produces_no_draft(world: SemanticTaskWorld) -> None:
     world.gateway.script = [GatewayFailure("timeout", sent=True)]
     world.run(task)
     task = world.current(task)
-    assert task.state == "handoff_unknown" and task.draft() is None and task.result() is None
+    assert task.state == "reconciliation_hold" and task.draft() is None and task.result() is None
 
 
 def test_a_model_draft_joins_its_receipts(world: SemanticTaskWorld) -> None:

@@ -59,7 +59,7 @@ def test_an_unknown_outcome_is_held_and_never_retried(world: SemanticTaskWorld) 
     world.gateway.script = [GatewayFailure("timeout", sent=True)]
     world.run(task)  # type: ignore[arg-type]
     held = world.current(task)  # type: ignore[arg-type]
-    assert held.state == "handoff_unknown" and held.attempts[0].cash_used is None
+    assert held.state == "reconciliation_hold" and held.attempts[0].cash_used is None
     for act in (world.retry, world.cancel):
         with pytest.raises(TaskRefusal) as caught:
             act(held)

@@ -15,7 +15,7 @@ import copy
 import hashlib
 import json
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from functools import cache
 from typing import Any
@@ -35,10 +35,13 @@ from engine.semantic_tasks import (
 )
 from engine.synthetic import REALM as JOURNEY_REALM
 from engine.synthetic.review_journey import load_journey
-from engine.task_configuration import POLICY_KIND, RecordState
+from engine.task_configuration import POLICY_KIND, PROGRAM_KIND, PROMPT_KIND, RecordState
+from engine.workbench.capability_catalog import catalog
+from engine.workbench.semantic_tasks import COMMANDS, READS, SEMANTIC_TASKS_PURPOSE
 
 from .paths import REPO_ROOT
 from .semantic_intake import IntakeWorld, intake_world
+from .source_catalog import CatalogProvider, grant
 from .task_configuration import (
     FAR,
     REALM,
@@ -46,7 +49,10 @@ from .task_configuration import (
     TENANT,
     TaskWorld,
     artifact_ref,
+    budget_body,
     policy_body,
+    program_body,
+    prompt_body,
     task_world,
     unshared,
 )
@@ -275,6 +281,7 @@ class SemanticTaskWorld:
     tasks: SemanticTasks
     packet: PacketState
     budget_ref: Doc
+    tenant: str = TENANT
     commands: int = 0
 
     def tick(self) -> datetime:
@@ -309,10 +316,12 @@ class SemanticTaskWorld:
         body = policy_body(budget or self.budget_ref, programs, **changes)
         body["method"] = method
         body["allowed_tools"] = list(tools)
-        return self.configs.create(POLICY_KIND, body)
+        return self.configs.create(POLICY_KIND, body, tenant=self.tenant)
 
     def program(self, **changes: Any) -> RecordState:
-        return self.configs.program(**changes)
+        prompt = self.configs.create(PROMPT_KIND, prompt_body(), tenant=self.tenant)
+        body = program_body(prompt.head.ref, **changes)
+        return self.configs.create(PROGRAM_KIND, body, tenant=self.tenant)
 
     def model_policy(
         self,
@@ -322,7 +331,7 @@ class SemanticTaskWorld:
         **changes: Any,
     ) -> tuple[RecordState, RecordState]:
         program = self.program(tool_schema_refs=[copy.deepcopy(TOOL_SCHEMA)])
-        budget = budget or self.configs.budget(tool_calls=4)
+        budget = budget or self.configs.budgets.add(budget_body(tool_calls=4), tenant=self.tenant)
         policy = self.policy(method=method, programs=[program.head.ref], budget=budget, **changes)
         return policy, program
 
@@ -353,9 +362,9 @@ class SemanticTaskWorld:
         return body | changes
 
     def invoke(self, body: Mapping[str, Any], *, command_id: str | None = None,
-               tenant: str = TENANT) -> TaskState:  # fmt: skip
+               tenant: str | None = None) -> TaskState:  # fmt: skip
         return self.tasks.invoke(
-            REALM, unshared(body), tenant_id=tenant, actor="author",
+            REALM, unshared(body), tenant_id=tenant or self.tenant, actor="author",
             command_id=command_id or self.command(), operation_id="sem_c06_4", now=self.tick(),
         )  # fmt: skip
 
@@ -385,18 +394,25 @@ class SemanticTaskWorld:
 
 
 def semantic_task_world(
-    *, output: Any = None, reads: Sequence[ToolCall] | None = None, **budget: Any
+    *,
+    output: Any = None,
+    reads: Sequence[ToolCall] | None = None,
+    tenant: str = TENANT,
+    start: datetime | None = None,
+    **budget: Any,
 ) -> SemanticTaskWorld:
     """A task world and an intake world on one clock with one accepted packet of ``TENANT``,
     the package and current-authority refs resolvable and a deterministic budget profile (no
     model dimension; ``budget`` overrides members). ``model_policy`` records its own profile."""
-    configs = task_world()
-    intake = intake_world(configs.clock)
+    configs = task_world(start)
+    configs.tenant = tenant
+    configs.admit_for(tenant)
+    intake = intake_world(configs.clock, tenant=tenant)
     packet = intake.deliver(intake.packet())
     for ref in (PACKAGE, AUTHORITY, TOOL_SCHEMA):
-        configs.references.add(ref)
+        configs.references.add(ref, tenant=tenant)
     zero_model = {"model_calls": 0, "input_tokens": 0, "output_tokens": 0, "tool_calls": 4}
-    budget_ref = configs.budget(**(zero_model | budget))
+    budget_ref = configs.budgets.add(budget_body(**(zero_model | budget)), tenant=tenant)
     jobs, gateway, tools = FixtureJobs(), ScriptedGateway(), FixtureTools()
     procedures = FixtureProcedures(
         envelope() if output is None else output,
@@ -406,9 +422,49 @@ def semantic_task_world(
     tasks = SemanticTasks(configs.configurations, packets, jobs, gateway=gateway,
                           procedures=procedures, tools=tools)  # fmt: skip
     world = SemanticTaskWorld(configs, intake, jobs, packets, gateway, procedures, tools, tasks,
-                              packet, budget_ref)  # fmt: skip
+                              packet, budget_ref, tenant)  # fmt: skip
     world.tick()
     return world
+
+
+# --- the route provider ----------------------------------------------------------------------
+
+
+def semantic_task_grant(
+    principal_id: str, tenant_id: str, scope_ref: str, now: datetime, purpose: str, **changes: Any
+) -> Any:
+    """The fixture grant: the semantic tasks purpose's own operations and permissions (any other
+    purpose is the catalog provider's grant)."""
+    scope = grant(principal_id, tenant_id, scope_ref, now, purpose)
+    if purpose == SEMANTIC_TASKS_PURPOSE:
+        operations = frozenset(
+            {"e201_precondition_read", "e201_ops_1", "e201_ops_2", *READS, *COMMANDS}
+        )
+        permissions = frozenset(catalog().operation(op).permission for op in operations)
+        scope = replace(scope, operations=operations, permissions=scope.permissions | permissions)
+    return replace(scope, **changes)
+
+
+@dataclass
+class SemanticTasksProvider(CatalogProvider):
+    """The fixture provider of the task route tests: the catalog provider with the semantic tasks
+    purpose's own operations and permissions and the owner's task heads."""
+
+    tasks_owner: Any = None
+
+    def current(self, context: Any, realm: str, purpose: str, now: datetime) -> Any:
+        if self.unknown:
+            return None
+        scope = semantic_task_grant(
+            context.principal_id, context.tenant_id, context.principal_scope_ref, now, purpose,
+            policy_epoch=self.epoch,
+        )  # fmt: skip
+        return replace(scope, permissions=scope.permissions - self.removed)
+
+    def target_head(self, operation_id: str, path_parameters: Any, scope: Any) -> Any:
+        if self.tasks_owner is None:
+            return None
+        return self.tasks_owner.target_head(operation_id, path_parameters, scope)
 
 
 __all__ = ["FAR", "ROOT", "timedelta"]

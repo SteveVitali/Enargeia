@@ -37,7 +37,7 @@ def test_the_server_assigns_identity_and_admits_one_attempt(world: SemanticTaskW
     body = world.invocation(policy)
     task = world.invoke(body)
     document = task.document()
-    assert task.state == "queued" and document["task_id"] == task.task_id != "client-chosen"
+    assert task.state == "ready" and document["task_id"] == task.task_id != "client-chosen"
     assert document["cancellation_generation"] == 0
     assert document["effect_fingerprint"] == effect_fingerprint(
         document, policy.head.document()["task_kind"], "sem_c06_4"
@@ -173,7 +173,7 @@ def test_a_lost_admission_answer_is_recorded_unknown(world: SemanticTaskWorld) -
     with pytest.raises(RuntimeError):
         world.invoke(body, command_id="lost")
     [task] = world.tasks.tasks(REALM, tenant_id=TENANT)
-    assert task.state == "handoff_unknown" and task.attempts[0].state == "unknown"
+    assert task.state == "reconciliation_hold" and task.attempts[0].state == "unknown"
     assert world.invoke(body, command_id="lost").task_id == task.task_id  # found again
 
 

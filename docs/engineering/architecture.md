@@ -812,7 +812,7 @@ codec      control     checkout          (depend on no engine package)
                 provenance, source_catalog, review_decisions, admission, discovery,
                 native_contracts, acquisition, extraction, canonical_commits,
                 native_handles, native_acceptance, semantic_intake, semantic_knowledge,
-                task_configuration, semantic_rules, semantic_proposals
+                task_configuration, semantic_rules, semantic_proposals, semantic_tasks
    execution -> control, codec
    scheduling -> execution, control
    ontology -> codec

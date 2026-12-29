@@ -43,6 +43,7 @@ from . import (
     semantic_programs,
     semantic_proposals,
     semantic_rules,
+    semantic_tasks,
     shell,
     source_catalog,
     task_configuration,
@@ -104,6 +105,8 @@ def route_view(route: str) -> View:
             return semantic_knowledge.serve(request, runtime(), route)
         if route in task_configuration.ROUTES:
             return task_configuration.serve(request, runtime(), route)
+        if route in semantic_tasks.ROUTES:
+            return semantic_tasks.serve(request, runtime(), route)
         if route in evaluation_design.ROUTES:
             return evaluation_design.serve(request, runtime(), route)
         if route in semantic_rules.ROUTES:
