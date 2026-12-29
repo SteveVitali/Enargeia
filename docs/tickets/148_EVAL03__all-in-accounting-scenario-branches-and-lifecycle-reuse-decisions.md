@@ -78,3 +78,66 @@ REQ-P2-REFINE-0003
 - Sole operation handlers: e201_economicscenario_propose, e201_economicscenario_inspect, e201_cost_inspect. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/EVAL03.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+
+## 2026-12-29T22:39:29Z — coordinator dispatch note (while EVAL02A's ready head is in CI)
+
+PR-Identity: EVAL03
+
+**Branch.** `stevenvitali/enargeia-v09-eval03` forks from the EVAL02A ready head (PR #92, c62272f9), whose final CI is running (B74 O1: pipeline depth 2; SEM03B #91 is ready). The coordinator merges any later EVAL02A change forward. The PR targets `stevenvitali/enargeia-v09-eval02a` while #92 is open.
+
+**What this is.** The one arithmetic owner of all-in accounting, scenario branches and lifecycle/reuse decisions (the packet's four deliverables, read the whole packet):
+- attempt, effect and payment identities kept distinct; every unknown, failed, cancelled, retried or child attempt keeps its cost, original currency and physical-person intervals;
+- source, product and company paid-month cash and one-offs, with founder non-cash work and valuation kept separate; unknown whole totals and zero or unverified correct-useful denominators stay null;
+- six separate P/G low/mid/high scenario v2 branches, never summed;
+- shared-vs-specialized method decisions comparing runtime and complete lifecycle engineering costs.
+
+Its sole handlers are `e201_economicscenario_propose`, `e201_economicscenario_inspect` and `e201_cost_inspect`. Actual expansion, customer and paid-month evidence stays owed at G-GENERALIZE/G-COMMERCIAL.
+
+**Owed consumer duties to close or advance** (read each row):
+- D-OPS02-* (cost readouts, `CASH_UNIT`, `DECISION_CURRENCIES`, ledgers, `charge_lookup`);
+- D-FUND06-*;
+- D-SEM03B-* (unknown charges held at their bound, receipts);
+- D-EVAL02A-9 (serving the accounting and its bounds);
+- D-EVAL01A-*, D-EVAL01B-*;
+- D-ADMIN02-*.
+
+**Paths and owners.** Name code by responsibility (docs/engineering/architecture.md, conventions.md); never by ticket and never under `engine/foundation`, `engine/data`, `engine/semantics` or `engine/admin`. Reuse the sole owners, never a second registry, validator, scheduler, budget ledger, writer or command path:
+- `engine.execution` (`RootLedger`, `Usage`, usage and charges: the only spend record; never a second ledger);
+- `engine.scheduling`;
+- `engine.workbench.jobs` (the existing `c201_ui16_4` cost readouts);
+- `engine.evaluation_runs` and `engine.evaluation_design`;
+- `engine.semantic_tasks`;
+- `engine.workbench.commands`;
+- `engine.schemas` and `engine.codec` (exact decimals, never float).
+
+A new module goes into the dependency-rules table, the module map and the review checker in the same change, and every exact guard table it touches is updated too.
+
+**ADR numbers.** EVAL03's ADRs start at ADR-250 (ADR-246..249 are EVAL02A's). Validate with the CI-pinned validator in BOTH tree and range mode. PHASE LOG entries stay under 2 KiB, use the layout's closed kinds in canonical shape (`- <time> — <kind> — <ID> …`; never `first run`, and never `done` before the BUILD_INDEX row exists), and carry a `**Deferrals:**` field. Never edit LEDGER CURRENT STATE, OPEN FINDINGS or GATE DECISIONS.
+
+**Never inferred.** No price, rate, currency conversion, cost, hours, valuation, budget, growth rate, scenario value, tolerance, p95, appointment or gate answer is invented or defaulted. The packet's sensitivities (e.g. 1825000/18250/1825) are sensitivities, not measured rates. An unknown stays null or unknown, never zero.
+
+**Owed legs.** Read the FULL DEFERRALS file, line by line (a read-only subagent may help; the last two tickets read part of it by search, and a review found a missed owed note). Close only what this ticket truly delivers. Stamp requirement IDs per ID, saying which part is delivered and which is owed. AC3 (staging) and the human legs stay their own gated deferrals: record `met-engineered(D-id)`.
+
+**Recurring review findings to avoid** (the last three tickets each had them):
+- a self-reported value counted as verified;
+- an unadopted threshold or default treated as adopted;
+- rows counted as independent units;
+- a result recorded before the kernel's `finish`;
+- the store disagreeing with the kernel job's state;
+- nested items not checked like top-level ones.
+
+**Grants.** No operator decision on F-018 is recorded: no runtime grant ships.
+
+**AC-UI and the bundle.** The shell bundle has about 6 bytes of compressed headroom (F-054). If a mounted panel can't fit, prove the HTTP leg directly and record the mounted leg as a deferral; never raise the budget yourself.
+
+**Size.** The packet is about 192 KB. Plan for continuations: commit at coherent points and hand back with what remains rather than overflow.
+
+**Testing: the host is shared.**
+- Run offline tests (`-m "not pg"`) one pytest process at a time.
+- Run EVERY PostgreSQL test only through the guarded runner, one at a time, none below 16 GiB free (about 22 GiB free at dispatch).
+- Run no local full `make test`; CI is the full-suite gate.
+- Stop at once on PAUSE.
+- Under operator decision B76, remove only the scratch copies you create yourself.
+
+**Scope and isolation.** No network, source contact, held data or metadata, paid or model call, message, deployment or production mutation. Never edit pinned fixtures, digests or expected values to pass a test.

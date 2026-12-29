@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      EVAL03             # 148 (dispatch next; EVAL02A #92 ready after the forward-merged head's CI)
+nextTicket:      EVAL03             # 148 (worker running); inFlight: EVAL02A #92 ready head in CI (B74 O1/O6)
 lastCompleted:   EVAL02A            # ready #92, fixture/engineered layers (D-EVAL02A-1..9 owed: durable store, G4 kind, bootstrap, panel/AC3, human legs, readings)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-29T22:37:55Z
+updatedAt:       2026-12-29T22:39:29Z
 ```
 
 ## OPEN FINDINGS
@@ -1472,3 +1472,5 @@ updatedAt:       2026-12-29T22:37:55Z
 - 2026-12-29T17:35:18Z — EVAL02A repair — eval02a-fix2 (round 2, fresh worker; ADR-249) · PR #92 · base 2c3a0f56 · Fixed the focused re-review's MINOR-1..4: a label or adjudication by the run's evaluator never counts as its run's truth at stage or on any current read, with or without a protocol (resolved_truth excluded_actors; truth_by_evaluator, row kept in the denominator); a role study's own served run no longer blocks its descriptive lock (milestone_inputs exposed_before; guard stored_run_admitted_at on descriptive_lock only; another run's earlier exposure still blocks); usefulness reading recorded as an operator ratification item (no code change); D-OPS03-3 noted · **Verify:** make lint 0; offline 981 passed; PG guarded 5 passed; fail-before on 2c3a0f56 12 failed / 37 passed; removal mutants 7/7 killed · **Deferrals:** notes D-EVAL02A-7 (operator ratification: usefulness), D-PROOF03A-3 (lock path), D-OPS03-3 (no P11 adapter); sweep found no other missing note · **Deviations:** none; no existing assertion changed · chainTip → unchanged (coordinator) · next → coordinator re-review · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-29T22:37:55Z — ready — EVAL02A # 147 ready for the operator (engineered and fixture layers). Review CHANGES REQUIRED (usefulness was the arm's own word; pass/fail from an unadopted threshold; the exact-binomial bound counted rows) and audit (HIGH: a finished run left its untouched rows unexposed, allowing a second final look; MEDIUM: revoked arms served as available, rows not groups, late or revoked adjudications decided truth, self-reported usefulness) closed by repair round 1 (ADR-248: outcome exposure through the design owner's one writer, usefulness only from resolved independent truth, every binding inconclusive without an adopted threshold, n = distinct dependence groups, current reliance on every read, evaluator independent of labelers/adjudicators/arm authors); focused re-review READY WITH MINORS closed by round 2 (ADR-249: the evaluator's own labels never decide its run, a role study's own exposure does not block its descriptive lock, D-OPS03-3 note). Mutants 15/15+1 PG, 39/41 (survivors equivalent), 12/12 (re-reviewer), 7/7. CI 52576673840 on 0501e394: success (Python 12616 + 3 skipped with PostgreSQL, checker 356, Chromium 165; validator 0/0; 62 min). The ready head adds only the SEM03B ready tip merged forward and these records; #92 is marked ready only after that head's CI passes. D-EVAL01A-5 and D-EVAL01B-4 → PARTIAL (worker records). No model, provider or paid call. Operator readings: D-EVAL02A-7 (what "confirmed useful" means: ratify, or K = 0 until a usefulness owner exists; the stricter exposure reading; the inexact-decimal 503; one run per protocol; the null bootstrap; an unreported feature time as unknown truth), ADR-249 §2 (own exposure by the bound run's admission time), D-EVAL02A-2 (`normalize` runs). · harness: claude-code/claude-opus-5-5/coordinator
+
+- 2026-12-29T22:39:29Z — dispatch — EVAL03 # 148 dispatched to a fresh worker on stevenvitali/enargeia-v09-eval03 (forked from the EVAL02A ready head c62272f9, B74 O1); ADRs from ADR-250; packet about 192 KB, continuations expected · **Deferrals:** none opened at dispatch · harness: claude-code/claude-opus-5-5/coordinator
