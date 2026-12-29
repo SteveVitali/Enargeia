@@ -8,13 +8,20 @@ of the run-time recheck itself is a recorded known no-effect, and retry and canc
 
 from __future__ import annotations
 
+import threading
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
 from engine.execution import ExecutionRefusal
-from engine.semantic_tasks import LeaseLost, SemanticTaskHandler, TaskRefusal, ToolCall
+from engine.semantic_tasks import (
+    GatewayFailure,
+    LeaseLost,
+    SemanticTaskHandler,
+    TaskRefusal,
+    ToolCall,
+)
 from tests.support.semantic_tasks import FixtureProcedures, SemanticTaskWorld
 from tests.support.task_configuration import REALM
 
@@ -23,6 +30,7 @@ READ = ToolCall("read_packet_section", {"section": "catalog_refs"})
 
 def _run(world: SemanticTaskWorld, task: Any, heartbeat: Any = None) -> Any:
     job_id = task.attempts[-1].job_id
+    world.jobs.claimed.add(job_id)  # a worker claims the job, then runs the attempt
     return world.tasks.run_attempt(
         REALM, task.tenant_id, task.task_id, job_id, clock=world.tick, heartbeat=heartbeat
     )
@@ -260,3 +268,95 @@ def test_a_configuration_failure_in_the_recheck_is_recorded(world: SemanticTaskW
     report = world.run(task)
     assert (report.status, report.error_code) == ("failed_transient", "recheck_error:KeyError")
     assert world.current(task).state == "retry_wait"
+
+
+# --- the store follows the kernel before a claim too (ADR-245 §1; re-review 2 probes P3, P4) ---
+
+
+@pytest.mark.parametrize(
+    ("kernel", "shown", "attempt"),
+    [
+        ("cancelled", "cancelled", "no_effect"),  # the root's cancellation scope, before a claim
+        ("dead_letter", "dead_letter", "no_effect"),
+        ("reconciliation_hold", "reconciliation_hold", "unknown"),
+        ("quarantined", "reconciliation_hold", "unknown"),
+        ("succeeded", "reconciliation_hold", "unknown"),  # a job this store never ran: held
+    ],
+)
+@pytest.mark.parametrize("read", ["task", "list"])
+def test_a_job_the_kernel_ended_before_any_claim_ends_the_attempt(
+    world: SemanticTaskWorld, kernel: str, shown: str, attempt: str, read: str
+) -> None:
+    """P3: an admitted attempt no worker ran follows its kernel job on read and on list."""
+    task = world.invoke(world.invocation(world.policy()))
+    assert world.current(task).state == "ready"  # still queued at the kernel
+    world.jobs.unclaimed_state = kernel
+    if read == "list":
+        [ended] = world.tasks.tasks(REALM, tenant_id=task.tenant_id)
+    else:
+        ended = world.current(task)
+    assert (ended.state, ended.attempts[-1].state) == (shown, attempt)
+    assert ended.result() is None and ended.draft() is None and ended.results() == []
+    assert ended.events[-1].action == f"kernel_ended_unclaimed:{kernel}"
+    assert world.run(ended) is None  # nothing runs afterwards
+    assert world.procedures.seen == []
+
+
+def _retry_wait(world: SemanticTaskWorld) -> Any:
+    policy, _ = world.model_policy()
+    task = world.invoke(world.invocation(policy))
+    world.gateway.script = [GatewayFailure("connect", sent=False)]
+    world.run(task)
+    waiting = world.current(task)
+    assert waiting.state == "retry_wait" and waiting.root_closed is None
+    return waiting
+
+
+@pytest.mark.parametrize("reason", ["cancelled", "root_succeeded", "budget_root_absent"])
+def test_a_retry_wait_task_under_a_closed_root_shows_the_kernels_reason(
+    world: SemanticTaskWorld, reason: str
+) -> None:
+    """P4: the kernel's reason is kept (a closed root never reopens) and only shown in
+    ``retry_wait``; the retry itself is still the kernel's to refuse."""
+    waiting = _retry_wait(world)
+    world.jobs.closed = reason
+    assert world.current(waiting).root_closed == reason
+    world.jobs.closed = None
+    blocked = world.current(waiting)
+    assert (blocked.state, blocked.root_closed) == ("retry_wait", reason)
+    cancelled = world.cancel(blocked)  # cancel still ends it
+    assert (cancelled.state, cancelled.root_closed) == ("cancelled", None)
+
+
+def test_an_unanswerable_root_keeps_retry_offered(world: SemanticTaskWorld) -> None:
+    waiting = _retry_wait(world)
+
+    def down(realm: str, tenant_id: str, root_id: str) -> str | None:
+        raise RuntimeError("kernel unreachable")
+
+    world.jobs.root_closed = down  # type: ignore[method-assign]
+    assert world.current(waiting).root_closed is None
+
+
+def test_the_kernel_is_asked_outside_the_store_lock(world: SemanticTaskWorld) -> None:
+    """Nit: every kernel question (on read, list and control) is asked with the store lock
+    free: another thread takes the lock while the kernel answers."""
+    task = world.invoke(world.invocation(world.policy()))
+    world.jobs.kernel_state = "running"
+    world.run(task)
+    free: list[bool] = []
+    answer = world.jobs.job_state
+
+    def probe(realm: str, tenant_id: str, job_id: str) -> str | None:
+        other = threading.Thread(target=world.tasks.reservation, args=(REALM, tenant_id, "x", "y"))
+        other.start()
+        other.join(timeout=2)
+        free.append(not other.is_alive())
+        other.join()
+        return answer(realm, tenant_id, job_id)
+
+    world.jobs.job_state = probe  # type: ignore[method-assign]
+    staged = world.current(task)
+    world.tasks.tasks(REALM, tenant_id=task.tenant_id)
+    world.cancel(staged)
+    assert len(free) == 3 and all(free), free
