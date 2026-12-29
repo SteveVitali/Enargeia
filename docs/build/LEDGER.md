@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM03B             # 146 (draft PR #91: small repair round 3 merged; CI then ready); inFlight: EVAL02A #92 (B74 O1/O6)
-lastCompleted:   PROOF03A           # ready #90, fixture/engineered layers (D-PROOF03A-1..5 owed: panel/staging, human legs, consumers/seams, readings, durable store)
+nextTicket:      EVAL02A            # 147 (draft PR #92: CI green; SEM03B tip merged forward next, then ready); then EVAL03 (148)
+lastCompleted:   SEM03B             # ready #91, fixture/engineered layers (D-SEM03B-1..9 owed: panel/staging, durable store, real gateway, seams, readings)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-proof03a  # PR #90 ready → …proof01a #89 → …eval01b #88; #90–#74 ready; #73 merged; in flight: …sem03b #91 (draft)
+chainTip:        stevenvitali/enargeia-v09-sem03b  # PR #91 ready → …proof03a #90 → …proof01a #89; #91–#74 ready; #73 merged; in flight: …eval02a #92 (draft)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-29T18:31:01Z
+updatedAt:       2026-12-29T22:36:22Z
 ```
 
 ## OPEN FINDINGS
@@ -1461,3 +1461,5 @@ updatedAt:       2026-12-29T18:31:01Z
 - 2026-12-29T16:35:10Z — SEM03B repair — sem03b-fix2 (round 2, fresh worker; ADR-244) · PR #91 · base 1a57b42e · Fixed re-review MAJOR-A, MAJOR-B and minors 1-5: the broker renews the kernel claim through the worker's heartbeat before every step and a refused renewal holds the attempt; a known result and trusted draft are recorded only once the kernel's finish committed the job, else the task shows the kernel's state with no draft (PG: long attempt heartbeats, step past the lease and root cancel held by both, cancel before finish records nothing); claim and edge support/contrary resolved with derived class and scope within the task's, fixtures cite only packet evidence; whole-item evidence matching by role; recheck failures recorded failed_transient; lost admission offers sem_c13_5; PG fixture payload-routed with a healthy root; raising pricing seam recorded as held · **Verify:** offline 224 + 2305 passed; PG 11 guarded; make lint 0; fail-before on 1a57b42e (50 offline + 4 PG fail); mutants 18/18 reviewer, 22/22 removal · **Deferrals:** none opened or closed; notes D-OPS02-13 (corrects the round-1 note), D-SEM03B-7, D-SEM03B-1 · **Deviations:** none; changed assertions listed in ADR-244 · chainTip → unchanged (coordinator) · next → coordinator re-review · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-29T18:28:42Z — SEM03B repair — sem03b-fix3 (round 3, fresh worker; ADR-245) · PR #91 · base b0bc1a1d · Fixed re-review 2 MINOR-1..3 and both nits: an admitted attempt follows its kernel job on read and list (cancelled or dead-lettered before any claim: known no-effect, task in that state; other final states held); a retry_wait task under a closed root shows sem_c13_5 blocked with the kernel's reason (PG P3, P4); the opposed list's locators are subtracted after the locator_ids union (Q1 with locator_ids filled); nested contrary/support pinned to their roles (kills N8); the kernel is asked outside the store lock and an answer applied only if its attempt is unchanged; heartbeat test 2 s lease, 0.8 s steps · **Verify:** offline 248 + 381 passed; PG 13 guarded; make lint 0; fail-before on b0bc1a1d (18 offline + 2 PG fail); mutants 18/19 reviewer (N9 equivalent, filter removed), 12/12 removal · **Deferrals:** none opened or closed; notes D-OPS02-13 (narrows the round-2 note), D-SEM03B-7 · **Deviations:** none; changed assertions listed in ADR-245 · chainTip → unchanged (coordinator) · next → coordinator re-review · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-29T22:36:22Z — ready — SEM03B # 146 ready for the operator (engineered and fixture layers). Review and audit CHANGES REQUIRED (unknown charges dispatched past the reservation, support not resolved against the packet, receipts after accounting, non-G4 states) closed by repair round 1 (ADR-243); focused re-review CHANGES REQUIRED (store recorded success while the kernel job was held: no heartbeat, root cancel unseen, result before finish; nested claim/edge evidence unchecked) closed by round 2 (ADR-244: heartbeat before every call, result only after the kernel reports succeeded, nested evidence resolved and classed from the packet); second re-review READY WITH MINORS closed by round 3 (ADR-245: admitted attempts settle against the kernel before a claim, retry blocked under a closed root, contrary locators never support, kernel read outside the store lock). Mutants 18/18+22/22, 18/19 (re-reviewer), 30/31 (survivor made redundant and removed). CI 52586477540 on 8cef5b1c: success (Python 12502 + 3 skipped with PostgreSQL, checker 356, Chromium 165; validator 0/0; 41 min). D-SEM03A-6 → PARTIAL. No model, provider or paid call. Operator readings: D-SEM03B-3, -5 (`normalize` attempts), the exhausted-root cancel ratification (D-DISC02-6/D-DISC03B-9). · harness: claude-code/claude-opus-5-5/coordinator
