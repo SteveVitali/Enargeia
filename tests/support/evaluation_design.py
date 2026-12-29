@@ -301,6 +301,7 @@ class DesignWorld:
     clock: datetime = T0
     tenant: str = TENANT
     commands: int = 0
+    realm: str = REALM
     refs: dict[str, Doc] = field(default_factory=dict)
 
     def tick(self) -> datetime:
@@ -317,13 +318,13 @@ class DesignWorld:
 
     def author(self, kind: str, body: Doc, actor: str = AUTHOR) -> RecordState:
         return self.designs.author(
-            REALM, kind, unshared(body), tenant_id=self.tenant, actor=actor,
+            self.realm, kind, unshared(body), tenant_id=self.tenant, actor=actor,
             command_id=self.command(), operation_id="e201_authoring_create", now=self.tick(),
         )  # fmt: skip
 
     def create(self, kind: str, body: Doc, actor: str = AUTHOR) -> RecordState:
         return self.designs.create(
-            REALM, kind, unshared(body), tenant_id=self.tenant, actor=actor,
+            self.realm, kind, unshared(body), tenant_id=self.tenant, actor=actor,
             command_id=self.command(), operation_id="fixture", now=self.tick(),
         )  # fmt: skip
 
@@ -412,7 +413,8 @@ class DesignWorld:
         self, frame: RecordState, actor: str = FREEZER, decision: str = "approve", **changes: Any
     ) -> tuple[RecordState, Doc]:
         return self.designs.freeze(
-            REALM, frame.record_id, self.review(frame, decision, **changes), tenant_id=self.tenant,
+            self.realm, frame.record_id, self.review(frame, decision, **changes),
+            tenant_id=self.tenant,
             actor=actor, command_id=self.command(), operation_id="e201_evaluation_frames_decide",
             now=self.tick(),
         )  # fmt: skip
@@ -483,7 +485,7 @@ class DesignWorld:
             "remaining_obligation_refs": [],
         } | changes
         return self.designs.adjudicate(
-            REALM, label.record_id, review, tenant_id=self.tenant, actor=actor,
+            self.realm, label.record_id, review, tenant_id=self.tenant, actor=actor,
             command_id=self.command(), operation_id="e201_evaluation_labels_decide",
             now=self.tick(),
         )  # fmt: skip

@@ -71,7 +71,8 @@
   "engine.evaluation_design": "evaluation_design",
   "engine.workload_profiles": "workload_profiles",
   "tests.support": "test_support",
-  "engine.semantic_tasks": "semantic_tasks"
+  "engine.semantic_tasks": "semantic_tasks",
+  "engine.evaluation_runs": "evaluation_runs"
  },
  "allowed": {
   "root": [],
@@ -131,7 +132,8 @@
    "semantic_programs",
    "release",
    "evaluation_design",
-   "semantic_tasks"
+   "semantic_tasks",
+   "evaluation_runs"
   ],
   "execution": [
    "control",
@@ -320,7 +322,8 @@
    "release",
    "evaluation_design",
    "workload_profiles",
-   "semantic_tasks"
+   "semantic_tasks",
+   "evaluation_runs"
   ],
   "release": [
    "control",
@@ -341,6 +344,12 @@
    "execution",
    "control",
    "schemas",
+   "codec"
+  ],
+  "evaluation_runs": [
+   "evaluation_design",
+   "execution",
+   "control",
    "codec"
   ]
  },

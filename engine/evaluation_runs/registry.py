@@ -1,0 +1,778 @@
+"""The one registry of evaluation charters, runs and their trusted readouts (D-EVAL02A-1).
+
+``EvaluationRuns(designs, artifacts, observations, jobs)`` reads the evaluation design registry
+(frames, split and metric policies, labels, study and milestone protocols) and three seams it never
+owns (``records``). It is tenant-private and per realm.
+
+* **Charters** (``create_charter``, ``revise_charter``): the closed E201 body, every exact ref
+  resolved under the caller's tenant: the frame an exact frozen frame (404 absent, 409
+  ``frame_not_frozen``), its split and metric policy exactly the frozen frame's, each arm and
+  the oracle current by their owner (``RunArtifacts``), a study protocol exactly recorded and
+  equal to the charter's frame, split, candidates and the frozen frame's rubric
+  (``protocol_mismatch:<member>``), a milestone protocol exactly recorded. A revision is a new
+  immutable version under compare-and-set of the head; runs keep the version they bound.
+* **Runs** (``admit_run``, SP-RUN; the run owner's own part after ``runnable_protocol``): the
+  exact current charter version, the run's frame, split, oracle and arm set equal to it, the
+  same study protocol ref (a protocol-bound charter requires it; a run never adds one), the
+  protocol runnable at the server's ``now`` (D-EVAL01B-4), frozen before the run and before any
+  outcome exposure, and bound by no earlier run (one frozen final look), outside artifacts
+  current, an environment no gate admits refused 503, the charter's root the admitted root and
+  recorded (``RunJobs.root_state``: absent 422, exhausted 429, unknown 503). The run is
+  admitted as a kernel child job **before** it is recorded; a refusal records nothing.
+* **Readouts** (``stage`` then ``settle``: the trusted job handler's act, never a route; ADR-247):
+  ``stage`` computes them inside a claimed kernel attempt and keeps them unserved; ``settle``
+  serves them only once the kernel committed exactly that attempt (``RunJobs.outcome``:
+  ``succeeded``, the staged attempt and its ``result_ref``); a cancelled, dead-lettered or
+  other attempt's job withholds them, any other kernel state keeps them unserved. Each arm's
+  report on every included frozen opportunity (``RunObservations``; an unreported one leaves the run
+  admitted, 503 ``observations_unreported``), truth from the label owner only
+  (``EvaluationDesigns.resolved_truth`` under the charter's truth basis), complete accounting
+  (``BUCKETS`` summing to the opportunity count; released-output and useful-yield bounds; the
+  producer's cost references, never a cost value), one C202 ``EvaluationBinding`` per arm and,
+  for a protocol-bound run, one ``StudyReadout`` per arm (``estimation``), unlocked: the lock
+  and its invalidation are EVAL02C's (no run self-certifies promotion).
+* **Current reads** (``current_readout``, SP-READ): the stored readout with its current
+  eligibility judged now (a superseded or expired protocol, an outside artifact no longer
+  current or a changed truth resolution is ``invalidated`` with its reason; unknown authority
+  503); the stored version is never changed.
+"""
+
+from __future__ import annotations
+
+import copy
+import threading
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field, replace
+from datetime import datetime
+from typing import Any, Final
+
+from engine.evaluation_design import (
+    FRAME_KIND,
+    DesignRefusal,
+    EvaluationDesigns,
+    content_digest,
+    digest_of,
+    instant_of,
+    parse_instant,
+    same,
+)
+
+from .documents import artifact_ref, decode_charter, decode_run_request, ref_key
+from .estimation import RowOutcome, compute_metric, released_bounds
+from .records import (
+    Observation,
+    RunAdmission,
+    RunArtifacts,
+    RunJobs,
+    RunObservations,
+    RunRefusal,
+)
+from .vocabulary import (
+    BINDING_KIND,
+    BUCKETS,
+    CHARTER_KIND,
+    E201,
+    EVIDENCE_CLASS,
+    GATED_ENVIRONMENTS,
+    PAYLOAD_PREFIX,
+    READOUT_KIND,
+    RUN_KIND,
+)
+
+ADMITTED: Final = "admitted"
+COMPLETED: Final = "completed"
+WITHHELD: Final = "withheld"
+# Kernel states after which a staged result can never be committed (G4 terminal states).
+_KERNEL_FINAL: Final = frozenset({"succeeded", "cancelled", "dead_letter"})
+_OUTSIDE_CHARTER: Final = ("oracle_ref",)
+_OUTSIDE_RUN: Final = ("oracle_ref", "artifact_manifest_ref")
+
+
+@dataclass(frozen=True, slots=True)
+class Recorded:
+    """One immutable recorded version: its E201 ref, body, author, time and command."""
+
+    ref: Mapping[str, Any]
+    body: Mapping[str, Any]
+    author_id: str
+    at: datetime
+    command_id: str
+
+    def document(self) -> dict[str, Any]:
+        return copy.deepcopy(dict(self.body))
+
+
+@dataclass(frozen=True, slots=True)
+class HistoryEvent:
+    event: str
+    actor_id: str
+    at: datetime
+    operation_id: str
+    ref: Mapping[str, Any]
+
+
+@dataclass(frozen=True, slots=True)
+class CharterState:
+    charter_id: str
+    tenant_id: str
+    versions: tuple[Recorded, ...]
+    events: tuple[HistoryEvent, ...]
+
+    @property
+    def head(self) -> Recorded:
+        return self.versions[-1]
+
+    def version(self, label: str) -> Recorded | None:
+        return next((v for v in self.versions if v.ref["version"] == label), None)
+
+
+@dataclass(frozen=True, slots=True)
+class ArmOutcome:
+    """One arm's trusted results: its accounting, C202 binding and (protocol-bound) readout."""
+
+    arm_ref: Mapping[str, Any]
+    accounting: Mapping[str, Any]
+    binding: Recorded
+    readout: Recorded | None
+    truth: Mapping[str, Any]  # opportunity id -> (bucket, label refs) at production
+
+
+@dataclass(frozen=True, slots=True)
+class Staged:
+    """Results computed inside one claimed kernel attempt, not yet served (ADR-247 §3)."""
+
+    job_id: str
+    attempt_id: str
+    result_ref: str
+    outcomes: tuple[ArmOutcome, ...]
+    at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class RunState:
+    run_id: str
+    tenant_id: str
+    request: Recorded
+    charter_ref: Mapping[str, Any]
+    job_id: str
+    state: str
+    events: tuple[HistoryEvent, ...]
+    outcomes: tuple[ArmOutcome, ...] = field(default=())
+    omissions: tuple[str, ...] = field(default=())
+    staged: Staged | None = field(default=None, repr=False)
+
+
+def _versioned(ref: Mapping[str, Any], pointer: str) -> None:
+    if "version" not in ref:
+        raise RunRefusal("invalid", "unversioned_ref", pointer)
+
+
+def _keys(refs: Sequence[Mapping[str, Any]]) -> list[tuple[str, ...]]:
+    return sorted(ref_key(r) for r in refs)
+
+
+def _refused(refusal: DesignRefusal) -> RunRefusal:
+    return RunRefusal(refusal.kind, refusal.code, refusal.pointer)
+
+
+class EvaluationRuns:
+    """The registry (module docstring)."""
+
+    def __init__(
+        self,
+        designs: EvaluationDesigns,
+        artifacts: RunArtifacts,
+        observations: RunObservations,
+        jobs: RunJobs,
+    ) -> None:
+        self.designs = designs
+        self.artifacts = artifacts
+        self.observations = observations
+        self.jobs = jobs
+        self._lock = threading.RLock()
+        self._charters: dict[tuple[str, str, str], CharterState] = {}
+        self._runs: dict[tuple[str, str, str], RunState] = {}
+        self._order: list[tuple[str, str, str]] = []
+        self._commands: set[tuple[str, str, str]] = set()
+
+    # --- reads --------------------------------------------------------------------------------
+
+    def charter(self, realm: str, charter_id: str, *, tenant_id: str) -> CharterState | None:
+        with self._lock:
+            return self._charters.get((realm, tenant_id, charter_id))
+
+    def charters(self, realm: str, *, tenant_id: str) -> tuple[CharterState, ...]:
+        with self._lock:
+            return tuple(s for k, s in self._charters.items() if k[:2] == (realm, tenant_id))
+
+    def run(self, realm: str, run_id: str, *, tenant_id: str) -> RunState | None:
+        with self._lock:
+            return self._runs.get((realm, tenant_id, run_id))
+
+    def runs(self, realm: str, *, tenant_id: str) -> tuple[RunState, ...]:
+        with self._lock:
+            return tuple(self._runs[k] for k in self._order if k[:2] == (realm, tenant_id))
+
+    def evaluation(
+        self, realm: str, evaluation_id: str, *, tenant_id: str
+    ) -> tuple[RunState, ArmOutcome] | None:
+        """The run and arm whose C202 ``EvaluationBinding`` has ``evaluation_id`` (the
+        evaluation's identity; its study readout, if any, is the arm's)."""
+        for run in self.runs(realm, tenant_id=tenant_id):
+            for outcome in run.outcomes:
+                if outcome.binding.ref["id"] == evaluation_id:
+                    return run, outcome
+        return None
+
+    # --- charters -----------------------------------------------------------------------------
+
+    def create_charter(
+        self, realm: str, raw: Any, *, tenant_id: str, actor: str, command_id: str,
+        operation_id: str, now: datetime,
+    ) -> CharterState:  # fmt: skip
+        body = decode_charter(raw)
+        with self._lock:
+            self._check_charter(realm, tenant_id, body)
+            charter_id = self._fresh(realm, tenant_id, "charter", command_id)
+            recorded = self._recorded(CHARTER_KIND, charter_id, "1", body, actor, now, command_id)
+            event = HistoryEvent("created", actor, now, operation_id, recorded.ref)
+            state = CharterState(charter_id, tenant_id, (recorded,), (event,))
+            self._charters[(realm, tenant_id, charter_id)] = state
+            return state
+
+    def revise_charter(
+        self, realm: str, charter_id: str, raw: Any, *, expected: Mapping[str, Any] | None,
+        tenant_id: str, actor: str, command_id: str, operation_id: str, now: datetime,
+    ) -> CharterState:  # fmt: skip
+        """A new immutable version of the charter; ``expected`` must be its current head (412)."""
+        body = decode_charter(raw)
+        with self._lock:
+            state = self._charters.get((realm, tenant_id, charter_id))
+            if state is None:
+                raise RunRefusal("absent", "charter_absent")
+            if expected is None or not same(expected, state.head.ref):
+                raise RunRefusal("stale", "charter_head_changed")
+            if body == dict(state.head.body):
+                raise RunRefusal("conflict", "revision_unchanged")
+            self._check_charter(realm, tenant_id, body)
+            self._fresh(realm, tenant_id, "charter-revision", command_id)
+            label = str(len(state.versions) + 1)
+            recorded = self._recorded(CHARTER_KIND, charter_id, label, body, actor, now, command_id)
+            event = HistoryEvent("revised", actor, now, operation_id, recorded.ref)
+            state = replace(
+                state, versions=(*state.versions, recorded), events=(*state.events, event)
+            )
+            self._charters[(realm, tenant_id, charter_id)] = state
+            return state
+
+    def _frozen_frame(
+        self, realm: str, tenant_id: str, ref: Mapping[str, Any]
+    ) -> Mapping[str, Any]:
+        record = self.designs.record(realm, str(ref.get("id")), tenant_id=tenant_id)
+        if (
+            record is None
+            or record.kind != FRAME_KIND
+            or record.version(str(ref["version"])) is None
+        ):
+            raise RunRefusal("absent", "frame_unresolved", "/frame_ref")
+        if not same(ref, record.head.ref) or record.frozen is None:
+            raise RunRefusal("conflict", "frame_not_frozen", "/frame_ref")
+        return record.frozen
+
+    def _check_charter(self, realm: str, tenant_id: str, body: Mapping[str, Any]) -> None:
+        for name in ("frame_ref", "split_manifest_ref", "metric_policy_ref", "oracle_ref",
+                     "baseline_ref"):  # fmt: skip
+            _versioned(body[name], f"/{name}")
+        for index, arm in enumerate(body["candidate_refs"]):
+            _versioned(arm, f"/candidate_refs/{index}")
+        frozen = self._frozen_frame(realm, tenant_id, body["frame_ref"])
+        for name, member in (("split_manifest_ref", "split_policy_ref"),
+                             ("metric_policy_ref", "metric_policy_ref")):  # fmt: skip
+            if not same(body[name], frozen[member]):
+                raise RunRefusal("conflict", f"{name.removesuffix('_ref')}_not_frame", f"/{name}")
+        cited = [(f"/candidate_refs/{i}", r) for i, r in enumerate(body["candidate_refs"])]
+        cited += [(f"/{n}", body[n]) for n in _OUTSIDE_CHARTER]
+        self._current(realm, tenant_id, cited)
+        if "study_protocol_ref" in body:
+            protocol = self.designs.study_protocol(
+                realm, body["study_protocol_ref"], tenant_id=tenant_id
+            )
+            if protocol is None:
+                raise RunRefusal("absent", "study_protocol_unresolved", "/study_protocol_ref")
+            self._protocol_matches(protocol.body(), body, frozen)
+        if (
+            "milestone_protocol_ref" in body
+            and self.designs.milestone_protocol(
+                realm, body["milestone_protocol_ref"], tenant_id=tenant_id
+            )
+            is None
+        ):
+            raise RunRefusal("absent", "milestone_protocol_unresolved", "/milestone_protocol_ref")
+
+    @staticmethod
+    def _protocol_matches(
+        protocol: Mapping[str, Any], charter: Mapping[str, Any], frozen: Mapping[str, Any]
+    ) -> None:
+        """SP-RUN: "protocol frame/split/candidates/truth equals resolved charter and run"."""
+        pairs = (
+            ("frame_ref", protocol["frame_ref"], charter["frame_ref"]),
+            ("split_manifest_ref", protocol["split_manifest_ref"], charter["split_manifest_ref"]),
+            ("truth_rubric_ref", protocol["truth_rubric_ref"], frozen["rubric_ref"]),
+        )
+        for name, left, right in pairs:
+            if not same(left, right):
+                raise RunRefusal("conflict", f"protocol_mismatch:{name}", "/study_protocol_ref")
+        if _keys(protocol["candidate_artifact_refs"]) != _keys(charter["candidate_refs"]):
+            raise RunRefusal("conflict", "protocol_mismatch:candidate_refs", "/study_protocol_ref")
+
+    def _current(
+        self, realm: str, tenant_id: str, cited: Sequence[tuple[str, Mapping[str, Any]]]
+    ) -> None:
+        for pointer, ref in cited:
+            answer = self.artifacts.current(realm, tenant_id, ref)
+            if answer is None:
+                raise RunRefusal("unavailable", "artifact_authority_unknown", pointer)
+            if not answer:
+                raise RunRefusal("conflict", "artifact_not_current", pointer)
+
+    # --- runs ---------------------------------------------------------------------------------
+
+    def admit_run(
+        self, realm: str, raw: Any, *, tenant_id: str, actor: str, command_id: str,
+        operation_id: str, now: datetime, admitted_root: str,
+    ) -> RunState:  # fmt: skip
+        """SP-RUN and the run's admission (module docstring). ``now`` is the server's admission
+        time; ``admitted_root`` the budget root the shared protocol admitted."""
+        body = decode_run_request(raw)
+        for name in ("charter_ref", "frame_ref", "split_manifest_ref", *_OUTSIDE_RUN):
+            _versioned(body[name], f"/{name}")
+        for index, arm in enumerate(body["arm_refs"]):
+            _versioned(arm, f"/arm_refs/{index}")
+        with self._lock:
+            charter = self._charters.get((realm, tenant_id, str(body["charter_ref"]["id"])))
+            chosen = (
+                None if charter is None else charter.version(str(body["charter_ref"]["version"]))
+            )
+            if charter is None or chosen is None or not same(chosen.ref, body["charter_ref"]):
+                raise RunRefusal("absent", "charter_unresolved", "/charter_ref")
+            if not same(chosen.ref, charter.head.ref):
+                raise RunRefusal("conflict", "charter_superseded", "/charter_ref")
+            if actor in {v.author_id for v in charter.versions}:
+                # The evaluator runs what someone else chartered (x-semantic-guards: independent
+                # author/evaluator); a charter's author never runs it.
+                raise RunRefusal("forbidden", "evaluator_not_independent")
+            bound = chosen.body
+            for name in ("frame_ref", "split_manifest_ref", "oracle_ref"):
+                if not same(body[name], bound[name]):
+                    raise RunRefusal("conflict", f"run_mismatch:{name}", f"/{name}")
+            if _keys(body["arm_refs"]) != _keys(bound["candidate_refs"]):
+                raise RunRefusal("conflict", "run_mismatch:arm_refs", "/arm_refs")
+            for name in ("milestone_protocol_ref", "milestone_role"):
+                if body.get(name) != bound.get(name):
+                    raise RunRefusal("conflict", "milestone_binding_mismatch", f"/{name}")
+            self._study_run(realm, tenant_id, body, bound, actor, now)
+            if body["environment"] in GATED_ENVIRONMENTS:
+                raise RunRefusal(
+                    "unavailable", f"environment_unavailable:{body['environment']}", "/environment"
+                )
+            self._frozen_frame(realm, tenant_id, body["frame_ref"])
+            cited = [(f"/arm_refs/{i}", r) for i, r in enumerate(body["arm_refs"])]
+            cited += [(f"/{n}", body[n]) for n in _OUTSIDE_RUN]
+            self._current(realm, tenant_id, cited)
+            root = str(bound["budget_root_id"])
+            if root != admitted_root:
+                raise RunRefusal("invalid", "budget_root_not_admitted", "/charter_ref")
+            root_state = self.jobs.root_state(realm, tenant_id, root)
+            if root_state is None:
+                raise RunRefusal("unavailable", "budget_root_unknown")
+            if root_state == "absent":
+                raise RunRefusal("invalid", "budget_root_absent")
+            if root_state != "admitted":
+                raise RunRefusal("exhausted", "budget_exhausted")
+            run_id = self._identifier(realm, tenant_id, "run", command_id)
+            job_id = self.jobs.register(
+                RunAdmission(realm, tenant_id, run_id, root, f"{operation_id}:{command_id}")
+            )
+            self._fresh(realm, tenant_id, "run", command_id)
+            recorded = self._recorded(RUN_KIND, run_id, "1", body, actor, now, command_id)
+            event = HistoryEvent("admitted", actor, now, operation_id, recorded.ref)
+            state = RunState(run_id, tenant_id, recorded, copy.deepcopy(dict(chosen.ref)), job_id,
+                             ADMITTED, (event,))  # fmt: skip
+            self._runs[(realm, tenant_id, run_id)] = state
+            self._order.append((realm, tenant_id, run_id))
+            return state
+
+    def _study_run(
+        self, realm: str, tenant_id: str, body: Mapping[str, Any], charter: Mapping[str, Any],
+        actor: str, now: datetime,
+    ) -> None:  # fmt: skip
+        cited = charter.get("study_protocol_ref")
+        submitted = body.get("study_protocol_ref")
+        if cited is None:
+            if submitted is not None:
+                raise RunRefusal("conflict", "study_protocol_not_charter", "/study_protocol_ref")
+            return
+        if submitted is None:
+            raise RunRefusal("conflict", "study_protocol_required", "/study_protocol_ref")
+        if not same(submitted, cited):
+            raise RunRefusal("conflict", "study_protocol_mismatch", "/study_protocol_ref")
+        try:
+            protocol = self.designs.runnable_protocol(realm, cited, tenant_id=tenant_id, now=now)
+        except DesignRefusal as refusal:
+            raise _refused(refusal) from None
+        record = self.designs.record(realm, str(cited["id"]), tenant_id=tenant_id)
+        if record is not None and actor in {v.author_id for v in record.versions}:
+            raise RunRefusal("forbidden", "evaluator_not_independent")
+        frozen = self._frozen_frame(realm, tenant_id, body["frame_ref"])
+        self._protocol_matches(protocol.body(), charter, frozen)
+        protocol_body = protocol.body()
+        frozen_at = parse_instant(protocol_body["frozen_at"])
+        if frozen_at > instant_of(now):
+            raise RunRefusal("conflict", "protocol_not_frozen_before_run", "/study_protocol_ref")
+        exposure = protocol_body["first_outcome_exposure_at"]
+        if exposure is not None and parse_instant(exposure) < frozen_at:
+            raise RunRefusal("conflict", "outcomes_exposed_before_freeze", "/study_protocol_ref")
+        for run in self.runs(realm, tenant_id=tenant_id):
+            if same(run.request.body.get("study_protocol_ref"), cited):
+                # One frozen final look: a second run over the same protocol would look again.
+                raise RunRefusal("conflict", "protocol_outcomes_exposed", "/study_protocol_ref")
+
+    # --- trusted production ---------------------------------------------------------------------
+
+    def stage(
+        self, realm: str, tenant_id: str, run_id: str, *, job_id: str, attempt_id: str,
+        now: datetime, step: Callable[[], object] = lambda: None,
+    ) -> Staged:  # fmt: skip
+        """Compute an admitted run's trusted results inside the kernel attempt ``attempt_id`` of
+        its own job, calling ``step`` (the attempt's heartbeat) before each arm; nothing is
+        kept when it raises. The results stay unserved until ``settle`` (module docstring)."""
+        with self._lock:
+            run = self._runs.get((realm, tenant_id, run_id))
+            if run is None:
+                raise RunRefusal("absent", "run_absent")
+            if run.state != ADMITTED:
+                raise RunRefusal("conflict", "run_not_admitted")
+            if job_id != run.job_id:
+                raise RunRefusal("conflict", "job_not_the_runs")
+            charter = self._charter_version(realm, tenant_id, run.charter_ref)
+            frozen = self._frozen_frame(realm, tenant_id, run.request.body["frame_ref"])
+            entries = [e for e in frozen["opportunities"] if e["disposition"] == "included"]
+            protocol = None
+            if "study_protocol_ref" in charter.body:
+                protocol = self.designs.study_protocol(
+                    realm, charter.body["study_protocol_ref"], tenant_id=tenant_id
+                )
+                if protocol is None:
+                    raise RunRefusal("unavailable", "study_protocol_unavailable")
+            outcomes = []
+            for arm in run.request.body["arm_refs"]:
+                step()
+                outcomes.append(
+                    self._arm(realm, tenant_id, run, charter, arm, entries, protocol, now)
+                )
+            # Within G4's 256-character reference bound whatever the realm and tenant names.
+            digest = content_digest([realm, tenant_id, run_id, attempt_id, [
+                [o.binding.ref, None if o.readout is None else o.readout.ref] for o in outcomes
+            ]])  # fmt: skip
+            result_ref = f"{PAYLOAD_PREFIX}{digest}"
+            staged = Staged(job_id, attempt_id, result_ref, tuple(outcomes), now)
+            self._runs[(realm, tenant_id, run_id)] = replace(run, staged=staged)
+            return staged
+
+    def discard(self, realm: str, tenant_id: str, run_id: str, attempt_id: str) -> None:
+        """Drop what attempt ``attempt_id`` staged (its attempt stopped before it reported)."""
+        with self._lock:
+            run = self._runs.get((realm, tenant_id, run_id))
+            if run is not None and run.staged is not None and run.staged.attempt_id == attempt_id:
+                self._runs[(realm, tenant_id, run_id)] = replace(run, staged=None)
+
+    def settle(self, realm: str, tenant_id: str, run_id: str, *, now: datetime) -> RunState:
+        """Serve a staged result once the kernel committed exactly its attempt, withhold it when
+        the job ended otherwise, else keep it unserved (module docstring). Unknown kernel state
+        changes nothing."""
+        with self._lock:
+            run = self._runs.get((realm, tenant_id, run_id))
+            if run is None:
+                raise RunRefusal("absent", "run_absent")
+            if run.state != ADMITTED:
+                return run
+            answer = self.jobs.outcome(realm, tenant_id, run.job_id)
+            if answer is None or answer.state not in _KERNEL_FINAL:
+                return run
+            staged = run.staged
+            committed = (
+                staged is not None and answer.state == "succeeded"
+                and answer.attempt_id == staged.attempt_id
+                and answer.effect_state == "committed" and answer.result_ref == staged.result_ref
+            )  # fmt: skip
+            if committed:
+                assert staged is not None
+                event = HistoryEvent("completed", "evaluation run owner", now, "trusted_readout",
+                                     run.request.ref)  # fmt: skip
+                run = replace(run, state=COMPLETED, outcomes=staged.outcomes, staged=None,
+                              events=(*run.events, event))  # fmt: skip
+            else:
+                reason = "attempt_not_committed" if answer.state == "succeeded" else answer.state
+                event = HistoryEvent(f"withheld:{reason}", "evaluation run owner", now,
+                                     "trusted_readout", run.request.ref)  # fmt: skip
+                run = replace(run, state=WITHHELD, staged=None, omissions=(f"kernel_{reason}",),
+                              events=(*run.events, event))  # fmt: skip
+            self._runs[(realm, tenant_id, run_id)] = run
+            return run
+
+    def settle_pending(self, realm: str, tenant_id: str, *, now: datetime) -> None:
+        """``settle`` every admitted run of the tenant that has a staged result."""
+        for run in self.runs(realm, tenant_id=tenant_id):
+            if run.state == ADMITTED and run.staged is not None:
+                self.settle(realm, tenant_id, run.run_id, now=now)
+
+    def _charter_version(self, realm: str, tenant_id: str, ref: Mapping[str, Any]) -> Recorded:
+        state = self._charters[(realm, tenant_id, str(ref["id"]))]
+        found = state.version(str(ref["version"]))
+        assert found is not None
+        return found
+
+    def _truth(
+        self, realm: str, tenant_id: str, entry: Mapping[str, Any], observed: Observation,
+        basis: str, protocol: Mapping[str, Any] | None, now: datetime,
+    ) -> tuple[str, list[dict[str, Any]], str | None]:  # fmt: skip
+        """An emitted output's bucket. Under a study protocol its features must obey the
+        protocol's ``feature_cutoff`` (the producer's ``features_at``; unreported or later is
+        ``unknown_truth``, never relabeled) and only labels recorded by its ``label_cutoff``
+        count (``resolved_truth``)."""
+        assert observed.claim_ref is not None
+        cutoff = None
+        if protocol is not None:
+            if observed.features_at is None:
+                return "unknown_truth", [], "feature_time_unreported"
+            if instant_of(observed.features_at) > parse_instant(protocol["feature_cutoff"]):
+                return "unknown_truth", [], "feature_after_cutoff"
+            cutoff = parse_instant(protocol["label_cutoff"])
+        try:
+            truth = self.designs.resolved_truth(
+                realm, str(entry["ref"]["id"]), observed.claim_ref, tenant_id=tenant_id,
+                basis=basis, now=now, label_cutoff=cutoff,
+            )  # fmt: skip
+        except DesignRefusal as refusal:
+            raise _refused(refusal) from None
+        refs = [copy.deepcopy(dict(r)) for r in truth.label_refs]
+        if truth.verdict == "supported":
+            return "correct", refs, None
+        if truth.verdict == "contradicted":
+            return "incorrect", refs, None
+        return "unknown_truth", refs, truth.reason or f"truth_{truth.verdict}"
+
+    def _arm(
+        self, realm: str, tenant_id: str, run: RunState, charter: Recorded,
+        arm: Mapping[str, Any], entries: Sequence[Mapping[str, Any]], protocol: Any, now: datetime,
+    ) -> ArmOutcome:  # fmt: skip
+        basis = str(charter.body["truth_basis"])
+        rows: dict[str, RowOutcome] = {}
+        detail: list[dict[str, Any]] = []
+        cost_refs: list[dict[str, Any]] = []
+        truth: dict[str, Any] = {}
+        harm = False
+        for entry in entries:
+            identifier = str(entry["opportunity_id"])
+            observed = self.observations.observe(realm, tenant_id, run.run_id, arm, identifier)
+            if observed is None:
+                raise RunRefusal("unavailable", f"observations_unreported:{arm['id']}/{identifier}")
+            harm = harm or observed.harm_stop
+            labels: list[dict[str, Any]] = []
+            reason = None
+            if observed.status == "emitted":
+                if observed.claim_ref is None:
+                    raise RunRefusal("invalid", f"claim_missing:{arm['id']}/{identifier}")
+                bucket, labels, reason = self._truth(
+                    realm, tenant_id, entry, observed, basis,
+                    None if protocol is None else protocol.body(), now,
+                )  # fmt: skip
+            elif observed.status == "cancelled":
+                bucket, reason = "failed", "cancelled"
+            else:
+                bucket = observed.status
+            rows[identifier] = RowOutcome(bucket, observed.useful)
+            truth[identifier] = {"bucket": bucket, "label_refs": labels}
+            cost_refs += [copy.deepcopy(dict(r)) for r in observed.cost_refs]
+            detail.append({
+                "opportunity_id": identifier, "bucket": bucket, "reason": reason,
+                "output_refs": [copy.deepcopy(dict(r)) for r in observed.output_refs],
+            })  # fmt: skip
+        counts = {b: sum(r.bucket == b for r in rows.values()) for b in BUCKETS}
+        bounds = released_bounds(list(rows.values()))
+        accounting = {
+            "opportunity_count": len(entries), "buckets": counts, "bounds": bounds,
+            "rows": detail, "cost_refs": cost_refs, "truth_basis": basis,
+        }  # fmt: skip
+        binding = self._binding(realm, tenant_id, run, charter, arm, counts, now)
+        readout = None
+        if protocol is not None:
+            readout = self._readout(run, charter, arm, binding, protocol, rows, harm)
+        return ArmOutcome(copy.deepcopy(dict(arm)), accounting, binding, readout, truth)
+
+    def _binding(
+        self, realm: str, tenant_id: str, run: RunState, charter: Recorded,
+        arm: Mapping[str, Any], counts: Mapping[str, int], now: datetime,
+    ) -> Recorded:  # fmt: skip
+        found = self.artifacts.arm(realm, tenant_id, arm)
+        if found is None:
+            raise RunRefusal("unavailable", f"arm_identity_unknown:{arm['id']}")
+        basis = str(charter.body["truth_basis"])
+        environment = str(run.request.body["environment"])
+        if basis in ("independent_native", "independent_human") or counts["unknown_truth"]:
+            # No adopted threshold: an independent-truth or partly unknown result is never a pass.
+            result = "inconclusive"
+        else:
+            failed = counts["incorrect"] + counts["failed"] + counts["unexecuted"]
+            result = "fail" if failed or counts["abstained"] else "pass"
+        limits = [f"truth basis {basis}; no adopted threshold; no promotion from this run"]
+        if environment in ("synthetic", "runtime_fixture"):
+            limits.append("fixture observations only: never an actual study result")
+        if basis == "model_proxy":
+            limits.append("model_proxy truth is not independent native or human truth")
+        body = {
+            "program_ref": dict(found.program_ref),
+            "dependency_manifest_ref": dict(found.dependency_manifest_ref),
+            "task_policy_ref": dict(found.task_policy_ref),
+            "charter_ref": artifact_ref(charter.ref),
+            "oracle_ref": artifact_ref(run.request.body["oracle_ref"]),
+            "input_manifest_ref": artifact_ref(run.request.body["artifact_manifest_ref"]),
+            "truth_basis": basis,
+            "evidence_class": EVIDENCE_CLASS[environment],
+            "result": result,
+            "eligible_scope": copy.deepcopy(dict(found.eligible_scope)),
+            "metric_readout_refs": [],
+            "limits": limits,
+            "completed_at": now.isoformat().replace("+00:00", "Z"),
+        }
+        identifier = (
+            "binding-" + content_digest(["evaluation-binding", run.run_id, *ref_key(arm)])[:24]
+        )
+        digest = digest_of(BINDING_KIND, identifier, "1", body)
+        ref = {"schema_uri": E201, "kind": BINDING_KIND, "id": identifier, "version": "1",
+               "digest": digest}  # fmt: skip
+        body["artifact"] = artifact_ref(ref)
+        return Recorded(ref, body, "evaluation run owner", now, run.request.command_id)
+
+    def _readout(
+        self, run: RunState, charter: Recorded, arm: Mapping[str, Any], binding: Recorded,
+        protocol: Any, rows: Mapping[str, RowOutcome], harm: bool,
+    ) -> Recorded:  # fmt: skip
+        body = protocol.body()
+        metrics = [
+            compute_metric(body, estimand, rows, harm_stopped=harm)
+            for estimand in body["estimands"]
+        ]
+        results = [m.result for m in metrics]
+        dispositions = {r["disposition"] for r in results}
+        if "inconclusive" in dispositions:
+            eligibility = "inconclusive"
+        elif dispositions == {"eligible_scoped"}:
+            eligibility = "eligible_scoped"
+        else:
+            eligibility = (
+                "descriptive_only" if "eligible_scoped" not in dispositions else "inconclusive"
+            )
+        looks = body["stopping"]["looks"]
+        document = {
+            "study_protocol_ref": dict(protocol.ref),
+            "charter_ref": dict(charter.ref),
+            "run_ref": dict(run.request.ref),
+            "c202_evaluation_binding_ref": dict(binding.ref),
+            "frame_ref": dict(run.request.body["frame_ref"]),
+            "split_manifest_ref": dict(run.request.body["split_manifest_ref"]),
+            "protocol": copy.deepcopy(body),
+            "metrics": results,
+            "actual_stop": "harm_stop" if harm else "planned_complete",
+            "look_id": str(looks[-1]["look_id"]),
+            "locked": False,
+            "locked_by": None,
+            "locked_at": None,
+            "lock_review_ref": None,
+            "current_eligibility": eligibility,
+            "invalidation_refs": [],
+        }
+        identifier = "readout-" + content_digest(["study-readout", run.run_id, *ref_key(arm)])[:24]
+        digest = digest_of(READOUT_KIND, identifier, "1", document)
+        ref = {"schema_uri": E201, "kind": READOUT_KIND, "id": identifier, "version": "1",
+               "digest": digest}  # fmt: skip
+        omissions = tuple(o for m in metrics for o in m.omissions)
+        stored = {"document": document, "omissions": list(omissions)}
+        return Recorded(ref, stored, "evaluation run owner", binding.at, run.request.command_id)
+
+    # --- current reliance -----------------------------------------------------------------------
+
+    def current_readout(
+        self, realm: str, tenant_id: str, run: RunState, outcome: ArmOutcome, now: datetime
+    ) -> tuple[dict[str, Any], list[str]]:
+        """SP-READ: the stored readout with its current eligibility judged now (module
+        docstring) and the reasons it names."""
+        assert outcome.readout is not None
+        stored = outcome.readout.document()
+        document: dict[str, Any] = stored["document"]
+        reasons: list[str] = list(stored["omissions"])
+        protocol_ref = document["study_protocol_ref"]
+        try:
+            self.designs.runnable_protocol(realm, protocol_ref, tenant_id=tenant_id, now=now)
+        except DesignRefusal as refusal:
+            if refusal.kind == "unavailable":
+                raise _refused(refusal) from None
+            reasons.append(f"invalidated:{refusal.code}")
+        cited = [(f"/arm_refs/{i}", r) for i, r in enumerate(run.request.body["arm_refs"])]
+        cited += [(f"/{n}", run.request.body[n]) for n in _OUTSIDE_RUN]
+        for pointer, ref in cited:
+            answer = self.artifacts.current(realm, tenant_id, ref)
+            if answer is None:
+                raise RunRefusal("unavailable", "artifact_authority_unknown", pointer)
+            if not answer:
+                reasons.append(f"invalidated:artifact_not_current:{pointer}")
+        charter = self._charter_version(realm, tenant_id, run.charter_ref)
+        frozen = self._frozen_frame(realm, tenant_id, run.request.body["frame_ref"])
+        by_id = {str(e["opportunity_id"]): e for e in frozen["opportunities"]}
+        basis = str(charter.body["truth_basis"])
+        for identifier, held in outcome.truth.items():
+            if held["bucket"] not in ("correct", "incorrect", "unknown_truth"):
+                continue  # not an emitted output: no truth was resolved for it
+            observed = self.observations.observe(
+                realm, tenant_id, run.run_id, outcome.arm_ref, identifier
+            )
+            if observed is None or observed.claim_ref is None:
+                reasons.append(f"invalidated:observation_unavailable:{identifier}")
+                continue
+            protocol = self.designs.study_protocol(
+                realm, document["study_protocol_ref"], tenant_id=tenant_id
+            )
+            if protocol is None:
+                raise RunRefusal("unavailable", "study_protocol_unavailable")
+            bucket, _, _ = self._truth(
+                realm, tenant_id, by_id[identifier], observed, basis, protocol.body(), now
+            )
+            if bucket != held["bucket"]:
+                reasons.append(f"invalidated:truth_changed:{identifier}")
+        if any(r.startswith("invalidated:") for r in reasons):
+            document["current_eligibility"] = "invalidated"
+        return document, reasons
+
+    # --- internals ------------------------------------------------------------------------------
+
+    def _identifier(self, realm: str, tenant_id: str, prefix: str, command_id: str) -> str:
+        """The record ID a command would take (refused when the command was already used)."""
+        if (realm, tenant_id, f"{prefix}:{command_id}") in self._commands:
+            raise RunRefusal("conflict", "command_reused")
+        return f"{prefix}-{content_digest(['evaluation-runs', prefix, tenant_id, command_id])[:24]}"
+
+    def _fresh(self, realm: str, tenant_id: str, prefix: str, command_id: str) -> str:
+        """Take the command's record ID (a reused command never overwrites what it recorded)."""
+        identifier = self._identifier(realm, tenant_id, prefix, command_id)
+        self._commands.add((realm, tenant_id, f"{prefix}:{command_id}"))
+        return identifier
+
+    @staticmethod
+    def _recorded(
+        kind: str, identifier: str, version: str, body: Mapping[str, Any], actor: str,
+        now: datetime, command_id: str,
+    ) -> Recorded:  # fmt: skip
+        digest = digest_of(kind, identifier, version, body)
+        ref = {"schema_uri": E201, "kind": kind, "id": identifier, "version": version,
+               "digest": digest}  # fmt: skip
+        return Recorded(ref, copy.deepcopy(dict(body)), actor, now, command_id)
