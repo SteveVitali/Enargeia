@@ -8,11 +8,16 @@ and ``x-study-enforcement`` ``SP-AUTHOR``: ``weight_design_consistency``,
 ``DesignRefusal("invalid", <code>, <pointer>)`` (422) at the first violated rule, in the order
 the module lists them. Every comparison is exact (``Fraction`` of the exact decoded values): a
 weight is exactly ``1/pi``, an interval's alpha is exactly ``1 - confidence_level`` and exactly its
-allocated alpha, an exact-binomial power plan's rejection sums are recomputed exactly.
+allocated alpha, an exact-binomial power plan's rejection sums are recomputed exactly. The total
+exact-power work of the body is bounded first (``EXACT_POWER_BITS``); instants compare at their
+full written precision (``study_documents.parse_instant``). ADR-231 adds the scope, tail, look,
+group, cutoff and precision rules its sections name.
 
 ``protocol_blockers`` names what the protocol leaves undecided or ineligible: a null stopping cap
-or count, a grouped bootstrap without its seed or resamples, an untouched-representative
-opportunity that is exposed, has exposure provenance or an unknown exposure. A protocol with a
+or count, a grouped bootstrap without its seed or resamples, a probability sample without its
+draw seed, a stratified cluster design under inference without its joint-inclusion manifest, an
+untouched-representative opportunity that is exposed, has exposure provenance, an unknown
+exposure or an exposure established only up to a cutoff before the freeze. A protocol with a
 blocker is recorded and kept a ``draft``; it disables the act that depends on it (the run's
 SP-RUN, a claim), never the saving of the draft (deliverable 2: nothing defaults).
 """

@@ -471,8 +471,9 @@ class EvaluationDesigns:
         now: datetime,
     ) -> RecordState:
         """Record one ``StudyProtocolV1`` version behind the SP-AUTHOR gate: the closed body,
-        its own method rules (``study_methods``), a freeze time not after now, the exact frozen
-        frame it joins (``study_frame``; an unresolvable frame is 404) and every evidence item
+        its own method rules (``study_methods``), a freeze time not after now and not before
+        the frame's own freeze (``frozen_before_frame``, ADR-231 §4), the exact frozen frame it
+        joins (``study_frame``; an unresolvable frame is 404) and every evidence item
         it cites readable by its author (never dropped). A protocol with a blocker is kept a
         ``draft`` (``protocol_blockers``), else ``proposed``."""
         body = decode_study_protocol(raw)
