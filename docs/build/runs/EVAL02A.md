@@ -177,3 +177,37 @@ folders. DEFERRALS was read for the EVAL02A section and the touched rows by sear
 - **Records:** ADR-248 and the index; DEFERRALS (D-EVAL02A-9 opened; notes on D-EVAL01B-4, D-EVAL01A-5,
   D-EVAL02A-7 and the earlier section's read line); the AGENTS note; the PR body; one PHASE LOG
   `repair` entry. No existing assertion changed.
+
+## Repair round 2 (2026-12-29T17:33:35Z; branch `eval02a-fix2` from 2c3a0f56; ADR-249)
+
+Input: the focused re-review of PR #92 at 2c3a0f56 (READY WITH MINORS: MINOR-1..4, no MAJOR). Its
+probes q1 and q2a were rewritten as regressions; nothing was run from its folders. No model,
+provider, paid or network call.
+
+- **MINOR-1 (evaluator's own truth):** `resolved_truth(..., excluded_actors=)`; the run passes its
+  evaluator at `stage` and in `current_reliance`, with or without a protocol. Such a row is
+  `unknown_truth` (`truth_by_evaluator`) and stays in the denominator; another labeler's label
+  still counts; the evaluator's adjudication never decides.
+- **MINOR-2 (PROOF03A lock path):** `milestone_inputs(..., exposed_before=)` and
+  `MilestonePhases.admit(..., stored_run_admitted_at=)` (descriptive lock only). Pinned at the
+  library layer per role and through the guard with `FixtureRoleChain`. Dated note on D-PROOF03A-3.
+- **MINOR-3 (usefulness):** no code change; dated operator-ratification note on D-EVAL02A-7 and
+  ADR-249 §3 (packet facts verified: 11 §3 line "human utility remain separate readouts"; F201
+  oracle EVAL01 `useful` 7, `supported` 8).
+- **MINOR-4 (D-OPS03-3):** dated note: EVAL02A registers no P11 `LayerAdapter`.
+- **DEFERRALS sweep:** searched the whole file (case-insensitive) for `EVAL02`, `EVAL02A`,
+  "evaluation run", "study readout", `StudyReadout`, `EvaluationBinding`. Rows found: D-OPS03-3,
+  D-EVAL01A-5, D-EVAL01A-6, D-EVAL01B-3, D-EVAL01B-4, D-PROOF01A-9, D-PROOF03A-3, D-EVAL02A-1..9.
+  All but D-OPS03-3 already had an EVAL02A note; no other owed note is missing.
+- **Verify:** `make lint` exit 0. Offline (`-m "not pg"`): evaluation_runs, evaluation_design,
+  workbench evaluation_runs and evaluation_design, architecture: 981 passed, 5 deselected. Guarded
+  PostgreSQL `test_run_jobs_pg.py`: 5 passed (exit 0, no trip, peak tree RSS 101 MiB, 34 GiB free).
+- **Fail-before** (2c3a0f56 `git archive` copy, `engine.__file__` inside it, removed after): the
+  three test files give 12 failed / 37 passed; the 12 are all new tests (the two
+  "another run's earlier exposure still blocks" cases fail there only because the keyword is new:
+  they are controls).
+- **Mutants** (HEAD-plus-diff archive copy, removed after): 7/7 removal mutants killed: exclusion
+  dropped at `stage`, at `current_reliance`, for labels, for adjudications; `exposed_before` not
+  forwarded by `milestone_inputs`; the guard not forwarding it; the guard forwarding it on `run`.
+- **Records:** ADR-249 and the index; DEFERRALS notes (D-EVAL02A-7, D-PROOF03A-3, D-OPS03-3); the
+  AGENTS note; the PR body; one PHASE LOG `repair` entry. No existing assertion changed.

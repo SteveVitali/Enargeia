@@ -120,4 +120,21 @@ Fixes the review's MAJOR-1..3 and MINOR-1..5 and the audit's HIGH-1, MEDIUM-2..5
   delivered), D-EVAL01A-5 (correction; the frame's `undefined` list is not consumed), D-EVAL02A-7
   (readings) and a correction of the first section's read line.
 
+## Repair round 2 (ADR-249)
+
+Fixes the focused re-review's MINOR-1..4:
+
+- A label or adjudication by the run's evaluator never counts as its run's truth, at production and
+  on every current read, with or without a protocol (`resolved_truth(excluded_actors=)`; the row is
+  `unknown_truth`, `truth_by_evaluator`, and stays in the denominator).
+- A role study's own served run no longer blocks its descriptive lock: `milestone_inputs` takes
+  `exposed_before` and the guard forwards `stored_run_admitted_at` on `descriptive_lock` only; an
+  earlier exposure by another run still blocks (D-PROOF03A-3 note).
+- "Confirmed useful" = supported on an independent basis is recorded as an operator ratification
+  item, with the packet facts against it and the K = 0 alternative (D-EVAL02A-7, ADR-249 §3).
+- D-OPS03-3: EVAL02A registers no P11 `LayerAdapter` (dated note); a DEFERRALS sweep found no other
+  missing note.
+- Evidence: `make lint` 0; offline 981 passed; guarded PostgreSQL 5 passed; fail-before on 2c3a0f56
+  12 failed / 37 passed; removal mutants 7/7 killed.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

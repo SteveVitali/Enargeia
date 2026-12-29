@@ -602,11 +602,14 @@ class EvaluationRuns:
     def _truth(
         self, realm: str, tenant_id: str, entry: Mapping[str, Any], observed: Observation,
         basis: str, protocol: Mapping[str, Any] | None, now: datetime,
+        evaluator: frozenset[str],
     ) -> tuple[str, list[dict[str, Any]], str | None]:  # fmt: skip
         """An emitted output's bucket. Under a study protocol its features must obey the
         protocol's ``feature_cutoff`` (the producer's ``features_at``; unreported or later is
         ``unknown_truth``, never relabeled) and only labels recorded by its ``label_cutoff``
-        count (``resolved_truth``)."""
+        count (``resolved_truth``). With or without a protocol, a label or adjudication by the
+        run's ``evaluator`` never counts (ADR-249 §1): admission judged the frame's truth
+        then, and this judges it again at production and on every current read."""
         assert observed.claim_ref is not None
         cutoff = None
         if protocol is not None:
@@ -618,7 +621,7 @@ class EvaluationRuns:
         try:
             truth = self.designs.resolved_truth(
                 realm, str(entry["ref"]["id"]), observed.claim_ref, tenant_id=tenant_id,
-                basis=basis, now=now, label_cutoff=cutoff,
+                basis=basis, now=now, label_cutoff=cutoff, excluded_actors=evaluator,
             )  # fmt: skip
         except DesignRefusal as refusal:
             raise _refused(refusal) from None
@@ -653,6 +656,7 @@ class EvaluationRuns:
                 bucket, labels, reason = self._truth(
                     realm, tenant_id, entry, observed, basis,
                     None if protocol is None else protocol.body(), now,
+                    frozenset({run.request.author_id}),
                 )  # fmt: skip
             elif observed.status == "cancelled":
                 bucket, reason = "failed", "cancelled"
@@ -816,8 +820,9 @@ class EvaluationRuns:
                 reasons.append(f"invalidated:observation_unavailable:{identifier}")
                 continue
             bucket, _, _ = self._truth(
-                realm, tenant_id, by_id[identifier], observed, basis, protocol_body, now
-            )
+                realm, tenant_id, by_id[identifier], observed, basis, protocol_body, now,
+                frozenset({run.request.author_id}),
+            )  # fmt: skip
             if bucket != held["bucket"]:
                 reasons.append(f"invalidated:truth_changed:{identifier}")
         return reasons

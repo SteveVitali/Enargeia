@@ -2843,3 +2843,14 @@ threshold policy is adopted. The exact binomial counts distinct dependence group
 `author_ids` (required); a labeler, adjudicator or arm author never evaluates. Every evaluation read
 calls `EvaluationRuns.current_reliance`. Registry reads and acts return deep copies. A raising kernel
 seam is 503 `kernel_unavailable`. Owed: D-EVAL02A-9 (accounting as MetricReadouts).
+
+## 2026-12-29T17:33:35Z — EVAL02A repair round 2: the evaluator's own truth, a role study's own lock (ADR-249)
+
+`EvaluationDesigns.resolved_truth(..., excluded_actors=)` sets aside every label any version of
+which an excluded actor recorded and never lets one's adjudication decide (only such labels:
+`truth_by_evaluator`); `EvaluationRuns` passes the run's evaluator at `stage` and in
+`current_reliance`. `EvaluationDesigns.milestone_inputs(..., exposed_before=)` and
+`MilestonePhases.admit(..., stored_run_admitted_at=)` (forwarded on `descriptive_lock` only): the
+lock owner passes its bound run's admission instant so that run's own served outcomes never block
+its lock; a run passes none. "Confirmed useful" = independently supported is an operator
+ratification item (D-EVAL02A-7).

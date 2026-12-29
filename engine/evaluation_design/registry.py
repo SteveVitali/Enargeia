@@ -422,6 +422,7 @@ class EvaluationDesigns:
         basis: str,
         now: datetime,
         label_cutoff: Fraction | None = None,
+        excluded_actors: frozenset[str] = frozenset(),
     ) -> ResolvedTruth:
         """The truth of one claim on one frozen opportunity for a trusted evaluation run (the
         run owner never reads a verdict otherwise and never shows one to an arm, ADR-246 §5).
@@ -436,9 +437,21 @@ class EvaluationDesigns:
         ``truth_unlabeled``, an unsettled disagreement ``truth_disputed``; nothing is guessed.
         Under a study protocol's ``label_cutoff`` (exact POSIX seconds) only labels whose current
         version was recorded by then count; when only later ones exist the reason is
-        ``truth_after_label_cutoff`` (EVAL02A, ADR-247 §5)."""
+        ``truth_after_label_cutoff`` (EVAL02A, ADR-247 §5).
+
+        ``excluded_actors`` (the run's evaluator, ADR-249 §1) never count as truth: a label any
+        version of which one of them recorded is set aside before anything else, and an
+        adjudication one of them made never decides; when only such labels are current the
+        reason is ``truth_by_evaluator`` (unknown truth, never a verdict)."""
         labels = self.labels_of(realm, tenant_id, opportunity_id, claim)
         current = [s for s in labels if s.lifecycle != "superseded"]
+        if excluded_actors:
+            independent = [
+                s for s in current if not any(v.author_id in excluded_actors for v in s.versions)
+            ]
+            if current and not independent:
+                return ResolvedTruth(None, "truth_by_evaluator", ())
+            current = independent
         if label_cutoff is not None:
             timely = [s for s in current if instant_of(s.head.recorded_at) <= label_cutoff]
             if current and not timely:
@@ -459,6 +472,8 @@ class EvaluationDesigns:
         for decision in (d for s in labels for d in s.decisions):
             if decision["decision"] != "approve" or list(decision["label_set"]) != current_refs:
                 continue
+            if str(decision["actor_id"]) in excluded_actors:
+                continue  # the run's evaluator never settles its own truth (ADR-249 §1)
             if (
                 label_cutoff is not None
                 and instant_of(datetime.fromisoformat(str(decision["at"]))) > label_cutoff
@@ -917,6 +932,7 @@ class EvaluationDesigns:
         task_kind: object,
         submitted_role: object,
         now: datetime,
+        exposed_before: datetime | None = None,
     ) -> MilestoneRoleInputs:
         """The present inputs of the role a stored task kind selects, for a run or lock
         (BR-PROOF ``run``/``descriptive_lock``; the role-chain owner binds the charter, run and
@@ -931,7 +947,13 @@ class EvaluationDesigns:
         cannot answer now; invalid (422) ``milestone_role_unselected``; then the role study's
         own runnable checks (``runnable_protocol``: superseded, expired, blocked). Another
         role's pending decisions never block this role (no other role result is a
-        prerequisite)."""
+        prerequisite).
+
+        ``exposed_before`` is the descriptive lock's only (ADR-249 §2): the admission instant of
+        the role study's own bound run, so the outcomes that run served never block its own
+        lock while an exposure recorded before it (another run's) still does
+        (``runnable_protocol``). A run admission never passes it: every recorded exposure
+        blocks a new look."""
         role = role_of_task_kind(task_kind)
         with self._lock:
             version = self.milestone_protocol(realm, cited, tenant_id=tenant_id)
@@ -957,7 +979,9 @@ class EvaluationDesigns:
             if pointer == study_pointer and reason in _STUDY_CURRENCY:
                 continue  # the role study's own run check names it (runnable_protocol)
             raise DesignRefusal("conflict", f"milestone_blocked:{reason}", pointer)
-        study = self.runnable_protocol(realm, members["study"][1], tenant_id=tenant_id, now=now)
+        study = self.runnable_protocol(
+            realm, members["study"][1], tenant_id=tenant_id, now=now, exposed_before=exposed_before
+        )
         with self._lock:
             frame = self._records[(realm, tenant_id, str(members["frame"][1]["id"]))]
         frame_body = frame.head.body()
