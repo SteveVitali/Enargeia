@@ -40,7 +40,7 @@ frozen document, or refuses with the protocol's failure (``overlap``, ``unaccoun
 * a value the confidence method or promotion predicate leaves null that its own act needs (a
   grouped bootstrap's ``resamples`` or ``seed``, the predicate's ``expires_after_seconds``) is
   kept null and named in ``undefined``: it blocks the readout or promotion that depends on it
-  (their owners', D-EVAL01A-6), never the freeze, and is never filled.
+  (their owners', D-EVAL01A-5), never the freeze, and is never filled.
 """
 
 from __future__ import annotations

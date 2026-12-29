@@ -118,7 +118,7 @@ CONFIDENCE_METHODS: Final = ("exact_binomial", "wilson", "bootstrap_grouped", "d
 # of an ``EvaluationOpportunityManifest`` opportunity), and the manifest member each split grouping
 # dimension is judged by. ``publisher`` has no manifest member: a split grouped by it cannot be
 # verified and is never frozen (ADR-225 §4). ``domain`` is judged by ``family_id`` (the
-# opportunity's record family; a reading routed to the operator, ADR-226 §8, D-EVAL01A-7).
+# opportunity's record family; a reading routed to the operator, ADR-226 §8, D-EVAL01A-6).
 OPPORTUNITY_FIELDS: Final = (
     "opportunity_id",
     "family_id",
