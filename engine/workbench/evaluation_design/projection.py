@@ -13,6 +13,19 @@ threshold is a ``draft`` (``threshold_undefined:<pointer>``, ``partial``); a **s
 whose contamination check failed is ``failed`` and names each violating group. History is
 immutable, in order, each entry naming the operation that made it; another principal is a
 tenant-scoped pseudonym.
+
+A **frozen frame's corpus** (ADR-226 §2, a reading for the operator: the packet defines no
+frozen-frame document, so each member is the nearest exact E201 shape, a ``StatusDocument``) is
+served by the workload reads: one ``EvaluationOpportunity`` per enumerated opportunity (its server
+ref, which a label cites; ``lifecycle`` ``included`` or ``excluded``; each exclusion named by the
+rule that decided it, ``excluded_by:<pointer>``, the reason readable at that pointer of the cited
+rule set, or ``inclusion_rules_not_met``; its partition, sources and evidence kept, each evidence
+item the reader may not read now named, never dropped; progress 1 of 1 once labeled, 0 of 0 when
+excluded), one per omitted ref (``omitted``, progress total null), one ``EvaluationPartition`` per
+partition (labeled of included members) and one ``EvaluationStratum`` per strata cell in the strata
+policy's order (``sufficient``/``inconclusive``; progress count of its minimum). Counting the items
+by lifecycle gives the enumerated, excluded and omitted counts; the page's ``completeness`` is the
+frozen denominator's.
 """
 
 from __future__ import annotations
@@ -22,15 +35,19 @@ from datetime import datetime
 from typing import Any, Final
 
 from engine.evaluation_design import (
+    CONFIDENCE_KIND,
     FRAME_KIND,
     LABEL_KIND,
     METRIC_KIND,
+    PROMOTION_KIND,
     RUBRIC_KIND,
     SPLIT_KIND,
     Event,
     RecordState,
     Version,
+    confidence_undefined,
     gating_thresholds_undefined,
+    promotion_undefined,
 )
 from engine.security import DigestKey
 
@@ -81,6 +98,17 @@ def split_omissions(state: RecordState) -> list[str]:
     return [f"contamination_failed:{key}" for key in derived.get("violating_group_keys", ())]
 
 
+def authored_omissions(version: Version) -> list[str]:
+    """A confidence method or promotion predicate's null value that its act needs: kept null and
+    named (``undefined:<pointer>``); the readout or promotion it blocks is its owner's."""
+    kind, body = str(version.ref["kind"]), version.body()
+    if kind == CONFIDENCE_KIND:
+        return [f"undefined:{p}" for p in confidence_undefined(body)]
+    if kind == PROMOTION_KIND:
+        return [f"undefined:{p}" for p in promotion_undefined(body)]
+    return []
+
+
 def frame_omissions(state: RecordState, blockers: Sequence[str]) -> list[str]:
     omissions = [f"freeze_blocked:{code}" for code in blockers]
     frozen = state.frozen
@@ -92,6 +120,7 @@ def frame_omissions(state: RecordState, blockers: Sequence[str]) -> list[str]:
             for cell in frozen["strata"]
             if cell["state"] != "sufficient"
         ]
+        omissions += [f"undefined:{pointer}" for pointer in frozen["undefined"]]
     return omissions
 
 
@@ -137,6 +166,14 @@ def frame_actions(
     if state.lifecycle == "frozen":
         return [action(operations, grant, "e201_evaluation_labels_create", None, LABELER_ROLE)]
     return [action(operations, grant, "e201_evaluation_frames_create", None, AUTHOR_ROLE)]
+
+
+def label_action(grant: GrantScope, operations: Catalog) -> dict[str, Any]:
+    """A frozen included opportunity's action: a label citing it."""
+    created: dict[str, Any] = action(
+        operations, grant, "e201_evaluation_labels_create", None, LABELER_ROLE
+    )
+    return created
 
 
 def frame_links(state: RecordState) -> list[dict[str, str]]:
@@ -213,3 +250,62 @@ def history(events: Sequence[Event], reader: GrantScope, key: DigestKey) -> list
 
 def read_link(state: RecordState) -> dict[str, str]:
     return _link("self", _READ_OF[state.kind], state.record_id)
+
+
+def corpus_status(
+    frame: RecordState,
+    kind: str,
+    ref: Mapping[str, Any],
+    lifecycle: str,
+    grant: GrantScope,
+    now: datetime,
+    *,
+    omissions: Sequence[str] = (),
+    actions: Sequence[dict[str, Any]] = (),
+    related: Sequence[Mapping[str, Any]] = (),
+    evidence: Sequence[Mapping[str, Any]] = (),
+    progress: tuple[int, int | None],
+    basis: Mapping[str, Any] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """``(state, document)`` of one member of a frozen frame's corpus (module docstring)."""
+    wire = wire_ref(ref).wire()
+    resource = {
+        "ref": wire,
+        "etag": f'"{str(ref.get("digest") or ref["id"])[:32]}-{len(frame.events)}"',
+        "lifecycle": lifecycle,
+        "observed_at": wire_time(now),
+        "policy_epoch": grant.policy_epoch,
+        "availability": "partial" if omissions else "available",
+        "omissions": list(omissions),
+        "actions": list(actions),
+        "links": [_link("frame", "e201_eval_2", frame.record_id)],
+    }
+    frame_ref = wire_ref(frame.head.ref).wire()
+    completed, total = progress
+    document = {
+        "state": resource,
+        "kind": kind,
+        "related_refs": [frame_ref, *(wire_ref(r).wire() for r in related)],
+        "evidence_refs": [wire_ref(r).wire() for r in evidence],
+        "progress": {
+            "completed": completed,
+            "total": total,
+            "unit": "opportunity",
+            "basis_ref": frame_ref if basis is None else wire_ref(basis).wire(),
+        },
+        "latest_operation_id": frame.events[-1].operation_id,
+        "obligation_refs": [],
+    }
+    return resource, document
+
+
+def exclusion_omissions(entry: Mapping[str, Any]) -> list[str]:
+    """Why a frozen opportunity is excluded: each deciding rule by its pointer into the cited
+    rule set (its reason is readable there), and ``inclusion_rules_not_met`` when no inclusion
+    held."""
+    if entry["disposition"] != "excluded":
+        return []
+    named = [f"excluded_by:{pointer}" for pointer in entry["exclusion_rules"]]
+    if "inclusion_rules_not_met" in entry["exclusion_reasons"]:
+        named.insert(0, "inclusion_rules_not_met")
+    return named

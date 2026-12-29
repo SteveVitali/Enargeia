@@ -152,12 +152,21 @@ def strata_body(**changes: Any) -> Doc:
     return body | changes
 
 
+# The synthetic inclusion rule: ``all`` over no rules is refused at freeze (ADR-226 §5).
+INCLUDE_RELATIONS: Doc = {
+    "field": "task_kind",
+    "operator": "eq",
+    "values": ["relation"],
+    "reason": "synthetic: relation opportunities only",
+}
+
+
 def rules_body(combination: str = "all", **changes: Any) -> Doc:
     body: Doc = {
         "name": "synthetic rules",
         "version": "1",
         "expected_previous": None,
-        "rules": [],
+        "rules": [dict(INCLUDE_RELATIONS)] if combination == "all" else [],
         "combination": combination,
     }
     return body | changes
@@ -231,9 +240,10 @@ def metric(name: str = "precision", **changes: Any) -> Doc:
 
 
 def metric_policy_body(refs: dict[str, Doc], **changes: Any) -> Doc:
+    # The promotion predicate requires ``precision``: it needs an adopted (synthetic) threshold.
     body: Doc = {
         "version": "1",
-        "metrics": [metric()],
+        "metrics": [metric(direction="at_least", threshold=0.5)],
         "minimum_sample_policy_ref": refs[MINIMUM_SAMPLE_KIND],
         "confidence_method_ref": refs[CONFIDENCE_KIND],
         "promotion_predicate_ref": refs[PROMOTION_KIND],

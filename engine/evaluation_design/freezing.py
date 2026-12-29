@@ -12,8 +12,12 @@ frozen document, or refuses with the protocol's failure (``overlap``, ``unaccoun
 ``thresholds_undefined``) or a named precondition:
 
 * eligibility: each opportunity is included when the inclusion rules hold and no exclusion rule
-  does; each exclusion keeps its count and reason (a rule over an unknown member, or a ``before``/
-  ``after`` that cannot be decided, refuses: post-hoc eligibility never rescues a result);
+  does; each exclusion keeps its count, its reasons (every exclusion rule that held, by its
+  reason; or ``inclusion_rules_not_met``) and the pointer of each rule that decided it; a rule
+  set combining ``all`` over no rules is refused (``rules_empty``: it would include or exclude
+  everything with no reason), as is a rule over an unknown member or a ``before``/``after`` that
+  cannot be decided (post-hoc eligibility never rescues a result); a frame including no
+  opportunity is refused (``denominator_undefined``: a zero denominator is undefined);
 * the denominator is every opportunity of the manifest (included, excluded, and the omitted refs
   the manifest names), with ``frame_complete`` kept as authored: an incomplete frame is
   ``partial``, never reported complete;
@@ -21,13 +25,22 @@ frozen document, or refuses with the protocol's failure (``overlap``, ``unaccoun
   of the manifest (else ``unaccounted_opportunities``);
 * dependence: for each grouping dimension of the split, opportunities sharing a value (a source
   ref, a jurisdiction, a domain, a time window, an entity cluster, a document family) are in one
-  partition (else ``overlap``); a dimension the manifest does not carry (``publisher``) cannot be
-  verified and refuses (``dependence_unverifiable:<dimension>``);
+  partition (else ``overlap``); a dimension the manifest does not carry (``publisher``), or an
+  included opportunity whose value of a grouping dimension is unknown (a null cluster or document
+  family, no source refs), cannot be verified and refuses (``dependence_unverifiable:<dimension>``);
+  a source is one dependence value whatever its version (two revisions stay in one partition);
 * every gating metric (``at_most``/``at_least``) has an adopted threshold: a null threshold is
   undefined, keeps the policy a draft and refuses the freeze (``thresholds_undefined``; null is
   never filled with a default);
+* the promotion predicate names only metrics the metric policy gives a threshold and strata the
+  strata policy declares (else ``promotion_metric_undefined``/``promotion_stratum_unknown``);
 * strata counts are computed over the included opportunities; a cell below its minimum count
-  (the larger of the cell's and the minimum-sample policy's) is ``inconclusive``, never pooled.
+  (the larger of the cell's and the minimum-sample policy's), or with no opportunity at all, is
+  ``inconclusive``, never pooled;
+* a value the confidence method or promotion predicate leaves null that its own act needs (a
+  grouped bootstrap's ``resamples`` or ``seed``, the predicate's ``expires_after_seconds``) is
+  kept null and named in ``undefined``: it blocks the readout or promotion that depends on it
+  (their owners', D-EVAL01A-6), never the freeze, and is never filled.
 """
 
 from __future__ import annotations
@@ -47,6 +60,7 @@ from .vocabulary import (
     OPPORTUNITY_KIND,
     PARTITION_KIND,
     PARTITIONS,
+    STRATUM_KIND,
 )
 
 FROZEN_VERSION: Final = "frozen"
@@ -154,13 +168,38 @@ def _rule_holds(rule: Mapping[str, Any], opportunity: Mapping[str, Any], pointer
 
 def _holding(
     rules: Mapping[str, Any], opportunity: Mapping[str, Any], member: str
-) -> tuple[bool, list[str]]:
+) -> tuple[bool, list[bool]]:
+    """Whether the rule set holds of ``opportunity`` and which of its rules held."""
+    if rules["combination"] == "all" and not rules["rules"]:
+        raise DesignRefusal("invalid", "rules_empty", f"/{member}/rules")
     held = [
         _rule_holds(rule, opportunity, f"/{member}/rules/{index}")
         for index, rule in enumerate(rules["rules"])
     ]
-    reasons = [rule["reason"] for rule, ok in zip(rules["rules"], held, strict=True) if ok]
-    return (all(held) if rules["combination"] == "all" else any(held)), reasons
+    return (all(held) if rules["combination"] == "all" else any(held)), held
+
+
+def _reasons(
+    rules: Mapping[str, Any], held: Sequence[bool], member: str, wanted: bool
+) -> tuple[list[str], list[str]]:
+    """The reason and pointer of every rule of ``rules`` whose outcome was ``wanted``."""
+    chosen = [i for i, ok in enumerate(held) if ok is wanted]
+    return (
+        [rules["rules"][i]["reason"] for i in chosen],
+        [f"/{member}/rules/{i}" for i in chosen],
+    )
+
+
+def confidence_undefined(confidence: Mapping[str, Any]) -> list[str]:
+    """The members a grouped bootstrap needs and the method leaves null (never defaulted)."""
+    if confidence["method"] != "bootstrap_grouped":
+        return []
+    return [f"/{name}" for name in ("resamples", "seed") if confidence[name] is None]
+
+
+def promotion_undefined(promotion: Mapping[str, Any]) -> list[str]:
+    """The predicate's null expiry: a claim it would promote has no expiry (never defaulted)."""
+    return ["/expires_after_seconds"] if promotion["expires_after_seconds"] is None else []
 
 
 def _dependence(
@@ -179,11 +218,16 @@ def _dependence(
         partitions_of: dict[str, set[str]] = {}
         for opportunity_id, partition in assigned.items():
             raw = opportunities[opportunity_id][member]
+            # A source is one dependence value whatever its version or digest.
             values = (
                 [f"{r['schema_uri']}|{r['kind']}|{r['id']}" for r in raw]
                 if member == "source_refs"
                 else ([] if raw is None else [raw])
             )
+            if not values:
+                raise DesignRefusal(
+                    "invalid", f"dependence_unverifiable:{dimension}", "/split_policy_ref"
+                )
             for value in values:
                 partitions_of.setdefault(value, set()).add(partition)
         violations += [
@@ -194,7 +238,14 @@ def _dependence(
     return violations
 
 
+def stratum_ref(frame_id: str, cell: Mapping[str, Any]) -> dict[str, str]:
+    """The server's ref of one frozen stratum cell (its count and state as frozen)."""
+    identifier = f"stratum-{content_digest([frame_id, cell['cell_id']])[:24]}"
+    return ref(STRATUM_KIND, identifier, FROZEN_VERSION, content_digest([frame_id, cell]))
+
+
 def _strata(
+    frame_id: str,
     strata: Mapping[str, Any],
     minimum: Mapping[str, Any],
     included: Sequence[Mapping[str, Any]],
@@ -227,15 +278,15 @@ def _strata(
     for cell in cells:
         count = sum(1 for o in included if matches(cell, o))
         floor = max(cell["minimum_count"], floors.get(cell["cell_id"], 0))
-        counted.append(
-            {
-                "cell_id": cell["cell_id"],
-                "count": count,
-                "minimum_count": floor,
-                "required": cell["required"],
-                "state": "sufficient" if count >= floor else "inconclusive",
-            }
-        )
+        # A cell with no opportunity has a zero denominator: undefined, so inconclusive.
+        counted_cell = {
+            "cell_id": cell["cell_id"],
+            "count": count,
+            "minimum_count": floor,
+            "required": cell["required"],
+            "state": "sufficient" if count >= floor and count > 0 else "inconclusive",
+        }
+        counted.append(counted_cell | {"ref": stratum_ref(frame_id, counted_cell)})
     unstratified = sum(1 for o in included if not any(matches(c, o) for c in cells))
     return counted, unstratified
 
@@ -256,11 +307,14 @@ def freeze_frame(
     split: Mapping[str, Any],
     metric_policy: Mapping[str, Any],
     minimum_sample: Mapping[str, Any],
+    promotion: Mapping[str, Any],
+    confidence: Mapping[str, Any],
 ) -> dict[str, Any]:
     """The frozen content of ``frame`` (module docstring); refuses before anything is recorded."""
     undefined = gating_thresholds_undefined(metric_policy)
     if undefined:
         raise DesignRefusal("invalid", "thresholds_undefined", undefined[0])
+    _promotion_bound(promotion, metric_policy, strata)
     if split["contamination_state"] != "passed":
         raise DesignRefusal("invalid", "overlap", "/split_policy_ref")
     opportunities: dict[str, Mapping[str, Any]] = {}
@@ -271,15 +325,20 @@ def freeze_frame(
             )
         opportunities[opportunity["opportunity_id"]] = opportunity
     dispositions: dict[str, tuple[str, list[str]]] = {}
+    rules_of: dict[str, list[str]] = {}
     for opportunity_id, opportunity in opportunities.items():
-        included, _ = _holding(inclusion, opportunity, "inclusion_rules_ref")
-        excluded, reasons = _holding(exclusion, opportunity, "exclusion_rules_ref")
+        included, inclusion_held = _holding(inclusion, opportunity, "inclusion_rules_ref")
+        excluded, exclusion_held = _holding(exclusion, opportunity, "exclusion_rules_ref")
         if not included:
+            _, rules = _reasons(inclusion, inclusion_held, "inclusion_rules_ref", False)
             dispositions[opportunity_id] = ("excluded", ["inclusion_rules_not_met"])
         elif excluded:
+            reasons, rules = _reasons(exclusion, exclusion_held, "exclusion_rules_ref", True)
             dispositions[opportunity_id] = ("excluded", reasons)
         else:
+            rules = []
             dispositions[opportunity_id] = ("included", [])
+        rules_of[opportunity_id] = rules
     assignments = {a["opportunity_id"]: a["partition"] for a in split["policy"]["assignments"]}
     unaccounted = sorted(
         [o for o, (d, _) in dispositions.items() if d == "included" and o not in assignments]
@@ -288,11 +347,15 @@ def freeze_frame(
     if unaccounted:
         raise DesignRefusal("invalid", "unaccounted_opportunities", "/split_policy_ref")
     included_ids = [o for o, (d, _) in dispositions.items() if d == "included"]
+    if not included_ids:
+        raise DesignRefusal("invalid", "denominator_undefined", "/opportunity_manifest_ref")
     assigned = {o: assignments[o] for o in included_ids}
     violations = _dependence(split["policy"]["grouping_dimensions"], assigned, opportunities)
     if violations:
         raise DesignRefusal("invalid", "overlap", "/split_policy_ref")
-    cells, unstratified = _strata(strata, minimum_sample, [opportunities[o] for o in included_ids])
+    cells, unstratified = _strata(
+        frame_id, strata, minimum_sample, [opportunities[o] for o in included_ids]
+    )
     entries = []
     for opportunity_id, opportunity in opportunities.items():
         disposition, reasons = dispositions[opportunity_id]
@@ -300,7 +363,10 @@ def freeze_frame(
             "opportunity_id": opportunity_id,
             "disposition": disposition,
             "exclusion_reasons": reasons,
+            "exclusion_rules": rules_of[opportunity_id],
             "partition": assignments.get(opportunity_id),
+            "source_refs": [dict(r) for r in opportunity["source_refs"]],
+            "evidence_refs": [dict(r) for r in opportunity["evidence_refs"]],
         }
         entries.append(entry | {"ref": opportunity_ref(frame_id, {**opportunity, **entry})})
     omitted = len(manifest["omitted_opportunity_refs"])
@@ -326,4 +392,31 @@ def freeze_frame(
         "opportunities": entries,
         "query_ids": list(frame["query_ids"]),
         "correction_ids": list(frame["correction_ids"]),
+        "omitted_opportunity_refs": [dict(r) for r in manifest["omitted_opportunity_refs"]],
+        "undefined": [f"/confidence_method_ref{p}" for p in confidence_undefined(confidence)]
+        + [f"/promotion_predicate_ref{p}" for p in promotion_undefined(promotion)],
     }
+
+
+def _promotion_bound(
+    promotion: Mapping[str, Any], metric_policy: Mapping[str, Any], strata: Mapping[str, Any]
+) -> None:
+    """Every metric the promotion predicate requires has an adopted threshold in the metric
+    policy, and every stratum it requires is a cell of the strata policy (``all_thresholds_
+    required`` is const true: a required metric without a threshold is undefined)."""
+    adopted = {m["metric"] for m in metric_policy["metrics"] if m["threshold"] is not None}
+    for index, metric_id in enumerate(promotion["required_metric_ids"]):
+        if metric_id not in adopted:
+            raise DesignRefusal(
+                "invalid",
+                "promotion_metric_undefined",
+                f"/promotion_predicate_ref/required_metric_ids/{index}",
+            )
+    cells = {c["cell_id"] for c in strata["cells"]}
+    for index, stratum_id in enumerate(promotion["required_strata_ids"]):
+        if stratum_id not in cells:
+            raise DesignRefusal(
+                "invalid",
+                "promotion_stratum_unknown",
+                f"/promotion_predicate_ref/required_strata_ids/{index}",
+            )

@@ -17,7 +17,10 @@ server's (``scoped_id`` from the command identity, never from a name, URL or dig
 * **Rubrics** record the truth bases a label may use and the independent roles it needs.
 * **Frames** (``FrameDraft``) cite exact authored and owned versions; the contamination check they
   cite must be the cited split's derived check. ``freeze`` (the E201 freeze protocol) needs a
-  current appointed freezer who is not the frame's author, the exact frame head, the rubric, exactly
+  current appointed freezer who authored no version of any input it freezes (the frame draft, the
+  manifest, strata, rule sets, split, rubric, metric policy and the metric policy's minimum-sample,
+  confidence and promotion versions: ``author_can_lock`` is const false), who can read every
+  evidence item of the manifest's opportunities, the exact frame head, the rubric, exactly
   the metric and split policies as readouts and the contamination check as impact; ``approve``
   records the immutable frozen version (``freezing.freeze_frame``), other decisions are recorded and
   leave the draft (``reject`` ends it). A frozen frame is never frozen again: a new frame is a new
@@ -26,12 +29,18 @@ server's (``scoped_id`` from the command identity, never from a name, URL or dig
   permitted truth basis, evidence the labeler may read now and an authority the appointment seam
   judges current. One principal keeps one current label per opportunity and claim and replaces it
   only by superseding it (the earlier label is kept); another principal's label is never superseded.
-  A model proxy or a synthetic expected answer is never independent truth, and two labels by one
-  principal are never two labelers.
+  A label set is keyed by the claim's complete typed identity (a ``VersionedRef``'s five members or
+  an ``UnversionedRef``'s three); independence is judged over every form of the same claim
+  (``schema_uri``, ``kind``, ``id``). A model proxy or a synthetic expected answer is never
+  independent truth, and two labels by one principal are never two labelers. A label is
+  protected: only its labeler reads it, and an appointed adjudicator who labeled no form of its
+  claim once labeling has closed (the current independent labels of two appointed principals
+  disagree) or after deciding the set (``label_readable``).
 * **Adjudication** of a label needs a current appointed adjudicator who made none of the labels of
-  that opportunity and claim, a disagreement among current labels of distinct principals, the
-  label's rubric and opportunity, and exactly the current labels as readouts. It is recorded beside
-  the labels; no initial label changes.
+  that opportunity and claim (in any form), a disagreement among the current labels that count
+  (independent truth bases of labelers still appointed), the label's rubric and opportunity, and
+  exactly the current labels as readouts. It is recorded beside the labels; no initial label
+  changes. A command id names one record: reusing it is refused (``command_reused``).
 """
 
 from __future__ import annotations
@@ -143,8 +152,26 @@ class RecordState:
 _Key = tuple[str, str, str]  # (realm, tenant, record id)
 
 
+_REF_MEMBERS: Final = ("schema_uri", "kind", "id", "version", "digest")
+
+
 def _claim_key(claim: Mapping[str, Any]) -> str:
-    return content_digest(plain(claim))
+    """The label set key: the claim's complete typed identity under the sole codec (exactly the
+    members its decoded form carries, in the contract's order)."""
+    return content_digest([[name, claim[name]] for name in _REF_MEMBERS if name in claim])
+
+
+def _claim_identity(claim: Mapping[str, Any]) -> tuple[str, str, str]:
+    """What every form of one claim shares (a versioned and an unversioned ref of it)."""
+    return (str(claim["schema_uri"]), str(claim["kind"]), str(claim["id"]))
+
+
+def _disagree(counting: Sequence[RecordState]) -> bool:
+    """Whether the counting labels of at least two principals give different answers."""
+    answers = {
+        (s.head.body()["verdict"], s.head.body()["original_truth_verdict"]) for s in counting
+    }
+    return len({s.author_id for s in counting}) >= 2 and len(answers) >= 2
 
 
 class EvaluationDesigns:
@@ -187,6 +214,26 @@ class EvaluationDesigns:
             frame = self._records[(realm, tenant_id, frame_id)]
             return frame, plain(entry)
 
+    def opportunity_by_id(
+        self, realm: str, tenant_id: str, opportunity_id: str
+    ) -> tuple[RecordState, dict[str, Any]] | None:
+        """The frozen frame and entry of the tenant's frozen opportunity ``opportunity_id``."""
+        with self._lock:
+            found = self._opportunities.get((realm, tenant_id, opportunity_id))
+            if found is None:
+                return None
+            frame_id, entry = found
+            return self._records[(realm, tenant_id, frame_id)], plain(entry)
+
+    def labels_on(self, realm: str, tenant_id: str, opportunity_id: str) -> tuple[RecordState, ...]:
+        """Every label (current and superseded) of one frozen opportunity, in order."""
+        with self._lock:
+            return tuple(
+                s
+                for s in self.records(realm, LABEL_KIND, tenant_id=tenant_id)
+                if s.head.body()["opportunity_ref"]["id"] == opportunity_id
+            )
+
     def labels_of(
         self, realm: str, tenant_id: str, opportunity_id: str, claim: Mapping[str, Any]
     ) -> tuple[RecordState, ...]:
@@ -199,6 +246,44 @@ class EvaluationDesigns:
                 if s.head.body()["opportunity_ref"]["id"] == opportunity_id
                 and _claim_key(s.head.body()["claim_ref"]) == key
             )
+
+    def related_labels(
+        self, realm: str, tenant_id: str, opportunity_id: str, claim: Mapping[str, Any]
+    ) -> tuple[RecordState, ...]:
+        """Every label of one opportunity naming any form of ``claim``'s identity."""
+        identity = _claim_identity(claim)
+        with self._lock:
+            return tuple(
+                s
+                for s in self.records(realm, LABEL_KIND, tenant_id=tenant_id)
+                if s.head.body()["opportunity_ref"]["id"] == opportunity_id
+                and _claim_identity(s.head.body()["claim_ref"]) == identity
+            )
+
+    def label_readable(self, realm: str, label: RecordState, reader: str, now: datetime) -> bool:
+        """Whether ``reader`` may read ``label``'s verdict now (module docstring): its labeler,
+        or an appointed adjudicator independent of every form of the claim once labeling has
+        closed or after deciding the set. An unknown appointment refuses (``unavailable``)."""
+        if reader == label.author_id:
+            return True
+        body = label.head.body()
+        opportunity_id, claim = body["opportunity_ref"]["id"], body["claim_ref"]
+        related = self.related_labels(realm, label.tenant_id, opportunity_id, claim)
+        if reader in {s.author_id for s in related}:
+            return False
+        labels = self.labels_of(realm, label.tenant_id, opportunity_id, claim)
+        decided = any(d["actor_id"] == reader for s in labels for d in s.decisions)
+        if not decided:
+            current = [s for s in labels if s.lifecycle != "superseded"]
+            counting = self._counting(realm, label.tenant_id, current, now)
+            if not _disagree(counting):
+                return False
+        standing = self.authorities.judge(
+            realm, label.tenant_id, reader, "adjudicator", None, body["rubric_ref"], now
+        )
+        if standing is None:
+            raise DesignRefusal("unavailable", "adjudicator_authority_unknown")
+        return standing == "appointed"
 
     def standing(self, realm: str, label: RecordState) -> dict[str, Any]:
         """The label set of ``label``'s opportunity and claim: current labels, the distinct
@@ -225,22 +310,23 @@ class EvaluationDesigns:
 
     def labeled(self, realm: str, frame: RecordState) -> int:
         """How many of a frozen frame's included opportunities have a current label."""
+        return len(self.labeled_ids(realm, frame))
+
+    def labeled_ids(self, realm: str, frame: RecordState) -> set[str]:
+        """The ref IDs of a frozen frame's included opportunities with a current label."""
         if frame.frozen is None:
-            return 0
+            return set()
         with self._lock:
             refs = {
                 str(e["ref"]["id"])
                 for e in frame.frozen["opportunities"]
                 if e["disposition"] == "included"
             }
-            return len(
-                {
-                    s.head.body()["opportunity_ref"]["id"]
-                    for s in self.records(realm, LABEL_KIND, tenant_id=frame.tenant_id)
-                    if s.lifecycle != "superseded"
-                    and s.head.body()["opportunity_ref"]["id"] in refs
-                }
-            )
+            return {
+                str(s.head.body()["opportunity_ref"]["id"])
+                for s in self.records(realm, LABEL_KIND, tenant_id=frame.tenant_id)
+                if s.lifecycle != "superseded" and s.head.body()["opportunity_ref"]["id"] in refs
+            }
 
     def evidence_omissions(
         self, realm: str, label: RecordState, reader: str, now: datetime
@@ -266,10 +352,11 @@ class EvaluationDesigns:
             return []
         if frame.lifecycle != "draft":
             return [f"frame_{frame.lifecycle}"]
-        try:
-            self._bound_frame(realm, frame.tenant_id, frame.head.body(), current=True)
-        except DesignRefusal as refusal:
-            return [refusal.code]
+        with self._lock:
+            try:
+                self._bound_frame(realm, frame.tenant_id, frame.head.body(), current=True)
+            except DesignRefusal as refusal:
+                return [refusal.code]
         return []
 
     # --- writes -----------------------------------------------------------------------------
@@ -293,7 +380,7 @@ class EvaluationDesigns:
         with self._lock:
             previous = body["expected_previous"]
             if previous is None:
-                record_id = scoped_id(_PREFIX[kind], tenant_id, command_id)
+                record_id = self._fresh_id(realm, tenant_id, kind, command_id)
                 state = None
             else:
                 state = self._records.get((realm, tenant_id, str(previous.get("id"))))
@@ -336,7 +423,7 @@ class EvaluationDesigns:
             raise DesignRefusal("invalid", "kind_not_owned")
         body = OWNED_DECODERS[kind](raw)
         with self._lock:
-            record_id = scoped_id(_PREFIX[kind], tenant_id, command_id)
+            record_id = self._fresh_id(realm, tenant_id, kind, command_id)
             label = str(body.get("version", "1"))
             derived = None
             lifecycle = "proposed"
@@ -391,7 +478,6 @@ class EvaluationDesigns:
             rubric = self._resolve(
                 realm, tenant_id, review["rubric_ref"], RUBRIC_KIND, "/rubric_ref"
             )
-            self._appointed(realm, tenant_id, actor, "freezer", None, rubric.ref, now)
             readouts = list(review["readout_refs"])
             metric = next((r for r in readouts if r.get("kind") == METRIC_KIND), None)
             if (
@@ -401,12 +487,16 @@ class EvaluationDesigns:
             ):
                 raise DesignRefusal("invalid", "readouts_not_exact", "/readout_refs")
             metric_version = self._resolve(realm, tenant_id, metric, METRIC_KIND, "/readout_refs")
+            self._independent_freezer(realm, tenant_id, actor, body, rubric, metric_version)
+            self._appointed(realm, tenant_id, actor, "freezer", None, rubric.ref, now)
             if not same(review["impact_ref"], body["contamination_check_ref"]):
                 raise DesignRefusal("invalid", "impact_not_contamination_check", "/impact_ref")
             decision = str(review["decision"])
             frozen = None
             if decision == "approve":
                 bound = self._bound_frame(realm, tenant_id, body, current=True)
+                self._freezer_reads_evidence(realm, tenant_id, actor, bound["manifest"], now)
+                metric_inputs = bound["metric_inputs"](metric_version)
                 frozen = freeze_frame(
                     frame_id,
                     body,
@@ -416,9 +506,16 @@ class EvaluationDesigns:
                     bound["exclusion"],
                     bound["split"],
                     metric_version.body(),
-                    bound["minimum_sample"](metric_version),
+                    metric_inputs["minimum_sample_policy_ref"],
+                    metric_inputs["promotion_predicate_ref"],
+                    metric_inputs["confidence_method_ref"],
                 )
+                split = bound["split"]
                 frozen |= {
+                    "partition_refs": {
+                        name: plain(split[f"{name}_partition_ref"])
+                        for name in ("training", "development", "heldout")
+                    },
                     "frame_draft_ref": plain(frame.head.ref),
                     "rubric_ref": plain(rubric.ref),
                     "metric_policy_ref": plain(metric_version.ref),
@@ -522,7 +619,10 @@ class EvaluationDesigns:
             labels = self.labels_of(
                 realm, tenant_id, body["opportunity_ref"]["id"], body["claim_ref"]
             )
-            if actor in {s.author_id for s in labels}:
+            related = self.related_labels(
+                realm, tenant_id, body["opportunity_ref"]["id"], body["claim_ref"]
+            )
+            if actor in {s.author_id for s in related}:
                 raise DesignRefusal("forbidden", "adjudicator_not_independent")
             if not same(review["rubric_ref"], body["rubric_ref"]):
                 raise DesignRefusal("invalid", "rubric_differs", "/rubric_ref")
@@ -535,10 +635,7 @@ class EvaluationDesigns:
                 any(same(r, s.head.ref) for r in readouts) for s in current
             ):
                 raise DesignRefusal("invalid", "labels_unaccounted", "/readout_refs")
-            answers = {
-                (s.head.body()["verdict"], s.head.body()["original_truth_verdict"]) for s in current
-            }
-            if len({s.author_id for s in current}) < 2 or len(answers) < 2:
+            if not _disagree(self._counting(realm, tenant_id, current, now)):
                 raise DesignRefusal("conflict", "no_disagreement", "/readout_refs")
             decision = str(review["decision"])
             current_refs = sorted(content_digest(plain(s.head.ref)) for s in current)
@@ -580,6 +677,82 @@ class EvaluationDesigns:
             return state, plain(record)
 
     # --- internals --------------------------------------------------------------------------
+
+    def _fresh_id(self, realm: str, tenant_id: str, kind: str, command_id: str) -> str:
+        """The new record's ID; a command ID already used for a record is refused (a reused
+        command never overwrites what it recorded)."""
+        record_id = scoped_id(_PREFIX[kind], tenant_id, command_id)
+        if (realm, tenant_id, record_id) in self._records:
+            raise DesignRefusal("conflict", "command_reused")
+        return record_id
+
+    def _counting(
+        self, realm: str, tenant_id: str, current: Sequence[RecordState], now: datetime
+    ) -> list[RecordState]:
+        """The current labels that count toward a disagreement: an independent truth basis
+        whose labeler still holds the appointment the label cites (a revoked labeler, a model
+        proxy or a synthetic expected answer never counts; an unknown appointment refuses)."""
+        counting = []
+        for state in current:
+            body = state.head.body()
+            if body["truth_basis"] not in INDEPENDENT_BASES:
+                continue
+            standing = self.authorities.judge(
+                realm,
+                tenant_id,
+                state.author_id,
+                "labeler",
+                body["reviewer_authority_ref"],
+                body["rubric_ref"],
+                now,
+            )
+            if standing is None:
+                raise DesignRefusal("unavailable", "labeler_authority_unknown")
+            if standing == "appointed":
+                counting.append(state)
+        return counting
+
+    def _independent_freezer(
+        self,
+        realm: str,
+        tenant_id: str,
+        actor: str,
+        body: Mapping[str, Any],
+        rubric: Version,
+        metric: Version,
+    ) -> None:
+        """The freezer authored no version (up to the cited one) of any input it freezes; each
+        input is judged on its own (``independent_freezer_required:<input>``)."""
+        cited: list[tuple[str, Mapping[str, Any]]] = [
+            (member, body[member]) for member in _FRAME_KINDS
+        ]
+        cited += [("rubric", rubric.ref), ("metric_policy", metric.ref)]
+        cited += [(member, metric.body()[member]) for member in METRIC_POLICY_REFS]
+        for name, ref_ in cited:
+            state = self._records.get((realm, tenant_id, str(ref_.get("id"))))
+            if state is None:
+                continue
+            for version in state.versions:
+                if version.author_id == actor:
+                    raise DesignRefusal("forbidden", f"independent_freezer_required:{name}")
+                if same(version.ref, ref_):
+                    break
+
+    def _freezer_reads_evidence(
+        self, realm: str, tenant_id: str, actor: str, manifest: Mapping[str, Any], now: datetime
+    ) -> None:
+        """Every evidence item of the manifest's opportunities is readable by the freezer now
+        (an item it cannot read is refused, an unknown answer is unavailable: never dropped)."""
+        for index, opportunity in enumerate(manifest["opportunities"]):
+            for position, item in enumerate(opportunity["evidence_refs"]):
+                pointer = (
+                    f"/opportunity_manifest_ref/opportunities/{index}/evidence_refs/{position}"
+                )
+                access = self.evidence.access(realm, tenant_id, actor, item, now)
+                if access is None:
+                    raise DesignRefusal("unavailable", "evidence_access_unknown", pointer)
+                if access != "accessible":
+                    raise DesignRefusal("invalid", "evidence_inaccessible", pointer)
 
     def _label(
         self,
@@ -718,20 +891,20 @@ class EvaluationDesigns:
                 "invalid", "contamination_check_differs", "/contamination_check_ref"
             )
 
-        def minimum_sample(metric: Version) -> dict[str, Any]:
-            cited = metric.body()["minimum_sample_policy_ref"]
-            for member in METRIC_POLICY_REFS:
-                self._resolve(
+        def metric_inputs(metric: Version) -> dict[str, dict[str, Any]]:
+            """The metric policy's minimum-sample, confidence and promotion bodies, each still
+            its head."""
+            return {
+                member: self._resolve(
                     realm,
                     tenant_id,
                     metric.body()[member],
                     _METRIC_KINDS[member],
                     "/readout_refs",
                     current=True,
-                )
-            return self._resolve(
-                realm, tenant_id, cited, MINIMUM_SAMPLE_KIND, "/readout_refs"
-            ).body()
+                ).body()
+                for member in METRIC_POLICY_REFS
+            }
 
         return {
             "manifest": found["opportunity_manifest_ref"].body(),
@@ -739,7 +912,7 @@ class EvaluationDesigns:
             "inclusion": found["inclusion_rules_ref"].body(),
             "exclusion": found["exclusion_rules_ref"].body(),
             "split": split,
-            "minimum_sample": minimum_sample,
+            "metric_inputs": metric_inputs,
         }
 
     @staticmethod

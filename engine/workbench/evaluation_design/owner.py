@@ -15,12 +15,19 @@ under the evaluation design purpose. ``read_evaluation_design`` serves the eight
 same current-scope check.
 
 A body is decoded by ``engine.evaluation_design`` (a closed schema failure is 422 with its
-pointer); the registry's refusals map to absent 404, conflict 409, forbidden 403, invalid meaning
-422, stale 412 and unknown authority 503 (an unanswered appointment or evidence owner). A freeze or
-adjudication takes the E201 ``ReviewInput`` (its ``candidate_ref`` is the typed expected head; the
-admission token never substitutes). The actor is the minted ``SecurityContext``'s principal, so an
-independent freezer, labeler or adjudicator is an actual distinct principal; whether that principal
-holds a current appointment is the ``ReviewerAuthorities`` seam's answer, never a role label.
+pointer; a NUL in stored text is 400 ``nul_character``, as ADR-151); the registry's refusals map to
+absent 404, conflict 409, forbidden 403, invalid meaning 422, stale 412 and unknown authority 503
+(an unanswered appointment or evidence owner). A label is protected: the label read answers its
+labeler, or an appointed adjudicator once labeling has closed (``label_readable``); anyone else is
+the safe absent 404, and the workload names evidence omissions only of labels the reader may read.
+A frozen frame's corpus (its opportunities, omitted refs, partitions and strata) is served by the
+workload reads: ``e201_eval_1`` with ``filter_ref`` the frame's ID lists the frame and its corpus,
+``e201_eval_2`` answers one frozen opportunity by its ref ID (``projection``, ADR-226 §2). A
+freeze or adjudication takes the E201 ``ReviewInput`` (its ``candidate_ref`` is the typed expected
+head; the admission token never substitutes). The actor is the minted ``SecurityContext``'s
+principal, so an independent freezer, labeler or adjudicator is an actual distinct principal;
+whether that principal holds a current appointment is the ``ReviewerAuthorities`` seam's answer,
+never a role label.
 ``target_head`` gives the shared admission a frame's or label's transport ETag and head, so a
 stale preview is 412. A tenantless grant would act platform-wide: 403 ``platform_scope_required``
 (D-OPS03-10). An exact decimal is served as the JSON float equal to it, or refused 503
@@ -31,8 +38,9 @@ stale preview is 412. A tenantless grant would act platform-wide: 403 ``platform
 from __future__ import annotations
 
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
+from functools import partial
 from typing import Any, Final
 
 from engine.evaluation_design import (
@@ -40,8 +48,11 @@ from engine.evaluation_design import (
     FRAME_KIND,
     LABEL_KIND,
     METRIC_KIND,
+    OPPORTUNITY_KIND,
+    PARTITION_KIND,
     RUBRIC_KIND,
     SPLIT_KIND,
+    STRATUM_KIND,
     DesignRefusal,
     EvaluationDesigns,
     RecordState,
@@ -121,8 +132,12 @@ _ID_MAX: Final = 256
 PAGE_BYTES: Final = 1_048_576
 
 
+# Refusal codes with their own transport status: stored text never holds a NUL (400, ADR-151).
+_SPECIFIC: Final = {"nul_character": ("invalid_request", 400)}
+
+
 def _refused(refusal: DesignRefusal) -> CommandRefusal:
-    code, status = _STATUS[refusal.kind]
+    code, status = _SPECIFIC.get(refusal.code) or _STATUS[refusal.kind]
     errors = []
     if refusal.pointer is not None:
         errors = [FieldError(f"/input{refusal.pointer.rstrip('/')}", refusal.code)]
@@ -296,7 +311,13 @@ class EvaluationDesignOwner:
             if chosen is None:
                 return None
             state = projection.resource_state(
-                record, scope, self.operations, now, omissions=[], actions=[], links=[]
+                record,
+                scope,
+                self.operations,
+                now,
+                omissions=projection.authored_omissions(chosen),
+                actions=[],
+                links=[],
             )
             document = projection.authored_document(chosen, scope, self.pseudonyms)
             return servable(state), servable(document)
@@ -316,13 +337,17 @@ class EvaluationDesignOwner:
         kind, shape = _READS[operation_id]
         if shape == "workloads":
             cursor, limit, only = query_parameters(query)
-            frames = self.designs.records(realm, FRAME_KIND, tenant_id=tenant)
-            return self._workload_page(frames, cursor, limit, only, grant, now)
+            return self._workload_page(cursor, limit, only, grant, now)
         if shape != "history" and query:
             raise CommandRefusal("invalid_request", 400, "query_parameters")
         if not identifier or len(identifier) > _ID_MAX or "\x00" in identifier:
             raise CommandRefusal("invalid_request", 400, "identifier")
         state = self.designs.record(realm, identifier, tenant_id=tenant)
+        if shape == "workload" and state is None:
+            found = self.designs.opportunity_by_id(realm, tenant, identifier)
+            if found is not None:
+                resource, status = self._opportunity(found[0], found[1], grant, now)
+                return {"state": resource, "document": status}
         if state is None or state.kind != kind:
             raise CommandRefusal("absent", 404, f"{_ABSENT[kind]}_absent")
         if shape == "history":
@@ -333,6 +358,8 @@ class EvaluationDesignOwner:
             resource, status = self._workload(state, grant, now)
             return {"state": resource, "document": status}
         if shape == "body":
+            if kind == LABEL_KIND and not self._readable(state, grant, now):
+                raise CommandRefusal("absent", 404, "label_absent")
             body: dict[str, Any] = servable(state.head.body())
             return body
         document = state.derived_document() if kind == SPLIT_KIND else state.head.body()
@@ -368,6 +395,8 @@ class EvaluationDesignOwner:
                 )
                 if found is None or found[0].record_id != state.record_id:
                     continue
+                if not self._readable(label, grant, now):
+                    continue  # a protected label: its ID and evidence are never named
                 for code in self.designs.evidence_omissions(realm, label, grant.principal_id, now):
                     reason, pointer = code.split(":", 1)
                     omissions.append(f"{reason}:{label.record_id}:{pointer}")
@@ -383,9 +412,106 @@ class EvaluationDesignOwner:
         status = projection.status_document(state, resource, self.designs.labeled(realm, state))
         return servable(resource), servable(status)
 
+    def _workload_status(
+        self, state: RecordState, grant: GrantScope, now: datetime
+    ) -> dict[str, Any]:
+        return self._workload(state, grant, now)[1]
+
+    def _readable(self, label: RecordState, grant: GrantScope, now: datetime) -> bool:
+        try:
+            return self.designs.label_readable(grant.realm, label, grant.principal_id, now)
+        except DesignRefusal as refusal:
+            raise _refused(refusal) from None
+
+    def _opportunity(
+        self, frame: RecordState, entry: Mapping[str, Any], grant: GrantScope, now: datetime
+    ) -> tuple[dict[str, Any], dict[str, Any]]:
+        """One frozen opportunity of ``frame`` as the reader may see it (projection)."""
+        realm, tenant = grant.realm, _tenant(grant.tenant_id)
+        frozen = frame.frozen or {}
+        labels = self.designs.labels_on(realm, tenant, str(entry["ref"]["id"]))
+        current = [s for s in labels if s.lifecycle != "superseded"]
+        readable = [s.head.ref for s in current if self._readable(s, grant, now)]
+        omissions = projection.exclusion_omissions(entry)
+        for index, item in enumerate(entry["evidence_refs"]):
+            access = self.designs.evidence.access(realm, tenant, grant.principal_id, item, now)
+            if access != "accessible":
+                reason = "inaccessible" if access == "inaccessible" else "access_unknown"
+                omissions.append(f"evidence_{reason}:/evidence_refs/{index}")
+        included = entry["disposition"] == "included"
+        partition = entry["partition"]
+        related = [frozen["partition_refs"][partition]] if included and partition else []
+        actions = [projection.label_action(grant, self.operations)] if included else []
+        return projection.corpus_status(
+            frame,
+            OPPORTUNITY_KIND,
+            entry["ref"],
+            str(entry["disposition"]),
+            grant,
+            now,
+            omissions=omissions,
+            actions=actions,
+            related=[*related, *entry["source_refs"], *readable],
+            evidence=entry["evidence_refs"],
+            progress=(1 if included and current else 0, 1 if included else 0),
+        )
+
+    def _corpus(
+        self, frame: RecordState, grant: GrantScope, now: datetime
+    ) -> list[tuple[str, Callable[[], dict[str, Any]]]]:
+        """The frozen frame's corpus members after the frame itself, each ``(cursor key,
+        builder)`` (projection module docstring)."""
+        frozen = frame.frozen
+        if frozen is None:
+            return []
+
+        def member(ref: Mapping[str, Any], kind: str, lifecycle: str, **kw: Any) -> dict[str, Any]:
+            return projection.corpus_status(frame, kind, ref, lifecycle, grant, now, **kw)[1]
+
+        def opportunity(entry: Mapping[str, Any]) -> dict[str, Any]:
+            return self._opportunity(frame, entry, grant, now)[1]
+
+        members: list[tuple[str, Callable[[], dict[str, Any]]]] = [
+            (str(e["ref"]["id"]), partial(opportunity, e)) for e in frozen["opportunities"]
+        ]
+        members += [
+            (
+                f"omitted-{index}",
+                partial(member, r, OPPORTUNITY_KIND, "omitted",
+                        omissions=["opportunity_omitted"], progress=(0, None)),
+            )
+            for index, r in enumerate(frozen["omitted_opportunity_refs"])
+        ]  # fmt: skip
+        labeled = self.designs.labeled_ids(grant.realm, frame)
+        for name, partition_ref in frozen["partition_refs"].items():
+            included = [
+                e for e in frozen["opportunities"]
+                if e["disposition"] == "included" and e["partition"] == name
+            ]  # fmt: skip
+            done = sum(1 for e in included if e["ref"]["id"] in labeled)
+            members.append(
+                (
+                    f"partition-{name}",
+                    partial(member, partition_ref, PARTITION_KIND, name,
+                            related=[frozen["split_policy_ref"]], progress=(done, len(included))),
+                )
+            )  # fmt: skip
+        strata_ref = frame.head.body()["strata_policy_ref"]
+        for cell in frozen["strata"]:
+            inconclusive = cell["state"] != "sufficient"
+            members.append(
+                (
+                    str(cell["ref"]["id"]),
+                    partial(member, cell["ref"], STRATUM_KIND, str(cell["state"]),
+                            omissions=[f"stratum_inconclusive:{cell['cell_id']}"] * inconclusive,
+                            related=[strata_ref], progress=(cell["count"], cell["minimum_count"]),
+                            basis=strata_ref),
+                )
+            )  # fmt: skip
+        return members
+
     def _workload_page(
         self,
-        frames: Sequence[RecordState],
         cursor: str | None,
         limit: int,
         only: str | None,
@@ -393,11 +519,26 @@ class EvaluationDesignOwner:
         now: datetime,
     ) -> dict[str, Any]:
         """One page of workloads: at most ``limit`` and, past the first, below ``PAGE_BYTES``;
-        ``cursor`` is the last frame shown (an unknown one is 410)."""
-        kept = [f for f in frames if only is None or f.record_id == only]
+        ``cursor`` is the last member shown (an unknown one is 410). With ``filter_ref`` naming a
+        frame, the page is that frame followed by its frozen corpus, and its completeness is the
+        frozen denominator's."""
+        realm, tenant = grant.realm, _tenant(grant.tenant_id)
+        frames = self.designs.records(realm, FRAME_KIND, tenant_id=tenant)
+        kept: list[tuple[str, Callable[[], dict[str, Any]]]] = []
+        omissions: list[str] = []
+        for frame in frames:
+            if only is not None and frame.record_id != only:
+                continue
+            kept.append((frame.record_id, partial(self._workload_status, frame, grant, now)))
+            if only is not None:
+                kept += self._corpus(frame, grant, now)
+                if frame.frozen is not None and (
+                    frame.frozen["denominator"]["completeness"] != "complete_in_frame"
+                ):
+                    omissions.append("frame_partial")
         start = 0
         if cursor is not None:
-            found = [i for i, f in enumerate(kept) if f.record_id == cursor]
+            found = [i for i, (key, _) in enumerate(kept) if key == cursor]
             if not found:
                 raise CommandRefusal("expired", 410, "cursor_expired")
             start = found[0] + 1
@@ -407,14 +548,14 @@ class EvaluationDesignOwner:
         for index in range(start, len(kept)):
             if len(shown) == limit:
                 break
-            _, status = self._workload(kept[index], grant, now)
+            status = servable(kept[index][1]())
             size += len(json.dumps(status, separators=(",", ":")).encode())
             if shown and size >= PAGE_BYTES:
                 break
             shown.append(status)
             last = index
-        more = kept[last].record_id if last is not None and last + 1 < len(kept) else None
-        return page(shown, more, [], grant, "EvaluationWorkloadPage")
+        more = kept[last][0] if last is not None and last + 1 < len(kept) else None
+        return page(shown, more, omissions, grant, "EvaluationWorkloadPage")
 
 
 def read_evaluation_design(

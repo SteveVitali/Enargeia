@@ -7,7 +7,9 @@ owner's handlers and authored kinds on the mounted runtime's command registry ov
 ``EvaluationDesigns`` with the fixture appointment and evidence seams (nobody is appointed until a
 test appoints them), and connects the fixture ``EvaluationDesignProvider`` and a permitting identity
 witness. ``command`` runs one command exactly as a client does: the precondition read, then the
-POST with its key and If-Match. ``design`` builds the complete synthetic design over HTTP.
+POST with its key and If-Match. ``design`` builds the complete synthetic design over HTTP. Every
+ref a label or adjudication cites is read over HTTP (``corpus``: the frozen frame's workload
+corpus; ``opportunity_ref``: an opportunity by its manifest position), never from the library.
 """
 
 from __future__ import annotations
@@ -48,16 +50,24 @@ OTHER_MAILBOX = "other-tenant@example.invalid"
 
 
 class LosingDesigns(EvaluationDesigns):
-    """Designs whose next create is recorded and then loses its answer."""
+    """Designs whose next create, freeze or adjudication is recorded and then loses its answer."""
 
     lose_next: bool = False
 
-    def create(self, *args: Any, **kwargs: Any) -> Any:
-        recorded = super().create(*args, **kwargs)
+    def _lost(self, recorded: Any) -> Any:
         if self.lose_next:
             self.lose_next = False
             raise ConnectionResetError("the design's answer was lost after its effect")
         return recorded
+
+    def create(self, *args: Any, **kwargs: Any) -> Any:
+        return self._lost(super().create(*args, **kwargs))
+
+    def freeze(self, *args: Any, **kwargs: Any) -> Any:
+        return self._lost(super().freeze(*args, **kwargs))
+
+    def adjudicate(self, *args: Any, **kwargs: Any) -> Any:
+        return self._lost(super().adjudicate(*args, **kwargs))
 
 
 def context_body(tenant_id: str | None, purpose: str = EVALUATION_DESIGN_PURPOSE) -> dict[str, Any]:
@@ -246,13 +256,26 @@ class DesignRouteWorld:
         self.refs["frame"] = body_of(response)["target_ref"]
         return self.refs["frame"]
 
-    def opportunity_ref(self, opportunity_id: str = "o1") -> dict[str, Any]:
-        state = self.designs.record(REALM, self.refs["frame"]["id"], tenant_id=self.tenant)
-        assert state is not None and state.frozen is not None
-        entry = next(
-            e for e in state.frozen["opportunities"] if e["opportunity_id"] == opportunity_id
-        )
-        return dict(entry["ref"])
+    def corpus(self, who: str = "author", frame_id: str | None = None) -> list[dict[str, Any]]:
+        """Every item of the frame's workload corpus page by page, over HTTP only."""
+        identifier = frame_id or self.refs["frame"]["id"]
+        items: list[dict[str, Any]] = []
+        cursor = None
+        while True:
+            query = f"?filter_ref={identifier}&limit=2" + (
+                "" if cursor is None else f"&cursor={cursor}"
+            )
+            page = self.json(f"{WORKLOADS}{query}", who)
+            items += page["items"]
+            cursor = page["next_cursor"]
+            if cursor is None:
+                return items
+
+    def opportunity_ref(self, position: int = 0, who: str = "author") -> dict[str, Any]:
+        """The server's ref of the manifest's ``position``-th opportunity, read over HTTP."""
+        found = [i for i in self.corpus(who) if i["kind"] == "EvaluationOpportunity"]
+        ref: dict[str, Any] = found[position]["state"]["ref"]
+        return ref
 
     def label_body(self, **changes: Any) -> dict[str, Any]:
         body = {

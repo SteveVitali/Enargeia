@@ -30,7 +30,14 @@ from .documents import (
     digest_of,
     same,
 )
-from .freezing import FROZEN_VERSION, derive_split, freeze_frame, gating_thresholds_undefined
+from .freezing import (
+    FROZEN_VERSION,
+    confidence_undefined,
+    derive_split,
+    freeze_frame,
+    gating_thresholds_undefined,
+    promotion_undefined,
+)
 from .records import (
     Access,
     DesignRefusal,
@@ -54,11 +61,13 @@ from .vocabulary import (
     MINIMUM_SAMPLE_KIND,
     OPPORTUNITY_KIND,
     OWNED_KINDS,
+    PARTITION_KIND,
     PROMOTION_KIND,
     RUBRIC_KIND,
     RULES_KIND,
     SPLIT_KIND,
     STRATA_KIND,
+    STRATUM_KIND,
 )
 
 __all__ = [
@@ -77,11 +86,13 @@ __all__ = [
     "OPPORTUNITY_KIND",
     "OWNED_DECODERS",
     "OWNED_KINDS",
+    "PARTITION_KIND",
     "PROMOTION_KIND",
     "RUBRIC_KIND",
     "RULES_KIND",
     "SPLIT_KIND",
     "STRATA_KIND",
+    "STRATUM_KIND",
     "Access",
     "DesignRefusal",
     "EvaluationDesigns",
@@ -92,6 +103,7 @@ __all__ = [
     "ReviewerAuthorities",
     "Standing",
     "Version",
+    "confidence_undefined",
     "content_digest",
     "decode_confidence",
     "decode_frame",
@@ -108,5 +120,6 @@ __all__ = [
     "digest_of",
     "freeze_frame",
     "gating_thresholds_undefined",
+    "promotion_undefined",
     "same",
 ]

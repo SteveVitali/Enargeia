@@ -49,7 +49,10 @@ from .vocabulary import (
     VERDICTS,
 )
 
-_DIGEST: Final = re.compile(r"^[a-f0-9]{64}$")
+# Every pattern is applied with ``fullmatch`` (the one validator's ECMA-262 ``pattern`` never
+# lets ``$`` match before a trailing newline, ADR-226 §3).
+_DIGEST: Final = re.compile(r"[a-f0-9]{64}")
+_INTEGER_DIGITS: Final = 4300
 _VERSIONED: Final = ("schema_uri", "kind", "id", "version", "digest")
 _UNVERSIONED: Final = ("schema_uri", "kind", "id")
 _ARTIFACT: Final = ("id", "version", "kind", "schema_version", "digest")
@@ -189,11 +192,21 @@ class _Reader:
         return value
 
     def integer(self, value: Any, pointer: str, minimum: int) -> int:
-        if type(value) is not int:
+        """A JSON Schema ``integer``: an ``int``, or a number whose exact value is integral
+        (``120.0`` is the integer 120, as the one validator judges it, ADR-226 §3); kept as
+        the ``int``."""
+        number = exact_number(value)
+        if isinstance(number, Decimal):
+            # An integral decimal beyond the interpreter's integer-string limit is no JSON
+            # integer the one validator could read either.
+            if number != number.to_integral_value() or number.adjusted() >= _INTEGER_DIGITS:
+                raise self.fail(pointer, "type")
+            number = int(number)
+        if number is None:
             raise self.fail(pointer, "type")
-        if value < minimum:
+        if number < minimum:
             raise self.fail(pointer, "minimum")
-        return value
+        return number
 
     def array(
         self,
@@ -219,7 +232,7 @@ class _Reader:
         members = _VERSIONED if "version" in value or "digest" in value else _UNVERSIONED
         got = self.obj(value, pointer, members)
         out = {name: self.text(got[name], f"{pointer}/{name}") for name in members}
-        if "digest" in out and not _DIGEST.match(out["digest"]):
+        if "digest" in out and not _DIGEST.fullmatch(out["digest"]):
             raise self.fail(f"{pointer}/digest", "pattern")
         return out
 
@@ -236,7 +249,7 @@ class _Reader:
         """A C202 ``ArtifactRef`` (strings without a length bound)."""
         got = self.obj(value, pointer, _ARTIFACT)
         out = {name: self.text(got[name], f"{pointer}/{name}", None) for name in _ARTIFACT}
-        if not _DIGEST.match(out["digest"]):
+        if not _DIGEST.fullmatch(out["digest"]):
             raise self.fail(f"{pointer}/digest", "pattern")
         return out
 
