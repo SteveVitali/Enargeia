@@ -2582,3 +2582,20 @@ non-binary decimals (0.1, 0.05, 0.95) cannot cross the shared transport (D-SEM03
 and both are rebound to a frame frozen from `study_bodies()` (`DesignWorld.study()`,
 `DesignRouteWorld.study()`). `binomial_protocol` is the exact-binomial variant. No panel (F-054,
 D-EVAL01B-1); no grant (F-018).
+
+## 2026-12-29T07:38:09Z — EVAL01B repair round 1: reliance at now, included rows, exact time (ADR-231)
+
+Read the EVAL01B note above with these changes (kept as written). The signature is now
+`EvaluationDesigns.runnable_protocol(realm, ref, *, tenant_id, now)`. Pass the server's admission time.
+A superseded version is 409 `protocol_superseded`, and an expired one is 409 `protocol_expired`;
+the blockers come after both. A protocol's rows are the frozen frame's **included** opportunities only.
+An excluded one is refused `opportunity_excluded_by_frame`, and a frame with an unstratified included
+opportunity is refused `frame_opportunity_unstratified`. `frozen_at` may not predate the frame's freeze
+(`frozen_before_frame`). `study_documents.parse_instant` returns exact POSIX seconds (a `Fraction`, never
+truncated); compare a `datetime` through `instant_of`. Every reference location of the schema is
+classified once in `study_methods.REF_FIELDS`: a new evidence location goes there and into
+`cited_evidence`. `EXACT_POWER_BITS` (2^17) is a total per body, checked first. Test worlds:
+`DesignWorld.study(**overrides)` freezes the frame at `STUDY_FRAME_AT` (2026-01-01), before the
+fixture's freeze. `DesignRouteWorld.study()` adds `frame_frozen_at`, and `s.rebind` then moves a body's
+instants with `retime`. Tests: `test_study_protocol_reliance_and_frame_join.py`,
+`test_study_protocol_inference_consistency.py` and `test_study_protocol_evidence_and_time.py`.
