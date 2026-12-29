@@ -4,22 +4,26 @@ Every exact reference the ``StudyProtocolV1`` schema carries is classified once
 (``REF_FIELDS``), and each evidence location is checked on save (422, or 503 when access is
 unknown); a probability sample's undecided seed and a stratified cluster design's missing
 joint-inclusion manifest keep the protocol a draft; the declared cutoffs agree with the freeze;
-instants compare at their full written precision; a number the codec cannot keep is refused.
+instants compare at their full written precision; a number the codec cannot keep is refused, and
+so is a decimal outside the scale bound, before any fraction is built (ADR-232 §1).
 """
 
 from __future__ import annotations
 
 import json
+import math
+import sys
 from collections.abc import Callable, Iterator
 from decimal import Decimal
 from typing import Any
 
 import pytest
 
-from engine.evaluation_design.study_documents import parse_instant
+from engine.evaluation_design.study_documents import decode_study_protocol, parse_instant
 from engine.evaluation_design.study_methods import REF_FIELDS
 from tests.engine.evaluation_design.support import refusal
 from tests.support import evaluation_design as s
+from tests.support.deadlines import time_limit
 from tests.support.evaluation_design import DesignWorld
 from tests.support.paths import REPO_ROOT
 
@@ -301,3 +305,89 @@ def test_a_number_the_codec_cannot_keep_is_refused(world: DesignWorld, study_ref
         "number_not_kept",
         f"/opportunities/{U2}/inclusion_probability",
     )
+
+
+# --- the decimal scale bound (re-review MINOR-1) -------------------------------------------------
+
+# Short exponent-form tokens whose fractions are huge: before the bound, a 1E-10000000 rate took
+# 8.6 s to refuse, and an exponent of -999999999 is a ~415 MB integer and hours of CPU.
+_HUGE_SCALE = ("1E-10000000", "1E+10000000", "1E-999999999", "-7E-999999999")
+_RATE, _PI = "/power/0/null_rate", f"/opportunities/{U2}/inclusion_probability"
+_DECIMAL_FIELDS = (
+    f"/opportunities/{U2}/inclusion_probability",
+    f"/opportunities/{U2}/analysis_weight",
+    "/interval_plans/0/confidence_level",
+    "/interval_plans/0/alpha",
+    "/multiplicity/family_alpha",
+    "/multiplicity/allocations/0/alpha",
+    "/power/0/null_rate",
+    "/power/0/alternative_rate",
+    "/power/0/meaningful_difference",
+    "/power/0/alpha",
+    "/power/0/target_power",
+    "/power/0/achieved_power",
+    "/power/0/achieved_type_i_error",
+)
+
+
+def _parent(body: Doc, pointer: str) -> tuple[Any, str]:
+    *path, last = pointer.strip("/").split("/")
+    node: Any = body
+    for step in path:
+        node = node[int(step)] if isinstance(node, list) else node[step]
+    return node, last
+
+
+def _set(body: Doc, pointer: str, value: Any) -> Doc:
+    node, last = _parent(body, pointer)
+    node[last] = value
+    return body
+
+
+@pytest.mark.parametrize("pointer", [_RATE, _PI])
+@pytest.mark.parametrize("token", _HUGE_SCALE)
+def test_a_huge_scale_decimal_is_refused_at_once(
+    world: DesignWorld, study_refs: Doc, pointer: str, token: str
+) -> None:
+    body = _set(s.binomial_protocol(_a(study_refs)), pointer, Decimal(token))
+    with time_limit(0.1):
+        found = refusal(lambda: world.protocol(body))
+    assert (found.kind, found.code, found.pointer) == (
+        "invalid",
+        "number_exponent_out_of_range",
+        pointer,
+    )
+    assert world.designs.records(s.REALM, s.PROTOCOL_KIND, tenant_id=world.tenant) == ()
+
+
+@pytest.mark.parametrize("pointer", _DECIMAL_FIELDS)
+def test_every_decimal_field_is_scale_bounded(study_refs: Doc, pointer: str) -> None:
+    body = _set(s.binomial_protocol(_a(study_refs)), pointer, Decimal("1E-999999999"))
+    with time_limit(0.1):
+        found = refusal(lambda: decode_study_protocol(body))
+    assert (found.code, found.pointer) == ("number_exponent_out_of_range", pointer)
+
+
+@pytest.mark.parametrize(
+    ("pointer", "value", "kept"),
+    [
+        # the finest place of a binary64's exact expansion (5e-324 = 2^-1074) is kept
+        (_PI, Decimal(math.ulp(0.0)), True),
+        (_PI, Decimal("1E-1074"), True),
+        (_PI, Decimal("1E-1075"), False),
+        (_PI, Decimal("0E-1075"), False),  # the written place is judged, never the value
+        # the largest place of a finite binary64 (about 1.8e308) is kept
+        (f"/opportunities/{U2}/analysis_weight", Decimal(sys.float_info.max), True),
+        (f"/opportunities/{U2}/analysis_weight", Decimal("9.9E+308"), True),
+        (f"/opportunities/{U2}/analysis_weight", Decimal("1E+309"), False),
+    ],
+)
+def test_the_scale_bound_admits_every_binary64(
+    study_refs: Doc, pointer: str, value: Decimal, kept: bool
+) -> None:
+    body = _set(s.binomial_protocol(_a(study_refs)), pointer, value)
+    if kept:
+        node, last = _parent(decode_study_protocol(body), pointer)
+        assert node[last] == value  # kept exactly
+    else:
+        assert refusal(lambda: decode_study_protocol(body)).code == "number_exponent_out_of_range"

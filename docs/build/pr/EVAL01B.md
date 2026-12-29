@@ -97,4 +97,27 @@ This round fixes the audit's 6 MEDIUM and 5 LOW findings and the review's 7 mino
   (what EVAL02A passes as `now`), D-EVAL01A-1 and D-SEM03A-5. Nothing was opened or closed. The run ledger's
   AC1 is corrected to met-engineered(D-EVAL01B-1) by a dated note (append-only).
 
+## Repair round 2 (ADR-232)
+
+This round fixes the focused re-review's four minors.
+
+- **Decimal scale bound.** The decoder refuses a decimal whose last digit is finer than 10^-1074 or whose
+  first is above 10^308 (422 `number_exponent_out_of_range`), before any fraction is built. That range is
+  every finite binary64, so every value the packet's ranges need is kept. `1E-10000000`, `1E+10000000` and
+  `1E-999999999` are refused within 0.1 s for a rate and for `pi`; the first took 8.6 s before. ADR-232
+  corrects ADR-231 §6's "judged first".
+- **`tail`.** It names the one-sided bound reported (prose 11 §3: "upper bound is 1−alpha^(1/n)"). An
+  error-rate upper bound over a lower rejection region is `tail: upper`, and a useful-yield lower bound over
+  an upper region is `tail: lower`. This reverses round 1's pairing; the test fixture's interval is now
+  `lower`.
+- **Reading (f).** It names the guard_order sentence it departs from. Listing assigned excluded opportunities
+  filtered out of every estimand was weighed and not adopted (ADR-232 §3). The n = 3 attack stays refused.
+- **Pins.** An excluded unstratified opportunity keeps the frame joinable. Expiry and supersession come before
+  any blocker. The work bound names the plan that crosses it.
+- **Evidence.** `make lint` exits 0. The offline evaluation design, workbench and architecture suites pass
+  (771). Fail-before on 57617184: 27 regressions fail. Mutants: the re-reviewer's 11/12 are killed (D is an
+  over-strict nit) and 4/4 removals are killed. No PostgreSQL test was added.
+- **Records.** Notes on D-EVAL01B-3 ((n) and (f) restated, (p) the scale bound) and D-SEM03A-5. Nothing was
+  opened or closed.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

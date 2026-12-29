@@ -677,10 +677,11 @@ def http_protocol(refs: Mapping[str, Any], **changes: Any) -> Doc:
 
 def binomial_protocol(body: Doc) -> Doc:
     """``body`` made an exact-binomial study of its two untouched rows (u1, u2 at pi 1, weight 1,
-    an independent Bernoulli sample): a one-sided upper exact-binomial interval at confidence
-    0.75 (alpha 0.25, the whole Bonferroni family) and its exact power plan for n = 2 (reject on
-    2 successes: type I error 0.25 under rate 0.5, power 0.765625 under rate 0.875). Every number
-    is exactly a binary float, so the body also travels over HTTP."""
+    an independent Bernoulli sample): a one-sided lower exact-binomial bound at confidence
+    0.75 (alpha 0.25, the whole Bonferroni family; ``tail`` names the bound reported, ADR-232 §2)
+    and its exact power plan for n = 2 (an upper region, reject on 2 successes: type I error 0.25
+    under rate 0.5, power 0.765625 under rate 0.875). Every number is exactly a binary float, so
+    the body also travels over HTTP."""
     out: Doc = unshared(body)
     for row in out["opportunities"]:
         if row["opportunity_id"] in ("u1", "u2"):
@@ -692,7 +693,7 @@ def binomial_protocol(body: Doc) -> Doc:
             "method": "exact_binomial_independent",
             "confidence_level": 0.75,
             "alpha": 0.25,
-            "tail": "upper",
+            "tail": "lower",
             "dependence_unit": "opportunity",
             "grouping_dimensions": ["publisher_lineage"],
             "minimum_independent_groups": 2,
