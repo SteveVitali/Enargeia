@@ -217,14 +217,23 @@ class EvaluationRunsOwner:
         served: dict[str, Any] = servable(body)
         return served
 
-    def _bindings(self, realm: str, tenant: str, acquisition: bool) -> list[tuple[str, Any]]:
-        items = []
+    def _bindings(
+        self, realm: str, tenant: str, acquisition: bool, now: datetime
+    ) -> tuple[list[tuple[str, Any]], list[str]]:
+        """The served bindings and, for each one current reliance invalidates now (SP-READ,
+        as ``sem_c07_2`` judges it; ADR-248 §6), the omission ``invalidated:<evaluation id>``."""
+        items, invalidated = [], []
         for run in self.runs.runs(realm, tenant_id=tenant):
             charter = self.runs.charter(realm, str(run.charter_ref["id"]), tenant_id=tenant)
             if acquisition and (charter is None or charter.events[0].operation_id != PLAN):
                 continue
-            items += [(o.binding.ref["id"], o.binding.document()) for o in run.outcomes]
-        return items
+            for outcome in run.outcomes:
+                identifier = str(outcome.binding.ref["id"])
+                items.append((identifier, outcome.binding.document()))
+                reasons = self.runs.current_reliance(realm, tenant, run, outcome, now)
+                if any(r.startswith("invalidated:") for r in reasons):
+                    invalidated.append(f"invalidated:{identifier}")
+        return items, invalidated
 
     def _read(
         self, realm: str, tenant: str, shape: str, grant: GrantScope, identifier: str,
@@ -234,9 +243,11 @@ class EvaluationRunsOwner:
             raise CommandRefusal("invalid_request", 400, "query_parameters")
         cursor, limit, only = query_parameters(query)
         if shape in ("evaluations", "acquisition_evaluations"):
-            items = self._bindings(realm, tenant, shape == "acquisition_evaluations")
+            items, invalidated = self._bindings(
+                realm, tenant, shape == "acquisition_evaluations", now
+            )
             pending = sum(r.state == "admitted" for r in self.runs.runs(realm, tenant_id=tenant))
-            held = [f"runs_pending:{pending}"] if pending else []
+            held = ([f"runs_pending:{pending}"] if pending else []) + invalidated
             return _paged(items, cursor, limit, only, grant, "EvaluationBindingPage", held)
         if shape == "charters":
             charters = [(s.charter_id, s.head.document())
@@ -265,10 +276,14 @@ class EvaluationRunsOwner:
         if shape == "evaluation":
             assert invocation is not None
             omissions += self._read_guard(realm, tenant, run, invocation)
-            if outcome.readout is not None:
-                readout, reasons = self.runs.current_readout(realm, tenant, run, outcome, now)
-                body["study_readout"] = readout
-                omissions += reasons
+        if shape == "evaluation" and outcome.readout is not None:
+            readout, reasons = self.runs.current_readout(realm, tenant, run, outcome, now)
+            body["study_readout"] = readout
+            omissions += reasons
+        else:
+            # A protocol-less result and the readout alias are re-judged too (ADR-248 §6).
+            omissions += self.runs.current_reliance(realm, tenant, run, outcome, now)
+        if shape == "evaluation":
             omissions.append("milestone_readout_unavailable")
         body["state"] = projection.evaluation_state(run, outcome, grant, now, omissions)
         return body

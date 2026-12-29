@@ -61,7 +61,7 @@ from .records import (
     Standing,
     Version,
 )
-from .registry import DECISIONS, EvaluationDesigns, RecordState, ResolvedTruth
+from .registry import DECISIONS, EvaluationDesigns, OutcomeExposure, RecordState, ResolvedTruth
 from .study_documents import decode_study_protocol, instant_of, parse_instant
 from .study_methods import (
     EXACT_POWER_BITS,
@@ -136,6 +136,7 @@ __all__ = [
     "Event",
     "EvidenceAccess",
     "MilestoneRoleInputs",
+    "OutcomeExposure",
     "RecordState",
     "RefusalKind",
     "ResolvedTruth",

@@ -113,6 +113,7 @@ from .vocabulary import (
     RULES_KIND,
     SPLIT_KIND,
     STRATA_KIND,
+    UNTOUCHED,
 )
 
 # MP-AUTHOR's one operation: the library records a milestone protocol only under it (ADR-239).
@@ -197,6 +198,15 @@ class ResolvedTruth:
     label_refs: tuple[Mapping[str, Any], ...]
 
 
+@dataclass(frozen=True, slots=True)
+class OutcomeExposure:
+    """When a frozen opportunity's outcomes were first exposed, and the exact record (a
+    completed evaluation run) that exposed them (``record_outcome_exposure``)."""
+
+    at: datetime
+    exposed_by: Mapping[str, Any]
+
+
 _Key = tuple[str, str, str]  # (realm, tenant, record id)
 
 
@@ -248,6 +258,9 @@ class EvaluationDesigns:
         # (realm, tenant, opportunity ref id, claim identity) -> who read a label verdict of
         # that claim there under the adjudicator standing (``read_label``).
         self._verdict_readers: dict[tuple[str, str, str, tuple[str, str, str]], set[str]] = {}
+        # (realm, tenant, frame id, opportunity id) -> its first outcome exposure (append-only:
+        # the first exposure is kept; ``record_outcome_exposure`` is the one writer).
+        self._exposures: dict[tuple[str, str, str, str], OutcomeExposure] = {}
 
     # --- reads ------------------------------------------------------------------------------
 
@@ -418,7 +431,8 @@ class EvaluationDesigns:
         ``synthetic_expected`` or ``model_proxy`` label counts only when its labeler is appointed
         too. The verdict is the labels' ``original_truth_verdict`` (the operational verdict
         never replaces it): one answer among the counting labels, else the answer of the label
-        an ``approve`` adjudication of exactly the current set chose. No counting label is
+        an ``approve`` adjudication of exactly the current set chose, recorded by the cutoff by
+        an adjudicator still appointed now (ADR-248 §4). No counting label is
         ``truth_unlabeled``, an unsettled disagreement ``truth_disputed``; nothing is guessed.
         Under a study protocol's ``label_cutoff`` (exact POSIX seconds) only labels whose current
         version was recorded by then count; when only later ones exist the reason is
@@ -445,12 +459,32 @@ class EvaluationDesigns:
         for decision in (d for s in labels for d in s.decisions):
             if decision["decision"] != "approve" or list(decision["label_set"]) != current_refs:
                 continue
+            if (
+                label_cutoff is not None
+                and instant_of(datetime.fromisoformat(str(decision["at"]))) > label_cutoff
+            ):
+                continue  # a truth act after the label cutoff never decides (ADR-248 §4)
+            if not self._appointed_adjudicator(realm, tenant_id, decision, now):
+                continue  # a revoked or unappointed adjudicator's decision settles nothing
             chosen = decision["review"]["candidate_ref"]
             winner = next((s for s in counting if same(s.head.ref, chosen)), None)
             if winner is not None:
                 verdict = str(winner.head.body()["original_truth_verdict"])
                 return ResolvedTruth(verdict, None, (*refs, plain(decision["ref"])))
         return ResolvedTruth(None, "truth_disputed", refs)
+
+    def _appointed_adjudicator(
+        self, realm: str, tenant_id: str, decision: Mapping[str, Any], now: datetime
+    ) -> bool:
+        """Whether the adjudicator of ``decision`` still holds the appointment it decided under
+        (judged now, as a counting label's labeler is; an unknown appointment refuses)."""
+        standing = self.authorities.judge(
+            realm, tenant_id, str(decision["actor_id"]), "adjudicator", None,
+            decision["review"]["rubric_ref"], now,
+        )  # fmt: skip
+        if standing is None:
+            raise DesignRefusal("unavailable", "adjudicator_authority_unknown")
+        return standing == "appointed"
 
     def _appointed_labeler(
         self, realm: str, tenant_id: str, state: RecordState, now: datetime
@@ -969,8 +1003,54 @@ class EvaluationDesigns:
             chosen = state.version(str(cited.get("version")))
             return chosen if chosen is not None and same(cited, chosen.ref) else None
 
+    def record_outcome_exposure(
+        self,
+        realm: str,
+        frame_ref: Mapping[str, Any],
+        opportunity_ids: Sequence[str],
+        *,
+        tenant_id: str,
+        exposed_by: Mapping[str, Any],
+        at: datetime,
+    ) -> None:
+        """Record that the outcomes of ``opportunity_ids`` of the exact frozen frame
+        ``frame_ref`` were exposed at ``at`` by ``exposed_by`` (the evaluation run owner calls it
+        once a run's results are served; ADR-248 §1). The one writer of outcome exposure: an
+        opportunity keeps its first exposure and nothing recorded is removed. An unresolvable
+        frame is 404, an opportunity the frame does not include 422, and a refusal records
+        nothing."""
+        with self._lock:
+            state = self._frozen_frame(realm, tenant_id, frame_ref)
+            assert state.frozen is not None
+            included = {
+                str(e["opportunity_id"])
+                for e in state.frozen["opportunities"]
+                if e["disposition"] == "included"
+            }
+            for opportunity_id in opportunity_ids:
+                if opportunity_id not in included:
+                    raise DesignRefusal("invalid", "opportunity_not_included")
+            exposure = OutcomeExposure(at, freeze(plain(exposed_by)))
+            for opportunity_id in opportunity_ids:
+                key = (realm, tenant_id, state.record_id, opportunity_id)
+                self._exposures.setdefault(key, exposure)
+
+    def outcome_exposure(
+        self, realm: str, frame_id: str, opportunity_id: str, *, tenant_id: str
+    ) -> OutcomeExposure | None:
+        """The first recorded outcome exposure of a frozen frame's opportunity (``None``:
+        none recorded)."""
+        with self._lock:
+            return self._exposures.get((realm, tenant_id, frame_id, opportunity_id))
+
     def runnable_protocol(
-        self, realm: str, cited: Mapping[str, Any], *, tenant_id: str, now: datetime
+        self,
+        realm: str,
+        cited: Mapping[str, Any],
+        *,
+        tenant_id: str,
+        now: datetime,
+        exposed_before: datetime | None = None,
     ) -> Version:
         """The exact protocol version a run admitted at ``now`` may bind: refused absent (404)
         when ``cited`` names none; conflict (409) ``protocol_superseded`` when a later version
@@ -979,7 +1059,13 @@ class EvaluationDesigns:
         its first blocker (an undecided cap, seed or design evidence, an exposed, unknown or
         unestablished-exposure untouched row: ``protocol_blockers``). The run owner's own SP-RUN
         checks (charter, frame, split and candidate equality, current exposure and cutoffs,
-        budget and admission) follow; this is only the protocol's own part (ADR-231 §1)."""
+        budget and admission) follow; this is only the protocol's own part (ADR-231 §1).
+
+        Current exposure (ADR-248 §1): an untouched-representative row whose frame opportunity
+        has a recorded outcome exposure is the same blocker as a row the protocol itself states
+        exposed (409 ``protocol_blocked:untouched_exposed``), whenever the protocol was frozen:
+        a frozen final look is one look. ``exposed_before`` (a current reader re-judging a run
+        it admitted then) counts only exposures recorded before that instant."""
         with self._lock:
             version = self.study_protocol(realm, cited, tenant_id=tenant_id)
             if version is None:
@@ -995,6 +1081,20 @@ class EvaluationDesigns:
         if blockers:
             reason, pointer = blockers[0].split(":", 1)
             raise DesignRefusal("conflict", f"protocol_blocked:{reason}", pointer)
+        frame_id = str(body["frame_ref"]["id"])
+        with self._lock:
+            for index, row in enumerate(body["opportunities"]):
+                if row["analytic_role"] != UNTOUCHED:
+                    continue
+                seen = self._exposures.get((realm, tenant_id, frame_id, str(row["opportunity_id"])))
+                if seen is not None and (
+                    exposed_before is None or instant_of(seen.at) < instant_of(exposed_before)
+                ):
+                    raise DesignRefusal(
+                        "conflict",
+                        "protocol_blocked:untouched_exposed",
+                        f"/opportunities/{index}/exposure",
+                    )
         return version
 
     def create(

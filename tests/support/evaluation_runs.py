@@ -42,6 +42,7 @@ from .evaluation_design import (
 
 Doc = dict[str, Any]
 EVALUATOR = "principal-evaluator"
+ARM_AUTHOR = "principal-arm-author"
 ROOT = "root-evaluation-1"
 UNTOUCHED = ("u1", "u2")
 
@@ -82,7 +83,7 @@ class FixtureArtifacts:
         }  # fmt: skip
         return ArmBinding(
             artifact("SemanticProgram"), artifact("DependencyManifest"),
-            artifact("TaskPolicyVersion"), scope,
+            artifact("TaskPolicyVersion"), scope, frozenset({ARM_AUTHOR}),
         )  # fmt: skip
 
 
