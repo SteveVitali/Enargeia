@@ -14,7 +14,8 @@ names the protocol's undecided values and each cited evidence item the reader ma
 and the first-complete milestone protocol (``MilestoneProtocolV1``: MP-AUTHOR in the registry,
 PROOF03A, ADR-238; authored only under the trusted BR-PROOF ``author`` phase, else 503
 ``milestone_phase_untrusted``; its authoring read names the head's pending decisions and checks
-and the later duties it leaves, ``MILESTONE_DUTIES``, and a superseded version) with
+and the later duties it leaves, ``MILESTONE_DUTIES``, with each duty's next operation and its
+catalog owner as an ``unsupported`` action and its typed reason, and a superseded version) with
 ``with_kind``: the
 generic authoring create reaches this owner's author under the kind's own permission, and only
 under the evaluation design purpose. ``read_evaluation_design`` serves the eight reads
@@ -368,15 +369,18 @@ class EvaluationDesignOwner:
             omissions = projection.authored_omissions(chosen)
             if kind == PROTOCOL_KIND:
                 omissions += self._evidence_omissions(chosen, scope, now)
+            actions: list[dict[str, Any]] = []
             if kind == MILESTONE_KIND:
                 omissions += self._milestone_omissions(record, chosen)
+                if same(chosen.ref, record.head.ref):
+                    actions = projection.milestone_actions(self.operations, chosen.ref)
             state = projection.resource_state(
                 record,
                 scope,
                 self.operations,
                 now,
                 omissions=omissions,
-                actions=[],
+                actions=actions,
                 links=[],
             )
             document = projection.authored_document(chosen, scope, self.pseudonyms)

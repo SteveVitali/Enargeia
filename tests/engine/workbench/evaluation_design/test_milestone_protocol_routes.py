@@ -74,6 +74,18 @@ def test_a_protocol_is_authored_and_read_exactly(design_routes: DesignRouteWorld
     assert state["lifecycle"] == "proposed"
     assert state["omissions"] == list(MILESTONE_DUTIES)
     assert state["availability"] == "partial"
+    # Each later duty names its next operation and owner, unsupported on the milestone branch.
+    owners = {a["operation_id"]: (a["state"], a["reason_code"], a["owner_role"])
+              for a in state["actions"]}  # fmt: skip
+    assert owners == {
+        "sem_c07_4": ("unsupported", "milestone_role_chain_unavailable", "EVAL02A"),
+        "sem_c06_4": ("unsupported", "milestone_role_chain_unavailable", "SEM03B"),
+        "sem_c07_6": ("unsupported", "milestone_role_chain_unavailable", "EVAL02C"),
+        "sem_c09_5": ("unsupported", "complete_readiness_unavailable", "SEM04A"),
+        "sem_c09_4": ("unsupported", "complete_readiness_unavailable", "SEM04A"),
+        "arch_c04_5": ("unsupported", "complete_readiness_unavailable", "DATA03B"),
+    }
+    assert all(a["prerequisite_refs"] == [target] for a in state["actions"])
 
 
 def test_an_unconfirmed_owner_and_an_undecided_threshold_keep_a_named_draft(
@@ -97,6 +109,7 @@ def test_an_unconfirmed_owner_and_an_undecided_threshold_keep_a_named_draft(
     assert again.status_code == 202, again.content
     old = world.json(f"{AUTHORING}/{target['id']}?version=2")["state"]
     assert old["omissions"] == ["superseded"]
+    assert old["actions"] == []
 
 
 def test_an_mp_author_refusal_is_422_at_its_body_pointer(design_routes: DesignRouteWorld) -> None:
