@@ -809,8 +809,8 @@ class EvaluationDesigns:
                 raise DesignRefusal("forbidden", "supersedes_another_labeler", "/supersedes_ref")
             if target.lifecycle == "superseded":
                 raise DesignRefusal("conflict", "supersedes_not_current", "/supersedes_ref")
-            if not same(target.head.body()["rubric_ref"], body["rubric_ref"]):
-                raise DesignRefusal("invalid", "rubric_differs", "/supersedes_ref")
+            # Both labels cite the rubric frozen with the one frame of their opportunity, so a
+            # superseding label never changes rubric (ADR-226 §10: no separate check).
             superseded = target
         version = self._version(LABEL_KIND, record_id, "1", body, actor, command_id, now, None)
         state = self._append(
