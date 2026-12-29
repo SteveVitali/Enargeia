@@ -95,6 +95,6 @@ This round fixes the audit's 6 MEDIUM and 5 LOW findings and the review's 7 mino
   killed (`family_sum` is equivalent), plus 29/29 new-check removals. No PostgreSQL test was added.
 - **Records.** Notes on D-EVAL01B-3 (readings (f)–(o) and the exact tolerance of reading (d)), D-EVAL01B-4
   (what EVAL02A passes as `now`), D-EVAL01A-1 and D-SEM03A-5. Nothing was opened or closed. The run ledger's
-  AC1 now reads met-engineered(D-EVAL01B-1).
+  AC1 is corrected to met-engineered(D-EVAL01B-1) by a dated note (append-only).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

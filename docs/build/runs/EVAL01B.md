@@ -36,8 +36,7 @@ None owned (contributor only). No requirement ID is stamped.
 
 ## Acceptance criteria
 
-- AC1 (engineered): met-engineered(D-EVAL01B-1). Met at the library and direct HTTP; the co-delivered
-  UI is D-EVAL01B-1 (corrected by repair round 1, review MINOR-7). The one owner `EvaluationDesignOwner` installs
+- AC1 (engineered): MET at the library and direct HTTP. The one owner `EvaluationDesignOwner` installs
   `StudyProtocolV1` with `with_kind` on the shared authoring create and read. The registry is the sole
   writer (`EvaluationDesigns.author`, CAS on `expected_previous`). Source, field, purpose and tenant are
   checked by the shared protocol and the owner's purpose and tenant checks. Unknown evidence authority is
@@ -133,6 +132,10 @@ transport's (D-SEM03A-5), not this owner's.
 
 ## Repair round 1 (2026-12-29, ADR-231)
 
+Correction (2026-12-29, review MINOR-7): line 39 of this ledger at da166e88 ("AC1 (engineered): MET at the
+library and direct HTTP") is corrected to **AC1: met-engineered(D-EVAL01B-1)**. It is met at the library and
+direct HTTP, and the co-delivered UI is D-EVAL01B-1. The line is kept as written (append-only, BM-HIST-01).
+
 Harness: claude-code/claude-opus-5-5/subagent. Branch `eval01b-fix1` from da166e88 (worktree
 /Users/stevenvitali/Enargeia-wt/eval01b). Inputs: briefs/eval01b-fix1.md, the review report (READY WITH
 MINORS, MINOR-1..7, mutants M3–M25) and the audit report (M1–M6, L1–L5, its probes and mutants), ADR-230,
@@ -154,7 +157,7 @@ new section.
 | MINOR-4 | (v) enforced (`grouping_dimension_not_carried`); (i)–(iv) recorded in D-EVAL01B-3 | inference file |
 | MINOR-5 | tolerance stated in D-EVAL01B-3; target on recomputed power pinned | inference file |
 | MINOR-6 / mutants | pins for M3, M8, M12, M16, M18, M19, M23, M24, M25, `descriptive_has_tail`, `_retrospective` | all three files and routes |
-| MINOR-7 | AC1 above; repair PHASE LOG entry | this ledger, LEDGER |
+| MINOR-7 | AC1 correction note above; repair PHASE LOG entry | this ledger, LEDGER |
 
 Evidence:
 - `make lint` exit 0.
