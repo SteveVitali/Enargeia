@@ -65,4 +65,36 @@ The fixture's exact decimals (0.1, 0.05, 0.95) cannot cross the shared transport
 recorded through the library. The HTTP tests use binary-exact numbers, and a library-recorded 0.1 reads
 as the shared 503, never as a different float.
 
+## Repair round 1 (ADR-231)
+
+This round fixes the audit's 6 MEDIUM and 5 LOW findings and the review's 7 minors.
+
+- **Reliance.** The signature is now `runnable_protocol(realm, ref, *, tenant_id, now)`. A superseded
+  version is 409 `protocol_superseded` and an expired one is 409 `protocol_expired`; the blockers come
+  after both.
+- **Rows.** The rows are the frozen frame's included opportunities only. An excluded opportunity is refused
+  as a row of any role, so the n = 3 attack is closed, and a frame with an excluded, unassigned opportunity
+  can be joined. A frame with an unstratified included opportunity is refused by name. A protocol cannot be
+  frozen before its frame.
+- **Inference.**
+  - A `descriptive_only` scope refuses every inferential element with one code.
+  - Exact-binomial intervals are one-sided, with the power region's tail.
+  - No fixed-n final look comes before the power `n`.
+  - A grouped bootstrap resamples only groups that every row carries.
+  - Declared precision is exact; the target is judged on the recomputed power.
+  - The exact-power work is bounded per body (2^17 bits) before anything else runs.
+- **Evidence and time.**
+  - Every reference location of the schema is classified (`REF_FIELDS`), and the joint-inclusion manifest
+    is cited evidence.
+  - A null sample seed is a draft blocker, and so is a missing joint-inclusion manifest under clustered
+    inference.
+  - Cutoffs are checked. Instants are exact at full precision, and a decimal the codec cannot keep is
+    refused.
+- **Evidence for this round.** `make lint` exits 0. The offline evaluation design and architecture suites
+  pass. Fail-before on da166e88: 40 regressions fail. Mutants: the review's 25/25 and the audit's 14/15 are
+  killed (`family_sum` is equivalent), plus 29/29 new-check removals. No PostgreSQL test was added.
+- **Records.** Notes on D-EVAL01B-3 (readings (f)–(o) and the exact tolerance of reading (d)), D-EVAL01B-4
+  (what EVAL02A passes as `now`), D-EVAL01A-1 and D-SEM03A-5. Nothing was opened or closed. The run ledger's
+  AC1 now reads met-engineered(D-EVAL01B-1).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

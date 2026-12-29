@@ -100,6 +100,11 @@ test pinned. Each fix below has a regression that fails on da166e88 and a remova
   2026-01-01T00:00:00Z, before the fixture's freeze. Route worlds freeze at the server's now, so
   `tests.support.evaluation_design.retime` moves every instant of a protocol body by one shift; the order
   and the gaps stay the same. No fixture, digest or expected value changed.
+- Existing tests changed only in the call: the five `runnable_protocol` calls in
+  `test_study_protocol_authoring.py` and `test_study_protocol_routes.py` now pass `now=` (the clock of
+  their world). Their assertions are unchanged.
+- The decoder is now stricter than the one validator in one more place: a decimal longer than the
+  codec's token bound is refused (`number_not_kept`), because the schema has no length bound on numbers.
 - The audit's `family_sum` mutant is equivalent: each share is at most family/count, so the sum is at
   most the family alpha. It is kept as a defensive check.
 

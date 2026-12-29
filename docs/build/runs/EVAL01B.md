@@ -36,7 +36,8 @@ None owned (contributor only). No requirement ID is stamped.
 
 ## Acceptance criteria
 
-- AC1 (engineered): MET at the library and direct HTTP. The one owner `EvaluationDesignOwner` installs
+- AC1 (engineered): met-engineered(D-EVAL01B-1). Met at the library and direct HTTP; the co-delivered
+  UI is D-EVAL01B-1 (corrected by repair round 1, review MINOR-7). The one owner `EvaluationDesignOwner` installs
   `StudyProtocolV1` with `with_kind` on the shared authoring create and read. The registry is the sole
   writer (`EvaluationDesigns.author`, CAS on `expected_previous`). Source, field, purpose and tenant are
   checked by the shared protocol and the owner's purpose and tenant checks. Unknown evidence authority is
@@ -129,3 +130,48 @@ All the SP-AUTHOR rules the ticket owns are enforced in the library and reached 
 defaults: a null cap, count, seed or exposure keeps a draft, and its run is refused by the consumer check.
 The fixture's own exact decimals are recorded through the library only. That limit is the shared
 transport's (D-SEM03A-5), not this owner's.
+
+## Repair round 1 (2026-12-29, ADR-231)
+
+Harness: claude-code/claude-opus-5-5/subagent. Branch `eval01b-fix1` from da166e88 (worktree
+/Users/stevenvitali/Enargeia-wt/eval01b). Inputs: briefs/eval01b-fix1.md, the review report (READY WITH
+MINORS, MINOR-1..7, mutants M3–M25) and the audit report (M1–M6, L1–L5, its probes and mutants), ADR-230,
+this ledger, the packet's `x-study-protocol` guard_order and prose 11 §3, the DEFERRALS rows named in the
+new section.
+
+| finding | fix | regression |
+|---|---|---|
+| M1 expiry, supersession | `runnable_protocol(now)`: 409 `protocol_superseded`, `protocol_expired` | `test_study_protocol_reliance_and_frame_join.py` |
+| M2 + MINOR-2 excluded rows | rows are included opportunities only (`opportunity_excluded_by_frame`); n = 3 attack pinned | same file |
+| M3 + MINOR-1 unjoinable frames | excluded unassigned joinable; unstratified `frame_opportunity_unstratified` | same file |
+| M4 descriptive scope | `inference_on_descriptive_scope` on bootstrap, binomial and power | `test_study_protocol_inference_consistency.py` |
+| M5 + MINOR-3 tail, final look | `binomial_tail_not_one_sided`, `binomial_tail_not_power_direction`, `final_look_before_power_n` | same file |
+| M6 evidence and design evidence | `REF_FIELDS` (schema-walk test); joint manifest cited; seed and joint-manifest blockers | `test_study_protocol_evidence_and_time.py`, route tests |
+| L1 cutoffs, freeze time | cutoff rules; `frozen_before_frame` | evidence/time and reliance files |
+| L3 precision | written precision exact (`1.000000` vs 0.969 refused) | inference file |
+| L4 time, codec | exact `parse_instant`; `number_not_kept`; sub-µs selection refused | evidence/time file |
+| L5 work | 2^17 bits total per body, checked first | inference file |
+| MINOR-4 | (v) enforced (`grouping_dimension_not_carried`); (i)–(iv) recorded in D-EVAL01B-3 | inference file |
+| MINOR-5 | tolerance stated in D-EVAL01B-3; target on recomputed power pinned | inference file |
+| MINOR-6 / mutants | pins for M3, M8, M12, M16, M18, M19, M23, M24, M25, `descriptive_has_tail`, `_retrospective` | all three files and routes |
+| MINOR-7 | AC1 above; repair PHASE LOG entry | this ledger, LEDGER |
+
+Evidence:
+- `make lint` exit 0.
+- Offline (`-m "not pg"`, `pgrep -f pytest` before each run, one process): tests/engine/evaluation_design,
+  tests/engine/workbench/evaluation_design and tests/architecture, 739 passed at 79edec56 (the final rerun is
+  in the PHASE LOG entry). No PostgreSQL test was added or run.
+- Fail-before (a `git archive` of da166e88, the new tests and support copied in; `engine.__file__` inside the
+  copy; REF_FIELDS import tolerated in the copy only): 40 failed, 28 passed. The 28 are controls (kept cases),
+  pins of guards that already held (they kill the review's mutants below) and the unchanged route tests. The
+  M1 tests and `_blocked` pins fail on the old signature (no `now`), the rest on the missing rule.
+- Mutants (one `git archive` copy of 79edec56, `.venv` symlinked, `engine.__file__` asserted inside it, one
+  pytest at a time, six study-protocol test files; script and output in the session scratchpad
+  eval01b-fix1/): the review's 25 re-pointed at the repaired code **25/25 killed**; the audit's 15
+  **14/15 killed** (`family_sum` survives: equivalent, as the audit itself says); 29 new-check removals
+  **29/29 killed**. In all, 68 of 69, the one survivor equivalent. Both copies were removed (B76).
+
+Deviations: an excluded opportunity is no longer a protocol row (ADR-230 §3 said "included and excluded
+alike"); `EXACT_POWER_BITS` is now a per-body total of 2^17 (was 2^22 per plan); `_retrospective`'s
+unreachable power loop is removed. No fixture, digest or expected value changed; the library world freezes
+the study frame at 2026-01-01 and route worlds retime bodies (ADR-231 Consequences).
