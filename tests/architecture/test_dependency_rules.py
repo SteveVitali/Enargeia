@@ -139,6 +139,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.evaluation_design": "evaluation_design",
         # the NYC first-workload profile plans, registry rows and type modules (ADR-234)
         "engine.workload_profiles": "workload_profiles",
+        # bounded semantic task execution and trusted draft production (ADR-242)
+        "engine.semantic_tasks": "semantic_tasks",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
@@ -150,7 +152,8 @@ PRODUCTION_LAYERS = frozenset(
      "parser_sandbox", "native_contracts", "acquisition", "extraction", "canonical_commits",
      "native_handles", "native_acceptance", "semantic_intake", "semantic_knowledge",
      "task_configuration", "semantic_rules", "semantic_proposals", "canonical_content",
-     "interpreter", "semantic_programs", "release", "evaluation_design", "workload_profiles"}
+     "interpreter", "semantic_programs", "release", "evaluation_design", "workload_profiles",
+     "semantic_tasks"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -202,6 +205,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "semantic_programs",
                 "release",
                 "evaluation_design",
+                "semantic_tasks",
             }
         ),
         "execution": frozenset({"control", "codec"}),
@@ -290,6 +294,9 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
         "release": frozenset({"control", "codec"}),
         "evaluation_design": frozenset({"codec"}),
         "workload_profiles": frozenset({"ontology", "schemas", "codec", "checkout"}),
+        "semantic_tasks": frozenset(
+            {"semantic_intake", "task_configuration", "execution", "control", "schemas", "codec"}
+        ),
         "test_support": PRODUCTION_LAYERS - {"root"},
     }
 )

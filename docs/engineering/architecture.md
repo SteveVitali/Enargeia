@@ -564,6 +564,21 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > BR-PROOF guard over the trusted `Invocation.phase` (seams `RoleChain`, `CompleteReadiness`; none
 > connected). `engine.workbench.commands.proof_phases` is the one BR-PROOF phase table. No panel
 > (F-054, D-PROOF03A-1).
+>
+> **Update (SEM03B, ADR-242; 2026-12-29):** a new library package `engine/semantic_tasks/` (layer
+> `semantic_tasks -> semantic_intake, task_configuration, execution, control, schemas, codec`;
+> Django-free, in process, no writer, no grant, no network): `vocabulary`, `records` (refusal and
+> the `Packets`, `ModelGateway`, `DeterministicProcedures`, `ToolServices`, `TaskJobs` seams),
+> `documents` (closed `TaskInvocation` decoder, server identity, the structured-output envelope
+> checked by the one validator), `broker` (`Broker`, the metered attempt), `tasks`
+> (`SemanticTasks`: admission, cancel, retry, attempt, `TaskResult`, trace and usage records, the
+> trusted O207 `DraftProductionV1`), `packets` (`IntakePackets`, the seam over the one semantic
+> intake) and `stepping` (`KernelTasks`, `SemanticTaskHandler`: attempts are kernel child jobs of
+> the task's one budget root). No provider client exists: a model call is only the gateway seam,
+> which nothing connects. The SEM-C06/SEM-C13 workbench owner is
+> `engine/workbench/semantic_tasks/` (`workbench -> semantic_tasks`). Tests
+> `tests/engine/semantic_tasks/`, `tests/engine/workbench/semantic_tasks/`; support
+> `tests/support/semantic_tasks.py`. No panel (F-054, D-SEM03B-2).
 
 ## What the engine is
 
@@ -710,6 +725,10 @@ engine/
   workload_profiles/   first-workload native occurrence profiles and type modules (library):
                        vocabulary, source (pinned D203 members), registry_rows, profiles,
                        admission (guard order), source_links, modules (authoring), codebook
+  semantic_tasks/      bounded semantic task execution (library): vocabulary, records (refusal,
+                       seams), documents (closed invocation, output envelope), broker (Broker),
+                       tasks (SemanticTasks, the trusted DraftProductionV1), packets
+                       (IntakePackets), stepping (KernelTasks, SemanticTaskHandler)
   release/             runtime qualification and release control (library): evidence, compatibility
                        (the sole matrix), records (closed G4 records), guard (check_release), repair
                        (RepairLedger), operational (OperationalBook), licenses (LicenseInventory)
@@ -771,6 +790,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.execution` | the one durable-execution kernel: job states and transitions, root budget ledgers, dependencies, lease scopes and fences, cancellation scopes, effect identity, retry decisions, the atomic transactions over the installed J1/G2 job rows, read-only snapshots and budget adoption (mounted by `engine.scheduling` and `engine.workbench.jobs`; nothing granted) | `register_job`, `claim`, `renew`, `finish`, `cancel`, `reclaim`, `reconcile`, `promote`, `require_effect_authority`, `root_budget_state`, `RootLedger`, `LeaseScope`, `CurrentContext` (all from `engine.execution`) | wheel-owned by construction (reads no checkout file; library only, no entry point; not yet measured by a wheel build) |
 | `engine.release` | runtime qualification and release control at the fixture layer: exact evidence classes, the sole runtime/configuration/schema/role compatibility matrix (candidates, lock, installed, observed database and roles), closed G4 repair, approval, release-decision and agent records with the G4 proposal digest, the release guard before and after deploy, the nine-step bounded repair ledger, operational records that keep their class, the separate software/data/fixture license inventory and the public-artifact control (in process; ADR-220) | `build_matrix`, `require_verified`, `check_release`, `RepairLedger`, `OperationalBook`, `LicenseInventory`, `check_public_artifact` (all from `engine.release`) | wheel-owned by construction (reads no checkout file; the caller passes the lock bytes; library only) |
 | `engine.evaluation_design` | the E201 evaluation design: the six closed authored kinds (`expected_previous` compare-and-set), metric policies (an undefined gating threshold keeps a draft, never a default), split policies (server-derived assignment, partition and contamination refs; a failed check kept), rubrics, frame drafts frozen by an independent appointed freezer into an immutable version over every opportunity with disjoint dependence groups, labels of a frozen opportunity under a current appointment with readable evidence (supersession keeps history; a model proxy is never independent truth) and independent adjudication (in process; ADR-225) | `EvaluationDesigns`, `DesignRefusal`, `ReviewerAuthorities`, `EvidenceAccess`, the `decode_*` decoders (all from `engine.evaluation_design`) | wheel-owned by construction (reads no checkout file; library only) |
+| `engine.semantic_tasks` | the trusted C202 semantic task orchestrator and broker: a `TaskInvocation` admitted only under its exact current task policy (that policy's own method, a subset of its tools, its sink, scope, result schema and budget, an exact allowed and available model program) before any untrusted input is read; each attempt a kernel child job of the task's one budget root inside a reservation of what remains of the one profile (an unknown outcome held at its whole reservation); zero caps, unknown prices and unauthorized cash dispatch nothing; packet sections are data envelopes; every answered model call a server-judged receipt; outputs checked by the one validator and never coerced; the `TaskResult`, trace and usage records and, from them only, the O207 `DraftProductionV1` (in process; no model is called; ADR-242) | `SemanticTasks`, `Broker`, `IntakePackets`, `KernelTasks`, `SemanticTaskHandler`, `TaskRefusal` (all from `engine.semantic_tasks`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 
 The support modes were measured, not assumed: the wheel was built at `df428f29`, installed outside the
 checkout and each entry point probed ([review/baseline-support.json](review/baseline-support.json)).
@@ -822,6 +842,8 @@ codec      control     checkout          (depend on no engine package)
    interpreter -> semantic_rules, schemas, codec
    semantic_programs -> semantic_proposals, interpreter, semantic_rules, schemas, codec
    evaluation_design -> codec   (workbench -> evaluation_design, ADR-225)
+   semantic_tasks -> semantic_intake, task_configuration, execution, control, schemas, codec
+                     (workbench -> semantic_tasks, ADR-242)
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
