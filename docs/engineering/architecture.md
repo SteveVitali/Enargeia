@@ -750,6 +750,9 @@ engine/
   evaluation_runs/     evaluation charters, runs and trusted study readouts (library):
                        vocabulary, records (refusal, seams), documents (closed charter and run),
                        estimation (metric and weighting rules), registry (EvaluationRuns)
+  economics/           all-in accounting, scenario branches and lifecycle/reuse decisions (library):
+                       vocabulary, documents (closed EconomicScenario/CostReadout), scenarios
+                       (ScenarioBook, branch readouts), accounting, growth, lifecycle
   release/             runtime qualification and release control (library): evidence, compatibility
                        (the sole matrix), records (closed G4 records), guard (check_release), repair
                        (RepairLedger), operational (OperationalBook), licenses (LicenseInventory)
@@ -813,6 +816,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.evaluation_design` | the E201 evaluation design: the six closed authored kinds (`expected_previous` compare-and-set), metric policies (an undefined gating threshold keeps a draft, never a default), split policies (server-derived assignment, partition and contamination refs; a failed check kept), rubrics, frame drafts frozen by an independent appointed freezer into an immutable version over every opportunity with disjoint dependence groups, labels of a frozen opportunity under a current appointment with readable evidence (supersession keeps history; a model proxy is never independent truth) and independent adjudication (in process; ADR-225) | `EvaluationDesigns`, `DesignRefusal`, `ReviewerAuthorities`, `EvidenceAccess`, the `decode_*` decoders (all from `engine.evaluation_design`) | wheel-owned by construction (reads no checkout file; library only) |
 | `engine.semantic_tasks` | the trusted C202 semantic task orchestrator and broker: a `TaskInvocation` admitted only under its exact current task policy (that policy's own method, a subset of its tools, its sink, scope, result schema and budget, an exact allowed and available model program) before any untrusted input is read; each attempt a kernel child job of the task's one budget root inside a reservation of what remains of the one profile (an unknown outcome held at its whole reservation); zero caps, unknown prices and unauthorized cash dispatch nothing; packet sections are data envelopes; every answered model call a server-judged receipt; outputs checked by the one validator and never coerced; the `TaskResult`, trace and usage records and, from them only, the O207 `DraftProductionV1` (in process; no model is called; ADR-242) | `SemanticTasks`, `Broker`, `IntakePackets`, `KernelTasks`, `SemanticTaskHandler`, `TaskRefusal` (all from `engine.semantic_tasks`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.evaluation_runs` | the E201 evaluation charters (exact frozen frame, its split and metric policy, current arms and oracle, an exactly matching study protocol), SP-RUN run admission (exact current charter and protocol at the server's now, one final look, independent evaluator, the admitted root, a kernel job before any record) and the trusted per-arm accounting, C202 `EvaluationBinding` and E201 `StudyReadout` (truth only from the label owner; no lock, promotion or invented value; in process; ADR-246) | `EvaluationRuns`, `RunRefusal`, `compute_metric`, `released_bounds` (all from `engine.evaluation_runs`) | library only |
+| `engine.economics` | the one arithmetic owner of all-in accounting (attempts, effects and payments apart; payments once with allocation views that never add; physical-person hours once; founder valuation separate; unknown wholes and unverified denominators null), the six-branch E201 `EconomicScenario`/`CostReadout` scenario arithmetic that never adds alternatives, the adopted-cap growth gate and shared-versus-specialized/reuse decisions (in process; ADR-250) | `ScenarioBook`, `scenario_readout`, `branch_table`, `attempt_totals`, `cash_report`, `work_hours`, `growth_readiness`, `method_decision`, `reuse_claim` (all from `engine.economics`) | library only |
 
 The support modes were measured, not assumed: the wheel was built at `df428f29`, installed outside the
 checkout and each entry point probed ([review/baseline-support.json](review/baseline-support.json)).
@@ -867,6 +871,7 @@ codec      control     checkout          (depend on no engine package)
    semantic_tasks -> semantic_intake, task_configuration, execution, control, schemas, codec
                      (workbench -> semantic_tasks, ADR-242)
    evaluation_runs -> evaluation_design, codec   (workbench -> evaluation_runs, ADR-246)
+   economics -> codec   (workbench -> economics, ADR-250)
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
@@ -1082,3 +1087,10 @@ codec sole-owner allowlist is the path-keyed table in `tests/support/codec_guard
 `tests/engine/foundation/fund02/` and an allowlist hidden in `test_ownership.py`. Target: edit `engine/codec/digests.py`, add
 a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 `tests/architecture/test_codec_sole_owner.py` needs no edit unless a new hashing site appears.
+
+> **Update (EVAL03, ADR-250; 2026-12-29):** a new library package `engine/economics/` (layer
+> `economics -> codec`; Django-free, in process, no writer, no grant): the closed E201
+> `EconomicScenario`/`CostReadout` decoders and owner rules, the in-process `ScenarioBook`, scenario,
+> actual-accounting, growth and lifecycle arithmetic. It never reserves, charges or authorizes
+> spending (`engine.execution` stays the only spend record). Tests `tests/engine/economics/`; support
+> `tests/support/economics.py` (the SHA-256-pinned F201 and G6 oracles).
