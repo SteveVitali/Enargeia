@@ -249,7 +249,7 @@ def _label_ids(items: list[dict[str, Any]]) -> list[str]:
     return [r["id"] for i in items for r in i["related_refs"] if r["kind"] == "LabelDecision"]
 
 
-def test_the_corpus_names_only_the_labels_the_reader_may_read(
+def test_the_corpus_names_only_the_readers_own_labels(
     design_routes: DesignRouteWorld,
 ) -> None:
     world = design_routes
@@ -267,8 +267,12 @@ def test_the_corpus_names_only_the_labels_the_reader_may_read(
     assert _label_ids(world.corpus("validator")) == [second["id"]]
     assert first["id"] not in json.dumps(world.corpus("validator"))
     assert _label_ids(world.corpus("author")) == []
-    # Labeling has closed: the appointed independent adjudicator now finds both.
-    assert sorted(_label_ids(world.corpus("adjudicator"))) == sorted([first["id"], second["id"]])
+    # Labeling has closed, and the appointed independent adjudicator, who may read both labels,
+    # is still named neither: it is handed a label's ref only by a recorded read (ADR-228).
+    for who in ("author", "freezer", "adjudicator"):
+        items = world.corpus(who)
+        assert _label_ids(items) == [], who
+        assert not {first["id"], second["id"]} & set(json.dumps(items).split('"')), who
 
 
 def test_a_corpus_page_stops_before_its_byte_bound(

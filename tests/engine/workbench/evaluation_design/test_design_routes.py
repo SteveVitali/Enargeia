@@ -138,14 +138,19 @@ def test_the_complete_design_is_authored_frozen_labeled_and_adjudicated(
     assert world.get(f"{LABELS}/{first_ref['id']}", who="validator").status_code == 404
     assert world.json(f"{WORKLOADS}/{draft['id']}")["document"]["progress"]["completed"] == 1
     world.appoint("adjudicator", "adjudicator")
-    # The adjudicator finds the label set over HTTP: the opportunity names the labels it may read
-    # now that labeling has closed (two appointed principals disagree).
+    # The corpus names no label of another to the adjudicator, even now that labeling has closed
+    # (two appointed principals disagree; ADR-228). Handed the label IDs, the adjudicator reads
+    # each label over HTTP (a recorded read) and is handed its head ref by the precondition.
     opportunity = world.json(f"{WORKLOADS}/{world.opportunity_ref()['id']}", who="adjudicator")
     assert oracle_valid(opportunity, "Wire_e201_eval_2")
-    named = [r for r in opportunity["document"]["related_refs"] if r["kind"] == "LabelDecision"]
-    assert sorted(r["id"] for r in named) == sorted([first_ref["id"], second_ref["id"]])
-    for ref in named:
+    assert [
+        r for r in opportunity["document"]["related_refs"] if r["kind"] == "LabelDecision"
+    ] == []
+    named = []
+    for ref in (first_ref, second_ref):
         assert oracle_valid(world.json(f"{LABELS}/{ref['id']}", who="adjudicator"), "LabelDecision")
+        named += _owner_head_refs(world, "adjudicator", ref["id"])
+    assert named == [first_ref, second_ref]
     review = {
         "candidate_ref": named[0],
         "decision": "approve",
@@ -156,12 +161,13 @@ def test_the_complete_design_is_authored_frozen_labeled_and_adjudicated(
     }
     world.appoint("validator", "adjudicator")
     target = named[0]["id"]
-    by_labeler = world.command("e201_evaluation_labels_decide", review, target, who="validator")[
-        0
-    ]  # adjudicator_not_independent: a labeler of this set, though appointed
-    assert _problem(by_labeler) == (403, "forbidden", [])
-    unappointed = world.command("e201_evaluation_labels_decide", review, target, who="freezer")[0]
-    assert _problem(unappointed) == (403, "forbidden", [])
+    # A labeler of this set (though appointed) and an unappointed member may not read the label:
+    # the precondition hands neither its head (the safe absent 404, ADR-228), so neither
+    # adjudicates (the library's adjudicator_not_independent and adjudicator_not_appointed).
+    for who in ("validator", "freezer"):
+        assert _problem(_precondition(world, who, target)) == (404, "absent", [])
+    state = world.designs.record(REALM, target, tenant_id=world.tenant)
+    assert state is not None and state.decisions == ()
     adjudicated = world.ok("e201_evaluation_labels_decide", review, target, who="adjudicator")
     assert adjudicated["result_refs"][-1]["kind"] == "LabelAdjudication"
     assert world.json(f"{LABELS}/{first_ref['id']}", who="labeler") == world.label_body()
@@ -169,6 +175,20 @@ def test_the_complete_design_is_authored_frozen_labeled_and_adjudicated(
     assert oracle_valid(history, "Wire_e201_eval_3")
     assert [e["action"] for e in history["items"]] == ["created", "frozen"]
     assert history["items"][1]["actor_display"] != "you"
+
+
+def _precondition(world: DesignRouteWorld, who: str, label_id: str) -> Any:
+    """The adjudication precondition of ``label_id`` as ``who`` sends it."""
+    session, signed = world.sessions[who]
+    target = command_target(signed.tenant_id, "e201_evaluation_labels_decide", label_id)
+    return session.precondition(target)
+
+
+def _owner_head_refs(world: DesignRouteWorld, who: str, label_id: str) -> list[dict[str, Any]]:
+    response = _precondition(world, who, label_id)
+    assert response.status_code == 200, response.content
+    refs: list[dict[str, Any]] = body_of(response)["owner_head_refs"]
+    return refs
 
 
 def test_each_policy_and_rubric_read_is_its_contract_shape(design_routes: DesignRouteWorld) -> None:

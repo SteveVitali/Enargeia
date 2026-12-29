@@ -19,9 +19,14 @@ pointer; a NUL in stored text is 400 ``nul_character``, as ADR-151); the registr
 absent 404, conflict 409, forbidden 403, invalid meaning 422, stale 412 and unknown authority 503
 (an unanswered appointment or evidence owner). A label is protected: the label read answers its
 labeler, or an appointed adjudicator once labeling has closed (``label_readable``); anyone else is
-the safe absent 404, and the workload names evidence omissions only of labels the reader may read.
-A label read by anyone but its labeler is recorded (``read_label``): that principal never labels
-the claim afterwards (ADR-227). A corpus read of a frame that is not the caller's tenant's is 404.
+the safe absent 404. A label read by anyone but its labeler is recorded (``read_label``): that
+principal never labels the claim afterwards (ADR-227). The corpus and workload reads name a
+label's ref and its evidence omissions only to its own labeler, so they serve every other reader
+the same shape before and after labeling closes and never a ref whose digest a dictionary over
+the small verdict space could invert (ADR-228). An adjudicator is handed a label's head ref only
+through ``read_label``: the label read, or the adjudication precondition (``target_head``), which
+reads the label as the caller and so records the read; a caller the read rules refuse gets the
+safe absent 404 there too. A corpus read of a frame that is not the caller's tenant's is 404.
 A frozen frame's corpus (its opportunities, omitted refs, partitions and strata) is served by the
 workload reads: ``e201_eval_1`` with ``filter_ref`` the frame's ID lists the frame and its corpus,
 ``e201_eval_2`` answers one frozen opportunity by its ref ID (``projection``, ADR-226 §2). A
@@ -41,7 +46,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable, Mapping, Sequence
-from datetime import datetime
+from datetime import UTC, datetime
 from functools import partial
 from typing import Any, Final
 
@@ -178,10 +183,14 @@ class EvaluationDesignOwner:
         operations: Catalog,
         *,
         pseudonyms: DigestKey | None = None,
+        clock: Callable[[], datetime] | None = None,
     ) -> None:
         self.designs = designs
         self.operations = operations
         self.pseudonyms = pseudonyms or DigestKey.generate()
+        # The shared service's clock (the runtime that connects this owner passes it): the
+        # adjudication precondition judges the caller's label read at this time.
+        self.clock = clock or (lambda: datetime.now(UTC))
 
     def install(
         self, registry: CommandRegistry, stored_kinds: AuthoredKinds | None = None
@@ -210,13 +219,27 @@ class EvaluationDesignOwner:
     def target_head(
         self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope
     ) -> TargetHead | None:
-        """A frame's or label's current transport head for its freeze or adjudication."""
+        """A frame's or label's current transport head for its freeze or adjudication. A
+        label's head (its ref, and the transport ETag cut from its digest) is handed only to a
+        caller who may read the label now, through ``read_label``, which records a read by
+        anyone but its labeler; anyone else gets ``None`` (the safe absent 404, ADR-228)."""
         kind, act = _COMMANDS.get(operation_id, ("", ""))
         if act not in ("freeze", "adjudicate") or scope.tenant_id is None:
             return None
-        state = self.designs.record(
-            scope.realm, _identifier(path_parameters), tenant_id=scope.tenant_id
-        )
+        identifier = _identifier(path_parameters)
+        if kind == LABEL_KIND:
+            try:
+                state = self.designs.read_label(
+                    scope.realm,
+                    identifier,
+                    tenant_id=scope.tenant_id,
+                    reader=scope.principal_id,
+                    now=self.clock(),
+                )
+            except DesignRefusal as refusal:
+                raise _refused(refusal) from None
+        else:
+            state = self.designs.record(scope.realm, identifier, tenant_id=scope.tenant_id)
         if state is None or state.kind != kind:
             return None
         return TargetHead(projection.etag(state), (projection.wire_ref(state.head.ref),))
@@ -400,8 +423,8 @@ class EvaluationDesignOwner:
         omissions = projection.frame_omissions(state, blockers)
         if state.frozen is not None:
             for label in self.designs.labels_in(realm, state):
-                if not self._readable(label, grant, now):
-                    continue  # a protected label: its ID and evidence are never named
+                if label.author_id != grant.principal_id:
+                    continue  # another's label: its ID and evidence are never named (ADR-228)
                 for code in self.designs.evidence_omissions(realm, label, grant.principal_id, now):
                     reason, pointer = code.split(":", 1)
                     omissions.append(f"{reason}:{label.record_id}:{pointer}")
@@ -422,12 +445,6 @@ class EvaluationDesignOwner:
     ) -> dict[str, Any]:
         return self._workload(state, grant, now)[1]
 
-    def _readable(self, label: RecordState, grant: GrantScope, now: datetime) -> bool:
-        try:
-            return self.designs.label_readable(grant.realm, label, grant.principal_id, now)
-        except DesignRefusal as refusal:
-            raise _refused(refusal) from None
-
     def _opportunity(
         self, frame: RecordState, entry: Mapping[str, Any], grant: GrantScope, now: datetime
     ) -> tuple[dict[str, Any], dict[str, Any]]:
@@ -436,7 +453,10 @@ class EvaluationDesignOwner:
         frozen = frame.frozen or {}
         labels = self.designs.labels_on(realm, tenant, str(entry["ref"]["id"]))
         current = [s for s in labels if s.lifecycle != "superseded"]
-        readable = [s.head.ref for s in current if self._readable(s, grant, now)]
+        # Only the reader's own labels: another's ref is never served here, even to an
+        # adjudicator who may read it (its digest would reveal the verdict unrecorded, and its
+        # appearance that labeling has closed; ADR-228).
+        own = [s.head.ref for s in current if s.author_id == grant.principal_id]
         omissions = projection.exclusion_omissions(entry)
         for index, item in enumerate(entry["evidence_refs"]):
             access = self.designs.evidence.access(realm, tenant, grant.principal_id, item, now)
@@ -456,7 +476,7 @@ class EvaluationDesignOwner:
             now,
             omissions=omissions,
             actions=actions,
-            related=[*related, *entry["source_refs"], *readable],
+            related=[*related, *entry["source_refs"], *own],
             evidence=entry["evidence_refs"],
             progress=(1 if included and current else 0, 1 if included else 0),
         )
