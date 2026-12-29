@@ -7,7 +7,9 @@ Implements docs/tickets/142_EVAL01A__frozen-frames-independent-labels-and-exact-
 
 Requirement:
 
-- **REQ-QUALITY-0001**: MET-ENGINEERED / fixture-verified at the library and direct-HTTP layers. The
+- **REQ-QUALITY-0001**: PARTIAL (repair round 1, ADR-226). This ticket delivers only the authoring and
+  labeling legs: frozen frames, independent labels and exact policies, fixture-verified at the library and
+  direct-HTTP layers. The readout, decision and reuse-recheck legs are D-EVAL01A-5 (EVAL02A/02C/03). The
   durable store is D-EVAL01A-1, actual appointments and evidence access D-EVAL01A-2, the mounted panel and
   staging D-EVAL01A-3, the human, keyboard, assistive and admitted-source legs D-EVAL01A-4.
 
@@ -41,5 +43,26 @@ No runtime grant ships (F-018).
 ## Deferrals
 
 Opened D-EVAL01A-1, -2, -3, -4; note on D-OPS03-3. None closed.
+
+## Repair round 1 (eval01a-fix1 from b534473c; ADR-226)
+
+Fixes the review's 4 majors and 8 minors and the audit's 2 high, 8 medium and 3 low findings:
+
+- the freezer is independent of each input it freezes (`author_can_lock`), pinned per input;
+- the frozen corpus (opportunity refs, denominator, exclusion reasons, partitions, strata) is served over
+  HTTP as `StatusDocument` members of the workload reads, and labels and adjudication run over HTTP alone;
+- the decoders use `fullmatch` and accept integral numbers, as the one validator does;
+- exclusions, an empty stratum, unknown dependence, the promotion predicate at freeze and manifest
+  evidence are checked;
+- label sets are keyed by the complete claim identity, labels are protected, and only appointed independent
+  bases count;
+- a reused command ID is refused, and a NUL is 400 `nul_character`.
+
+Opened D-EVAL01A-5 (REQ-QUALITY-0001's readout, decision and reuse legs) and D-EVAL01A-6 (operator readings),
+with notes on D-SEM01B-8, D-EVAL01A-3 and D-EVAL01A-4.
+
+Evidence: make lint 0; offline evaluation_design + workbench + architecture 1981 passed; fail-before on b534473c
+52 failed (pins of existing guards pass there and are killed by their mutants); removal mutants 72/72 killed, 4 equivalent
+(ADR-226 §10). No PostgreSQL test. CI: pending (coordinator records at push).
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

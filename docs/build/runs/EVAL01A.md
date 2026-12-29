@@ -90,3 +90,48 @@ evaluation_design`). No existing assertion, fixture or digest changed.
 | PR checks | ci: pending (coordinator records at push) |
 | BUILD_INDEX row 142 | added once the PR exists (BM-INDEX-01; the validator refuses a row without a real PR) |
 
+
+## Repair round 1 (recorded 2026-12-29T01:36:47Z, eval01a-fix1 from b534473c; fresh worker, claude-code/claude-opus-5-5/subagent)
+
+Scope: the review's 4 MAJOR and 8 MINOR and the audit's 2 HIGH, 8 MEDIUM and 3 LOW findings (briefs/eval01a-fix1.md). ADR-226.
+
+| Finding | Fix | Regression |
+|---|---|---|
+| audit H1 | freezer independent of every input, each pinned (`independent_freezer_required:<input>`), earlier versions too | `test_freeze_inputs_and_denominator.py` (independence ×11 + earlier version) |
+| audit H2 / MAJOR-2 | the frozen corpus over `e201_eval_1?filter_ref=` and `e201_eval_2` (StatusDocument members) | `test_corpus_and_body_routes.py`; `test_design_routes.py` journey over HTTP alone |
+| MAJOR-1 | `fullmatch`; integral numbers are integers; corpus adds `"f"*64+"\n"` and `120.0` | `test_closed_decoders.py` |
+| MAJOR-3 / audit 9 | tests for every surviving mutant | mutants below |
+| MAJOR-4 | REQ-QUALITY-0001 PARTIAL; D-EVAL01A-5 | PR body, DEFERRALS |
+| M1 | `rules_empty`; reasons and rule pointers kept; zero included refused (`denominator_undefined`) | freeze tests |
+| M2 | empty required stratum `inconclusive` | `test_a_required_stratum_with_no_opportunity_is_inconclusive` |
+| M3 | `dependence_unverifiable:<dim>` | freeze tests (cluster, family, source) |
+| M4 | label sets by complete typed identity; independence over every form | `test_protected_labels_and_counting.py` |
+| M5 | `label_readable`; route 404; workload hides unreadable label IDs | protected-label and route tests |
+| M6 | freezer reads manifest evidence; kept in the record and named per reader | freeze and corpus tests |
+| M7 | promotion predicate checked at freeze | promotion tests (3) |
+| LOW/MINOR | revoked/model_proxy never count; `command_reused`; readings D-EVAL01A-6; D-SEM01B-8 note; NUL/deep/oversized 400; domain→family_id (ADR-226 §8); undefined nulls named; lost freeze/adjudication answers; exact 404; `freeze_blockers` under the lock; dead supersede rubric check removed | the three new test files |
+
+Changed assertions (intent kept; ADR-226 §11): the synthetic inclusion rule set holds one rule; the synthetic metric is `precision at_least 0.5`; a second world over one registry offsets its command IDs; the strata assertion pops `ref`; route label reads are made by the labeler; the cross-tenant freeze asserts exactly 404.
+
+### Verification (repair round 1)
+
+- make lint: exit 0. Offline (`-m "not pg"`, one process): tests/engine/evaluation_design + tests/engine/workbench +
+  tests/architecture 1981 passed (426 PostgreSQL deselected); the two EVAL01A suites 168 passed.
+- Fail-before: on a `git archive` copy of b534473c with the repaired tests (engine from the copy), 52 failed and 116 passed
+  in the two suites. Every finding's regression fails. The new tests that pass there are pins of guards that already existed,
+  and their evidence is the mutant that kills them: the minimum-sample floor (R03/A20), the floor boundary (R04), the
+  current sub-inputs (R10), strict before/after (R11/A3), extra readouts (R05/R14), source revisions (R02/A9), contrary
+  evidence (A12), unknown access (R09), the body query (A22), naive datetimes (A11), the frame author's own code, a complete
+  manifest, domain by family, the 410 cursor, the oversized body, a lost freeze and distinct label sets.
+- Removal mutants on a `git archive` copy of HEAD (engine from the copy; plain pytest; one at a time): the review's 18, the
+  audit's 22 and this round's 36, **72/72 killed**, plus 4 equivalent:
+  - R13/A14: the superseded-label progress filter is equivalent, because a superseded label is never current;
+  - R08/A17: the supersede rubric check is unreachable, and it was removed (ADR-226 §10).
+
+  Of the review's 10 survivors and the audit's 9, every non-equivalent one is now killed.
+- No PostgreSQL test is added or run.
+- Validator: see the PHASE LOG entry.
+
+### Not done (repair round 1)
+
+No PostgreSQL test is added or run (none touches the in-process registry). No full `make test` (CI is the full-suite gate). The readout, decision and reuse legs are D-EVAL01A-5; the readings are D-EVAL01A-6.
