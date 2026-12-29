@@ -14,6 +14,7 @@ from engine.evaluation_design import MINIMUM_SAMPLE_KIND
 from tests.engine.evaluation_design.support import refusal
 from tests.support.evaluation_design import (
     FREEZER,
+    REALM,
     DesignWorld,
     ext_ref,
     manifest_body,
@@ -105,6 +106,31 @@ def test_manifest_evidence_the_freezer_cannot_read_refuses_the_freeze(world: Des
         "evidence_inaccessible",
         "/opportunity_manifest_ref/opportunities/1/evidence_refs/0",
     )
+
+
+@pytest.mark.parametrize(
+    ("position", "changes"), [(1, {"task_kind": "extraction"}), (3, {"opportunity_id": "o4"})]
+)
+def test_evidence_of_an_excluded_opportunity_is_read_by_the_freezer_too(
+    world: DesignWorld, position: int, changes: dict[str, Any]
+) -> None:
+    """Every evidence item (ADR-226 §4): an opportunity excluded by the inclusion rules or by an
+    exclusion rule is kept in the frozen record, so its evidence must be readable too."""
+    manifest = manifest_body()
+    manifest["opportunities"][position] |= changes
+    manifest["opportunities"][position]["evidence_refs"] = [ext_ref("EvidenceSpan", "hidden")]
+    world.evidence.inaccessible.add("hidden")
+    rule = {"field": "opportunity_id", "operator": "eq", "values": ["o4"], "reason": "duplicate"}
+    exclusion = rules_body("any", name="x", rules=[rule])
+    assert _refused(world, manifest=manifest, exclusion=exclusion) == (
+        "invalid",
+        "evidence_inaccessible",
+        f"/opportunity_manifest_ref/opportunities/{position}/evidence_refs/0",
+    )
+    world.evidence.inaccessible.clear()  # control: the same frame freezes and excludes it
+    frame = world.designs.records(REALM, "FrameDraft", tenant_id=world.tenant)[-1]
+    content = (world.freeze(frame)[0].frozen_document() or {})["opportunities"][position]
+    assert content["disposition"] == "excluded"
 
 
 def test_unknown_access_to_manifest_evidence_is_unavailable(world: DesignWorld) -> None:

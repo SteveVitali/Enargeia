@@ -35,7 +35,12 @@ server's (``scoped_id`` from the command identity, never from a name, URL or dig
   independent truth, and two labels by one principal are never two labelers. A label is
   protected: only its labeler reads it, and an appointed adjudicator who labeled no form of its
   claim once labeling has closed (the current independent labels of two appointed principals
-  disagree) or after deciding the set (``label_readable``).
+  disagree) or after deciding the set (``label_readable``; ``read_label`` records each read by
+  anyone but the labeler). The labelers and the adjudicator stay separate in both orders: a label
+  is refused from a principal who adjudicated any form of its claim on that opportunity
+  (``labeler_adjudicated_claim``) or who read a label of that claim there under the adjudicator
+  standing (``labeler_read_verdicts``), so a principal who read another's verdict never labels the
+  set, let alone counts as an independent labeler of it (ADR-227).
 * **Adjudication** of a label needs a current appointed adjudicator who made none of the labels of
   that opportunity and claim (in any form), a disagreement among the current labels that count
   (independent truth bases of labelers still appointed), the label's rubric and opportunity, and
@@ -185,6 +190,12 @@ class EvaluationDesigns:
         self._order: list[_Key] = []
         # (realm, tenant, opportunity ref id) -> (frame id, frozen entry)
         self._opportunities: dict[_Key, tuple[str, Mapping[str, Any]]] = {}
+        # Labels by (realm, tenant, opportunity ref id), in recording order: a read touches only
+        # the labels of the opportunities it serves, never every label of the tenant.
+        self._labels: dict[_Key, list[_Key]] = {}
+        # (realm, tenant, opportunity ref id, claim identity) -> who read a label verdict of
+        # that claim there under the adjudicator standing (``read_label``).
+        self._verdict_readers: dict[tuple[str, str, str, tuple[str, str, str]], set[str]] = {}
 
     # --- reads ------------------------------------------------------------------------------
 
@@ -228,10 +239,19 @@ class EvaluationDesigns:
     def labels_on(self, realm: str, tenant_id: str, opportunity_id: str) -> tuple[RecordState, ...]:
         """Every label (current and superseded) of one frozen opportunity, in order."""
         with self._lock:
+            keys = self._labels.get((realm, tenant_id, opportunity_id), ())
+            return tuple(self._records[k] for k in keys)
+
+    def labels_in(self, realm: str, frame: RecordState) -> tuple[RecordState, ...]:
+        """Every label (current and superseded) of a frozen frame's opportunities, in the
+        frame's opportunity order and then in order."""
+        if frame.frozen is None:
+            return ()
+        with self._lock:
             return tuple(
                 s
-                for s in self.records(realm, LABEL_KIND, tenant_id=tenant_id)
-                if s.head.body()["opportunity_ref"]["id"] == opportunity_id
+                for e in frame.frozen["opportunities"]
+                for s in self.labels_on(realm, frame.tenant_id, str(e["ref"]["id"]))
             )
 
     def labels_of(
@@ -242,9 +262,8 @@ class EvaluationDesigns:
         with self._lock:
             return tuple(
                 s
-                for s in self.records(realm, LABEL_KIND, tenant_id=tenant_id)
-                if s.head.body()["opportunity_ref"]["id"] == opportunity_id
-                and _claim_key(s.head.body()["claim_ref"]) == key
+                for s in self.labels_on(realm, tenant_id, opportunity_id)
+                if _claim_key(s.head.body()["claim_ref"]) == key
             )
 
     def related_labels(
@@ -255,9 +274,8 @@ class EvaluationDesigns:
         with self._lock:
             return tuple(
                 s
-                for s in self.records(realm, LABEL_KIND, tenant_id=tenant_id)
-                if s.head.body()["opportunity_ref"]["id"] == opportunity_id
-                and _claim_identity(s.head.body()["claim_ref"]) == identity
+                for s in self.labels_on(realm, tenant_id, opportunity_id)
+                if _claim_identity(s.head.body()["claim_ref"]) == identity
             )
 
     def label_readable(self, realm: str, label: RecordState, reader: str, now: datetime) -> bool:
@@ -284,6 +302,27 @@ class EvaluationDesigns:
         if standing is None:
             raise DesignRefusal("unavailable", "adjudicator_authority_unknown")
         return standing == "appointed"
+
+    def read_label(
+        self, realm: str, label_id: str, *, tenant_id: str, reader: str, now: datetime
+    ) -> RecordState | None:
+        """The label ``reader`` may read now (``label_readable``), else ``None``. A read by
+        anyone but its labeler is a read under the adjudicator standing and is recorded: that
+        principal never labels any form of the claim on that opportunity afterwards."""
+        with self._lock:
+            label = self._records.get((realm, tenant_id, label_id))
+            if label is None or label.kind != LABEL_KIND:
+                return None
+            if not self.label_readable(realm, label, reader, now):
+                return None
+            if reader != label.author_id:
+                body = label.head.body()
+                key = (realm, tenant_id, str(body["opportunity_ref"]["id"]))
+                readers = self._verdict_readers.setdefault(
+                    (*key, _claim_identity(body["claim_ref"])), set()
+                )
+                readers.add(reader)
+            return label
 
     def standing(self, realm: str, label: RecordState) -> dict[str, Any]:
         """The label set of ``label``'s opportunity and claim: current labels, the distinct
@@ -317,15 +356,14 @@ class EvaluationDesigns:
         if frame.frozen is None:
             return set()
         with self._lock:
-            refs = {
+            return {
                 str(e["ref"]["id"])
                 for e in frame.frozen["opportunities"]
                 if e["disposition"] == "included"
-            }
-            return {
-                str(s.head.body()["opportunity_ref"]["id"])
-                for s in self.records(realm, LABEL_KIND, tenant_id=frame.tenant_id)
-                if s.lifecycle != "superseded" and s.head.body()["opportunity_ref"]["id"] in refs
+                and any(
+                    s.lifecycle != "superseded"
+                    for s in self.labels_on(realm, frame.tenant_id, str(e["ref"]["id"]))
+                )
             }
 
     def evidence_omissions(
@@ -795,7 +833,9 @@ class EvaluationDesigns:
                     )
                 if access != "accessible":
                     raise DesignRefusal("invalid", "evidence_inaccessible", f"/{member}/{index}")
-        labels = self.labels_of(realm, tenant_id, body["opportunity_ref"]["id"], body["claim_ref"])
+        opportunity_id = str(body["opportunity_ref"]["id"])
+        self._separate_from_adjudication(realm, tenant_id, actor, opportunity_id, body)
+        labels = self.labels_of(realm, tenant_id, opportunity_id, body["claim_ref"])
         mine = [s for s in labels if s.author_id == actor and s.lifecycle != "superseded"]
         superseded = None
         if body["supersedes_ref"] is None:
@@ -824,6 +864,9 @@ class EvaluationDesigns:
             operation_id,
             "recorded",
         )
+        self._labels.setdefault((realm, tenant_id, opportunity_id), []).append(
+            (realm, tenant_id, record_id)
+        )
         if superseded is not None:
             earlier = self._event(
                 realm,
@@ -837,6 +880,24 @@ class EvaluationDesigns:
             )
             self._store(realm, replace(earlier, lifecycle="superseded"))
         return state
+
+    def _separate_from_adjudication(
+        self,
+        realm: str,
+        tenant_id: str,
+        actor: str,
+        opportunity_id: str,
+        body: Mapping[str, Any],
+    ) -> None:
+        """A labeler of a claim is never its adjudicator: a principal who adjudicated any form of
+        the claim on the opportunity, or read a label of it there under the adjudicator standing,
+        labels it no more (prose 18.2: independent labelers and a third adjudicator)."""
+        related = self.related_labels(realm, tenant_id, opportunity_id, body["claim_ref"])
+        if any(d["actor_id"] == actor for s in related for d in s.decisions):
+            raise DesignRefusal("forbidden", "labeler_adjudicated_claim")
+        identity = _claim_identity(body["claim_ref"])
+        if actor in self._verdict_readers.get((realm, tenant_id, opportunity_id, identity), ()):
+            raise DesignRefusal("forbidden", "labeler_read_verdicts")
 
     def _appointed(
         self,

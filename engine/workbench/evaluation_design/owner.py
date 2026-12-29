@@ -20,6 +20,8 @@ absent 404, conflict 409, forbidden 403, invalid meaning 422, stale 412 and unkn
 (an unanswered appointment or evidence owner). A label is protected: the label read answers its
 labeler, or an appointed adjudicator once labeling has closed (``label_readable``); anyone else is
 the safe absent 404, and the workload names evidence omissions only of labels the reader may read.
+A label read by anyone but its labeler is recorded (``read_label``): that principal never labels
+the claim afterwards (ADR-227). A corpus read of a frame that is not the caller's tenant's is 404.
 A frozen frame's corpus (its opportunities, omitted refs, partitions and strata) is served by the
 workload reads: ``e201_eval_1`` with ``filter_ref`` the frame's ID lists the frame and its corpus,
 ``e201_eval_2`` answers one frozen opportunity by its ref ID (``projection``, ADR-226 §2). A
@@ -358,8 +360,16 @@ class EvaluationDesignOwner:
             resource, status = self._workload(state, grant, now)
             return {"state": resource, "document": status}
         if shape == "body":
-            if kind == LABEL_KIND and not self._readable(state, grant, now):
-                raise CommandRefusal("absent", 404, "label_absent")
+            if kind == LABEL_KIND:
+                try:  # a read by anyone but the labeler is recorded (ADR-227)
+                    readable = self.designs.read_label(
+                        realm, identifier, tenant_id=tenant, reader=grant.principal_id, now=now
+                    )
+                except DesignRefusal as refusal:
+                    raise _refused(refusal) from None
+                if readable is None:
+                    raise CommandRefusal("absent", 404, "label_absent")
+                state = readable
             body: dict[str, Any] = servable(state.head.body())
             return body
         document = state.derived_document() if kind == SPLIT_KIND else state.head.body()
@@ -385,16 +395,11 @@ class EvaluationDesignOwner:
     def _workload(
         self, state: RecordState, grant: GrantScope, now: datetime
     ) -> tuple[dict[str, Any], dict[str, Any]]:
-        realm, tenant = grant.realm, _tenant(grant.tenant_id)
+        realm = grant.realm
         blockers = self.designs.freeze_blockers(realm, state)
         omissions = projection.frame_omissions(state, blockers)
         if state.frozen is not None:
-            for label in self.designs.records(realm, LABEL_KIND, tenant_id=tenant):
-                found = self.designs.opportunity(
-                    realm, tenant, label.head.body()["opportunity_ref"]
-                )
-                if found is None or found[0].record_id != state.record_id:
-                    continue
+            for label in self.designs.labels_in(realm, state):
                 if not self._readable(label, grant, now):
                     continue  # a protected label: its ID and evidence are never named
                 for code in self.designs.evidence_omissions(realm, label, grant.principal_id, now):
@@ -521,7 +526,8 @@ class EvaluationDesignOwner:
         """One page of workloads: at most ``limit`` and, past the first, below ``PAGE_BYTES``;
         ``cursor`` is the last member shown (an unknown one is 410). With ``filter_ref`` naming a
         frame, the page is that frame followed by its frozen corpus, and its completeness is the
-        frozen denominator's."""
+        frozen denominator's; a ``filter_ref`` naming no frame of the caller's tenant is the safe
+        absent 404 (another tenant's frame and an unknown one alike)."""
         realm, tenant = grant.realm, _tenant(grant.tenant_id)
         frames = self.designs.records(realm, FRAME_KIND, tenant_id=tenant)
         kept: list[tuple[str, Callable[[], dict[str, Any]]]] = []
@@ -536,6 +542,8 @@ class EvaluationDesignOwner:
                     frame.frozen["denominator"]["completeness"] != "complete_in_frame"
                 ):
                     omissions.append("frame_partial")
+        if only is not None and not kept:
+            raise CommandRefusal("absent", 404, "frame_absent")
         start = 0
         if cursor is not None:
             found = [i for i, (key, _) in enumerate(kept) if key == cursor]
