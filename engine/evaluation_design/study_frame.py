@@ -8,13 +8,19 @@ first (an unresolvable one is 404); this module compares the protocol with them 
 ``DesignRefusal("invalid", <code>, <pointer>)`` (422) at the first difference:
 
 * the protocol names the frame's own manifest, split policy and frozen rubric;
-* its rows are exactly the frozen frame's enumerated opportunities (included and excluded alike:
-  an excluded or unlabeled opportunity is kept, never lost), each once;
+* its rows are exactly the frozen frame's included opportunities, each once. An opportunity the
+  frozen eligibility excluded is kept by the frozen frame the protocol binds exactly (its
+  disposition, reasons and the denominator's excluded count), never lost; it is refused as a row
+  of any role (``opportunity_excluded_by_frame``), so it never enters an estimand, a power ``n``
+  or the equal-weights check, and needs no split assignment (ADR-231 §1, D-EVAL01B-3);
 * each row's physical partition and dependence group are exactly its split assignment's
-  partition and group key (an opportunity without an assignment cannot be placed);
+  partition and group key (an included opportunity always has one: the freeze requires it);
 * an estimand's excluded-eligibility rule set is the frame's own exclusion rule set;
 * each row's stratum is a strata cell of the frame whose dimension values the manifest
-  opportunity holds.
+  opportunity holds (``freezing.cell_matches``). An included opportunity outside every cell
+  (the frame's ``unstratified`` count) has no stratum a row can name: such a frame is refused
+  ``frame_opportunity_unstratified`` at ``/frame_ref``, a named reason, never an unexplained
+  refusal (D-EVAL01B-3).
 """
 
 from __future__ import annotations
@@ -23,6 +29,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from .documents import same
+from .freezing import cell_matches
 from .records import DesignRefusal
 
 
@@ -58,12 +65,20 @@ def frame_problems(
     opportunities = {str(o["opportunity_id"]): o for o in manifest["opportunities"]}
     assignments = {str(a["opportunity_id"]): a for a in split["assignments"]}
     cells = {str(c["cell_id"]): c for c in strata["cells"]}
+    for identifier, entry in entries.items():
+        if entry["disposition"] == "included" and not any(
+            cell_matches(cell, opportunities[identifier]) for cell in cells.values()
+        ):
+            # No row can name a stratum for it: the frame cannot be studied as frozen.
+            raise _fail("frame_opportunity_unstratified", "/frame_ref")
     seen: set[str] = set()
     for index, row in enumerate(body["opportunities"]):
         pointer = f"/opportunities/{index}"
         identifier = row["opportunity_id"]
         if identifier not in entries:
             raise _fail("opportunity_not_in_frame", f"{pointer}/opportunity_id")
+        if entries[identifier]["disposition"] != "included":
+            raise _fail("opportunity_excluded_by_frame", f"{pointer}/opportunity_id")
         seen.add(identifier)
         assignment = assignments.get(identifier)
         if assignment is None:
@@ -74,10 +89,12 @@ def frame_problems(
             raise _fail("group_not_split_group", f"{pointer}/dependence_group_id")
         cell = cells.get(row["stratum_id"])
         opportunity = opportunities[identifier]
-        if cell is None or not all(
-            opportunity.get(pair["dimension"]) == pair["value"] for pair in cell["dimension_values"]
-        ):
+        if cell is None or not cell_matches(cell, opportunity):
             raise _fail("stratum_not_frame_stratum", f"{pointer}/stratum_id")
-    missing = [identifier for identifier in entries if identifier not in seen]
+    missing = [
+        identifier
+        for identifier, entry in entries.items()
+        if entry["disposition"] == "included" and identifier not in seen
+    ]
     if missing:
         raise _fail("opportunity_unaccounted", "/opportunities")

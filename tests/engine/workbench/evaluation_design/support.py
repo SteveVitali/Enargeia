@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import copy
 import json
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from engine.evaluation_design import EvaluationDesigns
@@ -261,9 +261,13 @@ class DesignRouteWorld:
         return self.refs["frame"]
 
     def study(self) -> dict[str, Any]:
-        """The two-study fixture's frame, frozen over HTTP; the refs a protocol binds."""
+        """The two-study fixture's frame, frozen over HTTP; the refs a protocol binds, and the
+        frame's freeze instant (``frame_frozen_at``: ``s.rebind`` retimes a protocol to it)."""
         self.frozen(**s.study_bodies())
-        return {name: self.refs[name] for name in ("frame", "split", "manifest", "rubric")}
+        refs = {name: self.refs[name] for name in ("frame", "split", "manifest", "rubric")}
+        frame = self.designs.record(REALM, refs["frame"]["id"], tenant_id=self.tenant)
+        assert frame is not None and frame.frozen is not None
+        return refs | {"frame_frozen_at": datetime.fromisoformat(frame.frozen["frozen_at"])}
 
     def corpus(self, who: str = "author", frame_id: str | None = None) -> list[dict[str, Any]]:
         """Every item of the frame's workload corpus page by page, over HTTP only."""

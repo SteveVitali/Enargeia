@@ -66,7 +66,9 @@ def test_both_fixture_studies_are_recorded_exactly(world: DesignWorld, study_ref
     swapped = {r["opportunity_id"]: r for r in b.head.body()["opportunities"]}
     assert swapped["u1"]["analysis_weight"] == Decimal("10.0")
     for state in (a, b):
-        found = world.designs.runnable_protocol(s.REALM, state.head.ref, tenant_id=world.tenant)
+        found = world.designs.runnable_protocol(
+            s.REALM, state.head.ref, tenant_id=world.tenant, now=world.clock
+        )
         assert found is state.head
 
 
@@ -76,7 +78,9 @@ def test_a_protocol_is_resolved_only_by_its_exact_ref(world: DesignWorld, study_
     for cited in (wrong, dict(a.head.ref, version="2"), dict(a.head.ref, id="elsewhere")):
         assert world.designs.study_protocol(s.REALM, cited, tenant_id=world.tenant) is None
         found = refusal(
-            lambda c=cited: world.designs.runnable_protocol(s.REALM, c, tenant_id=world.tenant)
+            lambda c=cited: world.designs.runnable_protocol(
+                s.REALM, c, tenant_id=world.tenant, now=world.clock
+            )
         )
         assert (found.kind, found.code) == ("absent", "study_protocol_unresolved")
     assert world.designs.study_protocol(s.REALM, a.head.ref, tenant_id=s.OTHER) is None
@@ -131,7 +135,9 @@ def test_an_exposed_untouched_row_keeps_the_protocol_a_draft_and_blocks_its_run(
         "exposed",
     )  # never relabeled
     found = refusal(
-        lambda: world.designs.runnable_protocol(s.REALM, state.head.ref, tenant_id=world.tenant)
+        lambda: world.designs.runnable_protocol(
+            s.REALM, state.head.ref, tenant_id=world.tenant, now=world.clock
+        )
     )
     assert (found.kind, found.code, found.pointer) == (
         "conflict",
@@ -173,7 +179,9 @@ def test_an_undecided_stopping_value_is_kept_null_and_blocks_the_run(
     assert state.lifecycle == "draft"
     assert state.head.body()["stopping"][member] is None
     found = refusal(
-        lambda: world.designs.runnable_protocol(s.REALM, state.head.ref, tenant_id=world.tenant)
+        lambda: world.designs.runnable_protocol(
+            s.REALM, state.head.ref, tenant_id=world.tenant, now=world.clock
+        )
     )
     assert (found.code, found.pointer) == ("protocol_blocked:undefined", f"/stopping/{member}")
 

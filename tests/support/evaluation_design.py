@@ -413,12 +413,19 @@ class DesignWorld:
         state, _ = self.freeze(frame)
         return state
 
-    def study(self) -> dict[str, Doc]:
-        """The two-study fixture's frame (``study_bodies``), frozen by an appointed independent
-        freezer; returns the refs a protocol binds (``frame`` is the frozen version)."""
+    def study(self, **overrides: Doc) -> dict[str, Doc]:
+        """The two-study fixture's frame (``study_bodies``, with ``overrides``), designed and
+        frozen by an appointed independent freezer at ``STUDY_FRAME_AT`` (before the fixture
+        protocols' own ``frozen_at``, which a protocol may not predate: ADR-231 §4); the clock
+        then returns to where it was. Returns the refs a protocol binds (``frame`` is the
+        frozen version)."""
         self.appoint(FREEZER, "freezer")
-        frame = self.build(**study_bodies())
-        state, _ = self.freeze(frame)
+        resume, self.clock = self.clock, STUDY_FRAME_AT
+        try:
+            frame = self.build(**(study_bodies() | overrides))
+            state, _ = self.freeze(frame)
+        finally:
+            self.clock = max(resume, self.clock)
         self.refs["frame"] = self.ref_of(state)
         return {name: self.refs[name] for name in ("frame", "split", "manifest", "rubric")}
 
@@ -535,6 +542,9 @@ class EvaluationDesignProvider(CatalogProvider):
 STUDY_FIXTURES = "docs/design/engine-phase2/E201-study-fixtures.json"
 STUDY_FIXTURES_SHA256 = "c46e086fbb24f89066feb0b94f1fedcc19d0666448240456cbd02ba36ef561e1"
 STUDY_IDS = ("dev", "cal", "u1", "u2", "challenge")
+# When the library world freezes the study frame: before the fixture protocols' ``frozen_at``
+# (2026-01-02T00:00:00Z), which ADR-231 §4 requires to be at or after the frame's own freeze.
+STUDY_FRAME_AT = datetime(2026, 1, 1, tzinfo=UTC)
 STUDY_PARTITIONS = {
     "dev": "training",
     "cal": "development",
@@ -597,10 +607,43 @@ def study_bodies() -> dict[str, Doc]:
     }
 
 
-def rebind(body: Doc, refs: Mapping[str, Doc]) -> Doc:
-    """A protocol body bound to the registry's frozen frame (``refs``: ``frame``, ``split``,
-    ``manifest``, ``rubric``): every frame, split, manifest and rubric ref is replaced."""
+_PROTOCOL_INSTANTS = (
+    "frozen_at", "evidence_cutoff", "feature_cutoff", "label_cutoff", "candidate_selection_at",
+    "first_outcome_exposure_at", "expires_at",
+)  # fmt: skip
+
+
+def retime(body: Doc, frozen_at: datetime) -> Doc:
+    """``body`` with every instant moved by one shift that makes its ``frozen_at`` exactly
+    ``frozen_at``: the fixture's own order and gaps are kept (a route world freezes its frame at
+    the server's now, after the fixture's 2026-01-02 freeze; ADR-231 §4)."""
     out: Doc = unshared(body)
+    shift = frozen_at - datetime.fromisoformat(out["frozen_at"].replace("Z", "+00:00"))
+
+    def moved(text: str | None) -> str | None:
+        if text is None:
+            return None
+        return (datetime.fromisoformat(text.replace("Z", "+00:00")) + shift).isoformat()
+
+    for name in _PROTOCOL_INSTANTS:
+        out[name] = moved(out[name])
+    for row in out["opportunities"]:
+        for name in ("first_exposed_at", "exposure_cutoff"):
+            row["exposure"][name] = moved(row["exposure"][name])
+    out["stopping"]["end_at"] = moved(out["stopping"]["end_at"])
+    for look in out["stopping"]["looks"]:
+        look["at"] = moved(look["at"])
+    return out
+
+
+def rebind(body: Doc, refs: Mapping[str, Any]) -> Doc:
+    """A protocol body bound to the registry's frozen frame (``refs``: ``frame``, ``split``,
+    ``manifest``, ``rubric``): every frame, split, manifest and rubric ref is replaced. When
+    ``refs`` also names ``frame_frozen_at`` (a route world's frame, frozen at the server's now),
+    the body is ``retime``d to that instant."""
+    out: Doc = unshared(body)
+    if "frame_frozen_at" in refs:
+        out = retime(out, refs["frame_frozen_at"])
     out["frame_ref"] = unshared(refs["frame"])
     out["split_manifest_ref"] = unshared(refs["split"])
     out["opportunity_manifest_ref"] = unshared(refs["manifest"])
@@ -611,13 +654,13 @@ def rebind(body: Doc, refs: Mapping[str, Doc]) -> Doc:
     return out
 
 
-def fixture_protocol(study: str, refs: Mapping[str, Doc]) -> Doc:
+def fixture_protocol(study: str, refs: Mapping[str, Any]) -> Doc:
     """Study ``A`` or ``B``'s exact authored protocol body, rebound to ``refs``."""
     found = next(s for s in study_fixtures()["studies"] if s["id"] == study)
     return rebind(found["author"]["input"]["body"], refs)
 
 
-def http_protocol(refs: Mapping[str, Doc], **changes: Any) -> Doc:
+def http_protocol(refs: Mapping[str, Any], **changes: Any) -> Doc:
     """Study A's protocol with every non-integer number exactly a binary float (the transport
     refuses any other): pi 0.125 and weight 8 for u2, confidence 0.75 and alpha 0.25."""
     document = json.loads((REPO_ROOT / STUDY_FIXTURES).read_bytes())

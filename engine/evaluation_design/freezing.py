@@ -244,6 +244,12 @@ def stratum_ref(frame_id: str, cell: Mapping[str, Any]) -> dict[str, str]:
     return ref(STRATUM_KIND, identifier, FROZEN_VERSION, content_digest([frame_id, cell]))
 
 
+def cell_matches(cell: Mapping[str, Any], opportunity: Mapping[str, Any]) -> bool:
+    """Whether a manifest opportunity holds every dimension value of a strata cell (the one
+    cell rule: the freeze counts by it, a study protocol's stratum join reuses it)."""
+    return all(opportunity[p["dimension"]] == p["value"] for p in cell["dimension_values"])
+
+
 def _strata(
     frame_id: str,
     strata: Mapping[str, Any],
@@ -271,8 +277,7 @@ def _strata(
             floors.get(entry["stratum_id"], 0), entry["minimum_count"]
         )
 
-    def matches(cell: Mapping[str, Any], opportunity: Mapping[str, Any]) -> bool:
-        return all(opportunity[p["dimension"]] == p["value"] for p in cell["dimension_values"])
+    matches = cell_matches
 
     counted = []
     for cell in cells:

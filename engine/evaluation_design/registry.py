@@ -70,7 +70,7 @@ from .documents import (
 )
 from .freezing import FROZEN_VERSION, derive_split, freeze_frame, gating_thresholds_undefined
 from .records import DesignRefusal, Event, EvidenceAccess, ReviewerAuthorities, Version
-from .study_documents import decode_study_protocol, parse_instant
+from .study_documents import decode_study_protocol, instant_of, parse_instant
 from .study_frame import frame_problems
 from .study_methods import cited_evidence, method_problems, protocol_blockers
 from .vocabulary import (
@@ -477,13 +477,19 @@ class EvaluationDesigns:
         ``draft`` (``protocol_blockers``), else ``proposed``."""
         body = decode_study_protocol(raw)
         method_problems(body)
-        if parse_instant(body["frozen_at"]) > now:
+        frozen_at = parse_instant(body["frozen_at"])
+        if frozen_at > instant_of(now):
             raise DesignRefusal("invalid", "frozen_at_in_future", "/frozen_at")
         with self._lock:
             record_id, state = self._authored_target(
                 realm, tenant_id, PROTOCOL_KIND, body, command_id
             )
             frame = self._frozen_frame(realm, tenant_id, body["frame_ref"])
+            if frozen_at < instant_of(
+                datetime.fromisoformat(str((frame.frozen or {})["frozen_at"]))
+            ):
+                # A protocol is frozen over a frame that was already frozen (ADR-231 §4).
+                raise DesignRefusal("invalid", "frozen_before_frame", "/frozen_at")
             frame_body = frame.head.body()
             bound = self._bound_frame(realm, tenant_id, frame_body, current=False)
             split = self._records[(realm, tenant_id, str(frame_body["split_policy_ref"]["id"]))]
@@ -547,16 +553,29 @@ class EvaluationDesigns:
             chosen = state.version(str(cited.get("version")))
             return chosen if chosen is not None and same(cited, chosen.ref) else None
 
-    def runnable_protocol(self, realm: str, cited: Mapping[str, Any], *, tenant_id: str) -> Version:
-        """The exact protocol version a run may bind: refused absent (404) when ``cited`` names
-        none, conflict (409) at its first blocker (an undecided cap or seed, an exposed or
-        unknown-exposure untouched row: ``protocol_blockers``). The run owner's own SP-RUN
+    def runnable_protocol(
+        self, realm: str, cited: Mapping[str, Any], *, tenant_id: str, now: datetime
+    ) -> Version:
+        """The exact protocol version a run admitted at ``now`` may bind: refused absent (404)
+        when ``cited`` names none; conflict (409) ``protocol_superseded`` when a later version
+        of the record is its head, ``protocol_expired`` when its ``expires_at`` is not after
+        ``now`` (guard_order: "current rights, expiry ... invalidate current reliance"), then at
+        its first blocker (an undecided cap, seed or design evidence, an exposed, unknown or
+        unestablished-exposure untouched row: ``protocol_blockers``). The run owner's own SP-RUN
         checks (charter, frame, split and candidate equality, current exposure and cutoffs,
-        budget and admission) follow; this is only the protocol's own part."""
-        version = self.study_protocol(realm, cited, tenant_id=tenant_id)
-        if version is None:
-            raise DesignRefusal("absent", "study_protocol_unresolved", "/study_protocol_ref")
-        blockers = protocol_blockers(version.body())
+        budget and admission) follow; this is only the protocol's own part (ADR-231 §1)."""
+        with self._lock:
+            version = self.study_protocol(realm, cited, tenant_id=tenant_id)
+            if version is None:
+                raise DesignRefusal("absent", "study_protocol_unresolved", "/study_protocol_ref")
+            state = self._records[(realm, tenant_id, str(cited.get("id")))]
+            if not same(state.head.ref, version.ref):
+                raise DesignRefusal("conflict", "protocol_superseded", "/study_protocol_ref")
+        body = version.body()
+        expires = body["expires_at"]
+        if expires is not None and not parse_instant(expires) > instant_of(now):
+            raise DesignRefusal("conflict", "protocol_expired", "/expires_at")
+        blockers = protocol_blockers(body)
         if blockers:
             reason, pointer = blockers[0].split(":", 1)
             raise DesignRefusal("conflict", f"protocol_blocked:{reason}", pointer)
