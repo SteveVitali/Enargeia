@@ -155,7 +155,7 @@ owed under an ID by this ticket.
 | Protected records | DEFERRALS, PHASE LOG and the ADR set appended only |
 | Gate words | none quoted or answered |
 | BUILD_INDEX row 145 | added once the PR exists (BM-INDEX-01, PROOF01A precedent) |
-| LEDGER CURRENT STATE | not edited (task instruction); PHASE LOG entry only |
+| LEDGER CURRENT STATE | not edited (task instruction); PHASE LOG entry only, kind `PROOF03A first run` as PROOF01A and EVAL01B (`done` needs the BUILD_INDEX row, which waits for the PR) |
 
 ## Evidence report
 
