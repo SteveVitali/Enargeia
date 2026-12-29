@@ -185,6 +185,17 @@ class RecordState:
         return None if self.derived is None else plain(self.derived)
 
 
+@dataclass(frozen=True, slots=True)
+class ResolvedTruth:
+    """One claim's truth on one opportunity (``resolved_truth``): ``verdict`` is the original
+    truth verdict, ``None`` with ``reason`` when no truth is resolved; ``label_refs`` the
+    counting labels (and the settling adjudication) it rests on."""
+
+    verdict: str | None
+    reason: str | None
+    label_refs: tuple[Mapping[str, Any], ...]
+
+
 _Key = tuple[str, str, str]  # (realm, tenant, record id)
 
 
@@ -386,6 +397,62 @@ class EvaluationDesigns:
             "disagreement": len(answers) > 1,
             "adjudications": [plain(d) for d in adjudications],
         }
+
+    def resolved_truth(
+        self,
+        realm: str,
+        opportunity_id: str,
+        claim: Mapping[str, Any],
+        *,
+        tenant_id: str,
+        basis: str,
+        now: datetime,
+    ) -> ResolvedTruth:
+        """The truth of one claim on one frozen opportunity for a trusted evaluation run (the
+        run owner never reads a verdict otherwise and never shows one to an arm, ADR-246 §5).
+
+        Only current labels of exactly ``basis`` count. An independent basis counts a label
+        only while its labeler still holds the appointment it cites (``_counting``); a
+        ``synthetic_expected`` or ``model_proxy`` label counts only when its labeler is appointed
+        too. The verdict is the labels' ``original_truth_verdict`` (the operational verdict
+        never replaces it): one answer among the counting labels, else the answer of the label
+        an ``approve`` adjudication of exactly the current set chose. No counting label is
+        ``truth_unlabeled``, an unsettled disagreement ``truth_disputed``; nothing is guessed."""
+        labels = self.labels_of(realm, tenant_id, opportunity_id, claim)
+        current = [s for s in labels if s.lifecycle != "superseded"]
+        of_basis = [s for s in current if s.head.body()["truth_basis"] == basis]
+        if basis in INDEPENDENT_BASES:
+            counting = self._counting(realm, tenant_id, of_basis, now)
+        else:
+            counting = [s for s in of_basis if self._appointed_labeler(realm, tenant_id, s, now)]
+        refs = tuple(plain(s.head.ref) for s in counting)
+        if not counting:
+            return ResolvedTruth(None, "truth_unlabeled", refs)
+        answers = {str(s.head.body()["original_truth_verdict"]) for s in counting}
+        if len(answers) == 1:
+            return ResolvedTruth(answers.pop(), None, refs)
+        current_refs = sorted(content_digest(plain(s.head.ref)) for s in current)
+        for decision in (d for s in labels for d in s.decisions):
+            if decision["decision"] != "approve" or list(decision["label_set"]) != current_refs:
+                continue
+            chosen = decision["review"]["candidate_ref"]
+            winner = next((s for s in counting if same(s.head.ref, chosen)), None)
+            if winner is not None:
+                verdict = str(winner.head.body()["original_truth_verdict"])
+                return ResolvedTruth(verdict, None, (*refs, plain(decision["ref"])))
+        return ResolvedTruth(None, "truth_disputed", refs)
+
+    def _appointed_labeler(
+        self, realm: str, tenant_id: str, state: RecordState, now: datetime
+    ) -> bool:
+        body = state.head.body()
+        standing = self.authorities.judge(
+            realm, tenant_id, state.author_id, "labeler", body["reviewer_authority_ref"],
+            body["rubric_ref"], now,
+        )  # fmt: skip
+        if standing is None:
+            raise DesignRefusal("unavailable", "labeler_authority_unknown")
+        return standing == "appointed"
 
     def labeled(self, realm: str, frame: RecordState) -> int:
         """How many of a frozen frame's included opportunities have a current label."""

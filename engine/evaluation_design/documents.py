@@ -255,6 +255,9 @@ class _Reader:
 
 
 _R: Final = _Reader()
+# The closed-body field reader, public for the other E201 evaluation decoders (the charter and
+# run owner reuses it, never a second reader; ADR-246 §2).
+FIELDS: Final = _R
 
 
 def _decode(value: Any, pointer: str, members: tuple[str, ...]) -> dict[str, Any]:

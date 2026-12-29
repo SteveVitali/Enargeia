@@ -1,0 +1,92 @@
+"""Evaluation charters, runs and trusted study readouts (SEM-C07, C201-UI18; ADR-246).
+
+``EvaluationRuns`` (``registry``) is the one in-process registry (tenant-private, per realm,
+D-EVAL02A-1) of E201 ``EvaluationCharter`` versions, admitted ``EvaluationRunRequest`` runs and the
+trusted results the run owner alone produces from them: per arm, complete outcome accounting, one
+C202 ``EvaluationBinding`` and, for a run bound to a ``StudyProtocolV1``, one E201 ``StudyReadout``.
+``documents`` holds the closed decoders, ``estimation`` every metric and weighting rule (11 §3),
+``records`` the refusal and the three seams it reads but never owns (``RunArtifacts``,
+``RunObservations``, ``RunJobs``; none connected in production). The readout lock, invalidation
+and comparison are EVAL02C's and EVAL02B's; nothing here locks, promotes or activates. No truth
+label, metric value, weight, threshold, cost or budget is invented or defaulted. Layer
+``evaluation_runs -> evaluation_design, codec``.
+"""
+
+from .documents import artifact_ref, decode_charter, decode_run_request, ref_key
+from .estimation import (
+    MetricComputation,
+    RowOutcome,
+    binomial_cdf,
+    compute_metric,
+    exact_lower_bound,
+    exact_upper_bound,
+    released_bounds,
+)
+from .records import (
+    ArmBinding,
+    Observation,
+    RefusalKind,
+    RunAdmission,
+    RunArtifacts,
+    RunJobs,
+    RunObservations,
+    RunRefusal,
+)
+from .registry import (
+    ADMITTED,
+    COMPLETED,
+    ArmOutcome,
+    CharterState,
+    EvaluationRuns,
+    HistoryEvent,
+    Recorded,
+    RunState,
+)
+from .vocabulary import (
+    BINDING_KIND,
+    BUCKETS,
+    CHARTER_KIND,
+    JOB_KIND,
+    PAYLOAD_PREFIX,
+    READOUT_KIND,
+    REASON_CODES,
+    RUN_KIND,
+)
+
+__all__ = [
+    "ADMITTED",
+    "BINDING_KIND",
+    "BUCKETS",
+    "CHARTER_KIND",
+    "COMPLETED",
+    "JOB_KIND",
+    "PAYLOAD_PREFIX",
+    "READOUT_KIND",
+    "REASON_CODES",
+    "RUN_KIND",
+    "ArmBinding",
+    "ArmOutcome",
+    "CharterState",
+    "EvaluationRuns",
+    "HistoryEvent",
+    "MetricComputation",
+    "Observation",
+    "Recorded",
+    "RefusalKind",
+    "RowOutcome",
+    "RunAdmission",
+    "RunArtifacts",
+    "RunJobs",
+    "RunObservations",
+    "RunRefusal",
+    "RunState",
+    "artifact_ref",
+    "binomial_cdf",
+    "compute_metric",
+    "decode_charter",
+    "decode_run_request",
+    "exact_lower_bound",
+    "exact_upper_bound",
+    "ref_key",
+    "released_bounds",
+]

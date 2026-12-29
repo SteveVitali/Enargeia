@@ -1,0 +1,107 @@
+"""The refusal, the run's typed inputs and the seams the charter and run owner reads but never owns.
+
+* ``RunArtifacts`` answers whether an exact outside artifact a charter or run cites (an arm, the
+  oracle, the artifact manifest) is recorded and current for the tenant, and an arm's C202
+  identity (program, dependency manifest, task policy, eligible scope). ``None`` is unknown
+  authority (503); nothing is assumed of an artifact its owner did not answer.
+* ``RunObservations`` is the producer's report of what each arm did on each frozen opportunity
+  (the claim it emitted, an abstention, a failure, a cancellation, nothing): the observed output
+  and its cost references, never a verdict. Truth comes only from the label owner
+  (``EvaluationDesigns.resolved_truth``). ``None`` means the producer has not reported.
+* ``RunJobs`` admits a run as a kernel child job of its charter's one budget root (``KernelRuns``
+  is owed, D-EVAL02A-2) and answers the root's state read-only before anything is recorded.
+
+None of them is connected in production: every run is then unavailable (D-EVAL02A-2).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from typing import Any, Literal, Protocol
+
+RefusalKind = Literal[
+    "absent", "conflict", "forbidden", "invalid", "stale", "exhausted", "unavailable"
+]
+
+
+class RunRefusal(Exception):
+    """A charter, run or readout act refused: ``kind`` maps to its status, ``pointer`` names the
+    request member at fault."""
+
+    def __init__(self, kind: RefusalKind, code: str, pointer: str | None = None) -> None:
+        super().__init__(code)
+        self.kind = kind
+        self.code = code
+        self.pointer = pointer
+
+
+@dataclass(frozen=True, slots=True)
+class ArmBinding:
+    """An arm's C202 identity (C202 ``ArtifactRef``s and ``Scope``), from its owner."""
+
+    program_ref: Mapping[str, Any]
+    dependency_manifest_ref: Mapping[str, Any]
+    task_policy_ref: Mapping[str, Any]
+    eligible_scope: Mapping[str, Any]
+
+
+@dataclass(frozen=True, slots=True)
+class Observation:
+    """What one arm did on one opportunity: ``status`` (``OBSERVATIONS``), the claim an emitted
+    output asserts (its complete typed ref), whether the output was confirmed useful (``None``:
+    unresolved), the output and cost references the producer recorded, and a harm stop it
+    reported. Never a verdict."""
+
+    status: str
+    claim_ref: Mapping[str, Any] | None = None
+    useful: bool | None = None
+    output_refs: tuple[Mapping[str, Any], ...] = ()
+    cost_refs: tuple[Mapping[str, Any], ...] = ()
+    harm_stop: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class RunAdmission:
+    """What ``RunJobs.register`` admits: the run, its tenant, root and authority."""
+
+    realm: str
+    tenant_id: str
+    run_id: str
+    budget_root_id: str
+    authority_ref: str
+    extra: Mapping[str, Any] = field(default_factory=dict)
+
+
+class RunArtifacts(Protocol):
+    def current(self, realm: str, tenant_id: str, ref: Mapping[str, Any]) -> bool | None:
+        """Whether ``ref`` names an exact recorded current artifact (``None``: unknown)."""
+        ...
+
+    def arm(self, realm: str, tenant_id: str, ref: Mapping[str, Any]) -> ArmBinding | None:
+        """The arm's C202 identity (``None``: unknown)."""
+        ...
+
+
+class RunObservations(Protocol):
+    def observe(
+        self,
+        realm: str,
+        tenant_id: str,
+        run_id: str,
+        arm_ref: Mapping[str, Any],
+        opportunity_id: str,
+    ) -> Observation | None:
+        """The producer's report for one arm and opportunity (``None``: not reported)."""
+        ...
+
+
+class RunJobs(Protocol):
+    def root_state(self, realm: str, tenant_id: str, budget_root_id: str) -> str | None:
+        """``admitted``, ``exhausted``, ``absent`` or ``None`` (unknown control)."""
+        ...
+
+    def register(self, admission: RunAdmission) -> str:
+        """Admit the run as a kernel child job of its root; returns the job ID or raises
+        ``RunRefusal``."""
+        ...
