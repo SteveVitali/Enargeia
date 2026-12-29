@@ -136,3 +136,44 @@ Scope: the review's 5 MAJOR and 11 MINOR and the audit's 11 findings (H1, H2, M1
 ### Not done (repair round 1)
 
 No runtime, staging, human or public leg (D-OPS04-2…13). No grant ships (F-018). No full `make test` (CI is the full-suite gate).
+
+## Repair round 2 (2026-12-29T01:20Z, ops04-fix2 from e9f813fb; fresh worker, claude-code/claude-opus-5-5/subagent)
+
+Scope: the focused re-review of 4cb858d7 (3 MAJOR, 9 MINOR; mutants RR1-RR12). ADR-223.
+
+| Finding | Fix | Regression |
+|---|---|---|
+| MAJOR-1 concurrent reads | `snapshot`/`require_fresh` hold the registry lock across head read, refresh and snapshot; the store locks each transaction | `test_concurrent_reads_pg.py` (reader + 60 writes, tight and jittered; two writers; direct store read), offline `OneCallAtATime` tests |
+| MAJOR-2 secrets | `key_value_pair` (libpq, ADO, JDBC, query, any list); names `pass`, `pwd`, `private`, `auth`, `cookie`, `session`; docstring = regex | `test_configuration_secrets.py` (all 8 re-review examples + 10 more; digest independence; each name rule) |
+| MAJOR-3 failing results | every later regression of the artifact carries each failing test, still failing | `test_failing_results_bind_the_artifact.py` (re-propose, second repair, RR9) |
+| MINOR-1 evidence class | `CompatibilityMatrix.__post_init__` + `require_verified` (`matrix_not_minted`, `evidence_owner_unconnected`) | `test_matrix_evidence_class.py` |
+| MINOR-2 incident times | `OperationalBook(clock)`; `time_in_future`; sequence order; `transition_time_not_after`; `clock_invalid` | `test_incident_clock.py` |
+| MINOR-3 `path_category` | every suffix; data extensions anywhere; unknown → `None` (`category_unknown`) | `test_artifact_categories.py` |
+| MINOR-4 owner connection | `JournalReaderRefused` unless the journal's SELECT policy names the role or it is superuser/BYPASSRLS | `test_journal_reader_role_pg.py` |
+| MINOR-5 appointment history | `load(..., appointment_history=)`; `ReplayRefused.fact`; `unavailable_cause`, chained `StaleRegistry`; journal recording D-OPS04-14 | `test_registry_reads_and_appointment_history.py` |
+| MINOR-6 per-author reading | D-OPS04-12 (e) note; 429 counts the caller's own records (`RECORDS_PER_AUTHOR`) | `test_capacity_counts_only_the_callers_own_records` |
+| MINOR-7 mutants | RR1, RR4 (now future-dated review), RR5, RR6, RR8, RR9, RR10 (each pair), RR12 pinned | `test_repair_principals.py`, `test_incident_clock.py`, `test_owner_boundaries.py`, journal tests |
+| MINOR-8 rebuild check | skips only `_failed`; compares the registry's own state with a fresh `load` | `test_rebuild_comparison_pg.py` |
+| MINOR-9 wording | DEFERRALS note: D-OPS01-2 DONE; the 38 OPEN rows listed | DEFERRALS 2026-12-29T01:27:07Z |
+
+### Verification (repair round 2)
+
+- make lint: exit 0. Offline (`-m "not pg"`, one process): release + qualification + use_policy + architecture 1222 passed;
+  admission + discovery + native_contracts + acquisition + source_catalog 677 passed.
+- Guarded PostgreSQL (one at a time, 26-27 GiB free, no trip): tests/engine/use_policy 851 passed (the new concurrency,
+  reader-role and rebuild-comparison files included, every teardown rebuild comparison under the new skip rule);
+  tests/engine/database/policy_registry + tests/engine/release/test_role_reach_pg.py 26 passed.
+- Fail-before on a `git archive` of e9f813fb with the new tests of cfb7da6a (engine from the copy): offline 93 of them fail
+  (every fix's; the RR pins of existing guards pass by design, their evidence is the mutant); PostgreSQL (guarded `--bound`):
+  concurrency 3/3 fail (the writer refused "inside a transaction"), owner connection 1/1 (no refusal; an import shim stood in
+  for `JournalReaderRefused`), rebuild comparison 2/2 with the old support (`[] == ['epoch 33 != 32']`, no refusal).
+- Mutants on a `git archive` of HEAD (engine from the copy), one at a time: the re-review's RR1-RR12 rerun over the repaired
+  code (RR2, RR3, RR4, RR7 and RR9 re-targeted at their repaired lines, since the runner's original strings no longer exist)
+  and 19 removal mutants, one or more per fix (3 PostgreSQL, guarded). First pass 24/28 offline killed: RR2, RR3, RR5 and the
+  compound-suffix mutant survived; tests were added (c053e428) and all four were then killed. **31/31 killed.**
+- Validator: see the PHASE LOG entry.
+
+### Not done (repair round 2)
+
+Appointments are not recorded in the journal (needs new pinned SQL: D-OPS04-14, the operator). No runtime, staging, human or
+public leg (D-OPS04-2…14). No grant ships (F-018). No full `make test` (CI is the full-suite gate).
