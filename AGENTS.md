@@ -2694,3 +2694,42 @@ Read the PROOF03A note above with these changes (kept as written):
 
 Test support: `milestone_world(fixture=True)` / `fixture_chains` / `fixture_milestone` (the whole O208 protocol, 21 thresholds);
 `DesignWorld.study(metrics=)` / `build(metrics=)` replace a metric policy's entries.
+
+## 2026-12-29T12:42:02Z — SEM03B engine.semantic_tasks and the SEM-C06/SEM-C13 task execution owner (ADR-242)
+
+`engine.semantic_tasks` (layer `semantic_tasks -> semantic_intake, task_configuration, execution, control, schemas, codec`)
+runs bounded semantic tasks, in process (D-SEM03B-1). There is no provider client: a model call goes only through the
+`ModelGateway` seam, and nothing connects it. Test doubles answer it (no model, provider, paid or network call).
+- `SemanticTasks(configurations, packets, jobs, *, gateway, procedures, tools)`:
+  - `invoke` judges the exact current policy head, method, tools, scope, budget and deadline **before** `Packets.packet`
+    reads the accepted packet (`IntakePackets` over `SemanticIntake`). It replaces the client's task id and effect
+    fingerprint, then admits attempt 1 at the kernel before recording it. A refusal records nothing.
+  - `cancel(expected=)` and `retry(expected=)` (only after `failed_transient`); `run_attempt`; the reads `task`, `tasks`
+    and `reservation`.
+  - Lifecycle names are G4 job states (`ready`, `running`, `succeeded`, `failed`, `cancelled`, `reconciliation_hold`).
+- `Broker` meters every dimension from the frozen reservation:
+  - a zero or missing cap dispatches nothing; an unknown charge bound is `price_unknown`; a bound above the cash left is
+    `paid_dispatch_blocked`; a lost send or over-reservation usage is `outcome_unknown`;
+  - it records every answered call with `TaskConfigurations.record_receipt` and stops on a required revalidation;
+  - it never dispatches `submit_proposal`; packet sections are data envelopes.
+- Outputs are one closed envelope of C202 drafts, each checked by `schema_validator()` and sealed server-side.
+- `KernelTasks(connect, witness, scope_id, authority)` admits each attempt as a child job of the job owning the task's
+  root ledger: G4 kind `normalize` (D-SEM03B-5), payload `semantic-task:<realm>/<tenant>/<task>`, and a job id scoped by
+  the ledger. `SemanticTaskHandler` is its `JobHandler` for the one `JobWorker`; compose it by payload prefix.
+- A recorded attempt yields the O207 `DraftProductionV1` (`TaskState.draft()`), built only from the stored invocation,
+  result, trace and accounting (origin `trusted_semantic_task_owner`). No route takes a client draft.
+
+The owner is `engine.workbench.semantic_tasks`:
+- purpose `semantic tasks`; commands `sem_c06_4`, `sem_c06_6` (accepts the task's own exhausted root) and `sem_c13_5`,
+  installed with `with_handler`; reads `sem_c06_1/2/3` and `sem_c13_1/2/3/6/7`; routes `routes.SEMANTIC_TASKS_ROUTES`;
+- `sem_c06_4`/`sem_c06_2` call `MilestonePhases.admit` with association `None` (D-SEM03B-3), so a milestone task kind
+  is 409 `milestone_protocol_required`;
+- the task's root must be the admitted root; refusal codes are field errors;
+- `Runtime.semantic_tasks` is `None` in the shipped runtime: typed 503. There is no panel (F-054, D-SEM03B-2) and no
+  grant (F-018).
+
+Tests:
+- `tests/engine/semantic_tasks/` (fixture `world`; PostgreSQL `test_attempt_jobs_pg.py`, fixture `semantic_jobs`);
+- `tests/engine/workbench/semantic_tasks/` (fixture `task_runs`);
+- support `tests/support/semantic_tasks.py`: `semantic_task_world(tenant=, start=)`, `ScriptedGateway`,
+  `FixtureProcedures`, `FixtureJobs`, `SemanticTasksProvider`, and the O207 oracle `o207_valid`.

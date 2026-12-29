@@ -4,11 +4,12 @@ kernel, charged to the task's original budget root (07 §6.3; G4; AC2).
 * ``KernelTasks.register`` admits an attempt with ``register_job`` as a **child of the job that
   owns the task's budget root ledger**: it shares that root ledger, its approved limits and its
   cancellation scope and is charged one ``child_jobs`` unit there, so a retry or a challenger
-  never opens a new root. The effect key is the task and its attempt ordinal (an admission
-  repeated after a lost answer is the same job); every attempt of one task uses the task's one
-  lease key (one active writer). The G4 kind is ``normalize`` (G4's closed list has no semantic
-  kind: ADR-242 §6, D-SEM03B-5) with the payload ``semantic-task:<realm>/<tenant>/<task>``,
-  composed with other owners' handlers by exact payload prefix (``PayloadHandlers``).
+  never opens a new root. The effect key is the root ledger, the task and its attempt ordinal
+  (an admission repeated after a lost answer is the same job); every attempt of one task uses
+  the task's one lease key (one active writer). The G4 kind is ``normalize`` (G4's closed list
+  has no semantic kind: ADR-242 §6, D-SEM03B-5) with the payload
+  ``semantic-task:<realm>/<tenant>/<task>``, composed with other owners' handlers by exact
+  payload prefix (``PayloadHandlers``).
 * ``SemanticTaskHandler`` is the ``JobHandler`` the one scheduler runs: its reservation is the
   attempt's worst case frozen at admission (one attempt plus what remains of the task's profile,
   cash included); ``run`` runs the attempt and reports its actual usage. An attempt whose outcome
