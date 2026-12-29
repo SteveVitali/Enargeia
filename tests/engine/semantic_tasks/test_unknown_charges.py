@@ -159,3 +159,20 @@ def test_a_negative_or_untyped_charge_is_an_unknown_spend(world: SemanticTaskWor
     gateway = ScriptedGateway([response(envelope(world), charge=charge)], charge_bound=5)
     report = broker_run(world, gateway, cash=5)
     assert (report.status, report.error_code) == ("outcome_unknown", "usage_exceeds_reservation")
+
+
+@pytest.mark.parametrize(
+    ("cash_used", "usage_unknown"), [(None, False), (0, True)]
+)  # fmt: skip
+def test_the_task_store_never_trusts_a_report_of_unknown_spend(
+    world: SemanticTaskWorld, cash_used: int | None, usage_unknown: bool
+) -> None:
+    """The store's own rule, whatever the broker says: a report whose spend or usage is unknown
+    is held, even when its status claims a proposal."""
+    task = world.invoke(world.invocation(world.policy()))
+    claimed = AttemptReport("proposed", None, envelope(world), [], [], {"records": 1},
+                            cash_used, usage_unknown)  # fmt: skip
+    world.tasks.broker.run_method = lambda *a, **k: claimed  # type: ignore[method-assign]
+    world.run(task)
+    held = world.current(task)
+    assert held.state == "reconciliation_hold" and held.result() is None and held.draft() is None

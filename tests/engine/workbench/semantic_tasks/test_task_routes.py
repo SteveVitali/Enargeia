@@ -250,13 +250,17 @@ def test_a_cancel_while_running_is_cancel_requested_and_never_succeeds(
         def run(self, task_kind: str, read: Any, tools: Any) -> Any:
             head = task_runs.head(target["id"])
             got, _, _, _ = task_runs.command("sem_c06_6", task_runs.control(head), target["id"])
-            seen["cancel"] = got.status_code
-            seen["lifecycle"] = task_runs.json(f"{TASKS}/{target['id']}")["state"]["lifecycle"]
+            state = task_runs.json(f"{TASKS}/{target['id']}")["state"]
+            seen["lifecycle"] = state["lifecycle"]
+            seen["cancel"] = (got.status_code, _cancel_action(state))
             return envelope(task_runs.world)
 
     task_runs.world.tasks.broker.procedures = Cancelling()
     task_runs.run(target["id"])
-    assert seen == {"cancel": 202, "lifecycle": "cancel_requested"}
+    assert seen["lifecycle"] == "cancel_requested"
+    status, cancel = seen["cancel"]
+    assert status == 202 and cancel["state"] == "blocked"
+    assert "cancel_already_requested" in json.dumps(cancel)
     body = task_runs.json(f"{TASKS}/{target['id']}")
     assert body["state"]["lifecycle"] == "cancelled"
     assert body["draft_production"]["result"]["status"] == "cancelled"
@@ -291,3 +295,18 @@ def test_a_lost_admission_is_reconciled_through_retry(task_runs: TaskRunWorld) -
     assert body["state"]["lifecycle"] == "ready"
     first, second = task_runs.world.jobs.admissions
     assert first == second  # the same admission again, never a second attempt
+
+
+def _cancel_action(state: dict[str, Any]) -> dict[str, Any]:
+    return next(a for a in state["actions"] if a["operation_id"] == "sem_c06_6")
+
+
+def test_the_guard_judges_the_stored_policy_scope_first(task_runs: TaskRunWorld) -> None:
+    """A milestone kind in the stored policy's scope is 409 even when the invocation names
+    another scope (which the library would refuse later, as a mismatch)."""
+    world = task_runs.world
+    policy = world.policy(scope=world.scope | {"task_kind": "milestone_source_drafting"})
+    body = task_runs.invocation(policy)
+    body["scope"] = world.scope
+    got, _, _, _ = task_runs.command("sem_c06_4", body)
+    assert got.status_code == 409 and reason(got) == "milestone_protocol_required"
