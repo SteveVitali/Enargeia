@@ -6,15 +6,18 @@ kernel, charged to the task's original budget root (07 §6.3; G4; AC2).
   cancellation scope and is charged one ``child_jobs`` unit there, so a retry or a challenger
   never opens a new root. The effect key is the root ledger, the task and its attempt ordinal
   (an admission repeated after a lost answer is the same job); every attempt of one task uses
-  the task's one lease key (one active writer). The G4 kind is ``normalize`` (G4's closed list
-  has no semantic kind: ADR-242 §6, D-SEM03B-5) with the payload
-  ``semantic-task:<realm>/<tenant>/<task>``, composed with other owners' handlers by exact
-  payload prefix (``PayloadHandlers``).
+  the task's one lease key (one active writer), scoped by the root ledger too, so a restarted
+  in-process store reusing a task id under another root never shares a lease (ADR-243 §8).
+  ``root_state`` answers the root read-only (``root_budget_state``) before the packet is read.
+  The G4 kind is ``normalize`` (G4's closed list has no semantic kind: ADR-242 §6,
+  D-SEM03B-5) with the payload ``semantic-task:<realm>/<tenant>/<task>``, composed with other
+  owners' handlers by exact payload prefix (``PayloadHandlers``).
 * ``SemanticTaskHandler`` is the ``JobHandler`` the one scheduler runs: its reservation is the
   attempt's worst case frozen at admission (one attempt plus what remains of the task's profile,
-  cash included); ``run`` runs the attempt and reports its actual usage. An attempt whose outcome
-  is unknown raises, so the scheduler records an unknown effect and the reservation stays held
-  (never a timeout-as-zero-cost); nothing else is guessed.
+  cash included); ``run`` runs the attempt and reports its actual usage. An attempt whose outcome,
+  charge or usage is unknown raises, so the scheduler records an unknown effect and the
+  reservation stays held (never a timeout-as-zero-cost); the task store holds it too
+  (``reconciliation_hold``, no result or draft). Nothing else is guessed.
 
 Nothing here grants, schedules or mounts anything (F-018, D-OPS02-1).
 """
@@ -39,6 +42,7 @@ from engine.execution import (
     read_job,
     read_ledger,
     register_job,
+    root_budget_state,
     scoped_ref,
     stored_policy_epoch,
 )
@@ -90,6 +94,25 @@ class KernelTasks:
         self.scope_id = scope_id
         self.authority = authority
 
+    def root_state(self, realm: str, tenant_id: str, budget_root_id: str) -> str | None:
+        conn = self._connect()
+        try:
+            conn.execute(b"SELECT set_config('app.tenant_id', %s, false)", (tenant_id,))
+            epoch = stored_policy_epoch(conn, self.scope_id)
+            if epoch is None:
+                return None
+            context = CurrentContext(
+                self._witness(conn, self.scope_id), self.scope_id, epoch, tenant_id
+            )
+            state = root_budget_state(conn, budget_root_id, context)
+            conn.commit()
+            return None if state is None else str(state)
+        except ExecutionRefusal:
+            conn.rollback()
+            return None
+        finally:
+            conn.close()
+
     def register(self, admission: AttemptAdmission) -> str:
         tenant = admission.tenant_id
         conn = self._connect()
@@ -140,7 +163,11 @@ class KernelTasks:
                 not_before=now,
                 deadline_at=min(limits.expires_at, admission.deadline, now + ATTEMPT_WINDOW),
                 lease_key=scoped_ref(
-                    "semantic-task-lease", admission.realm, tenant, admission.task_id
+                    "semantic-task-lease",
+                    admission.realm,
+                    tenant,
+                    ledger.ledger.ledger_id,
+                    admission.task_id,
                 ),
                 parent_job_id=root.job_id,
                 cancellation_scope_id=root.cancellation_scope_id,
@@ -188,7 +215,7 @@ class SemanticTaskHandler:
         report = self.tasks.run_attempt(realm, tenant, task_id, job.job_id, clock=self.clock)
         if report is None:
             return AttemptOutcome(claim.attempt_id, "known_no_effect", "stale_head", nothing)
-        if report.status == "outcome_unknown" or report.cash_used is None:
+        if report.status == "outcome_unknown" or report.cash_used is None or report.usage_unknown:
             raise OutcomeUnknown(report.error_code or "outcome_unknown")
         used = {k: v for k, v in report.used.items() if k != "attempts"}
         actual = Usage.of(report.cash_used, attempts=1, **used)

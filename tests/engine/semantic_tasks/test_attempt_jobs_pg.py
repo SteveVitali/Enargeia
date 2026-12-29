@@ -28,10 +28,13 @@ from tests.support.semantic_tasks import SemanticTaskWorld, envelope, response, 
 from tests.support.task_configuration import REALM
 
 pytestmark = pytest.mark.pg
+_ROOTS = 0
 
 
 def _root(jobs: JobsWorld) -> str:
-    root = f"root-semantic-{jobs.uid}"
+    global _ROOTS
+    _ROOTS += 1
+    root = f"root-semantic-{jobs.uid}-{_ROOTS}"
     jobs.admit(
         root,
         changes={"kind": "normalize"},
@@ -108,7 +111,7 @@ def test_a_retry_is_a_second_child_of_the_same_root(semantic_jobs: JobsWorld) ->
     world, _ = _world(semantic_jobs)
     policy, _ = world.model_policy()
     task = world.invoke(world.invocation(policy, budget_root_id=f"ledger-{root}"))
-    world.gateway.script = [GatewayFailure("connect", sent=False), response(envelope())]
+    world.gateway.script = [GatewayFailure("connect", sent=False), response(envelope(world))]
     worker = _worker(semantic_jobs, world)
     worker.run_once()
     failed = world.current(task)
@@ -150,3 +153,50 @@ def test_an_absent_root_is_refused_and_nothing_is_recorded(semantic_jobs: JobsWo
     with pytest.raises(TaskRefusal, match="budget_root_absent"):
         world.invoke(world.invocation(world.policy(), budget_root_id="ledger-not-recorded"))
     assert world.tasks.tasks(REALM, tenant_id=world.tenant) == ()
+
+
+def test_an_unknown_charge_is_held_by_both_owners(semantic_jobs: JobsWorld) -> None:
+    """The task store shows the kernel job's hold: no result, no draft, nothing succeeded."""
+    root = _root(semantic_jobs)
+    world, _ = _world(semantic_jobs)
+    policy, _ = world.model_policy()
+    task = world.invoke(world.invocation(policy, budget_root_id=f"ledger-{root}"))
+    world.gateway.script = [response(envelope(world), charge=None)]
+    _worker(semantic_jobs, world).run_once()
+    assert _job(semantic_jobs, task.attempts[-1].job_id)[3] == "reconciliation_hold"
+    held = world.current(task)
+    assert held.state == "reconciliation_hold" and held.attempts[0].state == "unknown"
+    assert held.result() is None and held.draft() is None
+    _, outstanding = _ledger(semantic_jobs, f"ledger-{root}")
+    assert outstanding != {}  # the whole reservation stays held
+
+
+def _lease(jobs: JobsWorld, job_id: str | None) -> Any:
+    return jobs.value("SELECT lease_key FROM j1_contract.job WHERE job_id=%s", job_id)
+
+
+def test_the_attempt_lease_is_scoped_by_the_root(semantic_jobs: JobsWorld) -> None:
+    """A restarted in-process store reuses a task id under another root: its attempt never
+    shares the first root's lease scope."""
+    ledger_a, ledger_b = f"ledger-{_root(semantic_jobs)}", f"ledger-{_root(semantic_jobs)}"
+    first, _ = _world(semantic_jobs)
+    task_a = first.invoke(first.invocation(first.policy(), budget_root_id=ledger_a),
+                          command_id="cmd-x")  # fmt: skip
+    second, _ = _world(semantic_jobs)  # a restarted store
+    task_b = second.invoke(second.invocation(second.policy(), budget_root_id=ledger_b),
+                           command_id="cmd-x")  # fmt: skip
+    assert task_a.task_id == task_b.task_id
+    job_a, job_b = task_a.attempts[-1].job_id, task_b.attempts[-1].job_id
+    assert job_a != job_b
+    assert _lease(semantic_jobs, job_a) != _lease(semantic_jobs, job_b)
+
+
+def test_the_root_is_answered_before_the_packet_is_read(semantic_jobs: JobsWorld) -> None:
+    world, kernel = _world(semantic_jobs)
+    root = _root(semantic_jobs)
+    assert kernel.root_state("synthetic", semantic_jobs.tenant_id, f"ledger-{root}") == "admitted"
+    assert kernel.root_state("synthetic", semantic_jobs.tenant_id, "ledger-absent") == "absent"
+    reads = world.packets.reads
+    with pytest.raises(TaskRefusal, match="budget_root_absent"):
+        world.invoke(world.invocation(world.policy(), budget_root_id="ledger-absent"))
+    assert world.packets.reads == reads

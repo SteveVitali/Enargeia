@@ -2733,3 +2733,46 @@ Tests:
 - `tests/engine/workbench/semantic_tasks/` (fixture `task_runs`);
 - support `tests/support/semantic_tasks.py`: `semantic_task_world(tenant=, start=)`, `ScriptedGateway`,
   `FixtureProcedures`, `FixtureJobs`, `SemanticTasksProvider`, and the O207 oracle `o207_valid`.
+
+## 2026-12-29T14:14:21Z — SEM03B repair round 1: held charges, packet-resolved support, G4 attempts (ADR-243)
+
+Read the SEM03B note above with these changes (kept as written):
+
+- **Unknown charges are held.** `Meter.hold(bound)` takes a call's whole bound from the cash left.
+  An unknown spend is `outcome_unknown` (`charge_unknown`) and the task waits in
+  `reconciliation_hold` with no result and no draft. A bound that is not a non-negative `int` is
+  `price_invalid`. Negative or non-`int` tokens are `usage_unreported`.
+- **Evidence resolves against the packet.** Support, contrary and join `namespace_evidence` resolve
+  through `engine.semantic_tasks.resolve_evidence(item, packet, receipt_ref)`:
+  - `capture_ref` must be one of the packet's `catalog_refs`/`extraction_refs`;
+  - `representation_ref` its `projection_ref`/`schema_ref`;
+  - `locator` one of its locator ids;
+  - `current_use_ref` the accepted receipt (`documents.receipt_artifact`).
+
+  The class is derived from the capture's source. An entry that does not resolve keeps
+  `needs_evidence`. The owner sets each draft's `author_task_id` and `production_trace_refs`
+  (`seal_outputs`). A draft that leaves its scope or claims a review or activation is
+  `failed_contract`.
+- **Fixtures.** Test evidence comes from `SemanticTaskWorld.evidence()`. `envelope(world, ...)`
+  takes the world. `unverified_evidence()` is the old invented one.
+- **States are G4's.** The `SemanticTasks` states are `ready`, `running`, `cancel_requested`,
+  `retry_wait`, `succeeded`, `cancelled`, `dead_letter` and `reconciliation_hold`. The exports are
+  `CANCEL_REQUESTED`, `RETRY_WAIT`, `DEAD_LETTER` and `TERMINAL`; `FAILED` is gone.
+  `TaskState.results()`/`drafts()` keep every attempt's records, and retries append.
+- **Attempt context.** `AttemptContext` needs `deadline`, `scope`, `receipt` and `receipt_ref`.
+  Build it in tests with `attempt_context(world, ...)`. Each step checks cancel and then the
+  deadline (the invocation's, capped by the profile's wall time).
+- **Tools.** Only `ADAPTIVE` (`adaptive_proposal`) is offered tools. `submit_proposal` is refused
+  at invoke (`sink_tool_not_brokered`).
+- **Before the packet is read.** `TaskJobs.root_state(realm, tenant_id, budget_root_id)` is asked
+  first (fixture `FixtureJobs.root`).
+- **Lease key.** The lease key includes the root ledger.
+
+New tests:
+- `tests/engine/semantic_tasks/test_unknown_charges.py`;
+- `test_trusted_support.py`;
+- `test_attempt_exceptions_and_receipts.py`;
+- `test_attempt_limits_and_discretion.py`.
+
+Owed: D-SEM03B-7 (evidence the packet cannot resolve), D-SEM03B-8 (fixed-model evidence
+assembly), D-SEM03B-9 (the SEM-C13 `{id}` reading).

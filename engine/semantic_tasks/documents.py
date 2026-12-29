@@ -31,6 +31,7 @@ from engine.schemas import C202, InstanceError, schema_validator
 from .records import TaskRefusal
 from .vocabulary import (
     C202_VERSION,
+    CAPTURE_SOURCES,
     COORDINATE_SYSTEMS,
     E201_SCHEMA,
     EVIDENCE_CLASSES,
@@ -39,11 +40,13 @@ from .vocabulary import (
     IMPLEMENTATION_KIND,
     IMPLEMENTATION_VERSION,
     INVOCATION_MEMBERS,
+    LOCATOR_SOURCES,
     OUTPUT_KINDS,
     OUTPUT_MEMBERS,
     OUTPUT_STATUSES,
     OUTPUTS_MAX,
     RATIONALE_MAX,
+    REPRESENTATION_SOURCES,
     SCOPE_MEMBERS,
     SINKS,
 )
@@ -325,6 +328,63 @@ def decode_output(raw: Any) -> dict[str, Any]:
     if body["status"] != "proposed" and body["status"] != "completed_typed_judgment" and total:
         raise OutputProblem("output_without_proposal", "/status")
     return body
+
+
+def _c202_of(ref: Any) -> tuple[Any, ...] | None:
+    """The exact identity (kind, ID, version, digest hex) of a C201 ``Ref``, else ``None``."""
+    if not isinstance(ref, Mapping) or not isinstance(ref.get("digest"), Mapping):
+        return None
+    return (ref.get("kind"), ref.get("id"), ref.get("version"), ref["digest"].get("hex"))
+
+
+def _identity(ref: Mapping[str, Any]) -> tuple[Any, ...]:
+    return (ref["kind"], ref["id"], ref["version"], ref["digest"])
+
+
+def resolve_evidence(
+    item: Mapping[str, Any], packet: Mapping[str, Any], receipt_ref: Mapping[str, Any]
+) -> tuple[dict[str, Any] | None, str]:
+    """A decoded C202 ``EvidenceRef`` resolved against the task's exact packet and its accepted
+    consumer receipt (07 §6.1 "a matching string or existing ID is insufficient"), with the
+    evidence class the capture's provenance gives it; else ``(None, reason)``.
+
+    * ``capture_ref``: exactly (kind, ID, version, digest) one of the packet's ``catalog_refs``
+      (publisher documentation) or ``extraction_refs`` (publisher observation);
+    * ``representation_ref``: exactly the packet's ``projection_ref`` or ``schema_ref``;
+    * ``locator``: one of the packet's ``locator_ids`` or a ``locator_id`` of its C201 evidence;
+    * ``current_use_ref``: exactly the packet's accepted consumer receipt (the record under which
+      its current use was judged permitted).
+
+    A packet C201 ``EvidenceRef`` (no version or digest) and its F1 ``UseEvaluation`` admission
+    (no version or digest) cannot be resolved exactly here (ADR-243 §2, D-SEM03B-7). The
+    method's ``evidence_class`` is replaced, never trusted."""
+    capture = _identity(item["capture_ref"])
+    classes = {
+        _c202_of(ref): evidence_class
+        for member, evidence_class in CAPTURE_SOURCES.items()
+        for ref in packet[member]
+    }
+    if capture not in classes:
+        return None, "capture_not_in_packet"
+    representations = {_c202_of(packet[member]) for member in REPRESENTATION_SOURCES}
+    if _identity(item["representation_ref"]) not in representations:
+        return None, "representation_not_in_packet"
+    locators = set(packet["locator_ids"]) | {
+        e.get("locator_id") for member in LOCATOR_SOURCES for e in packet[member]
+    }
+    locators.discard(None)
+    if item["locator"] not in locators:
+        return None, "locator_not_in_packet"
+    if _identity(item["current_use_ref"]) != _identity(receipt_ref):
+        return None, "current_use_not_receipt"
+    resolved: dict[str, Any] = plain(item)
+    resolved["evidence_class"] = classes[capture]
+    return resolved, "resolved"
+
+
+def receipt_artifact(receipt: Mapping[str, Any]) -> dict[str, Any]:
+    """The C202 ``ArtifactRef`` of a packet's accepted consumer receipt (its body's digest)."""
+    return artifact("ConsumerReceipt", str(receipt["envelope"]["id"]), receipt)
 
 
 def output_refs(output: Mapping[str, Any]) -> list[dict[str, Any]]:
