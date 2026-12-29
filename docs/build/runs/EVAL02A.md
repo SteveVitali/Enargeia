@@ -144,3 +144,36 @@ That is a rule slip, and it is recorded here. The first run read it by search.
 ## Evidence report
 
 See Evidence log. Validator results are recorded in the hand-back and the PR body.
+
+## Repair round 1 (2026-12-29T17:08:00Z; branch `eval02a-fix1` from 4ebe8117; ADR-248)
+
+Inputs: the review (CHANGES REQUIRED: MAJOR-1..3, MINOR-1..5) and the audit (HIGH-1, MEDIUM-2..5,
+LOW-6..10) of PR #92. Their probes were copied into tests as regressions; nothing was run from their
+folders. DEFERRALS was read for the EVAL02A section and the touched rows by search, not in full.
+
+- **Fixed:** HIGH-1 (outcome exposure recorded by the design owner's one writer; any later untouched look
+  refused; a pending run blocks another look; D-EVAL01B-4 note). MAJOR-1/M5 (usefulness only from
+  supported truth on an independent basis; the producer flag never read). MAJOR-2 (every binding
+  `inconclusive` until a threshold policy is adopted; the baseline names
+  `candidate_only_no_empirical_pass`). MAJOR-3/M3 (the exact binomial's n is distinct dependence groups;
+  rows sharing a group give no bound). M2 (`e201_eval_4/5`, `sem_c07_1`, `c201_ui18_1` and protocol-less
+  `sem_c07_2` re-judge current reliance). M4 (adjudications within the cutoff by an appointed
+  adjudicator). LOW-6 (labeler, adjudicator and arm-author independence; `ArmBinding.author_ids`). LOW-7
+  (every admitted run settled; withheld releases). LOW-8 (a raising kernel seam is 503
+  `kernel_unavailable`). LOW-9/MINOR-1 (equal Hajek weights read as unweighted). LOW-10 (deep-copy reads;
+  accounting routed to D-EVAL02A-9). MINOR-2 (inconclusive names a reason). MINOR-3 (M2, M11, M16
+  killed). MINOR-4 (dated DEFERRALS correction). MINOR-5 (below).
+- **AC2 correction (MINOR-5):** the Study A and B results (1/11, 10/11, null confidence, inconclusive)
+  hold at the library layer. Over HTTP `sem_c07_2` serves them as the fail-safe 503
+  `exact_number_unservable` (pi 0.1, alpha 0.05; D-SEM03A-5 / F-056); the route tests use the
+  binary-safe `http_protocol`.
+- **Verify:** `make lint` exit 0. Offline: the evaluation suites 543 passed; with workbench, execution,
+  scheduling and architecture 2649 passed, 548 deselected. Guarded PostgreSQL
+  `test_run_jobs_pg.py`: 5 passed (peak tree RSS 108 MiB, no trip, 34 GiB free). Fail-before on a 4ebe8117 archive copy with the new
+  tests: 32 failed, 11 passed (the 11 are controls and mutant killers of behaviour 4ebe8117 already had).
+  Mutants on a HEAD archive copy (`engine.__file__` inside it, removed after): the reviewer's 18, 16
+  killed, M8 and M18 surviving as the reviewer's equivalents (authoring refuses them); 23/23 removal
+  mutants of this round killed. 39/41 in all.
+- **Records:** ADR-248 and the index; DEFERRALS (D-EVAL02A-9 opened; notes on D-EVAL01B-4, D-EVAL01A-5,
+  D-EVAL02A-7 and the earlier section's read line); the AGENTS note; the PR body; one PHASE LOG
+  `repair` entry. No existing assertion changed.

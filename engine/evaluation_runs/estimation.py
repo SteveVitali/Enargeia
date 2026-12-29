@@ -8,7 +8,8 @@ ratio or a bound that is not a finite decimal is served as the nearest binary fl
   an untouched estimate). Its outcome coding maps each row's accounting bucket: ``correct_is_one``
   over every assigned row (an abstention, a failure, a cancellation or nothing counts 0 and stays in
   the denominator); ``material_error_is_one`` over the released rows only (N = S + E + U);
-  ``useful_is_one`` over every assigned row (usefulness the producer did not confirm is unknown);
+  ``useful_is_one`` over every assigned row (a row's usefulness is what the run owner derived
+  from resolved independent truth, never the producer's word; unresolved is unknown, ADR-248 §3);
   ``numeric_measure`` has no implemented coding here and is never estimated.
 * Weights: ``census_ratio`` and ``descriptive_only`` weigh each row 1, ``hajek_ipw_ratio`` and
   ``horvitz_thompson_total`` by the frozen ``analysis_weight`` (1/pi). The weighted numerator
@@ -18,16 +19,22 @@ ratio or a bound that is not a finite decimal is served as the nearest binary fl
   undefined (every value null).
 * Confidence: ``none_descriptive`` and ``finite_census_bounds`` give none (census bounds are
   identification bounds, never a wider-population interval); ``exact_binomial_independent`` the
-  one-sided exact (Clopper-Pearson) bound at the plan's alpha for unweighted independent units
-  with at least the plan's minimum of independent groups (with zero events the upper bound is
-  1 - alpha^(1/n)); ``grouped_design_bootstrap`` below its minimum of groups is null and
-  inconclusive, and at or above it is null too: no resampling procedure is adopted
-  (``bootstrap_procedure_unadopted``, D-EVAL02A-3). No effective N is invented.
+  one-sided exact (Clopper-Pearson) bound at the plan's alpha over independent units with at
+  least the plan's minimum of independent groups: n is the number of distinct dependence
+  groups, never the row count, so rows sharing a group are no independent Bernoulli units
+  (``invalid_sampling_design``, no bound); equal weights of a Hajek ratio cancel and are read as
+  unweighted (ADR-248 §2; with zero events the upper bound is 1 - alpha^(1/n));
+  ``grouped_design_bootstrap`` below its minimum of groups is null and inconclusive, and at or
+  above it is null too: no resampling procedure is adopted (``bootstrap_procedure_unadopted``,
+  D-EVAL02A-3). No effective N is invented.
 * Disposition: a development, calibration or challenge role, a ``descriptive_only`` estimator or
   claim scope, or a ``none_descriptive`` interval is ``descriptive``; any reason (unknown truth,
   too few groups, no power evidence for an inferential estimand, harm stop, an invalid design)
-  makes it ``inconclusive``; otherwise ``eligible_scoped``. No threshold is applied: no metric
-  value, weight or threshold is defaulted and no run promotes anything.
+  makes it ``inconclusive``; otherwise ``eligible_scoped``. An inconclusive result always names
+  a reason: no units at all is ``insufficient_independent_groups``, an estimand or interval the
+  frozen design cannot compute as planned (an unsupported coding, an unadopted bootstrap) is
+  ``invalid_sampling_design`` with the omission naming which (ADR-248 §7). No threshold is
+  applied: no metric value, weight or threshold is defaulted and no run promotes anything.
 """
 
 from __future__ import annotations
@@ -47,8 +54,9 @@ _BISECTIONS: Final = 200
 
 @dataclass(frozen=True, slots=True)
 class RowOutcome:
-    """One opportunity's accounting for one arm: its bucket (``BUCKETS``) and whether the
-    producer confirmed the output useful (``None``: unresolved)."""
+    """One opportunity's accounting for one arm: its bucket (``BUCKETS``) and whether the output
+    is confirmed useful (``None``: unresolved). A run derives it from resolved truth only
+    (``EvaluationRuns``; ADR-248 §3)."""
 
     bucket: str
     useful: bool | None = None
@@ -230,12 +238,16 @@ def compute_metric(
         ):
             reasons.add("insufficient_independent_groups")
         if method == "exact_binomial_independent" and estimate is not None and not reasons:
-            if any(w != 1 for _, w, _ in kept) or estimator == "horvitz_thompson_total":
+            if len({w for _, w, _ in kept}) != 1 or estimator == "horvitz_thompson_total":
+                reasons.add("invalid_sampling_design")
+            elif groups != len(kept):
+                # Rows sharing a dependence group are not independent Bernoulli units: n counts
+                # independent units only, never rows, and no per-group outcome is invented.
                 reasons.add("invalid_sampling_design")
             else:
                 alpha = exact(plan["alpha"])
                 tail = str(plan["tail"])
-                events, trials = int(known_ones), len(kept)
+                events, trials = sum(v == 1 for _, _, v in kept), groups
                 if tail in ("upper", "two_sided"):
                     a = alpha / 2 if tail == "two_sided" else alpha
                     confidence_upper = _as_fraction(exact_upper_bound(events, trials, a))
@@ -265,6 +277,10 @@ def compute_metric(
         or (method == "grouped_design_bootstrap" and confidence_lower is None)
     ):
         disposition = "inconclusive"
+        if not reasons:
+            reasons.add(
+                "insufficient_independent_groups" if not kept else "invalid_sampling_design"
+            )
     else:
         disposition = "eligible_scoped"
     codes = [c for c in REASON_CODES if c in reasons] or ["none"]

@@ -78,7 +78,10 @@ def evaluation_state(
     return {
         "ref": wire_ref(binding.ref).wire(),
         "etag": etag(binding.ref),
-        "lifecycle": run.state,
+        # A result current reliance invalidates now is served as ``invalidated`` (SP-READ).
+        "lifecycle": (
+            "invalidated" if any(o.startswith("invalidated:") for o in omissions) else run.state
+        ),
         "observed_at": wire_time(now),
         "policy_epoch": grant.policy_epoch,
         "availability": "partial" if omissions else "available",

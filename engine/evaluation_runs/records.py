@@ -41,22 +41,26 @@ class RunRefusal(Exception):
 
 @dataclass(frozen=True, slots=True)
 class ArmBinding:
-    """An arm's C202 identity (C202 ``ArtifactRef``s and ``Scope``), from its owner."""
+    """An arm's C202 identity (C202 ``ArtifactRef``s and ``Scope``) and the principals who
+    authored its program and policies (``author_ids``; the evaluator is never one, ADR-248 §5),
+    from its owner."""
 
     program_ref: Mapping[str, Any]
     dependency_manifest_ref: Mapping[str, Any]
     task_policy_ref: Mapping[str, Any]
     eligible_scope: Mapping[str, Any]
+    author_ids: frozenset[str]
 
 
 @dataclass(frozen=True, slots=True)
 class Observation:
     """What one arm did on one opportunity: ``status`` (``OBSERVATIONS``), the claim an emitted
-    output asserts (its complete typed ref), whether the output was confirmed useful (``None``:
-    unresolved), the output and cost references the producer recorded, and a harm stop it
-    reported, and ``features_at``: when the latest feature or input the output used was
-    observed (``None``: not reported; a protocol-bound run then never counts the output). Never a
-    verdict."""
+    output asserts (its complete typed ref), ``useful``: the producer's own claim that the
+    output was useful, which a run never reads or counts (usefulness comes only from resolved
+    independent truth, ADR-248 §3), the output and cost references the producer recorded, and a
+    harm stop it reported, and ``features_at``: when the latest feature or input the output used
+    was observed (``None``: not reported; a protocol-bound run then never counts the output).
+    Never a verdict."""
 
     status: str
     claim_ref: Mapping[str, Any] | None = None
@@ -124,5 +128,6 @@ class RunJobs(Protocol):
         ...
 
     def outcome(self, realm: str, tenant_id: str, job_id: str) -> JobOutcome | None:
-        """The job's state and last attempt outcome (``None``: unknown or unreadable)."""
+        """The job's state and last attempt outcome (``None``: unknown). An exception (the
+        kernel unreachable) is unknown authority to the registry: 503 ``kernel_unavailable``."""
         ...
