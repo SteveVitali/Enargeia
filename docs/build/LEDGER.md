@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      EVAL01B            # 143 (draft PR #88: repair round 2 merged; CI then ready); inFlight: PROOF01A #89 (review, audit) (B74 O1/O6)
-lastCompleted:   EVAL01A            # ready #87, fixture/engineered layers (D-EVAL01A-1..6 owed: durable store, appointment/evidence seams, panel/staging, human legs, EVAL02 readout legs, operator readings)
+nextTicket:      PROOF01A           # 144 (draft PR #89: review CHANGES REQUIRED + audit 2 HIGH; repair round 1 running) (B74 O1/O6)
+lastCompleted:   EVAL01B            # ready #88, fixture/engineered layers (D-EVAL01B-1..4 owed: panel/staging, human legs, operator readings (a)–(p), EVAL02A/C consumers)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-eval01a  # PR #87 ready → …ops04 #86 → …admin02 #85; #87–#74 ready; #73 merged; in flight: …eval01b #88 (draft)
+chainTip:        stevenvitali/enargeia-v09-eval01b  # PR #88 ready → …eval01a #87 → …ops04 #86; #88–#74 ready; #73 merged; in flight: …proof01a #89 (draft)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-29T08:42:04Z
+updatedAt:       2026-12-29T09:43:33Z
 ```
 
 ## OPEN FINDINGS
@@ -1428,3 +1428,5 @@ updatedAt:       2026-12-29T08:42:04Z
 - 2026-12-29T07:40:01Z — repair — EVAL01B # 143 round 1 (fresh worker; eval01b-fix1 from da166e88; ADR-231). Fixed the audit's M1–M6 and L1–L5 and the review's MINOR-1..7: runnable_protocol(now) refuses superseded and expired protocols (409); rows are the frozen frame's included opportunities (excluded refused, so the n = 3 attack is closed; unstratified frames refused by name; frozen_at not before the frame's freeze); one descriptive-scope refusal on every branch; one-sided exact-binomial tails in the power direction and no final look before the power n; joint-inclusion manifest cited and REF_FIELDS checked against the schema; null sample seed and missing joint manifest block; cutoffs checked; exact instants, codec-kept numbers, exact written precision, a 2^17-bit power-work total judged first. **Verify:** make lint 0; offline evaluation_design + workbench + architecture 739 passed; fail-before on da166e88: 40 failed (28 controls and pins pass); mutants: review 25/25, audit 14/15 (family_sum equivalent), new 29/29 killed; no PG run. **Deferrals:** notes on D-EVAL01B-3 (readings (f)–(o), reading (d) tolerance exact), D-EVAL01B-4 (EVAL02A passes now), D-EVAL01A-1, D-SEM03A-5; none opened or closed. **Deviations:** excluded opportunities are no longer rows; EXACT_POWER_BITS is a per-body total; the run ledger corrects AC1 to met-engineered(D-EVAL01B-1) by a dated note. harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-29T08:38:28Z — repair — EVAL01B # 143 round 2 (fresh worker; eval01b-fix2 from 57617184; ADR-232). Fixed the focused re-review's MINOR-1..4: the decoder bounds every decimal's scale (last digit ≥ 10^-1074, first ≤ 10^308: every finite binary64; 422 number_exponent_out_of_range) before any fraction is built, so 1E-10000000 and 1E-999999999 are refused within 0.1 s for a rate and for pi (ADR-231 §6's "judged first" corrected); tail names the reported one-sided bound, so an error-rate upper bound over a lower region is tail upper (round-1 pairing reversed; test fixture interval now lower); reading (f) names the guard_order sentence and records why listing assigned excluded opportunities is not adopted; pins for an excluded unstratified opportunity, expiry and supersession before blockers, and the crossing-plan pointer. **Verify:** make lint 0; offline evaluation_design + workbench + architecture 771 passed; fail-before on 57617184: 27 failed (8 controls and pins pass); mutants: re-review 11/12 (D over-strict nit survives), removals 4/4 killed; no PG run. **Deferrals:** notes on D-EVAL01B-3 ((n), (f), (p)) and D-SEM03A-5; none opened or closed. **Deviations:** tail pairing reversed with two inference tests and the binomial fixture's tail changed (same intent, ADR-232 §2); positional decimals beyond 1,074 places now refused. harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-29T09:43:33Z — ready — EVAL01B # 143 ready for the operator (engineered and fixture layers). Review READY WITH MINORS (7) and audit (6 MEDIUM, 5 LOW: expired protocols runnable, excluded opportunities counted in power, unjoinable frames, inference on descriptive scope, tail/look mismatches, unchecked cited refs) closed by repair round 1 (ADR-231); focused re-review READY WITH MINORS (exponent-form decimals dodged the work bound; tail meaning; reading (f); two untested promises) closed by round 2 (ADR-232: binary64 decimal scale bound; tail names the reported bound). Mutants 10+25+14/15+29+11/12+4 killed (survivors equivalent or nit). CI 52484041547 on 1cafae18: success (Python 11926 + 3 skipped with PostgreSQL, checker 356, Chromium 165; validator 0/0; 59 min). Operator readings: D-EVAL01B-3 (a)–(p). · harness: claude-code/claude-opus-5-5/coordinator
