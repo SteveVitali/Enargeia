@@ -352,7 +352,12 @@ class CommandService:
             if refusal.status in (403, 404):
                 raise CommandRefusal("absent", 404, "artifact_absent") from None
             raise
-        read = self.registry.kind_owner(kind).read(scope, artifact_id, version, now)
+        # The read's trusted BR-PROOF phase is the shared protocol's, never the owner's (ADR-239).
+        invocation = self.registry.read_invocation(
+            "e201_authoring_read", principal_id=context.principal_id, tenant_id=scope.tenant_id,
+            realm=self.realm, purpose=purpose, scope=scope, now=now,
+        )  # fmt: skip
+        read = self.registry.kind_owner(kind).read(scope, artifact_id, version, now, invocation)
         if read is None:
             raise CommandRefusal("absent", 404, "artifact_absent")
         state, document = read

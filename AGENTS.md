@@ -2674,3 +2674,23 @@ Test support: `tests/support/milestone.py` (`milestone_world`, `protocol_body`, 
 `tests.engine.evaluation_design.support.milestone_valid`; HTTP builders are `milestone_chains` and `http_milestone`.
 
 Owed: D-PROOF03A-1…5.
+
+## 2026-12-29T11:54:16Z — PROOF03A repair round 1: current state, no demotion, trusted read phase (ADR-239)
+
+Read the PROOF03A note above with these changes (kept as written):
+- `milestone_inputs(..., principal_id=, ...)` and `milestone_pending(realm, ref, tenant_id=, principal_id=, now=)` judge the
+  protocol now: each role's cited study *version* (`study_superseded`/`study_expired`/`study_draft`), a role with no threshold
+  row (`criteria_unadopted`), null thresholds, and `CitedReferences`/`EvidenceAccess` asked again (a read names a revoked or
+  unknown answer; a run is blocked by a revoked one and 503 on an unknown one). `derived.pending` is the authoring record only.
+- The library records a milestone protocol only under `operation_id="e201_authoring_create"` (else `milestone_operation_untrusted`).
+- `MilestonePhases(designs, catalog, role_chain=)` has no readiness seam: a complete claim uses `Invocation.complete_readiness`,
+  the provider's owner the shared submission checked (`None` on every other phase), and needs the exact current protocol first.
+- With no stored association, a run or lock with a milestone task kind or a submitted role is 409 `milestone_protocol_required`
+  (a read names it); an ordinary record keeps its own gates.
+- A BR-PROOF read is a GET: `CommandRegistry.read_invocation(op, principal_id=, tenant_id=, realm=, purpose=, scope=, now=)`
+  mints a `ReadInvocation` (phase from `proof_phases`; GETs only). Every `AuthoredReader` takes a fifth argument,
+  `invocation: ReadInvocation`; the guard accepts `read` only on a `ReadInvocation`. The milestone authoring read goes through
+  `EvaluationDesignOwner.milestones` (its omissions: current pending, `role_chain_unavailable`, then `MILESTONE_DUTIES`).
+
+Test support: `milestone_world(fixture=True)` / `fixture_chains` / `fixture_milestone` (the whole O208 protocol, 21 thresholds);
+`DesignWorld.study(metrics=)` / `build(metrics=)` replace a metric policy's entries.

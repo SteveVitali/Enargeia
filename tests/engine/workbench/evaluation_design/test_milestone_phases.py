@@ -1,12 +1,17 @@
-"""The prospective BR-PROOF milestone guard (PROOF03A, ADR-238).
+"""The prospective BR-PROOF milestone guard (PROOF03A, ADR-238, ADR-239).
 
-Every O208 ``phase_cases`` row runs through the shared protocol's trusted phase selection
-(``CommandRegistry.phase`` from the operation ID and the stored claim purpose) and then
-``MilestonePhases.admit`` over a real recorded protocol; a stand-in owner guard plays the
-operation owner's existing guards (``denied``: it refuses first). The role-chain owner (PROOF03D)
-and the complete-readiness owner (PROOF03B) are fixture seams here; without them every dependent
-milestone branch is a typed 503, while ordinary operations and records with no stored protocol
-keep only their own gates.
+Every O208 ``phase_cases`` row runs through the shared protocol's trusted phase selection (a
+command's ``CommandRegistry.phase`` from the operation ID and the stored claim purpose, a read's
+``CommandRegistry.read_invocation``) and then ``MilestonePhases.admit`` over a real recorded
+protocol. The outcomes that are the guard's own: phase selection and trust, present-input
+integrity (``reject_phase_integrity``), the typed 503s and the routing of each phase. The
+outcomes that come from fixture seams: the role-chain owner (PROOF03D, ``FixtureRoleChain``)
+reports the descriptive lock's inconclusive state and, for the two ``denied`` cases, refuses as
+the operation owner's existing guard would (it runs inside ``admit``, which passes its refusal
+through and admits nothing); the complete-readiness owner (PROOF03B, ``IncompleteReadiness``)
+rejects the complete claim. Without them every dependent milestone branch is a typed 503, while
+ordinary operations and records with no stored association keep only their own gates; omission
+of a stored association never demotes a milestone-role run, lock or read.
 """
 
 from __future__ import annotations
@@ -20,7 +25,7 @@ import pytest
 
 from engine.evaluation_design import MilestoneRoleInputs, Version
 from engine.workbench.capability_catalog import catalog
-from engine.workbench.commands import CommandRefusal, CommandRegistry, Invocation
+from engine.workbench.commands import CommandRefusal, CommandRegistry, Invocation, ReadInvocation
 from engine.workbench.evaluation_design import MilestonePhases
 from tests.support import evaluation_design as s
 from tests.support import milestone as m
@@ -36,8 +41,10 @@ def _cases() -> list[dict[str, Any]]:
 
 @dataclass
 class FixtureRoleChain:
-    """Binds every role chain and reports the duties a descriptive lock leaves unmet."""
+    """Binds every role chain and reports the duties a descriptive lock leaves unmet; ``deny``:
+    refuses as the operation owner's existing guard does (current authority, independence)."""
 
+    deny: bool = False
     calls: list[tuple[str, str | None]] = field(default_factory=list)
 
     def bind(
@@ -45,9 +52,11 @@ class FixtureRoleChain:
         phase: str,
         protocol: Version,
         inputs: MilestoneRoleInputs | None,
-        invocation: Invocation,
+        invocation: Invocation | ReadInvocation,
     ) -> tuple[str, ...]:
         self.calls.append((phase, None if inputs is None else inputs.role))
+        if self.deny:
+            raise CommandRefusal("forbidden", 403, "existing_owner_guard_denied")
         return ("descriptive_inconclusive",) if phase == "descriptive_lock" else ()
 
 
@@ -55,38 +64,56 @@ class FixtureRoleChain:
 class IncompleteReadiness:
     """A complete-readiness owner that finds the claim incomplete (as it is here)."""
 
+    asked: list[Any] = field(default_factory=list)
+
     def judge(self, protocol: Version, invocation: Invocation) -> tuple[str, ...]:
+        self.asked.append(protocol.ref)
         raise CommandRefusal("conflict", 409, "complete_readiness_shortfall")
 
 
-def _invocation(operation: str, phase: str | None, tenant: str, now: datetime) -> Invocation:
+REGISTRY = CommandRegistry(catalog())
+
+
+def _invocation(
+    operation: str, phase: str | None, tenant: str | None, now: datetime,
+    readiness: object | None = None,
+) -> Invocation:  # fmt: skip
     return Invocation(
         operation, "cmd-phase", phase, s.AUTHOR, tenant, s.REALM, "evaluation design", (),
-        None, {}, None, now,
+        None, {}, None, now, complete_readiness=readiness,
     )  # type: ignore[arg-type]  # fmt: skip
 
 
-def _trusted_phase(operation: str, reliance: bool, readiness: object | None) -> str | None:
-    return CommandRegistry(catalog()).phase(operation, lambda: reliance, readiness)
+def _read(operation: str, tenant: str | None, now: datetime) -> ReadInvocation:
+    """The shared protocol's trusted read of a GET (its phase is the registry's own)."""
+    return REGISTRY.read_invocation(
+        operation, principal_id=s.AUTHOR, tenant_id=tenant, realm=s.REALM,
+        purpose="evaluation design", scope=None, now=now,
+    )  # type: ignore[arg-type]  # fmt: skip
 
 
-class _OwnerGuardDenied(Exception):
-    pass
+def _trusted(
+    operation: str, reliance: bool, readiness: object | None, world: m.MilestoneWorld
+) -> Invocation | ReadInvocation:
+    """What the shared protocol hands the owner for ``operation``: a GET's minted read, or a
+    command's invocation with the phase and readiness owner it selected."""
+    tenant, now = world.world.tenant, world.world.clock
+    if catalog().operation(operation).http()["method"] == "get":
+        return _read(operation, tenant, now)
+    phase = REGISTRY.phase(operation, lambda: reliance, readiness)
+    return _invocation(operation, phase, tenant, now,
+                       readiness if phase == "complete_claim" else None)  # fmt: skip
 
 
 def _outcome(case: dict[str, Any], world: m.MilestoneWorld, ref: dict[str, Any]) -> str:
     """Run one phase case as an owner handler would; returns the observed outcome name."""
     operation = case["operation"]
     readiness = IncompleteReadiness()
-    guards = MilestonePhases(
-        world.designs, catalog(), role_chain=FixtureRoleChain(), complete_readiness=readiness
-    )
+    chain = FixtureRoleChain(deny=case["existing_owner_guards"] == "denied")
+    guards = MilestonePhases(world.designs, catalog(), role_chain=chain)
     try:
-        phase = _trusted_phase(operation, case["stored_complete_reliance"], readiness)
-        invocation = _invocation(operation, phase, world.world.tenant, world.world.clock)
-        if case["existing_owner_guards"] == "denied":
-            raise _OwnerGuardDenied  # the owner's own guard runs first and refuses
-        if phase == "author":
+        invocation = _trusted(operation, case["stored_complete_reliance"], readiness, world)
+        if invocation.phase == "author":
             body = world.body()
             body["thresholds"][0]["value"] = None  # an undecided decision: a named draft
             state = world.author(body)
@@ -100,9 +127,9 @@ def _outcome(case: dict[str, Any], world: m.MilestoneWorld, ref: dict[str, Any])
             stored_task_kind=m.TASK_KINDS[role],
             submitted_role=role,
         )
-    except _OwnerGuardDenied:
-        return "reject_existing_owner_guard"
     except CommandRefusal as refusal:
+        if refusal.guard == "existing_owner_guard_denied":
+            return "reject_existing_owner_guard"
         if refusal.guard.startswith("milestone_blocked:"):
             return "reject_phase_integrity"
         if refusal.guard == "complete_readiness_shortfall":
@@ -137,9 +164,13 @@ def test_each_o208_phase_case_has_its_expected_outcome(
     assert _outcome(case, world, ref) == case["expected"]
 
 
-def test_the_phase_cases_cover_every_br_proof_phase() -> None:
+def test_the_phase_cases_cover_every_br_proof_phase(
+    recorded: tuple[m.MilestoneWorld, dict[str, Any]],
+) -> None:
+    world, _ = recorded
     phases = {
-        _trusted_phase(c["operation"], c["stored_complete_reliance"], object()) for c in _cases()
+        _trusted(c["operation"], c["stored_complete_reliance"], object(), world).phase
+        for c in _cases()
     }
     assert phases == {
         "author", "run", "read", "descriptive_lock", "complete_claim", "ordinary_constituent",
@@ -147,12 +178,17 @@ def test_the_phase_cases_cover_every_br_proof_phase() -> None:
 
 
 def _admit(guards: MilestonePhases, world: m.MilestoneWorld, operation: str, phase: str | None,
-           ref: Any, role: str = "business") -> Any:  # fmt: skip
+           ref: Any, role: str | None = "business", submitted: Any = "same") -> Any:  # fmt: skip
+    tenant, now = world.world.tenant, world.world.clock
+    invocation: Any = (
+        _read(operation, tenant, now) if phase == "read" else
+        _invocation(operation, phase, tenant, now)
+    )  # fmt: skip
     return guards.admit(
-        _invocation(operation, phase, world.world.tenant, world.world.clock),
+        invocation,
         stored_protocol_ref=ref,
-        stored_task_kind=m.TASK_KINDS[role],
-        submitted_role=role,
+        stored_task_kind=m.TASK_KINDS[role] if role else "semantic_mapping",
+        submitted_role=role if submitted == "same" else submitted,
     )
 
 
@@ -177,15 +213,33 @@ def test_without_the_role_chain_owner_each_dependent_branch_fails_closed(
     assert read.milestone and "role_chain_unavailable" in read.pending
     assert "threshold_undefined:/thresholds/0/value" in read.pending
     # Present-input integrity is still checked first: a wrong submitted role is 409.
-    wrong = _refusal(
-        lambda: guards.admit(
-            _invocation("sem_c07_4", "run", world.world.tenant, world.world.clock),
-            stored_protocol_ref=ref,
-            stored_task_kind=m.TASK_KINDS["business"],
-            submitted_role="resolution",
-        )
-    )
+    wrong = _refusal(lambda: _admit(guards, world, "sem_c07_4", "run", ref, submitted="resolution"))
     assert wrong == (409, "milestone_role_differs")
+
+
+def test_omitting_the_stored_protocol_never_demotes_a_milestone_role(
+    recorded: tuple[m.MilestoneWorld, dict[str, Any]],
+) -> None:
+    """MP-RUN "omission cannot demote claim": a run or lock whose stored task kind selects a
+    milestone role, or that submits one, with no stored protocol is refused; a read names it."""
+    world, _ = recorded
+    guards = MilestonePhases(world.designs, catalog(), role_chain=FixtureRoleChain())
+    branches = (("sem_c07_4", "run"), ("sem_c06_4", "run"), ("sem_c07_6", "descriptive_lock"))
+    for operation, phase in branches:
+        for role, submitted in (("business", None), ("business", "business"),
+                                (None, "business"), ("draft", None)):  # fmt: skip
+            assert _refusal(
+                lambda o=operation, p=phase, r=role, b=submitted: _admit(
+                    guards, world, o, p, None, r, b
+                )
+            ) == (409, "milestone_protocol_required"), (operation, role, submitted)
+    for operation in ("sem_c07_2", "sem_c06_2", "e201_authoring_read"):
+        read = _admit(guards, world, operation, "read", None, "resolution", None)
+        assert (read.milestone, read.pending) == (True, ("milestone_protocol_required",))
+    # An ordinary record (no role kind, no submitted role) stays ordinary.
+    for operation, phase in (*branches, ("sem_c07_2", "read")):
+        plain = _admit(guards, world, operation, phase, None, None, None)
+        assert (plain.phase, plain.milestone, plain.inputs) == (phase, False, None)
 
 
 def test_an_unknown_later_owner_rejects_a_complete_claim(
@@ -193,7 +247,7 @@ def test_an_unknown_later_owner_rejects_a_complete_claim(
 ) -> None:
     world, ref = recorded
     # The shared protocol refuses before any owner runs while no readiness owner is connected.
-    assert _refusal(lambda: _trusted_phase("sem_c09_4", True, None)) == (
+    assert _refusal(lambda: REGISTRY.phase("sem_c09_4", lambda: True, None)) == (
         503, "complete_readiness_unavailable",
     )  # fmt: skip
     guards = MilestonePhases(world.designs, catalog())
@@ -207,21 +261,68 @@ def test_an_unknown_later_owner_rejects_a_complete_claim(
         )  # fmt: skip
 
 
+def _claim(world: m.MilestoneWorld, ref: Any, readiness: object | None) -> Any:
+    guards = MilestonePhases(world.designs, catalog())
+    invocation = _invocation(
+        "sem_c09_4", "complete_claim", world.world.tenant, world.world.clock, readiness
+    )
+    return guards.admit(
+        invocation, stored_protocol_ref=ref, stored_task_kind=None, submitted_role=None
+    )
+
+
+def test_the_one_readiness_owner_is_the_providers_and_sees_only_the_current_protocol() -> None:
+    """The guard asks only the readiness owner the shared protocol checked (the provider's,
+    handed over on the invocation); an unknown or superseded protocol never reaches it."""
+    world = m.milestone_world()
+    first = dict(world.author(world.body()).head.ref)
+    readiness = IncompleteReadiness()
+    assert _refusal(lambda: _claim(world, first, readiness)) == (
+        409, "complete_readiness_shortfall",
+    )  # fmt: skip
+    assert readiness.asked == [first]
+    # Without the provider's owner on the invocation the guard has none of its own: 503.
+    assert _refusal(lambda: _claim(world, first, None)) == (503, "complete_readiness_unavailable")
+    assert _refusal(lambda: _claim(world, first, object())) == (
+        503, "complete_readiness_unavailable",
+    )  # fmt: skip
+    # An unknown protocol is the original not-found result; a superseded one is refused first.
+    unknown = first | {"id": "milestone-protocol-absent"}
+    assert _refusal(lambda: _claim(world, unknown, readiness)) == (
+        404, "milestone_protocol_unresolved",
+    )  # fmt: skip
+    world.author(world.body(version="3", expected_previous=first))
+    assert _refusal(lambda: _claim(world, first, readiness)) == (
+        409, "milestone_protocol_superseded",
+    )  # fmt: skip
+    assert readiness.asked == [first]
+
+
 def test_only_the_servers_phase_is_trusted(
     recorded: tuple[m.MilestoneWorld, dict[str, Any]],
 ) -> None:
     world, ref = recorded
     guards = MilestonePhases(world.designs, catalog(), role_chain=FixtureRoleChain())
-    for operation, phase in (
-        ("sem_c07_4", None),  # no phase selected
-        ("sem_c07_4", "read"),  # another branch's phase
-        ("sem_c07_6", "run"),
-        ("sem_c07_2", "complete_claim"),
-        ("e201_authoring_create", "author"),  # authoring is the kind owner's
-    ):
-        assert _refusal(lambda o=operation, p=phase: _admit(guards, world, o, p, ref)) == (
-            503, "milestone_phase_untrusted",
-        )  # fmt: skip
+    tenant, now = world.world.tenant, world.world.clock
+    for invocation in (
+        _invocation("sem_c07_4", None, tenant, now),  # no phase selected
+        _invocation("sem_c07_4", "read", tenant, now),  # another branch's phase
+        _invocation("sem_c07_6", "run", tenant, now),
+        _invocation("sem_c07_2", "complete_claim", tenant, now),
+        _invocation("e201_authoring_create", "author", tenant, now),  # the kind owner's
+        _invocation("sem_c07_2", "read", tenant, now),  # a read phase never comes on a command
+        ReadInvocation("sem_c07_4", "run", s.AUTHOR, tenant, s.REALM, "evaluation design",
+                       None, now),  # a read never carries another phase  # type: ignore[arg-type]
+    ):  # fmt: skip
+        assert _refusal(
+            lambda i=invocation: guards.admit(
+                i, stored_protocol_ref=ref, stored_task_kind=m.TASK_KINDS["business"],
+                submitted_role="business",
+            )
+        ) == (503, "milestone_phase_untrusted"), invocation  # fmt: skip
+    # The shared protocol mints a read only for a GET.
+    with pytest.raises(ValueError, match="not a read"):
+        _read("sem_c07_4", tenant, now)
 
 
 def test_ordinary_operations_keep_only_their_own_gates(
@@ -233,7 +334,8 @@ def test_ordinary_operations_keep_only_their_own_gates(
     assert (outside.phase, outside.milestone) == (None, False)
     for operation, phase in (("sem_c07_4", "run"), ("sem_c07_6", "descriptive_lock"),
                              ("sem_c07_2", "read")):  # fmt: skip
-        plain = _admit(guards, world, operation, phase, None)  # no stored protocol
+        # No stored protocol, no milestone task kind and no submitted role: an ordinary record.
+        plain = _admit(guards, world, operation, phase, None, None, None)
         assert (plain.phase, plain.milestone, plain.inputs) == (phase, False, None)
     constituent = _admit(guards, world, "sem_c09_5", "ordinary_constituent", ref)
     assert (constituent.milestone, constituent.inputs) == (False, None)
@@ -244,7 +346,7 @@ def test_a_tenantless_grant_never_acts_on_a_milestone(
 ) -> None:
     world, ref = recorded
     guards = MilestonePhases(world.designs, catalog(), role_chain=FixtureRoleChain())
-    invocation = _invocation("sem_c07_4", "run", None, world.world.clock)  # type: ignore[arg-type]
+    invocation = _invocation("sem_c07_4", "run", None, world.world.clock)
     assert _refusal(
         lambda: guards.admit(
             invocation, stored_protocol_ref=ref, stored_task_kind=m.TASK_KINDS["business"],

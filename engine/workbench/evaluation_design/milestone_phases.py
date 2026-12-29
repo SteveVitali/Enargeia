@@ -1,32 +1,43 @@
-"""The prospective milestone guard of the BR-PROOF operations (PROOF03A, ADR-238).
+"""The prospective milestone guard of the BR-PROOF operations (PROOF03A, ADR-238, ADR-239).
 
 ``MilestonePhases.admit`` is the one hook a milestone-bound operation's owner calls inside its
 handler, after its own existing guards, with what its *stored* record says: the exact
-``MilestoneProtocolV1Ref`` its task policy or charter is bound to (``None``: the record is not
-milestone-bound), the stored task kind and the request's submitted ``milestone_role``. The phase
-is only the server's: ``Invocation.phase``, which the shared protocol selected from the operation
-ID and the owner's stored claim purpose (``CommandRegistry.phase``); a phase outside the
-operation's BR-PROOF branches, or none, is refused 503 ``milestone_phase_untrusted``, so no
-client field can choose or demote it.
+``MilestoneProtocolV1Ref`` its task policy or charter is bound to (``None``: no stored
+association), the stored task kind and the request's submitted ``milestone_role``. The phase is
+only the server's: a command's ``Invocation.phase``, which the shared protocol selected from the
+operation ID and the owner's stored claim purpose (``CommandRegistry.phase``), or a GET's
+``ReadInvocation`` (``CommandRegistry.read_invocation``, the same table). A phase outside the
+operation's BR-PROOF branches, none, a ``read`` not minted as a read or another phase minted as
+one is refused 503 ``milestone_phase_untrusted``, so no client field or caller can choose or
+demote it.
 
 * ``run`` and ``descriptive_lock``: the protocol's present inputs for the role the stored task
-  kind selects (``EvaluationDesigns.milestone_inputs``: exact current protocol, the submitted role
-  equal to the stored one, the role's adopted thresholds and runnable study), then the role-chain
-  owner's binding of the charter, run, readout and lock closure (``RoleChain``, PROOF03D). Until
-  that owner is connected every such call is 503 ``milestone_role_chain_unavailable`` (the
-  dependent milestone branch fails closed); another role's pending result is never required.
-* ``read``: the exact protocol version and its pending decisions and checks (a superseded version
-  is ``superseded``); no future result, readout or lock is required, and an absent role-chain
-  owner is named (``role_chain_unavailable``), never waited for.
-* ``complete_claim``: the complete-readiness owner's judgement (``CompleteReadiness``, PROOF03B),
-  503 ``complete_readiness_unavailable`` while it is absent; a complete claim with no stored
-  protocol is 409 ``complete_readiness_unproven``.
-* ``ordinary_constituent``, an operation outside BR-PROOF and a record with no stored protocol:
-  no milestone requirement (``milestone=False``); the operation's own gates stay its owner's.
+  kind selects, judged now for the acting principal (``EvaluationDesigns.milestone_inputs``:
+  exact current protocol, the submitted role equal to the stored one, the role's adopted
+  thresholds, its runnable study, its outside references and evidence still confirmed), then the
+  role-chain owner's binding of the charter, run, readout and lock closure (``RoleChain``,
+  PROOF03D). Until that owner is connected every such call is 503
+  ``milestone_role_chain_unavailable`` (the dependent milestone branch fails closed); another
+  role's pending result is never required.
+* ``read``: the exact protocol version and its pending decisions and checks judged now (a
+  superseded version is ``superseded``); no future result, readout or lock is required, and an
+  absent role-chain owner is named (``role_chain_unavailable``), never waited for.
+* ``complete_claim``: the one complete-readiness owner, the provider's, which the shared protocol
+  checked and hands over (``Invocation.complete_readiness``, PROOF03B): 503
+  ``complete_readiness_unavailable`` while it is absent, then the exact current protocol (404
+  ``milestone_protocol_unresolved``, 409 ``milestone_protocol_superseded``) before it is asked;
+  a complete claim with no stored protocol is 409 ``complete_readiness_unproven``.
+* Omission never demotes a claim (MP-RUN): with no stored protocol, a run or lock whose stored
+  task kind selects a milestone role, or that submits a ``milestone_role``, is 409
+  ``milestone_protocol_required``, and such a read names ``milestone_protocol_required``.
+* ``ordinary_constituent``, an operation outside BR-PROOF and a record with no stored protocol,
+  no milestone task kind and no submitted role: no milestone requirement (``milestone=False``);
+  the operation's own gates stay its owner's.
 
 Refusals: the registry's (absent 404, conflict 409, invalid 422, unknown authority 503) at the
 request pointer; a tenantless grant is 403 ``platform_scope_required`` (D-OPS03-10). Nothing is
-connected in the shipped runtime (no owner calls this yet: D-PROOF03A-3).
+connected in the shipped runtime (no owner calls this yet: D-PROOF03A-3); the evaluation design
+owner's authoring read of a milestone protocol is its one caller today.
 """
 
 from __future__ import annotations
@@ -40,10 +51,11 @@ from engine.evaluation_design import (
     EvaluationDesigns,
     MilestoneRoleInputs,
     Version,
+    role_of_task_kind,
 )
 
 from ..capability_catalog import Catalog
-from ..commands import CommandRefusal, Invocation, proof_phases
+from ..commands import CommandRefusal, FieldError, Invocation, ReadInvocation, proof_phases
 from .owner import _refused, _tenant
 
 _CHAIN_PHASES: Final = frozenset({"run", "descriptive_lock"})
@@ -55,7 +67,7 @@ class RoleChain(Protocol):
         phase: str,
         protocol: Version,
         inputs: MilestoneRoleInputs | None,
-        invocation: Invocation,
+        invocation: Invocation | ReadInvocation,
     ) -> tuple[str, ...]:
         """Bind the role's charter, run, readout and lock closure for ``phase`` (``inputs``:
         ``None`` for a read); returns the unmet role and duty states it reports (empty: none),
@@ -66,7 +78,8 @@ class RoleChain(Protocol):
 class CompleteReadiness(Protocol):
     def judge(self, protocol: Version, invocation: Invocation) -> tuple[str, ...]:
         """Judge the complete first-milestone claim over every role chain and duty; raises
-        ``CommandRefusal`` with its typed shortfall when the claim is not complete now."""
+        ``CommandRefusal`` with its typed shortfall when the claim is not complete now. The one
+        owner is the command provider's ``complete_readiness`` (ADR-239)."""
         ...
 
 
@@ -83,6 +96,10 @@ class MilestoneAdmission:
     pending: tuple[str, ...] = ()
 
 
+def _untrusted() -> CommandRefusal:
+    return CommandRefusal("dependency_unavailable", 503, "milestone_phase_untrusted")
+
+
 class MilestonePhases:
     """The milestone guard (module docstring)."""
 
@@ -92,16 +109,14 @@ class MilestonePhases:
         operations: Catalog,
         *,
         role_chain: RoleChain | None = None,
-        complete_readiness: CompleteReadiness | None = None,
     ) -> None:
         self.designs = designs
         self.phases = proof_phases(operations)
         self.role_chain = role_chain
-        self.complete_readiness = complete_readiness
 
     def admit(
         self,
-        invocation: Invocation,
+        invocation: Invocation | ReadInvocation,
         *,
         stored_protocol_ref: Mapping[str, Any] | None,
         stored_task_kind: object,
@@ -114,16 +129,22 @@ class MilestonePhases:
         if phase is None or phase not in allowed or phase == "author":
             # Authoring is the kind owner's (MP-AUTHOR); a phase the shared protocol did not
             # select from this operation's branches is never trusted.
-            raise CommandRefusal("dependency_unavailable", 503, "milestone_phase_untrusted")
+            raise _untrusted()
+        if (phase == "read") is not (type(invocation) is ReadInvocation):
+            # A read's phase is only the one the shared protocol mints for a GET; a command
+            # never carries it, and a read never carries another.
+            raise _untrusted()
         if stored_protocol_ref is None:
-            if phase == "complete_claim":
-                raise CommandRefusal("conflict", 409, "complete_readiness_unproven")
-            return MilestoneAdmission(phase, False)
+            return self._unbound(phase, stored_task_kind, submitted_role)
         if phase == "ordinary_constituent":
             return MilestoneAdmission(phase, False, stored_protocol_ref)
         tenant_id = _tenant(invocation.tenant_id)
         realm = invocation.realm
+        principal_id = invocation.principal_id
         try:
+            if phase == "complete_claim":
+                assert type(invocation) is Invocation
+                return self._complete_claim(invocation, stored_protocol_ref, tenant_id)
             version = self.designs.milestone_protocol(
                 realm, stored_protocol_ref, tenant_id=tenant_id
             )
@@ -133,32 +154,71 @@ class MilestonePhases:
                 )
             if phase == "read":
                 pending = self.designs.milestone_pending(
-                    realm, stored_protocol_ref, tenant_id=tenant_id
-                )
-                states = ("superseded",) if pending is None else pending
+                    realm, stored_protocol_ref, tenant_id=tenant_id, principal_id=principal_id,
+                    now=invocation.now,
+                )  # fmt: skip
+                if pending is None:
+                    # A superseded version binds no role chain: it is read as superseded.
+                    return MilestoneAdmission(phase, True, version.ref, None, ("superseded",))
                 if self.role_chain is None:
-                    states = (*states, "role_chain_unavailable")
+                    states = (*pending, "role_chain_unavailable")
                 else:
-                    states += self.role_chain.bind(phase, version, None, invocation)
-                return MilestoneAdmission(phase, True, version.ref, None, states)
-            if phase == "complete_claim":
-                if self.complete_readiness is None:
-                    raise CommandRefusal(
-                        "dependency_unavailable", 503, "complete_readiness_unavailable"
-                    )
-                states = self.complete_readiness.judge(version, invocation)
+                    states = (*pending, *self.role_chain.bind(phase, version, None, invocation))
                 return MilestoneAdmission(phase, True, version.ref, None, states)
             if phase not in _CHAIN_PHASES:
-                raise CommandRefusal("dependency_unavailable", 503, "milestone_phase_untrusted")
+                raise _untrusted()
             inputs = self.designs.milestone_inputs(
-                realm, stored_protocol_ref, tenant_id=tenant_id, task_kind=stored_task_kind,
-                submitted_role=submitted_role, now=invocation.now,
+                realm, stored_protocol_ref, tenant_id=tenant_id, principal_id=principal_id,
+                task_kind=stored_task_kind, submitted_role=submitted_role, now=invocation.now,
+            )  # fmt: skip
+            # The other roles' pending decisions stay named: a role run confers no complete
+            # status (judged now, as the inputs were).
+            recorded = self.designs.milestone_pending(
+                realm, stored_protocol_ref, tenant_id=tenant_id, principal_id=principal_id,
+                now=invocation.now,
             )  # fmt: skip
         except DesignRefusal as refusal:
             raise _refused(refusal) from None
         if self.role_chain is None:
             raise CommandRefusal("dependency_unavailable", 503, "milestone_role_chain_unavailable")
-        # The other roles' pending decisions stay named: a role run confers no complete status.
-        recorded = self.designs.milestone_pending(realm, stored_protocol_ref, tenant_id=tenant_id)
         states = (*(recorded or ()), *self.role_chain.bind(phase, version, inputs, invocation))
         return MilestoneAdmission(phase, True, version.ref, inputs, states)
+
+    @staticmethod
+    def _unbound(
+        phase: str, stored_task_kind: object, submitted_role: object
+    ) -> MilestoneAdmission:
+        """A record with no stored protocol association: omission never demotes a claim."""
+        if phase == "complete_claim":
+            raise CommandRefusal("conflict", 409, "complete_readiness_unproven")
+        claimed = role_of_task_kind(stored_task_kind) is not None or submitted_role is not None
+        if not claimed or phase == "ordinary_constituent":
+            return MilestoneAdmission(phase, False)
+        if phase == "read":
+            # The read is still served, never demoted: it names the missing association.
+            return MilestoneAdmission(phase, True, None, None, ("milestone_protocol_required",))
+        required = "milestone_protocol_required"
+        errors = [FieldError("/input/milestone_protocol_ref", required)]
+        raise CommandRefusal("conflict", 409, required, field_errors=errors)
+
+    def _complete_claim(
+        self, invocation: Invocation, cited: Mapping[str, Any], tenant_id: str
+    ) -> MilestoneAdmission:
+        """The complete claim: the provider's readiness owner (the one the shared protocol
+        checked), asked only about the exact current protocol."""
+        readiness = invocation.complete_readiness
+        judge = getattr(readiness, "judge", None)
+        if readiness is None or not callable(judge):
+            raise CommandRefusal("dependency_unavailable", 503, "complete_readiness_unavailable")
+        realm = invocation.realm
+        version = self.designs.milestone_protocol(realm, cited, tenant_id=tenant_id)
+        if version is None:
+            raise DesignRefusal(
+                "absent", "milestone_protocol_unresolved", "/milestone_protocol_ref"
+            )
+        if not self.designs.milestone_head(realm, cited, tenant_id=tenant_id):
+            raise DesignRefusal(
+                "conflict", "milestone_protocol_superseded", "/milestone_protocol_ref"
+            )
+        states = tuple(judge(version, invocation))
+        return MilestoneAdmission("complete_claim", True, version.ref, None, states)

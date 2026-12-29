@@ -162,3 +162,74 @@ owed under an ID by this ticket.
 A milestone protocol is recorded only when its role chains, thresholds and evidence bind exactly.
 Every undecided value stays a named draft. Every dependent milestone branch fails closed until its owner exists.
 Synthetic fixture success supplies no source, runtime, human or production evidence.
+
+## 2026-12-29T11:54:59Z — note: the Started time (review MINOR-6)
+
+The `Started:` line above is an approximation. The clock evidence: the dispatch commit 0f447303 is
+2026-12-29T09:53:15Z, the worktree's `.venv` (made by the run's first step, `make setup`) was born at
+2026-12-29T09:55:42Z (`stat -f %SB`), and the first commit, b9dcf493, is 2026-12-29T10:17:19Z. The run started at
+2026-12-29T09:55:42Z, from the file system's birth time and not a `date -u` read; the line above is kept as written.
+
+## 2026-12-29T11:54:59Z — note: AC2 reworded (review MINOR-5)
+
+AC2 above ("all 11 O208 `phase_cases` pass through trusted phase selection and the guard") is wider than what the
+first run's test did. Read it as follows:
+
+- **The guard's own outcomes:** phase selection and trust, present-input integrity (`reject_phase_integrity`), the
+  typed 503s and the routing of each phase.
+- **The fixture seams' outcomes:**
+  - the descriptive lock's inconclusive state comes from `FixtureRoleChain`;
+  - `reject_complete_claim` comes from `IncompleteReadiness`;
+  - in the first run, the two `denied` cases never reached `admit`.
+
+Since repair round 1, the two `denied` cases run through `admit`: the fixture role chain refuses as the
+operation owner's existing guard would, and the guard passes that refusal through.
+
+## Repair round 1 (2026-12-29T11:54:59Z)
+
+Branch `proof03a-fix1` from 7c96642b (fresh worker; brief briefs/proof03a-fix1.md). Inputs: the review report
+(CHANGES REQUIRED: 1 MAJOR, 6 MINOR) and the audit report (4 MEDIUM, 6 LOW). Their probes were copied into tests;
+nothing was run from those folders. Decision record: ADR-239.
+
+| finding | fix | regression |
+|---|---|---|
+| review MAJOR-1 (omission demotes) | `admit` refuses a run or lock with a milestone task kind or a submitted role and no stored protocol (409 `milestone_protocol_required`); such a read names it | `test_omitting_the_stored_protocol_never_demotes_a_milestone_role` (sem_c07_4, sem_c06_4 run; sem_c07_6 lock; role kind and submitted role) |
+| audit M1 (study head) | `_study_states` judges the cited version: superseded, expired, draft | P1, P8, and the reverse case in `test_milestone_current_state.py` |
+| audit M2, review MINOR-2 | `_milestone_state` recomputes the pending list at each read and run; references and evidence asked again | P2, H2, the reference and evidence revocation tests |
+| audit M3 | `criteria_unadopted` for a role with no threshold row | P3 |
+| audit M4 | `CommandRegistry.read_invocation` mints the GET's read phase; `AuthoredReader` receives it; the milestone read goes through the guard | the HTTP read-phase test (`test_authored_read.py`) and the route reads |
+| review MINOR-1 | (the M04 blocker) | `test_a_draft_role_study_keeps_a_named_draft_and_blocks_only_its_role` |
+| review MINOR-3, audit LOW-5/F10 | one readiness owner (`Invocation.complete_readiness`); a superseded or unknown protocol is refused before it is asked | `test_the_one_readiness_owner_is_the_providers...`, `test_complete_claim_readiness.py` |
+| review MINOR-4 | the whole O208 fixture protocol authored through the registry; 17, not 18 | `test_the_whole_o208_fixture_protocol_is_authored_through_the_registry`; D-SEM01B-8 note |
+| review MINOR-5 | AC2 reworded (note above); `denied` cases go through `admit` | the phase-case test |
+| audit LOW-6 | the library author refuses any other operation ID | `test_the_library_records_a_milestone_protocol_only_under_mp_author` |
+| audit LOW-7 | not compared (vocabularies differ); dated note on D-PROOF03A-4 (b) | — |
+| review MINOR-6, audit F8 | PHASE LOG kind `repair`, with `**Deferrals:**`; Started note above | validator |
+
+**Changed assertions (intent kept; ADR-239 §4):**
+- a proposed head's read omissions gain `role_chain_unavailable` before `MILESTONE_DUTIES`;
+- `test_ordinary_operations_keep_only_their_own_gates` now passes a non-milestone task kind and no role. The old
+  inputs (a milestone role with no protocol) are the MAJOR-1 defect.
+- the phase tests mint reads with `read_invocation`.
+
+**Evidence:**
+- `make lint` exit 0, including the review checker's inventory, map and live (all PASS).
+- Offline `-m "not pg"`, one process at a time with `pgrep -f pytest` first:
+  - evaluation_design + workbench + architecture: 2316 passed (426 deselected);
+  - the first combined run, which added the admission, discovery, native_contracts, semantic_proposals and
+    native_acceptance areas: 1117 passed.
+- No PostgreSQL test was run, because none was added or changed.
+- **Fail-before** on a `git archive` of 7c96642b with the new tests:
+  - every new or changed test fails, by an assertion or by the changed API;
+  - with a shim for the API (`principal_id`), 9 of the 11 new library tests fail on behaviour. The two that pass
+    pin existing behaviour: M04 and the whole fixture;
+  - the phase-test file fails at collection (`ReadInvocation`). Inline on that copy, the old guard admitted all 6
+    omission cases (none refused);
+  - the route reads fail on omissions, and the read-phase test fails with `TypeError`.
+- **Mutants**, on a `git archive` of cab6b66c with `engine.__file__` asserted inside the copy in a pytest session.
+  The copy was removed afterwards. Results:
+  - the reviewer's 31, re-expressed on the new code: 29 killed. M15 and M25 survive as equivalents, as in the
+    review; M04 is now killed;
+  - one or more removal mutants per fix: 15 of 16 killed. The survivor, F-MINOR3-own-seam, was ill-formed and
+    equivalent: an absent owner still gives 503;
+  - total 44 of 47.

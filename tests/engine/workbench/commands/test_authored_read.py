@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from tests.engine.workbench.commands.support import authoring_body, target
+from tests.engine.workbench.commands.support import PURPOSE, REALM, authoring_body, target
 from tests.engine.workbench.support import ControlWitness
 
 
@@ -42,3 +42,17 @@ def test_unavailable_control_is_503_before_storage_is_consulted(
     for name in (artifact, "kd-absent"):
         response = session.get("/v1/engine/authoring-artifacts/" + name)
         assert response.status_code == 503
+
+
+def test_the_shared_protocol_mints_the_reads_trusted_phase(command_world, signed_in):
+    """``GET /v1/engine/authoring-artifacts/{id}`` hands the kind owner the trusted read the
+    shared protocol minted: the BR-PROOF ``read`` phase selected from the operation ID, the
+    caller's own principal, tenant and purpose (ADR-239 §4); no caller builds it."""
+    session, _world, owner = command_world
+    context = signed_in[1]
+    artifact = _authored(session, context.tenant_id)
+    assert session.get("/v1/engine/authoring-artifacts/" + artifact).status_code == 200
+    (read,) = owner.reads
+    assert (read.operation_id, read.phase) == ("e201_authoring_read", "read")
+    assert (read.principal_id, read.tenant_id) == (context.principal_id, context.tenant_id)
+    assert (read.purpose, read.realm) == (PURPOSE, REALM)

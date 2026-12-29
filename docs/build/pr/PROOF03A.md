@@ -52,3 +52,37 @@ No runtime grant ships (F-018).
 - Fail-before: a collection error on the base.
 - No PostgreSQL test added or run.
 - CI: pending (coordinator records at push).
+
+## Repair round 1 (ADR-239)
+
+This round fixes the review's MAJOR-1 and MINOR-1..6 and the audit's M1–M4 and LOW findings.
+
+- **No demotion.** With no stored protocol association, a run or lock with a milestone task kind or a submitted
+  `milestone_role` is 409 `milestone_protocol_required`, and such a read names it.
+- **Current state.**
+  - Each role's cited study *version* is judged: superseded, expired or draft.
+  - A role with no threshold row is `criteria_unadopted`.
+  - The pending list and the role inputs are recomputed at every read and run. `CitedReferences` and
+    `EvidenceAccess` are asked again: a revoked answer is named or blocking, and an unknown one at a run is 503.
+- **Trusted read phase.** `CommandRegistry.read_invocation` mints a GET's BR-PROOF phase. Every `AuthoredReader`
+  receives the `ReadInvocation`, and the milestone authoring read goes through the guard.
+- **One readiness owner:** the provider's, handed over on `Invocation.complete_readiness`. A superseded or unknown
+  protocol is refused before it is asked.
+- **One library entry:** the library records a milestone protocol only under `e201_authoring_create`.
+- **The whole fixture.** The O208 fixture protocol (21 thresholds, 17 dependencies) is authored through the
+  registry.
+
+**AC2, reworded.**
+- *The guard's own outcomes:* phase selection and trust, present-input integrity, the typed 503s and the routing.
+- *Outcomes from fixture seams:* the descriptive lock's inconclusive state (`FixtureRoleChain`), the rejected
+  complete claim (`IncompleteReadiness`) and the two `denied` cases. Those two now run through `admit`, where the
+  fixture role chain refuses as the owner's existing guard would.
+
+**Verification.**
+- `make lint` exit 0.
+- Offline evaluation_design + workbench + architecture: 2316 passed.
+- Fail-before on 7c96642b: every new or changed test fails.
+- Mutants: 44 of 47 killed. M15 and M25 are equivalent (as in the review), and one ill-formed mutant is
+  equivalent.
+- No PostgreSQL test was run.
+- CI: pending (coordinator records at push).

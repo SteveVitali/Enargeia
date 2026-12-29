@@ -339,6 +339,7 @@ def test_undecided_and_unchecked_inputs_keep_a_named_draft() -> None:
 def _inputs(world: m.MilestoneWorld, ref: Any, role: str, **kw: Any) -> Any:
     args: dict[str, Any] = {
         "tenant_id": world.world.tenant,
+        "principal_id": s.AUTHOR,
         "task_kind": m.TASK_KINDS[role],
         "submitted_role": role,
         "now": world.world.clock,

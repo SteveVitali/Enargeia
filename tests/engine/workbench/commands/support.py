@@ -127,6 +127,7 @@ class KindRecorder:
 
     def __init__(self):
         self.invocations: list[Invocation] = []
+        self.reads = []  # each read's trusted ReadInvocation (ADR-239)
         self.fail = False
         self.stored = {}
 
@@ -151,7 +152,8 @@ class KindRecorder:
             return None
         return ("KnowledgeDefinition", stored[2])
 
-    def read(self, scope, artifact_id, version, now):
+    def read(self, scope, artifact_id, version, now, invocation):
+        self.reads.append(invocation)
         if artifact_id not in self.stored:
             return None
         return ({"lifecycle": "draft"}, {"kind": "KnowledgeDefinition", "id": artifact_id})

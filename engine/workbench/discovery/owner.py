@@ -60,6 +60,7 @@ from ..commands import (
     OwnerResult,
     PathParameter,
     Progress,
+    ReadInvocation,
     Ref,
     TargetHead,
     decode_control_input,
@@ -362,7 +363,12 @@ class DiscoveryOwner:
     # --- reads ------------------------------------------------------------------------------
 
     def read_check(
-        self, scope: GrantScope, artifact_id: str, version: str | None, now: datetime
+        self,
+        scope: GrantScope,
+        artifact_id: str,
+        version: str | None,
+        now: datetime,
+        invocation: ReadInvocation,
     ) -> tuple[dict[str, Any], dict[str, Any]] | None:
         """The authoring read of one metadata check draft (``None``: absent to the caller)."""
         versions = self.campaigns.freshness.check(scope.realm, artifact_id)
