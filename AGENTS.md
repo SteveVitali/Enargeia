@@ -2801,3 +2801,18 @@ Tests: `tests/engine/evaluation_runs/` (fixture `world`; PostgreSQL `test_run_jo
 `evaluation_jobs`), `tests/engine/workbench/evaluation_runs/` (fixture `evaluation_routes`); support
 `tests/support/evaluation_runs.py` (`run_world` retimes the library protocol to the world clock;
 `RunWorld.stage`/`produce`, `FixtureJobs.commit`). No grant (F-018).
+
+## 2026-12-29T16:55:38Z — EVAL02A repair round 1: exposure, usefulness, results, units (ADR-248)
+
+Read the EVAL02A note above with these changes (kept as written). Outcome exposure has one writer,
+`EvaluationDesigns.record_outcome_exposure(realm, frame_ref, ids, *, tenant_id, exposed_by, at)` (read
+`outcome_exposure`); `EvaluationRuns.settle` calls it when it serves a run, and `runnable_protocol`
+then refuses any protocol with that frame's opportunity as an untouched row
+(`protocol_blocked:untouched_exposed`; `exposed_before=` for a reader re-judging an earlier run). A
+pending run over the frame blocks another protocol's run (`untouched_outcomes_pending`); a withheld run
+releases its protocol; `settle_pending` settles every admitted run. Never read `Observation.useful`:
+usefulness is supported truth on an independent basis. A binding's `result` is `inconclusive` until a
+threshold policy is adopted. The exact binomial counts distinct dependence groups. `ArmBinding` takes
+`author_ids` (required); a labeler, adjudicator or arm author never evaluates. Every evaluation read
+calls `EvaluationRuns.current_reliance`. Registry reads and acts return deep copies. A raising kernel
+seam is 503 `kernel_unavailable`. Owed: D-EVAL02A-9 (accounting as MetricReadouts).

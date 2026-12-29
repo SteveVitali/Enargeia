@@ -92,4 +92,32 @@ presented as a study result. No runtime grant ships (F-018).
   D-SEM03A-5, D-OPS02-1, D-OPS02-13, D-FUND06-1 and D-PROOF01A-9.
 - **Closed:** none.
 
+## Repair round 1 (ADR-248)
+
+Fixes the review's MAJOR-1..3 and MINOR-1..5 and the audit's HIGH-1, MEDIUM-2..5 and LOW-6..10:
+
+- A served run records the outcome exposure of the frozen opportunities it observed through the
+  evaluation design owner's one writer (`record_outcome_exposure`); any later protocol with one of
+  them as an untouched row is refused 409 `protocol_blocked:untouched_exposed`, and a pending run
+  over the frame blocks another look.
+- Usefulness comes only from supported truth on an independent basis; the producer's flag is never
+  read. A `useful_is_one` estimand without truth is `inconclusive` (`unknown_truth`).
+- Correction to "no threshold" above: the first run's binding applied a zero-error pass/fail rule.
+  Every binding is now `inconclusive` until a threshold policy is adopted (Study A matches the
+  packet's fixture); the baseline names `candidate_only_no_empirical_pass`.
+- The exact binomial counts distinct dependence groups; equal Hajek weights are read as unweighted.
+- Adjudications decide truth only within the label cutoff and by an adjudicator still appointed.
+- A labeler, adjudicator or arm author never evaluates (`ArmBinding.author_ids`).
+- Every evaluation read re-judges current reliance (the alias and list reads too, and protocol-less
+  runs); unstaged ended jobs are withheld and release their protocol; a kernel outage is a typed 503;
+  reads return copies; an inconclusive metric names its reason.
+- AC2 correction: Study A/B's 1/11 and 10/11 hold at the library layer; over HTTP `sem_c07_2` serves
+  them as the fail-safe 503 (D-SEM03A-5 / F-056).
+- Evidence: `make lint` 0; offline 543 and 2649 passed; guarded PostgreSQL 5 passed; fail-before on
+  4ebe8117 32 failed / 11 passed (controls); mutants 39/41 (the reviewer's M8 and M18 equivalents
+  survive).
+- Deferrals: opened D-EVAL02A-9 (accounting as MetricReadouts); notes D-EVAL01B-4 (exposure half
+  delivered), D-EVAL01A-5 (correction; the frame's `undefined` list is not consumed), D-EVAL02A-7
+  (readings) and a correction of the first section's read line.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
