@@ -105,6 +105,11 @@ def test_a_number_outside_the_codec_bound_is_refused_quickly() -> None:
     with pytest.raises(EconomicsRefusal) as fraction:
         exact_decimal(Fraction(1, 2**40000))
     assert fraction.value.code == "number_out_of_range"
+    # A fraction beyond the bound is refused before its denominator is factored, even one that
+    # would only have turned out non-terminating.
+    with pytest.raises(EconomicsRefusal) as huge:
+        exact_decimal(Fraction(1, 3 * 10**9000))
+    assert huge.value.code == "number_out_of_range"
     rate = dict(scenario_body()["rates"][0], cash_per_unit=Decimal("1E-200000"))
     with pytest.raises(EconomicsRefusal) as decoded:
         decode_economic_scenario(scenario_body(rates=[rate]))
