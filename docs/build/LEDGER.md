@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      PROOF01A           # 144 (draft PR #89: repair round 1 merged; CI, focused re-review) (B74 O1/O6)
+nextTicket:      PROOF03A           # 145 (dispatched; fresh worker); inFlight: PROOF01A #89 repair round 1 (CI, re-review) (B74 O1/O6)
 lastCompleted:   EVAL01B            # ready #88, fixture/engineered layers (D-EVAL01B-1..4 owed: panel/staging, human legs, operator readings (a)–(p), EVAL02A/C consumers)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-29T09:51:05Z
+updatedAt:       2026-12-29T09:52:39Z
 ```
 
 ## OPEN FINDINGS
@@ -1436,3 +1436,5 @@ updatedAt:       2026-12-29T09:51:05Z
 - 2026-12-29T08:17:11Z — PROOF01A first run — # 144 first run (all ACs at the engineered and fixture layers; BUILD_INDEX row at close, after the PR exists) (fresh worker; proof01a-work 174b4b8e..HEAD; ADR-234) · PR pending (coordinator) · New library engine.workload_profiles (workload_profiles -> ontology, codec, checkout; no writer): the pinned D203 NYC profile plans, type/predicate rows, H2/H3 templates and LandUse codebook decoded closed; registration by class and closed domains; observation-local identity unless a qualified key with exact evidence; the admission guard order over owner receipts (the eight profile_cases; unavailable when no owner); the SourceRecordHandle envelope check; templates authored by binding every synthetic ref (nothing defaulted) and registered as drafts through OntologyRegistry (H3 over ONT-REG). LITERAL_TYPES + geometry, native; ONT-REG state of a head with dependencies fixed. Opened D-PROOF01A-1..6; notes on D-FUND05-1/6/7, D-SEM01B-8. **Verify:** make lint 0; offline new 145 passed, neighbours 1512 + 1122 + 355 passed; 10/10 removal mutants killed; fail-before collection error; no PG run. **Deviations:** ADR-234 readings (D-PROOF01A-5); CURRENT STATE not edited (task instruction) · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
 
 - 2026-12-29T09:48:39Z — PROOF01A repair — # 144 round 1 (fresh worker; proof01a-fix1 from e65e3c19; ADR-235) · PR #89 · base e65e3c19 · Fixed review MAJOR-1/2, MINOR-1..11 and audit F1–F10: identity policy = the row's pinned scope (source_occurrence; entities real_world_candidate, action reuse_existing_B201_type_with_exact_registry_version); entity reuse only to the named exact B201 version, grain and definition checked; per-role clocks and row placeholders; OntologyRegistry.register_family_check seam runs the one NYC check on create/revise (ONT-REG 422); receipts bound to guard/realm/tenant/profile, unchecked_steps named; envelope through schema_validator() with predicate, closed members, tenant; bound key qualification; candidate codebook readings; string no longer concept. **Verify:** make lint 0; offline workload_profiles + ontology_registry + ontology + architecture 752 passed, review checker 356 passed; fail-before on e65e3c19: 12/12 old-API regressions fail; mutants: reviewer 26/27 (M24 equivalent), first run 10/10, removal 40/40; no PG run. **Deferrals:** opened D-PROOF01A-7..10; notes on D-PROOF01A-1, -3, -5, -6; none closed. **Deviations:** AC1 corrected to met-engineered(D-PROOF01A-1) by a dated run-ledger note; changed assertions listed in ADR-235; audit F11 (NUL, FUND05 registry, pre-existing) not fixed, reported. chainTip → unchanged (coordinator) · next → coordinator re-review · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-29T09:52:39Z — dispatch — PROOF03A # 145 dispatched to a fresh worker on stevenvitali/enargeia-v09-proof03a (forked from the PROOF01A tip 0a3d4e0d while #89's repair round 1 is in hosted CI and a focused re-review: B74 O1, pipeline depth 2; EVAL01B #88 ready). ADRs from ADR-238 (ADR-236/237 reserved for PROOF01A). MilestoneProtocol authoring and the prospective hooks through the existing evaluation-design and command owners; nothing defaulted; no runtime grant without an F-018 decision. Guarded PostgreSQL runs only (a disk hold is in force); CI is the full-suite gate. · harness: claude-code/claude-opus-5-5/coordinator
