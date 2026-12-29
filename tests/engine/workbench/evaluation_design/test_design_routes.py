@@ -1,7 +1,8 @@
 """The E201-EVAL design operations over the mounted shared protocol (AC1, AC2; the mounted
 browser leg is D-EVAL01A-3): every authored kind, policy, rubric and frame is created through its
 own route, frozen by a distinct appointed member, labeled by distinct appointed members and
-adjudicated, and every read body is the contract's own shape."""
+adjudicated, every ref a label or adjudication cites is read over HTTP alone (the frozen corpus,
+ADR-226 §2), and every read body is the contract's own shape."""
 
 from __future__ import annotations
 
@@ -115,37 +116,55 @@ def test_the_complete_design_is_authored_frozen_labeled_and_adjudicated(
     assert oracle_valid(status, "Wire_e201_eval_2")
     assert status["state"]["lifecycle"] == "frozen"
     assert status["document"]["progress"]["total"] == 4
+    corpus = world.corpus()
+    assert [i["kind"] for i in corpus] == ["EvaluationFrameWorkload"] + [
+        "EvaluationOpportunity"
+    ] * 4 + ["EvaluationPartition"] * 3 + ["EvaluationStratum"]
+    assert [i["state"]["lifecycle"] for i in corpus[1:5]] == ["included"] * 4
+    assert [i["progress"]["total"] for i in corpus[5:8]] == [1, 1, 2]
+    assert corpus[8]["state"]["lifecycle"] == "sufficient"
+    assert corpus[8]["progress"]["completed"] == 4
     first = world.label()
     assert first.status_code == 202, first.content
+    first_ref = body_of(first)["target_ref"]
+    label = world.json(f"{LABELS}/{first_ref['id']}", who="labeler")
+    assert label == world.label_body() and oracle_valid(label, "LabelDecision")
+    # A protected label: neither the author nor the second labeler reads it before labeling.
+    assert world.get(f"{LABELS}/{first_ref['id']}").status_code == 404
+    assert world.get(f"{LABELS}/{first_ref['id']}", who="validator").status_code == 404
     second = world.label("validator", verdict="unsupported", original_truth_verdict="contradicted")
     assert second.status_code == 202, second.content
-    first_ref, second_ref = body_of(first)["target_ref"], body_of(second)["target_ref"]
-    label = world.json(f"{LABELS}/{first_ref['id']}")
-    assert label == world.label_body() and oracle_valid(label, "LabelDecision")
+    second_ref = body_of(second)["target_ref"]
+    assert world.get(f"{LABELS}/{first_ref['id']}", who="validator").status_code == 404
     assert world.json(f"{WORKLOADS}/{draft['id']}")["document"]["progress"]["completed"] == 1
     world.appoint("adjudicator", "adjudicator")
+    # The adjudicator finds the label set over HTTP: the opportunity names the labels it may read
+    # now that labeling has closed (two appointed principals disagree).
+    opportunity = world.json(f"{WORKLOADS}/{world.opportunity_ref()['id']}", who="adjudicator")
+    assert oracle_valid(opportunity, "Wire_e201_eval_2")
+    named = [r for r in opportunity["document"]["related_refs"] if r["kind"] == "LabelDecision"]
+    assert sorted(r["id"] for r in named) == sorted([first_ref["id"], second_ref["id"]])
+    for ref in named:
+        assert oracle_valid(world.json(f"{LABELS}/{ref['id']}", who="adjudicator"), "LabelDecision")
     review = {
-        "candidate_ref": first_ref,
+        "candidate_ref": named[0],
         "decision": "approve",
         "rubric_ref": world.refs["rubric"],
-        "readout_refs": [first_ref, second_ref],
-        "impact_ref": world.opportunity_ref(),
+        "readout_refs": named,
+        "impact_ref": opportunity["state"]["ref"],
         "remaining_obligation_refs": [],
     }
     world.appoint("validator", "adjudicator")
-    by_labeler = world.command(
-        "e201_evaluation_labels_decide", review, first_ref["id"], who="validator"
-    )[0]  # adjudicator_not_independent: a labeler of this set, though appointed
+    target = named[0]["id"]
+    by_labeler = world.command("e201_evaluation_labels_decide", review, target, who="validator")[
+        0
+    ]  # adjudicator_not_independent: a labeler of this set, though appointed
     assert _problem(by_labeler) == (403, "forbidden", [])
-    unappointed = world.command(
-        "e201_evaluation_labels_decide", review, first_ref["id"], who="freezer"
-    )[0]
+    unappointed = world.command("e201_evaluation_labels_decide", review, target, who="freezer")[0]
     assert _problem(unappointed) == (403, "forbidden", [])
-    adjudicated = world.ok(
-        "e201_evaluation_labels_decide", review, first_ref["id"], who="adjudicator"
-    )
+    adjudicated = world.ok("e201_evaluation_labels_decide", review, target, who="adjudicator")
     assert adjudicated["result_refs"][-1]["kind"] == "LabelAdjudication"
-    assert world.json(f"{LABELS}/{first_ref['id']}") == world.label_body()
+    assert world.json(f"{LABELS}/{first_ref['id']}", who="labeler") == world.label_body()
     history = world.json(f"{WORKLOADS}/{draft['id']}/history")
     assert oracle_valid(history, "Wire_e201_eval_3")
     assert [e["action"] for e in history["items"]] == ["created", "frozen"]
@@ -226,12 +245,15 @@ def test_inaccessible_evidence_is_named_never_dropped(design_routes: DesignRoute
     label = world.label(evidence_refs=[s.ext_ref("EvidenceSpan", "span-1"), hidden])
     label_ref = body_of(label)["target_ref"]
     world.evidence.inaccessible.add("span-hidden")
-    status = world.json(f"{WORKLOADS}/{frame['id']}", who="validator")
+    status = world.json(f"{WORKLOADS}/{frame['id']}", who="labeler")
     assert (
         f"evidence_inaccessible:{label_ref['id']}:/evidence_refs/1" in status["state"]["omissions"]
     )
     assert status["state"]["availability"] == "partial"
-    assert world.json(f"{LABELS}/{label_ref['id']}")["evidence_refs"][1] == hidden
+    assert world.json(f"{LABELS}/{label_ref['id']}", who="labeler")["evidence_refs"][1] == hidden
+    # Another member may not read the protected label: its ID is never named to them.
+    other = world.json(f"{WORKLOADS}/{frame['id']}", who="validator")
+    assert not any(label_ref["id"] in o for o in other["state"]["omissions"])
     refused = world.label("validator", evidence_refs=[hidden])
     assert _problem(refused) == (422, "invalid_semantics", ["evidence_inaccessible"])
     assert body_of(refused)["field_errors"][0]["pointer"] == "/input/evidence_refs/0"
@@ -274,7 +296,7 @@ def test_another_tenant_never_sees_or_changes_a_record(design_routes: DesignRout
         "e201_evaluation_frames_decide", world.review(frame), frame["id"], who="other",
         if_match="unadmitted",
     )[0]  # fmt: skip
-    assert response.status_code in (404, 412), response.content
+    assert response.status_code == 404, response.content
     assert _frame_state(world) == "draft"
 
 

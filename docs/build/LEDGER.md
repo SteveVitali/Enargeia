@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      EVAL01A            # 142 (draft PR #87: review and audit CHANGES REQUIRED; repair round 1); inFlight: OPS04 #86 repair round 2; ADMIN02 #85 ready (B74 O1/O6)
+nextTicket:      EVAL01A            # 142 (draft PR #87: repair round 1 merged; CI, focused re-review); inFlight: OPS04 #86 repair round 2; ADMIN02 #85 ready (B74 O1/O6)
 lastCompleted:   ADMIN02            # ready #85, fixture/engineered layers (D-ADMIN02-1..15 owed; durable identity, staging, mounted and grant legs)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-29T00:55:30Z
+updatedAt:       2026-12-29T01:38:10Z
 ```
 
 ## OPEN FINDINGS
@@ -1404,3 +1404,5 @@ updatedAt:       2026-12-29T00:55:30Z
 - 2026-12-28T22:22:37Z — dispatch — EVAL01A # 142 dispatched to a fresh worker on stevenvitali/enargeia-v09-eval01a (forked from the OPS04 tip 4cb858d7 while #86's repair round 1 is in hosted CI and focused re-review: B74 O1, pipeline depth 2). ADRs from ADR-225 (ADR-218 reserved for ADMIN02, ADR-223/224 for OPS04). No default budget, threshold, label or appointment; no runtime grant without an F-018 decision. Guarded PostgreSQL runs only, none below 16 GiB free; CI is the full-suite gate. · harness: claude-code/claude-opus-5-5/coordinator
 
 - 2026-12-28T23:03:28Z — EVAL01A first run — # 142 first run (all ACs at the engineered and fixture layers; BUILD_INDEX row at close, after the PR exists) (fresh worker; eval01a-work 2803da91..HEAD; ADR-225) · PR pending (coordinator) · engine.evaluation_design (evaluation_design -> codec; in process): eleven closed E201 decoders (oracle-agreeing), authored kinds with expected_previous CAS, metric policies (null gating threshold = draft, refuses freeze), server-derived split refs (failed contamination kept), rubrics, freeze over every opportunity (exclusion reasons, partial frames, disjoint dependence, inconclusive strata; immutable frozen version), labels (frozen included opportunity, frozen rubric, permitted basis, readable evidence, supersession keeps history, proxy never independent) and independent adjudication behind ReviewerAuthorities/EvidenceAccess seams; workbench owner (7 handlers, 6 kinds, 8 reads; typed 503 shipped). Opened D-EVAL01A-1..4; note D-OPS03-3. **Verify:** make lint 0; offline 110 passed + neighbours exit 0; 19/19 removal mutants killed; fail-before collection error; no PG run. **Deviations:** none beyond ADR-225 readings · chainTip → stevenvitali/enargeia-v09-eval01a · next → EVAL01B · ci: pending (coordinator records at push) · layer: fixture-verified · harness: claude-code/claude-opus-5-5/subagent
+
+- 2026-12-29T01:36:47Z — repair — EVAL01A # 142 round 1 (fresh worker; eval01a-fix1 from b534473c; ADR-226). Fixed the review's MAJOR-1..4 and 8 MINOR, and the audit's H1, H2, M1-M7 and the LOW items: the freezer is independent of every input (`author_can_lock`, pinned per input); the frozen corpus is served over HTTP (e201_eval_1 filter_ref, e201_eval_2), and labels and adjudication run over HTTP alone; the decoders use fullmatch and take integral numbers; checked: `rules_empty`, `denominator_undefined`, an empty stratum is inconclusive, `dependence_unverifiable`, the promotion predicate at freeze, manifest evidence; label sets are keyed by the complete claim identity, labels are protected, only appointed independent bases count; `command_reused` is refused; a NUL is 400. **Verify:** make lint 0; offline evaluation_design + workbench + architecture 1981 passed; fail-before on b534473c: 52 failed (pins of existing guards pass and are killed by mutants); mutants 72/72 killed, 4 equivalent; no PG run. **Deferrals:** opened D-EVAL01A-5 (REQ-QUALITY-0001 readout, decision and reuse legs → EVAL02A/02C/03) and D-EVAL01A-6 (operator readings); notes on D-SEM01B-8, D-EVAL01A-3 and D-EVAL01A-4. **Deviations:** six fixture and assertion changes, intent kept (ADR-226 §11); REQ-QUALITY-0001 restamped PARTIAL. harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)

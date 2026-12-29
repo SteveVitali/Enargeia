@@ -4,7 +4,8 @@ E201 evaluation definitions (AC-AUTH; never a second production validator).
 Every member of a valid synthetic body is deleted, replaced by each of a fixed set of wrong values,
 and every object gains an undeclared member; each mutant must be accepted by the decoder exactly
 when the oracle accepts it. The one deliberate difference: stored text never holds a NUL (the
-decoders refuse it with ``nul_character``; JSON Schema has no such rule). The vocabularies are the
+decoders refuse it with ``nul_character``; JSON Schema has no such rule). The wrong values include
+a digest with a trailing newline and an integral float (ADR-226 §3). The vocabularies are the
 contract's own enums.
 """
 
@@ -34,7 +35,12 @@ from engine.evaluation_design import vocabulary as v
 from tests.engine.evaluation_design.support import e201_defs, oracle_valid
 from tests.support import evaluation_design as s
 
-WRONG: tuple[Any, ...] = (None, "", "x", 0, -1, 1.5, True, [], {}, "a" * 5000)
+# ``"f" * 64 + "\n"``: a digest followed by a trailing newline (Python's ``$`` would accept it,
+# the validator's ECMA-262 ``pattern`` does not); ``120.0``: an integral number, which JSON
+# Schema's ``integer`` accepts (ADR-226 §3). Both are judged by both, in both directions.
+WRONG: tuple[Any, ...] = (
+    None, "", "x", 0, -1, 1.5, True, [], {}, "a" * 5000, "f" * 64 + "\n", 120.0,
+)  # fmt: skip
 Decoder = Callable[[Any], dict[str, Any]]
 
 
@@ -221,3 +227,20 @@ def test_a_decoded_body_carries_exactly_the_contract_members() -> None:
 def test_the_seeded_control_the_oracle_refuses_a_wrong_verdict() -> None:
     _, body = BODIES["LabelDecision"]
     assert not oracle_valid(body | {"verdict": "true"}, "LabelDecision")
+
+
+def test_a_trailing_newline_digest_and_an_integral_float_are_judged_as_the_oracle_does() -> None:
+    _, frame = BODIES["FrameDraft"]
+    newline = copy.deepcopy(frame)
+    newline["opportunity_manifest_ref"]["digest"] = "f" * 64 + "\n"
+    assert not oracle_valid(copy.deepcopy(newline), "FrameDraft")
+    assert not _decodes(decode_frame, newline)
+    _, label = BODIES["LabelDecision"]
+    integral = copy.deepcopy(label) | {"active_seconds": 120.0}
+    assert oracle_valid(copy.deepcopy(integral), "LabelDecision")
+    assert decode_label(integral)["active_seconds"] == 120
+    _, promotion = BODIES["PromotionPredicate"]
+    artifact = copy.deepcopy(promotion)
+    artifact["max_scope"]["population_ref"]["digest"] = "e" * 64 + "\n"
+    assert not oracle_valid(copy.deepcopy(artifact), "PromotionPredicate")
+    assert not _decodes(decode_promotion, artifact)

@@ -2482,3 +2482,24 @@ fixtures). Tests: `tests/engine/evaluation_design/` (fixture `world`), `tests/en
 (fixture `design_routes`: the author, four members of the author's tenant and another tenant); support
 `tests/support/evaluation_design.py` (`design_world`, `DesignWorld`, `FixtureAuthorities`, `FixtureEvidence`,
 `evaluation_grant`, `EvaluationDesignProvider`, the body builders). No grant (F-018).
+
+## 2026-12-29T01:22:37Z — EVAL01A repair round 1: independent freezer per input, the frozen corpus over HTTP, protected labels (ADR-226)
+
+Read the EVAL01A note above with these changes (kept as written). `EvaluationDesigns.freeze` refuses a
+freezer who authored any version (up to the cited one) of any input: `independent_freezer_required:<input>`
+(the five frame members, `rubric`, `metric_policy` and its three policy refs; the draft itself keeps
+`independent_freezer_required`). Every evidence item of the manifest must be readable by the freezer. The
+freeze refuses `rules_empty` (`all` over no rules), `denominator_undefined` (nothing included),
+`dependence_unverifiable:<dimension>` (an unknown value too), `promotion_metric_undefined` and
+`promotion_stratum_unknown`. A cell with no opportunity is `inconclusive`. The frozen record adds
+`exclusion_rules`, `source_refs`, `evidence_refs`, `partition_refs`, `omitted_opportunity_refs`,
+stratum `ref`s and `undefined` (nulls a readout or promotion needs: `confidence_undefined`,
+`promotion_undefined`; D-EVAL01A-5). Label sets are keyed by the claim's complete typed identity
+(`related_labels` spans every form). `label_readable` lets the labeler read a label, plus an appointed
+independent adjudicator once labeling closed. Only appointed independent bases count. `command_reused` is
+refused. Over HTTP, `e201_eval_1?filter_ref=<frame id>` lists the frame and then its frozen corpus
+(`EvaluationOpportunity`, `EvaluationPartition` and `EvaluationStratum` `StatusDocument`s), and
+`e201_eval_2/<opportunity ref id>` reads one. Any other reader of a label gets 404, and a NUL is 400
+`nul_character`. Route tests read every cited ref over HTTP (`DesignRouteWorld.corpus`, `opportunity_ref`).
+The fixture inclusion rule set holds `INCLUDE_RELATIONS`, and `DesignWorld.build(by={input: principal})`
+names an input's author. Readings: D-EVAL01A-6.

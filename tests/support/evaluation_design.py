@@ -152,12 +152,21 @@ def strata_body(**changes: Any) -> Doc:
     return body | changes
 
 
+# The synthetic inclusion rule: ``all`` over no rules is refused at freeze (ADR-226 §5).
+INCLUDE_RELATIONS: Doc = {
+    "field": "task_kind",
+    "operator": "eq",
+    "values": ["relation"],
+    "reason": "synthetic: relation opportunities only",
+}
+
+
 def rules_body(combination: str = "all", **changes: Any) -> Doc:
     body: Doc = {
         "name": "synthetic rules",
         "version": "1",
         "expected_previous": None,
-        "rules": [],
+        "rules": [dict(INCLUDE_RELATIONS)] if combination == "all" else [],
         "combination": combination,
     }
     return body | changes
@@ -231,9 +240,10 @@ def metric(name: str = "precision", **changes: Any) -> Doc:
 
 
 def metric_policy_body(refs: dict[str, Doc], **changes: Any) -> Doc:
+    # The promotion predicate requires ``precision``: it needs an adopted (synthetic) threshold.
     body: Doc = {
         "version": "1",
-        "metrics": [metric()],
+        "metrics": [metric(direction="at_least", threshold=0.5)],
         "minimum_sample_policy_ref": refs[MINIMUM_SAMPLE_KIND],
         "confidence_method_ref": refs[CONFIDENCE_KIND],
         "promotion_predicate_ref": refs[PROMOTION_KIND],
@@ -316,10 +326,12 @@ class DesignWorld:
     def ref_of(self, state: RecordState) -> Doc:
         return plain_ref(state.head.ref)
 
-    def build(self, **overrides: Doc) -> RecordState:
+    def build(self, by: Mapping[str, str] | None = None, **overrides: Doc) -> RecordState:
         """The complete synthetic design and its frame draft; ``overrides`` replace bodies by
         kind name (``manifest``, ``strata``, ``inclusion``, ``exclusion``, ``minimum``,
-        ``confidence``, ``promotion``, ``metric``, ``split``, ``rubric``)."""
+        ``confidence``, ``promotion``, ``metric``, ``split``, ``rubric``); ``by`` names another
+        author of an input by the same names (default: ``AUTHOR``)."""
+        authors = dict(by or {})
         bodies = {
             "manifest": (MANIFEST_KIND, manifest_body()),
             "strata": (STRATA_KIND, strata_body()),
@@ -330,23 +342,30 @@ class DesignWorld:
             "promotion": (PROMOTION_KIND, promotion_body()),
         }
         for name, (kind, body) in bodies.items():
-            self.refs[name] = self.ref_of(self.author(kind, overrides.get(name, body)))
+            actor = authors.get(name, AUTHOR)
+            self.refs[name] = self.ref_of(self.author(kind, overrides.get(name, body), actor))
         authored = {MINIMUM_SAMPLE_KIND: self.refs["minimum"],
                     CONFIDENCE_KIND: self.refs["confidence"],
                     PROMOTION_KIND: self.refs["promotion"]}  # fmt: skip
         metric_state = self.create(
-            METRIC_KIND, overrides.get("metric", metric_policy_body(authored))
+            METRIC_KIND,
+            overrides.get("metric", metric_policy_body(authored)),
+            authors.get("metric", AUTHOR),
         )
         self.refs["metric"] = self.ref_of(metric_state)
-        split = self.create(SPLIT_KIND, overrides.get("split", split_body()))
+        split = self.create(
+            SPLIT_KIND, overrides.get("split", split_body()), authors.get("split", AUTHOR)
+        )
         self.refs["split"] = self.ref_of(split)
         self.refs["contamination"] = unshared(
             dict((split.derived or {})["contamination_check_ref"])
         )
         self.refs["rubric"] = self.ref_of(
-            self.create(RUBRIC_KIND, overrides.get("rubric", rubric_body()))
+            self.create(
+                RUBRIC_KIND, overrides.get("rubric", rubric_body()), authors.get("rubric", AUTHOR)
+            )
         )
-        return self.create(FRAME_KIND, self.frame_body())
+        return self.create(FRAME_KIND, self.frame_body(), authors.get("frame", AUTHOR))
 
     def frame_body(self, **changes: Any) -> Doc:
         body: Doc = {

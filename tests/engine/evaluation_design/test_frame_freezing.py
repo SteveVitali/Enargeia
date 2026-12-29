@@ -162,7 +162,8 @@ def test_a_rule_over_an_unknown_member_or_an_undecidable_time_refuses(world: Des
     assert _code(world, inclusion=unknown) == ("invalid", "rule_field_unknown")
     undecidable = rules_body("any", rules=[{"field": "jurisdiction", "operator": "before",
                                             "values": ["2026-01-01"], "reason": "r"}])  # fmt: skip
-    other = DesignWorld(world.designs, world.authorities, world.evidence)
+    # A second builder over the same registry: its command ids must not reuse the first's.
+    other = DesignWorld(world.designs, world.authorities, world.evidence, commands=1000)
     assert _code(other, exclusion=undecidable) == ("invalid", "eligibility_undetermined")
 
 
@@ -180,6 +181,7 @@ def test_an_incomplete_manifest_is_partial_and_a_short_stratum_inconclusive(
     content = frozen.frozen_document() or {}
     assert content["denominator"]["opportunities"] == 5
     assert content["denominator"]["completeness"] == "partial"
+    assert content["strata"][0].pop("ref")["kind"] == "EvaluationStratum"
     assert content["strata"][0] == {
         "cell_id": "ny",
         "count": 1,

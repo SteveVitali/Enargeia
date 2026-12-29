@@ -45,6 +45,7 @@ OWNED_KINDS: Final = (FRAME_KIND, LABEL_KIND, METRIC_KIND, SPLIT_KIND, RUBRIC_KI
 OPPORTUNITY_KIND: Final = "EvaluationOpportunity"
 ASSIGNMENT_MANIFEST_KIND: Final = "EvaluationAssignmentManifest"
 PARTITION_KIND: Final = "EvaluationPartition"
+STRATUM_KIND: Final = "EvaluationStratum"
 CONTAMINATION_KIND: Final = "EvaluationContaminationCheck"
 FREEZE_DECISION_KIND: Final = "EvaluationFreezeDecision"
 ADJUDICATION_KIND: Final = "LabelAdjudication"
@@ -116,7 +117,8 @@ CONFIDENCE_METHODS: Final = ("exact_binomial", "wilson", "bootstrap_grouped", "d
 # The opportunity members an eligibility rule or a stratum dimension may read (the scalar members
 # of an ``EvaluationOpportunityManifest`` opportunity), and the manifest member each split grouping
 # dimension is judged by. ``publisher`` has no manifest member: a split grouped by it cannot be
-# verified and is never frozen (ADR-225 §4).
+# verified and is never frozen (ADR-225 §4). ``domain`` is judged by ``family_id`` (the
+# opportunity's record family; a reading routed to the operator, ADR-226 §8, D-EVAL01A-6).
 OPPORTUNITY_FIELDS: Final = (
     "opportunity_id",
     "family_id",
