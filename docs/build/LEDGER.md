@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      OPS04              # 141 (draft PR #86: repair round 3 merged; CI then ready); ADMIN02 #85 ready (B74 O1/O6)
-lastCompleted:   DATA00J2           # static fixture only (D-DATA00J2-1 act-time/journey legs to DATA00J3/PROOF04; D-DATA00J2-2 readings)
+nextTicket:      EVAL01A            # 142 (draft PR #87: round 2 in CI and focused re-review); OPS04 #86 and ADMIN02 #85 ready (B74 O1/O6)
+lastCompleted:   OPS04              # ready #86, fixture/engineered layers (D-OPS04-2..14 owed: runtime, staging, people, provider legs; F-059 rerouting awaits the operator)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-data00j2  # PR #84 (provisional; coordinator opens) → …sem02b #83; #83, #82, #81, #80, #79, #78, #77, #76, #75, #74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-ops04  # PR #86 ready → …admin02 #85 → …data00j2 #84; #85, #84, #83, #82, #81, #80, #79, #78, #77, #76, #75, #74 ready; #73 merged; in flight: …eval01a #87 (draft)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-5/coordinator
-updatedAt:       2026-12-29T02:27:10Z
+updatedAt:       2026-12-29T03:08:32Z
 ```
 
 ## OPEN FINDINGS
@@ -1404,3 +1404,5 @@ updatedAt:       2026-12-29T02:27:10Z
 - 2026-12-29T01:49:47Z — repair — OPS04 # 141 round 2 (fresh worker; ops04-fix2 e9f813fb..7ca4efd8; ADR-223). Fixed the focused re-review's MAJOR-1..3 and MINOR-1..9: every policy-registry store call, reads included, under the registry lock and the store's own lock (reader + 60 writes on one connection: all stored, never failed closed); credential pairs in libpq/ADO/JDBC/query strings and wider secret names redacted (`key_value_pair`); a failing result binds its artifact across proposals and repairs; matrix evidence class sealed; `OperationalBook(clock)` with sequence-ordered incident evidence, `time_in_future`, strictly increasing transitions; data files by every suffix, unknown refused; `JournalReaderRefused` on the table owner; `load(appointment_history=)`, `ReplayRefused.fact`, `unavailable_cause`; ARCH-C17 capacity per author; rebuild check skips only a failed-closed registry. New D-OPS04-14 (appointments in the journal: the operator); D-OPS04-12 (e) and the D-OPS01-2 wording note (38 OPEN listed). **Verify:** make lint 0; offline 1222 + 677 passed; guarded PG use_policy 851, policy_registry + role reach 26 (no trip); fail-before on e9f813fb: offline 93 and PG 6 of the new regressions fail (RR pins pass by design); mutants 31/31 killed (RR1-RR12 rerun + 19 removals, 3 PG; 4 first-pass survivors killed by added tests); validator tree 0 violations, range e9f813fb..HEAD 0. No grant (F-018). · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-29T02:25:57Z — repair — OPS04 # 141 round 3 (fresh worker; ops04-fix3 d934b9e8..2760e5cc; ADR-224). Fixed the second re-review's MINOR-1..5: secret names by exact token (`SESSION_TIMEOUT`, `OAUTH_ISSUER_URL`, `BYPASS_CACHE`, `AUTHOR` verify), quoted pairs, `--password x`, `-p x` in a password context, Oracle `user/pass@host`, `*_PW`/`CREDS` redacted (one 52-row table of both re-reviews); a regression names its proposal's test manifest and a failing test ID binds every later artifact of its lineage (repair, base release), so the A→B rename is refused; `appointment_history` past the head refused at `load`, later rows fail closed until a covering reload; S2, S10 pinned; `OperationalBook.advance` one critical section. Notes on D-OPS04-12 (f), D-OPS04-14, D-FUND04-2. **Verify:** make lint 0; offline 1348 passed; guarded PG use_policy 856, policy_registry 22 (no trip); fail-before on d934b9e8: 65 new regressions fail, both re-review probes pass there and fail on HEAD; mutants 25/25 killed (17 removals + S2, S3, S4, S6, S7, S9, S10, S11); validator tree 0 violations, range d934b9e8..HEAD 0. No grant (F-018). · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-29T03:08:32Z — ready — OPS04 # 141 ready for the operator (fixture and engineered layers). B71's policy-registry journal (ADR-219; D-OPS03-9 DONE at the fixture layer), engine.release and the ARCH-C17/C18 owner (ADR-220/221). Review CHANGES REQUIRED and audit (2 HIGH) closed by repair round 1 (ADR-222); re-review CHANGES REQUIRED (3 MAJOR) closed by round 2 (ADR-223); second re-review READY WITH MINORS, closed by round 3 (ADR-224). Mutants 13+26+41+31+25 killed. CI 52433226254 on 7338e4bd: success (Python 11510 + 3 skipped with PostgreSQL, checker 356, Chromium 165; validator 0/0; 40 min under B75's 90-minute timeout). Operator decisions: F-059 (38 rerouted legs), D-OPS04-12 (a)–(f) readings, D-OPS04-13 (replica-mode trigger bypass), D-OPS04-14 (appointments in the journal), F-018 grants. · harness: claude-code/claude-opus-5-5/coordinator
