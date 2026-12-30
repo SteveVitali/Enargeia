@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 from collections.abc import Callable
 from typing import Any
 
@@ -338,6 +339,31 @@ def test_long_names_stay_within_the_wire(evaluation_routes: EvaluationRouteWorld
     assert len(named) == 2
     history = w.json(f"{EVALUATIONS}/{identifier}/history")["items"][-1]
     assert history["outstanding_obligation_refs"] == owed  # whole, in the history
+
+
+def test_every_reason_a_read_names_stays_within_the_wire(
+    evaluation_routes: EvaluationRouteWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Whatever the registry names (an arm's identifier may be 256 characters by itself)."""
+    w = evaluation_routes
+    run = w.lockable_run()
+    judged = w.world.runs.judged
+    long = "arm_authorship_unknown:" + "a" * 256
+
+    def named(*args: Any, **kwargs: Any) -> Any:
+        found = judged(*args, **kwargs)
+        reasons = [*found.reasons, long + "1", long + "2"]
+        return dataclasses.replace(found, reasons=reasons, lock_blocker=long)
+
+    monkeypatch.setattr(w.world.runs, "judged", named)
+    for path, wire in ((EVALUATIONS, "Wire_sem_c07_2"), (READOUTS, "Wire_e201_eval_5")):
+        served = w.json(f"{path}/{w.evaluation_id(run)}")
+        assert wire_valid(served, wire) == []
+        cut = [o for o in served["state"]["omissions"] if o.startswith("arm_authorship_unknown:")]
+        assert len(set(cut)) == 2 and {len(o) for o in cut} == {256}
+    state = w.json(f"{EVALUATIONS}/{w.evaluation_id(run)}")["state"]
+    blocked, reason = shown_action(state, LOCK)
+    assert blocked == "blocked" and len(str(reason)) == 256
 
 
 def test_an_ended_lock_is_served_as_ended_and_can_be_replaced(

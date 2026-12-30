@@ -8,8 +8,7 @@ current reliance reasons, the BR-PROOF read states, the duties a lock left owed 
 ``milestone_readout_unavailable``), with its lock and invalidation actions and why each is blocked
 for this caller now. Its ETag changes with either act and when a lock is recorded as ended.
 Every omission and blocking reason fits the wire's 256 characters (``bounded_omission``).
-Another principal in
-history is a tenant-scoped pseudonym.
+Another principal in history is a tenant-scoped pseudonym.
 """
 
 from __future__ import annotations
@@ -108,13 +107,13 @@ def evaluation_state(
     identifier = str(binding.ref["id"])
     heads = evaluation_heads(outcome)
     ended = None if outcome.invalidation is None else "evaluation_invalidated"
-    locked = outcome.lock is not None and not outcome.lock.ended
-    lifecycle = "locked" if locked else run.state
+    lifecycle = run.state if outcome.lock is None else "locked"
     blocked = None if lock_blocked is None else bounded_omission(lock_blocked)
     return {
         "ref": wire_ref(binding.ref).wire(),
         "etag": evaluation_etag(outcome),
-        # A result current reliance invalidates now is served as ``invalidated`` (SP-READ).
+        # A result current reliance invalidates now is served as ``invalidated`` (SP-READ); an
+        # ended lock always names the ``invalidated:`` reason that ended it.
         "lifecycle": (
             "invalidated" if any(o.startswith("invalidated:") for o in omissions) else lifecycle
         ),
