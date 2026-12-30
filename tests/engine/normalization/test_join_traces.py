@@ -33,7 +33,7 @@ from .support import (
     second_permit,
 )
 
-KEY = "/fields/record_id"
+KEY, OTHER_KEY = "/fields/record_id", "/fields/related_permit_id"
 
 
 def clock(world: NormalizationWorld, name: str, **changes: Any) -> None:
@@ -87,7 +87,8 @@ def test_every_observation_without_a_key_is_named(world: NormalizationWorld) -> 
     for name in (LICENCE, "licence-again"):
         cell(world, name, "related_permit_id", **absent())
     found = batch(world)
-    assert {(n, KEY, "join_missing_key") for n in (LICENCE, "licence-again")} <= reasons(found)
+    both = (LICENCE, "licence-again")
+    assert {(n, OTHER_KEY, "join_missing_key") for n in both} <= reasons(found)
 
 
 @pytest.mark.parametrize("other", ["0008", None])

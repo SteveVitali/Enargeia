@@ -29,9 +29,10 @@ from .support import (
     second_contract,
     second_licence,
     second_permit,
+    two_part_key,
 )
 
-KEY = "/fields/record_id"
+KEY, OTHER_KEY = "/fields/record_id", "/fields/related_permit_id"
 
 
 def also_cites(world: NormalizationWorld, selector: str) -> None:
@@ -265,16 +266,7 @@ def test_a_corrected_capture_that_lacks_part_of_its_key_stops_no_pair(
     world: NormalizationWorld,
 ) -> None:
     """A key of two parts: one missing part is a missing key."""
-
-    def two(body: Any) -> None:
-        second = copy.deepcopy(body["key_pairs"][0])
-        second.update(left_selector="permit:/fields/status",
-                      right_selector="licence:/fields/licence_id")  # fmt: skip
-        body["key_pairs"].append(second)
-
-    world.program(two, JOIN)
-    cell(world, LICENCE, "licence_id", native_value="OPEN")
-    cell(world, PERMIT, "status", native_value="OPEN")
+    two_part_key(world)
     another(world, "good", PERMIT, None)
     room(world)
     assert len(of(batch(world), SITE)) == 1
@@ -386,4 +378,4 @@ def test_a_key_whose_parse_failed_is_no_key(world: NormalizationWorld) -> None:
     exclude_missing_keys(world)
     cell(world, LICENCE, "related_permit_id", parse_state="invalid")
     found: dict[str, Any] = batch(world)
-    assert of(found, SITE) == [] and (LICENCE, KEY, "join_missing_key") in reasons(found)
+    assert of(found, SITE) == [] and (LICENCE, OTHER_KEY, "join_missing_key") in reasons(found)
