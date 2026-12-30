@@ -12,7 +12,8 @@ protocols (O207 ``MilestoneProtocolV1`` with the O208 overlay, PROOF03A, ADR-238
 ``milestone_documents`` decodes one, ``milestone_rules`` holds the role table and MP-AUTHOR's body
 rules, the registry binds it to each role's exact frozen frame, study, metric policy and rubric
 and answers a run's or lock's role inputs, ``milestone_inputs``). ``freezing`` holds the
-pure derivations (split inspection, frozen frame); ``documents`` the closed decoders and the
+pure derivations (split inspection, frozen frame), ``independence`` the one count of independent
+groups (``EvaluationDesigns.study_groups``; ADR-263); ``documents`` the closed decoders and the
 server's identities; ``records`` the refusal, versions, history and the two seams it reads but never
 owns (``ReviewerAuthorities``: actual human appointments, none connected in production;
 ``EvidenceAccess``; ``CitedReferences``, the optional owner of a milestone protocol's outside
@@ -44,13 +45,12 @@ from .freezing import (
     FROZEN_VERSION,
     cell_matches,
     confidence_undefined,
-    dependence_groups,
     derive_split,
     freeze_frame,
     gating_thresholds_undefined,
     promotion_undefined,
-    untouched_groups,
 )
+from .independence import StudyGroups, stated_groups, study_groups
 from .milestone_documents import decode_milestone_protocol, milestone_ref
 from .milestone_rules import ROLES as MILESTONE_ROLE_NAMES
 from .milestone_rules import MilestoneRoleInputs, role_of_task_kind
@@ -149,6 +149,7 @@ __all__ = [
     "ResolvedTruth",
     "ReviewerAuthorities",
     "Standing",
+    "StudyGroups",
     "Version",
     "cell_matches",
     "cited_evidence",
@@ -167,7 +168,6 @@ __all__ = [
     "decode_split_policy",
     "decode_strata",
     "decode_study_protocol",
-    "dependence_groups",
     "derive_split",
     "digest_of",
     "freeze_frame",
@@ -180,6 +180,7 @@ __all__ = [
     "protocol_blockers",
     "role_of_task_kind",
     "same",
+    "stated_groups",
+    "study_groups",
     "tail_probability",
-    "untouched_groups",
 ]

@@ -45,7 +45,6 @@ from engine.evaluation_design import (
     content_digest,
     digest_of,
     same,
-    untouched_groups,
 )
 from engine.evaluation_runs import (
     COMPLETED,
@@ -57,6 +56,7 @@ from engine.evaluation_runs import (
     answered,
     barred_reviewers,
     check_readout,
+    independent_groups,
     ref_key,
     require_evidence,
     reviewed_authorship,
@@ -165,7 +165,7 @@ class MethodComparisons:
             ]
             charter = _bound(stored, state.charter)
             for arm in judged:
-                check_readout(stored, arm.outcome)
+                check_readout(self.designs, realm, stored, arm.outcome)
             found = compare(
                 state, charter, self._frame(realm, stored, charter), judged,
                 self._methods(realm, stored),
@@ -222,12 +222,12 @@ class MethodComparisons:
             "cells"]}  # fmt: skip
         policy = self._body(realm, tenant, charter["metric_policy_ref"])
         predicate = self._body(realm, tenant, policy["promotion_predicate_ref"])
-        split = self._body(realm, tenant, draft["split_policy_ref"])
         opportunities = {str(o["opportunity_id"]): o for o in manifest["opportunities"]}
         protocol = self._protocol(realm, run)
-        rows = () if protocol is None else protocol["opportunities"]
         # Whole groups first, over the whole frame; a cell then counts those that reach it.
-        untouched = untouched_groups(rows, opportunities, split)
+        untouched = () if protocol is None else independent_groups(
+            self.designs, realm, tenant, run.request.body["study_protocol_ref"]
+        ).untouched  # fmt: skip
         included = {str(o["opportunity_id"]) for o in frozen["opportunities"]
                     if o["disposition"] == "included"}  # fmt: skip
         strata = []

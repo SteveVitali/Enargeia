@@ -12,12 +12,12 @@ stopping rule, the named owner and method executor, and exactly one next action:
   promotes and activates nothing.
 
 The effort is bounded by the stop rule's own number in the same unit (``stop_limit``); the packet
-gives no cap of its own (D-EVAL02B-2). ``check_draft`` checks the members alone and the registry
-resolves every reference a version adds; what the head holds was resolved when it was recorded and
-is kept as it was (``added_refs``). ``check_revision``: a next version keeps every evidence,
-contrary and limitation entry of the head and its stated search, which it may only continue, and
-never more effort than it; ``only_evidence`` says whether it adds evidence and nothing else, which
-decides nothing.
+gives no cap of its own (D-EVAL02B-2). ``check_draft`` checks the members alone, every reference
+typed and exact among them, and the registry resolves every reference a version adds; what the head
+holds was resolved when it was recorded and is kept as it was (``added_refs``). ``check_revision``:
+a next version keeps every evidence, contrary and limitation entry of the head and its stated
+search, which it may only continue, and never more effort than it; ``only_evidence`` says whether it
+adds evidence and nothing else, which decides nothing.
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any, Final
 
-from engine.evaluation_design import same
+from engine.evaluation_design import FIELDS, DesignRefusal, same
 from engine.evaluation_runs import RunRefusal, ref_key
 
 from .records import Comparison, InvestigationDraft
@@ -36,6 +36,10 @@ _TEXTS: Final = ("question", "failure", "hypothesis", "owner", "stop_rule", "eff
                  "rationale", "evidence_scope")  # fmt: skip
 # What a version may add to without deciding anything; its other members are the decision.
 _EVIDENCE: Final = ("evidence_refs", "contrary_refs", "limitations")
+_REFERENCES: Final = (
+    "baseline_ref", "alternative_refs", "evidence_refs", "contrary_refs", "acceptance_refs",
+    "next_study_ref", "candidate_ref", "proposal_ref",
+)  # fmt: skip
 _SERVER: Final = ("comparison_ref", "decided_by", "decided_in")
 # The members a reference is held in, by what it was resolved as: evidence for or against the
 # method is one pool, so a finding the head cites as evidence is not new as a contrary one.
@@ -60,6 +64,19 @@ def _text(value: object, member: str) -> None:
         raise _invalid("investigation_member_missing", member)
     if len(value) > TEXT_MAX or not encodable(value):
         raise _invalid("investigation_text", member)
+
+
+def _reference(value: object, pointer: str) -> None:
+    """Refuse a reference that is not exactly an E201 ``VersionedRef``: a member missing, of
+    another type or not one of its five."""
+    if not isinstance(value, Mapping):
+        raise RunRefusal("invalid", "type", pointer)
+    try:
+        found = FIELDS.ref(dict(value), pointer)
+    except DesignRefusal as refusal:
+        raise RunRefusal("invalid", refusal.code, refusal.pointer) from None
+    if "digest" not in found:
+        raise RunRefusal("invalid", "unversioned_ref", pointer)
 
 
 def check_draft(draft: InvestigationDraft) -> None:
@@ -96,6 +113,13 @@ def check_draft(draft: InvestigationDraft) -> None:
     for member in ("next_study_ref", "candidate_ref", "proposal_ref"):
         if (getattr(draft, member) is not None) != (member in needed):
             raise _invalid(f"next_action_member:{draft.action}", member)
+    for member in _REFERENCES:
+        held = getattr(draft, member)
+        if isinstance(held, tuple):
+            for index, ref in enumerate(held):
+                _reference(ref, f"/{member}/{index}")
+        elif held is not None:
+            _reference(held, f"/{member}")
 
 
 def check_alternatives(draft: InvestigationDraft, comparison: Comparison) -> None:
@@ -161,13 +185,13 @@ def _continues(held: str | None, stated: str | None) -> bool:
 def added_refs(
     head: Mapping[str, Any] | None, draft: InvestigationDraft
 ) -> list[tuple[str, int, Mapping[str, Any]]]:
-    """``(member, position, ref)`` of every reference the head does not hold at that exact version:
-    the ones to resolve now. The rest stay as recorded, whatever happened to them since."""
+    """``(member, position, ref)`` of every reference the head does not hold, all five members
+    equal: the ones to resolve now. The rest stay as recorded, whatever happened to them since."""
     found = []
     for member, pools in _HELD_IN.items():
-        held = set() if head is None else {ref_key(r) for name in pools for r in head[name]}
+        held = [] if head is None else [dict(r) for name in pools for r in head[name]]
         found += [(member, i, ref) for i, ref in enumerate(getattr(draft, member))
-                  if ref_key(ref) not in held]  # fmt: skip
+                  if dict(ref) not in held]  # fmt: skip
     return found
 
 

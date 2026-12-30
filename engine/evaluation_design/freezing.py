@@ -35,7 +35,7 @@ frozen document, or refuses with the protocol's failure (``overlap``, ``unaccoun
 * the promotion predicate names only metrics the metric policy gives a threshold and strata the
   strata policy declares (else ``promotion_metric_undefined``/``promotion_stratum_unknown``);
 * strata counts are computed over the included opportunities of every role (rows, never
-  independent groups: ``untouched_groups`` counts those); a cell below its minimum count
+  independent groups: ``independence`` counts those); a cell below its minimum count
   (the larger of the cell's and the minimum-sample policy's), or with no opportunity at all, is
   ``inconclusive``, never pooled;
 * a value the confidence method or promotion predicate leaves null that its own act needs (a
@@ -51,6 +51,7 @@ from datetime import date, datetime
 from typing import Any, Final
 
 from .documents import content_digest, ref
+from .independence import dependence_values
 from .records import DesignRefusal
 from .vocabulary import (
     ASSIGNMENT_MANIFEST_KIND,
@@ -62,7 +63,6 @@ from .vocabulary import (
     PARTITION_KIND,
     PARTITIONS,
     STRATUM_KIND,
-    UNTOUCHED,
 )
 
 FROZEN_VERSION: Final = "frozen"
@@ -204,15 +204,6 @@ def promotion_undefined(promotion: Mapping[str, Any]) -> list[str]:
     return ["/expires_after_seconds"] if promotion["expires_after_seconds"] is None else []
 
 
-def _dependence_values(member: str, opportunity: Mapping[str, Any]) -> list[str]:
-    """What an opportunity depends on in one grouping dimension (empty: not known). A source is
-    one dependence value whatever its version or digest."""
-    raw = opportunity[member]
-    if member == "source_refs":
-        return [f"{r['schema_uri']}|{r['kind']}|{r['id']}" for r in raw]
-    return [] if raw is None else [str(raw)]
-
-
 def _dependence(
     dimensions: Sequence[str],
     assigned: Mapping[str, str],
@@ -228,7 +219,7 @@ def _dependence(
             )
         partitions_of: dict[str, set[str]] = {}
         for opportunity_id, partition in assigned.items():
-            values = _dependence_values(member, opportunities[opportunity_id])
+            values = dependence_values(member, opportunities[opportunity_id])
             if not values:
                 raise DesignRefusal(
                     "invalid", f"dependence_unverifiable:{dimension}", "/split_policy_ref"
@@ -253,63 +244,6 @@ def cell_matches(cell: Mapping[str, Any], opportunity: Mapping[str, Any]) -> boo
     """Whether a manifest opportunity holds every dimension value of a strata cell (the one
     cell rule: the freeze counts by it, a study protocol's stratum join reuses it)."""
     return all(opportunity[p["dimension"]] == p["value"] for p in cell["dimension_values"])
-
-
-def dependence_groups(
-    opportunities: Mapping[str, Mapping[str, Any]], split: Mapping[str, Any]
-) -> list[frozenset[str]]:
-    """The independent groups of a whole frame: two of the manifest's ``opportunities`` are in one
-    group when they share the ``split`` policy's group key or any value of its grouping dimensions,
-    directly or through others. Every opportunity links, whatever its role, exposure, stratum or
-    disposition: leaving a linking one out would count the ones it links as independent (ADR-262
-    §2). This is the one grouping; what counts independent groups selects from it."""
-    keys = {str(a["opportunity_id"]): str(a["group_key"]) for a in split["assignments"]}
-    values: dict[str, list[tuple[str, str]]] = {}
-    holders: dict[tuple[str, str], list[str]] = {}
-    for name, opportunity in opportunities.items():
-        held = [("group_key", keys[name])] if name in keys else []
-        for dimension in split["grouping_dimensions"]:
-            member = DIMENSION_MEMBER[dimension]
-            if member is not None:
-                held += [(dimension, v) for v in _dependence_values(member, opportunity)]
-        values[name] = held
-        for value in held:
-            holders.setdefault(value, []).append(name)
-    groups: list[frozenset[str]] = []
-    placed: set[str] = set()
-    for name in opportunities:
-        if name in placed:
-            continue
-        group, waiting = {name}, [name]
-        while waiting:
-            for value in values[waiting.pop()]:
-                linked = [n for n in holders.pop(value, ()) if n not in group]
-                group.update(linked)
-                waiting += linked
-        placed |= group
-        groups.append(frozenset(group))
-    return groups
-
-
-def untouched_groups(
-    rows: Sequence[Mapping[str, Any]],
-    opportunities: Mapping[str, Mapping[str, Any]],
-    split: Mapping[str, Any],
-) -> list[frozenset[str]]:
-    """The study protocol's ``rows`` in each of the frame's ``dependence_groups`` that is untouched
-    evidence: every row of the group is ``untouched_representative`` and stated unexposed. One
-    exposed or development row spoils its whole group. An opportunity the frame excluded links but
-    has no row, so it neither spoils a group nor is evidence. How many of these reach a strata cell,
-    never the cell's frozen ``count``/``state`` (all included opportunities, whatever their role),
-    is what a claim compares with its ``minimum_count`` (ADR-261 §1, ADR-262 §2)."""
-    untouched = {
-        str(row["opportunity_id"]): (
-            row["analytic_role"] == UNTOUCHED and row["exposure"]["state"] == "unexposed"
-        )
-        for row in rows
-    }
-    studied = [group & untouched.keys() for group in dependence_groups(opportunities, split)]
-    return [group for group in studied if group and all(untouched[name] for name in group)]
 
 
 def _strata(
@@ -346,7 +280,7 @@ def _strata(
         count = sum(1 for o in included if matches(cell, o))
         floor = max(cell["minimum_count"], floors.get(cell["cell_id"], 0))
         # ``count`` and ``state`` count opportunities of every role, never independent groups
-        # (``untouched_groups``). A cell with none has a zero denominator: undefined, so
+        # (``independence``). A cell with none has a zero denominator: undefined, so
         # inconclusive.
         counted_cell = {
             "cell_id": cell["cell_id"],

@@ -226,6 +226,9 @@ PROTECTED_GROUPS: Final = (
     "revision_family_id",
     "correction_family_id",
 )
+# What a protocol row states it depends on: rows sharing any of these values are one independent
+# group (``independence``; ADR-263 §1). ``None`` joins nothing.
+UNIT_MEMBERS: Final = ("sampling_unit_id", *PROTECTED_GROUPS)
 # The opportunity member that carries each grouping dimension an interval plan may resample
 # (``None``: no ``StudyOpportunity`` member carries it, so it names no exact sampled group;
 # ADR-231 §3).
