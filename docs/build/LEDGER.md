@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      EVAL02B            # 150 (draft PR #95: round 4 merged; CI and mutants, then ready records); SEM04E # 151 PR #96 (draft) repair round 2 (B74 O1)
-lastCompleted:   EVAL02C             # ready #94, fixture/engineered layers (D-EVAL02C-1..4 owed: operator readings, production owners, mounted panel/AC3, human legs)
+nextTicket:      SEM04E             # 151 (draft PR #96: all repair rounds merged; CI and mutants, then ready records); next dispatch RES01B # 152
+lastCompleted:   EVAL02B             # ready #95, fixture/engineered layers (D-EVAL02B-1..5 owed: production owners, operator readings, human legs)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-eval02c  # PR #94 ready → …eval03 #93 → …eval02a #92; #94–#74 ready; #73 merged; in flight: …eval02b #95 (draft), …sem04e
+chainTip:        stevenvitali/enargeia-v09-eval02b  # PR #95 ready → …eval02c #94 → …eval03 #93; #95–#74 ready; #73 merged; in flight: …sem04e #96 (draft)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-30T10:23:42Z
+updatedAt:       2026-12-30T11:13:20Z
 ```
 
 ## OPEN FINDINGS
@@ -1516,3 +1516,5 @@ updatedAt:       2026-12-30T10:23:42Z
 - 2026-12-30T08:37:46Z — EVAL02B repair — eval02b-fix4 (round 4, fresh worker, one compaction; ADR-264) · PR #95 · base 764fe17c · Written for the third re-review's 6 MINOR: a producer that leaves out a member it told the run is 503 for each member and ends no approval; a lock recorded on an earlier group count is named by every read, which serves neither its bound nor `eligible_scoped` (stored bytes unchanged); all interval plans of an estimand are read together on the fewest groups, so their order decides nothing; a plan's dimension that any counted row does not state gives no bound and is refused when authored; tests for the lock's linked-rows refusal and for the exact manifest and split versions; one line for round 3's other 52 mutants, whose result this round has not received. **Verify:** make lint 0; offline suites pass (two of this round's own new tests corrected; counts in the run ledger); guarded PG 5 passed; fail-before on 764fe17c 31 of 39 new cases failed (28 wrong answers); the reviewer's probes show findings 1 to 4 on the base and none here; 7 of 28 mutants run, all killed; **21 mutants NOT RUN** (second host PAUSE, exit 76) · **Deferrals:** none opened or closed; notes on D-EVAL02B-1, -2 · **Deviations:** one test helper also applies the old rule at the lock; no expected value changed · chainTip → unchanged (coordinator) · next → the 21 mutants, then coordinator check · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-30T10:23:42Z — coordinator — EVAL02B # 150: third focused re-review of round 3 READY WITH MINORS (0 major, 6 minor; it could run no pytest for host disk space, so it rests on reading and hand cases). Round 4 (ADR-264) fixes the six and is merged. The coordinator checked its two corrected test expectations and the four reviewer probes that fail on it (each expects behaviour rounds 3 and 4 changed on purpose). Round 3 mutant J7 survived; the coordinator added the missing test, which passes and fails under J7 (run in plain Python, without pytest). Mutants still to run, held by a host memory pause: 43 of round 3 and 21 of round 4; they run before the ready entry. CI 52711039865 on 764fe17c (round 3): success (Python 13701 + 3 skipped, checker 356, Chromium 165; validator 0/0; 46 min). · **Deferrals:** none · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2026-12-30T11:13:20Z — ready — EVAL02B # 150 ready for the operator (engineered and fixture layers). Independent review and audit, then three focused re-reviews: two CHANGES REQUIRED (groups counted by split key only; rows of one copy, entity, revision or correction cluster counted as independent), the last READY WITH MINORS; four repair rounds (ADR-261 to ADR-264) closed or dispositioned every finding. One count of independent groups now serves EVAL02A, EVAL02C and this ticket. CI 52730331189 on 7a29f8f7 (final code): success (Python 13741 + 3 skipped, checker 356, Chromium 165; validator 0/0; 44 min). Of the 94 mutants of rounds 3 and 4, 38 had run (37 killed; J7 got its test); the other 56 were held by host memory, and the PR leaves draft only once they have run and CI has passed on this head. Owed: D-EVAL02B-1 to -5 (production owners, 28 operator readings in -2, human legs). · **Deferrals:** none opened or closed · harness: claude-code/claude-opus-5-6/coordinator
