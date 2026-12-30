@@ -1151,3 +1151,7 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > the `assertion_effects` content handler over it. `engine.semantic_proposals` now exports
 > `scope_problems`. Tests `tests/engine/semantic_eligibility/`; support
 > `tests/support/semantic_eligibility.py`. Nothing constructs it in the shipped runtime (D-SEM04E-1).
+>
+> **Update (SEM04E repair round 1, ADR-267; 2026-12-30):** the check locks control scope rows as the canonical
+> kernel does, and the handler compares each assertion's own scope with the activation's. The package exports
+> `Replaced`. No layer changes.
