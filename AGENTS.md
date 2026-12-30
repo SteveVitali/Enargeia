@@ -3140,3 +3140,13 @@ Tests: `test_kernel_outside_the_lock.py` and `test_kernel_and_scope_rows_pg.py` 
 `test_write_lock_wait_pg.py` (policy store), `test_scope_of_the_journeys_own_evidence.py`. Support:
 `evidence_scope()` is where the journey's evidence falls; `AssertionWorld`'s default `placed` answer is a stand-in.
 Registries that still ask the kernel under their lock are in D-SEM04E-7.
+
+## 2026-12-30T10:38:17Z — SEM04E repair round 3 (ADR-269)
+
+Read the round 2 note above with these changes (kept as written).
+
+- `admit_run` refuses 409 `run_job_ended` when the command's job has ended or its handler found no run. Send a new
+  command. A `RunJobs` implementation raises `RunRefusal("conflict", JOB_ENDED)` for a job that will run no attempt.
+- `LOCK_WAIT` (5 s) is for each lock and each queued policy write, not a total.
+- A hold or revocation refused `StoreUnavailable(unknown=False)` is **not in force**, and nothing repeats it. Its caller
+  must.

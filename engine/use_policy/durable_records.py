@@ -84,9 +84,10 @@ if TYPE_CHECKING:
 # The advisory lock class of an object's head (the two-key form; the second key is the object's
 # identity hash): serializes head moves of one object across every registry scope (ADR-133 §7).
 HEAD_LOCK_CLASS: Final = 0x504F4C48  # "POLH"
-# How long a write waits for a row or advisory lock before it is refused, unless its connection
-# sets a bound of its own. The registry's lock is held meanwhile, and a caller that holds the
-# scope's row may be waiting for that lock: PostgreSQL sees one of the two waits (ADR-268 §1).
+# How long a write waits for any one lock before it is refused, unless its connection sets a bound
+# of its own. A write may wait for more than one, and queued writes each have it (ADR-269 §2). The
+# registry's lock is held meanwhile, and a caller that holds the scope's row may be waiting for that
+# lock: PostgreSQL sees one of the two waits (ADR-268 §1).
 LOCK_WAIT: Final = "5s"
 
 # The F1 record types the installed schema holds as validated records (core_base.sql:502-505).

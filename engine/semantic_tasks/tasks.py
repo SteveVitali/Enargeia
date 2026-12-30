@@ -46,8 +46,10 @@ the kernel cancelled (the root's cancellation scope) or dead-lettered before any
 attempt as a known no-effect and the task in that state; any other final state of a job this store
 never ran holds it (``reconciliation_hold``). A ``retry_wait`` task whose budget root admits no new
 attempt (``TaskJobs.root_closed``: a cancelled scope, a final root job) keeps the kernel's reason
-(``TaskState.root_closed``), so no retry is offered. The kernel is asked outside the store lock;
-each answer is applied under it only if its attempt is still in the state it was asked for. A
+(``TaskState.root_closed``), so no retry is offered. The kernel's job and root states are read
+outside the store lock, and each answer is applied under it only if its attempt is still in the
+state it was asked for; ``invoke`` and ``retry`` still register their job under the lock
+(D-SEM04E-7). A
 failure of the run-time recheck itself is a known no-effect ``failed_transient``
 (``recheck_error:<type>``): nothing was dispatched, and retry and cancel follow G4.
 

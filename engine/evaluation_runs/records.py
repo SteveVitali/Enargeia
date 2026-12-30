@@ -181,7 +181,7 @@ class RunJobs(Protocol):
 
     def register(self, admission: RunAdmission) -> str:
         """Admit the run as a kernel child job of its root; returns the job ID or raises
-        ``RunRefusal``."""
+        ``RunRefusal`` (``JOB_ENDED``: the run's job exists and will run no attempt)."""
         ...
 
     def outcome(self, realm: str, tenant_id: str, job_id: str) -> JobOutcome | None:

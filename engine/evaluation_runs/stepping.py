@@ -5,8 +5,9 @@ charged to its charter's original budget root (G4; SP-RUN; ADR-247).
   **child of the job that owns the charter's budget root ledger**: it shares that ledger, its
   approved limits and its cancellation scope and is charged one ``child_jobs`` unit there, so a
   run never opens a new root. The job ID, effect key and lease key are scoped by the root ledger,
-  the tenant and the run (an admission repeated after a lost answer is the same job; one active
-  writer per run). The G4 kind is ``normalize`` (G4 §3's closed list has no evaluation kind:
+  the tenant and the run (an admission repeated after a lost answer is the same job, refused
+  ``run_job_ended`` when that job will run no attempt, ADR-269 §1; one active writer
+  per run). The G4 kind is ``normalize`` (G4 §3's closed list has no evaluation kind:
   D-EVAL02A-2, as D-SEM03B-5) with the payload ``evaluation-run:<realm>/<tenant>/<run>``,
   composed with other owners' handlers by exact payload prefix (``PayloadHandlers``).
   ``root_state`` answers the root read-only (``root_budget_state``); ``outcome`` reads the job's
@@ -52,7 +53,7 @@ from engine.execution import (
 
 from .records import JobOutcome, RefusalKind, RunAdmission, RunRefusal
 from .registry import EvaluationRuns
-from .vocabulary import JOB_KIND, PAYLOAD_PREFIX, RUN_SCHEMA_URI
+from .vocabulary import JOB_ENDED, JOB_KIND, PAYLOAD_PREFIX, RUN_SCHEMA_URI
 
 RUN_WINDOW: Final = timedelta(hours=6)
 Connection = Any  # ``engine.database.migration.Connection``, named here as the kernel does
@@ -64,6 +65,8 @@ _KINDS: Final[dict[str, RefusalKind]] = {
     "budget_exhausted": "exhausted",
     "budget_expired": "exhausted",
 }
+# The kernel states of a job that may still run an attempt.
+_MAY_RUN: Final = frozenset({"waiting", "ready", "running", "retry_wait"})
 
 
 def payload_of(realm: str, tenant_id: str, run_id: str) -> str:
@@ -181,6 +184,8 @@ class KernelRuns:
             )
             registration = register_job(conn, plan, self.authority, context)
             conn.commit()
+            if registration.state not in _MAY_RUN:  # an earlier admission's job
+                raise RunRefusal("conflict", JOB_ENDED)
             return str(registration.job_id)
         except ExecutionRefusal as refusal:
             conn.rollback()

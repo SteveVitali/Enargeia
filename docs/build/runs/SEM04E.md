@@ -169,6 +169,32 @@ Still to run:
 
 - **Mutants of round 1:** the coordinator runs the 63 that had no result. Result: not known to this worker.
 
+## Repair round 3 (branch `sem04e-fix3` from 7a5eee68, the round 2 worker; written 2026-12-30T10:38:44Z)
+
+Closes the second re-review (0 major, 4 minor), of 7a5eee68. ADR-269 holds the decisions.
+
+| finding | change | tests |
+|---|---|---|
+| MINOR-1, a repeated admission on an ended job | ADR-269 §1; notes on D-EVAL02A-1, -8 | `test_kernel_outside_the_lock.py`, `test_run_jobs_pg.py` |
+| MINOR-2, what the policy bound covers | §2, text only; note on D-SEM04E-7 | not applicable |
+| MINOR-3, a refusal named wrongly | §3 | already pinned by round 2's test |
+| MINOR-4, two misleading texts | §3; `tasks.py` docstring; PR body | not applicable |
+
+Evidence so far (last updated 2026-12-30T10:45:31Z), on the round's final code:
+
+- `make lint`: exit 0.
+- Offline, all passed: evaluation_runs 404, semantic_eligibility 508, workbench evaluation_runs 68, semantic_tasks 222, use_policy 428, architecture 355.
+- An earlier try at two files was refused with 76 (host paused) and is no result.
+- 2026-12-30T10:46:46Z: every run listed below was tried and refused with 75 (host swap 8.5 GiB, limit 8). None has a result.
+
+Still to run:
+
+1. What is left of round 2's fail-before on 5a21c3d6: semantic_eligibility offline, then the guarded files. The guarded
+   part has no equivalent in CI.
+2. Guarded: `test_write_lock_wait_pg.py`, the rest of `tests/engine/use_policy/durable`, `test_run_jobs_pg.py` and
+   `test_kernel_and_scope_rows_pg.py`. CI runs all of these once the branch is pushed.
+3. Mutants: 31, none run: round 2's 29 and two for this round (the registry's memory and the kernel's state).
+
 ## Deviations and incidents
 
 - **Gap found by a surviving mutant.** A native link may target a source resource version. The handler
