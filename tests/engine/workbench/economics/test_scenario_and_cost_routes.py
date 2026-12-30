@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
+import pytest
+
 from tests.engine.workbench.economics.support import (
     READOUTS,
     SCENARIOS,
@@ -13,6 +15,8 @@ from tests.engine.workbench.economics.support import (
     http_scenario,
     wire_valid,
 )
+from tests.support.economics import branch_profiles
+from tests.support.source_catalog import REALM
 
 
 def _problem(response: Any) -> dict[str, Any]:
@@ -50,6 +54,28 @@ def test_a_proposed_branch_is_served_with_its_scenario_readout(
     assert document["known_subtotals"] == [{"currency": "USD", "amount": 3.0}]
     assert document["whole_cost_known"] is False and document["cost_per_correct_useful"] is None
     assert readout["state"]["omissions"] == ["whole_cost_unknown", "scenario_not_actual"]
+
+
+@pytest.mark.parametrize("profile", branch_profiles(), ids=lambda p: p["owner_fields"]["name"])
+def test_the_packet_branches_over_http(
+    economics_routes: EconomicsRouteWorld, profile: dict[str, Any]
+) -> None:
+    # Only the 2 USD branches are JSON floats exactly; 0.02 and 0.2 are not, so they are refused
+    # rather than recorded as another number (D-SEM03A-5). The library records all six.
+    w = economics_routes
+    fields = profile["owner_fields"]
+    price = fields["rates"][0]["cash_per_unit"]
+    body = fields | {"rates": [fields["rates"][0] | {"cash_per_unit": float(price)}]}
+    response = w.command(body)
+    if price != 2:
+        assert response.status_code == 400, response.content
+        assert w.book.scenarios(REALM, tenant_id=w.tenant) == ()
+        return
+    assert response.status_code == 202, response.content
+    readout = w.json(f"{READOUTS}/{json.loads(response.content)['result_refs'][1]['id']}")
+    expected = profile["expected_semantic_subtotal_USD"]
+    assert readout["document"]["known_subtotals"] == [{"currency": "USD", "amount": expected}]
+    assert readout["document"]["whole_cost_known"] is False
 
 
 def test_a_revision_names_the_exact_head_and_keeps_every_version(
