@@ -128,8 +128,9 @@ merged described the earlier head.
 ## Repair round 2 (branch `sem04e-fix2` from 5a21c3d6, one fresh worker; written 2026-12-30T08:47:11Z)
 
 Closes the re-review of 5a21c3d6 (1 major, 5 minor). ADR-268 holds the decisions. Code, tests and records were
-written while the host's test pause was in force. **No test, lint, type check, PostgreSQL run or mutant has run on
-this round's code.** Every statement below about a test says what it is written to show.
+written while the host's test pause was in force and first run after it was lifted. The first runs changed only line
+length and format. **The evidence is not complete** (last updated 2026-12-30T09:21:21Z): a guarded run was stopped by its memory
+guard, and nothing ran after that stop was seen.
 
 | finding | change | tests |
 |---|---|---|
@@ -145,18 +146,26 @@ this round's code.** Every statement below about a test says what it is written 
 The search for the same shape is in ADR-268 §1. What the check does not reach is D-SEM04E-7. Assertions of earlier
 tests that changed are listed in ADR-268 §6.
 
-Still to run, when the coordinator resumes the round:
+Evidence so far:
 
-1. `make lint`.
-2. Offline: `tests/engine/semantic_eligibility`, `tests/engine/evaluation_runs`,
-   `tests/engine/workbench/evaluation_runs`, method_comparison, canonical_commits, `tests/engine/use_policy` and
-   `tests/architecture`.
-3. Guarded PostgreSQL: `test_eligibility_pg.py`, `test_kernel_and_scope_rows_pg.py`, `test_run_jobs_pg.py`,
-   `test_write_lock_wait_pg.py` and the other `tests/engine/use_policy/durable` files.
-4. Fail-before on an archive copy of 5a21c3d6: the regressions above. The two-caller tests are expected to run into
-   their bounded wait there.
-5. Mutants: 29 are written and each applies once to this code. Four put a kernel call back under the lock, three
-   remove or weaken the policy store's bound, and 22 each undo one other rule of this round.
+- `make lint`: exit 0.
+- Offline: evaluation_runs with semantic_eligibility 882 passed; `tests/engine/workbench/evaluation_runs` 67;
+  method_comparison 383; canonical_commits 91; use_policy 428; `tests/architecture` 355.
+- Guarded PostgreSQL: `test_eligibility_pg.py`, `test_kernel_and_scope_rows_pg.py` and `test_run_jobs_pg.py`, 27 passed.
+- **`tests/engine/use_policy/durable`: no result.** The guard killed the run after 400 s because the host's swap rose by
+  1.54 GiB (limit 1.5). The run's own processes peaked at 84 MiB. The 115 tests before that point had passed.
+  `test_write_lock_wait_pg.py` is the last file and did not run, so the bound on a policy write is untested.
+- Fail-before, evaluation_runs offline, on an archive copy of 5a21c3d6 with this round's tests: 17 failed, 357 passed.
+  13 failures are wrong behaviour, the four two-thread cases among them; four only show that a name is new. This run
+  started in the seconds between the guard's stop and the driver being stopped by hand.
+
+Still to run:
+
+1. Guarded PostgreSQL: `tests/engine/use_policy/durable`, `test_write_lock_wait_pg.py` first.
+2. Fail-before on 5a21c3d6: semantic_eligibility offline, and guarded `test_eligibility_pg.py`,
+   `test_kernel_and_scope_rows_pg.py` and `test_write_lock_wait_pg.py`.
+3. Mutants: none of the 29 has run. Each applies once to this code. Four put a kernel call back under the lock,
+   three remove or weaken the policy store's bound, and 22 each undo one other rule of this round.
 
 - **Mutants of round 1:** the coordinator runs the 63 that had no result. Result: not known to this worker.
 

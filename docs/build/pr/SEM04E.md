@@ -58,8 +58,12 @@ the re-review of 5a21c3d6. It also changes `engine/evaluation_runs` and the poli
 
 ## Evidence
 
-**Repair round 2: not run yet** (host pause). Its tests, `make lint`, guarded PostgreSQL, fail-before and 29 mutants
-are listed in the run ledger. The results below are round 1's, on 5a21c3d6.
+**Repair round 2: not complete.** `make lint` exit 0. Offline suites passed: evaluation_runs with
+semantic_eligibility 882, workbench evaluation_runs 67, method_comparison 383, canonical_commits 91, use_policy 428,
+architecture 355. Guarded PostgreSQL: 27 passed, the two-caller tests with the evaluation kernel's scope included.
+Fail-before for evaluation_runs: 17 failed, 13 of them wrong behaviour. **No result yet:** the policy store's
+PostgreSQL files (the guard stopped the run on host swap, before the test of the 5 s bound), the rest of fail-before,
+and the 29 mutants. The results below are round 1's, on 5a21c3d6.
 
 - `make lint` exit 0. Own suite and architecture tests, offline: 845 passed. Neighbouring suites named in the run
   ledger: all passed.
