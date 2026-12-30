@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES01B             # 152 (worker running); inFlight: SEM04E #96 CI and mutants, then leaves draft (B74 O1)
+nextTicket:      DATA00J1           # 153 (worker running); inFlight: RES01B #97 under review (B74 O1)
 lastCompleted:   SEM04E              # ready #96, engineered/fixture layers (D-SEM04E-1..7 owed: landed owners, writer duties, operator readings, human legs)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-30T13:48:19Z
+updatedAt:       2026-12-30T18:02:21Z
 ```
 
 ## OPEN FINDINGS
@@ -1554,3 +1554,5 @@ updatedAt:       2026-12-30T13:48:19Z
 - 2026-12-30T16:18:18Z — coordinator — RES01B # 152: CI 52776032812 on 47e28aac failed: 2 failed, 14630 passed, 3 skipped (a moved policy epoch in a read scope went unnoticed, as the review predicted; and a test ended its job with an outcome the kernel does not know); checker, Chromium and validator did not run. Independent review CHANGES REQUIRED (3 major, 10 minor); audit 1 high, 7 medium, 9 low. Repair round 1 (ADR-271) is merged; the coordinator read it, the owner changes and the changed assertions. Its PostgreSQL tests are left to this head's CI; 8 PostgreSQL mutants are owed. D-SEM01C-3 is assigned to RES01E. Focused re-review follows. · **Deferrals:** none by the coordinator · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2026-12-30T17:12:58Z — repair — RES01B # 152 repair round 2 (fresh worker, compacted; res01b-fix2 3597a2ab..HEAD; ADR-272) · every finding of the re-review is fixed or routed: one rule says whether an edge's value stands, for its own assertion and for the relation behind it; a pair is stated only once its proposal is made, and every refused pair names both records; edges are judged by every cell they read; what is too large is exhausted and never recorded; nothing is said of a correction outside the request; a corrected capture is no witness; an unreadable clock bound makes only that clock unknown. The setup of the PostgreSQL test that failed CI 52790051955 is corrected, by reading. **Verify:** offline own suite 621 passed; fail-before 57 of 621 on 3597a2ab, all behaviour; 16 of 52 offline mutants run, 16 killed; Python lint, review checker and validator pass; NOT RUN for lack of memory (75): PostgreSQL file and its 8 mutants, 36 offline mutants, neighbour suites and architecture · **Deferrals:** opened D-RES01B-10, D-RES01B-11; notes on D-RES01B-1, D-RES01B-9, D-SEM01C-4 (corrected), D-SEM04E-4 · **Deviations:** assertions changed in four test files (ADR-272 §11) · chainTip → unchanged (coordinator) · next → coordinator re-review; eight operator questions in ADR-272 · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-30T18:02:21Z — dispatch — DATA00J1 # 153 dispatched to a fresh worker on stevenvitali/enargeia-v09-data00j1 (forked from the RES01B head 5ae4ade7, B74 O1); ADRs from ADR-275 (272 to 274 reserved for RES01B); packet about 70 KB · **Deferrals:** none opened at dispatch · harness: claude-code/claude-opus-5-6/coordinator
