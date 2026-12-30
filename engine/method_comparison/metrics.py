@@ -9,16 +9,20 @@
   the confidence interval (null whenever the study gave none) and, as ``identification:<estimand>``,
   its identification bounds, so a bound from unknown truth never reads as sampling confidence.
 
-Nothing is recomputed, pooled or filled in, and each readout's ``limits`` say what it is not.
+Nothing is recomputed, pooled or filled in, and each readout's ``limits`` say what it is not. A
+ratio (estimate or bound) is the binary float nearest its exact value, because the wire's JSON
+numbers are such floats and most ratios (one fifth, say) equal none; the counts stay exact and the
+limits say so.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from decimal import Decimal
 from fractions import Fraction
 from typing import Any, Final
 
-from engine.evaluation_runs import RowOutcome, bounded_omission, number, released_bounds
+from engine.evaluation_runs import RowOutcome, bounded_omission, released_bounds
 
 MATERIAL_ERROR: Final = "material_error"
 SUPPORTED_PRECISION: Final = "supported_precision"
@@ -26,6 +30,11 @@ USEFUL_YIELD: Final = "useful_yield"
 INTERVAL_METRICS: Final = (MATERIAL_ERROR, SUPPORTED_PRECISION, USEFUL_YIELD)
 IDENTIFICATION: Final = "identification bounds from unknown outcomes; not a confidence interval"
 NO_THRESHOLD: Final = "no adopted threshold applied"
+NEAREST: Final = "ratios are the nearest binary floats; the numerator and denominator are exact"
+
+
+def _nearest(value: Fraction | Decimal | int | None) -> Decimal | None:
+    return None if value is None else Decimal(float(value))
 
 
 def interval_readouts(
@@ -38,7 +47,7 @@ def interval_readouts(
         denominator = bounds["assigned"] if name == USEFUL_YIELD else bounds["released"]
         interval: list[Fraction] | None = bounds[name]
         low, high = interval if interval is not None else (None, None)
-        limits = [IDENTIFICATION, NO_THRESHOLD]
+        limits = [IDENTIFICATION, NO_THRESHOLD, NEAREST]
         confirmed = unknown = 0
         if low is None or high is None:
             limits.append("zero denominator: undefined")
@@ -49,9 +58,9 @@ def interval_readouts(
             "stratum_ref": dict(stratum_ref),
             "numerator": confirmed,
             "denominator": denominator,
-            "estimate": number(low) if low == high else None,
-            "lower": number(low),
-            "upper": number(high),
+            "estimate": _nearest(low) if low == high else None,
+            "lower": _nearest(low),
+            "upper": _nearest(high),
             "unit": "proportion",
             "method_ref": dict(method_ref),
             "unknown_count": unknown,
@@ -71,7 +80,7 @@ def study_readouts(
             "stratum_ref": dict(frame_ref),
             "numerator": result["weighted_numerator"],
             "denominator": result["weighted_denominator"],
-            "estimate": result["estimate"],
+            "estimate": _nearest(result["estimate"]),
             "unit": str(result["estimator"]),
             "method_ref": dict(document["study_protocol_ref"]),
             "unknown_count": len(result["unknown_outcome_ids"]),
@@ -81,13 +90,15 @@ def study_readouts(
         stated += [f"reason: {code}" for code in result["reason_codes"] if code != "none"]
         if result["confidence_lower"] is None and result["confidence_upper"] is None:
             stated.append("no confidence interval")
+        stated.append(NEAREST)
         out.append(shared | {
-            "metric_id": name, "lower": result["confidence_lower"],
-            "upper": result["confidence_upper"], "limits": stated,
+            "metric_id": name, "lower": _nearest(result["confidence_lower"]),
+            "upper": _nearest(result["confidence_upper"]), "limits": stated,
         })  # fmt: skip
         out.append(shared | {
             "metric_id": bounded_omission(f"identification:{name}"),
-            "lower": result["identification_lower"], "upper": result["identification_upper"],
-            "limits": [IDENTIFICATION],
+            "lower": _nearest(result["identification_lower"]),
+            "upper": _nearest(result["identification_upper"]),
+            "limits": [IDENTIFICATION, NEAREST],
         })  # fmt: skip
     return out

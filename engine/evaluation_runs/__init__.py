@@ -25,7 +25,6 @@ from .estimation import (
     compute_metric,
     exact_lower_bound,
     exact_upper_bound,
-    number,
     released_bounds,
 )
 from .locking import (
@@ -142,7 +141,6 @@ __all__ = [
     "exact_lower_bound",
     "exact_upper_bound",
     "lock_omissions",
-    "number",
     "recorded_rows",
     "ref_key",
     "released_bounds",

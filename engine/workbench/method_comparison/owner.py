@@ -162,6 +162,11 @@ class MethodComparisonOwner:
         for key in shown:
             try:
                 comparison, _ = self._judged(runs[key], grant, now)
+                items.append(servable(dict(comparison.document)))
+            except CommandRefusal:
+                # A number no JSON float equals: that row's state, never the list's.
+                named.append(f"comparison_unservable:{key}")
+                continue
             except RunRefusal as refusal:
                 # A row nobody can judge now, or whose arms are not one frame: named, never served.
                 known = refusal.kind != "unavailable"
@@ -169,7 +174,6 @@ class MethodComparisonOwner:
                     f"{refusal.code.split(':')[0] if known else 'comparison_unknown'}:{key}"
                 )
                 continue
-            items.append(dict(comparison.document))
             if comparison.eligibility != "eligible_scoped":
                 named.append(f"{comparison.eligibility}:{key}")
         return page(items, more, named, grant, "EvaluationComparisonPage")

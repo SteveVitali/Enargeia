@@ -91,7 +91,8 @@ class FixtureArtifacts:
             "jurisdictions": ["synthetic-jurisdiction"], "representation_versions": [],
             "relation_class": "source_declared_shared_site",
             "consequence_class": "source-native-association-only",
-            "population_ref": artifact("ArtifactDescriptor"),
+            # One population for every arm: the arms of a run are measured for the same scope.
+            "population_ref": artifact("ArtifactDescriptor") | {"id": "population-1"},
         }  # fmt: skip
         return ArmBinding(
             artifact("SemanticProgram"), artifact("DependencyManifest"),

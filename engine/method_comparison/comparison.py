@@ -14,6 +14,7 @@ cost evidence. It decides nothing about the world; it checks and names:
   metric measured, independent truth, and every arm's readout currently eligible, under a standing
   lock and decided by the run owner. The run owner decides ``pass`` or ``fail`` only under an
   adopted threshold policy (none exists), so today every comparison is ``inconclusive``;
+* arms whose C202 bindings state different scopes stay visible but support no common claim;
 * an invalidated arm invalidates the comparison; a run in which no arm executed anything is
   ``unexecuted``. Cost is cited beside quality and never turns either one.
 """
@@ -193,7 +194,11 @@ def compare(
     basis = str(charter["truth_basis"])
     if basis not in INDEPENDENT_BASES:
         blockers.append(f"truth_not_independent:{basis}")
+    scope = arms[0].outcome.binding.body["eligible_scope"]
     for arm in arms:
+        if arm.outcome.binding.body["eligible_scope"] != scope:
+            # Another scope is another claim: shown beside the others, never qualified with them.
+            blockers.append(f"scope_differs:{arm.arm_id}")
         if arm.eligibility != ELIGIBLE:
             blockers.append(f"readout_{arm.eligibility}:{arm.arm_id}")
         if not arm.locked:

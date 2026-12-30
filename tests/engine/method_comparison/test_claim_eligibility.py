@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import dataclasses
+from typing import Any
+
 import pytest
 
 from engine.evaluation_runs import Observation
@@ -50,6 +53,26 @@ def test_an_ineligible_readout_blocks_the_claim(monkeypatch: pytest.MonkeyPatch)
     comparison = world.compared(world.reviewed(SUPPORTED))
     assert "readout_inconclusive:arm-fixed" in comparison.blockers
     assert "required_metric_unmeasured:precision:arm-fixed" in comparison.blockers
+
+
+def test_arms_of_different_scopes_support_no_common_claim(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """An arm restricted to other inputs is shown as differently scoped, never qualified along."""
+    world = claimable_world(monkeypatch)
+    answer = world.base.artifacts.arm
+
+    def arm(realm: str, tenant_id: str, ref: Any) -> Any:
+        found = answer(realm, tenant_id, ref)
+        if found is None or ref["id"] != "arm-agent":
+            return found
+        scope = dict(found.eligible_scope) | {"jurisdictions": ["another"]}
+        return dataclasses.replace(found, eligible_scope=scope)
+
+    monkeypatch.setattr(world.base.artifacts, "arm", arm)
+    comparison = world.compared(world.lock_all(world.reviewed(SUPPORTED)))
+    assert comparison.blockers == ("scope_differs:arm-agent",)
+    assert comparison.eligibility == "inconclusive"
 
 
 def test_a_metric_is_required_under_its_own_name() -> None:
