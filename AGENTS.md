@@ -3172,3 +3172,23 @@ native records and executes an activated program over them. Never add a second a
 
 Tests: `tests/engine/normalization/`. Support: `tests/support/normalization.py`; `NormalizationWorld` runs
 execution-AB, and a test edits one member of it (`world.request`, `world.native`, `world.facts`, `world.changes`).
+
+## 2026-12-30T15:47:37Z — RES01B repair round 1: edge scopes, whole frames, epochs and traces (ADR-271)
+
+Read the RES01B note above with these changes (kept as written).
+
+- **Edges.** An edge applies only where its own `scope` covers the observation's placement (`Admitted.within`). A relation
+  also needs the edges behind it, at both ends. A placement with an unsaid part refuses `observation_scope_unknown`.
+- **Frames.** A batch the reader calls `partial` gives values but no relation. Test batches use the comparable effect key
+  (`tests/support/native_handles.py`); a fake batch must state its `completeness`.
+- **Epochs.** `Eligible.epochs` holds the stored epoch of every scope of the act. The one use must be at all of them.
+- **Corrections.** `engine.native_acceptance.read_corrections` finds every accepted correction. A corrected observation is
+  abstained, never mapped; asking for both is refused.
+- **Traces.** Each refused pair, unmatched record, missing key and collapsed witness is a diagnostic that names its
+  records. Never drop an outcome silently.
+- **Answers.** `records.document` measures an owner's document before it copies it; `known` takes the exact type. Test the
+  bound with a small `MAX_ANSWER_NODES`, never with a large input.
+- **Recorded runs.** `RecordedRun.result_digest` is `documents.result_digest(result)`; a store returns it unchanged.
+- `engine.semantic_eligibility.current_transaction` is exported. Test helpers are in
+  `tests/engine/normalization/support.py`.
+- Not judged yet: a job's payload (D-RES01B-8); grain texts, review limits and the members of D-RES01B-9.

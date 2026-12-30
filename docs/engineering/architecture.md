@@ -1182,3 +1182,7 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > `engine.native_handles` exports `read_subject_binding`, `engine.semantic_eligibility` exports `require_scope`, and
 > `engine.semantic_proposals` exports `UNKNOWN_TIME`. Tests `tests/engine/normalization/`; support
 > `tests/support/normalization.py`. Nothing constructs it in the shipped runtime (D-RES01B-1, D-RES01B-2).
+>
+> **Update (RES01B repair round 1, ADR-271; 2026-12-30):** `engine.native_acceptance` exports `read_corrections`;
+> `engine.semantic_eligibility` exports `current_transaction`, and `Eligible` carries `epochs`, the stored policy epoch
+> of every scope of the act. No new module, layer or edge.
