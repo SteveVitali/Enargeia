@@ -503,6 +503,15 @@ def test_only_a_run_that_leaves_nothing_out_is_a_success(world: NormalizationWor
     assert batch(world)["status"] == "partial"
 
 
+def test_a_run_that_withheld_something_is_no_success(world: NormalizationWorld) -> None:
+    """The withheld permit is no reason of any abstention, yet the run is not whole."""
+    world.program(lambda b: b.update(unmapped_selectors=[]), "mapping-proposal-1")
+    world.facts.outside.add(PERMIT)
+    found = batch(world)
+    assert (found["abstentions"], found["withheld_observations"]) == ([], 1)
+    assert found["status"] == "partial"
+
+
 def test_the_program_judged_is_the_program_run(world: NormalizationWorld) -> None:
     """The run asks no second reader for the program: what the eligibility check answered."""
     world.run()

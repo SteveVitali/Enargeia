@@ -183,6 +183,17 @@ def test_the_closed_request_decoder_agrees_with_the_schema(case: str) -> None:
     assert (refused.value.kind, refused.value.code) == ("invalid", "request_malformed")
 
 
+@pytest.mark.parametrize("member", ["run_id", "job_id", "cancellation_scope_id"])
+def test_a_text_no_store_can_hold_is_refused(member: str) -> None:
+    """The schema allows a NUL and PostgreSQL text does not: refused here, not at the insert."""
+    request = request_document()
+    request[member] += "\x00"
+    assert valid(request, "NormalizeRequest")
+    with pytest.raises(NormalizationRefusal) as refused:
+        decode_request(request)
+    assert (refused.value.kind, refused.value.code) == ("invalid", "request_malformed")
+
+
 @pytest.mark.parametrize("raw", [None, [], "x", 1])
 def test_a_request_that_is_no_document_is_refused(raw: Any) -> None:
     with pytest.raises(NormalizationRefusal) as refused:

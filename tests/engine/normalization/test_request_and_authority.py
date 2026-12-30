@@ -282,6 +282,9 @@ REFUSED: dict[str, Case] = {
         lambda w: w.changes.update(rules=lambda realm, tenant: 1 / 0), "unavailable",
         "rules_unknown",
     ),
+    "a mapping that changed after the check": (
+        lambda w: setattr(w.chain, "before", _remapped_after(w)), "stale", "mapping_not_exact",
+    ),
     "a lineage reference that is none": (
         answers("facts", "lineage", {"kind": "DependencyManifest"}), "invalid", "result_malformed",
     ),
@@ -290,6 +293,16 @@ REFUSED: dict[str, Case] = {
         "mapping_unknown",
     ),
 }  # fmt: skip
+
+
+def _remapped_after(w: NormalizationWorld) -> Callable[[str], None]:
+    """The mapping proposal the check judged is another body when the kernel reads it."""
+
+    def before(name: str) -> None:
+        if name == "compiled" and w.chain.asked.count(name) == 2:
+            w.chain.records["mapping-proposal-1"]["unmapped_selectors"] = ["changed"]
+
+    return before
 
 
 def _down_after(w: NormalizationWorld, question: str, times: int) -> Callable[[str], None]:
@@ -411,6 +424,18 @@ def test_the_scopes_are_locked_first_owned_before_read_in_order(world: Normaliza
     assert world.conn.locked[:2] == ["A", "B"]
     assert "FOR UPDATE" in world.conn.statements[0].upper()
     assert "FOR SHARE" in world.conn.statements[1].upper()
+
+
+def test_a_run_stops_while_it_executes_once_its_time_is_over(
+    world: NormalizationWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Not only at its end: the runtime asks the elapsed time as it evaluates."""
+    ticks = iter(range(0, 10**9, 10**6))
+    monkeypatch.setattr("engine.normalization.kernel.time.monotonic", lambda: float(next(ticks)))
+    with pytest.raises(NormalizationRefusal) as refused:
+        world.run()
+    assert (refused.value.kind, refused.value.code) == ("exhausted", "evaluation_cancelled")
+    assert "lineage" not in world.facts.asked
 
 
 def test_reading_the_clock_opens_no_transaction_for_the_caller(world: NormalizationWorld) -> None:
