@@ -103,12 +103,12 @@ The third re-review found 6 MINOR defects, none reachable as shipped. Now:
 
 - Repair round 4: `make lint` exit 0; the offline suites pass after two of its own new tests were corrected (counts in the
   run ledger); PostgreSQL kernel bridge 5 passed; fail-before on 764fe17c 31 of 39 new cases failed, of which 3 show only
-  a missing name. Mutants: 7 of 28 run, all killed. **21 are still to run** (a host memory pause).
+  a missing name. Mutants: 28 of 28 run (result below).
 - Repair round 3: `make lint` exit 0; the offline suites pass after one fix (counts per suite in the run ledger);
   PostgreSQL kernel bridge 5 passed; fail-before on 60f9759b 85 failed, of which 4 show only a missing name. Mutants:
-  14 of 66 run, all killed.
-- Mutants of rounds 3 and 4: 38 of 94 had run by 2026-12-30T11:13:20Z, 37 killed. J7 survived until the coordinator added its test. The
-  other 56 were held by host memory; this line is updated in the PR when they finish.
+  66 of 66 run (result below).
+- Mutants of rounds 3 and 4: all 94 have run; 88 were killed at once. The other six (J7, C8, T2, T9, T11, F2i) are each
+  killed by a test added since: C8 by round 4, the rest by the coordinator. No engine line changed for them.
 - Repair round 2: `make lint` exit 0; offline 2115 passed (the same suites as round 1); PostgreSQL kernel bridge 5
   passed; fail-before on 2d422767 60 failed, of which 55 show a wrong answer; 64 mutants, all killed in the end (six
   needed a new test).

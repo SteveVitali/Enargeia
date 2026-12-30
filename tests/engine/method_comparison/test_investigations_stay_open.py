@@ -247,6 +247,26 @@ def test_every_other_reference_is_typed_too(world: ComparisonWorld, member: str)
         world.investigate(replace(draft, **{member: (bad,) if type(held) is tuple else bad}))
 
 
+@pytest.mark.parametrize("name", ["no version", "no kind"])
+@pytest.mark.parametrize(
+    ("member", "action"),
+    [
+        ("next_study_ref", {"action": "continue", "candidate_ref": None}),
+        ("proposal_ref", {"action": "adopt"}),
+    ],
+)
+def test_what_the_next_action_rests_on_is_typed_before_it_is_looked_up(
+    world: ComparisonWorld, member: str, action: dict[str, Any], name: str
+) -> None:
+    """Refused for its form at its own member, never as a study or proposal nobody holds."""
+    ref, code, below = UNTYPED[name]
+    draft = world.draft(world.reviewed(), **action, **{member: ref})
+    with pytest.raises(RunRefusal) as caught:
+        world.investigate(draft)
+    assert (caught.value.kind, caught.value.code) == ("invalid", code)
+    assert caught.value.pointer == f"/{member}{below}"
+
+
 def test_a_decision_still_rests_on_what_is_current(world: ComparisonWorld) -> None:
     """After the lock the arm is given up only on its own readout as it is now, beside the held
     one, and the next study is judged now."""

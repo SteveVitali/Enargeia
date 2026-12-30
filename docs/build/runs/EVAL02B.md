@@ -293,3 +293,18 @@ Every pytest run went through one_pytest.py.
   stands; the world now defines the expiry, and so does the old-lock helper.
 - A first few edit scripts of this round were written in the session scratchpad and then moved to this round's own
   `mktemp` folder. No file of others was changed.
+
+## Mutants of rounds 3 and 4, complete (2026-12-30T12:59:17Z)
+
+All 94 have run (66 of round 3, 28 of round 4). 88 were killed at once. Six survived, and each now fails a test:
+
+| Mutant | Test |
+| --- | --- |
+| J7 an excluded opportunity joins by its split key | `test_an_excluded_opportunity_joins_by_its_split_group_key` |
+| C8 the lock accepts a bound on linked rows | `test_a_lock_holds_a_bound_to_every_plan` (round 4; its mutant there is G1) |
+| T2 an unversioned reference passes; T9 the next study and T11 the proposal are not typed | `test_what_the_next_action_rests_on_is_typed_before_it_is_looked_up` |
+| F2i only a disallowed bound names an earlier count | `test_a_lock_on_an_earlier_count_is_named_though_it_never_had_a_bound` |
+
+The coordinator wrote the last two tests. The engine was right each time, so no engine line changed: both pass on it and fail
+under their mutants. CI 52738257479 on 998d6009 (before the two tests): success (Python 13741 + 3 skipped, checker 356,
+Chromium 165; validator 0/0).

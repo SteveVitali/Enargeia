@@ -279,6 +279,23 @@ def test_a_lock_on_an_earlier_count_is_named_after_its_invalidation(
     assert document["metrics"][0]["confidence_lower"] is None
 
 
+def test_a_lock_on_an_earlier_count_is_named_though_it_never_had_a_bound(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Two copies counted as two groups under a minimum of three: no bound then and none now, and
+    the count alone is wrong."""
+    protocol = _planned(3, "copy_cluster_id")
+    world = run_world("A", protocol=protocol, promotion_expires=86_400)
+    with monkeypatch.context() as earlier:
+        count_by_split_keys(earlier)
+        run, _ = world.lock(world.reviewed(BOTH))
+    old = _metric(run)
+    assert (old["independent_group_count"], old["confidence_lower"]) == (2, None)
+    document, reasons = world.current(run)
+    assert reasons.count(EARLIER) == 1
+    assert document["metrics"] == [old]
+
+
 def test_a_lock_on_a_bound_the_rule_does_not_allow_is_named_though_its_count_is_right(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
