@@ -386,6 +386,22 @@ def test_the_recorded_author_of_a_revision_is_never_its_reviewer(landed: Landed)
     assert authors and decision["reviewer_id"] not in authors
 
 
+def test_a_decision_on_another_version_decides_nothing_here(landed: Landed) -> None:
+    owners, tenant = landed.owners, landed.programs.tenant
+    program = owners.compiled(REALM, tenant, landed.stores.records[ACTIVATION]["program_ref"])
+    ref, compiler = plain(program.program.body["source_profile_ref"]), landed.programs.compiler
+    resolver = compiler.mappings.resolver
+    state = resolver.profiles.profile(REALM, ref["id"], tenant_id=tenant)
+    last = plain(state.all_decisions[-1])
+    later = last | {"subject_ref": last["subject_ref"] | {"version": "99"}, "decision": "rejected"}
+    state = replace(state, all_decisions=(*state.all_decisions, later))
+    profiles = Without(resolver.profiles, "", profile=lambda *args, **where: state)
+    mappings = Without(compiler.mappings, "", resolver=Without(resolver, "", profiles=profiles))
+    programs = Without(owners.programs, "", compiler=Without(compiler, "", mappings=mappings))
+    found = replace(owners, programs=programs).profile_review(REALM, tenant, ref)
+    assert plain(found.decisions[-1].body) == last
+
+
 def test_a_profile_whose_meaning_changed_is_superseded(landed: Landed) -> None:
     ref = landed.stores.records[ACTIVATION]["program_ref"]
     program = landed.owners.compiled(REALM, landed.programs.tenant, ref).program.body

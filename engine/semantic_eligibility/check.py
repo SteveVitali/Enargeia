@@ -128,15 +128,11 @@ def require_answer(answer: object, unknown: str, denied: str, pointer: str) -> N
         raise EligibilityRefusal("unavailable", unknown, pointer)
 
 
-def require_scope(
-    inner: Mapping[str, Any], outer: Mapping[str, Any], pointer: str, *, measured: bool = False
-) -> None:
+def require_scope(inner: Mapping[str, Any], outer: Mapping[str, Any], pointer: str) -> None:
     """``inner`` lies within ``outer``. An empty list restricts nothing, so an empty inner list
-    is wider than a listed outer one (``scope_problems`` alone reads it as a subset). ``measured``:
-    ``outer`` says what an evaluation covered, where an empty list names nothing and is unknown
-    (ADR-261 §3), so a listed inner one is beyond it too."""
+    is wider than a listed outer one (``scope_problems`` alone reads it as a subset). A listed
+    inner one is beyond an empty outer one, which names nothing it could lie within."""
     wider = any(bool(listed) and not inner[name] for name, listed in outer.items())
-    wider = wider or (measured and any(bool(inner[name]) and not outer[name] for name in outer))
     _refuse_unless(not wider and not scope_problems(inner, outer, ""), "scope_beyond", pointer)
 
 
@@ -488,8 +484,7 @@ class SemanticEligibility:
             for name in ("program_ref", "dependency_manifest_ref", "task_policy_ref"):
                 _refuse_unless(plain(body[name]) == plain(binding[name]), "evaluation_of_another",
                                f"{pointer}/{name}")  # fmt: skip
-            require_scope(binding["scope"], body["eligible_scope"], f"{pointer}/eligible_scope",
-                          measured=True)  # fmt: skip
+            require_scope(binding["scope"], body["eligible_scope"], f"{pointer}/eligible_scope")
             if found.against:
                 raise EligibilityRefusal("stale", f"evaluation_{found.against[0]}", pointer)
             # A revised charter supports no new claim and ends none already made (ADR-261 §8).

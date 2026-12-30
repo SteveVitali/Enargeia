@@ -119,8 +119,10 @@ class LandedOwners:
     def profile_review(self, realm: str, tenant_id: str, profile_ref: Ref) -> DecidedSubject | None:
         profiles = self.programs.compiler.mappings.resolver.profiles
         state = profiles.profile(realm, str(profile_ref["id"]), tenant_id=tenant_id)
-        version = None if state is None else state.version(str(profile_ref["version"]))
-        if state is None or version is None or not same(version.ref, profile_ref):
+        if state is None:
+            return None
+        version = state.version(str(profile_ref["version"]))
+        if version is None or not same(version.ref, profile_ref):
             return None
         lineage = meaning_lineage(state, version)
         if lineage is None:

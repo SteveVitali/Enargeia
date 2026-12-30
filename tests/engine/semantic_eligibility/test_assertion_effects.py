@@ -262,6 +262,22 @@ def test_a_link_to_a_source_resource_is_refused_until_an_owner_resolves_it(
     assert found == ("unavailable", "resource_target_unresolved", "/value")
 
 
+def test_a_use_with_no_end_of_its_own_ends_with_its_evaluation(
+    assertions: AssertionWorld, connection: FakeConnection
+) -> None:
+    body = assertions.assertion(STATUS)
+    at(*USE, "request_scope", "valid_until", value=None)(body)
+    assert assertions.handler().judge(connection, content_context(), (item(body),)).owners
+
+
+def test_a_plain_value_names_no_record_to_resolve(
+    assertions: AssertionWorld, connection: FakeConnection
+) -> None:
+    value = {"kind": "literal", "literal": {"kind": "text", "value": "issued"}}
+    body = assertions.assertion(STATUS, value=value)
+    assert assertions.handler().judge(connection, content_context(), (item(body),)).owners
+
+
 def test_a_related_predicate_names_its_approved_join(
     assertions: AssertionWorld, connection: FakeConnection
 ) -> None:

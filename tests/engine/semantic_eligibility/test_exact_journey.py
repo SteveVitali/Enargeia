@@ -117,6 +117,8 @@ def test_the_production_rules_admit_only_executed_locked_independent_evidence(
         found = variant(lambda b, result=result: b.update(result=result))
         assert found == ("forbidden", "evaluation_not_passed", f"{at}/result")
     assert variant(lambda b: b.update(completed_at=None))[1] == "evaluation_not_completed"
+    found = variant(lambda b: b.update(completed_at="2026-11-12T12:15:00.000001Z"))
+    assert found == ("invalid", "activation_precedes_evidence", "/effective_at")
 
 
 def test_an_unexecuted_replay_never_authorizes_production(connection: FakeConnection) -> None:

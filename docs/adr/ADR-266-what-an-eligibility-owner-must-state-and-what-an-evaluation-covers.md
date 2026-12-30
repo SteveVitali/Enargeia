@@ -35,8 +35,10 @@ omission". The owner that would give such an answer raises, so it said nothing (
 
 ### 3. What an evaluation covers
 
-- **Scope.** An empty list in `eligible_scope` names nothing, as ADR-261 §3 reads it, so it does not cover
-  a scope the binding lists. In a join, policy, proposal or promotion an empty list still restricts nothing.
+- **Scope.** Unchanged, and compared with ADR-261 §3, which reads an empty list as unknown. A binding that
+  lists something is beyond an evaluation that lists nothing there. Where both lists are empty the check
+  accepts, because the pinned journey leaves its sources and representation versions empty in both.
+  Whether that may stand for a real source is D-SEM04E-5.
 - **Eligibility.** A result counts only when its study readout says `eligible_scoped`. A descriptive or
   undecided readout, or a run with no study protocol, is `readout_not_eligible` in every environment.
 - **Reasons.** Every reason the evaluation owner gives stands against the result, except the two its own

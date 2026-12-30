@@ -7,7 +7,7 @@ can refuse; ``C``: changed under the same reference) or one owner's answer.
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -72,6 +72,18 @@ def later(name: str, subject: str, **changes: Any) -> Edit:
 
 def recorded(name: str, at: str) -> Edit:
     return lambda c: c.recorded.update({name: datetime.fromisoformat(at)})
+
+
+# A replay and promotion older than everything else, so that only the other instants can refuse.
+EARLIER = dict.fromkeys((REPLAY, PROMOTION), datetime(2026, 11, 12, tzinfo=UTC))
+
+
+def activated(at: str) -> Edit:
+    def edit(chain: JourneyChain) -> None:
+        chain.recorded.update(EARLIER)
+        chain.reseal(ACTIVATION, lambda b: b.update(effective_at=at))
+
+    return edit
 
 
 PRO, PRR, REV, POL = (
@@ -261,13 +273,10 @@ LINKS: dict[str, tuple[Edit, tuple[str, str, str]]] = {
         state(against=("invalidated:lock_ended",)),
         ("stale", "evaluation_invalidated:lock_ended", EVA),
     ),
-    **{
-        f"evaluated without naming {member}": (
-            S(EVALUATION, "eligible_scope", **{member: []}),
-            ("stale", "scope_beyond", f"{EVA}/eligible_scope"),
-        )
-        for member in ("jurisdictions",)
-    },
+    "evaluated without naming a jurisdiction": (
+        S(EVALUATION, "eligible_scope", jurisdictions=[]),
+        ("stale", "scope_beyond", f"{EVA}/eligible_scope"),
+    ),
     "replay recorded after the activation took effect": (
         recorded(REPLAY, "2026-11-12T12:15:00.000001+00:00"),
         ("invalid", "activation_precedes_evidence", "/effective_at"),
@@ -381,11 +390,11 @@ LINKS: dict[str, tuple[Edit, tuple[str, str, str]]] = {
         answers(may_promote=False), ("forbidden", "authority_denied", "/authority_ref"),
     ),
     "activated before its review": (
-        R(ACTIVATION, effective_at="2026-11-12T12:09:59Z"),
+        activated("2026-11-12T12:09:59Z"),
         ("invalid", "activation_precedes_evidence", "/effective_at"),
     ),
     "activated before its compile": (
-        R(ACTIVATION, effective_at="2026-11-12T12:11:59Z"),
+        activated("2026-11-12T12:11:59Z"),
         ("invalid", "activation_precedes_evidence", "/effective_at"),
     ),
 }  # fmt: skip
