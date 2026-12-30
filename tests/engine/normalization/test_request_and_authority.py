@@ -282,6 +282,9 @@ REFUSED: dict[str, Case] = {
         lambda w: w.changes.update(rules=lambda realm, tenant: 1 / 0), "unavailable",
         "rules_unknown",
     ),
+    "a lineage reference that is none": (
+        answers("facts", "lineage", {"kind": "DependencyManifest"}), "invalid", "result_malformed",
+    ),
     "a mapping owner that is down": (
         lambda w: setattr(w.chain, "before", _down_after(w, "compiled", 1)), "unavailable",
         "mapping_unknown",
@@ -408,6 +411,23 @@ def test_the_scopes_are_locked_first_owned_before_read_in_order(world: Normaliza
     assert world.conn.locked[:2] == ["A", "B"]
     assert "FOR UPDATE" in world.conn.statements[0].upper()
     assert "FOR SHARE" in world.conn.statements[1].upper()
+
+
+def test_reading_the_clock_opens_no_transaction_for_the_caller(world: NormalizationWorld) -> None:
+    """psycopg opens a transaction at the first statement, so an idle connection is refused before
+    any statement: the kernel never judges inside a transaction its caller did not open."""
+    idle(world)
+    asked: list[str] = []
+
+    def clock(conn: Any) -> Any:
+        asked.append("clock")
+        conn.info.transaction_status = psycopg.pq.TransactionStatus.INTRANS
+        return later(6)
+
+    world.changes.update(clock=clock)
+    with pytest.raises(NormalizationRefusal) as refused:
+        world.run()
+    assert (refused.value.code, asked) == ("transaction_required", [])
 
 
 def test_a_transaction_that_ended_meanwhile_returns_nothing(world: NormalizationWorld) -> None:

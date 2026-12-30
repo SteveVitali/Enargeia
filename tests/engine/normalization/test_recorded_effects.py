@@ -183,3 +183,11 @@ def test_a_recorded_result_of_another_request_is_refused(world: NormalizationWor
     stored["run_id"] = "other"
     world.runs.rows[key] = dataclasses.replace(world.runs.rows[key], result=stored)
     assert refused(world) == ("invalid", "result_run")
+
+
+def test_a_recorded_result_that_is_none_is_refused(world: NormalizationWorld) -> None:
+    """Its shape is judged before any member of it is read."""
+    world.run()
+    key = (TENANT, world.execution["effect_key"])
+    world.runs.rows[key] = dataclasses.replace(world.runs.rows[key], result={})
+    assert refused(world) == ("invalid", "result_malformed")
