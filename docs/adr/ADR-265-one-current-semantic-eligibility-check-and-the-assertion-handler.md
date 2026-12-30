@@ -114,6 +114,22 @@ refuses unless every identity is unchanged. A change after `confirm` is not seen
 | SemanticMappingProfile | its exact reference, its reviewed lineage and authors | the rest: the profile owner and closure |
 | AssertionProposalV2 | activation, program, rule, predicate, mapping, join, model, operation, value, object, subject, support, contrary, replaces, cause, times, clocks, use binding | polarity, origin, extents, output grain: signature port and schema; extraction, native preservation, anomalies, conflict group: carried unchanged for their owners; knowledge_commit: the kernel |
 
+### 8. The questions the reviews of earlier tickets raised
+
+Each answer has a test in `tests/engine/semantic_eligibility/` that fails without it. The run ledger
+records the removal mutants.
+
+| question | answer | tests |
+|---|---|---|
+| Is every link resolved by exact identity? | §2. Nested links too: the proposal, joins, models, plans and prior binding | `test_one_changed_link_refuses`, `test_a_reference_with_another_digest_resolves_nothing` |
+| Is every field of the rule covered? | §7 | `test_one_changed_link_refuses`, `test_an_assertion_that_breaks_one_rule_refuses` |
+| Is the state judged the state acted on? | §6, with the in-process limit stated | `test_no_other_writer_changes_a_scope_between_the_check_and_the_callers_commit`, `test_a_change_between_the_check_and_the_effect_refuses` |
+| Does an outage refuse and record nothing? | §4.8 | `test_an_owner_that_raises_said_nothing`, `test_a_malformed_answer_is_no_answer`, `test_a_refusal_reaches_the_caller_unchanged_and_writes_nothing` |
+| Can a judgement be dated before its records? | No, §4.7 | `test_one_changed_link_refuses`, `test_confirmation_never_runs_before_the_judgement_or_past_expiry` |
+| Groups or rows? Is an unknown cost known? | Every listed evaluation and review must hold, not one of them. The check reads no metric, group or cost; those stay with the evaluation and comparison owners, and an evaluation they leave inconclusive is refused | `test_the_landed_chain_ends_at_its_inconclusive_evaluation` |
+| Can a synthetic realm authorize production? | No, §4.1 and §4.2 | `test_the_fixture_activation_is_refused_in_every_other_realm`, `test_the_production_rules_admit_only_executed_locked_independent_evidence` |
+| Is independence taken from recorded authorship, now? | Yes, §4.3 and §4.4 | `test_the_recorded_author_of_a_revision_is_never_its_reviewer`, `test_one_changed_link_refuses` |
+
 ## Consequences
 
 - Every consumer gets the same answer from the same code, and pays for the whole chain on every call.

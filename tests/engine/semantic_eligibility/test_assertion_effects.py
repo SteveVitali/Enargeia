@@ -5,13 +5,14 @@ from __future__ import annotations
 
 import copy
 from collections.abc import Callable
+from dataclasses import replace
 from datetime import timedelta
 from typing import Any
 
 import pytest
 
 from engine.canonical_commits import CommitRefusal
-from engine.canonical_content import ContentHandlers
+from engine.canonical_content import ContentHandlers, NativeRef
 from engine.semantic_eligibility import PredicateOwners
 from tests.support.semantic_eligibility import (
     ACTIVATION,
@@ -266,6 +267,17 @@ def test_a_rule_that_is_no_longer_its_identity_is_refused(
     assert refused(assertions, connection, body)[1] == "emission_rule_not_exact"
 
 
+def test_a_rule_whose_body_names_another_rule_is_refused(
+    assertions: AssertionWorld, connection: FakeConnection
+) -> None:
+    body = assertions.assertion(STATUS)
+    held = assertions.chain.emission_rule(assertions.chain.realm, TENANT, body["emission_rule_ref"])
+    assert held is not None
+    renamed = {**held.body, "artifact": {**held.body["artifact"], "id": "another-rule"}}
+    assertions.chain.answers["emission_rule"] = replace(held, body=renamed)
+    assert refused(assertions, connection, body)[1] == "emission_rule_not_exact"
+
+
 def test_a_model_assertion_names_a_model_of_its_program(
     assertions: AssertionWorld, connection: FakeConnection
 ) -> None:
@@ -329,6 +341,15 @@ def test_the_subject_and_the_links_target_must_resolve(
     assertions.unresolved = {missing}
     found = refused(assertions, connection, assertions.assertion(RELATION))
     assert found == ("absent", "native_reference_unresolved", "/subject")
+
+
+def test_a_resolver_that_answers_another_type_said_nothing(
+    assertions: AssertionWorld, connection: FakeConnection
+) -> None:
+    refs = {NativeRef("source_record", "source-record-permit-0007")}
+    assertions.chain.answers["resolve"] = refs  # a set, not the resolver's frozenset
+    found = refused(assertions, connection, assertions.assertion(STATUS))
+    assert found[:2] == ("unavailable", "native_reference_unknown")
 
 
 def test_an_entity_subject_must_resolve_too(
