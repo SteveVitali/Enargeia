@@ -12,8 +12,9 @@ from typing import Any
 
 import pytest
 
+from engine.codec import MAX_NESTING_DEPTH
 from engine.native_acceptance import BatchInspection
-from engine.normalization.records import MAX_ANSWER_NODES
+from engine.normalization import NormalizationRefusal, records
 from tests.support.normalization import LICENCE, PERMIT, NormalizationWorld
 
 from .support import another, cell, refused, rerecord, room
@@ -66,13 +67,58 @@ def deep() -> dict[str, Any]:
     return found
 
 
+SMALL = 20_000  # the bound these tests put in place of the real one, so their inputs stay small
+
+
 def huge() -> dict[str, Any]:
-    """Few containers, but each shares the next: more values than any answer may hold."""
+    """Five small containers, each shared ten times by the next: over 100,000 values if copied."""
     found: Any = 1
-    for _ in range(12):
+    for _ in range(5):
         found = [found] * 10
-    assert MAX_ANSWER_NODES < 10**12
     return {"x": found}
+
+
+@pytest.fixture(autouse=True)
+def small_bound(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(records, "MAX_ANSWER_NODES", SMALL)
+
+
+def read(answer: Any) -> Any:
+    return records.document(lambda: answer, "unknown", "/")
+
+
+def test_an_answer_past_its_bound_is_refused_before_it_is_copied(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Exactly the bound is read; one value more is refused by counting alone, whether the values
+    are its own or shared."""
+    monkeypatch.setattr(records, "MAX_ANSWER_NODES", 100)
+    assert read({"x": [1] * 98}) == {"x": [1] * 98}  # the object, the list and its 98 values
+    copies: list[Any] = []
+    monkeypatch.setattr(records, "_copied", copies.append)
+    for answer in ({"x": [1] * 99}, {"x": [[1] * 9] * 10}, {"x": [1] * 1000}, huge(), cyclic()):
+        with pytest.raises(NormalizationRefusal) as caught:
+            read(answer)
+        assert (caught.value.kind, caught.value.code) == ("unavailable", "unknown")
+    assert copies == []
+
+
+def test_an_answer_may_be_as_deep_as_the_codec_reads_and_no_deeper() -> None:
+    def nested(levels: int) -> Any:
+        found: Any = {}
+        for _ in range(levels - 1):
+            found = {"x": found}
+        return found
+
+    assert read(nested(MAX_NESTING_DEPTH)) == nested(MAX_NESTING_DEPTH)
+    # one container named twice: it fits where it is met first, and is too deep the second time
+    inner = nested(7)
+    outer: Any = inner
+    for _ in range(MAX_NESTING_DEPTH - 7):
+        outer = {"x": outer}
+    for answer in (nested(MAX_NESTING_DEPTH + 1), {"a": inner, "b": outer}):
+        with pytest.raises(NormalizationRefusal):
+            read(answer)
 
 
 HEADS: dict[str, tuple[Any, str]] = {
@@ -83,7 +129,7 @@ HEADS: dict[str, tuple[Any, str]] = {
     "a scope that equals everything": ([(Yes("A"), 1), ("B", 1)], "unavailable"),
     "a sequence that equals everything": ([("A", YesInt(9)), ("B", 1)], "unavailable"),
     "a text": ("AB", "unavailable"),
-    "far more cuts than the base": ([("A", 1)] * 1_000_000, "stale"),
+    "far more cuts than the base": ([("A", 1)] * 1000, "stale"),
     "no cut": ([], "stale"),
 }
 
@@ -281,7 +327,7 @@ def test_a_bound_that_is_no_time_is_refused(world: NormalizationWorld, bound: st
 
 
 def test_many_answers_stay_one_run(world: NormalizationWorld) -> None:
-    """The bound is per answer: ordinary documents never reach it."""
+    """The bound is per answer: ordinary documents stay far below even the small one."""
     for i in range(20):
         another(world, f"p-{i:02}", PERMIT, None)
         cell(world, f"p-{i:02}", "status", native_value="S" * 1000)
