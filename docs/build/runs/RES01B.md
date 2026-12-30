@@ -243,6 +243,25 @@ something was listed with a small AST script (226 expressions, counting the part
 
 One case of the pattern lies outside the package: the interpreter compares a cell whose parse is `invalid` (D-RES01B-11).
 
+### The CI failure on round 1's code
+
+Hosted CI run 52790051955 on 3597a2ab: 1 failed, 14,870 passed, 3 skipped. The suites after the first failing one (review
+checker, browser tests, validator) did not run. The other PostgreSQL tests of this package passed there.
+
+- **Failure:** `test_a_handle_whose_stored_body_changed_is_not_read`, in its own setup. The UPDATE matched no row, so the
+  kernel was never asked.
+- **Cause (coordinator's reading of the policy, checked here by reading):** the test's role is a member of the validated
+  writer and the world sets a tenant. The handle's `validated_record` row is tenantless. The restrictive policy
+  `shared_writer_update_scope` allows an UPDATE only when the row's tenant equals the current one, so under a tenant that
+  row can be read and not updated. The policy is right.
+- **Fix, setup only:** the test clears `app.tenant_id` for that one UPDATE, inside its transaction, and restores it before
+  the run. Its two assertions are unchanged, and so are roles, grants and policies.
+- **The other direct writes of that file:** `native_batch`, `native_observation` and `control_scope` carry no row policy,
+  so they cannot fall into the same trap. Each UPDATE now asserts the row it touched; before, two did not. The owed
+  PostgreSQL mutants rely on those writes and on the job helper `refence`, whose new claim the tests use.
+- **By reading only until PostgreSQL has run:** that this was the cause, and that the corrected setup reaches the kernel
+  and gives `native_handle_not_exact`. No check of the table forbids the changed body.
+
 ### Evidence
 
 State at the pause of local tests (2026-12-30, host memory and disk). What is owed is named.

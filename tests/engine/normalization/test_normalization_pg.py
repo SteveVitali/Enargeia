@@ -16,6 +16,7 @@ from engine.native_acceptance import read_corrections
 from engine.normalization import NormalizationRefusal
 from engine.semantic_rules import plain
 from tests.support.canonical_commits import TENANT, context
+from tests.support.database.contract_rows import CoreContractRows
 from tests.support.execution import attempt
 from tests.support.native_handles import NativeWorld, accept, journey, writer_database
 from tests.support.normalization import (
@@ -110,13 +111,20 @@ def test_a_registered_binding_is_compared_with_the_requests(stored: Normalizatio
 def test_a_handle_whose_stored_body_changed_is_not_read(
     native: NativeWorld, stored: NormalizationWorld
 ) -> None:
-    """The stored body itself changed (the installation owner can); its stored digest did not."""
+    """The stored body itself changed; its stored digest did not. The row is tenantless, so the
+    writer's policy lets it be read under a tenant and updated only without one: the tenant is
+    cleared for that one statement of this transaction."""
+    rows = CoreContractRows(native.conn, integrated=True, seed=False)
+    storage = native.value(
+        "SELECT storage_id FROM engine_p2.native_handle_v2 WHERE source_record_id = %s",
+        PERMIT_RECORD,
+    )
+    rows.tenant_context(None)
     changed = native.value(
         "UPDATE g2_contract.validated_record SET body = jsonb_set(body, '{namespace}',"
-        " to_jsonb('another'::text)) WHERE storage_id IN (SELECT storage_id FROM"
-        " engine_p2.native_handle_v2 WHERE source_record_id = %s)"
-        " RETURNING object_id", PERMIT_RECORD,
+        " to_jsonb('another'::text)) WHERE storage_id = %s RETURNING object_id", storage,
     )  # fmt: skip
+    rows.tenant_context(TENANT)
     assert changed == PERMIT_RECORD
     assert refused(stored, tenant_id=TENANT) == ("unavailable", "native_handle_not_exact")
 
@@ -144,10 +152,11 @@ def corrects(native: NativeWorld, name: str, corrected: str) -> None:
     batch.update(id=f"batch-{name}", observation_refs=[name])
     native.observation(observation, "A")
     native.native_batch(batch, "A")
-    native.x(
+    linked = native.value(
         "UPDATE engine_p2.native_observation SET supersedes_observation_id = %s"
-        " WHERE observation_id = %s", corrected, name,
+        " WHERE observation_id = %s RETURNING observation_id", corrected, name,
     )  # fmt: skip
+    assert linked == name
 
 
 def test_a_correction_stored_in_another_batch_is_read(
@@ -206,7 +215,11 @@ def test_an_inference_is_not_before_its_claim(
 def test_a_moved_policy_epoch_is_read_from_the_locked_scope(
     native: NativeWorld, stored: NormalizationWorld
 ) -> None:
-    native.x("UPDATE g2_contract.control_scope SET policy_epoch = 4 WHERE scope_id = 'B'")
+    moved = native.value(
+        "UPDATE g2_contract.control_scope SET policy_epoch = 4 WHERE scope_id = 'B'"
+        " RETURNING scope_id"
+    )
+    assert moved == "B"
     assert refused(stored, tenant_id=TENANT) == ("stale", "policy_epoch_changed")
 
 
