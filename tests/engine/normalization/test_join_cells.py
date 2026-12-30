@@ -3,12 +3,13 @@ the whole key of each side it speaks of. A record is never told of a cell of the
 
 from __future__ import annotations
 
+import copy
 from typing import Any
 
 import pytest
 
-from engine.normalization.joins import together
 from tests.support.normalization import LICENCE, PERMIT, PERMIT_BATCH, NormalizationWorld
+from tests.support.semantic_eligibility import JOIN
 
 from .support import (
     SITE,
@@ -209,5 +210,12 @@ def test_corrected_captures_of_both_sides_are_named_by_both(world: Normalization
     assert said == [({PERMIT, LICENCE}, [LEFT, RIGHT])]
 
 
-def test_a_cell_both_sides_name_alike_is_named_once() -> None:
-    assert together(["/fields/id", "/fields/a"], ["/fields/id"]) == ("/fields/id", "/fields/a")
+def test_a_cell_both_sides_name_alike_is_named_once(world: NormalizationWorld) -> None:
+    fields = world.native.observation(LICENCE)["fields"]
+    fields["record_id"] = copy.deepcopy(fields["related_permit_id"])
+    world.program(lambda b: b["key_pairs"][0].update(right_selector="licence:/fields/record_id"),
+                  JOIN)  # fmt: skip
+    second_contract(world)
+    room(world)
+    said = told(ran(world), "relation_already_stated")
+    assert said == [({PERMIT, LICENCE}, [LEFT])]
