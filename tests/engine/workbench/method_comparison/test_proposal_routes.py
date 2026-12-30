@@ -85,9 +85,7 @@ def test_the_admission_is_required_and_exact(comparison_routes: ComparisonRouteW
     assert w.recorded(run) == ()
 
 
-@pytest.mark.parametrize(
-    ("state", "status"), [("exhausted", 429), ("absent", 422), (None, 503)]
-)
+@pytest.mark.parametrize(("state", "status"), [("exhausted", 429), ("absent", 422), (None, 503)])
 def test_the_original_budget_root_is_current(
     comparison_routes: ComparisonRouteWorld, state: str | None, status: int
 ) -> None:

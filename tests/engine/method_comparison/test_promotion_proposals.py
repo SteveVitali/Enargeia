@@ -24,9 +24,7 @@ def world() -> ComparisonWorld:
 
 
 def _none_recorded(world: ComparisonWorld, comparison_id: str) -> bool:
-    return not world.comparisons.proposals(
-        world.realm, comparison_id, tenant_id=world.tenant
-    )
+    return not world.comparisons.proposals(world.realm, comparison_id, tenant_id=world.tenant)
 
 
 @pytest.mark.parametrize("decision", ["reject", "abstain", "request_changes"])
@@ -309,9 +307,7 @@ def test_a_served_proposal_never_changes_the_record(world: ComparisonWorld) -> N
     run = world.reviewed()
     served = world.propose(run)
     served.review.body["readout_refs"].clear()  # type: ignore[index]
-    (held,) = world.comparisons.proposals(
-        world.realm, served.comparison_id, tenant_id=world.tenant
-    )
+    (held,) = world.comparisons.proposals(world.realm, served.comparison_id, tenant_id=world.tenant)
     assert len(held.review.body["readout_refs"]) == 3
     assert world.comparisons.proposals(world.realm, served.comparison_id, tenant_id="b") == ()
 
