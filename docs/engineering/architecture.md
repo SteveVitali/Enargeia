@@ -597,6 +597,12 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > evaluation_design, execution, control, codec`: the kernel bridge `stepping` (`KernelRuns`,
 > `EvaluationRunHandler`) is the package's only importer of `engine.execution`/`engine.control`. Runs are
 > `normalize` child jobs of the charter's root; readouts are served only after the kernel commits.
+>
+> **Update (EVAL02C, ADR-254, ADR-255; 2026-12-30):** two modules join `engine/evaluation_runs/`:
+> `locking` (the pure rules of an independent readout lock: branch, identity, readout structure,
+> recorded authorship, appointment, cited evidence) and `states` (the recorded states, moved from
+> `registry`). `EvaluationRuns` gains `lock_readout`, `invalidate`, `lock_blocker` and the
+> `LockEvidence` seam. `CommandRegistry.with_handler` gains `stored_subject`. Layers are unchanged.
 
 ## What the engine is
 
@@ -749,7 +755,8 @@ engine/
                        (IntakePackets), stepping (KernelTasks, SemanticTaskHandler)
   evaluation_runs/     evaluation charters, runs and trusted study readouts (library):
                        vocabulary, records (refusal, seams), documents (closed charter and run),
-                       estimation (metric and weighting rules), registry (EvaluationRuns)
+                       estimation (metric and weighting rules), states (recorded states),
+                       locking (readout lock rules), registry (EvaluationRuns)
   economics/           all-in accounting, scenario branches and lifecycle/reuse decisions (library):
                        vocabulary, documents (closed EconomicScenario/CostReadout), scenarios
                        (ScenarioBook, branch readouts), accounting, growth, lifecycle
