@@ -10,6 +10,7 @@ import pytest
 
 from engine.synthetic.execution_journey import JourneyProblem
 from engine.synthetic.semantic_artifacts import LEGS, SOURCE_CONFLICTS
+from engine.synthetic.semantic_artifacts.findings import PINNED_FINDINGS
 from tests.engine.synthetic.mutations import Mutation, Selection, at, drop, put, swap
 from tests.engine.synthetic.semantic_artifacts.support import Judge, cite, place, ref_of
 
@@ -121,6 +122,7 @@ REFUSED = [
 def test_the_owner_refuses_by_its_own_code(
     judge_owners: Judge, mutate: Mutation, expected: tuple[str, str, str]
 ) -> None:
+    assert JourneyProblem(*expected) not in PINNED_FINDINGS
     assert JourneyProblem(*expected) in judge_owners(mutate)
 
 

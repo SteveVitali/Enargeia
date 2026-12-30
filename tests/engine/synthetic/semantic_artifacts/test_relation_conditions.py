@@ -13,6 +13,7 @@ from engine.synthetic.execution_journey import JourneyProblem
 from engine.synthetic.review_journey import PopulatedFixture
 from engine.synthetic.semantic_artifacts import CHECKS, IMPORT_ROWS
 from engine.synthetic.semantic_artifacts.checks import relation_problems
+from engine.synthetic.semantic_artifacts.findings import PINNED_FINDINGS
 from tests.engine.synthetic.mutations import (
     Mutation,
     Selection,
@@ -202,6 +203,8 @@ RELATIONS = [
              "not the valid-extent rule's")
         for member in ("kind", "domain", "bounds", "uncertainty_basis", "meaning", "limitations")
     ),
+    _set("relation:join_rules", "nyc-validity", "/body/extent/evidence_refs", [],
+         "not the source document"),
     pytest.param(drop("/artifacts/48"),
                  ("relation:join_statements", "/artifacts/48/instance/edges",
                   "not one join, edge and emission rule per relation"),
@@ -414,6 +417,7 @@ NAMED = [
 def test_a_broken_condition_is_reported_exactly(
     judge_relations: Judge, mutate: Mutation, expected: tuple[str, str, str]
 ) -> None:
+    assert JourneyProblem(*expected) not in PINNED_FINDINGS
     assert JourneyProblem(*expected) in judge_relations(mutate)
 
 

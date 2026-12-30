@@ -214,7 +214,8 @@ def _joins(b: JourneyBodies) -> list[tuple[HeldBody, Mapping[str, Any], str]]:
 
 def check_join_rules(b: JourneyBodies, c: Checker) -> None:
     """The recipe's join rules: a join equates no nulls, picks no first match, aggregates
-    nothing and grants no identity, and the mapping applies when its extent rule says."""
+    nothing and grants no identity, and the mapping applies when its extent rule, resting on the
+    source document, says."""
     mapping = b.only("MappingProposal")
     for held, _, _ in _joins(b):
         join = held.body
@@ -231,8 +232,11 @@ def check_join_rules(b: JourneyBodies, c: Checker) -> None:
         c.require(join["grants_identity_equivalence"] is False,
                   f"{held.pointer}/grants_identity_equivalence", "grants identity")  # fmt: skip
         extent = b.cited(join["valid_extent_rule_ref"]).body["body"]["extent"]
+        c.require(extent["evidence_refs"] == [SOURCE_DOCUMENT["id"]],
+                  f"{b.cited(join['valid_extent_rule_ref']).pointer}/body/extent/evidence_refs",
+                  "not the source document")  # fmt: skip
         for member in extent:
-            if member != "evidence_refs":  # names: reported by ``unresolved_problems``
+            if member != "evidence_refs":  # the mapping's own: ``unresolved_problems``
                 c.require(_same(mapping.body["meaning_applicability"][member], extent[member]),
                           f"{mapping.pointer}/meaning_applicability/{member}",
                           "not the valid-extent rule's")  # fmt: skip
