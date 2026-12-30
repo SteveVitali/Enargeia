@@ -25,7 +25,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, Literal, Protocol
+from typing import Any, Final, Literal, Protocol
 
 
 def _plain(value: Any) -> Any:
@@ -38,6 +38,7 @@ def _plain(value: Any) -> Any:
 
 RefusalKind = Literal["absent", "conflict", "forbidden", "invalid", "stale", "unavailable"]
 Standing = Literal["appointed", "not_appointed"]
+STANDINGS: Final[tuple[Standing, ...]] = ("appointed", "not_appointed")
 Access = Literal["accessible", "inaccessible"]
 
 

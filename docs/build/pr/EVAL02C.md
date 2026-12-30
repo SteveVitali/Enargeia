@@ -4,7 +4,7 @@ PR-Identity: EVAL02C
 
 This PR implements chain row 149. An independent, appointed reviewer can lock one exact study readout
 (`sem_c07_6`), and an operator can end reliance on one (`sem_c07_7`). A lock never computes a metric
-and is never a pass. The decisions are ADR-254, ADR-255 and ADR-256. The PR targets
+and is never a pass. The decisions are ADR-254 to ADR-257. The PR targets
 `stevenvitali/enargeia-v09-eval03` while #93 is open.
 
 ## Requirements
@@ -39,9 +39,22 @@ Fixes the review's 1 MAJOR and 7 MINOR and the audit's 1 HIGH, 4 MEDIUM and 8 LO
   meanwhile (409 `evaluation_changed`).
 - **Served text:** both reasons and every owed duty are named within the wire's 256 characters.
 
+## Repair round 2 (ADR-257)
+
+Fixes the focused re-review's 4 MINOR.
+
+- **Time:** a read whose clock is behind the lock, or behind the authorship that would end it, answers 503
+  and records nothing. A list names only that row as unknown. A recorded end is never before its lock.
+- **Owner answers:** only an answer its owner's contract declares can end a lock. Anything else is 503. This
+  also applies to labeler, adjudicator and freezer appointments, where such an answer used to be 403.
+- **Duties:** a replacement lock keeps naming the duties the ended lock left owed.
+- **Tests:** the end's recorded times and the bar on an input's earlier author are now pinned.
+
 ## Behaviour to check in review
 
 - A read can record a lock's end (`lock_ended:` in history).
+- A server clock that steps back serves 503 for locked evaluations until it catches up. A clock far ahead is
+  not detected (D-EVAL02C-1).
 - The lock checks a metric's rows and weights but trusts its numerator and values (ADR-256 §6).
 
 - An eligible readout whose promotion predicate has no expiry is now served `inconclusive`.
@@ -62,11 +75,14 @@ Fixes the review's 1 MAJOR and 7 MINOR and the audit's 1 HIGH, 4 MEDIUM and 8 LO
   is its check. This PR adds no PostgreSQL test.
 - Fail-before for round 1 on dc008925: 94 failed; about 15 of them only show a missing name.
 - Removal mutants: 92 in the first run and 88 in round 1 (the reviewer's 18 included), all killed.
+- Round 2: `make lint` exit 0; offline 1423 passed (evaluation, commands, architecture); PostgreSQL not run
+  (host hold), so CI is its check. Fail-before on dc122ff0: 51 failed. Mutants: 48 of 49 killed; the survivor
+  is equivalent.
 - ci: pending (the coordinator records it at push).
 
 ## Deferrals
 
-Opened D-EVAL02C-1..4; round 1 adds readings to D-EVAL02C-1 and notes to -2. Notes on D-EVAL01B-4, D-EVAL01A-5, D-PROOF03A-3, D-EVAL02A-1, D-EVAL02A-7,
+Opened D-EVAL02C-1..4; rounds 1 and 2 add readings to D-EVAL02C-1 and notes to -2. Notes on D-EVAL01B-4, D-EVAL01A-5, D-PROOF03A-3, D-EVAL02A-1, D-EVAL02A-7,
 D-EVAL01A-2, D-OPS03-3 and D-SEM01A-9. None closed.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

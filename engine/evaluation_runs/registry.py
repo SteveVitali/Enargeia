@@ -70,6 +70,7 @@ from engine.evaluation_design import (
 from .documents import artifact_ref, decode_charter, decode_run_request, ref_key
 from .estimation import RowOutcome, compute_metric, released_bounds
 from .locking import (
+    EARLY_INSTANT,
     LOCKING_DECISION,
     LockRequest,
     arm_authors,
@@ -81,6 +82,7 @@ from .locking import (
     judge_lock,
     locked_members,
     next_readout,
+    owed_obligations,
     require_evidence,
     reviewer_appointed,
 )
@@ -338,21 +340,26 @@ class EvaluationRuns:
     def _artifact_current(
         self, realm: str, tenant_id: str, pointer: str, ref: Mapping[str, Any]
     ) -> bool:
-        """The artifact owner's word (no answer, or an owner that raises: 503)."""
+        """The artifact owner's word (no answer, one that is no boolean, or an owner that
+        raises: 503)."""
         unknown = "artifact_authority_unknown"
         answer = answered(lambda: self.artifacts.current(realm, tenant_id, ref), unknown, pointer)
-        if answer is None:
+        if type(answer) is not bool:
             raise RunRefusal("unavailable", unknown, pointer)
-        return answer is True
+        return answer
 
     def _observed(
         self, realm: str, tenant_id: str, run_id: str, arm: Mapping[str, Any], identifier: str
     ) -> Observation | None:
-        """The producer's report (``None``: none; a producer that raises: 503)."""
-        return answered(
-            lambda: self.observations.observe(realm, tenant_id, run_id, arm, identifier),
-            "observation_authority_unknown",
+        """The producer's report (``None``: none; a producer that raises, or answers with no
+        ``Observation``: 503)."""
+        unknown = "observation_authority_unknown"
+        report: object = answered(
+            lambda: self.observations.observe(realm, tenant_id, run_id, arm, identifier), unknown
         )
+        if report is not None and not isinstance(report, Observation):
+            raise RunRefusal("unavailable", unknown)
+        return report
 
     # --- runs ---------------------------------------------------------------------------------
 
@@ -829,7 +836,8 @@ class EvaluationRuns:
         (``locking``; module docstring). ``reason``: the reviewer's own, kept on the lock with
         ``pending``, the duties the milestone guard reported. Every rule is judged at ``now``
         before the lock is recorded. An earlier lock that no longer stands is recorded as ended
-        and replaced; one that stands refuses."""
+        and replaced; one that stands refuses. A ``now`` before anything already recorded of this
+        evaluation refuses (503): a lock is never older than what it locks or replaces."""
         with self._lock:
             run, index, charter = self._located(realm, tenant_id, evaluation_id)
             outcome = run.outcomes[index]
@@ -846,6 +854,8 @@ class EvaluationRuns:
                 raise RunRefusal("invalid", "nul_character")
             if outcome.invalidation is not None:
                 raise RunRefusal("conflict", "evaluation_invalidated")
+            if any(now < e.at for e in run.events if e.evaluation_id in (None, evaluation_id)):
+                raise RunRefusal("unavailable", EARLY_INSTANT)
             if outcome.lock is not None:
                 if not self._judged_lock(realm, tenant_id, run, outcome, now)[0]:
                     raise RunRefusal("conflict", "evaluation_already_locked")
@@ -890,9 +900,11 @@ class EvaluationRuns:
                 lock=ReadoutLock(recorded, locked, reason, tuple(pending), aggregate),
                 former_locks=(*outcome.former_locks, *former),
             )
+            outstanding = tuple(owed_obligations(held))  # a replaced lock's duties included
             event = HistoryEvent(
                 "locked", actor, now, operation_id, binding if locked is None else locked.ref,
-                evaluation_id, (recorded.ref, *review["readout_refs"], review["impact_ref"]), owed,
+                evaluation_id, (recorded.ref, *review["readout_refs"], review["impact_ref"]),
+                outstanding,
             )  # fmt: skip
             return self._act_recorded(realm, run, index, held, event)
 
@@ -993,9 +1005,10 @@ class EvaluationRuns:
         self, realm: str, tenant_id: str, run: RunState, outcome: ArmOutcome, now: datetime
     ) -> tuple[list[str], list[str]]:
         """``judge_lock`` of the recorded lock. The first judgment that finds it fallen records
-        its end, so it never stands again whatever its owners say later; an unknown answer ends
-        nothing. A lapse nobody asked about before it healed was never observed and is not
-        recorded (D-EVAL02C-1)."""
+        its end at ``now``, so it never stands again whatever its owners say later; an unknown
+        answer, or a ``now`` before the lock or before the authorship that would end it, ends
+        nothing (503, ``judge_lock``): ``ended_at`` is never before ``locked_at``. A lapse nobody
+        asked about before it healed was never observed and is not recorded (D-EVAL02C-1)."""
         lock = outcome.lock
         if lock is None:
             return [], []

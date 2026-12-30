@@ -128,6 +128,25 @@ def test_an_arm_nobody_is_named_for_has_unknown_authorship(
     )  # fmt: skip
 
 
+@pytest.mark.parametrize("name", [*INPUTS, "frame"])
+def test_an_inputs_earlier_author_stays_barred_after_someone_else_revised_it(name: str) -> None:
+    """The version the frame froze is another person's: who made the one before it still never
+    locks."""
+    world = run_world("A")
+    run = world.reviewed()
+    designs = world.design.designs
+    key = (REALM, world.design.tenant, str(world.design.refs[name]["id"]))
+    state = designs._records[key]
+    earlier = dataclasses.replace(state.versions[0], author_id=PERSON)
+    designs._records[key] = dataclasses.replace(state, versions=(earlier, *state.versions))
+    assert state.head.author_id != PERSON
+    world.design.appoint(PERSON, REVIEWER_ROLE)
+    assert _refusal(lambda: world.lock(run, actor=PERSON)) == (
+        "forbidden", "reviewer_not_independent",
+    )  # fmt: skip
+    world.lock(run)
+
+
 def test_a_rubric_only_author_is_barred_whatever_version_they_made(world: RunWorld) -> None:
     """Any version, not only the frozen one: the stricter side of the packet's word."""
     run = world.reviewed()

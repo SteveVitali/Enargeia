@@ -205,7 +205,7 @@ def _adjudicated_by(world: RunWorld, person: str) -> None:
     )[0]
     key = (REALM, world.design.tenant, label.record_id)
     state = designs._records[key]
-    decisions = (*state.decisions, {"actor_id": person})
+    decisions = (*state.decisions, {"actor_id": person, "at": world.design.tick().isoformat()})
     designs._records[key] = dataclasses.replace(state, decisions=decisions)
 
 

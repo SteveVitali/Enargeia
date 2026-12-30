@@ -142,3 +142,54 @@ those folders). No model, provider, paid or network call; no grant.
 | Oracle and artifact-manifest authorship | D-EVAL02C-2 |
 | Recomputing trusted metric numbers; durable ended locks | D-EVAL02A-1 |
 | BUILD_INDEX, CURRENT STATE, push, CI | the coordinator's |
+
+## Repair round 2 (eval02c-fix2, ADR-257)
+
+Harness: claude-code/claude-opus-5-6/subagent. Started: 2026-12-30T02:05:31Z (the branch's creation in the reflog).
+Closed: 2026-12-30T02:18:37Z (provisional; the coordinator confirms after re-review and CI). Base dc122ff0; branch
+`eval02c-fix2` in /Users/stevenvitali/Enargeia-wt/eval02c; fresh worker, no compaction.
+Inputs: briefs/eval02c-fix2.md and the focused re-review (READY WITH MINORS, 4 MINOR) with its probes and
+20 mutants (copied into tests or ported; nothing run from that folder). No model, provider, paid or
+network call; no grant.
+
+### Findings → disposition
+
+| finding | fix |
+|---|---|
+| MINOR-1 | a judgment before the lock, or before the authorship that would end it, is 503 and records nothing; a new lock is never older than what it locks or replaces (§1); the forward-clock limit is in D-EVAL02C-1 (12) |
+| MINOR-2 | only declared appointment standings are answers; evidence, artifact, arm and producer answers held to their exact types (§2) |
+| MINOR-3 | reads and history of a replacement lock name the ended locks' duties (§3); D-EVAL02C-1 (11) |
+| MINOR-4 | `ended_at` and the end event's time pinned; an earlier author of every frame input barred by test |
+
+### Evidence
+
+- `make lint` exit 0 on the final code.
+- Offline, through one_pytest.py: evaluation_runs, evaluation_design, their two workbench suites, workbench
+  commands and architecture 1423 passed, 5 PostgreSQL tests deselected.
+- PostgreSQL: **not run** (host hold). `tests/engine/evaluation_runs/test_run_jobs_pg.py` (5 tests) is owed
+  to CI or the coordinator; the registry it runs over changed.
+- Fail-before on dc122ff0 (this round's tests over the old `engine/` in an archive copy, `engine.__file__`
+  inside it, removed): 51 failed, 333 passed. No failure is a missing name. These pass there, so they only
+  pin correct behaviour: the `ended_at` and event times, the earlier author (11 cases), one authorship
+  already recorded, the arm author without an instant, and 11 of the 13 evidence answers.
+- Mutants on an archive copy (removed): 48 of 49 killed. The re-reviewer's 20, ported: 19 killed, its three
+  non-equivalent survivors included; the survivor is the equivalent one (a former lock's command in
+  `act_recorded`). Mine: 29 of 29.
+
+### Deviations and incidents
+
+- One existing test's hand-made adjudication record gained its `at`; no expectation changed.
+- `EvaluationDesigns.appointment` is shared: an undeclared answer about a labeler, adjudicator or freezer
+  is now 503, was 403.
+- The mutant loop ran in the background while lint and the suites ran; every pytest went through
+  one_pytest.py and the loop ended.
+
+### Gap table
+
+| gap | disposition |
+|---|---|
+| PostgreSQL kernel-bridge file on the final code | owed to CI or the coordinator (hold) |
+| Readings (10) to (13) | D-EVAL02C-1 (operator) |
+| Discharge of a duty | D-EVAL02C-2 (obligation owner) |
+| Trusted time source | D-EVAL02A-1 |
+| BUILD_INDEX, CURRENT STATE, push, CI | the coordinator's |

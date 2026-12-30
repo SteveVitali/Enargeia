@@ -398,6 +398,78 @@ def test_an_ended_lock_is_served_as_ended_and_can_be_replaced(
     ]  # fmt: skip
 
 
+def test_a_replacement_lock_still_names_the_duties_the_ended_one_left(
+    evaluation_routes: EvaluationRouteWorld,
+) -> None:
+    w = evaluation_routes
+    run = w.lockable_run()
+    identifier = w.evaluation_id(run)
+    owed = w.world.evidence.hold("obligation", ext_ref("Obligation", "owed-1"))
+    w.world.design.appoint(REVIEWER, REVIEWER_ROLE)
+    w.world.lock(run, actor=REVIEWER, root=BUDGET_ROOT, remaining_obligation_refs=[owed])
+    w.world.design.authorities.appointed.discard((REVIEWER, REVIEWER_ROLE))
+    fallen = w.json(f"{EVALUATIONS}/{identifier}")["state"]
+    head = next(r for a in fallen["actions"] if a["operation_id"] == LOCK
+                for r in a["prerequisite_refs"] if r["kind"] == "StudyReadout")  # fmt: skip
+    body = w.world.lock_body(run, readout_refs=[head], study_readout_ref=head)
+    response, _, _, _ = w.command(LOCK, body, identifier)
+    assert response.status_code == 202, response.content
+    for path in (EVALUATIONS, READOUTS):
+        state = w.json(f"{path}/{identifier}")["state"]
+        named = [o for o in state["omissions"] if o.startswith("remaining_obligation:")]
+        assert [n.split("#")[0] for n in named] == ["remaining_obligation:Obligation:owed-1@1"]
+    entry = w.json(f"{EVALUATIONS}/{identifier}/history")["items"][-1]
+    assert (entry["action"], entry["outstanding_obligation_refs"]) == ("locked", [owed])
+
+
+def test_a_read_whose_clock_is_behind_the_lock_is_503(
+    evaluation_routes: EvaluationRouteWorld,
+) -> None:
+    w = evaluation_routes
+    run = w.lockable_run()
+    identifier = w.evaluation_id(run)
+    behind = w.world.design.tick()
+    w.world.lock(run, actor=w.principal, root=BUDGET_ROOT)
+    w.mount.now = lambda: behind
+    for path in (f"{EVALUATIONS}/{identifier}", f"{READOUTS}/{identifier}"):
+        response = w.sessions["author"][0].get(path)
+        assert response.status_code == 503, response.content
+        assert response_body(response)["code"] == "current_authority_unknown"
+    assert w.json(f"{EVALUATIONS}/{identifier}")["state"]["lifecycle"] == "locked"
+
+
+def test_a_lock_that_lands_during_a_slow_list_is_that_rows_unknown(
+    evaluation_routes: EvaluationRouteWorld,
+) -> None:
+    """The list takes its instant once. A second lock, by a reviewer appointed after that instant,
+    lands while the first row is judged: the list cannot say how it stands and ends nothing."""
+    w = evaluation_routes
+    run = w.lockable_run()
+    w.world.lock(run, actor=w.principal, root=BUDGET_ROOT)
+    judge = w.world.design.authorities.judge
+
+    def meanwhile(role: str) -> None:
+        w.world.evidence.during = None
+        start = w.world.design.tick()
+        w.world.design.appoint(REVIEWER, REVIEWER_ROLE)
+
+        def timed(realm: str, tenant: str, who: str, *rest: Any) -> Any:
+            early = who == REVIEWER and rest[-1] < start
+            return "not_appointed" if early else judge(realm, tenant, who, *rest)
+
+        w.world.design.authorities.judge = timed  # type: ignore[method-assign]
+        w.world.lock(run, index=1, actor=REVIEWER, root=BUDGET_ROOT)
+
+    w.world.evidence.during = meanwhile
+    listed = w.json(EVALUATIONS)
+    assert wire_valid(listed, "Wire_sem_c07_1") == []
+    assert listed["omission_codes"] == [f"reliance_unknown:{w.evaluation_id(run, 1)}"]
+    assert recorded_acts(w, run)[:2] == [(True, False), (True, False)]
+    assert w.json(EVALUATIONS)["omission_codes"] == []
+    state = w.json(f"{EVALUATIONS}/{w.evaluation_id(run, 1)}")["state"]
+    assert state["lifecycle"] == "locked"
+
+
 def test_a_wrong_kind_milestone_readout_is_400_even_when_it_resolves(
     evaluation_routes: EvaluationRouteWorld,
 ) -> None:

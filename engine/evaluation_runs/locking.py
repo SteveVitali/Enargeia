@@ -21,6 +21,9 @@ Every member of a request is resolved against its owner's current record, never 
   outside this package, so ``LockEvidence`` answers for them (``None``, no owner, or an owner
   that raises: 503). A lock binds the exact milestone readout version it cites: a later version
   alone never ends it, a withdrawn one does.
+
+Only a definite answer its owner's contract declares can end a lock, and only as of an instant no
+earlier than the lock and than what the end rests on (ADR-257 §1, §2); anything else is 503.
 """
 
 from __future__ import annotations
@@ -43,6 +46,7 @@ from engine.evaluation_design import (
 from .documents import ref_key
 from .estimation import RELEASED, exact, number, rows_of
 from .records import (
+    ArmBinding,
     EvidenceRole,
     EvidenceStanding,
     LockEvidence,
@@ -56,6 +60,7 @@ from .vocabulary import DESCRIPTIVE_ROLES, E201, READOUT_KIND
 Branch = Literal["milestone", "protocol", "legacy"]
 LOCKING_DECISION: Final = "approve"
 OMISSION_MAX: Final = 256  # E201 ``ResourceState.omissions`` items
+EARLY_INSTANT: Final = "instant_before_record"
 _STANDINGS: Final = ("current", "superseded", "absent")
 _WEIGHTED: Final = frozenset({"hajek_ipw_ratio", "horvitz_thompson_total"})
 
@@ -267,13 +272,17 @@ def _row_problems(
 def arm_authors(
     artifacts: RunArtifacts, realm: str, tenant_id: str, arm: Mapping[str, Any]
 ) -> frozenset[str]:
-    """Who authored one arm, by its owner's word. No answer, a raising owner or an answer naming
-    nobody is unknown authorship (503): nothing was made by no one."""
+    """Who authored one arm, by its owner's word. No answer, a raising owner, an answer that is
+    no ``ArmBinding`` or one that names nobody (or not a set of names) is unknown authorship
+    (503): nothing was made by no one."""
     unknown = f"arm_identity_unknown:{arm['id']}"
     found = answered(lambda: artifacts.arm(realm, tenant_id, arm), unknown)
-    if found is None:
+    if not isinstance(found, ArmBinding):
         raise RunRefusal("unavailable", unknown)
-    if not found.author_ids or not all(type(a) is str and a for a in found.author_ids):
+    authors: object = found.author_ids
+    if not isinstance(authors, frozenset) or not authors:
+        raise RunRefusal("unavailable", f"arm_authorship_unknown:{arm['id']}")
+    if not all(type(a) is str and a for a in authors):
         raise RunRefusal("unavailable", f"arm_authorship_unknown:{arm['id']}")
     return found.author_ids
 
@@ -282,13 +291,24 @@ def barred_reviewers(
     designs: EvaluationDesigns, artifacts: RunArtifacts, realm: str, run: RunState,
     charter: CharterState,
 ) -> frozenset[str]:  # fmt: skip
-    """Everyone who authored what a lock reviews, from the recorded versions only: the run, any
+    """Everyone who authored what a lock reviews (``reviewed_authorship``)."""
+    made = reviewed_authorship(designs, artifacts, realm, run, charter)
+    return frozenset(author for author, _ in made)
+
+
+def reviewed_authorship(
+    designs: EvaluationDesigns, artifacts: RunArtifacts, realm: str, run: RunState,
+    charter: CharterState,
+) -> list[tuple[str, datetime | None]]:  # fmt: skip
+    """Who authored what a lock reviews and when, from the recorded versions only: the run, any
     version of its charter and of its study and milestone protocols (``author_can_lock`` is
-    false), the frozen frame with every input it froze (``EvaluationDesigns.frame_authors``, the
-    list its freezer was judged by), any label or adjudication of the frame's opportunities, and
-    each arm (``arm_authors``). Two principals held by one person are not detected (D-EVAL02C-1)."""
+    false), the frozen frame with every input it froze (``EvaluationDesigns.frame_authorship``,
+    the list its freezer was judged by), any label or adjudication of the frame's opportunities,
+    and each arm (``arm_authors``; its owner names no instant: ``None``). Two principals held by
+    one person are not detected (D-EVAL02C-1)."""
     tenant = run.tenant_id
-    barred = {run.request.author_id} | {v.author_id for v in charter.versions}
+    made: list[tuple[str, datetime | None]] = [(run.request.author_id, run.request.at)]
+    made += [(v.author_id, v.at) for v in charter.versions]
     bound = charter.version(str(run.charter_ref["version"]))
     assert bound is not None
     for member in ("study_protocol_ref", "milestone_protocol_ref"):
@@ -298,20 +318,22 @@ def barred_reviewers(
         record = designs.record(realm, str(cited["id"]), tenant_id=tenant)
         if record is None:
             raise RunRefusal("unavailable", f"authorship_unknown:{member}")
-        barred |= {v.author_id for v in record.versions}
+        made += [(v.author_id, v.recorded_at) for v in record.versions]
     frame = designs.record(realm, str(run.request.body["frame_ref"]["id"]), tenant_id=tenant)
     if frame is None:
         raise RunRefusal("unavailable", "authorship_unknown:frame_ref")
     try:
-        barred |= designs.frame_authors(realm, frame)
+        made += designs.frame_authorship(realm, frame)
     except DesignRefusal as refusal:
         raise RunRefusal(refusal.kind, refusal.code, refusal.pointer) from None
     for label in designs.labels_in(realm, frame):
-        barred |= {v.author_id for v in label.versions}
-        barred |= {str(d["actor_id"]) for d in label.decisions}
+        made += [(v.author_id, v.recorded_at) for v in label.versions]
+        made += [
+            (str(d["actor_id"]), datetime.fromisoformat(str(d["at"]))) for d in label.decisions
+        ]
     for arm in run.request.body["arm_refs"]:
-        barred |= arm_authors(artifacts, realm, tenant, arm)
-    return frozenset(barred)
+        made += [(author, None) for author in arm_authors(artifacts, realm, tenant, arm)]
+    return made
 
 
 def reviewer_appointed(
@@ -339,7 +361,7 @@ def evidence_standing(
         raise RunRefusal("unavailable", unknown)
     owner = evidence
     answer = answered(lambda: owner.resolves(realm, tenant_id, role, ref, evaluation), unknown)
-    if answer not in _STANDINGS or answer is None:
+    if type(answer) is not str or answer not in _STANDINGS:
         raise RunRefusal("unavailable", unknown)
     return answer
 
@@ -369,7 +391,13 @@ def judge_lock(
     reviewer has since authored something it reviewed or lost the appointment, its impact is no
     longer current, or its milestone readout was withdrawn. A newer version of that milestone
     readout alone is named, never a fall: the lock binds the exact version it cites. Every owner
-    is asked; one that cannot answer refuses (503) only when no other already ended the lock."""
+    is asked; one that cannot answer refuses (503) only when no other already ended the lock.
+
+    ``now`` is the caller's word: a clock can step back and a list judges its rows at one instant.
+    Before the lock was recorded nothing about it can be judged (503), and an authorship ends it
+    only as of an instant at which it was recorded (ADR-257 §1)."""
+    if now < lock.review.at:
+        raise RunRefusal("unavailable", EARLY_INSTANT)
     tenant, reviewer = run.tenant_id, lock.review.author_id
     bound = charter.version(str(run.charter_ref["version"]))
     assert bound is not None
@@ -380,8 +408,11 @@ def judge_lock(
         return evidence_standing(evidence, realm, tenant, role, ref, evaluation)
 
     def independent() -> str | None:
-        barred = barred_reviewers(designs, artifacts, realm, run, charter)
-        return "lock_reviewer_not_independent" if reviewer in barred else None
+        made = reviewed_authorship(designs, artifacts, realm, run, charter)
+        instants = [at for author, at in made if author == reviewer]
+        if instants and all(at is not None and now < at for at in instants):
+            raise RunRefusal("unavailable", EARLY_INSTANT)
+        return "lock_reviewer_not_independent" if instants else None
 
     def appointed() -> str | None:
         held = reviewer_appointed(designs, realm, tenant, reviewer, bound.body, rubric, now)
@@ -471,9 +502,20 @@ def act_reasons(outcome: ArmOutcome) -> list[str]:
     return [bounded_omission(text) for text in named]
 
 
+def owed_obligations(outcome: ArmOutcome) -> list[Mapping[str, Any]]:
+    """The duties a locked evaluation still owes, each once: those its lock names, then those only
+    an ended lock it replaced named. A replacement discharges nothing (ADR-257 §3)."""
+    locks = [k for k in (outcome.lock, *outcome.former_locks) if k is not None]
+    owed: dict[tuple[str, ...], Mapping[str, Any]] = {}
+    for lock in locks:
+        for ref in lock.review.body["remaining_obligation_refs"]:
+            owed.setdefault(ref_key(ref), ref)
+    return list(owed.values())
+
+
 def lock_omissions(outcome: ArmOutcome) -> list[str]:
     """What a served lock must keep saying: it is not a pass, whatever eligibility the readout it
-    locked was stored with, and the duties still owed."""
+    locked was stored with, and the duties still owed, a replaced lock's included."""
     lock: ReadoutLock | None = outcome.lock
     if lock is None:
         return []
@@ -482,5 +524,5 @@ def lock_omissions(outcome: ArmOutcome) -> list[str]:
     if lock.readout is not None:
         eligibility = str(lock.readout.body["document"]["current_eligibility"])
     named.append(f"locked_without_pass:{eligibility}")
-    owed = sorted(lock.review.body["remaining_obligation_refs"], key=ref_key)
+    owed = sorted(owed_obligations(outcome), key=ref_key)
     return [bounded_omission(text) for text in named] + [_obligation(ref) for ref in owed]

@@ -82,11 +82,13 @@ from .milestone_rules import (
     undecided_thresholds,
 )
 from .records import (
+    STANDINGS,
     CitedReferences,
     DesignRefusal,
     Event,
     EvidenceAccess,
     ReviewerAuthorities,
+    Standing,
     Version,
 )
 from .study_documents import decode_study_protocol, instant_of, parse_instant
@@ -291,19 +293,27 @@ class EvaluationDesigns:
         authority: Mapping[str, Any] | None,
         rubric: Mapping[str, Any],
         now: datetime,
-    ) -> str | None:
-        """The appointment owner's word (``ReviewerAuthorities.judge``). An owner that raises said
-        nothing: ``None``, unknown standing, exactly as when it answers so (every caller refuses
-        it 503)."""
+    ) -> Standing | None:
+        """The appointment owner's word (``ReviewerAuthorities.judge``): exactly one of the
+        declared ``STANDINGS``. An owner that raises, or answers anything else, said nothing:
+        ``None``, unknown standing, exactly as when it answers so (every caller refuses it 503;
+        only a declared "not_appointed" is a lapse, ADR-257 §2)."""
         try:
-            return self.authorities.judge(
+            answer: object = self.authorities.judge(
                 realm, tenant_id, principal_id, role, authority, rubric, now
             )
         except Exception:
             return None
+        if type(answer) is not str:
+            return None
+        return next((standing for standing in STANDINGS if standing == answer), None)
 
     def frame_authors(self, realm: str, frame: RecordState) -> frozenset[str]:
-        """Everyone who made a frozen frame: the author of any version of it (its draft and its
+        """Everyone who made a frozen frame (``frame_authorship``)."""
+        return frozenset(author for author, _ in self.frame_authorship(realm, frame))
+
+    def frame_authorship(self, realm: str, frame: RecordState) -> tuple[tuple[str, datetime], ...]:
+        """Who made a frozen frame, and when: the author of any version of it (its draft and its
         freeze), the actor of every freeze decision and the author of any version of every input
         it was frozen with (``_frame_inputs``, the list its freezer was judged by). An input with
         no record here has unknown authorship and refuses (503)."""
@@ -317,16 +327,18 @@ class EvaluationDesigns:
             bound = None if metric is None else metric.version(cited)
             if bound is None:
                 raise DesignRefusal("unavailable", "authorship_unknown:metric_policy")
-            found = {v.author_id for v in frame.versions}
-            found |= {str(d["actor_id"]) for d in frame.decisions}
+            found = [(v.author_id, v.recorded_at) for v in frame.versions]
+            found += [
+                (str(d["actor_id"]), datetime.fromisoformat(str(d["at"]))) for d in frame.decisions
+            ]
             for name, ref_ in _frame_inputs(
                 frame.head.body(), frozen["rubric_ref"], frozen["metric_policy_ref"], bound.body()
             ):
                 state = self._records.get((*key, str(ref_["id"])))
                 if state is None:
                     raise DesignRefusal("unavailable", f"authorship_unknown:{name}")
-                found |= {v.author_id for v in state.versions}
-            return frozenset(found)
+                found += [(v.author_id, v.recorded_at) for v in state.versions]
+            return tuple(found)
 
     def records(self, realm: str, kind: str, *, tenant_id: str) -> tuple[RecordState, ...]:
         with self._lock:
