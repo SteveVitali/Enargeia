@@ -21,7 +21,8 @@ owns (``records``). It is tenant-private and per realm.
   admitted as a kernel child job **before** it is recorded; a refusal records nothing. The kernel
   is asked outside this registry's lock and every rule is judged again before the run is recorded
   (ADR-268 §1); a job whose run is then refused is named (``refused_admissions``) and runs
-  nothing.
+  nothing. The same command may be admitted later on that job, but never once the job has ended
+  or its handler was told that it has no run (409 ``run_job_ended``, ADR-269 §1).
 * **Readouts** (``stage`` then ``settle``: the trusted job handler's act, never a route; ADR-247):
   ``stage`` computes them inside a claimed kernel attempt and keeps them unserved; ``settle``
   serves them only once the kernel committed exactly that attempt (``RunJobs.outcome``:
@@ -128,6 +129,7 @@ from .vocabulary import (
     E201,
     EVIDENCE_CLASS,
     GATED_ENVIRONMENTS,
+    JOB_ENDED,
     PAYLOAD_PREFIX,
     PROMOTION_BLOCKED,
     READOUT_KIND,
@@ -218,6 +220,8 @@ class EvaluationRuns:
         self._admitting: set[tuple[str, str, str]] = set()
         self._admission_ended = threading.Condition(self._lock)
         self._refused: dict[tuple[str, str, str], RefusedAdmission] = {}
+        # Runs whose job a worker already took and found no run for: the kernel ends that job.
+        self._turned_away: set[tuple[str, str, str]] = set()
         self._starts = itertools.count(1)
 
     # --- reads --------------------------------------------------------------------------------
@@ -452,6 +456,8 @@ class EvaluationRuns:
                     chosen, _ = self._judged_admission(
                         realm, tenant_id, body, actor, now, admitted_root
                     )
+                    if key in self._turned_away:
+                        raise RunRefusal("conflict", JOB_ENDED)
                 except Exception as failure:
                     code = failure.code if isinstance(failure, RunRefusal) else "judgement_failed"
                     self._refused[key] = RefusedAdmission(run_id, job_id, code, operation_id, now)
@@ -598,6 +604,8 @@ class EvaluationRuns:
         key = (realm, tenant_id, run_id)
         with self._lock:
             self._admission_waited(key)  # its job may be claimed before the run is recorded
+            if key not in self._runs:
+                self._turned_away.add(key)
             run = self._stageable(key, job_id)
             started = next(self._starts)
             charter = self._charter_version(realm, tenant_id, run.charter_ref)

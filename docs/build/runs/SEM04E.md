@@ -169,6 +169,19 @@ Still to run:
 
 - **Mutants of round 1:** the coordinator runs the 63 that had no result. Result: not known to this worker.
 
+## Repair round 3 (branch `sem04e-fix3` from 7a5eee68, the round 2 worker; written 2026-12-30T10:38:44Z)
+
+Closes the second re-review (0 major, 4 minor), of 7a5eee68. ADR-269 holds the decisions.
+
+| finding | change | tests |
+|---|---|---|
+| MINOR-1, a repeated admission on an ended job | ADR-269 §1; notes on D-EVAL02A-1, -8 | `test_kernel_outside_the_lock.py`, `test_run_jobs_pg.py` |
+| MINOR-2, what the policy bound covers | §2, text only; note on D-SEM04E-7 | not applicable |
+| MINOR-3, a refusal named wrongly | §3 | already pinned by round 2's test |
+| MINOR-4, two misleading texts | §3; `tasks.py` docstring; PR body | not applicable |
+
+<!-- round 3 evidence -->
+
 ## Deviations and incidents
 
 - **Gap found by a surviving mutant.** A native link may target a source resource version. The handler

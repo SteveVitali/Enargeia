@@ -254,6 +254,30 @@ def test_a_refused_admission_that_holds_again_takes_the_same_job(
     assert len(jobs.ids) == 1
 
 
+def lost() -> None:
+    raise TimeoutError("synthetic: the answer was lost")
+
+
+@pytest.mark.parametrize("first", ["refused", "answer lost"])
+def test_a_job_whose_handler_found_no_run_is_never_admitted_again(
+    world: RunWorld, jobs: IdempotentJobs, first: str
+) -> None:
+    """The kernel ends that job for good, so a run recorded on it would use the protocol's one
+    look and serve nothing (ADR-269 §1). A new command is admitted on a job of its own."""
+    charter = world.charter()
+    jobs.during = lost if first == "answer lost" else lambda: world.artifacts.fails.add("current")
+    with pytest.raises(TimeoutError if first == "answer lost" else RunRefusal):
+        admit(world, charter, "cmd-run")
+    world.artifacts.fails.clear()
+    ((run_id, job_id),) = jobs.ids.items()
+    assert handled(world, run_id, job_id).failure_class == "payload"
+    for _ in range(2):
+        assert refusal(lambda: admit(world, charter, "cmd-run")) == ("conflict", "run_job_ended")
+        assert recorded(world) == () and named(world) == [(job_id, "run_job_ended")]
+    run = admit(world, charter, "cmd-again")
+    assert run.job_id != job_id and recorded(world) == (run,)
+
+
 def test_a_root_exhausted_after_it_was_read_admits_nothing(
     world: RunWorld, jobs: IdempotentJobs
 ) -> None:
@@ -267,9 +291,6 @@ def test_a_root_exhausted_after_it_was_read_admits_nothing(
 def test_a_lost_registration_answer_records_nothing_and_a_retry_finds_the_job(
     world: RunWorld, jobs: IdempotentJobs
 ) -> None:
-    def lost() -> None:
-        raise TimeoutError("synthetic: the answer was lost")
-
     charter = world.charter()
     jobs.during = lost
     with pytest.raises(TimeoutError):
