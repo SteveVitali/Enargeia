@@ -4,18 +4,28 @@
 must be an actual ``CostReadout`` that passes every accounting rule there, match its exact ref and
 rest on the charter's one budget root. As that owner's own reads do (D-EVAL03-2), a claimed complete
 whole or correct-useful count is withheld (503): nothing verifies either yet. No owner is a named
-absence (``cost_unavailable``), an owner that fails or answers outside its contract is 503. A
-readout two arms both cite is not either arm's own cost and is named so.
+absence (``cost_unavailable``), an owner that fails or answers outside its contract is 503.
+
+A cost is known by its known subtotals, economics' own sums: a readout with no line, or with
+unknown amounts only, is an unknown cost (``cost_amount_unknown``). One charge (its receipt,
+attempt or effect, ``charges_of``) is one cost whatever readout names it: cited by two arms it is
+neither arm's own (``cost_not_separate``), as no owner says whose it is, and cited by two readouts
+of one arm it is named (``cost_repeated``), never added.
 """
 
 from __future__ import annotations
 
-from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Final
 
-from engine.economics import EconomicsRefusal, decode_cost_readout, stated_decimals
+from engine.economics import (
+    EconomicsRefusal,
+    charges_of,
+    decode_cost_readout,
+    require_ref,
+    stated_decimals,
+)
 from engine.evaluation_design import digest_of
 from engine.evaluation_runs import RunRefusal, RunState, answered, ref_key
 
@@ -29,12 +39,14 @@ _REF_MEMBERS: Final = frozenset({"schema_uri", "kind", "id", "version", "digest"
 
 @dataclass(frozen=True, slots=True)
 class ArmCost:
-    """One arm's cited cost readouts and what they leave unknown (``known``: at least one actual
-    readout of this arm alone)."""
+    """One arm's cited cost readouts and what they leave unknown. ``known``: at least one known
+    amount, and every charge this arm's alone. ``whole``: known, and every readout a complete
+    whole, which nothing verifies yet, so it is never true here (D-EVAL03-2)."""
 
     refs: tuple[Mapping[str, Any], ...]
     omissions: tuple[str, ...]
     known: bool
+    whole: bool = False
 
 
 def arm_costs(
@@ -52,20 +64,38 @@ def arm_costs(
             _UNKNOWN,
         )
         answers.append([_checked(pair, root_id) for pair in _pairs(found)])
-    cited = Counter(ref_key(ref) for pairs in answers for ref, _ in pairs)
+    charged = [[_charges(ref, document) for ref, document in pairs] for pairs in answers]
     out = []
-    for arm, pairs in zip(arms, answers, strict=True):
+    for index, (arm, pairs) in enumerate(zip(arms, answers, strict=True)):
         named = []
+        own = charged[index]
+        others = frozenset[tuple[str, ...]]().union(
+            *(c for n, held in enumerate(charged) if n != index for c in held)
+        )
+        amounts = any(document["known_subtotals"] for _, document in pairs)
+        shared = any(charges & others for charges in own)
+        whole = bool(pairs) and all(document["whole_cost_known"] for _, document in pairs)
         if not pairs:
             named.append(f"cost_unavailable:{arm['id']}")
-        shared = any(cited[ref_key(ref)] > 1 for ref, _ in pairs)
+        elif not amounts:
+            named.append(f"cost_amount_unknown:{arm['id']}")
         if shared:
             named.append(f"cost_not_separate:{arm['id']}")
-        if any(not document["whole_cost_known"] for _, document in pairs):
+        # Several attempts of one effect are several costs; a receipt or attempt is one.
+        counted = [c for charges in own for c in charges if c[0] != "effect_key"]
+        if len(set(counted)) < len(counted):
+            named.append(f"cost_repeated:{arm['id']}")
+        if pairs and not whole:
             named.append(f"whole_cost_unknown:{arm['id']}")
+        known = amounts and not shared
         refs = tuple(ref for ref, _ in pairs)
-        out.append(ArmCost(refs, tuple(named), bool(pairs) and not shared))
+        out.append(ArmCost(refs, tuple(named), known, known and whole))
     return tuple(out)
+
+
+def _charges(ref: Mapping[str, Any], document: Mapping[str, Any]) -> frozenset[tuple[str, ...]]:
+    """What a readout charges, itself included: the same readout cited twice is one cost."""
+    return charges_of(document) | {("readout", *ref_key(ref))}
 
 
 def _pairs(found: object) -> Sequence[Any]:
@@ -79,9 +109,10 @@ def _checked(pair: Any, root_id: str) -> tuple[Mapping[str, Any], Mapping[str, A
     if not isinstance(pair, tuple) or len(pair) != 2:
         raise RunRefusal("unavailable", _INCONSISTENT)
     ref, raw = pair
-    if not isinstance(ref, dict) or ref.keys() != _REF_MEMBERS:
-        raise RunRefusal("unavailable", _INCONSISTENT)
     try:
+        ref = require_ref(ref, "cost")
+        if ref.keys() != _REF_MEMBERS:
+            raise RunRefusal("unavailable", _INCONSISTENT)
         document = decode_cost_readout(stated_decimals(raw))
         digest = digest_of(COST_KIND, str(ref["id"]), str(ref["version"]), document)
     except (EconomicsRefusal, ValueError, TypeError):

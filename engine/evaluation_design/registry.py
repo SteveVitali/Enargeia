@@ -51,7 +51,8 @@ server's (``scoped_id`` from the command identity, never from a name, URL or dig
 from __future__ import annotations
 
 import threading
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from fractions import Fraction
@@ -277,6 +278,8 @@ class EvaluationDesigns:
         # (realm, tenant, frame id, opportunity id) -> its first outcome exposure (append-only:
         # the first exposure is kept; ``record_outcome_exposure`` is the one writer).
         self._exposures: dict[tuple[str, str, str, str], OutcomeExposure] = {}
+        # (realm, tenant) -> how many records and exposures were ever written (``revision``).
+        self._revisions: dict[tuple[str, str], int] = {}
 
     # --- reads ------------------------------------------------------------------------------
 
@@ -339,6 +342,18 @@ class EvaluationDesigns:
                     raise DesignRefusal("unavailable", f"authorship_unknown:{name}")
                 found += [(v.author_id, v.recorded_at) for v in state.versions]
             return tuple(found)
+
+    def revision(self, realm: str, tenant_id: str) -> int:
+        """Changes with every record version, event, label and exposure this tenant writes: equal
+        before and after a judgement, nothing recorded here changed while it was made."""
+        with self._lock:
+            return self._revisions.get((realm, tenant_id), 0)
+
+    @contextmanager
+    def still(self) -> Iterator[None]:
+        """Nothing is written here while the caller records what it judged (ADR-261 §7)."""
+        with self._lock:
+            yield
 
     def records(self, realm: str, kind: str, *, tenant_id: str) -> tuple[RecordState, ...]:
         with self._lock:
@@ -1130,6 +1145,7 @@ class EvaluationDesigns:
             for opportunity_id in opportunity_ids:
                 key = (realm, tenant_id, state.record_id, opportunity_id)
                 self._exposures.setdefault(key, exposure)
+            self._written(realm, tenant_id)
 
     def outcome_exposure(
         self, realm: str, frame_id: str, opportunity_id: str, *, tenant_id: str
@@ -1806,4 +1822,8 @@ class EvaluationDesigns:
 
     def _store(self, realm: str, state: RecordState) -> RecordState:
         self._records[(realm, state.tenant_id, state.record_id)] = state
+        self._written(realm, state.tenant_id)
         return state
+
+    def _written(self, realm: str, tenant_id: str) -> None:
+        self._revisions[(realm, tenant_id)] = self._revisions.get((realm, tenant_id), 0) + 1

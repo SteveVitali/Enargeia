@@ -49,7 +49,8 @@ from __future__ import annotations
 
 import copy
 import threading
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import replace
 from datetime import datetime
 from typing import Any, Final
@@ -99,6 +100,7 @@ from .records import (
 from .states import (
     ArmOutcome,
     CharterState,
+    EvaluatedState,
     HistoryEvent,
     Invalidation,
     JudgedEvaluation,
@@ -217,6 +219,26 @@ class EvaluationRuns:
             return copy.deepcopy(
                 tuple(self._runs[k] for k in self._order if k[:2] == (realm, tenant_id))
             )
+
+    def evaluated_state(self, realm: str, run_id: str, *, tenant_id: str) -> EvaluatedState | None:
+        """What a judgement of this run rests on now (``EvaluatedState``)."""
+        with self._lock, self.designs.still():
+            run = self._runs.get((realm, tenant_id, run_id))
+            if run is None:
+                return None
+            charter = self._charters[(realm, tenant_id, str(run.charter_ref["id"]))]
+            return copy.deepcopy(
+                EvaluatedState(run, charter, self.designs.revision(realm, tenant_id))
+            )
+
+    @contextmanager
+    def still(self, realm: str, judged: EvaluatedState) -> Iterator[bool]:
+        """Hold this registry and the design registry still and say whether they are exactly as
+        ``judged``: what the caller records inside rests on the state it judged. Never ask an
+        outside owner inside."""
+        with self._lock, self.designs.still():
+            run = judged.run
+            yield self.evaluated_state(realm, run.run_id, tenant_id=run.tenant_id) == judged
 
     def evaluation(
         self, realm: str, evaluation_id: str, *, tenant_id: str

@@ -2,9 +2,10 @@
 
 ``c201_ui18_2`` lists the tenant's comparisons and ``e201_comparison_inspect`` serves one with its
 state; both judge it now (``MethodComparisons``), by one judgement and one document. A comparison
-an owner cannot answer for is named by the list (``comparison_unknown:<id>``), which still serves
-the others, and is 503 on its own read; a run whose results are pending or withheld is named and
-never served as a comparison.
+an owner cannot answer for is named by the list (``comparison_unknown:<id>``) with every proposal
+and investigation recorded on it, and the others are still served; its own read is 503 and points to
+the list. A failure no owner typed is a 503 too, never a 500. A run whose results are pending or
+withheld is named and never served as a comparison.
 
 ``c201_ui18_4`` appends one immutable promotion proposal: a closed E201 ``ReviewInput`` (its
 reference members admit no locator, so nothing is ever fetched) through the shared command protocol
@@ -53,6 +54,11 @@ INSPECT: Final = "e201_comparison_inspect"
 COMMANDS: Final = (PROPOSE,)
 READS: Final = (LIST, INSPECT)
 _ID_MAX: Final = 256
+_UNKNOWN: Final = "comparison_authority_unknown"
+_RECORDED: Final = (
+    "The comparison cannot be judged now. The comparison list still names every proposal and "
+    "investigation recorded on it."
+)
 
 
 class MethodComparisonOwner:
@@ -104,7 +110,7 @@ class MethodComparisonOwner:
         except Exception:
             if self.comparisons.recorded(realm, tenant_id=tenant, command_id=command):
                 raise
-            raise RunRefusal("unavailable", "comparison_authority_unknown") from None
+            raise RunRefusal("unavailable", _UNKNOWN) from None
 
     # --- reads ----------------------------------------------------------------------------------
 
@@ -130,20 +136,28 @@ class MethodComparisonOwner:
             else:
                 body = self._inspect(realm, tenant, grant, identifier, now)
         except RunRefusal as refusal:
-            raise refused(refusal) from None
+            raise self._unjudged(refusal, operation_id) from None
+        except CommandRefusal:
+            raise
+        except Exception:  # an owner's untyped failure is unknown authority, never a 500
+            raise self._unjudged(RunRefusal("unavailable", _UNKNOWN), operation_id) from None
         served: dict[str, Any] = servable(body)
         return served
+
+    @staticmethod
+    def _unjudged(refusal: RunRefusal, operation_id: str) -> CommandRefusal:
+        found = refused(refusal)
+        if operation_id == INSPECT and refusal.kind == "unavailable":
+            found.detail, found.next_operation_ids = _RECORDED, (LIST,)
+        return found
 
     def _judged(
         self, run: RunState, grant: GrantScope, now: datetime
     ) -> tuple[Comparison, list[str]]:
         """One comparison judged now and everything its state must name."""
         comparison = self.comparisons.compared(grant.realm, run, actor=grant.principal_id, now=now)
-        held = (grant.realm, comparison.comparison_id)
         return comparison, projection.comparison_omissions(
-            comparison,
-            self.comparisons.proposals(*held, tenant_id=run.tenant_id),
-            self.comparisons.investigations(*held, tenant_id=run.tenant_id),
+            self.comparisons, grant.realm, comparison, now
         )
 
     def _list(
@@ -161,18 +175,20 @@ class MethodComparisonOwner:
         items = []
         for key in shown:
             try:
-                comparison, _ = self._judged(runs[key], grant, now)
-                items.append(servable(dict(comparison.document)))
-            except CommandRefusal:
-                # A number no JSON float equals: that row's state, never the list's.
-                named.append(f"comparison_unservable:{key}")
-                continue
-            except RunRefusal as refusal:
-                # A row nobody can judge now, or whose arms are not one frame: named, never served.
-                known = refusal.kind != "unavailable"
-                named.append(
-                    f"{refusal.code.split(':')[0] if known else 'comparison_unknown'}:{key}"
+                comparison = self.comparisons.compared(
+                    realm, runs[key], actor=grant.principal_id, now=now
                 )
+                items.append(servable(dict(comparison.document)))
+            except Exception as failure:
+                # A row nobody can judge or serve now, or whose arms are not one frame, is named
+                # with what was recorded on it: its own state, never the list's.
+                state = "comparison_unknown"
+                if isinstance(failure, CommandRefusal):
+                    state = "comparison_unservable"
+                elif isinstance(failure, RunRefusal) and failure.kind != "unavailable":
+                    state = failure.code.split(":")[0]
+                named.append(f"{state}:{key}")
+                named += projection.recorded_results(self.comparisons, realm, tenant, key)
                 continue
             if comparison.eligibility != "eligible_scoped":
                 named.append(f"{comparison.eligibility}:{key}")

@@ -27,3 +27,7 @@ PASS: Final = "pass"  # C202 ``EvaluationBinding.result``: only the run owner's 
 EXECUTORS: Final = ("C201", "C202", "D202")
 ACTIONS: Final = ("adopt", "reject", "continue")
 EARLY_INSTANT: Final = "instant_before_record"
+CHANGED: Final = "evaluation_changed"
+CHARTER_SUPERSEDED: Final = "charter_superseded"
+# The most any count travels as: the largest integer every JSON reader holds exactly.
+SAFE_INTEGER: Final = 2**53 - 1

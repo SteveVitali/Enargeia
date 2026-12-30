@@ -251,3 +251,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-257](ADR-257-a-lock-ends-only-on-a-declared-answer-at-an-instant-that-can-be-true.md) | A lock ends only on a declared answer, at an instant that can be true | EVAL02C (149), repair round 2, branch `eval02c-fix2` | Accepted |
 | [ADR-259](ADR-259-same-frame-comparison-claims-proposals-and-bounded-investigations.md) | Same-frame comparison, claim eligibility, promotion proposals and bounded investigations | EVAL02B (150) | Accepted |
 | [ADR-260](ADR-260-method-comparison-routes-and-one-list-window.md) | Method comparison routes and one list window | EVAL02B (150) | Accepted |
+| [ADR-261](ADR-261-independent-groups-whole-costs-scope-and-one-state-judged-and-recorded.md) | Independent groups, whole costs, a maximum scope, and one state judged and recorded | EVAL02B (150), repair round 1, branch `eval02b-fix1` | Accepted |

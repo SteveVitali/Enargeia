@@ -10,9 +10,11 @@ cost evidence. It decides nothing about the world; it checks and names:
   scoped arms are never presented as one comparison;
 * **complete**: all three methods present, the frame itself complete and no opportunity unexecuted;
 * **what stands against a scoped claim** (``blockers``, in order). ``eligible_scoped`` needs an
-  exact study protocol, a complete same frame, every required stratum sufficient and every required
-  metric measured, independent truth, and every arm's readout currently eligible, under a standing
-  lock and decided by the run owner. The run owner decides ``pass`` or ``fail`` only under an
+  exact study protocol, a complete same frame, the least autonomous arm as the baseline, every
+  required stratum sufficient by its independent untouched groups (never by its rows), every
+  required metric measured, independent truth, and every arm's scope within the predicate's
+  ``max_scope``, its readout currently eligible, under a standing lock with no pending milestone
+  duty and decided by the run owner. The run owner decides ``pass`` or ``fail`` only under an
   adopted threshold policy (none exists), so today every comparison is ``inconclusive``;
 * arms whose C202 bindings state different scopes stay visible but support no common claim;
 * an invalidated arm invalidates the comparison; a run in which no arm executed anything is
@@ -25,29 +27,40 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Final
 
-from engine.evaluation_design import INDEPENDENT_BASES, UNTOUCHED, content_digest, digest_of
+from engine.evaluation_design import (
+    INDEPENDENT_BASES,
+    UNTOUCHED,
+    content_digest,
+    digest_of,
+    same,
+)
 from engine.evaluation_runs import (
     ArmOutcome,
+    EvaluatedState,
     JudgedEvaluation,
     RunRefusal,
     RunState,
     act_reasons,
     bounded_omission,
     lock_omissions,
+    owed_obligations,
     recorded_rows,
     ref_key,
 )
 
 from .costs import ArmCost
-from .frames import accounting_problems, frame_differences, frame_identity
+from .frames import accounting_problems, binding_problems, frame_differences, frame_identity
 from .metrics import interval_readouts, study_readouts
 from .records import ComparedArm, Comparison
+from .scopes import scope_beyond
 from .vocabulary import (
+    CHARTER_SUPERSEDED,
     COMPARISON_KIND,
     E201,
     ELIGIBLE,
     INCONCLUSIVE,
     INVALIDATED,
+    LEAST_AUTONOMOUS,
     METHODS,
     UNEXECUTED,
 )
@@ -58,14 +71,20 @@ _OBLIGATION: Final = "remaining_obligation:"
 
 @dataclass(frozen=True, slots=True)
 class Stratum:
-    """One frozen stratum cell: its exact ref, whether a claim needs it, whether it holds enough
-    opportunities and which included opportunities it holds."""
+    """One frozen stratum cell: its exact ref, whether a claim needs it, its independent groups of
+    untouched evidence (``untouched_groups``; none without a study protocol) with the frozen
+    minimum they must reach, and which included opportunities of any role it holds."""
 
     cell_id: str
     ref: Mapping[str, Any]
     required: bool
-    sufficient: bool
+    groups: int
+    minimum: int
     opportunity_ids: frozenset[str]
+
+    @property
+    def sufficient(self) -> bool:
+        return self.groups >= max(self.minimum, 1)
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,6 +95,7 @@ class FrozenFrame:
     strata: tuple[Stratum, ...]
     required_metric_ids: tuple[str, ...]
     estimand_metrics: Mapping[str, str]  # the metric each estimand of the run's protocol states
+    max_scope: Mapping[str, Any]
 
 
 def comparison_id_of(run_id: str) -> str:
@@ -89,15 +109,18 @@ def readout_ref_of(outcome: ArmOutcome) -> Mapping[str, Any]:
     return outcome.binding.ref if head is None else head.ref
 
 
-def owed_obligations(outcomes: Sequence[ArmOutcome]) -> tuple[Mapping[str, Any], ...]:
-    """Every duty any arm's lock, an ended one included, still names, each once: nothing here
-    discharges a duty (ADR-257 §3)."""
-    owed: dict[tuple[str, ...], Mapping[str, Any]] = {}
-    for outcome in outcomes:
-        for lock in (outcome.lock, *outcome.former_locks):
-            for ref in () if lock is None else lock.review.body["remaining_obligation_refs"]:
-                owed.setdefault(ref_key(ref), ref)
-    return tuple(owed[key] for key in sorted(owed))
+def evidence_basis(arms: Sequence[ComparedArm]) -> tuple[Any, ...]:
+    """What each arm rests on now: its exact evidence, its lock (and why it ended) and its
+    invalidation. A run with no protocol has no readout version that would show either act."""
+    basis: list[Any] = []
+    for arm in arms:
+        lock, invalidation = arm.outcome.lock, arm.outcome.invalidation
+        basis.append((
+            ref_key(arm.readout_ref),
+            None if lock is None else (ref_key(lock.review.ref), lock.ended),
+            None if invalidation is None else ref_key(invalidation.control.ref),
+        ))  # fmt: skip
+    return tuple(basis)
 
 
 def _eligibility(judged: JudgedEvaluation) -> str:
@@ -121,7 +144,8 @@ def _same_frame(
     first = frame_identity(run, arms[0].outcome, charter, frozen)
     for judged in arms:
         arm = judged.outcome.arm_ref["id"]
-        problems = accounting_problems(judged.outcome.accounting, included)
+        problems = binding_problems(run, judged.outcome, charter)
+        problems += accounting_problems(judged.outcome.accounting, included)
         problems += frame_differences(first, frame_identity(run, judged.outcome, charter, frozen))
         if problems:
             raise RunRefusal("conflict", f"arms_not_same_frame:{problems[0]}:{arm}")
@@ -145,15 +169,17 @@ def _arm_metrics(
 
 
 def compare(
-    run: RunState,
+    state: EvaluatedState,
     charter: Mapping[str, Any],
     frame: FrozenFrame,
     judged: Sequence[JudgedEvaluation],
     methods: Sequence[str],
     costs: Sequence[ArmCost],
+    recorded: Sequence[Mapping[str, Any]] = (),
 ) -> Comparison:
-    """The comparison of one completed run (module docstring)."""
-    frozen = frame.document
+    """The comparison of one completed run (module docstring). ``recorded``: the exact refs of the
+    proposals and investigations recorded on it, part of its version and never of its document."""
+    run, frozen = state.run, frame.document
     _same_frame(run, judged, charter, frozen)
     arms: list[ComparedArm] = []
     documents: list[dict[str, Any]] = []
@@ -166,6 +192,7 @@ def compare(
             arm_id=name, method=method, outcome=outcome, readout_ref=readout_ref_of(outcome),
             eligibility=_eligibility(held), locked=lock is not None and not lock.ended,
             result=str(outcome.binding.body["result"]), cost_known=cost.known,
+            whole_cost_known=cost.whole,
         ))  # fmt: skip
         documents.append({
             "arm_ref": dict(outcome.arm_ref),
@@ -192,7 +219,15 @@ def compare(
     if not protocol_bound:
         blockers.append("study_protocol_absent")
     blockers += gaps
+    blockers += [
+        f"baseline_not_least_autonomous:{arm.arm_id}"
+        for arm in arms
+        if same(arm.outcome.arm_ref, charter["baseline_ref"]) and arm.method != LEAST_AUTONOMOUS
+    ]
     blockers += [f"stratum_insufficient:{s.cell_id}" for s in missing]
+    omissions += [
+        f"stratum_independent_groups:{s.cell_id}:{s.groups}_of_{s.minimum}" for s in missing
+    ]
     blockers += _unmeasured(frame, arms)
     basis = str(charter["truth_basis"])
     if basis not in INDEPENDENT_BASES:
@@ -206,8 +241,14 @@ def compare(
             blockers.append(f"readout_{arm.eligibility}:{arm.arm_id}")
         if not arm.locked:
             blockers.append(f"readout_not_locked:{arm.arm_id}")
+        elif arm.outcome.lock is not None:
+            blockers += [f"lock_pending:{arm.arm_id}:{duty}" for duty in arm.outcome.lock.pending]
         if arm.result == INCONCLUSIVE:
             blockers.append(f"result_undecided:{arm.arm_id}")
+    for arm in arms:
+        beyond = scope_beyond(arm.outcome.binding.body["eligible_scope"], frame.max_scope)
+        if beyond:
+            blockers.append(f"scope_beyond_maximum:{arm.arm_id}:{','.join(beyond)}")
     invalidations = [
         dict(o.invalidation.control.ref) for a in arms if (o := a.outcome).invalidation is not None
     ]
@@ -224,8 +265,10 @@ def compare(
     if protocol_bound:
         document["study_readout_refs"] = [dict(arm.readout_ref) for arm in arms]
     identifier = comparison_id_of(run.run_id)
-    # Judged now: another judgment (a lock, an invalidation, a lapse) is another exact version.
-    version = f"judged-{content_digest(document)[:24]}"
+    # Judged now: another judgment (a lock, an invalidation, a lapse) or another recorded proposal
+    # or investigation is another exact version, whether or not the document shows it.
+    acts = [evidence_basis(arms), sorted(ref_key(r) for r in recorded)]
+    version = f"judged-{content_digest([document, acts])[:24]}"
     ref = {
         "schema_uri": E201,
         "kind": COMPARISON_KIND,
@@ -234,11 +277,12 @@ def compare(
         "digest": digest_of(COMPARISON_KIND, identifier, version, document),
     }
     return Comparison(
-        comparison_id=identifier, ref=ref, run=run, charter=charter,
+        comparison_id=identifier, ref=ref, state=state, charter=charter,
         rubric_ref=frozen["rubric_ref"], document=document, arms=tuple(arms),
         blockers=tuple(bounded_omission(b) for b in blockers),
         omissions=tuple(dict.fromkeys(bounded_omission(o) for o in (*blockers, *omissions))),
-        obligations=owed_obligations([arm.outcome for arm in arms]),
+        obligations=tuple(owed_obligations(*(arm.outcome for arm in arms))),
+        charter_superseded=any(CHARTER_SUPERSEDED in held.reasons for held in judged),
     )  # fmt: skip
 
 
