@@ -229,6 +229,43 @@ def test_a_grouped_bootstrap_resamples_only_carried_groups(
     )
 
 
+@pytest.mark.parametrize(
+    ("dimension", "change"),
+    [
+        ("copy_cluster", None),
+        ("source_cycle", None),
+        ("publisher_lineage", lambda b: b["opportunities"][U2].update(publisher_lineage_id=None)),
+    ],
+)
+def test_an_exact_binomial_plan_groups_only_by_what_every_row_states(
+    world: DesignWorld,
+    study_refs: Doc,
+    dimension: str,
+    change: Callable[[Doc], Any] | None,
+) -> None:
+    """Stated by no row, carried by no member, or missing on one row only: no actual evidence of
+    independent units under that plan (ADR-264 §4)."""
+
+    def grouped(body: Doc) -> None:
+        body["interval_plans"][0]["grouping_dimensions"] = ["sampling_unit", dimension]
+        if change is not None:
+            change(body)
+
+    assert _invalid(world, _binomial(study_refs, grouped)) == (
+        "grouping_dimension_not_carried",
+        "/interval_plans/0/grouping_dimensions/1",
+    )
+
+
+def test_a_row_the_estimand_does_not_read_may_leave_its_dimension_out(
+    world: DesignWorld, study_refs: Doc
+) -> None:
+    body = _binomial(
+        study_refs, lambda b: b["opportunities"][DEV].update(publisher_lineage_id=None)
+    )
+    assert world.protocol(body).lifecycle == "proposed"
+
+
 def test_a_grouped_bootstrap_on_carried_groups_is_kept(world: DesignWorld, study_refs: Doc) -> None:
     def grouped(body: Doc) -> None:
         body["interval_plans"][0]["grouping_dimensions"] = ["publisher_lineage", "sampling_unit"]

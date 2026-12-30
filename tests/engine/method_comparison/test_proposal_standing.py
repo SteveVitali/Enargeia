@@ -306,6 +306,30 @@ def test_a_producer_that_says_nothing_for_a_moment_ends_nothing(
     assert held.fallen is None
 
 
+@pytest.mark.parametrize("member", ["features_at", "output_refs", "cost_refs"])
+def test_a_report_that_leaves_a_member_out_ends_no_approval(
+    monkeypatch: pytest.MonkeyPatch, member: str
+) -> None:
+    """A part of the report is missing for a moment: unknown as well, never a fall (ADR-264 §1)."""
+    world, run, approved = _approved(monkeypatch)
+    observations = world.base.observations
+    said = observations.observe(
+        world.realm, world.tenant, run.run_id, run.outcomes[0].arm_ref, "u1"
+    )
+    assert said is not None
+    empty: Any = None if member == "features_at" else ()
+    observations.reports[("arm-baseline", "u1")] = replace(said, **{member: empty})
+    with refused("unavailable", f"observation_incomplete:{member}:arm-baseline/u1"):
+        world.compared(run)
+    observations.reports.clear()
+    again = world.compared(run)
+    assert again.blockers == () and world.standing(approved, again) == "current"
+    (held,) = world.comparisons.proposals(
+        world.realm, approved.comparison_id, tenant_id=world.tenant
+    )
+    assert held.fallen is None
+
+
 def test_the_first_recorded_fall_is_the_one_kept(monkeypatch: pytest.MonkeyPatch) -> None:
     """Another reader records a fall while this one is still judging: its reason and instant stay,
     and both readers are told the same."""

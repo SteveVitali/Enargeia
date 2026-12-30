@@ -6,14 +6,16 @@ had before the rule changed.
 
 from __future__ import annotations
 
-from datetime import datetime
+from dataclasses import replace
+from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import Any
 
 import pytest
 
 from engine.evaluation_design import DesignRefusal, content_digest
-from engine.evaluation_runs import Observation, RunRefusal
+from engine.evaluation_runs import Observation, RowOutcome, RunRefusal
+from engine.evaluation_runs.locking import independent_groups, metric_problems
 from tests.support.evaluation_design import (
     REALM,
     binomial_protocol,
@@ -26,6 +28,7 @@ from tests.support.evaluation_runs import (
     REVIEWER,
     RunWorld,
     claim,
+    compute_stated,
     count_by_split_keys,
     run_world,
 )
@@ -227,6 +230,204 @@ def test_without_the_groups_nothing_is_produced_or_locked(
     _refuses(*unknown, lambda: done.lock(run))
 
 
+# --- a lock recorded on an earlier count (ADR-264 §2) ---------------------------------------------
+
+EARLIER = "lock_counted_by_earlier_rule:accuracy"
+
+
+def _locked_on_split_keys(
+    monkeypatch: pytest.MonkeyPatch, name: str = "two declared copies"
+) -> tuple[RunWorld, Any]:
+    """A run whose first readout was counted, bounded and locked while split keys alone counted.
+    Its promotion has not expired, so nothing else ends the readout's eligibility."""
+    frame, member = LINKS[name]
+    world = run_world("A", protocol=_planned(1, *member), promotion_expires=86_400, **frame)
+    with monkeypatch.context() as earlier:
+        count_by_split_keys(earlier)
+        run, _ = world.lock(world.reviewed(BOTH))
+    return world, run
+
+
+@pytest.mark.parametrize("name", LINKS)
+def test_a_lock_on_an_earlier_count_is_named_and_serves_no_bound(
+    monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    world, run = _locked_on_split_keys(monkeypatch, name)
+    stored = run.outcomes[0].head_readout.document()
+    (old,) = stored["document"]["metrics"]
+    assert (old["confidence_lower"], old["disposition"]) == (Decimal("0.5"), "eligible_scoped")
+    document, reasons = world.current(run)
+    assert reasons.count(EARLIER) == 1
+    assert document["locked"] is True and document["current_eligibility"] == "inconclusive"
+    (metric,) = document["metrics"]
+    assert metric == old | {
+        "confidence_lower": None, "confidence_upper": None, "disposition": "inconclusive",
+        "reason_codes": ["invalid_sampling_design"],
+    }  # fmt: skip
+    held = world.runs.run(REALM, run.run_id, tenant_id=world.design.tenant)
+    assert held is not None and held.outcomes == run.outcomes
+    assert held.outcomes[0].head_readout.document() == stored  # type: ignore[union-attr]
+
+
+def test_a_lock_on_an_earlier_count_is_named_after_its_invalidation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world, run = _locked_on_split_keys(monkeypatch)
+    run, _ = world.invalidate(run)
+    document, reasons = world.current(run)
+    assert EARLIER in reasons and document["current_eligibility"] == "invalidated"
+    assert document["metrics"][0]["confidence_lower"] is None
+
+
+def test_a_lock_on_a_bound_the_rule_does_not_allow_is_named_though_its_count_is_right(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """ADR-263 still served a bound of two units when neither row states the lineage its plan
+    groups by, and authoring accepted that plan."""
+
+    def protocol(refs: Any) -> Doc:
+        body: Doc = _planned(2)(refs)
+        for row in body["opportunities"]:
+            row["publisher_lineage_id"] = None
+        return body
+
+    with monkeypatch.context() as earlier:
+        for module in ("evaluation_design.study_methods", "evaluation_runs.estimation"):
+            earlier.setattr(f"engine.{module}.unstated_dimensions", lambda *_: [])
+        world = run_world("A", protocol=protocol, promotion_expires=86_400)
+        run, _ = world.lock(world.reviewed(BOTH))
+    old = _metric(run)
+    assert (old["independent_group_count"], old["confidence_lower"]) == (2, Decimal("0.5"))
+    document, reasons = world.current(run)
+    assert EARLIER in reasons and document["current_eligibility"] == "inconclusive"
+    assert document["metrics"][0]["confidence_lower"] is None
+
+
+def test_a_sound_lock_keeps_its_bound_and_names_no_earlier_rule() -> None:
+    world = run_world("A", protocol=_planned(2), promotion_expires=86_400)
+    run, _ = world.lock(world.reviewed(BOTH))
+    document, reasons = world.current(run)
+    assert not [r for r in reasons if r.startswith("lock_counted")]
+    assert document["metrics"][0]["confidence_lower"] == Decimal("0.5")
+    assert document["current_eligibility"] == "eligible_scoped"
+
+
+# --- several plans of one estimand (ADR-264 §3) ---------------------------------------------------
+
+
+def _body(*members: str) -> Doc:
+    """The binomial study's body with a minimum of one; u1 and u2 share ``members``."""
+    return run_world("A", protocol=_planned(1, *members)).protocol.head.body()  # type: ignore[union-attr]
+
+
+def _computed(body: Doc, *plans: Doc) -> tuple[Doc, tuple[str, ...]]:
+    """The metric of two correct rows under these plans; its own lock check accepts it."""
+    body["interval_plans"] = list(plans)
+    outcomes = {name: RowOutcome("correct") for name in BOTH}
+    found = compute_stated(body, body["estimands"][0], outcomes, harm_stopped=False)
+    return found.result, found.omissions
+
+
+def _said(metric: Doc) -> Doc:
+    """A metric without the position its plan happens to have."""
+    return {k: v for k, v in metric.items() if k != "interval_plan_index"}
+
+
+DESCRIPTIVE: Doc = {
+    "method": "none_descriptive", "confidence_level": None, "alpha": None, "tail": "none",
+    "variance_basis": "not_applicable", "independence_evidence_refs": [],
+}  # fmt: skip
+SECOND_PLAN: dict[str, tuple[Doc, tuple[Any, ...], tuple[str, ...]]] = {
+    "the same bound": ({}, (2, Decimal("0.5"), ["none"]), ()),
+    "the lineage they share": (
+        {"grouping_dimensions": ["publisher_lineage"]}, (1, None, ["invalid_sampling_design"]), ()
+    ),
+    "a higher minimum": (
+        {"minimum_independent_groups": 3}, (2, None, ["insufficient_independent_groups"]), ()
+    ),
+    "the other tail": (
+        {"tail": "upper"}, (2, None, ["invalid_sampling_design"]),
+        ("interval_plans_differ:accuracy",),
+    ),
+    "another alpha": (
+        {"alpha": Decimal("0.125"), "confidence_level": Decimal("0.875")},
+        (2, None, ["invalid_sampling_design"]), ("interval_plans_differ:accuracy",),
+    ),
+    "a descriptive plan": (
+        DESCRIPTIVE, (2, None, ["invalid_sampling_design"]), ("interval_plans_differ:accuracy",)
+    ),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("name", SECOND_PLAN)
+def test_the_order_of_two_plans_decides_nothing(name: str) -> None:
+    """u1 and u2 share a lineage the first plan does not name. A bound is served only when both
+    plans allow that one bound, on the fewest groups either counts."""
+    change, expected, omitted = SECOND_PLAN[name]
+    body = _body("publisher_lineage_id")
+    first = body["interval_plans"][0] | {"grouping_dimensions": ["sampling_unit"]}
+    second = first | change
+    found = [_computed(body, *plans) for plans in ((first, second), (second, first))]
+    for metric, omissions in found:
+        assert (
+            metric["independent_group_count"], metric["confidence_lower"], metric["reason_codes"],
+        ) == expected  # fmt: skip
+        assert omissions == omitted
+    assert _said(found[0][0]) == _said(found[1][0])
+
+
+@pytest.mark.parametrize("order", [1, -1])
+def test_a_lock_holds_a_bound_to_every_plan(order: int) -> None:
+    """The lineage plan counts one group, wherever it stands: a readout that says two, or serves
+    the other plan's bound, is refused."""
+
+    def protocol(refs: Any) -> Doc:
+        body: Doc = _planned(1, "publisher_lineage_id")(refs)
+        lineage = body["interval_plans"][0]
+        unit = lineage | {"grouping_dimensions": ["sampling_unit"]}
+        body["interval_plans"] = [unit, lineage][::order]
+        return body
+
+    world = run_world("A", protocol=protocol)
+    run = world.reviewed(BOTH)
+    document = run.outcomes[0].readout.document()["document"]  # type: ignore[union-attr]
+    groups = independent_groups(
+        world.design.designs, REALM, world.design.tenant, document["study_protocol_ref"]
+    )
+    assert metric_problems(document, groups) == []
+    (metric,) = document["metrics"]
+    assert (metric["independent_group_count"], metric["confidence_lower"]) == (1, None)
+    metric["confidence_lower"], metric["confidence_upper"] = Decimal("0.5"), Decimal(1)
+    assert metric_problems(document, groups) == ["confidence:accuracy"]
+    metric["independent_group_count"] = 2
+    assert "independent_group_count:accuracy" in metric_problems(document, groups)
+
+
+# --- a dimension some counted row does not state (ADR-264 §4) -------------------------------------
+
+
+@pytest.mark.parametrize("silent", [("u1",), ("u1", "u2")])
+def test_a_dimension_a_counted_row_does_not_state_gives_no_bound(silent: tuple[str, ...]) -> None:
+    body = _body()
+    for row in body["opportunities"]:
+        if row["opportunity_id"] in silent:
+            row["publisher_lineage_id"] = None
+    metric, omissions = _computed(body, body["interval_plans"][0])
+    assert (metric["independent_group_count"], metric["estimate"]) == (2, 1)
+    assert (metric["confidence_lower"], metric["confidence_upper"]) == (None, None)
+    assert metric["disposition"] == "inconclusive"
+    assert metric["reason_codes"] == ["invalid_sampling_design"]
+    assert omissions == ("grouping_dimension_not_carried:accuracy:publisher_lineage",)
+
+
+def test_a_dimension_no_row_can_state_gives_no_bound() -> None:
+    body = _body()
+    plan = body["interval_plans"][0] | {"grouping_dimensions": ["sampling_unit", "source_cycle"]}
+    metric, omissions = _computed(body, plan)
+    assert metric["reason_codes"] == ["invalid_sampling_design"]
+    assert omissions == ("grouping_dimension_not_carried:accuracy:source_cycle",)
+
+
 # --- what a producer did not say ------------------------------------------------------------------
 
 UNDECLARED: dict[str, Any] = {
@@ -279,3 +480,45 @@ def test_a_producer_that_now_reports_no_output_invalidates(world: RunWorld, stat
         document, reasons = world.current(run)
         assert document["current_eligibility"] == "invalidated"
         assert "invalidated:observation_changed:u1" in reasons
+
+
+@pytest.mark.parametrize("member", ["features_at", "output_refs", "cost_refs"])
+def test_a_report_that_leaves_out_what_it_said_is_unknown(world: RunWorld, member: str) -> None:
+    """The run counted the member; the same report without it is no other truth (ADR-264 §1)."""
+    run = world.completed()
+    before = world.current(run)
+    arm = world.arms[0]
+    said = world.observations.observe(REALM, world.design.tenant, run.run_id, arm, "u1")
+    assert said is not None
+    empty: Any = None if member == "features_at" else ()
+    world.observations.reports[(arm["id"], "u1")] = replace(said, **{member: empty})
+    _refuses(
+        "unavailable", f"observation_incomplete:{member}:{arm['id']}/u1",
+        lambda: world.current(run),
+    )  # fmt: skip
+    world.observations.reports.clear()
+    assert world.current(run) == before
+
+
+def test_a_member_nobody_reads_or_that_was_never_stated_changes_nothing(world: RunWorld) -> None:
+    """``useful`` is never read, a harm stop always has an answer (the recorded stop stays), and
+    what the producer left out of the run too is no new silence."""
+    arm = world.arms[0]["id"]
+    bare = Observation("emitted", claim("u1"), useful=True, harm_stop=True)
+    world.observations.reports[(arm, "u1")] = bare
+    run = world.completed()
+    before = world.current(run)
+    world.observations.reports[(arm, "u1")] = replace(bare, useful=None, harm_stop=False)
+    assert world.current(run) == before
+
+
+def test_a_later_feature_time_is_another_truth_not_a_silence(world: RunWorld) -> None:
+    run = world.completed()
+    arm = world.arms[0]
+    said = world.observations.observe(REALM, world.design.tenant, run.run_id, arm, "u1")
+    assert said is not None and said.features_at is not None
+    late = replace(said, features_at=said.features_at + timedelta(days=1))
+    world.observations.reports[(arm["id"], "u1")] = late
+    document, reasons = world.current(run)
+    assert document["current_eligibility"] == "invalidated"
+    assert "invalidated:truth_changed:u1" in reasons

@@ -91,7 +91,7 @@ class ArmOutcome:
     accounting: Mapping[str, Any]
     binding: Recorded
     readout: Recorded | None
-    truth: Mapping[str, Any]  # opportunity id -> (bucket, label refs) at production
+    truth: Mapping[str, Any]  # opportunity id -> (bucket, label refs, members stated) at production
     lock: ReadoutLock | None = None
     invalidation: Invalidation | None = None
     former_locks: tuple[ReadoutLock, ...] = ()

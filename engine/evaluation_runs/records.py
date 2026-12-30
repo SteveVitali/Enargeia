@@ -120,6 +120,14 @@ def declared_observation(report: Observation) -> bool:
         return False
 
 
+def stated_members(report: Observation) -> tuple[str, ...]:
+    """What an emitted report said besides its status, so that a later read can tell a producer that
+    leaves it out from one that says something else (ADR-264 §1). ``harm_stop`` always has an
+    answer, and ``useful`` is never read."""
+    members = ("claim_ref", "features_at", "output_refs", "cost_refs")
+    return tuple(member for member in members if getattr(report, member))
+
+
 @dataclass(frozen=True, slots=True)
 class RunAdmission:
     """What ``RunJobs.register`` admits: the run, its tenant, root and authority."""

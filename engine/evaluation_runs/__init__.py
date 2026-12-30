@@ -28,6 +28,7 @@ from .estimation import (
     released_bounds,
 )
 from .locking import (
+    EARLIER_COUNT,
     LockRequest,
     act_reasons,
     barred_reviewers,
@@ -99,6 +100,7 @@ __all__ = [
     "BUCKETS",
     "CHARTER_KIND",
     "COMPLETED",
+    "EARLIER_COUNT",
     "JOB_KIND",
     "MILESTONE_PROTOCOL_KIND",
     "MILESTONE_READOUT_KIND",

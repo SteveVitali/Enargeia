@@ -84,6 +84,7 @@ from .locking import (
     check_branch,
     check_identity,
     check_readout,
+    earlier_counts,
     independent_groups,
     invalidated_members,
     judge_lock,
@@ -92,6 +93,7 @@ from .locking import (
     owed_obligations,
     require_evidence,
     reviewer_appointed,
+    without_earlier_bounds,
 )
 from .records import (
     LockEvidence,
@@ -103,6 +105,7 @@ from .records import (
     RunRefusal,
     answered,
     declared_observation,
+    stated_members,
 )
 from .states import (
     ArmOutcome,
@@ -771,7 +774,9 @@ class EvaluationRuns:
             else:
                 bucket = observed.status
             rows[identifier] = RowOutcome(bucket, _usefulness(bucket, basis))
-            truth[identifier] = {"bucket": bucket, "label_refs": labels}
+            truth[identifier] = {
+                "bucket": bucket, "label_refs": labels, "stated": stated_members(observed)
+            }  # fmt: skip
             cost_refs += [copy.deepcopy(dict(r)) for r in observed.cost_refs]
             detail.append({
                 "opportunity_id": identifier, "bucket": bucket, "reason": reason,
@@ -1198,7 +1203,8 @@ class EvaluationRuns:
         current, a changed truth resolution, a revised threshold predicate, an expired promotion
         or a lock that no longer stands (ADR-254) each names ``invalidated:<reason>``; a charter
         revised since is named and ends nothing (ADR-256 §7); unknown authority refuses (503).
-        A recorded invalidation is final and is the one reason given."""
+        A recorded invalidation is final and ends the judgment. A lock whose readout an earlier rule
+        counted is named whatever else stands (``earlier_counts``)."""
         with self._lock:
             return self._consistently(
                 realm, run, outcome, lambda o: self._reliance(realm, tenant_id, run, o, now)
@@ -1222,9 +1228,12 @@ class EvaluationRuns:
         self, realm: str, tenant_id: str, run: RunState, outcome: ArmOutcome, now: datetime
     ) -> list[str]:
         if outcome.invalidation is not None:
-            return [f"{_INVALIDATED}recorded:{outcome.invalidation.control.ref['id']}"]
-        fallen, named = self._judged_lock(realm, tenant_id, run, outcome, now)
-        return [*fallen, *self._evaluation_reasons(realm, tenant_id, run, outcome, now), *named]
+            reasons = [f"{_INVALIDATED}recorded:{outcome.invalidation.control.ref['id']}"]
+        else:
+            fallen, named = self._judged_lock(realm, tenant_id, run, outcome, now)
+            held = self._evaluation_reasons(realm, tenant_id, run, outcome, now)
+            reasons = [*fallen, *held, *named]
+        return [*reasons, *earlier_counts(self.designs, realm, tenant_id, outcome)]
 
     def _evaluation_reasons(
         self, realm: str, tenant_id: str, run: RunState, outcome: ArmOutcome, now: datetime
@@ -1277,6 +1286,11 @@ class EvaluationRuns:
                 continue
             if observed.claim_ref is None:
                 raise RunRefusal("unavailable", f"claim_missing:{name}")
+            silent = set(held["stated"]) - set(stated_members(observed))
+            if silent:
+                # The producer leaves out what it told the run: unknown, never a change
+                # (ADR-264 §1).
+                raise RunRefusal("unavailable", f"observation_incomplete:{min(silent)}:{name}")
             bucket, _, _ = self._truth(
                 realm, tenant_id, by_id[identifier], observed, basis, protocol_body, now,
                 frozenset({run.request.author_id}),
@@ -1306,7 +1320,7 @@ class EvaluationRuns:
         if head is None:
             return None, reliance
         stored = head.document()
-        document: dict[str, Any] = stored["document"]
+        document = without_earlier_bounds(stored["document"], reliance)
         if any(r.startswith(_INVALIDATED) for r in reliance):
             document["current_eligibility"] = "invalidated"
         elif PROMOTION_BLOCKED in reliance:
