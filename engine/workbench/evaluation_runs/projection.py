@@ -6,7 +6,9 @@ action is a revision under the caller's exact permission. An evaluation's state 
 C202 ``EvaluationBinding``, the run's lifecycle and the omissions the read must keep naming (the
 current reliance reasons, the BR-PROOF read states, the duties a lock left owed and
 ``milestone_readout_unavailable``), with its lock and invalidation actions and why each is blocked
-for this caller now. Its ETag changes with either act. Another principal in
+for this caller now. Its ETag changes with either act and when a lock is recorded as ended.
+Every omission and blocking reason fits the wire's 256 characters (``bounded_omission``).
+Another principal in
 history is a tenant-scoped pseudonym.
 """
 
@@ -16,7 +18,13 @@ from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any, Final
 
-from engine.evaluation_runs import ArmOutcome, CharterState, HistoryEvent, RunState
+from engine.evaluation_runs import (
+    ArmOutcome,
+    CharterState,
+    HistoryEvent,
+    RunState,
+    bounded_omission,
+)
 from engine.security import DigestKey
 
 from ..capability_catalog import Catalog
@@ -47,10 +55,13 @@ def etag(ref: Mapping[str, Any]) -> str:
 
 def evaluation_etag(outcome: ArmOutcome) -> str:
     """The evaluation's validator: its binding's until a lock or invalidation is recorded, then
-    that act's own record's."""
+    that act's own record's (a lock recorded as ended has its own)."""
     if outcome.invalidation is not None:
         return etag(outcome.invalidation.control.ref)
-    return etag(outcome.binding.ref if outcome.lock is None else outcome.lock.review.ref)
+    if outcome.lock is None:
+        return etag(outcome.binding.ref)
+    held = etag(outcome.lock.review.ref)
+    return f'{held[:-1]}-ended"' if outcome.lock.ended else held
 
 
 def evaluation_heads(outcome: ArmOutcome) -> tuple[Ref, ...]:
@@ -97,7 +108,9 @@ def evaluation_state(
     identifier = str(binding.ref["id"])
     heads = evaluation_heads(outcome)
     ended = None if outcome.invalidation is None else "evaluation_invalidated"
-    lifecycle = run.state if outcome.lock is None else "locked"
+    locked = outcome.lock is not None and not outcome.lock.ended
+    lifecycle = "locked" if locked else run.state
+    blocked = None if lock_blocked is None else bounded_omission(lock_blocked)
     return {
         "ref": wire_ref(binding.ref).wire(),
         "etag": evaluation_etag(outcome),
@@ -108,9 +121,9 @@ def evaluation_state(
         "observed_at": wire_time(now),
         "policy_epoch": grant.policy_epoch,
         "availability": "partial" if omissions else "available",
-        "omissions": list(omissions),
+        "omissions": list(dict.fromkeys(bounded_omission(o) for o in omissions)),
         "actions": [
-            action(operations, grant, "sem_c07_6", lock_blocked, LOCK_ROLE, heads),
+            action(operations, grant, "sem_c07_6", blocked, LOCK_ROLE, heads),
             action(operations, grant, "sem_c07_7", ended, INVALIDATE_ROLE, heads),
         ],
         "links": [

@@ -11,7 +11,13 @@ from typing import Any
 import pytest
 
 from engine.evaluation_design import digest_of
-from engine.evaluation_runs import LockRequest, RunRefusal, check_branch, lock_omissions
+from engine.evaluation_runs import (
+    LockRequest,
+    Observation,
+    RunRefusal,
+    check_branch,
+    lock_omissions,
+)
 from engine.evaluation_runs.locking import metric_problems
 from tests.support.evaluation_design import (
     AUTHOR,
@@ -240,7 +246,8 @@ def test_the_impact_and_every_obligation_resolve(world: RunWorld) -> None:
     _refused(world, lambda: world.lock(run), "unavailable", "impact_authority_unknown")
     world.runs.evidence = world.evidence
     _, outcome = world.lock(run, remaining_obligation_refs=[owed])
-    assert "remaining_obligation:Obligation:owed-1" in lock_omissions(outcome)
+    (named,) = [o for o in lock_omissions(outcome) if o.startswith("remaining_obligation:")]
+    assert named.startswith("remaining_obligation:Obligation:owed-1@1#")
 
 
 def test_scope_state_and_root(world: RunWorld) -> None:
@@ -338,6 +345,68 @@ def test_metrics_implement_their_frozen_estimands(
     assert metric_problems(document) == []
     document["metrics"][0] |= change
     assert problem in metric_problems(document)
+
+
+@pytest.mark.parametrize(
+    ("change", "problem"),
+    [
+        ({"opportunity_ids": ["u1"]}, "opportunity_ids"),
+        ({"unknown_outcome_ids": ["u1"], "estimate": None}, "unknown_outcome_ids"),
+        ({"independent_group_count": 500}, "independent_group_count"),
+        ({"weighted_denominator": 999}, "weighted_denominator"),
+        ({"weighted_denominator": None}, "weighted_denominator"),
+        ({"estimate": None}, "estimate"),
+        ({"estimate": 0.99}, "identification"),
+        ({"identification_upper": None}, "identification"),
+        ({"identification_lower": 0.5}, "identification"),
+        ({"confidence_lower": 0.9, "confidence_upper": 1.0}, "confidence"),
+    ],
+)
+def test_a_metric_that_departs_from_the_stored_rows_never_locks(
+    world: RunWorld, change: dict[str, Any], problem: str
+) -> None:
+    """What the stored rows settle without the metric owner's arithmetic (ADR-256 §6)."""
+    run = _tamper(world, world.reviewed(), True, lambda d: d["metrics"][0].update(change))
+    _refused(world, lambda: world.lock(run), "conflict", f"readout_not_frozen:{problem}:accuracy")
+
+
+def test_what_a_lock_trusts_from_the_metric_owner(world: RunWorld) -> None:
+    """A numerator that disagrees with its own estimate still locks: the lock recomputes no
+    metric (ADR-256 §6; the durable store owes the recomputation, D-EVAL02A-1)."""
+    run = _tamper(
+        world, world.reviewed(), True, lambda d: d["metrics"][0].update(weighted_numerator=11)
+    )
+    world.lock(run)
+
+
+@pytest.mark.parametrize("outcomes", [
+    {"u1": "supported", "u2": "contradicted"}, {"u1": "supported", "u2": "uncertain"}, {},
+])  # fmt: skip
+@pytest.mark.parametrize("coding", ["correct_is_one", "material_error_is_one", "useful_is_one"])
+@pytest.mark.parametrize("silent", [(), ("u1",), ("u1", "u2")])
+def test_every_readout_the_metric_owner_makes_is_lockable(
+    outcomes: dict[str, str], coding: str, silent: tuple[str, ...]
+) -> None:
+    """The row checks accept whatever ``compute_metric`` produced: a released-only coding counts
+    exactly the released rows, unknowns keep the estimate open, nothing released is undefined."""
+
+    def protocol(refs: Any) -> Any:
+        body = http_protocol(refs)
+        body["estimands"][0]["outcome_coding"] = coding
+        return body
+
+    world = run_world("A", protocol=protocol)
+    for arm in world.arms:
+        for opportunity in silent:
+            world.observations.reports[(arm["id"], opportunity)] = Observation("abstained")
+    for opportunity, verdict in outcomes.items():
+        world.label_truth(opportunity, verdict)
+    run = world.produce(world.admit(world.charter()))
+    world.design.appoint(REVIEWER, REVIEWER_ROLE)
+    world.evidence.hold("impact", ext_ref("ImpactAssessment", "impact-1"))
+    document = run.outcomes[0].readout.document()["document"]  # type: ignore[union-attr]
+    assert metric_problems(document) == []
+    world.lock(run)
 
 
 def test_an_unread_look_is_a_problem(world: RunWorld) -> None:

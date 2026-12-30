@@ -15,14 +15,17 @@
 
 * ``LockEvidence`` answers for the items a lock or invalidation cites that other owners hold
   (ADR-254): the impact and remaining obligations of a review, an invalidation's basis and a
-  milestone readout. ``None`` is unknown authority (503).
+  milestone readout, each ``current``, ``superseded`` (recorded, but no longer its owner's
+  current version) or ``absent``. ``None`` is unknown authority (503).
+
+An owner that raises has not answered: ``answered`` turns that into its typed unknown (503).
 
 None of them is connected in production: every run is then unavailable (F-018, D-EVAL02A-2).
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Literal, Protocol
@@ -33,6 +36,7 @@ RefusalKind = Literal[
 
 
 EvidenceRole = Literal["impact", "obligation", "basis", "milestone_readout"]
+EvidenceStanding = Literal["current", "superseded", "absent"]
 
 
 class RunRefusal(Exception):
@@ -46,10 +50,22 @@ class RunRefusal(Exception):
         self.pointer = pointer
 
 
+def answered[Answer](ask: Callable[[], Answer], unknown: str, pointer: str | None = None) -> Answer:
+    """One read-only question to an owner outside this package. An owner that raises (its store
+    unreachable, a bug) said nothing: ``unknown`` authority (503), never an untyped failure."""
+    try:
+        return ask()
+    except Exception as failure:
+        if isinstance(failure, RunRefusal) and failure.kind == "unavailable":
+            raise
+        raise RunRefusal("unavailable", unknown, pointer) from None
+
+
 @dataclass(frozen=True, slots=True)
 class ArmBinding:
     """An arm's C202 identity (C202 ``ArtifactRef``s and ``Scope``) and the principals who
-    authored its program and policies (``author_ids``; the evaluator is never one, ADR-248 §5),
+    authored its program and policies (``author_ids``; the evaluator is never one, ADR-248 §5;
+    empty: the owner names nobody, which is unknown authorship, never "no author", ADR-256 §1),
     from its owner."""
 
     program_ref: Mapping[str, Any]
@@ -148,7 +164,9 @@ class LockEvidence(Protocol):
         role: EvidenceRole,
         ref: Mapping[str, Any],
         evaluation_ref: Mapping[str, Any],
-    ) -> bool | None:
-        """Whether ``ref`` names its owner's exact current record for the tenant, in ``role`` for
-        the evaluation ``evaluation_ref`` (its C202 binding); ``None``: cannot be judged."""
+    ) -> EvidenceStanding | None:
+        """How ``ref`` stands with its owner for the tenant, in ``role`` for the evaluation
+        ``evaluation_ref`` (its C202 binding): its exact current record, an exact recorded version
+        a later one replaced, or nothing it holds (withdrawn included); ``None``: cannot be
+        judged."""
         ...

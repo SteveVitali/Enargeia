@@ -22,6 +22,7 @@ from engine.evaluation_design import LABEL_KIND, RecordState
 from engine.evaluation_runs import (
     ArmBinding,
     EvaluationRuns,
+    EvidenceStanding,
     JobOutcome,
     LockRequest,
     Observation,
@@ -65,13 +66,19 @@ class FixtureArtifacts:
     revoked: set[tuple[str, ...]] = field(default_factory=set)
     unknown: set[tuple[str, ...]] = field(default_factory=set)
     arms_unknown: bool = False
+    arm_authors: frozenset[str] = frozenset({ARM_AUTHOR})
+    fails: set[str] = field(default_factory=set)  # the questions (current, arm) it raises on
 
     def current(self, realm: str, tenant_id: str, ref: Mapping[str, Any]) -> bool | None:
+        if "current" in self.fails:
+            raise ConnectionError("synthetic: the artifact owner is unreachable")
         if _key(ref) in self.unknown:
             return None
         return _key(ref) not in self.revoked
 
     def arm(self, realm: str, tenant_id: str, ref: Mapping[str, Any]) -> ArmBinding | None:
+        if "arm" in self.fails:
+            raise ConnectionError("synthetic: the artifact owner is unreachable")
         if self.arms_unknown:
             return None
 
@@ -88,7 +95,7 @@ class FixtureArtifacts:
         }  # fmt: skip
         return ArmBinding(
             artifact("SemanticProgram"), artifact("DependencyManifest"),
-            artifact("TaskPolicyVersion"), scope, frozenset({ARM_AUTHOR}),
+            artifact("TaskPolicyVersion"), scope, self.arm_authors,
         )  # fmt: skip
 
 
@@ -100,11 +107,14 @@ class FixtureObservations:
     # When the default emitted outputs' latest feature was observed (``run_world``: the
     # protocol's ``feature_cutoff``, the latest time it allows; ``None``: unreported).
     features_at: datetime | None = None
+    fails: bool = False
 
     def observe(
         self, realm: str, tenant_id: str, run_id: str, arm_ref: Mapping[str, Any],
         opportunity_id: str,
     ) -> Observation | None:  # fmt: skip
+        if self.fails:
+            raise ConnectionError("synthetic: the producer is unreachable")
         key = (str(arm_ref["id"]), opportunity_id)
         if key in self.reports:
             return self.reports[key]
@@ -150,10 +160,15 @@ class FixtureJobs:
 @dataclass
 class FixtureLockEvidence:
     """What other owners hold of a lock's or invalidation's citations: only the exact refs
-    ``held`` in the role they are held in resolve (``unknown``: the owner cannot answer)."""
+    ``held`` in the role they are held in are ``current``; ``supersede`` leaves a ref recorded but
+    replaced (``unknown``: the owner cannot answer; ``fails``: it raises in those roles;
+    ``during``: what else happens while it is asked)."""
 
     held: set[tuple[str, tuple[str, ...]]] = field(default_factory=set)
+    replaced: set[tuple[str, tuple[str, ...]]] = field(default_factory=set)
     unknown: bool = False
+    fails: set[str] = field(default_factory=set)
+    during: Callable[[str], None] | None = None
     asked: list[tuple[str, str]] = field(default_factory=list)
 
     def hold(self, role: str, ref: Mapping[str, Any]) -> Doc:
@@ -163,12 +178,24 @@ class FixtureLockEvidence:
     def drop(self, role: str, ref: Mapping[str, Any]) -> None:
         self.held.remove((role, _key(ref)))
 
+    def supersede(self, role: str, ref: Mapping[str, Any]) -> None:
+        self.drop(role, ref)
+        self.replaced.add((role, _key(ref)))
+
     def resolves(
         self, realm: str, tenant_id: str, role: str, ref: Mapping[str, Any],
         evaluation_ref: Mapping[str, Any],
-    ) -> bool | None:  # fmt: skip
+    ) -> EvidenceStanding | None:  # fmt: skip
         self.asked.append((role, str(evaluation_ref["id"])))
-        return None if self.unknown else (role, _key(ref)) in self.held
+        if self.during is not None:
+            self.during(role)
+        if role in self.fails:
+            raise ConnectionError(f"synthetic: the {role} owner is unreachable")
+        if self.unknown:
+            return None
+        if (role, _key(ref)) in self.held:
+            return "current"
+        return "superseded" if (role, _key(ref)) in self.replaced else "absent"
 
 
 @dataclass
@@ -327,7 +354,8 @@ class RunWorld:
 
     def lock(
         self, run: RunState, body: Doc | None = None, *, index: int = 0, actor: str = REVIEWER,
-        root: str = ROOT, tenant: str | None = None, at: datetime | None = None, **changes: Any,
+        root: str = ROOT, tenant: str | None = None, at: datetime | None = None,
+        reason: str = "synthetic: reviewed", **changes: Any,
     ) -> tuple[RunState, Any]:  # fmt: skip
         """One lock through the registry (``body``: the whole request instead of the exact one)."""
         sent = self.lock_body(run, index, **changes) if body is None else body
@@ -336,7 +364,7 @@ class RunWorld:
             self.design.realm, str(run.outcomes[index].binding.ref["id"]), request,
             tenant_id=tenant or self.design.tenant, actor=actor,
             command_id=self.design.command(), operation_id="sem_c07_6",
-            now=at or self.design.tick(), admitted_root=root,
+            now=at or self.design.tick(), admitted_root=root, reason=reason,
         )  # fmt: skip
 
     def invalidate(
@@ -370,17 +398,19 @@ def run_world(
     realm: str | None = None,
     protocol: Callable[[Mapping[str, Any]], Doc] | None = None,
     promotion_expires: int | None = None,
+    by: Mapping[str, str] | None = None,
 ) -> RunWorld:
     """A run world over study ``study``'s frozen frame and protocol (``protocol`` builds another
     protocol body from the frame's refs, e.g. ``http_protocol``; ``None`` study: no protocol);
-    ``promotion_expires`` defines the frame's promotion predicate's ``expires_after_seconds``."""
+    ``promotion_expires`` defines the frame's promotion predicate's ``expires_after_seconds``;
+    ``by`` names another author of a frame input (``DesignWorld.build``)."""
     design = design_world(now)
     if tenant is not None:
         design.tenant = tenant
     if realm is not None:
         design.realm = realm
     promotion = study_bodies()["promotion"] | {"expires_after_seconds": promotion_expires}
-    refs = design.study(promotion=promotion)
+    refs = design.study(promotion=promotion, by=dict(by or {}))
     body = None if study is None else (protocol or (lambda r: fixture_protocol(study, r)))(refs)
     if body is not None and "frame_frozen_at" not in refs:
         # The protocol's instants moved to the world's clock (its order and gaps kept), so labels

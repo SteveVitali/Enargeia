@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Final
 
+from engine.evaluation_design import MILESTONE_ROLES as _ROLE_MEMBERS
+
 E201: Final = "urn:enargeia:phase2:E201:contracts:1"
 O207: Final = "urn:enargeia:phase2:O207:contracts:1"
 C202: Final = "urn:enargeia:design:phase2:C202:contracts:1"
@@ -17,6 +19,7 @@ CONTROL_KIND: Final = "ControlInput"
 PROMOTION_BLOCKED: Final = "promotion_blocked:expires_after_seconds_undefined"
 STUDY_PROTOCOL_KIND: Final = "StudyProtocolV1"
 MILESTONE_PROTOCOL_KIND: Final = "MilestoneProtocolV1"
+MILESTONE_READOUT_KIND: Final = "MilestoneReadoutV1"
 
 TRUTH_BASES: Final = (
     "synthetic_expected",
@@ -24,7 +27,8 @@ TRUTH_BASES: Final = (
     "independent_human",
     "model_proxy",
 )
-MILESTONE_ROLES: Final = ("draft", "resolution", "business")
+# The effective O207 + O208 study roles, from their one owner (``x-milestone-study-roles``).
+MILESTONE_ROLES: Final = tuple(_ROLE_MEMBERS)
 ENVIRONMENTS: Final = ("synthetic", "runtime_fixture", "admitted_source", "human_study")
 # Environments whose observations are an actual source or human act: no gate admits one in this
 # build, so a run there fails closed (ADR-246 §4).
