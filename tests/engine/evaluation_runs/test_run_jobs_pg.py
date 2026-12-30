@@ -200,7 +200,8 @@ def test_the_kernel_never_gives_an_ended_job_to_a_new_admission(
     job = kernel.register(asked)
     assert kernel.register(asked) == job  # a repeated admission of a live job
     _worker(evaluation_jobs, world).run_once()
-    assert _job(evaluation_jobs, job)[3] == "dead_letter"
+    # A payload that names no run quarantines its job (G4 section 3): no attempt follows by itself.
+    assert _job(evaluation_jobs, job)[3] == "quarantined"
     with pytest.raises(RunRefusal) as caught:
         kernel.register(asked)
     assert (caught.value.kind, caught.value.code) == ("conflict", "run_job_ended")
