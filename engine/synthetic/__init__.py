@@ -7,7 +7,11 @@ Its subpackages are imported by name, never through this root (which imports non
 * ``contract_cases``: the C202 example cases checked against their registered schemas
   (``check_contract_cases``);
 * ``corpus``: the shared fixture corpus (``build_corpus``), its reference resolution and the
-  generation inputs prepared from it (``prepare_generation_inputs``).
+  generation inputs prepared from it (``prepare_generation_inputs``);
+* ``execution_journey``: the pinned D203 execution journey, as its fixture factories share it;
+* ``native_starting_state`` and ``semantic_artifacts``: the journey's native members and its
+  semantic bodies, each selected exactly and checked (``build_native_starting_state``,
+  ``build_semantic_artifacts``).
 
 Everything here is synthetic test state: it establishes static fixture integrity and structural
 conformance only, never runtime eligibility, source use, human truth or production activation.
