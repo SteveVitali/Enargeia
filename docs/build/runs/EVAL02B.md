@@ -57,8 +57,8 @@ engineered and fixture layers.
 - Removal mutants on a `git archive` copy (`engine.__file__` inside it, removed after): 112, all killed
   in the end. Seven survived their first run and got a test: the required flag of a stratum, the
   untouched role of a metric, an ended lock, an ended lock's duties, a scenario cost readout, an
-  investigation's instant and the purpose text. 87 of the 112 were killed on the code before the metric
-  correction below and were not run again.
+  investigation's instant and the purpose text. All 112 were
+  then run again on the final code and killed.
 
 ## Deviations and incidents
 
