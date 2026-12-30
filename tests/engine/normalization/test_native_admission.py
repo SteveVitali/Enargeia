@@ -230,6 +230,18 @@ def test_an_observation_and_the_one_it_supersedes_are_not_both_mapped(
     assert (refused.value.kind, refused.value.code) == ("invalid", "observation_superseded")
 
 
+def test_one_attachment_inside_the_base_is_enough(world: NormalizationWorld) -> None:
+    """The record was attached again after the base was cut: the first attachment stands."""
+    attached = world.native.handles[PERMIT_RECORD]["attachments"]
+    attached.append((*attached[0][:3], 99))
+    assert len(world.run().result["emission_batch"]["proposals"]) == 2
+    attached.pop(0)
+    world.runs.rows.clear()
+    with pytest.raises(NormalizationRefusal) as refused:
+        world.run()
+    assert (refused.value.kind, refused.value.code) == ("stale", "attachment_not_in_base")
+
+
 def test_the_run_reads_only_its_tenants_records(world: NormalizationWorld) -> None:
     seen: list[tuple[str, str]] = []
     ours = world.native.handle

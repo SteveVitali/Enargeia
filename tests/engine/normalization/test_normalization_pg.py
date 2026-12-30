@@ -12,16 +12,18 @@ import psycopg
 import pytest
 
 from engine.execution import AttemptOutcome, cancel, finish
+from engine.native_acceptance import read_corrections
 from engine.normalization import NormalizationRefusal
 from engine.semantic_rules import plain
 from tests.support.canonical_commits import TENANT, context
 from tests.support.execution import attempt
-from tests.support.native_handles import NativeWorld, accept, writer_database
+from tests.support.native_handles import NativeWorld, accept, journey, writer_database
 from tests.support.normalization import (
     LICENCE,
+    LICENCE_BATCH,
+    PERMIT,
     PERMIT_RECORD,
     NormalizationWorld,
-    expected_result,
     infer_now,
     refingerprinted,
     stored_world,
@@ -60,18 +62,23 @@ def refused(world: NormalizationWorld, **where: Any) -> tuple[str, str]:
     return caught.value.kind, caught.value.code
 
 
-def test_registered_records_give_the_expected_assertions(stored: NormalizationWorld) -> None:
+def test_registered_records_give_the_whole_expected_result(stored: NormalizationWorld) -> None:
+    """The offline oracle, compared whole: the emission batch, values, counts, lineage and
+    diagnostics. Only what this world itself moves is taken from it: the fixture chain resealed to
+    end in 2099, the use's new end and the inference at the database's clock."""
     result = plain(stored.run(tenant_id=TENANT).result)
-    found, expected = result["emission_batch"], expected_result()["emission_batch"]
-    assert [found[m] for m in ("status", "processed_observations", "withheld_observations",
-                               "complete_in_declared_frame", "unmapped_selectors")] == [
-        "partial", 2, 0, True, ["physical_operating_state"]]  # fmt: skip
-    for ours, theirs in zip(found["proposals"], expected["proposals"], strict=True):
-        for member in ("subject", "predicate", "support", "valid_extent", "approved_join_ref",
-                       "observation_clocks", "native_preservation_refs", "extraction_ref",
-                       "anomaly_codes", "origin", "polarity"):  # fmt: skip
-            assert ours[member] == stored.chain.current(theirs[member]), member
-        assert ours["produced_at"] == stored.execution["inference_at"]
+    offline = NormalizationWorld()
+    expected = stored.chain.current(plain(offline.run().result))
+    use = plain(stored.execution["current_policy_binding"])
+    expected["request_fingerprint"] = result["request_fingerprint"]
+    expected["emission_batch"]["current_policy_binding"] = use
+    for proposal in expected["emission_batch"]["proposals"]:
+        proposal["current_policy_binding"] = use
+        proposal["produced_at"] = stored.execution["inference_at"]
+    ours = [p.pop("effect_id") for p in result["emission_batch"]["proposals"]]
+    theirs = [p.pop("effect_id") for p in expected["emission_batch"]["proposals"]]
+    assert len(set(ours)) == len(theirs) == 2  # an identity names its rule, which was resealed
+    assert result == expected
 
 
 def test_a_run_writes_nothing_to_the_canonical_store(
@@ -103,21 +110,60 @@ def test_a_registered_binding_is_compared_with_the_requests(stored: Normalizatio
 def test_a_handle_whose_stored_body_changed_is_not_read(
     native: NativeWorld, stored: NormalizationWorld
 ) -> None:
-    ours = stored.native.handle
-
-    class Changed:
-        batch, binding, coherent = (
-            stored.native.batch, stored.native.binding, stored.native.coherent,
-        )  # fmt: skip
-
-        @staticmethod
-        def handle(conn: Any, tenant_id: str, record_id: str) -> Any:
-            import dataclasses
-
-            return dataclasses.replace(ours(conn, tenant_id, record_id), verified=False)
-
-    stored.native = Changed()
+    """The stored body itself changed (the installation owner can); its stored digest did not."""
+    changed = native.value(
+        "UPDATE g2_contract.validated_record SET body = jsonb_set(body, '{namespace}',"
+        " to_jsonb('another'::text)) WHERE storage_id IN (SELECT storage_id FROM"
+        " engine_p2.native_handle_v2 WHERE source_record_id = %s)"
+        " RETURNING object_id", PERMIT_RECORD,
+    )  # fmt: skip
+    assert changed == PERMIT_RECORD
     assert refused(stored, tenant_id=TENANT) == ("unavailable", "native_handle_not_exact")
+
+
+def test_a_batch_that_is_not_comparable_is_no_whole_frame(
+    native: NativeWorld, stored: NormalizationWorld
+) -> None:
+    """What the acceptance owner stored of the batch, through its own reader."""
+    changed = native.value(
+        "UPDATE engine_p2.native_batch SET effect_key = 'native-accepted:observation:' || batch_id"
+        " WHERE batch_id = %s RETURNING batch_id", LICENCE_BATCH,
+    )  # fmt: skip
+    assert changed == LICENCE_BATCH
+    found = plain(stored.run(tenant_id=TENANT).result)["emission_batch"]
+    assert found["complete_in_declared_frame"] is False
+    assert [p["predicate"]["id"] for p in found["proposals"]] == ["predicate.source_permit_status"]
+    assert f"join_batch_partial:{LICENCE_BATCH}" in {a["reason"] for a in found["abstentions"]}
+
+
+def corrects(native: NativeWorld, name: str, corrected: str) -> None:
+    """An accepted re-extraction of ``corrected`` in a batch of its own."""
+    observation = journey("primary_native_observation")
+    observation.update(id=name, supersedes_native_observation_id=corrected)
+    batch = journey("primary_native_batch")
+    batch.update(id=f"batch-{name}", observation_refs=[name])
+    native.observation(observation, "A")
+    native.native_batch(batch, "A")
+    native.x(
+        "UPDATE engine_p2.native_observation SET supersedes_observation_id = %s"
+        " WHERE observation_id = %s", corrected, name,
+    )  # fmt: skip
+
+
+def test_a_correction_stored_in_another_batch_is_read(
+    native: NativeWorld, stored: NormalizationWorld
+) -> None:
+    """A chain of two corrections, each accepted in a batch the request does not name."""
+    corrects(native, "permit-second", PERMIT)
+    corrects(native, "permit-third", "permit-second")
+    found = read_corrections(native.conn, TENANT, [PERMIT, LICENCE])
+    assert found == (("permit-second", PERMIT), ("permit-third", "permit-second"))
+    assert read_corrections(native.conn, "another-tenant", [PERMIT]) == ()
+    assert read_corrections(native.conn, TENANT, ["permit-third"]) == ()
+    result = plain(stored.run(tenant_id=TENANT).result)
+    assert result["emission_batch"]["proposals"] == []
+    (named,) = [d for d in result["diagnostics"] if d["code"] == "observation_superseded"]
+    assert [i["id"] for i in named["input_refs"]] == [PERMIT, "permit-second", "permit-third"]
 
 
 def test_a_cancelled_job_normalizes_nothing(
@@ -132,7 +178,7 @@ def test_a_job_that_ended_normalizes_nothing(
     native: NativeWorld, stored: NormalizationWorld
 ) -> None:
     held = native.claims["job-A"]
-    outcome = AttemptOutcome(held.attempt_id, "accepted", "none", attempt())
+    outcome = AttemptOutcome(held.attempt_id, "committed", None, attempt())
     finish(native.conn, "job-A", held.fence, outcome, context("A", TENANT))
     infer_now(stored)
     assert refused(stored, tenant_id=TENANT)[0] in ("stale", "unavailable")

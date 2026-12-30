@@ -22,13 +22,9 @@ from tests.support.normalization import (
     refingerprinted,
     request_document,
 )
-from tests.support.semantic_eligibility import TENANT
+from tests.support.semantic_eligibility import EPOCH, TENANT
 
-
-def refused(world: NormalizationWorld) -> tuple[str, str]:
-    with pytest.raises(NormalizationRefusal) as caught:
-        world.run()
-    return caught.value.kind, caught.value.code
+from .support import recorded_result, refused, rerecord
 
 
 def renewed(world: NormalizationWorld) -> None:
@@ -212,3 +208,73 @@ def test_a_recorded_result_that_is_none_is_refused(world: NormalizationWorld) ->
     key = (TENANT, world.execution["effect_key"])
     world.runs.rows[key] = dataclasses.replace(world.runs.rows[key], result={})
     assert refused(world) == ("invalid", "result_malformed")
+
+
+# --- the recorded result is exactly the one the run gave -----------------------------------------
+
+Forge = Callable[[Any], Any]
+FORGED: dict[str, Forge] = {
+    "a value": lambda b: b["proposals"][0]["value"]["value"]["cell"].update(native_value="FORGED"),
+    "a subject": lambda b: b["proposals"][0]["subject"].update(id="somebody-elses-record"),
+    "an observation": lambda b: b["proposals"][0]["support"][0]["observation_ref"].update(id="no"),
+    "a rule": lambda b: b["proposals"][0]["emission_rule_ref"].update(digest="f" * 64),
+    "a policy": lambda b: b["current_policy_binding"]["f1_evaluation"].update(result="deny"),
+    "a status": lambda b: b.update(status="success"),
+    "a dropped proposal": lambda b: b["proposals"].pop(),
+    "a dropped abstention": lambda b: b["abstentions"].clear(),
+    "a clock": lambda b: b["proposals"][0].update(produced_at="2030-01-01T00:00:00Z"),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("case", FORGED)
+def test_a_recorded_result_with_other_content_is_never_served(
+    world: NormalizationWorld, case: str
+) -> None:
+    world.run()
+    result = recorded_result(world)
+    FORGED[case](result["emission_batch"])
+    rerecord(world, result=result)
+    assert refused(world) == ("invalid", "recorded_result_differs")
+
+
+def test_a_recorded_result_under_another_digest_is_never_served(world: NormalizationWorld) -> None:
+    world.run()
+    rerecord(world, result_digest="0" * 64)
+    assert refused(world) == ("invalid", "recorded_result_differs")
+
+
+def test_the_digest_is_of_the_content_not_of_its_order(world: NormalizationWorld) -> None:
+    """A store that keeps JSON without its member order still serves the exact result."""
+    first = plain(world.run().result)
+    rerecord(world, result=dict(reversed(recorded_result(world).items())))
+    assert plain(world.run().result) == first
+
+
+# --- judged again now ----------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("scope", ["A", "B"])
+def test_a_recorded_result_is_not_served_under_a_moved_epoch(
+    world: NormalizationWorld, scope: str
+) -> None:
+    """Of the job's own scope or of one the base only reads."""
+    world.run()
+    world.conn.rows[scope] = (EPOCH + 1, True, False)
+    assert refused(world) == ("stale", "policy_epoch_changed")
+
+
+def test_a_result_that_withheld_more_then_is_still_served(world: NormalizationWorld) -> None:
+    """An observation permitted since changes nothing of what was recorded."""
+    world.facts.outside.add(LICENCE)
+    first = world.run()
+    world.facts.outside.clear()
+    again = world.run()
+    assert again.replayed and again.result == first.result
+
+
+def test_a_later_correction_does_not_rewrite_a_recorded_result(world: NormalizationWorld) -> None:
+    """The recorded effect is what the run knew; re-evaluating it is another mode (RES04C)."""
+    first = world.run()
+    world.native.corrected.append(("permit-again", PERMIT))
+    again = world.run()
+    assert again.replayed and again.result == first.result

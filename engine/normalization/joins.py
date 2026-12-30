@@ -3,7 +3,7 @@
 The frame semantics are the interpreter's (``join_frame``: null never joins null, cardinality over
 the whole frame, no first match) and the per-pair guard the contract owner's (``judge_pair``: key
 authority, time, endpoint types, counts), asked for every pair the frame supports. Here: the
-records of each side, the contract's own scope and conditions, the time two captures share and the
+records of each side, the contract's conditions, the time two captures share and the
 witness grain. Several observations of one occurrence that state the same key are one join record
 and all its witnesses; an occurrence is never counted twice because it was observed twice.
 
@@ -250,8 +250,6 @@ class JoinRun:
             for item in items:
                 if item.unjoinable is not None:
                     return item.unjoinable
-                if not item.within(contract["scope"]):
-                    return "join_contract_out_of_scope"
                 unmapped = self.unmapped(contract, side.alias, item)
                 if unmapped is not None:
                     return unmapped

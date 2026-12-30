@@ -321,9 +321,8 @@ class Normalization:
         found = asked(lambda: self.runs.recorded(conn, tenant_id, key), unknown, pointer)
         if found is None:
             return None
-        exact = (
-            type(found) is RecordedRun
-            and texts(found.effect_key, found.fingerprint, found.result_digest)
+        exact = type(found) is RecordedRun and texts(
+            found.effect_key, found.fingerprint, found.result_digest
         )
         require(exact, "unavailable", unknown, pointer)
         state = "accepted" if found.completed is True else "staged"

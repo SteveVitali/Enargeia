@@ -4,7 +4,6 @@ Nothing is guessed, first-matched, merged across occurrences or dropped without 
 from __future__ import annotations
 
 import copy
-from collections.abc import Callable
 from typing import Any
 
 import pytest
@@ -21,59 +20,21 @@ from tests.support.normalization import (
 )
 from tests.support.semantic_eligibility import JOIN, PROGRAM, modelled
 
-Edit = Callable[[NormalizationWorld], Any]
-STATUS, SITE = "predicate.source_permit_status", "predicate.source_declared_shared_site"
-
-
-def ran(world: NormalizationWorld) -> dict[str, Any]:
-    result: dict[str, Any] = plain(world.run().result)
-    return result
-
-
-def batch(world: NormalizationWorld) -> dict[str, Any]:
-    found: dict[str, Any] = ran(world)["emission_batch"]
-    return found
-
-
-def of(found: dict[str, Any], predicate: str) -> list[dict[str, Any]]:
-    return [p for p in found["proposals"] if p["predicate"]["id"] == predicate]
-
-
-def reasons(found: dict[str, Any]) -> set[tuple[str, str, str]]:
-    return {(a["observation_id"], a["selector"], a["reason"]) for a in found["abstentions"]}
-
-
-def cell(world: NormalizationWorld, name: str, field: str, **changes: Any) -> None:
-    world.native.observation(name)["fields"][field].update(changes)
-
-
-def absent(state: str = "source_omitted") -> dict[str, Any]:
-    return {"state": state, "native_type": "absent", "native_value": None,
-            "parse_state": "not_applicable"}  # fmt: skip
-
-
-def another(
-    world: NormalizationWorld, name: str, like: str, record: str | None, **changes: Any
-) -> None:
-    """Another observation ``name`` like ``like`` (of ``record``, else of the same record)."""
-    world.native.add(name, like, record)
-    for field, value in changes.items():
-        cell(world, name, field, native_value=value)
-    world.include(name)
-
-
-def second_permit(world: NormalizationWorld, key: str = "0007") -> None:
-    """A permit of another record that states ``key``."""
-    another(world, "permit-b", PERMIT, "record-permit-b", record_id=key)
-    world.native.handles["record-permit-b"]["body"]["native_key_values"] = [key]
-    world.native.observation("permit-b")["native_key_values"] = [key]
-    world.native.bindings["permit-b"]["ordered_key_values"] = [key]
-    world.execution["native_subject_bindings"][-1]["ordered_key_values"] = [key]
-
-
-def second_licence(world: NormalizationWorld, permit: str = "0007") -> None:
-    another(world, "licence-b", LICENCE, "record-licence-b", related_permit_id=permit)
-
+from .support import (
+    SITE,
+    STATUS,
+    Edit,
+    absent,
+    another,
+    batch,
+    cell,
+    of,
+    ran,
+    reasons,
+    recorded_like,
+    second_licence,
+    second_permit,
+)
 
 # --- values ------------------------------------------------------------------------------------
 
@@ -620,6 +581,52 @@ def test_a_run_that_withheld_something_is_no_success(world: NormalizationWorld) 
     found = batch(world)
     assert (found["abstentions"], found["withheld_observations"]) == ([], 1)
     assert found["status"] == "partial"
+
+
+def test_the_lineage_names_the_evidence_against_a_proposal_too(world: NormalizationWorld) -> None:
+    """The dependency manifest is what a later change is traced by: a cell that would speak
+    against the assertion is an input of it."""
+    against = recorded_like(
+        world, "against", "status-selector",
+        body=copy.deepcopy(world.chain.records["status-selector"]["body"])
+        | {"cell_or_region_selectors": ["permit:/fields/record_id"]},
+    )  # fmt: skip
+    world.program(
+        lambda b: b["action"].update(contrary_selector_refs=[against]), "emit-native-status"
+    )
+    (status,) = of(batch(world), STATUS)
+    assert [e["selector"] for e in status["contrary"]] == ["/fields/record_id"]
+    (edges,) = world.facts.lineages
+    (derived,) = [d for d in edges["derived"] if d["effect_id"] == status["effect_id"]]
+    assert derived["from"] == [[PERMIT, "/fields/status"], [PERMIT, "/fields/record_id"]]
+
+
+@pytest.mark.parametrize("reads", ["permit", "licence"])
+def test_a_literal_edge_is_tried_only_where_its_rule_applies(
+    world: NormalizationWorld, reads: str
+) -> None:
+    """It reads no cell, so its rule says which source it is about."""
+    literal = {"op": "literal", "value": "ACTIVE"}
+    world.program(
+        lambda b: b["operators"].append(b["operators"][0] | {"op": "literal"}), "operators-1"
+    )
+    world.program(
+        lambda b: b["action"].update(
+            value_expression=literal,
+            subject_expression={"op": "read", "selector": f"{reads}:$source_record"},
+        ),
+        "emit-native-status",
+    )
+    world.program(lambda b: b["body"].update(observation_alias=reads,
+        cell_or_region_selectors=["/fields/status" if reads == "permit" else "/fields/licence_id"]),
+        "status-selector")  # fmt: skip
+    edge(source_expression=literal, target_predicate_ref=world.chain.ref(STATUS),
+         relation="equivalent_in_scope")(world)  # fmt: skip
+    found = batch(world)
+    named = PERMIT if reads == "permit" else LICENCE
+    (status,) = of(found, STATUS)
+    assert status["support"][0]["observation_ref"]["id"] == named
+    assert reasons(found) == set()
 
 
 def test_the_program_judged_is_the_program_run(world: NormalizationWorld) -> None:
