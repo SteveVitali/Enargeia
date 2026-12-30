@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      EVAL02B            # 150 (draft PR #95: round 3 merged; third focused re-review next); SEM04E # 151 PR #96 (draft) repair round 1 (B74 O1)
+nextTicket:      EVAL02B            # 150 (draft PR #95: round 4 merged; CI and mutants, then ready records); SEM04E # 151 PR #96 (draft) repair round 2 (B74 O1)
 lastCompleted:   EVAL02C             # ready #94, fixture/engineered layers (D-EVAL02C-1..4 owed: operator readings, production owners, mounted panel/AC3, human legs)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-30T08:21:54Z
+updatedAt:       2026-12-30T10:23:42Z
 ```
 
 ## OPEN FINDINGS
@@ -1514,3 +1514,5 @@ updatedAt:       2026-12-30T08:21:54Z
 - 2026-12-30T08:21:54Z — coordinator — EVAL02B # 150: second focused re-review of round 2 CHANGES REQUIRED (1 major: rows the protocol puts in one copy, entity, revision or correction cluster still counted as independent; 4 minor) and ruled D-EVAL02B-6 a real defect. The coordinator assigned it to this ticket, so round 3 (ADR-263) also changes code of EVAL02A (#92) and EVAL02C (#94) on this branch: one count of independent groups for strata, power plans, readouts, locks and comparisons. At this merge 14 of its 66 mutants had run (all killed); the other 52 were refused for host disk space and run before the ready entry. CI 52698091409 on 60f9759b (round 2): success (Python 13597 + 3 skipped, checker 356, Chromium 165; validator 0/0; 52 min). · **Deferrals:** D-EVAL02B-6 closed by round 3 · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2026-12-30T08:37:46Z — EVAL02B repair — eval02b-fix4 (round 4, fresh worker, one compaction; ADR-264) · PR #95 · base 764fe17c · Written for the third re-review's 6 MINOR: a producer that leaves out a member it told the run is 503 for each member and ends no approval; a lock recorded on an earlier group count is named by every read, which serves neither its bound nor `eligible_scoped` (stored bytes unchanged); all interval plans of an estimand are read together on the fewest groups, so their order decides nothing; a plan's dimension that any counted row does not state gives no bound and is refused when authored; tests for the lock's linked-rows refusal and for the exact manifest and split versions; one line for round 3's other 52 mutants, whose result this round has not received. **Verify:** make lint 0; offline suites pass (two of this round's own new tests corrected; counts in the run ledger); guarded PG 5 passed; fail-before on 764fe17c 31 of 39 new cases failed (28 wrong answers); the reviewer's probes show findings 1 to 4 on the base and none here; 7 of 28 mutants run, all killed; **21 mutants NOT RUN** (second host PAUSE, exit 76) · **Deferrals:** none opened or closed; notes on D-EVAL02B-1, -2 · **Deviations:** one test helper also applies the old rule at the lock; no expected value changed · chainTip → unchanged (coordinator) · next → the 21 mutants, then coordinator check · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-30T10:23:42Z — coordinator — EVAL02B # 150: third focused re-review of round 3 READY WITH MINORS (0 major, 6 minor; it could run no pytest for host disk space, so it rests on reading and hand cases). Round 4 (ADR-264) fixes the six and is merged. The coordinator checked its two corrected test expectations and the four reviewer probes that fail on it (each expects behaviour rounds 3 and 4 changed on purpose). Round 3 mutant J7 survived; the coordinator added the missing test, which passes and fails under J7 (run in plain Python, without pytest). Mutants still to run, held by a host memory pause: 43 of round 3 and 21 of round 4; they run before the ready entry. CI 52711039865 on 764fe17c (round 3): success (Python 13701 + 3 skipped, checker 356, Chromium 165; validator 0/0; 46 min). · **Deferrals:** none · harness: claude-code/claude-opus-5-6/coordinator
