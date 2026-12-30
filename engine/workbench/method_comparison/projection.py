@@ -32,9 +32,9 @@ def recorded_results(
     comparisons: MethodComparisons, realm: str, tenant_id: str, comparison_id: str
 ) -> list[str]:
     """The proposals and investigations recorded on a comparison nobody can judge now: an owner's
-    outage hides how each stands (``unjudged``), never that it was recorded."""
+    outage hides how each stands (``unjudged``), never that it was recorded or that it fell."""
     named = [
-        f"proposal:{p.decision}:unjudged:{p.arm_id}:{p.review.ref['id']}"
+        f"proposal:{p.decision}:{p.fallen or 'unjudged'}:{p.arm_id}:{p.review.ref['id']}"
         for p in comparisons.proposals(realm, comparison_id, tenant_id=tenant_id)
     ]
     named += [

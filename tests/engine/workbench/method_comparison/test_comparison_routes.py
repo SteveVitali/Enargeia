@@ -124,6 +124,9 @@ def test_a_fallen_proposal_is_served_as_fallen_after_its_owner_recants(
     assert fallen in w.runs.json(path)["state"]["omissions"]
     evidence.hold("impact", IMPACT)
     assert fallen in w.runs.json(path)["state"]["omissions"]
+    # It is a stored fact, so the list names it even when nobody can judge the comparison.
+    w.compared.methods.fails = True
+    assert fallen in w.runs.json(COMPARISONS)["omission_codes"]
 
 
 def test_an_invalidation_is_seen_at_the_next_read(

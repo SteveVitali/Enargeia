@@ -252,3 +252,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-259](ADR-259-same-frame-comparison-claims-proposals-and-bounded-investigations.md) | Same-frame comparison, claim eligibility, promotion proposals and bounded investigations | EVAL02B (150) | Accepted |
 | [ADR-260](ADR-260-method-comparison-routes-and-one-list-window.md) | Method comparison routes and one list window | EVAL02B (150) | Accepted |
 | [ADR-261](ADR-261-independent-groups-whole-costs-scope-and-one-state-judged-and-recorded.md) | Independent groups, whole costs, a maximum scope, and one state judged and recorded | EVAL02B (150), repair round 1, branch `eval02b-fix1` | Accepted |
+| [ADR-262](ADR-262-investigations-stay-open-whole-groups-first-and-recorded-falls.md) | Investigations stay open, whole groups first, and a proposal's fall is recorded | EVAL02B (150), repair round 2, branch `eval02b-fix2` | Accepted |

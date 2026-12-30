@@ -5,7 +5,7 @@ PR-Identity: EVAL02B
 This PR implements chain row 150. It compares the methods of one evaluation run on their one frozen
 frame, names everything that stands against a claim, and lets an independent appointed reviewer record a
 promotion proposal. It promotes and activates nothing. The decisions are ADR-259 and ADR-260, amended by
-ADR-261 (repair round 1). The PR targets `stevenvitali/enargeia-v09-eval02c` while #94 is open.
+ADR-261 (repair round 1) and ADR-262 (repair round 2). The PR targets `stevenvitali/enargeia-v09-eval02c` while #94 is open.
 
 ## Requirements
 
@@ -40,6 +40,22 @@ fixture world with an adopted threshold. None was reachable as shipped. Now:
 - **Shared code:** `engine.evaluation_design` gains `untouched_groups`, `revision` and `still`;
   `engine.evaluation_runs` gains `evaluated_state` and `still`; `engine.economics` gains `charges_of`.
   Frozen records keep their bytes and digests.
+
+## Repair round 2 (ADR-262)
+
+The re-review found 2 MAJOR and 6 MINOR defects, none reachable as shipped. Now:
+
+- **Investigations stay open:** a new version resolves only the references it adds. A lock, an invalidation or
+  a revised record no longer shuts out contrary evidence. The read names held evidence that is out of date.
+- **Groups:** rows are joined over the whole frame before a stratum counts them, and one exposed row spoils
+  its whole group.
+- **Falls are recorded:** a proposal seen to have fallen never stands again. Its reviewer can make a new one.
+- **Smaller fixes:** a stated search can only be continued; a study another run binds before the write is
+  refused; a lone surrogate is a typed refusal; a failure before the record burns no command.
+- **Shared code:** `engine.evaluation_design` gains `dependence_groups`. A study protocol whose power `n`
+  counts linked rows apart is now refused when it is authored.
+- **Still open (D-EVAL02B-6):** a study readout counts split group keys, not real groups, so its bound can
+  assume more independent units than there are. Fixing it changes recorded readout bytes.
 
 ## Behaviour to check in review
 
