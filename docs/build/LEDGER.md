@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES01B             # 152 (next dispatch, on …sem04e); #95 and #96 leave draft after their mutants and CI
+nextTicket:      RES01B             # 152 (worker running); inFlight: SEM04E #96 CI and mutants, then leaves draft (B74 O1)
 lastCompleted:   SEM04E              # ready #96, engineered/fixture layers (D-SEM04E-1..7 owed: landed owners, writer duties, operator readings, human legs)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-30T12:59:57Z
+updatedAt:       2026-12-30T13:48:19Z
 ```
 
 ## OPEN FINDINGS
@@ -1540,3 +1540,7 @@ updatedAt:       2026-12-30T12:59:57Z
 - 2026-12-30T11:25:58Z — ready — SEM04E # 151 ready for the operator (engineered and fixture layers; nothing is eligible in the shipped runtime). Verification run (ADR-266), independent review and adversarial audit, then two focused re-reviews (CHANGES REQUIRED: a wait PostgreSQL cannot see; then READY WITH MINORS); three repair rounds (ADR-267 to ADR-269) closed or dispositioned every finding. Changes outside the package: EVAL02A run admission and heartbeat ask the kernel outside the registry lock, and an ended job is never admitted again; the policy store lock wait is bounded (OPS04). CI 52734242354 on 4372178a (final engine code): 14298 passed, 1 failed, 3 skipped; the bounded wait test passed; the failure was a wrong expectation in a new test (`dead_letter`; the kernel rightly quarantines), corrected here with no engine change; checker and Chromium did not run there. The PR leaves draft only once CI has passed on this head and the mutants of all rounds, held by host memory, have run. The PostgreSQL part of fail-before on 5a21c3d6 has not run. · **Deferrals:** D-SEM04E-1..7, D-EVAL02A-10 open · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2026-12-30T13:00:24Z — coordinator — SEM04E # 151: every owed run is complete. Mutants 107 of 107 killed; fail-before on 5a21c3d6: 15 offline and 4 PostgreSQL tests fail, the four on two callers that wait for each other; the policy store and evaluation kernel PostgreSQL files pass on the final code. CI 52740306031 on 5d33a558: success (Python 14299 + 3 skipped, checker 356, Chromium 165; validator 0/0; 68 min). EVAL02B's last two tests are merged forward, with no engine change; the PR leaves draft once CI passes on this head. · **Deferrals:** none · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2026-12-30T13:48:19Z — dispatch — RES01B # 152 dispatched to a fresh worker on stevenvitali/enargeia-v09-res01b (forked from the SEM04E head d4d94afd, B74 O1); ADRs from ADR-270; packet about 240 KB · **Deferrals:** none opened at dispatch · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2026-12-30T13:48:19Z — coordinator — EVAL02B # 150: CI 52755062467 on 6ceb215d: success (Python 13746 + 3 skipped, checker 356, Chromium 165; validator 0/0; 47 min). PR #95 left draft. SEM04E # 151: CI on d4d94afd is running; #96 leaves draft when it passes. · **Deferrals:** none · harness: claude-code/claude-opus-5-6/coordinator
