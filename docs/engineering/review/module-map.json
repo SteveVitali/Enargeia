@@ -74,7 +74,8 @@
   "engine.semantic_tasks": "semantic_tasks",
   "engine.evaluation_runs": "evaluation_runs",
   "engine.economics": "economics",
-  "engine.method_comparison": "method_comparison"
+  "engine.method_comparison": "method_comparison",
+  "engine.semantic_eligibility": "semantic_eligibility"
  },
  "allowed": {
   "root": [],
@@ -329,7 +330,8 @@
    "semantic_tasks",
    "evaluation_runs",
    "economics",
-   "method_comparison"
+   "method_comparison",
+   "semantic_eligibility"
   ],
   "release": [
    "control",
@@ -365,6 +367,19 @@
    "evaluation_runs",
    "evaluation_design",
    "economics"
+  ],
+  "semantic_eligibility": [
+   "semantic_programs",
+   "semantic_proposals",
+   "semantic_knowledge",
+   "semantic_rules",
+   "task_configuration",
+   "evaluation_runs",
+   "evaluation_design",
+   "canonical_content",
+   "canonical_commits",
+   "control",
+   "codec"
   ]
  },
  "removed_edges": [
