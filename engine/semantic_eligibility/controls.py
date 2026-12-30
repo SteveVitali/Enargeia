@@ -1,0 +1,55 @@
+"""The current control of a scope, read under lock in the caller's transaction.
+
+``StoredControls.current`` takes the scope's ``control_scope`` row ``FOR SHARE`` (a canonical
+commit already holds its owning rows ``FOR UPDATE``), requires control available, no barrier and
+a witness that serves this connection and scope and answers available now, and reads the stored
+policy epoch and the current control generation. No landed owner states which stored value is the
+C202 ``control_generation``, so it is asked of the ``ControlGenerations`` port and an unconnected
+port is unknown (``control_generation_unknown``, D-SEM04E-1).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime
+
+from engine.control import CurrentControl, is_available, serves
+
+from .ports import Connection, ControlGenerations
+from .records import ControlState, EligibilityRefusal, answered
+
+Witness = Callable[[Connection, str], CurrentControl]
+
+
+@dataclass(frozen=True, slots=True)
+class StoredControls:
+    witness: Witness
+    generations: ControlGenerations
+
+    def current(
+        self, conn: Connection, tenant_id: str, scope_id: str, now: datetime
+    ) -> ControlState:
+        row = conn.execute(
+            b"SELECT policy_epoch, control_available, barrier_installed"
+            b" FROM g2_contract.control_scope WHERE scope_id = %s FOR SHARE",
+            (scope_id,),
+        ).fetchone()
+        control = answered(lambda: self.witness(conn, scope_id), "control_unavailable", "/")
+        if (
+            row is None
+            or row[1] is not True
+            or row[2] is not False
+            or not serves(control, conn, scope_id)
+            or not is_available(control, tenant_id, now)
+        ):
+            raise EligibilityRefusal("unavailable", "control_unavailable")
+        generation = answered(
+            lambda: self.generations.generation(conn, scope_id),
+            "control_generation_unknown", "/control_generation",
+        )  # fmt: skip
+        if type(generation) is not int:
+            raise EligibilityRefusal(
+                "unavailable", "control_generation_unknown", "/control_generation"
+            )
+        return ControlState(int(row[0]), generation)
