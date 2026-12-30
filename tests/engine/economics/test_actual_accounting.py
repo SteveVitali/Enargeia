@@ -103,13 +103,13 @@ def test_model_cost_counts_cached_input_once_at_its_own_price() -> None:
     cost = model_cost([usage], [_price()])
     # 1000*0.5/1000 + 500*0.05/1000 + 100*2/1000 + 1*0.01 = 0.5 + 0.025 + 0.2 + 0.01
     assert cost.per_attempt["a1"] == Money(Decimal("0.735"), "USD")
-    assert cost.subtotals == {"USD": Decimal("0.735")}
+    assert cost.subtotals == {"scenario": {"USD": Decimal("0.735")}}  # per basis (ADR-251)
     # Rejected outputs still cost; a later price applies after its effective instant.
     later = _price(effective_from=T0 + timedelta(days=10), effective_until=None, output=4)
     rejected = ModelUsage("a2", T0 + timedelta(days=11), 0, 0, 100, 0, 0, rejected=True)
     both = model_cost([usage, rejected], [_price(), later])
     assert both.per_attempt["a2"] == Money(Decimal("0.4"), "USD")
-    assert both.subtotals == {"USD": Decimal("1.135")}
+    assert both.subtotals == {"scenario": {"USD": Decimal("1.135")}}
     unpriced = model_cost([ModelUsage("a3", T0 - timedelta(days=1), 1, 0, 0, 0, 0)], [_price()])
     assert unpriced.per_attempt["a3"] is None and unpriced.unknown_attempts == ("a3",)
     unreported = model_cost([ModelUsage("a4", T0, None, 0, 0, 0, 0)], [_price()])
@@ -136,7 +136,10 @@ def test_ec04_one_payment_once_with_views_that_never_add() -> None:
     entry = _entry("e1", inputs["amount_USD"], payment_event_id=inputs["payment_id"],
                    allocations={"source": {"s1": weights[0], "s2": weights[1]},
                                 "product": {"p1": inputs["product_allocations"][0]}})  # fmt: skip
-    report = cash_report([entry, copy.copy(entry)], views=("source", "product"))
+    report = cash_report([entry], views=("source", "product"))
+    with pytest.raises(EconomicsRefusal) as again:  # the same line twice is refused (ADR-251 §2)
+        cash_report([entry, copy.copy(entry)], views=("source", "product"))
+    assert again.value.code == "entry_repeated"
     assert report.company_paid == {"USD": expected["company_cash_USD"]}
     sources = report.views["source"]
     assert [sources["s1"]["USD"], sources["s2"]["USD"]] == expected["source_cash_USD"]
@@ -172,9 +175,9 @@ def test_paid_months_commitments_refunds_and_unknowns_stay_apart() -> None:
 
 def test_currencies_add_only_through_an_explicit_dated_policy() -> None:
     subtotals = {"USD": Decimal(100), "CAD": Decimal(50)}
-    assert convert_subtotals(subtotals, "USD", []).total is None
+    assert convert_subtotals(subtotals, "USD", [], at=T0).total is None
     policy = ConversionPolicy("CAD", "USD", Decimal("0.7"), T0, Decimal("0.5"))
-    converted = convert_subtotals(subtotals, "USD", [policy])
+    converted = convert_subtotals(subtotals, "USD", [policy], at=T0)
     assert converted.total == Decimal("135.5") and converted.used == (policy,)
 
 
@@ -192,9 +195,9 @@ def test_people_are_counted_once_and_agents_apart() -> None:
     opened = work_hours([*intervals, WorkInterval("w5", "founder", "person", T0, None, False)])
     assert opened.person_seconds["founder"] is None and opened.unpaid_person_seconds is None
     # A noncash valuation is a separate figure and only with a stated value per hour.
-    assert noncash_valuation(hours.unpaid_person_seconds, None) is None
+    assert noncash_valuation(hours.unpaid_person_seconds, None).value is None
     value = noncash_valuation(hours.unpaid_person_seconds, Money(75, "USD"))
-    assert value == Money(225, "USD")
+    assert value.value == Money(225, "USD")
 
 
 def test_ec03_and_ec05_unknown_wholes_and_undefined_ratios_stay_null() -> None:

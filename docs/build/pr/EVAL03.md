@@ -53,4 +53,32 @@ Each ID is delivered in part, at the engineered and fixture layers (details in r
 
 Opened D-EVAL03-1..6. Notes on D-EVAL02A-9, D-EVAL01A-5, D-OPS02-13. None closed.
 
+## Repair round 1 (eval03-fix1, ADR-251)
+
+Closes the review's 5 MAJOR and 10 MINOR and the audit's 3 HIGH, 5 MEDIUM and 5 LOW:
+
+- **Exact arithmetic:** `Fraction` throughout (no `Decimal` context, no `scaleb`); results built
+  digit by digit; numbers bounded by the codec's `MAX_NUMERIC_TOKEN` (`1E-200000` refused at once);
+  floats refused on library input; a non-terminating result is null with its reason; a proposal
+  whose readout no JSON float equals is refused 422 before it is recorded.
+- **Counting once:** a repeated `entry_id` is refused, paid cash names its one payment event, and a
+  readout repeating an attempt or receipt is refused; parent cycles are refused.
+- **Unknown wholes:** categories are F201 `C_all`; a missing category keeps the whole unknown; a
+  known actual whole needs every line receipted.
+- **Method decisions:** every runtime dimension must be measured; the compute cost joins the total;
+  ties are never supported; negative figures are refused.
+- **The caller's word:** every evidence, adoption and readout ref is a full E201 Ref; actual burdens
+  need evidence; the seam withholds a self-reported count (503 `denominator_unverified`); reuse
+  steps name distinct sources.
+- **Values:** non-negative costs and denominators, `token_unit` ≥ 1, aware instants and UTC months,
+  dated positive conversions chosen by date, per-basis model subtotals, unresolved attempts reserve
+  their maximum, structural retry and alternative guards, bounded names.
+- **503s:** a raising seam is a typed 503 and each owner 503 has its own detail.
+
+Evidence: `make lint` 0; offline 150 (own) and 2275 (economics, workbench, execution, architecture)
+passed; fail-before on d698bfca 64 failed + 1 collection error; mutants 58/58 (the reviewer's 16
+and 42 removal mutants). Deferrals: opened D-EVAL03-7..9; notes on D-EVAL03-6 (readings),
+D-EVAL03-2, D-SEM03A-5 and a dates correction. Existing assertions changed in shape only (listed in
+ADR-251). ci: pending (coordinator records at push).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from decimal import Decimal
@@ -38,7 +38,17 @@ from typing import Any, cast
 
 from engine.codec import JsonValue, encode, owner_digest
 
-from .documents import EconomicsRefusal, Number, decode_economic_scenario, readout_problems, ref
+from .documents import (
+    EconomicsRefusal,
+    Number,
+    decimal_of,
+    decode_economic_scenario,
+    exact_decimal,
+    exact_value,
+    line_ids,
+    readout_problems,
+    ref,
+)
 from .vocabulary import (
     ALL_OTHER_STAGES,
     E201,
@@ -50,23 +60,6 @@ from .vocabulary import (
 )
 
 
-def exact_decimal(value: Fraction | Number) -> Decimal | None:
-    """The finite decimal exactly equal to ``value``, else ``None`` (a non-terminating ratio)."""
-    fraction = Fraction(value)
-    denominator = fraction.denominator
-    twos = fives = 0
-    while denominator % 2 == 0:
-        denominator //= 2
-        twos += 1
-    while denominator % 5 == 0:
-        denominator //= 5
-        fives += 1
-    if denominator != 1:
-        return None
-    places = max(twos, fives)
-    return Decimal(fraction.numerator * 10**places // fraction.denominator).scaleb(-places)
-
-
 def wire_time(moment: datetime) -> str:
     return moment.isoformat().replace("+00:00", "Z")
 
@@ -74,24 +67,18 @@ def wire_time(moment: datetime) -> str:
 @dataclass(frozen=True, slots=True)
 class ScenarioFigures:
     """What a scenario implies besides its readout: per-currency semantic subtotals, assumed human
-    seconds (``None``: unknown), the stipulated incident hours and the separate founder valuation
-    (``None`` unless the scenario states a value per hour and every human figure is known)."""
+    seconds (``None``: unknown), the stipulated incident hours and the separate founder valuation.
+    A null founder value always names its reason (``founder_value_reason``):
+    ``founder_value_unstated`` (no value per hour), ``human_seconds_unknown`` or
+    ``non_terminating_decimal`` (the exact value, such as 1000 s at 50 per hour, has no finite
+    decimal; ADR-251 §1)."""
 
     subtotals: Mapping[str, Decimal]
     human_seconds: Decimal | None
     incident_hours: Number | None
     founder_value: Decimal | None
     founder_value_currency: str | None
-
-
-def _line_ids(body: Mapping[str, Any]) -> list[str]:
-    stages = [rate["stage"] for rate in body["rates"]]
-    return [
-        f"{body['name']}:{rate['stage']}"
-        if stages.count(rate["stage"]) == 1
-        else f"{body['name']}:{rate['stage']}:{rate['denominator_dimension']}"
-        for rate in body["rates"]
-    ]
+    founder_value_reason: str | None = None
 
 
 def _unpriced(body: Mapping[str, Any], unknown_stages: list[str]) -> list[str]:
@@ -116,27 +103,25 @@ def scenario_readout(
     volumes = {volume["dimension"]: volume["amount"] for volume in body["volumes"]}
     multiplier = Fraction(body["retry_multiplier"])
     lines: list[dict[str, Any]] = []
-    sums: dict[str, Decimal] = {}
+    sums: dict[str, Fraction] = {}
     unknown_stages: list[str] = []
     human: Fraction | None = Fraction(0)
-    for line_id, rate in zip(_line_ids(body), body["rates"], strict=True):
+    for line_id, rate in zip(line_ids(body), body["rates"], strict=True):
         amount = volumes[rate["denominator_dimension"]]
         factor = Fraction(1) if rate["stage"] in NOT_RETRIED_STAGES else multiplier
         cash = seconds = None
         if amount is not None and rate["cash_per_unit"] is not None:
-            cash = exact_decimal(Fraction(amount) * Fraction(rate["cash_per_unit"]) * factor)
+            cash = Fraction(amount) * Fraction(rate["cash_per_unit"]) * factor
         if amount is not None and rate["human_seconds_per_unit"] is not None:
-            seconds = exact_decimal(
-                Fraction(amount) * Fraction(rate["human_seconds_per_unit"]) * factor
-            )
+            seconds = Fraction(amount) * Fraction(rate["human_seconds_per_unit"]) * factor
         if seconds is None:
             human = None
         elif human is not None:
-            human += Fraction(seconds)
+            human += seconds
         if cash is None:
             unknown_stages.append(rate["stage"])
         else:
-            sums[rate["currency"]] = sums.get(rate["currency"], Decimal(0)) + cash
+            sums[rate["currency"]] = sums.get(rate["currency"], Fraction(0)) + cash
         lines.append(
             {
                 "line_id": line_id,
@@ -144,9 +129,9 @@ def scenario_readout(
                 "attempt_id": None,
                 "scenario_ref": dict(scenario_ref),
                 "stage": rate["stage"],
-                "cash": cash,
+                "cash": None if cash is None else decimal_of(cash),
                 "currency": rate["currency"],
-                "active_seconds": seconds,
+                "active_seconds": None if seconds is None else decimal_of(seconds),
                 "wait_seconds": None,
                 "basis": "unknown" if cash is None else "scenario",
                 "receipt_ref": None,
@@ -158,9 +143,7 @@ def scenario_readout(
         "period_end": wire_time(period_start + timedelta(days=body["period_days"])),
         "root_refs": [dict(scenario_ref)],
         "lines": lines,
-        "known_subtotals": [
-            {"currency": c, "amount": a} for c, a in ((c, sums[c]) for c in sorted(sums))
-        ],
+        "known_subtotals": [{"currency": c, "amount": decimal_of(sums[c])} for c in sorted(sums)],
         "unpriced_categories": _unpriced(body, unknown_stages),
         "whole_cost_known": False,
         "correct_useful_count": None,
@@ -169,15 +152,21 @@ def scenario_readout(
     }
     readout_problems(document)
     value = body["founder_value_per_hour"]
-    founder = None
-    if value is not None and human is not None:
+    founder, reason = None, None
+    if value is None:
+        reason = "founder_value_unstated"
+    elif human is None:
+        reason = "human_seconds_unknown"
+    else:
         founder = exact_decimal(human / 3600 * Fraction(value))
+        reason = "non_terminating_decimal" if founder is None else None
     figures = ScenarioFigures(
-        sums,
-        None if human is None else exact_decimal(human),
+        {c: decimal_of(sums[c]) for c in sorted(sums)},
+        None if human is None else decimal_of(human),
         body["incident_hours"],
         founder,
         body["founder_value_currency"],
+        reason,
     )
     return document, figures
 
@@ -236,10 +225,12 @@ def scoped_table_view(
     (row,) = branch_table([readout])
     if currency not in row.subtotals:
         raise EconomicsRefusal("invalid", "currency_not_in_branch")
-    semantic = Decimal(row.subtotals[currency])
-    fixed = Decimal(fixed_amount)
-    total = semantic + fixed
-    return ScopedTableView(row.scenario_ref, currency, semantic, fixed_name, fixed, total)
+    semantic = exact_value(row.subtotals[currency], "subtotal")
+    fixed = exact_value(fixed_amount, "fixed_component")
+    return ScopedTableView(
+        row.scenario_ref, currency, decimal_of(semantic), fixed_name, decimal_of(fixed),
+        decimal_of(semantic + fixed),
+    )  # fmt: skip
 
 
 def scenario_digest(identifier: str, version: str, body: Mapping[str, Any]) -> str:
@@ -307,8 +298,13 @@ class ScenarioBook:
         actor: str,
         command_id: str,
         now: datetime,
+        admit: Callable[[Mapping[str, Any]], None] | None = None,
     ) -> ScenarioVersion:
-        """Record one complete ``EconomicScenario`` version (module docstring)."""
+        """Record one complete ``EconomicScenario`` version (module docstring). ``admit`` (the
+        mount's) sees the computed readout before anything is stored and may refuse it, so a
+        readout that could never be served is never recorded (ADR-251 §1)."""
+        if now.utcoffset() is None:
+            raise EconomicsRefusal("invalid", "instant_naive")
         body = decode_economic_scenario(raw, "")
         key = (realm, tenant_id)
         with self._lock:
@@ -340,6 +336,8 @@ class ScenarioBook:
                 period_start=now,
                 allocation_policy_ref=self.allocation_policy_ref,
             )
+            if admit is not None:
+                admit(document)
             readout_id = _opaque("cost-readout", identifier, body["version"], digest)
             readout_ref = {"schema_uri": E201, "kind": READOUT_KIND, "id": readout_id}
             version = ScenarioVersion(

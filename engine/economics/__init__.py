@@ -19,7 +19,8 @@ Layer ``economics -> codec`` (in process, D-EVAL03-1). Modules:
 
 The engine's actual spend record stays ``engine.execution`` (``RootLedger``, ``Usage``): this
 package reads figures, never reserves, charges or authorizes spending. Nothing defaults a price,
-rate, conversion, cost, hour, valuation, budget, growth rate, scenario value or cap. See ADR-250.
+rate, conversion, cost, hour, valuation, budget, growth rate, scenario value or cap; an unknown is
+never zero; and no arithmetic rounds (``Fraction`` throughout, ADR-251). See ADR-250, ADR-251.
 """
 
 from .accounting import (
@@ -35,6 +36,7 @@ from .accounting import (
     Money,
     PerUseful,
     UsefulDenominator,
+    Valuation,
     WholeCost,
     WorkHours,
     WorkInterval,
@@ -51,8 +53,11 @@ from .documents import (
     EconomicsRefusal,
     decode_cost_readout,
     decode_economic_scenario,
+    exact_decimal,
     exact_number,
+    exact_value,
     readout_problems,
+    require_ref,
     scenario_problems,
 )
 from .growth import (
@@ -94,7 +99,6 @@ from .scenarios import (
     ScenarioVersion,
     ScopedTableView,
     branch_table,
-    exact_decimal,
     scenario_digest,
     scenario_readout,
     scoped_table_view,
@@ -150,6 +154,7 @@ __all__ = [
     "ScopedTableView",
     "Sensitivity",
     "UsefulDenominator",
+    "Valuation",
     "WholeCost",
     "WorkHours",
     "WorkInterval",
@@ -162,6 +167,7 @@ __all__ = [
     "decode_economic_scenario",
     "exact_decimal",
     "exact_number",
+    "exact_value",
     "expansion_increment",
     "expected_dependency_exposure",
     "growth_readiness",
@@ -171,6 +177,7 @@ __all__ = [
     "model_cost",
     "noncash_valuation",
     "readout_problems",
+    "require_ref",
     "reuse_claim",
     "reuse_delta",
     "reuse_orders",

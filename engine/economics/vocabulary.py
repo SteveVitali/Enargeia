@@ -31,6 +31,9 @@ LINE_BASES: Final = ("actual", "scenario", "unknown")
 # The owner dimension of an all-attempt volume: it already counts first attempts, retries, failed
 # and unsettled attempts, so its scenario's retry multiplier is 1 (F201 retry convention).
 ALL_ATTEMPT_DIMENSION: Final = "attempted_task"
+# The role of any volume whose unit or dimension names attempts (``documents.volume_role``): the
+# retry and alternative guards read this role, never the exact dimension name (ADR-251 §6).
+ATTEMPT_ROLE: Final = "attempt"
 # Stored work a retry does not repeat: the scenario multiplier never applies to it (ADR-250 §3).
 NOT_RETRIED_STAGES: Final = frozenset({"storage"})
 

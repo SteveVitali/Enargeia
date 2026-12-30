@@ -6,7 +6,8 @@ packet's source pin, so every number is its exact ``JsonNumber`` (never a float)
 ``branch_profiles()`` are the six F201 owner branches (``/E201_binding/static_profiles``);
 ``plain`` turns codec values into plain JSON with each non-integer number as its exact
 ``Decimal``. ``scenario_body`` builds a minimal one-rate scenario whose every number is the
-caller's.
+caller's; ``actual_body`` an actual ``CostReadout`` of the caller's lines and subtotals, and
+``receipted_line`` one actual line with its own receipt.
 """
 
 from __future__ import annotations
@@ -98,3 +99,27 @@ def scenario_body(**overrides: Any) -> dict[str, Any]:
     }  # fmt: skip
     body.update(overrides)
     return body
+
+
+RECEIPT: Final = {"schema_uri": "urn:enargeia:phase2:J1:contracts:1", "kind": "J1.CashEntry"}
+
+
+def receipted_line(identifier: str, cash: Any, **changes: Any) -> dict[str, Any]:
+    """One actual line of ``cash`` USD (``None``: unknown) with its own receipt."""
+    line = {"line_id": identifier, "effect_key": None, "attempt_id": None, "scenario_ref": None,
+            "stage": "semantic", "cash": cash, "currency": None if cash is None else "USD",
+            "active_seconds": None, "wait_seconds": None, "basis": "actual",
+            "receipt_ref": dict(RECEIPT, id=identifier)}  # fmt: skip
+    return line | changes
+
+
+def actual_body(
+    lines: list[dict[str, Any]], subtotals: list[dict[str, Any]], **changes: Any
+) -> dict[str, Any]:
+    """An actual ``CostReadout`` of ``lines`` and ``subtotals``; nothing unpriced or counted."""
+    body = {"basis": "actual", "period_start": "2026-01-01T00:00:00Z",
+            "period_end": "2026-01-31T00:00:00Z", "root_refs": [], "lines": lines,
+            "known_subtotals": subtotals, "unpriced_categories": [], "whole_cost_known": False,
+            "correct_useful_count": None, "cost_per_correct_useful": None,
+            "allocation_policy_ref": dict(ALLOCATION_POLICY)}  # fmt: skip
+    return body | changes
