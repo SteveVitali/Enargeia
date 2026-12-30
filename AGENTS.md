@@ -3150,3 +3150,25 @@ Read the round 2 note above with these changes (kept as written).
 - `LOCK_WAIT` (5 s) is for each lock and each queued policy write, not a total.
 - A hold or revocation refused `StoreUnavailable(unknown=False)` is **not in force**, and nothing repeats it. Its caller
   must.
+
+## 2026-12-30T14:24:36Z — RES01B engine.normalization (ADR-270)
+
+`engine.normalization` (a library: no route, worker or grant; Django-free) is the one kernel that admits accepted
+native records and executes an activated program over them. Never add a second admission, executor or run effect.
+
+- `Normalization.run(conn, request, tenant_id=, scope_id=)` takes a D202 `NormalizeRequest` and returns
+  `NormalizationRun(result, replayed)`. The caller owns the transaction, and this call is its first locking act.
+  It commits nothing. After any exception, roll back. After a COMMIT with no answer, send the same effect again.
+- A refusal is `NormalizationRefusal(kind, code, pointer)` and records nothing. A serialization failure or a
+  deadlock passes through as itself: run the whole transaction again.
+- **Withheld** (outside the use or the approved scope), **abstained** (the program cannot state it) and **refused**
+  (false, stale, unknown, over a limit) are three different answers (ADR-270 §9).
+- A new owner question goes through `asked` or `known` (`records.py`), never a bare call.
+- The unlanded owners are the ports `Runs` (D-RES01B-1) and `ExecutionFacts` (D-RES01B-2). `UNCONNECTED` answers
+  unknown, so nothing runs in the shipped runtime. Never give a fact a default.
+- Only `first_mapping`, unknown extents, model-free programs and joins without aggregates run (D-RES01B-3, -4, -7).
+- `test_disabled_kernel.py` pins the names this package takes from `engine.execution`.
+- Also new: `RecordedRules.rule` (one current rule body by kind) and `engine.native_handles.read_subject_binding`.
+
+Tests: `tests/engine/normalization/`. Support: `tests/support/normalization.py`; `NormalizationWorld` runs
+execution-AB, and a test edits one member of it (`world.request`, `world.native`, `world.facts`, `world.changes`).
