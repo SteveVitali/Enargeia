@@ -6,6 +6,7 @@ from __future__ import annotations
 import copy
 import dataclasses
 from datetime import timedelta
+from decimal import Decimal
 from typing import Any
 
 import pytest
@@ -27,7 +28,9 @@ from tests.support.evaluation_design import (
     ext_ref,
     fixture_protocol,
     http_protocol,
+    one_unit_protocol,
     plain_ref,
+    sharing,
     study_fixtures,
 )
 from tests.support.evaluation_runs import (
@@ -373,6 +376,25 @@ def test_a_metric_that_departs_from_the_stored_rows_never_locks(
     """What the stored rows settle without the metric owner's arithmetic (ADR-256 §6)."""
     run = _tamper(world, world.reviewed(), True, lambda d: d["metrics"][0].update(change))
     _refused(world, lambda: world.lock(run), "conflict", f"readout_not_frozen:{problem}:accuracy")
+
+
+def test_a_bound_over_linked_rows_never_locks_even_with_the_right_count() -> None:
+    """u1 and u2 are copies and the readout says one group; only its bound is forged."""
+
+    def protocol(refs: Any) -> Any:
+        body = sharing(one_unit_protocol(refs), "copy_cluster_id", "u1", "u2")
+        body["interval_plans"][0]["minimum_independent_groups"] = 1
+        return body
+
+    world = run_world("A", protocol=protocol)
+    run = world.reviewed({"u1": "supported", "u2": "supported"})
+    forged = {"confidence_lower": Decimal("0.5"), "confidence_upper": 1}
+    run = _tamper(world, run, True, lambda d: d["metrics"][0].update(forged))
+    metric = run.outcomes[0].readout.document()["document"]["metrics"][0]
+    assert metric["independent_group_count"] == 1
+    _refused(
+        world, lambda: world.lock(run), "conflict", "readout_not_frozen:confidence:accuracy"
+    )
 
 
 def test_what_a_lock_trusts_from_the_metric_owner(world: RunWorld) -> None:

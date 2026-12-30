@@ -78,8 +78,8 @@ def compute_stated(
 
 
 def count_by_split_keys(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Declare that a readout is counted as before ADR-263: by the rows' split keys alone. Where no
-    such seam exists the run owner already counts so."""
+    """Declare that a readout is counted, and locked, as before ADR-263: by the rows' split keys
+    alone. Where no such seam exists the run owner already counts so."""
 
     def by_split_key(
         designs: EvaluationDesigns, realm: str, tenant_id: str, protocol_ref: Mapping[str, Any]
@@ -94,9 +94,10 @@ def count_by_split_keys(monkeypatch: pytest.MonkeyPatch) -> None:
             row["sampling_unit_id"] = row["publisher_lineage_id"] = row["opportunity_id"]
         return stated_groups(body)
 
-    monkeypatch.setattr(
-        "engine.evaluation_runs.registry.independent_groups", by_split_key, raising=False
-    )
+    for module in ("registry", "locking"):  # a readout's production and its lock
+        monkeypatch.setattr(
+            f"engine.evaluation_runs.{module}.independent_groups", by_split_key, raising=False
+        )
 
 
 def _key(ref: Mapping[str, Any]) -> tuple[str, ...]:

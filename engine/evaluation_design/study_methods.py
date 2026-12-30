@@ -36,12 +36,11 @@ from types import MappingProxyType
 from typing import Any, Final
 
 from .documents import same
-from .independence import StudyGroups, stated_groups
+from .independence import StudyGroups, stated_groups, unstated_dimensions
 from .records import DesignRefusal
 from .study_documents import parse_instant
 from .vocabulary import (
     CHALLENGE,
-    GROUPING_MEMBER,
     INFERENTIAL_METHODS,
     PROTECTED_GROUPS,
     UNTOUCHED,
@@ -242,13 +241,14 @@ def _binomial_problem(
 def _carried(
     body: Mapping[str, Any], estimand: Mapping[str, Any], plan: Mapping[str, Any], pointer: str
 ) -> None:
-    """A grouped bootstrap "needs exact sampled dependence groups": every row the estimand reads
-    carries a group on each grouping dimension the plan resamples (``source_cycle`` is carried
-    by no opportunity member, so it never names exact groups; ADR-231 §3)."""
-    rows = estimand_rows(body, estimand)
+    """Every row the estimand reads carries a group on each grouping dimension an inferential plan
+    names (``source_cycle`` is carried by no opportunity member, so it never names exact groups). A
+    grouped bootstrap "needs exact sampled dependence groups" (ADR-231 §3), and an exact binomial
+    "requires actual independent-unit evidence", which a row with no known group does not give
+    (ADR-264 §4)."""
+    unstated = unstated_dimensions(plan, estimand_rows(body, estimand))
     for position, dimension in enumerate(plan["grouping_dimensions"]):
-        member = GROUPING_MEMBER[dimension]
-        if member is None or any(row[member] is None for row in rows):
+        if dimension in unstated:
             raise _fail(
                 "grouping_dimension_not_carried", f"{pointer}/grouping_dimensions/{position}"
             )
@@ -311,7 +311,7 @@ def _intervals(
             if design["design"] != "probability_sample" or estimand["estimator"] == "census_ratio":
                 # A grouped design bootstrap resamples the sampled groups of a probability design.
                 raise _fail("bootstrap_design_not_sample", f"{pointer}/method")
-            _carried(body, estimand, plan, pointer)
+        _carried(body, estimand, plan, pointer)
         inferential[plan["estimand_id"]].append(index)
     for estimand_id, (index, _) in estimands.items():
         if not planned[estimand_id]:
@@ -513,11 +513,12 @@ def planned_groups(
     """The independent groups an estimand's rows give a power plan: the fewest any of its interval
     plans counts, since each of them reports the test the plan's ``n`` is claimed for."""
     read = [str(row["opportunity_id"]) for row in estimand_rows(body, estimand)]
-    return min(
-        groups.count(read, index)
+    plans = [
+        index
         for index, interval in enumerate(body["interval_plans"])
         if interval["estimand_id"] == estimand["estimand_id"]
-    )
+    ]
+    return groups.fewest(read, plans)[1]
 
 
 def _power(

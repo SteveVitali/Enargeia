@@ -40,6 +40,7 @@ from typing import Any, Final
 
 from engine.evaluation_design import O207
 from engine.evaluation_runs import (
+    EARLIER_COUNT,
     MILESTONE_PROTOCOL_KIND,
     MILESTONE_READOUT_KIND,
     MILESTONE_ROLES,
@@ -427,7 +428,8 @@ class EvaluationRunsOwner:
         """The served bindings and, for each one current reliance invalidates now (SP-READ,
         as ``sem_c07_2`` judges it; ADR-248 §6), the omission ``invalidated:<evaluation id>``; one
         whose reliance an owner cannot answer is ``reliance_unknown:<evaluation id>``: its own
-        row's state, never the list's (ADR-256 §8)."""
+        row's state, never the list's (ADR-256 §8); one whose lock an earlier rule of independent
+        groups counted is ``lock_counted_by_earlier_rule:<evaluation id>`` (ADR-264 §2)."""
         items, named = [], []
         for run in self.runs.runs(realm, tenant_id=tenant):
             charter = self.runs.charter(realm, str(run.charter_ref["id"]), tenant_id=tenant)
@@ -445,6 +447,8 @@ class EvaluationRunsOwner:
                     continue
                 if any(r.startswith("invalidated:") for r in reasons):
                     named.append(f"invalidated:{identifier}")
+                if any(r.startswith(EARLIER_COUNT) for r in reasons):
+                    named.append(f"{EARLIER_COUNT}{identifier}")
         return items, named
 
     def _read(
@@ -500,7 +504,7 @@ class EvaluationRunsOwner:
         omissions = [*guarded, *judged.reasons]
         if shape == "evaluation":
             omissions.append("milestone_readout_unavailable")
-        omissions += [*lock_omissions(outcome), *act_reasons(outcome)]
+        omissions += [*lock_omissions(outcome, judged.reasons), *act_reasons(outcome)]
         blocked = judged.lock_blocker or self._chain_blocked(realm, tenant, run)
         body["state"] = projection.evaluation_state(
             run, outcome, grant, now, omissions, self.operations, blocked

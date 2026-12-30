@@ -7,12 +7,20 @@ from exactly what its frozen frame cites; a power plan's ``n`` is judged by the 
 from __future__ import annotations
 
 import random
+from dataclasses import replace
 from itertools import combinations
 from typing import Any
 
 import pytest
 
-from engine.evaluation_design import UNTOUCHED, StudyGroups, stated_groups, study_groups
+from engine.evaluation_design import (
+    MANIFEST_KIND,
+    UNTOUCHED,
+    StudyGroups,
+    stated_groups,
+    study_groups,
+    unstated_dimensions,
+)
 from tests.engine.evaluation_design.support import refusal
 from tests.support import evaluation_design as s
 from tests.support.evaluation_design import DesignWorld
@@ -215,3 +223,54 @@ def test_a_power_plan_is_held_to_every_interval_plan_of_its_estimand(
     assert refusal(lambda: world.protocol(body)).code == "power_n_exceeds_independent_groups"
     body["interval_plans"] = body["interval_plans"][:1]
     assert world.protocol(body).lifecycle == "proposed"
+
+
+# --- the fewest groups, unstated dimensions and exact versions (ADR-264) -------------------------
+
+
+def test_the_fewest_groups_of_several_plans_do_not_depend_on_their_order() -> None:
+    """a and b share a lineage, which one plan names: it counts one group, wherever it stands. Of
+    equal counts the first plan is named."""
+    rows = _row("a", publisher_lineage_id="p"), _row("b", publisher_lineage_id="p")
+    lineage, unit = ("publisher_lineage",), ("sampling_unit",)
+    assert _groups(*rows, plans=(lineage, unit)).fewest(["a", "b"], [0, 1]) == (0, 1)
+    assert _groups(*rows, plans=(unit, lineage)).fewest(["a", "b"], [0, 1]) == (1, 1)
+    assert _groups(*rows, plans=(unit, unit)).fewest(["a", "b"], [1, 0]) == (0, 2)
+
+
+def test_a_dimension_some_row_does_not_state_is_unstated() -> None:
+    stated, silent = _row("a", publisher_lineage_id="p"), _row("b")
+    plan = {"grouping_dimensions": ["publisher_lineage", "sampling_unit", "source_cycle"]}
+    assert unstated_dimensions(plan, [stated]) == ["source_cycle"]
+    for rows in ([stated, silent], [silent, silent]):
+        assert unstated_dimensions(plan, rows) == ["publisher_lineage", "source_cycle"]
+
+
+def test_a_later_manifest_or_split_never_changes_a_recorded_study(
+    world: DesignWorld, study_refs: Doc
+) -> None:
+    """The frame was frozen over exact versions in which u1 and u2 share nothing. A later manifest
+    gives them one source and a later split one key: the study's groups are still the two."""
+    ref = s.plain_ref(world.protocol(s.one_unit_protocol(study_refs)).head.ref)
+
+    def read() -> StudyGroups:
+        found = world.designs.study_groups(s.REALM, ref, tenant_id=world.tenant)
+        assert found is not None
+        return found
+
+    before = read()
+    assert before.count(["u1", "u2"], 0) == 2
+    linked = s.over_sources(u1=("s-1",), u2=("s-1",))["manifest"]
+    world.author(
+        MANIFEST_KIND, linked | {"version": "2", "expected_previous": world.refs["manifest"]}
+    )
+    assert read() == before
+    # A split has no revision route; the registry's records can still hold a later version.
+    key = (s.REALM, world.tenant, str(world.refs["split"]["id"]))
+    split = world.designs._records[key]
+    body = split.head.body()
+    for assignment in body["assignments"]:
+        assignment["group_key"] = "g-one"
+    later = replace(split.head, ref=dict(split.head.ref) | {"version": "2"}, _body=body)
+    world.designs._records[key] = replace(split, versions=(*split.versions, later))
+    assert read() == before
