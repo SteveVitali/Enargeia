@@ -3071,3 +3071,22 @@ Read the SEM04E note above with these changes (kept as written).
   `engine.semantic_eligibility.vocabulary.NAMED_ONLY`.
 - Every failure is an `EligibilityRefusal`, a database error on a control row included.
 - ADR-266 §6 holds the rows it adds to ADR-265 §7's table.
+
+## 2026-12-30T07:40:19Z — SEM04E repair round 1 (ADR-267)
+
+Read the two SEM04E notes above with these changes (kept as written).
+
+- **Locks.** The check takes control scope rows as the kernel does: `Act.scope_ids` (owned) `FOR UPDATE`,
+  `Act.read_scope_ids` `FOR SHARE`, ascending over both. Pass the proposal's owning and read scopes, call the
+  check before any other lock, and accept in the same transaction. An `Eligible` is good for no other one.
+- **Promoter.** `Standing.may_promote` is asked for each person who recorded the promotion.
+- **Scope.** `AssertionEvidence.placed` states the C202 `Scope` one assertion falls in, and the handler compares
+  it with the activation's. Return facts, never a copy of the scope you are given.
+- **Replacement.** `AssertionEvidence.replaced` returns a `Replaced` (subject, predicate, owner, effective).
+- **Time.** Evidence, then promotion, then activation. `EvaluationHeld.locked_at` replaces `locked`.
+- **Errors.** A serialization failure or a deadlock passes through the check and the handler as itself; every
+  other failure is an `EligibilityRefusal`.
+- ADR-267 §8 corrects ADR-265 §7's table; members nobody judges are in D-SEM04E-6.
+
+Support: `succeeding`, `modelled`, `approved_for` build variants of a chain, and `asked_with(question)` returns
+what each question was asked with. Test a new port argument there.

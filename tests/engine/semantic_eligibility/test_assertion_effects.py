@@ -153,6 +153,11 @@ STATUS_RULES: dict[str, tuple[Callable[[Doc], Any], tuple[str, str, str]]] = {
              replaces=[OLD]),
         ("invalid", "support_missing", "/support"),
     ),
+    "another retraction unsupported": (
+        edit(operation="retract", cause="system_interpretation", value=None, support=[],
+             replaces=[OLD]),
+        ("invalid", "support_missing", "/support"),
+    ),
     "support and contrary": (
         lambda b: b.update(contrary=copy.deepcopy(b["support"])),
         ("invalid", "evidence_both_ways", "/contrary"),
@@ -216,9 +221,8 @@ def test_a_supported_replacement_is_accepted(
         STATUS, operation="supersede", replaces=old, cause="source_value_difference"
     )
     retracting = assertions.assertion(
-        RELATION, operation="retract", replaces=old, cause="system_interpretation", value=None,
-        support=[],
-    )  # fmt: skip
+        RELATION, operation="retract", replaces=old, cause="system_interpretation", value=None
+    )
     found = assertions.handler().judge(
         connection, content_context(), (item(superseding), item(retracting))
     )
@@ -401,7 +405,9 @@ def test_a_model_assertion_names_a_model_of_its_program(
     [
         ("conforms", "predicate_signature_unknown", "predicate_signature_mismatch"),
         ("located", "evidence_unknown", "evidence_not_accepted"),
-        ("replaceable", "replaced_unknown", "replaced_not_effective"),
+        ("replaced", "replaced_unknown", None),
+        ("placed", "assertion_scope_unknown", None),
+        ("covered", "use_coverage_unknown", "use_of_another_resource"),
         ("use", "current_use_unknown", "use_denied"),
         ("resolve", "native_reference_unknown", None),
         ("clock", "observation_clock_unknown", None),
@@ -418,6 +424,10 @@ def test_an_evidence_or_use_owner_that_does_not_know_refuses(
     chain.fails = {question}
     assert refused(assertions, connection, body)[:2] == ("unavailable", unknown)
     chain.fails = set()
+    chain.answers[question] = None
+    if question == "emission_rule":
+        unknown = "emission_rule_unresolved"
+    assert refused(assertions, connection, body)[1] == unknown
     if denied is not None:
         chain.answers[question] = False
         assert refused(assertions, connection, body)[:2] == ("forbidden", denied)
@@ -471,11 +481,12 @@ def test_an_observation_captured_after_production_refuses_and_a_date_is_not_comp
         assertions.clocks[(ref["kind"], ref["id"])] = body["observation_clocks"][0]["clock"]
         return body
 
-    assert refused(assertions, connection, clocked("2026-11-12T12:16:01Z"))[1] == (
-        "observed_after_produced"
-    )
-    day = (item(clocked("2026-11-12")),)
-    assert assertions.handler().judge(connection, content_context(), day).owners
+    for later in ("2026-11-12T12:16:01Z", "2030-01-01", "2026-11-14", "2026-12", "2027"):
+        assert refused(assertions, connection, clocked(later))[1] == "observed_after_produced"
+    assert refused(assertions, connection, clocked("about noon"))[1] == "instant_invalid"
+    for same in ("2026-11-12", "2026-11-13", "2026-11", "2026"):  # it may have begun by then
+        day = (item(clocked(same)),)
+        assert assertions.handler().judge(connection, content_context(), day).owners
 
 
 def test_the_checks_refusal_reaches_the_kernel_unchanged(

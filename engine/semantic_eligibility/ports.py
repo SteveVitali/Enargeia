@@ -5,7 +5,8 @@
 connected in the shipped runtime, so ``UNCONNECTED`` answers "unknown" to everything and every
 act is refused ``unavailable``. An owner answers ``None`` for "unknown" where a method says so,
 and never a default. A store port reads inside the caller's transaction (``conn``) and must hold
-what it read against change until that transaction ends (a row lock, or SERIALIZABLE).
+what it read against change until that transaction ends (a row lock, or SERIALIZABLE). It lets a
+serialization failure or a deadlock through as itself (``records.answered``).
 """
 
 from __future__ import annotations
@@ -60,7 +61,13 @@ class ChainOwners(Protocol):
 
 
 class ActivationStores(Protocol):
-    """The promotion, replay and activation records (SEM04A, D-SEM04E-1). ``None``: absent."""
+    """The promotion, replay and activation records (SEM04A, D-SEM04E-1). ``None``: absent. A
+    promotion's ``Held.author_ids`` are the principals who recorded the decision."""
+
+    def sealed_digest(self, binding: Mapping[str, Any]) -> str | None:
+        """The digest this store's identity profile gives exactly this activation body: a
+        candidate's own claim is never taken (``None``: unknown)."""
+        ...
 
     def binding(self, conn: Connection, realm: str, tenant_id: str, ref: Ref) -> Held | None: ...
 
@@ -89,10 +96,12 @@ class Standing(Protocol):
     """Who may decide, from the authority owner. ``True`` only; ``None``: unknown."""
 
     def may_promote(
-        self, realm: str, tenant_id: str, authority_ref: Ref, scope: Mapping[str, Any],
-        effect: str, now: datetime,
+        self, realm: str, tenant_id: str, promoter_id: str, authority_ref: Ref,
+        scope: Mapping[str, Any], effect: str, now: datetime,
     ) -> bool | None:  # fmt: skip
-        """Whether ``authority_ref`` permits ``effect`` in ``scope`` now."""
+        """Whether ``promoter_id`` holds the release role of this tenant under ``authority_ref``
+        now and that authority permits ``effect`` in ``scope``. An authority that is valid but
+        somebody else's is ``False``."""
         ...
 
     def may_review(
@@ -117,6 +126,9 @@ class _Unconnected:
 
     promotion = replay = binding
 
+    def sealed_digest(self, binding: Mapping[str, Any]) -> str | None:
+        return None
+
     def active(
         self, conn: Connection, realm: str, tenant_id: str, binding: Mapping[str, Any]
     ) -> ActiveHead | None:
@@ -131,8 +143,8 @@ class _Unconnected:
         return None
 
     def may_promote(
-        self, realm: str, tenant_id: str, authority_ref: Ref, scope: Mapping[str, Any],
-        effect: str, now: datetime,
+        self, realm: str, tenant_id: str, promoter_id: str, authority_ref: Ref,
+        scope: Mapping[str, Any], effect: str, now: datetime,
     ) -> bool | None:  # fmt: skip
         return None
 

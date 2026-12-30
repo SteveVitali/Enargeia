@@ -2,7 +2,9 @@
 
 A ``Held`` is one owner's recorded body with its ``digest`` **recomputed from that body** by the
 identity profile its owner seals under (``Held.sealed``: the C202 logical artifact), never
-copied from a reference: the check compares it with the reference that named the record. An
+copied from a reference: the check compares it with the reference that named the record and
+cannot itself see that an owner copied it. The digest of a caller's own candidate is not trusted:
+its store states that body's identity again (``ActivationStores.sealed_digest``). An
 answer carries facts (bodies, authors, decisions, instants, an owner's own reasons), never a
 verdict of this check.
 """
@@ -12,12 +14,17 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, Literal
+from typing import Any, Final, Literal
+
+import psycopg
 
 from engine.semantic_rules import artifact_digest
 
 Ref = Mapping[str, Any]
 RefusalKind = Literal["absent", "conflict", "forbidden", "invalid", "stale", "unavailable"]
+# The two database errors that say "run the transaction again": the canonical kernel retries
+# exactly these (``commit_change``), so they reach the caller as themselves.
+RETRYABLE: Final = (psycopg.errors.SerializationFailure, psycopg.errors.DeadlockDetected)
 
 
 class EligibilityRefusal(Exception):
@@ -34,10 +41,12 @@ class EligibilityRefusal(Exception):
 
 def answered[Answer](ask: Callable[[], Answer], unknown: str, pointer: str) -> Answer:
     """One question to an owner. An owner that raises anything but this check's own refusal said
-    nothing: ``unavailable`` ``unknown``, never an untyped failure and never an answer."""
+    nothing: ``unavailable`` ``unknown``, never an untyped failure and never an answer. Only a
+    serialization failure or a deadlock (``RETRYABLE``) stays itself: it judges nothing and its
+    caller may run the whole transaction again."""
     try:
         return ask()
-    except EligibilityRefusal:
+    except (EligibilityRefusal, *RETRYABLE):
         raise
     except Exception:
         raise EligibilityRefusal("unavailable", unknown, pointer) from None
@@ -54,6 +63,10 @@ def _texts(value: object, kind: type) -> bool:
     return type(value) is kind and all(type(v) is str and v for v in value)  # type: ignore[attr-defined]
 
 
+def _dated(value: object) -> bool:
+    return value is None or (isinstance(value, datetime) and value.utcoffset() is not None)
+
+
 @dataclass(frozen=True, slots=True)
 class Held:
     """One recorded body (module docstring). ``author_ids``: who recorded it (empty: its owner
@@ -65,10 +78,8 @@ class Held:
     recorded_at: datetime | None = None
 
     def __post_init__(self) -> None:
-        at = self.recorded_at
-        dated = at is None or (isinstance(at, datetime) and at.utcoffset() is not None)
         _shaped("Held", isinstance(self.body, Mapping), type(self.digest) is str,
-                _texts(self.author_ids, frozenset), dated)  # fmt: skip
+                _texts(self.author_ids, frozenset), _dated(self.recorded_at))  # fmt: skip
 
     @classmethod
     def sealed(
@@ -141,13 +152,14 @@ class PolicyHeld:
 
 @dataclass(frozen=True, slots=True)
 class EvaluationHeld:
-    """An evaluation binding, whether its readout is locked now, the environment its run was
-    executed in (``None``: it was not executed by a run), its owner's reasons it may not be relied
-    on now (``against``), the current eligibility of its study readout (``None``: it has none) and
+    """An evaluation binding, when the lock that stands on its readout now was recorded
+    (``locked_at``; ``None``: it is not locked), the environment its run was executed in
+    (``None``: it was not executed by a run), its owner's reasons it may not be relied on now
+    (``against``), the current eligibility of its study readout (``None``: it has none) and
     whether its charter was revised since (which ends nothing and supports no new claim)."""
 
     binding: Held
-    locked: bool
+    locked_at: datetime | None
     run_environment: str | None
     against: tuple[str, ...]
     eligibility: str | None
@@ -155,7 +167,7 @@ class EvaluationHeld:
 
     def __post_init__(self) -> None:
         texts = (self.run_environment, self.eligibility)
-        _shaped("EvaluationHeld", type(self.binding) is Held, type(self.locked) is bool,
+        _shaped("EvaluationHeld", type(self.binding) is Held, _dated(self.locked_at),
                 all(t is None or type(t) is str for t in texts), _texts(self.against, tuple),
                 type(self.charter_superseded) is bool)  # fmt: skip
 
@@ -169,6 +181,26 @@ class ActiveHead:
 
     def __post_init__(self) -> None:
         _shaped("ActiveHead", self.ref is None or isinstance(self.ref, Mapping))
+
+
+@dataclass(frozen=True, slots=True)
+class Replaced:
+    """One accepted assertion a change would replace, from its owner: what it is about, its exact
+    predicate, the scope that owns it and whether it is still effective."""
+
+    subject: Mapping[str, Any]
+    predicate: Mapping[str, Any]
+    owner: str
+    effective: bool
+
+    def __post_init__(self) -> None:
+        _shaped(
+            "Replaced",
+            isinstance(self.subject, Mapping),
+            isinstance(self.predicate, Mapping),
+            type(self.owner) is str and self.owner != "",
+            type(self.effective) is bool,
+        )
 
 
 @dataclass(frozen=True, slots=True)

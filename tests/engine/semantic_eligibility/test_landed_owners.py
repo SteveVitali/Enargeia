@@ -32,6 +32,7 @@ from tests.support.evaluation_runs import FixtureArtifacts, RunWorld, run_world
 from tests.support.semantic_eligibility import (
     ACTIVATION,
     EVALUATION,
+    PROMOTER,
     PROMOTION,
     REPLAY,
     Doc,
@@ -171,7 +172,7 @@ def activation_over(
     })  # fmt: skip
     records = dict(journey.records)
     records |= {REPLAY: replay, PROMOTION: promotion, ACTIVATION: activation}
-    stores = Stores(records, tenant=tenant, realm=REALM, authors={PROMOTION: "promoter"})
+    stores = Stores(records, tenant=tenant, realm=REALM, authors={PROMOTION: PROMOTER})
     stores.head = stores.ref(ACTIVATION)
     stores.recorded = {REPLAY: at.replace(microsecond=0), PROMOTION: at.replace(microsecond=0)}
     stores.answers["may_review"] = True  # the landed reviewers hold the role
@@ -262,10 +263,11 @@ def test_a_result_with_no_standing_lock_is_refused(landed: Landed) -> None:
     owners = passing(landed)
     ref = plain(landed.run.outcomes[0].binding.body["artifact"])
     tenant = landed.programs.tenant
-    assert landed.owners.evaluation(REALM, tenant, ref, landed.now).locked is True
+    locked_at = landed.run.outcomes[0].lock.review.at
+    assert landed.owners.evaluation(REALM, tenant, ref, landed.now).locked_at == locked_at
     landed.runs.evidence.held.clear()  # the impact the lock cited no longer resolves
     assert landed.refused(owners)[1] == "evaluation_invalidated:lock_impact_not_current"
-    assert landed.owners.evaluation(REALM, tenant, ref, landed.now).locked is False
+    assert landed.owners.evaluation(REALM, tenant, ref, landed.now).locked_at is None
 
 
 def test_an_invalidated_evaluation_and_an_owner_that_cannot_judge(landed: Landed) -> None:
@@ -335,6 +337,38 @@ def test_a_dependency_revoked_since_the_compile_is_refused(landed: Landed) -> No
     assert (kind, pointer) == ("stale", "/program_ref"), code
     world.base.artifacts.unknown = True  # and an owner that cannot say is unavailable
     assert landed.refused()[0] == "unavailable"
+
+
+def test_a_rule_the_program_pinned_and_its_owner_no_longer_holds_is_refused(landed: Landed) -> None:
+    """R1-rule over the landed closure: the program's owner judges every pinned rule again now."""
+    compiler = landed.programs.compiler
+    rules = compiler.rules
+
+    def resolve(realm: str, ref: Any, **where: Any) -> Any:
+        changed = ref["kind"] == "SemanticRule"  # its body no longer has the pinned identity
+        return None if changed else rules.resolve(realm, ref, **where)
+
+    compiler.rules = Without(rules, "", resolve=resolve)
+    assert landed.refused() == ("stale", "dependency_unresolved", "/program_ref")
+
+
+def test_the_lock_of_a_landed_evaluation_may_not_follow_its_promotion(landed: Landed) -> None:
+    """The lock time is the evaluation owner's own record of it (ADR-267 §4)."""
+    owners = passing(landed)
+    landed.judge(owners)
+    completed = datetime.fromisoformat(
+        landed.run.outcomes[0].binding.body["completed_at"].replace("Z", "+00:00")
+    )
+    lock = landed.run.outcomes[0].lock.review.at
+    assert completed <= lock
+    landed.stores.recorded[PROMOTION] = lock - timedelta(microseconds=1)
+    assert landed.refused(owners)[1] == "promotion_precedes_evidence"
+
+
+def test_nobody_is_a_promoter_for_citing_a_valid_authority(landed: Landed) -> None:
+    owners = passing(landed)
+    landed.stores.authors[PROMOTION] = "nobody-at-all"
+    assert landed.refused(owners) == ("forbidden", "authority_denied", "/authority_ref")
 
 
 def test_another_tenant_resolves_nothing(landed: Landed) -> None:
@@ -449,7 +483,9 @@ def test_everyone_who_authored_the_proposal_up_to_the_compiled_version_is_its_au
 
     found = compiled(version("0", "first-author"), only, version("2", "later-author")).proposal
     assert found.author_ids == {"first-author", only.author_id} and found.body == held.body
-    assert compiled(version("2", "later-author")) is None
+    with pytest.raises(EligibilityRefusal) as caught:
+        compiled(version("2", "later-author"))
+    assert caught.value.code == "proposal_unresolved"
 
 
 @pytest.mark.parametrize("gone", ["manifests", "mappings", "contracts", "evaluations"])
@@ -474,5 +510,14 @@ def test_a_record_its_owner_no_longer_answers_is_absent(landed: Landed, gone: st
         contract = owners.compiled(REALM, tenant, refs["program_ref"]).program.body
         ref = plain(contract["approved_join_refs"][0])
         assert without.join(REALM, tenant, ref, landed.now) is None
-    else:
-        assert without.compiled(REALM, tenant, refs["program_ref"]) is None
+        return
+    with pytest.raises(EligibilityRefusal) as caught:
+        without.compiled(REALM, tenant, refs["program_ref"])
+    found = (caught.value.kind, caught.value.code, caught.value.pointer)
+    assert found == (
+        ("absent", "proposal_unresolved", "/program_ref/mapping_proposal_ref")
+        if gone == "mappings"
+        else ("absent", "manifest_unresolved", "/dependency_manifest_ref")
+    )
+    if gone == "manifests":  # and the whole check names the record that is missing
+        assert landed.refused(without) == found

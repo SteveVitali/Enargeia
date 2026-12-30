@@ -16,6 +16,7 @@ from tests.support.semantic_eligibility import (
     EVALUATION,
     NOW,
     PROGRAM,
+    PROMOTED,
     PROMOTION,
     REPLAY,
     FakeConnection,
@@ -131,6 +132,7 @@ def test_an_executed_failing_or_unlocked_result_is_refused_in_the_synthetic_real
     chain: JourneyChain, connection: FakeConnection
 ) -> None:
     chain.reseal(EVALUATION, executed)
+    chain.recorded[PROMOTION] = PROMOTED  # after the evaluation it rests on
     assert refused(chain, connection)[1] == "evaluation_not_locked"
     chain.locked = True
     assert refused(chain, connection)[1] == "readout_not_eligible"
@@ -188,6 +190,8 @@ def test_an_activation_may_take_effect_at_the_instant_its_last_evidence_was_reco
         ({"scope_ids": ["A"]}, "act_scopes_invalid"),
         ({"scope_ids": ("A", 3)}, "act_scopes_invalid"),
         ({"scope_ids": ("A", "")}, "act_scopes_invalid"),
+        ({"read_scope_ids": ["B"]}, "act_scopes_invalid"),
+        ({"read_scope_ids": ("",)}, "act_scopes_invalid"),
     ],
 )
 def test_an_act_that_names_nothing_is_refused_before_any_read(

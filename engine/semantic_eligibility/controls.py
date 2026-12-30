@@ -1,11 +1,13 @@
 """The current control of a scope, read under lock in the caller's transaction.
 
-``StoredControls.current`` takes the scope's ``control_scope`` row ``FOR SHARE`` (a canonical
-commit already holds its owning rows ``FOR UPDATE``), requires control available, no barrier and
-a witness that serves this connection and scope and answers available now, and reads the stored
-policy epoch and the current control generation. No landed owner states which stored value is the
-C202 ``control_generation``, so it is asked of the ``ControlGenerations`` port and an unconnected
-port is unknown (``control_generation_unknown``, D-SEM04E-1).
+``StoredControls.current`` takes the scope's ``control_scope`` row as the canonical kernel does
+(ADR-162 §4, ADR-267 §3): ``FOR UPDATE`` for a scope the caller's change owns and ``FOR SHARE``
+for one it only reads, so the kernel, which takes the same rows afterwards in the same
+transaction, never upgrades a lock another caller shares. It requires control available, no
+barrier and a witness that serves this connection and scope and answers available now, and reads
+the stored policy epoch and the current control generation. No landed owner states which stored
+value is the C202 ``control_generation``, so it is asked of the ``ControlGenerations`` port and
+an unconnected port is unknown (``control_generation_unknown``, D-SEM04E-1).
 """
 
 from __future__ import annotations
@@ -13,6 +15,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Final
 
 from engine.control import CurrentControl, is_available, serves
 
@@ -20,6 +23,12 @@ from .ports import Connection, ControlGenerations
 from .records import ControlState, EligibilityRefusal, answered
 
 Witness = Callable[[Connection, str], CurrentControl]
+_ROW: Final = (
+    b"SELECT policy_epoch, control_available, barrier_installed"
+    b" FROM g2_contract.control_scope WHERE scope_id = %s"
+)
+OWNING: Final = _ROW + b" FOR UPDATE"
+READING: Final = _ROW + b" FOR SHARE"
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,14 +37,10 @@ class StoredControls:
     generations: ControlGenerations
 
     def current(
-        self, conn: Connection, tenant_id: str, scope_id: str, now: datetime
+        self, conn: Connection, tenant_id: str, scope_id: str, now: datetime, *, owning: bool
     ) -> ControlState:
         row = answered(
-            lambda: conn.execute(
-                b"SELECT policy_epoch, control_available, barrier_installed"
-                b" FROM g2_contract.control_scope WHERE scope_id = %s FOR SHARE",
-                (scope_id,),
-            ).fetchone(),
+            lambda: conn.execute(OWNING if owning else READING, (scope_id,)).fetchone(),
             "control_unavailable", "/",
         )  # fmt: skip
         control = answered(lambda: self.witness(conn, scope_id), "control_unavailable", "/")

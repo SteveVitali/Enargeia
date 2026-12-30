@@ -1,4 +1,10 @@
-"""AC1/AC3: every C202 ``x_review_mutation_guards`` row refuses before any effect."""
+"""AC1/AC3: every C202 ``x_review_mutation_guards`` row refuses before any effect.
+
+``closure_changed`` is the fixture program owner's answer, not a comparison of this check: the
+whole R1-rule row and the first half of R1-dependency are the program owner's to refuse
+(``SemanticPrograms.rejudge``; over the landed owner in ``test_landed_owners.py``), and the check
+refuses because that owner does. Every other code here is the check's or the handler's own.
+"""
 
 from __future__ import annotations
 
@@ -75,7 +81,12 @@ def executable(chain: JourneyChain, connection: Any) -> set[str]:
     codes = {activation_code(chain, connection)}
     chain.records[PROGRAM]["mapping_edges"][0]["relation"] = "source_broader_than_target"
     chain.change("emit-native-status", lambda b: b.update(action={"op": "abstain", "reason": "x"}))
-    return codes | {activation_code(chain, connection)}
+    codes.add(activation_code(chain, connection))
+    chain.answers["require_program_current"] = None  # the handler's own link, not the closure's
+    world = AssertionWorld(chain)
+    with pytest.raises(CommitRefusal) as caught:
+        world.handler().judge(connection, content_context(), (item(world.assertion(STATUS)),))
+    return codes | {f"handler:{caught.value.code}"}
 
 
 def authority(chain: JourneyChain, connection: Any) -> set[str]:
@@ -144,7 +155,9 @@ GUARDS: dict[str, tuple[Callable[[JourneyChain, Any], set[str]], set[str]]] = {
     "R1-rule": (rule, {"closure_changed"}),
     "R1-join": (join, {"record_not_exact"}),
     "R1-model": (model, {"dependency_not_pinned", "deterministic_mismatch", "model_not_allowed"}),
-    "R1-executable": (executable, {"record_not_exact", "closure_changed"}),
+    "R1-executable": (
+        executable, {"record_not_exact", "closure_changed", "handler:record_not_exact"},
+    ),
     "R1-authority": (
         authority, {"authority_denied", "control_generation_changed", "policy_epoch_changed"},
     ),

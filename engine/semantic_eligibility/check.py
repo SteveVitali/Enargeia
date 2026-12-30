@@ -4,26 +4,33 @@
 ``SemanticEligibility.require_activatable`` judges a binding about to be activated and
 ``require_current`` one a caller relies on (by its reference). Both run the same judgement over
 the whole pinned chain, inside the caller's open transaction, and raise ``EligibilityRefusal``
-at the first link that does not hold. Nothing is written and nothing is cached: every call reads
-every owner again, so the normal, retried, idempotent and recovered paths of a caller are the
-same call. ``Eligible`` describes what was judged; it is not permission and no owner accepts it.
+at the first link that does not hold. The check writes nothing and caches nothing: every call
+reads every owner again, so the normal, retried, idempotent and recovered paths of a caller are
+the same call. (The evaluation owner's own reading may record, in its registry, a lock it finds
+fallen; the caller's rollback does not undo that.) ``Eligible`` describes what was judged in one
+transaction; it is not permission and no owner accepts it.
 
 Order (a refusal names the first failing link):
 
-1. the act: an open transaction, an aware instant, a realm with an environment, the caller's own
-   control scopes and intended effect;
-2. each control scope in ascending order: its row locked ``FOR SHARE``, control available,
-   unbarriered and witnessed, its epoch and generation read (``controls``);
+1. the act: an open transaction, an aware instant, a realm with an environment, the control
+   scopes the caller's change owns, those it only reads, and its intended effect;
+2. every control scope, ascending over both kinds: its row locked as the canonical kernel locks
+   it (owned ``FOR UPDATE``, only read ``FOR SHARE``), control available, unbarriered and
+   witnessed, its epoch and generation read (``controls``); the owned ones must be the binding's;
 3. the binding and its head: exact body, active, inside its interval, epoch, generation and
    environment current, the slot's current activation exactly the expected one;
 4. the program, manifest, compile and proposal agree and the closure holds now;
 5. the profile review and every approved join's review, each the standing independent decision;
 6. the task policy and the models it allows;
-7. every evaluation, the replay and impact, the promotion and the authority behind it.
+7. every evaluation, the replay and impact, the promotion, who recorded it and the authority
+   they hold now;
+8. the order in time: evidence, then the promotion that rests on it, then the activation.
 
-**Lock order and check-to-use** (ADR-265 §6). Control scope rows first, then the stores' own
-locks on ``conn``, then the in-process registries' locks (each held only for one read). Database
-facts cannot change before the caller's transaction ends. The in-process registries can, so the
+**Lock order and check-to-use** (ADR-265 §6, ADR-267 §3). Control scope rows first, once, in the
+kernel's strength and order, so a caller that checks and then accepts never upgrades a lock; then
+the stores' own locks on ``conn``, then the in-process registries' locks (each held only for one
+read). Database facts cannot change before the caller's transaction ends, and an ``Eligible`` is
+good for no other transaction. The in-process registries can change, so the
 caller calls ``confirm`` with the ``Eligible`` right before its first write: it judges everything
 again and refuses ``eligibility_changed`` unless every judged identity is the same.
 """
@@ -66,9 +73,9 @@ from .vocabulary import (
     ELIGIBLE,
     ENVIRONMENT_OF,
     EVALUATION_KIND,
-    FIXTURE_RUNS,
     MODEL_FREE_MODES,
     MODEL_METHODS,
+    OBSERVED_AS,
     PRODUCTION,
     PROMOTION_KIND,
     REPLAY_KIND,
@@ -80,22 +87,28 @@ from .vocabulary import (
 
 @dataclass(frozen=True, slots=True)
 class Act:
-    """What the caller is about to do: in which realm, tenant and control scopes, which effect it
-    intends (never defaulted) and the trusted instant (its transaction's clock)."""
+    """What the caller is about to do: in which realm and tenant, which control scopes its change
+    owns (``scope_ids``, at least one: a caller that writes nothing names the scope whose epoch it
+    relies on), which effect it intends (never defaulted) and the trusted instant (its
+    transaction's clock). ``read_scope_ids``: every other scope the change reads, as the kernel's
+    proposal lists them; they are locked in the same pass, because a scope locked later would
+    break the one ascending order."""
 
     realm: str
     tenant_id: str
     scope_ids: tuple[str, ...]
     effect: str
     now: datetime
+    read_scope_ids: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
 class Eligible:
     """What one judgement read (module docstring: never permission). ``basis`` names every exact
-    record and current value it rested on."""
+    record and current value it rested on, ``transaction`` the one it was judged in."""
 
     act: Act
+    transaction: str
     activating: bool
     binding_ref: Ref
     binding: Mapping[str, Any] = field(repr=False)
@@ -105,9 +118,11 @@ class Eligible:
 
 
 def _name(ref: Ref | None) -> str:
-    return (
-        "-" if ref is None else "|".join(str(ref[n]) for n in ("kind", "id", "version", "digest"))
-    )
+    """The exact artifact ``ref`` names, its schema version included."""
+    if ref is None:
+        return "-"
+    members = [ref[n] for n in ("kind", "id", "version", "digest")]
+    return "|".join(str(m) for m in (*members, ref.get("schema_version")))
 
 
 def _same_set(left: Sequence[Ref], right: Sequence[Ref]) -> bool:
@@ -128,12 +143,15 @@ def require_answer(answer: object, unknown: str, denied: str, pointer: str) -> N
         raise EligibilityRefusal("unavailable", unknown, pointer)
 
 
-def require_scope(inner: Mapping[str, Any], outer: Mapping[str, Any], pointer: str) -> None:
+def require_scope(
+    inner: Mapping[str, Any], outer: Mapping[str, Any], pointer: str, kind: RefusalKind = "stale"
+) -> None:
     """``inner`` lies within ``outer``. An empty list restricts nothing, so an empty inner list
     is wider than a listed outer one (``scope_problems`` alone reads it as a subset). A listed
     inner one is beyond an empty outer one, which names nothing it could lie within."""
     wider = any(bool(listed) and not inner[name] for name, listed in outer.items())
-    _refuse_unless(not wider and not scope_problems(inner, outer, ""), "scope_beyond", pointer)
+    within = not wider and not scope_problems(inner, outer, "")
+    _refuse_unless(within, "scope_beyond", pointer, kind)
 
 
 def instant(value: Any, pointer: str) -> Fraction:
@@ -173,28 +191,51 @@ def exact_record(held: Held, ref: Any, kind: str, pointer: str, now: datetime) -
     return body
 
 
-def recorded_by(held: Held, pointer: str) -> Fraction:
-    """When a record that states no instant of its own was recorded, from its owner."""
-    if held.recorded_at is None:
-        raise EligibilityRefusal("unavailable", "recorded_at_unknown", pointer)
-    return instant_of(held.recorded_at)
+def _require_open(conn: Connection) -> None:
+    try:
+        status = conn.info.transaction_status
+        is_open = not conn.closed and status == psycopg.pq.TransactionStatus.INTRANS
+    except Exception:  # no connection at all
+        is_open = False
+    if not is_open:
+        raise EligibilityRefusal("invalid", "transaction_required")
+
+
+def _transaction(conn: Connection) -> str:
+    """The caller's transaction (its top-level ID; a savepoint is inside it)."""
+    row = answered(
+        lambda: conn.execute(b"SELECT pg_catalog.pg_current_xact_id()::text").fetchone(),
+        "transaction_unknown", "/",
+    )  # fmt: skip
+    if row is None or type(row[0]) is not str:
+        raise EligibilityRefusal("unavailable", "transaction_unknown")
+    return row[0]
 
 
 class _Judging:
-    """One judgement: the act, what was read (``basis``) and the checks every record passes."""
+    """One judgement: the act, what was read (``basis``), every instant the promotion and the
+    activation must not precede (``rested_on``) and the checks every record passes."""
 
     def __init__(self, act: Act) -> None:
         self.act = act
         self.now = instant_of(act.now)
         self.basis: list[str] = []
+        self.rested_on: list[Fraction] = []
 
     def record(self, held: Held, ref: Any, kind: str, pointer: str) -> Mapping[str, Any]:
         body = exact_record(held, ref, kind, pointer, self.act.now)
         self.basis.append(_name(ref))
+        # Whatever the promotion and the activation cite was recorded first. A record whose owner
+        # states no instant is bounded by the dated ones that cite its digest.
+        if held.recorded_at is not None and kind not in (ACTIVATION_KIND, PROMOTION_KIND):
+            self.rested_on.append(instant_of(held.recorded_at))
         return body
 
+    def rests_on(self, value: Any, pointer: str) -> None:
+        self.rested_on.append(self.by_now(value, pointer))
+
     def by_now(self, value: Any, pointer: str) -> Fraction:
-        found = instant(value, pointer)
+        found = instant_of(value) if isinstance(value, datetime) else instant(value, pointer)
         _refuse_unless(found <= self.now, "clock_behind_records", pointer, "unavailable")
         return found
 
@@ -212,7 +253,7 @@ class _Judging:
         _refuse_unless(bool(authors), "authorship_unknown", pointer, "unavailable")
         independent = body["independent_of_author"] is True and body["reviewer_id"] not in authors
         _refuse_unless(independent, "review_not_independent", pointer, "forbidden")
-        self.by_now(body["decided_at"], f"{pointer}/decided_at")
+        self.rests_on(body["decided_at"], f"{pointer}/decided_at")
         return body
 
 
@@ -229,7 +270,8 @@ class SemanticEligibility:
 
     def require_activatable(self, conn: Connection, candidate: Held, act: Act) -> Eligible:
         """Judge the binding the trusted writer is about to activate: its slot's current
-        activation must be exactly its ``expected_previous_binding_ref``."""
+        activation must be exactly its ``expected_previous_binding_ref``. The candidate's digest
+        is the caller's claim, so its store states that body's identity again."""
         return self._judge(conn, candidate, None, act)
 
     def require_current(self, conn: Connection, binding_ref: Ref, act: Act) -> Eligible:
@@ -237,11 +279,16 @@ class SemanticEligibility:
         return self._judge(conn, None, binding_ref, act)
 
     def confirm(self, conn: Connection, held: Eligible, now: datetime) -> Eligible:
-        """Judge ``held``'s act again now, right before the caller's writes: every identity and
+        """Judge ``held``'s act again now, right before the caller's writes and in the transaction
+        it was judged in (its locks ended with it: ``transaction_changed``): every identity and
         current value must be the one judged before (``eligibility_changed``)."""
+        if type(held) is not Eligible:
+            raise EligibilityRefusal("invalid", "eligible_invalid")
         act = replace(held.act, now=now)
         _require_act(conn, act)
         _refuse_unless(now >= held.act.now, "clock_behind_records", "/", "unavailable")
+        same_one = _transaction(conn) == held.transaction
+        _refuse_unless(same_one, "transaction_changed", "/", "conflict")
         if held.activating:
             candidate = Held(held.binding, str(held.binding_ref["digest"]))
             again = self._judge(conn, candidate, None, act)
@@ -258,20 +305,30 @@ class SemanticEligibility:
         environment = _require_act(conn, act)
         # Every question has its own refusal below. Whatever still escapes one (a record no owner
         # could have meant) leaves the chain unjudged: refused, never an untyped failure.
-        return answered(
+        found = answered(
             lambda: self._judged(conn, candidate, ref, act, environment),
             "eligibility_unjudged", "/",
         )  # fmt: skip
+        # The last question may have ended the transaction, and its locks with it.
+        _require_open(conn)
+        same_one = _transaction(conn) == found.transaction
+        _refuse_unless(same_one, "transaction_changed", "/", "conflict")
+        return found
 
     def _judged(
         self, conn: Connection, candidate: Held | None, ref: Ref | None, act: Act,
         environment: str,
     ) -> Eligible:  # fmt: skip
         run = _Judging(act)
-        controls = []
-        for scope in sorted(set(act.scope_ids)):  # one lock order for every caller
-            controls.append(self.controls.current(conn, act.tenant_id, scope, act.now))
-            run.basis.append(f"control|{scope}|{controls[-1]}")
+        controls, owning = [], set(act.scope_ids)
+        for scope in sorted(owning | set(act.read_scope_ids)):  # the kernel's one lock order
+            state = self.controls.current(
+                conn, act.tenant_id, scope, act.now, owning=scope in owning
+            )
+            run.basis.append(f"control|{scope}|{state}")
+            if scope in owning:  # a scope that is only read has an epoch of its own
+                controls.append(state)
+        transaction = _transaction(conn)
         activating = candidate is not None
         named = plain(ref) if candidate is None else plain(candidate.body).get("artifact")
         # A native-preservation profile, an intake receipt or any other record is no activation.
@@ -282,23 +339,32 @@ class SemanticEligibility:
             Held, "activation", "/",
         )  # fmt: skip
         binding = run.record(held, named, ACTIVATION_KIND, "/")
+        if candidate is not None:
+            identity = answered(
+                lambda: self.stores.sealed_digest(plain(candidate.body)),
+                "activation_identity_unknown", "/",
+            )  # fmt: skip
+            _refuse_unless(type(identity) is str, "activation_identity_unknown", "/", "unavailable")
+            _refuse_unless(identity == candidate.digest, "record_not_exact", "/")
         self._binding(conn, run, binding, activating, environment, controls)
         compiled = self._program(run, binding)
         program = compiled.program.body
         reviews, joins = self._reviews(run, binding, program)
         policy = self._policy(run, binding, program, reviews)
-        completed = self._evaluations(run, binding, environment, activating)
-        replayed = self._replay(conn, run, binding, program, activating, environment)
+        self._evaluations(run, binding, environment, activating)
+        self._replay(conn, run, binding, activating, environment)
         promoted = self._promotion(conn, run, binding, program, compiled, reviews, policy)
-        rested_on = [instant(r["decided_at"], "/profile_review_ref") for r in reviews]
-        rested_on += [instant(compiled.compile_record.body["compiled_at"], "/compile_record_ref")]
         effective = instant(binding["effective_at"], "/effective_at")
         _refuse_unless(
-            all(moment <= effective for moment in (*rested_on, *completed, replayed, promoted)),
+            all(moment <= effective for moment in (*run.rested_on, promoted)),
             "activation_precedes_evidence", "/effective_at", "invalid",
         )  # fmt: skip
+        _refuse_unless(
+            all(moment <= promoted for moment in run.rested_on),
+            "promotion_precedes_evidence", "/promotion_decision_ref", "invalid",
+        )  # fmt: skip
         return Eligible(
-            act, activating, freeze(named), freeze(binding), freeze(program),
+            act, transaction, activating, freeze(named), freeze(binding), freeze(program),
             tuple(freeze(j) for j in joins), tuple(run.basis),
         )  # fmt: skip
 
@@ -365,7 +431,7 @@ class SemanticEligibility:
                        "manifest_of_another", "/dependency_manifest_ref")  # fmt: skip
         passed = record["status"] == "passed" and set(record["checks"]) == set(CHECKS)
         _refuse_unless(passed, "compile_not_passed", "/compile_record_ref", "forbidden")
-        run.by_now(record["compiled_at"], "/compile_record_ref/compiled_at")
+        run.rests_on(record["compiled_at"], "/compile_record_ref/compiled_at")
         # Every version the program executes is an entry of the manifest it was compiled under.
         entries = {_name(e["ref"]) for e in manifest["entries"]}
         pinned = [
@@ -471,9 +537,8 @@ class SemanticEligibility:
 
     def _evaluations(
         self, run: _Judging, binding: Mapping[str, Any], environment: str, activating: bool
-    ) -> list[Fraction]:
+    ) -> None:
         act = run.act
-        completed = []
         for i, raw in enumerate(binding["evaluation_refs"]):
             pointer, ref = f"/evaluation_refs/{i}", plain(raw)
             found = asked(
@@ -491,15 +556,16 @@ class SemanticEligibility:
             _refuse_unless(not (activating and found.charter_superseded),
                            "evaluation_charter_superseded", pointer)  # fmt: skip
             if body["completed_at"] is not None:
-                completed.append(run.by_now(body["completed_at"], f"{pointer}/completed_at"))
+                run.rests_on(body["completed_at"], f"{pointer}/completed_at")
+            if found.locked_at is not None:
+                run.rests_on(found.locked_at, f"{pointer}/locked_at")
             _require_evidence(body, found, environment, pointer)
-            run.basis.append(f"evaluation|{found.locked}|{found.run_environment}")
-        return completed
+            run.basis.append(f"evaluation|{found.locked_at}|{found.run_environment}")
 
     def _replay(
-        self, conn: Connection, run: _Judging, binding: Mapping[str, Any],
-        program: Mapping[str, Any], activating: bool, environment: str,
-    ) -> Fraction:  # fmt: skip
+        self, conn: Connection, run: _Judging, binding: Mapping[str, Any], activating: bool,
+        environment: str,
+    ) -> None:  # fmt: skip
         act = run.act
         pointer, ref = "/replay_impact_ref", plain(binding["replay_impact_ref"])
         held = asked(
@@ -523,36 +589,41 @@ class SemanticEligibility:
         previous = binding["expected_previous_binding_ref"]
         baseline = None
         if previous is not None:
-            prior_ref = plain(previous)
-            prior = asked(
-                lambda: self.stores.binding(conn, act.realm, act.tenant_id, prior_ref),
-                Held, "activation", "/expected_previous_binding_ref",
+            prior_ref, where = plain(previous), "/expected_previous_binding_ref"
+            prior = run.record(
+                asked(
+                    lambda: self.stores.binding(conn, act.realm, act.tenant_id, prior_ref),
+                    Held, "activation", where,
+                ),
+                prior_ref, ACTIVATION_KIND, where,
             )  # fmt: skip
-            baseline = plain(
-                run.record(prior, prior_ref, ACTIVATION_KIND, "/expected_previous_binding_ref")[
-                    "program_ref"
-                ]
-            )
+            # No slot passes from a fixture activation to a real one, or back.
+            _refuse_unless(prior["environment"] == environment, "environment_mismatch",
+                           f"{where}/environment", "forbidden")  # fmt: skip
+            baseline = plain(prior["program_ref"])
         _refuse_unless(plain(replay["baseline_program_ref"]) == baseline, "replay_baseline_changed",
                        f"{pointer}/baseline_program_ref")  # fmt: skip
         first = replay["correction_cause"] == "first_mapping"
         _refuse_unless(first == (baseline is None), "replay_cause_mismatch",
                        f"{pointer}/correction_cause", "invalid")  # fmt: skip
         self._plan(conn, act, plain(replay["repair_plan_ref"]), f"{pointer}/repair_plan_ref")
-        if activating and replay["expected_head_refs"]:
-            # The heads the impact was computed over: later commits move them, so they are only
+        where, heads = f"{pointer}/expected_head_refs", replay["expected_head_refs"]
+        # A first mapping replaces nothing. A later one that names what it affects and no head it
+        # was computed over has nothing to compare, which is not the same as nothing changed.
+        silent = not first and bool(replay["affected_assertion_ids"]) and not heads
+        _refuse_unless(not silent, "expected_heads_missing", where, "invalid")
+        if activating and heads:
+            # Later commits move the heads the impact was computed over, so they are only
             # required still current when the activation itself is decided.
-            where = f"{pointer}/expected_head_refs"
             current = answered(
-                lambda: self.stores.heads_current(
-                    conn, act.realm, act.tenant_id, plain(replay["expected_head_refs"])
-                ),
+                lambda: self.stores.heads_current(conn, act.realm, act.tenant_id, plain(heads)),
                 "expected_heads_unknown", where,
             )  # fmt: skip
             if current is False:
                 raise EligibilityRefusal("stale", "expected_heads_changed", where)
             require_answer(current, "expected_heads_unknown", "expected_heads_changed", where)
-        return recorded_by(held, pointer)
+        if held.recorded_at is None:  # it states no instant of its own
+            raise EligibilityRefusal("unavailable", "recorded_at_unknown", pointer)
 
     def _promotion(
         self, conn: Connection, run: _Judging, binding: Mapping[str, Any],
@@ -600,18 +671,25 @@ class SemanticEligibility:
         _refuse_unless(not (model_free and program["model_program_refs"]), "discretion_exceeded",
                        f"{pointer}/discretion_mode", "forbidden")  # fmt: skip
         _refuse_unless(bool(held.author_ids), "authorship_unknown", pointer, "unavailable")
-        _refuse_unless(not held.author_ids & compiled.proposal.author_ids,
-                       "promotion_not_independent", pointer, "forbidden")  # fmt: skip
+        proposers = compiled.proposal.author_ids
+        _refuse_unless(bool(proposers), "authorship_unknown", "/program_ref/mapping_proposal_ref",
+                       "unavailable")  # fmt: skip
+        _refuse_unless(not held.author_ids & proposers, "promotion_not_independent", pointer,
+                       "forbidden")  # fmt: skip
         self._plan(conn, act, plain(promotion["rollback_plan_ref"]), f"{pointer}/rollback_plan_ref")
-        allowed = answered(
-            lambda: self.standing.may_promote(
-                act.realm, act.tenant_id, plain(binding["authority_ref"]), plain(binding["scope"]),
-                act.effect, act.now,
-            ),
-            "authority_unknown", "/authority_ref",
-        )  # fmt: skip
-        require_answer(allowed, "authority_unknown", "authority_denied", "/authority_ref")
-        return recorded_by(held, pointer)
+        for promoter in sorted(held.author_ids):  # everyone who recorded it, as recorded
+            allowed = answered(
+                partial(
+                    self.standing.may_promote, act.realm, act.tenant_id, promoter,
+                    plain(binding["authority_ref"]), plain(binding["scope"]), act.effect, act.now,
+                ),
+                "authority_unknown", "/authority_ref",
+            )  # fmt: skip
+            require_answer(allowed, "authority_unknown", "authority_denied", "/authority_ref")
+            run.basis.append(f"promoter|{promoter}")
+        if held.recorded_at is None:
+            raise EligibilityRefusal("unavailable", "recorded_at_unknown", pointer)
+        return instant_of(held.recorded_at)
 
     def _plan(self, conn: Connection, act: Act, ref: Ref, pointer: str) -> None:
         answer = answered(
@@ -626,13 +704,14 @@ def _require_act(conn: Connection, act: Act) -> str:
         type(v) is not str or not v for v in (act.realm, act.tenant_id, act.effect)
     ):
         raise EligibilityRefusal("invalid", "act_invalid")
-    scopes = act.scope_ids
-    if type(scopes) is not tuple or not scopes or any(type(s) is not str or not s for s in scopes):
+    scopes, reads = act.scope_ids, act.read_scope_ids
+    if type(scopes) is not tuple or not scopes or type(reads) is not tuple or any(
+        type(s) is not str or not s for s in (*scopes, *reads)
+    ):  # fmt: skip
         raise EligibilityRefusal("invalid", "act_scopes_invalid")
     if type(act.now) is not datetime or act.now.tzinfo is None:
         raise EligibilityRefusal("invalid", "instant_invalid")
-    if conn.closed or conn.info.transaction_status != psycopg.pq.TransactionStatus.INTRANS:
-        raise EligibilityRefusal("invalid", "transaction_required")
+    _require_open(conn)
     environment = ENVIRONMENT_OF.get(act.realm)
     if environment is None:
         raise EligibilityRefusal("forbidden", "realm_unknown")
@@ -645,8 +724,8 @@ def _require_evidence(
     """The result authorizes this environment. The populated fixture's designed expectation
     (unexecuted, never observed) stands in only for its own synthetic environment; everything
     else is an executed, passing, locked result whose study readout supports a claim (never a
-    descriptive one), and production also needs independent truth
-    observed outside a fixture run (C202 constraints; R1-truth)."""
+    descriptive one), and production also needs independent truth observed by a run outside a
+    fixture, under the one evidence class such a run's results carry (C202; R1-truth)."""
     unexecuted = body["evidence_class"] == UNEXECUTED or body["result"] == "unexecuted"
     if unexecuted:
         designed = body["evidence_class"] == UNEXECUTED and body["result"] == "unexecuted"
@@ -656,10 +735,12 @@ def _require_evidence(
     _refuse_unless(body["result"] == "pass", "evaluation_not_passed", f"{pointer}/result",
                    "forbidden")  # fmt: skip
     _refuse_unless(body["completed_at"] is not None, "evaluation_not_completed", pointer, "invalid")
-    _refuse_unless(found.locked, "evaluation_not_locked", pointer, "forbidden")
+    _refuse_unless(found.locked_at is not None, "evaluation_not_locked", pointer, "forbidden")
     _refuse_unless(found.eligibility == ELIGIBLE, "readout_not_eligible", pointer, "forbidden")
     if environment == PRODUCTION:
         _refuse_unless(body["truth_basis"] in INDEPENDENT_BASES, "truth_not_independent",
                        f"{pointer}/truth_basis", "forbidden")  # fmt: skip
-        observed = found.run_environment is not None and found.run_environment not in FIXTURE_RUNS
-        _refuse_unless(observed, "fixture_evidence_only", pointer, "forbidden")
+        observed = OBSERVED_AS.get(found.run_environment or "")
+        _refuse_unless(observed is not None, "fixture_evidence_only", pointer, "forbidden")
+        _refuse_unless(body["evidence_class"] == observed, "evidence_class_mismatch",
+                       f"{pointer}/evidence_class", "forbidden")  # fmt: skip
