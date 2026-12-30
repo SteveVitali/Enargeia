@@ -108,8 +108,21 @@ def test_nothing_is_collapsed_into_a_relation_that_was_never_stated(
 
 
 def test_a_pair_another_contract_stated_settles_its_group(world: NormalizationWorld) -> None:
-    """The second contract counts by permit: the first licence was stated by the first contract, so
-    the second licence is collapsed only if the first contract did not state it too."""
+    """Both contracts count one relation per permit. The first states one licence; the second finds
+    it stated, so the other licence is the same relation there too and is not a second one."""
+    one_per_permit(world)
+    second_contract(world)
+    second_licence(world)
+    room(world)
+    result = ran(world)
+    (site,) = of(result["emission_batch"], SITE)
+    said = {e["observation_ref"]["id"] for e in site["support"]}
+    (other,) = {LICENCE, "licence-b"} - said
+    assert noted(result, "relation_already_stated") == [said]
+    assert noted(result, "join_pair_collapsed") == [{PERMIT, other}] * 2
+
+
+def test_two_contracts_that_support_two_pairs_state_each_once(world: NormalizationWorld) -> None:
     second_contract(world)
     second_licence(world)
     room(world)
