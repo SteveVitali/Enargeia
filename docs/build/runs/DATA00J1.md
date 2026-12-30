@@ -16,8 +16,11 @@ Config: autonomous, no push and no PR; no network, model, provider or paid call;
 
 ## Deferrals read
 
-By this worker: every row that names this ticket, D203 or the synthetic realm. The whole file is being read by a read-only
-helper; its findings are added here when it answers. Opened D-DATA00J1-1 to -3. Closed none.
+By this worker: the title and status of every open row (359), and in full each row that names this ticket, D203, the
+synthetic realm or a rule this factory asks an owner for. A read-only helper was also given the whole file and says it read
+all 2258 lines; its reported token use is too small for that, so its coverage is not relied on. The quotes used from it
+were checked in the file. Opened D-DATA00J1-1 to -3. Closed none. Notes on D-DATA00J0-1, D-DATA00J2-1, D-DATA00J2-3,
+D-SEM00F-2, D-SEM01C-7, D-SEM02B-6, D-SEM02B-7 and D-SEM04E-5.
 
 ## Requirements
 

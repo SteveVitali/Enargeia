@@ -2259,7 +2259,7 @@ Read: the rows this round touches. Opened D-RES01B-10 and D-RES01B-11.
 
 ## 2026-12-30T21:14:50Z — DATA00J1 (153) complete D203 semantic fixture factory (ADR-275, ADR-276)
 
-Read: every row that names this ticket, D203 or the synthetic realm (the whole-file read is recorded in the run ledger). Opened D-DATA00J1-1, D-DATA00J1-2 and D-DATA00J1-3.
+Read: the title and status of every open row, and in full the rows this ticket touches (run ledger). Opened D-DATA00J1-1, D-DATA00J1-2 and D-DATA00J1-3.
 
 | id | item | why deferred | unblocked by | how to verify | proxy now | status |
 |---|---|---|---|---|---|---|
@@ -2271,3 +2271,7 @@ Read: every row that names this ticket, D203 or the synthetic realm (the whole-f
 - D-DATA00J2-1 → status unchanged (OPEN 2026-12-25). Note 2026-12-30T21:14:50Z: the semantic bodies of the three-producer assembly now exist, and a test rebuilds every top-level key of the journey. The act stays DATA00J3's.
 - D-DATA00J2-3 → status unchanged (OPEN). Note 2026-12-30T21:14:50Z: the four evidence views cite this packet and its receipt by digest, so a corrected packet or receipt changes the views, and then every body that cites them, the manifest included. Decide it together with D-DATA00J1-3.
 - D-SEM00F-2 → status unchanged (OPEN 2026-11-17). Note 2026-12-30T21:14:50Z: 22 bodies of that journey are read again here, as the D203 imports, and held to the committed C202 bytes. SEM05's integrated ordered journey is still owed.
+- D-SEM02B-6 → status unchanged (OPEN 2026-12-25). Note 2026-12-30T21:16:27Z: five entries of the committed D203 manifest do not state every ref their body cites, which the reading "`requires` must state every cited ref" refuses (`manifest_requires_incomplete`). The operator decides reading and journey together (D-DATA00J1-3, item 3).
+- D-SEM02B-7 → status unchanged (OPEN 2026-12-25). Note 2026-12-30T21:16:27Z: the `schema_def` kind rule refuses three entries of the committed D203 manifest (`manifest_schema_def_mismatch`: the budget, the operator registry and `preserve-native`). See D-DATA00J1-3, item 2.
+- D-SEM01C-7 → status unchanged (OPEN 2026-12-25). Note 2026-12-30T21:16:27Z: two rules of this owner refuse committed D203 bodies: an ontology is cited only as an `OntologyVersion`, and a join rests on reviewed profiles only. See D-DATA00J1-3, items 1 and 4.
+- D-SEM04E-5 → status unchanged (OPEN 2026-12-30T05:07:53Z). Note 2026-12-30T21:16:27Z: the check refuses the committed D203 activation `approvals_not_exact`, because its promotion names two of the four reviews its program rests on. If the operator reads the packet otherwise, that rule belongs on this list. See D-DATA00J1-3, item 5.
