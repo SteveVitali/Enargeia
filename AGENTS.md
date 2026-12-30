@@ -3041,3 +3041,19 @@ operation, record, token or grant, and nothing constructs it in the shipped runt
 `engine.semantic_proposals` now exports `scope_problems`. Tests: `tests/engine/semantic_eligibility/`;
 support `tests/support/semantic_eligibility.py` (`journey_chain`, `standing_chain`, `reseal`, `change`,
 `AssertionWorld`).
+
+## 2026-12-30T05:46:44Z — SEM04E verification run (ADR-266)
+
+Read the SEM04E note above with these changes (kept as written).
+
+- An owner's answer value cannot be made with a member of another type: build `Held`, `PolicyHeld`,
+  `EvaluationHeld` and the others with every member stated. `EvaluationHeld` now carries `against` (the
+  reasons not to rely on the result), `eligibility` (its study readout's current word) and
+  `charter_superseded`.
+- A replay and a promotion need `Held.recorded_at`, and the activation takes effect no earlier.
+- An evaluation counts only when its study readout says `eligible_scoped` and its lock has no pending
+  duty.
+- A new unprefixed reason in `engine.evaluation_runs` refuses every activation until it is listed in
+  `engine.semantic_eligibility.vocabulary.NAMED_ONLY`.
+- Every failure is an `EligibilityRefusal`, a database error on a control row included.
+- ADR-266 §6 holds the rows it adds to ADR-265 §7's table.

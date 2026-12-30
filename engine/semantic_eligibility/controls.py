@@ -30,11 +30,14 @@ class StoredControls:
     def current(
         self, conn: Connection, tenant_id: str, scope_id: str, now: datetime
     ) -> ControlState:
-        row = conn.execute(
-            b"SELECT policy_epoch, control_available, barrier_installed"
-            b" FROM g2_contract.control_scope WHERE scope_id = %s FOR SHARE",
-            (scope_id,),
-        ).fetchone()
+        row = answered(
+            lambda: conn.execute(
+                b"SELECT policy_epoch, control_available, barrier_installed"
+                b" FROM g2_contract.control_scope WHERE scope_id = %s FOR SHARE",
+                (scope_id,),
+            ).fetchone(),
+            "control_unavailable", "/",
+        )  # fmt: skip
         control = answered(lambda: self.witness(conn, scope_id), "control_unavailable", "/")
         if (
             row is None

@@ -31,5 +31,10 @@ UNEXECUTED: Final = "design_expected_unexecuted"
 # The discretion modes whose recurring work runs no model (07 §8.1: D0, D1).
 MODEL_FREE_MODES: Final = frozenset({"D0", "D1"})
 MODEL_METHODS: Final = frozenset({"fixed_model", "adaptive_proposal"})
-# The prefix of the evaluation owner's reasons that end a reliance (its others only name).
-INVALIDATED: Final = "invalidated:"
+# The study readout's word that supports a claim in its scope (E201); every other word, and no
+# study readout at all, is descriptive or undecided.
+ELIGIBLE: Final = "eligible_scoped"
+# The evaluation owner's reasons that only name something (ADR-256 §7, ADR-257). Every other
+# reason, one nobody has listed here too, stands against relying on the result.
+CHARTER_SUPERSEDED: Final = "charter_superseded"
+NAMED_ONLY: Final = frozenset({CHARTER_SUPERSEDED, "lock_milestone_readout_superseded"})

@@ -63,6 +63,7 @@ from .records import (
 )
 from .vocabulary import (
     ACTIVATION_KIND,
+    ELIGIBLE,
     ENVIRONMENT_OF,
     EVALUATION_KIND,
     FIXTURE_RUNS,
@@ -129,7 +130,8 @@ def require_answer(answer: object, unknown: str, denied: str, pointer: str) -> N
 
 def require_scope(inner: Mapping[str, Any], outer: Mapping[str, Any], pointer: str) -> None:
     """``inner`` lies within ``outer``. An empty list restricts nothing, so an empty inner list
-    is wider than a listed outer one (``scope_problems`` alone reads it as a subset)."""
+    is wider than a listed outer one (``scope_problems`` alone reads it as a subset). A listed
+    inner one is beyond an empty outer one, which names nothing it could lie within."""
     wider = any(bool(listed) and not inner[name] for name, listed in outer.items())
     _refuse_unless(not wider and not scope_problems(inner, outer, ""), "scope_beyond", pointer)
 
@@ -155,6 +157,29 @@ def asked[Answer](
     return found
 
 
+def exact_record(held: Held, ref: Any, kind: str, pointer: str, now: datetime) -> Mapping[str, Any]:
+    """The closed body of the exact record ``ref`` names: its own identity equal to ``ref``, its
+    recomputed digest equal, a valid ``kind`` and recorded by now."""
+    if ref["kind"] != kind:
+        raise EligibilityRefusal("invalid", "record_wrong_kind", pointer)
+    try:
+        body = decode_c202(plain(held.body), kind, "record_malformed")
+    except RuleRefusal:
+        raise EligibilityRefusal("invalid", "record_malformed", pointer) from None
+    exact = plain(body["artifact"]) == ref and held.digest == ref["digest"]
+    _refuse_unless(exact, "record_not_exact", pointer)
+    if held.recorded_at is not None:  # a judgement is never dated before what it rests on
+        _refuse_unless(held.recorded_at <= now, "clock_behind_records", pointer, "unavailable")
+    return body
+
+
+def recorded_by(held: Held, pointer: str) -> Fraction:
+    """When a record that states no instant of its own was recorded, from its owner."""
+    if held.recorded_at is None:
+        raise EligibilityRefusal("unavailable", "recorded_at_unknown", pointer)
+    return instant_of(held.recorded_at)
+
+
 class _Judging:
     """One judgement: the act, what was read (``basis``) and the checks every record passes."""
 
@@ -164,20 +189,7 @@ class _Judging:
         self.basis: list[str] = []
 
     def record(self, held: Held, ref: Any, kind: str, pointer: str) -> Mapping[str, Any]:
-        """The closed body of the exact record ``ref`` names: its own identity equal to ``ref``,
-        its recomputed digest equal, a valid ``kind`` and recorded by now."""
-        if ref["kind"] != kind:
-            raise EligibilityRefusal("invalid", "record_wrong_kind", pointer)
-        try:
-            body = decode_c202(plain(held.body), kind, "record_malformed")
-        except RuleRefusal:
-            raise EligibilityRefusal("invalid", "record_malformed", pointer) from None
-        exact = plain(body["artifact"]) == ref and held.digest == ref["digest"]
-        _refuse_unless(exact, "record_not_exact", pointer)
-        if held.recorded_at is not None:  # a judgement is never dated before what it rests on
-            _refuse_unless(
-                held.recorded_at <= self.act.now, "clock_behind_records", pointer, "unavailable"
-            )
+        body = exact_record(held, ref, kind, pointer, self.act.now)
         self.basis.append(_name(ref))
         return body
 
@@ -244,6 +256,17 @@ class SemanticEligibility:
         self, conn: Connection, candidate: Held | None, ref: Ref | None, act: Act
     ) -> Eligible:
         environment = _require_act(conn, act)
+        # Every question has its own refusal below. Whatever still escapes one (a record no owner
+        # could have meant) leaves the chain unjudged: refused, never an untyped failure.
+        return answered(
+            lambda: self._judged(conn, candidate, ref, act, environment),
+            "eligibility_unjudged", "/",
+        )  # fmt: skip
+
+    def _judged(
+        self, conn: Connection, candidate: Held | None, ref: Ref | None, act: Act,
+        environment: str,
+    ) -> Eligible:  # fmt: skip
         run = _Judging(act)
         controls = []
         for scope in sorted(set(act.scope_ids)):  # one lock order for every caller
@@ -264,14 +287,14 @@ class SemanticEligibility:
         program = compiled.program.body
         reviews, joins = self._reviews(run, binding, program)
         policy = self._policy(run, binding, program, reviews)
-        completed = self._evaluations(run, binding, environment)
-        self._replay(conn, run, binding, program, activating, environment)
-        self._promotion(conn, run, binding, program, compiled, reviews, policy)
+        completed = self._evaluations(run, binding, environment, activating)
+        replayed = self._replay(conn, run, binding, program, activating, environment)
+        promoted = self._promotion(conn, run, binding, program, compiled, reviews, policy)
         rested_on = [instant(r["decided_at"], "/profile_review_ref") for r in reviews]
         rested_on += [instant(compiled.compile_record.body["compiled_at"], "/compile_record_ref")]
         effective = instant(binding["effective_at"], "/effective_at")
         _refuse_unless(
-            all(moment <= effective for moment in (*rested_on, *completed)),
+            all(moment <= effective for moment in (*rested_on, *completed, replayed, promoted)),
             "activation_precedes_evidence", "/effective_at", "invalid",
         )  # fmt: skip
         return Eligible(
@@ -354,10 +377,16 @@ class SemanticEligibility:
                        "/dependency_manifest_ref/entries")  # fmt: skip
         _refuse_unless(bool(program["deterministic"]) == (not program["model_program_refs"]),
                        "deterministic_mismatch", "/program_ref/deterministic")  # fmt: skip
-        answered(
-            lambda: self.owners.require_program_current(act.realm, act.tenant_id, ref, act.now),
-            "program_unknown", "/program_ref",
-        )  # fmt: skip
+        judge: Callable[..., object] = self.owners.require_program_current
+        said = answered(
+            lambda: judge(act.realm, act.tenant_id, ref, act.now), "program_unknown", "/program_ref"
+        )
+        # The owner raises or says nothing: any answer is one this check cannot read.
+        _refuse_unless(said is None, "program_unknown", "/program_ref", "unavailable")
+        # No owner behind the closure knows the scope this binding claims.
+        require_scope(
+            binding["scope"], proposal["scope"], "/program_ref/mapping_proposal_ref/scope"
+        )
         return CompiledHeld(
             replace(found.program, body=program), replace(found.manifest, body=manifest),
             replace(found.compile_record, body=record), replace(found.proposal, body=proposal),
@@ -441,7 +470,7 @@ class SemanticEligibility:
         return policy
 
     def _evaluations(
-        self, run: _Judging, binding: Mapping[str, Any], environment: str
+        self, run: _Judging, binding: Mapping[str, Any], environment: str, activating: bool
     ) -> list[Fraction]:
         act = run.act
         completed = []
@@ -456,8 +485,11 @@ class SemanticEligibility:
                 _refuse_unless(plain(body[name]) == plain(binding[name]), "evaluation_of_another",
                                f"{pointer}/{name}")  # fmt: skip
             require_scope(binding["scope"], body["eligible_scope"], f"{pointer}/eligible_scope")
-            if found.invalidated:
-                raise EligibilityRefusal("stale", f"evaluation_{found.invalidated[0]}", pointer)
+            if found.against:
+                raise EligibilityRefusal("stale", f"evaluation_{found.against[0]}", pointer)
+            # A revised charter supports no new claim and ends none already made (ADR-261 §8).
+            _refuse_unless(not (activating and found.charter_superseded),
+                           "evaluation_charter_superseded", pointer)  # fmt: skip
             if body["completed_at"] is not None:
                 completed.append(run.by_now(body["completed_at"], f"{pointer}/completed_at"))
             _require_evidence(body, found, environment, pointer)
@@ -467,7 +499,7 @@ class SemanticEligibility:
     def _replay(
         self, conn: Connection, run: _Judging, binding: Mapping[str, Any],
         program: Mapping[str, Any], activating: bool, environment: str,
-    ) -> None:  # fmt: skip
+    ) -> Fraction:  # fmt: skip
         act = run.act
         pointer, ref = "/replay_impact_ref", plain(binding["replay_impact_ref"])
         held = asked(
@@ -520,12 +552,13 @@ class SemanticEligibility:
             if current is False:
                 raise EligibilityRefusal("stale", "expected_heads_changed", where)
             require_answer(current, "expected_heads_unknown", "expected_heads_changed", where)
+        return recorded_by(held, pointer)
 
     def _promotion(
         self, conn: Connection, run: _Judging, binding: Mapping[str, Any],
         program: Mapping[str, Any], compiled: CompiledHeld, reviews: list[Mapping[str, Any]],
         policy: Mapping[str, Any],
-    ) -> None:  # fmt: skip
+    ) -> Fraction:  # fmt: skip
         act = run.act
         pointer, ref = "/promotion_decision_ref", plain(binding["promotion_decision_ref"])
         held = asked(
@@ -578,6 +611,7 @@ class SemanticEligibility:
             "authority_unknown", "/authority_ref",
         )  # fmt: skip
         require_answer(allowed, "authority_unknown", "authority_denied", "/authority_ref")
+        return recorded_by(held, pointer)
 
     def _plan(self, conn: Connection, act: Act, ref: Ref, pointer: str) -> None:
         answer = answered(
@@ -610,7 +644,8 @@ def _require_evidence(
 ) -> None:
     """The result authorizes this environment. The populated fixture's designed expectation
     (unexecuted, never observed) stands in only for its own synthetic environment; everything
-    else is an executed, passing, locked result, and production also needs independent truth
+    else is an executed, passing, locked result whose study readout supports a claim (never a
+    descriptive one), and production also needs independent truth
     observed outside a fixture run (C202 constraints; R1-truth)."""
     unexecuted = body["evidence_class"] == UNEXECUTED or body["result"] == "unexecuted"
     if unexecuted:
@@ -621,7 +656,8 @@ def _require_evidence(
     _refuse_unless(body["result"] == "pass", "evaluation_not_passed", f"{pointer}/result",
                    "forbidden")  # fmt: skip
     _refuse_unless(body["completed_at"] is not None, "evaluation_not_completed", pointer, "invalid")
-    _refuse_unless(found.locked is True, "evaluation_not_locked", pointer, "forbidden")
+    _refuse_unless(found.locked, "evaluation_not_locked", pointer, "forbidden")
+    _refuse_unless(found.eligibility == ELIGIBLE, "readout_not_eligible", pointer, "forbidden")
     if environment == PRODUCTION:
         _refuse_unless(body["truth_basis"] in INDEPENDENT_BASES, "truth_not_independent",
                        f"{pointer}/truth_basis", "forbidden")  # fmt: skip

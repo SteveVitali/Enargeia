@@ -48,7 +48,15 @@ from engine.evaluation_design import instant_of
 from engine.semantic_programs import EMISSION_KIND
 from engine.semantic_rules import RuleRefusal, decode_c202, plain, same
 
-from .check import Act, Eligible, SemanticEligibility, asked, instant, require_answer
+from .check import (
+    Act,
+    Eligible,
+    SemanticEligibility,
+    asked,
+    exact_record,
+    instant,
+    require_answer,
+)
 from .ports import Connection
 from .records import EligibilityRefusal, Held, RefusalKind, answered
 from .vocabulary import ASSERTION_KIND
@@ -133,7 +141,9 @@ class AssertionEligibility:
         judged: dict[str, Eligible] = {}
         for item in items:
             try:
-                owners[item.key] = self._item(conn, context, item, judged)
+                owners[item.key] = answered(
+                    partial(self._item, conn, context, item, judged), "assertion_unjudged", "/"
+                )
             except EligibilityRefusal as refusal:
                 raise _commit(refusal, item.key) from None
         try:
@@ -194,10 +204,8 @@ class AssertionEligibility:
             ),
             Held, "emission_rule", "/emission_rule_ref",
         )  # fmt: skip
-        exact = rule.digest == rule_ref["digest"] and plain(rule.body["artifact"]) == rule_ref
-        _require(exact and rule_ref["kind"] == EMISSION_KIND, "emission_rule_not_exact",
-                 "/emission_rule_ref", "stale")  # fmt: skip
-        action = rule.body["action"]
+        pointer = "/emission_rule_ref"
+        action = exact_record(rule, rule_ref, EMISSION_KIND, pointer, context.now)["action"]
         emitted = action.get("predicate_ref") or action.get("relation_ref")
         _require(emitted is not None and _names(emitted, body["predicate"]),
                  "predicate_not_emitted", "/predicate", "forbidden")  # fmt: skip
@@ -262,7 +270,8 @@ class AssertionEligibility:
                 partial(self.evidence.clock, conn, entry["observation_ref"], context),
                 "observation_clock_unknown", pointer,
             )  # fmt: skip
-            _require(recorded is not None, "observation_clock_unknown", pointer, "unavailable")
+            _require(isinstance(recorded, Mapping), "observation_clock_unknown", pointer,
+                     "unavailable")  # fmt: skip
             _require(plain(recorded) == plain(entry["clock"]), "observation_clock_rewritten",
                      pointer, "forbidden")  # fmt: skip
 

@@ -43,6 +43,17 @@ def answered[Answer](ask: Callable[[], Answer], unknown: str, pointer: str) -> A
         raise EligibilityRefusal("unavailable", unknown, pointer) from None
 
 
+def _shaped(name: str, *holds: bool) -> None:
+    """An answer that is not of its declared shape cannot be made: whoever builds it raises, and
+    ``answered`` reads that as an owner that said nothing."""
+    if not all(holds):
+        raise TypeError(f"not a {name}")
+
+
+def _texts(value: object, kind: type) -> bool:
+    return type(value) is kind and all(type(v) is str and v for v in value)  # type: ignore[attr-defined]
+
+
 @dataclass(frozen=True, slots=True)
 class Held:
     """One recorded body (module docstring). ``author_ids``: who recorded it (empty: its owner
@@ -52,6 +63,12 @@ class Held:
     digest: str
     author_ids: frozenset[str] = frozenset()
     recorded_at: datetime | None = None
+
+    def __post_init__(self) -> None:
+        at = self.recorded_at
+        dated = at is None or (isinstance(at, datetime) and at.utcoffset() is not None)
+        _shaped("Held", isinstance(self.body, Mapping), type(self.digest) is str,
+                _texts(self.author_ids, frozenset), dated)  # fmt: skip
 
     @classmethod
     def sealed(
@@ -66,12 +83,17 @@ class Held:
 
 @dataclass(frozen=True, slots=True)
 class CompiledHeld:
-    """One compile: the program and the three records it stands on."""
+    """One compile: the program and the three records it stands on. The proposal's ``author_ids``
+    are those of every version up to the one compiled."""
 
     program: Held
     manifest: Held
     compile_record: Held
     proposal: Held
+
+    def __post_init__(self) -> None:
+        held = (self.program, self.manifest, self.compile_record, self.proposal)
+        _shaped("CompiledHeld", all(type(h) is Held for h in held))
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,6 +107,15 @@ class DecidedSubject:
     authors: Mapping[tuple[str, str], frozenset[str]]
     decisions: tuple[Held, ...]
 
+    def __post_init__(self) -> None:
+        _shaped(
+            "DecidedSubject",
+            type(self.refs) is tuple and all(isinstance(r, Mapping) for r in self.refs),
+            isinstance(self.authors, Mapping)
+            and all(_texts(a, frozenset) for a in self.authors.values()),
+            type(self.decisions) is tuple and all(type(d) is Held for d in self.decisions),
+        )
+
 
 @dataclass(frozen=True, slots=True)
 class JoinHeld:
@@ -92,6 +123,9 @@ class JoinHeld:
 
     contract: Held
     review: DecidedSubject
+
+    def __post_init__(self) -> None:
+        _shaped("JoinHeld", type(self.contract) is Held, type(self.review) is DecidedSubject)
 
 
 @dataclass(frozen=True, slots=True)
@@ -101,17 +135,29 @@ class PolicyHeld:
     policy: Held
     omissions: tuple[str, ...]
 
+    def __post_init__(self) -> None:
+        _shaped("PolicyHeld", type(self.policy) is Held, _texts(self.omissions, tuple))
+
 
 @dataclass(frozen=True, slots=True)
 class EvaluationHeld:
     """An evaluation binding, whether its readout is locked now, the environment its run was
-    executed in (``None``: it was not executed by a run) and its owner's reasons it may no longer
-    be relied on."""
+    executed in (``None``: it was not executed by a run), its owner's reasons it may not be relied
+    on now (``against``), the current eligibility of its study readout (``None``: it has none) and
+    whether its charter was revised since (which ends nothing and supports no new claim)."""
 
     binding: Held
     locked: bool
     run_environment: str | None
-    invalidated: tuple[str, ...]
+    against: tuple[str, ...]
+    eligibility: str | None
+    charter_superseded: bool
+
+    def __post_init__(self) -> None:
+        texts = (self.run_environment, self.eligibility)
+        _shaped("EvaluationHeld", type(self.binding) is Held, type(self.locked) is bool,
+                all(t is None or type(t) is str for t in texts), _texts(self.against, tuple),
+                type(self.charter_superseded) is bool)  # fmt: skip
 
 
 @dataclass(frozen=True, slots=True)
@@ -120,6 +166,9 @@ class ActiveHead:
     knows there is none). An owner that does not know answers ``None`` instead of a head."""
 
     ref: Ref | None
+
+    def __post_init__(self) -> None:
+        _shaped("ActiveHead", self.ref is None or isinstance(self.ref, Mapping))
 
 
 @dataclass(frozen=True, slots=True)

@@ -14,6 +14,7 @@ record, token or grant, and nothing constructs it in the shipped runtime.
 - `owners.py`: the landed registries, read by exact reference and judged again by their own rules.
 - `ports.py`: the owners nobody has built yet. `UNCONNECTED` answers unknown, so everything is refused.
 - `assertions.py`: the `assertion_effects` content handler.
+- ADR-266: what an owner must state, and what an evaluation covers after ADR-261.
 - ADR-265: the lock order, the decisions this ticket had to make, and a table of every member of every
   body the check reads.
 
@@ -24,13 +25,13 @@ record, token or grant, and nothing constructs it in the shipped runtime.
 - **The transaction isolates only the control rows.** The registries are in process. `confirm` judges
   everything again before the first write, but a change after it is not seen (D-SEM04E-2).
 - **An approval that leaves a required claim open does not activate**, although its owner lets the program
-  be compiled and measured. This and seven other readings are for the operator (D-SEM04E-5).
+  be compiled and measured. This and the other readings are for the operator (D-SEM04E-5).
+- **A revised charter stops new activations and ends none already made.** A new reason in the evaluation
+  owner refuses every activation until it is classified here (ADR-266 §3).
 - **Nothing is eligible today.** No threshold policy is adopted, so every landed evaluation is
   `inconclusive` and is refused.
 
 ## Acceptance layers
-
-Provisional until the evidence below is complete.
 
 - AC1 and AC3 fixture-verified: met. AC2 fixture-verified: met for this ticket's part; DATA02D's calls are
   D-SEM04E-3. AC-AUTH engineered: met.
@@ -39,15 +40,18 @@ Provisional until the evidence below is complete.
 
 ## Evidence
 
-Verification on the final head is incomplete: the host was paused for disk space. The run ledger lists
-what ran on which commit and what is still to run. This section is completed before the PR opens.
-
-- Fail-before: the base has no such package, so it shows absence only.
+- Own suite and architecture tests, offline: 696 passed. Twelve neighbouring suites, offline: all passed.
+- **PostgreSQL was not run on the final code**, because the host had too little free disk. The 11 tests
+  passed on the commit before two small package edits. CI must confirm them.
+- Fail-before: 48 of the 341 own tests fail on the package as it was before the verification run.
+- Mutants: 302 of 303 killed on the final code. The survivor is equivalent (see the run ledger).
+- `make lint` exit 0; validator clean against 2d422767. EVAL02B round 2 (ADR-262) is not merged here yet.
 - ci: pending (the coordinator records it at push).
 
 ## Deferrals
 
 Opened D-SEM04E-1..5. Notes on D-SEM00F-2, D-DATA02C-2, D-DATA02C-5, D-DATA00J0-1, D-DATA00J2-1,
-D-SEM03B-7, D-EVAL02B-3, D-SEM02B-1 and D-EVAL02A-1. None closed.
+D-SEM03B-7, D-EVAL02B-3, D-SEM02B-1, D-EVAL02A-1 and, from the verification run, D-SEM04E-1, D-SEM04E-2
+and D-SEM04E-5. None closed.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
