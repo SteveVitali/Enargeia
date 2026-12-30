@@ -170,3 +170,71 @@ def test_a_second_registry_over_the_same_run_serves_the_same_comparison() -> Non
     run = world.reviewed()
     first, second = world.compared(run), over(world.base).compared(run)
     assert first.document == second.document and first.ref == second.ref
+
+
+def _identity(world: ComparisonWorld, run: RunState, *, frozen: Any = None,
+              charter: Any = None, arm: Any = None) -> FrameIdentity:  # fmt: skip
+    document = world.base.frame.frozen
+    assert document is not None
+    asked = world.compared(run).charter
+    return frame_identity(
+        run, arm or run.outcomes[0], dict(asked) | (charter or {}),
+        dict(document) | (frozen or {}),
+    )  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("member", "source", "name"),
+    [
+        ("metric_policy", "charter", "metric_policy_ref"),
+        ("rubric", "frozen", "rubric_ref"),
+    ],
+)
+def test_the_runs_own_policies_reach_the_identity(member: str, source: str, name: str) -> None:
+    world = comparison_world("A")
+    run = world.reviewed()
+    changed = _identity(world, run, **{source: {name: ext_ref("Another", "another")}})
+    assert frame_differences(_identity(world, run), changed) == (member,)
+
+
+def test_the_rows_and_units_an_arm_accounts_for_reach_the_identity() -> None:
+    world = comparison_world("A")
+    run = world.reviewed()
+    found = _identity(world, run)
+    assert len(found.opportunities) == 5 and found.units
+    arm = run.outcomes[0]
+    fewer = dataclasses.replace(
+        arm, accounting={**arm.accounting, "rows": arm.accounting["rows"][1:]}
+    )
+    assert frame_differences(found, _identity(world, run, arm=fewer)) == ("opportunities",)
+    assert arm.readout is not None
+    body = copy.deepcopy(dict(arm.readout.body))
+    for estimand in body["document"]["protocol"]["estimands"]:
+        estimand["outcome_coding"] = "another"
+    other = dataclasses.replace(arm, readout=dataclasses.replace(arm.readout, body=body))
+    assert frame_differences(found, _identity(world, run, arm=other)) == ("units",)
+
+
+@pytest.mark.parametrize(
+    ("member", "value"),
+    [
+        ("oracle_ref", {"id": "another"}),
+        ("charter_ref", {"id": "another"}),
+        ("input_manifest_ref", {"id": "another"}),
+        ("truth_basis", "model_proxy"),
+    ],
+)
+def test_an_arm_bound_to_other_inputs_than_its_run_does_not_compare(
+    member: str, value: Any
+) -> None:
+    world = comparison_world(None)
+    run = world.reviewed()
+    key = (world.realm, world.tenant, run.run_id)
+    stored = world.base.runs._runs[key]
+    arm = stored.outcomes[1]
+    body = dict(arm.binding.body) | {member: value}
+    arm = dataclasses.replace(arm, binding=dataclasses.replace(arm.binding, body=body))
+    outcomes = (stored.outcomes[0], arm, stored.outcomes[2])
+    world.base.runs._runs[key] = dataclasses.replace(stored, outcomes=outcomes)
+    with refused("conflict", f"arms_not_same_frame:{member}:arm-fixed"):
+        world.compared(run)

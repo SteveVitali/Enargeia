@@ -8,7 +8,8 @@ from typing import Any
 
 import pytest
 
-from engine.evaluation_runs import RunRefusal
+from engine.evaluation_design import DesignRefusal, digest_of
+from engine.evaluation_runs import RunRefusal, obligation_name
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.commands import CommandRefusal, CommandRegistry
 from engine.workbench.method_comparison import METHOD_COMPARISON_PURPOSE
@@ -26,9 +27,9 @@ from tests.engine.workbench.method_comparison.support import (
     wire_valid,
 )
 from tests.engine.workbench.support import T0
-from tests.support.evaluation_design import binomial_protocol, http_protocol
-from tests.support.method_comparison import SUPPORTED
-from tests.support.source_catalog import REALM
+from tests.support.evaluation_design import binomial_protocol, ext_ref, http_protocol
+from tests.support.method_comparison import IMPACT, SUPPORTED, cost_pair, next_study
+from tests.support.source_catalog import BUDGET_ROOT, REALM
 
 
 def test_a_comparison_is_listed_and_inspected_as_one_document(
@@ -250,3 +251,158 @@ def test_every_route_is_a_typed_503_without_an_owner(
         methods.append(method)
         assert got.status_code == 503, (operation_id, got.content)
     assert sorted(methods) == ["GET", "GET", "POST"]
+
+
+def _state(w: ComparisonRouteWorld, identifier: str) -> dict[str, Any]:
+    found: dict[str, Any] = w.runs.json(f"{COMPARISONS}/{identifier}")["state"]
+    return found
+
+
+def test_a_negative_proposals_reason_and_impact_can_be_inspected(
+    comparison_routes: ComparisonRouteWorld,
+) -> None:
+    w = comparison_routes
+    run = w.reviewable_run()
+    identifier = w.comparison_id(run)
+    w.compared.costs.answers["arm-agent"] = []
+    response, _, _ = w.propose(run, index=2, reason="the agent invents a site " + "x" * 300)
+    assert response.status_code == 202, response.content
+    w.compared.costs.answers["arm-agent"] = [cost_pair("arm-agent", root=BUDGET_ROOT)]
+    proposal = response_body(response)["target_ref"]["id"]
+    named = _state(w, identifier)["omissions"]
+    assert all(len(text) <= 256 for text in named)
+    (reason,) = [t for t in named if t.startswith(f"proposal_reason:{proposal}:")]
+    assert "the agent invents a site" in reason
+    assert f"proposal_impact:{proposal}:ImpactAssessment:impact-1@1" in named
+    assert f"proposal_omission:{proposal}:cost_unavailable:arm-agent" in named
+
+
+def test_a_recorded_proposal_changes_the_validator(
+    comparison_routes: ComparisonRouteWorld,
+) -> None:
+    w = comparison_routes
+    run = w.reviewable_run()
+    identifier = w.comparison_id(run)
+    before = _state(w, identifier)
+    assert _state(w, identifier)["etag"] == before["etag"], "an unchanged state keeps it"
+    assert w.propose(run, index=2, decision="abstain")[0].status_code == 202
+    after = _state(w, identifier)
+    assert before["etag"] != after["etag"] and before["ref"] != after["ref"]
+    # Only how the proposal stands changed: the comparison's own version is the same.
+    w.runs.world.evidence.drop("impact", IMPACT)
+    lapsed = _state(w, identifier)
+    assert lapsed["ref"] == after["ref"] and lapsed["etag"] != after["etag"]
+
+
+def test_an_owed_duty_is_named_once(comparison_routes: ComparisonRouteWorld) -> None:
+    w = comparison_routes
+    run = w.reviewable_run()
+    owed = ext_ref("Obligation", "retest-u2")
+    w.runs.world.evidence.hold("obligation", owed)
+    w.runs.world.lock(
+        run, actor=w.runs.principal, root=BUDGET_ROOT, remaining_obligation_refs=[owed]
+    )
+    assert w.propose(run, index=2)[0].status_code == 202
+    named = _state(w, w.comparison_id(run))["omissions"]
+    assert [t for t in named if "retest-u2" in t] == [obligation_name(owed)]
+
+
+def test_an_outage_never_hides_a_recorded_negative_result(
+    comparison_routes: ComparisonRouteWorld,
+) -> None:
+    w = comparison_routes
+    run = w.reviewable_run()
+    identifier = w.comparison_id(run)
+    response, _, _ = w.propose(run, index=2, decision="abstain")
+    proposal = response_body(response)["target_ref"]["id"]
+    found = w.compared.investigate(w.compared.draft(run))
+    w.compared.methods.fails = True
+    listed = w.runs.json(COMPARISONS)
+    assert listed["omission_codes"] == [
+        f"comparison_unknown:{identifier}",
+        f"proposal:abstain:unjudged:arm-agent:{proposal}",
+        f"investigation:reject:{found.investigation_id}",
+    ]
+    alone = response_body(w.runs.get(f"{COMPARISONS}/{identifier}"))
+    assert alone["status"] == 503 and alone["next_operation_ids"] == ["c201_ui18_2"]
+    assert "still names every proposal" in alone["detail"]
+
+
+@pytest.mark.parametrize(
+    ("owner", "name"),
+    [("designs", "study_protocol"), ("designs", "record"), ("runs", "judged"),
+     ("runs", "evaluated_state")],
+)  # fmt: skip
+def test_an_untyped_owner_failure_is_a_typed_503(
+    comparison_routes: ComparisonRouteWorld, monkeypatch: pytest.MonkeyPatch, owner: str, name: str
+) -> None:
+    w = comparison_routes
+    identifier = w.comparison_id(w.reviewable_run())
+    target = w.runs.world.design.designs if owner == "designs" else w.runs.world.runs
+
+    def down(*args: Any, **asked: Any) -> Any:
+        raise ConnectionError("synthetic: the store is down")
+
+    monkeypatch.setattr(target, name, down)
+    alone = w.runs.get(f"{COMPARISONS}/{identifier}")
+    assert alone.status_code == 503
+    assert response_body(alone)["code"] == "current_authority_unknown"
+    listed = w.runs.get(COMPARISONS)
+    assert listed.status_code in (200, 503)
+    if listed.status_code == 200:
+        assert f"comparison_unknown:{identifier}" in response_body(listed)["omission_codes"]
+
+
+@pytest.mark.parametrize("identifier", [5, "", "x" * 5000])
+def test_a_malformed_cost_reference_is_never_a_schema_invalid_200(
+    comparison_routes: ComparisonRouteWorld, identifier: Any
+) -> None:
+    w = comparison_routes
+    known = w.comparison_id(w.reviewable_run())
+    ref, document = cost_pair("arm-agent", root=BUDGET_ROOT)
+    digest = digest_of("CostReadout", str(identifier), "1", document)
+    w.compared.costs.answers["arm-agent"] = [(ref | {"id": identifier, "digest": digest}, document)]
+    assert w.runs.get(f"{COMPARISONS}/{known}").status_code == 503
+
+
+def test_no_action_is_offered_without_an_evidence_owner(
+    comparison_routes: ComparisonRouteWorld,
+) -> None:
+    w = comparison_routes
+    run = w.reviewable_run()
+    w.runs.world.runs.evidence = None
+    state = _state(w, w.comparison_id(run))
+    assert shown_action(state, PROPOSE) == ("blocked", "impact_authority_unknown")
+
+
+def test_an_identifier_holding_a_nul_names_nothing(
+    comparison_routes: ComparisonRouteWorld,
+) -> None:
+    grant = SimpleNamespace(realm=REALM, tenant_id=comparison_routes.runs.tenant)
+    for identifier in ("a\x00b", "", "x" * 257):
+        with pytest.raises(CommandRefusal) as caught:
+            comparison_routes.owner.read(
+                "e201_comparison_inspect", grant, identifier, {}, T0  # type: ignore[arg-type]
+            )  # fmt: skip
+        assert caught.value.status == 400
+
+
+def test_the_next_study_and_why_it_no_longer_runs_are_named(
+    comparison_routes: ComparisonRouteWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    w = comparison_routes
+    run = w.reviewable_run()
+    identifier = w.comparison_id(run)
+    study = next_study(w.compared)
+    draft = w.compared.draft(run, action="continue", candidate_ref=None, next_study_ref=study)
+    held = w.compared.investigate(draft).investigation_id
+    named = _state(w, identifier)["omissions"]
+    assert f"next_study:{study['id']}:{study['version']}" in named
+    assert not any(t.startswith("next_study_not_runnable") for t in named)
+
+    def expired(*args: Any, **asked: Any) -> Any:
+        raise DesignRefusal("conflict", "protocol_expired", "/expires_at")
+
+    monkeypatch.setattr(w.runs.world.design.designs, "runnable_protocol", expired)
+    named = _state(w, identifier)["omissions"]
+    assert f"next_study_not_runnable:protocol_expired:{held}" in named

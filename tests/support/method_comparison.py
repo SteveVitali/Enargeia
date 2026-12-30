@@ -151,6 +151,10 @@ class ComparisonWorld:
         now = self.base.design.tick()
         return self.comparisons.standing(self.realm, proposal, comparison, now)
 
+    def action_blocker(self, state: InvestigationState, comparison: Comparison) -> str | None:
+        now = self.base.design.tick()
+        return self.comparisons.next_action_blocker(self.realm, state, comparison, now)
+
     def draft(self, run: RunState, **changes: Any) -> InvestigationDraft:
         """A complete investigation that gives up the bounded adaptive arm."""
         comparison = self.compared(run)
@@ -249,11 +253,12 @@ def claimable_world(
     """See the module docstring."""
     adopt_threshold(monkeypatch, *failing)
     verify_whole_costs(monkeypatch)
-    return comparison_world(
-        protocol=lambda refs: binomial_protocol(http_protocol(refs)),
-        promotion_expires=86_400,
-        **({"promotion": {"max_scope": dict(ARM_SCOPE)}} | changes),
-    )
+    members: Doc = {
+        "protocol": lambda refs: binomial_protocol(http_protocol(refs)),
+        "promotion_expires": 86_400,
+        "promotion": {"max_scope": dict(ARM_SCOPE)},
+    }
+    return comparison_world(**(members | changes))
 
 
 def refused(kind: str, code: str) -> Any:

@@ -11,7 +11,8 @@ import pytest
 
 from engine.evaluation_runs import Observation, RowOutcome
 from engine.method_comparison import interval_readouts
-from tests.support.evaluation_design import ext_ref, study_bodies
+from engine.workbench.resources import servable
+from tests.support.evaluation_design import ext_ref, fixture_protocol, study_bodies
 from tests.support.method_comparison import comparison_world
 from tests.support.paths import DESIGN
 
@@ -135,3 +136,33 @@ def test_a_producers_words_never_reach_a_metric() -> None:
     agent = comparison.document["arms"][2]["metrics"]
     baseline = comparison.document["arms"][0]["metrics"]
     assert agent[2]["numerator"] == baseline[2]["numerator"] == 1
+
+
+def test_a_whole_frame_interval_says_which_rows_it_pools() -> None:
+    """Exposed rows are in every whole-frame bound, so it is never read as an untouched one."""
+    world = comparison_world("A")
+    comparison = world.compared(world.reviewed())
+    held = {m["metric_id"]: m for m in comparison.document["arms"][0]["metrics"]}
+    for name in ("material_error", "supported_precision", "useful_yield"):
+        assert any("every analytic role" in text for text in held[name]["limits"])
+    assert not any("every analytic role" in text for text in held["accuracy"]["limits"])
+
+
+@pytest.mark.parametrize(("inclusion", "weight"), [("0.625", "1.6"), ("0.3125", "3.2")])
+def test_a_count_no_json_number_equals_is_stated_exactly(inclusion: str, weight: str) -> None:
+    """The arm's other numbers are still served; nothing is rounded into the null."""
+
+    def protocol(refs: Any) -> Any:
+        body = fixture_protocol("A", refs)
+        row = next(o for o in body["opportunities"] if o["opportunity_id"] == "u2")
+        row["inclusion_probability"], row["analysis_weight"] = Decimal(inclusion), Decimal(weight)
+        return body
+
+    world = comparison_world("A", protocol=protocol)
+    comparison = world.compared(world.reviewed())
+    found = next(m for m in comparison.document["arms"][0]["metrics"]
+                 if m["metric_id"] == "accuracy")  # fmt: skip
+    assert found["denominator"] is None and found["estimate"] is not None
+    exact = [t for t in found["limits"] if t.startswith("denominator equals no JSON number")]
+    assert len(exact) == 1 and Decimal(exact[0].rsplit(" ", 1)[1]) == 1 + Decimal(weight)
+    assert servable(dict(comparison.document))
