@@ -9,6 +9,11 @@ still emit the source's own native value. Whatever cannot be asserted is an abst
 reason (never a null, a guess or a silent gap), and nothing here decides identity, commits or
 restates a clock of the source.
 
+Every edge has a scope of its own: one that does not cover an observation's placement does not
+stand for it, whatever the activation covers, and says so. An observation an accepted correction
+supersedes is mapped by no edge. One pair of records takes one assertion of a relation, from the
+first of its approved contracts that supports it.
+
 Outputs follow the program's emission-rule order, then the bytewise UTF-8 order of the observation
 IDs, whatever order the records arrived in.
 """
@@ -42,15 +47,26 @@ from engine.semantic_rules import parse_selector, plain, same
 
 from .admission import Admission, Admitted
 from .documents import effect_identity, version_of
-from .joins import JoinRun, Side, Witnessed, cells
+from .joins import JoinRun, Side, Witnessed, cells, rule_body
 from .ports import ExecutionFacts, ExecutionRules
-from .records import Connection, Doc, EmissionWords, asked, known, require
+from .records import (
+    Connection,
+    Doc,
+    EmissionWords,
+    asked,
+    document,
+    known,
+    require,
+    texts,
+)
 
 OBSERVATION_REF: Final = "C201.NativeObservationV2"
 OWNER: Final = "semantic normalization"
 BROADER_CODE: Final = "BROADER_CODE_NOT_NARROWED"
 INTERVAL_UNKNOWN: Final = "VALID_INTERVAL_UNKNOWN"
 WITHHELD: Final = "observation_withheld"
+SUPERSEDED: Final = "observation_superseded"
+OUT_OF_SCOPE: Final = "mapping_edge_out_of_scope"
 
 
 class _Judged:
@@ -125,6 +141,20 @@ class _Rule:
     words: EmissionWords | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class _Edge:
+    """One mapping edge: the aliases it is tried for and the cell it names in the result."""
+
+    body: Doc
+    rule: _Rule
+    aliases: frozenset[str]
+    selector: str
+
+    @property
+    def edge_id(self) -> str:
+        return str(self.body["edge_id"])
+
+
 @dataclass(slots=True)
 class Emission:
     """One run of one judged program (module docstring). ``rule_of`` reads a recorded C202
@@ -146,6 +176,8 @@ class Emission:
     source_alias: str = ""
     out: Emitted = field(default_factory=Emitted)
     pairs: int = 0
+    values: dict[tuple[str, str], ProgramValue] = field(default_factory=dict)
+    edges: list[_Edge] = field(default_factory=list)
 
     def run(self) -> Emitted:
         program, limits = self.program, self.request["limits"]
@@ -170,19 +202,22 @@ class Emission:
                 for alias, items in aliased.items() for i in items
             },
         )  # fmt: skip
-        values = {(v.effect[1], v.effect[2]): v for v in ran.values}
+        self.values = {(v.effect[1], v.effect[2]): v for v in ran.values}
+        self.edges = self._mapping_edges(rules)
         joins = JoinRun(
             self.realm, self.tenant_id, self.rules, self.facts, interpreter, records,
-            self.admission.complete, self._charge,
+            self.admission.gap, self._charge, self._tick, self._behind,
         )  # fmt: skip
         for name in self.admission.withheld:
             self.out.note(WITHHELD, "outside the current use or approved scope",
                           [name], [])  # fmt: skip
+        self._superseded(aliased)
+        self._uncovered(aliased)
         for rule in rules:
             if rule.action["op"] == "emit_native_relation":
                 self._relations(rule, joins, aliased)
             else:
-                self._edges(rule, values, aliased, records, interpreter)
+                self._values(rule, aliased, records, interpreter)
         return self.out
 
     # --- the declared inputs -------------------------------------------------------------------
@@ -209,13 +244,7 @@ class Emission:
             own = ["source"]
         require(len(own) == 1, "invalid", "alias_ambiguous", "/mapping_edges")
         self.source_alias = own[0]
-        streams = {
-            alias: known(
-                lambda ref=ref: self.facts.streams(self.realm, self.tenant_id, plain(ref)),  # type: ignore[misc]
-                frozenset, "profile_streams_unknown", "/program_ref",
-            )
-            for alias, ref in profiles.items()
-        }  # fmt: skip
+        streams = {alias: self._streams(ref) for alias, ref in profiles.items()}
         out: dict[str, list[Admitted]] = {alias: [] for alias in profiles}
         for item in _ordered(self.admission.admitted):
             under = [alias for alias, held in streams.items() if item.stream in held]
@@ -225,13 +254,28 @@ class Emission:
             out[under[0]].append(item)
         return out
 
+    def _streams(self, profile_ref: Doc) -> frozenset[tuple[str, str]]:
+        code, at = "profile_streams_unknown", "/program_ref"
+        found = known(
+            lambda: self.facts.streams(self.realm, self.tenant_id, plain(profile_ref)), frozenset,
+            code, at,
+        )  # fmt: skip
+        exact = all(type(s) is tuple and len(s) == 2 and texts(*s) for s in found)
+        require(exact, "unavailable", code, at)
+        return found
+
     def _rules(self, interpreter: Interpreter) -> list[_Rule]:
         """Every emission rule of the program, read and bound before any value is produced."""
         declared = list(self.program["emission_rule_refs"])
         reached = [e["emission_rule_ref"] for e in self.program["mapping_edges"]]
         for i, ref in enumerate(reached):
+            at = f"/mapping_edges/{i}"
             require(any(same(d, ref) for d in declared), "invalid", "emission_rule_not_in_program",
-                    f"/mapping_edges/{i}/emission_rule_ref")  # fmt: skip
+                    f"{at}/emission_rule_ref")  # fmt: skip
+            # the edge takes its cells as the source states them, by a rule that still stands
+            kept = self.program["mapping_edges"][i]["native_preservation_rule_ref"]
+            rule_body(self.rules, kept, "native_preservation",
+                      f"{at}/native_preservation_rule_ref")  # fmt: skip
         out = []
         for i, ref in enumerate(declared):
             at = f"/emission_rule_refs/{i}"
@@ -261,33 +305,119 @@ class Emission:
             )
         return out
 
-    def _charge(self, pairs: int) -> None:
+    def _mapping_edges(self, rules: Sequence[_Rule]) -> list[_Edge]:
+        """Every edge under its rule. An edge that reads no cell (a literal) is tried only for the
+        records its rule reads: the program's own source unless the rule names another alias."""
+        out = []
+        for edge in self.program["mapping_edges"]:
+            rule = next(r for r in rules if same(r.ref, edge["emission_rule_ref"]))
+            read = [parse_selector(s, "/") for s in selectors_of(edge["source_expression"])]
+            named = {s.alias or self.source_alias for s in read}
+            if not read:
+                named = {
+                    parse_selector(s, "/").alias or self.source_alias
+                    for member in ("subject_expression", "value_expression")
+                    for s in selectors_of(rule.action.get(member))
+                } or {self.source_alias}
+            selector = read[0].target if read else str(edge["edge_id"])
+            out.append(_Edge(edge, rule, frozenset(named), selector))
+        return out
+
+    def _charge(self, members: int, pairs: int) -> None:
+        """One key group's members and pairs of witnesses, before any of them is judged."""
+        self._tick()
         self.pairs += pairs
-        require(self.pairs <= self.request["limits"]["max_candidate_pairs"], "exhausted",
-                "candidate_pairs_exhausted", "/limits/max_candidate_pairs")  # fmt: skip
+        limits = self.request["limits"]
+        for used, limit, code in (
+            (members, "max_group_members", "group_members_exhausted"),
+            (pairs, "max_group_pair_checks", "group_pair_checks_exhausted"),
+            (self.pairs, "max_candidate_pairs", "candidate_pairs_exhausted"),
+        ):
+            require(used <= limits[limit], "exhausted", code, f"/limits/{limit}")
+
+    def _tick(self) -> None:
+        require(not self.stopped(), "exhausted", "run_timeout", "/limits/max_elapsed_ms")
 
     # --- values --------------------------------------------------------------------------------
 
-    def _edges(
-        self, rule: _Rule, values: Mapping[tuple[str, str], ProgramValue],
-        aliased: Mapping[str, list[Admitted]], records: Mapping[str, AdmittedRecord],
-        interpreter: Interpreter,
+    def _superseded(self, aliased: Mapping[str, list[Admitted]]) -> None:
+        """An observation an accepted correction supersedes: named with every correction of it, and
+        abstained for each edge that would read it."""
+        for alias, items in aliased.items():
+            for item in items:
+                reason = item.superseded
+                if reason is None:
+                    continue
+                self.out.note(SUPERSEDED, "corrected by an accepted observation of the source",
+                              [item.observation_id, *item.corrections], [])  # fmt: skip
+                for edge in self.edges:
+                    if alias in edge.aliases:
+                        self.out.abstain(item, edge.selector, reason)
+
+    def _uncovered(self, aliased: Mapping[str, list[Admitted]]) -> None:
+        """Every edge whose own scope does not cover an observation it reads; the cell is
+        abstained when no edge that reads it covers the observation."""
+        for alias, items in aliased.items():
+            tried = [e for e in self.edges if alias in e.aliases]
+            for item in items:
+                if item.superseded is not None:
+                    continue
+                covering = {e.selector for e in tried if item.within(e.body["scope"])}
+                for edge in tried:
+                    if item.within(edge.body["scope"]):
+                        continue
+                    self.out.note(OUT_OF_SCOPE, f"mapping edge {edge.edge_id} is for another scope",
+                                  [item.observation_id], [edge.selector])  # fmt: skip
+                    if edge.selector not in covering:
+                        self.out.abstain(item, edge.selector, OUT_OF_SCOPE)
+
+    def _applied(self, edge: _Edge, alias: str, item: Admitted) -> ProgramValue | None:
+        """The edge's value for this observation, or ``None`` when the edge is not about it:
+        another source, a corrected observation, another scope, or conditions that are false."""
+        if alias not in edge.aliases or item.superseded or not item.within(edge.body["scope"]):
+            return None
+        return self.values.get((item.observation_id, edge.edge_id))
+
+    def _behind(self, contract: Doc, alias: str, item: Admitted) -> str | None:
+        """Why the edges behind the contract's relation do not state it for this record, or
+        ``None``. Behind it are the edges that target the relation, and those that abstain on one
+        of its key cells: the mapping's reviewers say that cell has no supported meaning there."""
+        relation = contract["relation_predicate_ref"]
+        side = "left_selector" if alias == contract["left_alias"] else "right_selector"
+        keys = {parse_selector(k[side], "/").target for k in contract["key_pairs"]}
+        tried = [e for e in self.edges if alias in e.aliases]
+        applied = [e for e in tried if self._applied(e, alias, item) is not None]
+
+        def targets(edge: _Edge) -> bool:
+            target = edge.body["target_predicate_ref"]
+            return target is not None and same(target, relation)
+
+        for edge in applied:
+            if edge.rule.action["op"] == "abstain" and (targets(edge) or edge.selector in keys):
+                return f"relation_edge_abstains:{edge.edge_id}"
+        if any(targets(e) for e in tried):
+            stated = [e for e in applied if targets(e)]
+            if not stated:
+                return "relation_edge_does_not_apply"
+            if all(e.body["relation"] in BROAD_RELATIONS for e in stated):
+                return f"target_not_emitted:{stated[0].body['relation']}"
+        return None
+
+    def _values(
+        self, rule: _Rule, aliased: Mapping[str, list[Admitted]],
+        records: Mapping[str, AdmittedRecord], interpreter: Interpreter,
     ) -> None:  # fmt: skip
-        edges = [e for e in self.program["mapping_edges"] if same(e["emission_rule_ref"], rule.ref)]
+        edges = [e for e in self.edges if same(e.rule.ref, rule.ref)]
         alias_of = {i.observation_id: alias for alias, items in aliased.items() for i in items}
         for item in _ordered(i for items in aliased.values() for i in items):
             alias = alias_of[item.observation_id]
             standing: list[tuple[Doc, str]] = []
             for edge in edges:
-                read = [parse_selector(s, "/") for s in selectors_of(edge["source_expression"])]
-                if read and alias not in {s.alias or self.source_alias for s in read}:
-                    continue  # the edge reads another source
-                value = values.get((item.observation_id, str(edge["edge_id"])))
-                if value is None:
-                    continue  # its conditions are false of this observation
-                selector = read[0].target if read else str(edge["edge_id"])
-                if self._stands(edge, value, item, selector, rule.action):
-                    standing.append((edge, selector))
+                value = self._applied(edge, alias, item)
+                if value is not None and self._stands(
+                    edge.body, value, item, edge.selector, rule.action
+                ):
+                    standing.append((edge.body, edge.selector))
             if standing:  # one assertion of the rule, however many of its edges stand
                 frame = execution_frame(
                     {alias: records[item.observation_id]}, default_alias=alias,
@@ -360,6 +490,7 @@ class Emission:
                 "/emission_rule_refs")  # fmt: skip
         assert rule.words is not None
         scope = str(rule.words.relation_scope)
+        stated: set[tuple[str, str]] = set()
         for contract in approved:
             require(
                 same(contract["valid_extent_rule_ref"], rule.action["valid_extent_rule_ref"]),
@@ -371,10 +502,19 @@ class Emission:
             joined = joins.run(contract, left, right, scope)
             for item, reason in joined.abstained:
                 self.out.abstain(item, key, reason)
-            for item in joined.unmatched:
-                self.out.note("join_unmatched", "no counterpart in the declared frame",
-                              [item.observation_id], [key])  # fmt: skip
+            for note in joined.notes:
+                self.out.note(note.code, note.reason, [i.observation_id for i in note.items],
+                              [key])  # fmt: skip
             for pair in joined.pairs:
+                between = (pair.left[0].subject_id, pair.right[0].subject_id)
+                if between in stated:  # one assertion names one approved contract
+                    self.out.note(
+                        "relation_already_stated",
+                        f"approved join {contract['artifact']['id']} supports it too",
+                        [i.observation_id for i in (*pair.left, *pair.right)], [key],
+                    )  # fmt: skip
+                    continue
+                stated.add(between)
                 self._relate(rule, contract, joins, left, right, pair, key, scope)
 
     def _relate(
@@ -430,8 +570,9 @@ class Emission:
         if any(c in support for c in contrary):
             self.out.abstain(first, selector, "evidence_both_ways")
             return
-        extent = self.rules.rule(action["valid_extent_rule_ref"], "valid_extent",
-                                 "/valid_extent_rule_ref")["body"]  # fmt: skip
+        extent = rule_body(
+            self.rules, action["valid_extent_rule_ref"], "valid_extent", "/valid_extent_rule_ref"
+        )
         inherited = extent["extent"]
         ends = (inherited["start"], inherited["end"])
         if extent["mode"] != "unknown" or (inherited["kind"], inherited["bounds"]) != (
@@ -506,7 +647,7 @@ class Emission:
         once; ``None`` when a named cell is not a present native value of its observation."""
         named = [(alias, parse_selector(s, "/").target) for alias, s in keys]
         for ref in refs:
-            body = self.rules.rule(ref, "evidence_selector", "/support_selector_refs")["body"]
+            body = rule_body(self.rules, ref, "evidence_selector", "/support_selector_refs")
             named += [
                 (body["observation_alias"], parse_selector(s, "/").target)
                 for s in body["cell_or_region_selectors"]
@@ -526,15 +667,12 @@ class Emission:
 
     def _located(self, item: Admitted, target: str) -> dict[str, Any]:
         pointer = f"/support/{item.observation_id}{target}"
-        found = plain(
-            known(
-                lambda: self.facts.locator(
-                    self.conn, self.tenant_id, item.observation_id, item.batch_id, target
-                ),
-                Mapping,
-                "evidence_locator_unknown",
-                pointer,
-            )
+        found = document(
+            lambda: self.facts.locator(
+                self.conn, self.tenant_id, item.observation_id, item.batch_id, target
+            ),
+            "evidence_locator_unknown",
+            pointer,
         )
         exact = (
             found.get("observation_ref") == observation_ref(item.observation_id)
@@ -542,8 +680,7 @@ class Emission:
             and found.get("selector") == target
         )
         require(exact, "invalid", "evidence_locator_differs", pointer)
-        located: dict[str, Any] = found
-        return located
+        return found
 
 
 def emitted(run: Emission) -> Emitted:

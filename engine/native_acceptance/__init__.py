@@ -27,7 +27,7 @@ ADR-170.
 from .acceptance import Prepared, accept_batch, comparable_head, fingerprint, record
 from .documents import CLAIMS, rebaseline_problems, store_binding_problems
 from .intake import FINISHED, NativeIntake
-from .reads import BatchInspection, handle_seeds, read_native_batch
+from .reads import BatchInspection, handle_seeds, read_corrections, read_native_batch
 from .records import (
     AcceptanceError,
     AcceptanceOutcomeUnknown,
@@ -107,6 +107,7 @@ __all__ = [
     "handle_seeds",
     "payload_of",
     "proposal_of",
+    "read_corrections",
     "read_native_batch",
     "rebaseline_problems",
     "record",

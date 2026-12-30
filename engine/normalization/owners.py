@@ -16,7 +16,7 @@ from engine.execution import (
     read_job,
     require_effect_authority,
 )
-from engine.native_acceptance import BatchInspection, read_native_batch
+from engine.native_acceptance import BatchInspection, read_corrections, read_native_batch
 from engine.native_handles import HandleView, read_handle, read_subject_binding
 
 from .records import Connection, JobHeld
@@ -34,6 +34,11 @@ class StoredNative:
         self, conn: Connection, source_record_id: str, observation_id: str
     ) -> Mapping[str, Any] | None:
         return read_subject_binding(conn, source_record_id, observation_id)
+
+    def corrections(
+        self, conn: Connection, tenant_id: str, observation_ids: Sequence[str]
+    ) -> Sequence[tuple[str, str]]:
+        return read_corrections(conn, tenant_id, observation_ids)
 
     def coherent(self, conn: Connection, vector: Sequence[tuple[str, int]]) -> bool:
         return validate_vector(conn, vector).coherent

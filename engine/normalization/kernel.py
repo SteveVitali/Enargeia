@@ -9,13 +9,14 @@ judges and accepts each proposal separately. In order:
 2. the current activation (``SemanticEligibility.require_current``), the transaction's first lock:
    the job's scope as owned, every other scope of the base vector as read, ascending;
 3. the job: the execution kernel's effect authority at this fence, root, cancellation generation;
-4. the current ``derive`` use, per scope;
+4. the current ``derive`` use, in every scope of the base and at that scope's own stored epoch;
 5. the run effect: a changed request under the same key is a conflict, an unknown outcome is
    refused, and a completed one is served, its original clocks and policy unchanged, only after
    steps 6 and 8 judged it again now;
 6. the native admission and each observation's place in the approved scope;
 7. the program, then the result's own checks and limits;
-8. steps 2 to 4 once more at a fresh clock (``confirm``), right before the effect is recorded.
+8. steps 2 to 4 and each observation's place once more at a fresh clock (``confirm``), right
+   before the effect is recorded.
 
 Any refusal raises ``NormalizationRefusal`` and records nothing. The clock is the database's.
 ``inference_at`` is the actual inference time: not before anything the run rests on, not in the
@@ -46,16 +47,22 @@ from engine.interpreter import PinnedInputs
 from engine.semantic_eligibility import (
     Act,
     CompiledHeld,
-    EligibilityRefusal,
     Eligible,
     Held,
     SemanticEligibility,
-    require_scope,
+    current_transaction,
 )
 from engine.semantic_rules import freeze, plain, same
 
 from .admission import Admission, admit
-from .documents import EXECUTION, check_result, decode_request, instant
+from .documents import (
+    EXECUTION,
+    check_result,
+    decode_request,
+    instant,
+    result_digest,
+    valid_scope,
+)
 from .emission import WITHHELD, Emission, Emitted, emitted, observation_ref
 from .ports import UNCONNECTED, ExecutionFacts, ExecutionRules, Jobs, NativeRecords, Runs
 from .records import (
@@ -66,8 +73,10 @@ from .records import (
     NormalizationRun,
     RecordedRun,
     asked,
+    document,
     known,
     require,
+    texts,
 )
 
 DERIVE: Final = "derive"
@@ -104,20 +113,21 @@ class Normalization:
         self, conn: Connection, request: Any, *, tenant_id: str, scope_id: str
     ) -> NormalizationRun:
         """Normalize exactly ``request`` for ``tenant_id`` under its job in ``scope_id``."""
-        document = decode_request(request)
+        stated = decode_request(request)
         require(_in_transaction(conn), "invalid", "transaction_required")
         started = time.monotonic()
         now = self._now(conn)
-        self._clocks(document, now)
-        held = self._eligible(conn, document, tenant_id, scope_id, now)
-        self._authorized(conn, document, held, tenant_id, scope_id, now)
-        execution = document["execution_request"]
-        prior = self._prior(conn, document, tenant_id)
-        self._head(conn, document, tenant_id)
-        admission = self._placed(asked(
-            lambda: admit(conn, self.native, tenant_id, document), "native_admission_unknown",
+        self._clocks(stated, now)
+        held = self._eligible(conn, stated, tenant_id, scope_id, now)
+        self._authorized(conn, stated, held, tenant_id, scope_id, now)
+        execution = stated["execution_request"]
+        prior = self._prior(conn, stated, tenant_id)
+        self._head(conn, stated, tenant_id)
+        native = asked(
+            lambda: admit(conn, self.native, tenant_id, stated), "native_admission_unknown",
             EXECUTION,
-        ), held, tenant_id)  # fmt: skip
+        )  # fmt: skip
+        admission = self._placed(native, held, tenant_id)
         if prior is not None:
             # what is no longer permitted, or no longer in scope, is not served from a record
             then = {
@@ -127,14 +137,14 @@ class Normalization:
             require(set(admission.withheld) <= then, "forbidden", "recorded_use_withdrawn")
             result = prior
         else:
-            limit = document["limits"]["max_elapsed_ms"] / 1000
+            limit = stated["limits"]["max_elapsed_ms"] / 1000
             rules = asked(lambda: self.rules(self.realm, tenant_id), "rules_unknown")
             out = emitted(
                 Emission(
                     conn,
                     self.realm,
                     tenant_id,
-                    document,
+                    stated,
                     held.program,
                     held.joins,
                     admission,
@@ -146,18 +156,28 @@ class Normalization:
                     lambda: time.monotonic() - started > limit,
                 )
             )
-            result = self._result(conn, document, held, admission, out, tenant_id)
-        check_result(document, result)
+            result = self._result(conn, stated, held, admission, out, tenant_id)
+        check_result(stated, result)
         now = self._now(conn)
-        self._clocks(document, now)
+        self._clocks(stated, now)
         again = asked(lambda: self.eligibility.confirm(conn, held, now), "eligibility_unjudged")
-        self._authorized(conn, document, again, tenant_id, scope_id, now)
+        self._authorized(conn, stated, again, tenant_id, scope_id, now)
+        # no lock holds what the placement's owner answers from, so it is asked again
+        require(self._placed(native, again, tenant_id) == admission, "stale",
+                "observation_scope_changed", f"{EXECUTION}/observation_ids")  # fmt: skip
         if prior is None:
             run = RecordedRun(
-                execution["effect_key"], document["request_fingerprint"], freeze(result), True
+                execution["effect_key"],
+                stated["request_fingerprint"],
+                freeze(result),
+                result_digest(result),
+                True,
             )
-            asked(lambda: self.runs.record(conn, tenant_id, run, document), "run_record_unknown")
+            asked(lambda: self.runs.record(conn, tenant_id, run, stated), "run_record_unknown")
+        # an owner that ended the transaction released its locks, even if it began another one
         require(_in_transaction(conn), "unavailable", "transaction_ended")
+        same_one = asked(lambda: current_transaction(conn), "transaction_ended")
+        require(same_one == again.transaction, "unavailable", "transaction_ended")
         return NormalizationRun(freeze(plain(result)), prior is not None)
 
     # --- current authority ---------------------------------------------------------------------
@@ -222,6 +242,14 @@ class Normalization:
             ),
             JobHeld, "job_unknown", "/job_id",
         )  # fmt: skip
+        claimed = job.claimed_at
+        exact = (
+            texts(job.effect_key, job.root_ledger_id, job.cancellation_scope_id)
+            and type(job.cancellation_generation) is int
+            and type(claimed) is datetime
+            and asked(claimed.utcoffset, "job_unknown", "/job_id") is not None
+        )
+        require(exact, "unavailable", "job_unknown", "/job_id")
         for stated, current, code, pointer in (
             (execution["effect_key"], job.effect_key, "job_of_another_effect", "/job_id"),
             (request["root_budget_id"], job.root_ledger_id, "job_of_another_root",
@@ -235,14 +263,17 @@ class Normalization:
         ):  # fmt: skip
             require(stated == current, "stale", code, pointer)
         inferred = instant(execution["inference_at"], f"{EXECUTION}/inference_at")
-        claimed = known(lambda: job.claimed_at, datetime, "job_unknown", "/job_id")
         require(instant_of(claimed) <= inferred, "invalid", "inference_precedes_claim",
                 f"{EXECUTION}/inference_at")  # fmt: skip
-        self._used(request, epoch, tenant_id, inferred, now)
+        self._used(request, epoch, dict(held.epochs), tenant_id, inferred, now)
 
-    def _used(self, request: Doc, epoch: int, tenant_id: str, inferred: Any, now: datetime) -> None:
+    def _used(
+        self, request: Doc, epoch: int, epochs: Mapping[str, int], tenant_id: str, inferred: Any,
+        now: datetime,
+    ) -> None:  # fmt: skip
         """The run's own current ``derive`` use: an extraction or acceptance permit is another
-        act's and never stands in for it."""
+        act's and never stands in for it. The one use states one epoch, so it is current only
+        while every scope of the base, owned or read, is at that epoch (D-SEM04E-6 (1))."""
         pointer = f"{EXECUTION}/current_policy_binding"
         binding = request["execution_request"]["current_policy_binding"]
         evaluation = binding["f1_evaluation"]
@@ -252,6 +283,9 @@ class Normalization:
         require(evaluation["result"] == "permit", "forbidden", "use_denied", pointer)
         require(binding["current_policy_epoch_at_gate"] == evaluation["policy_epoch"] == epoch,
                 "stale", "policy_epoch_changed", pointer)  # fmt: skip
+        # what the use lets out: the gate's owner calls no permit without a projection executable
+        require(evaluation["allowed_projection_ref"] is not None, "forbidden",
+                "use_without_projection", pointer)  # fmt: skip
         moment = instant_of(now)
         starts = [instant(t, pointer) for t in (evaluation["evaluated_at"], scope["valid_from"])]
         ends = [
@@ -271,6 +305,8 @@ class Normalization:
             )  # fmt: skip
             require(type(allowed) is bool, "unavailable", "current_use_unknown", pointer)
             require(allowed is True, "forbidden", "use_denied", pointer)
+            require(epochs.get(cut["scope_id"]) == evaluation["policy_epoch"], "stale",
+                    "policy_epoch_changed", pointer)  # fmt: skip
 
     # --- the effect and its inputs -------------------------------------------------------------
 
@@ -281,20 +317,24 @@ class Normalization:
             request["request_fingerprint"],
         )
         pointer = f"{EXECUTION}/effect_key"
-        found = asked(
-            lambda: self.runs.recorded(conn, tenant_id, key), "run_effect_unknown", pointer
-        )
+        unknown = "run_effect_unknown"
+        found = asked(lambda: self.runs.recorded(conn, tenant_id, key), unknown, pointer)
         if found is None:
             return None
-        require(type(found) is RecordedRun, "unavailable", "run_effect_unknown", pointer)
+        exact = type(found) is RecordedRun and texts(
+            found.effect_key, found.fingerprint, found.result_digest
+        )
+        require(exact, "unavailable", unknown, pointer)
         state = "accepted" if found.completed is True else "staged"
         existing = EffectRecord(found.effect_key, found.fingerprint, state)  # type: ignore[arg-type]
         resolved = asked(lambda: resolve_effect(existing, key, fingerprint), "run_effect_unknown",
                          pointer)  # fmt: skip
         # an effect whose outcome nobody knows is reconciled by its owner, never run again here
         require(resolved == "prior_result", "unavailable", "run_outcome_unknown", pointer)
-        result: Doc = plain(found.result)
+        result = document(lambda: found.result, unknown, pointer)
         check_result(request, result)
+        require(result_digest(result) == found.result_digest, "invalid", "recorded_result_differs",
+                pointer)  # fmt: skip
         return result
 
     def _head(self, conn: Connection, request: Doc, tenant_id: str) -> None:
@@ -305,25 +345,35 @@ class Normalization:
             "knowledge_head_unknown", pointer,
         )  # fmt: skip
         base = [(c["scope_id"], c["sequence"]) for c in request["base_snapshot"]]
-        require([tuple(cut) for cut in vector] == base, "stale", "knowledge_head_differs", pointer)
+        differs = "knowledge_head_differs"
+        require(len(vector) == len(base), "stale", differs, pointer)
+        exact = all(
+            type(cut) in (tuple, list) and len(cut) == 2 and texts(cut[0]) and type(cut[1]) is int
+            for cut in vector
+        )
+        require(exact, "unavailable", "knowledge_head_unknown", pointer)
+        require([tuple(cut) for cut in vector] == base, "stale", differs, pointer)
 
     def _placed(self, admission: Admission, held: Eligible, tenant_id: str) -> Admission:
         """Each observation judged against the approved scope by itself: one beyond it is
-        withheld, one nobody can place refuses the run."""
+        withheld, one nobody can place, or whose placement leaves unsaid what the approved scope
+        restricts, refuses the run."""
         approved = held.binding["scope"]
         inside, outside = [], []
         for item in admission.admitted:
             pointer = f"{EXECUTION}/observation_ids/{item.observation_id}"
-            placed = known(
+            placed = document(
                 lambda item=item: self.facts.placed(self.realm, tenant_id, plain(item.body)),  # type: ignore[misc]
-                Mapping, "observation_scope_unknown", pointer,
+                "observation_scope_unknown", pointer,
             )  # fmt: skip
-            require(set(placed) == set(approved), "unavailable", "observation_scope_unknown",
-                    pointer)  # fmt: skip
-            try:
-                require_scope(placed, approved, pointer)
-                inside.append(item)
-            except EligibilityRefusal:
+            stated = valid_scope(placed) and not any(
+                approved[m] and not placed[m] for m in placed if type(placed[m]) is list
+            )
+            require(stated, "unavailable", "observation_scope_unknown", pointer)
+            found = replace(item, placed=placed)
+            if found.within(approved):
+                inside.append(found)
+            else:
                 outside.append(item.observation_id)
         return replace(admission, admitted=tuple(inside), withheld=(*admission.withheld, *outside))
 
@@ -332,9 +382,10 @@ class Normalization:
             lambda: self.eligibility.owners.emission_rule(self.realm, tenant_id, plain(ref)), Held,
             "emission_rule_unknown", "/emission_rule_ref",
         )  # fmt: skip
-        exact = held.digest == ref["digest"] and same(held.body["artifact"], ref)
+        body = document(lambda: held.body, "emission_rule_unknown", "/emission_rule_ref")
+        exact = held.digest == ref["digest"] and same(body["artifact"], ref)
         require(exact, "stale", "emission_rule_not_exact", "/emission_rule_ref")
-        return held.body
+        return body
 
     def _unmapped(self, tenant_id: str, program: Doc) -> list[str]:
         """What the activated mapping itself says it does not map."""
@@ -345,9 +396,10 @@ class Normalization:
             CompiledHeld, "mapping_unknown", pointer,
         )  # fmt: skip
         ref, held = program["mapping_proposal_ref"], compiled.proposal
-        exact = held.digest == ref["digest"] and same(held.body["artifact"], ref)
+        body = document(lambda: held.body, "mapping_unknown", pointer)
+        exact = held.digest == ref["digest"] and same(body["artifact"], ref)
         require(exact, "stale", "mapping_not_exact", pointer)
-        return [str(s) for s in held.body["unmapped_selectors"]]
+        return [str(s) for s in body["unmapped_selectors"]]
 
     # --- the result ----------------------------------------------------------------------------
 
@@ -370,10 +422,11 @@ class Normalization:
         }  # fmt: skip
         nodes = len(inputs) + len(out.proposals)
         links = sum(len(d["from"]) for d in edges["derived"])
-        require(nodes <= limits["max_dependency_nodes"] and links <= limits["max_dependency_edges"],
-                "exhausted", "dependencies_exhausted", "/limits/max_dependency_edges")  # fmt: skip
-        lineage = known(
-            lambda: self.facts.lineage(conn, tenant_id, request["run_id"], edges), Mapping,
+        for used, limit in ((nodes, "max_dependency_nodes"), (links, "max_dependency_edges")):
+            require(used <= limits[limit], "exhausted", "dependencies_exhausted",
+                    f"/limits/{limit}")  # fmt: skip
+        lineage = document(
+            lambda: self.facts.lineage(conn, tenant_id, request["run_id"], edges),
             "lineage_manifest_unknown", "/lineage_manifest_ref",
         )  # fmt: skip
         whole = not (unmapped or out.abstentions or admission.withheld)
@@ -399,7 +452,7 @@ class Normalization:
             "values": out.values,
             "input_count": len(execution["observation_ids"]),
             "support_attachments": [],
-            "lineage_manifest_ref": plain(lineage),
+            "lineage_manifest_ref": lineage,
             "diagnostics": out.diagnostics,
         }
         size = len(asked(lambda: encode(result), "result_malformed", "/result"))

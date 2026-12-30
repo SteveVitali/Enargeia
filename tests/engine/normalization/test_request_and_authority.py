@@ -14,8 +14,10 @@ import pytest
 from engine.canonical_commits import CommitRefusal
 from engine.normalization import UNCONNECTED, NormalizationRefusal
 from tests.support.execution import RaisingWitness
-from tests.support.normalization import AT, NormalizationWorld, later
+from tests.support.normalization import AT, PERMIT, NormalizationWorld, later
 from tests.support.semantic_eligibility import ACTIVATION, EPOCH, FakeConnection
+
+from .support import refused
 
 Edit = Callable[[NormalizationWorld], Any]
 Case = tuple[Edit, str, str]
@@ -176,6 +178,9 @@ REFUSED: dict[str, Case] = {
     "a policy epoch that moved": (
         lambda w: w.conn.rows.update(A=(EPOCH + 1, True, False)), "stale", "policy_epoch_changed",
     ),
+    "a policy epoch that moved in a scope the base only reads": (
+        lambda w: w.conn.rows.update(B=(EPOCH + 1, True, False)), "stale", "policy_epoch_changed",
+    ),
     "an activation owner that is down": (
         lambda w: w.chain.fails.add("binding"), "unavailable", "activation_unknown",
     ),
@@ -234,6 +239,9 @@ REFUSED: dict[str, Case] = {
     "a use that ended": (evaluation(valid_until="2026-11-12T12:16:05Z"), "stale", "use_expired"),
     "a use whose scope ended": (
         use_scope(valid_until="2026-11-12T12:16:05Z"), "stale", "use_expired",
+    ),
+    "a use without the projection it lets out": (
+        evaluation(allowed_projection_ref=None), "forbidden", "use_without_projection",
     ),
     "no use owner": (lambda w: setattr(w, "use", None), "unavailable", "current_use_unknown"),
     "a use owner that denies": (
@@ -321,9 +329,9 @@ def test_a_run_that_breaks_one_rule_is_refused_and_records_nothing(
 ) -> None:
     edit, kind, code = REFUSED[case]
     edit(world)
-    with pytest.raises(NormalizationRefusal) as refused:
+    with pytest.raises(NormalizationRefusal) as caught:
         world.run()
-    assert (refused.value.kind, refused.value.code) == (kind, code), str(refused.value)
+    assert (caught.value.kind, caught.value.code) == (kind, code), str(caught.value)
     assert world.runs.rows == {}
 
 
@@ -334,16 +342,16 @@ def test_a_base_out_of_order_or_repeated_has_no_fingerprint(
     world: NormalizationWorld, cut: dict[str, Any]
 ) -> None:
     world.request["base_snapshot"].insert(0, cut)
-    with pytest.raises(NormalizationRefusal) as refused:
+    with pytest.raises(NormalizationRefusal) as caught:
         world.run(exact=True)
-    assert (refused.value.kind, refused.value.code) == ("invalid", "request_malformed")
+    assert (caught.value.kind, caught.value.code) == ("invalid", "request_malformed")
 
 
 def test_a_changed_request_is_not_its_fingerprint(world: NormalizationWorld) -> None:
     world.request["limits"]["max_bytes"] -= 1
-    with pytest.raises(NormalizationRefusal) as refused:
+    with pytest.raises(NormalizationRefusal) as caught:
         world.run(exact=True)
-    assert refused.value.code == "fingerprint_differs"
+    assert caught.value.code == "fingerprint_differs"
 
 
 @pytest.mark.parametrize(
@@ -355,9 +363,9 @@ def test_a_changed_request_is_not_its_fingerprint(world: NormalizationWorld) -> 
 def test_a_run_is_one_tenants_in_its_jobs_scope(
     world: NormalizationWorld, tenant: str, scope: str, kind: str, code: str
 ) -> None:
-    with pytest.raises(NormalizationRefusal) as refused:
+    with pytest.raises(NormalizationRefusal) as caught:
         world.run(tenant_id=tenant, scope=scope)
-    assert (refused.value.kind, refused.value.code) == (kind, code)
+    assert (caught.value.kind, caught.value.code) == (kind, code)
     assert world.native.asked == [] and world.runs.asked == []
 
 
@@ -372,6 +380,9 @@ LAST_MOMENTS: dict[str, Edit] = {
     "a claim at the inference": job(claimed_at=datetime(2026, 11, 12, 12, 16, tzinfo=UTC)),
     "a use evaluated at the inference": evaluation(evaluated_at="2026-11-12T12:16:00Z"),
     "an inference now": lambda w: setattr(w, "at", later(-5)),
+    "an activation in effect at the inference": lambda w: w.program(
+        lambda b: b.update(effective_at="2026-11-12T12:16:00Z"), ACTIVATION
+    ),
 }
 
 
@@ -390,6 +401,8 @@ FALLS: dict[str, Case] = {
     "the job is taken over": (job(fence=2), "stale", "stale_fence"),
     "the use is withdrawn": (lambda w: w.use.denied.add("semantic-execution-use"), "forbidden",
                              "use_denied"),
+    "a read scope's epoch moves": (
+        lambda w: w.conn.rows.update(B=(EPOCH + 1, True, False)), "stale", "eligibility_changed"),
     "the time runs out": (lambda w: setattr(w, "at", AT + timedelta(minutes=1)), "exhausted",
                           "run_timeout"),
 }  # fmt: skip
@@ -413,9 +426,9 @@ def test_what_falls_while_the_run_executes_refuses_it(
 
     world.facts.before = before
     recorded = dict(world.runs.rows)
-    with pytest.raises(NormalizationRefusal) as refused:
+    with pytest.raises(NormalizationRefusal) as caught:
         world.run()
-    assert (refused.value.kind, refused.value.code) == (kind, code)
+    assert (caught.value.kind, caught.value.code) == (kind, code)
     assert world.runs.rows == recorded and fallen
 
 
@@ -426,15 +439,62 @@ def test_the_scopes_are_locked_first_owned_before_read_in_order(world: Normaliza
     assert "FOR SHARE" in world.conn.statements[1].upper()
 
 
+def test_the_scopes_are_locked_in_ascending_order_whichever_is_the_jobs(
+    world: NormalizationWorld,
+) -> None:
+    """The job runs in the second scope: the first is still locked first, only to be read."""
+    world.jobs.scope = "B"
+    world.run(scope="B")
+    assert world.conn.locked[:2] == ["A", "B"]
+    assert "FOR SHARE" in world.conn.statements[0].upper()
+    assert "FOR UPDATE" in world.conn.statements[1].upper()
+
+
+@pytest.mark.parametrize("replayed", [False, True])
+@pytest.mark.parametrize("change", ["outside", "narrower"])
+def test_a_placement_that_changed_while_the_run_executed_refuses(
+    world: NormalizationWorld, replayed: bool, change: str
+) -> None:
+    """No lock holds what its owner answers from, so it is asked again before the record."""
+    if replayed:
+        world.run()
+    recorded = dict(world.runs.rows)
+
+    def before(name: str) -> None:
+        if name == "placed" and world.facts.asked.count(name) == (3 + 4 * replayed):
+            if change == "outside":
+                world.facts.outside.add(PERMIT)
+            else:
+                world.facts.scope["representation_versions"] = ["rep-1"]
+
+    world.facts.before = before
+    assert refused(world) == ("stale", "observation_scope_changed")
+    assert world.runs.rows == recorded
+
+
+@pytest.mark.parametrize(
+    ("limits", "pointer"),
+    [({"max_dependency_nodes": 3}, "/limits/max_dependency_nodes"),
+     ({"max_dependency_edges": 2}, "/limits/max_dependency_edges")],
+)  # fmt: skip
+def test_a_refused_limit_names_itself(
+    world: NormalizationWorld, limits: dict[str, int], pointer: str
+) -> None:
+    limit(**limits)(world)
+    with pytest.raises(NormalizationRefusal) as caught:
+        world.run()
+    assert (caught.value.code, caught.value.pointer) == ("dependencies_exhausted", pointer)
+
+
 def test_a_run_stops_while_it_executes_once_its_time_is_over(
     world: NormalizationWorld, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Not only at its end: the runtime asks the elapsed time as it evaluates."""
     ticks = iter(range(0, 10**9, 10**6))
     monkeypatch.setattr("engine.normalization.kernel.time.monotonic", lambda: float(next(ticks)))
-    with pytest.raises(NormalizationRefusal) as refused:
+    with pytest.raises(NormalizationRefusal) as caught:
         world.run()
-    assert (refused.value.kind, refused.value.code) == ("exhausted", "evaluation_cancelled")
+    assert (caught.value.kind, caught.value.code) == ("exhausted", "evaluation_cancelled")
     assert "lineage" not in world.facts.asked
 
 
@@ -450,9 +510,9 @@ def test_reading_the_clock_opens_no_transaction_for_the_caller(world: Normalizat
         return later(6)
 
     world.changes.update(clock=clock)
-    with pytest.raises(NormalizationRefusal) as refused:
+    with pytest.raises(NormalizationRefusal) as caught:
         world.run()
-    assert (refused.value.code, asked) == ("transaction_required", [])
+    assert (caught.value.code, asked) == ("transaction_required", [])
 
 
 def test_a_transaction_that_ended_meanwhile_returns_nothing(world: NormalizationWorld) -> None:
@@ -461,9 +521,22 @@ def test_a_transaction_that_ended_meanwhile_returns_nothing(world: Normalization
             idle(world)
 
     world.runs.before = end
-    with pytest.raises(NormalizationRefusal) as refused:
+    with pytest.raises(NormalizationRefusal) as caught:
         world.run()
-    assert refused.value.code == "transaction_ended"
+    assert caught.value.code == "transaction_ended"
+
+
+def test_an_owner_that_began_another_transaction_is_noticed(world: NormalizationWorld) -> None:
+    """A transaction is open again, but the locks and the judgement went with the first one."""
+
+    def swap(name: str) -> None:
+        if name == "record":
+            world.conn.transaction = "741"
+
+    world.runs.before = swap
+    with pytest.raises(NormalizationRefusal) as caught:
+        world.run()
+    assert (caught.value.kind, caught.value.code) == ("unavailable", "transaction_ended")
 
 
 @pytest.mark.parametrize(
@@ -488,28 +561,28 @@ def test_a_retryable_failure_stays_itself(
 @pytest.mark.parametrize("member", ["runs", "facts", "use"])
 def test_what_nobody_connected_refuses(world: NormalizationWorld, member: str) -> None:
     world.changes[member] = None if member == "use" else UNCONNECTED
-    with pytest.raises(NormalizationRefusal) as refused:
+    with pytest.raises(NormalizationRefusal) as caught:
         world.run()
-    assert refused.value.kind == "unavailable"
+    assert caught.value.kind == "unavailable"
 
 
 def test_unavailable_current_control_refuses_everything(world: NormalizationWorld) -> None:
     world.changes["eligibility"] = world.chain.check(lambda conn, scope: RaisingWitness())
-    with pytest.raises(NormalizationRefusal) as refused:
+    with pytest.raises(NormalizationRefusal) as caught:
         world.run()
-    assert refused.value.kind == "unavailable"
+    assert caught.value.kind == "unavailable"
 
 
 def test_another_realm_has_no_activation(world: NormalizationWorld) -> None:
     """A synthetic activation is no production one, whatever the request says."""
     world.changes["realm"] = "production"
-    with pytest.raises(NormalizationRefusal) as refused:
+    with pytest.raises(NormalizationRefusal) as caught:
         world.run()
-    assert (refused.value.kind, refused.value.code) == ("absent", "activation_unresolved")
+    assert (caught.value.kind, caught.value.code) == ("absent", "activation_unresolved")
 
 
 def test_a_connection_of_two_scopes_is_the_worlds(world: NormalizationWorld) -> None:
     world.conn = FakeConnection({"A": (EPOCH, True, False)})
-    with pytest.raises(NormalizationRefusal) as refused:
+    with pytest.raises(NormalizationRefusal) as caught:
         world.run()
-    assert refused.value.kind == "unavailable"
+    assert caught.value.kind == "unavailable"

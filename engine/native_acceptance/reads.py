@@ -6,6 +6,9 @@ inside the caller's transaction (``app.tenant_id`` set).
   its member observations in batch order, the store sidecar and the members' adapter records;
   ``complete_in_frame`` only for a comparable batch, else ``partial`` (positive observations
   only). Another tenant's batch, or none, is ``None``.
+* ``read_corrections``: every accepted observation of the caller's tenant that supersedes one of
+  the named observations, directly or through another correction (a re-extraction is a new
+  observation in a new batch, C201 I20), as ``(correction, corrected)`` pairs.
 * ``handle_seeds``: the D201 ``NativeHandleSeed`` of each native key tuple of an accepted batch,
   for the native handle owner's ``NativeHandlePlan`` (``engine.native_handles``): one seed per
   tuple and continuity of the batch, naming every member observation of that tuple and the batch;
@@ -20,6 +23,7 @@ inside the caller's transaction (``app.tenant_id`` set).
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any, Final
@@ -90,6 +94,29 @@ def read_native_batch(conn: Connection, tenant_id: str, batch_id: str) -> BatchI
             ),
         },
     )
+
+
+_CORRECTIONS = (
+    b"WITH RECURSIVE correction (observation_id, corrected_id) AS ("
+    b" SELECT o.observation_id, o.supersedes_observation_id FROM engine_p2.native_observation o"
+    b" WHERE o.supersedes_observation_id = ANY(%s)"
+    b" UNION SELECT o.observation_id, o.supersedes_observation_id"
+    b" FROM engine_p2.native_observation o"
+    b" JOIN correction c ON o.supersedes_observation_id = c.observation_id)"
+    b" SELECT DISTINCT c.observation_id, c.corrected_id FROM correction c"
+    b" JOIN engine_p2.native_batch_member m ON m.observation_id = c.observation_id"
+    b" JOIN engine_p2.native_batch b ON b.batch_id = m.batch_id"
+    b" JOIN g2_contract.outbox x ON x.outbox_id = b.outbox_id WHERE x.tenant_id = %s"
+    b" ORDER BY 1, 2"
+)
+
+
+def read_corrections(
+    conn: Connection, tenant_id: str, observation_ids: Sequence[str]
+) -> tuple[tuple[str, str], ...]:
+    """The corrections of ``observation_ids`` (module docstring)."""
+    rows = conn.execute(_CORRECTIONS, (list(observation_ids), tenant_id)).fetchall()
+    return tuple((str(r[0]), str(r[1])) for r in rows)
 
 
 def handle_seeds(

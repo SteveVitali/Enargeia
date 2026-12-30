@@ -171,7 +171,7 @@ REFUSED: dict[str, tuple[Edit, str, str]] = {
     # --- the base
     "a base that is no retained vector": (answered("coherent", False), "stale",
                                           "base_snapshot_not_coherent"),
-    "a base nobody can judge": (answered("coherent", None), "stale", "base_snapshot_not_coherent"),
+    "a base nobody can judge": (answered("coherent", None), "unavailable", "base_snapshot_unknown"),
     "a base owner that is down": (down("coherent"), "unavailable", "base_snapshot_unknown"),
 }  # fmt: skip
 
@@ -228,6 +228,18 @@ def test_an_observation_and_the_one_it_supersedes_are_not_both_mapped(
     with pytest.raises(NormalizationRefusal) as refused:
         world.run()
     assert (refused.value.kind, refused.value.code) == ("invalid", "observation_superseded")
+
+
+def test_one_attachment_inside_the_base_is_enough(world: NormalizationWorld) -> None:
+    """The record was attached again after the base was cut: the first attachment stands."""
+    attached = world.native.handles[PERMIT_RECORD]["attachments"]
+    attached.append((*attached[0][:3], 99))
+    assert len(world.run().result["emission_batch"]["proposals"]) == 2
+    attached.pop(0)
+    world.runs.rows.clear()
+    with pytest.raises(NormalizationRefusal) as refused:
+        world.run()
+    assert (refused.value.kind, refused.value.code) == ("stale", "attachment_not_in_base")
 
 
 def test_the_run_reads_only_its_tenants_records(world: NormalizationWorld) -> None:

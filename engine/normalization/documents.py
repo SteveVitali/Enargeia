@@ -9,11 +9,12 @@ fingerprint is recomputed under ``normalize-effect/1``, the codec's profile, bef
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
 from typing import Any, Final
 
 from engine.codec import CodecError, encode, owner_digest
-from engine.evaluation_design import parse_instant
+from engine.evaluation_design import content_digest, parse_instant
 from engine.execution import scoped_ref
 from engine.interpreter import value_result_problems
 from engine.schemas import C202, D201, D202, InstanceError, SchemaDocument, schema_validator
@@ -72,6 +73,35 @@ def instant(value: str, pointer: str) -> Any:
         raise NormalizationRefusal("invalid", "not_an_instant", pointer) from None
 
 
+_OFFSET: Final = re.compile(r"T.*(Z|[+-][0-9]{2}:[0-9]{2})", re.ASCII)
+_DATE: Final = re.compile(r"[0-9]{4}(-[0-9]{2}){0,2}", re.ASCII)
+_EASTERNMOST: Final = "+14:00"
+
+
+def stated_instant(bound: str) -> Any | None:
+    """The instant a clock bound states with its own offset (RFC 3339 allows ``t`` and ``z``);
+    ``None`` for a date or a local time, which is no instant."""
+    text = bound.upper()
+    if _OFFSET.search(text) is None:
+        return None
+    try:
+        return parse_instant(text)
+    except ValueError:
+        return None
+
+
+def earliest_instant(bound: str, pointer: str) -> Any:
+    """The first instant a clock bound can name: the one it states, else the start of its date or
+    its local time in the easternmost zone. A bound that is later than some moment read this way
+    is later in every zone."""
+    text = bound.upper()
+    if _DATE.fullmatch(text):
+        text = text + "-01" * (2 - text.count("-")) + "T00:00:00"
+    if _OFFSET.search(text) is None:
+        text += _EASTERNMOST
+    return instant(text, pointer)
+
+
 def _distinct(values: Sequence[Any], code: str, pointer: str) -> None:
     require(len(set(values)) == len(values), "invalid", code, pointer)
 
@@ -111,6 +141,16 @@ def decode_request(raw: Any) -> Doc:
     require(not request["expected_heads"], "invalid", "expected_heads_of_first_mapping",
             "/expected_heads")  # fmt: skip
     return freeze(request)  # type: ignore[no-any-return]
+
+
+def result_digest(result: Any) -> str:
+    """The digest a run's exact result is recorded with, over the codec's canonical bytes."""
+    return content_digest(result)
+
+
+def valid_scope(value: Any) -> bool:
+    """Whether ``value`` is a C202 ``Scope`` with every member stated."""
+    return _schema_valid(value, C202, "Scope")
 
 
 def check_result(request: Doc, result: Any) -> None:
