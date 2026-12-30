@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      EVAL02C            # 149 (draft PR #94: repair round 1 merged; focused re-review next); EVAL03 #93 ready after its ready head's CI
-lastCompleted:   EVAL03             # ready #93, fixture/engineered layers (D-EVAL03-1..7, 9, 10 owed: durable store, verified producers, panel/AC3, evidence legs, readings)
+nextTicket:      EVAL02B            # 150 (worker running on stevenvitali/enargeia-v09-eval02b); EVAL02C #94 ready after its ready head's CI
+lastCompleted:   EVAL02C             # ready #94, fixture/engineered layers (D-EVAL02C-1..4 owed: operator readings, production owners, mounted panel/AC3, human legs)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-eval03  # PR #93 ready → …eval02a #92 → …sem03b #91; #93–#74 ready; #73 merged; in flight: …eval02c #94 (draft)
+chainTip:        stevenvitali/enargeia-v09-eval02c  # PR #94 ready → …eval03 #93 → …eval02a #92; #94–#74 ready; #73 merged; in flight: …eval02b (no PR yet)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-30T01:54:54Z
+updatedAt:       2026-12-30T02:19:29Z
 ```
 
 ## OPEN FINDINGS
@@ -1494,3 +1494,5 @@ updatedAt:       2026-12-30T01:54:54Z
 - 2026-12-30T01:54:01Z — EVAL02C repair — eval02c-fix1 (round 1, fresh worker; ADR-256) · PR #94 · base dc008925 · Fixed review MAJOR-1, MINOR-1..7 and audit H1, M1..4, L1..8: one list of frame inputs bars freezer and reviewer, unknown authorship 503; roles from the milestone contract (business locks); a superseded milestone protocol named by every read, a newer aggregate named only; every lock names it is no pass; raising owners typed 503 with the key reusable; const typed refs 400; metric rows checked against stored rows, the trusted rest listed; a fallen lock recorded as ended and replaceable; reasons served; bounded duty names; list rows judged alone; one state per answer · **Verify:** make lint 0; offline 2692 passed (whole workbench included), 1348 after the last small change; PG not run (host hold): test_run_jobs_pg.py owed to coordinator or CI; fail-before on dc008925 94 failed (names stubbed); mutants 88/88 (reviewer's 18/18) · **Deferrals:** none opened or closed; notes D-EVAL02C-1, -2, D-EVAL02A-1, D-PROOF03A-3 (PROOF03B confirms the aggregate reading) · **Deviations:** four existing assertions changed, intent kept (ADR-256); a read can record a lock's end · chainTip → unchanged (coordinator) · next → coordinator re-review · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-30T02:18:37Z — EVAL02C repair — eval02c-fix2 (round 2, fresh worker; ADR-257) · PR #94 · base dc122ff0 · Fixed the focused re-review's MINOR-1..4: a judgment before the lock, or before the authorship that would end it, is 503 `instant_before_record` and records nothing (a list names the row unknown), and no lock is older than what it locks or replaces; only declared owner answers count (appointment standings, evidence, artifact, arm, producer), else 503; a replacement lock keeps naming the ended locks' duties in reads and history; the end's times and an input's earlier author pinned · **Verify:** make lint 0; offline 1423 passed (evaluation_runs, evaluation_design, their workbench suites, commands, architecture); PG not run (host hold): test_run_jobs_pg.py owed to CI or coordinator; fail-before on dc122ff0 51 failed; mutants 48/49, the survivor equivalent (re-reviewer 19/20, own 29/29) · **Deferrals:** none opened or closed; notes D-EVAL02C-1 (readings 10..13), -2, D-EVAL01A-2, D-EVAL02A-1 · **Deviations:** an undeclared labeler, adjudicator or freezer standing is 503, was 403; one test fixture record completed · chainTip → unchanged (coordinator) · next → coordinator check · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-30T02:19:29Z — ready — EVAL02C # 149 ready for the operator (engineered and fixture layers). Review CHANGES REQUIRED (business-role runs could not be locked; 7 minor) and audit (HIGH: authors of thresholds and other frozen inputs could lock; 4 medium, 8 low) closed by round 1 (ADR-256); focused re-review READY WITH MINORS (a read dated before the lock, or an undeclared appointment answer, ended a lock for good; duties lost on replacement; two unpinned facts) closed by round 2 (ADR-257). Mutants 92/92, 88/88, 48/49 (one equivalent). CI 52650721701 on dc008925 (first run): success (Python 12972 + 3 skipped with PostgreSQL, checker 356, Chromium 165; validator 0/0; 63 min). The ready head adds both rounds and these records, and its CI is the first PostgreSQL run of the final registry (local host hold); #94 is marked ready only after it passes. Shared changes: the command protocol reads a stored author (ADR-255), and an undeclared appointment answer is 503 for freezers, labelers and adjudicators too (ADR-257). Operator readings: D-EVAL02C-1. · **Deferrals:** D-EVAL02C-1..4 open · harness: claude-code/claude-opus-5-6/coordinator
