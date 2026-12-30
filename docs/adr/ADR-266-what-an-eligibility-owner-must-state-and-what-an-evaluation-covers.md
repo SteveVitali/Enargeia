@@ -39,8 +39,9 @@ omission". The owner that would give such an answer raises, so it said nothing (
   lists something is beyond an evaluation that lists nothing there. Where both lists are empty the check
   accepts, because the pinned journey leaves its sources and representation versions empty in both.
   Whether that may stand for a real source is D-SEM04E-5.
-- **Eligibility.** A result counts only when its study readout says `eligible_scoped`. A descriptive or
-  undecided readout, or a run with no study protocol, is `readout_not_eligible` in every environment.
+- **Eligibility.** An executed result counts only when its study readout says `eligible_scoped`. A
+  descriptive or undecided readout, or a run with no study protocol, is `readout_not_eligible` in every
+  environment. The unexecuted fixture result still stands in for its own synthetic environment only.
 - **Reasons.** Every reason the evaluation owner gives stands against the result, except the two its own
   ADRs say only name something: `charter_superseded` and `lock_milestone_readout_superseded`. A blocked
   promotion was ignored before. A reason added later refuses until someone lists it.
@@ -79,6 +80,8 @@ otherwise), and the activation takes effect no earlier than either.
 | `production_chain`, `Passing` (support) | the readout says `eligible_scoped` | they stay hypothetical positive paths |
 | `journey_chain` (support) | its replay and promotion were recorded at the compile's instant | the pinned bodies are unchanged |
 | `test_an_executed_failing_or_unlocked_result_is_refused_in_the_synthetic_realm_too` | also needs an eligible readout | an executed result is judged in every realm |
+| "activated before its review" and "before its compile" in `test_chain_links.py` | the replay and promotion are older there | each instant is still refused on its own |
+| the "mappings" case of `test_a_record_its_owner_no_longer_answers_is_absent` | the owner is asked for the proposal, not one version | an owner with no answer is still absent |
 
 ### 8. What the merge did not change
 

@@ -3,7 +3,7 @@
 Harness: claude-code/claude-opus-5-6/subagent
 Skills: implement-spec, build-memory (validator pinned per briefs/durable-tools)
 Started: 2026-12-30T04:16:02Z (the work branch's creation in the reflog)
-Closed: not closed. Paused by the coordinator at 2026-12-30T05:27:07Z for free disk; verification is incomplete
+Closed: 2026-12-30T07:02:09Z (verification run on `sem04e-verify`; the first run paused at 2026-12-30T05:27:07Z for free disk)
 
 ## Spec / Base / Branch / Config
 
@@ -31,7 +31,7 @@ Contributor only; no sole requirement is stamped.
 
 ## Acceptance criteria
 
-The verdicts below are provisional until "Still to verify" is done.
+Fixture and engineered layers only. The PostgreSQL parts rest on the run named in the evidence log.
 
 - **AC1 (fixture-verified): met** over the pinned journey and over the landed program, review, join,
   policy and evaluation registries. Activation, promotion, replay and authority owners do not exist yet,
@@ -44,37 +44,44 @@ The verdicts below are provisional until "Still to verify" is done.
 - **AC3 (fixture-verified): met.** The exact fixture is eligible only in the synthetic realm. All ten
   mutation guards refuse before any write. Unexecuted, descriptive or synthetic evidence never authorizes
   production. Staging, source, human and gate legs: met-engineered(D-SEM04E-5).
-- **AC-AUTH (engineered): met.** ADR-265 §7 lists every member of every interpreted body with its rule or
-  its owner.
+- **AC-AUTH (engineered): met.** ADR-265 §7 with ADR-266 §6 lists every member of every interpreted body with
+  its rule or its owner.
 - **Universal gate:** see the gap table.
 
 ## Evidence log
 
-What ran, and on which commit. The production package has not changed since 6f55331d.
+All on the final production and test code, commit 1ddbe284, unless a line says otherwise. Later commits
+change records only.
 
-- Own suite, offline, on the package bytes of 6f55331d: 293 passed and 2 failed. Both failures were wrong
-  expectations in tests added in that same edit. One was corrected and passed when run again. The other,
-  `test_a_profile_whose_meaning_changed_is_superseded`, was corrected afterwards and has not run since.
-- Guarded PostgreSQL, `test_eligibility_pg.py`: 11 passed on 8bb8be64, before the last package changes.
-- Architecture suite: 354 passed and 1 failed (the codec guard, on a docstring), before 8e7960fd. That
-  guard was fixed and passed when run again; the whole suite has not run since.
-- Every step of `make lint` exited 0 on 5d90baf4. On 6f55331d only ruff and mypy ran, and they were clean.
-- Validator on 5d90baf4: tree mode exit 0; range bec7f4cd..HEAD no violation.
-- Fail-before on bec7f4cd: the package does not exist, so it shows absence only.
-- Removal and boundary mutants, on `git archive` copies. The passes on earlier code covered
-  all but the last few of 241 (eight never ran) and
-  38 survived. Each got a test or its guard was dropped. The full pass on 6f55331d (236 mutants) stopped
-  at the pause after 69, all killed.
+- Own suite and `tests/architecture`, offline: 696 passed (341 of them the own suite).
+- Neighbours, offline, one suite at a time in this worktree: semantic_proposals 231, semantic_programs 120,
+  evaluation_runs 317, evaluation_design 432, method_comparison 276, task_configuration 144,
+  canonical_content 119, canonical_commits 91, use_policy 428, execution 177, scheduling 4, workbench 1719;
+  all passed. They ran while this package was being edited. Nothing in them imports it.
+- **Guarded PostgreSQL on the final code: not run.** The host had 12.8 GiB free and the runner needs 16. The
+  last pass, 11 of 11 in `test_eligibility_pg.py`, was on the package of 54312393. Since then `check.py`
+  lost one redundant scope rule and `owners.py` split one condition. Hosted CI must cover it.
+- `make lint`: exit 0.
+- Fail-before: the final tests against the package of f4ac4b00, with only the renamed answer members added so
+  that the tests could be built: 48 failed and 293 passed.
+- Mutants on a `git archive` copy: 303, all run again on the final code. 302 killed. One survived and is
+  equivalent: the `or "/"` in `assertions.py` line 163 is for a pointer the decoder always gives, and stays
+  for its type. The unchanged code passed before each of the 4 batches.
+- Validator against 2d422767, the EVAL02B commit this branch contains: no violation in tree or range mode.
+  EVAL02B's round 2 (ADR-262, 60f9759b) reached its branch during this run and is not merged here, so the
+  range check against that branch's tip reports its new records as missing. Read only: round 2 changes no
+  function this package calls. The own suite has not run on it.
+- Hosted CI passed on f4ac4b00 (the coordinator's report); it does not cover the commits of this run.
 
-## Still to verify
+## Verification run (branch `sem04e-verify`, one fresh worker, one compaction and one interruption)
 
-1. The own suite and `tests/architecture` on the final code.
-2. Neighbours, offline: semantic_proposals, semantic_programs, evaluation_runs, task_configuration,
-   canonical_content, canonical_commits, use_policy, execution, scheduling and the workbench.
-3. `test_eligibility_pg.py` under the guarded runner.
-4. The remaining 167 mutants and the unchanged control.
-5. `make lint` and the validator in both modes on the final head.
-6. The closing entry in the PHASE LOG and this ledger's `Closed:` line.
+- **The merge.** What this check calls in the evaluation owners is unchanged by ADR-261. Its new readings
+  exposed gaps: a blocked promotion, a pending lock duty and a descriptive readout were not considered.
+- **Self-review.** Answers accepted unread and untyped failures were found and closed (ADR-266 §1, §2, §4,
+  §5). Two bodies are added to ADR-265 §7's table.
+- **Mutants discarded.** Two earlier passes were thrown away: one exited before any test had judged the
+  mutant, and one had a new test that failed on unchanged code. The harness now stops when the unchanged
+  code fails. The pass above carries nothing over from them.
 
 ## Deviations and incidents
 
@@ -98,5 +105,5 @@ What ran, and on which commit. The production package has not changed since 6f55
 | Layout, naming and dependency rules (B45) | met; the layer row, module map and guide changed together |
 | BUILD_INDEX row, CURRENT STATE, CI | the coordinator's, at PR and close |
 | Clauses: clock, status, harness, history, deferrals, reporting | met |
-| Clause: tests | open until "Still to verify" is done |
+| Clause: tests | met offline; PostgreSQL on the final code is left to hosted CI |
 | Clauses: gates, production | no gate answered; no production mutation |
