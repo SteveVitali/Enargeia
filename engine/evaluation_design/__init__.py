@@ -23,6 +23,7 @@ stays a draft and disables the act that depends on it. Layer ``evaluation_design
 from .documents import (
     AUTHORED_DECODERS,
     FIELDS,
+    METRIC_POLICY_REFS,
     OWNED_DECODERS,
     content_digest,
     decode_confidence,
@@ -111,6 +112,7 @@ __all__ = [
     "LABEL_KIND",
     "MANIFEST_KIND",
     "METRIC_KIND",
+    "METRIC_POLICY_REFS",
     "MILESTONE_KIND",
     "MILESTONE_ROLES",
     "MILESTONE_ROLE_NAMES",

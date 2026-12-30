@@ -13,6 +13,10 @@
   attempt outcome (``outcome``), from which alone a staged result is served (``KernelRuns`` in
   ``stepping``, ADR-247).
 
+* ``LockEvidence`` answers for the items a lock or invalidation cites that other owners hold
+  (ADR-254): the impact and remaining obligations of a review, an invalidation's basis and a
+  milestone readout. ``None`` is unknown authority (503).
+
 None of them is connected in production: every run is then unavailable (F-018, D-EVAL02A-2).
 """
 
@@ -26,6 +30,9 @@ from typing import Any, Literal, Protocol
 RefusalKind = Literal[
     "absent", "conflict", "forbidden", "invalid", "stale", "exhausted", "unavailable"
 ]
+
+
+EvidenceRole = Literal["impact", "obligation", "basis", "milestone_readout"]
 
 
 class RunRefusal(Exception):
@@ -130,4 +137,18 @@ class RunJobs(Protocol):
     def outcome(self, realm: str, tenant_id: str, job_id: str) -> JobOutcome | None:
         """The job's state and last attempt outcome (``None``: unknown). An exception (the
         kernel unreachable) is unknown authority to the registry: 503 ``kernel_unavailable``."""
+        ...
+
+
+class LockEvidence(Protocol):
+    def resolves(
+        self,
+        realm: str,
+        tenant_id: str,
+        role: EvidenceRole,
+        ref: Mapping[str, Any],
+        evaluation_ref: Mapping[str, Any],
+    ) -> bool | None:
+        """Whether ``ref`` names its owner's exact current record for the tenant, in ``role`` for
+        the evaluation ``evaluation_ref`` (its C202 binding); ``None``: cannot be judged."""
         ...

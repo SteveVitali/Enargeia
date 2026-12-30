@@ -353,6 +353,8 @@ EVALUATION_RUNS_ROUTES = (
     ("/v1/engine/semantic/evaluations", "POST", "sem_c07_4"),
     ("/v1/engine/semantic/evaluations/{id}", "GET", "sem_c07_2"),
     ("/v1/engine/semantic/evaluations/{id}/history", "GET", "sem_c07_3"),
+    ("/v1/engine/semantic/evaluations/{id}/lock-readout", "POST", "sem_c07_6"),
+    ("/v1/engine/semantic/evaluations/{id}/invalidate", "POST", "sem_c07_7"),
     ("/v1/engine/semantic/evaluation-charters", "GET", "sem_c07_8"),
     ("/v1/engine/semantic/evaluation-charters", "POST", "sem_c07_11"),
     ("/v1/engine/semantic/evaluation-charters/{id}", "GET", "sem_c07_9"),

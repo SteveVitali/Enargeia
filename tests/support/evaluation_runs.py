@@ -7,7 +7,8 @@ identity per arm), ``FixtureObservations`` (the producer's report: by default ev
 claim ``claim-<opportunity>`` on the untouched rows and abstains elsewhere) and ``FixtureJobs``
 (the root's state, the admitted child jobs and what the kernel committed for each). Truth comes
 only from labels recorded by an appointed labeler (``RunWorld.label_truth``); an outcome is never
-declared to the registry.
+declared to the registry. ``FixtureLockEvidence`` holds only the refs a test gave it; nothing a
+lock cites resolves by default.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ from engine.evaluation_runs import (
     ArmBinding,
     EvaluationRuns,
     JobOutcome,
+    LockRequest,
     Observation,
     RunAdmission,
     RunRefusal,
@@ -38,11 +40,14 @@ from .evaluation_design import (
     fixture_protocol,
     plain_ref,
     retime,
+    study_bodies,
 )
 
 Doc = dict[str, Any]
 EVALUATOR = "principal-evaluator"
 ARM_AUTHOR = "principal-arm-author"
+REVIEWER = "principal-independent-reviewer"
+REVIEWER_ROLE = "independent_evaluator"
 ROOT = "root-evaluation-1"
 UNTOUCHED = ("u1", "u2")
 
@@ -143,6 +148,30 @@ class FixtureJobs:
 
 
 @dataclass
+class FixtureLockEvidence:
+    """What other owners hold of a lock's or invalidation's citations: only the exact refs
+    ``held`` in the role they are held in resolve (``unknown``: the owner cannot answer)."""
+
+    held: set[tuple[str, tuple[str, ...]]] = field(default_factory=set)
+    unknown: bool = False
+    asked: list[tuple[str, str]] = field(default_factory=list)
+
+    def hold(self, role: str, ref: Mapping[str, Any]) -> Doc:
+        self.held.add((role, _key(ref)))
+        return dict(ref)
+
+    def drop(self, role: str, ref: Mapping[str, Any]) -> None:
+        self.held.remove((role, _key(ref)))
+
+    def resolves(
+        self, realm: str, tenant_id: str, role: str, ref: Mapping[str, Any],
+        evaluation_ref: Mapping[str, Any],
+    ) -> bool | None:  # fmt: skip
+        self.asked.append((role, str(evaluation_ref["id"])))
+        return None if self.unknown else (role, _key(ref)) in self.held
+
+
+@dataclass
 class RunWorld:
     design: DesignWorld
     runs: EvaluationRuns
@@ -151,6 +180,7 @@ class RunWorld:
     jobs: FixtureJobs
     refs: dict[str, Doc]
     protocol: RecordState | None
+    evidence: FixtureLockEvidence = field(default_factory=FixtureLockEvidence)
 
     @property
     def frame(self) -> RecordState:
@@ -260,6 +290,77 @@ class RunWorld:
             self.label_truth(opportunity_id, verdict)
         return self.produce(self.admit(self.charter()))
 
+    def reviewed(self, outcomes: Mapping[str, str] | None = None) -> RunState:
+        """A completed run, its appointed independent reviewer and the impact it will cite."""
+        run = self.completed(outcomes)
+        self.design.appoint(REVIEWER, REVIEWER_ROLE)
+        self.evidence.hold("impact", ext_ref("ImpactAssessment", "impact-1"))
+        return run
+
+    def review_body(self, run: RunState, index: int = 0, **changes: Any) -> Doc:
+        """The exact approving ``ReviewInput`` of one arm's evaluation."""
+        outcome = run.outcomes[index]
+        readout = outcome.readout
+        body: Doc = {
+            "candidate_ref": plain_ref(outcome.binding.ref),
+            "decision": "approve",
+            "rubric_ref": self.design.refs["rubric"],
+            "readout_refs": [] if readout is None else [plain_ref(readout.ref)],
+            "impact_ref": ext_ref("ImpactAssessment", "impact-1"),
+            "remaining_obligation_refs": [],
+        }
+        return body | changes
+
+    def lock_body(self, run: RunState, index: int = 0, **changes: Any) -> Doc:
+        """The ``EvaluationProtocolLockRequest`` of one arm; ``changes`` name its own members,
+        any other name a ``ReviewInput`` member."""
+        readout = run.outcomes[index].readout
+        assert readout is not None and self.protocol is not None
+        own = {k: v for k, v in changes.items() if k.startswith("study_")}
+        return {
+            "review": self.review_body(
+                run, index, **{k: v for k, v in changes.items() if k not in own}
+            ),
+            "study_protocol_ref": plain_ref(self.protocol.head.ref),
+            "study_readout_ref": plain_ref(readout.ref),
+        } | own
+
+    def lock(
+        self, run: RunState, body: Doc | None = None, *, index: int = 0, actor: str = REVIEWER,
+        root: str = ROOT, tenant: str | None = None, at: datetime | None = None, **changes: Any,
+    ) -> tuple[RunState, Any]:  # fmt: skip
+        """One lock through the registry (``body``: the whole request instead of the exact one)."""
+        sent = self.lock_body(run, index, **changes) if body is None else body
+        request = LockRequest(**sent) if "review" in sent else LockRequest(sent)
+        return self.runs.lock_readout(
+            self.design.realm, str(run.outcomes[index].binding.ref["id"]), request,
+            tenant_id=tenant or self.design.tenant, actor=actor,
+            command_id=self.design.command(), operation_id="sem_c07_6",
+            now=at or self.design.tick(), admitted_root=root,
+        )  # fmt: skip
+
+    def invalidate(
+        self, run: RunState, *, index: int = 0, actor: str = REVIEWER, root: str = ROOT,
+        tenant: str | None = None, reason: str = "synthetic: withdrawn", **changes: Any,
+    ) -> tuple[RunState, Any]:  # fmt: skip
+        binding = run.outcomes[index].binding.ref
+        body = {"target_ref": plain_ref(binding), "checkpoint_ref": None, "basis_refs": []}
+        return self.runs.invalidate(
+            self.design.realm, str(binding["id"]), body | changes, reason=reason,
+            tenant_id=tenant or self.design.tenant, actor=actor,
+            command_id=self.design.command(), operation_id="sem_c07_7",
+            now=self.design.tick(), admitted_root=root,
+        )  # fmt: skip
+
+    def current(
+        self, run: RunState, index: int = 0, at: datetime | None = None
+    ) -> tuple[Doc, list[str]]:
+        """SP-READ of one arm's readout."""
+        return self.runs.current_readout(
+            self.design.realm, self.design.tenant, run, run.outcomes[index],
+            at or self.design.tick(),
+        )  # fmt: skip
+
 
 def run_world(
     study: str | None = "A",
@@ -268,15 +369,18 @@ def run_world(
     now: datetime | None = None,
     realm: str | None = None,
     protocol: Callable[[Mapping[str, Any]], Doc] | None = None,
+    promotion_expires: int | None = None,
 ) -> RunWorld:
     """A run world over study ``study``'s frozen frame and protocol (``protocol`` builds another
-    protocol body from the frame's refs, e.g. ``http_protocol``; ``None`` study: no protocol)."""
+    protocol body from the frame's refs, e.g. ``http_protocol``; ``None`` study: no protocol);
+    ``promotion_expires`` defines the frame's promotion predicate's ``expires_after_seconds``."""
     design = design_world(now)
     if tenant is not None:
         design.tenant = tenant
     if realm is not None:
         design.realm = realm
-    refs = design.study()
+    promotion = study_bodies()["promotion"] | {"expires_after_seconds": promotion_expires}
+    refs = design.study(promotion=promotion)
     body = None if study is None else (protocol or (lambda r: fixture_protocol(study, r)))(refs)
     if body is not None and "frame_frozen_at" not in refs:
         # The protocol's instants moved to the world's clock (its order and gaps kept), so labels
@@ -288,5 +392,6 @@ def run_world(
         observations.features_at = datetime.fromisoformat(
             str(recorded.head.body()["feature_cutoff"]).replace("Z", "+00:00")
         )
-    runs = EvaluationRuns(design.designs, artifacts, observations, jobs)
-    return RunWorld(design, runs, artifacts, observations, jobs, refs, recorded)
+    evidence = FixtureLockEvidence()
+    runs = EvaluationRuns(design.designs, artifacts, observations, jobs, evidence)
+    return RunWorld(design, runs, artifacts, observations, jobs, refs, recorded, evidence)

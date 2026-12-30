@@ -34,8 +34,8 @@ from tests.engine.evaluation_design.support import E201_DOCUMENT, E201_SHA256, R
 from tests.engine.workbench.commands.support import Session
 from tests.engine.workbench.ontology_registry.support import _second_session
 from tests.engine.workbench.support import ORIGIN, T0, ControlWitness, Fields, active
-from tests.support.evaluation_design import http_protocol
-from tests.support.evaluation_runs import RunWorld, run_world
+from tests.support.evaluation_design import ext_ref, http_protocol
+from tests.support.evaluation_runs import REVIEWER_ROLE, RunWorld, run_world
 from tests.support.source_catalog import BUDGET_ROOT, REALM, CatalogProvider, grant
 from tests.support.task_configuration import unshared
 
@@ -187,6 +187,19 @@ class EvaluationRouteWorld:
         run = self.world.runs.run(REALM, run_id, tenant_id=self.tenant)
         assert run is not None
         return self.world.produce(run)
+
+    def lockable_run(self) -> Any:
+        """A completed run the signed caller authored nothing of (fixture author, evaluator,
+        labeler and arm author), the caller appointed as its reviewer and its impact held."""
+        self.world.label_truth("u1", "supported")
+        self.world.label_truth("u2", "contradicted")
+        run = self.world.produce(self.world.admit(self.charter(), root=BUDGET_ROOT))
+        self.world.design.appoint(self.principal, REVIEWER_ROLE)
+        self.world.evidence.hold("impact", ext_ref("ImpactAssessment", "impact-1"))
+        return run
+
+    def evaluation_id(self, run: Any, index: int = 0) -> str:
+        return str(run.outcomes[index].binding.ref["id"])
 
 
 WIRES = (
