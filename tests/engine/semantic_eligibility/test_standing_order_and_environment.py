@@ -126,6 +126,46 @@ def test_a_lock_that_was_replaced_is_another_judgement(connection: FakeConnectio
     assert found[1] == "eligibility_changed"
 
 
+PRIOR = "/expected_previous_binding_ref"
+
+
+def test_a_promotion_never_cites_an_activation_recorded_after_it(
+    connection: FakeConnection,
+) -> None:
+    chain = succeeding(journey_chain())
+    chain.recorded["activation-0"] = RECORDED  # with the promotion that cites it
+    current(chain, connection)
+    chain.recorded["activation-0"] = RECORDED + TICK
+    assert refused(chain, connection) == ("invalid", "promotion_precedes_evidence", PRO)
+    chain.recorded["activation-0"] = NOW - timedelta(minutes=1)  # and after its successor's effect
+    assert refused(chain, connection)[1:] == ("activation_precedes_evidence", "/effective_at")
+    chain.recorded["activation-0"] = NOW + TICK
+    assert refused(chain, connection) == ("unavailable", "clock_behind_records", PRIOR)
+    del chain.recorded["activation-0"]  # nobody says when: not shown to be before
+    assert refused(chain, connection) == ("unavailable", "recorded_at_unknown", PRIOR)
+
+
+@pytest.mark.parametrize(
+    ("effective_at", "found"),
+    [
+        ("2026-11-12T12:12:00Z", None),
+        ("2026-11-12T12:12:01Z", ("invalid", "promotion_precedes_evidence", PRO)),
+        ("2026-11-12T12:19:00Z", ("invalid", "activation_precedes_evidence", "/effective_at")),
+        ("2026-11-12T12:20:01Z", ("unavailable", "clock_behind_records",
+                                  f"{PRIOR}/effective_at")),
+    ],
+)  # fmt: skip
+def test_a_promotion_never_cites_an_activation_not_yet_in_effect(
+    connection: FakeConnection, effective_at: str, found: Found | None
+) -> None:
+    chain = succeeding(journey_chain())
+    chain.reseal("activation-0", lambda b: b.update(effective_at=effective_at))
+    if found is None:
+        current(chain, connection)
+    else:
+        assert refused(chain, connection) == found
+
+
 # --- the environment -------------------------------------------------------------------------
 
 

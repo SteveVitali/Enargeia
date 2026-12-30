@@ -16,7 +16,8 @@ Order (a refusal names the first failing link):
    scopes the caller's change owns, those it only reads, and its intended effect;
 2. every control scope, ascending over both kinds: its row locked as the canonical kernel locks
    it (owned ``FOR UPDATE``, only read ``FOR SHARE``), control available, unbarriered and
-   witnessed, its epoch and generation read (``controls``); the owned ones must be the binding's;
+   witnessed, its epoch read; then, with every row held, each scope's generation (``controls``);
+   the owned ones must be the binding's;
 3. the binding and its head: exact body, active, inside its interval, epoch, generation and
    environment current, the slot's current activation exactly the expected one;
 4. the program, manifest, compile and proposal agree and the closure holds now;
@@ -24,15 +25,22 @@ Order (a refusal names the first failing link):
 6. the task policy and the models it allows;
 7. every evaluation, the replay and impact, the promotion, who recorded it and the authority
    they hold now;
-8. the order in time: evidence, then the promotion that rests on it, then the activation.
+8. the order in time: evidence, and the activation this one succeeds, then the promotion that
+   rests on it, then the activation.
 
-**Lock order and check-to-use** (ADR-265 §6, ADR-267 §3). Control scope rows first, once, in the
-kernel's strength and order, so a caller that checks and then accepts never upgrades a lock; then
-the stores' own locks on ``conn``, then the in-process registries' locks (each held only for one
-read). Database facts cannot change before the caller's transaction ends, and an ``Eligible`` is
-good for no other transaction. The in-process registries can change, so the
-caller calls ``confirm`` with the ``Eligible`` right before its first write: it judges everything
-again and refuses ``eligibility_changed`` unless every judged identity is the same.
+**Lock order and check-to-use** (ADR-265 §6, ADR-267 §3, ADR-268 §4). Control scope rows first,
+all of them, in the kernel's strength and order, so a caller that checks and then accepts never
+upgrades a lock. Then, question by question, the stores' own locks on ``conn`` (their strength is
+in ``ports``) and the in-process registries' locks (each held only for one read, by no one who
+waits for a control scope row: ADR-268 §1).
+
+Those row locks last until the caller's transaction ends, or until a savepoint the check ran in is
+rolled back: PostgreSQL then releases them, and the transaction is still the same one, so nothing
+here can tell. The registries can change at any time. For both, the caller calls ``confirm`` with
+the ``Eligible`` right before its first write: it takes every lock again, judges everything again
+and refuses ``eligibility_changed`` unless every judged identity is the same. A caller that rolled
+back a savepoint and does not confirm holds nothing. An ``Eligible`` is good for no other
+transaction.
 """
 
 from __future__ import annotations
@@ -226,7 +234,8 @@ class _Judging:
         body = exact_record(held, ref, kind, pointer, self.act.now)
         self.basis.append(_name(ref))
         # Whatever the promotion and the activation cite was recorded first. A record whose owner
-        # states no instant is bounded by the dated ones that cite its digest.
+        # states no instant is bounded by the dated ones that cite its digest. The activation
+        # judged and its promotion are what is compared; the predecessor is added in ``_replay``.
         if held.recorded_at is not None and kind not in (ACTIVATION_KIND, PROMOTION_KIND):
             self.rested_on.append(instant_of(held.recorded_at))
         return body
@@ -281,7 +290,9 @@ class SemanticEligibility:
     def confirm(self, conn: Connection, held: Eligible, now: datetime) -> Eligible:
         """Judge ``held``'s act again now, right before the caller's writes and in the transaction
         it was judged in (its locks ended with it: ``transaction_changed``): every identity and
-        current value must be the one judged before (``eligibility_changed``)."""
+        current value must be the one judged before (``eligibility_changed``). It takes the
+        scope rows and the stores' locks again, so it also holds after a savepoint the first
+        judgement ran in was rolled back."""
         if type(held) is not Eligible:
             raise EligibilityRefusal("invalid", "eligible_invalid")
         act = replace(held.act, now=now)
@@ -320,14 +331,11 @@ class SemanticEligibility:
         environment: str,
     ) -> Eligible:  # fmt: skip
         run = _Judging(act)
-        controls, owning = [], set(act.scope_ids)
-        for scope in sorted(owning | set(act.read_scope_ids)):  # the kernel's one lock order
-            state = self.controls.current(
-                conn, act.tenant_id, scope, act.now, owning=scope in owning
-            )
-            run.basis.append(f"control|{scope}|{state}")
-            if scope in owning:  # a scope that is only read has an epoch of its own
-                controls.append(state)
+        owned = set(act.scope_ids)
+        states = self.controls.current(conn, act.tenant_id, owned, set(act.read_scope_ids), act.now)
+        run.basis.extend(f"control|{scope}|{state}" for scope, state in states.items())
+        # A scope that is only read has an epoch of its own.
+        controls = [state for scope, state in states.items() if scope in owned]
         transaction = _transaction(conn)
         activating = candidate is not None
         named = plain(ref) if candidate is None else plain(candidate.body).get("artifact")
@@ -391,7 +399,9 @@ class SemanticEligibility:
                 "control_generation_changed", "/control_generation",
             )  # fmt: skip
         head = answered(
-            lambda: self.stores.active(conn, act.realm, act.tenant_id, plain(binding)),
+            lambda: self.stores.active(
+                conn, act.realm, act.tenant_id, plain(binding), activating=activating
+            ),
             "active_head_unknown", "/",
         )  # fmt: skip
         if type(head) is not ActiveHead:  # an owner that knows of no head says so in a head
@@ -590,13 +600,16 @@ class SemanticEligibility:
         baseline = None
         if previous is not None:
             prior_ref, where = plain(previous), "/expected_previous_binding_ref"
-            prior = run.record(
-                asked(
-                    lambda: self.stores.binding(conn, act.realm, act.tenant_id, prior_ref),
-                    Held, "activation", where,
-                ),
-                prior_ref, ACTIVATION_KIND, where,
+            found = asked(
+                lambda: self.stores.binding(conn, act.realm, act.tenant_id, prior_ref),
+                Held, "activation", where,
             )  # fmt: skip
+            prior = run.record(found, prior_ref, ACTIVATION_KIND, where)
+            # The promotion cites it, so it was recorded, and in effect, by then.
+            if found.recorded_at is None:
+                raise EligibilityRefusal("unavailable", "recorded_at_unknown", where)
+            run.rests_on(found.recorded_at, where)
+            run.rests_on(prior["effective_at"], f"{where}/effective_at")
             # No slot passes from a fixture activation to a real one, or back.
             _refuse_unless(prior["environment"] == environment, "environment_mismatch",
                            f"{where}/environment", "forbidden")  # fmt: skip

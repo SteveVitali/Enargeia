@@ -4,9 +4,18 @@
 ``Standing``, ``ControlGenerations`` and the assertion ports have no landed owner: nothing is
 connected in the shipped runtime, so ``UNCONNECTED`` answers "unknown" to everything and every
 act is refused ``unavailable``. An owner answers ``None`` for "unknown" where a method says so,
-and never a default. A store port reads inside the caller's transaction (``conn``) and must hold
-what it read against change until that transaction ends (a row lock, or SERIALIZABLE). It lets a
-serialization failure or a deadlock through as itself (``records.answered``).
+and never a default.
+
+**What a port that takes ``conn`` locks** (ADR-268 §4). It reads on ``conn``, in the caller's
+transaction, and holds what it read against change until that transaction ends: ``FOR SHARE`` on
+each row it read, or ``FOR UPDATE`` on a row the caller is about to write, which is the slot row
+``ActivationStores.active`` reads when ``activating`` (a shared lock there would leave two
+activators each waiting for the other's upgrade). A SERIALIZABLE transaction needs no row lock. It
+lets a serialization failure or a deadlock through as itself (``records.answered``).
+
+**What no port may do.** Every port is asked while the caller holds its control scope rows. A port
+that waited for such a row on another connection, or for an in-process lock whose holder waits for
+one, would wait for its own caller, and PostgreSQL cannot see that circle (ADR-268 §1).
 """
 
 from __future__ import annotations
@@ -76,9 +85,11 @@ class ActivationStores(Protocol):
     def replay(self, conn: Connection, realm: str, tenant_id: str, ref: Ref) -> Held | None: ...
 
     def active(
-        self, conn: Connection, realm: str, tenant_id: str, binding: Mapping[str, Any]
-    ) -> ActiveHead | None:
-        """The current activation of ``binding``'s slot (``None``: unknown)."""
+        self, conn: Connection, realm: str, tenant_id: str, binding: Mapping[str, Any],
+        *, activating: bool,
+    ) -> ActiveHead | None:  # fmt: skip
+        """The current activation of ``binding``'s slot (``None``: unknown). ``activating``: the
+        caller will write the slot, so its row is locked ``FOR UPDATE`` (module docstring)."""
         ...
 
     def heads_current(
@@ -130,8 +141,9 @@ class _Unconnected:
         return None
 
     def active(
-        self, conn: Connection, realm: str, tenant_id: str, binding: Mapping[str, Any]
-    ) -> ActiveHead | None:
+        self, conn: Connection, realm: str, tenant_id: str, binding: Mapping[str, Any],
+        *, activating: bool,
+    ) -> ActiveHead | None:  # fmt: skip
         return None
 
     def heads_current(

@@ -464,20 +464,25 @@ def _execution(
 def _bridged(body: Mapping[str, Any]) -> None:
     """C202: the generalized ``valid_extent`` is a lossless bridge of the inherited F3 one, or it
     is incompatible. Judged here: everything both closed vocabularies name (shape, bounds, the
-    state of each end, the domain of each known end). Whether a known literal and its precision
-    are the inherited clock's is the evidence owner's (D-SEM04E-6)."""
+    state of each end, the domain of each known end). A point is one instant: both ends known and
+    equal, closed at that point (D201 x-semantic-rules/5, which the installed ``temporal_extent``
+    CHECK repeats). Whether a known literal and its precision are the inherited clock's is the
+    evidence owner's (D-SEM04E-6)."""
     extent, inherited = body["valid_extent"], body["inherited_valid_extent"]
     kept = {
         "shape": extent["shape"] == inherited["kind"],
         "bounds": extent["bounds"] == BOUNDS_AS[inherited["bounds"]],
         "lower_state": extent["lower_state"] == inherited["start"]["state"],
-        # A point is one instant: D201 leaves its upper end unknown.
-        "upper_state": extent["shape"] == "point"
-        or extent["upper_state"] == inherited["end"]["state"],
+        "upper_state": extent["upper_state"] == inherited["end"]["state"],
     }
     for end in ("lower", "upper"):
         if extent[end] is not None:
             kept[end] = extent[end]["domain"] == DOMAIN_AS.get(inherited["domain"])
+    if extent["shape"] == "point":
+        kept["bounds"] &= extent["bounds"] == "closed_point"
+        for state in ("lower_state", "upper_state"):
+            kept[state] &= extent[state] == "known"
+        kept["upper"] = kept.get("upper", True) and plain(extent["upper"]) == plain(extent["lower"])
     for name, holds in kept.items():
         _require(holds, "extent_not_bridged", f"/valid_extent/{name}")
 

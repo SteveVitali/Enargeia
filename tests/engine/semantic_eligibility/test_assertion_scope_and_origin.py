@@ -118,7 +118,7 @@ def test_one_item_outside_refuses_the_whole_change(
 def test_a_source_the_approved_scope_does_not_name_is_not_within_it(
     assertions: AssertionWorld, connection: FakeConnection
 ) -> None:
-    """The pinned journey names no source at all, so nothing can be shown to be its source."""
+    """The pinned journey's approval names no source, so nothing can be shown to be its source."""
     assertions.placement["source_refs"] = [SOURCE]
     assert refused(assertions, connection, assertions.assertion(STATUS))[1] == "scope_beyond"
 
@@ -297,9 +297,9 @@ def interval(bounds: str = "[)", inherited: str = "closed_open") -> Doc:
 
 
 def point() -> Doc:
-    """One day: D201 leaves the upper end of a point unknown."""
+    """One day: both ends known and the same (D201 x-semantic-rules/5), as the interpreter emits."""
     found = interval("closed_point", "closed_point")
-    found["valid_extent"].update(shape="point", upper_state="unknown")
+    found["valid_extent"].update(shape="point", upper_state="known", upper=dict(DAY))
     found["inherited_valid_extent"].update(kind="point", end=copy.deepcopy(KNOWN))
     return found
 
@@ -343,6 +343,44 @@ def test_an_extent_that_says_something_else_than_the_inherited_one_is_refused(
     edit, member = EXTENTS[name]
     extents = interval()
     edit(extents)
+    found = refused(assertions, connection, assertions.assertion(STATUS, **extents))
+    assert found == ("invalid", "extent_not_bridged", f"/valid_extent/{member}")
+
+
+POINTS: dict[str, tuple[Callable[[Doc, Doc], Any], str]] = {
+    "an upper end nobody knows": (
+        lambda e, i: e.update(upper_state="unknown", upper=None), "upper_state",
+    ),
+    "an unbounded upper end": (
+        lambda e, i: e.update(upper_state="unbounded", upper=None), "upper_state",
+    ),
+    "another day at its upper end": (
+        lambda e, i: e.update(upper=DAY | {"literal": "2031-12-31"}), "upper",
+    ),
+    "an inherited end the source left open": (
+        lambda e, i: i.update(end=copy.deepcopy(OPEN)), "upper_state",
+    ),
+    "both ends open in both vocabularies": (
+        lambda e, i: (e.update(upper_state="unbounded", upper=None),
+                      i.update(end=copy.deepcopy(OPEN))), "upper_state",
+    ),
+    "an unknown start in both vocabularies": (
+        lambda e, i: (e.update(lower_state="unknown", lower=None),
+                      i["start"].update(state="unknown", clock=None)), "lower_state",
+    ),
+    "the bounds of an interval in both vocabularies": (
+        lambda e, i: (e.update(bounds="[]"), i.update(bounds="closed_closed")), "bounds",
+    ),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("name", POINTS)
+def test_a_point_is_one_known_instant(
+    assertions: AssertionWorld, connection: FakeConnection, name: str
+) -> None:
+    edit, member = POINTS[name]
+    extents = point()
+    edit(extents["valid_extent"], extents["inherited_valid_extent"])
     found = refused(assertions, connection, assertions.assertion(STATUS, **extents))
     assert found == ("invalid", "extent_not_bridged", f"/valid_extent/{member}")
 

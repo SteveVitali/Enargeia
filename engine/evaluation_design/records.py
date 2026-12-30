@@ -18,6 +18,9 @@ recorded is ever changed or removed. The seams are what this package reads but n
 
 An unknown answer from either seam refuses the act (``unavailable``): it never defaults to
 permitted.
+
+Each seam is asked under the registry's lock or by a caller that holds control scope rows, so it
+answers without waiting for such a row, or for any lock whose holder may wait for one (ADR-268 §1).
 """
 
 from __future__ import annotations

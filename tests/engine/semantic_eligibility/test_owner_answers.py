@@ -174,7 +174,7 @@ def test_the_unconnected_owners_answer_unknown_to_every_question(
     connection: FakeConnection,
 ) -> None:
     ref = journey_chain().ref(ACTIVATION)
-    assert UNCONNECTED.active(connection, "r", "t", {}) is None  # type: ignore[arg-type]
+    assert UNCONNECTED.active(connection, "r", "t", {}, activating=True) is None  # type: ignore[arg-type]
     assert UNCONNECTED.heads_current(connection, "r", "t", ()) is None  # type: ignore[arg-type]
     assert UNCONNECTED.plan(connection, "r", "t", ref) is None  # type: ignore[arg-type]
     assert UNCONNECTED.sealed_digest({}) is None
