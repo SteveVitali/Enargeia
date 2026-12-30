@@ -223,11 +223,12 @@ class MethodComparisons:
         policy = self._body(realm, tenant, charter["metric_policy_ref"])
         predicate = self._body(realm, tenant, policy["promotion_predicate_ref"])
         opportunities = {str(o["opportunity_id"]): o for o in manifest["opportunities"]}
-        protocol = self._protocol(realm, run)
         # Whole groups first, over the whole frame; a cell then counts those that reach it.
-        untouched = () if protocol is None else independent_groups(
-            self.designs, realm, tenant, run.request.body["study_protocol_ref"]
-        ).untouched  # fmt: skip
+        ref = run.request.body.get("study_protocol_ref")
+        untouched = (
+            () if ref is None else independent_groups(self.designs, realm, tenant, ref).untouched
+        )
+        protocol = self._protocol(realm, run)
         included = {str(o["opportunity_id"]) for o in frozen["opportunities"]
                     if o["disposition"] == "included"}  # fmt: skip
         strata = []
