@@ -49,15 +49,15 @@ SUPERSEDED: Final = "observation_superseded"
 @dataclass(frozen=True, slots=True)
 class Admitted:
     """One admitted observation: its exact body, its accepted batch, its bound subject and that
-    handle's continuity, how many accepted ``corrections`` of it there are and, once it is placed,
-    the C202 ``Scope`` it falls in."""
+    handle's continuity, whether the source corrected it since (``superseded``: no value of it is
+    current, and it witnesses no pair) and, once it is placed, the C202 ``Scope`` it falls in."""
 
     observation_id: str
     batch_id: str
     body: Doc = field(repr=False)
     binding: Doc = field(repr=False)
     continuity: str
-    corrections: int = 0
+    superseded: bool = False
     placed: Doc | None = field(default=None, repr=False)
 
     @property
@@ -72,12 +72,6 @@ class Admitted:
     def stream(self) -> tuple[str, str]:
         ref = self.body["profile_ref"]
         return str(ref["id"]), str(ref["version"])
-
-    @property
-    def superseded(self) -> bool:
-        """Whether the source corrected it since: no value of it is current, and it witnesses no
-        pair."""
-        return self.corrections > 0
 
     @property
     def clock_unreadable(self) -> bool:
@@ -165,7 +159,7 @@ def admit(conn: Connection, native: NativeRecords, tenant_id: str, request: Doc)
         for i, ref in enumerate(execution["native_batch_refs"])
         if not _batch(conn, native, tenant_id, ref["id"], i, base, inferred, found)
     ]
-    corrections = _corrections(conn, native, tenant_id, execution["observation_ids"], found)
+    superseded = _superseded(conn, native, tenant_id, execution["observation_ids"], found)
     bindings = {b["observation_id"]: b for b in execution["native_subject_bindings"]}
     admitted: list[Admitted] = []
     withheld: list[str] = []
@@ -178,7 +172,7 @@ def admit(conn: Connection, native: NativeRecords, tenant_id: str, request: Doc)
             conn, native, tenant_id, Admitted(name, batch_id, body, bindings[name], ""), base,
             inferred,
         )  # fmt: skip
-        item = Admitted(name, batch_id, body, bindings[name], continuity, corrections.get(name, 0))
+        item = Admitted(name, batch_id, body, bindings[name], continuity, name in superseded)
         if covers(execution["current_policy_binding"], body):
             admitted.append(item)
         else:
@@ -187,13 +181,14 @@ def admit(conn: Connection, native: NativeRecords, tenant_id: str, request: Doc)
     return Admission(tuple(admitted), tuple(withheld), whole, tuple(partial))
 
 
-def _corrections(
+def _superseded(
     conn: Connection, native: NativeRecords, tenant_id: str, names: Sequence[str],
     found: Mapping[str, tuple[str, Doc]],
-) -> dict[str, int]:  # fmt: skip
-    """How many accepted corrections each named observation has, through any chain: those the named
-    batches hold and those the native owner knows in any other, each once. Both ends of one may not
-    be mapped by one run."""
+) -> set[str]:  # fmt: skip
+    """The named observations that have an accepted correction, in a named batch or in any other the
+    native owner knows. Both ends of one, through any chain, may not be mapped by one run. Nothing
+    else of a correction leaves here: nobody judged it for this run, so not even how many there are
+    may be told (canonical section 8)."""
     pointer = f"{EXECUTION}/observation_ids"
     stored = known(
         lambda: native.corrections(conn, tenant_id, tuple(names)), (tuple, list),
@@ -211,7 +206,6 @@ def _corrections(
     later: dict[str, set[str]] = {}
     for correction, corrected in pairs:
         later.setdefault(corrected, set()).add(correction)
-    out: dict[str, int] = {}
     for name in names:
         reached = [name]
         for at in reached:  # grows while it is read: each correction's own corrections
@@ -219,8 +213,7 @@ def _corrections(
         for correction in reached[1:]:
             require(correction not in names, "invalid", SUPERSEDED,
                     f"{pointer}/{correction}")  # fmt: skip
-        out[name] = len(reached) - 1
-    return out
+    return {name for name in names if name in later}
 
 
 def _batch(

@@ -33,7 +33,8 @@ grant, and nothing constructs it in the shipped runtime.
   confirm this (ADR-271 §3).
 - **Several edges behind one relation.** One that stands is enough, and any abstaining edge that applies refuses. The
   packet gives this only through its three-valued logic (ADR-272 §1).
-- **Corrections outside the request are counted, not named.** The stricter reading would not even count them (ADR-272 §7).
+- **Nothing is said of a correction outside the request**, neither its ID nor how many there are. The abstention
+  `observation_superseded` still shows that some correction exists (ADR-272 §7).
 - **An unreadable clock bound does not refuse the run.** It makes that clock unknown, so it supports no relation (ADR-272 §9).
 - **Grain texts are not compared.** The packet's own texts differ, so equality cannot be the rule (D-RES01B-9).
 - **A job's payload is not bound to the request**, because nobody defines it yet (D-RES01B-8).

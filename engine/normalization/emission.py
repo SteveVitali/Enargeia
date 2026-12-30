@@ -382,14 +382,12 @@ class Emission:
 
     def _superseded(self, aliased: Mapping[str, list[Admitted]]) -> None:
         """An observation an accepted correction supersedes: named, and abstained for every cell an
-        edge would read. Its corrections are outside the request, so they are only counted: nobody
-        judged them for the use, the scope or the base of this run."""
+        edge would read. Nothing is said of the corrections, which nobody judged for this run."""
         for alias, items in aliased.items():
             for item in items:
                 if not item.superseded:
                     continue
-                said = f"accepted corrections of it outside this request: {item.corrections}"
-                self.out.note(SUPERSEDED, said, [item.observation_id], [])
+                self.out.note(SUPERSEDED, "not current", [item.observation_id], [])
                 for edge in self.edges:
                     self.out.abstain(item, edge.reads.get(alias, ()), SUPERSEDED)
 

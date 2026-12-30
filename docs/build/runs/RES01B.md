@@ -206,9 +206,9 @@ major, 8 minor, nits).
 | Minor 3: an edge judged by its first cell | fixed, §4, in `_behind`, `_uncovered` and `_superseded`, and in every other abstention |
 | Minor 4: an empty list in an edge's scope | fixed, §5: ADR-190 §3, within the activation |
 | Minor 5: results and batches over the bound | fixed, §6 |
-| Minor 6: a diagnostic names corrections nobody judged | fixed, §7: a count |
+| Minor 6: a diagnostic names corrections nobody judged | fixed, §7: no correction is named or counted (the count of the first version was removed on the coordinator's reading of canonical §8) |
 | Minor 7: a corrected capture stops a good one | fixed, §8 |
-| Minor 8: unreadable clock forms; R05; operator's list | decided from C201, §9; one test for R05 (a correction in the batch and one in the store); the list is in ADR-272 |
+| Minor 8: unreadable clock forms; R05; operator's list | decided from C201, §9; one test for R05 (a correction in the batch and one the store links); the list is in ADR-272 |
 | Nits | D-RES01B-10; the docstring of `kernel.py` |
 
 ### The pattern behind both rounds
@@ -220,7 +220,7 @@ something was listed with a small AST script (226 expressions, counting the part
 |---|---|---|
 | admission | `clock_unreadable`, bounds in `_observation` | changed: an unreadable bound is told of; before, it refused the run |
 | admission | `covers` | changed: an extraction with no jurisdiction was covered by any use |
-| admission | `superseded`, `_corrections` | changed to a count; an inexact answer still refuses |
+| admission | `superseded`, `_superseded` | changed to a plain yes or no; an inexact answer still refuses |
 | admission | `within` with no placement | fails closed; never reached, because `_placed` sets it first |
 | admission | `gap`, `complete`, `_batch`, `_subject`, `_exact`, `unjoinable` | checked: absent, inexact and partial each have their own refusal or reason |
 | emission | `_applied`, `_behind`, `_stands` | changed: this was the major finding |

@@ -69,12 +69,18 @@ ADR-271 §1 still holds the other way: what a *placement* leaves unsaid covers n
   result_values_exhausted`, so no recorded effect is unservable.
 - Any other owner's answer over the bound stays an unknown answer (ADR-271 §6).
 
-### 7. Corrections outside the request are counted, not named
+### 7. Nothing is said of a correction outside the request
 
-Nobody judged such a correction for this run's use, scope or base. D202 check 2 says diagnostics "may not leak restricted
-input". The diagnostic names the corrected observation and says how many accepted corrections it has outside the request.
-The abstention's reason is `observation_superseded`, without an ID. This replaces "names every correction" in ADR-271 §4.
-A request that itself names a correction is still refused, with a pointer to it.
+Canonical §8: "every partial/budget-truncated/unavailable result exposes its limitation; restricted results must not leak
+existence/count through history, aggregates, degree or cache". D202 check 2 says that diagnostics "may not leak restricted
+input". Nobody judged such a correction for this run's use, scope or base, so it is treated as restricted:
+
+- The corrected observation still abstains as `observation_superseded`, because the result must expose its limitation.
+- The diagnostic names only that observation and says "not current": no ID, no number, and no word on where the correction is.
+- Two worlds that differ only in the number of such corrections give the same result.
+
+This replaces "names every correction" in ADR-271 §4. A request that itself names a correction is still refused, with a
+pointer to it.
 
 ### 8. A corrected capture is no witness and stops no other
 
@@ -113,8 +119,8 @@ Found by listing every `None` and truth test of the package (run ledger):
 
 | Test | Was | Now |
 |---|---|---|
-| `test_frames_and_corrections.py`, four tests of corrections | each correction is named in the reason and the diagnostic | it is counted, and named nowhere (§7). That nothing is mapped, and that chains and cycles end, is kept |
-| `test_normalization_pg.py`, a correction in another batch | the diagnostic lists three IDs | one ID, and the count 2 |
+| `test_frames_and_corrections.py`, four tests of corrections | each correction is named in the reason and the diagnostic | the reason is the plain code, and no correction is named or counted anywhere (§7). That nothing is mapped, and that chains and cycles end, is kept |
+| `test_normalization_pg.py`, a correction in another batch | the diagnostic lists three IDs | one ID, the corrected observation's; no correction in the result |
 | `test_owner_answers.py`, a bound that is no time (`yesterday`, `2026-13-01`, `12:00:00Z`) | the run is refused | that clock is unknown and told of (§9). The empty text is still refused |
 | `test_native_admission.py`, "a clock that is none" (`T`) | refused | the refused case is now the empty text; `T` moved to the test above |
 
@@ -131,8 +137,8 @@ None of these is settled by the packet in so many words. The kernel follows the 
 2. Grain texts are not compared (D-RES01B-9 (1)).
 3. An empty list in an edge's scope restricts nothing of its own (§5).
 4. Of several edges behind a relation, one that stands is enough; and with none, the approved contract is (§1).
-5. A correction outside the request is counted. Canonical §8 also says restricted results must not leak a count, so
-   saying nothing is the stricter choice (§7).
+5. Nothing is said of a correction outside the request, but the abstention itself shows that some correction exists. The
+   alternative is a reason that does not tell "corrected" from any other limitation (§7).
 6. An unreadable clock bound does not refuse the run (§9).
 7. A corrected capture does not stop another capture of the same record (§8).
 8. Who states a consequence class (D-SEM04E-4).
