@@ -20,13 +20,22 @@ The F201 models (``attempts``, ``cash``, ``model``, ``human``, ``utility``) and 
   instant, its end exclusive), plus tool calls and browser seconds, for every attempt including
   rejected ones. A missing price or count makes that attempt's model cost unknown. Each attempt
   keeps its price basis (``quoted``/``actual``/``scenario``) and subtotals are per basis, then
-  per currency: a scenario-priced cost never adds to an actual-priced one.
+  per currency: a scenario-priced cost never adds to an actual-priced one. A null cost names its
+  reason (``price_missing``, ``usage_unknown``, ``price_unknown``, or ``non_terminating_decimal``
+  for an exact cost no finite decimal equals, which still joins its exact subtotal).
 * **Cash** (``cash_report``). One payment once (F201 ``C_paid`` = the sum of unique invoice
-  lines/payment events, G6 ``CashEntry``): a repeated ``entry_id`` is ``entry_repeated``; paid or
-  reconciled cash names its payment event (``payment_event_required``) and one payment event is
-  one entry (a second is 409 ``payment_conflict``). Categories are the F201 ``C_all`` categories
-  (``cash_category``); the whole is unknown while any of them has no entry
-  (``missing_categories``) or an estimated, unknown or disputed entry exists. Only
+  lines/payment events), keyed as G6 ``CashEntry`` and the installed J1 table key it, on the
+  invoice line (``entry_id``) and the payment event: one payment may settle several lines and one
+  line may be settled by several payments, but the same line under the same event is
+  ``entry_repeated``, as is a line listed both with and without an event. Paid or reconciled cash
+  names its payment event (``payment_event_required``); entries of one event that disagree on
+  its direction, currency or paid instant are 409 ``payment_conflict``. Categories are the F201
+  ``C_all`` categories (``cash_category``). Paid and committed cash never substitute for one
+  another (§19.1): a category is covered only by an entry stating its actual spend, a paid or
+  reconciled outflow that its refunds do not exceed, or, for no spend, a ``committed`` outflow of
+  exactly zero with nothing else committed or refunded there (a reading, ADR-252 §1). The whole
+  is unknown while any category is uncovered (``missing_categories``) or an estimated, unknown or
+  disputed entry exists. Only
   ``paid``/``reconciled`` outflows and refunds are paid cash, in the UTC month they were paid;
   committed cash is separate; a paid entry without a paid instant is in no month. Recurring and
   one-off cash are shown apart. Each reporting view (source, product, …) allocates every payment
@@ -41,13 +50,15 @@ The F201 models (``attempts``, ``cash``, ``model``, ``human``, ``utility``) and 
   reported apart and is never founder work. Paid labour is cash (a cash entry), never derived
   from hours; a noncash valuation (``Valuation``) is a separate figure only when a value per
   hour is stated, and a null one names its reason.
-* **Whole cost and cost per useful result** (``whole_cost``, ``cost_per_correct_useful``). An
-  unpriced required category makes the whole cost unknown and a numeric subtotal names its
-  exclusions; a cost per correct useful result needs a known single-currency whole cost and an
-  independently verified positive count (zero: ``zero_denominator``; unverified or self-reported:
-  ``denominator_unverified``).
+* **Whole cost and cost per useful result** (``whole_cost``, ``cost_per_correct_useful``). Both
+  read the cash entries themselves and derive the exclusions from ``cash_report``: no caller
+  states that nothing is excluded. An uncovered or unknown required category makes the whole cost
+  unknown and the numeric subtotal names it; a cost per correct useful result needs a known
+  single-currency whole cost and a positive count declared ``independent`` with its readout
+  reference (zero: ``zero_denominator``; self-reported or uncited: ``denominator_unverified``).
+  That reference is decoded, never resolved, and the value says so (``PerUseful.qualification``).
 
-See ADR-250.
+See ADR-250, ADR-251 and ADR-252.
 """
 
 from __future__ import annotations
@@ -72,6 +83,7 @@ from .vocabulary import (
     CASH_CATEGORIES,
     CASH_DIRECTIONS,
     CASH_STATUSES,
+    EVIDENCE_UNRESOLVED,
     PAID_STATUSES,
     UNRESOLVED_ATTEMPTS,
 )
@@ -289,14 +301,16 @@ class ModelUsage:
 
 @dataclass(frozen=True, slots=True)
 class ModelCost:
-    """Each attempt's model cost (``None``: unknown) and the basis of the price it was costed at
-    (``None``: no price held), the subtotals per price basis then per currency (never one sum of
-    two bases), and the unknown attempts."""
+    """Each attempt's model cost (``None`` with its entry in ``reasons``) and the basis of the
+    price it was costed at (``None``: no price held), the exact subtotals per price basis then per
+    currency (never one sum of two bases; ``None`` when no finite decimal equals one), and the
+    attempts whose cost is unknown (an exact cost no finite decimal equals is not unknown)."""
 
     per_attempt: Mapping[str, Money | None]
-    subtotals: Mapping[str, Mapping[str, Decimal]]
+    subtotals: Mapping[str, Mapping[str, Decimal | None]]
     unknown_attempts: tuple[str, ...]
     per_attempt_basis: Mapping[str, str | None] = field(default_factory=dict)
+    reasons: Mapping[str, str] = field(default_factory=dict)
 
 
 def _price(prices: Sequence[ModelPrice], moment: datetime) -> ModelPrice | None:
@@ -312,6 +326,7 @@ def model_cost(usages: Sequence[ModelUsage], prices: Sequence[ModelPrice]) -> Mo
     bases: dict[str, str | None] = {}
     sums: dict[str, dict[str, Fraction]] = {}
     unknown: list[str] = []
+    reasons: dict[str, str] = {}
     for usage in usages:
         if usage.attempt_id in per:
             raise EconomicsRefusal("invalid", "attempt_repeated")
@@ -324,28 +339,31 @@ def model_cost(usages: Sequence[ModelUsage], prices: Sequence[ModelPrice]) -> Mo
             (usage.tool_calls, None if price is None else price.tool_call, False),
             (usage.browser_seconds, None if price is None else price.browser_second, False),
         )
-        total: Fraction | None = Fraction(0)
+        total = Fraction(0)
+        reason = "price_missing" if price is None else None
         for count, unit_price, per_token in terms:
-            if count is None or unit_price is None or price is None:
-                # An unused dimension (count 0) costs nothing whatever its price.
-                if count == 0:
-                    continue
-                total = None
+            if price is None or count == 0:
+                continue  # an unused dimension (count 0) costs nothing whatever its price
+            if count is None or unit_price is None:
+                reason = "usage_unknown" if count is None else "price_unknown"
                 break
             value = Fraction(count) * _fraction(unit_price, "price")
-            assert total is not None
             total += value / price.token_unit if per_token else value
-        if total is None or price is None:
+        if price is None or reason is not None:
             per[usage.attempt_id] = None
+            reasons[usage.attempt_id] = str(reason)
             unknown.append(usage.attempt_id)
             continue
-        per[usage.attempt_id] = Money(_out(total), price.currency)
+        found = exact_decimal(total)
+        per[usage.attempt_id] = None if found is None else Money(found, price.currency)
+        if found is None:
+            reasons[usage.attempt_id] = "non_terminating_decimal"
         _add(sums.setdefault(price.basis, {}), price.currency, total)
     subtotals = {
-        basis: {c: _out(v) for c, v in sorted(currencies.items())}
+        basis: {c: exact_decimal(v) for c, v in sorted(currencies.items())}
         for basis, currencies in sorted(sums.items())
     }
-    return ModelCost(per, subtotals, tuple(unknown), bases)
+    return ModelCost(per, subtotals, tuple(unknown), bases, reasons)
 
 
 # --- cash --------------------------------------------------------------------------------------
@@ -353,8 +371,10 @@ def model_cost(usages: Sequence[ModelUsage], prices: Sequence[ModelPrice]) -> Mo
 
 @dataclass(frozen=True, slots=True)
 class CashEntry:
-    """One invoice line or payment event (G6 ``CashEntry``): amount ``None`` is unknown, weights
-    per reporting view (``{"source": {"s1": 0.4, ...}}``) must each sum to exactly one."""
+    """What one payment event settled of one invoice line (G6 ``CashEntry``): ``entry_id`` names
+    the invoice line and ``payment_event_id`` the payment (``None``: not paid). Amount ``None`` is
+    unknown; weights per reporting view (``{"source": {"s1": 0.4, ...}}``) must each sum to
+    exactly one."""
 
     entry_id: str
     payment_event_id: str | None
@@ -389,8 +409,8 @@ class CashEntry:
 class CashReport:
     """Paid company cash per currency (each payment once), committed cash, paid-month cash
     (``YYYY-MM`` → currency → amount) split recurring/one-off, entries paid with no instant, the
-    unknown entries, each view's allocation (view → key → currency → amount), and the F201
-    ``C_all`` categories no entry covers."""
+    unknown entries, each view's allocation (view → key → currency → amount), the F201 ``C_all``
+    categories whose actual spend no entry states, and the categories of the unknown entries."""
 
     company_paid: Mapping[str, Decimal]
     committed: Mapping[str, Decimal]
@@ -399,6 +419,7 @@ class CashReport:
     unknown_entries: tuple[str, ...]
     views: Mapping[str, Mapping[str, Mapping[str, Decimal]]]
     missing_categories: tuple[str, ...] = CASH_CATEGORIES
+    unknown_categories: tuple[str, ...] = ()
 
     @property
     def whole_known(self) -> bool:
@@ -419,36 +440,74 @@ def _add(target: dict[str, Fraction], currency: str, amount: Fraction) -> None:
     target[currency] = target.get(currency, Fraction(0)) + amount
 
 
+def _once(entries: Sequence[CashEntry]) -> list[CashEntry]:
+    """``entries``, each one line under one payment event once, and each event one payment."""
+    lines: dict[str, set[str | None]] = {}
+    payments: dict[str, tuple[set[str], set[str], set[datetime]]] = {}
+    for entry in entries:
+        if type(entry) is not CashEntry:
+            raise EconomicsRefusal("invalid", "cash_entry")
+        event = entry.payment_event_id
+        events = lines.setdefault(entry.entry_id, set())
+        if event in events or (events and (event is None or None in events)):
+            # The same line and payment, or a line both unpaid and paid: one of them is a copy.
+            raise EconomicsRefusal("invalid", "entry_repeated")
+        events.add(event)
+        if event is None:
+            continue
+        directions, currencies, instants = payments.setdefault(event, (set(), set(), set()))
+        directions.add(entry.direction)
+        if entry.amount is not None:
+            currencies.add(entry.amount.currency)
+        if entry.paid_at is not None:
+            instants.add(entry.paid_at)
+        if max(len(directions), len(currencies), len(instants)) > 1:
+            raise EconomicsRefusal("conflict", "payment_conflict")  # one event is one payment
+    return list(entries)
+
+
+def _covered(entries: Sequence[CashEntry]) -> set[str]:
+    """The categories whose actual spend ``entries`` state (module docstring, "Cash")."""
+    paid: dict[str, dict[str, Fraction]] = {}
+    refunded: dict[str, dict[str, Fraction]] = {}
+    unspent: dict[str, bool] = {}
+    for entry in entries:
+        if entry.direction == "inflow" or entry.amount is None:
+            continue
+        amount = _fraction(entry.amount.amount, "amount")
+        if entry.status in PAID_STATUSES:
+            side = refunded if entry.direction == "refund" else paid
+            _add(side.setdefault(entry.category, {}), entry.amount.currency, amount)
+        elif entry.status == "committed":
+            unspent[entry.category] = (
+                unspent.get(entry.category, True) and entry.direction == "outflow" and amount == 0
+            )
+    covered = {
+        category
+        for category, spent in paid.items()
+        if all(v <= spent.get(c, 0) for c, v in refunded.get(category, {}).items())
+    }
+    return covered | {c for c, zero in unspent.items() if zero and c not in paid | refunded}
+
+
 def cash_report(entries: Sequence[CashEntry], *, views: Iterable[str] = ()) -> CashReport:
     """The paid-month and allocation views of ``entries`` (module docstring). Each name in
     ``views`` must be allocated by every paid entry (``allocation_missing``)."""
     required = tuple(views)
-    lines: set[str] = set()
-    events: set[str] = set()
-    kept: list[CashEntry] = []
-    for entry in entries:
-        if type(entry) is not CashEntry:
-            raise EconomicsRefusal("invalid", "cash_entry")
-        if entry.entry_id in lines:
-            raise EconomicsRefusal("invalid", "entry_repeated")  # one invoice line once
-        lines.add(entry.entry_id)
-        key = entry.payment_event_id
-        if key is not None:
-            if key in events:
-                raise EconomicsRefusal("conflict", "payment_conflict")  # one payment once
-            events.add(key)
-        kept.append(entry)
-    covered = {entry.category for entry in kept if entry.direction != "inflow"}
+    kept = _once(entries)
+    covered = _covered(kept)
     paid: dict[str, Fraction] = {}
     committed: dict[str, Fraction] = {}
     months: dict[str, dict[str, dict[str, Fraction]]] = {}
     view_totals: dict[str, dict[str, dict[str, Fraction]]] = {v: {} for v in required}
     unplaced, unknown = [], []
+    unknown_categories: set[str] = set()
     for entry in kept:
         if entry.direction == "inflow":
             continue  # a receipt, not a cost
         if entry.amount is None or entry.status in ("estimated", "unknown", "disputed"):
             unknown.append(entry.entry_id)
+            unknown_categories.add(entry.category)
             continue
         sign = -1 if entry.direction == "refund" else 1
         amount = sign * _fraction(entry.amount.amount, "amount")
@@ -482,6 +541,7 @@ def cash_report(entries: Sequence[CashEntry], *, views: Iterable[str] = ()) -> C
         tuple(unknown),
         {v: {k: done(c) for k, c in sorted(keys.items())} for v, keys in view_totals.items()},
         tuple(category for category in CASH_CATEGORIES if category not in covered),
+        tuple(category for category in CASH_CATEGORIES if category in unknown_categories),
     )
 
 
@@ -596,12 +656,12 @@ def _union_seconds(intervals: Sequence[tuple[datetime, datetime]]) -> Fraction:
     for start, end in sorted(intervals):
         if current_end is None or start > current_end:
             if current_start is not None and current_end is not None:
-                total += _seconds(current_end - current_start)
+                total += elapsed_seconds(current_end - current_start)
             current_start, current_end = start, end
         elif end > current_end:
             current_end = end
     if current_start is not None and current_end is not None:
-        total += _seconds(current_end - current_start)
+        total += elapsed_seconds(current_end - current_start)
     return total
 
 
@@ -673,25 +733,35 @@ def noncash_valuation(seconds: Decimal | None, value_per_hour: Money | None) -> 
 
 @dataclass(frozen=True, slots=True)
 class WholeCost:
-    """A known subtotal per currency, its exclusions, and the whole (``None``: unknown)."""
+    """The paid subtotal per currency, the ``C_all`` categories it excludes (uncovered or
+    unknown), the whole (``None``: unknown) and the cash still only committed, which is never
+    part of either."""
 
     known_subtotals: Mapping[str, Decimal]
     exclusions: tuple[str, ...]
     whole: Mapping[str, Decimal] | None
+    committed: Mapping[str, Decimal]
 
 
-def whole_cost(known: Mapping[str, Decimal], unpriced: Sequence[str]) -> WholeCost:
-    """The whole cost is known only when no required category is unpriced."""
-    for amount in known.values():
-        _fraction(amount, "amount")
-    exclusions = tuple(unpriced)
-    return WholeCost(dict(known), exclusions, None if exclusions else dict(known))
+def whole_cost(entries: Sequence[CashEntry]) -> WholeCost:
+    """The whole paid cost of ``entries``: known only when they state every ``C_all`` category's
+    actual spend. The exclusions are derived (``cash_report``), never the caller's word."""
+    report = cash_report(entries)
+    excluded = {*report.missing_categories, *report.unknown_categories}
+    return WholeCost(
+        report.company_paid,
+        tuple(category for category in CASH_CATEGORIES if category in excluded),
+        dict(report.company_paid) if report.whole_known else None,
+        report.committed,
+    )
 
 
 @dataclass(frozen=True, slots=True)
 class UsefulDenominator:
-    """A correct-useful count and its basis: only ``independent`` (resolved independent truth, an
-    evaluation owner's readout) counts; ``self_reported`` and ``unverified`` never do."""
+    """A correct-useful count and its declared basis: only ``independent``, with the reference of
+    the evaluation owner's readout it comes from, counts; ``self_reported`` and ``unverified``
+    never do. The basis is the caller's word and the reference is decoded, never resolved: nothing
+    here reads the readout or checks that it holds this count (D-EVAL03-2)."""
 
     count: int | None
     basis: Literal["independent", "self_reported", "unverified"]
@@ -708,13 +778,25 @@ class UsefulDenominator:
 
 @dataclass(frozen=True, slots=True)
 class PerUseful:
+    """The value (``None`` with its ``reason``) and, whenever there is a value, the
+    ``qualification`` that its denominator's readout was never resolved."""
+
     value: Decimal | None
     currency: str | None
     reason: str | None
+    qualification: str | None = field(init=False)
+
+    def __post_init__(self) -> None:
+        unresolved = None if self.value is None else EVIDENCE_UNRESOLVED
+        object.__setattr__(self, "qualification", unresolved)
 
 
-def cost_per_correct_useful(cost: WholeCost, useful: UsefulDenominator | None) -> PerUseful:
-    """The cost per correct useful result, or ``None`` with its reason (module docstring)."""
+def cost_per_correct_useful(
+    entries: Sequence[CashEntry], useful: UsefulDenominator | None
+) -> PerUseful:
+    """The whole paid cost of ``entries`` per correct useful result, or ``None`` with its reason
+    (module docstring)."""
+    cost = whole_cost(entries)
     if useful is None or useful.count is None:
         return PerUseful(None, None, "denominator_unknown")
     if useful.basis != "independent" or useful.readout_ref is None:
@@ -723,6 +805,8 @@ def cost_per_correct_useful(cost: WholeCost, useful: UsefulDenominator | None) -
         return PerUseful(None, None, "zero_denominator")
     if cost.whole is None:
         return PerUseful(None, None, "whole_cost_unknown")
+    if not cost.whole:
+        return PerUseful(None, None, "no_paid_cash")
     if len(cost.whole) != 1:
         return PerUseful(None, None, "currencies_not_added")
     ((currency, amount),) = cost.whole.items()
@@ -732,5 +816,6 @@ def cost_per_correct_useful(cost: WholeCost, useful: UsefulDenominator | None) -
     return PerUseful(value, currency, None)
 
 
-def _seconds(span: timedelta) -> Fraction:
+def elapsed_seconds(span: timedelta) -> Fraction:
+    """A time span's exact seconds."""
     return Fraction(span.days * 86400 + span.seconds) + Fraction(span.microseconds, 10**6)

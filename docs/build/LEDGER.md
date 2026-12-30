@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      EVAL03             # 148 (draft PR #93: repair round 1 merged; CI, focused re-review); then EVAL02C (149)
+nextTicket:      EVAL03             # 148 (draft PR #93: repair round 2 merged; CI, second re-review); inFlight: EVAL02C 149 (B74 O1/O6)
 lastCompleted:   EVAL02A            # ready #92, fixture/engineered layers (D-EVAL02A-1..9 owed: durable store, G4 kind, bootstrap, panel/AC3, human legs, readings)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-30T00:00:17Z
+updatedAt:       2026-12-30T00:39:23Z
 ```
 
 ## OPEN FINDINGS
@@ -1480,3 +1480,5 @@ updatedAt:       2026-12-30T00:00:17Z
 - 2026-12-29T23:58:35Z — EVAL03 repair — eval03-fix1 (round 1, fresh worker; ADR-251) · PR #93 · base d698bfca · Fixed review MAJOR-1..5, MINOR-1..10 and audit H1–H3, M1–M5, L1–L5: Fraction arithmetic with digit-built decimals inside the codec bound (no Decimal context; floats refused on library input; non-terminating results null with a reason; unservable proposals refused 422 before recording); one entry_id, one payment event and one attempt/receipt once; C_all categories and receipted lines for a known whole; every runtime dimension required and compute cost in the method total; full E201 refs for evidence/adoption/readouts, evidenced actual burdens, self-reported counts withheld 503; value rules (signs, token_unit, aware instants, dated conversions, per-basis subtotals, unresolved maximum reserved, structural guards); own 503 details · **Verify:** make lint 0; offline 150 + 2275 passed; no PG test; fail-before on d698bfca 64 failed + 1 collection error; mutants 58/58 (reviewer 16/16, removal 42/42) · **Deferrals:** opened D-EVAL03-7..9; notes D-EVAL03-6 (readings), D-EVAL03-2, D-SEM03A-5, dates correction · **Deviations:** existing assertions changed in shape only (ADR-251); npm ci --offline for lint · chainTip → unchanged (coordinator) · next → coordinator re-review · harness: claude-code/claude-opus-5-5/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-30T00:00:17Z — harness-switch — EVAL03 # 148 claude-code/claude-opus-5-5/coordinator → claude-code/claude-opus-5-6/coordinator · reason: the operator changed the session model with `/model` in Claude Code (output: "Set model to `Opus 5.6 (default)` and saved as your default for new sessions"), during EVAL03 repair round 1 rather than at a ticket boundary. EVAL03's first run, review, audit and repair round 1 ran before the switch and keep their recorded harness; agents dispatched from here inherit the new model. No gate, scope or merge policy changes. · **Deferrals:** none · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2026-12-30T00:38:03Z — EVAL03 repair — eval03-fix2 (round 2, fresh worker; ADR-252) · PR #93 · base 3aab6082 · Fixed re-review MAJOR-1..2 and MINOR-1..7: a claimed whole withheld 503 `whole_cost_unverified`, exclusions derived from cash entries, only paid spend covers a category; volume guards on the packet's two names, disjoint charges accepted, other volumes stated as the caller's unchecked declaration; results resting on unresolved references say so; one payment over several lines; the job owner's lines and cents accepted; unknown terms named; one receipt per schema/kind/id. Built the correction, deletion, backfill, storage, latency, query and coverage instruments and the G6 control demand · **Verify:** make lint 0; offline 266 + 2391 passed; no PG test; fail-before on 3aab6082 34 failed (names stubbed); mutants 109/109 (reviewers 34/34) · **Deferrals:** D-EVAL03-8 DONE; notes D-EVAL03-2, -4, -5, -6, -7 (REC.1), -9 (EVAL02B), D-SEM03A-5 · **Deviations:** one expectation reversed, two tests replaced (ADR-252); one mutant pass overlapped an EVAL02C pytest · chainTip → unchanged (coordinator) · next → coordinator re-review · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)

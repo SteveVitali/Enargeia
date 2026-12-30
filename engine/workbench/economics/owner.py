@@ -15,9 +15,14 @@ scenario version's readout, or an actual readout of the ``ActualCostReadouts`` s
 owner's root readouts; nothing is connected, D-EVAL03-2), which is served only when it is an
 ``actual`` readout that passes every accounting rule of ``engine.economics``
 (``decode_cost_readout``); otherwise it is withheld 503 ``cost_readout_inconsistent``, never
-repaired. The seam's word is never a verified count: a readout naming a correct-useful count or
-a cost per correct useful result is withheld 503 ``denominator_unverified`` until a verified-count
-producer exists (D-EVAL03-2), and a seam that raises is 503 ``cost_readout_unavailable``.
+repaired. Its JSON floats are read as the decimals their shortest form states, which is how the
+job owner writes minor-unit amounts, and are served as they were written: the numbers checked and
+the numbers in the response text are the same (``stated_decimals``, ADR-252 §4). The seam's word is
+never a verified count or a verified whole: a readout naming a correct-useful count or a cost per
+correct useful result is withheld 503 ``denominator_unverified``, and one claiming
+``whole_cost_known`` is withheld 503 ``whole_cost_unverified``, until producers that verify them
+exist (D-EVAL03-2); no actual readout is therefore served as complete. Its receipt references are
+decoded, never resolved. A seam that raises is 503 ``cost_readout_unavailable``.
 Each of these 503s, and ``exact_number_unservable``, carries its own fixed detail through the
 shared Problem path, never the "not connected" copy of an unconnected owner (ADR-251 §7). A
 proposal whose scenario readout could never be served (an exact decimal no JSON float equals) is
@@ -31,9 +36,15 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from datetime import datetime
+from decimal import Decimal
 from typing import Any, Final, Protocol
 
-from engine.economics import EconomicsRefusal, ScenarioBook, decode_cost_readout
+from engine.economics import (
+    EconomicsRefusal,
+    ScenarioBook,
+    decode_cost_readout,
+    stated_decimals,
+)
 from engine.security import SecurityContext
 
 from ..capability_catalog import Catalog
@@ -62,6 +73,7 @@ COMMANDS: Final = (PROPOSE,)
 READS: Final = (INSPECT, COST)
 INCONSISTENT: Final = "cost_readout_inconsistent"
 UNVERIFIED: Final = "denominator_unverified"
+UNVERIFIED_WHOLE: Final = "whole_cost_unverified"
 UNAVAILABLE: Final = "cost_readout_unavailable"
 UNSERVABLE: Final = "exact_number_unservable"
 # The fixed safe copy of each owner 503 (no caller data): the owner is connected, so the shared
@@ -70,6 +82,8 @@ DETAILS: Final = {
     INCONSISTENT: "The cost readout breaks an accounting rule; it is withheld, never repaired.",
     UNVERIFIED: "The cost readout names a correct-useful count that no verified-count producer "
     "has checked; it is withheld.",
+    UNVERIFIED_WHOLE: "The cost readout claims a complete whole cost that no producer has "
+    "verified; it is withheld.",
     UNAVAILABLE: "The actual cost readout source did not answer; nothing was served.",
     UNSERVABLE: "The readout holds an exact number the JSON transport cannot carry exactly; it "
     "is withheld rather than served as another number.",
@@ -112,6 +126,19 @@ def _admit(document: Mapping[str, Any]) -> None:
         servable(document)
     except CommandRefusal:
         raise EconomicsRefusal("invalid", UNSERVABLE) from None
+
+
+def _as_written(value: Any) -> Any:
+    """A decoded readout with each decimal as the JSON float whose text states it exactly (the
+    inverse of ``stated_decimals``); any other decimal is left for ``servable`` to refuse."""
+    if type(value) is Decimal:
+        written = float(value)
+        return written if Decimal(repr(written)) == value else value
+    if type(value) is dict:
+        return {name: _as_written(member) for name, member in value.items()}
+    if type(value) is list:
+        return [_as_written(member) for member in value]
+    return value
 
 
 def _tenant(tenant_id: str | None) -> str:
@@ -208,7 +235,7 @@ class EconomicsOwner:
         if found is None:
             raise CommandRefusal("absent", 404, "cost_readout_absent")
         try:
-            document = decode_cost_readout(found)
+            document = decode_cost_readout(stated_decimals(found))
         except EconomicsRefusal:
             raise _withheld(INCONSISTENT) from None
         if document["basis"] != "actual":
@@ -218,6 +245,11 @@ class EconomicsOwner:
         ):
             # The seam's own count is self-reported: never served until verified (D-EVAL03-2).
             raise _withheld(UNVERIFIED)
+        if document["whole_cost_known"]:
+            # The seam's own word again: nobody has checked its lines against every required
+            # category or resolved their receipts (D-EVAL03-2).
+            raise _withheld(UNVERIFIED_WHOLE)
+        document = _as_written(document)
         ref = {"schema_uri": E201, "kind": "CostReadout", "id": identifier}
         state = projection.readout_state(ref, document, grant, now, scenario_id=None)
         return {"state": state, "document": document}

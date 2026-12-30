@@ -22,18 +22,27 @@ reports with its reason, never as zero), and ``number_out_of_range`` beyond the 
 
 The relational rules JSON Schema does not state (``scenario_problems``, ``readout_problems``) are
 the owner's (``x-economics-protocol``, the F201 E201 binding): one volume per dimension, every rate
-joined to exactly one volume and never a second rate of the same stage and dimension (alternatives
-are separate scenarios, never rows of one), an all-attempt ``attempted_task`` volume never
-multiplied again, a price only with its currency, an unknown rate never valued, a quoted or
-observed price only with its observation instant, founder valuation only with its currency; and
-for a readout: one scenario branch at most, no actual receipt on a scenario line, subtotals per
-currency equal to their lines, a whole cost only when nothing is unpriced, and a cost per correct
-useful result only over a known whole cost and a positive count. Nothing here defaults a price,
-rate, volume, currency or cap: a null stays null. See ADR-250.
+joined to exactly one volume and never a second rate of the same stage and dimension nor a second
+price per attempt of one stage (alternatives are separate scenarios, never rows of one), the
+packet's all-attempt volume (``attempted_task``, legacy ``semantic_tasks_month``) never multiplied
+again, a price only with its currency, an unknown rate never valued, a quoted or observed price
+only with its observation instant, founder valuation only with its currency; and for a readout:
+one scenario branch at most, a receipt never on a scenario line, one receipt on one line however
+its reference is spelled, subtotals per currency equal to their lines, a whole cost only when it
+has lines and nothing is unpriced, and a cost per correct useful result only over a known whole
+cost and a positive count. Nothing here defaults a price, rate, volume, currency or cap: a null
+stays null.
+
+What these rules do not establish (ADR-252). Any other volume counts what the caller declares: a
+volume of every attempt under another name, or two alternatives over differently named volumes,
+passes, because no structural check can read what a volume counts. A reference is decoded as a full
+E201 ``Ref`` and never resolved: it may name nothing. A decoded ``whole_cost_known`` is therefore
+the readout's own claim, which ``e201_cost_inspect`` does not serve. See ADR-250 to ADR-252.
 """
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -45,7 +54,8 @@ from typing import Any, Final
 from engine.codec import MAX_NUMERIC_TOKEN, CodecError, JsonNumber
 
 from .vocabulary import (
-    ATTEMPT_ROLE,
+    ALL_ATTEMPT_DIMENSIONS,
+    ATTEMPT_UNIT,
     E201,
     LINE_BASES,
     LIST_MAX,
@@ -155,7 +165,8 @@ def decimal_of(value: Fraction) -> Decimal:
 
 def require_ref(value: Any, what: str) -> dict[str, str]:
     """A full E201 ``Ref`` (``VersionedRef`` or ``UnversionedRef``) as a plain copy, else
-    ``{what}_ref_invalid``: an empty or partial mapping is never a reference (ADR-251 §5)."""
+    ``{what}_ref_invalid``: an empty or partial mapping is never a reference (ADR-251 §5). Only
+    its shape is checked: it is decoded, never resolved, and may name nothing (ADR-252 §3)."""
     try:
         return _R.ref(value, "")
     except EconomicsRefusal:
@@ -181,6 +192,28 @@ def exact_number(value: Any) -> Number | None:
     if not number.is_finite():
         return None
     return number
+
+
+def stated_decimals(document: Any) -> Any:
+    """A readout answer with each JSON float of its members, lines and subtotals read as the
+    decimal its shortest form states (``0.1`` is one tenth). That is what the job owner's
+    ``cost_readouts`` writes: it emits a float only when its shortest form is the exact
+    minor-unit amount. Other values, and anything that is not such a document, are unchanged for
+    the decoder to judge; the document is not modified."""
+
+    def read(value: Any) -> Any:
+        return Decimal(repr(value)) if type(value) is float and math.isfinite(value) else value
+
+    if type(document) is not dict:
+        return document
+    found = {name: read(value) for name, value in document.items()}
+    for name in ("lines", "known_subtotals"):
+        if type(found.get(name)) is list:
+            found[name] = [
+                {k: read(v) for k, v in item.items()} if type(item) is dict else item
+                for item in found[name]
+            ]
+    return found
 
 
 def parse_instant(text: str) -> datetime:
@@ -381,15 +414,21 @@ def decode_economic_scenario(value: Any, pointer: str = "") -> dict[str, Any]:
     return body
 
 
-def volume_role(volume: Mapping[str, Any]) -> str:
-    """What a volume counts, read from its unit and dimension, never from one exact field name:
-    ``attempt`` when either names attempts (``attempted_task``, ``attempts``, ``AttemptedTasks``),
-    so the volume already holds every first attempt, retry, failed and unsettled attempt (F201
-    retry convention); otherwise its unit, case-folded with a plural ``s`` dropped (ADR-251 §6)."""
-    unit = str(volume["unit"]).casefold()
-    if ATTEMPT_ROLE in unit or ATTEMPT_ROLE in volume["dimension"].casefold():
-        return ATTEMPT_ROLE
-    return unit[:-1] if unit.endswith("s") and len(unit) > 1 else unit
+def counts_every_attempt(volume: Mapping[str, Any]) -> bool:
+    """Whether a volume bears one of the packet's two names for the all-attempt volume (F201
+    ``scenario_unit_mapping``), so it already holds every retry. Any other volume is what the
+    caller declares it to be: this does not detect an all-attempt volume under another name."""
+    return volume["dimension"] in ALL_ATTEMPT_DIMENSIONS
+
+
+def _price_basis(volume: Mapping[str, Any]) -> tuple[str, str]:
+    """What a stage may be priced on only once: the attempt (a named all-attempt volume, or any
+    volume in the mapping's unit ``attempt``), else the volume's own dimension. Disjoint charges
+    on other volumes (noncached, cached and output tokens; raw, index and backup storage; label
+    and rights hours) are separate prices, not alternatives (§19.1)."""
+    if counts_every_attempt(volume) or volume["unit"] == ATTEMPT_UNIT:
+        return ("unit", ATTEMPT_UNIT)
+    return ("dimension", volume["dimension"])
 
 
 def line_ids(body: Mapping[str, Any]) -> list[str]:
@@ -411,15 +450,13 @@ def scenario_problems(body: Mapping[str, Any], pointer: str = "") -> None:
         if volume["dimension"] in dimensions:
             raise _R.fail(f"{pointer}/volumes/{index}/dimension", "volume_dimension_repeated")
         dimensions[volume["dimension"]] = index
-    joined: set[tuple[str, str]] = set()
+    joined: set[tuple[str, tuple[str, str]]] = set()
     for index, rate in enumerate(body["rates"]):
         at = f"{pointer}/rates/{index}"
         if rate["denominator_dimension"] not in dimensions:
             raise _R.fail(f"{at}/denominator_dimension", "rate_volume_unmatched")
         volume = body["volumes"][dimensions[rate["denominator_dimension"]]]
-        # Structural: two prices of one stage over volumes counting the same thing are
-        # alternatives, whatever the dimensions are called (F201-R3, ADR-251 §6).
-        key = (rate["stage"], volume_role(volume))
+        key = (rate["stage"], _price_basis(volume))
         if key in joined:
             # Alternative prices are separate scenario versions, never rows of one (F201-R3).
             raise _R.fail(at, "alternative_rates_in_one_scenario")
@@ -436,9 +473,7 @@ def scenario_problems(body: Mapping[str, Any], pointer: str = "") -> None:
             raise _R.fail(f"{at}/price_observed_at", "assumed_price_observed")
     if (body["founder_value_per_hour"] is None) != (body["founder_value_currency"] is None):
         raise _R.fail(f"{pointer}/founder_value_currency", "founder_value_currency")
-    if body["retry_multiplier"] != 1 and any(
-        volume_role(volume) == ATTEMPT_ROLE for volume in body["volumes"]
-    ):
+    if body["retry_multiplier"] != 1 and any(map(counts_every_attempt, body["volumes"])):
         # An all-attempt volume already counts every retry (F201 retry convention).
         raise _R.fail(f"{pointer}/retry_multiplier", "retries_counted_twice")
     if any(len(line_id) > SHORT for line_id in line_ids(body)):
@@ -501,10 +536,6 @@ def decode_cost_readout(value: Any, pointer: str = "") -> dict[str, Any]:
     return body
 
 
-def _ref_key(value: Mapping[str, str]) -> tuple[tuple[str, str], ...]:
-    return tuple(sorted(value.items()))
-
-
 def readout_problems(body: Mapping[str, Any], pointer: str = "") -> None:
     """The owner rules of a decoded readout (module docstring); raises at the first. Every sum
     and ratio is exact (``Fraction``)."""
@@ -512,7 +543,7 @@ def readout_problems(body: Mapping[str, Any], pointer: str = "") -> None:
         raise _R.fail(f"{pointer}/period_end", "period_reversed")
     seen: set[str] = set()
     attempts: set[str] = set()
-    receipts: set[tuple[tuple[str, str], ...]] = set()
+    receipts: set[tuple[str, str, str]] = set()
     branches: set[tuple[str, ...]] = set()
     sums: dict[str, Fraction] = {}
     unknown_cash = unreceipted = False
@@ -528,7 +559,10 @@ def readout_problems(body: Mapping[str, Any], pointer: str = "") -> None:
                 raise _R.fail(f"{at}/attempt_id", "attempt_repeated")
             attempts.add(line["attempt_id"])
         if line["receipt_ref"] is not None:
-            receipt = _ref_key(line["receipt_ref"])
+            # One receipt is its schema, kind and id: a versioned and an unversioned reference
+            # to it, or two versions of it, are the same receipt (ADR-252 §4).
+            named = line["receipt_ref"]
+            receipt = (named["schema_uri"], named["kind"], named["id"])
             if receipt in receipts:
                 raise _R.fail(f"{at}/receipt_ref", "receipt_repeated")
             receipts.add(receipt)
@@ -539,8 +573,11 @@ def readout_problems(body: Mapping[str, Any], pointer: str = "") -> None:
             raise _R.fail(at, "actual_line_in_scenario_readout")
         if line["basis"] == "scenario" and scenario is None:
             raise _R.fail(f"{at}/scenario_ref", "scenario_ref_required")
-        if line["receipt_ref"] is not None and line["basis"] != "actual":
+        if line["receipt_ref"] is not None and (
+            line["basis"] == "scenario" or (line["basis"] == "unknown" and scenario is not None)
+        ):
             # A receipt is only ever an actual one, never a scenario number (F201 E201 binding).
+            # A finished act of unknown cost has its receipt and stays unknown (ADR-252 §4).
             raise _R.fail(f"{at}/receipt_ref", "receipt_not_actual")
         if line["basis"] == "unknown" and line["cash"] is not None:
             # An unknown line is never a known amount (ADR-251 §5).
@@ -565,12 +602,16 @@ def readout_problems(body: Mapping[str, Any], pointer: str = "") -> None:
         stated[subtotal["currency"]] = Fraction(subtotal["amount"])
     if stated != sums:
         raise _R.fail(f"{pointer}/known_subtotals", "subtotal_disagrees")
+    if body["whole_cost_known"] and not body["lines"]:
+        # No line states any cost, so there is no whole to know (§19.1, ADR-252 §1).
+        raise _R.fail(f"{pointer}/whole_cost_known", "whole_cost_unlined")
     unpriced = bool(body["unpriced_categories"]) or unknown_cash
     if body["whole_cost_known"] and unpriced:
         raise _R.fail(f"{pointer}/whole_cost_known", "whole_cost_unknown")
     if body["whole_cost_known"] and unreceipted:
-        # A whole cost is known only when every line is an actual one with its receipt: the
-        # producer's own word is never a whole (ADR-251 §5).
+        # Every line of a known whole is an actual one citing its receipt (ADR-251 §5). The
+        # citation is not resolved and the lines are not compared with ``C_all``, so passing
+        # this is still the producer's own claim; the owner withholds it (ADR-252 §1).
         raise _R.fail(f"{pointer}/whole_cost_known", "whole_cost_unreceipted")
     per_useful = body["cost_per_correct_useful"]
     if per_useful is not None:

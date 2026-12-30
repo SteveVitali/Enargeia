@@ -29,7 +29,7 @@ from engine.economics import (
     whole_cost,
     work_hours,
 )
-from tests.support.economics import branch_profiles, f201
+from tests.support.economics import branch_profiles, cash_entry, f201, whole_entries
 
 T0 = datetime(2026, 3, 1, tzinfo=UTC)
 READOUT_REF = {"schema_uri": "urn:enargeia:phase2:E201:contracts:1", "kind": "EvaluationReadout",
@@ -119,6 +119,26 @@ def test_model_cost_counts_cached_input_once_at_its_own_price() -> None:
     assert overlap.value.code == "prices_overlap"
 
 
+def test_a_null_model_cost_names_its_reason_and_an_exact_third_still_sums() -> None:
+    # The re-review's MINOR-4: token_unit 3 refused the whole call.
+    usages = [ModelUsage(f"a{i}", T0, 1, 0, 0, 0, 0) for i in range(3)]
+    price = _price(token_unit=3, noncached_input=1)
+    cost = model_cost(usages, [price])
+    assert cost.per_attempt == {"a0": None, "a1": None, "a2": None}
+    assert set(cost.reasons.values()) == {"non_terminating_decimal"}
+    assert cost.unknown_attempts == ()  # known exactly, only not writable as a decimal
+    assert cost.subtotals == {"scenario": {"USD": 1}}  # 3 x 1/3, exactly
+    assert model_cost(usages[:1], [price]).subtotals == {"scenario": {"USD": None}}
+    late = ModelUsage("late", T0 + timedelta(days=30), 1, 0, 0, 0, 0)
+    uncounted = ModelUsage("uncounted", T0, None, 0, 0, 0, 0)
+    toolless = ModelUsage("tool", T0, 0, 0, 0, 1, 0)
+    unknown = model_cost([late, uncounted, toolless], [_price(tool_call=None)])
+    assert unknown.unknown_attempts == ("late", "uncounted", "tool") and unknown.subtotals == {}
+    assert unknown.reasons == {
+        "late": "price_missing", "uncounted": "usage_unknown", "tool": "price_unknown",
+    }  # fmt: skip
+
+
 def _entry(identifier: str, amount: Any, **changes: Any) -> CashEntry:
     base: dict[str, Any] = {
         "entry_id": identifier, "payment_event_id": f"pay-{identifier}", "direction": "outflow",
@@ -144,8 +164,10 @@ def test_ec04_one_payment_once_with_views_that_never_add() -> None:
     sources = report.views["source"]
     assert [sources["s1"]["USD"], sources["s2"]["USD"]] == expected["source_cash_USD"]
     assert [report.views["product"]["p1"]["USD"]] == expected["product_cash_USD"]
+    # One payment event is one payment: a line of it paid at another instant is a conflict.
     with pytest.raises(EconomicsRefusal) as conflict:
-        cash_report([entry, _entry("e2", 99, payment_event_id=inputs["payment_id"])])
+        cash_report([entry, _entry("e2", 99, payment_event_id=inputs["payment_id"],
+                                   paid_at=T0 + timedelta(days=1))])  # fmt: skip
     assert conflict.value.code == "payment_conflict"
     with pytest.raises(EconomicsRefusal) as weights_wrong:
         cash_report([_entry("e3", 10, allocations={"source": {"a": Decimal("0.5")}})],
@@ -202,10 +224,14 @@ def test_people_are_counted_once_and_agents_apart() -> None:
 
 def test_ec03_and_ec05_unknown_wholes_and_undefined_ratios_stay_null() -> None:
     ec03, ec05 = _case("EC03"), _case("EC05")
-    partial = whole_cost({"USD": ec03["inputs"]["known_paid_USD"]}, ["source_fees"])
+    # Every category is stated except the source fee, whose amount is unknown (null).
+    unknown_fee = cash_entry("fee", ec03["inputs"]["source_fee"], category="source_fees")
+    partly = whole_entries(cash_entry("paid", ec03["inputs"]["known_paid_USD"]), unknown_fee)
+    partial = whole_cost(partly)
+    assert partial.exclusions == ("source_fees",)
     assert partial.known_subtotals == {"USD": ec03["expected"]["known_subtotal_USD"]}
     assert partial.whole is ec03["expected"]["whole_program_USD"] is None
-    known = whole_cost({"USD": ec05["inputs"]["cost"]}, [])
+    known = whole_entries(cash_entry("paid", ec05["inputs"]["cost"]))
     zero = cost_per_correct_useful(
         known, UsefulDenominator(ec05["inputs"]["correct_useful"], "independent", READOUT_REF)
     )
@@ -217,7 +243,7 @@ def test_ec03_and_ec05_unknown_wholes_and_undefined_ratios_stay_null() -> None:
         (None, "denominator_unknown"),
     ):
         assert cost_per_correct_useful(known, useful).reason == reason
-    assert cost_per_correct_useful(partial, UsefulDenominator(10, "independent", READOUT_REF)
+    assert cost_per_correct_useful(partly, UsefulDenominator(10, "independent", READOUT_REF)
                                    ).reason == "whole_cost_unknown"  # fmt: skip
     found = cost_per_correct_useful(known, UsefulDenominator(8, "independent", READOUT_REF))
     assert (found.value, found.currency) == (Decimal("12.5"), "USD")

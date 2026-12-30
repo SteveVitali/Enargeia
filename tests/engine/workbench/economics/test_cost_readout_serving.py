@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 from dataclasses import replace
 from decimal import Decimal
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -17,6 +18,7 @@ import pytest
 from engine.workbench.commands import CommandRefusal, Invocation
 from engine.workbench.economics import ECONOMICS_PURPOSE, READS
 from engine.workbench.economics.owner import DETAILS
+from engine.workbench.jobs import cost_readouts
 from engine.workbench.messages import COMMAND_DETAIL
 from tests.engine.workbench.economics.support import (
     READOUTS,
@@ -124,21 +126,103 @@ def test_an_actual_readout_breaking_a_rule_is_withheld(
         _withheld(w, identifier, readout, "cost_readout_inconsistent")
 
 
-def test_a_self_reported_count_is_never_served(economics_routes: EconomicsRouteWorld) -> None:
-    # test_h3 / MAJOR-4(e): count 5 and per-useful 2 were served 200 "available".
+def test_a_self_reported_count_or_whole_is_never_served(
+    economics_routes: EconomicsRouteWorld,
+) -> None:
+    # test_h3 / MAJOR-4(e): count 5 and per-useful 2 were served 200 "available". ADR-252 §1: so
+    # was a whole of one receipted line, which this test pinned until round 2.
     w = economics_routes
     whole = dict(
         lines=[_line("a", 10.0)], known_subtotals=[{"currency": "USD", "amount": 10.0}],
         unpriced_categories=[], whole_cost_known=True,
     )  # fmt: skip
-    w.actual.readouts[w.tenant, "whole"] = actual_readout(**whole)
-    complete = w.json(f"{READOUTS}/whole")
-    assert wire_valid(complete, "Wire_e201_cost_inspect") == []
-    assert complete["state"]["availability"] == "available"
+    _withheld(w, "whole", actual_readout(**whole), "whole_cost_unverified")
+    nowhere = {"schema_uri": "x", "kind": "y", "id": "names-nothing"}
+    hosting = [_line("a", 10.0, stage="hosting", receipt_ref=nowhere)]
+    _withheld(w, "shape", actual_readout(**whole | {"lines": hosting}), "whole_cost_unverified")
+    # A "known whole" of no lines breaks a rule outright.
+    empty = actual_readout(lines=[], known_subtotals=[], unpriced_categories=[],
+                           whole_cost_known=True)  # fmt: skip
+    _withheld(w, "empty", empty, "cost_readout_inconsistent")
+    # The same line without the claim is served, and says the whole is unknown.
+    w.actual.readouts[w.tenant, "partial"] = actual_readout(**whole | {"whole_cost_known": False})
+    partial = w.json(f"{READOUTS}/partial")
+    assert wire_valid(partial, "Wire_e201_cost_inspect") == []
+    assert (partial["state"]["availability"], partial["state"]["omissions"]) == (
+        "partial", ["whole_cost_unknown"]
+    )  # fmt: skip
     counted = actual_readout(**whole, correct_useful_count=5, cost_per_correct_useful=2.0)
     _withheld(w, "counted", counted, "denominator_unverified")
     _withheld(w, "count-only", actual_readout(**whole, correct_useful_count=5),
               "denominator_unverified")  # fmt: skip
+
+
+def test_the_job_owners_own_lines_are_served_as_written(
+    economics_routes: EconomicsRouteWorld,
+) -> None:
+    # The re-review's MINOR-3: the seam's named producer was refused, for a finished attempt
+    # (cost unknown, with its receipt) and for cents (0.1 + 0.2 against 0.3 as floats).
+    w = economics_routes
+    outcome = {"attempt_id": "a1", "effect_key": "e1", "started_at": None,
+               "finished_at": "2026-01-02T00:00:00Z"}  # fmt: skip
+    entry = SimpleNamespace(document_id="d1", body=outcome)
+    (attempt,) = cost_readouts._attempt_lines(
+        SimpleNamespace(kind="acquire"), [entry]  # type: ignore[arg-type,list-item]
+    )  # fmt: skip
+    assert attempt.wire["receipt_ref"] is not None and attempt.wire["basis"] == "unknown"
+    cents = [_line(name, cost_readouts._major(minor)) for name, minor in (("a", 10), ("b", 20))]
+    w.actual.readouts[w.tenant, "job"] = actual_readout(
+        lines=[attempt.wire, *cents], unpriced_categories=["acquire"],
+        known_subtotals=[{"currency": "USD", "amount": cost_readouts._major(30)}],
+    )  # fmt: skip
+    response = w.get(f"{READOUTS}/job")
+    assert response.status_code == 200, response.content
+    assert b'"amount": 0.3}' in response.content and b'"cash": 0.1,' in response.content
+    served = json.loads(response.content)
+    assert wire_valid(served, "Wire_e201_cost_inspect") == []
+    first = served["document"]["lines"][0]
+    assert (first["basis"], first["cash"], first["attempt_id"]) == ("unknown", None, "a1")
+    assert served["state"]["omissions"] == ["whole_cost_unknown"]
+    # Read exactly, a cent of difference is still a difference.
+    wrong = actual_readout(lines=cents, unpriced_categories=["x"],
+                           known_subtotals=[{"currency": "USD", "amount": 0.31}])  # fmt: skip
+    _withheld(w, "wrong", wrong, "cost_readout_inconsistent")
+    # The attempt's receipt never makes its cost known.
+    claimed = actual_readout(lines=[attempt.wire], known_subtotals=[], unpriced_categories=[],
+                             whole_cost_known=True)  # fmt: skip
+    _withheld(w, "claimed", claimed, "cost_readout_inconsistent")
+
+
+def test_a_malformed_seam_answer_is_withheld(economics_routes: EconomicsRouteWorld) -> None:
+    for index, answer in enumerate(([], "x", {"a": 1}, {}, 5, {"lines": [1.5], "a": float("inf")})):
+        _withheld(economics_routes, f"bad-{index}", answer, "cost_readout_inconsistent")
+
+
+def test_the_legacy_all_attempt_volume_and_disjoint_charges_over_http(
+    economics_routes: EconomicsRouteWorld,
+) -> None:
+    # MAJOR-2: 12 x 0.25 x 1.5 was recorded and served as 4.5; token charges were 422.
+    w = economics_routes
+    rate = http_scenario()["rates"][0]
+
+    def volume(name: str, amount: int, unit: str) -> dict[str, Any]:
+        return {"dimension": name, "amount": amount, "unit": unit, "assumption_basis": "x"}
+
+    legacy = http_scenario(
+        retry_multiplier=1.5, volumes=[volume("semantic_tasks_month", 12, "task")],
+    )  # fmt: skip
+    legacy["rates"][0]["denominator_dimension"] = "semantic_tasks_month"
+    refused = w.command(legacy)
+    assert (refused.status_code, _problem(refused)["field_errors"]) == (
+        422, [{"pointer": "/input/retry_multiplier", "code": "retries_counted_twice"}]
+    )  # fmt: skip
+    names = ("noncached_input_tokens", "cached_input_tokens", "output_tokens")
+    tokens = http_scenario(volumes=[volume(name, 100, "token") for name in names])
+    tokens["rates"] = [dict(rate, denominator_dimension=name) for name in names]
+    accepted = w.command(tokens)
+    assert accepted.status_code == 202, accepted.content
+    readout = w.json(f"{READOUTS}/{json.loads(accepted.content)['result_refs'][1]['id']}")
+    assert readout["document"]["known_subtotals"] == [{"currency": "USD", "amount": 75.0}]
 
 
 def test_a_failing_seam_is_a_typed_503(economics_routes: EconomicsRouteWorld) -> None:

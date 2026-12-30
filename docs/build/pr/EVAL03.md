@@ -81,4 +81,32 @@ and 42 removal mutants). Deferrals: opened D-EVAL03-7..9; notes on D-EVAL03-6 (r
 D-EVAL03-2, D-SEM03A-5 and a dates correction. Existing assertions changed in shape only (listed in
 ADR-251). ci: pending (coordinator records at push).
 
+## Repair round 2 (eval03-fix2, ADR-252)
+
+Closes the focused re-review's 2 MAJOR and 7 MINOR:
+
+- **Unknown wholes:** the actual-readout seam withholds any claimed whole cost (503
+  `whole_cost_unverified`). Before this round one was served as complete, although ADR-251 §5 said
+  none was. `whole_cost` derives its exclusions from the cash entries, and only paid spend covers a
+  category.
+- **Volumes:** the guards know the packet's two all-attempt names and accept disjoint charges of one
+  stage. What any other volume counts is the caller's declaration, and nothing checks it: a
+  mislabelled volume is still multiplied.
+- **References are decoded, never resolved.** Results that rest on them say so in `qualification`.
+- **Accepted now:** one payment over several invoice lines; the job owner's finished attempt of
+  unknown cost; cents read exactly (0.1 + 0.2 = 0.3). One receipt under two spellings counts once.
+- **Instruments:** correction, deletion, backfill with its peak, storage, latency, query, coverage
+  and the G6 control demand. An unknown input gives a null that names it, and no quantile is made
+  up. The G6 storage total has no finite decimal; the packet's 28.00004533… is it to 28 digits.
+
+**AC2:** met at the fixture layer, in part over HTTP and in full in the library. Deferred: the 0.02
+and 0.2 branches over HTTP (D-SEM03A-5), an actual whole or per-useful readout (D-EVAL03-2), actual
+inputs and resolved references (D-EVAL03-4, -5).
+
+Evidence: `make lint` 0; offline 266 (own) and 2391 passed (economics, workbench, execution, architecture);
+fail-before on 3aab6082 34 failed on behaviour (missing names stubbed); mutants 109/109 (16 + 18
+reviewers', 75 of this round). Deferrals: D-EVAL03-8 done; notes on D-EVAL03-2, -4, -5, -6
+(readings), -7, -9 and D-SEM03A-5. One existing expectation is reversed and two tests are replaced
+(listed in ADR-252). ci: pending (coordinator records at push).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
