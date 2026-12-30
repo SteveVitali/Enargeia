@@ -9,6 +9,7 @@ import pytest
 
 from engine.economics import (
     BURDENS,
+    EVIDENCE_UNRESOLVED,
     EXPANSION_FIELDS,
     LIFECYCLE_DIMENSIONS,
     RUNTIME_DIMENSIONS,
@@ -21,6 +22,7 @@ from engine.economics import (
     ReuseStep,
     expansion_increment,
     expected_dependency_exposure,
+    expected_recovery_work,
     growth_readiness,
     illustrative_peak_week,
     measured_harm,
@@ -185,8 +187,14 @@ def test_the_reuse_delta_and_its_unknowns() -> None:
     assert (annual_cash, annual_hours) == (example["annual_cash_delta"], example["annual_hours"])
     delta = reuse_delta(example["protected_contribution"], -annual_cash,
                         annual_hours * example["opportunity_value_hour"], 0)  # fmt: skip
-    assert delta == example["annual_economic_delta"]
-    assert reuse_delta(0, 10, None, 0) is None
+    assert (delta.value, delta.reason) == (example["annual_economic_delta"], None)
+    held = reuse_delta(0, 10, None, 0)
+    assert (held.value, held.reason, held.unknown_terms) == (
+        None, "terms_unknown", ("valued_new_work",)
+    )  # fmt: skip
+    assert reuse_delta(None, 1, 1, None).unknown_terms == (
+        "incremental_contribution", "migration_exit_cost"
+    )  # fmt: skip
 
 
 def test_an_expansion_promotes_only_on_actual_evidence_and_keeps_its_options() -> None:
@@ -254,3 +262,81 @@ def test_a_negative_figure_is_refused() -> None:
                         shared_machinery_reused=True, claim="lower_lifecycle_cost",
                         favoured="missing")  # fmt: skip
     assert favoured.value.code == "favoured_unknown"
+
+
+def test_every_outcome_resting_on_references_says_they_were_not_resolved() -> None:
+    # The re-review's MINOR-1: each outcome below was reached with a reference naming nothing.
+    nowhere = {"schema_uri": "x", "kind": "y", "id": "names-nothing"}
+    burdens = {n: BurdenFigure(1, "unit", "actual", (nowhere,)) for n in BURDENS}
+
+    def ready(limit: int) -> Any:
+        return growth_readiness(burdens, GrowthCaps({n: (limit, "unit") for n in BURDENS}, nowhere))
+
+    base, special = _alternative("shared", 2, baseline=True), _alternative("special", 1)
+
+    def decide(favoured: str, claim: Any = "lower_lifecycle_cost") -> Any:
+        return method_decision("q", [base, special], shared_machinery_reused=True, claim=claim,
+                               favoured=favoured)  # fmt: skip
+
+    steps = [_step("a", "ckan", "permits", 1), _step("b", "ckan", "permits", 2)]
+    evidence: dict[str, Figure | None] = {name: _figure() for name in EXPANSION_FIELDS}
+    demonstrated = reuse_claim(steps, adopted_conditions_ref=nowhere,
+                               first_product_nondegradation=_figure())  # fmt: skip
+    portable = reuse_claim(steps, adopted_conditions_ref=None,
+                           first_product_nondegradation=_figure())  # fmt: skip
+    resting = {
+        "within_caps": ready(1), "exceeds_caps": ready(0),
+        "supported": decide("special"), "not_supported": decide("shared"),
+        "demonstrated_reuse": demonstrated, "portability_only": portable,
+        "promote": expansion_increment("promote", evidence),
+    }  # fmt: skip
+    for outcome, result in resting.items():
+        found = result.decision if outcome == "promote" else result.outcome
+        assert (found, result.qualification) == (outcome, EVIDENCE_UNRESOLVED)
+    assert growth_readiness(burdens, None).qualification is None
+    assert decide("special", "none").qualification is None
+    assert reuse_claim(steps[:1], adopted_conditions_ref=None, first_product_nondegradation=None
+                       ).qualification is None  # fmt: skip
+    assert expansion_increment("stop", evidence).qualification is None
+
+
+def test_costs_in_two_currencies_are_never_compared() -> None:
+    # R08: one unit label ("cost") over USD and CAD figures was compared.
+    def costed(identifier: str, currency: str, baseline: bool) -> Alternative:
+        def cost() -> Figure:
+            return Figure(1, "cost", "actual", currency, EVIDENCE)
+
+        runtime = {n: _figure() for n in RUNTIME_DIMENSIONS}
+        runtime["inference_index_compute_storage_cost"] = Figure(1, "cost", "actual", "USD",
+                                                                 EVIDENCE)  # fmt: skip
+        return Alternative(identifier, "shared", baseline, runtime,
+                           {n: cost() for n in LIFECYCLE_DIMENSIONS})  # fmt: skip
+
+    mixed = method_decision("q", [costed("usd", "USD", True), costed("cad", "CAD", False)],
+                            shared_machinery_reused=True, claim="lower_lifecycle_cost",
+                            favoured="cad")  # fmt: skip
+    assert (mixed.outcome, mixed.reasons) == ("inconclusive", ("lifecycle_units_differ",))
+
+
+def test_a_scenario_nondegradation_never_demonstrates_reuse() -> None:
+    # R10: a scenario-basis first-product record counted as measured.
+    steps = [_step("a", "ckan", "permits", 1), _step("b", "ckan", "permits", 2)]
+    claim = reuse_claim(steps, adopted_conditions_ref=ADOPTION,
+                        first_product_nondegradation=_figure("scenario"))  # fmt: skip
+    assert (claim.outcome, claim.reasons) == (
+        "portability_only", ("first_product_nondegradation_unmeasured",)
+    )  # fmt: skip
+
+
+def test_a_burden_exactly_at_its_cap_is_within_it() -> None:
+    caps = GrowthCaps({name: (10, "unit") for name in BURDENS}, ADOPTION)
+    assert growth_readiness(_burdens(value=10), caps).outcome == "within_caps"  # R14
+    assert growth_readiness(_burdens(value=Decimal("10.001")), caps).outcome == "exceeds_caps"
+
+
+def test_expected_recovery_work_is_unknown_while_a_repair_cost_is() -> None:
+    assert expected_recovery_work([(Decimal("0.5"), 4), (Decimal("0.25"), 10)]) == Decimal("4.5")
+    assert expected_recovery_work([(Decimal("0.5"), 4), (Decimal("0.25"), None)]) is None
+    assert expected_recovery_work([(Decimal("0.5"), 4), (0, None)]) == 2  # it cannot be wrong
+    with pytest.raises(EconomicsRefusal):
+        expected_recovery_work([(2, 1)])

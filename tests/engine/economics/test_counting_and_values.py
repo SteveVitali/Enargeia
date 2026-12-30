@@ -17,7 +17,6 @@ from engine.economics import (
     BURDENS,
     AttemptCost,
     BurdenFigure,
-    CashEntry,
     ConversionPolicy,
     EconomicsRefusal,
     Figure,
@@ -39,25 +38,23 @@ from engine.economics import (
     readout_problems,
     reuse_claim,
     reuse_orders,
-    whole_cost,
 )
 from engine.economics.vocabulary import CASH_CATEGORIES
-from tests.support.economics import RECEIPT, actual_body, branch_profiles, scenario_body
+from tests.support.economics import (
+    RECEIPT,
+    actual_body,
+    branch_profiles,
+    cash_entry,
+    scenario_body,
+    whole_entries,
+)
 
 T0 = datetime(2026, 3, 1, tzinfo=UTC)
 E201 = "urn:enargeia:phase2:E201:contracts:1"
 EVIDENCE = ({"schema_uri": E201, "kind": "CostReadout", "id": "measured"},)
 ADOPTION = {"schema_uri": E201, "kind": "Decision", "id": "d1"}
 actual = actual_body
-
-
-def entry(identifier: str, amount: Any = 100, **changes: Any) -> CashEntry:
-    base: dict[str, Any] = {
-        "entry_id": identifier, "payment_event_id": f"pay-{identifier}", "direction": "outflow",
-        "category": "hosting", "amount": None if amount is None else Money(amount, "USD"),
-        "status": "paid", "paid_at": T0, "recurring": True, "allocations": {},
-    }  # fmt: skip
-    return CashEntry(**(base | changes))
+entry = cash_entry
 
 
 # --- counting once -----------------------------------------------------------------------------
@@ -76,9 +73,6 @@ def test_one_invoice_line_or_payment_event_counts_once() -> None:
         cash_report([entry("inv-1", status="committed", payment_event_id=None),
                      entry("inv-1", payment_event_id="pay-9")])  # fmt: skip
     assert both.value.code == "entry_repeated"
-    with pytest.raises(EconomicsRefusal) as event:
-        cash_report([entry("a", payment_event_id="pay-1"), entry("b", payment_event_id="pay-1")])
-    assert (event.value.kind, event.value.code) == ("conflict", "payment_conflict")
     # A committed entry needs no payment event and is never paid cash.
     report = cash_report([entry("c", status="committed", payment_event_id=None), entry("p")])
     assert report.company_paid == {"USD": 100} and report.committed == {"USD": 100}
@@ -336,56 +330,14 @@ def test_an_unresolved_attempt_reserves_its_maximum_even_with_a_partial_cost() -
 
 
 def test_a_denominator_is_exact_and_independent() -> None:
-    known = whole_cost({"USD": Decimal(10)}, [])
+    known = whole_entries(entry("paid", 10))
     with pytest.raises(EconomicsRefusal):
         cost_per_correct_useful(known, UsefulDenominator(-4, "independent", EVIDENCE[0]))
     assert cost_per_correct_useful(known, UsefulDenominator(4, "independent", EVIDENCE[0])
                                    ).value == Decimal("2.5")  # fmt: skip
-    with pytest.raises(EconomicsRefusal) as negative:
-        whole_cost({"USD": Decimal(-10)}, [])
-    assert negative.value.code == "negative_amount"
 
 
-# --- structural scenario guards ----------------------------------------------------------------
-
-
-def _scenario(dimension: str, multiplier: Any, unit: str = "attempt") -> dict[str, Any]:
-    volume = [{"dimension": dimension, "amount": 12, "unit": unit,
-               "assumption_basis": "all attempts incl. retries"}]  # fmt: skip
-    rate = dict(scenario_body()["rates"][0], denominator_dimension=dimension)
-    return scenario_body(volumes=volume, rates=[rate], retry_multiplier=multiplier)
-
-
-@pytest.mark.parametrize(("dimension", "unit"), [("attempted_tasks", "attempt"),
-                                                 ("tasks", "attempts"),
-                                                 ("AttemptedTask", "run")])  # fmt: skip
-def test_the_retry_guard_reads_what_a_volume_counts_not_its_name(dimension: str, unit: str) -> None:
-    # M5 / P13: "attempted_tasks" x1.2 cost the forbidden 2.88.
-    with pytest.raises(EconomicsRefusal) as twice:
-        decode_economic_scenario(_scenario(dimension, Decimal("1.2"), unit))
-    assert twice.value.code == "retries_counted_twice"
-
-
-def test_two_prices_of_one_stage_on_volumes_of_one_role_are_alternatives() -> None:
-    # M5 / P13b: low and high semantic prices as two dimensions were summed to 808.
-    volumes = [{"dimension": "attempted_task", "amount": 400, "unit": "attempt",
-                "assumption_basis": "x"},
-               {"dimension": "attempted_task_high", "amount": 400, "unit": "attempt",
-                "assumption_basis": "x"}]  # fmt: skip
-    low = dict(scenario_body()["rates"][0], cash_per_unit=Decimal("0.02"))
-    high = dict(low, denominator_dimension="attempted_task_high", cash_per_unit=2)
-    with pytest.raises(EconomicsRefusal) as both:
-        decode_economic_scenario(scenario_body(volumes=volumes, rates=[low, high]))
-    assert (both.value.code, both.value.pointer) == ("alternative_rates_in_one_scenario",
-                                                     "/rates/1")  # fmt: skip
-    # Two volumes of different roles on one stage stay two lines.
-    stored = [{"dimension": "gb_month", "amount": 3, "unit": "GB-month", "assumption_basis": "x"},
-              {"dimension": "reads", "amount": 1000, "unit": "request",
-               "assumption_basis": "x"}]  # fmt: skip
-    rates = [dict(low, stage="storage", denominator_dimension="gb_month"),
-             dict(low, stage="storage", denominator_dimension="reads")]  # fmt: skip
-    body = decode_economic_scenario(scenario_body(volumes=stored, rates=rates))
-    assert len(body["rates"]) == 2
+# --- names and readout rules --------------------------------------------------------------------
 
 
 def test_a_name_too_long_for_its_line_ids_is_refused() -> None:

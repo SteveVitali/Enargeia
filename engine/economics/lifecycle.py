@@ -25,34 +25,52 @@
   and an actual first-product non-degradation record; otherwise the claim is
   ``portability_only`` (technical evidence) or ``unclaimed``.
 * ``reuse_delta``: incremental retained contribution minus new cash, valued new work and
-  migration/exit cost; any unknown term keeps the delta unknown.
+  migration/exit cost; any unknown term keeps the delta unknown and is named.
 * ``expansion_increment`` (REQ-GROWTH-0002): a promotion names the exact customer decision,
   distinct useful coverage versus confidence, purchaser/receipt overlap, permitted output, added
   source/product/company work and cash, counterfactual and strongest substitute, each with actual
   evidence; ``no_addition``, ``stop`` and ``revisit`` are always available.
 
-Nothing here adopts a threshold, condition or cost. See ADR-250.
+Every evidence and adoption reference here is decoded as a full E201 ``Ref`` and never resolved:
+``actual`` is the caller's declaration with a citation, not a checked measurement. Each outcome that
+rests on such references (``supported``/``not_supported``, ``demonstrated_reuse``/
+``portability_only``, ``promote``) carries that ``qualification``; resolving them is owed
+(D-EVAL03-4, D-EVAL03-5). Nothing here adopts a threshold, condition or cost. See ADR-250 and
+ADR-252.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from fractions import Fraction
 from typing import Final, Literal
 
-from .documents import EconomicsRefusal, exact_decimal, exact_value, maybe_value, require_ref
-from .vocabulary import FIGURE_BASES, LIFECYCLE_DIMENSIONS, POLICY_CLASSES, RUNTIME_DIMENSIONS
+from .documents import EconomicsRefusal, decimal_of, exact_value, maybe_value, require_ref
+from .vocabulary import (
+    EVIDENCE_UNRESOLVED,
+    FIGURE_BASES,
+    LIFECYCLE_DIMENSIONS,
+    POLICY_CLASSES,
+    RUNTIME_DIMENSIONS,
+)
 
 # The runtime dimension that is a cost: it joins the lifecycle figures in the compared total.
 RUNTIME_COST: Final = "inference_index_compute_storage_cost"
 
 
+def _qualify(result: object, rests_on_references: bool) -> None:
+    """Set a result's ``qualification`` from its outcome, so no caller can leave it out."""
+    unresolved = EVIDENCE_UNRESOLVED if rests_on_references else None
+    object.__setattr__(result, "qualification", unresolved)
+
+
 @dataclass(frozen=True, slots=True)
 class Figure:
-    """One compared figure: exact value (``None``: unknown), unit, currency (cash only), basis and
-    the evidence or readout refs it rests on (each a full E201 reference)."""
+    """One compared figure: exact value (``None``: unknown), unit, currency (cash only), declared
+    basis and the evidence or readout refs it cites (each a full E201 reference; decoded, never
+    resolved)."""
 
     value: Decimal | int | None
     unit: str
@@ -101,6 +119,9 @@ class Alternative:
 
 @dataclass(frozen=True, slots=True)
 class MethodDecision:
+    """The decision record; ``supported`` and ``not_supported`` compare figures whose cited
+    evidence nobody resolved, which ``qualification`` states."""
+
     question: str
     shared_machinery_reused: bool
     alternatives: tuple[Alternative, ...]
@@ -108,6 +129,10 @@ class MethodDecision:
     favoured: str | None
     outcome: Literal["supported", "inconclusive", "not_supported", "no_claim"]
     reasons: tuple[str, ...]
+    qualification: str | None = field(init=False)
+
+    def __post_init__(self) -> None:
+        _qualify(self, self.outcome in ("supported", "not_supported"))
 
 
 def method_decision(
@@ -221,8 +246,15 @@ _STEP_FIGURES: Final = ("new_work", "reused_work", "regressions", "incidents_sup
 
 @dataclass(frozen=True, slots=True)
 class ReuseClaim:
+    """The claim; ``demonstrated_reuse`` and ``portability_only`` rest on references nobody
+    resolved, which ``qualification`` states."""
+
     outcome: Literal["demonstrated_reuse", "portability_only", "unclaimed"]
     reasons: tuple[str, ...]
+    qualification: str | None = field(init=False)
+
+    def __post_init__(self) -> None:
+        _qualify(self, self.outcome != "unclaimed")
 
 
 def reuse_claim(
@@ -231,7 +263,8 @@ def reuse_claim(
     adopted_conditions_ref: Mapping[str, str] | None,
     first_product_nondegradation: Figure | None,
 ) -> ReuseClaim:
-    """Demonstrated reuse only on adopted conditions and actual evidence (module docstring)."""
+    """Demonstrated reuse only on conditions cited as adopted and evidence cited as actual
+    (module docstring); neither citation is resolved."""
     reuse_orders(steps)
     reasons: list[str] = []
     if len(steps) < 2:
@@ -255,19 +288,34 @@ def reuse_claim(
     return ReuseClaim("portability_only" if technical else "unclaimed", tuple(reasons))
 
 
+@dataclass(frozen=True, slots=True)
+class ReuseDelta:
+    """The delta, or ``None`` with ``reason`` ``terms_unknown`` and every unknown term named."""
+
+    value: Decimal | None
+    reason: str | None = None
+    unknown_terms: tuple[str, ...] = ()
+
+
 def reuse_delta(
     incremental_contribution: Decimal | int | None,
     new_cash: Decimal | int | None,
     valued_new_work: Decimal | int | None,
     migration_exit_cost: Decimal | int | None,
-) -> Decimal | None:
-    """Delta = contribution - new cash - valued new work - migration/exit (``None``: unknown)."""
-    terms = (incremental_contribution, new_cash, valued_new_work, migration_exit_cost)
-    if any(t is None for t in terms):
-        return None
-    a = exact_value(incremental_contribution, "contribution", minimum=None)
-    b, c, d = (exact_value(t, "cost") for t in terms[1:])
-    return exact_decimal(a - b - c - d)
+) -> ReuseDelta:
+    """Delta = contribution - new cash - valued new work - migration/exit (F201 ``reuse``)."""
+    contribution = maybe_value(incremental_contribution, "contribution", minimum=None)
+    costs = {
+        "new_cash": maybe_value(new_cash, "cost"),
+        "valued_new_work": maybe_value(valued_new_work, "cost"),
+        "migration_exit_cost": maybe_value(migration_exit_cost, "cost"),
+    }
+    known = [cost for cost in costs.values() if cost is not None]
+    unknown = [name for name, cost in costs.items() if cost is None]
+    if contribution is None or unknown:
+        named = ["incremental_contribution"] if contribution is None else []
+        return ReuseDelta(None, "terms_unknown", (*named, *unknown))
+    return ReuseDelta(decimal_of(contribution - sum(known)))
 
 
 EXPANSION_FIELDS: Final = (
@@ -280,9 +328,16 @@ EXPANSION_DECISIONS: Final = ("promote", "no_addition", "stop", "revisit")
 
 @dataclass(frozen=True, slots=True)
 class ExpansionIncrement:
+    """The decision; a ``promote`` rests on evidence references nobody resolved, which
+    ``qualification`` states."""
+
     decision: str
     reasons: tuple[str, ...]
     options: tuple[str, ...] = EXPANSION_DECISIONS
+    qualification: str | None = field(init=False)
+
+    def __post_init__(self) -> None:
+        _qualify(self, self.decision == "promote")
 
 
 def expansion_increment(

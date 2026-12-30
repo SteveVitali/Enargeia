@@ -59,6 +59,7 @@ from .documents import (
     readout_problems,
     require_ref,
     scenario_problems,
+    stated_decimals,
 )
 from .growth import (
     BURDENS,
@@ -69,6 +70,7 @@ from .growth import (
     Readiness,
     Sensitivity,
     expected_dependency_exposure,
+    expected_recovery_work,
     growth_readiness,
     illustrative_peak_week,
     measured_harm,
@@ -83,6 +85,7 @@ from .lifecycle import (
     Figure,
     MethodDecision,
     ReuseClaim,
+    ReuseDelta,
     ReuseOrder,
     ReuseStep,
     expansion_increment,
@@ -104,6 +107,7 @@ from .scenarios import (
     scoped_table_view,
 )
 from .vocabulary import (
+    EVIDENCE_UNRESOLVED,
     LIFECYCLE_DIMENSIONS,
     READOUT_KIND,
     RUNTIME_DIMENSIONS,
@@ -114,6 +118,7 @@ from .vocabulary import (
 
 __all__ = [
     "BURDENS",
+    "EVIDENCE_UNRESOLVED",
     "EXPANSION_DECISIONS",
     "EXPANSION_FIELDS",
     "LIFECYCLE_DIMENSIONS",
@@ -145,6 +150,7 @@ __all__ = [
     "PerUseful",
     "Readiness",
     "ReuseClaim",
+    "ReuseDelta",
     "ReuseOrder",
     "ReuseStep",
     "ScenarioBook",
@@ -170,6 +176,7 @@ __all__ = [
     "exact_value",
     "expansion_increment",
     "expected_dependency_exposure",
+    "expected_recovery_work",
     "growth_readiness",
     "illustrative_peak_week",
     "measured_harm",
@@ -186,6 +193,7 @@ __all__ = [
     "scenario_readout",
     "scoped_table_view",
     "sensitivities",
+    "stated_decimals",
     "whole_cost",
     "work_hours",
     "wrong_assertion_sensitivity",

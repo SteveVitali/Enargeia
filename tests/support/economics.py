@@ -7,17 +7,21 @@ packet's source pin, so every number is its exact ``JsonNumber`` (never a float)
 ``plain`` turns codec values into plain JSON with each non-integer number as its exact
 ``Decimal``. ``scenario_body`` builds a minimal one-rate scenario whose every number is the
 caller's; ``actual_body`` an actual ``CostReadout`` of the caller's lines and subtotals, and
-``receipted_line`` one actual line with its own receipt.
+``receipted_line`` one actual line with its own receipt. ``cash_entry`` builds one paid cash entry
+and ``whole_entries`` entries that state every F201 ``C_all`` category's actual spend.
 """
 
 from __future__ import annotations
 
 import hashlib
 from collections.abc import Mapping
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any, Final
 
 from engine.codec import JsonNumber, parse
+from engine.economics import CashEntry, Money
+from engine.economics.vocabulary import CASH_CATEGORIES
 
 from .paths import DESIGN
 
@@ -123,3 +127,28 @@ def actual_body(
             "correct_useful_count": None, "cost_per_correct_useful": None,
             "allocation_policy_ref": dict(ALLOCATION_POLICY)}  # fmt: skip
     return body | changes
+
+
+PAID_AT: Final = datetime(2026, 3, 1, tzinfo=UTC)
+
+
+def cash_entry(identifier: str, amount: Any = 100, **changes: Any) -> CashEntry:
+    """One paid USD outflow of ``amount`` (``None``: unknown) under its own payment event."""
+    base: dict[str, Any] = {
+        "entry_id": identifier, "payment_event_id": f"pay-{identifier}", "direction": "outflow",
+        "category": "hosting", "amount": None if amount is None else Money(amount, "USD"),
+        "status": "paid", "paid_at": PAID_AT, "recurring": True, "allocations": {},
+    }  # fmt: skip
+    return CashEntry(**(base | changes))
+
+
+def no_spend(category: str) -> CashEntry:
+    """A category stated to have no spend: a committed outflow of exactly zero."""
+    return cash_entry(f"none-{category}", 0, category=category, status="committed",
+                      payment_event_id=None, paid_at=None)  # fmt: skip
+
+
+def whole_entries(*paid: CashEntry) -> list[CashEntry]:
+    """``paid`` and a no-spend statement for every other ``C_all`` category."""
+    stated = {entry.category for entry in paid}
+    return [*paid, *(no_spend(c) for c in CASH_CATEGORIES if c not in stated)]
