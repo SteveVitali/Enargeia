@@ -9,15 +9,17 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from types import MappingProxyType
+from typing import Any, Final, Literal
 
 import psycopg
 
 from engine.canonical_commits import CommitRefusal
+from engine.codec import MAX_NESTING_DEPTH
 from engine.execution import ExecutionRefusal
 from engine.interpreter import RuntimeRefusal
 from engine.semantic_eligibility import EligibilityRefusal
-from engine.semantic_rules import RuleRefusal
+from engine.semantic_rules import RuleRefusal, require_plain
 
 Doc = Mapping[str, Any]
 Connection = psycopg.Connection[Any]
@@ -34,6 +36,7 @@ _EXECUTION: Mapping[str, RefusalKind] = {
     "deadline": "stale",
     "effect_conflict": "conflict",
 }
+MAX_ANSWER_NODES: Final = 1 << 20  # values in one owner's JSON answer
 
 
 class NormalizationRefusal(Exception):
@@ -79,11 +82,43 @@ def asked[Answer](ask: Callable[[], Answer], unknown: str, pointer: str = "/") -
 def known[Answer](
     ask: Callable[[], Answer | None], shape: type | tuple[type, ...], unknown: str, pointer: str
 ) -> Answer:
-    """``asked``, where ``None`` or an answer of another shape is unknown too."""
+    """``asked``, where ``None`` or an answer that is not exactly of ``shape`` is unknown too: a
+    subclass can answer a comparison with anything."""
     answer = asked(ask, unknown, pointer)
-    if answer is None or not isinstance(answer, shape):
+    if answer is None or type(answer) not in (shape if isinstance(shape, tuple) else (shape,)):
         raise NormalizationRefusal("unavailable", unknown, pointer)
     return answer
+
+
+def document(ask: Callable[[], object], unknown: str, pointer: str) -> dict[str, Any]:
+    """An owner's JSON object as a private plain copy, before any member of it is read. ``None``,
+    a cycle, more than ``MAX_ANSWER_NODES`` values, too deep a nesting, a subclass and whatever is
+    no plain JSON (``require_plain``) are unknown."""
+    answer = asked(ask, unknown, pointer)
+    try:
+        copied = _copied(answer, [MAX_ANSWER_NODES], 0)
+        require_plain(copied)
+    except Exception:
+        copied = None
+    if type(copied) is not dict:
+        raise NormalizationRefusal("unavailable", unknown, pointer)
+    return copied
+
+
+def _copied(value: Any, room: list[int], depth: int) -> Any:
+    room[0] -= 1
+    if room[0] < 0 or depth > MAX_NESTING_DEPTH:
+        raise ValueError("no bounded JSON value")
+    if type(value) in (dict, MappingProxyType):
+        return {k: _copied(v, room, depth + 1) for k, v in value.items()}
+    if type(value) in (list, tuple):
+        return [_copied(v, room, depth + 1) for v in value]
+    return value
+
+
+def texts(*values: object) -> bool:
+    """Whether every value is exactly a text that names something."""
+    return all(type(v) is str and bool(v) for v in values)
 
 
 @dataclass(frozen=True, slots=True)
@@ -97,22 +132,21 @@ class EmissionWords:
     relation_scope: str | None = None
 
     def __post_init__(self) -> None:
-        texts = (self.output_grain, self.uncertainty_reason)
-        if any(type(t) is not str or not t for t in texts) or (
-            self.relation_scope is not None
-            and (type(self.relation_scope) is not str or not self.relation_scope)
-        ):
+        scope = () if self.relation_scope is None else (self.relation_scope,)
+        if not texts(self.output_grain, self.uncertainty_reason, *scope):
             raise TypeError("not EmissionWords")
 
 
 @dataclass(frozen=True, slots=True)
 class RecordedRun:
-    """One recorded run effect: its key, fingerprint, exact original result, and whether the
-    record's owner knows that it completed (``completed`` false: the outcome is unknown)."""
+    """One recorded run effect: its key, fingerprint, exact original result, the digest of that
+    result (``documents.result_digest``), and whether the record's owner knows that it completed
+    (``completed`` false: the outcome is unknown)."""
 
     effect_key: str
     fingerprint: str
     result: Doc = field(repr=False)
+    result_digest: str
     completed: bool
 
 

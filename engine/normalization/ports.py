@@ -5,6 +5,9 @@ D-RES01B-2): ``UNCONNECTED`` answers "unknown" to every question, so the shipped
 nothing. A port reads on ``conn`` in the caller's transaction, holds what it read against change
 until that transaction ends, and never waits for a control scope row on another connection or for
 a lock whose holder waits for one (ADR-268 §1).
+
+Every answer is copied and checked by exact type before it is read: one that is malformed, cyclic,
+too large or a subclass says as little as ``None``.
 """
 
 from __future__ import annotations
@@ -31,6 +34,13 @@ class NativeRecords(Protocol):
         self, conn: Connection, source_record_id: str, observation_id: str
     ) -> Mapping[str, Any] | None:
         """The registered C202 ``NativeSubjectBinding`` of the observation to that record."""
+        ...
+
+    def corrections(
+        self, conn: Connection, tenant_id: str, observation_ids: Sequence[str]
+    ) -> Sequence[tuple[str, str]] | None:
+        """Every accepted observation of the tenant that corrects one of these, directly or
+        through another correction, as ``(correction, corrected)``; none is an empty answer."""
         ...
 
     def coherent(self, conn: Connection, vector: Sequence[tuple[str, int]]) -> bool:

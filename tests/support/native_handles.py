@@ -284,13 +284,16 @@ class NativeWorld(CommitWorld):
         )  # fmt: skip
 
     def native_batch(self, body: Mapping[str, Any], scope: str) -> None:
+        """The accepted batch as the acceptance owner stores a comparable one (its reader says
+        ``complete_in_frame``)."""
         batch_id = body["id"]
+        effect = f"native-accepted:comparable:{batch_id}"
         outbox = f"outbox-{batch_id}"
         self.x(
             "INSERT INTO g2_contract.outbox (outbox_id, scope_id, tenant_id, kind, effect_key,"
             " dependency_id, state, fence, max_attempts, deadline) VALUES (%s, %s, %s, 'publish',"
             " %s, %s, 'done', 0, 1, clock_timestamp() + interval '1 day')",
-            outbox, scope, self.tenant, f"native-accept:{batch_id}", batch_id,
+            outbox, scope, self.tenant, effect, batch_id,
         )  # fmt: skip
         policy = {
             "batch_id": batch_id,
@@ -302,7 +305,7 @@ class NativeWorld(CommitWorld):
             " %s, %s, NULL, %s, %s)",
             batch_id, scope, encode(dict(body)).decode(), encode(policy).decode(), "0" * 63 + "6",
             "0" * 63 + "7", body["manifest_hash"], body["accepted_at"], outbox,
-            f"native-accept:{batch_id}", "0" * 63 + "8",
+            effect, "0" * 63 + "8",
         )  # fmt: skip
         for observation in body["observation_refs"]:
             self.x(

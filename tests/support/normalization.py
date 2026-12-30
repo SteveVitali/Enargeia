@@ -102,6 +102,8 @@ class Native(Asked):
     batches: dict[str, Doc] = field(default_factory=dict)
     handles: dict[str, Doc] = field(default_factory=dict)
     bindings: dict[str, Doc] = field(default_factory=dict)
+    # accepted corrections in other batches, as (correction, corrected)
+    corrected: list[tuple[str, str]] = field(default_factory=list)
 
     @classmethod
     def fixture(cls) -> Native:
@@ -115,7 +117,7 @@ class Native(Asked):
             body, observed = journey(batch), journey(observation)
             native.batches[body["id"]] = {
                 "scope_id": scope, "batch": body, "observations": [observed],
-                "store_binding": sidecars[body["id"]],
+                "store_binding": sidecars[body["id"]], "completeness": "complete_in_frame",
             }  # fmt: skip
             handle = _handle_body(i)
             native.handles[handle["id"]] = {
@@ -181,6 +183,9 @@ class Native(Asked):
 
     def binding(self, conn: Any, source_record_id: str, observation_id: str) -> Any:
         return self.ask("binding", lambda: copy.deepcopy(self.bindings.get(observation_id)))
+
+    def corrections(self, conn: Any, tenant_id: str, observation_ids: Sequence[str]) -> Any:
+        return self.ask("corrections", lambda: list(self.corrected))
 
     def coherent(self, conn: Any, vector: Sequence[tuple[str, int]]) -> Any:
         return self.ask("coherent", lambda: True)
