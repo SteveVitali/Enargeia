@@ -15,16 +15,24 @@ grant, and nothing constructs it in the shipped runtime.
 - `emission.py`: what is emitted, and what abstains with a reason.
 - `ports.py`: the owners nobody has built yet. `UNCONNECTED` answers unknown, so everything is refused.
 - ADR-270: a table of each request member with its rule or its owner, and the answers to the six review lessons.
+- ADR-271 (repair round 1): edge scopes, whole frames, epochs per scope, corrections, join traces, exact answers, and
+  the members ADR-270 left out.
 
 ## Points worth a second look
 
 - **The result differs from the pinned example in two texts.** One is the wording of an abstention. The other is the
   field policy of the status cell, which we take from the accepted observation. `OWN_WORDS` in the oracle test names
   both. Assertion IDs compare by bijection, as the packet's oracle rules allow.
-- **A fixture supplies the facts no record states**, among them the output grain, the scope of an observation and the
-  evidence locators (D-RES01B-2). Execution-AB is therefore fixture evidence, not proof of a working runtime.
+- **Part of the oracle is circular.** No record states some facts (D-RES01B-2), so the fixture reads them out of example
+  33: output grain, uncertainty reason, relation scope, evidence locators with their digests, and the lineage manifest
+  reference. Their agreement proves only that the kernel copies them. Execution-AB is fixture evidence, not proof of a
+  working runtime.
+- **One use, one epoch.** A run whose base scopes are at different policy epochs is refused. The operator is asked to
+  confirm this (ADR-271 §3).
+- **Grain texts are not compared.** The packet's own texts differ, so equality cannot be the rule (D-RES01B-9).
+- **A job's payload is not bound to the request**, because nobody defines it yet (D-RES01B-8).
 - **No assertion has a known valid time.** No rule says how to read an endpoint cell, so those abstain (D-RES01B-4).
-- **A run's limits are enforced as stated.** Nobody can yet say who authorized them (D-RES01B-5).
+- **A run's limits are enforced as stated**, except the two review limits (D-RES01B-9). Nobody can yet say who authorized them (D-RES01B-5).
 - **A batch's `evidence_locator` is not judged.** The landed form and the pinned one differ (D-DATA00J2-3).
 - **One defect of the pure runtime is fixed.** A program-level result carried a C202 reference where D202 needs a D201
   one, which made the `ValueResult` invalid against its schema.
@@ -42,22 +50,22 @@ grant, and nothing constructs it in the shipped runtime.
 
 ## Evidence
 
-- **PostgreSQL tests: not run.** The host had too little memory for every try. The 14 tests in
-  `test_normalization_pg.py` cover the installed schema, the landed job and handle reads, and two callers. CI is their
-  first run.
-- Offline: 930 passed (own suite, interpreter, architecture) and 1209 passed (six neighbour suites).
+- **PostgreSQL tests: not run on this code.** The host had too little free memory or swap for every try. Hosted CI on
+  47e28aac ran them: 2 failed, both repaired here (a kernel fault and a wrong test setup). The 16 tests now cover the whole
+  result, a changed stored body, a partial batch, stored corrections, the landed job and handle reads, and two callers.
+- Offline: 549 passed (own suite), 1798 passed (seven neighbour suites and architecture), 356 passed (review checker).
+- Of this round's 547 tests at that point, 173 fail on 47e28aac: 167 for wrong behaviour, 6 for a missing name.
 - `make lint`: the Python half and the review checker pass. The frontend half did not run, because the worktree has no
   `node_modules`; no frontend file changes.
-- Removal mutants: 167. 143 were killed at once; 23 showed a missing test, now added, and are killed; one showed
-  redundant code, now removed. Five more need PostgreSQL and have not run.
+- Removal mutants of the first run: 167, all killed after 23 added tests and one removal. Of this round: 77, of which 73
+  were killed at once; the other 4 gave one new test and three removals of redundant code. 8 need PostgreSQL and have not run.
 - The interpreter's reference defect has a test that fails on the old line.
-- Validator: no violation in tree or range mode.
 
 - ci: pending (the coordinator records it at push).
 
 ## Deferrals
 
-Opened D-RES01B-1 to -7. Closed D-SEM01B-6. D-SEM01C-4 and D-RES01A-3 are now PARTIAL. D-SEM01C-3 needs an owner from
-the coordinator: its trigger has fired, and this ticket does not deliver it.
+Opened D-RES01B-1 to -9. Closed D-SEM01B-6. D-SEM01C-4 and D-RES01A-3 are now PARTIAL. D-SEM01C-3 is assigned to RES01E
+(154) with the job owner.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

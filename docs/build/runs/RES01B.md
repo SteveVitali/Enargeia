@@ -119,3 +119,73 @@ then the 5 mutants above.
 | Join diagnostics job | D-SEM01C-3, needs an owner from the coordinator |
 | Layout, dependency rules, naming, test conventions | followed; `tests/architecture` passes |
 | Dates, CI, layers, protected records (operating rules) | dates from `date -u`; CI pending; layers stated per AC; records only appended |
+
+## Repair round 1 — 2026-12-30T16:16:58Z (ADR-271, branch res01b-fix1 from 47e28aac)
+
+Harness: claude-code/claude-opus-5-6/subagent. Brief: briefs/res01b-fix1.md. Inputs: the independent review (3 major, 10
+minor), the adversarial audit (1 high, 7 medium, 9 low), and hosted CI 52776032812 on 47e28aac (2 failed, 14,630 passed,
+3 skipped; the review checker, browser tests and validator did not run there).
+
+### Findings
+
+| finding | disposition |
+|---|---|
+| R M1 partial batches | fixed, ADR-271 §2 |
+| R M2, A H1 edge scope | fixed, §1; the real proposal and compile owners admit two disjoint edges, and a test uses such a program |
+| R M3 epoch of a read scope (CI failure 1) | fixed in the kernel, §3; offline test added |
+| A M1 supersession | fixed, §4 |
+| A M2 two contracts of one relation | fixed, §5: one assertion, the other contract named |
+| A M3, M4, L5; R 4, 5 unknown and malformed answers | fixed, §6 |
+| A M5; R 3 lost traces | fixed, §5 |
+| A M6 recorded results | fixed, §7; note on D-RES01B-1 |
+| A M7 clocks in joins | fixed, §5 |
+| A L1 pair limit | fixed, §5 |
+| A L3; R 1, 2 grains | reading stated, §5; D-RES01B-9 and an operator question |
+| A L4 job payload | not bound, because nobody defines such a job's payload; D-RES01B-8 |
+| A L2, L6, L7, L9; R 10 | fixed, §8 |
+| A L8 one-sided frames | reading stated, §2 |
+| R 1 unread members | §9: a rule and a test, or D-RES01B-9 |
+| R 6 lock order | wording corrected, §8; a test with the job in the second scope |
+| R 7 six surviving mutants | one test each |
+| R 8 PostgreSQL evidence | the stored body itself changes; the whole result is compared |
+| R 9 circular oracle | stated below |
+| CI failure 2, the ended job | the test gave the execution kernel an outcome it does not know (`accepted`); it now ends the job as `committed`. The assertion is kept. The `accepted` in `kernel.py` is a staging state (`EffectRecord`), another vocabulary, and is right |
+
+Found while looking for the same faults elsewhere: a base nobody can judge was read as "not coherent"; a use without a
+projection was accepted; an observation of another stream than its batch was accepted; an owner's large answer was
+copied before it was bounded.
+
+### Corrections to the sections above
+
+- **AC1** said that ADR-270 §3 lists every member. It did not. ADR-270 §3 and ADR-271 §9 together do; what has no rule is
+  in D-RES01B-8 and D-RES01B-9.
+- **AC2** said that example 33 is "compared whole". It is, but part of that comparison is circular. The fixture reads
+  these values out of example 33, so their agreement proves only that the kernel copies them: each proposal's output grain,
+  the uncertainty reason of the unknown extent, the relation scope, the evidence locators with their digests, and the
+  lineage manifest reference. The subject, predicate, native value, evidence selection, clocks, statuses, counts,
+  abstentions and refusals do come from the kernel.
+- **AC4** did not hold for a moved epoch of a scope that is only read. It does now, at the library layer.
+- **AC5**: the gap table gains D-RES01B-8, D-RES01B-9 and the operator questions of ADR-271 §3 and §5.
+- The first run's evidence said that its PostgreSQL tests had never run. Hosted CI ran them on 47e28aac: 12 of 14 passed.
+
+### Evidence
+
+On the final production and test code, commit 803f4338, unless a line says otherwise. Later commits change records only.
+
+- Offline: normalization 549 passed; interpreter, semantic_eligibility, semantic_proposals, native_acceptance,
+  native_handles, canonical_commits, execution and `tests/architecture` 1798 passed; the review checker's tests 356 passed.
+- **PostgreSQL: not run here.** All four tries were refused with 75 (free memory or swap). The 16 tests in
+  `test_normalization_pg.py`, four of them new or rewritten, have not run on this code. Hosted CI is their first run. The
+  whole-result oracle was checked offline only, by the same comparison over the fixture owners.
+- Fail-before: this round's tests, as of 53cacec3, on an archive of 47e28aac: 173 of 547 failed. 6 of the 173 failed on
+  a missing name, 167 on wrong behaviour (no refusal, a wrong result, or an exception that escaped untyped). Three names
+  were stubbed in the copy so that the modules could be imported. Two tests were added later and are not in the count.
+- Removal mutants, offline, each on a `git archive` copy after a passing control: 71 on 53cacec3 or
+  1ba0029f (the same code), 67 killed. The 4 survivors: one missing test, now added, and three redundant guards, now removed. 6 more on
+  803f4338 for the lines that changed, 6 killed.
+- **8 mutants that need PostgreSQL have not run**: the 5 owed by the first run and 3 for this round's reads.
+- `make lint`: the Python half and the review checker pass (ruff, format, mypy on 623 files, wire projection, `inventory`,
+  `map`, `live`). The frontend half did not run: no `node_modules` offline, and no frontend file changes.
+- Incident: one fail-before run reached 8.7 GB on the old code, because a test answer was large by design. The kernel now
+  measures an answer before it copies it, and the tests use small inputs under a small bound.
+- ci: pending (the coordinator records it at push).
