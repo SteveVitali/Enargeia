@@ -273,6 +273,17 @@ def test_two_disjoint_edges_of_the_real_owners_each_apply_only_where_they_were_r
     assert broad is (at == "J-B")
 
 
+def test_an_unmapped_relation_never_states_the_target_it_names_and_says_so(
+    world: NormalizationWorld,
+) -> None:
+    """The proposal owner admits no such edge; the runtime abstains on one all the same."""
+    ref = world.chain.ref(STATUS)
+    edges(world, {"at": HERE, "target_predicate_ref": ref, "relation": "no_supported_mapping"})
+    found = batch(world)
+    assert of(found, STATUS) == []
+    assert (PERMIT, "/fields/status", "abstained:edge_relation_not_emitting") in reasons(found)
+
+
 def test_a_preservation_rule_an_edge_no_longer_has_refuses(world: NormalizationWorld) -> None:
     wrong = world.chain.ref("null-abstain")
     world.program(lambda b: b["mapping_edges"][0].update(native_preservation_rule_ref=wrong))

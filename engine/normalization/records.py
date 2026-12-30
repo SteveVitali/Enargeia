@@ -93,10 +93,12 @@ def known[Answer](
 def document(ask: Callable[[], object], unknown: str, pointer: str) -> dict[str, Any]:
     """An owner's JSON object as a private plain copy, before any member of it is read. ``None``,
     a cycle, more than ``MAX_ANSWER_NODES`` values, too deep a nesting, a subclass and whatever is
-    no plain JSON (``require_plain``) are unknown."""
+    no plain JSON (``require_plain``) are unknown. The answer is measured before it is copied, each
+    of its containers once, so refusing one that is too large costs no copy of it."""
     answer = asked(ask, unknown, pointer)
     try:
-        copied = _copied(answer, [MAX_ANSWER_NODES], 0)
+        _measure(answer, 0, {}, set())
+        copied = _copied(answer)
         require_plain(copied)
     except Exception:
         copied = None
@@ -105,14 +107,41 @@ def document(ask: Callable[[], object], unknown: str, pointer: str) -> dict[str,
     return copied
 
 
-def _copied(value: Any, room: list[int], depth: int) -> Any:
-    room[0] -= 1
-    if room[0] < 0 or depth > MAX_NESTING_DEPTH:
+_OBJECTS: Final = (dict, MappingProxyType)
+_ARRAYS: Final = (list, tuple)
+
+
+def _measure(
+    value: Any, depth: int, known: dict[int, tuple[int, int]], path: set[int]
+) -> tuple[int, int]:
+    """How many values a copy of ``value`` holds and how many containers deep it is; a value past
+    either bound, or one that holds itself, raises. A container two members share is counted for
+    each of them and read once."""
+    if type(value) not in (*_OBJECTS, *_ARRAYS):
+        return 1, 0
+    seen = known.get(id(value))
+    if seen is None:
+        if id(value) in path or depth >= MAX_NESTING_DEPTH or len(value) >= MAX_ANSWER_NODES:
+            raise ValueError("no bounded JSON value")
+        path.add(id(value))
+        nodes, height = 1, 0
+        for child in value.values() if type(value) in _OBJECTS else value:
+            size, below = _measure(child, depth + 1, known, path)
+            nodes, height = nodes + size, max(height, below)
+            if nodes > MAX_ANSWER_NODES:
+                raise ValueError("no bounded JSON value")
+        path.discard(id(value))
+        seen = known[id(value)] = (nodes, height + 1)
+    if depth + seen[1] > MAX_NESTING_DEPTH:
         raise ValueError("no bounded JSON value")
-    if type(value) in (dict, MappingProxyType):
-        return {k: _copied(v, room, depth + 1) for k, v in value.items()}
-    if type(value) in (list, tuple):
-        return [_copied(v, room, depth + 1) for v in value]
+    return seen
+
+
+def _copied(value: Any) -> Any:
+    if type(value) in _OBJECTS:
+        return {k: _copied(v) for k, v in value.items()}
+    if type(value) in _ARRAYS:
+        return [_copied(v) for v in value]
     return value
 
 

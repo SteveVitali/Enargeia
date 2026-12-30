@@ -144,11 +144,11 @@ def admit(conn: Connection, native: NativeRecords, tenant_id: str, request: Doc)
     execution = request["execution_request"]
     base = {c["scope_id"]: c["sequence"] for c in request["base_snapshot"]}
     inferred = instant(execution["inference_at"], f"{EXECUTION}/inference_at")
-    coherent = asked(
-        lambda: native.coherent(conn, tuple(base.items())), "base_snapshot_unknown",
+    coherent = known(
+        lambda: native.coherent(conn, tuple(base.items())), bool, "base_snapshot_unknown",
         "/base_snapshot",
     )  # fmt: skip
-    require(coherent is True, "stale", "base_snapshot_not_coherent", "/base_snapshot")
+    require(coherent, "stale", "base_snapshot_not_coherent", "/base_snapshot")
     found: dict[str, tuple[str, Doc]] = {}
     partial = [
         ref["id"]

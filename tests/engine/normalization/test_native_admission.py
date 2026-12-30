@@ -171,7 +171,7 @@ REFUSED: dict[str, tuple[Edit, str, str]] = {
     # --- the base
     "a base that is no retained vector": (answered("coherent", False), "stale",
                                           "base_snapshot_not_coherent"),
-    "a base nobody can judge": (answered("coherent", None), "stale", "base_snapshot_not_coherent"),
+    "a base nobody can judge": (answered("coherent", None), "unavailable", "base_snapshot_unknown"),
     "a base owner that is down": (down("coherent"), "unavailable", "base_snapshot_unknown"),
 }  # fmt: skip
 

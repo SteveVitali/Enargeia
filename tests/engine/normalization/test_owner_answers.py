@@ -181,6 +181,14 @@ def test_a_batch_is_exactly_what_its_reader_returns(world: NormalizationWorld, s
     assert refused(world) == ("unavailable", "native_batch_unknown")
 
 
+@pytest.mark.parametrize("said", [None, 1, "yes", (True,)])
+def test_a_base_nobody_can_judge_is_unknown_not_incoherent(
+    world: NormalizationWorld, said: Any
+) -> None:
+    world.native.answers["coherent"] = said
+    assert refused(world) == ("unavailable", "base_snapshot_unknown")
+
+
 @pytest.mark.parametrize(
     "change",
     [{"created_sequence": YesInt(1)}, {"created_sequence": True}, {"scope_id": Yes("A")},
