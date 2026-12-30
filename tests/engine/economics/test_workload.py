@@ -106,6 +106,8 @@ def test_a_quantile_is_never_fabricated() -> None:
     assert (empty.value, empty.reason, empty.attempts) == (None, "no_observations", 0)
     assert latency_quantile(_outcomes(*range(1, 101)), p95).value == 95
     assert latency_quantile(_outcomes(7), p95).value == 7
+    # Rank 9.5 of ten is the tenth: nearest rank never reports a quantile below the asked one.
+    assert latency_quantile(_outcomes(*range(1, 11)), p95).value == 10
     # Ten failures among 100 attempts: the p95 attempt never delivered; the p50 one did.
     failed = _outcomes(*range(1, 91), failed=10)
     beyond = latency_quantile(failed, p95)

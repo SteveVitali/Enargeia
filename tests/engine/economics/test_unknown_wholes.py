@@ -27,6 +27,7 @@ from engine.economics import (
 )
 from engine.economics.vocabulary import CASH_CATEGORIES
 from tests.support.economics import (
+    E201,
     PAID_AT,
     RECEIPT,
     actual_body,
@@ -52,6 +53,9 @@ def test_the_exclusions_come_from_the_entries_never_from_the_caller() -> None:
     assert (per.value, per.reason, per.qualification) == (None, "whole_cost_unknown", None)
     known = whole_cost(whole_entries(cash_entry("h", 100)))
     assert known.whole == {"USD": 100} and known.exclusions == ()
+    # A second hosting line of unknown amount excludes hosting again, though one line is paid.
+    partly = whole_cost([*whole_entries(cash_entry("h", 100)), cash_entry("h2", None)])
+    assert (partly.whole, partly.exclusions) == (None, ("hosting",))
 
 
 def _only(**changes: Any) -> list[Any]:
@@ -174,3 +178,13 @@ def test_a_per_useful_value_says_its_readout_was_not_resolved() -> None:
     per = cost_per_correct_useful(whole_entries(cash_entry("h", 100)),
                                   UsefulDenominator(4, "independent", NOWHERE))  # fmt: skip
     assert (per.value, per.qualification) == (25, EVIDENCE_UNRESOLVED)
+
+
+def test_a_receipt_stays_on_an_actual_or_unscoped_unknown_line() -> None:
+    line = receipted_line("a", None, basis="unknown")
+    decode_cost_readout(actual_body([line], []))
+    scenario = {"schema_uri": E201, "kind": "EconomicScenario", "id": "s1", "version": "1",
+                "digest": "1" * 64}  # fmt: skip
+    with pytest.raises(EconomicsRefusal) as claimed:
+        decode_cost_readout(actual_body([dict(line, scenario_ref=scenario)], [], basis="scenario"))
+    assert claimed.value.code == "receipt_not_actual"
