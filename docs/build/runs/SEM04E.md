@@ -224,3 +224,13 @@ unchanged. The results of items 1 and 3 go in the PR body and the next `docs/bui
 | Clauses: clock, status, harness, history, deferrals, reporting | met |
 | Clause: tests | met offline; PostgreSQL on the final code is left to hosted CI |
 | Clauses: gates, production | no gate answered; no production mutation |
+
+## Owed runs, complete (2026-12-30T13:00:24Z, coordinator)
+
+- Mutants: all 107 have run and all were killed: 76 of round 1 and 31 of rounds 2 and 3.
+- Fail-before of rounds 2 and 3 on 5a21c3d6: semantic_eligibility 15 failed, 493 passed;
+  `test_eligibility_pg.py` with `test_kernel_and_scope_rows_pg.py` 3 failed, 19 passed; `test_write_lock_wait_pg.py` 1
+  failed, 3 passed. The four PostgreSQL failures are two callers that wait for each other.
+- Guarded PostgreSQL on the final code: the policy store's files and the evaluation kernel's, all passed.
+- CI 52740306031 on 5d33a558: success (Python 14299 + 3 skipped, checker 356, Chromium 165; validator 0/0).
+- EVAL02B's last two tests (no engine change) are merged here.

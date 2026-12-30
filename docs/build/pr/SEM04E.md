@@ -63,24 +63,26 @@ the re-review of 5a21c3d6. It also changes `engine/evaluation_runs` and the poli
 
 ## Evidence
 
-**Repair round 2: not complete.** `make lint` exit 0. Offline suites passed: evaluation_runs with
+**Repair round 2:** `make lint` exit 0. Offline suites passed: evaluation_runs with
 semantic_eligibility 882, workbench evaluation_runs 67, method_comparison 383, canonical_commits 91, use_policy 428,
 architecture 355. Guarded PostgreSQL: 27 passed, the two-caller tests with the evaluation kernel's scope included.
-Fail-before for evaluation_runs: 17 failed, 13 of them wrong behaviour. **No result yet:** the policy store's
-PostgreSQL files (the guard stopped the run on host swap, before the test of the 5 s bound), the rest of fail-before,
-and the 29 mutants. The results below are round 1's, on 5a21c3d6.
+Fail-before on 5a21c3d6: evaluation_runs 17 failed, 13 of them wrong behaviour; semantic_eligibility 15 failed, 493 passed;
+the PostgreSQL files 4 failed, 22 passed, all four on two callers that wait for each other.
 
 **Repair round 3:** `make lint` exit 0. Offline, all passed: evaluation_runs 404, semantic_eligibility 508, workbench evaluation_runs 68, semantic_tasks 222, use_policy 428, architecture 355.
 PostgreSQL in hosted CI on 4372178a (final engine code): all passed, the test of the 5 s bound included, except one new
-test whose expectation was wrong (`dead_letter` for `quarantined`); it is corrected, with no engine change. The rest of
-fail-before and the remaining mutants of all rounds are updated here in the PR when they finish.
+test whose expectation was wrong (`dead_letter` for `quarantined`); it is corrected, with no engine change. The policy
+store's own PostgreSQL files and the evaluation kernel's also pass under the guarded runner. Mutants of rounds 2 and 3:
+31, all killed.
+
+**Round 1:**
 
 - `make lint` exit 0. Own suite and architecture tests, offline: 845 passed. Neighbouring suites named in the run
   ledger: all passed.
 - PostgreSQL, guarded: 17 passed. Two callers that check and then accept both finish; on the package before this
   round the same test deadlocks.
 - Fail-before: 134 of the 490 own offline tests fail on the package before this round.
-- Mutants: not complete: 13 of 76 ran, all killed. The coordinator runs the other 63; result: pending.
+- Mutants: 76, all killed.
 - Round 1 changed this package, its tests and records only. EVAL02B round 2 (ADR-262) is merged here.
 - ci: pending (the coordinator records it at push).
 
