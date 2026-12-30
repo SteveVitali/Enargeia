@@ -76,6 +76,9 @@ The re-review found 2 MAJOR and 6 MINOR defects, none reachable as shipped. Now:
 
 ## Evidence
 
+- Repair round 2: `make lint` exit 0; offline 2115 passed (the same suites as round 1); PostgreSQL kernel bridge 5
+  passed; fail-before on 2d422767 60 failed, of which 55 show a wrong answer; 64 mutants, all killed in the end (six
+  needed a new test).
 - Repair round 1: `make lint` exit 0; offline 2041 passed (evaluation, economics, their workbench suites,
   commands, architecture); PostgreSQL kernel bridge 5 passed; fail-before on b3653628 126 failed, of which
   30 show only a missing name; 68 mutants, all killed in the end.
@@ -92,5 +95,6 @@ The re-review found 2 MAJOR and 6 MINOR defects, none reachable as shipped. Now:
 Opened D-EVAL02B-1..5. Notes on D-EVAL02A-9, D-EVAL03-2, D-EVAL03-9 (the acquisition cursor finding),
 D-DISC03B-8, D-EVAL01A-5, D-SEC01-3, D-OPS03-3, D-ADMIN01B-4, D-OPS03-10, D-EVAL02C-1 and D-EVAL02C-2.
 None closed. Repair round 1 opened and closed none; notes on D-EVAL02B-1..4 and D-EVAL03-2.
+Repair round 2 opened D-EVAL02B-6 (the readout's group count) and closed none; notes on D-EVAL02B-1, -2 and -4.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
