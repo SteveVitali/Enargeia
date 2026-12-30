@@ -245,7 +245,7 @@ Everything ran through one_pytest.py.
 ## Repair round 4 (eval02b-fix4, ADR-264)
 
 2026-12-30T08:37:46Z. Base 764fe17c, in the same worktree; one context compaction. Input: the third re-review (6 MINOR) and the
-coordinator's brief. Written and committed under a disk PAUSE.
+coordinator's brief. Written under a disk PAUSE; tested after it was lifted, until a second PAUSE.
 
 | Finding | Disposition |
 |---|---|
@@ -256,26 +256,38 @@ coordinator's brief. Written and committed under a disk PAUSE.
 | 5 two unguarded lines | a test each (§5); the code was right, so both pass on the base and need their mutant |
 | 6 incomplete records | the line below |
 
-Round 3's other 52 mutants: result not received by this round (the coordinator runs them).
+Round 3's other 52 mutants: the coordinator's run has not finished; its result goes on this line.
 
 ### Evidence
 
-**No test, lint, mutant or PostgreSQL run of this round has been made.** The coordinator's disk PAUSE was in force
-from before the first edit until the records were committed. Still to run on the head of `eval02b-fix4`:
+Every pytest run went through one_pytest.py.
 
-- `make lint`.
-- Offline: evaluation_design, evaluation_runs, method_comparison, economics, their workbench suites and architecture.
-- Guarded PostgreSQL: `tests/engine/evaluation_runs/test_run_jobs_pg.py`.
-- Fail-before on 764fe17c with this round's tests; the reviewer's three probe files.
-- This round's 28 mutants, over the four fixes and the two guards. Each edit applies exactly once to the committed code.
-
-Done without a test runner: every changed module that the evaluation workbench owner imports loads, and the reviewer's
-`hand_cases.py` gives the new answers. Two plans in either order count one group with no bound; a lineage that is null
-on every row, and `source_cycle`, give no bound; the lock check accepts each of these readouts.
+- `make lint` exit 0 on d68141d0 (its first run found three files to reformat). After it only `test_linked_rows.py`
+  changed; ruff check and format pass on that file.
+- Offline: evaluation_design, evaluation_runs and method_comparison first gave 1236 passed and 2 failed. Both failures
+  were wrong expectations in this round's own new tests (Deviations). evaluation_runs then gave 381 passed. The
+  evaluation_design, evaluation_runs, method_comparison and economics workbench suites: 221. economics and
+  architecture: 619.
+- Guarded PostgreSQL, `tests/engine/evaluation_runs/test_run_jobs_pg.py`: 5 passed, peak RSS 95 MiB.
+- Fail-before on 764fe17c (archive copy, `engine.__file__` inside it, `unstated_dimensions` stubbed): 31 of this round's
+  39 new cases fail. 28 show a wrong answer and 3 stop at a name the base lacks. The other 8 pass there and only pin
+  correct behaviour, the two guards of finding 5 among them.
+- The reviewer's three probe files: 39 passed, 4 failed here; 41 passed, 2 failed on 764fe17c. The same two fail on
+  both, because round 3 already refuses what they expect to be served. The other two author a plan grouped by what no
+  row states, which is now refused. On the base the probes show findings 1 to 4; here none of them.
+- Mutants on an archive copy after a passing control (277): **7 of 28 run, 7 killed** (F1a to F1e, F2a, F2b). **21 not
+  run** (F2c to F2i, F3a to F3g, F4a to F4d, G1 to G3): a second host PAUSE refused them (exit 76). The two guards of
+  finding 5 are therefore not yet confirmed by their mutants (G1 to G3).
 
 ### Deviations
 
 - `count_by_split_keys` also applies the old rule at the lock, so a test can record such a lock. No existing assertion or
   expected value changed.
+- Two new tests of this round were corrected after their first run; the engine was right.
+  `test_a_lock_on_a_bound_the_rule_does_not_allow_is_named_though_its_count_is_right` expected one group and a bound of
+  0.25, but its patched rule counted two events in one trial. It now records what ADR-263 served for a lineage no row
+  states: two groups and 0.5. `test_a_sound_lock_keeps_its_bound_and_names_no_earlier_rule` expected `eligible_scoped`
+  in a world whose promotion expiry is undefined, which already makes every such read `inconclusive`. The expectation
+  stands; the world now defines the expiry, and so does the old-lock helper.
 - A first few edit scripts of this round were written in the session scratchpad and then moved to this round's own
   `mktemp` folder. No file of others was changed.

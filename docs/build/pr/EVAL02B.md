@@ -101,12 +101,13 @@ The third re-review found 6 MINOR defects, none reachable as shipped. Now:
 
 ## Evidence
 
-- Repair round 4: **no test, lint, mutant or PostgreSQL run has been made yet** (a host disk pause); the run
-  ledger lists what is owed.
+- Repair round 4: `make lint` exit 0; the offline suites pass after two of its own new tests were corrected (counts in the
+  run ledger); PostgreSQL kernel bridge 5 passed; fail-before on 764fe17c 31 of 39 new cases failed, of which 3 show only
+  a missing name. Mutants: 7 of 28 run, all killed. **21 are still to run** (a host memory pause).
 - Repair round 3: `make lint` exit 0; the offline suites pass after one fix (counts per suite in the run ledger);
   PostgreSQL kernel bridge 5 passed; fail-before on 60f9759b 85 failed, of which 4 show only a missing name. Mutants:
   14 of 66 run, all killed.
-- Round 3's other 52 mutants: result not received yet (the coordinator runs them).
+- Round 3's other 52 mutants: the coordinator's run has not finished.
 - Repair round 2: `make lint` exit 0; offline 2115 passed (the same suites as round 1); PostgreSQL kernel bridge 5
   passed; fail-before on 2d422767 60 failed, of which 55 show a wrong answer; 64 mutants, all killed in the end (six
   needed a new test).
