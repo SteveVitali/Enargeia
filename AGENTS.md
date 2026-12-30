@@ -3000,3 +3000,19 @@ compares the arms of one completed run on their one frozen frame, in process (D-
 503; no panel, F-054). List windows use `engine.workbench.resources.page_window`. Tests:
 `tests/engine/method_comparison/`, `tests/engine/workbench/method_comparison/` (fixture
 `comparison_routes`), support `tests/support/method_comparison.py`. No grant (F-018).
+
+## 2026-12-30T04:11:30Z — EVAL02B repair round 1: groups, whole costs, scope and one state judged and recorded (ADR-261)
+
+Read the EVAL02B note above with these changes (kept as written). A frozen stratum's `count`/`state` counts
+rows: for independent groups use `engine.evaluation_design.untouched_groups`. An approval also needs a known
+whole cost (no owner verifies one, D-EVAL03-2), every arm's scope within the predicate's `max_scope`
+(`scopes.scope_beyond`), a current charter (409) and no pending milestone duty. What a cost readout charges is
+`engine.economics.charges_of`; two arms sharing a receipt, attempt or effect have no cost of their own.
+`MethodComparisons.standing(realm, proposal, comparison, now)` judges a proposal again (reviewer, citations,
+locks, readouts) and `next_action_blocker` an investigation's next action. Only an actor outside
+`barred_reviewers` decides `adopt`, `reject` or `continue`; an author may only add evidence. A draft also needs
+`evidence_scope`, `limitations`, `acceptance_refs` and `stop_limit` (at least `effort_limit`). Write only
+inside `EvaluationRuns.still(realm, state)`, and never ask an outside owner inside it: judge first, twice.
+`owed_obligations(*outcomes)` and `obligation_name(ref)` are the one owner of duties and their names. Test
+support: `next_study(world)` (a study a run could still bind), `verify_whole_costs`, `ARM_SCOPE`,
+`ComparisonWorld.standing`/`action_blocker`.

@@ -238,3 +238,19 @@ def test_an_arm_bound_to_other_inputs_than_its_run_does_not_compare(
     world.base.runs._runs[key] = dataclasses.replace(stored, outcomes=outcomes)
     with refused("conflict", f"arms_not_same_frame:{member}:arm-fixed"):
         world.compared(run)
+
+
+def test_a_readout_changed_behind_its_digest_is_never_compared() -> None:
+    world = comparison_world("A")
+    run = world.reviewed()
+    key = (world.realm, world.tenant, run.run_id)
+    stored = world.base.runs._runs[key]
+    arm = stored.outcomes[1]
+    assert arm.readout is not None
+    body = copy.deepcopy(dict(arm.readout.body))
+    body["document"]["metrics"][0]["weighted_numerator"] = Decimal(9)
+    arm = dataclasses.replace(arm, readout=dataclasses.replace(arm.readout, body=body))
+    outcomes = (stored.outcomes[0], arm, stored.outcomes[2])
+    world.base.runs._runs[key] = dataclasses.replace(stored, outcomes=outcomes)
+    with refused("conflict", "readout_body_differs"):
+        world.compared(run)
