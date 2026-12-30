@@ -128,6 +128,20 @@ def test_an_excluded_opportunity_joins_and_is_no_row() -> None:
     assert found.untouched == (frozenset("ab"),)
 
 
+def test_an_excluded_opportunity_joins_by_its_split_group_key() -> None:
+    """z has no row to state its group key: only its split assignment says it is in a's group."""
+    held = {n: {"source_refs": [s.ext_ref("Source", x)]} for n, x in zip("abz", "abb", strict=True)}
+    split = {
+        "grouping_dimensions": ["source"],
+        "assignments": [
+            {"opportunity_id": n, "group_key": k}
+            for n, k in (("a", "g-a"), ("b", "g-b"), ("z", "g-a"))
+        ],
+    }
+    body = {"opportunities": [_row("a"), _row("b")], "interval_plans": []}
+    assert study_groups(body, held, split).count(["a", "b"]) == 1
+
+
 def test_random_frames_match_pairwise_joining() -> None:
     """300 seeded frames of up to eight rows, against merging every pair that shares a value."""
     pick = random.Random(263)
