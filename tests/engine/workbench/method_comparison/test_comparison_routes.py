@@ -347,10 +347,8 @@ def test_an_untyped_owner_failure_is_a_typed_503(
     alone = w.runs.get(f"{COMPARISONS}/{identifier}")
     assert alone.status_code == 503
     assert response_body(alone)["code"] == "current_authority_unknown"
-    listed = w.runs.get(COMPARISONS)
-    assert listed.status_code in (200, 503)
-    if listed.status_code == 200:
-        assert f"comparison_unknown:{identifier}" in response_body(listed)["omission_codes"]
+    # The failure is that row's state, never the list's.
+    assert w.runs.json(COMPARISONS)["omission_codes"] == [f"comparison_unknown:{identifier}"]
 
 
 @pytest.mark.parametrize("identifier", [5, "", "x" * 5000])

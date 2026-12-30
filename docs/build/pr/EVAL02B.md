@@ -4,8 +4,8 @@ PR-Identity: EVAL02B
 
 This PR implements chain row 150. It compares the methods of one evaluation run on their one frozen
 frame, names everything that stands against a claim, and lets an independent appointed reviewer record a
-promotion proposal. It promotes and activates nothing. The decisions are ADR-259 and ADR-260. The PR
-targets `stevenvitali/enargeia-v09-eval02c` while #94 is open.
+promotion proposal. It promotes and activates nothing. The decisions are ADR-259 and ADR-260, amended by
+ADR-261 (repair round 1). The PR targets `stevenvitali/enargeia-v09-eval02c` while #94 is open.
 
 ## Requirements
 
@@ -22,6 +22,24 @@ REQ-P2-REFINE-0002, at the engineered and fixture layers.
 - `engine/evaluation_runs/`: exports its reviewer, appointment, evidence and readout checks for reuse,
   and adds `recorded_rows`. No behaviour changes.
 - **Shared code:** `engine/workbench/resources.py` gains `page_window`; the evaluation run list uses it.
+
+## Repair round 1 (ADR-261)
+
+The review (2 MAJOR, 9 MINOR) and the audit (2 HIGH, 6 MEDIUM, 8 LOW) found rules that failed open in the
+fixture world with an adopted threshold. None was reachable as shipped. Now:
+
+- **Groups:** a stratum is sufficient by its independent untouched groups, never by its rows.
+- **Costs:** a cost needs a known amount that no other arm shares, and an approval needs a verified whole.
+  No owner verifies one yet, so no approval can pass.
+- **Scope:** an arm outside the promotion predicate's `max_scope` blocks the claim.
+- **Next study:** `continue` accepts only a study its owner lets a run bind now.
+- **Independence:** nobody who authored what is compared decides about it. They may add evidence.
+- **Standing:** a proposal's reviewer, citations, locks and readouts are judged again on every read.
+- **One state:** what was judged is what is recorded, else 409 `evaluation_changed`.
+- **Investigations** keep their contrary findings and have a bounded effort.
+- **Shared code:** `engine.evaluation_design` gains `untouched_groups`, `revision` and `still`;
+  `engine.evaluation_runs` gains `evaluated_state` and `still`; `engine.economics` gains `charges_of`.
+  Frozen records keep their bytes and digests.
 
 ## Behaviour to check in review
 
@@ -42,7 +60,10 @@ REQ-P2-REFINE-0002, at the engineered and fixture layers.
 
 ## Evidence
 
-- `make lint` exit 0. Offline: 3755 passed (evaluation, economics, use policy, execution, scheduling,
+- Repair round 1: `make lint` exit 0; offline 2041 passed (evaluation, economics, their workbench suites,
+  commands, architecture); PostgreSQL kernel bridge 5 passed; fail-before on b3653628 126 failed, of which
+  30 show only a missing name; 68 mutants, all killed in the end.
+- First run: `make lint` exit 0. Offline: 3755 passed (evaluation, economics, use policy, execution, scheduling,
   the whole workbench, architecture).
 - PostgreSQL kernel bridge test: 5 passed under the guarded runner. This PR adds no PostgreSQL test.
 - Fail-before: the base has neither the package nor the routes, so it shows absence only.
@@ -54,6 +75,6 @@ REQ-P2-REFINE-0002, at the engineered and fixture layers.
 
 Opened D-EVAL02B-1..5. Notes on D-EVAL02A-9, D-EVAL03-2, D-EVAL03-9 (the acquisition cursor finding),
 D-DISC03B-8, D-EVAL01A-5, D-SEC01-3, D-OPS03-3, D-ADMIN01B-4, D-OPS03-10, D-EVAL02C-1 and D-EVAL02C-2.
-None closed.
+None closed. Repair round 1 opened and closed none; notes on D-EVAL02B-1..4 and D-EVAL03-2.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
