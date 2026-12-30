@@ -16,7 +16,7 @@ A named batch is a whole frame only when its reader says ``complete_in_frame``; 
 also name every member. An observation that an accepted correction supersedes, in whatever batch
 the correction is, is admitted and known as corrected: ``emission`` maps none of it. A request for
 both the corrected and the correcting one is refused; any other correction is judged for no use,
-scope or base here, so it is only counted and never named.
+scope or base here, so nothing is said of it: neither its ID nor how many there are.
 """
 
 from __future__ import annotations
