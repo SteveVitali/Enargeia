@@ -334,9 +334,33 @@ def test_a_burden_exactly_at_its_cap_is_within_it() -> None:
     assert growth_readiness(_burdens(value=Decimal("10.001")), caps).outcome == "exceeds_caps"
 
 
-def test_expected_recovery_work_is_unknown_while_a_repair_cost_is() -> None:
-    assert expected_recovery_work([(Decimal("0.5"), 4), (Decimal("0.25"), 10)]) == Decimal("4.5")
-    assert expected_recovery_work([(Decimal("0.5"), 4), (Decimal("0.25"), None)]) is None
-    assert expected_recovery_work([(Decimal("0.5"), 4), (0, None)]) == 2  # it cannot be wrong
-    with pytest.raises(EconomicsRefusal):
-        expected_recovery_work([(2, 1)])
+def _recovery(*items: Any, unit: str = "person_hour") -> Any:
+    return expected_recovery_work(items, unit=unit)
+
+
+def test_expected_recovery_work_names_what_kept_it_unknown() -> None:
+    known = _recovery((Decimal("0.5"), 4), (Decimal("0.25"), 10))
+    assert (known.value, known.unit, known.reason) == (Decimal("4.5"), "person_hour", None)
+    # The second re-review's MINOR-4: this was a bare None.
+    unknown = _recovery((Decimal("0.5"), 4), (Decimal("0.25"), None), (None, 3))
+    assert (unknown.value, unknown.reason, unknown.exact) == (None, "inputs_unknown", None)
+    assert unknown.unknown == ("1:repair_cost", "2:probability")
+    # An assertion that cannot be wrong, or costs nothing to repair, needs no other factor.
+    assert _recovery((Decimal("0.5"), 4), (0, None), (None, 0)).value == 2
+    assert _recovery().value == 0  # the caller states that there is no assertion
+
+
+@pytest.mark.parametrize(
+    ("item", "unit", "code"),
+    [
+        ((2, 1), "hour", "exposure_item"),
+        ((-1, 1), "hour", "negative_probability"),
+        ((0.5, 1), "hour", "probability_not_exact"),
+        ((0, -1), "hour", "negative_repair_cost"),
+        ((1, 1), "", "work_unit"),
+    ],
+)
+def test_a_malformed_recovery_item_is_refused(item: Any, unit: str, code: str) -> None:
+    with pytest.raises(EconomicsRefusal) as refused:
+        _recovery(item, unit=unit)
+    assert refused.value.code == code

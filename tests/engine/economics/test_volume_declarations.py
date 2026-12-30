@@ -3,7 +3,8 @@
 The guards know the packet's two names of the all-attempt volume and its unit ``attempt`` (F201
 ``scenario_unit_mapping``). What any other volume counts is declared by the caller: the last test
 pins that a mislabelled volume passes, so nothing here claims more. The focused re-review's MAJOR-2
-probes, pinned as regressions.
+probes, pinned as regressions, and the mapping's clause "One matching volume joins exactly one
+semantic rate per scenario" for a packet-named volume (ADR-253 §1).
 """
 
 from __future__ import annotations
@@ -77,6 +78,38 @@ def test_two_prices_per_attempt_of_one_stage_are_alternatives(other: tuple[str, 
         _subtotal(volumes, rates)  # the forbidden 808
     assert (both.value.code, both.value.pointer) == ("alternative_rates_in_one_scenario",
                                                      "/rates/1")  # fmt: skip
+
+
+@pytest.mark.parametrize("named", ["attempted_task", "semantic_tasks_month"])
+@pytest.mark.parametrize(
+    ("price", "other", "unit", "sum_refused"),
+    [("0.02", "tasks", "task", 808), ("0.2", "output_tokens", "token", 880)],
+)
+def test_the_packets_volume_joins_exactly_one_semantic_rate(
+    named: str, price: str, other: str, unit: str, sum_refused: int
+) -> None:
+    mapping = f201()["E201_binding"]["scenario_unit_mapping"]["semantic_tasks_month"]
+    assert "One matching volume joins exactly one semantic rate per scenario" in mapping
+    volumes = [_volume(named, 400, "attempt"), _volume(other, 400, unit)]
+    first, second = _rate(named, Decimal(price)), _rate(other, 2)
+    assert 400 * Decimal(price) + 400 * 2 == sum_refused  # what was accepted
+    # Refused in either order, and whether or not the second rate has a price.
+    for rates in ([first, second], [second, first], [first, dict(second, cash_per_unit=None)]):
+        with pytest.raises(EconomicsRefusal) as both:
+            _subtotal(volumes, rates)
+        assert (both.value.code, both.value.pointer) == ("alternative_rates_in_one_scenario",
+                                                         "/rates/1")  # fmt: skip
+
+
+def test_only_a_semantic_rate_on_the_packets_volume_excludes_another() -> None:
+    names = ("noncached_input_tokens", "output_tokens")
+    volumes = [_volume("attempted_task", 400, "attempt"), *(_volume(n, 10, "token") for n in names)]
+    tokens = [_rate(name, 2) for name in names]
+    # The volume is stated but carries no semantic rate, so the token charges stand.
+    assert _subtotal(volumes, tokens) == 40
+    # A rate of another stage on it is not a semantic rate.
+    review = _rate("attempted_task", Decimal("0.5"), "review")
+    assert _subtotal(volumes, [review, *tokens]) == 240
 
 
 @pytest.mark.parametrize(

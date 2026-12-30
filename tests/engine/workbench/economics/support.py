@@ -62,14 +62,17 @@ class EconomicsProvider(CatalogProvider):
 
 @dataclass
 class FixtureActualReadouts:
-    """The actual readouts seam: answers exactly what the test put there."""
+    """The actual readouts seam: answers exactly the documents and the omissions beside them that
+    the test put there."""
 
     readouts: dict[tuple[str, str], Mapping[str, Any]] = field(default_factory=dict)
+    omissions: dict[tuple[str, str], set[str]] = field(default_factory=dict)
 
     def readout(
         self, realm: str, tenant_id: str, readout_id: str, now: datetime
-    ) -> Mapping[str, Any] | None:
-        return self.readouts.get((tenant_id, readout_id))
+    ) -> tuple[Mapping[str, Any] | None, set[str]]:
+        key = (tenant_id, readout_id)
+        return self.readouts.get(key), self.omissions.get(key, set())
 
 
 def actual_readout(**changes: Any) -> dict[str, Any]:

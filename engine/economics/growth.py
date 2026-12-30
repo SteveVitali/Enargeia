@@ -21,10 +21,11 @@ The F201 ``false_positive_propagation`` model and §19.1's growth arithmetic, ex
   here adopts or defaults a cap or a rate. The evidence and adoption references are decoded,
   never resolved, so ``within_caps`` and ``exceeds_caps`` hold only if they are what the caller
   says, and each carries that ``qualification``.
-* ``expected_recovery_work`` is the sum over assertions of error probability times repair cost;
-  one unknown repair cost keeps it unknown.
+* ``expected_recovery_work`` is the sum over assertions of error probability times repair cost, a
+  ``Quantity`` in the caller's cost unit. An unknown probability or repair cost leaves it null and
+  is named by its position; no assertion given is the caller's statement that there is none.
 
-See ADR-250 and ADR-252.
+See ADR-250, ADR-252 and ADR-253.
 """
 
 from __future__ import annotations
@@ -41,8 +42,10 @@ from .documents import (
     decimal_of,
     exact_decimal,
     exact_value,
+    maybe_value,
     require_ref,
 )
+from .quantities import Quantity, Tally
 from .vocabulary import EVIDENCE_UNRESOLVED, FIGURE_BASES
 
 SENSITIVITY: Final = "arithmetic sensitivity, not independence, measured rate or tolerated loss"
@@ -87,20 +90,22 @@ def expected_dependency_exposure(items: Iterable[tuple[Number, int]]) -> Decimal
     return _decimal(total)
 
 
-def expected_recovery_work(items: Iterable[tuple[Number, Number | None]]) -> Decimal | None:
-    """Sum over assertions of ``Pr(error) * repair_cost`` (F201 ``false_positive_propagation``);
-    ``None`` when an assertion that may be wrong has no known repair cost."""
-    total = Fraction(0)
-    unknown = False
-    for probability, repair_cost in items:
-        p = _exact(probability, "probability")
-        if p > 1:
+def expected_recovery_work(
+    items: Iterable[tuple[Number | None, Number | None]], *, unit: str
+) -> Quantity:
+    """Sum over assertions of ``Pr(error) * repair_cost`` in ``unit`` (F201
+    ``false_positive_propagation``). An unknown factor is named ``<position>:probability`` or
+    ``<position>:repair_cost``; it does not matter when the other factor is zero."""
+    if type(unit) is not str or not unit:
+        raise EconomicsRefusal("invalid", "work_unit")
+    tally = Tally()
+    for index, (probability, repair_cost) in enumerate(items):
+        p = maybe_value(probability, "probability")
+        if p is not None and p > 1:
             raise EconomicsRefusal("invalid", "exposure_item")
-        if repair_cost is None:
-            unknown = unknown or p > 0
-        else:
-            total += p * _exact(repair_cost, "repair_cost")
-    return None if unknown else _decimal(total)
+        maybe_value(repair_cost, "repair_cost")
+        tally.add(**{f"{index}:probability": probability, f"{index}:repair_cost": repair_cost})
+    return tally.quantity(unit)
 
 
 def measured_harm(affected_ids: Iterable[str]) -> int:

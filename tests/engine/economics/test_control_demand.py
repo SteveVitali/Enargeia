@@ -74,6 +74,16 @@ def test_the_packets_marginal_costs_hold() -> None:
     assert effect[:3] == (1, 4, 3) and effect[3] > 0
 
 
+def test_the_head_copies_of_each_store_are_their_own() -> None:
+    # The fixture has one copy of each, so it cannot tell which count was read.
+    base, more = _demand(), _demand({"PG_copies_per_head": 3})
+    assert more.database_heads_gb.value == 3 * base.database_heads_gb.value
+    assert more.physical_gb_month.exact == base.physical_gb_month.exact
+    objects = _demand({"R2_copies_per_head": 2})
+    assert objects.database_heads_gb.value == base.database_heads_gb.value
+    assert objects.physical_gb_month.exact - base.physical_gb_month.exact == Fraction(22, 10**6)
+
+
 @pytest.mark.parametrize(("size", "chunks"), [(0, 1), (1, 1), (65536, 1), (65537, 2)])
 def test_an_empty_response_still_gates_and_one_more_byte_adds_a_gate(
     size: int, chunks: int

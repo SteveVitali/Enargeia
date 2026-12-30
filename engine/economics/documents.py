@@ -23,21 +23,23 @@ reports with its reason, never as zero), and ``number_out_of_range`` beyond the 
 The relational rules JSON Schema does not state (``scenario_problems``, ``readout_problems``) are
 the owner's (``x-economics-protocol``, the F201 E201 binding): one volume per dimension, every rate
 joined to exactly one volume and never a second rate of the same stage and dimension nor a second
-price per attempt of one stage (alternatives are separate scenarios, never rows of one), the
-packet's all-attempt volume (``attempted_task``, legacy ``semantic_tasks_month``) never multiplied
-again, a price only with its currency, an unknown rate never valued, a quoted or observed price
-only with its observation instant, founder valuation only with its currency; and for a readout:
-one scenario branch at most, a receipt never on a scenario line, one receipt on one line however
-its reference is spelled, subtotals per currency equal to their lines, a whole cost only when it
-has lines and nothing is unpriced, and a cost per correct useful result only over a known whole
-cost and a positive count. Nothing here defaults a price, rate, volume, currency or cap: a null
-stays null.
+price per attempt of one stage (alternatives are separate scenarios, never rows of one), a semantic
+rate on the packet's all-attempt volume (``attempted_task``, legacy ``semantic_tasks_month``) never
+beside a second semantic rate, that volume never multiplied again, a price only with its currency,
+an unknown rate never valued, a quoted or observed price only with its observation instant, founder
+valuation only with its currency; and for a readout: one scenario branch at most, a receipt never
+on a scenario line, one receipt on one line however its reference is spelled, subtotals per
+currency equal to their lines (an actual amount without a receipt is not in them), every line of
+unknown cost and every unreceipted actual amount disclosed by its stage in ``unpriced_categories``,
+a whole cost only when it has lines and nothing is unpriced, and a cost per correct useful result
+only over a known whole cost and a positive count. Nothing here defaults a price, rate, volume,
+currency or cap: a null stays null.
 
 What these rules do not establish (ADR-252). Any other volume counts what the caller declares: a
 volume of every attempt under another name, or two alternatives over differently named volumes,
 passes, because no structural check can read what a volume counts. A reference is decoded as a full
 E201 ``Ref`` and never resolved: it may name nothing. A decoded ``whole_cost_known`` is therefore
-the readout's own claim, which ``e201_cost_inspect`` does not serve. See ADR-250 to ADR-252.
+the readout's own claim, which ``e201_cost_inspect`` does not serve. See ADR-250 to ADR-253.
 """
 
 from __future__ import annotations
@@ -63,6 +65,7 @@ from .vocabulary import (
     RATE_BASES,
     READOUT_BASES,
     SCENARIO_BASIS,
+    SEMANTIC_STAGE,
     SHORT,
     STAGES,
 )
@@ -451,6 +454,7 @@ def scenario_problems(body: Mapping[str, Any], pointer: str = "") -> None:
             raise _R.fail(f"{pointer}/volumes/{index}/dimension", "volume_dimension_repeated")
         dimensions[volume["dimension"]] = index
     joined: set[tuple[str, tuple[str, str]]] = set()
+    semantic: list[bool] = []  # whether each semantic rate is on the packet's all-attempt volume
     for index, rate in enumerate(body["rates"]):
         at = f"{pointer}/rates/{index}"
         if rate["denominator_dimension"] not in dimensions:
@@ -461,6 +465,12 @@ def scenario_problems(body: Mapping[str, Any], pointer: str = "") -> None:
             # Alternative prices are separate scenario versions, never rows of one (F201-R3).
             raise _R.fail(at, "alternative_rates_in_one_scenario")
         joined.add(key)
+        if rate["stage"] == SEMANTIC_STAGE:
+            semantic.append(counts_every_attempt(volume))
+            if len(semantic) > 1 and any(semantic):
+                # "One matching volume joins exactly one semantic rate per scenario" (F201
+                # ``scenario_unit_mapping``), whatever the other rate is counted on (ADR-253 §1).
+                raise _R.fail(at, "alternative_rates_in_one_scenario")
         if rate["cash_per_unit"] is not None and rate["currency"] is None:
             raise _R.fail(f"{at}/currency", "currency_required")
         if rate["basis"] == "unknown" and (
@@ -547,6 +557,7 @@ def readout_problems(body: Mapping[str, Any], pointer: str = "") -> None:
     branches: set[tuple[str, ...]] = set()
     sums: dict[str, Fraction] = {}
     unknown_cash = unreceipted = False
+    unlisted: str | None = None
     for index, line in enumerate(body["lines"]):
         at = f"{pointer}/lines/{index}"
         if line["line_id"] in seen:
@@ -588,20 +599,17 @@ def readout_problems(body: Mapping[str, Any], pointer: str = "") -> None:
             branches.add(tuple(scenario[name] for name in sorted(scenario)))
         if len(branches) > 1:
             raise _R.fail(f"{at}/scenario_ref", "alternatives_not_additive")
-        if line["cash"] is None:
-            unknown_cash = True
-        elif line["currency"] is None:
+        if line["cash"] is not None and line["currency"] is None:
             raise _R.fail(f"{at}/currency", "currency_required")
+        if line["cash"] is None or (line["basis"] == "actual" and line["receipt_ref"] is None):
+            # Not a known cost: an unknown one, or an actual amount nothing evidences. It is
+            # outside the subtotals, so its stage must be disclosed (§19.1, ADR-253 §3).
+            unknown_cash = unknown_cash or line["cash"] is None
+            if unlisted is None and line["stage"] not in body["unpriced_categories"]:
+                unlisted = f"{at}/stage"
         else:
             currency = line["currency"]
             sums[currency] = sums.get(currency, Fraction(0)) + Fraction(line["cash"])
-    stated: dict[str, Fraction] = {}
-    for index, subtotal in enumerate(body["known_subtotals"]):
-        if subtotal["currency"] in stated:
-            raise _R.fail(f"{pointer}/known_subtotals/{index}", "subtotal_currency_repeated")
-        stated[subtotal["currency"]] = Fraction(subtotal["amount"])
-    if stated != sums:
-        raise _R.fail(f"{pointer}/known_subtotals", "subtotal_disagrees")
     if body["whole_cost_known"] and not body["lines"]:
         # No line states any cost, so there is no whole to know (§19.1, ADR-252 §1).
         raise _R.fail(f"{pointer}/whole_cost_known", "whole_cost_unlined")
@@ -613,6 +621,15 @@ def readout_problems(body: Mapping[str, Any], pointer: str = "") -> None:
         # citation is not resolved and the lines are not compared with ``C_all``, so passing
         # this is still the producer's own claim; the owner withholds it (ADR-252 §1).
         raise _R.fail(f"{pointer}/whole_cost_known", "whole_cost_unreceipted")
+    if unlisted is not None:
+        raise _R.fail(unlisted, "unpriced_category_unlisted")
+    stated: dict[str, Fraction] = {}
+    for index, subtotal in enumerate(body["known_subtotals"]):
+        if subtotal["currency"] in stated:
+            raise _R.fail(f"{pointer}/known_subtotals/{index}", "subtotal_currency_repeated")
+        stated[subtotal["currency"]] = Fraction(subtotal["amount"])
+    if stated != sums:
+        raise _R.fail(f"{pointer}/known_subtotals", "subtotal_disagrees")
     per_useful = body["cost_per_correct_useful"]
     if per_useful is not None:
         count = body["correct_useful_count"]

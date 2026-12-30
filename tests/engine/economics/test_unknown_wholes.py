@@ -154,6 +154,36 @@ def test_a_known_whole_readout_has_known_lines() -> None:
     assert unknown.value.code == "whole_cost_unknown"
 
 
+@pytest.mark.parametrize("basis", ["unknown", "actual"])
+def test_a_line_of_unknown_cost_discloses_its_category(basis: str) -> None:
+    # The second re-review's MINOR-3: the line was accepted beside an empty exclusion list.
+    lines = [receipted_line("a", 10), receipted_line("b", None, basis=basis, stage="review")]
+    subtotals = [{"currency": "USD", "amount": 10}]
+    for listed in ([], ["semantic"]):
+        with pytest.raises(EconomicsRefusal) as unlisted:
+            decode_cost_readout(actual_body(lines, subtotals, unpriced_categories=listed))
+        assert (unlisted.value.code, unlisted.value.pointer) == (
+            "unpriced_category_unlisted", "/lines/1/stage"
+        )  # fmt: skip
+    decode_cost_readout(actual_body(lines, subtotals, unpriced_categories=["review"]))
+
+
+def test_an_unreceipted_actual_amount_is_disclosed_and_never_in_a_subtotal() -> None:
+    lines = [receipted_line("a", 10), receipted_line("b", 5, receipt_ref=None, stage="review")]
+    ten, fifteen = ([{"currency": "USD", "amount": n}] for n in (10, 15))
+    # Nothing evidences the 5: it is not a known amount, and the readout must say so.
+    found = decode_cost_readout(actual_body(lines, ten, unpriced_categories=["review"]))
+    assert found["lines"][1]["cash"] == 5
+    for subtotals, listed, code in (
+        (fifteen, ["review"], "subtotal_disagrees"),
+        (fifteen, [], "unpriced_category_unlisted"),
+        (ten, [], "unpriced_category_unlisted"),
+    ):
+        with pytest.raises(EconomicsRefusal) as refused:
+            decode_cost_readout(actual_body(lines, subtotals, unpriced_categories=listed))
+        assert refused.value.code == code
+
+
 @pytest.mark.parametrize("second", [{}, {"version": "2", "digest": "1" * 64}])
 def test_one_receipt_under_two_spellings_counts_once(second: dict[str, str]) -> None:
     # MINOR-6: cited unversioned and versioned, one receipt was summed twice.
@@ -182,7 +212,7 @@ def test_a_per_useful_value_says_its_readout_was_not_resolved() -> None:
 
 def test_a_receipt_stays_on_an_actual_or_unscoped_unknown_line() -> None:
     line = receipted_line("a", None, basis="unknown")
-    decode_cost_readout(actual_body([line], []))
+    decode_cost_readout(actual_body([line], [], unpriced_categories=["semantic"]))
     scenario = {"schema_uri": E201, "kind": "EconomicScenario", "id": "s1", "version": "1",
                 "digest": "1" * 64}  # fmt: skip
     with pytest.raises(EconomicsRefusal) as claimed:
