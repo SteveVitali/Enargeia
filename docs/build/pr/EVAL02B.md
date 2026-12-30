@@ -58,14 +58,13 @@ The re-review found 2 MAJOR and 6 MINOR defects, none reachable as shipped. Now:
 
 ## Repair round 3 (ADR-263)
 
-The second re-review found 1 MAJOR and 4 MINOR defects, none reachable as shipped. **The code and tests are written
-but have not been run yet** (see Evidence). Now:
+The second re-review found 1 MAJOR and 4 MINOR defects, none reachable as shipped. Now:
 
 - **One count of independent groups** for strata, power plans, readouts, locks and comparisons. Rows join by split key,
   the split's grouping dimensions, sampling unit, and copy, entity, revision or correction cluster. An interval plan's
   own dimensions join rows for its count.
 - **Linked rows get no exact-binomial bound.** A readout counted by the old rule is refused by the lock and the
-  comparison. Readouts of frames with no links are meant to keep their bytes; a test pins that.
+  comparison. Readouts of frames with no links keep their bytes; a test pins that.
 - **A missing or undeclared producer report** is unknown (503) and ends no proposal.
 - **Investigation references** are typed before use, and a held one must match in all five members.
 - **Shared code:** this changes EVAL02A's metric and EVAL02C's lock check. `engine.evaluation_design` gains
@@ -90,8 +89,9 @@ but have not been run yet** (see Evidence). Now:
 
 ## Evidence
 
-- Repair round 3: not run yet. Owed: lint, the offline suites, the PostgreSQL kernel bridge, fail-before on 60f9759b
-  and 2d422767, and the mutants.
+- Repair round 3: `make lint` exit 0; the offline suites pass after one fix (counts per suite in the run ledger);
+  PostgreSQL kernel bridge 5 passed; fail-before on 60f9759b 85 failed, of which 4 show only a missing name. Mutants:
+  14 of 66 run, all killed. **52 mutants are still to run**; the host was below the runner's disk floor.
 - Repair round 2: `make lint` exit 0; offline 2115 passed (the same suites as round 1); PostgreSQL kernel bridge 5
   passed; fail-before on 2d422767 60 failed, of which 55 show a wrong answer; 64 mutants, all killed in the end (six
   needed a new test).
@@ -112,6 +112,6 @@ Opened D-EVAL02B-1..5. Notes on D-EVAL02A-9, D-EVAL03-2, D-EVAL03-9 (the acquisi
 D-DISC03B-8, D-EVAL01A-5, D-SEC01-3, D-OPS03-3, D-ADMIN01B-4, D-OPS03-10, D-EVAL02C-1 and D-EVAL02C-2.
 None closed. Repair round 1 opened and closed none; notes on D-EVAL02B-1..4 and D-EVAL03-2.
 Repair round 2 opened D-EVAL02B-6 (the readout's group count) and closed none; notes on D-EVAL02B-1, -2 and -4.
-Repair round 3 opened and closed none; notes on D-EVAL02B-6 (open until its tests pass), D-EVAL02B-2 and D-EVAL01B-3.
+Repair round 3 closed D-EVAL02B-6 and opened none; notes on D-EVAL02B-2 and D-EVAL01B-3.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

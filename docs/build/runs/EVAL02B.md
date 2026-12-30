@@ -199,7 +199,8 @@ Input: the focused re-review (2 MAJOR, 6 MINOR) and the coordinator's brief.
 ## Repair round 3 (eval02b-fix3, ADR-263)
 
 2026-12-30T07:35:26Z. Base 60f9759b, in the same worktree; one context compaction. Input: the second re-review (1 MAJOR, 4 MINOR, its
-ruling on D-EVAL02B-6) and the coordinator's brief. A disk PAUSE was in force: **nothing below has been tested.**
+ruling on D-EVAL02B-6) and the coordinator's brief. Written under a disk PAUSE;
+tested after it was lifted; this section was completed 2026-12-30T08:20:58Z.
 
 | Finding | Disposition |
 |---|---|
@@ -211,15 +212,32 @@ ruling on D-EVAL02B-6) and the coordinator's brief. A disk PAUSE was in force: *
 
 ### Evidence
 
-- Run: the changed test modules and their engine imports load. The pure count was called by hand on three small
-  frames and gave the expected groups. Nothing else was run.
-- **Not run:** pytest, PostgreSQL, `make lint` (ruff, format, mypy), fail-before on 60f9759b, round 2's fail-before on
-  2d422767, and all mutants.
-- Expected to pass on 60f9759b as well, because they only pin correct behaviour: the byte pins of the unlinked studies.
-  To be confirmed by the fail-before run.
+Everything ran through one_pytest.py.
+
+- `make lint` exit 0 on 303a2cdb, the final code. Its first run found two long lines and one untyped lambda, now fixed.
+- Offline: evaluation_design 463 passed; economics, workload_profiles and architecture 847; the evaluation_design,
+  evaluation_runs, method_comparison, economics and commands workbench suites 400; there is no workload_profiles
+  workbench suite. evaluation_runs with method_comparison first had 1 failure in 736: the comparison asked for its
+  protocol before its groups, so a lost protocol had another 503 code. The code was reordered, not the test. Then
+  evaluation_runs, method_comparison and its workbench suite: 785 passed. The other suites were not rerun after that
+  reorder, which touches `engine/method_comparison/registry.py` only.
+- Added after those runs: 300 random frames against pairwise joining. Its file passes (29).
+- Guarded PostgreSQL, `tests/engine/evaluation_runs/test_run_jobs_pg.py`: 5 passed, peak RSS 86 MiB.
+- Fail-before on 60f9759b (archive copy, `engine.__file__` inside it, removed): 85 failed, 237 passed. In the copy only,
+  the new names were given the base's own counts. 81 failures show a wrong answer or an untyped error; 4 stop at the
+  missing `study_groups` read.
+- 20 new cases pass there and only pin correct behaviour: the three byte pins of unlinked studies; two independent rows,
+  a null, one word in two members, an excluded link, a shared split key (two cases) and a lineage no plan names; a
+  report of another type; four held-reference cases, three references with no version, the first recorded fall and one
+  earlier authorship. The held-reference, fall and authorship cases are the tests MINOR-4 asked for.
+- Round 2's fail-before on 2d422767, run once with round 2's tests unadapted: 60 failed, 172 passed, as it recorded.
+- Mutants on an archive copy of the final engine (removed), each batch after a passing control (611): **14 of 66 run,
+  14 killed** (the reviewer's R1 to R14; R1 to R4 ported to the moved code).
+- **Not run: 52 mutants**: R15, R16, 16 on what joins, 15 on the counting places, 8 on reports, 11 on typed references.
+  Free disk fell to 12.9 GiB, and the runner refuses offline runs below 14 GiB (exit 75).
 
 ### Deviations
 
 - `sampling_unit_id` also joins rows; the brief did not list it (ADR-263 §1). No fixture shares one.
 - One existing assertion is extended and some test helpers changed (ADR-263, Consequences). No expected number changed.
-- D-EVAL02B-6 stays OPEN until its tests have passed.
+- D-EVAL02B-6 is closed: every part of its check holds in `test_linked_rows.py`.
