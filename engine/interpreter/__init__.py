@@ -49,8 +49,10 @@ from .values import (
     value_result,
     value_result_problems,
 )
+from .vocabulary import BROAD_RELATIONS
 
 __all__ = [
+    "BROAD_RELATIONS",
     "NO_COMPILED_PROGRAMS",
     "AdmittedRecord",
     "Alternative",

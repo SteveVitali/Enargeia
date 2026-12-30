@@ -113,6 +113,10 @@ def admit(conn: Connection, native: NativeRecords, tenant_id: str, request: Doc)
             admitted.append(item)
         else:
             withheld.append(name)
+    for item in admitted:
+        earlier = item.body["supersedes_native_observation_id"]
+        require(earlier not in execution["observation_ids"], "invalid", "observation_superseded",
+                f"{EXECUTION}/observation_ids/{item.observation_id}")  # fmt: skip
     whole = set(found) == set(execution["observation_ids"])
     return Admission(tuple(admitted), tuple(withheld), whole)
 

@@ -217,6 +217,16 @@ def test_the_observation_is_of_the_handles_record(world: NormalizationWorld, mem
     )  # fmt: skip
 
 
+def test_an_observation_and_the_one_it_supersedes_are_not_both_mapped(
+    world: NormalizationWorld,
+) -> None:
+    world.native.add("permit-repaired", PERMIT)["supersedes_native_observation_id"] = PERMIT
+    world.include("permit-repaired")
+    with pytest.raises(NormalizationRefusal) as refused:
+        world.run()
+    assert (refused.value.kind, refused.value.code) == ("invalid", "observation_superseded")
+
+
 def test_the_run_reads_only_its_tenants_records(world: NormalizationWorld) -> None:
     seen: list[tuple[str, str]] = []
     ours = world.native.handle

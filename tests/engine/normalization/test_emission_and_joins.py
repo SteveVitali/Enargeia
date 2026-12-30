@@ -135,6 +135,41 @@ def test_a_broad_edge_never_states_its_target(world: NormalizationWorld, relatio
     assert (PERMIT, "/fields/status", f"target_not_emitted:{relation}") in reasons(found)
 
 
+@pytest.mark.parametrize("order", [1, -1])
+def test_a_rule_two_edges_reach_states_one_assertion(world: NormalizationWorld, order: int) -> None:
+    """The broader edge still marks it, in whichever order the program lists the two."""
+
+    def both(body: Any) -> None:
+        exact = copy.deepcopy(body["mapping_edges"][0])
+        exact.update(edge_id="exact", target_predicate_ref=ref, relation="equivalent_in_scope")
+        body["mapping_edges"] = [body["mapping_edges"][0], exact][::order]
+
+    ref = world.chain.ref(STATUS)
+    world.program(both)
+    (status,) = of(batch(world), STATUS)
+    assert status["anomaly_codes"] == ["BROADER_CODE_NOT_NARROWED"]
+
+
+def test_a_selector_without_an_alias_reads_the_programs_own_source(
+    world: NormalizationWorld,
+) -> None:
+    """Never the licence, which has another source profile."""
+    world.program(lambda b: b["mapping_edges"][0]["source_expression"].update(
+        selector="/fields/status"))  # fmt: skip
+    found = batch(world)
+    assert len(of(found, STATUS)) == 1
+    assert not [r for r in reasons(found) if r[0] == LICENCE]
+
+
+def test_an_abstention_is_said_once(world: NormalizationWorld) -> None:
+    def twice(body: Any) -> None:
+        body["mapping_edges"].append(body["mapping_edges"][0] | {"edge_id": "again"})
+
+    world.program(twice)
+    found = batch(world)
+    assert len(found["abstentions"]) == len(reasons(found)) == 1
+
+
 def test_a_condition_nobody_can_decide_abstains(
     world: NormalizationWorld,
 ) -> None:
