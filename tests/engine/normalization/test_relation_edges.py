@@ -76,6 +76,16 @@ def test_only_a_condition_that_holds_lets_the_edge_state_the_relation(
 
 
 @pytest.mark.parametrize("end", [PERMIT, LICENCE])
+def test_a_condition_over_both_records_is_unknown_to_an_edge(
+    world: NormalizationWorld, end: str
+) -> None:
+    """D-RES01B-12: an edge is judged on one record's frame, so it cannot see the other record. The
+    condition is true of this pair, and what the edge cannot know is still never a yes."""
+    behind(world, end, condition_rule_refs=[world.chain.ref("crossref-equality")])
+    refused_pair(world, "abstained:edge_condition_unknown")
+
+
+@pytest.mark.parametrize("end", [PERMIT, LICENCE])
 def test_an_edge_whose_own_cell_is_absent_states_no_relation(
     world: NormalizationWorld, end: str
 ) -> None:

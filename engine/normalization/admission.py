@@ -159,13 +159,17 @@ def admit(conn: Connection, native: NativeRecords, tenant_id: str, request: Doc)
         for i, ref in enumerate(execution["native_batch_refs"])
         if not _batch(conn, native, tenant_id, ref["id"], i, base, inferred, found)
     ]
+    for i, name in enumerate(execution["observation_ids"]):
+        # before any correction is looked up: whether one links to an ID no named batch holds is
+        # not the request's to learn
+        require(name in found, "absent", "observation_not_in_batch",
+                f"{EXECUTION}/observation_ids/{i}")  # fmt: skip
     superseded = _superseded(conn, native, tenant_id, execution["observation_ids"], found)
     bindings = {b["observation_id"]: b for b in execution["native_subject_bindings"]}
     admitted: list[Admitted] = []
     withheld: list[str] = []
     for i, name in enumerate(execution["observation_ids"]):
         pointer = f"{EXECUTION}/observation_ids/{i}"
-        require(name in found, "absent", "observation_not_in_batch", pointer)
         batch_id, body = found[name]
         _observation(name, body, inferred, pointer)
         continuity = _subject(

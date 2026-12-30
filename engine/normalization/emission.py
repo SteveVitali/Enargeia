@@ -176,6 +176,11 @@ def _no_value(result: Result) -> str | None:
     return f"{getattr(result, 'native_state', result.state)}:{reason}"
 
 
+def _between(pair: Witnessed) -> tuple[str, str]:
+    """The two records a pair relates."""
+    return pair.left[0].subject_id, pair.right[0].subject_id
+
+
 def _refusal(edge: _Edge, value: ProgramValue) -> str | None:
     """Why the edge's value does not stand for the observation it was tried for, or ``None``. The
     one rule for what an edge emits and for the relations it is behind."""
@@ -531,6 +536,11 @@ class Emission:
             left = Side(contract["left_alias"], tuple(aliased[contract["left_alias"]]))
             right = Side(contract["right_alias"], tuple(aliased[contract["right_alias"]]))
             key = parse_selector(contract["key_pairs"][0]["left_selector"], "/").target
+            for side, member in ((left, "left_selector"), (right, "right_selector")):
+                read = [parse_selector(k[member], "/").target for k in contract["key_pairs"]]
+                for item in side.items:
+                    if item.superseded:  # said of the corrected record itself, at either end
+                        self.out.abstain(item, read, SUPERSEDED)
             joined = joins.run(contract, left, right, scope)
             for item, reason in joined.abstained:
                 self.out.abstain(item, [key], reason)
@@ -538,14 +548,15 @@ class Emission:
                 self.out.note(note.code, note.reason, [i.observation_id for i in note.items],
                               [key])  # fmt: skip
             for group in joined.groups:
-                settled = False  # whether a pair of this group is stated, by this contract or not
+                # whether a pair of this group is stated: by another contract, wherever it stands
+                # in the group, or by this one once its proposal is made
+                settled = any(_between(pair) in stated for pair in group)
                 for pair in group:
-                    between = (pair.left[0].subject_id, pair.right[0].subject_id)
+                    between = _between(pair)
                     named = [i.observation_id for i in (*pair.left, *pair.right)]
                     if between in stated:  # one assertion names one approved contract
                         said = f"approved join {contract['artifact']['id']} supports it too"
                         self.out.note("relation_already_stated", said, named, [key])
-                        settled = True
                     elif settled:
                         self.out.note("join_pair_collapsed", joined.grain, named, [key])
                     else:

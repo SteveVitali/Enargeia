@@ -24,6 +24,7 @@ from .support import (
     ran,
     reasons,
     recorded_like,
+    refused,
     room,
     second_contract,
     second_licence,
@@ -122,6 +123,26 @@ def test_a_pair_another_contract_stated_settles_its_group(world: NormalizationWo
     assert noted(result, "join_pair_collapsed") == [{PERMIT, other}] * 2
 
 
+def test_a_group_is_settled_by_any_of_its_pairs(world: NormalizationWorld) -> None:
+    """The first contract cannot state the first pair of the group and states the second. The
+    second contract could state either, and meets the first pair first: it is the same relation."""
+    one_per_permit(world)
+    second_contract(world)
+    second_licence(world)
+    also_cites(world, "licence:/fields/licence_id")
+    room(world)
+    ends = sorted([(LICENCE_RECORD, LICENCE), ("record-licence-b", "licence-b")],
+                  key=lambda e: e[0].encode())  # fmt: skip
+    (_, first), (_, second) = ends
+    cell(world, first, "licence_id", **absent())
+    result = ran(world)
+    (site,) = of(result["emission_batch"], SITE)
+    assert {e["observation_ref"]["id"] for e in site["support"]} == {PERMIT, second}
+    assert noted(result, "join_pair_unsupported") == [{PERMIT, first}]
+    assert noted(result, "join_pair_collapsed") == [{PERMIT, first}]
+    assert noted(result, "relation_already_stated") == [{PERMIT, second}]
+
+
 def test_two_contracts_that_support_two_pairs_state_each_once(world: NormalizationWorld) -> None:
     second_contract(world)
     second_licence(world)
@@ -190,8 +211,123 @@ def test_a_pair_whose_every_capture_was_corrected_is_refused_by_name(
     result = ran(world)
     assert of(result["emission_batch"], SITE) == []
     assert noted(result, "join_pair_unsupported") == [{PERMIT, "again", LICENCE}]
-    said = {r for _, s, r in reasons(result["emission_batch"]) if s == KEY}
-    assert said == {"observation_superseded"}
+    said = {(o, r) for o, s, r in reasons(result["emission_batch"]) if s == KEY}
+    assert {r for o, r in said if o == PERMIT} | {r for o, r in said if o == "again"} == {
+        "observation_superseded", "pair_witness_superseded",
+    }  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("end", "field", "other"),
+    [(PERMIT, "record_id", LICENCE), (LICENCE, "related_permit_id", PERMIT)],
+)
+def test_only_the_corrected_record_is_said_to_be_not_current(
+    world: NormalizationWorld, end: str, field: str, other: str
+) -> None:
+    """Its key cell abstains at either end; the pair has a reason of its own, on the pair."""
+    world.native.corrected.append(("fix", end))
+    result = ran(world)
+    found = result["emission_batch"]
+    assert of(found, SITE) == []
+    assert (end, f"/fields/{field}", "observation_superseded") in reasons(found)
+    assert not [o for o, _, r in reasons(found) if o == other and r == "observation_superseded"]
+    assert (PERMIT, KEY, "pair_witness_superseded") in reasons(found)
+    (told,) = [d for d in result["diagnostics"] if d["code"] == "join_pair_unsupported"]
+    assert told["reason"] == "pair_witness_superseded"
+    assert "fix" not in {i["id"] for d in result["diagnostics"] for i in d["input_refs"]}
+
+
+# --- where a corrected capture still reaches a rule over the whole frame -------------------------
+
+
+@pytest.mark.parametrize("excluded", [False, True])
+@pytest.mark.parametrize(("like", "field"), [(PERMIT, "record_id"), (LICENCE, "related_permit_id")])
+def test_a_corrected_capture_without_a_key_stops_no_pair(
+    world: NormalizationWorld, like: str, field: str, excluded: bool
+) -> None:
+    """Under either null rule: another capture of the record is current and states a key."""
+    another(world, "good", like, None)
+    cell(world, like, field, **absent())
+    world.native.corrected.append(("fix", like))
+    if excluded:
+        exclude_missing_keys(world)
+    room(world)
+    result = ran(world)
+    (site,) = of(result["emission_batch"], SITE)
+    witnesses = {e["observation_ref"]["id"] for e in site["support"]}
+    assert "good" in witnesses and like not in witnesses
+    assert noted(result, "join_witness_superseded") == [{like}]
+    assert noted(result, "join_missing_key") == []
+    assert (like, f"/fields/{field}", "observation_superseded") in reasons(result["emission_batch"])
+
+
+def test_a_record_with_only_a_corrected_capture_without_a_key_stops_the_join(
+    world: NormalizationWorld,
+) -> None:
+    """Nobody says which key it has, so the contract's null rule holds for it."""
+    second_permit(world)
+    cell(world, "permit-b", "record_id", **absent())
+    world.native.corrected.append(("fix", "permit-b"))
+    room(world)
+    result = ran(world)
+    assert of(result["emission_batch"], SITE) == []
+    assert noted(result, "join_missing_key") == [{"permit-b"}]
+
+
+def test_a_current_capture_without_a_key_stops_the_join(world: NormalizationWorld) -> None:
+    """Only a corrected one is left out."""
+    another(world, "again", PERMIT, None)
+    cell(world, "again", "record_id", **absent())
+    room(world)
+    result = ran(world)
+    assert of(result["emission_batch"], SITE) == []
+    assert noted(result, "join_missing_key") == [{"again"}]
+
+
+def test_a_corrected_key_that_matches_still_counts_beside_a_current_one(
+    world: NormalizationWorld,
+) -> None:
+    """Another permit stated 0007 in a capture that was corrected and 9999 in a current one. The
+    correction may have changed another cell, so a second match is not ruled out."""
+    second_permit(world)
+    another(world, "permit-b-now", "permit-b", None, record_id="9999")
+    world.native.corrected.append(("fix", "permit-b"))
+    room(world)
+    result = ran(world)
+    assert of(result["emission_batch"], SITE) == []
+    assert {"permit-b", "permit-b-now"} in noted(result, "join_key_stated_differently")
+
+
+def test_a_corrected_record_that_matches_nothing_stops_no_pair(world: NormalizationWorld) -> None:
+    """The declared frame shows no second match; what it does not show is never told of."""
+    second_permit(world, "9999")
+    world.native.corrected.append(("fix", "permit-b"))
+    room(world)
+    result = ran(world)
+    assert len(of(result["emission_batch"], SITE)) == 1
+    assert {"permit-b"} in noted(result, "join_unmatched")
+
+
+def test_a_corrected_capture_counts_towards_its_groups_limit(world: NormalizationWorld) -> None:
+    another(world, "again", PERMIT, None)
+    world.native.corrected.append(("fix", PERMIT))
+    room(world)
+    world.request["limits"]["max_group_members"] = 2
+    assert refused(world) == ("exhausted", "group_members_exhausted")
+
+
+@pytest.mark.parametrize("bound", [None, "yesterday"])
+def test_a_current_capture_of_unknown_time_stops_its_pair(
+    world: NormalizationWorld, bound: str | None
+) -> None:
+    """Unlike a corrected one it is a statement the source stands by, so the pair's time is not
+    known (C202 constraint 2), whether the bound is missing or cannot be read."""
+    another(world, "again", PERMIT, None)
+    world.native.observation("again")["observation_clock"].update(lower=bound)
+    room(world)
+    found = batch(world)
+    assert of(found, SITE) == []
+    assert "pair_refused:time_unknown" in {r for _, _, r in reasons(found)}
 
 
 def test_two_keys_agree_when_the_captures_under_one_were_corrected(

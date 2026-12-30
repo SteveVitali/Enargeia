@@ -11,7 +11,8 @@ A frame that is not whole (an observation withheld, a batch member the request l
 that is itself partial) can hide a second match, so the join abstains whole. An observation that
 can support no pair (corrected since, or of a conflicting, missing or unresolved native key) still
 counts as a match, so it can break a cardinality but never satisfy one. A corrected capture is no
-witness: a pair stands or falls by the other captures of its two records.
+witness: a pair stands or falls by the other captures of its two records. One without a whole key
+is left out when its record has a current capture, and named: it says nothing about any match.
 
 Every record and pair that gives no relation leaves its own trace: a pair names both its records,
 a record without a counterpart or a key is named on either side, as are a corrected capture and an
@@ -39,12 +40,16 @@ from engine.interpreter import (
 from engine.semantic_proposals import UNKNOWN_TIME, KeyValue, PairCandidate, judge_pair
 from engine.semantic_rules import parse_selector, plain
 
-from .admission import SUPERSEDED, Admitted
+from .admission import Admitted
 from .documents import stated_instant
 from .ports import ExecutionFacts, ExecutionRules
 from .records import Doc, NormalizationRefusal, document, known, require, texts
 
 PAIR_UNSUPPORTED = "join_pair_unsupported"  # the trace of every pair that is no relation
+# why a pair without a current capture on both sides is none; which record was corrected is said of
+# that record, never of its counterpart
+PAIR_SUPERSEDED = "pair_witness_superseded"
+WITNESS_SUPERSEDED = "join_witness_superseded"  # the trace of a capture left out of its pairs
 DISJOINT = "disjoint"  # no word of the contract owner's compatible vocabulary
 # The one clock two captures are compared by, as the landed writers of native observations state
 # it: the instants the source was actually read at, both bounds included.
@@ -87,6 +92,10 @@ class Joined:
     def refuse(self, pair: Witnessed, reason: str) -> None:
         self.abstained.append((pair.left[0], reason))
         self.notes.append(Note(PAIR_UNSUPPORTED, reason, (*pair.left, *pair.right)))
+
+    def left_out(self, captures: tuple[Admitted, ...]) -> None:
+        said = "a corrected capture witnesses no pair"
+        self.notes.append(Note(WITNESS_SUPERSEDED, said, captures))
 
 
 def rule_body(rules: ExecutionRules, ref: Doc, kind: str, pointer: str) -> dict[str, Any]:
@@ -186,8 +195,10 @@ class JoinRun:
             if right.items:
                 out.notes.append(Note("join_abstained", self.gap, right.items))
             return out
-        lefts = _grouped(left.items, contract, "left_selector")
-        rights = _grouped(right.items, contract, "right_selector")
+        lefts = _grouped(_keyed(left.items, contract, "left_selector", out), contract,
+                         "left_selector")  # fmt: skip
+        rights = _grouped(_keyed(right.items, contract, "right_selector", out), contract,
+                          "right_selector")  # fmt: skip
         by_key = (_by_key(lefts), _by_key(rights))
         for key, a in by_key[0].items():  # every pair that may be judged, before any is
             b = by_key[1].get(key)
@@ -210,11 +221,10 @@ class JoinRun:
             gone = tuple(i for i in (*found.left, *found.right) if i.superseded)
             current = _witnessed([(_current(a), _current(b)) for a, b in held])
             if not current.left:
-                out.refuse(found, SUPERSEDED)
+                out.refuse(found, PAIR_SUPERSEDED)
                 continue
             if gone:
-                out.notes.append(Note("join_witness_superseded",
-                                      "a corrected capture witnesses no pair", gone))  # fmt: skip
+                out.left_out(gone)
             # witnesses of one pair under two keys do not agree on its key: judged, they differ
             reason = self._judge(contract, conditions, left, right, current,
                                  pair.rights_for_left, pair.lefts_for_right)  # fmt: skip
@@ -328,6 +338,22 @@ def _grouped(items: Sequence[Admitted], contract: Doc, side: str) -> Grouped:
         key = tuple(_component(item, spec[side]) for spec in contract["key_pairs"])
         out.setdefault((item.subject_id, key), []).append(item)
     return out
+
+
+def _keyed(items: Sequence[Admitted], contract: Doc, side: str, out: Joined) -> list[Admitted]:
+    """The side's observations without the corrected captures that state no whole key and whose
+    record has a current capture. A capture that still states a key stays: a correction replaces a
+    whole observation, so that key may be what the source says yet."""
+    current = {i.subject_id for i in items if not i.superseded}
+    kept: list[Admitted] = []
+    gone: list[Admitted] = []
+    for item in items:
+        whole = all(_component(item, spec[side]) is not None for spec in contract["key_pairs"])
+        closed = item.superseded and item.subject_id in current and not whole
+        (gone if closed else kept).append(item)
+    if gone:
+        out.left_out(tuple(gone))
+    return kept
 
 
 def _by_key(records: Grouped) -> ByKey:
