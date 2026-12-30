@@ -14,13 +14,23 @@ Layer ``economics -> codec`` (in process, D-EVAL03-1). Modules:
   separate noncash valuation, whole cost and cost per independently verified useful result;
 * ``growth``: wrong-assertion sensitivities, expected propagation exposure, measured harm, the
   illustrative peak week (never a p95) and the adopted-cap growth gate;
+* ``quantities``: one computed quantity with its unit, its exact value and the inputs that kept
+  it unknown;
+* ``repair_burden``: correction work with its critical causal path, deletion bytes and duties
+  over every copy layer, backfill work and its peak;
+* ``workload``: opportunity yield and discovery recall, latency totals and nearest-rank
+  quantiles, query work over the whole mix, storage byte-months;
+* ``control_demand``: the G6 current-control gates, object-store requests and retained storage of
+  a stated planning fixture;
 * ``lifecycle``: shared-versus-specialized method decisions, first/second/third reuse orders by
   platform family and by domain, reuse claims and deltas, expansion increments.
 
 The engine's actual spend record stays ``engine.execution`` (``RootLedger``, ``Usage``): this
 package reads figures, never reserves, charges or authorizes spending. Nothing defaults a price,
 rate, conversion, cost, hour, valuation, budget, growth rate, scenario value or cap; an unknown is
-never zero; and no arithmetic rounds (``Fraction`` throughout, ADR-251). See ADR-250, ADR-251.
+never zero; and no arithmetic rounds (``Fraction`` throughout, ADR-251). Every evidence, adoption
+and readout reference is decoded, never resolved, and each result resting on one says so
+(``EVIDENCE_UNRESOLVED``, ADR-252). See ADR-250 to ADR-252.
 """
 
 from .accounting import (
@@ -49,6 +59,7 @@ from .accounting import (
     whole_cost,
     work_hours,
 )
+from .control_demand import ControlDemand, RetainedObjects, control_demand
 from .documents import (
     EconomicsRefusal,
     decode_cost_readout,
@@ -94,6 +105,20 @@ from .lifecycle import (
     reuse_delta,
     reuse_orders,
 )
+from .quantities import Quantity
+from .repair_burden import (
+    COPY_LAYERS,
+    CORRECTION_COSTS,
+    DELETION_DUTIES,
+    BackfillWork,
+    CausalStep,
+    CorrectionWork,
+    DeletionWork,
+    PhysicalCopy,
+    backfill_work,
+    correction_work,
+    deletion_work,
+)
 from .scenarios import (
     BranchRow,
     ScenarioBook,
@@ -115,32 +140,72 @@ from .vocabulary import (
     SCENARIO_UNPRICED,
     STAGES,
 )
+from .workload import (
+    LATENCY_COMPONENTS,
+    QUERY_IDS,
+    QUERY_PATHS,
+    STORAGE_FAMILIES,
+    DiscoveryRecall,
+    LatencyInterval,
+    LatencyOutcome,
+    LatencyQuantile,
+    LatencyTotal,
+    QueryClass,
+    QueryWork,
+    Ratio,
+    SourceFrame,
+    StorageLevel,
+    StorageUse,
+    discovery_recall,
+    latency_quantile,
+    latency_total,
+    opportunity_yield,
+    query_work,
+    storage_byte_months,
+)
 
 __all__ = [
     "BURDENS",
+    "COPY_LAYERS",
+    "CORRECTION_COSTS",
+    "DELETION_DUTIES",
     "EVIDENCE_UNRESOLVED",
     "EXPANSION_DECISIONS",
     "EXPANSION_FIELDS",
+    "LATENCY_COMPONENTS",
     "LIFECYCLE_DIMENSIONS",
+    "QUERY_IDS",
+    "QUERY_PATHS",
     "READOUT_KIND",
     "RUNTIME_DIMENSIONS",
     "SCENARIO_KIND",
     "SCENARIO_UNPRICED",
     "SENSITIVITY",
     "STAGES",
+    "STORAGE_FAMILIES",
     "Alternative",
     "AttemptCost",
     "AttemptTotals",
+    "BackfillWork",
     "BranchRow",
     "BurdenFigure",
     "CashEntry",
     "CashReport",
+    "CausalStep",
+    "ControlDemand",
     "ConversionPolicy",
     "Converted",
+    "CorrectionWork",
+    "DeletionWork",
+    "DiscoveryRecall",
     "EconomicsRefusal",
     "ExpansionIncrement",
     "Figure",
     "GrowthCaps",
+    "LatencyInterval",
+    "LatencyOutcome",
+    "LatencyQuantile",
+    "LatencyTotal",
     "MethodDecision",
     "ModelCost",
     "ModelPrice",
@@ -148,7 +213,13 @@ __all__ = [
     "Money",
     "PeakWeek",
     "PerUseful",
+    "PhysicalCopy",
+    "Quantity",
+    "QueryClass",
+    "QueryWork",
+    "Ratio",
     "Readiness",
+    "RetainedObjects",
     "ReuseClaim",
     "ReuseDelta",
     "ReuseOrder",
@@ -159,18 +230,26 @@ __all__ = [
     "ScenarioVersion",
     "ScopedTableView",
     "Sensitivity",
+    "SourceFrame",
+    "StorageLevel",
+    "StorageUse",
     "UsefulDenominator",
     "Valuation",
     "WholeCost",
     "WorkHours",
     "WorkInterval",
     "attempt_totals",
+    "backfill_work",
     "branch_table",
     "cash_report",
+    "control_demand",
     "convert_subtotals",
+    "correction_work",
     "cost_per_correct_useful",
     "decode_cost_readout",
     "decode_economic_scenario",
+    "deletion_work",
+    "discovery_recall",
     "exact_decimal",
     "exact_number",
     "exact_value",
@@ -179,10 +258,14 @@ __all__ = [
     "expected_recovery_work",
     "growth_readiness",
     "illustrative_peak_week",
+    "latency_quantile",
+    "latency_total",
     "measured_harm",
     "method_decision",
     "model_cost",
     "noncash_valuation",
+    "opportunity_yield",
+    "query_work",
     "readout_problems",
     "require_ref",
     "reuse_claim",
@@ -194,6 +277,7 @@ __all__ = [
     "scoped_table_view",
     "sensitivities",
     "stated_decimals",
+    "storage_byte_months",
     "whole_cost",
     "work_hours",
     "wrong_assertion_sensitivity",

@@ -656,12 +656,12 @@ def _union_seconds(intervals: Sequence[tuple[datetime, datetime]]) -> Fraction:
     for start, end in sorted(intervals):
         if current_end is None or start > current_end:
             if current_start is not None and current_end is not None:
-                total += _seconds(current_end - current_start)
+                total += elapsed_seconds(current_end - current_start)
             current_start, current_end = start, end
         elif end > current_end:
             current_end = end
     if current_start is not None and current_end is not None:
-        total += _seconds(current_end - current_start)
+        total += elapsed_seconds(current_end - current_start)
     return total
 
 
@@ -816,5 +816,6 @@ def cost_per_correct_useful(
     return PerUseful(value, currency, None)
 
 
-def _seconds(span: timedelta) -> Fraction:
+def elapsed_seconds(span: timedelta) -> Fraction:
+    """A time span's exact seconds."""
     return Fraction(span.days * 86400 + span.seconds) + Fraction(span.microseconds, 10**6)
