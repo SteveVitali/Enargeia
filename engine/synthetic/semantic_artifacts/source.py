@@ -4,9 +4,8 @@ imported bodies come.
 ``OWNED_SELECTORS`` are the shared ``/evidence_class`` and ``/codec`` and the two semantic members
 ``/imports`` and ``/artifacts``, in the journey's own member order. ``ARTIFACT_ROWS`` is the exact
 ordered inventory of the 59 bodies (identifier and C202 kind). The 22 ``/imports`` rows cite
-bodies of the C202 review journey: ``IMPORT_ROWS`` is their exact ordered inventory, and the
-bodies are read through the review journey's own loader and registry
-(``engine.synthetic.review_journey``), never copied here.
+bodies of the C202 review journey: ``IMPORT_ROWS`` is their exact ordered inventory, and
+``imports`` takes the bodies from the pinned C202 bytes; none is copied here.
 """
 
 from __future__ import annotations

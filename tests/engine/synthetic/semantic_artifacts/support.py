@@ -80,7 +80,7 @@ def resealed(mutate: Mutation) -> Mutation:
 def judge_with(selection: Selection, contracts: PopulatedFixture) -> Judge:
     def judge(mutate: Mutation) -> list[JourneyProblem]:
         mutate(selection)
-        found, _ = selection_problems(selection, contracts=contracts)
+        found, _ = selection_problems(selection, contracts)
         return found
 
     return judge

@@ -3,6 +3,8 @@ that cannot be read is a problem, never an exception and never a pass."""
 
 from __future__ import annotations
 
+import dataclasses
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -107,7 +109,7 @@ def test_a_member_past_the_bounds_blocks_every_later_check(judge: Judge) -> None
 
 @pytest.mark.parametrize("value", [None, [], "text", 7], ids=["null", "array", "text", "number"])
 def test_a_selection_that_is_no_object_is_refused(value: Any) -> None:
-    found, outcomes = selection_problems(value)
+    found, outcomes = selection_problems(value, None)
     assert JourneyProblem("inventory", "", "the selection is not an object") in found
     assert outcomes == []
 
@@ -129,29 +131,83 @@ def test_a_member_of_another_type_never_passes(judge: Judge, rest: str, value: A
 
 
 def test_an_unavailable_review_journey_leaves_no_import(
-    semantic_selection: dict[str, Any], tmp_path: Any
+    semantic_selection: dict[str, Any],
 ) -> None:
     """Without the review journey no imported body exists: every import says so and the checks
     that need them are refused, so nothing passes as complete."""
-    from engine.synthetic.semantic_artifacts.factory import _problems, load_contracts
-
-    contracts, unavailable = load_contracts(tmp_path)
-    assert contracts is None
-    assert [(p.check, p.pointer) for p in unavailable] == [("import:source", "/imports")]
-    found, _, findings = _problems(semantic_selection, None, contracts, None)
+    found, _ = selection_problems(semantic_selection, None)
+    why = "unavailable: no review journey was given"
+    assert found[0] == JourneyProblem("import:source", "/imports", why)
     missing = [p for p in found if p.detail == "the imported body is unavailable"]
     assert [p.pointer for p in missing] == [f"/imports/{i}/ref" for i in range(22)]
     assert "reference:bodies" in {p.check for p in found}
     assert "no other activation to compare with" in {p.detail for p in found}
-    assert findings != []
+
+
+@pytest.mark.parametrize(
+    ("changes", "why"),
+    [
+        pytest.param({"realm": "production"}, "not the synthetic review journey", id="realm"),
+        pytest.param({"runtime_authority": True}, "not the synthetic review journey",
+                     id="authority"),
+        pytest.param({"parsed": SimpleNamespace(source=SimpleNamespace(path="x", sha256="0"))},
+                     "not the synthetic review journey", id="source"),
+        pytest.param({"parsed": None}, "not a review journey", id="shape"),
+    ],
+)  # fmt: skip
+def test_another_journey_is_unavailable(
+    semantic_selection: dict[str, Any], journey_fixture: PopulatedFixture,
+    changes: dict[str, Any], why: str,
+) -> None:  # fmt: skip
+    members = ("realm", "runtime_authority", "parsed", "registry")
+    given: Any = SimpleNamespace(**{m: getattr(journey_fixture, m) for m in members} | changes)
+    found, _ = selection_problems(semantic_selection, given)
+    assert found[0].check == "import:source"
+    assert found[0].detail.startswith(f"unavailable: {why}")
+
+
+def _relabelled(record: Any) -> Any:
+    return SimpleNamespace(
+        identity=dataclasses.replace(record.identity, version="2"), body=record.body
+    )
+
+
+def _changed(record: Any) -> Any:
+    return SimpleNamespace(identity=record.identity, body=lambda: {**record.body(), "x": 1})
+
+
+@pytest.mark.parametrize(
+    ("answer", "why"),
+    [
+        pytest.param(_relabelled, "the registry answered another identity", id="identity"),
+        pytest.param(_changed, "not the committed body", id="body"),
+        pytest.param(lambda record: None, "AttributeError", id="no-record"),
+        pytest.param(lambda record: 1 / 0, "ZeroDivisionError", id="failing"),
+    ],
+)
+def test_a_registry_answer_is_held_to_the_committed_bytes(
+    semantic_selection: dict[str, Any], journey_fixture: PopulatedFixture, answer: Any, why: str
+) -> None:
+    """The caller's registry only locates a body: another identity or body is refused."""
+
+    class Registry:
+        def resolve(self, ref: Any) -> Any:
+            return answer(journey_fixture.registry.resolve(ref))
+
+    given: Any = SimpleNamespace(
+        realm=journey_fixture.realm, runtime_authority=False, parsed=journey_fixture.parsed,
+        registry=Registry(),
+    )  # fmt: skip
+    found, _ = selection_problems(semantic_selection, given)
+    refused = [p for p in found if p.check == "import:rows"]
+    assert [p.pointer for p in refused] == [f"/imports/{i}/ref" for i in range(22)]
+    assert all(why in p.detail for p in refused)
 
 
 def test_the_workload_files_are_hashed(
     semantic_selection: dict[str, Any], journey_fixture: PopulatedFixture
 ) -> None:
     """The bound charter and workload manifest are the committed bytes; others are refused."""
-    found, _ = selection_problems(
-        semantic_selection, contracts=journey_fixture, read=lambda path: b"other"
-    )
+    found, _ = selection_problems(semantic_selection, journey_fixture, read=lambda path: b"other")
     assert {p.check for p in found} == {"file:workload_binding"}
     assert len(found) == 2

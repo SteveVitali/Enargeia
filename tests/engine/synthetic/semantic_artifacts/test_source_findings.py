@@ -59,11 +59,11 @@ def test_the_build_carries_exactly_the_pinned_findings(
 @pytest.mark.parametrize(
     ("repair", "check", "count"),
     [
-        pytest.param(cite("nyc-profile-review", "/subject_ref", "profile-NYCFootprintRecord"),
+        pytest.param(cite("review-BBL", "/subject_ref", "profile-NYCFootprintRecord"),
                      "owner:joinability", 3, id="footprint-profile-reviewed"),
         pytest.param(combined(_schema_def(0, "BudgetProfile"),
                               _schema_def(6, "OperatorRegistryVersion"),
-                              _schema_def(7, "TransformRule")),
+                              _schema_def(7, "SemanticRule")),
                      "owner:closure", 3, id="schema-defs"),
         pytest.param(_all_requirements, "owner:closure", 4, id="view-requirements"),
         pytest.param(_operator_requirements, "owner:closure", 1, id="operator-requirements"),
@@ -77,10 +77,11 @@ def test_a_repaired_conflict_no_longer_holds(
     judge: Judge, repair: Mutation, check: str, count: int
 ) -> None:
     """A conflict that is gone is a problem: the pinned list is never a permission."""
-    gone = [
-        p for p in judge(resealed(repair)) if "pinned source conflict no longer holds" in p.detail
-    ]
+    found = judge(resealed(repair))
+    gone = [p for p in found if "pinned source conflict no longer holds" in p.detail]
     assert [p.check for p in gone if p.check == check] == [check] * count
+    raised = [p for p in found if p.check == check and p not in gone]
+    assert raised == []
 
 
 @pytest.mark.parametrize("finding", UNRESOLVED_IN_SOURCE, ids=lambda p: f"{p.check}{p.pointer}")

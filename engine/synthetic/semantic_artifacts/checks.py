@@ -330,7 +330,8 @@ def check_descriptors(b: JourneyBodies, c: Checker) -> None:
 def check_closure(b: JourneyBodies, c: Checker) -> None:
     """The manifest pins every held body and the source document exactly once, except itself and
     what is made from it, the imports and the owned bodies each in the journey's order; an entry
-    states its body's citations one by one (one that states none is the owner's refusal)."""
+    states its kind and its body's citations one by one (a held body called a descriptor, or one
+    whose entry states no citation, is the owner's refusal)."""
     held = b.only("DependencyManifest")
     entries = held.body["entries"]
     review = b.only("ActivationBinding").body["profile_review_ref"]
@@ -350,6 +351,8 @@ def check_closure(b: JourneyBodies, c: Checker) -> None:
                   "not in the journey's order")  # fmt: skip
     for i, entry in enumerate(entries):
         found = b.find(entry["ref"])
+        c.require(entry["schema_def"] in (entry["ref"]["kind"], "ArtifactDescriptor"),
+                  f"{held.pointer}/entries/{i}/schema_def", "not its kind")  # fmt: skip
         body = {} if found is None else found.body
         cited = [ref for _, ref in references(body, "") if is_artifact_ref(ref)]
         c.require(_same(entry["requires"], cited if entry["requires"] else []),

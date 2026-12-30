@@ -20,8 +20,8 @@ from tests.engine.synthetic.semantic_artifacts.support import Judge, bodies_of, 
 
 
 @pytest.fixture(scope="session")
-def semantic_artifacts() -> SemanticArtifacts:
-    return build_semantic_artifacts()
+def semantic_artifacts(journey_fixture: PopulatedFixture) -> SemanticArtifacts:
+    return build_semantic_artifacts(journey_fixture)
 
 
 @pytest.fixture
