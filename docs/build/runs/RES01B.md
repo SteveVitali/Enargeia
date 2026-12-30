@@ -338,3 +338,13 @@ Harness: claude-code/claude-opus-5-6/subagent, the same worker as round 2. Input
 - On 3269ff3e, whose engine and tests are those of 4b5fdb7c: 69 to 73 ran and were killed. With 66 to 68, that is 8 of the
   25 new ones, and none survived.
 - **74 to 90 (17) have not run.** The runner refused three tries for lack of host memory or swap: at 69, and twice at 74.
+
+### Second addition to round 3: all mutants of §9 have run (2026-12-30T22:26:11Z)
+
+- On af216282, whose engine and tests are those of 3269ff3e: 74 to 89 were killed and **90 survived**. So of the 25 new ones,
+  24 were killed at once.
+- 90 tells a corrected record of the first cell of its key only. The tests asked this of the permit, whose second key cell an
+  edge reads too, so the edge named it. No edge reads a cell of the licence. New test, at each end:
+  `test_a_corrected_record_is_told_of_its_whole_key`. No engine change.
+- On 0939b1fa, which adds that test: the own suite passed as the control, and 90 is killed by the licence's case.
+- Still not run: the 8 PostgreSQL mutants.
