@@ -238,9 +238,10 @@ EARLIER = "lock_counted_by_earlier_rule:accuracy"
 def _locked_on_split_keys(
     monkeypatch: pytest.MonkeyPatch, name: str = "two declared copies"
 ) -> tuple[RunWorld, Any]:
-    """A run whose first readout was counted, bounded and locked while split keys alone counted."""
+    """A run whose first readout was counted, bounded and locked while split keys alone counted.
+    Its promotion has not expired, so nothing else ends the readout's eligibility."""
     frame, member = LINKS[name]
-    world = run_world("A", protocol=_planned(1, *member), **frame)
+    world = run_world("A", protocol=_planned(1, *member), promotion_expires=86_400, **frame)
     with monkeypatch.context() as earlier:
         count_by_split_keys(earlier)
         run, _ = world.lock(world.reviewed(BOTH))
@@ -281,22 +282,29 @@ def test_a_lock_on_an_earlier_count_is_named_after_its_invalidation(
 def test_a_lock_on_a_bound_the_rule_does_not_allow_is_named_though_its_count_is_right(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Two copies, counted as the one group they are, and a bound an earlier rule still served:
-    one unit with no miss at alpha 0.25."""
-    world = run_world("A", protocol=_planned(1, "copy_cluster_id"))
+    """ADR-263 still served a bound of two units when neither row states the lineage its plan
+    groups by, and authoring accepted that plan."""
+
+    def protocol(refs: Any) -> Doc:
+        body: Doc = _planned(2)(refs)
+        for row in body["opportunities"]:
+            row["publisher_lineage_id"] = None
+        return body
+
     with monkeypatch.context() as earlier:
-        for module in ("estimation", "locking"):
-            earlier.setattr(f"engine.evaluation_runs.{module}.bound_allowed", lambda *_: True)
+        for module in ("evaluation_design.study_methods", "evaluation_runs.estimation"):
+            earlier.setattr(f"engine.{module}.unstated_dimensions", lambda *_: [])
+        world = run_world("A", protocol=protocol, promotion_expires=86_400)
         run, _ = world.lock(world.reviewed(BOTH))
     old = _metric(run)
-    assert (old["independent_group_count"], old["confidence_lower"]) == (1, Decimal("0.25"))
+    assert (old["independent_group_count"], old["confidence_lower"]) == (2, Decimal("0.5"))
     document, reasons = world.current(run)
     assert EARLIER in reasons and document["current_eligibility"] == "inconclusive"
     assert document["metrics"][0]["confidence_lower"] is None
 
 
 def test_a_sound_lock_keeps_its_bound_and_names_no_earlier_rule() -> None:
-    world = run_world("A", protocol=_planned(2))
+    world = run_world("A", protocol=_planned(2), promotion_expires=86_400)
     run, _ = world.lock(world.reviewed(BOTH))
     document, reasons = world.current(run)
     assert not [r for r in reasons if r.startswith("lock_counted")]
