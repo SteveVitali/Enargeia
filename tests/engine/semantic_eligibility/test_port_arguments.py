@@ -38,10 +38,10 @@ def asked(connection: FakeConnection) -> tuple[JourneyChain, Any]:
     chain = approved_for(succeeding(journey_chain()), jurisdictions=["one-jurisdiction"])
     chain.tenant = "tenant-of-the-act"
     chain.reseal(POLICY, lambda b: b.update(required_review_role="another-role"))
-    chain.reseal(PROMOTION, lambda b: b.update(allowed_effects=["another-effect"]))
+    chain.reseal(PROMOTION, lambda b: b.update(allowed_effects=["activate_safe_class"]))
     chain.answers |= {"may_review": True, "may_promote": True}
     chain.head = chain.ref("activation-0")
-    act = chain.act(now=AT, effect="another-effect")
+    act = chain.act(now=AT, effect="activate_safe_class")
     chain.check().require_activatable(connection, chain.held(ACTIVATION), act)
     return chain, act
 
@@ -79,7 +79,7 @@ def test_the_authority_is_asked_for_the_recorded_promoter_the_exact_scope_and_th
     assert activation["scope"]["jurisdictions"] == ["one-jurisdiction"]
     assert chain.asked_with("may_promote") == [(
         act.realm, "tenant-of-the-act", PROMOTER, activation["authority_ref"],
-        activation["scope"], "another-effect", AT,
+        activation["scope"], "activate_safe_class", AT,
     )]  # fmt: skip
 
 

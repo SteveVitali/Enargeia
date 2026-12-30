@@ -451,9 +451,12 @@ def modelled(chain: JourneyChain) -> JourneyChain:
 
 def approved_for(chain: JourneyChain, **scope: Any) -> JourneyChain:
     """``chain`` whose every record states the journey's scope with the ``scope`` members."""
+
+    def narrow(body: Doc) -> None:
+        body["eligible_scope" if "eligible_scope" in body else "scope"].update(copy.deepcopy(scope))
+
     for name in (MAPPING, JOIN, POLICY, EVALUATION, PROMOTION, ACTIVATION):
-        member = "eligible_scope" if name == EVALUATION else "scope"
-        chain.reseal(name, lambda b, m=member: b[m].update(copy.deepcopy(scope)))
+        chain.reseal(name, narrow)
     return chain
 
 

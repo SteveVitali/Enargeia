@@ -209,6 +209,7 @@ def test_two_callers_that_check_then_accept_both_finish(
         world, own = caller_of(committed_scopes, isolation), standing_world()
 
         def act() -> Any:
+            world.conn.execute("SELECT 1")  # the kernel runs only inside an open transaction
             if checks_first:
                 require(world, own)
             return accept(world, proposal, own)
