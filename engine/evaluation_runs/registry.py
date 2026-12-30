@@ -836,6 +836,8 @@ class EvaluationRuns:
             binding = outcome.binding.ref
             if not same(control["target_ref"], binding):
                 raise RunRefusal("conflict", "target_not_evaluation", "/target_ref")
+            if "\x00" in reason:
+                raise RunRefusal("invalid", "nul_character")
             if control["checkpoint_ref"] is not None:
                 raise RunRefusal("invalid", "checkpoint_not_applicable", "/checkpoint_ref")
             if outcome.invalidation is not None:

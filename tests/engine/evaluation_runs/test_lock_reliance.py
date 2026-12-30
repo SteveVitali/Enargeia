@@ -76,6 +76,7 @@ def test_an_invalidation_names_the_exact_evaluation_and_resolved_basis(world: Ru
         ({"basis_refs": [basis]}, "absent", "basis_unresolved"),
         ({"root": "root-other"}, "invalid", "budget_root_not_admitted"),
         ({"tenant": "tenant-other"}, "absent", "evaluation_absent"),
+        ({"reason": "synthetic\x00"}, "invalid", "nul_character"),
     ):
         _refused(world, lambda c=changes: world.invalidate(run, **c), kind, code)
     world.evidence.unknown = True

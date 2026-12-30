@@ -287,7 +287,8 @@ def _milestone_run(w: EvaluationRouteWorld) -> tuple[Any, dict[str, Any]]:
     design = w.world.design
     design.designs.references = FixtureReferences()
     kept = dict(design.refs)
-    milestone = design.author(MILESTONE_KIND, protocol_body(build_chains(design)))
+    chains = build_chains(design)
+    milestone = design.author(MILESTONE_KIND, protocol_body(chains))
     design.refs.clear()
     design.refs.update(kept)
     ref = plain_ref(milestone.head.ref)
@@ -296,6 +297,15 @@ def _milestone_run(w: EvaluationRouteWorld) -> tuple[Any, dict[str, Any]]:
     w.world.label_truth("u1", "supported")
     w.world.label_truth("u2", "contradicted")
     run = w.world.produce(w.world.admit(charter, root=BUDGET_ROOT, **bound))
+    # The run's own served outcomes, exposed after it was admitted, never block its lock.
+    frame = chains["draft"]["frame"]
+    found = design.designs.record(REALM, str(frame["id"]), tenant_id=w.tenant)
+    assert found is not None and found.frozen is not None
+    design.designs.record_outcome_exposure(
+        REALM, frame, [str(e["opportunity_id"]) for e in found.frozen["opportunities"]
+                       if e["disposition"] == "included"],
+        tenant_id=w.tenant, exposed_by={"id": run.run_id}, at=design.tick(),
+    )  # fmt: skip
     design.appoint(w.principal, REVIEWER_ROLE)
     w.world.evidence.hold("impact", ext_ref("ImpactAssessment", "impact-1"))
     return run, {
@@ -320,6 +330,9 @@ def test_a_milestone_run_is_locked_only_by_its_whole_request(
     w.owner.milestones.role_chain = None
     absent, _, _, _ = w.command(LOCK, exact, identifier)
     assert absent.status_code == 503, absent.content
+    # The stored branch is judged first: a lesser lock is a conflict, never "try again later".
+    lesser, _, _, _ = w.command(LOCK, exact["study_lock"], identifier)
+    assert lesser.status_code == 409, lesser.content
     state = w.json(f"{EVALUATIONS}/{identifier}")["state"]
     assert _action(state, LOCK) == ("blocked", "milestone_role_chain_unavailable")
     chain = _RoleChain()

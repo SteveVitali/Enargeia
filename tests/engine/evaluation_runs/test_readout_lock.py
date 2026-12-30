@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 
 from engine.evaluation_design import digest_of
-from engine.evaluation_runs import RunRefusal, lock_omissions
+from engine.evaluation_runs import LockRequest, RunRefusal, check_branch, lock_omissions
 from engine.evaluation_runs.locking import metric_problems
 from tests.support.evaluation_design import (
     AUTHOR,
@@ -376,6 +376,30 @@ def test_an_unbound_run_takes_no_milestone_member(world: RunWorld) -> None:
         body = world.lock_body(run) | {member: value}
         _refused(world, lambda b=body: world.lock(run, b), "conflict",
                  "milestone_protocol_required")  # fmt: skip
+
+
+def test_a_milestone_run_takes_the_whole_milestone_request(world: RunWorld) -> None:
+    """The stored charter and run, as bound to a milestone, name each part a request lacks or
+    states differently (the mounted branch is in the route tests)."""
+    run = world.reviewed()
+    ref = ext_ref("MilestoneProtocolV1", "milestone-x")
+    charter = world.charter_body(milestone_protocol_ref=ref)
+    body = dict(run.request.body) | {"milestone_role": "draft"}
+    bound = dataclasses.replace(run, request=dataclasses.replace(run.request, body=body))
+    exact = world.lock_body(run) | {
+        "milestone_protocol_ref": ref, "milestone_readout_ref": ref, "study_role": "draft",
+    }  # fmt: skip
+    check_branch(LockRequest(**exact), charter, bound)
+    for changes, code in (
+        ({"milestone_protocol_ref": None}, "milestone_lock_required"),
+        ({"milestone_readout_ref": None}, "milestone_lock_required"),
+        ({"study_role": None}, "milestone_lock_required"),
+        ({"milestone_protocol_ref": ref | {"version": "2"}}, "milestone_protocol_mismatch"),
+        ({"study_role": "resolution"}, "milestone_role_differs"),
+        ({"study_protocol_ref": None}, "study_protocol_lock_required"),
+    ):
+        request = LockRequest(**(exact | changes))
+        _refused(world, lambda q=request: check_branch(q, charter, bound), "conflict", code)
 
 
 def test_a_locked_eligible_readout_is_not_promoted_without_a_defined_expiry() -> None:
