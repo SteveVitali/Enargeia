@@ -100,3 +100,19 @@ def read_handle(conn: Connection, tenant_id: str, source_record_id: str) -> Hand
                           for a, o, b, s, n, g in rows if visible[str(g)]),
         _body=body,
     )  # fmt: skip
+
+
+def read_subject_binding(
+    conn: Connection, source_record_id: str, observation_id: str
+) -> dict[str, Any] | None:
+    """The registered C202 ``NativeSubjectBinding`` of the observation to exactly this handle, or
+    ``None``. It names no tenant: read the handle first (``read_handle``), whose visibility covers
+    it, and require an attachment of this observation there."""
+    row = conn.execute(
+        b"SELECT b.binding_body FROM engine_p2.observation_subject b"
+        b" JOIN engine_p2.source_subject s ON s.source_record_id = b.source_record_id"
+        b" WHERE b.source_record_id = %s AND b.observation_id = %s"
+        b" AND s.registered_type = b.binding_body->>'registered_type'",
+        (source_record_id, observation_id),
+    ).fetchone()
+    return None if row is None or not isinstance(row[0], dict) else row[0]

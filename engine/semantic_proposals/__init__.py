@@ -35,6 +35,7 @@ from .mappings import MAPPING_RUBRIC, MappingProposals, MappingReviewTarget, rub
 from .pairs import (
     PAIR_TRUTH,
     TEMPORAL_COMPATIBLE,
+    UNKNOWN_TIME,
     KeyValue,
     PairCandidate,
     PairJudgement,
@@ -82,6 +83,7 @@ __all__ = [
     "REVIEW_PERMISSION",
     "SCHEMA_URI",
     "TEMPORAL_COMPATIBLE",
+    "UNKNOWN_TIME",
     "EmissionRules",
     "Event",
     "ExtensionTarget",
