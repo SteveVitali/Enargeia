@@ -297,6 +297,7 @@ Harness: claude-code/claude-opus-5-6/subagent, the same worker as round 2. Input
 | Nit: an unreadable clock beside a good capture | decided: not the fault of Minor 2, §6; pinned |
 | Nit: a corrected record that matches nothing | stated, §2; pinned |
 | Nit: the sweep's `_streams` line | corrected below |
+| Found by the worker, assigned by the coordinator: a trace named a cell of the other source | fixed, §9; three assertions changed, §8 |
 
 ### Corrections to the section above (2026-12-30T18:30:56Z)
 
@@ -307,7 +308,9 @@ Harness: claude-code/claude-opus-5-6/subagent, the same worker as round 2. Input
 
 ### Evidence
 
-- Offline, own suite: 641 passed on the final code.
+- Offline, own suite: 641 passed on 3d125bf9, and 668 on the final code, which adds §9 and its 27 tests.
+- Fail-before for §9, the final tests on 51dad064: 25 of 668 failed, all on wrong behaviour: 22 of the 27 new tests and the
+  three changed assertions. The other five new tests pin what was right already.
 - The reviewer's probes S1 to S8 on 5ae4ade7 and on 84b2a0bb: the five faults show on the first. On the second S1, S3, S4
   and S5 are gone, S2 is unchanged by decision, and S6 to S8 are as ADR-273 describes.
 - Fail-before, the tests of 84b2a0bb on 5ae4ade7: 9 of 638 failed, all on wrong behaviour. The tests that pin kept behaviour
@@ -318,9 +321,12 @@ Harness: claude-code/claude-opus-5-6/subagent, the same worker as round 2. Input
 - The three survivors gave two tests: a rule's missing value is kept and told for every edge that stood, and a corrected
   observation is not also told out of scope. On 3d125bf9, after a
   passing control, all three are killed.
+- Mutants for §9, offline, on 4b5fdb7c after a passing control: 23 older ones whose code §9 touches ran again, and all were
+  killed. Of 25 new ones, 3 ran and were killed (66 to 68). **69 to 90 have not run:** the runner refused them because the
+  host was short of memory, and then local tests were paused. Their result comes as a dated addition.
 - Neighbour suites (interpreter, semantic_eligibility, semantic_proposals, native_acceptance, native_handles,
   canonical_commits, execution) and `tests/architecture`: 1798 passed on 51f28e9b. The review checker's own tests: 356 passed.
-  Only tests of this package changed after that.
+  They have not run again since §9 changed `joins.py` and `emission.py`; hosted CI runs them.
 - `make lint`: the Python half and the review checker pass. The frontend half did not run: no `node_modules`, and no
   frontend file changes.
 - **PostgreSQL: not run here.** `test_normalization_pg.py` waits for hosted CI, and the 8 PostgreSQL mutants have not run.

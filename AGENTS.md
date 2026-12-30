@@ -3221,4 +3221,6 @@ Read the RES01B notes above with these changes (kept as written).
 - A pair without current captures on both sides is `pair_witness_superseded`. Only the corrected observation itself is
   `observation_superseded`, on its key cells too, at either end.
 - Admission asks for corrections only after every requested ID was found in a named batch. Keep that order.
+- A trace of a join names cells of its own records only: the missing key cells for a missing key, else the whole key of each
+  side it names. Add one through `Joined.note(code, reason, lefts, rights)`, never with a selector picked by hand.
 - An edge's condition sees one record. Put a condition over both records in the approved join contract (D-RES01B-12).

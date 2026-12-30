@@ -20,7 +20,7 @@ grant, and nothing constructs it in the shipped runtime.
 - ADR-272 (repair round 2): when an edge's value stands, when a pair counts as stated, what is over a limit, corrected
   captures, unreadable clocks, and the list of eight questions for the operator.
 - ADR-273 (repair round 3): one relation per witness group, what a corrected capture still does in the whole frame, the
-  order of the admission's refusals, and a ninth question.
+  order of the admission's refusals, which cells a trace names, and a ninth question.
 
 ## Points worth a second look
 
@@ -64,13 +64,15 @@ grant, and nothing constructs it in the shipped runtime.
 
 - **PostgreSQL tests: not run on this code** (too little free memory or swap at every try). Hosted CI run 52790051955 on
   3597a2ab: 1 failed, 14,870 passed, 3 skipped. The failure was a test's own setup, corrected since; only hosted CI runs it.
-- Offline: 641 passed (own suite), 1798 passed (seven neighbour suites and architecture), 356 passed (review checker).
-- Fail-before: 173 of 547 tests failed on 47e28aac (round 1), 57 of 621 on 3597a2ab (round 2) and 9 of 638 on 5ae4ade7
-  (round 3). All but 6 of round 1 failed for wrong behaviour.
+- Offline: 668 passed (own suite). Before the last engine change (ADR-273 §9): 1798 passed (seven neighbour suites and
+  architecture) and 356 passed (review checker); only hosted CI runs those on the final code.
+- Fail-before: 173 of 547 tests failed on 47e28aac (round 1), 57 of 621 on 3597a2ab (round 2), 9 of 638 on 5ae4ade7
+  and 25 of 668 on 51dad064 (round 3). All but 6 of round 1 failed for wrong behaviour.
 - `make lint`: the Python half and the review checker pass. The frontend half did not run, because the worktree has no
   `node_modules`; no frontend file changes.
 - Removal mutants: 167 in the first run and 77 in round 1, all answered. Rounds 2 and 3: 65 of the worker and 14 of the
-  reviewer; 76 were killed at once and the other 3 gave two tests. 8 need PostgreSQL and have not run.
+  reviewer; 76 were killed at once and the other 3 gave two tests. ADR-273 §9 adds 25: 3 ran and were killed, and **22 have
+  not run** (the host was short of memory). 8 need PostgreSQL and have not run.
 - The interpreter's reference defect has a test that fails on the old line.
 
 - ci: pending (the coordinator records it at push).

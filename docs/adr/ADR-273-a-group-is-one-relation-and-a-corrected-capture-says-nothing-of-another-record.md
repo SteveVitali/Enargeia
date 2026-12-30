@@ -90,6 +90,26 @@ So ADR-272 §9's "makes only that clock unknown" means that the run and the valu
 | Test | Was | Now |
 |---|---|---|
 | `test_stated_pairs.py`, a pair whose every capture was corrected | the key cell's only reason is `observation_superseded` | that reason on the corrected captures, and `pair_witness_superseded` for the pair. That no relation is stated and that all captures are named is kept |
+| `test_emission_and_joins.py`, an excluded missing key; `test_join_traces.py`, every observation without a key; `test_stated_pairs.py`, a key whose parse failed | a licence without its key abstains on `/fields/record_id` | on `/fields/related_permit_id`: the old cell was wrong, because it is a cell of the permit (§9). That each such licence is named with this reason is kept |
+
+The pinned result of execution-AB has no abstention or diagnostic of a join, so no expected value of the fixture changes.
+
+### 9. A trace names cells of its own records
+
+Each trace of a join named one cell: the left selector of the first key pair. So a licence without its key was said to lack
+the permit's cell, and with a key of two parts a permit that lacked the second part was told of the first, which it states.
+Now:
+
+| Trace | Cells |
+|---|---|
+| abstention for a missing key (`join_missing_key`, or `join_abstained_missing_key` on a record that lacks one) | exactly the key cells of its own side that the record lacks |
+| any other abstention of the join: the whole join, or a refused pair | every key cell of the record's own side |
+| diagnostic `join_missing_key` | the cells its records lack, the left side's first |
+| any other diagnostic of a join | every key cell of each side that has a record in it, the left side's first |
+
+A cell that both sides name alike is listed once. A diagnostic has one list for all its records: it does not say which record
+has which cell. A refused pair still abstains on its left record only, and when a missing key abstains the whole join, a
+right-hand record is named in a diagnostic only. Both are as before.
 
 ## Consequences
 
