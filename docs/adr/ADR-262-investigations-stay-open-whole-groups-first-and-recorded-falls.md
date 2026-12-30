@@ -60,7 +60,8 @@ This follows a lock's end (ADR-256 §7, ADR-257).
   itself does not change.
 - An answer nobody had is no fall: an owner that fails, or no cost owner connected, is `unknown`.
 - A judgement or a comparison dated before the proposal is `unknown`, and so is one dated before
-  everything the reviewer authored. A recorded fall is served whatever the clock says.
+  everything the reviewer authored. A recorded fall is served whatever the clock says, and
+  the list names it even when nobody can judge the comparison.
 - `superseded` needs no record, because evidence and locks never go back.
 - After a fall the same reviewer may propose again on the same evidence. `propose` first judges their
   earlier proposal, so a fall nobody read is seen. A lapse that healed before anyone asked is not recorded.

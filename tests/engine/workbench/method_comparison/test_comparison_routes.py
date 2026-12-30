@@ -347,6 +347,17 @@ def test_an_owed_duty_is_named_once(comparison_routes: ComparisonRouteWorld) -> 
     assert [t for t in named if "retest-u2" in t] == [obligation_name(owed)]
 
 
+def test_a_duty_only_a_proposal_names_is_served(comparison_routes: ComparisonRouteWorld) -> None:
+    w = comparison_routes
+    run = w.reviewable_run()
+    owed = ext_ref("Obligation", "retest-u1")
+    w.runs.world.evidence.hold("obligation", owed)
+    response, _, _ = w.propose(run, index=2, remaining_obligation_refs=[owed])
+    assert response.status_code == 202
+    named = _state(w, w.comparison_id(run))["omissions"]
+    assert [t for t in named if "retest-u1" in t] == [obligation_name(owed)]
+
+
 def test_an_outage_never_hides_a_recorded_negative_result(
     comparison_routes: ComparisonRouteWorld,
 ) -> None:

@@ -13,6 +13,7 @@ import pytest
 from tests.support.evaluation_design import ext_ref
 from tests.support.evaluation_runs import REVIEWER_ROLE
 from tests.support.method_comparison import (
+    REVIEWER,
     SUPPORTED,
     ComparisonWorld,
     claimable_world,
@@ -282,3 +283,15 @@ def test_a_recorded_fall_is_served_whatever_the_clock_says(
     before = approved.review.at - timedelta(days=1)
     found = world.comparisons.standing(world.realm, approved, comparison, before)
     assert found == "reviewer_not_appointed"
+
+
+def test_an_ended_lock_supersedes_a_rejection() -> None:
+    """The lock's review stays the arm's; only that it ended is new. A rejection claims nothing an
+    approval would, so nothing else shows it."""
+    world = comparison_world("A")
+    run, _ = world.base.lock(world.reviewed())
+    world.base.design.appoint(SECOND, REVIEWER_ROLE)
+    proposal = world.propose(run, actor=SECOND)
+    assert world.standing(proposal, world.compared(run)) == "current"
+    world.base.design.authorities.appointed.discard((REVIEWER, REVIEWER_ROLE))
+    assert world.standing(proposal, world.compared(run)) == "superseded"

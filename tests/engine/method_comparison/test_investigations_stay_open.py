@@ -337,3 +337,28 @@ def test_evidence_is_added_after_the_next_study_was_run(
         investigation_id=first.investigation_id, expected=first.head.ref,
     )  # fmt: skip
     assert len(second.versions) == 2
+
+
+@pytest.mark.parametrize("name", ["lock", "invalidation"])
+def test_evidence_is_added_when_the_rejected_arms_own_readout_moved(
+    world: ComparisonWorld, name: str
+) -> None:
+    """The rejection cited exactly its own arm's readout. Another member may still add to it, and
+    only a new decision has to cite what that arm shows now."""
+    run = world.reviewed()
+    own = run.outcomes[2].head_readout
+    assert own is not None
+    draft = world.draft(
+        run, candidate_ref=run.outcomes[2].binding.ref, evidence_refs=(plain_ref(own.ref),)
+    )
+    first = world.investigate(draft)
+    act = world.base.lock if name == "lock" else world.base.invalidate
+    act(run, index=2)
+    later = _finding(world, "contrary-1")
+    second = world.investigate(
+        replace(draft, contrary_refs=(later,)), actor=READER,
+        investigation_id=first.investigation_id, expected=first.head.ref,
+    )  # fmt: skip
+    assert second.head.body["contrary_refs"] == [later]
+    with refused("invalid", "rejection_evidence_missing"):
+        world.investigate(draft)
