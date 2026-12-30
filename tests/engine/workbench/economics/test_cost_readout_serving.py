@@ -17,7 +17,7 @@ import pytest
 
 from engine.workbench.commands import CommandRefusal, Invocation
 from engine.workbench.economics import ECONOMICS_PURPOSE, READS
-from engine.workbench.economics.owner import DETAILS
+from engine.workbench.economics.owner import DETAILS, RESTRICTED
 from engine.workbench.jobs import cost_readouts
 from engine.workbench.messages import COMMAND_DETAIL
 from tests.engine.workbench.economics.support import (
@@ -191,6 +191,69 @@ def test_the_job_owners_own_lines_are_served_as_written(
     claimed = actual_readout(lines=[attempt.wire], known_subtotals=[], unpriced_categories=[],
                              whole_cost_known=True)  # fmt: skip
     _withheld(w, "claimed", claimed, "cost_readout_inconsistent")
+
+
+def test_a_seam_readout_discloses_every_exclusion(economics_routes: EconomicsRouteWorld) -> None:
+    # The second re-review's MINOR-3: both were served 200.
+    w = economics_routes
+    unlisted = actual_readout(lines=[_line("a", None, basis="unknown", stage="acquire")],  # type: ignore[arg-type]
+                              known_subtotals=[], unpriced_categories=[])  # fmt: skip
+    _withheld(w, "unlisted", unlisted, "cost_readout_inconsistent")
+    ten = [{"currency": "USD", "amount": 10.0}]
+    lines = [_line("a", 10.0, receipt_ref=None)]
+    for name, categories in (("unevidenced", []), ("summed", ["semantic"])):
+        summed = actual_readout(lines=lines, known_subtotals=ten, unpriced_categories=categories)
+        _withheld(w, name, summed, "cost_readout_inconsistent")
+    w.actual.readouts[w.tenant, "apart"] = actual_readout(
+        lines=lines, known_subtotals=[], unpriced_categories=["semantic"]
+    )
+    apart = w.json(f"{READOUTS}/apart")["document"]
+    assert (apart["lines"][0]["cash"], apart["known_subtotals"]) == (10.0, [])
+
+
+def test_the_producers_own_omissions_reach_the_reader(
+    economics_routes: EconomicsRouteWorld,
+) -> None:
+    # The job owner hides lines the caller may not see and says so beside its document.
+    w = economics_routes
+    key = (w.tenant, "root")
+    w.actual.readouts[key] = actual_readout()
+    assert cost_readouts.RESTRICTED == RESTRICTED
+    w.actual.omissions[key] = {cost_readouts.RESTRICTED}
+    served = w.json(f"{READOUTS}/root")
+    assert wire_valid(served, "Wire_e201_cost_inspect") == []
+    assert (served["state"]["availability"], served["state"]["omissions"]) == (
+        "partial", ["cost_lines_restricted", "whole_cost_unknown"]
+    )  # fmt: skip
+    # An omission this owner cannot state is never dropped, alone or beside a known one.
+    for other in ({"something_else"}, {cost_readouts.RESTRICTED, "something_else"}):
+        w.actual.omissions[key] = other
+        _withheld(w, "root", actual_readout(), "cost_readout_inconsistent")
+    # A root its producer withheld whole exists: it is a 503, never a 404.
+    for reason in (cost_readouts.TOO_LARGE, cost_readouts.INCONSISTENT_ROOT):
+        w.actual.omissions[w.tenant, "gone"] = {reason}
+        response = w.get(f"{READOUTS}/gone")
+        assert response.status_code == 503
+        assert _problem(response)["detail"] == DETAILS["cost_readout_withheld"] != NOT_CONNECTED
+    assert w.get(f"{READOUTS}/never").status_code == 404
+
+
+@pytest.mark.parametrize(
+    "answer", [None, {}, actual_readout(), (), (None,), (None, None), (actual_readout(), "x")]
+)
+def test_an_answer_without_its_omissions_is_withheld(
+    economics_routes: EconomicsRouteWorld, answer: Any
+) -> None:
+    w = economics_routes
+
+    class Undisclosed:
+        def readout(self, *arguments: Any) -> Any:
+            return answer
+
+    w.owner.actual = Undisclosed()
+    response = w.get(f"{READOUTS}/x")
+    assert response.status_code == 503
+    assert _problem(response)["detail"] == DETAILS["cost_readout_inconsistent"]
 
 
 def test_a_malformed_seam_answer_is_withheld(economics_routes: EconomicsRouteWorld) -> None:
