@@ -8,6 +8,7 @@ from typing import Any
 import pytest
 
 from engine.evaluation_design import digest_of
+from engine.method_comparison.costs import arm_costs
 from tests.support.economics import receipted_line
 from tests.support.method_comparison import (
     METHOD_OF,
@@ -98,14 +99,12 @@ def test_an_approval_needs_the_whole_cost(monkeypatch: pytest.MonkeyPatch) -> No
     (no whole is verified, D-EVAL03-2) nothing is approved."""
     world = claimable_world(monkeypatch)
     run = world.lock_all(world.reviewed(SUPPORTED))
-    from engine.method_comparison.costs import arm_costs
-
     monkeypatch.setattr("engine.method_comparison.registry.arm_costs", arm_costs)
+    with refused("invalid", "candidate_whole_cost_unknown"):
+        world.propose(run, decision="approve")
     comparison = world.compared(run)
     assert comparison.arms[0].cost_known and not comparison.arms[0].whole_cost_known
     assert "whole_cost_unknown:arm-baseline" in comparison.omissions
-    with refused("invalid", "candidate_whole_cost_unknown"):
-        world.propose(run, decision="approve")
 
 
 @pytest.mark.parametrize("identifier", [5, "", "x" * 5000, "a\x00", "\ud800", [1], None])

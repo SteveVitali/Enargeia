@@ -269,7 +269,9 @@ def test_a_superseded_charter_supports_no_new_claim(monkeypatch: pytest.MonkeyPa
     """Refused as a lock on it is (409); what was recorded before stays, no longer supported."""
     world = claimable_world(monkeypatch)
     run = world.lock_all(world.reviewed(SUPPORTED))
-    approved = world.propose(run, decision="approve")
+    second = "principal-second-reviewer"
+    world.base.design.appoint(second, REVIEWER_ROLE)
+    approved = world.propose(run, decision="approve", actor=second)
     base = world.base
     charter = base.runs.charter(world.realm, run.charter_ref["id"], tenant_id=world.tenant)
     assert charter is not None
@@ -278,11 +280,11 @@ def test_a_superseded_charter_supports_no_new_claim(monkeypatch: pytest.MonkeyPa
         expected=charter.head.ref, tenant_id=world.tenant, actor=AUTHOR,
         command_id=base.design.command(), operation_id="revise", now=base.design.tick(),
     )  # fmt: skip
+    with refused("conflict", "charter_superseded"):
+        world.propose(run, decision="approve")
     comparison = world.compared(run)
     assert comparison.charter_superseded
     assert world.standing(approved, comparison) == "unsupported"
-    with refused("conflict", "charter_superseded"):
-        world.propose(run, decision="approve")
 
 
 def test_a_pending_milestone_duty_blocks_the_claim(monkeypatch: pytest.MonkeyPatch) -> None:
