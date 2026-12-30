@@ -264,14 +264,19 @@ checker, browser tests, validator) did not run. The other PostgreSQL tests of th
 
 ### Evidence
 
-State at the pause of local tests (2026-12-30, host memory and disk). What is owed is named.
+Short of memory, the host refused most runs after the first ones. A refusal (75) is no result.
 
-- Offline, `tests/engine/normalization` on this round's production code: 616 passed, 2 failed. Both failures were in the
-  setup of new tests (a wrong precondition; a bound patched so low that it refused an owner's answer). Both tests, and one
-  more that did not check what its name says, were rewritten afterwards. **The rewritten tests have not run.**
-- `ruff check` and `ruff format --check` on the package and its tests, and `mypy` on `engine/normalization` and
-  `tests/support`: pass.
-- **Not run yet:** the neighbour suites and `tests/architecture`; the whole Python half of `make lint` and the review
-  checker; fail-before on 3597a2ab; 50 offline mutants; the PostgreSQL file and its 8 mutants (one try, refused with 75);
-  the validator. The mutant patterns were checked to match exactly once and to stay valid Python.
+- Offline, `tests/engine/normalization`: 621 passed on f3078039. ea69adda changed one helper of `test_relation_edges.py`
+  (28 passed after it) and e34d3360 only the PostgreSQL file.
+- Fail-before, the tests of f3078039 on an archive of 3597a2ab: 57 of 621 failed, all on wrong behaviour (a wrong result,
+  a wrong refusal, or none) and none on a missing name.
+- Removal mutants, offline, one per guard, each on a `git archive` copy after a passing control: 52 written, 16 run, 16
+  killed. One of them survived at first, because the edge itself abstains on the key cell in the same words as the pair;
+  the tests now read the pair's own reason. **36 have not run.**
+- **PostgreSQL: not run here** (two tries, 75). The changed setup and assertions of `test_normalization_pg.py` have not
+  run at all; hosted CI is their first run. The 8 PostgreSQL mutants have not run.
+- **Neighbour suites and `tests/architecture`: not run on this code** (75).
+- `make lint`: the Python half and the review checker pass (ruff, format, mypy on 623 files, wire projection, `inventory`,
+  `map`, `live`). The frontend half did not run: no `node_modules`, and no frontend file changes.
+- Validator (CI-pinned) against 3597a2ab: no violation in tree or range mode.
 - ci: pending (the coordinator records it at push).

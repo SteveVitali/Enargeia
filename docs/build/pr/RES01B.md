@@ -57,15 +57,15 @@ grant, and nothing constructs it in the shipped runtime.
 
 ## Evidence
 
-- **PostgreSQL tests: not run on this code.** The host had too little free memory or swap for every try. Hosted CI on
-  47e28aac ran them: 2 failed, both repaired here (a kernel fault and a wrong test setup). The 16 tests now cover the whole
-  result, a changed stored body, a partial batch, stored corrections, the landed job and handle reads, and two callers.
-- Offline: 549 passed (own suite), 1798 passed (seven neighbour suites and architecture), 356 passed (review checker).
-- Of this round's 547 tests at that point, 173 fail on 47e28aac: 167 for wrong behaviour, 6 for a missing name.
+- **PostgreSQL tests: not run on this code** (too little free memory or swap at every try). Hosted CI run 52790051955 on
+  3597a2ab: 1 failed, 14,870 passed, 3 skipped. The failure was a test's own setup, corrected here and not yet run.
+- Offline, own suite: 621 passed. The neighbour suites and architecture passed on round 1's code (1798) and have not run
+  since; the review checker's tests likewise (356).
+- Of this round's 621 offline tests, 57 fail on 3597a2ab, all for wrong behaviour. Of round 1's 547, 173 failed on 47e28aac.
 - `make lint`: the Python half and the review checker pass. The frontend half did not run, because the worktree has no
   `node_modules`; no frontend file changes.
-- Removal mutants of the first run: 167, all killed after 23 added tests and one removal. Of this round: 77, of which 73
-  were killed at once; the other 4 gave one new test and three removals of redundant code. 8 need PostgreSQL and have not run.
+- Removal mutants: first run 167 and round 1 77, all answered. Round 2: 52 written, 16 run and killed, 36 not run. 8 need
+  PostgreSQL and have not run.
 - The interpreter's reference defect has a test that fails on the old line.
 
 - ci: pending (the coordinator records it at push).
