@@ -13,7 +13,7 @@ from types import MappingProxyType
 from typing import Any, Final
 
 from engine.codec import escape, typed_problems
-from engine.semantic_programs import LATER_KINDS, body_refs, exact_key, is_artifact_ref
+from engine.semantic_programs import LATER_KINDS, exact_key, is_artifact_ref
 from engine.synthetic.execution_journey import (
     Checker,
     JourneyProblem,
@@ -325,7 +325,8 @@ def check_descriptors(b: JourneyBodies, c: Checker) -> None:
 
 def check_closure(b: JourneyBodies, c: Checker) -> None:
     """The manifest pins every held body and the source document exactly once, except itself and
-    what is made from it, and an entry requires nothing its body does not cite."""
+    what is made from it, the imports and the owned bodies each in the journey's order; an entry
+    states its body's citations one by one (one that states none is the owner's refusal)."""
     held = b.only("DependencyManifest")
     entries = held.body["entries"]
     review = b.only("ActivationBinding").body["profile_review_ref"]
@@ -338,13 +339,18 @@ def check_closure(b: JourneyBodies, c: Checker) -> None:
         c.require(key not in stated[:i], f"{held.pointer}/entries/{i}/ref", "an entry repeated")
     missing = sorted(key[1] for key in wanted - set(stated))
     c.require(not missing, f"{held.pointer}/entries", f"without {missing}")
+    for group in (b.imported, b.owned):
+        order = [exact_key(h.ref) for h in group]
+        kept = [order.index(key) for key in stated if key in order]
+        c.require(kept == sorted(kept), f"{held.pointer}/entries",
+                  "not in the journey's order")  # fmt: skip
     for i, entry in enumerate(entries):
         found = b.find(entry["ref"])
-        cited = [] if found is None else [exact_key(r) for _, r in body_refs(found.body)]
-        for k, ref in enumerate(entry["requires"]):
-            c.require(is_artifact_ref(ref) and exact_key(ref) in cited,
-                      f"{held.pointer}/entries/{i}/requires/{k}",
-                      "not cited by the entry's body")  # fmt: skip
+        body = {} if found is None else found.body
+        cited = [ref for _, ref in references(body, "") if is_artifact_ref(ref)]
+        c.require(_same(entry["requires"], cited if entry["requires"] else []),
+                  f"{held.pointer}/entries/{i}/requires",
+                  "not its body's citations one by one")  # fmt: skip
 
 
 # --- the activation chain -----------------------------------------------------------------

@@ -6,10 +6,11 @@ import copy
 from collections.abc import Callable
 from typing import Any
 
-from engine.codec import fixture_python_json_ascii_sha256
+from engine.codec import C202ArtifactRef, fixture_python_json_ascii_sha256
 from engine.synthetic.execution_journey import JourneyProblem
 from engine.synthetic.review_journey import PopulatedFixture
 from engine.synthetic.semantic_artifacts import ARTIFACT_ROWS, selection_problems
+from engine.synthetic.semantic_artifacts.bodies import HeldBody, JourneyBodies, held_rows
 from tests.engine.synthetic.mutations import Mutation, Selection, at, put
 
 Judge = Callable[[Mutation], list[JourneyProblem]]
@@ -83,3 +84,18 @@ def judge_with(selection: Selection, contracts: PopulatedFixture) -> Judge:
         return found
 
     return judge
+
+
+def bodies_of(selection: Selection, contracts: PopulatedFixture) -> JourneyBodies:
+    """The bodies of a selection as the checks and the owners' legs take them."""
+    imported = [
+        HeldBody(
+            f"/imports/{i}/body",
+            row["ref"],
+            contracts.registry.resolve(C202ArtifactRef(**row["ref"])).body(),
+        )
+        for i, row in enumerate(selection["/imports"])
+    ]
+    others = [r.body() for r in contracts.registry if r.identity.kind == "ActivationBinding"]
+    return JourneyBodies.of(held_rows(selection["/artifacts"], "/artifacts", "instance"),
+                            imported, others)  # fmt: skip
