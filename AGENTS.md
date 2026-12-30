@@ -3192,3 +3192,21 @@ Read the RES01B note above with these changes (kept as written).
 - `engine.semantic_eligibility.current_transaction` is exported. Test helpers are in
   `tests/engine/normalization/support.py`.
 - Not judged yet: a job's payload (D-RES01B-8); grain texts, review limits and the members of D-RES01B-9.
+
+## 2026-12-30T16:47:40Z — RES01B repair round 2: an abstention is never a yes (ADR-272)
+
+Read the two RES01B notes above with these changes (kept as written).
+
+- **A value stands or it does not.** `emission._refusal` is the one rule, for an edge's own assertion and for the relation
+  behind it. Never ask only whether an edge has a value: an abstention is a value object too.
+- **Several edges behind a relation:** one that stands is enough, and any abstaining edge that applies refuses.
+- **Pairs.** `Joined.groups` holds the supported pairs by witness grain. A pair is `stated` only once `_relate` returned
+  `None`, so another contract or another pair of the group can take over. Every refusal is `join_pair_unsupported`.
+- **Edges** are judged by every cell they read (`_Edge.reads`). An empty list in an edge's scope is the activation's list.
+- **Limits.** A batch or a result over the answer bound is `exhausted`, not unknown (`document(..., too_large=)`).
+- **Corrections** are counted, never named (`Admitted.corrections`). A corrected capture is no witness
+  (`join_witness_superseded`) and stops no other capture of its record.
+- **Clocks.** A bound nobody can read makes only that clock unknown (`Admitted.clock_unreadable`). `earliest_instant`
+  returns `None` for it.
+- Owed: D-RES01B-10 (an index), D-RES01B-11 (`parse_state` in the interpreter). ADR-272 lists eight operator questions.
+- Tests: `test_relation_edges.py`, `test_stated_pairs.py`; the edge helpers moved to `support.py`.

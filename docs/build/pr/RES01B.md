@@ -17,6 +17,8 @@ grant, and nothing constructs it in the shipped runtime.
 - ADR-270: a table of each request member with its rule or its owner, and the answers to the six review lessons.
 - ADR-271 (repair round 1): edge scopes, whole frames, epochs per scope, corrections, join traces, exact answers, and
   the members ADR-270 left out.
+- ADR-272 (repair round 2): when an edge's value stands, when a pair counts as stated, what is over a limit, corrected
+  captures, unreadable clocks, and the list of eight questions for the operator.
 
 ## Points worth a second look
 
@@ -29,6 +31,10 @@ grant, and nothing constructs it in the shipped runtime.
   working runtime.
 - **One use, one epoch.** A run whose base scopes are at different policy epochs is refused. The operator is asked to
   confirm this (ADR-271 §3).
+- **Several edges behind one relation.** One that stands is enough, and any abstaining edge that applies refuses. The
+  packet gives this only through its three-valued logic (ADR-272 §1).
+- **Corrections outside the request are counted, not named.** The stricter reading would not even count them (ADR-272 §7).
+- **An unreadable clock bound does not refuse the run.** It makes that clock unknown, so it supports no relation (ADR-272 §9).
 - **Grain texts are not compared.** The packet's own texts differ, so equality cannot be the rule (D-RES01B-9).
 - **A job's payload is not bound to the request**, because nobody defines it yet (D-RES01B-8).
 - **No assertion has a known valid time.** No rule says how to read an endpoint cell, so those abstain (D-RES01B-4).
@@ -65,7 +71,7 @@ grant, and nothing constructs it in the shipped runtime.
 
 ## Deferrals
 
-Opened D-RES01B-1 to -9. Closed D-SEM01B-6. D-SEM01C-4 and D-RES01A-3 are now PARTIAL. D-SEM01C-3 is assigned to RES01E
+Opened D-RES01B-1 to -11. Closed D-SEM01B-6. D-SEM01C-4 and D-RES01A-3 are now PARTIAL. D-SEM01C-3 is assigned to RES01E
 (154) with the job owner.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

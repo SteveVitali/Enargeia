@@ -190,3 +190,69 @@ On the final production and test code, commit 803f4338, unless a line says other
   measures an answer before it copies it, and the tests use small inputs under a small bound.
 - Validator (CI-pinned) against 47e28aac: no violation in tree or range mode.
 - ci: pending (the coordinator records it at push).
+
+## Repair round 2 — 2026-12-30T16:47:40Z (ADR-272, branch res01b-fix2 from 3597a2ab)
+
+Harness: claude-code/claude-opus-5-6/subagent. Brief: briefs/res01b-fix2.md. Input: the focused re-review of round 1 (1
+major, 8 minor, nits).
+
+### Findings
+
+| finding | disposition |
+|---|---|
+| Major: an edge that abstains let its relation be stated | fixed, ADR-272 §1: one rule for the value and for the relation |
+| Minor 1: stated before the proposal is made | fixed, §2; another contract or a collapsed pair takes over |
+| Minor 2: a late refusal names one record | fixed, §3; the D-SEM01C-4 note is corrected |
+| Minor 3: an edge judged by its first cell | fixed, §4, in `_behind`, `_uncovered` and `_superseded`, and in every other abstention |
+| Minor 4: an empty list in an edge's scope | fixed, §5: ADR-190 §3, within the activation |
+| Minor 5: results and batches over the bound | fixed, §6 |
+| Minor 6: a diagnostic names corrections nobody judged | fixed, §7: a count |
+| Minor 7: a corrected capture stops a good one | fixed, §8 |
+| Minor 8: unreadable clock forms; R05; operator's list | decided from C201, §9; one test for R05 (a correction in the batch and one in the store); the list is in ADR-272 |
+| Nits | D-RES01B-10; the docstring of `kernel.py` |
+
+### The pattern behind both rounds
+
+A value that is present but not judged was counted as a yes. Every `None` test and truth test in the package that decides
+something was listed with a small AST script (226 expressions, counting the parts of `and`/`or`) and read one by one.
+
+| module | what decides | result |
+|---|---|---|
+| admission | `clock_unreadable`, bounds in `_observation` | changed: an unreadable bound is told of; before, it refused the run |
+| admission | `covers` | changed: an extraction with no jurisdiction was covered by any use |
+| admission | `superseded`, `_corrections` | changed to a count; an inexact answer still refuses |
+| admission | `within` with no placement | fails closed; never reached, because `_placed` sets it first |
+| admission | `gap`, `complete`, `_batch`, `_subject`, `_exact`, `unjoinable` | checked: absent, inexact and partial each have their own refusal or reason |
+| emission | `_applied`, `_behind`, `_stands` | changed: this was the major finding |
+| emission | `_Edge.targets`, `scope`, `reads` | changed: empty list (Minor 4), first cell (Minor 3) |
+| emission | `stated`, `settled`, the result of `_relate` | changed (Minor 1, 2) |
+| emission | `_assert`, `_no_value` | same behaviour; now returns its reason to one place |
+| emission | `_aliases`, `_streams`, `_rules`, `words` | checked: an empty or inexact answer refuses |
+| emission | `_propose`, `_evidence` | checked: an empty list means present and nothing named; `None` means a named cell is missing and refuses |
+| joins | `key_text` | changed: a cell whose parse failed was a key |
+| joins | `current.left`, `gone`, `_witnessed` | new (Minor 7) |
+| joins | `capture`, `shared_time` | checked: every unknown is `time_unknown`, which `judge_pair` refuses |
+| joins | `_judge`, conditions | checked: only the word `true` passes |
+| joins | `_by_key`, `_unsupported`, `None in key` | checked: a missing part is never a key and is named |
+| kernel | `_used` | checked: a missing projection refuses; a null `valid_until` means no end in F1, and the evaluation's end still bounds |
+| kernel | `_placed`, `_head`, `_authorized`, `_now`, `_prior` | checked: only an exact answer passes; `None` from `Runs` means that no run is recorded |
+| kernel | `_result` status | checked: `success` needs no abstention, nothing unmapped and nothing withheld. A partial batch without a relation rule still gives `success`; the same result says `complete_in_declared_frame: false` |
+| documents | request and result checks | checked: `bool(result.valid)` is the validator's own answer |
+| owners | `held` | checked: no job and no started claim both refuse |
+| records | `known`, `document`, `texts` | changed: too large is told apart from unknown |
+
+One case of the pattern lies outside the package: the interpreter compares a cell whose parse is `invalid` (D-RES01B-11).
+
+### Evidence
+
+State at the pause of local tests (2026-12-30, host memory and disk). What is owed is named.
+
+- Offline, `tests/engine/normalization` on this round's production code: 616 passed, 2 failed. Both failures were in the
+  setup of new tests (a wrong precondition; a bound patched so low that it refused an owner's answer). Both tests, and one
+  more that did not check what its name says, were rewritten afterwards. **The rewritten tests have not run.**
+- `ruff check` and `ruff format --check` on the package and its tests, and `mypy` on `engine/normalization` and
+  `tests/support`: pass.
+- **Not run yet:** the neighbour suites and `tests/architecture`; the whole Python half of `make lint` and the review
+  checker; fail-before on 3597a2ab; 50 offline mutants; the PostgreSQL file and its 8 mutants (one try, refused with 75);
+  the validator. The mutant patterns were checked to match exactly once and to stay valid Python.
+- ci: pending (the coordinator records it at push).
