@@ -73,8 +73,8 @@ _OBLIGATION: Final = "remaining_obligation:"
 @dataclass(frozen=True, slots=True)
 class Stratum:
     """One frozen stratum cell: its exact ref, whether a claim needs it, its independent groups of
-    untouched evidence that reach it (``untouched_groups``; none without a study protocol) with the
-    frozen minimum they must reach, and which included opportunities of any role it holds."""
+    untouched evidence that reach it (``StudyGroups.untouched``; none without a study protocol) with
+    the frozen minimum they must reach, and which included opportunities of any role it holds."""
 
     cell_id: str
     ref: Mapping[str, Any]

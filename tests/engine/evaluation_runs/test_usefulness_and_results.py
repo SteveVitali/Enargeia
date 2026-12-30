@@ -7,9 +7,9 @@ from typing import Any
 
 import pytest
 
-from engine.evaluation_runs import Observation, RowOutcome, compute_metric
+from engine.evaluation_runs import Observation, RowOutcome
 from tests.support.evaluation_design import binomial_protocol, http_protocol
-from tests.support.evaluation_runs import RunWorld, claim, run_world
+from tests.support.evaluation_runs import RunWorld, claim, compute_stated, run_world
 
 BASES = ("synthetic_expected", "independent_native", "independent_human", "model_proxy")
 
@@ -63,7 +63,7 @@ def test_an_incorrect_or_unknown_output_is_never_useful() -> None:
     assert low == 0
     body = world.protocol.head.body()  # type: ignore[union-attr]
     estimand = body["estimands"][0] | {"outcome_coding": "useful_is_one"}
-    result = compute_metric(
+    result = compute_stated(
         body, estimand,
         {"u1": RowOutcome("incorrect", False), "u2": RowOutcome("unknown_truth", None)},
         harm_stopped=False,

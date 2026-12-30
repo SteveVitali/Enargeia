@@ -8,6 +8,7 @@ from typing import Any
 
 import pytest
 
+from engine.evaluation_runs import RunRefusal
 from engine.method_comparison import InvestigationDraft, InvestigationState, registry
 from tests.support.evaluation_design import AUTHOR, ext_ref, plain_ref
 from tests.support.method_comparison import (
@@ -168,6 +169,82 @@ def test_a_held_finding_is_not_new_as_a_contrary_one(world: ComparisonWorld) -> 
         world.investigate(replace(draft, contrary_refs=(found | {"version": "9"},)), **known)
     second = world.investigate(replace(draft, contrary_refs=(found,)), **known)
     assert second.head.body["contrary_refs"] == [found]
+
+
+def _known(state: InvestigationState) -> dict[str, Any]:
+    return {"investigation_id": state.investigation_id, "expected": state.head.ref}
+
+
+@pytest.mark.parametrize(
+    "change", [{"digest": "b" * 64}, {"schema_uri": "urn:enargeia:test:other"}, {"version": "2"}],
+    ids=["digest", "schema", "version"],
+)  # fmt: skip
+def test_a_reference_is_held_only_member_for_member(
+    world: ComparisonWorld, change: dict[str, Any]
+) -> None:
+    """The head's finding under another digest is another finding, which nobody holds."""
+    _, draft, first = _recorded(world)
+    with refused("absent", "basis_unresolved"):
+        world.investigate(replace(draft, contrary_refs=(FOUND, FOUND | change)), **_known(first))
+
+
+def test_held_evidence_is_no_acceptance_and_acceptance_no_evidence(
+    world: ComparisonWorld,
+) -> None:
+    """Each was resolved as what it was cited for, by that role's owner."""
+    _, draft, first = _recorded(world)
+    held, accepted = draft.evidence_refs[0], draft.acceptance_refs[0]
+    for change in (
+        {"acceptance_refs": (*draft.acceptance_refs, held)},
+        {"evidence_refs": (*draft.evidence_refs, accepted)},
+        {"contrary_refs": (*draft.contrary_refs, accepted)},
+    ):
+        with refused("absent", "basis_unresolved"):
+            world.investigate(replace(draft, **change), **_known(first))
+
+
+UNTYPED: dict[str, tuple[Any, str, str]] = {
+    "no kind": ({n: v for n, v in FOUND.items() if n != "kind"}, "required", "/kind"),
+    "another member": (FOUND | {"locator": "elsewhere"}, "additional_property", "/locator"),
+    "a null version": (FOUND | {"version": None}, "type", "/version"),
+    "a number": (FOUND | {"id": 7}, "type", "/id"),
+    "a short digest": (FOUND | {"digest": "b"}, "pattern", "/digest"),
+    "no version": (
+        {n: FOUND[n] for n in ("schema_uri", "kind", "id")}, "unversioned_ref", ""
+    ),
+    "a name": ("contrary-0", "type", ""),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("name", UNTYPED)
+@pytest.mark.parametrize("member", ["evidence_refs", "contrary_refs", "acceptance_refs"])
+def test_an_added_reference_is_typed_before_it_is_used(
+    world: ComparisonWorld, member: str, name: str
+) -> None:
+    """Whether the head holds something like it or not, and nothing is recorded or asked."""
+    ref, code, below = UNTYPED[name]
+    _, draft, first = _recorded(world)
+    held = getattr(draft, member)
+    asked = list(world.base.evidence.asked)
+    with pytest.raises(RunRefusal) as caught:
+        world.investigate(replace(draft, **{member: (*held, ref)}), **_known(first))
+    found = caught.value
+    assert (found.kind, found.code) == ("invalid", code)
+    assert found.pointer == f"/{member}/{len(held)}{below}"
+    assert world.base.evidence.asked == asked
+    (state,) = world.comparisons.investigations(
+        world.realm, first.comparison_id, tenant_id=world.tenant
+    )
+    assert state.versions == first.versions
+
+
+@pytest.mark.parametrize("member", ["baseline_ref", "candidate_ref", "alternative_refs"])
+def test_every_other_reference_is_typed_too(world: ComparisonWorld, member: str) -> None:
+    draft = world.draft(world.reviewed())
+    held = getattr(draft, member)
+    bad = {"id": "x"}
+    with refused("invalid", "required"):
+        world.investigate(replace(draft, **{member: (bad,) if type(held) is tuple else bad}))
 
 
 def test_a_decision_still_rests_on_what_is_current(world: ComparisonWorld) -> None:

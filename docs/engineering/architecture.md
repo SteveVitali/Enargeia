@@ -1146,6 +1146,11 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > `dependence_groups`, the one grouping of a whole frame. `untouched_groups` returns groups instead of a count
 > for one cell, and `study_frame` checks a power plan's `n` with the same grouping. `engine.evaluation_runs`
 > exports `reviewed_authorship`. No layer changes.
+>
+> **Update (EVAL02B repair round 3, ADR-263; 2026-12-30):** `engine/evaluation_design/` adds `independence`
+> (`StudyGroups`, `study_groups`, `stated_groups`), the only count of independent groups, read through
+> `EvaluationDesigns.study_groups`. `dependence_groups` and `untouched_groups` are removed. `engine.evaluation_runs`
+> exports `independent_groups`; its metric, its lock and `engine.method_comparison` use that read. No layer changes.
 > **Update (SEM04E, ADR-265; 2026-12-30):** a new library package `engine/semantic_eligibility/` (Django-free,
 > no writer, no operation, no grant): the one current semantic eligibility check of a C202 activation and
 > the `assertion_effects` content handler over it. `engine.semantic_proposals` now exports

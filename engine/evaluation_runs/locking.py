@@ -5,7 +5,9 @@ record nothing until every one has passed.
 A lock never computes a metric: it checks that the trusted readout is exactly the recorded one
 (its digest and its embedded protocol's digest recomputed) and that each metric result is bound to
 its frozen estimand, role, design, estimator, interval plan, opportunities, denominator and
-groups, over the stored rows (``metric_problems``). The numerator, the estimate, the bounds and the
+independent groups, over the stored rows (``metric_problems``). The groups are the design owner's
+(``independent_groups``, ADR-263), so a readout counted by any other rule is refused, never read
+again under this one. The numerator, the estimate, the bounds and the
 missing-power judgment stay ``estimation``'s word (ADR-256 §6).
 
 Every member of a request is resolved against its owner's current record, never taken as stated:
@@ -29,15 +31,17 @@ earlier than the lock and than what the end rests on (ADR-257 §1, §2); anythin
 from __future__ import annotations
 
 import copy
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from functools import partial
 from typing import Any, Final, Literal
 
 from engine.evaluation_design import (
     PROTOCOL_KIND,
     DesignRefusal,
     EvaluationDesigns,
+    StudyGroups,
     content_digest,
     digest_of,
     same,
@@ -147,10 +151,26 @@ def check_identity(
         raise RunRefusal("conflict", "readout_not_evaluation", "/readout_refs")
 
 
-def check_readout(run: RunState, outcome: ArmOutcome) -> None:
+def independent_groups(
+    designs: EvaluationDesigns, realm: str, tenant_id: str, protocol_ref: Mapping[str, Any]
+) -> StudyGroups:
+    """The independent groups of an exact study protocol by the design owner's one read. No answer
+    is unknown (503): a count is never made up here."""
+    try:
+        found = designs.study_groups(realm, protocol_ref, tenant_id=tenant_id)
+    except DesignRefusal:
+        found = None
+    if found is None:
+        raise RunRefusal("unavailable", "independent_groups_unavailable")
+    return found
+
+
+def check_readout(
+    designs: EvaluationDesigns, realm: str, run: RunState, outcome: ArmOutcome
+) -> None:
     """The readout is the trusted one, whole: its digest and its embedded protocol's digest are
     recomputed, it names this charter, run and binding, and its metrics implement the frozen
-    estimands (``metric_problems``)."""
+    estimands over the protocol's independent groups (``metric_problems``)."""
     readout = outcome.head_readout
     if readout is None:
         return
@@ -171,13 +191,14 @@ def check_readout(run: RunState, outcome: ArmOutcome) -> None:
         if not same(document[member], stored):
             raise RunRefusal("conflict", f"readout_mismatch:{member}", "/study_readout_ref")
     buckets = {str(row["opportunity_id"]): str(row["bucket"]) for row in outcome.accounting["rows"]}
-    problems = metric_problems(document, buckets)
+    groups = independent_groups(designs, realm, run.tenant_id, protocol)
+    problems = metric_problems(document, groups, buckets)
     if problems:
         raise RunRefusal("conflict", f"readout_not_frozen:{problems[0]}", "/study_readout_ref")
 
 
 def metric_problems(
-    document: Mapping[str, Any], buckets: Mapping[str, str] | None = None
+    document: Mapping[str, Any], groups: StudyGroups, buckets: Mapping[str, str] | None = None
 ) -> list[str]:
     """Where a readout's metric results depart from its frozen protocol, structurally: one result
     per estimand in order; the estimand's role, design and estimator; only the frozen rows of that
@@ -214,22 +235,25 @@ def metric_problems(
             problems.append(f"disposition:{name}")
         if disposition == "eligible_scoped" and estimand["analytic_role"] in DESCRIPTIVE_ROLES:
             problems.append(f"analytic_role:{name}")
-        method = plans[index]["method"] if index < len(plans) else None
-        rowwise = _row_problems(metric, estimand, frozen, method, buckets)
+        plan = index if index < len(plans) else None
+        method = None if plan is None else plans[plan]["method"]
+        rowwise = _row_problems(
+            metric, estimand, frozen, method, buckets, partial(groups.count, plan=plan)
+        )
         problems += [f"{member}:{name}" for member in rowwise]
     return problems
 
 
 def _row_problems(
     metric: Mapping[str, Any], estimand: Mapping[str, Any], frozen: Sequence[Mapping[str, Any]],
-    method: str | None, buckets: Mapping[str, str] | None,
+    method: str | None, buckets: Mapping[str, str] | None, count: Callable[[Sequence[str]], int],
 ) -> list[str]:  # fmt: skip
     """The members of one metric result the stored rows alone settle: every frozen row counted
     (only a coding over released outputs may leave one out, and then exactly the unreleased
-    ones); the unknown outcomes; the distinct dependence groups; the denominator over the frozen
+    ones); the unknown outcomes; the independent groups (``count``); the denominator over the frozen
     weights; no estimate without a denominator or with an unknown, and always one otherwise; the
     identification bounds in order and equal to the estimate; no confidence bound from a plan that
-    gives none."""
+    gives none or over linked rows, which are no independent units."""
     coding, problems = str(estimand["outcome_coding"]), []
     released_only = coding == "material_error_is_one"
     used, unknown = set(metric["opportunity_ids"]), metric["unknown_outcome_ids"]
@@ -244,7 +268,8 @@ def _row_problems(
         named = {i for i in used if buckets.get(str(i)) == "unknown_truth"}
         if set(unknown) != named:
             problems.append("unknown_outcome_ids")
-    if metric["independent_group_count"] != len({r["dependence_group_id"] for r in counted}):
+    independent = count([str(row["opportunity_id"]) for row in counted])
+    if metric["independent_group_count"] != independent:
         problems.append("independent_group_count")
     weights = [row["analysis_weight"] for row in counted]
     total = exact(len(counted))
@@ -263,7 +288,11 @@ def _row_problems(
         identified = low is not None and high is not None and low <= high and settled
     if not identified:
         problems.append("identification")
-    bounded = method == "exact_binomial_independent" and metric["estimate"] is not None
+    bounded = (
+        method == "exact_binomial_independent"
+        and metric["estimate"] is not None
+        and independent == len(counted)
+    )
     if not bounded and (metric["confidence_lower"], metric["confidence_upper"]) != (None, None):
         problems.append("confidence")
     return problems

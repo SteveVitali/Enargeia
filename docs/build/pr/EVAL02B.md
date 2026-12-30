@@ -5,7 +5,7 @@ PR-Identity: EVAL02B
 This PR implements chain row 150. It compares the methods of one evaluation run on their one frozen
 frame, names everything that stands against a claim, and lets an independent appointed reviewer record a
 promotion proposal. It promotes and activates nothing. The decisions are ADR-259 and ADR-260, amended by
-ADR-261 (repair round 1) and ADR-262 (repair round 2). The PR targets `stevenvitali/enargeia-v09-eval02c` while #94 is open.
+ADR-261 (repair round 1), ADR-262 (repair round 2) and ADR-263 (repair round 3). The PR targets `stevenvitali/enargeia-v09-eval02c` while #94 is open.
 
 ## Requirements
 
@@ -20,7 +20,7 @@ REQ-P2-REFINE-0002, at the engineered and fixture layers.
 - `engine/workbench/method_comparison/` (new): GET `/v1/engine/baseline-comparisons` and `/{id}`, and
   POST `/v1/engine/promotion-proposals`. Nothing is connected as shipped, so each is a typed 503.
 - `engine/evaluation_runs/`: exports its reviewer, appointment, evidence and readout checks for reuse,
-  and adds `recorded_rows`. No behaviour changes.
+  and adds `recorded_rows`. Repair round 3 changes how it counts independent groups.
 - **Shared code:** `engine/workbench/resources.py` gains `page_window`; the evaluation run list uses it.
 
 ## Repair round 1 (ADR-261)
@@ -54,8 +54,21 @@ The re-review found 2 MAJOR and 6 MINOR defects, none reachable as shipped. Now:
   refused; a lone surrogate is a typed refusal; a failure before the record burns no command.
 - **Shared code:** `engine.evaluation_design` gains `dependence_groups`. A study protocol whose power `n`
   counts linked rows apart is now refused when it is authored.
-- **Still open (D-EVAL02B-6):** a study readout counts split group keys, not real groups, so its bound can
-  assume more independent units than there are. Fixing it changes recorded readout bytes.
+- **Left to round 3 (D-EVAL02B-6):** a study readout counted split group keys, not real groups.
+
+## Repair round 3 (ADR-263)
+
+The second re-review found 1 MAJOR and 4 MINOR defects, none reachable as shipped. Now:
+
+- **One count of independent groups** for strata, power plans, readouts, locks and comparisons. Rows join by split key,
+  the split's grouping dimensions, sampling unit, and copy, entity, revision or correction cluster. An interval plan's
+  own dimensions join rows for its count.
+- **Linked rows get no exact-binomial bound.** A readout counted by the old rule is refused by the lock and the
+  comparison. Readouts of frames with no links keep their bytes; a test pins that.
+- **A missing or undeclared producer report** is unknown (503) and ends no proposal.
+- **Investigation references** are typed before use, and a held one must match in all five members.
+- **Shared code:** this changes EVAL02A's metric and EVAL02C's lock check. `engine.evaluation_design` gains
+  `study_groups` and loses `dependence_groups` and `untouched_groups`.
 
 ## Behaviour to check in review
 
@@ -76,6 +89,9 @@ The re-review found 2 MAJOR and 6 MINOR defects, none reachable as shipped. Now:
 
 ## Evidence
 
+- Repair round 3: `make lint` exit 0; the offline suites pass after one fix (counts per suite in the run ledger);
+  PostgreSQL kernel bridge 5 passed; fail-before on 60f9759b 85 failed, of which 4 show only a missing name. Mutants:
+  14 of 66 run, all killed. **52 mutants are still to run**; the host was below the runner's disk floor.
 - Repair round 2: `make lint` exit 0; offline 2115 passed (the same suites as round 1); PostgreSQL kernel bridge 5
   passed; fail-before on 2d422767 60 failed, of which 55 show a wrong answer; 64 mutants, all killed in the end (six
   needed a new test).
@@ -96,5 +112,6 @@ Opened D-EVAL02B-1..5. Notes on D-EVAL02A-9, D-EVAL03-2, D-EVAL03-9 (the acquisi
 D-DISC03B-8, D-EVAL01A-5, D-SEC01-3, D-OPS03-3, D-ADMIN01B-4, D-OPS03-10, D-EVAL02C-1 and D-EVAL02C-2.
 None closed. Repair round 1 opened and closed none; notes on D-EVAL02B-1..4 and D-EVAL03-2.
 Repair round 2 opened D-EVAL02B-6 (the readout's group count) and closed none; notes on D-EVAL02B-1, -2 and -4.
+Repair round 3 closed D-EVAL02B-6 and opened none; notes on D-EVAL02B-2 and D-EVAL01B-3.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

@@ -61,6 +61,7 @@ from engine.evaluation_design import (
     METRIC_POLICY_REFS,
     DesignRefusal,
     EvaluationDesigns,
+    StudyGroups,
     content_digest,
     digest_of,
     instant_of,
@@ -79,6 +80,7 @@ from .locking import (
     check_branch,
     check_identity,
     check_readout,
+    independent_groups,
     invalidated_members,
     judge_lock,
     locked_members,
@@ -96,6 +98,7 @@ from .records import (
     RunObservations,
     RunRefusal,
     answered,
+    declared_observation,
 )
 from .states import (
     ArmOutcome,
@@ -373,13 +376,15 @@ class EvaluationRuns:
     def _observed(
         self, realm: str, tenant_id: str, run_id: str, arm: Mapping[str, Any], identifier: str
     ) -> Observation | None:
-        """The producer's report (``None``: none; a producer that raises, or answers with no
-        ``Observation``: 503)."""
+        """The producer's report (``None``: none). A producer that raises, or answers with anything
+        its contract does not declare (``declared_observation``), is unknown: 503."""
         unknown = "observation_authority_unknown"
         report: object = answered(
             lambda: self.observations.observe(realm, tenant_id, run_id, arm, identifier), unknown
         )
-        if report is not None and not isinstance(report, Observation):
+        if report is None:
+            return None
+        if not isinstance(report, Observation) or not declared_observation(report):
             raise RunRefusal("unavailable", unknown)
         return report
 
@@ -705,7 +710,8 @@ class EvaluationRuns:
         binding = self._binding(realm, tenant_id, run, charter, arm, now)
         readout = None
         if protocol is not None:
-            readout = self._readout(run, charter, arm, binding, protocol, rows, harm)
+            groups = independent_groups(self.designs, realm, tenant_id, protocol.ref)
+            readout = self._readout(run, charter, arm, binding, protocol, groups, rows, harm)
         return ArmOutcome(copy.deepcopy(dict(arm)), accounting, binding, readout, truth)
 
     def _binding(
@@ -756,11 +762,11 @@ class EvaluationRuns:
 
     def _readout(
         self, run: RunState, charter: Recorded, arm: Mapping[str, Any], binding: Recorded,
-        protocol: Any, rows: Mapping[str, RowOutcome], harm: bool,
+        protocol: Any, groups: StudyGroups, rows: Mapping[str, RowOutcome], harm: bool,
     ) -> Recorded:  # fmt: skip
         body = protocol.body()
         metrics = [
-            compute_metric(body, estimand, rows, harm_stopped=harm)
+            compute_metric(body, estimand, rows, groups=groups, harm_stopped=harm)
             for estimand in body["estimands"]
         ]
         results = [m.result for m in metrics]
@@ -892,7 +898,7 @@ class EvaluationRuns:
                 raise RunRefusal("invalid", "review_does_not_lock", "/decision")
             if str(bound["budget_root_id"]) != admitted_root:
                 raise RunRefusal("invalid", "budget_root_not_admitted")
-            check_readout(run, outcome)
+            check_readout(self.designs, realm, run, outcome)
             for fallen in self._evaluation_reasons(realm, tenant_id, run, outcome, now):
                 if not fallen.startswith(_INVALIDATED):
                     continue  # a promotion that is blocked stays named; the lock is no pass
@@ -998,7 +1004,7 @@ class EvaluationRuns:
                     return "charter_superseded"
                 if not self._milestone_current(realm, tenant_id, bound):
                     return "milestone_protocol_superseded"
-                check_readout(run, outcome)
+                check_readout(self.designs, realm, run, outcome)
                 reasons = self._evaluation_reasons(realm, tenant_id, run, outcome, now)
                 if any(r.startswith(_INVALIDATED) for r in reasons):
                     return "readout_not_current"
@@ -1186,9 +1192,15 @@ class EvaluationRuns:
             if held["bucket"] not in ("correct", "incorrect", "unknown_truth"):
                 continue  # not an emitted output: no truth was resolved for it
             observed = self._observed(realm, tenant_id, run.run_id, outcome.arm_ref, identifier)
-            if observed is None or observed.claim_ref is None:
-                reasons.append(f"invalidated:observation_unavailable:{identifier}")
+            name = f"{outcome.arm_ref['id']}/{identifier}"
+            if observed is None:
+                # The producer says nothing now, which is unknown, never a change (ADR-263 §5).
+                raise RunRefusal("unavailable", f"observations_unreported:{name}")
+            if observed.status != "emitted":
+                reasons.append(f"invalidated:observation_changed:{identifier}")
                 continue
+            if observed.claim_ref is None:
+                raise RunRefusal("unavailable", f"claim_missing:{name}")
             bucket, _, _ = self._truth(
                 realm, tenant_id, by_id[identifier], observed, basis, protocol_body, now,
                 frozenset({run.request.author_id}),

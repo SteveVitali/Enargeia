@@ -285,6 +285,70 @@ def test_a_recorded_fall_is_served_whatever_the_clock_says(
     assert found == "reviewer_not_appointed"
 
 
+def test_a_producer_that_says_nothing_for_a_moment_ends_nothing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Its missing report is unknown, as it is when a run is produced: the comparison cannot be
+    judged, and the approval stands again once the report is back (ADR-263 §5)."""
+    world, run, approved = _approved(monkeypatch)
+    comparison = world.compared(run)
+    reports = world.base.observations.reports
+    reports[("arm-baseline", "u1")] = None
+    with refused("unavailable", "observations_unreported:arm-baseline/u1"):
+        world.compared(run)
+    assert world.standing(approved, comparison) == "current"
+    reports.clear()
+    again = world.compared(run)
+    assert again.blockers == () and world.standing(approved, again) == "current"
+    (held,) = world.comparisons.proposals(
+        world.realm, approved.comparison_id, tenant_id=world.tenant
+    )
+    assert held.fallen is None
+
+
+def test_the_first_recorded_fall_is_the_one_kept(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Another reader records a fall while this one is still judging: its reason and instant stay,
+    and both readers are told the same."""
+    world, run, approved = _approved(monkeypatch)
+    comparison = world.compared(run)
+    first, second = world.base.design.tick(), world.base.design.tick()
+    judge = type(world.comparisons)._judged_standing
+    asked: list[Any] = []
+
+    def raced(*args: Any) -> str:
+        asked.append(args[-1])
+        if len(asked) == 1:  # the other reader comes in between, and judges at ``first``
+            _lapse(world)
+            found = world.comparisons.standing(world.realm, approved, comparison, first)
+            assert found == "reviewer_not_appointed"
+            return "impact_unresolved"
+        return judge(*args)
+
+    monkeypatch.setattr(type(world.comparisons), "_judged_standing", raced)
+    found = world.comparisons.standing(world.realm, approved, comparison, second)
+    assert asked == [second, first]
+    (held,) = world.comparisons.proposals(
+        world.realm, approved.comparison_id, tenant_id=world.tenant
+    )
+    assert (found, held.fallen, held.fallen_at) == (
+        "reviewer_not_appointed", "reviewer_not_appointed", first
+    )  # fmt: skip
+
+
+def test_one_authorship_before_the_judgement_is_enough_to_fall() -> None:
+    """The reviewer labeled u1 before ``now`` and u2 after it: the first already ended it."""
+    world = comparison_world("A")
+    run = world.reviewed()
+    world.base.design.appoint(SECOND, REVIEWER_ROLE)
+    proposal = world.propose(run, actor=SECOND)
+    world.base.label_truth("u1", "supported", actor=SECOND)
+    now = world.base.design.tick()
+    world.base.label_truth("u2", "contradicted", actor=SECOND)
+    comparison = world.compared(run)
+    found = world.comparisons.standing(world.realm, proposal, comparison, now)
+    assert found == "reviewer_not_independent"
+
+
 def test_an_ended_lock_supersedes_a_rejection() -> None:
     """The lock's review stays the arm's; only that it ended is new. A rejection claims nothing an
     approval would, so nothing else shows it."""
