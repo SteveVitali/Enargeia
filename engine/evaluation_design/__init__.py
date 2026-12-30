@@ -42,6 +42,7 @@ from .documents import (
 )
 from .freezing import (
     FROZEN_VERSION,
+    cell_matches,
     confidence_undefined,
     derive_split,
     freeze_frame,
@@ -96,6 +97,7 @@ from .vocabulary import (
     SPLIT_KIND,
     STRATA_KIND,
     STRATUM_KIND,
+    UNTOUCHED,
 )
 
 __all__ = [
@@ -131,6 +133,7 @@ __all__ = [
     "SPLIT_KIND",
     "STRATA_KIND",
     "STRATUM_KIND",
+    "UNTOUCHED",
     "Access",
     "CitedReferences",
     "DesignRefusal",
@@ -145,6 +148,7 @@ __all__ = [
     "ReviewerAuthorities",
     "Standing",
     "Version",
+    "cell_matches",
     "cited_evidence",
     "confidence_undefined",
     "content_digest",

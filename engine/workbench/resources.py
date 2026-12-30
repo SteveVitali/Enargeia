@@ -121,6 +121,21 @@ def query_parameters(query: Mapping[str, str]) -> tuple[str | None, int, str | N
     return query.get("cursor"), int(raw), query.get("filter_ref")
 
 
+def page_window(
+    keys: Sequence[str], cursor: str | None, limit: int, only: str | None
+) -> tuple[list[str], str | None]:
+    """The resource IDs one list page shows and its next cursor: ``cursor`` is the last ID shown
+    (410 once it is no longer listed) and ``only`` keeps the one ID ``filter_ref`` names."""
+    kept = [key for key in keys if only is None or key == only]
+    start = 0
+    if cursor is not None:
+        if cursor not in kept:
+            raise CommandRefusal("expired", 410, "cursor_expired")
+        start = kept.index(cursor) + 1
+    shown = kept[start : start + limit]
+    return shown, shown[-1] if shown and start + limit < len(kept) else None
+
+
 def history_page(
     entries: list[dict[str, Any]],
     cursor: str | None,

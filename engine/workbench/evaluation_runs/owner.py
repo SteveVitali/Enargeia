@@ -76,7 +76,15 @@ from ..commands import (
 )
 from ..evaluation_design import MilestoneAdmission, MilestonePhases
 from ..registration import GrantScope
-from ..resources import E201, actor_display, history_page, page, query_parameters, servable
+from ..resources import (
+    E201,
+    actor_display,
+    history_page,
+    page,
+    page_window,
+    query_parameters,
+    servable,
+)
 from . import projection
 
 EVALUATION_RUNS_PURPOSE: Final = "evaluation runs"
@@ -115,7 +123,8 @@ _SPECIFIC: Final = {"nul_character": ("invalid_request", 400)}
 _ID_MAX: Final = 256
 
 
-def _refused(refusal: RunRefusal) -> CommandRefusal:
+def refused(refusal: RunRefusal) -> CommandRefusal:
+    """The wire refusal of an evaluation run or method comparison refusal."""
     code, status = _SPECIFIC.get(refusal.code) or _STATUS[refusal.kind]
     errors = []
     if refusal.pointer is not None:
@@ -123,7 +132,8 @@ def _refused(refusal: RunRefusal) -> CommandRefusal:
     return CommandRefusal(code, status, refusal.code, field_errors=errors)
 
 
-def _tenant(tenant_id: str | None) -> str:
+def tenant_of(tenant_id: str | None) -> str:
+    """The grant's tenant, else 403 (D-OPS03-10)."""
     if tenant_id is None:
         raise CommandRefusal("forbidden", 403, "platform_scope_required")
     return tenant_id
@@ -165,7 +175,7 @@ def decode_lock_request(raw: Any) -> LockRequest:
         reader.done("lock_request_shape")
         study, at = got["study_lock"], f"{at}/study_lock"
     elif not members & {"review", "study_protocol_ref", "study_readout_ref"}:
-        return LockRequest(_review(raw, at))
+        return LockRequest(review_body(raw, at))
     got = reader.members(study, at, ("review", "study_protocol_ref", "study_readout_ref"))
     cited = [
         _typed_ref(reader, got.get(name), f"{at}/{name}", E201, kind)
@@ -176,13 +186,14 @@ def decode_lock_request(raw: Any) -> LockRequest:
     ]
     reader.done("lock_request_shape")
     return LockRequest(
-        _review(got["review"], f"{at}/review"), cited[0].wire(), cited[1].wire(),
+        review_body(got["review"], f"{at}/review"), cited[0].wire(), cited[1].wire(),
         None if protocol is None else protocol.wire(),
         None if readout is None else readout.wire(), role,
     )  # fmt: skip
 
 
-def _review(raw: Any, pointer: str) -> dict[str, Any]:
+def review_body(raw: Any, pointer: str) -> dict[str, Any]:
+    """The closed E201 ``ReviewInput`` as its exact wire members (400 with every field error)."""
     review = decode_review_input(raw, pointer)
     return {
         "candidate_ref": review.candidate_ref.wire(),
@@ -228,7 +239,7 @@ class EvaluationRunsOwner:
         """The stored author of the evaluation's run, whom the shared protocol refuses as its
         locker; the registry then bars every other recorded author."""
         found = self.runs.evaluation(
-            realm, _identifier(path_parameters), tenant_id=_tenant(tenant_id)
+            realm, _identifier(path_parameters), tenant_id=tenant_of(tenant_id)
         )
         if found is None:
             raise CommandRefusal("absent", 404, "evaluation_absent")
@@ -263,7 +274,7 @@ class EvaluationRunsOwner:
 
     def _handler(self, operation_id: str) -> CommandHandler:
         def handle(invocation: Invocation) -> OwnerResult:
-            tenant = _tenant(invocation.tenant_id)
+            tenant = tenant_of(invocation.tenant_id)
             common: dict[str, Any] = {
                 "tenant_id": tenant,
                 "actor": invocation.principal_id,
@@ -296,7 +307,7 @@ class EvaluationRunsOwner:
                 else:
                     state = self.runs.create_charter(realm, invocation.input, **common)
             except RunRefusal as refusal:
-                raise _refused(refusal) from None
+                raise refused(refusal) from None
             target = projection.wire_ref(state.head.ref)
             return OwnerResult(target, None, "succeeded", Progress(1, 1, "charter version", None),
                                (target,), audit)  # fmt: skip
@@ -339,7 +350,7 @@ class EvaluationRunsOwner:
                 invocation.realm, identifier, tenant_id=tenant, command_id=invocation.command_id
             ):
                 raise
-            raise _refused(RunRefusal("unavailable", "evaluation_authority_unknown")) from None
+            raise refused(RunRefusal("unavailable", "evaluation_authority_unknown")) from None
 
     def _lock(
         self, invocation: Invocation, identifier: str, tenant: str, common: dict[str, Any]
@@ -399,14 +410,14 @@ class EvaluationRunsOwner:
         now: datetime,
         invocation: ReadInvocation | None,
     ) -> dict[str, Any]:
-        realm, tenant = grant.realm, _tenant(grant.tenant_id)
+        realm, tenant = grant.realm, tenant_of(grant.tenant_id)
         shape = _READS[operation_id]
         try:
             # A staged result is served only once the kernel committed its attempt.
             self.runs.settle_pending(realm, tenant, now=now)
             body = self._read(realm, tenant, shape, grant, identifier, query, now, invocation)
         except RunRefusal as refusal:
-            raise _refused(refusal) from None
+            raise refused(refusal) from None
         served: dict[str, Any] = servable(body)
         return served
 
@@ -506,7 +517,7 @@ class EvaluationRunsOwner:
         except CommandRefusal:
             raise
         except Exception:
-            raise _refused(RunRefusal("unavailable", "milestone_authority_unknown")) from None
+            raise refused(RunRefusal("unavailable", "milestone_authority_unknown")) from None
 
     def _read_guard(
         self, realm: str, tenant: str, run: RunState, invocation: ReadInvocation
@@ -533,16 +544,9 @@ def _paged(
     items: list[tuple[str, dict[str, Any]]], cursor: str | None, limit: int, only: str | None,
     grant: GrantScope, kind: str, omissions: list[str],
 ) -> dict[str, Any]:  # fmt: skip
-    kept = [(k, d) for k, d in items if only is None or k == only]
-    start = 0
-    if cursor is not None:
-        found = [i for i, (k, _) in enumerate(kept) if k == cursor]
-        if not found:
-            raise CommandRefusal("expired", 410, "cursor_expired")
-        start = found[0] + 1
-    shown = kept[start : start + limit]
-    more = shown[-1][0] if shown and start + limit < len(kept) else None
-    return page([d for _, d in shown], more, omissions, grant, kind)
+    documents = dict(items)
+    shown, more = page_window(list(documents), cursor, limit, only)
+    return page([documents[key] for key in shown], more, omissions, grant, kind)
 
 
 def read_evaluation_runs(

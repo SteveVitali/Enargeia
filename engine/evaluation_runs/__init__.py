@@ -10,9 +10,9 @@ C202 ``EvaluationBinding`` and, for a run bound to a ``StudyProtocolV1``, one E2
 (``KernelRuns`` implements ``RunJobs`` over ``engine.execution``; ``EvaluationRunHandler`` is the
 ``JobHandler`` the one scheduler runs; imported by its own path, ADR-247). ``locking`` holds the
 rules of the independent readout lock and invalidation (ADR-254, ADR-256), whose cited records
-``LockEvidence`` resolves. Comparison is EVAL02B's; a lock is never a pass and nothing here
-promotes or activates. No truth label, metric value, weight, threshold, cost or budget is invented
-or defaulted.
+``LockEvidence`` resolves. Comparison is ``engine.method_comparison``'s; a lock is never a pass and
+nothing here promotes or activates. No truth label, metric value, weight, threshold, cost or budget
+is invented or defaulted.
 Layer ``evaluation_runs -> evaluation_design, execution, control, codec`` (``execution`` and
 ``control`` only in ``stepping``).
 """
@@ -25,14 +25,19 @@ from .estimation import (
     compute_metric,
     exact_lower_bound,
     exact_upper_bound,
+    number,
     released_bounds,
 )
 from .locking import (
     LockRequest,
     act_reasons,
+    barred_reviewers,
     bounded_omission,
     check_branch,
+    check_readout,
     lock_omissions,
+    require_evidence,
+    reviewer_appointed,
 )
 from .records import (
     ArmBinding,
@@ -47,12 +52,14 @@ from .records import (
     RunJobs,
     RunObservations,
     RunRefusal,
+    answered,
 )
 from .registry import (
     ADMITTED,
     COMPLETED,
     WITHHELD,
     EvaluationRuns,
+    recorded_rows,
 )
 from .states import (
     ArmOutcome,
@@ -122,16 +129,23 @@ __all__ = [
     "RunState",
     "Staged",
     "act_reasons",
+    "answered",
     "artifact_ref",
+    "barred_reviewers",
     "binomial_cdf",
     "bounded_omission",
     "check_branch",
+    "check_readout",
     "compute_metric",
     "decode_charter",
     "decode_run_request",
     "exact_lower_bound",
     "exact_upper_bound",
     "lock_omissions",
+    "number",
+    "recorded_rows",
     "ref_key",
     "released_bounds",
+    "require_evidence",
+    "reviewer_appointed",
 ]

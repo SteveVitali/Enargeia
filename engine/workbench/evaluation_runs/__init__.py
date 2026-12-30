@@ -17,12 +17,21 @@ from .owner import (
     READS,
     EvaluationRunsOwner,
     read_evaluation_runs,
+    refused,
+    review_body,
+    tenant_of,
 )
+from .projection import etag, wire_ref
 
 __all__ = [
     "COMMANDS",
     "EVALUATION_RUNS_PURPOSE",
     "READS",
     "EvaluationRunsOwner",
+    "etag",
     "read_evaluation_runs",
+    "refused",
+    "review_body",
+    "tenant_of",
+    "wire_ref",
 ]

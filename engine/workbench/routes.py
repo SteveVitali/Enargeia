@@ -367,6 +367,13 @@ EVALUATION_RUNS_ROUTES = (
     ("/v1/engine/evaluation-plans", "POST", "c201_ui18_3"),
 )
 
+# The baseline comparison reads and promotion proposals (EVAL02B, ADR-260).
+METHOD_COMPARISON_ROUTES = (
+    ("/v1/engine/baseline-comparisons", "GET", "c201_ui18_2"),
+    ("/v1/engine/baseline-comparisons/{id}", "GET", "e201_comparison_inspect"),
+    ("/v1/engine/promotion-proposals", "POST", "c201_ui18_4"),
+)
+
 # The E201-EVAL frame, label, metric-policy, split-policy and rubric routes (ADR-225).
 EVALUATION_DESIGN_ROUTES = (
     ("/v1/engine/workloads", "GET", "e201_eval_1"),
@@ -513,6 +520,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *TASK_CONFIGURATION_ROUTES,
         *SEMANTIC_TASKS_ROUTES,
         *EVALUATION_RUNS_ROUTES,
+        *METHOD_COMPARISON_ROUTES,
         *ECONOMICS_ROUTES,
         *EVALUATION_DESIGN_ROUTES,
         *SEMANTIC_RULES_ROUTES,
