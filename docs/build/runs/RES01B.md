@@ -174,7 +174,7 @@ On the final production and test code, commit 803f4338, unless a line says other
 
 - Offline: normalization 549 passed; interpreter, semantic_eligibility, semantic_proposals, native_acceptance,
   native_handles, canonical_commits, execution and `tests/architecture` 1798 passed; the review checker's tests 356 passed.
-- **PostgreSQL: not run here.** All four tries were refused with 75 (free memory or swap). The 16 tests in
+- **PostgreSQL: not run here.** All five tries were refused with 75 (free memory or swap). The 16 tests in
   `test_normalization_pg.py`, four of them new or rewritten, have not run on this code. Hosted CI is their first run. The
   whole-result oracle was checked offline only, by the same comparison over the fixture owners.
 - Fail-before: this round's tests, as of 53cacec3, on an archive of 47e28aac: 173 of 547 failed. 6 of the 173 failed on
@@ -188,4 +188,5 @@ On the final production and test code, commit 803f4338, unless a line says other
   `map`, `live`). The frontend half did not run: no `node_modules` offline, and no frontend file changes.
 - Incident: one fail-before run reached 8.7 GB on the old code, because a test answer was large by design. The kernel now
   measures an answer before it copies it, and the tests use small inputs under a small bound.
+- Validator (CI-pinned) against 47e28aac: no violation in tree or range mode.
 - ci: pending (the coordinator records it at push).
