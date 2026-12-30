@@ -2959,3 +2959,31 @@ from `EvaluationRuns.judged(...)` (one consistent state), never from separate ca
 support: `run_world(by={input: person})`, `FixtureLockEvidence.supersede/fails/during`,
 `FixtureArtifacts.fails/arm_authors`, `FixtureAuthorities.fails`, `tests.support.milestone.o207_ref`,
 `milestone_run(w, role)` and `FixtureRoleChain` in the evaluation run route support.
+
+## 2026-12-30T02:53:14Z — EVAL02B engine.method_comparison and the baseline-comparison owner (ADR-259, ADR-260)
+
+`engine.method_comparison` (layer `method_comparison -> evaluation_runs, evaluation_design, economics`)
+compares the arms of one completed run on their one frozen frame, in process (D-EVAL02B-1).
+`MethodComparisons(runs, methods, costs)`:
+
+- `comparison`/`compared` judge every arm again at `now` from one unchanged stored run (503
+  `instant_before_record` before what it rests on, `evaluation_changed` when it never settles). Arms that
+  do not prove the same frame are 409 `arms_not_same_frame:<members>:<arm>`.
+- Eligibility names every blocker in order. No threshold policy is adopted, so every comparison is
+  `inconclusive`; never add one here.
+- `ArmMethods` and `ArmCosts` are seams with no production owner (D-EVAL02B-3): an unknown method is 503,
+  no cost owner is `cost_unavailable`. Never compute a metric or a cost here; the ratios are nearest
+  binary floats with exact counts.
+- `propose` appends one `ReviewInput` by an independent appointed reviewer on exactly every arm's latest
+  readout; only `approve` must pass `claims`. It promotes nothing: C202/SEM04E activates.
+- `record_investigation` appends versions of the "continuing bounded investigation" (library only; no
+  contract operation exists).
+
+`engine.evaluation_runs` exports the one reviewer, appointment, evidence and readout checks
+(`barred_reviewers`, `reviewer_appointed`, `require_evidence`, `check_readout`, `answered`) and
+`recorded_rows`; reuse them. The workbench owner is `engine.workbench.method_comparison` (purpose
+`method comparison`; `e201_comparison_inspect`, `c201_ui18_2`, `c201_ui18_4`; routes
+`routes.METHOD_COMPARISON_ROUTES`; `Runtime.method_comparison` is `None` in the shipped runtime: typed
+503; no panel, F-054). List windows use `engine.workbench.resources.page_window`. Tests:
+`tests/engine/method_comparison/`, `tests/engine/workbench/method_comparison/` (fixture
+`comparison_routes`), support `tests/support/method_comparison.py`. No grant (F-018).

@@ -10,7 +10,7 @@ next action:
 * ``adopt``: the arm whose independent, still current approving proposal is cited. The record itself
   promotes and activates nothing.
 
-``draft_problem`` checks the members alone; the registry resolves every reference.
+``check_draft`` checks the members alone; the registry resolves every reference.
 """
 
 from __future__ import annotations
