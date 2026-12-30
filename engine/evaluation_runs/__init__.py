@@ -8,9 +8,11 @@ C202 ``EvaluationBinding`` and, for a run bound to a ``StudyProtocolV1``, one E2
 ``records`` the refusal and the three seams it reads but never owns (``RunArtifacts``,
 ``RunObservations``, ``RunJobs``; none connected in production), ``stepping`` the kernel bridge
 (``KernelRuns`` implements ``RunJobs`` over ``engine.execution``; ``EvaluationRunHandler`` is the
-``JobHandler`` the one scheduler runs; imported by its own path, ADR-247). The readout lock,
-invalidation and comparison are EVAL02C's and EVAL02B's; nothing here locks, promotes or
-activates. No truth label, metric value, weight, threshold, cost or budget is invented or defaulted.
+``JobHandler`` the one scheduler runs; imported by its own path, ADR-247). ``locking`` holds the
+rules of the independent readout lock and invalidation (ADR-254, ADR-256), whose cited records
+``LockEvidence`` resolves. Comparison is EVAL02B's; a lock is never a pass and nothing here
+promotes or activates. No truth label, metric value, weight, threshold, cost or budget is invented
+or defaulted.
 Layer ``evaluation_runs -> evaluation_design, execution, control, codec`` (``execution`` and
 ``control`` only in ``stepping``).
 """

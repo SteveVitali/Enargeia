@@ -2931,3 +2931,18 @@ Tests: `tests/engine/evaluation_runs/test_readout_lock.py`, `test_lock_reliance.
 `tests/engine/workbench/evaluation_runs/test_readout_lock_routes.py`; support
 `RunWorld.reviewed/lock/invalidate/current` and `FixtureLockEvidence` (nothing resolves by default)
 in `tests/support/evaluation_runs.py`.
+
+## 2026-12-30T01:38:32Z — EVAL02C repair round 1: one independence list, ended locks, failing owners (ADR-256)
+
+Read the EVAL02C note above with these changes (kept as written). What a frozen frame rests on has one
+list, `_frame_inputs` in the design registry: use `EvaluationDesigns.frame_authors(realm, frame)` for who
+made it, never a second list. `LockEvidence.resolves` answers `"current"`, `"superseded"` or `"absent"`
+(`None`: unknown), never a boolean. Ask an outside owner through `engine.evaluation_runs.records.answered`
+and the appointment owner through `EvaluationDesigns.appointment`: a raising owner is unknown authority
+(503). `lock_readout(reason=)` is required. A lock first seen fallen is recorded as ended (`ReadoutLock.ended`,
+`former_locks`) and can be replaced; a read can therefore record a `lock_ended:` event. Serve an evaluation
+from `EvaluationRuns.judged(...)` (one consistent state), never from separate calls. Study roles are
+`engine.evaluation_runs.MILESTONE_ROLES`. Put an omission through `bounded_omission` (256 characters). Test
+support: `run_world(by={input: person})`, `FixtureLockEvidence.supersede/fails/during`,
+`FixtureArtifacts.fails/arm_authors`, `FixtureAuthorities.fails`, `tests.support.milestone.o207_ref`,
+`milestone_run(w, role)` and `FixtureRoleChain` in the evaluation run route support.
