@@ -75,3 +75,56 @@ Read landing-boundary.md in full. Its exact earlier/later acceptance ownership a
 - Sole operation handlers: sem_c07_6, sem_c07_7. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/EVAL02C.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+
+## 2026-12-30T00:06:29Z — coordinator dispatch note (while EVAL03 is in re-review)
+
+PR-Identity: EVAL02C
+
+**Branch.** `stevenvitali/enargeia-v09-eval02c` forks from the EVAL03 round-1 head (PR #93, 3aab6082), which is in hosted CI and a focused re-review (B74 O1: pipeline depth 2; EVAL02A #92 is ready). The coordinator merges later EVAL03 changes forward. The PR targets `stevenvitali/enargeia-v09-eval03` while #93 is open.
+
+**What this is.** The independent SP-LOCK of a study readout, its invalidation, and the current eligibility of a study, over the immutable runs and readouts EVAL02A produced. Its sole handlers are `sem_c07_6` and `sem_c07_7`. It consumes a readout and never recomputes it: every metric, weight and bound stays EVAL02A's. A descriptive or inconclusive lock keeps every missing duty visible and never asserts complete readiness. Read `landing-boundary.md` in full.
+
+**What EVAL02A left for this ticket** (read ADR-246..249 and these rows in full):
+- the lock and invalidation hooks EVAL02A defined and does not operate;
+- ADR-249 §2: `MilestonePhases.admit(..., stored_run_admitted_at=)` passes the bound run's admission time on `descriptive_lock` only. This ticket, or the role chain (PROOF03D), must supply it. Until then every exposure blocks a role study's lock;
+- D-EVAL01B-4 (SP-LOCK and SP-READ), D-EVAL01A-5, D-PROOF03A-3 (part (a) for `sem_c07_6`), D-EVAL02A-*, D-PROOF01A-9.
+
+**Paths and owners.** Name code by responsibility (docs/engineering/architecture.md, conventions.md); never by ticket and never under `engine/foundation`, `engine/data`, `engine/semantics` or `engine/admin`. Reuse the sole owners, never a second registry, validator, reviewer check, scheduler, writer or command path:
+- `engine.evaluation_runs` (runs, readouts, `current_reliance`);
+- `engine.evaluation_design` (protocols, exposure, `MilestonePhases`, `resolved_truth`);
+- `engine.review_decisions`, where a reviewer decision is the packet's;
+- `engine.workbench.commands` and `CommandRegistry.read_invocation`;
+- `engine.schemas` and `engine.codec`.
+
+A new module goes into the dependency-rules table, the module map and the review checker in the same change, and every exact guard table it touches is updated too.
+
+**ADR numbers.** ADR-252 and ADR-253 are reserved for EVAL03's later rounds; EVAL02C's ADRs start at ADR-254. Validate with the CI-pinned validator in BOTH tree and range mode. PHASE LOG entries stay under 2 KiB, use the layout's closed kinds in canonical shape (`- <time> — <kind> — <ID> …`; never `first run`, and never `done` before the BUILD_INDEX row exists), and carry a `**Deferrals:**` field. Never edit LEDGER CURRENT STATE, OPEN FINDINGS or GATE DECISIONS. Date every record from `date -u` at the moment of writing, never rounded.
+
+**Never inferred.** No reviewer, appointment, threshold, truth label, lock decision, eligibility or gate answer is invented or defaulted. No threshold policy is adopted, so no lock may turn an inconclusive readout into a pass.
+
+**The caller's word is never verified.** Four tickets in a row failed review on this. For every value that arrives from a caller, a producer or a seam, name in the ADR where it is resolved against its owner's current record, and test that an unresolvable one is refused. In particular:
+- a reference that is only well formed is not evidence;
+- the reviewer's independence comes from recorded authorship of the run, charter, protocol, labels, adjudications and arms, never from a field in the request, and is re-checked on every read, not only at the lock;
+- a lock's state is judged against the current readout, exposure and reliance on every read;
+- nested items get the same check as top-level ones;
+- nothing is recorded as locked before every guard has passed on current state.
+
+**Every guard needs a test that fails without it.** Write the removal mutant for each guard as you write the guard, including refusal codes, tenancy (403/404) and boundary instants.
+
+**Owed legs.** Read the FULL DEFERRALS file, line by line (a read-only subagent may help). Close only what this ticket truly delivers. This ticket is a contributor only and stamps no sole requirement. AC3 (staging) and the human legs stay their own gated deferrals: record `met-engineered(D-id)`.
+
+**Grants.** No operator decision on F-018 is recorded: no runtime grant ships.
+
+**AC-UI and the bundle.** The shell bundle has about 6 bytes of compressed headroom (F-054). If a mounted panel can't fit, prove the HTTP leg directly and record the mounted leg as a deferral; never raise the budget yourself.
+
+**Size.** The packet is about 168 KB. Commit at coherent points and hand back with what remains rather than overflow.
+
+**Testing: the host is shared.**
+- Run offline tests (`-m "not pg"`) one pytest process at a time.
+- Run EVERY PostgreSQL test only through the guarded runner, one at a time, none below 16 GiB free (about 18 GiB free at dispatch, other projects' use).
+- Run no local full `make test`; CI is the full-suite gate.
+- Stop at once on PAUSE.
+- Under operator decision B76, remove only the scratch copies you create yourself.
+
+**Scope and isolation.** No network, source contact, held data or metadata, paid or model call, message, deployment or production mutation. Never edit pinned fixtures, digests or expected values to pass a test.
