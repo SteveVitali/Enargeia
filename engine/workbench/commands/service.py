@@ -82,7 +82,7 @@ class CommandService:
         purpose: str,
         operation_id: str,
         now: datetime,
-        subject: Subject | None = None,
+        subject: Subject | Callable[[], Subject] | None = None,
     ) -> GrantScope:
         """The current checked grant scope for ``purpose`` with ``operation_id``'s permission."""
         provider = self.provider

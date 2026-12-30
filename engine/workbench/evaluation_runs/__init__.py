@@ -2,13 +2,13 @@
 surface over ``engine.evaluation_runs``.
 
 * ``projection``: the E201 ``ResourceState`` of a charter and an evaluation, their refs and history;
-* ``owner``: ``EvaluationRunsOwner`` (the four handlers installed on the shared command registry,
-  the ten reads, the BR-PROOF guard on ``sem_c07_4``/``sem_c07_2``) and ``read_evaluation_runs``,
-  the shared read path of the browser and API clients.
+* ``owner``: ``EvaluationRunsOwner`` (the six handlers installed on the shared command registry,
+  the ten reads, the BR-PROOF guard on ``sem_c07_4``/``sem_c07_6``/``sem_c07_2``) and
+  ``read_evaluation_runs``, the shared read path of the browser and API clients.
 
 Django-free: the view adapter is ``engine.workbench.views.evaluation_runs``. The shipped runtime
 connects no owner, so every evaluation route refuses with a typed 503 (ADR-246). Locking and
-invalidation (``sem_c07_6``/``sem_c07_7``) are EVAL02C's.
+invalidation are ``sem_c07_6`` and ``sem_c07_7`` (ADR-254).
 """
 
 from .owner import (

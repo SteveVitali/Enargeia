@@ -2893,3 +2893,23 @@ unservable readout 422). Cash: one `entry_id` once, paid cash names its payment 
 F201 `C_all`. The seam withholds a self-reported count (503 `denominator_unverified`); every owner
 503 has its own detail (`owner.DETAILS`). Test builders `actual_body`/`receipted_line` are in
 `tests/support/economics.py`.
+
+## 2026-12-30T00:36:47Z — EVAL02C readout lock and invalidation (ADR-254, ADR-255)
+
+`EvaluationRuns.lock_readout` and `invalidate` are the only writers of a readout lock and its
+invalidation; the rules are pure functions in `engine/evaluation_runs/locking.py`, the recorded
+states are in `states.py`. The run's stored charter selects the lock shape (`check_branch`), never
+the request. Independence is recorded authorship (`barred_reviewers`) plus the appointment owner's
+current answer. Items other owners hold resolve through `LockEvidence` (`EvaluationRuns(...,
+evidence)`; unconnected: 503). Each act appends a `StudyReadout` version: read the latest with
+`ArmOutcome.head_readout` (`readout` stays the produced one), and judge reliance only with
+`current_reliance`/`current_readout`, never from a stored `locked` or `current_eligibility`. A lock
+is never a pass (`lock_omissions`). An eligible readout with no defined promotion expiry is served
+`inconclusive`. Routes: `sem_c07_6` lock, `sem_c07_7` invalidate (accepts an exhausted root) on
+`EvaluationRunsOwner`; typed 503 in the shipped runtime; no panel (F-054, D-EVAL02C-3), no grant
+(F-018). An operation needing an independent actor declares
+`CommandRegistry.with_handler(..., stored_subject=)`; without it the shared check refuses 403.
+Tests: `tests/engine/evaluation_runs/test_readout_lock.py`, `test_lock_reliance.py`,
+`tests/engine/workbench/evaluation_runs/test_readout_lock_routes.py`; support
+`RunWorld.reviewed/lock/invalidate/current` and `FixtureLockEvidence` (nothing resolves by default)
+in `tests/support/evaluation_runs.py`.

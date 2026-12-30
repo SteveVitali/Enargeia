@@ -11,6 +11,10 @@ CHARTER_KIND: Final = "EvaluationCharter"
 RUN_KIND: Final = "EvaluationRunRequest"
 BINDING_KIND: Final = "EvaluationBinding"
 READOUT_KIND: Final = "StudyReadout"
+REVIEW_KIND: Final = "ReviewInput"
+CONTROL_KIND: Final = "ControlInput"
+# An eligible readout whose promotion predicate defines no expiry is served ``inconclusive``.
+PROMOTION_BLOCKED: Final = "promotion_blocked:expires_after_seconds_undefined"
 STUDY_PROTOCOL_KIND: Final = "StudyProtocolV1"
 MILESTONE_PROTOCOL_KIND: Final = "MilestoneProtocolV1"
 

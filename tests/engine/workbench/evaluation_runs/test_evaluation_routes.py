@@ -163,7 +163,7 @@ def test_every_route_is_a_typed_503_without_an_owner(
             )
             commands += 1
         assert got.status_code == 503, (operation_id, got.content)
-    assert commands == 4 and world.world.jobs.admitted == []
+    assert commands == 6 and world.world.jobs.admitted == []
 
 
 def test_a_protocol_number_no_json_float_equals_is_the_fail_safe_503(

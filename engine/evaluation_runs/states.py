@@ -1,0 +1,124 @@
+"""The recorded, immutable states of the evaluation registry: versions, history, charters, staged
+and served results, readout locks and invalidations (``registry`` records them, nothing else)."""
+
+from __future__ import annotations
+
+import copy
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Any
+
+
+@dataclass(frozen=True, slots=True)
+class Recorded:
+    """One immutable recorded version: its E201 ref, body, author, time and command."""
+
+    ref: Mapping[str, Any]
+    body: Mapping[str, Any]
+    author_id: str
+    at: datetime
+    command_id: str
+
+    def document(self) -> dict[str, Any]:
+        return copy.deepcopy(dict(self.body))
+
+
+@dataclass(frozen=True, slots=True)
+class HistoryEvent:
+    event: str
+    actor_id: str
+    at: datetime
+    operation_id: str
+    ref: Mapping[str, Any]
+    # A lock or invalidation concerns one arm's evaluation (its C202 binding ID); a run's own
+    # events concern every arm (``None``).
+    evaluation_id: str | None = None
+    evidence: tuple[Mapping[str, Any], ...] = ()
+    obligations: tuple[Mapping[str, Any], ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class CharterState:
+    charter_id: str
+    tenant_id: str
+    versions: tuple[Recorded, ...]
+    events: tuple[HistoryEvent, ...]
+
+    @property
+    def head(self) -> Recorded:
+        return self.versions[-1]
+
+    def version(self, label: str) -> Recorded | None:
+        return next((v for v in self.versions if v.ref["version"] == label), None)
+
+
+@dataclass(frozen=True, slots=True)
+class ReadoutLock:
+    """The one immutable lock of an evaluation: the independent reviewer's recorded E201
+    ``ReviewInput`` (its author is the locker), the locked ``StudyReadout`` version (``None``: a
+    run with no protocol) and the milestone duties still pending when it was locked."""
+
+    review: Recorded
+    readout: Recorded | None
+    pending: tuple[str, ...] = ()
+    milestone_readout_ref: Mapping[str, Any] | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Invalidation:
+    """The recorded invalidation of an evaluation: its E201 ``ControlInput``, the caller's reason
+    and the invalidated ``StudyReadout`` version (``None``: a run with no protocol)."""
+
+    control: Recorded
+    reason: str
+    readout: Recorded | None
+
+
+@dataclass(frozen=True, slots=True)
+class ArmOutcome:
+    """One arm's trusted results: its accounting, C202 binding and (protocol-bound) readout, then
+    its lock and invalidation (EVAL02C). ``readout`` stays the version the run produced; each
+    later act appends a version (``head_readout``) and changes no earlier one."""
+
+    arm_ref: Mapping[str, Any]
+    accounting: Mapping[str, Any]
+    binding: Recorded
+    readout: Recorded | None
+    truth: Mapping[str, Any]  # opportunity id -> (bucket, label refs) at production
+    lock: ReadoutLock | None = None
+    invalidation: Invalidation | None = None
+
+    @property
+    def head_readout(self) -> Recorded | None:
+        """The latest recorded readout version (``None``: a run with no protocol)."""
+        for act in (self.invalidation, self.lock):
+            if act is not None:
+                return act.readout
+        return self.readout
+
+
+@dataclass(frozen=True, slots=True)
+class Staged:
+    """Results computed inside one claimed kernel attempt, not yet served (ADR-247 §3)."""
+
+    job_id: str
+    attempt_id: str
+    result_ref: str
+    outcomes: tuple[ArmOutcome, ...]
+    at: datetime
+    opportunity_ids: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class RunState:
+    run_id: str
+    tenant_id: str
+    request: Recorded
+    charter_ref: Mapping[str, Any]
+    job_id: str
+    state: str
+    events: tuple[HistoryEvent, ...]
+    outcomes: tuple[ArmOutcome, ...] = field(default=())
+    omissions: tuple[str, ...] = field(default=())
+    staged: Staged | None = field(default=None, repr=False)

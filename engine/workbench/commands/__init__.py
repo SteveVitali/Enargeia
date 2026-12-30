@@ -29,6 +29,7 @@ from .dispatcher import (
     OwnerResult,
     ReadInvocation,
     StoredKinds,
+    StoredSubject,
     proof_phases,
 )
 from .fingerprint import command_fingerprint, command_preimage, schema_digest
@@ -105,6 +106,7 @@ __all__ = [
     "ReviewInput",
     "Scope",
     "StoredKinds",
+    "StoredSubject",
     "TargetHead",
     "Tombstone",
     "command_fingerprint",

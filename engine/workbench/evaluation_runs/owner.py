@@ -8,6 +8,10 @@ idempotency, scope, policy-epoch, control-generation and budget-root checks and 
 API clients reach the same handler. ``read_evaluation_runs`` serves the ten reads after the same
 current-scope check.
 
+``sem_c07_6`` (lock a readout) is MP-LOCK through the same guard, then SP-LOCK
+(``EvaluationRuns.lock_readout``); ``sem_c07_7`` ends reliance on a result for good. The stored
+charter, never the request, selects which of the three lock shapes is required (ADR-254).
+
 ``sem_c07_4`` is SP-RUN (``engine.evaluation_runs``), then MP-RUN through the one BR-PROOF guard
 (``MilestonePhases.admit`` with the stored charter's milestone protocol, task kind and the run's
 role; a milestone-bound run is 503 until the role-chain owner exists, D-PROOF03A-3); the run is
@@ -30,7 +34,15 @@ from collections.abc import Mapping
 from datetime import datetime
 from typing import Any, Final
 
-from engine.evaluation_runs import EvaluationRuns, RunRefusal, RunState
+from engine.evaluation_runs import (
+    ArmOutcome,
+    EvaluationRuns,
+    LockRequest,
+    RunRefusal,
+    RunState,
+    check_branch,
+    lock_omissions,
+)
 from engine.security import DigestKey, SecurityContext
 
 from ..capability_catalog import Catalog
@@ -40,6 +52,7 @@ from ..commands import (
     CommandRegistry,
     CommandService,
     FieldError,
+    FieldReader,
     Invocation,
     OwnerResult,
     PathParameter,
@@ -47,10 +60,12 @@ from ..commands import (
     ReadInvocation,
     Ref,
     TargetHead,
+    decode_control_input,
+    decode_review_input,
 )
 from ..evaluation_design import MilestonePhases
 from ..registration import GrantScope
-from ..resources import E201, history_page, page, query_parameters, servable
+from ..resources import E201, actor_display, history_page, page, query_parameters, servable
 from . import projection
 
 EVALUATION_RUNS_PURPOSE: Final = "evaluation runs"
@@ -58,7 +73,12 @@ CREATE: Final = "sem_c07_11"
 REVISE: Final = "sem_c07_12"
 PLAN: Final = "c201_ui18_3"
 RUN: Final = "sem_c07_4"
-COMMANDS: Final = (CREATE, REVISE, PLAN, RUN)
+LOCK: Final = "sem_c07_6"
+INVALIDATE: Final = "sem_c07_7"
+COMMANDS: Final = (CREATE, REVISE, PLAN, RUN, LOCK, INVALIDATE)
+# Ending reliance spends nothing, so an exhausted root never keeps a bad result relied on.
+EXHAUSTED_ROOT_COMMANDS: Final = frozenset({INVALIDATE})
+STUDY_ROLES: Final = ("draft", "resolution")
 _READS: Final = {
     "sem_c07_1": "evaluations",
     "sem_c07_2": "evaluation",
@@ -103,6 +123,48 @@ def _identifier(path_parameters: tuple[PathParameter, ...]) -> str:
     return next((p.value for p in path_parameters if p.name == "id"), "")
 
 
+def decode_lock_request(raw: Any) -> LockRequest:
+    """The closed ``Input_sem_c07_6``: a ``ReviewInput``, an E201 ``EvaluationProtocolLockRequest``
+    or an O207 ``MilestoneLockRequest`` (400 with every field error otherwise). The members only
+    say what was sent; the stored charter decides which of the three it had to be."""
+    members = frozenset(raw) if type(raw) is dict else frozenset()
+    reader, at = FieldReader(), "/input"
+    study, protocol, readout, role = raw, None, None, None
+    if members & {"study_lock", "milestone_protocol_ref", "milestone_readout_ref", "study_role"}:
+        names = ("study_lock", "milestone_protocol_ref", "milestone_readout_ref", "study_role")
+        got = reader.members(raw, at, names)
+        protocol = reader.ref(got.get("milestone_protocol_ref"), f"{at}/milestone_protocol_ref")
+        readout = reader.ref(got.get("milestone_readout_ref"), f"{at}/milestone_readout_ref")
+        role = got.get("study_role")
+        if role not in STUDY_ROLES:
+            reader.fail(f"{at}/study_role", "enum")
+        reader.done("lock_request_shape")
+        study, at = got["study_lock"], f"{at}/study_lock"
+    elif not members & {"review", "study_protocol_ref", "study_readout_ref"}:
+        return LockRequest(_review(raw, at))
+    got = reader.members(study, at, ("review", "study_protocol_ref", "study_readout_ref"))
+    cited = [reader.ref(got.get(n), f"{at}/{n}") for n in ("study_protocol_ref",
+                                                           "study_readout_ref")]  # fmt: skip
+    reader.done("lock_request_shape")
+    return LockRequest(
+        _review(got["review"], f"{at}/review"), cited[0].wire(), cited[1].wire(),
+        None if protocol is None else protocol.wire(),
+        None if readout is None else readout.wire(), role,
+    )  # fmt: skip
+
+
+def _review(raw: Any, pointer: str) -> dict[str, Any]:
+    review = decode_review_input(raw, pointer)
+    return {
+        "candidate_ref": review.candidate_ref.wire(),
+        "decision": review.decision,
+        "rubric_ref": review.rubric_ref.wire(),
+        "readout_refs": [r.wire() for r in review.readout_refs],
+        "impact_ref": review.impact_ref.wire(),
+        "remaining_obligation_refs": [r.wire() for r in review.remaining_obligation_refs],
+    }
+
+
 class EvaluationRunsOwner:
     """The owner of the SEM-C07 charter and run handlers and the ten reads (module docstring)."""
 
@@ -122,14 +184,44 @@ class EvaluationRunsOwner:
     def install(self, registry: CommandRegistry) -> CommandRegistry:
         for operation_id in COMMANDS:
             handler: CommandHandler = self._handler(operation_id)
-            registry = registry.with_handler(operation_id, handler, purpose=EVALUATION_RUNS_PURPOSE)
+            registry = registry.with_handler(
+                operation_id,
+                handler,
+                purpose=EVALUATION_RUNS_PURPOSE,
+                accepts_exhausted_root=operation_id in EXHAUSTED_ROOT_COMMANDS,
+                stored_subject=self._run_author if operation_id == LOCK else None,
+            )
         return registry
+
+    def _run_author(
+        self, realm: str, tenant_id: str | None, path_parameters: tuple[PathParameter, ...]
+    ) -> str:
+        """The stored author of the evaluation's run, whom the shared protocol refuses as its
+        locker; the registry then bars every other recorded author."""
+        found = self.runs.evaluation(
+            realm, _identifier(path_parameters), tenant_id=_tenant(tenant_id)
+        )
+        if found is None:
+            raise CommandRefusal("absent", 404, "evaluation_absent")
+        return found[0].request.author_id
 
     def target_head(
         self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope
     ) -> TargetHead | None:
-        """The charter's current head for a revision."""
-        if operation_id != REVISE or scope.tenant_id is None:
+        """The charter's current head for a revision; for a lock or invalidation the evaluation's
+        (it changes with either act), naming its exact binding and latest readout."""
+        if scope.tenant_id is None:
+            return None
+        if operation_id in (LOCK, INVALIDATE):
+            found = self.runs.evaluation(
+                scope.realm, _identifier(path_parameters), tenant_id=scope.tenant_id
+            )
+            if found is None:
+                return None
+            return TargetHead(
+                projection.evaluation_etag(found[1]), projection.evaluation_heads(found[1])
+            )
+        if operation_id != REVISE:
             return None
         state = self.runs.charter(
             scope.realm, _identifier(path_parameters), tenant_id=scope.tenant_id
@@ -158,6 +250,13 @@ class EvaluationRunsOwner:
                     target = projection.wire_ref(run.request.ref)
                     progress = Progress(0, 1, "evaluation run", None)
                     return OwnerResult(target, run.job_id, "ready", progress, (target,), audit)
+                if operation_id in (LOCK, INVALIDATE):
+                    identifier = _identifier(invocation.path_parameters)
+                    act = self._lock if operation_id == LOCK else self._invalidate
+                    outcome = act(invocation, identifier, tenant, common)
+                    refs = projection.evaluation_heads(outcome)
+                    acted = Progress(1, 1, "evaluation act", None)
+                    return OwnerResult(refs[0], None, "succeeded", acted, refs, audit)
                 if operation_id == REVISE:
                     identifier = _identifier(invocation.path_parameters)
                     current = self.runs.charter(realm, identifier, tenant_id=tenant)
@@ -194,6 +293,55 @@ class EvaluationRunsOwner:
         )
         root = str(invocation.context.guard.budget_root_id)
         return self.runs.admit_run(invocation.realm, raw, admitted_root=root, **common)
+
+    def _lock(
+        self, invocation: Invocation, identifier: str, tenant: str, common: dict[str, Any]
+    ) -> ArmOutcome:
+        """MP-LOCK then SP-LOCK. The stored run and charter select the branch and are what the
+        one BR-PROOF guard is given; the registry judges every rule again as it records."""
+        request = decode_lock_request(invocation.input)
+        self.runs.settle_pending(invocation.realm, tenant, now=invocation.now)
+        found = self.runs.evaluation(invocation.realm, identifier, tenant_id=tenant)
+        if found is None:
+            raise CommandRefusal("absent", 404, "evaluation_absent")
+        run = found[0]
+        stored = self._stored_charter(invocation.realm, tenant, run)
+        check_branch(request, stored, run)
+        admission = self.milestones.admit(
+            invocation,
+            stored_protocol_ref=stored.get("milestone_protocol_ref"),
+            stored_task_kind=stored.get("task_kind"),
+            submitted_role=request.study_role,
+            stored_run_admitted_at=run.request.at,
+        )
+        root = str(invocation.context.guard.budget_root_id)
+        return self.runs.lock_readout(
+            invocation.realm, identifier, request, admitted_root=root,
+            pending=admission.pending, **common,
+        )[1]  # fmt: skip
+
+    def _invalidate(
+        self, invocation: Invocation, identifier: str, tenant: str, common: dict[str, Any]
+    ) -> ArmOutcome:
+        control = decode_control_input(invocation.input)
+        checkpoint = control.checkpoint_ref
+        body = {
+            "target_ref": control.target_ref.wire(),
+            "checkpoint_ref": None if checkpoint is None else checkpoint.wire(),
+            "basis_refs": [r.wire() for r in control.basis_refs],
+        }
+        self.runs.settle_pending(invocation.realm, tenant, now=invocation.now)
+        root = str(invocation.context.guard.budget_root_id)
+        return self.runs.invalidate(
+            invocation.realm, identifier, body, reason=invocation.context.reason,
+            admitted_root=root, **common,
+        )[1]  # fmt: skip
+
+    def _stored_charter(self, realm: str, tenant: str, run: RunState) -> Mapping[str, Any]:
+        """The exact charter version the stored run is bound to."""
+        charter = self.runs.charter(realm, str(run.charter_ref["id"]), tenant_id=tenant)
+        version = None if charter is None else charter.version(str(run.charter_ref["version"]))
+        return {} if version is None else version.body
 
     # --- reads ----------------------------------------------------------------------------------
 
@@ -269,7 +417,8 @@ class EvaluationRunsOwner:
             raise CommandRefusal("absent", 404, "evaluation_absent")
         run, outcome = found
         if shape == "evaluation_history":
-            entries = projection.history(run.events, grant, self.pseudonyms)
+            events = [e for e in run.events if e.evaluation_id in (None, identifier)]
+            entries = projection.history(events, grant, self.pseudonyms)
             return history_page(entries, cursor, limit, only, grant, "HistoryPage")
         omissions: list[str] = []
         body: dict[str, Any] = {"document": outcome.binding.document()}
@@ -278,6 +427,8 @@ class EvaluationRunsOwner:
             omissions += self._read_guard(realm, tenant, run, invocation)
         if shape == "evaluation" and outcome.readout is not None:
             readout, reasons = self.runs.current_readout(realm, tenant, run, outcome, now)
+            if readout["locked_by"] is not None:
+                readout["locked_by"] = actor_display(readout["locked_by"], grant, self.pseudonyms)
             body["study_readout"] = readout
             omissions += reasons
         else:
@@ -285,15 +436,17 @@ class EvaluationRunsOwner:
             omissions += self.runs.current_reliance(realm, tenant, run, outcome, now)
         if shape == "evaluation":
             omissions.append("milestone_readout_unavailable")
-        body["state"] = projection.evaluation_state(run, outcome, grant, now, omissions)
+        omissions += lock_omissions(outcome)
+        blocked = self._lock_blocked(realm, tenant, run, identifier, grant, now)
+        body["state"] = projection.evaluation_state(
+            run, outcome, grant, now, omissions, self.operations, blocked
+        )
         return body
 
     def _read_guard(
         self, realm: str, tenant: str, run: RunState, invocation: ReadInvocation
     ) -> list[str]:
-        charter = self.runs.charter(realm, str(run.charter_ref["id"]), tenant_id=tenant)
-        version = None if charter is None else charter.version(str(run.charter_ref["version"]))
-        stored = {} if version is None else version.body
+        stored = self._stored_charter(realm, tenant, run)
         admission = self.milestones.admit(
             invocation,
             stored_protocol_ref=stored.get("milestone_protocol_ref"),
@@ -301,6 +454,19 @@ class EvaluationRunsOwner:
             submitted_role=run.request.body.get("milestone_role"),
         )
         return list(admission.pending)
+
+    def _lock_blocked(
+        self, realm: str, tenant: str, run: RunState, identifier: str, grant: GrantScope,
+        now: datetime,
+    ) -> str | None:  # fmt: skip
+        """Why the reader could not lock this evaluation now (shown, never relied on)."""
+        blocked = self.runs.lock_blocker(
+            realm, identifier, tenant_id=tenant, actor=grant.principal_id, now=now
+        )
+        if blocked is not None or self.milestones.role_chain is not None:
+            return blocked
+        bound = self._stored_charter(realm, tenant, run).get("milestone_protocol_ref")
+        return None if bound is None else "milestone_role_chain_unavailable"
 
 
 def _paged(
