@@ -151,7 +151,5 @@ def test_a_check_and_a_running_attempt_never_wait_for_each_other(
     assert staging.wait(BOUND)
     assert _check(evaluation_jobs, world, held.set), "each waits for the other"
     assert [d.job_id for d in working.result().dispatched] == [run.job_id]
-    done = world.runs.settle(
-        world.design.realm, run.tenant_id, run.run_id, now=world.design.tick()
-    )
+    done = world.runs.settle(world.design.realm, run.tenant_id, run.run_id, now=world.design.tick())
     assert done.state == COMPLETED

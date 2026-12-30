@@ -3,8 +3,8 @@
 ``StoredControls.current`` takes each scope's ``control_scope`` row, ascending by scope, as the
 canonical kernel does (ADR-162 §4, ADR-267 §3): ``FOR UPDATE`` for a scope the caller's change
 owns and ``FOR SHARE`` for one it only reads, so the kernel, which takes the same rows afterwards
-in the same transaction, never upgrades a lock another caller shares. It requires control available, no
-barrier and a witness that serves this connection and scope and answers available now, and reads
+in the same transaction, never upgrades a lock another caller shares. It requires control available,
+no barrier and a witness that serves this connection and scope and answers available now, and reads
 the stored policy epoch. Only when every row is held does it ask for a control generation, so
 whatever that owner locks comes after every scope row (ADR-268 §4). No landed owner states which
 stored value is the C202 ``control_generation``, so it is asked of the ``ControlGenerations`` port

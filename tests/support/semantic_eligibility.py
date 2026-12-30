@@ -441,8 +441,9 @@ def succeeding(chain: JourneyChain) -> JourneyChain:
         prior[member] = prior[member] | {"id": "earlier"}
     prior["artifact"] = prior["artifact"] | {"id": "activation-0"}
     chain.records["activation-0"] = prior | {"program_ref": dict(OTHER)}
-    chain.reseal("activation-0", lambda b: b.update(state="superseded",
-                                                    effective_at="2026-11-12T12:00:00Z"))
+    chain.reseal(
+        "activation-0", lambda b: b.update(state="superseded", effective_at="2026-11-12T12:00:00Z")
+    )
     chain.recorded["activation-0"] = PRECEDED
     before = chain.ref("activation-0")
     chain.reseal(REPLAY, lambda b: b.update(baseline_program_ref=dict(OTHER),
