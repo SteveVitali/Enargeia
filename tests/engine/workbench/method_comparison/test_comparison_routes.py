@@ -11,6 +11,7 @@ import pytest
 from engine.evaluation_runs import RunRefusal
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.commands import CommandRefusal, CommandRegistry
+from engine.workbench.method_comparison import METHOD_COMPARISON_PURPOSE
 from engine.workbench.runtime import Runtime
 from tests.engine.workbench.evaluation_runs.support import (
     context_body,
@@ -190,6 +191,7 @@ def test_a_tenantless_grant_is_403(comparison_routes: ComparisonRouteWorld) -> N
 
 def test_a_missing_permission_is_403(comparison_routes: ComparisonRouteWorld) -> None:
     w = comparison_routes
+    assert METHOD_COMPARISON_PURPOSE == "method comparison"  # the scope a grant must name
     run = w.reviewable_run()
     identifier = w.comparison_id(run)
     w.provider.removed = {"engine.evaluation.review"}

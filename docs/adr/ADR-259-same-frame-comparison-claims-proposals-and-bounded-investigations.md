@@ -46,7 +46,8 @@ numbers on the wire are such floats, and the limits say so.
 `eligible_scoped` needs every one of these; each one missing is a named blocker, in this order: an
 exact study protocol; all three methods; nothing unexecuted; a complete frame; every required stratum
 sufficient (a stratum's distinct dependence groups, counted at the freeze); every required metric
-measured on untouched rows; independent truth; and for every arm, one common scope, an eligible readout,
+measured on untouched rows, by an estimand whose frozen protocol states that metric (`metric_id`,
+whatever the estimand is called); independent truth; and for every arm, one common scope, an eligible readout,
 a standing lock and a result the run owner decided. No threshold policy is adopted, so the run owner
 decides nothing and every comparison today is `inconclusive`.
 

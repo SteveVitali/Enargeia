@@ -45,7 +45,7 @@ def test_promoting_an_inconclusive_study_is_422(
     assert response_body(response)["code"] == "invalid_semantics"
     assert error_codes(response) == {
         ("/input/decision",
-         "claim_blocked:required_metric_unmeasured:precision:arm-baseline")
+         "claim_blocked:readout_inconclusive:arm-baseline")
     }  # fmt: skip
     assert w.recorded(run) == ()
 

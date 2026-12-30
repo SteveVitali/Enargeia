@@ -200,7 +200,21 @@ class MethodComparisons:
                 sufficient=counted["state"] == "sufficient",
                 opportunity_ids=held,
             ))  # fmt: skip
-        return FrozenFrame(frozen, tuple(strata), tuple(predicate["required_metric_ids"]))
+        return FrozenFrame(
+            frozen, tuple(strata), tuple(predicate["required_metric_ids"]),
+            self._estimand_metrics(realm, run),
+        )  # fmt: skip
+
+    def _estimand_metrics(self, realm: str, run: RunState) -> dict[str, str]:
+        """The metric each estimand of the run's exact frozen protocol states it measures (a run
+        with no protocol has none)."""
+        ref = run.request.body.get("study_protocol_ref")
+        if ref is None:
+            return {}
+        protocol = self.designs.study_protocol(realm, ref, tenant_id=run.tenant_id)
+        if protocol is None:
+            raise RunRefusal("unavailable", "study_protocol_unavailable")
+        return {str(e["estimand_id"]): str(e["metric_id"]) for e in protocol.body()["estimands"]}
 
     def _methods(self, realm: str, run: RunState) -> list[str]:
         """Each arm's method by its owner's word; anything outside ``METHODS`` is unknown."""

@@ -75,6 +75,7 @@ class FrozenFrame:
     document: Mapping[str, Any]
     strata: tuple[Stratum, ...]
     required_metric_ids: tuple[str, ...]
+    estimand_metrics: Mapping[str, str]  # the metric each estimand of the run's protocol states
 
 
 def comparison_id_of(run_id: str) -> str:
@@ -137,7 +138,9 @@ def _arm_metrics(
         metrics += interval_readouts(held, stratum.ref, method_ref)
     head = outcome.head_readout
     if head is not None:
-        metrics += study_readouts(head.body["document"], run.request.body["frame_ref"])
+        metrics += study_readouts(
+            head.body["document"], run.request.body["frame_ref"], frame.estimand_metrics
+        )
     return metrics
 
 
@@ -190,7 +193,7 @@ def compare(
         blockers.append("study_protocol_absent")
     blockers += gaps
     blockers += [f"stratum_insufficient:{s.cell_id}" for s in missing]
-    blockers += _unmeasured(frame.required_metric_ids, arms)
+    blockers += _unmeasured(frame, arms)
     basis = str(charter["truth_basis"])
     if basis not in INDEPENDENT_BASES:
         blockers.append(f"truth_not_independent:{basis}")
@@ -239,17 +242,19 @@ def compare(
     )  # fmt: skip
 
 
-def _unmeasured(required: Sequence[str], arms: Sequence[ComparedArm]) -> list[str]:
+def _unmeasured(frame: FrozenFrame, arms: Sequence[ComparedArm]) -> list[str]:
     """Each metric the promotion predicate requires that some arm's study does not estimate on its
-    untouched rows. An estimand measures it only under the metric's own name (nothing maps one name
-    to another), and an exposed challenge or development estimate never does (SP-CLAIM)."""
+    untouched rows. An estimand measures the metric its frozen protocol states (``metric_id``),
+    whatever the estimand is called, and an exposed challenge or development estimate never measures
+    a required one (SP-CLAIM)."""
     found = []
-    for name in required:
+    for name in frame.required_metric_ids:
         for arm in arms:
             head = arm.outcome.head_readout
             results = [] if head is None else head.body["document"]["metrics"]
             held = [r for r in results
-                    if r["estimand_id"] == name and r["analytic_role"] == UNTOUCHED]  # fmt: skip
+                    if frame.estimand_metrics[r["estimand_id"]] == name
+                    and r["analytic_role"] == UNTOUCHED]  # fmt: skip
             if not held or any(r["estimate"] is None for r in held):
                 found.append(f"required_metric_unmeasured:{name}:{arm.arm_id}")
     return found

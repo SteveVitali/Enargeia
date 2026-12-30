@@ -8,9 +8,14 @@ from typing import Any
 import pytest
 
 from engine.evaluation_runs import Observation
-from tests.support.evaluation_design import ext_ref, study_bodies
-from tests.support.evaluation_runs import claim
-from tests.support.method_comparison import SUPPORTED, claimable_world, comparison_world
+from tests.support.evaluation_design import ext_ref, http_protocol, plain_ref, study_bodies
+from tests.support.evaluation_runs import REVIEWER, REVIEWER_ROLE, claim
+from tests.support.method_comparison import (
+    SUPPORTED,
+    ComparisonWorld,
+    claimable_world,
+    comparison_world,
+)
 
 
 def test_no_production_result_is_eligible() -> None:
@@ -75,11 +80,50 @@ def test_arms_of_different_scopes_support_no_common_claim(
     assert comparison.eligibility == "inconclusive"
 
 
-def test_a_metric_is_required_under_its_own_name() -> None:
-    """``accuracy`` never stands in for the required ``precision``."""
+UNMEASURED = "required_metric_unmeasured:precision:arm-baseline"
+
+
+def _measuring(metric: str, *more: Any) -> Any:
+    """Study A's protocol whose untouched estimand states it measures ``metric``."""
+
+    def protocol(refs: Any) -> Any:
+        body = http_protocol(refs)
+        body["estimands"][0]["metric_id"] = metric
+        for estimand, plan in more:
+            body["estimands"].append(body["estimands"][0] | estimand)
+            body["interval_plans"].append(body["interval_plans"][0] | plan)
+        return body
+
+    return protocol
+
+
+def test_the_frozen_protocol_says_which_metric_an_estimand_measures() -> None:
+    """Study A's estimand ``accuracy`` states the required ``precision``; stating another metric,
+    whatever the estimand is called, measures nothing the predicate requires."""
     world = comparison_world("A")
     comparison = world.compared(world.reviewed())
-    assert "required_metric_unmeasured:precision:arm-baseline" in comparison.blockers
+    assert UNMEASURED not in comparison.blockers
+    found = next(m for m in comparison.document["arms"][0]["metrics"]
+                 if m["metric_id"] == "accuracy")  # fmt: skip
+    assert found["limits"][0] == "metric: precision"
+    other = comparison_world("A", protocol=_measuring("yield"))
+    assert UNMEASURED in other.compared(other.reviewed()).blockers
+
+
+def test_an_exposed_challenge_estimate_never_measures_a_required_metric() -> None:
+    """The required metric, estimated on the purposive challenge rows only."""
+    challenge = {"estimand_id": "challenge-precision", "metric_id": "precision",
+                 "analytic_role": "purposive_challenge", "sampling_design_id": "challenge",
+                 "estimator": "descriptive_only"}  # fmt: skip
+    plan = {"estimand_id": "challenge-precision", "method": "none_descriptive",
+            "confidence_level": None, "alpha": None, "tail": "none",
+            "bootstrap_resamples": None,
+            "bootstrap_seed": None, "variance_basis": "not_applicable"}  # fmt: skip
+    world = comparison_world("A", protocol=_measuring("yield", (challenge, plan)))
+    comparison = world.compared(world.reviewed())
+    held = {m["metric_id"]: m for m in comparison.document["arms"][0]["metrics"]}
+    assert held["challenge-precision"]["limits"][0] == "metric: precision"
+    assert UNMEASURED in comparison.blockers
 
 
 def test_a_required_stratum_short_of_its_minimum_is_named() -> None:
@@ -93,6 +137,26 @@ def test_a_required_stratum_short_of_its_minimum_is_named() -> None:
     (missing,) = comparison.document["missing_strata_refs"]
     frozen = world.base.frame.frozen
     assert frozen is not None and missing == dict(frozen["strata"][0]["ref"])
+
+
+def test_a_stratum_nobody_requires_never_blocks_the_claim() -> None:
+    bodies = study_bodies()
+    empty = bodies["strata"]["cells"][0] | {
+        "cell_id": "T",
+        "dimension_values": [{"dimension": "jurisdiction", "value": "elsewhere"}],
+        "required": False,
+    }
+    minimum = bodies["minimum"] | {"per_stratum": [
+        *bodies["minimum"]["per_stratum"],
+        {"stratum_id": "T", "minimum_count": 1, "on_shortfall": "inconclusive"}]}  # fmt: skip
+    cells = [*bodies["strata"]["cells"], empty]
+    world = comparison_world("A", strata=bodies["strata"] | {"cells": cells}, minimum=minimum)
+    comparison = world.compared(world.reviewed())
+    frozen = world.base.frame.frozen
+    assert frozen is not None
+    assert [s["state"] for s in frozen["strata"]] == ["sufficient", "inconclusive"]
+    assert comparison.document["missing_strata_refs"] == []
+    assert not any(b.startswith("stratum_insufficient") for b in comparison.blockers)
 
 
 def test_a_model_proxy_truth_never_supports_a_claim() -> None:
@@ -147,6 +211,38 @@ def test_an_arm_that_did_nothing_anywhere_is_unexecuted() -> None:
     comparison = world.compared(world.reviewed())
     assert comparison.eligibility == "unexecuted"
     world.base.observations.reports.clear()
+
+
+def _lapse(world: ComparisonWorld) -> None:
+    world.base.design.authorities.appointed.discard((REVIEWER, REVIEWER_ROLE))
+
+
+def test_an_ended_lock_no_longer_locks_the_readout(monkeypatch: pytest.MonkeyPatch) -> None:
+    world = claimable_world(monkeypatch)
+    run = world.lock_all(world.reviewed(SUPPORTED))
+    _lapse(world)
+    comparison = world.compared(run)
+    assert comparison.eligibility == "invalidated"
+    assert "readout_not_locked:arm-baseline" in comparison.blockers
+
+
+def test_a_replacement_lock_keeps_the_ended_locks_duties() -> None:
+    world = comparison_world("A")
+    owed = ext_ref("Obligation", "retest-u2")
+    world.base.evidence.hold("obligation", owed)
+    run = world.reviewed()
+    run, _ = world.base.lock(run, remaining_obligation_refs=[owed])
+    _lapse(world)
+    second = "principal-second-reviewer"
+    world.base.design.appoint(second, REVIEWER_ROLE)
+    world.compared(run)  # this read records the lock's end
+    stored = world.base.runs.run(world.realm, run.run_id, tenant_id=world.tenant)
+    assert stored is not None and stored.outcomes[0].head_readout is not None
+    head = plain_ref(stored.outcomes[0].head_readout.ref)
+    body = world.base.lock_body(run, readout_refs=[head], study_readout_ref=head)
+    run, held = world.base.lock(run, body, actor=second)
+    assert held.lock is not None and not held.lock.ended
+    assert [dict(r) for r in world.compared(run).obligations] == [owed]
 
 
 def test_every_duty_a_lock_left_is_named_on_the_comparison() -> None:

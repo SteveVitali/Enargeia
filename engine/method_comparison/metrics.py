@@ -70,9 +70,10 @@ def interval_readouts(
 
 
 def study_readouts(
-    document: Mapping[str, Any], frame_ref: Mapping[str, Any]
+    document: Mapping[str, Any], frame_ref: Mapping[str, Any], estimand_metrics: Mapping[str, str]
 ) -> list[dict[str, Any]]:
-    """The arm's frozen study estimands (module docstring)."""
+    """The arm's frozen study estimands (module docstring), each naming the metric its protocol
+    states it measures."""
     out = []
     for result in document["metrics"]:
         name = str(result["estimand_id"])
@@ -85,7 +86,8 @@ def study_readouts(
             "method_ref": dict(document["study_protocol_ref"]),
             "unknown_count": len(result["unknown_outcome_ids"]),
         }
-        stated = [f"disposition: {result['disposition']}",
+        measures = bounded_omission(f"metric: {estimand_metrics[name]}")
+        stated = [measures, f"disposition: {result['disposition']}",
                   f"independent groups: {result['independent_group_count']}"]  # fmt: skip
         stated += [f"reason: {code}" for code in result["reason_codes"] if code != "none"]
         if result["confidence_lower"] is None and result["confidence_upper"] is None:
@@ -99,6 +101,6 @@ def study_readouts(
             "metric_id": bounded_omission(f"identification:{name}"),
             "lower": _nearest(result["identification_lower"]),
             "upper": _nearest(result["identification_upper"]),
-            "limits": [IDENTIFICATION, NEAREST],
+            "limits": [measures, IDENTIFICATION, NEAREST],
         })  # fmt: skip
     return out

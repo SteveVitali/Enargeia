@@ -49,7 +49,7 @@ def test_an_inconclusive_study_is_never_promoted(study: str) -> None:
     """``promotion-inconclusive``: neither two-group readout supports an approval (SP-CLAIM)."""
     world = comparison_world(study)
     run = world.reviewed()
-    with refused("invalid", "claim_blocked:required_metric_unmeasured:precision:arm-baseline"):
+    with refused("invalid", "claim_blocked:readout_inconclusive:arm-baseline"):
         world.propose(run, decision="approve")
     assert _none_recorded(world, world.compared(run).comparison_id)
 

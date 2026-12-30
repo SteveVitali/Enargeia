@@ -9,6 +9,8 @@ from typing import Any
 import pytest
 
 from engine.method_comparison import MethodComparisons
+from tests.support.economics import receipted_line
+from tests.support.evaluation_design import ext_ref
 from tests.support.evaluation_runs import ROOT
 from tests.support.method_comparison import (
     READER,
@@ -45,6 +47,9 @@ def test_a_recorded_invalidation_is_served_whatever_the_clock_says(
     assert world.compared(run, at=before).eligibility == "invalidated"
     with refused("unavailable", "instant_before_record"):
         world.propose(run, at=before)
+    draft = world.draft(run)
+    with refused("unavailable", "instant_before_record"):
+        world.investigate(draft, at=before)
 
 
 def test_a_run_that_changes_while_judged_is_judged_again(world: ComparisonWorld) -> None:
@@ -164,6 +169,13 @@ def _pair(**ref: Any) -> Any:
     return found | ref, document
 
 
+def _scenario_pair() -> Any:
+    """A readout its own arithmetic accepts, but a scenario's: never an actual cost."""
+    line = receipted_line("line-scenario", 2, basis="scenario", receipt_ref=None,
+                          scenario_ref=ext_ref("EconomicScenario", "scenario-1"))  # fmt: skip
+    return cost_pair("arm-agent", basis="scenario", lines=[line])
+
+
 @pytest.mark.parametrize(
     ("answer", "code"),
     [
@@ -173,6 +185,7 @@ def _pair(**ref: Any) -> Any:
         (lambda: ({"kind": "CostReadout"}, {}), "cost_readout_inconsistent"),
         (lambda: "not a pair", "cost_readout_inconsistent"),
         (lambda: cost_pair("arm-agent", basis="scenario"), "cost_readout_inconsistent"),
+        (_scenario_pair, "cost_readout_inconsistent"),
         (lambda: cost_pair("arm-agent", root="root-another"), "cost_readout_of_another_root"),
         (lambda: cost_pair("arm-agent", root_refs=[]), "cost_readout_of_another_root"),
         (lambda: cost_pair("arm-agent", whole_cost_known=True), "whole_cost_unverified"),
@@ -208,3 +221,24 @@ def test_another_tenants_or_an_unfinished_run_has_no_comparison(world: Compariso
         world.realm, known, tenant_id=world.tenant, actor=READER, now=now
     )
     assert found.comparison_id == known
+
+
+def test_a_protocol_nobody_can_read_leaves_the_metrics_unknown(
+    world: ComparisonWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """What the study measured is only its frozen protocol's word, never the estimand's name."""
+    run = world.reviewed()
+    designs = world.base.design.designs
+    answer, asked = designs.study_protocol, 0
+
+    def lost(realm: str, cited: Any, *, tenant_id: str) -> Any:
+        nonlocal asked
+        asked += 1
+        return answer(realm, cited, tenant_id=tenant_id) if asked < last else None
+
+    last = 1_000
+    monkeypatch.setattr(designs, "study_protocol", lost)
+    world.compared(run)
+    last, asked = asked, 0  # the last question of a judgement is the comparison's own
+    with refused("unavailable", "study_protocol_unavailable"):
+        world.compared(run)

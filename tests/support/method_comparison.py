@@ -7,15 +7,14 @@ of the arm methods (``METHOD_OF``: the packet's three arms) and of each arm's ac
 ``changes`` name the one member a test alters.
 
 ``claimable_world`` is the only world in which an approval could be recorded: an exact-binomial
-study whose two untouched outputs are supported, all three arms locked by the reviewer, a study that
-estimates the metric the promotion predicate requires, and a run owner declared to have decided
-under an adopted threshold policy (``adopt_threshold``). No such owner exists in production, where
-every result is ``inconclusive``.
+study (its estimand measures the metric the promotion predicate requires) whose two untouched
+outputs are supported, all three arms locked by the reviewer, and a run owner declared to have
+decided under an adopted threshold policy (``adopt_threshold``). No such owner exists in production,
+where every result is ``inconclusive``.
 """
 
 from __future__ import annotations
 
-import json
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -187,12 +186,6 @@ def comparison_world(study: str | None = "A", **changes: Any) -> ComparisonWorld
     return over(run_world(study, **changes))
 
 
-def measuring_precision(protocol: Doc) -> Doc:
-    """``protocol`` with its one estimand named by the metric the predicate requires."""
-    renamed: Doc = json.loads(json.dumps(protocol).replace('"accuracy"', '"precision"'))
-    return renamed
-
-
 def adopt_threshold(monkeypatch: pytest.MonkeyPatch, *failing: str) -> None:
     """Declare that the run owner decided under an adopted threshold policy: ``pass`` for every arm
     but the ``failing`` ones (no adoption owner exists in production, ADR-248 §3)."""
@@ -214,7 +207,7 @@ def claimable_world(monkeypatch: pytest.MonkeyPatch, *failing: str) -> Compariso
     """See the module docstring."""
     adopt_threshold(monkeypatch, *failing)
     return comparison_world(
-        protocol=lambda refs: measuring_precision(binomial_protocol(http_protocol(refs))),
+        protocol=lambda refs: binomial_protocol(http_protocol(refs)),
         promotion_expires=86_400,
     )
 
