@@ -89,12 +89,15 @@ def test_a_lock_stands_only_while_its_reviewer_is_appointed(world: RunWorld) -> 
     run = world.reviewed()
     world.lock(run)
     assert _reasons(world, run) == []
-    world.design.authorities.appointed.discard((REVIEWER, REVIEWER_ROLE))
-    assert _reasons(world, run) == ["invalidated:lock_reviewer_not_appointed"]
+    # An unknown appointment refuses the read and ends nothing.
     world.design.authorities.unknown = True
     with pytest.raises(RunRefusal) as caught:
         world.current(run)
     assert (caught.value.kind, caught.value.code) == ("unavailable", "reviewer_authority_unknown")
+    world.design.authorities.unknown = False
+    assert _reasons(world, run) == []
+    world.design.authorities.appointed.discard((REVIEWER, REVIEWER_ROLE))
+    assert _reasons(world, run) == ["invalidated:lock_reviewer_not_appointed"]
 
 
 def test_a_lock_falls_when_its_reviewer_later_labels_what_it_reviewed(world: RunWorld) -> None:

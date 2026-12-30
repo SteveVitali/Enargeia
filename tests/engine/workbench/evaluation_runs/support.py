@@ -19,7 +19,7 @@ from datetime import datetime
 from functools import cache
 from typing import Any
 
-from engine.evaluation_design import E201
+from engine.evaluation_design import E201, MILESTONE_KIND
 from engine.schemas import SchemaValidator, Selection, schema_registry
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.commands import CommandRegistry
@@ -34,8 +34,15 @@ from tests.engine.evaluation_design.support import E201_DOCUMENT, E201_SHA256, R
 from tests.engine.workbench.commands.support import Session
 from tests.engine.workbench.ontology_registry.support import _second_session
 from tests.engine.workbench.support import ORIGIN, T0, ControlWitness, Fields, active
-from tests.support.evaluation_design import ext_ref, http_protocol
+from tests.support.evaluation_design import ext_ref, http_protocol, plain_ref
 from tests.support.evaluation_runs import REVIEWER_ROLE, RunWorld, run_world
+from tests.support.milestone import (
+    TASK_KINDS,
+    FixtureReferences,
+    build_chains,
+    o207_ref,
+    protocol_body,
+)
 from tests.support.source_catalog import BUDGET_ROOT, REALM, CatalogProvider, grant
 from tests.support.task_configuration import unshared
 
@@ -44,6 +51,7 @@ POSTS = {op: path for path, method, op in EVALUATION_RUNS_ROUTES if method == "P
 EVALUATIONS = "/v1/engine/semantic/evaluations"
 CHARTERS = "/v1/engine/semantic/evaluation-charters"
 READOUTS = "/v1/engine/evaluation-readouts"
+LOCK, INVALIDATE = "sem_c07_6", "sem_c07_7"
 
 
 def evaluation_grant(
@@ -200,6 +208,79 @@ class EvaluationRouteWorld:
 
     def evaluation_id(self, run: Any, index: int = 0) -> str:
         return str(run.outcomes[index].binding.ref["id"])
+
+
+def response_body(response: Any) -> dict[str, Any]:
+    found: dict[str, Any] = json.loads(response.content)
+    return found
+
+
+def error_codes(response: Any) -> set[tuple[str, str]]:
+    return {(e["pointer"], e["code"]) for e in response_body(response)["field_errors"]}
+
+
+def recorded_acts(w: EvaluationRouteWorld, run: Any) -> list[tuple[bool, bool]]:
+    found = w.world.runs.run(REALM, run.run_id, tenant_id=w.tenant)
+    assert found is not None
+    return [(o.lock is not None, o.invalidation is not None) for o in found.outcomes]
+
+
+def control_body(run: Any, **changes: Any) -> dict[str, Any]:
+    target = plain_ref(run.outcomes[0].binding.ref)
+    return {"target_ref": target, "checkpoint_ref": None, "basis_refs": []} | changes
+
+
+def shown_action(state: dict[str, Any], operation_id: str) -> tuple[str, str | None]:
+    found = next(a for a in state["actions"] if a["operation_id"] == operation_id)
+    return found["state"], found["reason_code"]
+
+
+class FixtureRoleChain:
+    """A role chain that binds every phase and reports one duty pending."""
+
+    def __init__(self) -> None:
+        self.phases: list[str] = []
+
+    def bind(self, phase: str, version: Any, inputs: Any, invocation: Any) -> tuple[str, ...]:
+        self.phases.append(phase)
+        return ("business_result_pending",)
+
+
+def milestone_run(w: EvaluationRouteWorld, role: str = "draft") -> tuple[Any, dict[str, Any]]:
+    """A completed run of ``role``'s charter bound to a milestone protocol, and its exact lock
+    request."""
+    design = w.world.design
+    design.designs.references = FixtureReferences()
+    kept = dict(design.refs)
+    chains = build_chains(design)
+    milestone = design.author(MILESTONE_KIND, protocol_body(chains))
+    design.refs.clear()
+    design.refs.update(kept)
+    ref = plain_ref(milestone.head.ref)
+    bound = {"milestone_protocol_ref": ref, "milestone_role": role}
+    charter = w.world.charter(budget_root_id=BUDGET_ROOT, task_kind=TASK_KINDS[role], **bound)
+    w.world.label_truth("u1", "supported")
+    w.world.label_truth("u2", "contradicted")
+    run = w.world.produce(w.world.admit(charter, root=BUDGET_ROOT, **bound))
+    # The run's own served outcomes, exposed after it was admitted, never block its lock.
+    frame = chains[role]["frame"]
+    found = design.designs.record(REALM, str(frame["id"]), tenant_id=w.tenant)
+    assert found is not None and found.frozen is not None
+    design.designs.record_outcome_exposure(
+        REALM, frame, [str(e["opportunity_id"]) for e in found.frozen["opportunities"]
+                       if e["disposition"] == "included"],
+        tenant_id=w.tenant, exposed_by={"id": run.run_id}, at=design.tick(),
+    )  # fmt: skip
+    design.appoint(w.principal, REVIEWER_ROLE)
+    w.world.evidence.hold("impact", ext_ref("ImpactAssessment", "impact-1"))
+    return run, {
+        "study_lock": w.world.lock_body(run),
+        "milestone_protocol_ref": ref,
+        "milestone_readout_ref": w.world.evidence.hold(
+            "milestone_readout", o207_ref("MilestoneReadoutV1", "milestone-readout-1")
+        ),
+        "study_role": role,
+    }
 
 
 WIRES = (

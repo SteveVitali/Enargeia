@@ -35,8 +35,10 @@ owns (``records``). It is tenant-private and per realm.
   appointed reviewer's exact ``ReviewInput`` appends a locked readout version once every rule of
   ``locking`` passed on current state, under this registry's lock; an invalidation appends a
   version that ends current reliance and keeps the lock. Neither computes or changes a metric,
-  a binding or an earlier version, and a lock is never a pass.
-* **Current reads** (``current_readout``, SP-READ): the stored readout with its current
+  a binding or an earlier version, and a lock is never a pass. A lock the first judgment finds
+  fallen is recorded as ended, for good; another review may then lock the evaluation again
+  (ADR-256 §7). An act records only onto the state it judged (409 ``evaluation_changed``).
+* **Current reads** (``judged``, ``current_readout``, SP-READ): the stored readout with its current
   eligibility judged now (a superseded or expired protocol, an outside artifact no longer
   current, a changed truth resolution, a changed threshold predicate, a recorded invalidation or
   a lock whose reviewer or impact no longer stands is ``invalidated`` with its reason; unknown
@@ -70,19 +72,19 @@ from .estimation import RowOutcome, compute_metric, released_bounds
 from .locking import (
     LOCKING_DECISION,
     LockRequest,
+    arm_authors,
     barred_reviewers,
     check_branch,
     check_identity,
     check_readout,
-    evidence_resolves,
     invalidated_members,
+    judge_lock,
     locked_members,
     next_readout,
     require_evidence,
     reviewer_appointed,
 )
 from .records import (
-    EvidenceRole,
     LockEvidence,
     Observation,
     RunAdmission,
@@ -90,12 +92,14 @@ from .records import (
     RunJobs,
     RunObservations,
     RunRefusal,
+    answered,
 )
 from .states import (
     ArmOutcome,
     CharterState,
     HistoryEvent,
     Invalidation,
+    JudgedEvaluation,
     ReadoutLock,
     Recorded,
     RunState,
@@ -124,6 +128,10 @@ _KERNEL_FINAL: Final = frozenset({"succeeded", "cancelled", "dead_letter"})
 _OUTSIDE_CHARTER: Final = ("oracle_ref",)
 _OUTSIDE_RUN: Final = ("oracle_ref", "artifact_manifest_ref")
 UNTOUCHED: Final = "untouched_representative"
+_INVALIDATED: Final = "invalidated:"
+_OWNER: Final = "evaluation run owner"
+# How often a read judges again when the evaluation changed while it was judged.
+_JUDGMENTS: Final = 4
 
 
 def _versioned(ref: Mapping[str, Any], pointer: str) -> None:
@@ -312,11 +320,27 @@ class EvaluationRuns:
         self, realm: str, tenant_id: str, cited: Sequence[tuple[str, Mapping[str, Any]]]
     ) -> None:
         for pointer, ref in cited:
-            answer = self.artifacts.current(realm, tenant_id, ref)
-            if answer is None:
-                raise RunRefusal("unavailable", "artifact_authority_unknown", pointer)
-            if not answer:
+            if not self._artifact_current(realm, tenant_id, pointer, ref):
                 raise RunRefusal("conflict", "artifact_not_current", pointer)
+
+    def _artifact_current(
+        self, realm: str, tenant_id: str, pointer: str, ref: Mapping[str, Any]
+    ) -> bool:
+        """The artifact owner's word (no answer, or an owner that raises: 503)."""
+        unknown = "artifact_authority_unknown"
+        answer = answered(lambda: self.artifacts.current(realm, tenant_id, ref), unknown, pointer)
+        if answer is None:
+            raise RunRefusal("unavailable", unknown, pointer)
+        return answer is True
+
+    def _observed(
+        self, realm: str, tenant_id: str, run_id: str, arm: Mapping[str, Any], identifier: str
+    ) -> Observation | None:
+        """The producer's report (``None``: none; a producer that raises: 503)."""
+        return answered(
+            lambda: self.observations.observe(realm, tenant_id, run_id, arm, identifier),
+            "observation_authority_unknown",
+        )
 
     # --- runs ---------------------------------------------------------------------------------
 
@@ -366,7 +390,9 @@ class EvaluationRuns:
             root = str(bound["budget_root_id"])
             if root != admitted_root:
                 raise RunRefusal("invalid", "budget_root_not_admitted", "/charter_ref")
-            root_state = self.jobs.root_state(realm, tenant_id, root)
+            root_state = answered(
+                lambda: self.jobs.root_state(realm, tenant_id, root), "budget_root_unknown"
+            )
             if root_state is None:
                 raise RunRefusal("unavailable", "budget_root_unknown")
             if root_state == "absent":
@@ -389,7 +415,7 @@ class EvaluationRuns:
     def _independent(self, realm: str, tenant_id: str, body: Mapping[str, Any], actor: str) -> None:
         """The evaluator judges truth and candidates someone else made (ADR-248 §5): never a
         labeler or an adjudicator of any label of the frame's opportunities, and never an
-        author of an arm (its owner's ``ArmBinding.author_ids``; unknown identity 503)."""
+        author of an arm (``arm_authors``; unknown identity or authorship 503)."""
         frame = self.designs.record(realm, str(body["frame_ref"]["id"]), tenant_id=tenant_id)
         labels = () if frame is None else self.designs.labels_in(realm, frame)
         truth = {s.author_id for s in labels}
@@ -397,10 +423,7 @@ class EvaluationRuns:
         if actor in truth:
             raise RunRefusal("forbidden", "evaluator_not_independent")
         for arm in body["arm_refs"]:
-            found = self.artifacts.arm(realm, tenant_id, arm)
-            if found is None:
-                raise RunRefusal("unavailable", f"arm_identity_unknown:{arm['id']}")
-            if actor in found.author_ids:
+            if actor in arm_authors(self.artifacts, realm, tenant_id, arm):
                 raise RunRefusal("forbidden", "evaluator_not_independent")
 
     def _study_run(
@@ -536,13 +559,13 @@ class EvaluationRuns:
                     )  # fmt: skip
                 except DesignRefusal as refusal:
                     raise _refused(refusal) from None
-                event = HistoryEvent("completed", "evaluation run owner", now, "trusted_readout",
+                event = HistoryEvent("completed", _OWNER, now, "trusted_readout",
                                      run.request.ref)  # fmt: skip
                 run = replace(run, state=COMPLETED, outcomes=staged.outcomes, staged=None,
                               events=(*run.events, event))  # fmt: skip
             else:
                 reason = "attempt_not_committed" if answer.state == "succeeded" else answer.state
-                event = HistoryEvent(f"withheld:{reason}", "evaluation run owner", now,
+                event = HistoryEvent(f"withheld:{reason}", _OWNER, now,
                                      "trusted_readout", run.request.ref)  # fmt: skip
                 run = replace(run, state=WITHHELD, staged=None, omissions=(f"kernel_{reason}",),
                               events=(*run.events, event))  # fmt: skip
@@ -607,7 +630,7 @@ class EvaluationRuns:
         harm = False
         for entry in entries:
             identifier = str(entry["opportunity_id"])
-            observed = self.observations.observe(realm, tenant_id, run.run_id, arm, identifier)
+            observed = self._observed(realm, tenant_id, run.run_id, arm, identifier)
             if observed is None:
                 raise RunRefusal("unavailable", f"observations_unreported:{arm['id']}/{identifier}")
             harm = harm or observed.harm_stop
@@ -648,9 +671,10 @@ class EvaluationRuns:
         self, realm: str, tenant_id: str, run: RunState, charter: Recorded,
         arm: Mapping[str, Any], now: datetime,
     ) -> Recorded:  # fmt: skip
-        found = self.artifacts.arm(realm, tenant_id, arm)
+        unknown = f"arm_identity_unknown:{arm['id']}"
+        found = answered(lambda: self.artifacts.arm(realm, tenant_id, arm), unknown)
         if found is None:
-            raise RunRefusal("unavailable", f"arm_identity_unknown:{arm['id']}")
+            raise RunRefusal("unavailable", unknown)
         basis = str(charter.body["truth_basis"])
         environment = str(run.request.body["environment"])
         # ``pass`` and ``fail`` exist only under an adopted threshold policy; the packet's is
@@ -687,7 +711,7 @@ class EvaluationRuns:
         ref = {"schema_uri": E201, "kind": BINDING_KIND, "id": identifier, "version": "1",
                "digest": digest}  # fmt: skip
         body["artifact"] = artifact_ref(ref)
-        return Recorded(ref, body, "evaluation run owner", now, run.request.command_id)
+        return Recorded(ref, body, _OWNER, now, run.request.command_id)
 
     def _readout(
         self, run: RunState, charter: Recorded, arm: Mapping[str, Any], binding: Recorded,
@@ -733,7 +757,7 @@ class EvaluationRuns:
                "digest": digest}  # fmt: skip
         omissions = tuple(o for m in metrics for o in m.omissions)
         stored = {"document": document, "omissions": list(omissions)}
-        return Recorded(ref, stored, "evaluation run owner", binding.at, run.request.command_id)
+        return Recorded(ref, stored, _OWNER, binding.at, run.request.command_id)
 
     # --- readout lock and invalidation (EVAL02C) ------------------------------------------------
 
@@ -750,6 +774,32 @@ class EvaluationRuns:
                     return run, index, charter
         raise RunRefusal("absent", "evaluation_absent")
 
+    def _unchanged(
+        self, realm: str, tenant_id: str, evaluation_id: str, judged: ArmOutcome
+    ) -> tuple[RunState, int]:
+        """The stored run an act judged on ``judged`` may be recorded onto: an owner asked during
+        the judgment may itself have changed the evaluation, and an act never overwrites that."""
+        run, index, _ = self._located(realm, tenant_id, evaluation_id)
+        if run.outcomes[index] is not judged:
+            raise RunRefusal("conflict", "evaluation_changed")
+        return run, index
+
+    def act_recorded(
+        self, realm: str, evaluation_id: str, *, tenant_id: str, command_id: str
+    ) -> bool:
+        """Whether ``command_id`` recorded a lock or invalidation of this evaluation."""
+        with self._lock:
+            try:
+                run, index, _ = self._located(realm, tenant_id, evaluation_id)
+            except RunRefusal:
+                return False
+            outcome = run.outcomes[index]
+            locks = [k for k in (*outcome.former_locks, outcome.lock) if k is not None]
+            acts = [lock.review for lock in locks]
+            if outcome.invalidation is not None:
+                acts.append(outcome.invalidation.control)
+            return command_id in {act.command_id for act in acts}
+
     def _act_recorded(
         self, realm: str, run: RunState, index: int, outcome: ArmOutcome, event: HistoryEvent
     ) -> tuple[RunState, ArmOutcome]:
@@ -760,12 +810,14 @@ class EvaluationRuns:
 
     def lock_readout(
         self, realm: str, evaluation_id: str, request: LockRequest, *, tenant_id: str, actor: str,
-        command_id: str, operation_id: str, now: datetime, admitted_root: str,
+        command_id: str, operation_id: str, now: datetime, admitted_root: str, reason: str,
         pending: Sequence[str] = (),
     ) -> tuple[RunState, ArmOutcome]:  # fmt: skip
         """SP-LOCK: lock one evaluation's exact current readout under an independent review
-        (``locking``; module docstring). ``pending``: the duties the milestone guard reported,
-        kept on the lock. Every rule is judged at ``now`` before anything is recorded."""
+        (``locking``; module docstring). ``reason``: the reviewer's own, kept on the lock with
+        ``pending``, the duties the milestone guard reported. Every rule is judged at ``now``
+        before the lock is recorded. An earlier lock that no longer stands is recorded as ended
+        and replaced; one that stands refuses."""
         with self._lock:
             run, index, charter = self._located(realm, tenant_id, evaluation_id)
             outcome = run.outcomes[index]
@@ -778,10 +830,17 @@ class EvaluationRuns:
             if not reviewer_appointed(self.designs, realm, tenant_id, actor, bound, rubric, now):
                 raise RunRefusal("forbidden", "reviewer_not_appointed")
             check_branch(request, bound, run)
+            if "\x00" in reason:
+                raise RunRefusal("invalid", "nul_character")
             if outcome.invalidation is not None:
                 raise RunRefusal("conflict", "evaluation_invalidated")
             if outcome.lock is not None:
-                raise RunRefusal("conflict", "evaluation_already_locked")
+                if not self._judged_lock(realm, tenant_id, run, outcome, now)[0]:
+                    raise RunRefusal("conflict", "evaluation_already_locked")
+                run, index, _ = self._located(realm, tenant_id, evaluation_id)
+                outcome = run.outcomes[index]
+                if outcome.lock is None or not outcome.lock.ended:
+                    raise RunRefusal("conflict", "evaluation_changed")
             if not same(charter.head.ref, run.charter_ref):
                 raise RunRefusal("conflict", "charter_superseded")
             check_identity(request, bound, run, outcome, rubric, self._readouts(realm, tenant_id))
@@ -790,10 +849,10 @@ class EvaluationRuns:
             if str(bound["budget_root_id"]) != admitted_root:
                 raise RunRefusal("invalid", "budget_root_not_admitted")
             check_readout(run, outcome)
-            for reason in self._reliance(realm, tenant_id, run, outcome, now):
-                if not reason.startswith("invalidated:"):
+            for fallen in self._evaluation_reasons(realm, tenant_id, run, outcome, now):
+                if not fallen.startswith(_INVALIDATED):
                     continue  # a promotion that is blocked stays named; the lock is no pass
-                raise RunRefusal("conflict", f"readout_not_current:{reason}", "/study_readout_ref")
+                raise RunRefusal("conflict", f"readout_not_current:{fallen}", "/study_readout_ref")
             review = request.review
             binding = outcome.binding.ref
             require_evidence(self.evidence, realm, tenant_id, "impact",
@@ -806,14 +865,18 @@ class EvaluationRuns:
                     self.evidence, realm, tenant_id, "milestone_readout",
                     [("/milestone_readout_ref", request.milestone_readout_ref)], binding,
                 )  # fmt: skip
+            run, index = self._unchanged(realm, tenant_id, evaluation_id, outcome)
             identifier = self._fresh(realm, tenant_id, "review", command_id)
             recorded = self._recorded(REVIEW_KIND, identifier, "1", review, actor, now, command_id)
-            locked = next_readout(outcome.readout, locked_members(recorded), actor, now, command_id)
+            locked = next_readout(
+                outcome.head_readout, locked_members(recorded), actor, now, command_id
+            )
+            aggregate = copy.deepcopy(request.milestone_readout_ref)
+            former = () if outcome.lock is None else (outcome.lock,)
             held = replace(
                 outcome,
-                lock=ReadoutLock(
-                    recorded, locked, tuple(pending), copy.deepcopy(request.milestone_readout_ref)
-                ),
+                lock=ReadoutLock(recorded, locked, reason, tuple(pending), aggregate),
+                former_locks=(*outcome.former_locks, *former),
             )
             event = HistoryEvent(
                 "locked", actor, now, operation_id, binding if locked is None else locked.ref,
@@ -847,6 +910,7 @@ class EvaluationRuns:
             basis = tuple(control["basis_refs"])
             cited = [(f"/basis_refs/{i}", r) for i, r in enumerate(basis)]
             require_evidence(self.evidence, realm, tenant_id, "basis", cited, binding)
+            run, index = self._unchanged(realm, tenant_id, evaluation_id, outcome)
             identifier = self._fresh(realm, tenant_id, "invalidation", command_id)
             recorded = self._recorded(
                 CONTROL_KIND, identifier, "1", control, actor, now, command_id
@@ -871,7 +935,7 @@ class EvaluationRuns:
             outcome = run.outcomes[index]
             if outcome.invalidation is not None:
                 return "evaluation_invalidated"
-            if outcome.lock is not None:
+            if outcome.lock is not None and not outcome.lock.ended:
                 return "evaluation_already_locked"
             if self.evidence is None:
                 return "impact_authority_unknown"
@@ -886,9 +950,11 @@ class EvaluationRuns:
                     return "reviewer_not_appointed"
                 if not same(charter.head.ref, run.charter_ref):
                     return "charter_superseded"
+                if not self._milestone_current(realm, tenant_id, bound):
+                    return "milestone_protocol_superseded"
                 check_readout(run, outcome)
-                reasons = self._reliance(realm, tenant_id, run, outcome, now)
-                if any(r.startswith("invalidated:") for r in reasons):
+                reasons = self._evaluation_reasons(realm, tenant_id, run, outcome, now)
+                if any(r.startswith(_INVALIDATED) for r in reasons):
                     return "readout_not_current"
             except RunRefusal as refusal:
                 return refusal.code
@@ -899,7 +965,7 @@ class EvaluationRuns:
         found: list[Mapping[str, Any]] = []
         for key, run in self._runs.items():
             for outcome in run.outcomes if key[:2] == (realm, tenant_id) else ():
-                acts = (outcome, outcome.lock, outcome.invalidation)
+                acts = (outcome, *outcome.former_locks, outcome.lock, outcome.invalidation)
                 held = [act.readout for act in acts if act is not None]
                 found += [readout.ref for readout in held if readout is not None]
         return found
@@ -911,33 +977,43 @@ class EvaluationRuns:
         return next((o for o in current.outcomes if same(o.binding.ref, outcome.binding.ref)),
                     outcome)  # fmt: skip
 
-    def _lock_reasons(
+    def _judged_lock(
         self, realm: str, tenant_id: str, run: RunState, outcome: ArmOutcome, now: datetime
-    ) -> list[str]:
-        """Why a recorded lock no longer stands: its reviewer has since authored something it
-        reviewed or lost the appointment, or its impact evidence is no longer current."""
+    ) -> tuple[list[str], list[str]]:
+        """``judge_lock`` of the recorded lock. The first judgment that finds it fallen records
+        its end, so it never stands again whatever its owners say later; an unknown answer ends
+        nothing. A lapse nobody asked about before it healed was never observed and is not
+        recorded (D-EVAL02C-1)."""
         lock = outcome.lock
         if lock is None:
-            return []
+            return [], []
+        if lock.ended:
+            return list(lock.ended), []
         charter = self._charters[(realm, tenant_id, str(run.charter_ref["id"]))]
-        bound = self._charter_version(realm, tenant_id, run.charter_ref).body
-        reviewer, reasons = lock.review.author_id, []
-        if reviewer in barred_reviewers(self.designs, self.artifacts, realm, run, charter):
-            reasons.append("invalidated:lock_reviewer_not_independent")
-        if not reviewer_appointed(
-            self.designs, realm, tenant_id, reviewer, bound, lock.review.body["rubric_ref"], now
-        ):
-            reasons.append("invalidated:lock_reviewer_not_appointed")
-        relied: list[tuple[EvidenceRole, Any]] = [
-            ("impact", lock.review.body["impact_ref"]),
-            ("milestone_readout", lock.milestone_readout_ref),
-        ]
-        for role, ref in relied:
-            if ref is not None and not evidence_resolves(
-                self.evidence, realm, tenant_id, role, ref, outcome.binding.ref
-            ):
-                reasons.append(f"invalidated:lock_{role}_not_current")
-        return reasons
+        binding = outcome.binding.ref
+        fallen, named = judge_lock(
+            self.designs, self.artifacts, self.evidence, realm, run, charter, lock, binding, now
+        )
+        if fallen:
+            stored = self._runs.get((realm, tenant_id, run.run_id))
+            held = () if stored is None else stored.outcomes
+            index = next((i for i, o in enumerate(held) if o is outcome), None)
+            if stored is not None and index is not None:
+                ended = replace(lock, ended=tuple(fallen), ended_at=now)
+                causes = ",".join(f.removeprefix(_INVALIDATED) for f in fallen)
+                event = HistoryEvent(
+                    f"lock_ended:{causes}", _OWNER, now, "trusted_readout",
+                    binding if lock.readout is None else lock.readout.ref,
+                    str(binding["id"]), (lock.review.ref,),
+                )  # fmt: skip
+                self._act_recorded(realm, stored, index, replace(outcome, lock=ended), event)
+        return fallen, named
+
+    def _milestone_current(self, realm: str, tenant_id: str, charter: Mapping[str, Any]) -> bool:
+        """Whether the charter's milestone protocol, if it binds one, is still its record's head
+        (the refusal a new lock gets, ``MilestonePhases``)."""
+        cited = charter.get("milestone_protocol_ref")
+        return cited is None or self.designs.milestone_head(realm, cited, tenant_id=tenant_id)
 
     def _promotion_reasons(
         self, realm: str, tenant_id: str, run: RunState, outcome: ArmOutcome, now: datetime
@@ -988,22 +1064,52 @@ class EvaluationRuns:
         self, realm: str, tenant_id: str, run: RunState, outcome: ArmOutcome, now: datetime
     ) -> list[str]:
         """SP-READ's re-judgment, now, of one served result, protocol-bound or not (ADR-248 §6):
-        a superseded, expired or blocked protocol (exposures recorded before the run was
-        admitted only), an arm or outside artifact no longer current, a changed truth resolution,
-        a revised threshold predicate, an expired promotion or a lock that no longer stands
-        (ADR-254) each names ``invalidated:<reason>``; unknown authority refuses (503). A
-        recorded invalidation is final and is the one reason given."""
+        a superseded, expired or blocked study protocol (exposures recorded before the run was
+        admitted only), a superseded milestone protocol, an arm or outside artifact no longer
+        current, a changed truth resolution, a revised threshold predicate, an expired promotion
+        or a lock that no longer stands (ADR-254) each names ``invalidated:<reason>``; a charter
+        revised since is named and ends nothing (ADR-256 §7); unknown authority refuses (503).
+        A recorded invalidation is final and is the one reason given."""
         with self._lock:
-            return self._reliance(realm, tenant_id, run, self._stored(realm, run, outcome), now)
+            return self._consistently(
+                realm, run, outcome, lambda o: self._reliance(realm, tenant_id, run, o, now)
+            )[1]
+
+    def _consistently[Judgment](
+        self, realm: str, run: RunState, outcome: ArmOutcome,
+        judge: Callable[[ArmOutcome], Judgment],
+    ) -> tuple[ArmOutcome, Judgment]:  # fmt: skip
+        """``judge``'s answer on the stored outcome, with that outcome. When the outcome changed
+        while it was judged (an owner asked changed it, or a fallen lock was recorded as ended)
+        it is judged again, so an answer never mixes two states."""
+        for _ in range(_JUDGMENTS):
+            stored = self._stored(realm, run, outcome)
+            answer = judge(stored)
+            if self._stored(realm, run, outcome) is stored:
+                return stored, answer
+        raise RunRefusal("unavailable", "evaluation_changed")
 
     def _reliance(
         self, realm: str, tenant_id: str, run: RunState, outcome: ArmOutcome, now: datetime
     ) -> list[str]:
         if outcome.invalidation is not None:
-            return [f"invalidated:recorded:{outcome.invalidation.control.ref['id']}"]
+            return [f"{_INVALIDATED}recorded:{outcome.invalidation.control.ref['id']}"]
+        fallen, named = self._judged_lock(realm, tenant_id, run, outcome, now)
+        return [*fallen, *self._evaluation_reasons(realm, tenant_id, run, outcome, now), *named]
+
+    def _evaluation_reasons(
+        self, realm: str, tenant_id: str, run: RunState, outcome: ArmOutcome, now: datetime
+    ) -> list[str]:
+        """What stands against the evaluation itself now, whatever its lock."""
+        charter_state = self._charters[(realm, tenant_id, str(run.charter_ref["id"]))]
         reasons = self._policy_reasons(realm, tenant_id, run)
         reasons += self._promotion_reasons(realm, tenant_id, run, outcome, now)
-        reasons += self._lock_reasons(realm, tenant_id, run, outcome, now)
+        if not same(charter_state.head.ref, run.charter_ref):
+            reasons.append("charter_superseded")
+        if not self._milestone_current(
+            realm, tenant_id, self._charter_version(realm, tenant_id, run.charter_ref).body
+        ):
+            reasons.append(f"{_INVALIDATED}milestone_protocol_superseded")
         protocol_body: Mapping[str, Any] | None = None
         if outcome.readout is not None:
             protocol_ref = outcome.readout.body["document"]["study_protocol_ref"]
@@ -1023,10 +1129,7 @@ class EvaluationRuns:
         cited = [(f"/arm_refs/{i}", r) for i, r in enumerate(run.request.body["arm_refs"])]
         cited += [(f"/{n}", run.request.body[n]) for n in _OUTSIDE_RUN]
         for pointer, ref in cited:
-            answer = self.artifacts.current(realm, tenant_id, ref)
-            if answer is None:
-                raise RunRefusal("unavailable", "artifact_authority_unknown", pointer)
-            if not answer:
+            if not self._artifact_current(realm, tenant_id, pointer, ref):
                 reasons.append(f"invalidated:artifact_not_current:{pointer}")
         charter = self._charter_version(realm, tenant_id, run.charter_ref)
         frozen = self._frozen_frame(realm, tenant_id, run.request.body["frame_ref"])
@@ -1035,9 +1138,7 @@ class EvaluationRuns:
         for identifier, held in outcome.truth.items():
             if held["bucket"] not in ("correct", "incorrect", "unknown_truth"):
                 continue  # not an emitted output: no truth was resolved for it
-            observed = self.observations.observe(
-                realm, tenant_id, run.run_id, outcome.arm_ref, identifier
-            )
+            observed = self._observed(realm, tenant_id, run.run_id, outcome.arm_ref, identifier)
             if observed is None or observed.claim_ref is None:
                 reasons.append(f"invalidated:observation_unavailable:{identifier}")
                 continue
@@ -1055,17 +1156,50 @@ class EvaluationRuns:
         """SP-READ: the latest stored readout version (its lock and invalidation included) with
         its current eligibility judged now (``current_reliance``) and the reasons it names; no
         stored version ever changes."""
-        head = self._stored(realm, run, outcome).head_readout
-        assert head is not None
+        with self._lock:
+            document, reasons = self._consistently(
+                realm, run, outcome, lambda o: self._served(realm, tenant_id, run, o, now)
+            )[1]
+            assert document is not None
+            return document, reasons
+
+    def _served(
+        self, realm: str, tenant_id: str, run: RunState, outcome: ArmOutcome, now: datetime
+    ) -> tuple[dict[str, Any] | None, list[str]]:
+        reliance = self._reliance(realm, tenant_id, run, outcome, now)
+        head = outcome.head_readout
+        if head is None:
+            return None, reliance
         stored = head.document()
         document: dict[str, Any] = stored["document"]
-        reasons: list[str] = list(stored["omissions"])
-        reasons += self.current_reliance(realm, tenant_id, run, outcome, now)
-        if any(r.startswith("invalidated:") for r in reasons):
+        if any(r.startswith(_INVALIDATED) for r in reliance):
             document["current_eligibility"] = "invalidated"
-        elif PROMOTION_BLOCKED in reasons:
+        elif PROMOTION_BLOCKED in reliance:
             document["current_eligibility"] = "inconclusive"
-        return document, reasons
+        return document, [*stored["omissions"], *reliance]
+
+    def judged(
+        self, realm: str, evaluation_id: str, *, tenant_id: str, actor: str, now: datetime
+    ) -> JudgedEvaluation:
+        """One evaluation (else 404) as it stands now: its record, served readout, reasons and why
+        ``actor`` could not lock it, all judged on one unchanged stored state."""
+        with self._lock:
+            run, index, _ = self._located(realm, tenant_id, evaluation_id)
+
+            def judge(outcome: ArmOutcome) -> tuple[dict[str, Any] | None, list[str], str | None]:
+                document, reasons = self._served(realm, tenant_id, run, outcome, now)
+                blocker = self.lock_blocker(
+                    realm, evaluation_id, tenant_id=tenant_id, actor=actor, now=now
+                )
+                return document, reasons, blocker
+
+            outcome, (document, reasons, blocker) = self._consistently(
+                realm, run, run.outcomes[index], judge
+            )
+            run = self._located(realm, tenant_id, evaluation_id)[0]
+            return JudgedEvaluation(
+                copy.deepcopy(run), copy.deepcopy(outcome), document, tuple(reasons), blocker
+            )
 
     # --- internals ------------------------------------------------------------------------------
 

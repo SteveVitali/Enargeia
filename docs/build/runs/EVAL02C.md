@@ -78,3 +78,67 @@ Contributor only; no sole requirement is stamped. Contributes to REQ-QUALITY-000
 | BUILD_INDEX row, CURRENT STATE, CI | the coordinator's, at PR and close |
 | Clauses: clock, status, tests, harness, history, deferrals, reporting | met |
 | Clauses: gates, production | no gate answered; no production mutation |
+
+## Repair round 1 (eval02c-fix1, ADR-256)
+
+Harness: claude-code/claude-opus-5-6/subagent. Started: 2026-12-30T01:19:27Z (the branch's creation in the reflog).
+Closed: 2026-12-30T01:54:01Z (provisional; the coordinator confirms after re-review and CI). Base dc008925; branch
+`eval02c-fix1` in /Users/stevenvitali/Enargeia-wt/eval02c; fresh worker, one context compaction.
+Inputs: briefs/eval02c-fix1.md, the review report (1 MAJOR, 7 MINOR) and the audit report (1 HIGH,
+4 MEDIUM, 8 LOW) with their probes and mutants (copied into tests as regressions; nothing run from
+those folders). No model, provider, paid or network call; no grant.
+
+### Findings → disposition
+
+| finding | fix |
+|---|---|
+| HIGH-1, MINOR-3 | one list of frame inputs for freezer and reviewer (`frame_authors`), judged on every read; empty authorship is 503 (§1); readings in D-EVAL02C-1 |
+| MAJOR-1 | roles from `MILESTONE_ROLES` (O207 with O208); a business lock is tested (§2) |
+| M1 | a superseded milestone protocol is named by the evaluation, the alias and the lists (§3) |
+| MINOR-1 | a newer aggregate alone is named and ends nothing; a withdrawn one ends the lock (§3) |
+| M2 | every lock names `locked_without_pass` (§4) |
+| M3, MINOR-4 | raising owners and stored-subject lookups are typed 503; the key works again (§5) |
+| M4, MINOR-7 | typed references held to their constant `schema_uri` and `kind` (400) (§5) |
+| L1, MINOR-2 | row set, unknown rows, groups, denominator, estimate presence and bounds checked; the trusted rest is listed (§6) |
+| L2, L3 | a revised charter is named and ends nothing; a fallen lock is recorded as ended and can be replaced (§7) |
+| L4 | lock and invalidation reasons recorded and served (§9) |
+| L5 | omissions within 256 characters with each duty's identity, version and digest (§9) |
+| L6, L7 | an unjudgeable row is named and the list served; acts no longer settle other runs (§8) |
+| L8 | one state per answer; an act records only onto the state it judged (§10) |
+| MINOR-5, -6 | tests for the permission order, kept stored subjects and another tenant's readout |
+
+### Evidence
+
+- `make lint` exit 0 on the final code.
+- Offline, through one_pytest.py: evaluation_runs, evaluation_design, the whole workbench suite and
+  architecture 2692 passed. After the last small change (`projection.py`, one test) the affected suites
+  ran again: 1348 passed.
+- PostgreSQL: **not run in this round.** A host-wide hold was in force when the code was final, so
+  `tests/engine/evaluation_runs/test_run_jobs_pg.py` (5 tests) is owed to the coordinator or CI. The
+  registry it runs over changed.
+- Fail-before on dc008925 (`git archive` copy with this round's tests, `engine.__file__` inside it,
+  removed): 94 failed, 395 passed. Missing names were stubbed with the old behaviour. About 15 of the 94
+  fail only because `frame_authors`, `judged` or `ended` is absent, which shows absence, not a wrong
+  answer. The MINOR-5 and MINOR-6 tests pass on the base, as they cover untested correct code; the
+  mutants show they bite.
+- Mutants on a `git archive` copy (removed): 88, all killed in the end: the reviewer's 18, ported to the
+  changed text, and 70 removals over the fixes. Three survived the first pass: one check was redundant
+  and was removed (its mutant replaced), and two bounds got a test.
+
+### Deviations and incidents
+
+- Existing assertions changed with their intent kept: the list is in ADR-256, Consequences.
+- A read can now record a lock's end (ADR-256 §7).
+- `submission.py` is shared by every command owner: a raising stored-subject lookup is now a typed 503.
+- No pytest ran outside one_pytest.py.
+- `make lint` ran beside my own mutant pytest once (lint is not pytest).
+
+### Gap table
+
+| gap | disposition |
+|---|---|
+| Guarded PostgreSQL kernel-bridge file on the final code | owed to the coordinator or CI (hold) |
+| Independence, aggregate, ended-lock and charter readings | D-EVAL02C-1 (operator; PROOF03B for the aggregate) |
+| Oracle and artifact-manifest authorship | D-EVAL02C-2 |
+| Recomputing trusted metric numbers; durable ended locks | D-EVAL02A-1 |
+| BUILD_INDEX, CURRENT STATE, push, CI | the coordinator's |

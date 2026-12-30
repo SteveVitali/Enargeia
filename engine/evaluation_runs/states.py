@@ -55,14 +55,19 @@ class CharterState:
 
 @dataclass(frozen=True, slots=True)
 class ReadoutLock:
-    """The one immutable lock of an evaluation: the independent reviewer's recorded E201
-    ``ReviewInput`` (its author is the locker), the locked ``StudyReadout`` version (``None``: a
-    run with no protocol) and the milestone duties still pending when it was locked."""
+    """One lock of an evaluation: the independent reviewer's recorded E201 ``ReviewInput`` (its
+    author is the locker), the locked ``StudyReadout`` version (``None``: a run with no protocol),
+    the reviewer's reason and the milestone duties still pending when it was locked. ``ended``:
+    why it no longer stands and ``ended_at`` when that was first observed; an ended lock never
+    stands again (ADR-256 §7)."""
 
     review: Recorded
     readout: Recorded | None
+    reason: str
     pending: tuple[str, ...] = ()
     milestone_readout_ref: Mapping[str, Any] | None = None
+    ended: tuple[str, ...] = ()
+    ended_at: datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,7 +84,8 @@ class Invalidation:
 class ArmOutcome:
     """One arm's trusted results: its accounting, C202 binding and (protocol-bound) readout, then
     its lock and invalidation (EVAL02C). ``readout`` stays the version the run produced; each
-    later act appends a version (``head_readout``) and changes no earlier one."""
+    later act appends a version (``head_readout``) and changes no earlier one. ``former_locks``:
+    the ended locks a later lock replaced, oldest first."""
 
     arm_ref: Mapping[str, Any]
     accounting: Mapping[str, Any]
@@ -88,6 +94,7 @@ class ArmOutcome:
     truth: Mapping[str, Any]  # opportunity id -> (bucket, label refs) at production
     lock: ReadoutLock | None = None
     invalidation: Invalidation | None = None
+    former_locks: tuple[ReadoutLock, ...] = ()
 
     @property
     def head_readout(self) -> Recorded | None:
@@ -96,6 +103,19 @@ class ArmOutcome:
             if act is not None:
                 return act.readout
         return self.readout
+
+
+@dataclass(frozen=True, slots=True)
+class JudgedEvaluation:
+    """One evaluation judged now against one unchanged stored state (``EvaluationRuns.judged``):
+    its run and arm, the latest readout version with its current eligibility (``None``: a run with
+    no protocol), what the read must keep naming and why the caller could not lock it."""
+
+    run: RunState
+    outcome: ArmOutcome
+    readout: Mapping[str, Any] | None
+    reasons: tuple[str, ...]
+    lock_blocker: str | None
 
 
 @dataclass(frozen=True, slots=True)

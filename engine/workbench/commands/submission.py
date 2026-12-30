@@ -146,12 +146,18 @@ def submit(
         handler = registry.handler(operation_id)
 
         def subject() -> Subject:
-            """The stored subject, read only once the caller's exact permission has passed."""
-            return Subject(
-                actor=registry.stored_actor(
+            """The stored subject, read only once the caller's exact permission has passed. An
+            owner that raises has not said who made it: unknown authority (ADR-256 §5)."""
+            try:
+                actor = registry.stored_actor(
                     operation_id, service.realm, context.tenant_id, path_parameters
                 )
-            )
+            except CommandRefusal:
+                raise
+            except Exception:
+                unknown = "stored_subject_unknown"
+                raise CommandRefusal("current_authority_unknown", 503, unknown) from None
+            return Subject(actor=actor)
 
     target = CommandTarget(
         operation_id, path_parameters, scope_ref.realm, scope_ref.tenant_id, scope_ref.purpose
