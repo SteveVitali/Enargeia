@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      EVAL02B            # 150 (draft PR #95: round 1 merged; focused re-review next); SEM04E # 151 worker running on …sem04e (B74 O1)
+nextTicket:      EVAL02B            # 150 (draft PR #95: round 2 merged; second focused re-review next); SEM04E # 151 PR #96 (draft) verifying (B74 O1)
 lastCompleted:   EVAL02C             # ready #94, fixture/engineered layers (D-EVAL02C-1..4 owed: operator readings, production owners, mounted panel/AC3, human legs)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-30T04:46:55Z
+updatedAt:       2026-12-30T06:49:18Z
 ```
 
 ## OPEN FINDINGS
@@ -1506,3 +1506,5 @@ updatedAt:       2026-12-30T04:46:55Z
 - 2026-12-30T04:46:55Z — coordinator — EVAL02B # 150: independent review CHANGES REQUIRED (2 major: `max_scope` never enforced; `continue` accepted a study that can never run; 9 minor) and audit (2 high: strata counted by rows, an unknown cost passed as known; 6 medium, 8 low), all closed or dispositioned by round 1 (ADR-261); focused re-review next. CI 52671206580 on b3653628 (first run): success (Python 13381 + 3 skipped, checker 356, Chromium 165; validator 0/0; 40 min). Bodies over 16 KiB (audit L8) stay with D-SEM01B-8. EVAL02C #94 marked ready: CI 52671400372 on f1deb7de success (13201 + 3 skipped, 356, 165); its owed `test_run_jobs_pg.py` also passed locally on that head (5, guarded). That head was pushed about an hour late: the coordinator had committed the records on the repair branch and pushed the unchanged ticket branch. · **Deferrals:** none opened or closed · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2026-12-30T06:46:20Z — EVAL02B repair — eval02b-fix2 (round 2, fresh worker, one compaction; ADR-262) · PR #95 · base 2d422767 · Fixed the re-review's 2 MAJOR and 5 of 6 MINOR; MINOR-4 (tenant-wide design revision, fails safe) is a recorded limit. An investigation version resolves only the references it adds, so a lock, an invalidation or a revised record no longer shuts out contrary evidence, and the read names held references no longer current; groups join over the whole frame before a stratum counts them, and a power plan's n uses the same grouping; a proposal's observed fall is recorded and never heals; a search is only continued; the write refuses a next study another run binds; a failure before the record burns no command. **Not fixed, reported:** the study readout's `independent_group_count` and the lock's recount still count split keys, because a fix changes recorded bytes. **Verify:** make lint 0; offline 2115 passed; guarded PG 5 passed; fail-before 60 failed (55 wrong answers); 64 mutants killed (6 after a test was added) · **Deferrals:** opened D-EVAL02B-6; notes on D-EVAL02B-1, -2, -4; closed none · **Deviations:** one existing test helper adapted, no expected value changed; one unrelated wall-clock test failed twice under host load, then passed · chainTip → unchanged (coordinator) · next → coordinator re-review; assign D-EVAL02B-6 · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-30T06:49:18Z — coordinator — EVAL02B # 150: focused re-review of round 1 CHANGES REQUIRED (2 major: an investigation took no further version once an arm was locked; `untouched_groups` dropped exposed rows before joining groups; 6 minor), closed by round 2 (ADR-262; MINOR-4 a recorded limit); second focused re-review next. CI 52681725133 on 2d422767 (round 1): success (Python 13523 + 3 skipped, checker 356, Chromium 165; validator 0/0; 64 min). Round 2 found that EVAL02A readouts and EVAL02C locks count split group keys, not joined groups (D-EVAL02B-6): not reachable as shipped; the re-review rules on it and the coordinator assigns the fix. Local tests were paused 05:25Z to about 05:55Z for host disk space. · **Deferrals:** D-EVAL02B-6 opened by round 2 · harness: claude-code/claude-opus-5-6/coordinator
