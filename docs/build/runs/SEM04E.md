@@ -117,7 +117,7 @@ Evidence, on the final production and test code:
   or a question is new. 22 new cases pass there too and only pin correct behaviour: the accepted halves of the
   scope, replacement, origin and extent tests, the use of a relation, a contrary clock, the reviewer role, a
   candidate that is never looked up, and the epoch of two owned scopes.
-- **Mutants: not complete.** The list has 76: the review's 15 (five written again for the new code) and 61 that
+- **Mutants: not complete.** The list has 76: the review's 15 (three written again for the new code) and 61 that
   each remove or weaken one fix. 13 ran and all 13 were killed (m01 to m13), with the unchanged code passing
   before each of the two batches. The other 63 were refused by the runner, because the host fell below 14 GiB
   free. They have no result.
