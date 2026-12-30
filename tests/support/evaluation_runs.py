@@ -91,7 +91,8 @@ class FixtureArtifacts:
             "jurisdictions": ["synthetic-jurisdiction"], "representation_versions": [],
             "relation_class": "source_declared_shared_site",
             "consequence_class": "source-native-association-only",
-            "population_ref": artifact("ArtifactDescriptor"),
+            # One population for every arm: the arms of a run are measured for the same scope.
+            "population_ref": artifact("ArtifactDescriptor") | {"id": "population-1"},
         }  # fmt: skip
         return ArmBinding(
             artifact("SemanticProgram"), artifact("DependencyManifest"),
@@ -399,18 +400,23 @@ def run_world(
     protocol: Callable[[Mapping[str, Any]], Doc] | None = None,
     promotion_expires: int | None = None,
     by: Mapping[str, str] | None = None,
+    metrics: list[Doc] | None = None,
+    **overrides: Any,
 ) -> RunWorld:
     """A run world over study ``study``'s frozen frame and protocol (``protocol`` builds another
     protocol body from the frame's refs, e.g. ``http_protocol``; ``None`` study: no protocol);
     ``promotion_expires`` defines the frame's promotion predicate's ``expires_after_seconds``;
-    ``by`` names another author of a frame input (``DesignWorld.build``)."""
+    ``by`` names another author of a frame input (``DesignWorld.build``), ``metrics`` replaces its
+    metric policy's entries and ``overrides`` its other bodies (``DesignWorld.study``;
+    ``promotion``: members of the promotion predicate)."""
     design = design_world(now)
     if tenant is not None:
         design.tenant = tenant
     if realm is not None:
         design.realm = realm
     promotion = study_bodies()["promotion"] | {"expires_after_seconds": promotion_expires}
-    refs = design.study(promotion=promotion, by=dict(by or {}))
+    promotion |= overrides.pop("promotion", {})
+    refs = design.study(metrics=metrics, promotion=promotion, by=dict(by or {}), **overrides)
     body = None if study is None else (protocol or (lambda r: fixture_protocol(study, r)))(refs)
     if body is not None and "frame_frozen_at" not in refs:
         # The protocol's instants moved to the world's clock (its order and gaps kept), so labels

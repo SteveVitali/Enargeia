@@ -152,6 +152,18 @@ def _usefulness(bucket: str, basis: str) -> bool | None:
     return None
 
 
+def recorded_rows(accounting: Mapping[str, Any]) -> dict[str, RowOutcome]:
+    """The estimation row of each opportunity one arm's recorded accounting names (``_usefulness``
+    of its bucket and truth basis), so a reader recomputes any subset by the one metric rule."""
+    basis = str(accounting["truth_basis"])
+    return {
+        str(row["opportunity_id"]): RowOutcome(
+            str(row["bucket"]), _usefulness(str(row["bucket"]), basis)
+        )
+        for row in accounting["rows"]
+    }
+
+
 def _keys(refs: Sequence[Mapping[str, Any]]) -> list[tuple[str, ...]]:
     return sorted(ref_key(r) for r in refs)
 
