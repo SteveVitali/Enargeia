@@ -90,3 +90,62 @@ engineered and fixture layers.
 | BUILD_INDEX row, CURRENT STATE, CI | the coordinator's, at PR and close |
 | Clauses: clock, status, tests, harness, history, deferrals, reporting | met |
 | Clauses: gates, production | no gate answered; no production mutation |
+
+## Repair round 1 (eval02b-fix1, ADR-261)
+
+Harness: claude-code/claude-opus-5-6/subagent. Started: 2026-12-30T03:44:41Z (the branch's creation in the reflog).
+Closed: 2026-12-30T04:44:10Z (provisional; the coordinator confirms after re-review and CI). Base b3653628; branch
+`eval02b-fix1` in /Users/stevenvitali/Enargeia-wt/eval02b; fresh worker, one context compaction.
+Inputs: briefs/eval02b-fix1.md, the review report (2 MAJOR, 9 MINOR) and the audit report (2 HIGH, 6 MEDIUM,
+8 LOW) with their probes and mutants (copied into tests or ported; nothing run from those folders). No model,
+provider, paid or network call; no grant.
+
+### Findings → disposition
+
+| finding | fix |
+|---|---|
+| H1 | strata are judged by independent untouched groups (`untouched_groups`); frozen counts are rows and unchanged (§1) |
+| H2, MINOR-3 | a cost needs a known amount of its own by receipt, attempt and effect; an approval needs a verified whole, which no owner gives (§2) |
+| MAJOR-1 | every member of an arm's scope against `max_scope`; the positive fixture's scopes agree (§3) |
+| MAJOR-2, M4 | `runnable_protocol` decides, at the act and again on the read; the helper uses a second frame (§4) |
+| M1 | only someone outside the shared author list decides; an author may add evidence (§4) |
+| M2, MINOR-1 | standing judged again on every read; `adopt` needs `current` (§6) |
+| M3 | one `EvaluatedState`, judged twice, written with both registries held (§7) |
+| M5, MINOR-2 | nothing dropped, effort bounded by the stop rule's number, recorder or owner revises; scope, limitations and acceptance added (§4) |
+| M6 | superseded charter 409; pending duties block (§8) |
+| MINOR-4, -5, L7 | pooled intervals say so; arm bindings checked against their run; the records state what is compared (§5) |
+| MINOR-6 | a count no JSON number equals is null with its exact value in `limits` (§5) |
+| MINOR-7 | a proposal's reason, impact and lost omissions are named on the read (§9) |
+| MINOR-8, L4 | one name and one owner per duty (§9) |
+| MINOR-9 | a test for each of the seven guards; R2, R13 and R17 were redundant and are gone |
+| L1, L2, L3, L5, L6 | outage, cost refs, version and ETag, evidence owner, baseline (§2, §8, §9) |
+| L8 | untyped owner failures are 503; the HTML 400 for a body over 16 KiB is shared, older and unchanged |
+
+### Evidence
+
+- `make lint` exit 0 on the final code.
+- Offline, through one_pytest.py: method_comparison, evaluation_runs, evaluation_design and economics with their
+  workbench suites, workbench commands and architecture 2041 passed, 5 PostgreSQL tests deselected. One route
+  test was tightened after that; the two method comparison suites ran again: 322 passed.
+- Guarded PostgreSQL, `tests/engine/evaluation_runs/test_run_jobs_pg.py`: 5 passed, peak RSS 110 MiB.
+- Fail-before on b3653628 (an archive copy with this round's tests, `engine.__file__` inside it, removed): 126 failed,
+  196 passed. In the copy only, the test support was adapted to the old call shapes. 96 failures show a wrong answer;
+  30 only a missing name or member (`untouched_groups` and `scope_beyond` called directly, the write-time seam and
+  the new record members). Four of the 96 were seen in a first run in which the new `next_action_blocker` was stubbed;
+  without the stub they stop at the missing name.
+- New tests that pass on the base and only pin correct behaviour: a known zero cost, two attempts of one effect, cost
+  values that are no number and three malformed refs, exactly the minimum of groups, the metric policy, rows and units
+  of the identity, a colleague's proposal in between, a revision under another comparison, a NUL identifier, and R4, R5,
+  R6 and R7.
+- Mutants on an archive copy (removed): 68, all killed in the end. The reviewer's 17: 14 ported and killed; R2, R13 and
+  R17 no longer apply, because the redundant code is gone. The audit's survivors: all 4 killed (`frozen_stratum_differs`
+  is the reviewer's R6). The other four of its eight are not listed in its report, so they were not rerun. 51 more over
+  the fixes. Two survived at first: R7 (its test was not yet written) and a list that failed whole on an untyped error
+  (a test that accepted a 503; tightened).
+
+### Deviations and incidents
+
+- Five existing tests or helpers changed; ADR-261 §10 lists each with its intent.
+- A stray `cat` left one empty file, `.x`, at the shared scratchpad's top level and hung until stopped. Its birth time
+  was that command's own second, so it held nobody's data; it was removed.
+- Limit kept: an outside owner that changes after its second answer is seen by the next read, not by the write (§7).

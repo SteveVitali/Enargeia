@@ -482,7 +482,7 @@ def bounded_omission(text: str) -> str:
     return text[: OMISSION_MAX - len(suffix)] + suffix
 
 
-def _obligation(ref: Mapping[str, Any]) -> str:
+def obligation_name(ref: Mapping[str, Any]) -> str:
     """One owed duty: its kind, ID and version and, always whole, a digest of the complete ref
     (the complete refs are in the evaluation's history)."""
     suffix = f"@{ref['version']}"
@@ -502,10 +502,10 @@ def act_reasons(outcome: ArmOutcome) -> list[str]:
     return [bounded_omission(text) for text in named]
 
 
-def owed_obligations(outcome: ArmOutcome) -> list[Mapping[str, Any]]:
-    """The duties a locked evaluation still owes, each once: those its lock names, then those only
-    an ended lock it replaced named. A replacement discharges nothing (ADR-257 §3)."""
-    locks = [k for k in (outcome.lock, *outcome.former_locks) if k is not None]
+def owed_obligations(*outcomes: ArmOutcome) -> list[Mapping[str, Any]]:
+    """The duties locked evaluations still owe, each once: those a lock names, then those only an
+    ended lock it replaced named. A replacement discharges nothing (ADR-257 §3)."""
+    locks = [k for o in outcomes for k in (o.lock, *o.former_locks) if k is not None]
     owed: dict[tuple[str, ...], Mapping[str, Any]] = {}
     for lock in locks:
         for ref in lock.review.body["remaining_obligation_refs"]:
@@ -525,4 +525,4 @@ def lock_omissions(outcome: ArmOutcome) -> list[str]:
         eligibility = str(lock.readout.body["document"]["current_eligibility"])
     named.append(f"locked_without_pass:{eligibility}")
     owed = sorted(owed_obligations(outcome), key=ref_key)
-    return [bounded_omission(text) for text in named] + [_obligation(ref) for ref in owed]
+    return [bounded_omission(text) for text in named] + [obligation_name(ref) for ref in owed]

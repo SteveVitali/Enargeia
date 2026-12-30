@@ -7,14 +7,23 @@ from typing import Any
 
 import pytest
 
-from engine.evaluation_runs import Observation
-from tests.support.evaluation_design import ext_ref, http_protocol, plain_ref, study_bodies
+from engine.evaluation_runs import EvaluationRuns, Observation
+from engine.method_comparison import MethodComparisons
+from tests.support.evaluation_design import (
+    AUTHOR,
+    ext_ref,
+    http_protocol,
+    plain_ref,
+    study_bodies,
+)
 from tests.support.evaluation_runs import REVIEWER, REVIEWER_ROLE, claim
 from tests.support.method_comparison import (
+    METHOD_OF,
     SUPPORTED,
     ComparisonWorld,
     claimable_world,
     comparison_world,
+    refused,
 )
 
 
@@ -76,7 +85,9 @@ def test_arms_of_different_scopes_support_no_common_claim(
 
     monkeypatch.setattr(world.base.artifacts, "arm", arm)
     comparison = world.compared(world.lock_all(world.reviewed(SUPPORTED)))
-    assert comparison.blockers == ("scope_differs:arm-agent",)
+    assert comparison.blockers == (
+        "scope_differs:arm-agent", "scope_beyond_maximum:arm-agent:jurisdictions"
+    )  # fmt: skip
     assert comparison.eligibility == "inconclusive"
 
 
@@ -252,3 +263,87 @@ def test_every_duty_a_lock_left_is_named_on_the_comparison() -> None:
     run = world.reviewed()
     run, _ = world.base.lock(run, index=2, remaining_obligation_refs=[owed])
     assert [dict(r) for r in world.compared(run).obligations] == [owed]
+
+
+def test_a_superseded_charter_supports_no_new_claim(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Refused as a lock on it is (409); what was recorded before stays, no longer supported."""
+    world = claimable_world(monkeypatch)
+    run = world.lock_all(world.reviewed(SUPPORTED))
+    second = "principal-second-reviewer"
+    world.base.design.appoint(second, REVIEWER_ROLE)
+    approved = world.propose(run, decision="approve", actor=second)
+    base = world.base
+    charter = base.runs.charter(world.realm, run.charter_ref["id"], tenant_id=world.tenant)
+    assert charter is not None
+    base.runs.revise_charter(
+        world.realm, charter.charter_id, base.charter_body(reviewer_role="another_role"),
+        expected=charter.head.ref, tenant_id=world.tenant, actor=AUTHOR,
+        command_id=base.design.command(), operation_id="revise", now=base.design.tick(),
+    )  # fmt: skip
+    with refused("conflict", "charter_superseded"):
+        world.propose(run, decision="approve")
+    comparison = world.compared(run)
+    assert comparison.charter_superseded
+    assert world.standing(approved, comparison) == "unsupported"
+
+
+def test_a_pending_milestone_duty_blocks_the_claim(monkeypatch: pytest.MonkeyPatch) -> None:
+    world = claimable_world(monkeypatch)
+    run = world.lock_all(world.reviewed(SUPPORTED))
+    judged = EvaluationRuns.judged
+
+    def pending(self: EvaluationRuns, *args: Any, **asked: Any) -> Any:
+        found = judged(self, *args, **asked)
+        lock = found.outcome.lock
+        lock = dataclasses.replace(lock, pending=("human_truth_unexecuted",))
+        return dataclasses.replace(found, outcome=dataclasses.replace(found.outcome, lock=lock))
+
+    monkeypatch.setattr(EvaluationRuns, "judged", pending)
+    first = "lock_pending:arm-baseline:human_truth_unexecuted"
+    assert world.compared(run).blockers[0] == first
+    with refused("invalid", f"claim_blocked:{first}"):
+        world.propose(run, decision="approve")
+
+
+def test_the_baseline_is_the_least_autonomous_arm(monkeypatch: pytest.MonkeyPatch) -> None:
+    """11 section 4: with the most autonomous arm declared the baseline nothing is claimed, and
+    the least autonomous arm is still never given up."""
+    world = claimable_world(monkeypatch)
+    world.methods.methods = dict(zip(("arm-agent", "arm-fixed", "arm-baseline"),
+                                     METHOD_OF.values(), strict=True))  # fmt: skip
+    run = world.lock_all(world.reviewed(SUPPORTED))
+    assert world.compared(run).blockers == ("baseline_not_least_autonomous:arm-baseline",)
+    with refused("invalid", "baseline_not_rejectable"):
+        world.investigate(world.draft(run))
+
+
+def test_an_invalidated_arm_of_a_run_with_no_protocol_invalidates_the_comparison() -> None:
+    world = comparison_world(None)
+    run, _ = world.base.invalidate(world.reviewed(), index=1)
+    assert world.compared(run).eligibility == "invalidated"
+
+
+def test_a_stratum_only_the_predicate_requires_is_required() -> None:
+    bodies = study_bodies()
+    cell = bodies["strata"]["cells"][0] | {"minimum_count": 6, "required": False}
+    minimum = bodies["minimum"] | {"per_stratum": [
+        {"stratum_id": "S", "minimum_count": 6, "on_shortfall": "inconclusive"}]}  # fmt: skip
+    world = comparison_world("A", strata=bodies["strata"] | {"cells": [cell]}, minimum=minimum)
+    assert "stratum_insufficient:S" in world.compared(world.reviewed()).blockers
+
+
+def test_a_frozen_stratum_the_owners_count_disagrees_with_is_unknown(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world = comparison_world("A")
+    run = world.reviewed()
+    frozen = MethodComparisons._frozen
+
+    def differs(self: MethodComparisons, *args: Any) -> Any:
+        draft, document = frozen(self, *args)
+        cell = dict(document["strata"][0]) | {"count": 4}
+        return draft, dict(document) | {"strata": [cell]}
+
+    monkeypatch.setattr(MethodComparisons, "_frozen", differs)
+    with refused("unavailable", "frozen_stratum_differs"):
+        world.compared(run)

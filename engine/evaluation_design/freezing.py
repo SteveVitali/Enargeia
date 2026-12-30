@@ -34,7 +34,8 @@ frozen document, or refuses with the protocol's failure (``overlap``, ``unaccoun
   never filled with a default);
 * the promotion predicate names only metrics the metric policy gives a threshold and strata the
   strata policy declares (else ``promotion_metric_undefined``/``promotion_stratum_unknown``);
-* strata counts are computed over the included opportunities; a cell below its minimum count
+* strata counts are computed over the included opportunities of every role (rows, never
+  independent groups: ``untouched_groups`` counts those); a cell below its minimum count
   (the larger of the cell's and the minimum-sample policy's), or with no opportunity at all, is
   ``inconclusive``, never pooled;
 * a value the confidence method or promotion predicate leaves null that its own act needs (a
@@ -61,6 +62,7 @@ from .vocabulary import (
     PARTITION_KIND,
     PARTITIONS,
     STRATUM_KIND,
+    UNTOUCHED,
 )
 
 FROZEN_VERSION: Final = "frozen"
@@ -202,6 +204,15 @@ def promotion_undefined(promotion: Mapping[str, Any]) -> list[str]:
     return ["/expires_after_seconds"] if promotion["expires_after_seconds"] is None else []
 
 
+def _dependence_values(member: str, opportunity: Mapping[str, Any]) -> list[str]:
+    """What an opportunity depends on in one grouping dimension (empty: not known). A source is
+    one dependence value whatever its version or digest."""
+    raw = opportunity[member]
+    if member == "source_refs":
+        return [f"{r['schema_uri']}|{r['kind']}|{r['id']}" for r in raw]
+    return [] if raw is None else [str(raw)]
+
+
 def _dependence(
     dimensions: Sequence[str],
     assigned: Mapping[str, str],
@@ -217,13 +228,7 @@ def _dependence(
             )
         partitions_of: dict[str, set[str]] = {}
         for opportunity_id, partition in assigned.items():
-            raw = opportunities[opportunity_id][member]
-            # A source is one dependence value whatever its version or digest.
-            values = (
-                [f"{r['schema_uri']}|{r['kind']}|{r['id']}" for r in raw]
-                if member == "source_refs"
-                else ([] if raw is None else [raw])
-            )
+            values = _dependence_values(member, opportunities[opportunity_id])
             if not values:
                 raise DesignRefusal(
                     "invalid", f"dependence_unverifiable:{dimension}", "/split_policy_ref"
@@ -248,6 +253,34 @@ def cell_matches(cell: Mapping[str, Any], opportunity: Mapping[str, Any]) -> boo
     """Whether a manifest opportunity holds every dimension value of a strata cell (the one
     cell rule: the freeze counts by it, a study protocol's stratum join reuses it)."""
     return all(opportunity[p["dimension"]] == p["value"] for p in cell["dimension_values"])
+
+
+def untouched_groups(
+    cell: Mapping[str, Any],
+    rows: Sequence[Mapping[str, Any]],
+    opportunities: Mapping[str, Mapping[str, Any]],
+    dimensions: Sequence[str],
+) -> int:
+    """How many independent groups of untouched evidence a strata cell holds: the study protocol's
+    ``rows`` that are ``untouched_representative`` and stated unexposed, two of them in one group
+    when they share the split's group key or any value of its grouping ``dimensions``. This, never
+    a frozen cell's ``count``/``state`` (all included opportunities, whatever their role), is what
+    a claim compares with the cell's ``minimum_count`` (ADR-261 §1)."""
+    groups: list[set[tuple[str, str]]] = []
+    for row in rows:
+        opportunity = opportunities[str(row["opportunity_id"])]
+        if row["analytic_role"] != UNTOUCHED or row["exposure"]["state"] != "unexposed":
+            continue
+        if not cell_matches(cell, opportunity):
+            continue
+        shared = {("group_key", str(row["dependence_group_id"]))}
+        for dimension in dimensions:
+            member = DIMENSION_MEMBER[dimension]
+            if member is not None:
+                shared |= {(dimension, v) for v in _dependence_values(member, opportunity)}
+        joined = [group for group in groups if group & shared]
+        groups = [group for group in groups if not group & shared] + [shared.union(*joined)]
+    return len(groups)
 
 
 def _strata(
@@ -283,7 +316,9 @@ def _strata(
     for cell in cells:
         count = sum(1 for o in included if matches(cell, o))
         floor = max(cell["minimum_count"], floors.get(cell["cell_id"], 0))
-        # A cell with no opportunity has a zero denominator: undefined, so inconclusive.
+        # ``count`` and ``state`` count opportunities of every role, never independent groups
+        # (``untouched_groups``). A cell with none has a zero denominator: undefined, so
+        # inconclusive.
         counted_cell = {
             "cell_id": cell["cell_id"],
             "count": count,

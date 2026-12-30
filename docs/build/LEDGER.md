@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM04E             # 151 (worker running); inFlight: EVAL02B #95 repair round 1 (B74 O1/O6)
+nextTicket:      SEM04E             # 151 (first run merged, local verification paused; draft PR for CI); inFlight: EVAL02B #95 repair round 2
 lastCompleted:   EVAL02C             # ready #94, fixture/engineered layers (D-EVAL02C-1..4 owed: operator readings, production owners, mounted panel/AC3, human legs)
 blockedOn:
 pauseRequested:  false            # B77
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-eval02c  # PR #94 ready → …eval03 #93 → …eval02a #92; #94–#74 ready; #73 merged; in flight: …eval02b (no PR yet)
+chainTip:        stevenvitali/enargeia-v09-eval02c  # PR #94 ready → …eval03 #93 → …eval02a #92; #94–#74 ready; #73 merged; in flight: …eval02b #95 (draft), …sem04e
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-30T04:14:40Z
+updatedAt:       2026-12-30T05:28:25Z
 ```
 
 ## OPEN FINDINGS
@@ -1500,5 +1500,9 @@ updatedAt:       2026-12-30T04:14:40Z
 - 2026-12-30T02:17:59Z — dispatch — EVAL02B # 150 dispatched to a fresh worker on stevenvitali/enargeia-v09-eval02b (forked from the EVAL02C head dc122ff0, B74 O1); ADRs from ADR-259 (257, 258 reserved for EVAL02C); packet about 144 KB · **Deferrals:** none opened at dispatch · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2026-12-30T03:12:26Z — worker-close — EVAL02B # 150 first run (fresh worker, one compaction; eval02b-work 1f3934b8..HEAD; ADR-259, ADR-260) · PR not opened (coordinator) · `engine.method_comparison`: one completed run's arms compared on one proven frame and judged again on every read, every blocker named, append-only promotion proposals by an independent appointed reviewer on every arm's latest readout, bounded investigations; `engine.workbench.method_comparison` owns `e201_comparison_inspect`, `c201_ui18_2`, `c201_ui18_4` (typed 503 shipped; no panel, no grant). No threshold is adopted, so every comparison is inconclusive. **Verify:** make lint 0; offline 3755 passed; guarded PG 5 passed; 112 removal mutants killed (7 needed new tests, one exposed a wrong metric rule, fixed); fail-before is absence only · **Deferrals:** opened D-EVAL02B-1..5; notes on D-EVAL02A-9, D-EVAL03-2, D-EVAL03-9 (cursor finding), D-DISC03B-8, D-EVAL01A-5, D-SEC01-3, D-OPS03-3, D-ADMIN01B-4, D-OPS03-10, D-EVAL02C-1, -2; closed none · **Deviations:** two scratch files of others were lost (run ledger) · chainTip → unchanged (coordinator) · next → coordinator review · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-30T04:44:10Z — EVAL02B repair — eval02b-fix1 (round 1, fresh worker, one compaction; ADR-261) · PR #95 · base b3653628 · Fixed the review's 2 MAJOR + 9 MINOR and the audit's 2 HIGH + 6 MEDIUM + 8 LOW: strata judged by independent untouched groups (frozen bytes unchanged); a cost needs a known amount of its own and an approval a verified whole, which no owner gives; every arm within the predicate's `max_scope`; `continue` only on a study its owner lets a run bind now; only non-authors decide; standing judged again on every read; the state judged is the state recorded (409 `evaluation_changed`); investigations lose nothing and are bounded; superseded charters 409 and pending duties block; versions and ETags cover proposals and locks. **Verify:** make lint 0; offline 2041 passed; guarded PG 5 passed; fail-before 126 failed (96 wrong answers, 30 missing names); 68 mutants killed (2 after a test was added or tightened) · **Deferrals:** none opened or closed; notes on D-EVAL02B-1..4 and D-EVAL03-2 · **Deviations:** five existing tests or helpers changed (ADR-261 §10); four of the audit's eight mutants are not listed in its report and were not rerun · chainTip → unchanged (coordinator) · next → coordinator re-review · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-30T04:46:55Z — coordinator — EVAL02B # 150: independent review CHANGES REQUIRED (2 major: `max_scope` never enforced; `continue` accepted a study that can never run; 9 minor) and audit (2 high: strata counted by rows, an unknown cost passed as known; 6 medium, 8 low), all closed or dispositioned by round 1 (ADR-261); focused re-review next. CI 52671206580 on b3653628 (first run): success (Python 13381 + 3 skipped, checker 356, Chromium 165; validator 0/0; 40 min). Bodies over 16 KiB (audit L8) stay with D-SEM01B-8. EVAL02C #94 marked ready: CI 52671400372 on f1deb7de success (13201 + 3 skipped, 356, 165); its owed `test_run_jobs_pg.py` also passed locally on that head (5, guarded). That head was pushed about an hour late: the coordinator had committed the records on the repair branch and pushed the unchanged ticket branch. · **Deferrals:** none opened or closed · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2026-12-30T04:14:40Z — dispatch — SEM04E # 151 dispatched to a fresh worker on stevenvitali/enargeia-v09-sem04e (forked from the EVAL02B head b3653628, B74 O1); ADRs from ADR-265 (262 to 264 reserved for EVAL02B); packet about 177 KB · **Deferrals:** none opened at dispatch · harness: claude-code/claude-opus-5-6/coordinator

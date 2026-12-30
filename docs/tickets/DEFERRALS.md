@@ -2088,6 +2088,16 @@ Read: the whole file, line by line, by a read-only helper before implementation;
 - D-EVAL02C-1 → status unchanged (OPEN 2026-12-30T00:36:47Z). Note 2026-12-30T02:53:14Z: reading (3) there (one person with two principals is not detected) also holds for proposals and adoptions, which use the same authorship list.
 - D-EVAL02C-2 → status unchanged (OPEN 2026-12-30T00:36:47Z). Note 2026-12-30T02:53:14Z: the same impact, obligation and appointment owners are needed for a promotion proposal, which is 503 without them.
 
+## 2026-12-30T04:11:30Z — EVAL02B (150) repair round 1 (ADR-261)
+
+Read: the EVAL02B section in full and the rows named below. Opened nothing; closed nothing.
+
+- D-EVAL02B-2 → status unchanged (OPEN 2026-12-30T02:53:14Z). Note 2026-12-30T04:11:30Z: the packet settles three readings, so they are no longer questions. (3) is settled against the code: a promotion needs an all-in cost, so an approval with an unknown whole is refused. (8) and (9) are settled as the code has them. (10) is narrower: any member may add evidence, but only someone outside the shared author list may decide `adopt`, `reject` or `continue`. New readings for the operator: (11) only the arms of one run are compared; (12) independent groups join rows that share the split's group key or any value of its grouping dimensions, and a run with no protocol has none; (13) an empty list in a scope is unknown, so it lies within only a maximum that is empty there; (14) the packet gives no numeric effort cap, so the caller's own stop number is the bound and revisions never raise it: is a fixed cap wanted; (15) only the recorder or the named owner revises an investigation beyond adding evidence; (16) a charter whose baseline is not the least autonomous arm supports no claim; (17) a pending milestone duty blocks a claim until the lock no longer names it.
+- D-EVAL02B-1 → status unchanged (OPEN 2026-12-30T02:53:14Z). Note 2026-12-30T04:11:30Z: the durable store must also check, in the transaction that writes a proposal or investigation, that the run, its charter and the tenant's design records are the state that was judged (ADR-261 §7).
+- D-EVAL02B-3 → status unchanged (OPEN 2026-12-30T02:53:14Z). Note 2026-12-30T04:11:30Z: an approval also waits for an owner that verifies an arm's whole cost (with D-EVAL03-2). The impact and appointment owners are asked twice per act; a change after the second answer is seen by the next read only.
+- D-EVAL02B-4 → status unchanged (OPEN 2026-12-30T02:53:14Z). Note 2026-12-30T04:11:30Z: the comparison read now names a proposal's reason, impact and omissions, 256 characters each. An investigation's question, effort and limitations are still served by no route, because the contract has no operation for them.
+- D-EVAL03-2 → status unchanged (OPEN 2026-12-29T23:12:00Z). Note 2026-12-30T04:11:30Z: until this row's whole-cost owner exists, no approving proposal can be recorded (`candidate_whole_cost_unknown`).
+
 ## 2026-12-30T05:07:53Z — SEM04E (151): the one current semantic eligibility check and the assertion handler (ADR-265)
 
 Read: the whole file, line by line, by a read-only helper before implementation; the worker then read the rows named below. Opened D-SEM04E-1..5. Closed nothing and flipped no status.

@@ -1,9 +1,14 @@
 """The proof that arms were measured on the same frame (11 §4: identical frozen opportunities).
 
-``frame_identity`` reads what one arm's own recorded evidence says it was measured on: the frame,
-split, truth rubric, metric policy, study protocol, oracle and truth basis, the production its truth
-was resolved in, the exact opportunities it accounts for with their dependence groups and analysis
-weights, and the units measured. ``frame_differences`` names every member two arms disagree on.
+``frame_identity`` states what one arm was measured on. Its own recorded evidence says so for the
+study protocol, frame and split (its readout document), the oracle (its C202 binding), the truth
+basis and the exact opportunities it accounts for (its accounting), with their dependence groups,
+analysis weights and units. The rubric, the metric policy and the production its truth was resolved
+in are the run's own, the same for every arm of one run: they separate the arms of two runs, never
+those of one (ADR-261 §5). A feature cutoff is compared only as part of the study protocol, and no
+evidence view is recorded, so none is compared. ``binding_problems`` checks that an arm's binding
+names exactly its run's charter, oracle, input manifest and truth basis.
+``frame_differences`` names every member two arms disagree on.
 Equal outcome counts are never equal evidence: the two pinned studies hold the same outcomes and
 estimate 1/11 and 10/11. ``accounting_problems`` checks that an arm accounts for exactly the frozen
 included opportunities, each once.
@@ -15,7 +20,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, fields
 from typing import Any
 
-from engine.evaluation_runs import BUCKETS, ArmOutcome, RunState, ref_key
+from engine.evaluation_runs import BUCKETS, ArmOutcome, RunState, artifact_ref, ref_key
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,19 +41,17 @@ class FrameIdentity:
 def frame_identity(
     run: RunState, outcome: ArmOutcome, charter: Mapping[str, Any], frozen: Mapping[str, Any]
 ) -> FrameIdentity:
-    """What ``outcome`` was measured on. A protocol-bound arm is read from its own readout
-    document (frame, split, protocol, rows and units), any other from its run and accounting."""
+    """What ``outcome`` was measured on (module docstring). An arm with no study readout has the
+    frame and split of its run."""
     head = outcome.head_readout
     cited: Mapping[str, Any] = run.request.body
     protocol: tuple[str, ...] | None = None
     groups: tuple[tuple[str, str, str], ...] = ()
     units: tuple[tuple[str, str], ...] = ()
-    rubric = frozen["rubric_ref"]
     if head is not None:
         document = head.body["document"]
         cited, body = document, document["protocol"]
         protocol = ref_key(document["study_protocol_ref"])
-        rubric = body["truth_rubric_ref"]
         groups = tuple(
             (str(o["opportunity_id"]), str(o["dependence_group_id"]), str(o["analysis_weight"]))
             for o in body["opportunities"]
@@ -57,10 +60,10 @@ def frame_identity(
     return FrameIdentity(
         frame=ref_key(cited["frame_ref"]),
         split=ref_key(cited["split_manifest_ref"]),
-        rubric=ref_key(rubric),
+        rubric=ref_key(frozen["rubric_ref"]),
         metric_policy=ref_key(charter["metric_policy_ref"]),
         study_protocol=protocol,
-        oracle=ref_key(run.request.body["oracle_ref"]),
+        oracle=tuple(f"{k}:{v}" for k, v in sorted(outcome.binding.body["oracle_ref"].items())),
         truth_basis=str(outcome.accounting["truth_basis"]),
         truth_production=ref_key(run.request.ref),
         opportunities=tuple(sorted(str(r["opportunity_id"]) for r in outcome.accounting["rows"])),
@@ -73,6 +76,27 @@ def frame_differences(left: FrameIdentity, right: FrameIdentity) -> tuple[str, .
     """The members on which two arms were not measured alike (empty: the same frame, proved)."""
     names = (f.name for f in fields(FrameIdentity))
     return tuple(name for name in names if getattr(left, name) != getattr(right, name))
+
+
+def binding_problems(
+    run: RunState, outcome: ArmOutcome, charter: Mapping[str, Any]
+) -> tuple[str, ...]:
+    """The members of an arm's C202 binding that name another charter, oracle, input manifest or
+    truth basis than its run's: such an arm was not measured as this run was."""
+    body = outcome.binding.body
+    asked = run.request.body
+    problems = [
+        member
+        for member, stored in (
+            ("charter_ref", run.charter_ref),
+            ("oracle_ref", asked["oracle_ref"]),
+            ("input_manifest_ref", asked["artifact_manifest_ref"]),
+        )
+        if dict(body[member]) != artifact_ref(stored)
+    ]
+    if body["truth_basis"] != charter["truth_basis"]:
+        problems.append("truth_basis")
+    return tuple(problems)
 
 
 def accounting_problems(accounting: Mapping[str, Any], included: Sequence[str]) -> tuple[str, ...]:
