@@ -61,7 +61,8 @@ What ran, and on which commit. The production package has not changed since 6f55
 - Every step of `make lint` exited 0 on 5d90baf4. On 6f55331d only ruff and mypy ran, and they were clean.
 - Validator on 5d90baf4: tree mode exit 0; range bec7f4cd..HEAD no violation.
 - Fail-before on bec7f4cd: the package does not exist, so it shows absence only.
-- Removal and boundary mutants, on `git archive` copies. The passes on earlier code covered all 241 and
+- Removal and boundary mutants, on `git archive` copies. The passes on earlier code covered
+  all but the last few of 241 (eight never ran) and
   38 survived. Each got a test or its guard was dropped. The full pass on 6f55331d (236 mutants) stopped
   at the pause after 69, all killed.
 
