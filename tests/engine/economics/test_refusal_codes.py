@@ -7,6 +7,7 @@ library's own entry points.
 from __future__ import annotations
 
 import copy
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -37,11 +38,17 @@ from engine.economics import (
     readout_problems,
     reuse_orders,
     scoped_table_view,
-    whole_cost,
     work_hours,
     wrong_assertion_sensitivity,
 )
-from tests.support.economics import actual_body, branch_profiles, receipted_line, scenario_body
+from tests.support.economics import (
+    actual_body,
+    branch_profiles,
+    cash_entry,
+    receipted_line,
+    scenario_body,
+    whole_entries,
+)
 
 T0 = datetime(2026, 3, 1, tzinfo=UTC)
 E201 = "urn:enargeia:phase2:E201:contracts:1"
@@ -134,7 +141,8 @@ def test_each_refusal_is_reached(code: str, act: Any) -> None:
 
 
 def test_reasons_that_are_outcomes_not_refusals() -> None:
-    known = whole_cost({"USD": 10, "CAD": 5}, [])
+    cad = replace(cash_entry("cad", category="storage"), amount=Money(5, "CAD"))
+    known = whole_entries(cash_entry("usd", 10), cad)
     useful = UsefulDenominator(2, "independent", EVIDENCE[0])
     assert cost_per_correct_useful(known, useful).reason == "currencies_not_added"
     burdens = {n: BurdenFigure(1, "u", "actual", EVIDENCE) for n in BURDENS}

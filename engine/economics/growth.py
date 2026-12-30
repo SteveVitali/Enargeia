@@ -18,15 +18,19 @@ The F201 ``false_positive_propagation`` model and §19.1's growth arithmetic, ex
   human work; ``GrowthCaps``, all ``None`` until a person adopts them, its adoption a full E201
   reference) and every burden measured (``actual``, which needs its evidence references). A
   scenario figure is a sensitivity, never operational proof; an unknown figure blocks. Nothing
-  here adopts or defaults a cap or a rate.
+  here adopts or defaults a cap or a rate. The evidence and adoption references are decoded,
+  never resolved, so ``within_caps`` and ``exceeds_caps`` hold only if they are what the caller
+  says, and each carries that ``qualification``.
+* ``expected_recovery_work`` is the sum over assertions of error probability times repair cost;
+  one unknown repair cost keeps it unknown.
 
-See ADR-250.
+See ADR-250 and ADR-252.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from fractions import Fraction
 from typing import Final, Literal
@@ -39,7 +43,7 @@ from .documents import (
     exact_value,
     require_ref,
 )
-from .vocabulary import FIGURE_BASES
+from .vocabulary import EVIDENCE_UNRESOLVED, FIGURE_BASES
 
 SENSITIVITY: Final = "arithmetic sensitivity, not independence, measured rate or tolerated loss"
 BURDENS: Final = ("propagation_exposure", "recovery_work", "deletion_work", "backfill_peak",
@@ -83,6 +87,22 @@ def expected_dependency_exposure(items: Iterable[tuple[Number, int]]) -> Decimal
     return _decimal(total)
 
 
+def expected_recovery_work(items: Iterable[tuple[Number, Number | None]]) -> Decimal | None:
+    """Sum over assertions of ``Pr(error) * repair_cost`` (F201 ``false_positive_propagation``);
+    ``None`` when an assertion that may be wrong has no known repair cost."""
+    total = Fraction(0)
+    unknown = False
+    for probability, repair_cost in items:
+        p = _exact(probability, "probability")
+        if p > 1:
+            raise EconomicsRefusal("invalid", "exposure_item")
+        if repair_cost is None:
+            unknown = unknown or p > 0
+        else:
+            total += p * _exact(repair_cost, "repair_cost")
+    return None if unknown else _decimal(total)
+
+
 def measured_harm(affected_ids: Iterable[str]) -> int:
     """The number of distinct actually affected IDs (a correlated copy counts once)."""
     return len(set(affected_ids))
@@ -114,8 +134,9 @@ def illustrative_peak_week(
 
 @dataclass(frozen=True, slots=True)
 class BurdenFigure:
-    """One absolute burden: its non-negative value (``None``: unknown), unit, evidence basis and
-    the evidence it rests on (each a full E201 reference; required for ``actual``)."""
+    """One absolute burden: its non-negative value (``None``: unknown), unit, declared evidence
+    basis and the evidence it cites (each a full E201 reference, required for ``actual``; decoded,
+    never resolved)."""
 
     value: Decimal | int | None
     unit: str
@@ -141,7 +162,8 @@ class BurdenFigure:
 
 @dataclass(frozen=True, slots=True)
 class GrowthCaps:
-    """The adopted absolute envelope (burden → (limit, unit)), with the adoption that set it."""
+    """The absolute envelope the caller says was adopted (burden → (limit, unit)), citing the
+    adoption that set it (a full E201 reference; decoded, never resolved)."""
 
     limits: Mapping[str, tuple[Decimal | int, str]]
     adoption_ref: Mapping[str, str]
@@ -158,10 +180,16 @@ class GrowthCaps:
 
 @dataclass(frozen=True, slots=True)
 class Readiness:
-    """``blocked`` (with reasons), ``exceeds_caps`` or ``within_caps``."""
+    """``blocked`` (with reasons), ``exceeds_caps`` or ``within_caps``; the last two rest on
+    references nobody resolved, which ``qualification`` states."""
 
     outcome: Literal["blocked", "exceeds_caps", "within_caps"]
     reasons: tuple[str, ...]
+    qualification: str | None = field(init=False)
+
+    def __post_init__(self) -> None:
+        unresolved = None if self.outcome == "blocked" else EVIDENCE_UNRESOLVED
+        object.__setattr__(self, "qualification", unresolved)
 
 
 def growth_readiness(burdens: Mapping[str, BurdenFigure], caps: GrowthCaps | None) -> Readiness:

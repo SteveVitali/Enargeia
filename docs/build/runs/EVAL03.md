@@ -168,3 +168,82 @@ All at the engineered and fixture layers only.
 `test_model_cost_counts_cached_input_once_at_its_own_price`, `test_ec04_one_payment_once_with_views_that_never_add`,
 `test_currencies_add_only_through_an_explicit_dated_policy`, `test_people_are_counted_once_and_agents_apart`, and
 the growth/reuse helpers of `test_growth_and_lifecycle.py`.
+
+## Repair round 2 (eval03-fix2, ADR-252)
+
+Harness: claude-code/claude-opus-5-6/subagent. Started: not read from the clock (first clock read of the
+round 2026-12-30T00:28:14Z, after the code commits). Closed: 2026-12-30T00:38:03Z (provisional; the coordinator
+confirms after re-review and CI). Base 3aab6082; branch `eval03-fix2` in
+/Users/stevenvitali/Enargeia-wt/eval03; fresh worker, one context compaction. Inputs:
+briefs/eval03-fix2.md, the focused re-review report (CHANGES REQUIRED, 2 MAJOR, 7 MINOR) with its
+probes and mutants (copied into tests as regressions; nothing run from that folder). No model,
+provider, paid or network call.
+
+### Findings → disposition
+
+| finding | fix |
+|---|---|
+| MAJOR-1 unknown whole served or computed as known | seam 503 `whole_cost_unverified`; `whole_cost_unlined`; exclusions derived from the cash entries; only paid spend covers a category (§1). ADR-251 §5's sentence corrected |
+| MAJOR-2 volume guard | the packet's two names only; prices alternative per attempt or per dimension; disjoint charges accepted; everything else is stated to be the caller's declaration, with a test that it is not detected (§2) |
+| MINOR-1 shape is not resolution | `qualification` on every result resting on a reference; docstrings; D-EVAL03-4, -5 (§3) |
+| MINOR-2 one payment, several lines | key is line plus event; `payment_conflict` when one event's lines disagree (§4) |
+| MINOR-3 the job owner's lines | receipt on an unscoped `unknown` line; `stated_decimals`; two currencies to D-EVAL03-6 (§4) |
+| MINOR-4 unnamed nulls | `ReuseDelta.unknown_terms`; `ModelCost.reasons` (§4) |
+| MINOR-5 surviving mutants | R01, R06, R08, R10, R12, R14, R15 each have a test and are killed |
+| MINOR-6 one receipt, two spellings | key is schema, kind and id (§4) |
+| Deferral owners (MINOR-6/-7 of the brief) | D-EVAL03-7 to REC.1 (no open ticket produces work entries); D-EVAL03-9 to EVAL02B |
+| Deliverable 3 instruments | built (§5); D-EVAL03-8 DONE |
+
+### Requirements (these supersede the round-1 repair's stamps where they differ)
+
+Engineered and fixture layers only.
+- **REQ-P2-ALE-0003**: the "missing cost never zero" leg now also holds for a claimed whole and for
+  each instrument's inputs. Owed: readiness outcomes and cursors (D-EVAL03-9), actual records
+  (D-EVAL03-4, -5).
+- **REQ-P2-EVAL-0003**: the correction, deletion, backfill, storage, latency, query and coverage
+  arithmetic exists. Owed: adopted caps, measured burdens and resolved references (D-EVAL03-4, -5).
+- **REQ-P2-REFINE-0003**, **REQ-GROWTH-0002**, **REQ-GROWTH-0003**: as before, and each outcome says its
+  references were not resolved. Owed: as before, plus the resolver (D-EVAL03-4, -5) and per-view hours
+  (D-EVAL03-7).
+- **REQ-P2-ONT-0009**: unchanged.
+
+### AC2, exactly
+
+Met at the fixture layer:
+- through the mounted HTTP handlers: scenario proposal, revision, inspection and refusals; the two
+  2 USD packet branches served, and the four at 0.02 and 0.2 refused 400 with nothing recorded; the
+  legacy volume refusal; disjoint charges; the actual-readout seam's served and withheld answers;
+- through the library entry points only: all six branches, EC01 to EC05, the sensitivities, the G6
+  expansion example, the F201 `/models/4` to `/models/10` equations and the G6 control demand.
+
+Deferred: the 0.02 and 0.2 branches over HTTP (D-SEM03A-5, F-056); an actual whole or per-useful
+readout (D-EVAL03-2); actual inputs and resolved references (D-EVAL03-4, -5); `net_useful`
+(D-EVAL03-4); mounted browser parity (AC3, D-EVAL03-3).
+
+### Evidence
+
+- Offline: economics + workbench economics 266 passed; economics + workbench + execution +
+  architecture 2391 passed. No PostgreSQL test is added or touched, so none was run.
+- `make lint`: exit 0.
+- Fail-before on a `git archive 3aab6082` copy with this round's tests (`engine.__file__` inside it).
+  As they are, 6 test modules fail at import, because the names do not exist there. With the missing
+  names stubbed in the copy, 34 fail on behaviour and 154 pass (run at 67dbccc1, before the six HTTP branch tests were
+  added; those pin existing behaviour and were not run there). The three instrument modules
+  (`test_control_demand.py`, `test_repair_burden.py`, `test_workload.py`) stay import errors: there
+  was no arithmetic to fail. New tests that pass there: the three accepted ways to state a
+  category's spend, the R06/R15 exposure test (a surviving-mutant pin), the packet's names and
+  unit, `attempted_task` refused, a plain first-attempt volume, same-dimension alternatives, and
+  the undetected mislabelled volume.
+- Mutants on `git archive` copies (`engine.__file__` inside them), retargeted where the text moved:
+  the first reviewer's 16/16, the re-reviewer's 18/18, 33/33 for this round's fixes and 42/42 for the
+  instruments. Total 109/109. The first pass, at 66bbf27f, killed 106; F07, F25 and I28 survived,
+  gained tests in 67dbccc1 and were killed there. The engine code did not change in between.
+- **Process departure:** the first mutant pass ran while an EVAL02C pytest was running on the host
+  (`pgrep` showed it, and the command did not stop on it). Those were offline runs with no database.
+  Every later run waited for an idle host.
+- All copies were removed.
+
+### Changed existing assertions
+
+Listed with reasons in ADR-252. One expectation is reversed: a claimed whole on the seam was pinned as
+served "available" and is now 503. Two round-1 guard tests are removed and replaced.

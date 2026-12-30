@@ -1105,3 +1105,8 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > `engine/workbench/economics/` (`workbench -> economics`; purpose `cost accounting`; routes
 > `routes.ECONOMICS_ROUTES`; `Runtime.economics` is `None` in the shipped runtime: typed 503; tests
 > `tests/engine/workbench/economics/`). No panel (F-054).
+>
+> **Update (EVAL03 repair round 2, ADR-252; 2026-12-30):** `engine/economics/` adds `quantities` (one
+> computed quantity with the inputs that kept it unknown), `repair_burden` (correction, deletion and
+> backfill work), `workload` (coverage, latency, query and storage) and `control_demand` (the G6
+> planning fixture). They are library only, with no production caller (D-EVAL03-5).

@@ -28,12 +28,14 @@ RATE_BASES: Final = ("assumed", "quoted", "observed", "unknown")
 READOUT_BASES: Final = ("actual", "scenario", "mixed_explicit")
 LINE_BASES: Final = ("actual", "scenario", "unknown")
 
-# The owner dimension of an all-attempt volume: it already counts first attempts, retries, failed
-# and unsettled attempts, so its scenario's retry multiplier is 1 (F201 retry convention).
-ALL_ATTEMPT_DIMENSION: Final = "attempted_task"
-# The role of any volume whose unit or dimension names attempts (``documents.volume_role``): the
-# retry and alternative guards read this role, never the exact dimension name (ADR-251 §6).
-ATTEMPT_ROLE: Final = "attempt"
+# The two names of the packet's all-attempt volume, taken from F201 ``scenario_unit_mapping``: the
+# owner dimension and its legacy name ("Legacy name means ALL attempted_task including retries").
+# Such a volume already counts first attempts, retries, failed and unsettled attempts, so its
+# scenario's retry multiplier is 1 (F201 retry convention). No other name is known to count every
+# attempt: what any other volume counts is the caller's declaration (ADR-252 §2).
+ALL_ATTEMPT_DIMENSIONS: Final = frozenset({"attempted_task", "semantic_tasks_month"})
+# The unit the same mapping gives that volume: one stage has one price per attempt (F201-R3).
+ATTEMPT_UNIT: Final = "attempt"
 # Stored work a retry does not repeat: the scenario multiplier never applies to it (ADR-250 §3).
 NOT_RETRIED_STAGES: Final = frozenset({"storage"})
 
@@ -65,6 +67,11 @@ ATTEMPT_STATES: Final = (
     "succeeded", "failed", "cancelled", "retried", "rejected", "outcome_unknown", "unsettled",
 )  # fmt: skip
 UNRESOLVED_ATTEMPTS: Final = frozenset({"outcome_unknown", "unsettled"})
+
+# What every result resting on evidence, adoption or readout references says about them: each was
+# decoded as a full E201 ``Ref`` and none was resolved, so the thing it names may not exist or may
+# not say what the caller claims (ADR-252 §3; the resolver is owed, D-EVAL03-4, D-EVAL03-5).
+EVIDENCE_UNRESOLVED: Final = "evidence_references_decoded_not_resolved"
 
 # A figure's evidence basis; only ``actual`` is measured.
 FIGURE_BASES: Final = ("actual", "scenario", "unknown")

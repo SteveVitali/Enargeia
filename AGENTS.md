@@ -2894,6 +2894,24 @@ F201 `C_all`. The seam withholds a self-reported count (503 `denominator_unverif
 503 has its own detail (`owner.DETAILS`). Test builders `actual_body`/`receipted_line` are in
 `tests/support/economics.py`.
 
+## 2026-12-30T00:29:10Z — EVAL03 repair round 2: unverified wholes, declared volumes, remaining instruments (ADR-252)
+
+Read the EVAL03 notes above with these changes (kept as written). The actual-readout seam withholds
+`whole_cost_known: true` (503 `whole_cost_unverified`); a known whole needs lines. API changes:
+`whole_cost(entries)` and `cost_per_correct_useful(entries, useful)` take `CashEntry` values and
+derive their exclusions; a category is covered only by paid spend, or by one committed outflow of
+exactly zero (`tests.support.economics.no_spend`, `whole_entries`, `cash_entry`). `CashEntry.entry_id`
+is the invoice line; the key is line plus `payment_event_id`. `documents.volume_role` is gone: only
+`attempted_task` and `semantic_tasks_month` are known all-attempt volumes, and what any other volume
+counts is the caller's unchecked declaration. `require_ref` decodes a reference and never resolves it:
+a result resting on one carries `qualification` (`EVIDENCE_UNRESOLVED`); add it to any new such
+result. `reuse_delta` returns `ReuseDelta`; `ModelCost.reasons`. Read a seam document's floats with
+`stated_decimals`. New modules: `quantities` (`Quantity`, `Tally`: a null names its unknown inputs),
+`repair_burden` (`correction_work`, `deletion_work`, `backfill_work`), `workload` (`opportunity_yield`,
+`discovery_recall`, `latency_total`, `latency_quantile`, `query_work`, `storage_byte_months`) and
+`control_demand` (the G6 planning fixture; its storage total has no finite decimal, read `.exact`).
+They are arithmetic over the caller's inputs, never a measurement, price or cap.
+
 ## 2026-12-30T00:36:47Z — EVAL02C readout lock and invalidation (ADR-254, ADR-255)
 
 `EvaluationRuns.lock_readout` and `invalidate` are the only writers of a readout lock and its
