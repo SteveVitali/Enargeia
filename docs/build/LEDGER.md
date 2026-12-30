@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      EVAL02C            # 149 (draft PR, first run merged; review and audit next); inFlight: EVAL03 #93 second re-review (B74 O1/O6)
-lastCompleted:   EVAL02A            # ready #92, fixture/engineered layers (D-EVAL02A-1..9 owed: durable store, G4 kind, bootstrap, panel/AC3, human legs, readings)
+nextTicket:      EVAL02C            # 149 (draft PR #94: repair round 1 merged; focused re-review next); EVAL03 #93 ready after its ready head's CI
+lastCompleted:   EVAL03             # ready #93, fixture/engineered layers (D-EVAL03-1..7, 9, 10 owed: durable store, verified producers, panel/AC3, evidence legs, readings)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-eval02a  # PR #92 ready → …sem03b #91 → …proof03a #90; #92–#74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-eval03  # PR #93 ready → …eval02a #92 → …sem03b #91; #93–#74 ready; #73 merged; in flight: …eval02c #94 (draft)
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-30T00:58:42Z
+updatedAt:       2026-12-30T01:54:54Z
 ```
 
 ## OPEN FINDINGS
@@ -1482,6 +1482,10 @@ updatedAt:       2026-12-30T00:58:42Z
 - 2026-12-30T00:00:17Z — harness-switch — EVAL03 # 148 claude-code/claude-opus-5-5/coordinator → claude-code/claude-opus-5-6/coordinator · reason: the operator changed the session model with `/model` in Claude Code (output: "Set model to `Opus 5.6 (default)` and saved as your default for new sessions"), during EVAL03 repair round 1 rather than at a ticket boundary. EVAL03's first run, review, audit and repair round 1 ran before the switch and keep their recorded harness; agents dispatched from here inherit the new model. No gate, scope or merge policy changes. · **Deferrals:** none · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2026-12-30T00:38:03Z — EVAL03 repair — eval03-fix2 (round 2, fresh worker; ADR-252) · PR #93 · base 3aab6082 · Fixed re-review MAJOR-1..2 and MINOR-1..7: a claimed whole withheld 503 `whole_cost_unverified`, exclusions derived from cash entries, only paid spend covers a category; volume guards on the packet's two names, disjoint charges accepted, other volumes stated as the caller's unchecked declaration; results resting on unresolved references say so; one payment over several lines; the job owner's lines and cents accepted; unknown terms named; one receipt per schema/kind/id. Built the correction, deletion, backfill, storage, latency, query and coverage instruments and the G6 control demand · **Verify:** make lint 0; offline 266 + 2391 passed; no PG test; fail-before on 3aab6082 34 failed (names stubbed); mutants 109/109 (reviewers 34/34) · **Deferrals:** D-EVAL03-8 DONE; notes D-EVAL03-2, -4, -5, -6, -7 (REC.1), -9 (EVAL02B), D-SEM03A-5 · **Deviations:** one expectation reversed, two tests replaced (ADR-252); one mutant pass overlapped an EVAL02C pytest · chainTip → unchanged (coordinator) · next → coordinator re-review · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-30T01:23:16Z — EVAL03 repair — eval03-fix3 (round 3, fresh worker; ADR-253) · PR #93 · base 67473670 · Fixed the second re-review's MINOR-1..6: a semantic rate on `attempted_task`/`semantic_tasks_month` excludes any other semantic rate (808 and 880 refused; disjoint charges still accepted); `latency_quantile` takes the assigned count and `correction_work` without steps is unknown unless there is no work; a line of unknown cost must list its category, an unreceipted actual amount is outside every subtotal, and the job owner's `cost_lines_restricted` is carried through the seam; `expected_recovery_work` returns a `Quantity` naming its unknowns; the three surviving mutants have tests · **Verify:** make lint 0; offline 296 + 2419 passed; no PG test; fail-before on 67473670 21 failed on behaviour (30 with changed signatures); mutants 38/38 (reviewer 18/18) · **Deferrals:** opened D-EVAL03-10 (`net_useful`, REC.1); notes D-EVAL03-2, -4, -6 (readings) · **Deviations:** existing assertions changed in shape only (ADR-253) · chainTip → unchanged (coordinator) · next → coordinator re-review · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-30T01:24:25Z — ready — EVAL03 # 148 ready for the operator (engineered and fixture layers). Review CHANGES REQUIRED (a payment counted twice, a known whole with missing categories, runtime ignored by method decisions, the caller's word verified, 8 of 16 mutants alive) and audit (HIGH: 28-digit rounding, self-reported actuals served complete, double counting) closed by round 1 (ADR-251); re-review CHANGES REQUIRED (an unknown whole still known; the retry guard refused disjoint charges and allowed 2.88) closed by round 2 (ADR-252, which also built the F201/G6 growth instruments and closed D-EVAL03-8); second re-review READY WITH MINORS closed by round 3 (ADR-253). Mutants 58/58, 109/109, 38/38. CI 52647714835 on 67473670: success (Python 12908 + 3 skipped with PostgreSQL, checker 356, Chromium 165; validator 0/0; 44 min). The ready head adds round 3 and these records; #93 is marked ready only after that head's CI passes. D-EVAL03-9 is assigned to EVAL02B. Known limits: a mislabelled all-attempt volume is not detected (ADR-252); four of six branches cannot be proposed over HTTP (F-056). Operator readings: D-EVAL03-6. · **Deferrals:** D-EVAL03-1..7, 9, 10 open; -8 done · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2026-12-30T00:06:29Z — dispatch — EVAL02C # 149 dispatched to a fresh worker on stevenvitali/enargeia-v09-eval02c (forked from the EVAL03 round-1 head 3aab6082, B74 O1); ADRs from ADR-254 (252, 253 reserved for EVAL03); packet about 168 KB · **Deferrals:** none opened at dispatch · harness: claude-code/claude-opus-5-6/coordinator
 

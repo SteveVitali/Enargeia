@@ -8,8 +8,10 @@
 * ``latency_total`` sums the eight component clocks, each exact, an interval or unknown. It has a
   value only when every clock is exact; otherwise the bounds that are known are reported.
   ``latency_quantile`` ranks every eligible assigned attempt by nearest rank, failures, timeouts
-  and censored attempts included. It is null without outcomes, and wherever an unfinished attempt
-  could change the answer. No quantile is derived from a total, a mean or another quantile.
+  and censored attempts included. The caller states how many were assigned: the quantile is null
+  while that count is unknown or exceeds the outcomes given, without outcomes, and wherever an
+  unfinished attempt could change the answer. No quantile is derived from a total, a mean or
+  another quantile.
 * ``query_work`` sums ``count * (scan_rows * row_cost + join_edges * edge_cost + policy_checks +
   serialization)``. Policy checks and serialization stay enabled, so neither may be zero for a
   class that runs. The whole is null until the classes cover Q01 to Q17 and every path (cold, warm,
@@ -19,7 +21,7 @@
   family by family, in months of the stated length. A period not covered by an observation is
   unknown, and nothing is credited for deduplication or compaction.
 
-An unknown input leaves its total null and is named (``quantities``). See ADR-252 §5.
+An unknown input leaves its total null and is named (``quantities``). See ADR-252 §5, ADR-253 §2.
 """
 
 from __future__ import annotations
@@ -210,28 +212,44 @@ class LatencyOutcome:
 
 @dataclass(frozen=True, slots=True)
 class LatencyQuantile:
-    """The nearest-rank quantile (``None`` with its ``reason``), how many attempts it ranks and
-    how many ended in each state."""
+    """The nearest-rank quantile (``None`` with its ``reason``), how many attempts were given and
+    how many assigned (``None``: unknown), and how many ended in each state."""
 
     value: Decimal | None
     reason: str | None
     attempts: int
+    assigned: int | None
     states: Mapping[str, int]
     method: str = "nearest_rank"
 
 
-def latency_quantile(outcomes: Sequence[LatencyOutcome], q: Number) -> LatencyQuantile:
-    """The ``q`` quantile over every eligible assigned attempt (module docstring). Its reasons are
-    ``no_observations``, ``quantile_never_delivered`` (its rank falls among failures) and
+def latency_quantile(
+    outcomes: Sequence[LatencyOutcome], q: Number, *, assigned: int | None
+) -> LatencyQuantile:
+    """The ``q`` quantile over all ``assigned`` eligible attempts (module docstring). Its reasons
+    are ``assigned_unknown``, ``assigned_outcomes_missing`` (fewer outcomes given than attempts
+    assigned; an attempt of unknown outcome is given as ``unknown``), ``no_observations``,
+    ``quantile_never_delivered`` (its rank falls among failures) and
     ``quantile_unidentified`` (an unfinished or unknown attempt could change it)."""
     level = exact_value(q, "quantile")
     if not 0 < level <= 1:
         raise EconomicsRefusal("invalid", "quantile")
     if len({outcome.attempt_id for outcome in outcomes}) != len(outcomes):
         raise EconomicsRefusal("invalid", "attempt_repeated")
+    total, given = count(assigned, "assigned"), len(outcomes)
+    if total is not None and given > total:
+        raise EconomicsRefusal("invalid", "outcomes_exceed_assigned")
     states = {state: sum(o.state == state for o in outcomes) for state in LATENCY_STATES}
+
+    def null(reason: str) -> LatencyQuantile:
+        return LatencyQuantile(None, reason, given, total, states)
+
+    if total is None:
+        return null("assigned_unknown")
+    if given < total:
+        return null("assigned_outcomes_missing")
     if not outcomes:
-        return LatencyQuantile(None, "no_observations", 0, states)
+        return null("no_observations")
     # Every attempt's latency lies in [earliest, latest]; a failure is beyond every finite time.
     never = (1, Fraction(0))
     earliest, latest = [], []
@@ -239,13 +257,13 @@ def latency_quantile(outcomes: Sequence[LatencyOutcome], q: Number) -> LatencyQu
         known = (0, maybe_value(outcome.seconds, "seconds") or Fraction(0))
         earliest.append(never if outcome.state == "failed" else known)
         latest.append(known if outcome.state == "completed" else never)
-    rank = math.ceil(level * len(outcomes)) - 1
+    rank = math.ceil(level * given) - 1
     low, high = sorted(earliest)[rank], sorted(latest)[rank]
     if low == never:
-        return LatencyQuantile(None, "quantile_never_delivered", len(outcomes), states)
+        return null("quantile_never_delivered")
     if low != high:
-        return LatencyQuantile(None, "quantile_unidentified", len(outcomes), states)
-    return LatencyQuantile(decimal_of(low[1]), None, len(outcomes), states)
+        return null("quantile_unidentified")
+    return LatencyQuantile(decimal_of(low[1]), None, given, total, states)
 
 
 # --- query -------------------------------------------------------------------------------------

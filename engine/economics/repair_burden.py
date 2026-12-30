@@ -3,7 +3,8 @@
 * ``correction_work``: the distinct impacted dependency edges, replayed assertions, rebuilt
   projections and recipient obligations (each counted once by its ID), the cost of compute, reads,
   writes, review, support and notice per currency, and the critical propagation time, which is
-  the longest causal path, not the sum of every step. The fan-out of each changed assertion is
+  the longest causal path, not the sum of every step. No step given leaves it unknown, unless the
+  work is stated to be none (every count given and zero). The fan-out of each changed assertion is
   reported beside the total. The release barrier must precede repair completion;
   ``barrier_first`` says whether it did, and is ``None`` while either instant is unknown.
 * ``deletion_work``: the bytes of every physical copy permitted to be deleted, across every layer
@@ -17,7 +18,7 @@
   window or paid history fee, so both stay unknown until a caller states them; a fee is cash
   (``cash_report``, category ``backfill``), never work.
 
-An unknown input leaves its total null and is named (``quantities``). See ADR-252 §5.
+An unknown input leaves its total null and is named (``quantities``). See ADR-252 §5, ADR-253 §2.
 """
 
 from __future__ import annotations
@@ -115,7 +116,8 @@ def correction_work(
     completed_at: datetime | None,
 ) -> CorrectionWork:
     """One correction's work, cost and critical propagation (module docstring). ``edges`` are
-    (changed assertion, dependent) pairs; ``None`` anywhere is unknown, never none."""
+    (changed assertion, dependent) pairs; ``None`` anywhere is unknown, never none. Empty
+    ``steps`` are unknown too, except for a correction whose every work count is zero."""
     if set(costs) != set(CORRECTION_COSTS):
         raise EconomicsRefusal("invalid", "correction_costs_incomplete")
     distinct = None if edges is None else set(edges)
@@ -140,9 +142,14 @@ def correction_work(
         if moment is not None and moment.utcoffset() is None:
             raise EconomicsRefusal("invalid", "instant_naive")
     first = None if barrier_at is None or completed_at is None else barrier_at < completed_at
-    critical = quantity(Fraction(0), "second", ["steps"]) if steps is None else _longest_path(steps)
+    work = tally.quantity("work_item")
+    if steps is None or (not steps and work.value != 0):
+        # Work with no step, or of unknown amount, has a duration nobody stated (ADR-253 §2).
+        critical = quantity(Fraction(0), "second", ["steps"])
+    else:
+        critical = _longest_path(steps)
     return CorrectionWork(
-        tally.quantity("work_item"),
+        work,
         fanout,
         {currency: decimal_of(total) for currency, total in sorted(sums.items())},
         tuple(name for name in CORRECTION_COSTS if costs[name] is None),

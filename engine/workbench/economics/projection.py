@@ -4,13 +4,13 @@ A scenario's state names its exact head (``EconomicScenario`` ref) and offers on
 version under the caller's exact permission (``e201_economicscenario_propose`` with
 ``expected_previous`` set to that head), and links to the head's readout. A readout's state names
 the readout and keeps naming what it lacks: ``whole_cost_unknown`` while any category is unpriced
-or any line is unknown, and ``scenario_not_actual`` for a scenario readout (no line of it is a
-receipt or a measurement).
+or any line is unknown, ``scenario_not_actual`` for a scenario readout (no line of it is a
+receipt or a measurement), and first the omissions its producer disclosed beside it.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any, Final
 
@@ -63,8 +63,9 @@ def readout_state(
     now: datetime,
     *,
     scenario_id: str | None,
+    omissions: Sequence[str] = (),
 ) -> dict[str, Any]:
-    omissions = []
+    omissions = list(omissions)
     if not document["whole_cost_known"]:
         omissions.append("whole_cost_unknown")
     if document["basis"] == "scenario":

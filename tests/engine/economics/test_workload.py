@@ -23,6 +23,7 @@ from engine.economics import (
     EconomicsRefusal,
     LatencyInterval,
     LatencyOutcome,
+    LatencyQuantile,
     QueryClass,
     SourceFrame,
     StorageLevel,
@@ -52,6 +53,9 @@ def test_yield_is_over_every_assigned_opportunity() -> None:
     assert (third.value, third.reason, third.exact) == (
         None, "non_terminating_decimal", Fraction(1, 3)
     )  # fmt: skip
+    # Every assigned opportunity useful is a yield of exactly 1, not an excess.
+    whole = opportunity_yield(UsefulDenominator(8, "independent", REF), 8)
+    assert (whole.value, whole.reason, whole.exact) == (1, None, 1)
     for useful, assigned, reason in (
         (UsefulDenominator(3, "self_reported", REF), 8, "useful_unverified"),
         (UsefulDenominator(3, "independent", None), 8, "useful_unverified"),
@@ -100,31 +104,52 @@ def _outcomes(*seconds: int, **others: int) -> list[LatencyOutcome]:
                    for i in range(n)]  # fmt: skip
 
 
+def _quantile(outcomes: list[LatencyOutcome], q: Any) -> LatencyQuantile:
+    """The quantile of every assigned attempt: each one's outcome is given."""
+    return latency_quantile(outcomes, q, assigned=len(outcomes))
+
+
+def test_a_quantile_needs_the_outcome_of_every_assigned_attempt() -> None:
+    # The second re-review's MINOR-2: one completed attempt of 7 s, the other assigned attempts
+    # left out, gave p95 = 7 with no reason.
+    p95, one = Decimal("0.95"), _outcomes(7)
+    short = latency_quantile(one, p95, assigned=4)
+    assert (short.value, short.reason) == (None, "assigned_outcomes_missing")
+    assert (short.attempts, short.assigned) == (1, 4)
+    unstated = latency_quantile(one, p95, assigned=None)
+    assert (unstated.value, unstated.reason, unstated.assigned) == (None, "assigned_unknown", None)
+    assert latency_quantile([], p95, assigned=4).reason == "assigned_outcomes_missing"
+    whole = latency_quantile(one, p95, assigned=1)
+    assert (whole.value, whole.reason, whole.assigned) == (7, None, 1)
+    # The same attempts given as unknown leave the quantile unidentified, never 7.
+    assert _quantile(_outcomes(7, unknown=3), p95).reason == "quantile_unidentified"
+
+
 def test_a_quantile_is_never_fabricated() -> None:
     p95 = Decimal("0.95")
-    empty = latency_quantile([], p95)
+    empty = _quantile([], p95)
     assert (empty.value, empty.reason, empty.attempts) == (None, "no_observations", 0)
-    assert latency_quantile(_outcomes(*range(1, 101)), p95).value == 95
-    assert latency_quantile(_outcomes(7), p95).value == 7
+    assert _quantile(_outcomes(*range(1, 101)), p95).value == 95
+    assert _quantile(_outcomes(7), p95).value == 7
     # Rank 9.5 of ten is the tenth: nearest rank never reports a quantile below the asked one.
-    assert latency_quantile(_outcomes(*range(1, 11)), p95).value == 10
+    assert _quantile(_outcomes(*range(1, 11)), p95).value == 10
     # Ten failures among 100 attempts: the p95 attempt never delivered; the p50 one did.
     failed = _outcomes(*range(1, 91), failed=10)
-    beyond = latency_quantile(failed, p95)
+    beyond = _quantile(failed, p95)
     assert (beyond.value, beyond.reason) == (None, "quantile_never_delivered")
     assert beyond.states["failed"] == 10 and beyond.attempts == 100
-    assert latency_quantile(failed, Decimal("0.5")).value == 50
+    assert _quantile(failed, Decimal("0.5")).value == 50
     # One unknown attempt could be the slowest or the fastest: the median is not identified.
-    unknown = latency_quantile(_outcomes(1, 2, 3, unknown=1), Decimal("0.5"))
+    unknown = _quantile(_outcomes(1, 2, 3, unknown=1), Decimal("0.5"))
     assert (unknown.value, unknown.reason) == (None, "quantile_unidentified")
 
 
 def test_an_unfinished_attempt_counts_from_the_time_it_had_waited() -> None:
     waited = [*_outcomes(1, 2, 3), LatencyOutcome("t", "timeout", 60)]
-    assert latency_quantile(waited, Decimal("0.75")).value == 3  # it is slower than all three
-    assert latency_quantile(waited, 1).reason == "quantile_unidentified"
+    assert _quantile(waited, Decimal("0.75")).value == 3  # it is slower than all three
+    assert _quantile(waited, 1).reason == "quantile_unidentified"
     early = [*_outcomes(1, 2, 3), LatencyOutcome("t", "censored", 2)]
-    assert latency_quantile(early, Decimal("0.75")).reason == "quantile_unidentified"
+    assert _quantile(early, Decimal("0.75")).reason == "quantile_unidentified"
 
 
 # --- query -------------------------------------------------------------------------------------
@@ -211,9 +236,11 @@ def test_an_unobserved_span_or_family_is_unknown() -> None:
         (lambda: LatencyOutcome("a", "lost"), "latency_state"),
         (lambda: LatencyOutcome("a", "completed"), "latency_seconds"),
         (lambda: LatencyOutcome("a", "failed", 3), "latency_seconds"),
-        (lambda: latency_quantile([], 0), "quantile"),
-        (lambda: latency_quantile([], 0.95), "quantile_not_exact"),  # type: ignore[arg-type]
-        (lambda: latency_quantile([LatencyOutcome("a", "failed")] * 2, 1), "attempt_repeated"),
+        (lambda: _quantile([], 0), "quantile"),
+        (lambda: _quantile([], 0.95), "quantile_not_exact"),
+        (lambda: _quantile([LatencyOutcome("a", "failed")] * 2, 1), "attempt_repeated"),
+        (lambda: latency_quantile(_outcomes(1, 2), 1, assigned=1), "outcomes_exceed_assigned"),
+        (lambda: latency_quantile([], 1, assigned=-1), "assigned_count"),
         (lambda: _class("a", 1, policy_checks=0), "query_step_disabled"),
         (lambda: _class("a", 1, serialization=0), "query_step_disabled"),
         (lambda: _class("a", 1, scan_rows=-1), "negative_query_cost"),

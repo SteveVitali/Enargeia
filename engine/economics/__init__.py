@@ -30,7 +30,7 @@ package reads figures, never reserves, charges or authorizes spending. Nothing d
 rate, conversion, cost, hour, valuation, budget, growth rate, scenario value or cap; an unknown is
 never zero; and no arithmetic rounds (``Fraction`` throughout, ADR-251). Every evidence, adoption
 and readout reference is decoded, never resolved, and each result resting on one says so
-(``EVIDENCE_UNRESOLVED``, ADR-252). See ADR-250 to ADR-252.
+(``EVIDENCE_UNRESOLVED``, ADR-252). See ADR-250 to ADR-253.
 """
 
 from .accounting import (

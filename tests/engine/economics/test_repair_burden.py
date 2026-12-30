@@ -78,6 +78,20 @@ def test_a_corrections_unknowns_are_named_never_zero() -> None:
     assert _correction(edges=[], replayed_assertions=[]).work.value == 3  # none is not unknown
 
 
+def test_no_step_given_is_an_unknown_duration_unless_there_is_no_work() -> None:
+    # The second re-review's MINOR-2: steps=[] beside real work was a known 0 seconds.
+    nothing: dict[str, Any] = {"edges": [], "replayed_assertions": [], "rebuilt_projections": [],
+                               "recipient_obligations": []}  # fmt: skip
+    for changes in ({}, nothing | {"recipient_obligations": ["r1"]}, nothing | {"edges": None}):
+        critical = _correction(steps=[], **changes).critical_propagation
+        assert (critical.value, critical.reason, critical.unknown) == (
+            None, "inputs_unknown", ("steps",)
+        )  # fmt: skip
+    none = _correction(steps=[], **nothing)
+    assert (none.work.value, none.critical_propagation.value) == (0, 0)
+    assert _correction(steps=None, **nothing).critical_propagation.unknown == ("steps",)
+
+
 def test_a_barrier_at_or_after_completion_did_not_come_first() -> None:
     assert _correction(completed_at=T0).barrier_first is False
 
@@ -165,6 +179,9 @@ def test_a_backfills_unknown_window_or_input_is_named() -> None:
         (lambda: deletion_work(_copies(), {}), "deletion_duties_incomplete"),
         (lambda: deletion_work(_copies(raw=[PhysicalCopy("x", 1)] * 2), _duties()),
          "copy_repeated"),
+        # One physical copy listed under two layers would be two copies' bytes.
+        (lambda: deletion_work(_copies(raw=[PhysicalCopy("x", 1)], cache=[PhysicalCopy("x", 1)]),
+                               _duties()), "copy_repeated"),
         (lambda: PhysicalCopy("x", -1), "copy_bytes_count"),
         (lambda: PhysicalCopy("x", 1, "erased_remotely"), "copy_disposition"),
         (lambda: _backfill(attempt_factor=Decimal("0.9")), "attempt_factor"),

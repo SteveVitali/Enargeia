@@ -28,6 +28,9 @@ RATE_BASES: Final = ("assumed", "quoted", "observed", "unknown")
 READOUT_BASES: Final = ("actual", "scenario", "mixed_explicit")
 LINE_BASES: Final = ("actual", "scenario", "unknown")
 
+# The stage of the clause "One matching volume joins exactly one semantic rate per scenario" (F201
+# ``scenario_unit_mapping``, ADR-253 §1).
+SEMANTIC_STAGE: Final = "semantic"
 # The two names of the packet's all-attempt volume, taken from F201 ``scenario_unit_mapping``: the
 # owner dimension and its legacy name ("Legacy name means ALL attempted_task including retries").
 # Such a volume already counts first attempts, retries, failed and unsettled attempts, so its

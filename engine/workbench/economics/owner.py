@@ -14,7 +14,8 @@ with its scenario ``CostReadout``; it reserves, charges and authorizes nothing.
 scenario version's readout, or an actual readout of the ``ActualCostReadouts`` seam (the job
 owner's root readouts; nothing is connected, D-EVAL03-2), which is served only when it is an
 ``actual`` readout that passes every accounting rule of ``engine.economics``
-(``decode_cost_readout``); otherwise it is withheld 503 ``cost_readout_inconsistent``, never
+(``decode_cost_readout``: a line of unknown cost and an unreceipted amount are disclosed and never
+in a subtotal); otherwise it is withheld 503 ``cost_readout_inconsistent``, never
 repaired. Its JSON floats are read as the decimals their shortest form states, which is how the
 job owner writes minor-unit amounts, and are served as they were written: the numbers checked and
 the numbers in the response text are the same (``stated_decimals``, ADR-252 §4). The seam's word is
@@ -22,7 +23,12 @@ never a verified count or a verified whole: a readout naming a correct-useful co
 correct useful result is withheld 503 ``denominator_unverified``, and one claiming
 ``whole_cost_known`` is withheld 503 ``whole_cost_unverified``, until producers that verify them
 exist (D-EVAL03-2); no actual readout is therefore served as complete. Its receipt references are
-decoded, never resolved. A seam that raises is 503 ``cost_readout_unavailable``.
+decoded, never resolved. The seam answers a document with the omissions its producer disclosed
+beside it, as the job owner does: ``cost_lines_restricted`` (lines hidden from the caller) is
+served in the readout's state, any other omission beside a document is
+``cost_readout_inconsistent``, and a readout its producer withheld whole is 503
+``cost_readout_withheld``, never an absent one (ADR-253 §3). A seam that raises is 503
+``cost_readout_unavailable``.
 Each of these 503s, and ``exact_number_unservable``, carries its own fixed detail through the
 shared Problem path, never the "not connected" copy of an unconnected owner (ADR-251 §7). A
 proposal whose scenario readout could never be served (an exact decimal no JSON float equals) is
@@ -34,7 +40,7 @@ conflict 409, forbidden 403, invalid meaning 422 and stale 412. A tenantless gra
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from datetime import datetime
 from decimal import Decimal
 from typing import Any, Final, Protocol
@@ -75,7 +81,11 @@ INCONSISTENT: Final = "cost_readout_inconsistent"
 UNVERIFIED: Final = "denominator_unverified"
 UNVERIFIED_WHOLE: Final = "whole_cost_unverified"
 UNAVAILABLE: Final = "cost_readout_unavailable"
+WITHHELD: Final = "cost_readout_withheld"
 UNSERVABLE: Final = "exact_number_unservable"
+# The one omission a producer may disclose beside a document: lines hidden from this caller. It is
+# the job owner's own code (a test compares the two).
+RESTRICTED: Final = "cost_lines_restricted"
 # The fixed safe copy of each owner 503 (no caller data): the owner is connected, so the shared
 # "not connected" detail would be false (ADR-251 §7).
 DETAILS: Final = {
@@ -85,6 +95,7 @@ DETAILS: Final = {
     UNVERIFIED_WHOLE: "The cost readout claims a complete whole cost that no producer has "
     "verified; it is withheld.",
     UNAVAILABLE: "The actual cost readout source did not answer; nothing was served.",
+    WITHHELD: "The actual cost readout source withheld this readout whole; nothing was served.",
     UNSERVABLE: "The readout holds an exact number the JSON transport cannot carry exactly; it "
     "is withheld rather than served as another number.",
 }
@@ -100,12 +111,14 @@ _ID_MAX: Final = 256
 
 
 class ActualCostReadouts(Protocol):
-    """The actual readouts seam: one ``CostReadout`` of the caller's tenant by its id, or
-    ``None`` (absent). Its answer is never trusted: the owner re-checks it."""
+    """The actual readouts seam: one ``CostReadout`` of the caller's tenant by its id with the
+    omissions that qualify it, the shape of the job owner's ``cost_readouts.readout``. ``None``
+    with no omission is absent; ``None`` with one was withheld by its producer. Its answer is
+    never trusted: the owner re-checks it."""
 
     def readout(
         self, realm: str, tenant_id: str, readout_id: str, now: datetime
-    ) -> Mapping[str, Any] | None: ...
+    ) -> tuple[Mapping[str, Any] | None, Collection[str]]: ...
 
 
 def _refused(refusal: EconomicsRefusal) -> CommandRefusal:
@@ -118,6 +131,23 @@ def _refused(refusal: EconomicsRefusal) -> CommandRefusal:
 
 def _withheld(guard: str) -> CommandRefusal:
     return CommandRefusal("dependency_unavailable", 503, guard, detail=DETAILS[guard])
+
+
+def _answer(found: Any) -> tuple[Any, list[str]]:
+    """A seam answer's document and its omissions, or 503 when it is not such an answer. An
+    omission this owner cannot state beside a document is never dropped (ADR-253 §3)."""
+    if type(found) is not tuple or len(found) != 2:
+        raise _withheld(INCONSISTENT)
+    document, omissions = found
+    if not isinstance(omissions, set | frozenset | list | tuple):
+        raise _withheld(INCONSISTENT)
+    if document is None:
+        if omissions:
+            raise _withheld(WITHHELD)
+        return None, []
+    if any(type(omission) is not str or omission != RESTRICTED for omission in omissions):
+        raise _withheld(INCONSISTENT)
+    return document, [RESTRICTED] if omissions else []
 
 
 def _admit(document: Mapping[str, Any]) -> None:
@@ -227,11 +257,14 @@ class EconomicsOwner:
             )
             return {"state": state, "document": document}
         try:
-            found = (
-                None if self.actual is None else self.actual.readout(realm, tenant, identifier, now)
+            answer = (
+                (None, ())
+                if self.actual is None
+                else self.actual.readout(realm, tenant, identifier, now)
             )
         except Exception:  # a lost or failed answer is a typed 503, never a 500
             raise _withheld(UNAVAILABLE) from None
+        found, omissions = _answer(answer)
         if found is None:
             raise CommandRefusal("absent", 404, "cost_readout_absent")
         try:
@@ -251,7 +284,9 @@ class EconomicsOwner:
             raise _withheld(UNVERIFIED_WHOLE)
         document = _as_written(document)
         ref = {"schema_uri": E201, "kind": "CostReadout", "id": identifier}
-        state = projection.readout_state(ref, document, grant, now, scenario_id=None)
+        state = projection.readout_state(
+            ref, document, grant, now, scenario_id=None, omissions=omissions
+        )
         return {"state": state, "document": document}
 
 

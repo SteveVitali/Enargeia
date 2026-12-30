@@ -247,3 +247,50 @@ readout (D-EVAL03-2); actual inputs and resolved references (D-EVAL03-4, -5); `n
 
 Listed with reasons in ADR-252. One expectation is reversed: a claimed whole on the seam was pinned as
 served "available" and is now 503. Two round-1 guard tests are removed and replaced.
+
+## Repair round 3 (eval03-fix3, ADR-253)
+
+Harness: claude-code/claude-opus-5-6/subagent. Started: not read from the clock (first clock read of the
+round 2026-12-30T01:09:49Z). Closed: 2026-12-30T01:23:16Z (provisional; the coordinator confirms after re-review and
+CI). Base 67473670; branch `eval03-fix3` in /Users/stevenvitali/Enargeia-wt/eval03; fresh worker. Inputs:
+briefs/eval03-fix3.md and the second focused re-review report (READY WITH MINORS, 6 MINOR) with its
+probes and mutants (copied into tests as regressions; no probe run from that folder, and the mutant table
+was read from it). No model, provider, paid or network call.
+
+### Findings → disposition
+
+| finding | fix |
+|---|---|
+| MINOR-1 one semantic rate | a semantic rate on `attempted_task` or `semantic_tasks_month` excludes any other semantic rate, in either order; 808 and 880 pinned; reading in D-EVAL03-6 (§1) |
+| MINOR-2 omitted inputs | `latency_quantile(assigned=)`; `correction_work` without steps is unknown unless all four work counts are empty (§2) |
+| MINOR-3 the seam's exclusions | unlisted category refused; an unreceipted actual amount outside the subtotals and listed; the job owner's omissions carried to `state.omissions` (§3) |
+| MINOR-4 `expected_recovery_work` | a `Quantity` that names its unknown factors by position (§4) |
+| MINOR-5 surviving mutants | N06, N07 and N12 each have a test and are killed (§5) |
+| MINOR-6 `net_useful` | D-EVAL03-10, owner REC.1: no open ticket's packet contains the model |
+
+### Requirements
+
+The stamps of round 2 stand; nothing moves layer. REQ-P2-ALE-0003's "missing cost never zero" leg now also
+covers an omitted assigned count, omitted repair steps and a readout's undisclosed exclusions.
+
+### Evidence
+
+- Offline: economics + workbench economics 296 passed. Economics + workbench + execution + architecture
+  2419 passed, run before the last two test cases were added (test file only; they are in the 296).
+  No PostgreSQL test is added or touched, so none was run (the coordinator's hold also applied).
+- `make lint`: exit 0.
+- Fail-before on a `git archive 67473670` copy with this round's tests (`engine.__file__` inside it): 30
+  failed, 264 passed. With the changed signatures shimmed in the copy, 21 fail on behaviour and 273 pass. The
+  tests for N06, N07 and N12 and the attempt-unit test pin behaviour that was already right; they fail only
+  under their mutants.
+- Mutants on one `git archive` copy: the re-reviewer's 18/18 (N01 and N14 retargeted where the text moved) and
+  20/20 of this round. Total 38/38. N16 survived the first pass, because the new clause refused its test case
+  first; it gained its own test and is killed. The owner's mutants were rerun on the final owner.
+- Every run used the shared one-at-a-time runner. The copy was removed.
+- An import of the job owner's internal module failed the dependency-rules test in the first wide run; the
+  omission code is now the owner's constant, compared with the job owner's in a test.
+
+### Changed existing assertions
+
+Listed in ADR-253. Shapes only (the assigned count, `.value`, the unknown line's category, the seam
+fixture's omissions); no expected value changed.
