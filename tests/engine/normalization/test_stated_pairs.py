@@ -261,6 +261,35 @@ def test_a_corrected_capture_without_a_key_stops_no_pair(
     assert (like, f"/fields/{field}", "observation_superseded") in reasons(result["emission_batch"])
 
 
+def test_a_corrected_capture_that_lacks_part_of_its_key_stops_no_pair(
+    world: NormalizationWorld,
+) -> None:
+    """A key of two parts: one missing part is a missing key."""
+
+    def two(body: Any) -> None:
+        second = copy.deepcopy(body["key_pairs"][0])
+        second.update(left_selector="permit:/fields/status",
+                      right_selector="licence:/fields/licence_id")  # fmt: skip
+        body["key_pairs"].append(second)
+
+    world.program(two, JOIN)
+    cell(world, LICENCE, "licence_id", native_value="OPEN")
+    cell(world, PERMIT, "status", native_value="OPEN")
+    another(world, "good", PERMIT, None)
+    room(world)
+    assert len(of(batch(world), SITE)) == 1
+    world.runs.rows.clear()
+    cell(world, PERMIT, "status", **absent())
+    world.native.corrected.append(("fix", PERMIT))
+    result = ran(world)
+    (site,) = of(result["emission_batch"], SITE)
+    assert {e["observation_ref"]["id"] for e in site["support"]} == {"good", LICENCE}
+    assert noted(result, "join_witness_superseded") == [{PERMIT}]
+    for name in ("record_id", "status"):  # every key cell of the corrected one abstains
+        said = (PERMIT, f"/fields/{name}", "observation_superseded")
+        assert said in reasons(result["emission_batch"])
+
+
 def test_a_record_with_only_a_corrected_capture_without_a_key_stops_the_join(
     world: NormalizationWorld,
 ) -> None:

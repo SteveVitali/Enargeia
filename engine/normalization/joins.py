@@ -317,6 +317,11 @@ def _component(item: Admitted, selector: str) -> str | None:
     return key_text(cell_of(item, selector))
 
 
+def _key(item: Admitted, contract: Doc, side: str) -> Key:
+    """The whole key the observation states on this side; ``None`` for each missing component."""
+    return tuple(_component(item, spec[side]) for spec in contract["key_pairs"])
+
+
 def _current(items: Sequence[Admitted]) -> list[Admitted]:
     return [i for i in items if not i.superseded]
 
@@ -335,8 +340,7 @@ def _grouped(items: Sequence[Admitted], contract: Doc, side: str) -> Grouped:
     """The side's observations by occurrence and stated key, in order."""
     out: Grouped = {}
     for item in items:
-        key = tuple(_component(item, spec[side]) for spec in contract["key_pairs"])
-        out.setdefault((item.subject_id, key), []).append(item)
+        out.setdefault((item.subject_id, _key(item, contract, side)), []).append(item)
     return out
 
 
@@ -348,8 +352,8 @@ def _keyed(items: Sequence[Admitted], contract: Doc, side: str, out: Joined) -> 
     kept: list[Admitted] = []
     gone: list[Admitted] = []
     for item in items:
-        whole = all(_component(item, spec[side]) is not None for spec in contract["key_pairs"])
-        closed = item.superseded and item.subject_id in current and not whole
+        keyless = None in _key(item, contract, side)
+        closed = item.superseded and item.subject_id in current and keyless
         (gone if closed else kept).append(item)
     if gone:
         out.left_out(tuple(gone))
