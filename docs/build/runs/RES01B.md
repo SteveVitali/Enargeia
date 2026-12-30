@@ -348,3 +348,9 @@ Harness: claude-code/claude-opus-5-6/subagent, the same worker as round 2. Input
   `test_a_corrected_record_is_told_of_its_whole_key`. No engine change.
 - On 0939b1fa, which adds that test: the own suite passed as the control, and 90 is killed by the licence's case.
 - Still not run: the 8 PostgreSQL mutants.
+
+### Coordinator addition: hosted CI on the final engine code (2026-12-30T22:28:33Z)
+
+- ci: pass 52841592152 on 3269ff3e: Python 14990 passed, 3 skipped (the PostgreSQL file included); checker 356; Chromium 165;
+  validator 0 violations in tree and history mode.
+- Still owed before the PR leaves draft: CI on the head with the ready records, and the 8 PostgreSQL mutants.

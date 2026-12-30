@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES01B             # 152 (worker running); inFlight: SEM04E #96 CI and mutants, then leaves draft (B74 O1)
-lastCompleted:   SEM04E              # ready #96, engineered/fixture layers (D-SEM04E-1..7 owed: landed owners, writer duties, operator readings, human legs)
+nextTicket:      DATA00J1           # 153 (repair round 1); inFlight: RES01B #97 CI and PostgreSQL mutants, then leaves draft (B74 O1)
+lastCompleted:   RES01B              # ready #97, engineered/fixture layers (D-RES01B-1..12 owed: landed owners, durable effects, staging, operator readings)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-sem04e  # PR #96 ready → …eval02b #95 → …eval02c #94; #96–#74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-res01b  # PR #97 ready → …sem04e #96 → …eval02b #95; #97–#74 ready; #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-30T13:48:19Z
+updatedAt:       2026-12-30T22:28:22Z
 ```
 
 ## OPEN FINDINGS
@@ -1556,3 +1556,5 @@ updatedAt:       2026-12-30T13:48:19Z
 - 2026-12-30T17:12:58Z — repair — RES01B # 152 repair round 2 (fresh worker, compacted; res01b-fix2 3597a2ab..HEAD; ADR-272) · every finding of the re-review is fixed or routed: one rule says whether an edge's value stands, for its own assertion and for the relation behind it; a pair is stated only once its proposal is made, and every refused pair names both records; edges are judged by every cell they read; what is too large is exhausted and never recorded; nothing is said of a correction outside the request; a corrected capture is no witness; an unreadable clock bound makes only that clock unknown. The setup of the PostgreSQL test that failed CI 52790051955 is corrected, by reading. **Verify:** offline own suite 621 passed; fail-before 57 of 621 on 3597a2ab, all behaviour; 16 of 52 offline mutants run, 16 killed; Python lint, review checker and validator pass; NOT RUN for lack of memory (75): PostgreSQL file and its 8 mutants, 36 offline mutants, neighbour suites and architecture · **Deferrals:** opened D-RES01B-10, D-RES01B-11; notes on D-RES01B-1, D-RES01B-9, D-SEM01C-4 (corrected), D-SEM04E-4 · **Deviations:** assertions changed in four test files (ADR-272 §11) · chainTip → unchanged (coordinator) · next → coordinator re-review; eight operator questions in ADR-272 · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-30T18:31:58Z — repair — RES01B # 152 repair round 3 (same worker; res01b-fix2 86f50cbf..HEAD; ADR-273) · the five minors and four nits of the second re-review are fixed or decided: a witness group is one relation whichever pair is stated first; a corrected capture without a key stops no join whose record has a current capture; a pair without current captures has a reason of its own, and only the corrected record is called superseded; every requested ID must be in a named batch before corrections are looked up; an edge's condition over both records stays unknown (D-RES01B-12); a join's trace names cells of its own records only (§9). **Verify:** offline 668 own passed; before §9, 1798 neighbour and architecture and 356 checker passed; the re-review's five faults reproduced on 5ae4ade7, four gone and one kept by decision; fail-before 9 of 638 on 5ae4ade7 and 25 of 668 on 51dad064, all behaviour; 65 own and 14 reviewer mutants, 76 killed at once, 3 answered by two tests and then killed; 3 of 25 for §9 run, killed; Python lint, review checker and validator pass; NOT RUN: 22 mutants of §9 (host memory), the PostgreSQL file on this code and its 8 mutants (hosted CI runs the file), frontend lint (no node_modules, no frontend change) · **Deferrals:** opened D-RES01B-12; note on D-SEM01C-4 · **Deviations:** four assertions changed (ADR-273 §8) · chainTip → unchanged (coordinator) · next → coordinator; operator questions in ADR-272 and ADR-273 (nine) · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-30T22:28:22Z — ready — RES01B # 152 ready for the operator (engineered and fixture layers; nothing constructs the kernel in the shipped runtime). First run (ADR-270), independent review and adversarial audit, then two focused re-reviews (CHANGES REQUIRED; then READY WITH MINORS, by reading); three repair rounds (ADR-271 to ADR-273) closed or dispositioned every finding. CI 52841592152 on 3269ff3e (final engine code): success; Python 14990 passed and 3 skipped with the PostgreSQL file, checker 356, Chromium 165, validator clean in both modes. Since then one test and records only. Offline mutants of all rounds have run, and each survivor is answered. The PR leaves draft only once CI has passed on this head and the 8 PostgreSQL mutants, held by host memory, have run. Nine operator questions are in ADR-272 and ADR-273 · **Deferrals:** D-RES01B-1..12 open; D-SEM01B-6 done; D-SEM01C-4, D-RES01A-3 partial · harness: claude-code/claude-opus-5-6/coordinator
