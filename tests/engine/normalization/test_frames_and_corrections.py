@@ -3,6 +3,7 @@ and an observation the source corrected is never mapped as if it were current.""
 
 from __future__ import annotations
 
+import copy
 from typing import Any
 
 import pytest
@@ -148,6 +149,29 @@ def test_both_ends_of_a_correction_the_batch_and_the_store_link_are_refused(
     corrected(world, "in-the-batch", PERMIT)
     elsewhere(world, (LICENCE, PERMIT))
     assert refused(world) == ("invalid", "observation_superseded")
+
+
+def test_an_id_outside_the_named_batches_is_refused_alike_correction_or_not(
+    world: NormalizationWorld,
+) -> None:
+    """A caller that guesses an ID learns only that no named batch holds it, and the owner of
+    corrections is not even asked."""
+    guess = copy.deepcopy(world.execution["native_subject_bindings"][0])
+    guess["observation_id"] = "guess"
+    world.execution["observation_ids"].append("guess")
+    world.execution["native_subject_bindings"].append(guess)
+    world.request["limits"]["max_input_records"] += 1
+    said = []
+    for linked in (False, True):
+        if linked:
+            elsewhere(world, ("guess", PERMIT))
+        with pytest.raises(NormalizationRefusal) as caught:
+            world.run()
+        said.append((caught.value.kind, caught.value.code, caught.value.pointer))
+    assert said[0] == said[1]
+    assert said[0][:2] == ("absent", "observation_not_in_batch")
+    world.native.fails.add("corrections")
+    assert refused(world) == ("absent", "observation_not_in_batch")
 
 
 def test_a_correction_the_use_does_not_cover_is_not_named(world: NormalizationWorld) -> None:

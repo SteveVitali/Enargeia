@@ -105,6 +105,20 @@ def exclude_missing_keys(world: NormalizationWorld) -> None:
     world.program(lambda b: b["body"].update(missing_key="exclude_with_reason"), "null-abstain")
 
 
+def two_part_key(world: NormalizationWorld) -> None:
+    """The join also asks that the permit's status is the licence's ID; both state it."""
+
+    def two(body: Any) -> None:
+        second = copy.deepcopy(body["key_pairs"][0])
+        second.update(left_selector="permit:/fields/status",
+                      right_selector="licence:/fields/licence_id")  # fmt: skip
+        body["key_pairs"].append(second)
+
+    world.program(two, JOIN)
+    cell(world, LICENCE, "licence_id", native_value="OPEN")
+    cell(world, PERMIT, "status", native_value="OPEN")
+
+
 def widened(world: NormalizationWorld, jurisdiction: str = "elsewhere") -> None:
     """Every scope of the chain approved for one more jurisdiction; the observations stay where
     they were placed."""
@@ -253,5 +267,6 @@ __all__ = [
     "second_contract",
     "second_licence",
     "second_permit",
+    "two_part_key",
     "widened",
 ]

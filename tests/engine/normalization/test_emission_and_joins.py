@@ -446,7 +446,7 @@ def test_an_excluded_missing_key_is_recorded_and_hides_no_pair(world: Normalizat
     cell(world, "licence-b", "related_permit_id", **absent())
     found = batch(world)
     assert len(of(found, SITE)) == 1
-    assert ("licence-b", "/fields/record_id", "join_missing_key") in reasons(found)
+    assert ("licence-b", "/fields/related_permit_id", "join_missing_key") in reasons(found)
 
 
 def test_an_empty_or_unlike_key_is_no_match(world: NormalizationWorld) -> None:

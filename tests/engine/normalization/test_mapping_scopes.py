@@ -85,6 +85,39 @@ def test_an_abstaining_edge_for_elsewhere_says_nothing_here(world: Normalization
     assert noted(result, OUT) == [{PERMIT}]
 
 
+def test_a_missing_value_of_the_rule_is_kept_and_told_for_every_edge_that_stood(
+    world: NormalizationWorld,
+) -> None:
+    """Both edges stand on their own cells; the value their one rule states is not there."""
+    here = {"at": HERE, "relation": "equivalent_in_scope"}
+    key = {"op": "read", "selector": "permit:/fields/record_id"}
+    edges(world, here, here | {"source_expression": key})
+    before = ran(world)
+    assert len(of(before["emission_batch"], STATUS)) == 1 and before["values"] == []
+    world.runs.rows.clear()
+    world.program(lambda b: b["action"]["value_expression"]["input"].update(
+        selector="permit:/fields/nowhere"), "emit-native-status")  # fmt: skip
+    result = ran(world)
+    found = result["emission_batch"]
+    assert of(found, STATUS) == []
+    said = {(s, r) for o, s, r in reasons(found) if o == PERMIT}
+    assert {s for s, _ in said} == {"/fields/status", "/fields/record_id"}
+    assert len({r for _, r in said}) == 1
+    (kept,) = result["values"]
+    assert kept["state"] != "present"
+
+
+def test_a_corrected_observation_is_not_also_told_out_of_scope(world: NormalizationWorld) -> None:
+    """It is not current, whatever an edge's scope covers."""
+    widened(world)
+    edges(world, {"at": ELSEWHERE})
+    world.native.corrected.append(("fix", PERMIT))
+    result = ran(world)
+    assert noted(result, OUT) == []
+    assert OUT not in {r for _, _, r in reasons(result["emission_batch"])}
+    assert (PERMIT, "/fields/status", "observation_superseded") in reasons(result["emission_batch"])
+
+
 def test_each_observation_takes_the_edge_of_its_own_scope(world: NormalizationWorld) -> None:
     """One permit placed elsewhere: each of the two takes only its own edge."""
     widened(world, "another-jurisdiction")

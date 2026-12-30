@@ -3211,6 +3211,20 @@ Read the two RES01B notes above with these changes (kept as written).
 - Owed: D-RES01B-10 (an index), D-RES01B-11 (`parse_state` in the interpreter). ADR-272 lists eight operator questions.
 - Tests: `test_relation_edges.py`, `test_stated_pairs.py`; the edge helpers moved to `support.py`.
 
+## 2026-12-30T17:26:20Z — RES01B repair round 3 (ADR-273)
+
+Read the RES01B notes above with these changes (kept as written).
+
+- A witness group is settled as soon as **any** of its pairs is stated, by whichever contract.
+- A corrected capture without a whole key is left out of the join when its record has a current capture (`joins._keyed`).
+  One that states a key still counts as a match. ADR-273 §2 has the table for every rule over the whole frame.
+- A pair without current captures on both sides is `pair_witness_superseded`. Only the corrected observation itself is
+  `observation_superseded`, on its key cells too, at either end.
+- Admission asks for corrections only after every requested ID was found in a named batch. Keep that order.
+- A trace of a join names cells of its own records only: the missing key cells for a missing key, else the whole key of each
+  side it names. Add one through `Joined.note(code, reason, lefts, rights)`, never with a selector picked by hand.
+- An edge's condition sees one record. Put a condition over both records in the approved join contract (D-RES01B-12).
+
 ## 2026-12-30T21:14:34Z — DATA00J1 the D203 semantic bodies and the shared journey package (ADR-275, ADR-276)
 
 - **`engine.synthetic.execution_journey`** holds what every slice of the D203 journey needs: the pinned bytes, the problem

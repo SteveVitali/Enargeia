@@ -19,6 +19,8 @@ grant, and nothing constructs it in the shipped runtime.
   the members ADR-270 left out.
 - ADR-272 (repair round 2): when an edge's value stands, when a pair counts as stated, what is over a limit, corrected
   captures, unreadable clocks, and the list of eight questions for the operator.
+- ADR-273 (repair round 3): one relation per witness group, what a corrected capture still does in the whole frame, the
+  order of the admission's refusals, which cells a trace names, and a ninth question.
 
 ## Points worth a second look
 
@@ -35,7 +37,10 @@ grant, and nothing constructs it in the shipped runtime.
   packet gives this only through its three-valued logic (ADR-272 §1).
 - **Nothing is said of a correction outside the request**, neither its ID nor how many there are. The abstention
   `observation_superseded` still shows that some correction exists (ADR-272 §7).
-- **An unreadable clock bound does not refuse the run.** It makes that clock unknown, so it supports no relation (ADR-272 §9).
+- **An unreadable clock bound does not refuse the run.** It makes that clock unknown, so it supports no relation (ADR-272 §9),
+  and it stops a pair even beside a good capture of the same record (ADR-273 §6).
+- **A corrected capture that states a matching key still counts as a match**, so it can break a cardinality (ADR-273 §2).
+- **An edge's condition over both records is always unknown**, so its relation is never stated (D-RES01B-12).
 - **Grain texts are not compared.** The packet's own texts differ, so equality cannot be the rule (D-RES01B-9).
 - **A job's payload is not bound to the request**, because nobody defines it yet (D-RES01B-8).
 - **No assertion has a known valid time.** No rule says how to read an endpoint cell, so those abstain (D-RES01B-4).
@@ -58,21 +63,23 @@ grant, and nothing constructs it in the shipped runtime.
 ## Evidence
 
 - **PostgreSQL tests: not run on this code** (too little free memory or swap at every try). Hosted CI run 52790051955 on
-  3597a2ab: 1 failed, 14,870 passed, 3 skipped. The failure was a test's own setup, corrected here and not yet run.
-- Offline, own suite: 621 passed. The neighbour suites and architecture passed on round 1's code (1798) and have not run
-  since; the review checker's tests likewise (356).
-- Of this round's 621 offline tests, 57 fail on 3597a2ab, all for wrong behaviour. Of round 1's 547, 173 failed on 47e28aac.
+  3597a2ab: 1 failed, 14,870 passed, 3 skipped. The failure was a test's own setup, corrected since; only hosted CI runs it.
+- Offline: 668 passed (own suite). Before the last engine change (ADR-273 §9): 1798 passed (seven neighbour suites and
+  architecture) and 356 passed (review checker); only hosted CI runs those on the final code.
+- Fail-before: 173 of 547 tests failed on 47e28aac (round 1), 57 of 621 on 3597a2ab (round 2), 9 of 638 on 5ae4ade7
+  and 25 of 668 on 51dad064 (round 3). All but 6 of round 1 failed for wrong behaviour.
 - `make lint`: the Python half and the review checker pass. The frontend half did not run, because the worktree has no
   `node_modules`; no frontend file changes.
-- Removal mutants: first run 167 and round 1 77, all answered. Round 2: 52 written, 16 run and killed, 36 not run. 8 need
-  PostgreSQL and have not run.
+- Removal mutants: 167 in the first run and 77 in round 1, all answered. Rounds 2 and 3: 65 of the worker and 14 of the
+  reviewer; 76 were killed at once and the other 3 gave two tests. ADR-273 §9 adds 25: 3 ran and were killed, and **22 have
+  not run** (the host was short of memory). 8 need PostgreSQL and have not run.
 - The interpreter's reference defect has a test that fails on the old line.
 
 - ci: pending (the coordinator records it at push).
 
 ## Deferrals
 
-Opened D-RES01B-1 to -11. Closed D-SEM01B-6. D-SEM01C-4 and D-RES01A-3 are now PARTIAL. D-SEM01C-3 is assigned to RES01E
+Opened D-RES01B-1 to -12. Closed D-SEM01B-6. D-SEM01C-4 and D-RES01A-3 are now PARTIAL. D-SEM01C-3 is assigned to RES01E
 (154) with the job owner.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

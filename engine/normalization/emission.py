@@ -52,7 +52,7 @@ from engine.semantic_rules import parse_selector, plain, same
 
 from .admission import SUPERSEDED, Admission, Admitted
 from .documents import effect_identity, version_of
-from .joins import PAIR_UNSUPPORTED, JoinRun, Side, Witnessed, cells, rule_body
+from .joins import PAIR_UNSUPPORTED, JoinRun, Side, Witnessed, cells, rule_body, together
 from .ports import ExecutionFacts, ExecutionRules
 from .records import (
     Connection,
@@ -174,6 +174,11 @@ def _no_value(result: Result) -> str | None:
         return None
     reason = getattr(result, "reason", None) or result.state
     return f"{getattr(result, 'native_state', result.state)}:{reason}"
+
+
+def _between(pair: Witnessed) -> tuple[str, str]:
+    """The two records a pair relates."""
+    return pair.left[0].subject_id, pair.right[0].subject_id
 
 
 def _refusal(edge: _Edge, value: ProgramValue) -> str | None:
@@ -528,34 +533,43 @@ class Emission:
                 same(contract["valid_extent_rule_ref"], rule.action["valid_extent_rule_ref"]),
                 "invalid", "extent_rule_differs", "/approved_join_refs",
             )  # fmt: skip
-            left = Side(contract["left_alias"], tuple(aliased[contract["left_alias"]]))
-            right = Side(contract["right_alias"], tuple(aliased[contract["right_alias"]]))
-            key = parse_selector(contract["key_pairs"][0]["left_selector"], "/").target
+            left, right = (
+                Side(contract[f"{end}_alias"], tuple(aliased[contract[f"{end}_alias"]]),
+                     tuple(parse_selector(k[f"{end}_selector"], "/").target
+                           for k in contract["key_pairs"]))
+                for end in ("left", "right")
+            )  # fmt: skip
+            both = together(left.key, right.key)
+            for side in (left, right):
+                for item in side.items:
+                    if item.superseded:  # said of the corrected record itself, at either end
+                        self.out.abstain(item, side.key, SUPERSEDED)
             joined = joins.run(contract, left, right, scope)
-            for item, reason in joined.abstained:
-                self.out.abstain(item, [key], reason)
+            for item, where, reason in joined.abstained:
+                self.out.abstain(item, where, reason)
             for note in joined.notes:
                 self.out.note(note.code, note.reason, [i.observation_id for i in note.items],
-                              [key])  # fmt: skip
+                              note.cells)  # fmt: skip
             for group in joined.groups:
-                settled = False  # whether a pair of this group is stated, by this contract or not
+                # whether a pair of this group is stated: by another contract, wherever it stands
+                # in the group, or by this one once its proposal is made
+                settled = any(_between(pair) in stated for pair in group)
                 for pair in group:
-                    between = (pair.left[0].subject_id, pair.right[0].subject_id)
+                    between = _between(pair)
                     named = [i.observation_id for i in (*pair.left, *pair.right)]
                     if between in stated:  # one assertion names one approved contract
                         said = f"approved join {contract['artifact']['id']} supports it too"
-                        self.out.note("relation_already_stated", said, named, [key])
-                        settled = True
+                        self.out.note("relation_already_stated", said, named, both)
                     elif settled:
-                        self.out.note("join_pair_collapsed", joined.grain, named, [key])
+                        self.out.note("join_pair_collapsed", joined.grain, named, both)
                     else:
                         refused = self._relate(rule, contract, joins, left, right, pair, scope)
                         if refused is None:
                             stated.add(between)
                             settled = True
                         else:
-                            self.out.abstain(pair.left[0], [key], refused)
-                            self.out.note(PAIR_UNSUPPORTED, refused, named, [key])
+                            self.out.abstain(pair.left[0], left.key, refused)
+                            self.out.note(PAIR_UNSUPPORTED, refused, named, both)
 
     def _relate(
         self, rule: _Rule, contract: Doc, joins: JoinRun, left: Side, right: Side, pair: Witnessed,

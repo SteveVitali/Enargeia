@@ -280,3 +280,55 @@ Short of memory, the host refused most runs after the first ones. A refusal (75)
   `map`, `live`). The frontend half did not run: no `node_modules`, and no frontend file changes.
 - Validator (CI-pinned) against 3597a2ab: no violation in tree or range mode.
 - ci: pending (the coordinator records it at push).
+
+## Repair round 3 — 2026-12-30T18:30:56Z (ADR-273, branch res01b-fix2 from 86f50cbf)
+
+Harness: claude-code/claude-opus-5-6/subagent, the same worker as round 2. Input: the second re-review of 5ae4ade7
+(provisionally READY WITH MINORS: 5 minor, 4 nits).
+
+| finding | disposition |
+|---|---|
+| Minor 1: two relations for one witness group | fixed, ADR-273 §1 |
+| Minor 2: a corrected capture without a key stops the join | fixed, §2, with a table for every rule over the whole frame |
+| Minor 3: the wrong record is said to be superseded | fixed, §3 |
+| Minor 4: the order of refusals confirms a guessed ID | fixed, §4; the other refusals were read for the same fault and none has it |
+| Minor 5: an edge's condition over both records | behaviour kept and pinned, §5; D-RES01B-12; operator's point 9 |
+| Nit: ADR-272 §1, last table row | corrected, §7 |
+| Nit: an unreadable clock beside a good capture | decided: not the fault of Minor 2, §6; pinned |
+| Nit: a corrected record that matches nothing | stated, §2; pinned |
+| Nit: the sweep's `_streams` line | corrected below |
+| Found by the worker, assigned by the coordinator: a trace named a cell of the other source | fixed, §9; three assertions changed, §8 |
+
+### Corrections to the section above (2026-12-30T18:30:56Z)
+
+- **Sweep, `_streams`:** it says that an empty or inexact answer refuses. An inexact one does. An empty set of streams
+  passes by itself, and the run is refused (`observation_not_mapped`) only when an observation belongs to no other source.
+- **Sweep, `None in k` in `_unsupported`:** marked as checked, and it missed Minor 2.
+- **Evidence of round 2:** what had not run then has run now, on this round's code (below).
+
+### Evidence
+
+- Offline, own suite: 641 passed on 3d125bf9, and 668 on the final code, which adds §9 and its 27 tests.
+- Fail-before for §9, the final tests on 51dad064: 25 of 668 failed, all on wrong behaviour: 22 of the 27 new tests and the
+  three changed assertions. The other five new tests pin what was right already.
+- The reviewer's probes S1 to S8 on 5ae4ade7 and on 84b2a0bb: the five faults show on the first. On the second S1, S3, S4
+  and S5 are gone, S2 is unchanged by decision, and S6 to S8 are as ADR-273 describes.
+- Fail-before, the tests of 84b2a0bb on 5ae4ade7: 9 of 638 failed, all on wrong behaviour. The tests that pin kept behaviour
+  pass on both. Three tests were added later and are not in the count.
+- Removal mutants, offline, on 51f28e9b after a passing control: 65 (52 of round 2, three of them rewritten because this
+  round removed their anchor, and 13 new). 64 were killed at once.
+- The reviewer's 14 mutants, three with an adapted anchor, on the same code: 12 were killed at once.
+- The three survivors gave two tests: a rule's missing value is kept and told for every edge that stood, and a corrected
+  observation is not also told out of scope. On 3d125bf9, after a
+  passing control, all three are killed.
+- Mutants for §9, offline, on 4b5fdb7c after a passing control: 23 older ones whose code §9 touches ran again, and all were
+  killed. Of 25 new ones, 3 ran and were killed (66 to 68). **69 to 90 have not run:** the runner refused them because the
+  host was short of memory, and then local tests were paused. Their result comes as a dated addition.
+- Neighbour suites (interpreter, semantic_eligibility, semantic_proposals, native_acceptance, native_handles,
+  canonical_commits, execution) and `tests/architecture`: 1798 passed on 51f28e9b. The review checker's own tests: 356 passed.
+  They have not run again since §9 changed `joins.py` and `emission.py`; hosted CI runs them.
+- `make lint`: the Python half and the review checker pass. The frontend half did not run: no `node_modules`, and no
+  frontend file changes.
+- **PostgreSQL: not run here.** `test_normalization_pg.py` waits for hosted CI, and the 8 PostgreSQL mutants have not run.
+- Validator (CI-pinned) against 5ae4ade7: no violation in tree or range mode.
+- ci: pending (the coordinator records it at push).
