@@ -115,9 +115,10 @@ is refused (`aggregate_unavailable`).
 - **Refused:** anything false, stale, unknown or over a limit.
 - `status` is `success` only when nothing is unmapped, abstained or withheld, and `blocked` when nothing was read.
 
-`engine.interpreter` now has one production importer. `test_library_boundary.py` asserted none, and
-`test_disabled_kernel.py` listed the execution kernel's importers. Both now name this package. The second also
-pins the eight names it takes, none of which registers, claims or schedules a job.
+`engine.interpreter` now has a second production importer beside the program compiler (ADR-203 §6).
+`test_library_boundary.py` listed the compiler alone, and `test_disabled_kernel.py` the execution kernel's importers.
+Both now name this package. The second also pins the eight names it takes, none of which registers, claims or
+schedules a job.
 
 ### 10. What the rule bodies do not state
 
