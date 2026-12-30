@@ -43,7 +43,7 @@ def _at(check: str, index: int, rest: str, detail: str) -> JourneyProblem:
     return JourneyProblem(check, _instance(index, rest), detail)
 
 
-_MAPPING, _CLOSURE, _REPLAY, _PROMOTION, _ACTIVATION = 49, 51, 56, 57, 58
+_MAPPING_ROW, _CLOSURE_ROW, _REPLAY_ROW, _PROMOTION_ROW, _ACTIVATION_ROW = 49, 51, 56, 57, 58
 _UNREVIEWED: Final = (
     (29, 1, "NYCFootprintRecord"),
     (37, 0, "NYCFootprintRecord"),
@@ -70,33 +70,33 @@ SOURCE_CONFLICTS: Final = (
             f"profile_not_reviewed: profile-{kind}")
         for index, i, kind in _UNREVIEWED
     ),
-    _at("owner:mapping", _MAPPING, "/ontology_refs/0", "ontology_ref_wrong_kind: nyc-ontology"),
+    _at("owner:mapping", _MAPPING_ROW, "/ontology_refs/0", "ontology_ref_wrong_kind: nyc-ontology"),
     *(
-        _at("owner:closure", _CLOSURE, f"/entries/{i}/schema_def",
+        _at("owner:closure", _CLOSURE_ROW, f"/entries/{i}/schema_def",
             f"manifest_schema_def_mismatch: {name} as ArtifactDescriptor")
         for i, name in _MISNAMED
     ),
     *(
-        _at("owner:closure", _CLOSURE, f"/entries/{i}/requires",
+        _at("owner:closure", _CLOSURE_ROW, f"/entries/{i}/requires",
             f"manifest_requires_incomplete: view-{kind} without D203-packet, D203-receipt")
         for i, kind in _VIEWS
     ),
-    _at("owner:closure", _CLOSURE, "/entries/6/requires",
+    _at("owner:closure", _CLOSURE_ROW, "/entries/6/requires",
         f"manifest_requires_incomplete: operators-1 without {_OPERATOR_REFS}"),
-    _at("producer:statements", _MAPPING, "/unmapped_selectors",
+    _at("producer:statements", _MAPPING_ROW, "/unmapped_selectors",
         "not the emission batch's: physical_operating_state"),
-    _at("relation:join_rules", _MAPPING, "/meaning_applicability/evidence_refs",
+    _at("relation:join_rules", _MAPPING_ROW, "/meaning_applicability/evidence_refs",
         "not the valid-extent rule's: synthetic-codebook"),
-    _at("closure:members", _CLOSURE, "/entries/33/schema_def",
+    _at("closure:members", _CLOSURE_ROW, "/entries/33/schema_def",
         "ArtifactDescriptor, not its kind publisher_documentation"),
-    _at("chain:replay", _REPLAY, "/affected_dependency_refs",
+    _at("chain:replay", _REPLAY_ROW, "/affected_dependency_refs",
         "impact_incomplete: without join-BBL, without join-BUSINESS"),
-    _at("chain:replay", _REPLAY, "/affected_assertion_ids",
+    _at("chain:replay", _REPLAY_ROW, "/affected_assertion_ids",
         "names no assertion of this program: expected-status, expected-relation"),
-    _at("chain:promotion", _PROMOTION, "/required_approval_refs",
+    _at("chain:promotion", _PROMOTION_ROW, "/required_approval_refs",
         "approvals_not_exact: without review-BBL, without review-BUSINESS"),
-    _at("chain:effect", _ACTIVATION, "/effect_key", "the effect key of another activation"),
-    _at("chain:effect", _ACTIVATION, "/effect_fingerprint",
+    _at("chain:effect", _ACTIVATION_ROW, "/effect_key", "the effect key of another activation"),
+    _at("chain:effect", _ACTIVATION_ROW, "/effect_fingerprint",
         "the effect fingerprint of another activation"),
 )  # fmt: skip
 
@@ -106,7 +106,7 @@ UNRESOLVED_IN_SOURCE: Final = (
     _at(_REFERENCE, 13, "/evidence/0/capture_ref", "publisher_documentation D203-source-document"),
     _at(_REFERENCE, 13, "/parent_packet_ref", "native_batch_ready D203-packet"),
     _at(_REFERENCE, 13, "/consumer_receipt_ref", "ConsumerReceipt D203-receipt"),
-    _at(_REFERENCE, _REPLAY, "/input_batch_refs/0", "C201.NativeAcceptedBatchV2 D203-batch"),
+    _at(_REFERENCE, _REPLAY_ROW, "/input_batch_refs/0", "C201.NativeAcceptedBatchV2 D203-batch"),
     *(
         _at("unresolved:place", index, "/schema_location", _NO_PLACE)
         for index, (_, kind) in enumerate(ARTIFACT_ROWS)
@@ -115,7 +115,7 @@ UNRESOLVED_IN_SOURCE: Final = (
     _at(_STATEMENT, 31, "/key_pairs/0/namespace", "D203:BIN of synthetic-publisher"),
     _at(_STATEMENT, 39, "/key_pairs/0/namespace", "D203:BBL of synthetic-publisher"),
     _at(_STATEMENT, 47, "/key_pairs/0/namespace", "D203:BUSINESS of synthetic-publisher"),
-    _at(_NAME, _MAPPING, "/author_task_id", "author-from-native-packet-1"),
-    _at(_NAME, _ACTIVATION, "/outbox_ref", "fixture-semantic-outbox"),
+    _at(_NAME, _MAPPING_ROW, "/author_task_id", "author-from-native-packet-1"),
+    _at(_NAME, _ACTIVATION_ROW, "/outbox_ref", "fixture-semantic-outbox"),
 )
 PINNED_FINDINGS: Final = SOURCE_CONFLICTS + UNRESOLVED_IN_SOURCE
