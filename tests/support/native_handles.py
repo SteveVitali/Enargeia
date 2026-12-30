@@ -309,12 +309,15 @@ class NativeWorld(CommitWorld):
                 "INSERT INTO engine_p2.native_batch_member VALUES (%s, %s)", batch_id, observation
             )
 
-    def semantic_job(self, job_id: str, scope: str, parent: str, cancellation: str) -> None:
+    def semantic_job(
+        self, job_id: str, scope: str, parent: str, cancellation: str, effect_key: str | None = None
+    ) -> None:
         """A kernel child of ``parent`` in its scope and cancellation scope under the root (the
         later semantic group's participant), claimed at fence 1."""
         job = plan(
             job_id, scope_id=scope, tenant_id=self.tenant, ledger_id=ROOT, parent=parent,
             cancellation=cancellation, lease_key=f"lease-{job_id}", approved=limits(),
+            effect_key=effect_key,
         )  # fmt: skip
         job = replace(job, created_at=self.now(), not_before=self.now())
         job = replace(job, deadline_at=self.now().replace(year=self.now().year + 5))

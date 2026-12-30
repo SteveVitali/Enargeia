@@ -31,7 +31,7 @@ from engine.interpreter import (
     join_frame,
 )
 from engine.semantic_proposals import UNKNOWN_TIME, KeyValue, PairCandidate, judge_pair
-from engine.semantic_rules import parse_selector
+from engine.semantic_rules import parse_selector, plain
 
 from .admission import Admitted
 from .documents import instant
@@ -196,7 +196,7 @@ class JoinRun:
             selector = spec[side]
             namespace, issuer = known(
                 lambda selector=selector: self.facts.key_authority(  # type: ignore[misc]
-                    self.realm, self.tenant_id, item.body, selector
+                    self.realm, self.tenant_id, plain(item.body), selector
                 ),
                 tuple, "key_authority_unknown", pointer,
             )  # fmt: skip

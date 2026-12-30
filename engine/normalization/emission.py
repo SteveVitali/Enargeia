@@ -200,7 +200,7 @@ class Emission:
             profiles["source"] = source
         streams = {
             alias: known(
-                lambda ref=ref: self.facts.streams(self.realm, self.tenant_id, ref),  # type: ignore[misc]
+                lambda ref=ref: self.facts.streams(self.realm, self.tenant_id, plain(ref)),  # type: ignore[misc]
                 frozenset, "profile_streams_unknown", "/program_ref",
             )
             for alias, ref in profiles.items()
@@ -234,7 +234,7 @@ class Emission:
             require(relation != named, "invalid", "emission_rule_not_reached", at)
             value = action["target_expression" if relation else "value_expression"]
             words = known(
-                lambda ref=ref: self.facts.words(self.realm, self.tenant_id, ref),  # type: ignore[misc]
+                lambda ref=ref: self.facts.words(self.realm, self.tenant_id, plain(ref)),  # type: ignore[misc]
                 EmissionWords, "emission_words_unknown", at,
             )  # fmt: skip
             require(not relation or words.relation_scope is not None, "unavailable",

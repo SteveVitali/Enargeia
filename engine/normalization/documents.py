@@ -1,7 +1,9 @@
 """The D202 ``NormalizeRequest`` and ``NormalizeResult``: decoding and what their schema cannot say.
 
 The request embeds the exact C202 ``ExecutionRequest``. Every control identity the two state twice
-must agree; neither copy is ever chosen over the other (D202 x_required_semantic_checks/1). Its
+must agree; neither copy is ever chosen over the other (D202 x_required_semantic_checks/1). D202's
+``NormalizeRequest`` root is not in the one schema registry (its members are), so the wrapper is
+decoded here as a closed document and each member by the one validator (as ADR-161 did). Its
 fingerprint is recomputed under ``normalize-effect/1``, the codec's profile, before any lookup.
 """
 
@@ -12,9 +14,9 @@ from typing import Any, Final
 
 from engine.codec import CodecError, encode, owner_digest
 from engine.evaluation_design import parse_instant
+from engine.execution import scoped_ref
 from engine.interpreter import value_result_problems
-from engine.native_acceptance import BATCH_OWNER
-from engine.schemas import D202, InstanceError, schema_validator
+from engine.schemas import C202, D201, D202, InstanceError, SchemaDocument, schema_validator
 from engine.semantic_rules import freeze, plain, same
 
 from .records import Doc, NormalizationRefusal, require
@@ -24,10 +26,39 @@ EXECUTION: Final = "/execution_request"
 FIRST_MAPPING: Final = "first_mapping"
 
 
-def _schema_valid(value: Any, definition: str) -> bool:
+_MEMBERS: Final[Mapping[str, tuple[SchemaDocument, str]]] = {  # where D202 takes each from
+    "request_fingerprint": (D202, "Digest"),
+    "execution_request": (C202, "ExecutionRequest"),
+    "base_snapshot": (D201, "KnowledgeVector"),
+    "limits": (D202, "ExecutionLimits"),
+}
+_TEXTS: Final = ("run_id", "job_id", "cancellation_scope_id", "root_budget_id")
+_COUNTS: Final[Mapping[str, int]] = {"fence": 1, "cancellation_generation": 0}
+
+
+def _request_valid(raw: Any) -> bool:
+    """Exactly the closed D202 ``NormalizeRequest``."""
+    names = {"contract_type", "expected_heads", *_MEMBERS, *_TEXTS, *_COUNTS}
+    if type(raw) is not dict or raw.keys() != names or raw["contract_type"] != "NormalizeRequest":
+        return False
+    heads = raw["expected_heads"]
+    return (
+        all(type(raw[n]) is str and raw[n] and "\x00" not in raw[n] for n in _TEXTS)
+        and all(type(raw[n]) is int and raw[n] >= low for n, low in _COUNTS.items())
+        and type(heads) is list
+        and all(_schema_valid(raw[n], *registered) for n, registered in _MEMBERS.items())
+        and all(_schema_valid(h, D201, "ExpectedHead") for h in heads)
+    )
+
+
+def _schema_valid(value: Any, document: SchemaDocument, definition: str) -> bool:
     try:
         result = schema_validator().validate(
-            value, D202.uri, f"/$defs/{definition}", version=D202.version, digest=D202.sha256
+            value,
+            document.uri,
+            f"/$defs/{definition}",
+            version=document.version,
+            digest=document.sha256,
         )
     except InstanceError:
         return False
@@ -47,7 +78,7 @@ def _distinct(values: Sequence[Any], code: str, pointer: str) -> None:
 
 def decode_request(raw: Any) -> Doc:
     """A private immutable copy of a schema-valid, self-consistent ``NormalizeRequest``."""
-    require(_schema_valid(raw, "NormalizeRequest"), "invalid", "request_malformed")
+    require(_request_valid(raw), "invalid", "request_malformed")
     request = plain(raw)
     execution = request["execution_request"]
     for left, right, code in (
@@ -57,18 +88,13 @@ def decode_request(raw: Any) -> Doc:
     ):  # fmt: skip
         require(left == right, "invalid", code, EXECUTION)
     try:
+        # the profile refuses a base vector that is unsorted or names a scope twice
         fingerprint = owner_digest(FINGERPRINT_PROFILE, request).hex
     except (CodecError, ValueError):
         raise NormalizationRefusal("invalid", "request_malformed") from None
     require(request["request_fingerprint"] == fingerprint, "invalid", "fingerprint_differs",
             "/request_fingerprint")  # fmt: skip
-    scopes = [cut["scope_id"] for cut in request["base_snapshot"]]
-    require(bool(scopes) and scopes == sorted(set(scopes)), "invalid", "noncanonical_order",
-            "/base_snapshot")  # fmt: skip
     batches, bindings = execution["native_batch_refs"], execution["native_subject_bindings"]
-    for i, ref in enumerate(batches):
-        require(ref["contract_owner"] == BATCH_OWNER, "invalid", "batch_owner_differs",
-                f"{EXECUTION}/native_batch_refs/{i}")  # fmt: skip
     _distinct([b["id"] for b in batches], "batch_repeated", f"{EXECUTION}/native_batch_refs")
     _distinct(execution["observation_ids"], "observation_repeated", f"{EXECUTION}/observation_ids")
     bound = [b["observation_id"] for b in bindings]
@@ -90,7 +116,9 @@ def decode_request(raw: Any) -> Doc:
 def check_result(request: Doc, result: Any) -> None:
     """Refuse a result that is not exactly this request's: the last act of a run, and the first
     of serving a recorded one."""
-    require(_schema_valid(result, "NormalizeResult"), "invalid", "result_malformed", "/result")
+    require(
+        _schema_valid(result, D202, "NormalizeResult"), "invalid", "result_malformed", "/result"
+    )
     execution, batch = request["execution_request"], result["emission_batch"]
     held = {
         "result_fingerprint": result["request_fingerprint"] == request["request_fingerprint"],
@@ -118,10 +146,12 @@ def check_result(request: Doc, result: Any) -> None:
 
 
 def effect_identity(effect_key: str, observations: Sequence[str], rule: Doc, ordinal: int) -> str:
-    """One assertion's identity: run effect, observations, emission rule, ordinal (canonical text,
-    so no two tuples share one). A rerun gives the same; it never holds an attempt or a clock."""
-    named = [rule["id"], rule["version"], rule["digest"]]
-    return "assertion:" + encode([effect_key, list(observations), named, ordinal]).decode("utf-8")
+    """One assertion's identity: run effect, observations, emission rule, ordinal, as the
+    execution owner's injective reference (an assertion ID holds 512 octets). A rerun gives the
+    same; it never holds an attempt or a clock."""
+    named = encode([rule["id"], rule["version"], rule["digest"]]).decode("utf-8")
+    witnesses = encode(list(observations)).decode("utf-8")
+    return scoped_ref("assertion", effect_key, witnesses, named, str(ordinal))
 
 
 def version_of(ref: Mapping[str, Any]) -> dict[str, Any]:

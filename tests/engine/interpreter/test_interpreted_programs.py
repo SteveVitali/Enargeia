@@ -25,6 +25,7 @@ from tests.support.interpreter import (
     literal,
     logical_ref,
     read,
+    validated,
 )
 from tests.support.interpreter import journey_program as _program
 from tests.support.interpreter import program_frames as _frames
@@ -144,3 +145,6 @@ def test_edges_apply_under_their_condition_rules(interpreter_world: InterpreterW
     unknown = _run(interpreter_world, gated, unknown_frames)
     document = value_result(unknown.values[0].result)
     assert (document["state"], document["reason"]) == ("abstained", "edge_condition_unknown")
+    # a result the program itself produced names the registry as a D201 ``VersionRef`` too
+    assert set(document["operator_ref"]) == {"kind", "id", "version", "digest"}
+    assert validated(document, "ValueResult")

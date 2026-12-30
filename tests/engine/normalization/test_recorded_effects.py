@@ -1,0 +1,185 @@
+"""One effect key runs once: the recorded result is served unchanged, only after everything it
+rests on is judged again now; a changed request is a conflict and an unknown outcome no attempt."""
+
+from __future__ import annotations
+
+import copy
+import dataclasses
+from collections.abc import Callable
+from typing import Any
+
+import pytest
+
+from engine.normalization import NormalizationRefusal
+from engine.normalization.documents import check_result, decode_request
+from engine.semantic_rules import plain
+from tests.support.normalization import (
+    LICENCE,
+    PERMIT,
+    NormalizationWorld,
+    expected_result,
+    later,
+    request_document,
+)
+from tests.support.semantic_eligibility import TENANT
+
+
+def refused(world: NormalizationWorld) -> tuple[str, str]:
+    with pytest.raises(NormalizationRefusal) as caught:
+        world.run()
+    return caught.value.kind, caught.value.code
+
+
+def renewed(world: NormalizationWorld) -> None:
+    """An hour later: the same effect under a new claim, use evaluation and inference clock."""
+    world.at = later(3600)
+    world.jobs.fence = world.request["fence"] = 2
+    world.jobs.claimed_at = later(3590)
+    world.execution["inference_at"] = "2026-11-12T13:16:00Z"
+    evaluation = world.execution["current_policy_binding"]["f1_evaluation"]
+    evaluation.update(id="renewed-use", evaluated_at="2026-11-12T13:15:00Z")
+
+
+def test_the_same_effect_is_served_unchanged(world: NormalizationWorld) -> None:
+    first = world.run()
+    asked = len(world.facts.lineages)
+    again = world.run()
+    assert (first.replayed, again.replayed) == (False, True)
+    assert plain(again.result) == plain(first.result)
+    assert len(world.facts.lineages) == asked and world.runs.asked.count("record") == 1
+
+
+def test_renewed_authority_rewrites_no_earlier_inference(world: NormalizationWorld) -> None:
+    first = plain(world.run().result)
+    renewed(world)
+    served = world.run()
+    assert served.replayed and plain(served.result) == first
+    for proposal in first["emission_batch"]["proposals"]:
+        assert proposal["produced_at"] == "2026-11-12T12:16:00Z"
+        assert proposal["current_policy_binding"]["f1_evaluation"]["id"] == "semantic-execution-use"
+    assert ("renewed-use", "A") in world.use.judged  # type: ignore[union-attr]
+
+
+CHANGED: dict[str, Callable[[NormalizationWorld], Any]] = {
+    "another run": lambda w: w.request.update(run_id="other"),
+    "other limits": lambda w: w.request["limits"].update(max_bytes=999_999),
+    "another request": lambda w: w.execution.update(request_id="other"),
+    "a changed program": lambda w: w.program(lambda b: b["mapping_edges"][0].update(
+        unresolveds=["changed"])),
+    "one observation less": lambda w: (w.execution["observation_ids"].pop(),
+                                       w.execution["native_subject_bindings"].pop()),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("case", CHANGED)
+def test_a_changed_request_under_the_same_key_conflicts(
+    world: NormalizationWorld, case: str
+) -> None:
+    world.run()
+    recorded = dict(world.runs.rows)
+    CHANGED[case](world)
+    assert refused(world) == ("conflict", "effect_conflict")
+    assert world.runs.rows == recorded
+
+
+def test_an_unknown_outcome_is_no_fresh_attempt(world: NormalizationWorld) -> None:
+    world.run()
+    key = (TENANT, world.execution["effect_key"])
+    world.runs.rows[key] = dataclasses.replace(world.runs.rows[key], completed=False)
+    assert refused(world) == ("unavailable", "run_outcome_unknown")
+    assert not world.runs.rows[key].completed
+
+
+def test_a_record_that_answers_a_truth_for_completion_is_unknown(world: NormalizationWorld) -> None:
+    world.run()
+    key = (TENANT, world.execution["effect_key"])
+    world.runs.rows[key] = dataclasses.replace(world.runs.rows[key], completed=1)  # type: ignore[arg-type]
+    assert refused(world) == ("unavailable", "run_outcome_unknown")
+
+
+def test_a_record_of_another_effect_is_a_conflict(world: NormalizationWorld) -> None:
+    world.run()
+    key = (TENANT, world.execution["effect_key"])
+    world.runs.rows[key] = dataclasses.replace(world.runs.rows[key], effect_key="other")
+    kind, _ = refused(world)
+    assert kind == "conflict" or kind == "unavailable"
+
+
+def test_an_effect_is_one_tenants(world: NormalizationWorld) -> None:
+    world.run()
+    (row,) = world.runs.rows.values()
+    world.runs.rows = {("another-tenant", row.effect_key): row}
+    assert world.run().replayed is False
+
+
+def test_a_recorded_result_is_not_served_where_its_input_is_no_longer_permitted(
+    world: NormalizationWorld,
+) -> None:
+    world.run()
+    world.facts.outside.add(LICENCE)
+    assert refused(world) == ("forbidden", "recorded_use_withdrawn")
+
+
+def test_withholding_another_observation_than_then_is_a_withdrawal(
+    world: NormalizationWorld,
+) -> None:
+    world.facts.outside.add(LICENCE)
+    first = world.run()
+    assert world.run().result == first.result
+    world.facts.outside = {PERMIT}
+    assert refused(world) == ("forbidden", "recorded_use_withdrawn")
+
+
+def test_a_recorded_result_whose_records_changed_is_not_served(world: NormalizationWorld) -> None:
+    world.run()
+    world.native.answers["handle"] = None
+    assert refused(world) == ("absent", "native_handle_absent")
+
+
+def batch(**changes: Any) -> Callable[[Any], Any]:
+    return lambda r: r["emission_batch"].update(changes)
+
+
+TAMPERED: dict[str, tuple[Callable[[Any], Any], str]] = {
+    "no result": (lambda r: r.clear(), "result_malformed"),
+    "another request's": (lambda r: r.update(request_fingerprint="0" * 64), "result_fingerprint"),
+    "another run's": (lambda r: r.update(run_id="other"), "result_run"),
+    "another request id": (batch(request_id="other"), "result_request"),
+    "another program's": (lambda r: r["emission_batch"]["program_ref"].update(version="2"),
+                          "result_program"),
+    "another activation's": (lambda r: r["emission_batch"]["activation_ref"].update(version="2"),
+                             "result_activation"),
+    "another count": (lambda r: r.update(input_count=3), "result_input_count"),
+    "counters that do not add up": (batch(processed_observations=1), "result_counters"),
+    "a whole frame with something withheld": (
+        batch(processed_observations=1, withheld_observations=1), "result_frame"),
+    "one effect twice": (
+        lambda r: r["emission_batch"]["proposals"][1].update(
+            effect_id=r["emission_batch"]["proposals"][0]["effect_id"]), "result_effects"),
+    "a first proposal of another program": (
+        lambda r: r["emission_batch"]["proposals"][0]["program_ref"].update(version="2"),
+        "result_lineage"),
+    "a last proposal of another activation": (
+        lambda r: r["emission_batch"]["proposals"][1]["activation_ref"].update(version="2"),
+        "result_lineage"),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("case", TAMPERED)
+def test_a_result_is_exactly_its_requests(case: str) -> None:
+    request, result = decode_request(request_document()), expected_result()
+    check_result(request, copy.deepcopy(result))
+    edit, code = TAMPERED[case]
+    edit(result)
+    with pytest.raises(NormalizationRefusal) as caught:
+        check_result(request, result)
+    assert (caught.value.kind, caught.value.code) == ("invalid", code)
+
+
+def test_a_recorded_result_of_another_request_is_refused(world: NormalizationWorld) -> None:
+    world.run()
+    key = (TENANT, world.execution["effect_key"])
+    stored = plain(world.runs.rows[key].result)
+    stored["run_id"] = "other"
+    world.runs.rows[key] = dataclasses.replace(world.runs.rows[key], result=stored)
+    assert refused(world) == ("invalid", "result_run")

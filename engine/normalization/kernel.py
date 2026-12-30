@@ -21,9 +21,10 @@ Any refusal raises ``NormalizationRefusal`` and records nothing. The clock is th
 ``inference_at`` is the actual inference time: not before anything the run rests on, not in the
 future and never older than the run's own ``max_elapsed_ms``.
 
-The caller owes: an open transaction whose first locking act is this call; a rollback
-after any exception; and, when its COMMIT does not answer, the same request again (never a new
-effect key). A serialization failure or a deadlock is raised as itself.
+The caller owes: an open transaction whose first locking act is this call; a rollback after any
+exception; and, when its COMMIT does not answer, the same effect again (same key and fingerprint)
+under its authority, claim and inference clock of then, never a new effect key. A serialization
+failure or a deadlock is raised as itself. After ``limits.expires_at`` nothing is run or served.
 """
 
 from __future__ import annotations
@@ -313,7 +314,7 @@ class Normalization:
         for item in admission.admitted:
             pointer = f"{EXECUTION}/observation_ids/{item.observation_id}"
             placed = known(
-                lambda item=item: self.facts.placed(self.realm, tenant_id, item.body),  # type: ignore[misc]
+                lambda item=item: self.facts.placed(self.realm, tenant_id, plain(item.body)),  # type: ignore[misc]
                 Mapping, "observation_scope_unknown", pointer,
             )  # fmt: skip
             require(set(placed) == set(approved), "unavailable", "observation_scope_unknown",
@@ -327,7 +328,7 @@ class Normalization:
 
     def _emission_rule(self, tenant_id: str, ref: Doc) -> Doc:
         held = known(
-            lambda: self.eligibility.owners.emission_rule(self.realm, tenant_id, ref), Held,
+            lambda: self.eligibility.owners.emission_rule(self.realm, tenant_id, plain(ref)), Held,
             "emission_rule_unknown", "/emission_rule_ref",
         )  # fmt: skip
         exact = held.digest == ref["digest"] and same(held.body["artifact"], ref)
@@ -337,8 +338,9 @@ class Normalization:
     def _unmapped(self, tenant_id: str, program: Doc) -> list[str]:
         """What the activated mapping itself says it does not map."""
         pointer = "/program_ref/mapping_proposal_ref"
+        named = plain(program["artifact"])
         compiled = known(
-            lambda: self.eligibility.owners.compiled(self.realm, tenant_id, program["artifact"]),
+            lambda: self.eligibility.owners.compiled(self.realm, tenant_id, named),
             CompiledHeld, "mapping_unknown", pointer,
         )  # fmt: skip
         ref, held = program["mapping_proposal_ref"], compiled.proposal
