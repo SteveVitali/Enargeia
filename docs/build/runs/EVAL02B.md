@@ -195,3 +195,31 @@ Input: the focused re-review (2 MAJOR, 6 MINOR) and the coordinator's brief.
   This branch does not touch that code. The file then passed (73), and so did the whole final run.
 - The first mutant runner was stopped after N3 and replaced by one that forks per mutant, because each mutant waited
   for the shared lock. While it was checked, a second partial copy (`engine/` only) existed for a moment.
+
+## Repair round 3 (eval02b-fix3, ADR-263)
+
+2026-12-30T07:35:26Z. Base 60f9759b, in the same worktree; one context compaction. Input: the second re-review (1 MAJOR, 4 MINOR, its
+ruling on D-EVAL02B-6) and the coordinator's brief. A disk PAUSE was in force: **nothing below has been tested.**
+
+| Finding | Disposition |
+|---|---|
+| MAJOR-1 declared copies, entities, revisions and corrections counted apart | they join, with the sampling unit and, per interval plan, its own dimensions (§1) |
+| D-EVAL02B-6 readout and lock counted split keys | one read at the frame owner for every count; old readouts are refused, never reread (§2, §4) |
+| MINOR-1 a missing report ended a proposal | no report or an undeclared one is 503; only a declared non-emission invalidates (§5) |
+| MINOR-2, -3 | every reference is typed first; held means all five members equal (§6) |
+| MINOR-4 | a test each for R4, R5, R11 and R12 |
+
+### Evidence
+
+- Run: the changed test modules and their engine imports load. The pure count was called by hand on three small
+  frames and gave the expected groups. Nothing else was run.
+- **Not run:** pytest, PostgreSQL, `make lint` (ruff, format, mypy), fail-before on 60f9759b, round 2's fail-before on
+  2d422767, and all mutants.
+- Expected to pass on 60f9759b as well, because they only pin correct behaviour: the byte pins of the unlinked studies.
+  To be confirmed by the fail-before run.
+
+### Deviations
+
+- `sampling_unit_id` also joins rows; the brief did not list it (ADR-263 §1). No fixture shares one.
+- One existing assertion is extended and some test helpers changed (ADR-263, Consequences). No expected number changed.
+- D-EVAL02B-6 stays OPEN until its tests have passed.
