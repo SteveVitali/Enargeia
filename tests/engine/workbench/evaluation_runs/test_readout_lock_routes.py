@@ -330,9 +330,11 @@ def test_a_milestone_run_is_locked_only_by_its_whole_request(
     w.owner.milestones.role_chain = None
     absent, _, _, _ = w.command(LOCK, exact, identifier)
     assert absent.status_code == 503, absent.content
-    # The stored branch is judged first: a lesser lock is a conflict, never "try again later".
-    lesser, _, _, _ = w.command(LOCK, exact["study_lock"], identifier)
-    assert lesser.status_code == 409, lesser.content
+    # The stored branch is judged first: a lesser or other lock is a conflict, never "try again later".
+    wrong = exact | {"milestone_protocol_ref": ext_ref("MilestoneProtocolV1", "milestone-x")}
+    for body in (exact["study_lock"], wrong):
+        lesser, _, _, _ = w.command(LOCK, body, identifier)
+        assert lesser.status_code == 409, lesser.content
     state = w.json(f"{EVALUATIONS}/{identifier}")["state"]
     assert _action(state, LOCK) == ("blocked", "milestone_role_chain_unavailable")
     chain = _RoleChain()

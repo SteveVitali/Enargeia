@@ -344,7 +344,7 @@ class RunWorld:
         tenant: str | None = None, reason: str = "synthetic: withdrawn", **changes: Any,
     ) -> tuple[RunState, Any]:  # fmt: skip
         binding = run.outcomes[index].binding.ref
-        body = {"target_ref": plain_ref(binding), "checkpoint_ref": None, "basis_refs": []}
+        body: Doc = {"target_ref": plain_ref(binding), "checkpoint_ref": None, "basis_refs": []}
         return self.runs.invalidate(
             self.design.realm, str(binding["id"]), body | changes, reason=reason,
             tenant_id=tenant or self.design.tenant, actor=actor,
