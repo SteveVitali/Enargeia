@@ -1160,3 +1160,7 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > **Update (SEM04E repair round 1, ADR-267; 2026-12-30):** the check locks control scope rows as the canonical
 > kernel does, and the handler compares each assertion's own scope with the activation's. The package exports
 > `Replaced`. No layer changes.
+>
+> **Update (SEM04E repair round 2, ADR-268; 2026-12-30):** `engine/evaluation_runs/` asks the execution kernel outside
+> its registry's lock, and a policy write in `engine/use_policy/durable_records.py` waits for a lock for a bounded time,
+> so neither can wait for ever for a caller that holds control scope rows. No new module or layer.

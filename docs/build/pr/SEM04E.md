@@ -7,7 +7,8 @@ C202 activation may be made or relied on now. It reads the whole chain behind th
 record's owner and refuses at the first link that is wrong, changed or unknown. It adds no operation,
 record, token or grant, and nothing constructs it in the shipped runtime.
 
-Repair round 1 (ADR-267) closes the independent review and the audit of 08b62a04.
+Repair round 1 (ADR-267) closes the independent review and the audit of 08b62a04. Repair round 2 (ADR-268) closes
+the re-review of 5a21c3d6. It also changes `engine/evaluation_runs` and the policy record store.
 
 ## What to review
 
@@ -17,6 +18,9 @@ Repair round 1 (ADR-267) closes the independent review and the audit of 08b62a04
 - `ports.py`: the owners nobody has built yet. `UNCONNECTED` answers unknown, so everything is refused.
 - `assertions.py`: the `assertion_effects` content handler. It now compares each assertion's own scope with the
   one its activation was approved for.
+- ADR-268: which locks may be held while a scope row is awaited, and how each guarantee of a run's admission holds.
+- `engine/evaluation_runs/registry.py`: `admit_run`, `stage` and `settle` ask the kernel outside the registry's lock.
+- `engine/use_policy/durable_records.py`: a policy write waits at most 5 s for a lock.
 - ADR-267: scope, promoter, lock order and order in time, and the rows of ADR-265 §7 that were wrong.
 - ADR-266: what an owner must state, and what an evaluation covers after ADR-261.
 - ADR-265: the lock order, the decisions this ticket had to make, and a table of every member of every
@@ -26,8 +30,12 @@ Repair round 1 (ADR-267) closes the independent review and the audit of 08b62a04
 
 - **The check now takes the scope rows it owns `FOR UPDATE`,** in the kernel's order. With shared locks, two
   callers that checked and then accepted could deadlock. Callers of one scope therefore take turns.
-- **An approved scope that names no source admits no assertion whose evidence names one.** The pinned journey
-  names none. This reading is for the operator (D-SEM04E-5).
+- **The check could wait for ever for an evaluation run's admission or heartbeat, or for a policy write.** Each held
+  its lock while it waited for a scope row that the check held. PostgreSQL cannot see that circle (ADR-268 §1).
+- **A refused admission may leave a kernel job.** It is named and runs no step.
+- **An approved scope that names no source admits no assertion whose evidence names one.** The pinned journey's
+  approval names none and its evidence names four, so an honest answer refuses it. This reading is for the
+  operator (D-SEM04E-5).
 - **Some members are judged by nobody yet,** `polarity` and one epoch for several scopes among them
   (D-SEM04E-6).
 - **The kernel returns a completed effect's receipt without asking the handler.** DATA02D must call this
@@ -50,19 +58,26 @@ Repair round 1 (ADR-267) closes the independent review and the audit of 08b62a04
 
 ## Evidence
 
+**Repair round 2: not complete.** `make lint` exit 0. Offline suites passed: evaluation_runs with
+semantic_eligibility 882, workbench evaluation_runs 67, method_comparison 383, canonical_commits 91, use_policy 428,
+architecture 355. Guarded PostgreSQL: 27 passed, the two-caller tests with the evaluation kernel's scope included.
+Fail-before for evaluation_runs: 17 failed, 13 of them wrong behaviour. **No result yet:** the policy store's
+PostgreSQL files (the guard stopped the run on host swap, before the test of the 5 s bound), the rest of fail-before,
+and the 29 mutants. The results below are round 1's, on 5a21c3d6.
+
 - `make lint` exit 0. Own suite and architecture tests, offline: 845 passed. Neighbouring suites named in the run
   ledger: all passed.
 - PostgreSQL, guarded: 17 passed. Two callers that check and then accept both finish; on the package before this
   round the same test deadlocks.
 - Fail-before: 134 of the 490 own offline tests fail on the package before this round.
-- Mutants: not complete: 13 of 76 ran, all killed; 63 have no result (disk below 14 GiB).
-- The repair changed this package, its tests and records only. EVAL02B round 2 (ADR-262) is merged here.
+- Mutants: not complete: 13 of 76 ran, all killed. The coordinator runs the other 63; result: pending.
+- Round 1 changed this package, its tests and records only. EVAL02B round 2 (ADR-262) is merged here.
 - ci: pending (the coordinator records it at push).
 
 ## Deferrals
 
-Opened D-SEM04E-1..5 and, in repair round 1, D-SEM04E-6. Notes on D-SEM00F-2, D-DATA02C-2, D-DATA02C-5, D-DATA00J0-1, D-DATA00J2-1,
-D-SEM03B-7, D-EVAL02B-3, D-SEM02B-1, D-EVAL02A-1 and, from the verification run, D-SEM04E-1, D-SEM04E-2
-and D-SEM04E-5. None closed.
+Opened D-SEM04E-1..5 in repair round 1 D-SEM04E-6, and in repair round 2 D-SEM04E-7 and D-EVAL02A-10. Notes on D-SEM00F-2, D-DATA02C-2, D-DATA02C-5, D-DATA00J0-1, D-DATA00J2-1,
+D-SEM03B-7, D-EVAL02B-3, D-SEM02B-1, D-EVAL02A-1, D-EVAL02A-8 and, from later rounds, D-SEM04E-1 to
+D-SEM04E-6. None closed.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

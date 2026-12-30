@@ -39,7 +39,7 @@ def test_every_scope_is_locked_in_ascending_order_before_any_owner_is_asked(
     chain.check().require_current(connection, chain.ref(ACTIVATION), act)
     assert connection.locked == ["A", "B"]
     assert all(s.endswith("FOR UPDATE") for s in connection.statements)  # as the kernel's
-    assert min(locked for name, locked in asked if name != "generation") == 2
+    assert min(locked for _, locked in asked) == 2  # the generation's owner too
 
 
 @pytest.mark.parametrize(

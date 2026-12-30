@@ -247,6 +247,37 @@ def test_a_judgement_is_good_only_in_the_transaction_it_was_made_in(
     assert caught.value.code == "transaction_changed"
 
 
+@pytest.mark.parametrize("changed", [False, True])
+def test_a_rolled_back_savepoint_releases_the_locks_and_confirm_takes_them_again(
+    committed_scopes: Callable[[], Any], assertions: AssertionWorld, changed: bool
+) -> None:
+    """PostgreSQL releases a savepoint's row locks when it is rolled back, and the transaction is
+    still the one the ``Eligible`` was judged in. Only ``confirm`` makes it good again."""
+    caller, writer = CommitWorld(committed_scopes()), committed_scopes()
+    writer.execute("SET lock_timeout = '300ms'")
+    writer.commit()
+    advance = "UPDATE g2_contract.control_scope SET policy_epoch = 4 WHERE scope_id = 'B'"
+    check = assertions.chain.check()
+    caller.conn.execute("SELECT 1")
+    with caller.conn.transaction(force_rollback=True):
+        held = require(caller, assertions)
+        with pytest.raises(psycopg.errors.LockNotAvailable):
+            writer.execute(advance)
+        writer.rollback()
+    writer.execute(advance)  # nothing holds the row any more
+    if changed:
+        writer.commit()
+        with pytest.raises(EligibilityRefusal) as caught:
+            check.confirm(caller.conn, held, caller.now())
+        assert caught.value.code == "policy_epoch_changed"
+        return
+    writer.rollback()
+    check.confirm(caller.conn, held, caller.now())
+    with pytest.raises(psycopg.errors.LockNotAvailable):
+        writer.execute(advance)
+    writer.rollback()
+
+
 @pytest.mark.parametrize(
     ("column", "value", "code"),
     [

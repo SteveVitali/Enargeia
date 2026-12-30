@@ -57,6 +57,8 @@ RECORDED = datetime(2026, 11, 12, 12, 12, tzinfo=UTC)
 # When a hypothetical executed evaluation's readout was locked, and a promotion that rests on it.
 LOCKED = datetime(2026, 11, 12, 12, 14, 10, tzinfo=UTC)
 PROMOTED = datetime(2026, 11, 12, 12, 14, 30, tzinfo=UTC)
+# When the activation another one succeeds took effect, and was recorded.
+PRECEDED = datetime(2026, 11, 12, 12, 0, tzinfo=UTC)
 PROMOTER = "scenario-promoter"
 EFFECT = "emit_proposal"  # the fixture promotion's one allowed effect
 EPOCH = GENERATION = 3
@@ -68,6 +70,7 @@ OTHER = {"kind": "ArtifactDescriptor", "id": "program-runtime_ref", "version": "
          "schema_version": "1", "digest": "a" * 64}  # fmt: skip
 MODEL = {"kind": "ModelProgramVersion", "id": "model-x", "version": "1", "digest": "d" * 64}
 MANIFEST, COMPILE, MAPPING = "dependency-closure-1", "compile-1", "mapping-proposal-1"
+EVIDENCE_VIEWS = ("view-permit-0007", "view-licence-L001")
 
 
 def fixture_digest(body: Mapping[str, Any]) -> str:
@@ -298,11 +301,13 @@ class JourneyChain:
     def replay(self, conn: Any, realm: str, tenant_id: str, ref: Ref) -> Any:
         return self._one("replay", realm, tenant_id, ref)
 
-    def active(self, conn: Any, realm: str, tenant_id: str, binding: Mapping[str, Any]) -> Any:
+    def active(
+        self, conn: Any, realm: str, tenant_id: str, binding: Mapping[str, Any], *, activating: bool
+    ) -> Any:
         def answer() -> ActiveHead:
             return ActiveHead(copy.deepcopy(self.head))
 
-        return self._ask("active", answer, realm, tenant_id, binding)
+        return self._ask("active", answer, realm, tenant_id, binding, activating)
 
     def heads_current(self, conn: Any, realm: str, tenant_id: str, refs: Sequence[Ref]) -> Any:
         return self._ask("heads_current", lambda: True, realm, tenant_id, refs)
@@ -419,14 +424,27 @@ def production_chain() -> JourneyChain:
     return chain
 
 
+def evidence_scope() -> Doc:
+    """The scope the pinned journey's own evidence views state for the permit and the licence: the
+    four source resources and the two representations its observations came from."""
+    views = [r.body() for r in _journey().registry if r.identity.kind == "SemanticEvidenceView"]
+    scopes = [cast(Doc, v["scope"]) for v in views if v["artifact"]["id"] in EVIDENCE_VIEWS]
+    assert len(scopes) == len(EVIDENCE_VIEWS) and all(s == scopes[0] for s in scopes)
+    return copy.deepcopy(scopes[0])
+
+
 def succeeding(chain: JourneyChain) -> JourneyChain:
-    """``activation-1`` of ``chain`` succeeding an earlier activation of another program."""
+    """``activation-1`` of ``chain`` succeeding an earlier activation of another program, recorded
+    and in effect before the promotion that cites it."""
     prior = dict(chain.held(ACTIVATION).body)
     for member in ("replay_impact_ref", "promotion_decision_ref"):  # its own, not the successor's
         prior[member] = prior[member] | {"id": "earlier"}
     prior["artifact"] = prior["artifact"] | {"id": "activation-0"}
     chain.records["activation-0"] = prior | {"program_ref": dict(OTHER)}
-    chain.reseal("activation-0", lambda b: b.update(state="superseded"))
+    chain.reseal(
+        "activation-0", lambda b: b.update(state="superseded", effective_at="2026-11-12T12:00:00Z")
+    )
+    chain.recorded["activation-0"] = PRECEDED
     before = chain.ref("activation-0")
     chain.reseal(REPLAY, lambda b: b.update(baseline_program_ref=dict(OTHER),
                                             correction_cause="mapping_only_change",
@@ -468,10 +486,18 @@ STATUS, RELATION = (d201_example(i)["instance"]["proposal"] for i in (10, 11))
 @dataclass
 class AssertionWorld:
     """The assertion handler over ``chain`` with fixture evidence, native, use and signature
-    owners. ``clocks``: the capture clock each observation was recorded with. ``placement``: the
-    scope the journey's evidence falls in, which its pinned mapping proposal states (it names no
-    source and no representation). ``accepted``: the accepted assertion each ``replaces`` entry
-    names; one nobody listed is an earlier version of the assertion that replaces it."""
+    owners. ``clocks``: the capture clock each observation was recorded with.
+
+    ``placement`` is what the evidence owner answers, and by default it is **not** what an honest
+    one would say of the pinned journey: it repeats the approval's own scope, which the port
+    forbids. The journey's evidence came from four named sources in two representations
+    (``evidence_scope``) and every scope its activation was approved under names none, so the
+    honest answer is refused (``test_scope_of_the_journeys_own_evidence.py``, D-SEM04E-5 (18)). The
+    copy stands in for an owner of evidence inside the approval, so that the rules after this one
+    can be exercised on the exact journey.
+
+    ``accepted``: the accepted assertion each ``replaces`` entry names; one nobody listed is an
+    earlier version of the assertion that replaces it."""
 
     chain: JourneyChain
     clocks: dict[tuple[str, str], Doc] = field(default_factory=dict)

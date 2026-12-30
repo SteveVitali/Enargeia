@@ -120,7 +120,9 @@ class JudgedEvaluation:
 
 @dataclass(frozen=True, slots=True)
 class Staged:
-    """Results computed inside one claimed kernel attempt, not yet served (ADR-247 §3)."""
+    """Results computed inside one claimed kernel attempt, not yet served (ADR-247 §3).
+    ``started``: the order the attempt began to compute in; an earlier one never replaces a
+    later one's results (ADR-268 §1)."""
 
     job_id: str
     attempt_id: str
@@ -128,6 +130,19 @@ class Staged:
     outcomes: tuple[ArmOutcome, ...]
     at: datetime
     opportunity_ids: tuple[str, ...] = ()
+    started: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class RefusedAdmission:
+    """A kernel job registered for a run that was then refused, because what the admission rests
+    on changed while the kernel was asked: no run was recorded, so the job runs nothing."""
+
+    run_id: str
+    job_id: str
+    code: str
+    operation_id: str
+    at: datetime
 
 
 @dataclass(frozen=True, slots=True)
