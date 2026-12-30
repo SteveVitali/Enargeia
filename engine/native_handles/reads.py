@@ -106,13 +106,12 @@ def read_subject_binding(
     conn: Connection, source_record_id: str, observation_id: str
 ) -> dict[str, Any] | None:
     """The registered C202 ``NativeSubjectBinding`` of the observation to exactly this handle, or
-    ``None``. It names no tenant: read the handle first (``read_handle``), whose visibility covers
-    it, and require an attachment of this observation there."""
+    ``None``. It names no tenant and compares nothing: read the handle first (``read_handle``),
+    whose visibility covers it, require an attachment of this observation there, and compare the
+    binding with both."""
     row = conn.execute(
-        b"SELECT b.binding_body FROM engine_p2.observation_subject b"
-        b" JOIN engine_p2.source_subject s ON s.source_record_id = b.source_record_id"
-        b" WHERE b.source_record_id = %s AND b.observation_id = %s"
-        b" AND s.registered_type = b.binding_body->>'registered_type'",
+        b"SELECT binding_body FROM engine_p2.observation_subject"
+        b" WHERE source_record_id = %s AND observation_id = %s",
         (source_record_id, observation_id),
     ).fetchone()
     return None if row is None or not isinstance(row[0], dict) else row[0]
