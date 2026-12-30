@@ -392,9 +392,7 @@ def test_a_bound_over_linked_rows_never_locks_even_with_the_right_count() -> Non
     run = _tamper(world, run, True, lambda d: d["metrics"][0].update(forged))
     metric = run.outcomes[0].readout.document()["document"]["metrics"][0]
     assert metric["independent_group_count"] == 1
-    _refused(
-        world, lambda: world.lock(run), "conflict", "readout_not_frozen:confidence:accuracy"
-    )
+    _refused(world, lambda: world.lock(run), "conflict", "readout_not_frozen:confidence:accuracy")
 
 
 def test_what_a_lock_trusts_from_the_metric_owner(world: RunWorld) -> None:

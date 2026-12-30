@@ -324,11 +324,7 @@ def compute_metric(
         reasons.add("harm_stopped")
     if descriptive:
         disposition = "descriptive"
-    elif (
-        reasons
-        or estimate is None
-        or (BOOTSTRAP in methods and confidence_lower is None)
-    ):
+    elif reasons or estimate is None or (BOOTSTRAP in methods and confidence_lower is None):
         disposition = "inconclusive"
         if not reasons:
             reasons.add(

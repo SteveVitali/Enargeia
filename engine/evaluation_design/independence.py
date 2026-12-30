@@ -66,9 +66,7 @@ class StudyGroups:
         return plan, count
 
 
-def unstated_dimensions(
-    plan: Mapping[str, Any], rows: Collection[Mapping[str, Any]]
-) -> list[str]:
+def unstated_dimensions(plan: Mapping[str, Any], rows: Collection[Mapping[str, Any]]) -> list[str]:
     """The interval plan's grouping dimensions that some of ``rows`` states no value of, in the
     plan's order (``source_cycle``: no row can state one)."""
     found = []
