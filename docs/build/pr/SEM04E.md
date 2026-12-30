@@ -7,8 +7,7 @@ C202 activation may be made or relied on now. It reads the whole chain behind th
 record's owner and refuses at the first link that is wrong, changed or unknown. It adds no operation,
 record, token or grant, and nothing constructs it in the shipped runtime.
 
-**Repair round 1 (ADR-267) is written but untested.** The host's test pause was in force, so nothing below
-under "Evidence" covers the current code. Do not merge before the owed runs pass.
+Repair round 1 (ADR-267) closes the independent review and the audit of 08b62a04.
 
 ## What to review
 
@@ -51,15 +50,13 @@ under "Evidence" covers the current code. Do not merge before the owed runs pass
 
 ## Evidence
 
-Repair round 1: **no test, lint, PostgreSQL, fail-before or mutant run yet.** The files compile and import. The
-run ledger lists what is owed. The results below are for the code before it (1ddbe284):
-
-- Own suite and architecture tests, offline: 696 passed. Twelve neighbouring suites, offline: all passed.
-- **PostgreSQL was not run on the final code**, because the host had too little free disk. The 11 tests
-  passed on the commit before two small package edits. CI must confirm them.
-- Fail-before: 48 of the 341 own tests fail on the package as it was before the verification run.
-- Mutants: 302 of 303 killed on the final code. The survivor is equivalent (see the run ledger).
-- `make lint` exit 0; validator clean against 2d422767. EVAL02B round 2 (ADR-262) has since been merged here.
+- `make lint` exit 0. Own suite and architecture tests, offline: 845 passed. Neighbouring suites named in the run
+  ledger: all passed.
+- PostgreSQL, guarded: 17 passed. Two callers that check and then accept both finish; on the package before this
+  round the same test deadlocks.
+- Fail-before: 134 of the 490 own offline tests fail on the package before this round.
+- Mutants: not complete: 13 of 76 ran, all killed; 63 have no result (disk below 14 GiB).
+- The repair changed this package, its tests and records only. EVAL02B round 2 (ADR-262) is merged here.
 - ci: pending (the coordinator records it at push).
 
 ## Deferrals

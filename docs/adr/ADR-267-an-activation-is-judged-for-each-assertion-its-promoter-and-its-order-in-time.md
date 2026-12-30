@@ -134,6 +134,7 @@ them, not by a comparison of this check. The landed owner's own answer is tested
 | two tests of `test_landed_owners.py` that expected `None` for a missing manifest or proposal | the refusal is typed and names the record | an owner with no answer is absent |
 | `EvaluationHeld` shapes and `.locked` in `test_owner_answers.py`, `test_landed_owners.py` | `locked_at` | the lock is still read from its owner |
 | the `replaceable` rows of `test_assertion_effects.py` | `replaced` states facts | an unknown answer refuses |
+| the R1-executable row of `test_mutation_guards.py` | the handler is asked too, and its code is added | the same two halves are refused with the same codes |
 | the promoter of `test_landed_owners.py` | the fixture's authorized promoter | the hypothetical positive path |
 
 ## Consequences

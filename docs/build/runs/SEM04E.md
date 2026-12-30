@@ -83,15 +83,14 @@ change records only.
   mutant, and one had a new test that failed on unchanged code. The harness now stops when the unchanged
   code fails. The pass above carries nothing over from them.
 
-## Repair round 1 (branch `sem04e-fix1` from 08b62a04, one fresh worker, one compaction; written 2026-12-30T07:40:54Z)
+## Repair round 1 (branch `sem04e-fix1` from 08b62a04, one fresh worker, one compaction; written 2026-12-30T08:21:40Z)
 
 Closes the independent review (1 major, 9 minor) and the audit (2 high, 6 medium, 8 low). ADR-267 holds the
-decisions. **Nothing in this section has been tested.** The host's test pause was in force for the whole run,
-so no pytest, PostgreSQL, lint, type check, archive copy or mutant ran. The files compile and import, and a
-short plain-Python call of the check on the pinned journey answered as expected before the last tests were
-written.
+decisions. The code, tests and first records were written while the host's test pause was in force, and run
+after it was lifted. The first run found no fault in the package: it corrected three test fixtures (a control case
+that opened no transaction, an effect that C202 does not declare, an untyped helper).
 
-| finding | change | tests (not run) |
+| finding | change | tests |
 |---|---|---|
 | Audit H1, scope never reached an assertion | ADR-267 §1 | `test_assertion_scope_and_origin.py` |
 | Audit H2, any promoter accepted | §2 | `test_standing_order_and_environment.py`, `test_port_arguments.py` |
@@ -105,15 +104,23 @@ written.
 | Untested port arguments (12 mutants) | none in the package | `test_port_arguments.py`, `test_assertion_scope_and_origin.py` |
 | Records: R1-rule, readings, owned rows | notes on D-SEM00F-2, D-SEM04E-5; D-SEM04E-6 | not applicable |
 
-Owed before this round can close, in order:
+Evidence, on the final production and test code:
 
-1. `make lint`.
-2. Offline: semantic_eligibility, canonical_content, canonical_commits, semantic_proposals,
-   semantic_programs, evaluation_runs and `tests/architecture`.
-3. Guarded PostgreSQL: `tests/engine/semantic_eligibility/test_eligibility_pg.py`.
-4. Fail-before: the new tests against the package of 08b62a04.
-5. Mutants: the review's 15 (m01 and m10 to m15 written again for the new code) and one removal per fix, with
-   the unchanged code passing before each batch.
+- `make lint`: exit 0.
+- Offline: semantic_eligibility with `tests/architecture` 845 passed (490 of them the own suite);
+  canonical_content 119, canonical_commits 91, semantic_proposals 231, semantic_programs 120,
+  evaluation_runs 317.
+- Guarded PostgreSQL, `test_eligibility_pg.py`: 17 passed. Two callers that check and then accept both finish,
+  under READ COMMITTED and under SERIALIZABLE. On the package of 08b62a04 the same test ends in a deadlock under both.
+- Fail-before, offline, on an archive copy of 08b62a04 with only new names and call shapes added so that the
+  tests could be built: 134 failed, 356 passed. 125 of the failures are wrong answers; 9 only show that a name
+  or a question is new. 22 new cases pass there too and only pin correct behaviour: the accepted halves of the
+  scope, replacement, origin and extent tests, the use of a relation, a contrary clock, the reviewer role, a
+  candidate that is never looked up, and the epoch of two owned scopes.
+- **Mutants: not complete.** The list has 76: the review's 15 (five written again for the new code) and 61 that
+  each remove or weaken one fix. 13 ran and all 13 were killed (m01 to m13), with the unchanged code passing
+  before each of the two batches. The other 63 were refused by the runner, because the host fell below 14 GiB
+  free. They have no result.
 
 EVAL02B's round 2 (ADR-262, 60f9759b) is an ancestor of this branch. The statements above that it is not
 merged described the earlier head.
