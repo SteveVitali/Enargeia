@@ -80,7 +80,8 @@ confirms it after the last item. Refusals reach the kernel with the same code an
 
 It reads no native table. Observations, batches, capture clocks and replaced assertions come from the
 `AssertionEvidence` port, subjects and targets from `NativeReferences`, and the predicate signature from the
-ontology owner through `PredicateSignatures` (D-SEM04E-4). The handler can say that the cited observation is
+ontology owner through `PredicateSignatures` (D-SEM04E-4). A native link to a source resource is refused,
+because no seam resolves that version yet. The handler can say that the cited observation is
 the accepted one and that its clock was not rewritten. It cannot say that the content at a locator supports
 the claim (D-SEM03B-7).
 

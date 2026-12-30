@@ -31,6 +31,7 @@ from tests.support.semantic_eligibility import (
     FakeConnection,
     JourneyChain,
     journey_chain,
+    rekinded,
 )
 
 Edit = Callable[[JourneyChain], Any]
@@ -65,26 +66,6 @@ def later(name: str, subject: str, **changes: Any) -> Edit:
         body = chain.held(name).body
         chain.later_reviews.append({**body, "artifact": {**body["artifact"], "id": "later"}}
                                    | {"subject_ref": chain.ref(subject)} | changes)  # fmt: skip
-
-    return edit
-
-
-def rekinded(name: str, kind: str) -> Edit:
-    """The record ``name`` and every reference to it calling itself a ``kind``."""
-
-    def walk(value: Any) -> None:
-        if isinstance(value, dict):
-            if value.get("id") == name and "kind" in value:
-                value["kind"] = kind
-            for v in value.values():
-                walk(v)
-        elif isinstance(value, list):
-            for v in value:
-                walk(v)
-
-    def edit(chain: JourneyChain) -> None:
-        walk(chain.records)
-        chain.reseal(name, lambda b: None)
 
     return edit
 

@@ -352,3 +352,54 @@ def test_the_recorded_author_of_a_revision_is_never_its_reviewer(landed: Landed)
     named = decision["subject_ref"]
     authors = held.review.authors[(named["id"], named["version"])]
     assert authors and decision["reviewer_id"] not in authors
+
+
+def test_a_profile_whose_meaning_changed_is_superseded(landed: Landed) -> None:
+    ref = landed.stores.records[ACTIVATION]["program_ref"]
+    program = landed.owners.compiled(REALM, landed.programs.tenant, ref).program.body
+    profile = plain(program["source_profile_ref"])
+    semantic_proposals.change_profile_meaning(landed.programs.base, "permit")
+    with pytest.raises(EligibilityRefusal) as caught:
+        landed.owners.profile_review(REALM, landed.programs.tenant, profile)
+    assert (caught.value.kind, caught.value.code) == ("stale", "profile_superseded")
+    assert landed.refused()[2] == "/program_ref"  # the program's owner refuses it first
+
+
+class Without:
+    """``target`` whose question ``name`` answers ``None`` from its ``after``-th call on."""
+
+    def __init__(self, target: Any, name: str, after: int = 0, **inner: Any) -> None:
+        self.target, self.name, self.after, self.inner = target, name, after, inner
+
+    def __getattr__(self, name: str) -> Any:
+        if name in self.inner:
+            return self.inner[name]
+        if name == self.name and self.after == 0:
+            return lambda *args, **where: None
+        self.after -= name == self.name
+        return getattr(self.target, name)
+
+
+@pytest.mark.parametrize("gone", ["manifests", "mappings", "contracts", "evaluations"])
+def test_a_record_its_owner_no_longer_answers_is_absent(landed: Landed, gone: str) -> None:
+    """A record behind a found one that its owner does not return is no partial answer."""
+    owners, tenant = landed.owners, landed.programs.tenant
+    refs = landed.stores.records[ACTIVATION]
+    compiler = landed.programs.compiler
+    if gone == "evaluations":  # found, then gone at the second read
+        without = replace(owners, evaluations=Without(owners.evaluations, "evaluation", 1))
+        assert without.evaluation(REALM, tenant, refs["evaluation_refs"][0], landed.now) is None
+        return
+    if gone == "contracts":
+        proposals = Without(compiler.contracts.proposals, "proposal")
+        part: Any = Without(compiler.contracts, "", proposals=proposals)
+    else:
+        part = Without(getattr(compiler, gone), "resolve")
+    programs = Without(owners.programs, "", compiler=Without(compiler, "", **{gone: part}))
+    without = replace(owners, programs=programs)
+    if gone == "contracts":
+        contract = owners.compiled(REALM, tenant, refs["program_ref"]).program.body
+        ref = plain(contract["approved_join_refs"][0])
+        assert without.join(REALM, tenant, ref, landed.now) is None
+    else:
+        assert without.compiled(REALM, tenant, refs["program_ref"]) is None

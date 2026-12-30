@@ -22,7 +22,6 @@ from typing import Any
 
 from engine.evaluation_design import digest_of
 from engine.evaluation_runs import EvaluationRuns, RunRefusal
-from engine.semantic_knowledge import PROFILE_KIND
 from engine.semantic_programs import ProgramRefusal, SemanticPrograms
 from engine.semantic_programs import Recorded as ProgramRecord
 from engine.semantic_proposals import ProposalRefusal, meaning_lineage
@@ -115,8 +114,6 @@ class LandedOwners:
         _judged(lambda: self.programs.rejudge(realm, found, now), "/program_ref")
 
     def profile_review(self, realm: str, tenant_id: str, profile_ref: Ref) -> DecidedSubject | None:
-        if profile_ref.get("kind") != PROFILE_KIND:
-            return None
         profiles = self.programs.compiler.mappings.resolver.profiles
         state = profiles.profile(realm, str(profile_ref["id"]), tenant_id=tenant_id)
         version = None if state is None else state.version(str(profile_ref["version"]))

@@ -220,7 +220,7 @@ class AssertionEligibility:
         ]
         named = body["approved_join_ref"]
         if relating:
-            _require(named is not None and plain(named) in relating, "join_not_activated",
+            _require(plain(named) in relating, "join_not_activated",
                      "/approved_join_ref", "forbidden")  # fmt: skip
         else:
             _require(named is None, "join_not_activated", "/approved_join_ref", "forbidden")
@@ -308,12 +308,17 @@ def _native(ref: Mapping[str, Any]) -> NativeRef:
 
 def _subjects(body: Mapping[str, Any]) -> list[Mapping[str, Any]]:
     """Every record the assertion is about, native or entity: its subject, its object and a
-    native link's target."""
-    value = body["value"]
-    inner = value.get("value") if isinstance(value, Mapping) else None
-    target = inner.get("target") if isinstance(inner, Mapping) else None
-    named = (body["subject"], body["object"], target)
-    return [r for r in named if isinstance(r, Mapping) and "kind" in r and "id" in r]
+    native link's target. A link to a source resource names a version no connected owner resolves
+    here, so it is refused instead of passing unread (D-SEM04E-4)."""
+    inner = body["value"]["value"] if _inherited(body["value"]) else {}
+    target = inner["target"] if inner.get("kind") == "EntityLinkValue" else None
+    if target is not None and target["kind"] == "source_resource":
+        raise EligibilityRefusal("unavailable", "resource_target_unresolved", "/value")
+    return [r for r in (body["subject"], body["object"], target) if r is not None]
+
+
+def _inherited(value: Mapping[str, Any] | None) -> bool:
+    return value is not None and value["kind"] == "inherited_native"
 
 
 def _shape(body: Mapping[str, Any]) -> None:

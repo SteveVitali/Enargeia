@@ -327,6 +327,26 @@ def journey_chain(*, active: bool = True) -> JourneyChain:
     return chain
 
 
+def rekinded(name: str, kind: str) -> Callable[[JourneyChain], Any]:
+    """The record ``name`` and every reference to it calling itself a ``kind``."""
+
+    def walk(value: Any) -> None:
+        if isinstance(value, dict):
+            if value.get("id") == name and "kind" in value:
+                value["kind"] = kind
+            for v in value.values():
+                walk(v)
+        elif isinstance(value, list):
+            for v in value:
+                walk(v)
+
+    def edit(chain: JourneyChain) -> None:
+        walk(chain.records)
+        chain.reseal(name, lambda b: None)
+
+    return edit
+
+
 def standing_chain(until: str) -> JourneyChain:
     """The journey's chain resealed to expire at ``until``, for a judgement at a database's own
     clock (the pinned chain expired on 2026-11-13)."""

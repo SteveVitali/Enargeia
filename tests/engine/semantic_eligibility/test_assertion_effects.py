@@ -29,6 +29,7 @@ from tests.support.semantic_eligibility import (
     JourneyChain,
     content_context,
     item,
+    rekinded,
 )
 
 LATER = "2026-11-12T12:20:00.000001Z"
@@ -222,6 +223,43 @@ def test_a_supported_replacement_is_accepted(
         connection, content_context(), (item(superseding), item(retracting))
     )
     assert set(found.owners.values()) == {"A", "B"}
+    withdrawn = assertions.assertion(
+        STATUS, operation="retract", replaces=old, cause="source_retraction", value=None
+    )
+    assert assertions.handler().judge(connection, content_context(), (item(withdrawn),)).owners
+
+
+def test_a_malformed_document_is_refused_at_its_root(
+    assertions: AssertionWorld, connection: FakeConnection
+) -> None:
+    body = assertions.assertion(STATUS)
+    del body["polarity"]
+    assert refused(assertions, connection, body) == ("invalid", "assertion_malformed", "/")
+
+
+def test_an_assertion_at_its_very_limits_is_accepted(
+    assertions: AssertionWorld, connection: FakeConnection
+) -> None:
+    effective, now = "2026-11-12T12:15:00Z", "2026-11-12T12:20:00Z"
+    body = assertions.assertion(STATUS, produced_at=effective)
+    at(*USE, "evaluated_at", value=now)(body)
+    at(*USE, "request_scope", "valid_from", value=now)(body)
+    for entry in body["observation_clocks"]:
+        entry["clock"].update(lower=None, upper=effective)  # an open start names no instant
+        ref = entry["observation_ref"]
+        assertions.clocks[(ref["kind"], ref["id"])] = entry["clock"]
+    assert assertions.handler().judge(connection, content_context(), (item(body),)).owners
+
+
+def test_a_link_to_a_source_resource_is_refused_until_an_owner_resolves_it(
+    assertions: AssertionWorld, connection: FakeConnection
+) -> None:
+    body = assertions.assertion(RELATION)
+    body["value"]["value"]["target"] = {
+        "kind": "source_resource", "ref": {"id": "resource-1", "version": "1"},
+    }  # fmt: skip
+    found = refused(assertions, connection, body)
+    assert found == ("unavailable", "resource_target_unresolved", "/value")
 
 
 def test_a_related_predicate_names_its_approved_join(
@@ -243,6 +281,20 @@ def test_a_rule_emits_only_its_own_predicate(
     assert refused(assertions, connection, body) == (
         "forbidden", "predicate_not_emitted", "/predicate",
     )  # fmt: skip
+    newer = assertions.assertion(STATUS)
+    newer["predicate"]["version"] = "2"
+    owners = PredicateOwners({(newer["predicate"]["id"], "2"): "A"})
+    assert refused(assertions, connection, newer, predicates=owners)[1] == "predicate_not_emitted"
+
+
+def test_a_program_entry_of_another_kind_is_no_emission_rule(
+    assertions: AssertionWorld, connection: FakeConnection
+) -> None:
+    rekinded("emit-native-status", "TransformLibrary")(assertions.chain)
+    body = assertions.assertion(STATUS)
+    refs = assertions.chain.records[PROGRAM]["emission_rule_refs"]
+    body["emission_rule_ref"] = next(r for r in refs if r["id"] == "emit-native-status")
+    assert refused(assertions, connection, body)[1] == "emission_rule_not_exact"
 
 
 def test_an_abstaining_rule_emits_nothing(
