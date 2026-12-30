@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      SEM04E             # 151 (draft PR #96: repair round 2 merged; second focused re-review next); inFlight: EVAL02B #95 CI and mutants, then ready
+nextTicket:      SEM04E             # 151 (draft PR #96: round 3 merged; CI and mutants, then ready records); inFlight: EVAL02B #95 CI and mutants, then ready
 lastCompleted:   EVAL02C             # ready #94, fixture/engineered layers (D-EVAL02C-1..4 owed: operator readings, production owners, mounted panel/AC3, human legs)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-30T10:30:04Z
+updatedAt:       2026-12-30T10:48:03Z
 ```
 
 ## OPEN FINDINGS
@@ -1530,3 +1530,5 @@ updatedAt:       2026-12-30T10:30:04Z
 - 2026-12-30T10:30:04Z — coordinator — SEM04E # 151: focused re-review of round 1 CHANGES REQUIRED (1 major: run admission held its registry lock while the kernel waited for a scope row, a wait PostgreSQL cannot see; 5 minor; it could run no pytest for host disk space). The coordinator assigned the change to EVAL02A code to this ticket. Repair round 2 (ADR-268) merged, with EVAL02B round 4 merged forward; it also bounds the policy store lock wait (OPS04 code) at 5 s. Offline suites, lint and 27 guarded PostgreSQL tests passed before this merge; the bounded wait test, part of fail-before and 29 mutants of round 2, and 63 mutants of round 1, had not run (host memory guard and pause). They run before the ready entry. CI 52711265325 on 5a21c3d6 (round 1): success (Python 14208 + 3 skipped, checker 356, Chromium 165; validator 0/0; 56 min). · **Deferrals:** D-SEM04E-7 and D-EVAL02A-10 opened by round 2 · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2026-12-30T10:39:25Z — SEM04E repair — sem04e-fix3 (round 3, the round 2 worker; ADR-269) · PR #96 · base 7a5eee68 · Fixed the second re-review's 4 MINOR: an admission repeated on a job that has ended, or whose handler found no run, is refused 409 `run_job_ended` and records nothing; ADR-269 says what the 5 s bound on a policy write covers (each lock and each queued write), and that a refused hold or revocation is not in force and nothing repeats it; it corrects the refusal ADR-268 named wrongly; the text of `engine/semantic_tasks/tasks.py` and the PR body are corrected. **Verify:** not complete. make lint 0; offline all passed (evaluation_runs 404, semantic_eligibility 508, workbench evaluation_runs 68, semantic_tasks 222, use_policy 428, architecture 355); owed: guarded PG with the 5 s bound's test first (CI runs it), the rest of round 2's fail-before, 31 mutants (run ledger) · **Deferrals:** notes on D-EVAL02A-1, D-EVAL02A-8 and D-SEM04E-7; opened and closed none · **Deviations:** one bound for a whole policy write was not made (ADR-269 §2) · chainTip → unchanged (coordinator) · next → coordinator merges and pushes; the owed runs go on · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-30T10:48:03Z — coordinator — SEM04E # 151: second focused re-review of round 2 READY WITH MINORS (0 major, 4 minor; it found no wait cycle left among landed code; it could run no pytest for a host pause). Round 3 (ADR-269) fixes the four and is merged: lint 0, six offline suites passed. Owed before the ready entry: hosted CI on this head, which gives the first run of the 5 s policy lock wait test and of the new ended-job kernel test; 31 mutants of rounds 2 and 3 and the rest of round 1. The PostgreSQL part of fail-before on 5a21c3d6 has not run (host memory). · **Deferrals:** notes only · harness: claude-code/claude-opus-5-6/coordinator
