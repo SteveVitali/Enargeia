@@ -195,6 +195,11 @@ Still to run:
    `test_kernel_and_scope_rows_pg.py`. CI runs all of these once the branch is pushed.
 3. Mutants: 31, none run: round 2's 29 and two for this round (the registry's memory and the kernel's state).
 
+Coordinator, after hosted CI 52734242354 on 4372178a: item 2 passed there (14298 passed, 3 skipped), except the new test
+`test_the_kernel_never_gives_an_ended_job_to_a_new_admission`. It expected `dead_letter`; a payload that names no run is
+`quarantined` (G4 section 3), which `KernelRuns.register` refuses as well. The expectation is corrected and the engine is
+unchanged. The results of items 1 and 3 go in the PR body and the next `docs/build/LEDGER.md` coordinator entry.
+
 ## Deviations and incidents
 
 - **Gap found by a surviving mutant.** A native link may target a source resource version. The handler

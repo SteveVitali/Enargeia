@@ -71,7 +71,9 @@ PostgreSQL files (the guard stopped the run on host swap, before the test of the
 and the 29 mutants. The results below are round 1's, on 5a21c3d6.
 
 **Repair round 3:** `make lint` exit 0. Offline, all passed: evaluation_runs 404, semantic_eligibility 508, workbench evaluation_runs 68, semantic_tasks 222, use_policy 428, architecture 355.
-Not run yet: its PostgreSQL files (CI runs them), the rest of fail-before, and 31 mutants.
+PostgreSQL in hosted CI on 4372178a (final engine code): all passed, the test of the 5 s bound included, except one new
+test whose expectation was wrong (`dead_letter` for `quarantined`); it is corrected, with no engine change. The rest of
+fail-before and the remaining mutants of all rounds are updated here in the PR when they finish.
 
 - `make lint` exit 0. Own suite and architecture tests, offline: 845 passed. Neighbouring suites named in the run
   ledger: all passed.

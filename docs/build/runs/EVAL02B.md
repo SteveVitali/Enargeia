@@ -256,7 +256,9 @@ coordinator's brief. Written under a disk PAUSE; tested after it was lifted, unt
 | 5 two unguarded lines | a test each (§5); the code was right, so both pass on the base and need their mutant |
 | 6 incomplete records | the line below |
 
-Round 3's other 52 mutants: the coordinator's run has not finished; its result goes on this line.
+Round 3's 66 mutants: 31 had run by 2026-12-30T11:13:20Z; 30 were killed, and J7 survived until the coordinator added its test
+(`test_an_excluded_opportunity_joins_by_its_split_group_key`), which fails under J7. The other 35, and 21 of round 4's 28,
+were held by host memory; their result goes in the PR body and the next `docs/build/LEDGER.md` coordinator entry.
 
 ### Evidence
 
