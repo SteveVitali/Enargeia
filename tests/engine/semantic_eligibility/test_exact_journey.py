@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import timedelta
 from types import SimpleNamespace
 from typing import Any
@@ -15,6 +16,7 @@ from tests.support.semantic_eligibility import (
     EVALUATION,
     NOW,
     PROGRAM,
+    PROMOTION,
     REPLAY,
     FakeConnection,
     JourneyChain,
@@ -104,6 +106,8 @@ def test_the_production_rules_admit_only_executed_locked_independent_evidence(
 
     at = "/evaluation_refs/0"
     assert variant(locked=False) == ("forbidden", "evaluation_not_locked", at)
+    for word in ("descriptive_only", "inconclusive", None):  # None: a run with no study protocol
+        assert variant(eligibility=word) == ("forbidden", "readout_not_eligible", at)
     for environment in ("synthetic", "runtime_fixture", None):
         assert variant(run_environment=environment) == ("forbidden", "fixture_evidence_only", at)
     for basis in ("synthetic_expected", "model_proxy"):
@@ -127,6 +131,8 @@ def test_an_executed_failing_or_unlocked_result_is_refused_in_the_synthetic_real
     chain.reseal(EVALUATION, executed)
     assert refused(chain, connection)[1] == "evaluation_not_locked"
     chain.locked = True
+    assert refused(chain, connection)[1] == "readout_not_eligible"
+    chain.eligibility = "eligible_scoped"
     chain.check().require_current(connection, chain.ref(ACTIVATION), chain.act())
     chain.reseal(EVALUATION, lambda b: b.update(result="inconclusive"))
     assert refused(chain, connection)[1] == "evaluation_not_passed"
@@ -153,7 +159,8 @@ def test_the_interval_is_half_open_and_exact(
     effective = NOW.replace(minute=15)
     expires = NOW.replace(day=13, minute=0)
     tick = timedelta(microseconds=1)
-    chain.recorded = {ACTIVATION: effective, PROGRAM: effective}  # recorded at the very instant
+    # recorded at the very instant
+    chain.recorded = dict.fromkeys((ACTIVATION, PROGRAM, REPLAY, PROMOTION), effective)
     for inside in (effective, expires - tick):
         chain.check().require_current(connection, chain.ref(ACTIVATION), chain.act(now=inside))
     assert refused(chain, connection, now=effective - tick)[1] == "clock_behind_records"
@@ -217,3 +224,27 @@ def test_a_candidate_without_an_identity_is_no_activation(
     with pytest.raises(EligibilityRefusal) as caught:
         chain.check().require_activatable(connection, Held(body, "0" * 64), chain.act())
     assert caught.value.code == "not_an_activation"
+
+
+def test_a_revised_charter_supports_no_new_activation_and_ends_none(
+    connection: FakeConnection,
+) -> None:
+    """The evaluation owner names a charter revised since; a claim made before stands (ADR-261)."""
+    chain = production_chain()
+    chain.charter_superseded = True
+    chain.check().require_current(connection, chain.ref(ACTIVATION), chain.act())
+    chain.head = None
+    with pytest.raises(EligibilityRefusal) as caught:
+        chain.check().require_activatable(connection, chain.held(ACTIVATION), chain.act())
+    assert (caught.value.kind, caught.value.code) == ("stale", "evaluation_charter_superseded")
+
+
+def test_a_record_no_owner_could_mean_is_a_typed_refusal(
+    chain: JourneyChain, connection: FakeConnection
+) -> None:
+    body: dict[str, Any] = dict(chain.held(PROGRAM).body)
+    body["itself"] = body  # nothing asks for this case by name
+    compiled = chain.compiled(chain.realm, chain.tenant, chain.ref(PROGRAM))
+    endless = replace(compiled, program=replace(compiled.program, body=body))
+    chain.answers["compiled"] = endless
+    assert refused(chain, connection) == ("unavailable", "eligibility_unjudged", "/")

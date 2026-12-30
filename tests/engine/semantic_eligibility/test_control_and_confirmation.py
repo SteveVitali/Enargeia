@@ -55,6 +55,18 @@ def test_an_unavailable_or_barriered_scope_refuses(
     assert "binding" not in chain.asked
 
 
+def test_a_control_row_that_cannot_be_read_is_unavailable(
+    chain: JourneyChain, connection: FakeConnection, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def locked(query: bytes, params: Any) -> Any:
+        raise psycopg.errors.LockNotAvailable
+
+    monkeypatch.setattr(connection, "execute", locked)
+    found = code(lambda: chain.check().require_current(
+        connection, chain.ref(ACTIVATION), chain.act()))  # fmt: skip
+    assert found == ("unavailable", "control_unavailable")
+
+
 def test_a_witness_must_answer_for_this_connection_and_scope(
     chain: JourneyChain, connection: FakeConnection
 ) -> None:

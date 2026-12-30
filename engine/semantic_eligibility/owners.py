@@ -39,7 +39,7 @@ from .records import (
     Ref,
     RefusalKind,
 )
-from .vocabulary import INVALIDATED
+from .vocabulary import CHARTER_SUPERSEDED, NAMED_ONLY
 
 _OWNER_REFUSALS = (ProgramRefusal, ProposalRefusal, ConfigurationRefusal, RunRefusal)
 
@@ -93,16 +93,19 @@ class LandedOwners:
         manifest = self.programs.compiler.manifests.resolve(
             realm, record["dependency_manifest_ref"], tenant_id=tenant_id
         )
-        proposal = self.programs.compiler.mappings.resolve(
-            realm, record["proposal_ref"], tenant_id=tenant_id
-        )
-        if manifest is None or proposal is None:
+        wanted = record["proposal_ref"]
+        state = self.programs.compiler.mappings.proposal(realm, wanted["id"], tenant_id=tenant_id)
+        versions = () if state is None else state.versions
+        upto = next((i for i, v in enumerate(versions, 1) if v.version == wanted["version"]), 0)
+        if manifest is None or not upto:
             return None
+        proposal = versions[upto - 1]  # the check compares its digest
+        authors = frozenset(v.author_id for v in versions[:upto])
         return CompiledHeld(
             _held(found.program),
             _held(manifest),
             _held(found.compile_record),
-            Held.sealed(proposal.document(), frozenset({proposal.author_id}), proposal.recorded_at),
+            Held.sealed(proposal.document(), authors, proposal.recorded_at),
         )
 
     def require_program_current(
@@ -178,6 +181,9 @@ class LandedOwners:
         if again is None:
             return None
         run, outcome = again
+        lock, readout = outcome.lock, outcome.head_readout
+        against = [r for r in reasons if r not in NAMED_ONLY]
+        against += [] if lock is None else [f"lock_pending:{duty}" for duty in lock.pending]
         body = dict(outcome.binding.body)
         artifact = body["artifact"]
         content = {k: v for k, v in body.items() if k != "artifact"}
@@ -185,7 +191,9 @@ class LandedOwners:
         recorded = outcome.binding
         return EvaluationHeld(
             Held(body, digest, frozenset({recorded.author_id}), recorded.at),
-            outcome.lock is not None and not outcome.lock.ended,
+            lock is not None and not lock.ended,
             str(run.request.body["environment"]),
-            tuple(r for r in reasons if r.startswith(INVALIDATED)),
+            tuple(against),
+            None if readout is None else str(readout.body["document"]["current_eligibility"]),
+            CHARTER_SUPERSEDED in reasons,
         )

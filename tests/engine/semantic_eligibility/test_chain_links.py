@@ -7,7 +7,7 @@ can refuse; ``C``: changed under the same reference) or one owner's answer.
 from __future__ import annotations
 
 from collections.abc import Callable
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 import pytest
@@ -68,6 +68,10 @@ def later(name: str, subject: str, **changes: Any) -> Edit:
                                    | {"subject_ref": chain.ref(subject)} | changes)  # fmt: skip
 
     return edit
+
+
+def recorded(name: str, at: str) -> Edit:
+    return lambda c: c.recorded.update({name: datetime.fromisoformat(at)})
 
 
 PRO, PRR, REV, POL = (
@@ -136,6 +140,13 @@ LINKS: dict[str, tuple[Edit, tuple[str, str, str]]] = {
     "proposal rewritten": (
         lambda c: c.change(MAPPING, lambda b: b["artifact"].update(version="2")),
         ("stale", "record_not_exact", "/program_ref/mapping_proposal_ref"),
+    ),
+    "mapped for another scope": (
+        S(MAPPING, jurisdictions=["elsewhere"]),
+        ("stale", "scope_beyond", "/program_ref/mapping_proposal_ref/scope"),
+    ),
+    "closure answered instead of judged": (
+        answers(require_program_current=False), ("unavailable", "program_unknown", "/program_ref"),
     ),
     "closure no longer current": (
         lambda c: c.answers.update(require_program_current=None) or c.fails.add(
@@ -247,8 +258,22 @@ LINKS: dict[str, tuple[Edit, tuple[str, str, str]]] = {
         ("stale", "scope_beyond", f"{EVA}/eligible_scope"),
     ),
     "evaluation invalidated": (
-        state(invalidated=("invalidated:lock_ended",)),
+        state(against=("invalidated:lock_ended",)),
         ("stale", "evaluation_invalidated:lock_ended", EVA),
+    ),
+    **{
+        f"evaluated without naming {member}": (
+            S(EVALUATION, "eligible_scope", **{member: []}),
+            ("stale", "scope_beyond", f"{EVA}/eligible_scope"),
+        )
+        for member in ("jurisdictions",)
+    },
+    "replay recorded after the activation took effect": (
+        recorded(REPLAY, "2026-11-12T12:15:00.000001+00:00"),
+        ("invalid", "activation_precedes_evidence", "/effective_at"),
+    ),
+    "replay of an unknown instant": (
+        lambda c: c.recorded.pop(REPLAY), ("unavailable", "recorded_at_unknown", PRR),
     ),
     # --- replay and impact
     "replay of another program": (
@@ -318,6 +343,13 @@ LINKS: dict[str, tuple[Edit, tuple[str, str, str]]] = {
     "an approval nobody resolved": (
         lambda c: c.reseal(PROMOTION, lambda b: b["required_approval_refs"].append(dict(OTHER))),
         ("stale", "approvals_not_exact", f"{PRO}/required_approval_refs"),
+    ),
+    "promoted after the activation took effect": (
+        recorded(PROMOTION, "2026-11-12T12:15:00.000001+00:00"),
+        ("invalid", "activation_precedes_evidence", "/effective_at"),
+    ),
+    "promoted at an unknown instant": (
+        lambda c: c.recorded.pop(PROMOTION), ("unavailable", "recorded_at_unknown", PRO),
     ),
     "promotion scope": (
         S(PROMOTION, consequence_class="identity"), ("stale", "scope_beyond", f"{PRO}/scope"),

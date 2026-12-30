@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+from datetime import datetime
 from typing import Any
 
 import pytest
@@ -11,7 +13,13 @@ from engine.control import CONTROL_UNAVAILABLE
 from engine.semantic_eligibility import (
     UNCONNECTED,
     ActiveHead,
+    CompiledHeld,
+    DecidedSubject,
     EligibilityRefusal,
+    EvaluationHeld,
+    Held,
+    JoinHeld,
+    PolicyHeld,
     SemanticEligibility,
     StoredControls,
 )
@@ -74,6 +82,54 @@ def test_no_answer_is_absent_or_unknown_and_never_a_default(
     chain.answers = {question: None}
     expected = ("absent", absent) if absent else ("unavailable", unknown)
     assert refusal(chain, connection) == expected
+
+
+HELD = Held({}, "0" * 64)
+SUBJECT = DecidedSubject((), {}, ())
+SHAPES: dict[str, Callable[[], object]] = {
+    "a body that is no document": lambda: Held([], "0" * 64),  # type: ignore[arg-type]
+    "no digest": lambda: Held({}, None),  # type: ignore[arg-type]
+    "authors in a list": lambda: Held({}, "0" * 64, ["a"]),  # type: ignore[arg-type]
+    "an unnamed author": lambda: Held({}, "0" * 64, frozenset({""})),
+    "an author that is no text": lambda: Held({}, "0" * 64, frozenset({3})),  # type: ignore[arg-type]
+    "a naive instant": lambda: Held({}, "0" * 64, recorded_at=datetime(2026, 11, 12)),
+    "an instant in text": lambda: Held({}, "0" * 64, recorded_at="2026-11-12"),  # type: ignore[arg-type]
+    "a compile with no manifest": lambda: CompiledHeld(HELD, None, HELD, HELD),  # type: ignore[arg-type]
+    "refs in a list": lambda: DecidedSubject([], {}, ()),  # type: ignore[arg-type]
+    "a ref in text": lambda: DecidedSubject(("profile-1",), {}, ()),  # type: ignore[arg-type]
+    "authors of no version": lambda: DecidedSubject((), None, ()),  # type: ignore[arg-type]
+    "one author's name": lambda: DecidedSubject((), {("a", "1"): "me"}, ()),  # type: ignore[dict-item]
+    "decisions in a list": lambda: DecidedSubject((), {}, []),  # type: ignore[arg-type]
+    "a decision's bare body": lambda: DecidedSubject((), {}, ({},)),  # type: ignore[arg-type]
+    "a bare contract": lambda: JoinHeld({}, SUBJECT),  # type: ignore[arg-type]
+    "a contract nobody reviewed": lambda: JoinHeld(HELD, None),  # type: ignore[arg-type]
+    "a bare policy": lambda: PolicyHeld({}, ()),  # type: ignore[arg-type]
+    "omissions not stated": lambda: PolicyHeld(HELD, None),  # type: ignore[arg-type]
+    "one omission in text": lambda: PolicyHeld(HELD, "expired"),  # type: ignore[arg-type]
+    "a bare evaluation": lambda: EvaluationHeld({}, True, None, (), None, False),  # type: ignore[arg-type]
+    "a lock in text": lambda: EvaluationHeld(HELD, "yes", None, (), None, False),  # type: ignore[arg-type]
+    "an environment that is no text": lambda: EvaluationHeld(HELD, True, 3, (), None, False),  # type: ignore[arg-type]
+    "reasons not stated": lambda: EvaluationHeld(HELD, True, None, None, None, False),  # type: ignore[arg-type]
+    "an eligibility that is no text": lambda: EvaluationHeld(HELD, True, None, (), True, False),  # type: ignore[arg-type]
+    "a charter not stated": lambda: EvaluationHeld(HELD, True, None, (), None, None),  # type: ignore[arg-type]
+    "a head in text": lambda: ActiveHead("activation-1"),  # type: ignore[arg-type]
+}
+
+
+@pytest.mark.parametrize("shape", SHAPES)
+def test_an_answer_that_leaves_something_unstated_cannot_be_made(shape: str) -> None:
+    """So an owner that would give one raises, and is read as one that said nothing."""
+    with pytest.raises(TypeError):
+        SHAPES[shape]()
+
+
+def test_an_owner_that_builds_a_malformed_answer_said_nothing(
+    chain: JourneyChain, connection: FakeConnection
+) -> None:
+    chain.omissions = None  # type: ignore[assignment]
+    assert refusal(chain, connection) == ("unavailable", "task_policy_unknown")
+    chain.omissions, chain.against = (), None  # type: ignore[assignment]
+    assert refusal(chain, connection) == ("unavailable", "evaluation_unknown")
 
 
 def test_a_boolean_is_no_generation(chain: JourneyChain, connection: FakeConnection) -> None:

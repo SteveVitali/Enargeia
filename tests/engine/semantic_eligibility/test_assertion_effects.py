@@ -294,7 +294,7 @@ def test_a_program_entry_of_another_kind_is_no_emission_rule(
     body = assertions.assertion(STATUS)
     refs = assertions.chain.records[PROGRAM]["emission_rule_refs"]
     body["emission_rule_ref"] = next(r for r in refs if r["id"] == "emit-native-status")
-    assert refused(assertions, connection, body)[1] == "emission_rule_not_exact"
+    assert refused(assertions, connection, body)[1] == "record_wrong_kind"
 
 
 def test_an_abstaining_rule_emits_nothing(
@@ -316,7 +316,7 @@ def test_a_rule_that_is_no_longer_its_identity_is_refused(
     assertions.chain.change(
         "emit-native-status", lambda b: b["action"]["predicate_ref"].update(digest="1" * 64)
     )
-    assert refused(assertions, connection, body)[1] == "emission_rule_not_exact"
+    assert refused(assertions, connection, body)[1] == "record_not_exact"
 
 
 def test_a_rule_whose_body_names_another_rule_is_refused(
@@ -327,7 +327,38 @@ def test_a_rule_whose_body_names_another_rule_is_refused(
     assert held is not None
     renamed = {**held.body, "artifact": {**held.body["artifact"], "id": "another-rule"}}
     assertions.chain.answers["emission_rule"] = replace(held, body=renamed)
-    assert refused(assertions, connection, body)[1] == "emission_rule_not_exact"
+    assert refused(assertions, connection, body)[1] == "record_not_exact"
+
+
+def test_a_rule_that_is_no_rule_or_was_recorded_later_is_refused(
+    assertions: AssertionWorld, connection: FakeConnection
+) -> None:
+    body = assertions.assertion(STATUS)
+    held = assertions.chain.emission_rule(assertions.chain.realm, TENANT, body["emission_rule_ref"])
+    assert held is not None
+    answers = assertions.chain.answers
+    answers["emission_rule"] = replace(held, body={"artifact": held.body["artifact"]})
+    assert refused(assertions, connection, body) == (
+        "invalid", "record_malformed", "/emission_rule_ref",
+    )  # fmt: skip
+    answers["emission_rule"] = replace(held, recorded_at=NOW + timedelta(microseconds=1))
+    assert refused(assertions, connection, body)[:2] == ("unavailable", "clock_behind_records")
+
+
+def test_a_clock_that_is_no_clock_is_unknown_and_not_a_rewrite(
+    assertions: AssertionWorld, connection: FakeConnection
+) -> None:
+    assertions.chain.answers["clock"] = "2026-11-12T12:00:00Z"
+    body = assertions.assertion(STATUS)
+    assert refused(assertions, connection, body)[:2] == ("unavailable", "observation_clock_unknown")
+
+
+def test_an_item_nothing_can_read_is_a_typed_refusal(
+    assertions: AssertionWorld, connection: FakeConnection
+) -> None:
+    body = assertions.assertion(STATUS)
+    body["itself"] = body
+    assert refused(assertions, connection, body) == ("unavailable", "assertion_unjudged", "/")
 
 
 def test_a_model_assertion_names_a_model_of_its_program(

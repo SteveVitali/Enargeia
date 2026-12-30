@@ -253,3 +253,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-260](ADR-260-method-comparison-routes-and-one-list-window.md) | Method comparison routes and one list window | EVAL02B (150) | Accepted |
 | [ADR-261](ADR-261-independent-groups-whole-costs-scope-and-one-state-judged-and-recorded.md) | Independent groups, whole costs, a maximum scope, and one state judged and recorded | EVAL02B (150), repair round 1, branch `eval02b-fix1` | Accepted |
 | [ADR-265](ADR-265-one-current-semantic-eligibility-check-and-the-assertion-handler.md) | One current semantic eligibility check, and the assertion handler over it | SEM04E (151) | Accepted |
+| [ADR-266](ADR-266-what-an-eligibility-owner-must-state-and-what-an-evaluation-covers.md) | What an eligibility owner must state, and what an evaluation covers | SEM04E (151), verification run, branch `sem04e-verify` | Accepted |

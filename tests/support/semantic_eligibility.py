@@ -50,6 +50,8 @@ Doc = dict[str, Any]
 Ref = Mapping[str, Any]
 TENANT = "tenant-eligibility"
 NOW = datetime(2026, 11, 12, 12, 20, tzinfo=UTC)
+# When the journey's replay and promotion, which state no instant, were recorded (its compile's).
+RECORDED = datetime(2026, 11, 12, 12, 12, tzinfo=UTC)
 EFFECT = "emit_proposal"  # the fixture promotion's one allowed effect
 EPOCH = GENERATION = 3
 ACTIVATION, PROGRAM, PROMOTION = "activation-1", "program-1", "fixture-promotion-1"
@@ -117,8 +119,10 @@ class JourneyChain:
     authors: dict[str, str] = field(default_factory=dict)
     recorded: dict[str, datetime] = field(default_factory=dict)
     omissions: tuple[str, ...] = ()
-    invalidated: tuple[str, ...] = ()
+    against: tuple[str, ...] = ()
     locked: bool = False
+    eligibility: str | None = None  # the study readout's word
+    charter_superseded: bool = False
     run_environment: str | None = None
     later_reviews: list[Doc] = field(default_factory=list)
     fails: set[str] = field(default_factory=set)
@@ -201,7 +205,7 @@ class JourneyChain:
 
     def require_program_current(
         self, realm: str, tenant_id: str, program_ref: Ref, now: datetime
-    ) -> None:
+    ) -> Any:
         """Every manifest entry the journey holds still has exactly its pinned identity."""
 
         def answer() -> None:
@@ -211,7 +215,7 @@ class JourneyChain:
                 if held and fixture_digest(body or {}) != entry["ref"]["digest"]:
                     raise EligibilityRefusal("stale", "closure_changed", "/program_ref")
 
-        self._ask("require_program_current", answer)
+        return self._ask("require_program_current", answer)
 
     def _decided(self, subject: str, review: str) -> DecidedSubject:
         ref = self.ref(subject)
@@ -254,8 +258,9 @@ class JourneyChain:
             if found is None:
                 return None
             return EvaluationHeld(
-                self.held(found), self.locked, self.run_environment, self.invalidated
-            )
+                self.held(found), self.locked, self.run_environment, self.against,
+                self.eligibility, self.charter_superseded,
+            )  # fmt: skip
 
         return self._ask("evaluation", answer)
 
@@ -323,6 +328,7 @@ def journey_chain(*, active: bool = True) -> JourneyChain:
         r.identity.id: r.body() for r in _journey().registry if r.origin == "artifact"
     }  # fmt: skip
     chain = JourneyChain(records, authors={PROMOTION: "scenario-promoter"})
+    chain.recorded = {REPLAY: RECORDED, PROMOTION: RECORDED}
     chain.head = chain.ref(ACTIVATION) if active else None
     return chain
 
@@ -368,6 +374,7 @@ def production_chain() -> JourneyChain:
     independently judged and replayed. It exists only to show what each production rule adds."""
     chain = journey_chain()
     chain.realm, chain.locked, chain.run_environment = "production", True, "admitted_source"
+    chain.eligibility = "eligible_scoped"
     chain.reseal(EVALUATION, executed)
     chain.reseal(REPLAY, lambda b: b.update(replay_status="complete"))
     chain.reseal(ACTIVATION, lambda b: b.update(environment="production"))

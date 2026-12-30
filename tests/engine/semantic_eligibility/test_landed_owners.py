@@ -173,6 +173,7 @@ def activation_over(
     records |= {REPLAY: replay, PROMOTION: promotion, ACTIVATION: activation}
     stores = Stores(records, tenant=tenant, realm=REALM, authors={PROMOTION: "promoter"})
     stores.head = stores.ref(ACTIVATION)
+    stores.recorded = {REPLAY: at.replace(microsecond=0), PROMOTION: at.replace(microsecond=0)}
     stores.answers["may_review"] = True  # the landed reviewers hold the role
     return stores
 
@@ -195,6 +196,8 @@ class Passing:
     runs: Any
     judged: Callable[[Any], Any] = lambda reasons: reasons
     unlocked: bool = False
+    eligibility: str = "eligible_scoped"
+    pending: tuple[str, ...] = ()
 
     def evaluation(self, realm: str, evaluation_id: str, *, tenant_id: str) -> Any:
         found = self.runs.evaluation(realm, evaluation_id, tenant_id=tenant_id)
@@ -203,7 +206,13 @@ class Passing:
         run, outcome = found
         body = plain(outcome.binding.body) | PASSED
         binding = replace(outcome.binding, body=resealed(body))
-        return run, replace(outcome, binding=binding, lock=None if self.unlocked else outcome.lock)
+        lock = outcome.lock
+        head = lock.readout.document()
+        head["document"]["current_eligibility"] = self.eligibility
+        lock = replace(lock, readout=replace(lock.readout, body=head), pending=self.pending)
+        if self.unlocked:
+            return run, replace(outcome, binding=binding, readout=lock.readout, lock=None)
+        return run, replace(outcome, binding=binding, lock=lock)
 
     def current_reliance(self, *args: Any) -> Any:
         return self.judged(self.runs.current_reliance(*args))
@@ -272,6 +281,29 @@ def test_an_invalidated_evaluation_and_an_owner_that_cannot_judge(landed: Landed
     assert landed.refused(passing(landed, judged=cannot)) == (
         "unavailable", "labels_unavailable", "/evaluation_refs",
     )  # fmt: skip
+
+
+def test_a_descriptive_readout_or_a_pending_duty_stops_a_passing_result(landed: Landed) -> None:
+    for word in ("descriptive_only", "inconclusive"):
+        assert landed.refused(passing(landed, eligibility=word))[1] == "readout_not_eligible"
+    owners = passing(landed, pending=("milestone_readout",))
+    assert landed.refused(owners)[1] == "evaluation_lock_pending:milestone_readout"
+
+
+def test_only_the_reasons_known_to_name_something_let_a_result_stand(landed: Landed) -> None:
+    ref = plain(landed.run.outcomes[0].binding.body["artifact"])
+    tenant = landed.programs.tenant
+
+    def held(reason: str) -> Any:
+        owners = passing(landed, judged=lambda reasons: [*reasons, reason])
+        return owners.evaluation(REALM, tenant, ref, landed.now)
+
+    for reason in ("promotion_blocked:expires_after_seconds_undefined", "a_reason_added_later"):
+        assert held(reason).against == (reason,)
+    assert held("lock_milestone_readout_superseded").against == ()
+    named = held("charter_superseded")
+    assert named.against == () and named.charter_superseded
+    assert not held("lock_milestone_readout_superseded").charter_superseded
 
 
 def test_a_superseded_task_policy_is_stale(landed: Landed) -> None:
@@ -380,6 +412,30 @@ class Without:
         return getattr(self.target, name)
 
 
+def test_everyone_who_authored_the_proposal_up_to_the_compiled_version_is_its_author(
+    landed: Landed,
+) -> None:
+    """A promotion by the first author of a proposal someone else revised is not independent."""
+    owners, tenant = landed.owners, landed.programs.tenant
+    refs, compiler = landed.stores.records[ACTIVATION], landed.programs.compiler
+    held = owners.compiled(REALM, tenant, refs["program_ref"]).proposal
+    state = compiler.mappings.proposal(REALM, held.body["artifact"]["id"], tenant_id=tenant)
+    (only,) = state.versions
+
+    def version(number: str, author: str) -> Any:
+        return replace(only, ref={**only.ref, "version": number}, author_id=author)
+
+    def compiled(*versions: Any) -> Any:
+        answer = replace(state, versions=versions)
+        mappings = Without(compiler.mappings, "", proposal=lambda *args, **where: answer)
+        programs = Without(owners.programs, "", compiler=Without(compiler, "", mappings=mappings))
+        return replace(owners, programs=programs).compiled(REALM, tenant, refs["program_ref"])
+
+    found = compiled(version("0", "first-author"), only, version("2", "later-author")).proposal
+    assert found.author_ids == {"first-author", only.author_id} and found.body == held.body
+    assert compiled(version("2", "later-author")) is None
+
+
 @pytest.mark.parametrize("gone", ["manifests", "mappings", "contracts", "evaluations"])
 def test_a_record_its_owner_no_longer_answers_is_absent(landed: Landed, gone: str) -> None:
     """A record behind a found one that its owner does not return is no partial answer."""
@@ -394,7 +450,8 @@ def test_a_record_its_owner_no_longer_answers_is_absent(landed: Landed, gone: st
         proposals = Without(compiler.contracts.proposals, "proposal")
         part: Any = Without(compiler.contracts, "", proposals=proposals)
     else:
-        part = Without(getattr(compiler, gone), "resolve")
+        question = "proposal" if gone == "mappings" else "resolve"
+        part = Without(getattr(compiler, gone), question)
     programs = Without(owners.programs, "", compiler=Without(compiler, "", **{gone: part}))
     without = replace(owners, programs=programs)
     if gone == "contracts":
