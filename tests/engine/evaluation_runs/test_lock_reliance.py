@@ -3,6 +3,7 @@ independence and appointment, the cited impact, the threshold predicates; histor
 
 from __future__ import annotations
 
+import dataclasses
 from typing import Any
 
 import pytest
@@ -125,6 +126,18 @@ def test_a_changed_threshold_predicate_ends_reliance_and_refuses_a_lock(world: R
     reason = "invalidated:threshold_changed:minimum_sample_policy_ref"
     assert _reasons(world, run) == [reason]
     _refused(world, lambda: world.lock(run), "conflict", f"readout_not_current:{reason}")
+
+
+def test_a_superseded_metric_policy_ends_reliance(world: RunWorld) -> None:
+    """No route revises a metric policy today; the head is compared all the same."""
+    run = world.reviewed()
+    designs = world.design.designs
+    key = (REALM, world.design.tenant, str(world.design.refs["metric"]["id"]))
+    state = designs._records[key]
+    head = state.versions[-1]
+    later = dataclasses.replace(head, ref=dict(head.ref) | {"version": "2", "digest": "e" * 64})
+    designs._records[key] = dataclasses.replace(state, versions=(*state.versions, later))
+    assert _reasons(world, run) == ["invalidated:threshold_changed:metric_policy_ref"]
 
 
 def test_what_a_reader_is_told_about_locking(world: RunWorld) -> None:
