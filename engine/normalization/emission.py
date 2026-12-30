@@ -421,8 +421,7 @@ class Emission:
         items = [i for side in witnesses.values() for i in side]
         first = items[0]
         refs = list(action["support_selector_refs"])
-        refs += [r for r in (contract or {}).get("evidence_selector_refs", ())
-                 if not any(same(r, known_ref) for known_ref in refs)]  # fmt: skip
+        refs += (contract or {}).get("evidence_selector_refs", ())
         support = self._evidence(witnesses, keys, refs)
         contrary = self._evidence(witnesses, (), action["contrary_selector_refs"])
         if support is None or contrary is None:

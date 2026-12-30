@@ -19,6 +19,7 @@ from tests.support.normalization import (
     NormalizationWorld,
     expected_result,
     later,
+    refingerprinted,
     request_document,
 )
 from tests.support.semantic_eligibility import TENANT
@@ -174,6 +175,26 @@ def test_a_result_is_exactly_its_requests(case: str) -> None:
     with pytest.raises(NormalizationRefusal) as caught:
         check_result(request, result)
     assert (caught.value.kind, caught.value.code) == ("invalid", code)
+
+
+def test_a_result_holds_no_value_the_algebra_forbids(world: NormalizationWorld) -> None:
+    """Schema-valid, and still no result: a diagnostic naming an input the value does not cite."""
+    cell = world.native.observation(PERMIT)["fields"]["status"]
+    cell.update(state="source_omitted", native_type="absent", native_value=None,
+                parse_state="not_applicable")  # fmt: skip
+    result = plain(world.run().result)
+    request = decode_request(refingerprinted(world.request))
+    check_result(request, copy.deepcopy(result))
+    (value,) = result["values"]
+    value["diagnostics"].append(
+        {
+            "code": "x", "reason": "x", "owner": "x", "selectors": [], "severity": "warning",
+            "next_action": None, "input_refs": [value["input_refs"][0] | {"id": "restricted"}],
+        }
+    )  # fmt: skip
+    with pytest.raises(NormalizationRefusal) as caught:
+        check_result(request, result)
+    assert (caught.value.kind, caught.value.code) == ("invalid", "result_values")
 
 
 def test_a_recorded_result_of_another_request_is_refused(world: NormalizationWorld) -> None:

@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 
 from engine.normalization import EmissionWords, NormalizationRefusal
+from engine.normalization.joins import key_text
 from engine.semantic_rules import plain
 from tests.support.normalization import (
     LICENCE,
@@ -170,6 +171,31 @@ def test_an_abstention_is_said_once(world: NormalizationWorld) -> None:
     assert len(found["abstentions"]) == len(reasons(found)) == 1
 
 
+@pytest.mark.parametrize(
+    ("member", "expression", "reason"),
+    [
+        pytest.param(
+            "value_expression", {"op": "literal", "value": "issued"},
+            "derived_value_of_another_predicate", id="a value of a predicate no edge targets",
+        ),
+        pytest.param(
+            "subject_expression", {"op": "read", "selector": "permit:/fields/status"},
+            "subject_not_native", id="a cell for a subject",
+        ),
+    ],
+)  # fmt: skip
+def test_a_rule_states_only_what_its_edge_reviewed_of_a_native_subject(
+    world: NormalizationWorld, member: str, expression: Any, reason: str
+) -> None:
+    world.program(  # the journey's registry binds no operator that derives a value
+        lambda b: b["operators"].append(b["operators"][0] | {"op": "literal"}), "operators-1"
+    )
+    world.program(lambda b: b["action"].update({member: expression}), "emit-native-status")
+    found = batch(world)
+    assert of(found, STATUS) == [] and len(of(found, SITE)) == 1
+    assert (PERMIT, "/fields/status", reason) in reasons(found)
+
+
 def test_a_condition_nobody_can_decide_abstains(
     world: NormalizationWorld,
 ) -> None:
@@ -208,6 +234,30 @@ def test_an_assertion_without_its_evidence_abstains(world: NormalizationWorld) -
     assert (PERMIT, "/fields/status", "evidence_unavailable") in reasons(found)
 
 
+def test_evidence_against_that_cannot_be_read_abstains(world: NormalizationWorld) -> None:
+    """What would speak against the assertion is missing: that is not the absence of evidence."""
+    against = [world.chain.ref("crossref-selector")]
+    world.program(
+        lambda b: b["action"].update(contrary_selector_refs=against), "emit-native-status"
+    )
+    found = batch(world)
+    assert of(found, STATUS) == []
+    assert (PERMIT, "/fields/status", "evidence_unavailable") in reasons(found)
+
+
+def test_a_cell_without_a_value_is_no_evidence(world: NormalizationWorld) -> None:
+    """The relation's cells are present; one cell its evidence rule names besides them is not."""
+    world.program(lambda b: b["body"].update(
+        observation_alias="permit", cell_or_region_selectors=["/fields/status"]),
+        "crossref-selector")  # fmt: skip
+    assert len(of(batch(world), SITE)) == 1
+    world.runs.rows.clear()
+    cell(world, PERMIT, "status", **absent())
+    found = batch(world)
+    assert of(found, SITE) == []
+    assert (PERMIT, "/fields/record_id", "evidence_unavailable") in reasons(found)
+
+
 def test_evidence_of_a_source_that_is_not_read_abstains(world: NormalizationWorld) -> None:
     world.program(lambda b: b["body"].update(observation_alias="licence"), "status-selector")
     found = batch(world)
@@ -227,9 +277,22 @@ def extent(**changes: Any) -> Edit:
     return lambda w: w.program(lambda b: b["body"].update(changes), "unknown-validity")
 
 
-def test_an_extent_no_rule_can_read_abstains(world: NormalizationWorld) -> None:
+def half_known(w: NormalizationWorld) -> None:
+    end = {"state": "unbounded", "clock": None, "unknown": None}
+    w.program(lambda b: b["body"]["extent"].update(end=end), "unknown-validity")
+
+
+@pytest.mark.parametrize(
+    "stated",
+    [
+        pytest.param(extent(mode="point_from_field", start_selector="permit:/fields/status"),
+                     id="an endpoint cell"),
+        pytest.param(half_known, id="one end stated"),
+    ],
+)  # fmt: skip
+def test_an_extent_no_rule_can_read_abstains(world: NormalizationWorld, stated: Edit) -> None:
     """An endpoint cell has no landed grammar: unknown is not substituted for it."""
-    extent(mode="point_from_field", start_selector="permit:/fields/status")(world)
+    stated(world)
     found = batch(world)
     assert found["proposals"] == []
     assert (PERMIT, "/fields/status", "valid_extent_not_readable") in reasons(found)
@@ -479,6 +542,53 @@ def test_a_join_condition_must_hold_of_the_pair(
     found = batch(world)
     assert of(found, SITE) == []
     assert (PERMIT, "/fields/record_id", f"join_condition_{truth}") in reasons(found)
+
+
+@pytest.mark.parametrize("like", [PERMIT, LICENCE])
+def test_every_witness_of_a_pair_is_judged(world: NormalizationWorld, like: str) -> None:
+    """The first witnesses agree; a later one was captured at another time."""
+    later_one = "zz-" + like
+    another(world, later_one, like, None)
+    world.native.observation(later_one)["observation_clock"].update(
+        lower="2026-11-12T12:00:10Z", upper="2026-11-12T12:00:20Z")  # fmt: skip
+    found = batch(world)
+    assert of(found, SITE) == []
+    assert any(r.startswith("pair_refused") for _, _, r in reasons(found))
+
+
+def test_the_contract_says_which_witnesses_are_one(world: NormalizationWorld) -> None:
+    """Counted by permit alone, two licences of one permit are one relation of it."""
+    world.program(lambda b: b["body"].update(deduplicate_witnesses_by=["permit.occurrence"]),
+                  "relation-witness-grain")  # fmt: skip
+    second_licence(world)
+    world.request["limits"]["max_output_assertions"] = 3
+    assert len(of(batch(world), SITE)) == 1
+
+
+@pytest.mark.parametrize("swapped", ["subject_expression", "target_expression"])
+def test_a_relation_joins_the_two_occurrences_of_its_pair(
+    world: NormalizationWorld, swapped: str
+) -> None:
+    """Both ends are native handles, and one is not the end the contract names."""
+    other = "licence" if swapped == "subject_expression" else "permit"
+    world.program(lambda b: b["action"][swapped].update(selector=f"{other}:$source_record"),
+                  "emit-scoped-relation")  # fmt: skip
+    found = batch(world)
+    assert of(found, SITE) == []
+    assert (PERMIT, "/fields/record_id", "relation_endpoint_not_native") in reasons(found)
+
+
+NATIVE_KEY = {"state": "present", "native_type": "string", "native_value": "0007"}
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [{"state": "unavailable"}, {"native_type": "number"}, {"native_value": ""},
+     {"native_value": 7}],
+)  # fmt: skip
+def test_only_a_present_native_string_is_a_key(changes: dict[str, Any]) -> None:
+    assert key_text(NATIVE_KEY) == "0007" and key_text(None) is None
+    assert key_text(NATIVE_KEY | changes) is None
 
 
 def test_a_frame_that_is_not_whole_supports_no_pair(world: NormalizationWorld) -> None:
