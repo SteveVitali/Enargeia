@@ -133,6 +133,8 @@ def test_confirmation_never_runs_before_the_judgement_or_past_expiry(
     assert early == ("unavailable", "clock_behind_records")
     late = code(lambda: check.confirm(connection, held, NOW + timedelta(days=1)))
     assert late[1] == "activation_expired"
+    naive = code(lambda: check.confirm(connection, held, NOW.replace(tzinfo=None)))
+    assert naive == ("invalid", "instant_invalid")
 
 
 def test_what_was_judged_cannot_be_edited(chain: JourneyChain, connection: FakeConnection) -> None:

@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from engine.semantic_eligibility import ActiveHead, EligibilityRefusal
+from engine.semantic_eligibility import ActiveHead, DecidedSubject, EligibilityRefusal
 from tests.support.semantic_eligibility import (
     ACTIVATION,
     COMPILE,
@@ -65,6 +65,26 @@ def later(name: str, subject: str, **changes: Any) -> Edit:
         body = chain.held(name).body
         chain.later_reviews.append({**body, "artifact": {**body["artifact"], "id": "later"}}
                                    | {"subject_ref": chain.ref(subject)} | changes)  # fmt: skip
+
+    return edit
+
+
+def rekinded(name: str, kind: str) -> Edit:
+    """The record ``name`` and every reference to it calling itself a ``kind``."""
+
+    def walk(value: Any) -> None:
+        if isinstance(value, dict):
+            if value.get("id") == name and "kind" in value:
+                value["kind"] = kind
+            for v in value.values():
+                walk(v)
+        elif isinstance(value, list):
+            for v in value:
+                walk(v)
+
+    def edit(chain: JourneyChain) -> None:
+        walk(chain.records)
+        chain.reseal(name, lambda b: None)
 
     return edit
 
@@ -141,7 +161,18 @@ LINKS: dict[str, tuple[Edit, tuple[str, str, str]]] = {
             "require_program_current"),
         ("unavailable", "program_unknown", "/program_ref"),
     ),
+    "a record of another kind": (
+        rekinded(COMPILE, "ReplayImpact"), ("invalid", "record_wrong_kind", COM),
+    ),
+    "a record that calls itself another": (
+        lambda c: c.change(COMPILE, lambda b: b["artifact"].update(digest="0" * 64)),
+        ("stale", "record_not_exact", COM),
+    ),
     # --- reviews
+    "no decision recorded": (
+        lambda c: c.answers.update(profile_review=DecidedSubject((c.ref(PROFILE),), {}, ())),
+        ("absent", "review_unresolved", REV),
+    ),
     "review rejects": (
         R(PROFILE_REVIEW, decision="reject"), ("forbidden", "review_not_approving", REV),
     ),
@@ -417,7 +448,8 @@ def test_the_impacts_expected_heads_are_required_when_activating(
         chain.answers["heads_current"] = answer
         with pytest.raises(EligibilityRefusal) as caught:
             check.require_activatable(connection, chain.held(ACTIVATION), chain.act())
-        assert caught.value.code == code
+        kind = "stale" if answer is False else "unavailable"
+        assert (caught.value.kind, caught.value.code) == (kind, code)
     chain.head = chain.ref(ACTIVATION)  # once active, later commits move the heads it changed
     check.require_current(connection, chain.ref(ACTIVATION), chain.act())
 

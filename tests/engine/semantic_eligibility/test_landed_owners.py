@@ -251,8 +251,12 @@ def test_a_result_with_no_standing_lock_is_refused(landed: Landed) -> None:
     owners = passing(landed, unlocked=True)
     assert landed.refused(owners)[1] == "evaluation_not_locked"
     owners = passing(landed)
+    ref = plain(landed.run.outcomes[0].binding.body["artifact"])
+    tenant = landed.programs.tenant
+    assert landed.owners.evaluation(REALM, tenant, ref, landed.now).locked is True
     landed.runs.evidence.held.clear()  # the impact the lock cited no longer resolves
     assert landed.refused(owners)[1] == "evaluation_invalidated:lock_impact_not_current"
+    assert landed.owners.evaluation(REALM, tenant, ref, landed.now).locked is False
 
 
 def test_an_invalidated_evaluation_and_an_owner_that_cannot_judge(landed: Landed) -> None:
@@ -320,6 +324,15 @@ def test_a_reference_with_another_digest_resolves_nothing(landed: Landed) -> Non
     profile = plain(program["source_profile_ref"])
     assert owners.profile_review(REALM, tenant, profile | other) is None
     assert owners.profile_review(REALM, tenant, profile | {"kind": "MappingProposal"}) is None
+    nobody = {"id": "nobody-recorded-this"}
+    assert owners.compiled(REALM, tenant, refs["program_ref"] | nobody) is None
+    assert owners.policy(REALM, tenant, refs["task_policy_ref"] | nobody, now) is None
+    assert owners.join(REALM, tenant, plain(program["approved_join_refs"][0]) | nobody, now) is None
+    assert owners.profile_review(REALM, tenant, profile | nobody) is None
+    assert owners.profile_review(REALM, tenant, profile | {"version": "99"}) is None
+    with pytest.raises(EligibilityRefusal) as caught:
+        owners.require_program_current(REALM, tenant, refs["program_ref"] | nobody, now)
+    assert caught.value.code == "program_unresolved"
     rule = plain(program["emission_rule_refs"][0])
     assert owners.emission_rule(REALM, tenant, rule | other) is None
     assert owners.emission_rule(REALM, tenant, rule).digest == rule["digest"]

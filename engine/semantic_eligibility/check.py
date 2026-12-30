@@ -130,10 +130,7 @@ def require_answer(answer: object, unknown: str, denied: str, pointer: str) -> N
 def require_scope(inner: Mapping[str, Any], outer: Mapping[str, Any], pointer: str) -> None:
     """``inner`` lies within ``outer``. An empty list restricts nothing, so an empty inner list
     is wider than a listed outer one (``scope_problems`` alone reads it as a subset)."""
-    wider = any(
-        isinstance(listed, Sequence) and not isinstance(listed, str) and listed and not inner[name]
-        for name, listed in outer.items()
-    )
+    wider = any(bool(listed) and not inner[name] for name, listed in outer.items())
     _refuse_unless(not wider and not scope_problems(inner, outer, ""), "scope_beyond", pointer)
 
 
@@ -169,7 +166,7 @@ class _Judging:
     def record(self, held: Held, ref: Any, kind: str, pointer: str) -> Mapping[str, Any]:
         """The closed body of the exact record ``ref`` names: its own identity equal to ``ref``,
         its recomputed digest equal, a valid ``kind`` and recorded by now."""
-        if type(ref) is not dict or ref.get("kind") != kind:
+        if ref["kind"] != kind:
             raise EligibilityRefusal("invalid", "record_wrong_kind", pointer)
         try:
             body = decode_c202(plain(held.body), kind, "record_malformed")

@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from datetime import timedelta
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
-from engine.semantic_eligibility import EligibilityRefusal
+from engine.semantic_eligibility import Act, EligibilityRefusal, Held
 from tests.support.semantic_eligibility import (
     ACTIVATION,
     EFFECT,
@@ -47,6 +48,7 @@ def test_the_same_binding_is_activatable_into_an_empty_slot(connection: FakeConn
     chain = journey_chain(active=False)
     found = chain.check().require_activatable(connection, chain.held(ACTIVATION), chain.act())
     assert found.activating and "binding" not in chain.asked  # it is the caller's candidate
+    assert "heads_current" not in chain.asked  # this impact names no expected head
 
 
 def test_every_owner_is_asked_again_on_every_call(
@@ -151,10 +153,18 @@ def test_the_interval_is_half_open_and_exact(
     effective = NOW.replace(minute=15)
     expires = NOW.replace(day=13, minute=0)
     tick = timedelta(microseconds=1)
+    chain.recorded = {ACTIVATION: effective, PROGRAM: effective}  # recorded at the very instant
     for inside in (effective, expires - tick):
         chain.check().require_current(connection, chain.ref(ACTIVATION), chain.act(now=inside))
     assert refused(chain, connection, now=effective - tick)[1] == "clock_behind_records"
     assert refused(chain, connection, now=expires)[1] == "activation_expired"
+
+
+def test_an_activation_may_take_effect_at_the_instant_its_last_evidence_was_recorded(
+    chain: JourneyChain, connection: FakeConnection
+) -> None:
+    chain.reseal(ACTIVATION, lambda b: b.update(effective_at="2026-11-12T12:12:00Z"))  # compile-1
+    chain.check().require_current(connection, chain.ref(ACTIVATION), chain.act())
 
 
 @pytest.mark.parametrize(
@@ -164,8 +174,11 @@ def test_the_interval_is_half_open_and_exact(
         ({"now": "2026-11-12T12:20:00Z"}, "instant_invalid"),
         ({"effect": ""}, "act_invalid"),
         ({"tenant_id": None}, "act_invalid"),
+        ({"tenant_id": 3}, "act_invalid"),
         ({"scope_ids": ()}, "act_scopes_invalid"),
         ({"scope_ids": ["A"]}, "act_scopes_invalid"),
+        ({"scope_ids": ("A", 3)}, "act_scopes_invalid"),
+        ({"scope_ids": ("A", "")}, "act_scopes_invalid"),
     ],
 )
 def test_an_act_that_names_nothing_is_refused_before_any_read(
@@ -186,3 +199,21 @@ def test_only_an_allowed_effect_is_eligible(
 ) -> None:
     found = refused(chain, connection, effect="merge_entities")
     assert found[:2] == ("forbidden", "effect_not_allowed") and EFFECT != "merge_entities"
+
+
+def test_only_an_act_is_an_act(chain: JourneyChain, connection: FakeConnection) -> None:
+    act = chain.act()
+    likeness: Any = SimpleNamespace(**{n: getattr(act, n) for n in Act.__slots__})
+    with pytest.raises(EligibilityRefusal) as caught:
+        chain.check().require_current(connection, chain.ref(ACTIVATION), likeness)
+    assert caught.value.code == "act_invalid"
+
+
+@pytest.mark.parametrize("body", [{}, {"artifact": "activation-1"}, {"artifact": None}])
+def test_a_candidate_without_an_identity_is_no_activation(
+    connection: FakeConnection, body: Any
+) -> None:
+    chain = journey_chain(active=False)
+    with pytest.raises(EligibilityRefusal) as caught:
+        chain.check().require_activatable(connection, Held(body, "0" * 64), chain.act())
+    assert caught.value.code == "not_an_activation"
