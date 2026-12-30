@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any, Protocol
 
 from engine.evaluation_runs import ArmOutcome, EvaluatedState, Recorded, RunState
@@ -57,13 +58,14 @@ class ComparedArm:
 
 @dataclass(frozen=True, slots=True)
 class Comparison:
-    """One same-frame comparison judged at one instant on one unchanged ``state``: its E201
+    """One same-frame comparison judged ``at`` one instant on one unchanged ``state``: its E201
     document, exact ref, arms, what it must keep naming (``omissions``) and, in order, everything
     that stands between it and a scoped claim (``blockers``; empty: nothing found).
     ``charter_superseded``: the charter has a later version, so no new claim rests on it."""
 
     comparison_id: str
     ref: Mapping[str, Any]
+    at: datetime
     state: EvaluatedState
     charter: Mapping[str, Any]
     rubric_ref: Mapping[str, Any]
@@ -88,7 +90,9 @@ class PromotionProposal:
     """One immutable proposal: the reviewer's recorded E201 ``ReviewInput`` on one arm, the exact
     comparison it was judged on, and what that comparison named. ``basis``: each arm's evidence
     then (``comparison.evidence_basis``). It is never a promotion: C202's decision owner alone
-    accepts one, activates anything or confers a scope."""
+    accepts one, activates anything or confers a scope. ``fallen``: why it no longer stands and
+    ``fallen_at`` when that was first observed; a fallen proposal never stands again, whatever its
+    owners say later (ADR-262 §4), and its reviewer may make a new one."""
 
     review: Recorded
     comparison_ref: Mapping[str, Any]
@@ -100,6 +104,8 @@ class PromotionProposal:
     omissions: tuple[str, ...]
     obligations: tuple[Mapping[str, Any], ...] = field(default=())
     basis: tuple[Any, ...] = field(default=())
+    fallen: str | None = None
+    fallen_at: datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)

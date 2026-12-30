@@ -283,6 +283,48 @@ def test_the_target_is_judged_on_the_recomputed_power(world: DesignWorld, study_
     assert _invalid(world, beyond) == ("power_not_recomputed", "/power/0/achieved_power")
 
 
+# --- a power n counts the frame's independent groups (ADR-262 §3) -------------------------------
+
+
+def _over_sources(world: DesignWorld, **sources: tuple[str, ...]) -> Doc:
+    """The refs of a frozen study frame whose named opportunities have these sources instead of
+    their own; every split group key stays distinct."""
+    manifest = s.study_bodies()["manifest"]
+    rows = [dict(o) for o in manifest["opportunities"]]
+    for row in rows:
+        if row["opportunity_id"] in sources:
+            row["source_refs"] = [
+                s.ext_ref("Source", name) for name in sources[row["opportunity_id"]]
+            ]
+    return world.study(manifest=manifest | {"opportunities": rows})
+
+
+@pytest.mark.parametrize(
+    "sources",
+    [
+        {"u1": ("s-1",), "u2": ("s-1",)},
+        {"u1": ("s-1",), "u2": ("s-2",), "challenge": ("s-1", "s-2")},
+    ],
+    ids=["shared", "through a row of another role"],
+)
+def test_rows_that_share_a_source_are_no_two_power_units(
+    world: DesignWorld, sources: dict[str, tuple[str, ...]]
+) -> None:
+    """u1 and u2 keep two split group keys, but the frame's own grouping makes them one group."""
+    refs = _over_sources(world, **sources)
+    assert _invalid(world, _binomial(refs)) == (
+        "power_n_exceeds_independent_groups",
+        "/power/0/planned_independent_n",
+    )
+    # The same rows with no power claim are accepted: only the claimed n is wrong.
+    assert world.protocol(_a(refs)).lifecycle == "proposed"
+
+
+def test_exactly_the_groups_the_rows_are_can_be_planned(world: DesignWorld) -> None:
+    refs = _over_sources(world, u1=("s-1",), u2=("s-2",), challenge=("s-3", "s-4"))
+    assert world.protocol(_binomial(refs)).lifecycle == "proposed"
+
+
 # --- the exact-power work bound (L5) -----------------------------------------------------------
 
 

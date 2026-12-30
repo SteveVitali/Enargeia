@@ -39,6 +39,7 @@ from .locking import (
     obligation_name,
     owed_obligations,
     require_evidence,
+    reviewed_authorship,
     reviewer_appointed,
 )
 from .records import (
@@ -153,5 +154,6 @@ __all__ = [
     "ref_key",
     "released_bounds",
     "require_evidence",
+    "reviewed_authorship",
     "reviewer_appointed",
 ]

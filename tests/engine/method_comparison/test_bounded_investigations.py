@@ -77,6 +77,8 @@ def test_a_continued_method_names_its_next_bounded_study(world: ComparisonWorld)
         ({"rationale": "\t"}, "investigation_member_missing"),
         ({"question": "x" * 4097}, "investigation_text"),
         ({"question": "a\x00b"}, "investigation_text"),
+        ({"question": "a\ud800"}, "investigation_text"),
+        ({"limitations": ("a\udfff",)}, "investigation_text"),
         ({"executor": "someone"}, "executor_unknown"),
         ({"effort_limit": 0}, "effort_not_finite"),
         ({"effort_limit": True}, "effort_not_finite"),
@@ -323,7 +325,11 @@ def test_a_next_version_keeps_what_the_head_found_and_never_grows_its_effort(
 
 @pytest.mark.parametrize(
     ("search", "code"),
-    [(123, "investigation_member_missing"), ("a\x00b", "investigation_text")],
+    [
+        (123, "investigation_member_missing"),
+        ("a\x00b", "investigation_text"),
+        ("a\udc00b", "investigation_text"),
+    ],
 )
 def test_a_stated_search_is_checked_beside_contrary_findings(
     world: ComparisonWorld, search: Any, code: str

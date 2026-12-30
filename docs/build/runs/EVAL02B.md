@@ -149,3 +149,49 @@ provider, paid or network call; no grant.
 - A stray `cat` left one empty file, `.x`, at the shared scratchpad's top level and hung until stopped. Its birth time
   was that command's own second, so it held nobody's data; it was removed.
 - Limit kept: an outside owner that changes after its second answer is seen by the next read, not by the write (§7).
+
+## Repair round 2 (eval02b-fix2, ADR-262)
+
+2026-12-30T06:46:20Z. Base 2d422767, in the same worktree; one context compaction, then one interruption by an account error.
+Input: the focused re-review (2 MAJOR, 6 MINOR) and the coordinator's brief.
+
+| Finding | Disposition |
+|---|---|
+| MAJOR-1 investigations shut out contrary evidence | only the references a version adds are resolved; the read names held ones no longer current; a decision is judged on current state (§1) |
+| MAJOR-2 linked rows counted apart | groups join over the whole frame, then whole untouched groups count (§2); the power plan's count had the same fault and is fixed (§3) |
+| MAJOR-2, the other counts | the study readout's group count and the lock's recount have the fault and are **not fixed**: that changes recorded bytes (D-EVAL02B-6) |
+| MINOR-1 | the first observed fall is recorded and never heals; an outage is no fall (§4) |
+| MINOR-2 | a stated search is only continued (§5) |
+| MINOR-3 | the write refuses a next study that another run binds (§6) |
+| MINOR-4 | not changed: the limit is recorded; it fails safe (§6, D-EVAL02B-1) |
+| MINOR-5 | a lone surrogate is a typed refusal, and a failure before the record burns no command (§6) |
+| MINOR-6 | the packet allows a minimum of zero, so authoring accepts it; the guard now has a failing test (§7) |
+
+### Evidence
+
+- `make lint` exit 0 on d386301f, the final code.
+- Offline on d386301f, through one_pytest.py: method_comparison, evaluation_runs, evaluation_design and economics
+  with their workbench suites, workbench commands and architecture: 2115 passed, 5 PostgreSQL tests deselected.
+- Guarded PostgreSQL, `tests/engine/evaluation_runs/test_run_jobs_pg.py`: 5 passed, peak RSS 104 MiB. It ran on
+  4c287c54; `engine/` is the same on d386301f.
+- Fail-before on 2d422767 (an archive copy with this round's tests, `engine.__file__` inside it, removed): 60 test
+  cases failed. In the copy only, the old call shapes and missing names were then adapted: 55 show a wrong
+  answer, 1 stops at the new member `Comparison.at`, and 4 pass, so they only pin behaviour (three direct
+  grouping cases and evidence added after the next study was run).
+- Nine new tests pass on the base unadapted and only pin behaviour: a continued search, an exact power `n`, unlinked
+  rows, two linked rows under a minimum of two, and five that the mutants asked for (a changed cost, an ended lock,
+  a duty only a proposal names, an exposure of the next study, both registries held at the write).
+- Mutants on an archive copy (removed): 64 of 64 killed in the end. The re-reviewer's 21, of which 14 had never run:
+  all killed, five edits ported to the new code. 43 more over the fixes. Six survived at first (N8, N17, N18, N19,
+  N21 and F3) and showed missing tests, now added. F43 and those six ran on d386301f; the rest ran on c274f5a7, whose
+  only later engine change is the line F43 covers. The unmutated copy passed the same way (416).
+
+### Deviations and incidents
+
+- One existing helper changed, `_count` (ADR-262). The setup of `test_a_stratum_of_development_rows_holds_no_group`
+  moved into a shared helper with its assertions unchanged. No expected value changed.
+- The first wide run had 1 failure, and a rerun of that file failed the same case: the 1 s wall-clock limit of
+  `test_a_fold_beyond_its_work_budget_fails_closed_and_fast` took 1.2 s in the first run, with the host at load 78.
+  This branch does not touch that code. The file then passed (73), and so did the whole final run.
+- The first mutant runner was stopped after N3 and replaced by one that forks per mutant, because each mutant waited
+  for the shared lock. While it was checked, a second partial copy (`engine/` only) existed for a moment.

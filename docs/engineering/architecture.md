@@ -1141,6 +1141,11 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > groups; a frozen stratum's `count` is rows) and `EvaluationDesigns.revision`/`still`;
 > `engine.evaluation_runs` adds `EvaluatedState`, `evaluated_state`, `still` and `obligation_name`;
 > `engine.economics` adds `charges_of`. No layer changes.
+>
+> **Update (EVAL02B repair round 2, ADR-262; 2026-12-30):** `engine.evaluation_design` adds
+> `dependence_groups`, the one grouping of a whole frame. `untouched_groups` returns groups instead of a count
+> for one cell, and `study_frame` checks a power plan's `n` with the same grouping. `engine.evaluation_runs`
+> exports `reviewed_authorship`. No layer changes.
 > **Update (SEM04E, ADR-265; 2026-12-30):** a new library package `engine/semantic_eligibility/` (Django-free,
 > no writer, no operation, no grant): the one current semantic eligibility check of a C202 activation and
 > the `assertion_effects` content handler over it. `engine.semantic_proposals` now exports

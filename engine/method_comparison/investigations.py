@@ -13,9 +13,11 @@ stopping rule, the named owner and method executor, and exactly one next action:
 
 The effort is bounded by the stop rule's own number in the same unit (``stop_limit``); the packet
 gives no cap of its own (D-EVAL02B-2). ``check_draft`` checks the members alone and the registry
-resolves every reference. ``check_revision``: a next version keeps every evidence, contrary and
-limitation entry of the head and never more effort than it; ``only_evidence`` says whether it adds
-evidence and nothing else, which decides nothing.
+resolves every reference a version adds; what the head holds was resolved when it was recorded and
+is kept as it was (``added_refs``). ``check_revision``: a next version keeps every evidence,
+contrary and limitation entry of the head and its stated search, which it may only continue, and
+never more effort than it; ``only_evidence`` says whether it adds evidence and nothing else, which
+decides nothing.
 """
 
 from __future__ import annotations
@@ -35,16 +37,28 @@ _TEXTS: Final = ("question", "failure", "hypothesis", "owner", "stop_rule", "eff
 # What a version may add to without deciding anything; its other members are the decision.
 _EVIDENCE: Final = ("evidence_refs", "contrary_refs", "limitations")
 _SERVER: Final = ("comparison_ref", "decided_by", "decided_in")
+# The members a reference is held in, by what it was resolved as: evidence for or against the
+# method is one pool, so a finding the head cites as evidence is not new as a contrary one.
+_HELD_IN: Final = {
+    "evidence_refs": ("evidence_refs", "contrary_refs"),
+    "contrary_refs": ("evidence_refs", "contrary_refs"),
+    "acceptance_refs": ("acceptance_refs",),
+}
 
 
 def _invalid(code: str, member: str) -> RunRefusal:
     return RunRefusal("invalid", code, f"/{member}")
 
 
+def encodable(text: str) -> bool:
+    """Whether a text can be stored and hashed: no NUL and no lone surrogate."""
+    return not any(char == "\x00" or "\ud800" <= char <= "\udfff" for char in text)
+
+
 def _text(value: object, member: str) -> None:
     if type(value) is not str or not value.strip():
         raise _invalid("investigation_member_missing", member)
-    if len(value) > TEXT_MAX or "\x00" in value:
+    if len(value) > TEXT_MAX or not encodable(value):
         raise _invalid("investigation_text", member)
 
 
@@ -128,10 +142,33 @@ def check_revision(head: Mapping[str, Any], body: Mapping[str, Any]) -> None:
             raise _invalid("investigation_evidence_dropped", member)
     if head["contrary_search"] is not None and body["contrary_search"] is None:
         raise _invalid("investigation_evidence_dropped", "contrary_search")
+    if not _continues(head["contrary_search"], body["contrary_search"]):
+        raise _invalid("contrary_search_overwritten", "contrary_search")
     if body["effort"]["unit"] != head["effort"]["unit"]:
         raise _invalid("effort_unit_changed", "effort_unit")
     if body["effort"]["limit"] > head["effort"]["limit"]:
         raise _invalid("effort_raised", "effort_limit")
+
+
+def _continues(held: str | None, stated: str | None) -> bool:
+    """Whether a stated search is the held one, or that one followed by more words: a longer last
+    word (``u1`` made ``u10``) would change what was found."""
+    if held is None or stated is None or stated == held:
+        return True
+    return stated.startswith(held) and stated[len(held)].isspace()
+
+
+def added_refs(
+    head: Mapping[str, Any] | None, draft: InvestigationDraft
+) -> list[tuple[str, int, Mapping[str, Any]]]:
+    """``(member, position, ref)`` of every reference the head does not hold at that exact version:
+    the ones to resolve now. The rest stay as recorded, whatever happened to them since."""
+    found = []
+    for member, pools in _HELD_IN.items():
+        held = set() if head is None else {ref_key(r) for name in pools for r in head[name]}
+        found += [(member, i, ref) for i, ref in enumerate(getattr(draft, member))
+                  if ref_key(ref) not in held]  # fmt: skip
+    return found
 
 
 def only_evidence(head: Mapping[str, Any], body: Mapping[str, Any]) -> bool:

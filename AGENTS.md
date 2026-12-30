@@ -3017,6 +3017,20 @@ inside `EvaluationRuns.still(realm, state)`, and never ask an outside owner insi
 support: `next_study(world)` (a study a run could still bind), `verify_whole_costs`, `ARM_SCOPE`,
 `ComparisonWorld.standing`/`action_blocker`.
 
+## 2026-12-30T05:49:11Z — EVAL02B repair round 2: whole groups first, open investigations, recorded falls (ADR-262)
+
+Read the two EVAL02B notes above with these changes (kept as written). The one grouping of a frame is
+`engine.evaluation_design.dependence_groups(opportunities, split)`: it joins every opportunity of the frame
+first. `untouched_groups(rows, opportunities, split)` now returns the whole groups that are untouched
+evidence, not a number for one cell; count the ones that reach a stratum. A power plan's `n` is checked against
+the same groups in `study_frame`. The readout's `independent_group_count` still counts split keys
+(D-EVAL02B-6): do not read it as independent groups. A next investigation version resolves only the
+references it adds (`investigations.added_refs`); `MethodComparisons.basis_changes` says which held ones are
+no longer current, and only a deciding version is judged on current state. `standing` records the first
+observed fall on the stored proposal (`fallen`, `fallen_at`) and it never stands again; an unknown answer is
+no fall, and its reviewer may propose again. `contrary_search` may only be continued. `Comparison.at` is the
+instant it was judged. `_fresh` returns the command key: take it only together with the record.
+
 ## 2026-12-30T05:07:53Z — SEM04E engine.semantic_eligibility (ADR-265)
 
 `engine.semantic_eligibility` is the one current eligibility check of a C202 activation. It adds no

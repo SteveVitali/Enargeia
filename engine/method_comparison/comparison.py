@@ -25,6 +25,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any, Final
 
 from engine.evaluation_design import (
@@ -72,8 +73,8 @@ _OBLIGATION: Final = "remaining_obligation:"
 @dataclass(frozen=True, slots=True)
 class Stratum:
     """One frozen stratum cell: its exact ref, whether a claim needs it, its independent groups of
-    untouched evidence (``untouched_groups``; none without a study protocol) with the frozen
-    minimum they must reach, and which included opportunities of any role it holds."""
+    untouched evidence that reach it (``untouched_groups``; none without a study protocol) with the
+    frozen minimum they must reach, and which included opportunities of any role it holds."""
 
     cell_id: str
     ref: Mapping[str, Any]
@@ -83,8 +84,14 @@ class Stratum:
     opportunity_ids: frozenset[str]
 
     @property
+    def needed(self) -> int:
+        """The frozen minimum, and at least one: the packet lets a minimum of zero be authored, and
+        a cell nobody measured supports nothing."""
+        return max(self.minimum, 1)
+
+    @property
     def sufficient(self) -> bool:
-        return self.groups >= max(self.minimum, 1)
+        return self.groups >= self.needed
 
 
 @dataclass(frozen=True, slots=True)
@@ -175,10 +182,12 @@ def compare(
     judged: Sequence[JudgedEvaluation],
     methods: Sequence[str],
     costs: Sequence[ArmCost],
+    at: datetime,
     recorded: Sequence[Mapping[str, Any]] = (),
 ) -> Comparison:
-    """The comparison of one completed run (module docstring). ``recorded``: the exact refs of the
-    proposals and investigations recorded on it, part of its version and never of its document."""
+    """The comparison of one completed run judged ``at`` (module docstring). ``recorded``: the
+    exact refs of the proposals and investigations recorded on it, part of its version and never of
+    its document."""
     run, frozen = state.run, frame.document
     _same_frame(run, judged, charter, frozen)
     arms: list[ComparedArm] = []
@@ -226,7 +235,7 @@ def compare(
     ]
     blockers += [f"stratum_insufficient:{s.cell_id}" for s in missing]
     omissions += [
-        f"stratum_independent_groups:{s.cell_id}:{s.groups}_of_{s.minimum}" for s in missing
+        f"stratum_independent_groups:{s.cell_id}:{s.groups}_of_{s.needed}" for s in missing
     ]
     blockers += _unmeasured(frame, arms)
     basis = str(charter["truth_basis"])
@@ -277,7 +286,7 @@ def compare(
         "digest": digest_of(COMPARISON_KIND, identifier, version, document),
     }
     return Comparison(
-        comparison_id=identifier, ref=ref, state=state, charter=charter,
+        comparison_id=identifier, ref=ref, at=at, state=state, charter=charter,
         rubric_ref=frozen["rubric_ref"], document=document, arms=tuple(arms),
         blockers=tuple(bounded_omission(b) for b in blockers),
         omissions=tuple(dict.fromkeys(bounded_omission(o) for o in (*blockers, *omissions))),
