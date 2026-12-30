@@ -56,12 +56,15 @@ def test_a_lapsed_appointment_ends_the_lock_for_good(world: RunWorld) -> None:
     run = world.reviewed()
     _, locked = world.lock(run)
     world.design.authorities.appointed.discard((REVIEWER, REVIEWER_ROLE))
-    assert _fallen(world, run) == [LAPSED]
+    world.design.tick()
+    seen = world.design.tick()  # the end is dated by the judgment that first saw it
+    assert LAPSED in world.current(run, at=seen)[1]
     world.design.appoint(REVIEWER, REVIEWER_ROLE)
     assert _fallen(world, run) == [LAPSED]
     state = _stored(world, run)
     ended = state.outcomes[0].lock
-    assert ended.ended == (LAPSED,) and ended.ended_at is not None
+    assert ended.ended == (LAPSED,) and ended.ended_at == seen > ended.review.at
+    assert state.events[-1].at == seen
     assert ended.review == locked.lock.review and ended.readout == locked.lock.readout
     event = state.events[-1]
     assert (event.event, event.actor_id, event.ref) == (
@@ -198,6 +201,38 @@ def test_each_owed_duty_keeps_its_identity_within_the_limit(world: RunWorld) -> 
     assert len(set(named)) == len(owed) and max(map(len, named)) <= 256
     assert sum(o.startswith("remaining_obligation:Obligation:owed-1@1#") for o in named) == 2
     assert sum(o.startswith("remaining_obligation:Obligation:owed-1@2#") for o in named) == 1
+
+
+def _duties(outcome: Any) -> list[str]:
+    named = [o.split("#")[0] for o in lock_omissions(outcome)]
+    return [o for o in named if o.startswith("remaining_obligation:")]
+
+
+def test_a_replacement_keeps_the_duties_every_ended_lock_left_owed(world: RunWorld) -> None:
+    run = world.reviewed()
+    first, second = (
+        world.evidence.hold("obligation", ext_ref("Obligation", f"owed-{i}")) for i in (1, 2)
+    )
+    world.lock(run, remaining_obligation_refs=[first])
+    names = [f"remaining_obligation:Obligation:owed-{i}@1" for i in (1, 2)]
+    # A replacement naming none, one naming a new duty, then one naming an old one again.
+    for actor, owed, duties, outstanding in (
+        (SECOND, [], names[:1], (first,)),
+        (REVIEWER, [second], names, (second, first)),
+        (SECOND, [first], names, (first, second)),
+    ):
+        for role in (REVIEWER, SECOND):
+            world.design.authorities.appointed.discard((role, REVIEWER_ROLE))
+        assert LAPSED in world.current(run)[1]
+        world.design.appoint(actor, REVIEWER_ROLE)
+        head = plain_ref(_stored(world, run).outcomes[0].head_readout.ref)
+        body = world.lock_body(
+            run, readout_refs=[head], study_readout_ref=head, remaining_obligation_refs=owed
+        )
+        state, outcome = world.lock(run, body, actor=actor)
+        assert _duties(outcome) == duties
+        assert outcome.lock.review.body["remaining_obligation_refs"] == owed  # as submitted
+        assert state.events[-1].event == "locked" and state.events[-1].obligations == outstanding
 
 
 def test_an_invalidation_that_lands_during_a_lock_is_kept(world: RunWorld) -> None:
