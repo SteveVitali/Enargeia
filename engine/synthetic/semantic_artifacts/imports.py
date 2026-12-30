@@ -9,7 +9,6 @@ through the schemas' own document reader. The body kept is that committed node.
 
 from __future__ import annotations
 
-import copy
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -159,6 +158,6 @@ def _located(ref: Any, node: str, contracts: Contracts) -> tuple[Any, str]:
         return None, f"{type(exc).__name__}: {exc}"
     if type(identity) is not C202ArtifactRef or identity != wanted:
         return None, "the registry answered another identity"
-    committed = copy.deepcopy(resolve_pointer(contracts.document, node))
+    committed = resolve_pointer(contracts.document, node)
     differing: Sequence[str] = typed_problems(committed, answered)
     return committed, f"not the committed body: {differing[0]}" if differing else ""
