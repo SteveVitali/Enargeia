@@ -1175,3 +1175,10 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > **Update (SEM04E repair round 2, ADR-268; 2026-12-30):** `engine/evaluation_runs/` asks the execution kernel outside
 > its registry's lock, and a policy write in `engine/use_policy/durable_records.py` waits for a lock for a bounded time,
 > so neither can wait for ever for a caller that holds control scope rows. No new module or layer.
+>
+> **Update (RES01B, ADR-270; 2026-12-30):** a new library package `engine/normalization/` (Django-free, no operation,
+> route, worker or grant): the one kernel that admits accepted native records and executes the activated program over
+> them inside the caller's transaction. `engine.interpreter` exports `BROAD_RELATIONS` and `RecordedRules.rule`,
+> `engine.native_handles` exports `read_subject_binding`, `engine.semantic_eligibility` exports `require_scope`, and
+> `engine.semantic_proposals` exports `UNKNOWN_TIME`. Tests `tests/engine/normalization/`; support
+> `tests/support/normalization.py`. Nothing constructs it in the shipped runtime (D-RES01B-1, D-RES01B-2).

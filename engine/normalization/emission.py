@@ -74,7 +74,6 @@ class Emitted:
     abstentions: list[dict[str, str]] = field(default_factory=list)
     values: list[dict[str, Any]] = field(default_factory=list)
     diagnostics: list[dict[str, Any]] = field(default_factory=list)
-
     said: set[tuple[str, str, str]] = field(default_factory=set)
 
     def abstain(self, item: Admitted, selector: str, reason: str) -> None:

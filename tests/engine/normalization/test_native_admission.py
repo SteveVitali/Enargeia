@@ -161,6 +161,9 @@ REFUSED: dict[str, tuple[Edit, str, str]] = {
     "a binding that is not the registered one": (
         lambda w: w.execution["native_subject_bindings"][0].update(registered_type="License"),
         "invalid", "subject_binding_differs"),
+    "a registered binding the records do not bear out": (
+        answered("binding", {"registered_type": "License"}), "invalid",
+        "subject_binding_differs"),
     "a record of another resource": (body(resource_ref={"id": "other", "version": "1"}), "invalid",
                                      "subject_of_another_record"),
     "a record with other key fields": (body(native_key_fields=["other"]), "invalid",
