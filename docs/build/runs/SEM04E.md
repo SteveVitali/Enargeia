@@ -125,6 +125,41 @@ Evidence, on the final production and test code:
 EVAL02B's round 2 (ADR-262, 60f9759b) is an ancestor of this branch. The statements above that it is not
 merged described the earlier head.
 
+## Repair round 2 (branch `sem04e-fix2` from 5a21c3d6, one fresh worker; written 2026-12-30T08:47:11Z)
+
+Closes the re-review of 5a21c3d6 (1 major, 5 minor). ADR-268 holds the decisions. Code, tests and records were
+written while the host's test pause was in force. **No test, lint, type check, PostgreSQL run or mutant has run on
+this round's code.** Every statement below about a test says what it is written to show.
+
+| finding | change | tests |
+|---|---|---|
+| MAJOR-1, the check and an admission wait for each other | ADR-268 §1 | `test_kernel_outside_the_lock.py`, `test_kernel_and_scope_rows_pg.py` |
+| Found here: an attempt's heartbeat, the same circle | §1 | the same two files |
+| Found here: a policy write holds the registry's lock behind its scope row | §1 | `test_write_lock_wait_pg.py` |
+| MINOR-1, a point | §2 | `test_assertion_scope_and_origin.py` |
+| MINOR-2, the predecessor's time | §2 | `test_standing_order_and_environment.py` |
+| MINOR-3, the journey's own evidence | §3; notes on D-SEM04E-4, -5 | `test_scope_of_the_journeys_own_evidence.py` |
+| MINOR-4, the lock text | §4 | `test_control_and_confirmation.py`, `test_port_arguments.py`, `test_eligibility_pg.py` |
+| MINOR-5, two consequences and the routing | §5; D-SEM04E-5, -6, D-EVAL02A-10 | not applicable |
+
+The search for the same shape is in ADR-268 §1. What the check does not reach is D-SEM04E-7. Assertions of earlier
+tests that changed are listed in ADR-268 §6.
+
+Still to run, when the coordinator resumes the round:
+
+1. `make lint`.
+2. Offline: `tests/engine/semantic_eligibility`, `tests/engine/evaluation_runs`,
+   `tests/engine/workbench/evaluation_runs`, method_comparison, canonical_commits, `tests/engine/use_policy` and
+   `tests/architecture`.
+3. Guarded PostgreSQL: `test_eligibility_pg.py`, `test_kernel_and_scope_rows_pg.py`, `test_run_jobs_pg.py`,
+   `test_write_lock_wait_pg.py` and the other `tests/engine/use_policy/durable` files.
+4. Fail-before on an archive copy of 5a21c3d6: the regressions above. The two-caller tests are expected to run into
+   their bounded wait there.
+5. Mutants: 29 are written and each applies once to this code. Four put a kernel call back under the lock, three
+   remove or weaken the policy store's bound, and 22 each undo one other rule of this round.
+
+- **Mutants of round 1:** the coordinator runs the 63 that had no result. Result: not known to this worker.
+
 ## Deviations and incidents
 
 - **Gap found by a surviving mutant.** A native link may target a source resource version. The handler

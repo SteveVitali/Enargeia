@@ -3106,3 +3106,25 @@ Read the two SEM04E notes above with these changes (kept as written).
 
 Support: `succeeding`, `modelled`, `approved_for` build variants of a chain, and `asked_with(question)` returns
 what each question was asked with. Test a new port argument there.
+
+## 2026-12-30T08:46:44Z — SEM04E repair round 2 (ADR-268)
+
+Read the SEM04E and EVAL02A notes above with these changes (kept as written).
+
+- **Never ask the kernel under a registry's lock** when a caller that holds control scope rows may read that registry.
+  PostgreSQL sees one of the two waits and aborts nothing. Ask first, then judge again under the lock and record.
+  `EvaluationRuns` does this for admission, staging and settlement.
+- `EvaluationRuns.refused_admissions(realm, tenant_id=)` names a kernel job whose run was refused after it was
+  registered. Such a job stops at `run_absent`. `stage` refuses `attempt_superseded` when a later attempt has staged.
+- A policy write waits at most `durable_records.LOCK_WAIT` (5 s) for a lock, unless its connection sets
+  `lock_timeout`. Past it: `StoreUnavailable(unknown=False)`, nothing stored; make the same write again.
+- `ActivationStores.active` takes `activating`. A store locks what it reads `FOR SHARE`, and the slot row
+  `FOR UPDATE` when `activating`. `ports.py` says what no port may do.
+- A point has both ends known and equal, with `closed_point` bounds. A predecessor activation needs
+  `Held.recorded_at` and is no later than the promotion that cites it.
+- After rolling back to a savepoint set before the check, call `confirm` or hold nothing.
+
+Tests: `test_kernel_outside_the_lock.py` and `test_kernel_and_scope_rows_pg.py` (evaluation runs),
+`test_write_lock_wait_pg.py` (policy store), `test_scope_of_the_journeys_own_evidence.py`. Support:
+`evidence_scope()` is where the journey's evidence falls; `AssertionWorld`'s default `placed` answer is a stand-in.
+Registries that still ask the kernel under their lock are in D-SEM04E-7.
