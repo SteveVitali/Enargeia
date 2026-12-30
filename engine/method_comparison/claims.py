@@ -16,8 +16,13 @@ It only ever removes: no cost, no count and no reviewer turns an ineligible comp
 
 from __future__ import annotations
 
+from typing import Final
+
 from .records import ComparedArm, Comparison
 from .vocabulary import CHARTER_SUPERSEDED, METHODS, PASS
+
+# The problems a cost owner's word removes: with no such owner they are unknown, not found.
+COST_UNKNOWN: Final = frozenset({"candidate_cost_unknown", "candidate_whole_cost_unknown"})
 
 
 def approval_problem(comparison: Comparison, candidate: ComparedArm) -> str | None:

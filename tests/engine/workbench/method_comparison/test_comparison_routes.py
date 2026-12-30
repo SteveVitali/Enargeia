@@ -89,6 +89,43 @@ def test_a_negative_proposal_and_its_investigation_stay_inspectable(
     assert "investigation_unrecorded" not in state["omissions"]
 
 
+def test_held_evidence_that_is_no_longer_current_is_named_and_kept(
+    comparison_routes: ComparisonRouteWorld,
+) -> None:
+    w = comparison_routes
+    run = w.reviewable_run()
+    finding = w.runs.world.evidence.hold("basis", ext_ref("Finding", "contrary-1"))
+    held = w.compared.investigate(w.compared.draft(run, contrary_refs=(finding,)))
+    path = f"{COMPARISONS}/{w.comparison_id(run)}"
+    before = w.runs.json(path)["state"]
+    assert not any(o.startswith("investigation_not_current:") for o in before["omissions"])
+    w.runs.world.evidence.supersede("basis", finding)
+    found = w.runs.json(path)
+    assert wire_valid(found, "Wire_e201_comparison_inspect") == []
+    named = (
+        f"investigation_not_current:{held.investigation_id}:contrary_refs:superseded:"
+        f"Finding:contrary-1@{finding['version']}"
+    )
+    assert named in found["state"]["omissions"]
+    assert found["state"]["etag"] != before["etag"]
+
+
+def test_a_fallen_proposal_is_served_as_fallen_after_its_owner_recants(
+    comparison_routes: ComparisonRouteWorld,
+) -> None:
+    w = comparison_routes
+    run = w.reviewable_run()
+    evidence = w.runs.world.evidence
+    response, _, _ = w.propose(run, index=2)
+    proposal = response_body(response)["target_ref"]["id"]
+    path = f"{COMPARISONS}/{w.comparison_id(run)}"
+    evidence.drop("impact", IMPACT)
+    fallen = f"proposal:reject:impact_unresolved:arm-agent:{proposal}"
+    assert fallen in w.runs.json(path)["state"]["omissions"]
+    evidence.hold("impact", IMPACT)
+    assert fallen in w.runs.json(path)["state"]["omissions"]
+
+
 def test_an_invalidation_is_seen_at_the_next_read(
     comparison_routes: ComparisonRouteWorld,
 ) -> None:

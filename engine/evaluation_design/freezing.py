@@ -255,32 +255,61 @@ def cell_matches(cell: Mapping[str, Any], opportunity: Mapping[str, Any]) -> boo
     return all(opportunity[p["dimension"]] == p["value"] for p in cell["dimension_values"])
 
 
-def untouched_groups(
-    cell: Mapping[str, Any],
-    rows: Sequence[Mapping[str, Any]],
-    opportunities: Mapping[str, Mapping[str, Any]],
-    dimensions: Sequence[str],
-) -> int:
-    """How many independent groups of untouched evidence a strata cell holds: the study protocol's
-    ``rows`` that are ``untouched_representative`` and stated unexposed, two of them in one group
-    when they share the split's group key or any value of its grouping ``dimensions``. This, never
-    a frozen cell's ``count``/``state`` (all included opportunities, whatever their role), is what
-    a claim compares with the cell's ``minimum_count`` (ADR-261 §1)."""
-    groups: list[set[tuple[str, str]]] = []
-    for row in rows:
-        opportunity = opportunities[str(row["opportunity_id"])]
-        if row["analytic_role"] != UNTOUCHED or row["exposure"]["state"] != "unexposed":
-            continue
-        if not cell_matches(cell, opportunity):
-            continue
-        shared = {("group_key", str(row["dependence_group_id"]))}
-        for dimension in dimensions:
+def dependence_groups(
+    opportunities: Mapping[str, Mapping[str, Any]], split: Mapping[str, Any]
+) -> list[frozenset[str]]:
+    """The independent groups of a whole frame: two of the manifest's ``opportunities`` are in one
+    group when they share the ``split`` policy's group key or any value of its grouping dimensions,
+    directly or through others. Every opportunity links, whatever its role, exposure, stratum or
+    disposition: leaving a linking one out would count the ones it links as independent (ADR-262
+    §2). This is the one grouping; what counts independent groups selects from it."""
+    keys = {str(a["opportunity_id"]): str(a["group_key"]) for a in split["assignments"]}
+    values: dict[str, list[tuple[str, str]]] = {}
+    holders: dict[tuple[str, str], list[str]] = {}
+    for name, opportunity in opportunities.items():
+        held = [("group_key", keys[name])] if name in keys else []
+        for dimension in split["grouping_dimensions"]:
             member = DIMENSION_MEMBER[dimension]
             if member is not None:
-                shared |= {(dimension, v) for v in _dependence_values(member, opportunity)}
-        joined = [group for group in groups if group & shared]
-        groups = [group for group in groups if not group & shared] + [shared.union(*joined)]
-    return len(groups)
+                held += [(dimension, v) for v in _dependence_values(member, opportunity)]
+        values[name] = held
+        for value in held:
+            holders.setdefault(value, []).append(name)
+    groups: list[frozenset[str]] = []
+    placed: set[str] = set()
+    for name in opportunities:
+        if name in placed:
+            continue
+        group, waiting = {name}, [name]
+        while waiting:
+            for value in values[waiting.pop()]:
+                linked = [n for n in holders.pop(value, ()) if n not in group]
+                group.update(linked)
+                waiting += linked
+        placed |= group
+        groups.append(frozenset(group))
+    return groups
+
+
+def untouched_groups(
+    rows: Sequence[Mapping[str, Any]],
+    opportunities: Mapping[str, Mapping[str, Any]],
+    split: Mapping[str, Any],
+) -> list[frozenset[str]]:
+    """The study protocol's ``rows`` in each of the frame's ``dependence_groups`` that is untouched
+    evidence: every row of the group is ``untouched_representative`` and stated unexposed. One
+    exposed or development row spoils its whole group. An opportunity the frame excluded links but
+    has no row, so it neither spoils a group nor is evidence. How many of these reach a strata cell,
+    never the cell's frozen ``count``/``state`` (all included opportunities, whatever their role),
+    is what a claim compares with its ``minimum_count`` (ADR-261 §1, ADR-262 §2)."""
+    untouched = {
+        str(row["opportunity_id"]): (
+            row["analytic_role"] == UNTOUCHED and row["exposure"]["state"] == "unexposed"
+        )
+        for row in rows
+    }
+    studied = [group & untouched.keys() for group in dependence_groups(opportunities, split)]
+    return [group for group in studied if group and all(untouched[name] for name in group)]
 
 
 def _strata(

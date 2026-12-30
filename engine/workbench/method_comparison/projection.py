@@ -3,7 +3,8 @@
 It names the exact comparison judged now, everything that stands between it and a scoped claim, each
 recorded promotion proposal with how it stands now, its reviewer's reason, the impact it cites and
 what the comparison named then and no longer does, and the bounded investigation of an unresolved
-method: its next action and whether that still stands, or ``investigation_unrecorded``. Each owed
+method: its next action and whether that still stands, and which of the evidence it holds is no
+longer current, or ``investigation_unrecorded``. Each owed
 duty is named once, by ``obligation_name``. The validator covers all of it, so a recorded proposal,
 a lock or a lapsed standing changes it. Its one action is a promotion proposal, blocked for this
 caller by whatever would refuse any proposal of theirs now.
@@ -72,6 +73,10 @@ def comparison_omissions(
         blocker = comparisons.next_action_blocker(realm, state, comparison, now)
         if blocker is not None:
             named.append(f"{blocker}:{state.investigation_id}")
+        named += [
+            f"investigation_not_current:{state.investigation_id}:{text}"
+            for text in comparisons.basis_changes(realm, state, comparison)
+        ]
     if not investigations and comparison.eligibility != _ELIGIBLE:
         named.append("investigation_unrecorded")
     return list(dict.fromkeys(bounded_omission(text) for text in named))
