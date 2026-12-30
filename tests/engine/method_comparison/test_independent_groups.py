@@ -1,5 +1,5 @@
 """A stratum is sufficient by its independent untouched groups, never by its rows (ADR-261 §1;
-ADR-262 §2: whole groups over the whole frame first)."""
+ADR-262 §2: whole groups over the whole frame first; ADR-263: the one grouping)."""
 
 from __future__ import annotations
 
@@ -7,10 +7,20 @@ from typing import Any
 
 import pytest
 
-from engine.evaluation_design import UNTOUCHED, untouched_groups
+from engine.evaluation_design import UNTOUCHED, study_groups
 from engine.method_comparison import Comparison
-from tests.support.evaluation_design import binomial_protocol, ext_ref, http_protocol, study_bodies
+from tests.support.evaluation_design import (
+    binomial_protocol,
+    ext_ref,
+    http_protocol,
+    one_unit_protocol,
+    over_sources,
+    sharing,
+    study_bodies,
+)
+from tests.support.evaluation_runs import count_by_split_keys
 from tests.support.method_comparison import (
+    METHOD_OF,
     SUPPORTED,
     ComparisonWorld,
     claimable_world,
@@ -83,9 +93,15 @@ def test_a_stratum_of_development_rows_holds_no_group(monkeypatch: pytest.Monkey
     assert "stratum_independent_groups:T:0_of_1" in comparison.omissions
 
 
+CLUSTERS = (
+    "copy_cluster_id", "entity_cluster_id", "revision_family_id", "correction_family_id"
+)  # fmt: skip
+
+
 def _row(name: str, role: str = UNTOUCHED, state: str = "unexposed") -> dict[str, Any]:
     return {"opportunity_id": name, "analytic_role": role, "exposure": {"state": state},
-            "dependence_group_id": f"g-{name}"}  # fmt: skip
+            "dependence_group_id": f"g-{name}", "sampling_unit_id": f"unit-{name}",
+            } | dict.fromkeys(CLUSTERS)  # fmt: skip
 
 
 _ROWS = [
@@ -119,7 +135,8 @@ def _count(rows: list[dict[str, Any]], excluded: tuple[str, ...] = (), cell: int
     inside = {
         r["opportunity_id"] for r in rows if held[r["opportunity_id"]]["jurisdiction"] == place
     }
-    return sum(1 for group in untouched_groups(rows, held, split) if group & inside)
+    body = {"opportunities": rows, "interval_plans": []}
+    return sum(1 for group in study_groups(body, held, split).untouched if group & inside)
 
 
 def test_only_unexposed_untouched_groups_are_counted() -> None:
@@ -140,7 +157,7 @@ def _both(*names: str) -> dict[str, Any]:
 def test_a_chain_of_shared_values_is_one_group() -> None:
     """a and b share nothing, and z shares one value with each: the three are one group. A fourth
     row that shares only with z joins them too, whatever the order the rows come in."""
-    rows = [_ROWS[0], _ROWS[1], _ROWS[0] | {"opportunity_id": "z", "dependence_group_id": "g-b"}]
+    rows = [_ROWS[0], _ROWS[1], _row("z") | {"dependence_group_id": "g-b"}]
     assert _count(rows, z=_both("a")) == 1
     four = [_row("a"), _row("b"), _row("y"), _row("z")]
     links = {"y": _both("a", "y"), "z": _both("y", "b")}
@@ -191,28 +208,8 @@ def test_an_excluded_opportunity_links_and_is_no_evidence() -> None:
     assert _count(rows, excluded=("z",), z=_both("a") | ELSEWHERE, cell=1) == 0
 
 
-def _linked(**sources: tuple[str, ...]) -> dict[str, Any]:
-    """The study manifest with the named opportunities' sources replaced."""
-    manifest = study_bodies()["manifest"]
-    rows = [dict(o) for o in manifest["opportunities"]]
-    for row in rows:
-        if row["opportunity_id"] in sources:
-            row["source_refs"] = [r for s in sources[row["opportunity_id"]] for r in _source(s)]
-    return {"manifest": manifest | {"opportunities": rows}}
-
-
-def _one_planned_unit(refs: Any) -> Any:
-    """The binomial study with a power plan of one unit (reject on it: type I error 0.25 under
-    rate 0.25, power 0.875 under rate 0.875), so its author claims no second independent unit."""
-    body = binomial_protocol(http_protocol(refs))
-    body["power"][0] |= {
-        "null_rate": 0.25, "meaningful_difference": 0.625, "planned_independent_n": 1,
-        "rejection_counts": [1], "achieved_power": 0.875, "achieved_type_i_error": 0.25,
-    }  # fmt: skip
-    return body
-
-
-LINKED = _linked(u1=("s-1",), u2=("s-2",), challenge=("s-1", "s-2"))
+INCONCLUSIVE = tuple(f"readout_inconclusive:{arm}" for arm in METHOD_OF)
+LINKED = over_sources(u1=("s-1",), u2=("s-2",), challenge=("s-1", "s-2"))
 
 
 @pytest.mark.parametrize("minimum", [1, 2])
@@ -221,9 +218,10 @@ def test_untouched_rows_linked_to_an_exposed_row_support_no_claim(
 ) -> None:
     """u1 has source s-1, u2 has s-2 and the exposed challenge row has both: one group that was
     looked at. The split and the freeze accept it, as all three rows are held out."""
-    world = claimable_world(monkeypatch, protocol=_one_planned_unit, **LINKED, **_strata(minimum))
+    world = claimable_world(monkeypatch, protocol=one_unit_protocol, **LINKED, **_strata(minimum))
     run, comparison = _judged(world)
-    assert comparison.blockers == ("stratum_insufficient:S",)
+    # Each arm's readout counts the one group too, so it is inconclusive besides (ADR-263 §3).
+    assert comparison.blockers == ("stratum_insufficient:S", *INCONCLUSIVE)
     assert f"stratum_independent_groups:S:0_of_{minimum}" in comparison.omissions
     with refused("invalid", "claim_blocked:stratum_insufficient:S"):
         world.propose(run, decision="approve")
@@ -232,8 +230,8 @@ def test_untouched_rows_linked_to_an_exposed_row_support_no_claim(
 def test_the_same_study_with_unlinked_rows_supports_its_claim(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    apart = _linked(u1=("s-1",), u2=("s-2",), challenge=("s-3", "s-4"))
-    world = claimable_world(monkeypatch, protocol=_one_planned_unit, **apart, **_strata(2))
+    apart = over_sources(u1=("s-1",), u2=("s-2",), challenge=("s-3", "s-4"))
+    world = claimable_world(monkeypatch, protocol=one_unit_protocol, **apart, **_strata(2))
     run, comparison = _judged(world)
     assert comparison.blockers == ()
     assert world.propose(run, decision="approve").eligibility == "eligible_scoped"
@@ -242,9 +240,75 @@ def test_the_same_study_with_unlinked_rows_supports_its_claim(
 def test_two_linked_rows_are_one_group_of_a_minimum_of_two(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    shared = _linked(u1=("s-1",), u2=("s-1",))
-    world = claimable_world(monkeypatch, protocol=_one_planned_unit, **shared, **_strata(2))
+    shared = over_sources(u1=("s-1",), u2=("s-1",))
+    world = claimable_world(monkeypatch, protocol=one_unit_protocol, **shared, **_strata(2))
     assert "stratum_independent_groups:S:1_of_2" in _judged(world)[1].omissions
+
+
+@pytest.mark.parametrize("member", CLUSTERS)
+def test_rows_their_protocol_puts_in_one_cluster_are_one_group(
+    monkeypatch: pytest.MonkeyPatch, member: str
+) -> None:
+    """u1 and u2 keep their own split keys and sources and state one cluster: a minimum of two
+    groups is not met, and no approval rests on them."""
+    world = claimable_world(
+        monkeypatch, protocol=lambda refs: sharing(one_unit_protocol(refs), member, "u1", "u2"),
+        **_strata(2),
+    )  # fmt: skip
+    run, comparison = _judged(world)
+    assert "stratum_independent_groups:S:1_of_2" in comparison.omissions
+    assert comparison.blockers == ("stratum_insufficient:S", *INCONCLUSIVE)
+    with refused("invalid", "claim_blocked:stratum_insufficient:S"):
+        world.propose(run, decision="approve")
+
+
+def _one_minimum(refs: Any) -> Any:
+    body = one_unit_protocol(refs)
+    body["interval_plans"][0]["minimum_independent_groups"] = 1
+    return body
+
+
+@pytest.mark.parametrize("name", ["source", "copy cluster", "publisher lineage"])
+def test_linked_rows_reach_a_minimum_of_one_and_still_support_no_claim(
+    monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    """D-EVAL02B-6: every minimum is one and the author plans one unit. The one group is enough
+    for the stratum, but two linked rows are no exact-binomial sample of any size."""
+    frame = over_sources(u1=("s-1",), u2=("s-1",)) if name == "source" else {}
+    member = {"copy cluster": "copy_cluster_id", "publisher lineage": "publisher_lineage_id"}
+
+    def protocol(refs: Any) -> Any:
+        body = _one_minimum(refs)
+        return body if name == "source" else sharing(body, member[name], "u1", "u2")
+
+    world = claimable_world(monkeypatch, protocol=protocol, **frame, **_strata(1))
+    run, comparison = _judged(world)
+    assert comparison.blockers == INCONCLUSIVE
+    for arm in comparison.arms:
+        assert arm.outcome.head_readout is not None
+        (metric,) = arm.outcome.head_readout.body["document"]["metrics"]
+        assert metric["independent_group_count"] == 1
+        assert (metric["confidence_lower"], metric["confidence_upper"]) == (None, None)
+        assert metric["reason_codes"] == ["invalid_sampling_design"]
+    with refused("invalid", "claim_blocked:readout_inconclusive:arm-baseline"):
+        world.propose(run, decision="approve")
+
+
+def test_a_readout_counted_by_another_rule_is_no_comparison(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Its rows were counted by their split keys alone. The comparison refuses it as it stands; it
+    is never read again under the frame's rule."""
+    shared = over_sources(u1=("s-1",), u2=("s-1",))
+    world = claimable_world(monkeypatch, protocol=_one_minimum, **shared)
+    with monkeypatch.context() as earlier:
+        count_by_split_keys(earlier)
+        run = world.reviewed(SUPPORTED)
+    before = [outcome.readout for outcome in run.outcomes]
+    with refused("conflict", "readout_not_frozen:independent_group_count:accuracy"):
+        world.compared(run)
+    held = world.base.runs.run(world.realm, run.run_id, tenant_id=world.tenant)
+    assert held is not None and [outcome.readout for outcome in held.outcomes] == before
 
 
 def test_a_minimum_of_zero_still_needs_one_group(monkeypatch: pytest.MonkeyPatch) -> None:
