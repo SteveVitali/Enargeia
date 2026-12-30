@@ -97,8 +97,12 @@ class LandedOwners:
         state = self.programs.compiler.mappings.proposal(realm, wanted["id"], tenant_id=tenant_id)
         versions = () if state is None else state.versions
         upto = next((i for i, v in enumerate(versions, 1) if v.version == wanted["version"]), 0)
-        if manifest is None or not upto:
-            return None
+        if manifest is None:
+            raise EligibilityRefusal("absent", "manifest_unresolved", "/dependency_manifest_ref")
+        if not upto:
+            raise EligibilityRefusal(
+                "absent", "proposal_unresolved", "/program_ref/mapping_proposal_ref"
+            )
         proposal = versions[upto - 1]  # the check compares its digest
         authors = frozenset(v.author_id for v in versions[:upto])
         return CompiledHeld(
@@ -193,7 +197,7 @@ class LandedOwners:
         recorded = outcome.binding
         return EvaluationHeld(
             Held(body, digest, frozenset({recorded.author_id}), recorded.at),
-            lock is not None and not lock.ended,
+            None if lock is None or lock.ended else lock.review.at,
             str(run.request.body["environment"]),
             tuple(against),
             None if readout is None else str(readout.body["document"]["current_eligibility"]),

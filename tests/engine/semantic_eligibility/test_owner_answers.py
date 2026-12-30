@@ -20,6 +20,7 @@ from engine.semantic_eligibility import (
     Held,
     JoinHeld,
     PolicyHeld,
+    Replaced,
     SemanticEligibility,
     StoredControls,
 )
@@ -106,13 +107,20 @@ SHAPES: dict[str, Callable[[], object]] = {
     "a bare policy": lambda: PolicyHeld({}, ()),  # type: ignore[arg-type]
     "omissions not stated": lambda: PolicyHeld(HELD, None),  # type: ignore[arg-type]
     "one omission in text": lambda: PolicyHeld(HELD, "expired"),  # type: ignore[arg-type]
-    "a bare evaluation": lambda: EvaluationHeld({}, True, None, (), None, False),  # type: ignore[arg-type]
-    "a lock in text": lambda: EvaluationHeld(HELD, "yes", None, (), None, False),  # type: ignore[arg-type]
-    "an environment that is no text": lambda: EvaluationHeld(HELD, True, 3, (), None, False),  # type: ignore[arg-type]
-    "reasons not stated": lambda: EvaluationHeld(HELD, True, None, None, None, False),  # type: ignore[arg-type]
-    "an eligibility that is no text": lambda: EvaluationHeld(HELD, True, None, (), True, False),  # type: ignore[arg-type]
-    "a charter not stated": lambda: EvaluationHeld(HELD, True, None, (), None, None),  # type: ignore[arg-type]
+    "a bare evaluation": lambda: EvaluationHeld({}, None, None, (), None, False),  # type: ignore[arg-type]
+    "a lock in text": lambda: EvaluationHeld(HELD, "2026-11-12", None, (), None, False),  # type: ignore[arg-type]
+    "a lock at a naive instant": lambda: EvaluationHeld(
+        HELD, datetime(2026, 11, 12), None, (), None, False
+    ),
+    "an environment that is no text": lambda: EvaluationHeld(HELD, None, 3, (), None, False),  # type: ignore[arg-type]
+    "reasons not stated": lambda: EvaluationHeld(HELD, None, None, None, None, False),  # type: ignore[arg-type]
+    "an eligibility that is no text": lambda: EvaluationHeld(HELD, None, None, (), True, False),  # type: ignore[arg-type]
+    "a charter not stated": lambda: EvaluationHeld(HELD, None, None, (), None, None),  # type: ignore[arg-type]
     "a head in text": lambda: ActiveHead("activation-1"),  # type: ignore[arg-type]
+    "a replaced subject in text": lambda: Replaced("permit-1", {}, "A", True),  # type: ignore[arg-type]
+    "a replaced predicate in text": lambda: Replaced({}, "status", "A", True),  # type: ignore[arg-type]
+    "a replaced assertion nobody owns": lambda: Replaced({}, {}, "", True),
+    "an effect not stated": lambda: Replaced({}, {}, "A", None),  # type: ignore[arg-type]
 }
 
 
@@ -169,8 +177,9 @@ def test_the_unconnected_owners_answer_unknown_to_every_question(
     assert UNCONNECTED.active(connection, "r", "t", {}) is None  # type: ignore[arg-type]
     assert UNCONNECTED.heads_current(connection, "r", "t", ()) is None  # type: ignore[arg-type]
     assert UNCONNECTED.plan(connection, "r", "t", ref) is None  # type: ignore[arg-type]
+    assert UNCONNECTED.sealed_digest({}) is None
     now = journey_chain().act().now
-    assert UNCONNECTED.may_promote("r", "t", ref, {}, "e", now) is None
+    assert UNCONNECTED.may_promote("r", "t", "p", ref, {}, "e", now) is None
     assert UNCONNECTED.may_review("r", "t", "p", ref, "role", now) is None
     for ask in (UNCONNECTED.promotion, UNCONNECTED.replay, UNCONNECTED.binding):
         with pytest.raises(ConnectionError):

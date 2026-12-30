@@ -5,6 +5,7 @@ fixture state only: the journey's chain with later expiries, its owners fixtures
 from __future__ import annotations
 
 import copy
+import threading
 from collections.abc import Callable
 from typing import Any
 
@@ -43,11 +44,15 @@ pytestmark = pytest.mark.pg
 UNTIL = "2099-01-01T00:00:00Z"
 
 
-@pytest.fixture
-def assertions() -> AssertionWorld:
+def standing_world() -> AssertionWorld:
     chain = standing_chain(UNTIL)
     chain.tenant = TENANT
     return AssertionWorld(chain)
+
+
+@pytest.fixture
+def assertions() -> AssertionWorld:
+    return standing_world()
 
 
 def change(world: CommitWorld, assertions: AssertionWorld) -> Doc:
@@ -69,10 +74,10 @@ def accept(world: CommitWorld, proposal: Doc, assertions: AssertionWorld) -> Any
     )  # fmt: skip
 
 
-def require(world: CommitWorld, assertions: AssertionWorld) -> Any:
+def require(world: CommitWorld, assertions: AssertionWorld, **scopes: Any) -> Any:
     """The one check a caller runs first, on every path, in its own open transaction."""
     chain = assertions.chain
-    act = chain.act(tenant_id=TENANT, now=world.now())
+    act = chain.act(tenant_id=TENANT, now=world.now(), **scopes)
     return chain.check().require_current(world.conn, chain.ref(ACTIVATION), act)
 
 
@@ -143,6 +148,102 @@ def test_no_other_writer_changes_a_scope_between_the_check_and_the_callers_commi
     with pytest.raises(EligibilityRefusal) as caught:
         require(caller, assertions)
     assert caught.value.code == "policy_epoch_changed"
+
+
+def at_once(*callers: tuple[CommitWorld, Callable[[], Any]]) -> list[Any]:
+    """Every caller's result, each in its own thread and connection, started together. A caller
+    whose transaction the database asks to run again runs the whole of it again, as
+    ``commit_change`` does; anything else it raises is its result."""
+    start, found = threading.Barrier(len(callers)), [None] * len(callers)
+
+    def run(i: int, world: CommitWorld, act: Callable[[], Any]) -> None:
+        start.wait(30)
+        for _ in range(3):
+            try:
+                found[i] = act()
+                world.conn.commit()
+                return
+            except psycopg.errors.SerializationFailure as again:
+                found[i] = again  # type: ignore[call-overload]
+                world.conn.rollback()
+            except BaseException as failed:  # a deadlock is a failure of the protocol
+                found[i] = failed  # type: ignore[call-overload]
+                world.conn.rollback()
+                return
+
+    threads = [threading.Thread(target=run, args=(i, *c)) for i, c in enumerate(callers)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(90)
+    assert not any(t.is_alive() for t in threads)
+    return found
+
+
+def caller_of(
+    connect: Callable[[], psycopg.Connection], isolation: psycopg.IsolationLevel
+) -> CommitWorld:
+    conn = connect()
+    conn.execute("SET lock_timeout = '30s'")
+    conn.commit()
+    conn.isolation_level = isolation
+    return CommitWorld(conn)
+
+
+@pytest.mark.parametrize("checks_first", [True, False])
+@pytest.mark.parametrize(
+    "isolation", [psycopg.IsolationLevel.READ_COMMITTED, psycopg.IsolationLevel.SERIALIZABLE]
+)
+def test_two_callers_that_check_then_accept_both_finish(
+    committed_scopes: Callable[[], Any], assertions: AssertionWorld, checks_first: bool,
+    isolation: psycopg.IsolationLevel,
+) -> None:  # fmt: skip
+    """The caller's protocol (D-SEM04E-3): its own check, then the kernel's transaction, which
+    takes the same scope rows ``FOR UPDATE``. A check that shared those rows would leave each
+    caller waiting for the other. ``checks_first=False`` is the kernel alone, the control."""
+    staging = CommitWorld(committed_scopes())
+    proposal = change(staging, assertions)
+    staging.conn.commit()
+
+    def caller() -> tuple[CommitWorld, Callable[[], Any]]:
+        world, own = caller_of(committed_scopes, isolation), standing_world()
+
+        def act() -> Any:
+            if checks_first:
+                require(world, own)
+            return accept(world, proposal, own)
+
+        return world, act
+
+    found = at_once(caller(), caller())
+    assert [type(f).__name__ for f in found] == ["Acceptance", "Acceptance"], found
+    assert sorted(f.replayed for f in found) == [False, True]
+    assert len({f.receipt_ref for f in found}) == 1
+
+
+def test_callers_that_own_and_read_each_others_scopes_never_wait_in_a_circle(
+    committed_scopes: Callable[[], Any],
+) -> None:
+    def caller(owns: str, reads: str) -> tuple[CommitWorld, Callable[[], Any]]:
+        world = caller_of(committed_scopes, psycopg.IsolationLevel.READ_COMMITTED)
+        own = standing_world()
+        return world, lambda: require(world, own, scope_ids=(owns,), read_scope_ids=(reads,))
+
+    found = at_once(caller("A", "B"), caller("B", "A"), caller("A", "B"), caller("B", "A"))
+    assert [type(f).__name__ for f in found] == ["Eligible"] * 4, found
+
+
+def test_a_judgement_is_good_only_in_the_transaction_it_was_made_in(
+    committed_scopes: Callable[[], Any], assertions: AssertionWorld
+) -> None:
+    world, check = CommitWorld(committed_scopes()), assertions.chain.check()
+    held = require(world, assertions)
+    with world.conn.transaction():  # a savepoint is inside the same transaction
+        check.confirm(world.conn, held, world.now())
+    world.conn.rollback()
+    with pytest.raises(EligibilityRefusal) as caught:
+        check.confirm(world.conn, held, world.now())
+    assert caught.value.code == "transaction_changed"
 
 
 @pytest.mark.parametrize(

@@ -38,7 +38,7 @@ def test_every_scope_is_locked_in_ascending_order_before_any_owner_is_asked(
     act = chain.act(scope_ids=("B", "A", "B"))
     chain.check().require_current(connection, chain.ref(ACTIVATION), act)
     assert connection.locked == ["A", "B"]
-    assert all(s.endswith("FOR SHARE") for s in connection.statements)
+    assert all(s.endswith("FOR UPDATE") for s in connection.statements)  # as the kernel's
     assert min(locked for name, locked in asked if name != "generation") == 2
 
 

@@ -8,8 +8,9 @@ the exact synthetic-realm chain (``program-1``/``activation-1``), never runtime 
 ``change`` edits one stored body and leaves every reference as it was (a record changed under the
 same activation); ``reseal`` edits one body and gives it, and every record citing it, its new
 identity (a schema-valid chain that is consistent with itself: only a semantic check refuses it).
-``fails`` names the questions that raise and ``answers`` overrides one answer. ``FakeConnection``
-stands in for the caller's open transaction and its ``control_scope`` rows.
+``fails`` names the questions that raise, ``answers`` overrides one answer and ``given`` keeps what
+each question was asked with. ``FakeConnection`` stands in for the caller's open transaction, its
+identity and its ``control_scope`` rows.
 """
 
 from __future__ import annotations
@@ -38,6 +39,7 @@ from engine.semantic_eligibility import (
     JoinHeld,
     PolicyHeld,
     PredicateOwners,
+    Replaced,
     SemanticEligibility,
     StoredControls,
 )
@@ -52,12 +54,19 @@ TENANT = "tenant-eligibility"
 NOW = datetime(2026, 11, 12, 12, 20, tzinfo=UTC)
 # When the journey's replay and promotion, which state no instant, were recorded (its compile's).
 RECORDED = datetime(2026, 11, 12, 12, 12, tzinfo=UTC)
+# When a hypothetical executed evaluation's readout was locked, and a promotion that rests on it.
+LOCKED = datetime(2026, 11, 12, 12, 14, 10, tzinfo=UTC)
+PROMOTED = datetime(2026, 11, 12, 12, 14, 30, tzinfo=UTC)
+PROMOTER = "scenario-promoter"
 EFFECT = "emit_proposal"  # the fixture promotion's one allowed effect
 EPOCH = GENERATION = 3
 ACTIVATION, PROGRAM, PROMOTION = "activation-1", "program-1", "fixture-promotion-1"
 EVALUATION, REPLAY, POLICY = "evaluation-1", "replay-impact-1", "task-policy-1"
 PROFILE, PROFILE_REVIEW = "permit-profile-1", "profile-review-1"
 JOIN, JOIN_PROPOSAL, JOIN_REVIEW = "approved-join-1", "join-proposal-1", "join-review-1"
+OTHER = {"kind": "ArtifactDescriptor", "id": "program-runtime_ref", "version": "1",
+         "schema_version": "1", "digest": "a" * 64}  # fmt: skip
+MODEL = {"kind": "ModelProgramVersion", "id": "model-x", "version": "1", "digest": "d" * 64}
 MANIFEST, COMPILE, MAPPING = "dependency-closure-1", "compile-1", "mapping-proposal-1"
 
 
@@ -80,7 +89,8 @@ def _rewrite(value: Any, moved: Mapping[tuple[str, str, str], str]) -> Any:
 
 class FakeConnection:
     """An open transaction whose ``control_scope`` rows are ``rows`` (scope -> epoch, available,
-    barrier); ``locked`` lists the scopes read, in order, with the exact statement."""
+    barrier); ``locked`` lists the scopes read, in order, with the exact statement, and
+    ``transaction`` is the identity of the transaction it is in."""
 
     def __init__(self, rows: Mapping[str, tuple[Any, ...]] | None = None) -> None:
         self.rows = dict(rows if rows is not None else {s: (EPOCH, True, False) for s in "AB"})
@@ -88,8 +98,11 @@ class FakeConnection:
         self.info = SimpleNamespace(transaction_status=psycopg.pq.TransactionStatus.INTRANS)
         self.locked: list[str] = []
         self.statements: list[str] = []
+        self.transaction: Any = "740"
 
-    def execute(self, query: bytes, params: Sequence[Any]) -> Any:
+    def execute(self, query: bytes, params: Sequence[Any] = ()) -> Any:
+        if b"pg_current_xact_id" in query:
+            return SimpleNamespace(fetchone=lambda: (self.transaction,))
         self.statements.append(query.decode())
         self.locked.append(params[0])
         return SimpleNamespace(fetchone=lambda: self.rows.get(params[0]))
@@ -121,6 +134,7 @@ class JourneyChain:
     omissions: tuple[str, ...] = ()
     against: tuple[str, ...] = ()
     locked: bool = False
+    locked_at: datetime = LOCKED
     eligibility: str | None = None  # the study readout's word
     charter_superseded: bool = False
     run_environment: str | None = None
@@ -128,6 +142,7 @@ class JourneyChain:
     fails: set[str] = field(default_factory=set)
     answers: dict[str, Any] = field(default_factory=dict)
     asked: list[str] = field(default_factory=list)
+    given: list[tuple[str, tuple[Any, ...]]] = field(default_factory=list)
     before: Callable[[str], None] | None = None  # runs before each answer
 
     # --- the chain -------------------------------------------------------------------------
@@ -178,8 +193,9 @@ class JourneyChain:
         same = held is not None and all(held["artifact"][n] == ref[n] for n in ("kind", "version"))
         return str(ref["id"]) if same and (realm, tenant_id) == (self.realm, self.tenant) else None
 
-    def _ask(self, name: str, answer: Callable[[], Any]) -> Any:
+    def _ask(self, name: str, answer: Callable[[], Any], *given: Any) -> Any:
         self.asked.append(name)
+        self.given.append((name, copy.deepcopy(given)))
         if self.before is not None:
             self.before(name)
         if name in self.fails:
@@ -191,7 +207,11 @@ class JourneyChain:
             found = self._exact(realm, tenant_id, ref)
             return None if found is None else self.held(found)
 
-        return self._ask(name, answer)
+        return self._ask(name, answer, realm, tenant_id, ref)
+
+    def asked_with(self, name: str) -> list[tuple[Any, ...]]:
+        """What every question ``name`` was asked with, in order."""
+        return [given for asked, given in self.given if asked == name]
 
     # --- ChainOwners -----------------------------------------------------------------------
 
@@ -201,7 +221,7 @@ class JourneyChain:
                 return None
             return CompiledHeld(*(self.held(n) for n in (PROGRAM, MANIFEST, COMPILE, MAPPING)))
 
-        return self._ask("compiled", answer)
+        return self._ask("compiled", answer, realm, tenant_id, program_ref)
 
     def require_program_current(
         self, realm: str, tenant_id: str, program_ref: Ref, now: datetime
@@ -215,7 +235,7 @@ class JourneyChain:
                 if held and fixture_digest(body or {}) != entry["ref"]["digest"]:
                     raise EligibilityRefusal("stale", "closure_changed", "/program_ref")
 
-        return self._ask("require_program_current", answer)
+        return self._ask("require_program_current", answer, realm, tenant_id, program_ref, now)
 
     def _decided(self, subject: str, review: str) -> DecidedSubject:
         ref = self.ref(subject)
@@ -231,7 +251,7 @@ class JourneyChain:
             found = self._exact(realm, tenant_id, profile_ref)
             return None if found is None else self._decided(found, PROFILE_REVIEW)
 
-        return self._ask("profile_review", answer)
+        return self._ask("profile_review", answer, realm, tenant_id, profile_ref)
 
     def join(self, realm: str, tenant_id: str, contract_ref: Ref, now: datetime) -> Any:
         def answer() -> JoinHeld | None:
@@ -240,7 +260,7 @@ class JourneyChain:
                 return None
             return JoinHeld(self.held(found), self._decided(JOIN_PROPOSAL, JOIN_REVIEW))
 
-        return self._ask("join", answer)
+        return self._ask("join", answer, realm, tenant_id, contract_ref, now)
 
     def emission_rule(self, realm: str, tenant_id: str, ref: Ref) -> Any:
         return self._one("emission_rule", realm, tenant_id, ref)
@@ -250,7 +270,7 @@ class JourneyChain:
             found = self._exact(realm, tenant_id, ref)
             return None if found is None else PolicyHeld(self.held(found), self.omissions)
 
-        return self._ask("policy", answer)
+        return self._ask("policy", answer, realm, tenant_id, ref, now)
 
     def evaluation(self, realm: str, tenant_id: str, ref: Ref, now: datetime) -> Any:
         def answer() -> EvaluationHeld | None:
@@ -258,13 +278,16 @@ class JourneyChain:
             if found is None:
                 return None
             return EvaluationHeld(
-                self.held(found), self.locked, self.run_environment, self.against,
-                self.eligibility, self.charter_superseded,
+                self.held(found), self.locked_at if self.locked else None, self.run_environment,
+                self.against, self.eligibility, self.charter_superseded,
             )  # fmt: skip
 
-        return self._ask("evaluation", answer)
+        return self._ask("evaluation", answer, realm, tenant_id, ref, now)
 
     # --- ActivationStores ------------------------------------------------------------------
+
+    def sealed_digest(self, binding: Mapping[str, Any]) -> Any:
+        return self._ask("sealed_digest", lambda: fixture_digest(binding), binding)
 
     def binding(self, conn: Any, realm: str, tenant_id: str, ref: Ref) -> Any:
         return self._one("binding", realm, tenant_id, ref)
@@ -276,23 +299,28 @@ class JourneyChain:
         return self._one("replay", realm, tenant_id, ref)
 
     def active(self, conn: Any, realm: str, tenant_id: str, binding: Mapping[str, Any]) -> Any:
-        return self._ask("active", lambda: ActiveHead(copy.deepcopy(self.head)))
+        def answer() -> ActiveHead:
+            return ActiveHead(copy.deepcopy(self.head))
+
+        return self._ask("active", answer, realm, tenant_id, binding)
 
     def heads_current(self, conn: Any, realm: str, tenant_id: str, refs: Sequence[Ref]) -> Any:
-        return self._ask("heads_current", lambda: True)
+        return self._ask("heads_current", lambda: True, realm, tenant_id, refs)
 
     def plan(self, conn: Any, realm: str, tenant_id: str, ref: Ref) -> Any:
-        return self._ask("plan", lambda: ref["id"] in self.records)
+        return self._ask("plan", lambda: ref["id"] in self.records, realm, tenant_id, ref)
 
     # --- Standing and ControlGenerations ---------------------------------------------------
 
     def may_promote(
-        self, realm: str, tenant_id: str, authority_ref: Ref, scope: Mapping[str, Any],
-        effect: str, now: datetime,
+        self, realm: str, tenant_id: str, promoter_id: str, authority_ref: Ref,
+        scope: Mapping[str, Any], effect: str, now: datetime,
     ) -> Any:  # fmt: skip
+        held = (promoter_id, authority_ref["id"], effect)
         return self._ask(
-            "may_promote", lambda: authority_ref["id"] == "fixture-authority" and effect == EFFECT
-        )
+            "may_promote", lambda: held == (PROMOTER, "fixture-authority", EFFECT),
+            realm, tenant_id, promoter_id, authority_ref, scope, effect, now,
+        )  # fmt: skip
 
     def may_review(
         self, realm: str, tenant_id: str, reviewer_id: str, authority_ref: Ref, role: str,
@@ -300,10 +328,13 @@ class JourneyChain:
     ) -> Any:  # fmt: skip
         held = (reviewer_id, authority_ref["id"], role)
         wanted = ("scenario-reviewer", "reviewer-role", "semantic-reviewer")
-        return self._ask("may_review", lambda: held == wanted)
+        return self._ask(
+            "may_review", lambda: held == wanted,
+            realm, tenant_id, reviewer_id, authority_ref, role, now,
+        )  # fmt: skip
 
     def generation(self, conn: Any, scope_id: str) -> Any:
-        return self._ask("generation", lambda: GENERATION)
+        return self._ask("generation", lambda: GENERATION, scope_id)
 
     # --- the check -------------------------------------------------------------------------
 
@@ -327,10 +358,16 @@ def journey_chain(*, active: bool = True) -> JourneyChain:
     records = {
         r.identity.id: r.body() for r in _journey().registry if r.origin == "artifact"
     }  # fmt: skip
-    chain = JourneyChain(records, authors={PROMOTION: "scenario-promoter"})
+    chain = JourneyChain(records, authors={PROMOTION: PROMOTER})
     chain.recorded = {REPLAY: RECORDED, PROMOTION: RECORDED}
     chain.head = chain.ref(ACTIVATION) if active else None
     return chain
+
+
+def _journey_scope() -> Doc:
+    """The scope the pinned journey states for its mapping."""
+    (body,) = [r.body() for r in _journey().registry if r.identity.id == MAPPING]
+    return cast(Doc, body["scope"])
 
 
 def rekinded(name: str, kind: str) -> Callable[[JourneyChain], Any]:
@@ -375,9 +412,48 @@ def production_chain() -> JourneyChain:
     chain = journey_chain()
     chain.realm, chain.locked, chain.run_environment = "production", True, "admitted_source"
     chain.eligibility = "eligible_scoped"
+    chain.recorded[PROMOTION] = PROMOTED
     chain.reseal(EVALUATION, executed)
     chain.reseal(REPLAY, lambda b: b.update(replay_status="complete"))
     chain.reseal(ACTIVATION, lambda b: b.update(environment="production"))
+    return chain
+
+
+def succeeding(chain: JourneyChain) -> JourneyChain:
+    """``activation-1`` of ``chain`` succeeding an earlier activation of another program."""
+    prior = dict(chain.held(ACTIVATION).body)
+    for member in ("replay_impact_ref", "promotion_decision_ref"):  # its own, not the successor's
+        prior[member] = prior[member] | {"id": "earlier"}
+    prior["artifact"] = prior["artifact"] | {"id": "activation-0"}
+    chain.records["activation-0"] = prior | {"program_ref": dict(OTHER)}
+    chain.reseal("activation-0", lambda b: b.update(state="superseded"))
+    before = chain.ref("activation-0")
+    chain.reseal(REPLAY, lambda b: b.update(baseline_program_ref=dict(OTHER),
+                                            correction_cause="mapping_only_change",
+                                            expected_head_refs=[dict(OTHER)]))  # fmt: skip
+    chain.reseal(PROMOTION, lambda b: b.update(prior_binding_ref=before))
+    chain.reseal(ACTIVATION, lambda b: b.update(expected_previous_binding_ref=before))
+    return chain
+
+
+def modelled(chain: JourneyChain) -> JourneyChain:
+    """``chain`` with a program that runs ``MODEL``, allowed by its policy and promotion."""
+    ref = MODEL | {"schema_version": "1"}
+    chain.reseal(MANIFEST, lambda b: b["entries"].append(
+        {"ref": dict(ref), "role": "dependency", "schema_def": "ModelProgramVersion",
+         "requires": []}))  # fmt: skip
+    chain.reseal(PROGRAM, lambda b: b.update(model_program_refs=[dict(ref)], deterministic=False))
+    chain.reseal(POLICY, lambda b: b.update(allowed_model_program_refs=[dict(ref)],
+                                            method="fixed_model"))  # fmt: skip
+    chain.reseal(PROMOTION, lambda b: b.update(discretion_mode="D2"))
+    return chain
+
+
+def approved_for(chain: JourneyChain, **scope: Any) -> JourneyChain:
+    """``chain`` whose every record states the journey's scope with the ``scope`` members."""
+    for name in (MAPPING, JOIN, POLICY, EVALUATION, PROMOTION, ACTIVATION):
+        member = "eligible_scope" if name == EVALUATION else "scope"
+        chain.reseal(name, lambda b, m=member: b[m].update(copy.deepcopy(scope)))
     return chain
 
 
@@ -389,11 +465,16 @@ STATUS, RELATION = (d201_example(i)["instance"]["proposal"] for i in (10, 11))
 @dataclass
 class AssertionWorld:
     """The assertion handler over ``chain`` with fixture evidence, native, use and signature
-    owners. ``clocks``: the capture clock each observation was recorded with."""
+    owners. ``clocks``: the capture clock each observation was recorded with. ``placement``: the
+    scope the journey's evidence falls in, which its pinned mapping proposal states (it names no
+    source and no representation). ``accepted``: the accepted assertion each ``replaces`` entry
+    names; one nobody listed is an earlier version of the assertion that replaces it."""
 
     chain: JourneyChain
     clocks: dict[tuple[str, str], Doc] = field(default_factory=dict)
     unresolved: set[str] = field(default_factory=set)
+    placement: Doc = field(default_factory=lambda: _journey_scope())
+    accepted: dict[str, Replaced] = field(default_factory=dict)
     resolver: VersionRef = field(
         default_factory=lambda: VersionRef("NativeResolver", "fixture-native", "1", "b" * 64)
     )
@@ -404,33 +485,55 @@ class AssertionWorld:
                 ref = entry["observation_ref"]
                 self.clocks[(ref["kind"], ref["id"])] = copy.deepcopy(entry["clock"])
 
-    def located(self, conn: Any, locators: Sequence[Any], context: Any) -> Any:
-        return self.chain._ask("located", lambda: True)
+    def placed(self, conn: Any, body: Doc, scope: Doc, context: Any) -> Any:
+        return self.chain._ask("placed", lambda: copy.deepcopy(self.placement), body, scope)
+
+    def covered(self, conn: Any, body: Doc, context: Any) -> Any:
+        return self.chain._ask("covered", lambda: True, body)
+
+    def located(
+        self, conn: Any, locators: Sequence[Any], body: Doc, scope: Doc, context: Any
+    ) -> Any:
+        return self.chain._ask("located", lambda: True, locators, body, scope)
 
     def clock(self, conn: Any, observation: Ref, context: Any) -> Any:
         key = (observation["kind"], observation["id"])
-        return self.chain._ask("clock", lambda: self.clocks.get(key))
+        return self.chain._ask("clock", lambda: self.clocks.get(key), observation)
 
-    def replaceable(self, conn: Any, refs: Sequence[Any], context: Any) -> Any:
-        return self.chain._ask("replaceable", lambda: True)
+    def replaced(self, conn: Any, ref: Ref, body: Doc, scope: Doc, context: Any) -> Any:
+        def answer() -> Replaced:
+            return self.accepted.get(ref["id"]) or self.replacement(body)
+
+        return self.chain._ask("replaced", answer, ref, body, scope)
+
+    def replacement(self, body: Doc, **changes: Any) -> Replaced:
+        """An accepted, effective assertion of the same subject, predicate and owner."""
+        values: Doc = {"subject": body["subject"], "predicate": body["predicate"],
+                       "owner": self.owners()[(body["predicate"]["id"], "1")],
+                       "effective": True}  # fmt: skip
+        return Replaced(**(values | changes))
 
     def resolve(self, conn: Any, refs: tuple[NativeRef, ...], **where: Any) -> Any:
         return self.chain._ask(
-            "resolve", lambda: frozenset(r for r in refs if r.id not in self.unresolved)
-        )
+            "resolve", lambda: frozenset(r for r in refs if r.id not in self.unresolved),
+            refs, where,
+        )  # fmt: skip
 
-    def conforms(self, realm: str, body: Mapping[str, Any]) -> Any:
-        return self.chain._ask("conforms", lambda: True)
+    def conforms(self, realm: str, body: Mapping[str, Any], scope: Mapping[str, Any]) -> Any:
+        return self.chain._ask("conforms", lambda: True, realm, body, scope)
 
     def judge(self, binding: Any, scope_id: str, tenant_id: str, now: datetime) -> Any:
-        return self.chain._ask("use", lambda: True)
+        return self.chain._ask("use", lambda: True, binding, scope_id, tenant_id, now)
+
+    @staticmethod
+    def owners() -> dict[tuple[str, str], str]:
+        return {(p, "1"): s for p, s in two_scope_trace()["scope_ownership_rule"].items()}
 
     def handler(self, **changes: Any) -> AssertionEligibility:
-        owners = {(p, "1"): s for p, s in two_scope_trace()["scope_ownership_rule"].items()}
         values: Doc = {
             "handler": VersionRef("ContentHandler", "assertion-eligibility", "1", "c" * 64),
             "eligibility": self.chain.check(), "realm": self.chain.realm, "effect": EFFECT,
-            "predicates": PredicateOwners(owners), "signatures": self, "use": self,
+            "predicates": PredicateOwners(self.owners()), "signatures": self, "use": self,
             "native": self, "evidence": self,
         }  # fmt: skip
         return AssertionEligibility(**(values | changes))

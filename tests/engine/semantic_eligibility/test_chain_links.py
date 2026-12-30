@@ -22,6 +22,7 @@ from tests.support.semantic_eligibility import (
     JOIN_REVIEW,
     MAPPING,
     NOW,
+    OTHER,
     POLICY,
     PROFILE,
     PROFILE_REVIEW,
@@ -32,12 +33,11 @@ from tests.support.semantic_eligibility import (
     JourneyChain,
     journey_chain,
     rekinded,
+    succeeding,
 )
 
 Edit = Callable[[JourneyChain], Any]
 LATER = "2026-11-12T13:00:00Z"
-OTHER = {"kind": "ArtifactDescriptor", "id": "program-runtime_ref", "version": "1",
-         "schema_version": "1", "digest": "a" * 64}  # fmt: skip
 
 
 def R(name: str, **changes: Any) -> Edit:
@@ -357,6 +357,27 @@ LINKS: dict[str, tuple[Edit, tuple[str, str, str]]] = {
         recorded(PROMOTION, "2026-11-12T12:15:00.000001+00:00"),
         ("invalid", "activation_precedes_evidence", "/effective_at"),
     ),
+    "promoted before its replay was recorded": (
+        recorded(REPLAY, "2026-11-12T12:12:00.000001+00:00"),
+        ("invalid", "promotion_precedes_evidence", PRO),
+    ),
+    "promoted before its compile": (
+        lambda c: c.recorded.update(EARLIER), ("invalid", "promotion_precedes_evidence", PRO),
+    ),
+    **{
+        f"promoted before the {name} it cites was recorded": (
+            recorded(name, "2026-11-12T12:13:00+00:00"),
+            ("invalid", "promotion_precedes_evidence", PRO),
+        )
+        for name in (PROGRAM, MAPPING, JOIN, POLICY, EVALUATION)
+    },
+    **{
+        f"activated before its {name} was recorded": (
+            recorded(name, "2026-11-12T12:15:01+00:00"),
+            ("invalid", "activation_precedes_evidence", "/effective_at"),
+        )
+        for name in (PROGRAM, MAPPING, JOIN, POLICY)
+    },
     "promoted at an unknown instant": (
         lambda c: c.recorded.pop(PROMOTION), ("unavailable", "recorded_at_unknown", PRO),
     ),
@@ -381,6 +402,14 @@ LINKS: dict[str, tuple[Edit, tuple[str, str, str]]] = {
     ),
     "promoter unknown": (
         lambda c: c.authors.update({PROMOTION: ""}), ("unavailable", "authorship_unknown", PRO),
+    ),
+    "proposal's author unknown": (
+        lambda c: c.authors.update({MAPPING: ""}),
+        ("unavailable", "authorship_unknown", "/program_ref/mapping_proposal_ref"),
+    ),
+    "promoted by somebody without the authority": (
+        lambda c: c.authors.update({PROMOTION: "intern-without-any-role"}),
+        ("forbidden", "authority_denied", "/authority_ref"),
     ),
     "rollback plan": (
         ref_of(PROMOTION, "rollback_plan_ref", id="no-such-plan"),
@@ -412,27 +441,10 @@ def test_one_changed_link_refuses(
     assert found == expected
 
 
-def successor() -> JourneyChain:
-    """``activation-1`` succeeding an earlier activation of another program."""
-    chain = journey_chain()
-    prior = dict(chain.held(ACTIVATION).body)
-    for member in ("replay_impact_ref", "promotion_decision_ref"):  # its own, not the successor's
-        prior[member] = prior[member] | {"id": "earlier"}
-    prior["artifact"] = prior["artifact"] | {"id": "activation-0"}
-    chain.records["activation-0"] = prior | {"program_ref": dict(OTHER)}
-    chain.reseal("activation-0", lambda b: b.update(state="superseded"))
-    before = chain.ref("activation-0")
-    chain.reseal(REPLAY, lambda b: b.update(baseline_program_ref=dict(OTHER),
-                                            correction_cause="mapping_only_change"))  # fmt: skip
-    chain.reseal(PROMOTION, lambda b: b.update(prior_binding_ref=before))
-    chain.reseal(ACTIVATION, lambda b: b.update(expected_previous_binding_ref=before))
-    return chain
-
-
 def test_a_successor_is_activated_only_over_the_binding_it_expects(
     connection: FakeConnection,
 ) -> None:
-    chain = successor()
+    chain = succeeding(journey_chain())
     check = chain.check()
     check.require_current(connection, chain.ref(ACTIVATION), chain.act())
     chain.head = chain.ref("activation-0")
@@ -447,12 +459,12 @@ def test_a_successor_is_activated_only_over_the_binding_it_expects(
 def test_a_successor_needs_its_prior_binding_and_that_bindings_program(
     connection: FakeConnection,
 ) -> None:
-    chain = successor()
+    chain = succeeding(journey_chain())
     chain.reseal(REPLAY, lambda b: b["baseline_program_ref"].update(digest="8" * 64))
     with pytest.raises(EligibilityRefusal) as caught:
         chain.check().require_current(connection, chain.ref(ACTIVATION), chain.act())
     assert caught.value.code == "replay_baseline_changed"
-    chain = successor()
+    chain = succeeding(journey_chain())
     del chain.records["activation-0"]
     with pytest.raises(EligibilityRefusal) as caught:
         chain.check().require_current(connection, chain.ref(ACTIVATION), chain.act())

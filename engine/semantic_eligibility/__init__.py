@@ -12,7 +12,8 @@ It adds no operation, stored record, token or cached approval, and it decides no
 decides. The activation, promotion and replay stores, the authority and reviewer standing, the
 current control generation and the native evidence have no landed owner: nothing is connected in
 the shipped runtime (``UNCONNECTED``), so nothing is eligible there. Library only, Django-free
-and checkout-only (it validates through ``engine.schemas``); no grant. See ADR-265.
+and checkout-only (it validates through ``engine.schemas``); no grant. See ADR-265, amended by
+ADR-266 and ADR-267.
 """
 
 from .assertions import (
@@ -41,6 +42,7 @@ from .records import (
     Held,
     JoinHeld,
     PolicyHeld,
+    Replaced,
 )
 
 __all__ = [
@@ -64,6 +66,7 @@ __all__ = [
     "PolicyHeld",
     "PredicateOwners",
     "PredicateSignatures",
+    "Replaced",
     "SemanticEligibility",
     "Standing",
     "StoredControls",
