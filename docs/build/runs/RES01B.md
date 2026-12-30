@@ -332,3 +332,9 @@ Harness: claude-code/claude-opus-5-6/subagent, the same worker as round 2. Input
 - **PostgreSQL: not run here.** `test_normalization_pg.py` waits for hosted CI, and the 8 PostgreSQL mutants have not run.
 - Validator (CI-pinned) against 5ae4ade7: no violation in tree or range mode.
 - ci: pending (the coordinator records it at push).
+
+### Addition to round 3: the mutants of §9 (2026-12-30T21:35:03Z)
+
+- On 3269ff3e, whose engine and tests are those of 4b5fdb7c: 69 to 73 ran and were killed. With 66 to 68, that is 8 of the
+  25 new ones, and none survived.
+- **74 to 90 (17) have not run.** The runner refused three tries for lack of host memory or swap: at 69, and twice at 74.

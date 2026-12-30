@@ -71,7 +71,7 @@ grant, and nothing constructs it in the shipped runtime.
 - `make lint`: the Python half and the review checker pass. The frontend half did not run, because the worktree has no
   `node_modules`; no frontend file changes.
 - Removal mutants: 167 in the first run and 77 in round 1, all answered. Rounds 2 and 3: 65 of the worker and 14 of the
-  reviewer; 76 were killed at once and the other 3 gave two tests. ADR-273 §9 adds 25: 3 ran and were killed, and **22 have
+  reviewer; 76 were killed at once and the other 3 gave two tests. ADR-273 §9 adds 25: 8 ran and were killed, and **17 have
   not run** (the host was short of memory). 8 need PostgreSQL and have not run.
 - The interpreter's reference defect has a test that fails on the old line.
 
