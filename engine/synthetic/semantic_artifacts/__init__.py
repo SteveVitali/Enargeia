@@ -2,11 +2,12 @@
 and checked, for the journey's execution oracle adapter.
 
 * ``build_semantic_artifacts(contracts)``, with the review journey the caller loaded: the shared
-  evidence class and codec, the 59 semantic bodies (``/artifacts``) and the 22 imported ones (``/imports``) of the SHA-256-pinned
-  ``D203-execution-journey.json``, each checked against its registered schema, its recomputed
-  identity, the static rules of the owner of its kind (``engine.semantic_rules``,
-  ``semantic_knowledge``, ``semantic_proposals``, ``semantic_programs``, ``task_configuration``)
-  and the relations of the review, evaluation, promotion and activation chain;
+  evidence class and codec, the 59 semantic bodies (``/artifacts``) and the 22 imported ones
+  (``/imports``) of the SHA-256-pinned ``D203-execution-journey.json``, each checked against its
+  registered schema, its recomputed identity, the static rules of the owner of its kind
+  (``engine.semantic_rules``, ``semantic_knowledge``, ``semantic_proposals``,
+  ``semantic_programs``, ``task_configuration``) and the relations of the review, evaluation,
+  promotion and activation chain;
 * ``selection_problems``: the same checks over a caller's selection (what a changed body,
   reference, rule or decision is held to);
 * ``SemanticArtifacts.oracle_problems``: the exact original member as the oracle, the only judge
