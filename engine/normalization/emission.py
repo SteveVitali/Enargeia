@@ -10,9 +10,14 @@ reason (never a null, a guess or a silent gap), and nothing here decides identit
 restates a clock of the source.
 
 Every edge has a scope of its own: one that does not cover an observation's placement does not
-stand for it, whatever the activation covers, and says so. An observation an accepted correction
-supersedes is mapped by no edge. One pair of records takes one assertion of a relation, from the
-first of its approved contracts that supports it.
+stand for it, whatever the activation covers, and says so. A list an edge's scope leaves empty
+restricts nothing by itself, so there the activation's own restriction holds. An observation an
+accepted correction supersedes is mapped by no edge.
+
+An edge states something only by a value that stands (``_refusal``), its own target predicate and a
+relation it is behind alike: an unknown condition, an abstention or an absent cell is never a yes.
+One pair of records takes one assertion of a relation, from the first of its approved contracts
+that supports it and can state it.
 
 Outputs follow the program's emission-rule order, then the bytewise UTF-8 order of the observation
 IDs, whatever order the records arrived in.
@@ -45,9 +50,9 @@ from engine.native_acceptance import BATCH_OWNER
 from engine.semantic_programs import EMISSION_KIND
 from engine.semantic_rules import parse_selector, plain, same
 
-from .admission import Admission, Admitted
+from .admission import SUPERSEDED, Admission, Admitted
 from .documents import effect_identity, version_of
-from .joins import JoinRun, Side, Witnessed, cells, rule_body
+from .joins import PAIR_UNSUPPORTED, JoinRun, Side, Witnessed, cells, rule_body
 from .ports import ExecutionFacts, ExecutionRules
 from .records import (
     Connection,
@@ -65,7 +70,7 @@ OWNER: Final = "semantic normalization"
 BROADER_CODE: Final = "BROADER_CODE_NOT_NARROWED"
 INTERVAL_UNKNOWN: Final = "VALID_INTERVAL_UNKNOWN"
 WITHHELD: Final = "observation_withheld"
-SUPERSEDED: Final = "observation_superseded"
+CLOCK_UNREADABLE: Final = "observation_clock_unreadable"
 OUT_OF_SCOPE: Final = "mapping_edge_out_of_scope"
 
 
@@ -92,13 +97,14 @@ class Emitted:
     diagnostics: list[dict[str, Any]] = field(default_factory=list)
     said: set[tuple[str, str, str]] = field(default_factory=set)
 
-    def abstain(self, item: Admitted, selector: str, reason: str) -> None:
+    def abstain(self, item: Admitted, selectors: Iterable[str], reason: str) -> None:
         """Once per observation, selector and reason."""
-        said = (item.observation_id, selector, reason)
-        if said not in self.said:
-            self.said.add(said)
-            members = ("observation_id", "selector", "reason")
-            self.abstentions.append(dict(zip(members, said, strict=True)))
+        for selector in selectors:
+            said = (item.observation_id, selector, reason)
+            if said not in self.said:
+                self.said.add(said)
+                members = ("observation_id", "selector", "reason")
+                self.abstentions.append(dict(zip(members, said, strict=True)))
 
     def note(self, code: str, reason: str, items: Iterable[str], selectors: Sequence[str]) -> None:
         self.diagnostics.append(
@@ -143,28 +149,53 @@ class _Rule:
 
 @dataclass(frozen=True, slots=True)
 class _Edge:
-    """One mapping edge: the aliases it is tried for and the cell it names in the result."""
+    """One mapping edge: the scope it stands in and, by each alias it is tried for, every cell its
+    source expression reads there, in order (its own ID when it reads none)."""
 
     body: Doc
     rule: _Rule
-    aliases: frozenset[str]
-    selector: str
+    scope: Doc
+    reads: Mapping[str, tuple[str, ...]]
 
     @property
     def edge_id(self) -> str:
         return str(self.body["edge_id"])
 
+    def targets(self, predicate: Doc) -> bool:
+        target = self.body["target_predicate_ref"]
+        return target is not None and same(target, predicate)
+
+
+def _no_value(result: Result) -> str | None:
+    """Why ``result`` is no value an assertion could state, or ``None``."""
+    if isinstance(result, SubjectHandle):
+        return "source_handle_not_a_value"
+    if isinstance(result, Present):
+        return None
+    reason = getattr(result, "reason", None) or result.state
+    return f"{getattr(result, 'native_state', result.state)}:{reason}"
+
+
+def _refusal(edge: _Edge, value: ProgramValue) -> str | None:
+    """Why the edge's value does not stand for the observation it was tried for, or ``None``. The
+    one rule for what an edge emits and for the relations it is behind."""
+    if edge.rule.action["op"] == "abstain":
+        return str(edge.rule.action["reason"])
+    return _no_value(value.result)
+
 
 @dataclass(slots=True)
 class Emission:
     """One run of one judged program (module docstring). ``rule_of`` reads a recorded C202
-    ``EmissionRule`` body exactly; ``stopped`` answers whether the run's time is over."""
+    ``EmissionRule`` body exactly; ``stopped`` answers whether the run's time is over;
+    ``approved`` is the activation's scope, which every admitted observation lies within."""
 
     conn: Connection
     realm: str
     tenant_id: str
     request: Doc
     program: Doc
+    approved: Doc
     joins: tuple[Doc, ...]
     admission: Admission
     rules: ExecutionRules
@@ -211,6 +242,10 @@ class Emission:
         for name in self.admission.withheld:
             self.out.note(WITHHELD, "outside the current use or approved scope",
                           [name], [])  # fmt: skip
+        for item in self.admission.admitted:
+            if item.clock_unreadable:
+                said = "a bound of its clock names no time that can be read"
+                self.out.note(CLOCK_UNREADABLE, said, [item.observation_id], [])
         self._superseded(aliased)
         self._uncovered(aliased)
         for rule in rules:
@@ -311,16 +346,21 @@ class Emission:
         out = []
         for edge in self.program["mapping_edges"]:
             rule = next(r for r in rules if same(r.ref, edge["emission_rule_ref"]))
-            read = [parse_selector(s, "/") for s in selectors_of(edge["source_expression"])]
-            named = {s.alias or self.source_alias for s in read}
-            if not read:
+            reads: dict[str, tuple[str, ...]] = {}
+            for text in selectors_of(edge["source_expression"]):
+                read = parse_selector(text, "/")
+                alias = read.alias or self.source_alias
+                reads[alias] = tuple(dict.fromkeys((*reads.get(alias, ()), read.target)))
+            if not reads:
                 named = {
                     parse_selector(s, "/").alias or self.source_alias
                     for member in ("subject_expression", "value_expression")
                     for s in selectors_of(rule.action.get(member))
                 } or {self.source_alias}
-            selector = read[0].target if read else str(edge["edge_id"])
-            out.append(_Edge(edge, rule, frozenset(named), selector))
+                reads = dict.fromkeys(named, (str(edge["edge_id"]),))
+            # an empty list claims no restriction (ADR-190 section 3): the activation's holds there
+            scope = {m: stated or self.approved[m] for m, stated in edge["scope"].items()}
+            out.append(_Edge(edge, rule, scope, reads))
         return out
 
     def _charge(self, members: int, pairs: int) -> None:
@@ -341,67 +381,70 @@ class Emission:
     # --- values --------------------------------------------------------------------------------
 
     def _superseded(self, aliased: Mapping[str, list[Admitted]]) -> None:
-        """An observation an accepted correction supersedes: named with every correction of it, and
-        abstained for each edge that would read it."""
+        """An observation an accepted correction supersedes: named, and abstained for every cell an
+        edge would read. Its corrections are outside the request, so they are only counted: nobody
+        judged them for the use, the scope or the base of this run."""
         for alias, items in aliased.items():
             for item in items:
-                reason = item.superseded
-                if reason is None:
+                if not item.superseded:
                     continue
-                self.out.note(SUPERSEDED, "corrected by an accepted observation of the source",
-                              [item.observation_id, *item.corrections], [])  # fmt: skip
+                said = f"accepted corrections of it outside this request: {item.corrections}"
+                self.out.note(SUPERSEDED, said, [item.observation_id], [])
                 for edge in self.edges:
-                    if alias in edge.aliases:
-                        self.out.abstain(item, edge.selector, reason)
+                    self.out.abstain(item, edge.reads.get(alias, ()), SUPERSEDED)
 
     def _uncovered(self, aliased: Mapping[str, list[Admitted]]) -> None:
-        """Every edge whose own scope does not cover an observation it reads; the cell is
-        abstained when no edge that reads it covers the observation."""
+        """Every edge whose own scope does not cover an observation it reads; each cell it reads
+        is abstained when no edge that reads it covers the observation."""
         for alias, items in aliased.items():
-            tried = [e for e in self.edges if alias in e.aliases]
+            tried = [e for e in self.edges if alias in e.reads]
             for item in items:
-                if item.superseded is not None:
+                if item.superseded:
                     continue
-                covering = {e.selector for e in tried if item.within(e.body["scope"])}
+                covered = {s for e in tried if item.within(e.scope) for s in e.reads[alias]}
                 for edge in tried:
-                    if item.within(edge.body["scope"]):
+                    if item.within(edge.scope):
                         continue
                     self.out.note(OUT_OF_SCOPE, f"mapping edge {edge.edge_id} is for another scope",
-                                  [item.observation_id], [edge.selector])  # fmt: skip
-                    if edge.selector not in covering:
-                        self.out.abstain(item, edge.selector, OUT_OF_SCOPE)
+                                  [item.observation_id], edge.reads[alias])  # fmt: skip
+                    left = [s for s in edge.reads[alias] if s not in covered]
+                    self.out.abstain(item, left, OUT_OF_SCOPE)
 
     def _applied(self, edge: _Edge, alias: str, item: Admitted) -> ProgramValue | None:
         """The edge's value for this observation, or ``None`` when the edge is not about it:
-        another source, a corrected observation, another scope, or conditions that are false."""
-        if alias not in edge.aliases or item.superseded or not item.within(edge.body["scope"]):
+        another source, a corrected observation, another scope, or conditions that are false. A
+        value here may still be an abstention: ``_refusal`` says whether it stands."""
+        if alias not in edge.reads or item.superseded or not item.within(edge.scope):
             return None
         return self.values.get((item.observation_id, edge.edge_id))
 
     def _behind(self, contract: Doc, alias: str, item: Admitted) -> str | None:
         """Why the edges behind the contract's relation do not state it for this record, or
         ``None``. Behind it are the edges that target the relation, and those that abstain on one
-        of its key cells: the mapping's reviewers say that cell has no supported meaning there."""
+        of its key cells: the mapping's reviewers say that cell has no supported meaning there. Any
+        of the latter refuses. Of the former one that stands is enough, as for a value (09 section
+        4.5 step 6: "true OR unknown=true"); when none does, the first one's own reason refuses."""
         relation = contract["relation_predicate_ref"]
         side = "left_selector" if alias == contract["left_alias"] else "right_selector"
         keys = {parse_selector(k[side], "/").target for k in contract["key_pairs"]}
-        tried = [e for e in self.edges if alias in e.aliases]
-        applied = [e for e in tried if self._applied(e, alias, item) is not None]
-
-        def targets(edge: _Edge) -> bool:
-            target = edge.body["target_predicate_ref"]
-            return target is not None and same(target, relation)
-
-        for edge in applied:
-            if edge.rule.action["op"] == "abstain" and (targets(edge) or edge.selector in keys):
+        tried = [e for e in self.edges if alias in e.reads]
+        found = [(e, self._applied(e, alias, item)) for e in tried]
+        applied = [(e, value) for e, value in found if value is not None]
+        for edge, _ in applied:
+            about = edge.targets(relation) or not keys.isdisjoint(edge.reads[alias])
+            if about and edge.rule.action["op"] == "abstain":
                 return f"relation_edge_abstains:{edge.edge_id}"
-        if any(targets(e) for e in tried):
-            stated = [e for e in applied if targets(e)]
-            if not stated:
-                return "relation_edge_does_not_apply"
-            if all(e.body["relation"] in BROAD_RELATIONS for e in stated):
-                return f"target_not_emitted:{stated[0].body['relation']}"
-        return None
+        if not any(e.targets(relation) for e in tried):
+            return None
+        refused = []
+        for edge, value in applied:
+            if not edge.targets(relation):
+                continue
+            reason = _refusal(edge, value)
+            if reason is None and value.emits_target:
+                return None
+            refused.append(reason or f"target_not_emitted:{value.relation}")
+        return refused[0] if refused else "relation_edge_does_not_apply"
 
     def _values(
         self, rule: _Rule, aliased: Mapping[str, list[Admitted]],
@@ -411,13 +454,11 @@ class Emission:
         alias_of = {i.observation_id: alias for alias, items in aliased.items() for i in items}
         for item in _ordered(i for items in aliased.values() for i in items):
             alias = alias_of[item.observation_id]
-            standing: list[tuple[Doc, str]] = []
+            standing: list[_Edge] = []
             for edge in edges:
                 value = self._applied(edge, alias, item)
-                if value is not None and self._stands(
-                    edge.body, value, item, edge.selector, rule.action
-                ):
-                    standing.append((edge.body, edge.selector))
+                if value is not None and self._stands(edge, value, item, edge.reads[alias]):
+                    standing.append(edge)
             if standing:  # one assertion of the rule, however many of its edges stand
                 frame = execution_frame(
                     {alias: records[item.observation_id]}, default_alias=alias,
@@ -429,55 +470,48 @@ class Emission:
                 self._assert(rule, standing, item, alias, subject, found)
 
     def _stands(
-        self, edge: Doc, value: ProgramValue, item: Admitted, selector: str, action: Doc
+        self, edge: _Edge, value: ProgramValue, item: Admitted, read: tuple[str, ...]
     ) -> bool:
-        """Whether the edge's rule may emit for this observation; its refusals are recorded."""
-        result = value.result
-        if action["op"] == "abstain":
-            self.out.abstain(item, selector, str(action["reason"]))
+        """Whether the edge's rule may emit for this observation; a refusal is recorded for every
+        cell it read."""
+        refused = _refusal(edge, value)
+        if refused is not None:
+            self.out.abstain(item, read, refused)
+            if edge.rule.action["op"] != "abstain":
+                self._keep(value.result)
             return False
-        if not isinstance(result, Present):
-            self._unasserted(item, selector, result)
-            return False
-        target = edge["target_predicate_ref"]
         if value.relation in BROAD_RELATIONS:
-            self.out.abstain(item, selector, f"target_not_emitted:{value.relation}")
+            self.out.abstain(item, read, f"target_not_emitted:{value.relation}")
         # a broad edge's rule may emit another predicate, never the edge's own target
-        states_target = target is not None and same(target, action["predicate_ref"])
-        return value.emits_target or not states_target
+        return value.emits_target or not edge.targets(edge.rule.action["predicate_ref"])
 
-    def _unasserted(self, item: Admitted, selector: str, result: Result) -> None:
-        """A result that is no value is kept whole beside the abstention that names it."""
-        if isinstance(result, SubjectHandle):
-            self.out.abstain(item, selector, "source_handle_not_a_value")
-            return
-        reason = getattr(result, "reason", None) or result.state
-        state = getattr(result, "native_state", result.state)
-        self.out.abstain(item, selector, f"{state}:{reason}")
-        self.out.values.append(value_result(result))
+    def _keep(self, result: Result) -> None:
+        """A result that is no value, whole, beside the abstention that names it; a native-subject
+        handle has no value document."""
+        if not isinstance(result, SubjectHandle):
+            self.out.values.append(value_result(result))
 
     def _assert(
-        self, rule: _Rule, standing: Sequence[tuple[Doc, str]], item: Admitted, alias: str,
-        subject: Result, found: Result,
+        self, rule: _Rule, standing: Sequence[_Edge], item: Admitted, alias: str, subject: Result,
+        found: Result,
     ) -> None:  # fmt: skip
-        selector, predicate = standing[0][1], rule.action["predicate_ref"]
+        predicate, reason = rule.action["predicate_ref"], _no_value(found)
+        targeted = any(e.targets(predicate) for e in standing)
         if not isinstance(found, Present):
-            self._unasserted(item, selector, found)
-            return
-        targets = [e["target_predicate_ref"] for e, _ in standing]
-        native = found.value["kind"] == "inherited_native"
-        if not native and not any(t is not None and same(t, predicate) for t in targets):
+            self._keep(found)
+        elif found.value["kind"] != "inherited_native" and not targeted:
             # a predicate no edge targets takes only the source's own native value
-            self.out.abstain(item, selector, "derived_value_of_another_predicate")
-            return
-        if not isinstance(subject, SubjectHandle):
-            self.out.abstain(item, selector, "subject_not_native")
-            return
-        broad = any(e["relation"] in BROAD_RELATIONS for e, _ in standing)
-        self._propose(
-            rule, predicate, {alias: (item,)}, [], plain(found.value), None,
-            [BROADER_CODE] if broad else [], selector,
-        )  # fmt: skip
+            reason = "derived_value_of_another_predicate"
+        elif not isinstance(subject, SubjectHandle):
+            reason = "subject_not_native"
+        else:
+            broad = any(e.body["relation"] in BROAD_RELATIONS for e in standing)
+            reason = self._propose(
+                rule, predicate, {alias: (item,)}, [], plain(found.value), None,
+                [BROADER_CODE] if broad else [],
+            )  # fmt: skip
+        if reason is not None:
+            self.out.abstain(item, [s for e in standing for s in e.reads[alias]], reason)
 
     # --- relations -----------------------------------------------------------------------------
 
@@ -501,26 +535,35 @@ class Emission:
             key = parse_selector(contract["key_pairs"][0]["left_selector"], "/").target
             joined = joins.run(contract, left, right, scope)
             for item, reason in joined.abstained:
-                self.out.abstain(item, key, reason)
+                self.out.abstain(item, [key], reason)
             for note in joined.notes:
                 self.out.note(note.code, note.reason, [i.observation_id for i in note.items],
                               [key])  # fmt: skip
-            for pair in joined.pairs:
-                between = (pair.left[0].subject_id, pair.right[0].subject_id)
-                if between in stated:  # one assertion names one approved contract
-                    self.out.note(
-                        "relation_already_stated",
-                        f"approved join {contract['artifact']['id']} supports it too",
-                        [i.observation_id for i in (*pair.left, *pair.right)], [key],
-                    )  # fmt: skip
-                    continue
-                stated.add(between)
-                self._relate(rule, contract, joins, left, right, pair, key, scope)
+            for group in joined.groups:
+                settled = False  # whether a pair of this group is stated, by this contract or not
+                for pair in group:
+                    between = (pair.left[0].subject_id, pair.right[0].subject_id)
+                    named = [i.observation_id for i in (*pair.left, *pair.right)]
+                    if between in stated:  # one assertion names one approved contract
+                        said = f"approved join {contract['artifact']['id']} supports it too"
+                        self.out.note("relation_already_stated", said, named, [key])
+                        settled = True
+                    elif settled:
+                        self.out.note("join_pair_collapsed", joined.grain, named, [key])
+                    else:
+                        refused = self._relate(rule, contract, joins, left, right, pair, scope)
+                        if refused is None:
+                            stated.add(between)
+                            settled = True
+                        else:
+                            self.out.abstain(pair.left[0], [key], refused)
+                            self.out.note(PAIR_UNSUPPORTED, refused, named, [key])
 
     def _relate(
         self, rule: _Rule, contract: Doc, joins: JoinRun, left: Side, right: Side, pair: Witnessed,
-        key: str, scope: str,
-    ) -> None:  # fmt: skip
+        scope: str,
+    ) -> str | None:  # fmt: skip
+        """Propose the relation of one supported pair; why it cannot be stated, or ``None``."""
         items = {left.alias: pair.left[0], right.alias: pair.right[0]}
         assert rule.subject is not None and rule.value is not None
         subject = joins.interpreter.evaluate(rule.subject, joins.frame(items, left.alias)).result
@@ -530,8 +573,7 @@ class Emission:
             for r, alias in ((subject, left.alias), (target, right.alias))
         ]
         if not all(ends):
-            self.out.abstain(items[left.alias], key, "relation_endpoint_not_native")
-            return
+            return "relation_endpoint_not_native"
         value = {
             "kind": "inherited_native",
             "value": {
@@ -543,9 +585,9 @@ class Emission:
         }
         keys = [(left.alias, k["left_selector"]) for k in contract["key_pairs"]]
         keys += [(right.alias, k["right_selector"]) for k in contract["key_pairs"]]
-        self._propose(
+        return self._propose(
             rule, rule.action["relation_ref"], {left.alias: pair.left, right.alias: pair.right},
-            keys, value, contract, [INTERVAL_UNKNOWN], key,
+            keys, value, contract, [INTERVAL_UNKNOWN],
         )  # fmt: skip
 
     # --- the proposal --------------------------------------------------------------------------
@@ -553,10 +595,10 @@ class Emission:
     def _propose(
         self, rule: _Rule, predicate: Doc, witnesses: Mapping[str, tuple[Admitted, ...]],
         keys: Sequence[tuple[str, str]], value: dict[str, Any], contract: Doc | None,
-        anomalies: list[str], selector: str,
-    ) -> None:  # fmt: skip
-        """One ``AssertionProposalV2``, or its abstention when its evidence or extent is not
-        there. ``witnesses`` holds the subject's observations first."""
+        anomalies: list[str],
+    ) -> str | None:  # fmt: skip
+        """One ``AssertionProposalV2``; or why there is none, when its evidence or extent is not
+        there, which the caller records. ``witnesses`` holds the subject's observations first."""
         action, execution = rule.action, self.request["execution_request"]
         items = [i for side in witnesses.values() for i in side]
         first = items[0]
@@ -565,11 +607,9 @@ class Emission:
         support = self._evidence(witnesses, keys, refs)
         contrary = self._evidence(witnesses, (), action["contrary_selector_refs"])
         if support is None or contrary is None:
-            self.out.abstain(first, selector, "evidence_unavailable")
-            return
+            return "evidence_unavailable"
         if any(c in support for c in contrary):
-            self.out.abstain(first, selector, "evidence_both_ways")
-            return
+            return "evidence_both_ways"
         extent = rule_body(
             self.rules, action["valid_extent_rule_ref"], "valid_extent", "/valid_extent_rule_ref"
         )
@@ -579,8 +619,7 @@ class Emission:
             "unknown", "unknown",
         ) or any(e["state"] != "unknown" for e in ends):  # fmt: skip
             # no rule states the grammar that reads an endpoint cell (D-RES01B-4): never a guess
-            self.out.abstain(first, selector, "valid_extent_not_readable")
-            return
+            return "valid_extent_not_readable"
         assert rule.words is not None
         observed = list({i.observation_id: i for i in items}.values())
         names = [i.observation_id for i in observed]
@@ -638,6 +677,7 @@ class Emission:
             len(self.out.proposals) <= self.request["limits"]["max_output_assertions"],
             "exhausted", "output_assertions_exhausted", "/limits/max_output_assertions",
         )  # fmt: skip
+        return None
 
     def _evidence(
         self, witnesses: Mapping[str, tuple[Admitted, ...]], keys: Sequence[tuple[str, str]],

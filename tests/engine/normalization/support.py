@@ -24,6 +24,8 @@ from tests.support.semantic_eligibility import (
 
 Edit = Callable[[NormalizationWorld], Any]
 STATUS, SITE = "predicate.source_permit_status", "predicate.source_declared_shared_site"
+HERE, ELSEWHERE = "synthetic-jurisdiction", "elsewhere"
+OUT = "mapping_edge_out_of_scope"
 
 
 def ran(world: NormalizationWorld) -> dict[str, Any]:
@@ -144,6 +146,69 @@ def second_contract(world: NormalizationWorld, **changes: Any) -> None:
     world.program(lambda b: b["approved_join_refs"].append(ref), PROGRAM)
 
 
+def edges(world: NormalizationWorld, *changes: dict[str, Any]) -> None:
+    """The program's one edge once per entry, each changed; ``at`` is its only jurisdiction."""
+
+    def edit(body: Any) -> None:
+        like = body["mapping_edges"][0]
+        body["mapping_edges"] = []
+        for i, change in enumerate(changes):
+            made = copy.deepcopy(like) | {"edge_id": f"edge-{i}"}
+            made.update({k: v for k, v in change.items() if k != "at"})
+            made["scope"]["jurisdictions"] = [change["at"]]
+            body["mapping_edges"].append(made)
+            if not any(r["id"] == made["emission_rule_ref"]["id"]
+                       for r in body["emission_rule_refs"]):  # fmt: skip
+                body["emission_rule_refs"].append(made["emission_rule_ref"])
+
+    world.program(edit, PROGRAM)
+
+
+def abstaining(world: NormalizationWorld) -> Any:
+    """An emission rule of the chain that states nothing."""
+    return recorded_like(
+        world, "abstain-here", "emit-native-status",
+        action={"op": "abstain", "reason": "no mapping reviewed for this jurisdiction"},
+    )  # fmt: skip
+
+
+def behind(world: NormalizationWorld, end: str, **change: Any) -> None:
+    """A second edge, reading ``end``'s key cell, that targets the relation (unless changed)."""
+    selector = "permit:/fields/record_id" if end == PERMIT else "licence:/fields/related_permit_id"
+    made = copy.deepcopy(world.chain.records[PROGRAM]["mapping_edges"][0])
+    made.update(edge_id="behind", source_expression={"op": "read", "selector": selector},
+                target_predicate_ref=world.chain.ref(SITE), relation="equivalent_in_scope",
+                emission_rule_ref=world.chain.ref("emit-native-status"))  # fmt: skip
+    at = change.pop("at", HERE)
+    made.update(change)
+    made["scope"]["jurisdictions"] = [at]
+
+    def edit(body: Any) -> None:
+        body["mapping_edges"].append(made)
+        if made["emission_rule_ref"] not in body["emission_rule_refs"]:
+            body["emission_rule_refs"].append(made["emission_rule_ref"])
+
+    world.program(edit, PROGRAM)
+
+
+def condition(world: NormalizationWorld, name: str, left: str, right: str) -> Any:
+    """A recorded condition that two cells are equal; its reference."""
+    body = copy.deepcopy(world.chain.records["crossref-equality"]["body"])
+    body["expression"] = {"op": "eq", "left": {"op": "read", "selector": left},
+                          "right": {"op": "read", "selector": right}}  # fmt: skip
+    return recorded_like(world, name, "crossref-equality", body=body)
+
+
+def reading_two(world: NormalizationWorld, first: str, second: str) -> dict[str, Any]:
+    """An expression that reads two cells of the permit, in this order."""
+    world.program(
+        lambda b: b["operators"].append(b["operators"][0] | {"op": "case"}), "operators-1"
+    )
+    return {"op": "case", "condition_rule_ref": world.chain.ref("crossref-equality"),
+            "then": {"op": "read", "selector": f"permit:/fields/{first}"},
+            "else": {"op": "read", "selector": f"permit:/fields/{second}"}}  # fmt: skip
+
+
 def rerecord(world: NormalizationWorld, **changes: Any) -> None:
     """The recorded run with members changed by whoever keeps it."""
     key = (TENANT, world.execution["effect_key"])
@@ -157,20 +222,28 @@ def recorded_result(world: NormalizationWorld) -> dict[str, Any]:
 
 
 __all__ = [
+    "ELSEWHERE",
+    "HERE",
     "LICENCE",
+    "OUT",
     "PERMIT",
     "SITE",
     "STATUS",
     "Edit",
     "absent",
+    "abstaining",
     "another",
     "batch",
+    "behind",
     "cell",
+    "condition",
+    "edges",
     "exclude_missing_keys",
     "freeze",
     "noted",
     "of",
     "ran",
+    "reading_two",
     "reasons",
     "recorded_like",
     "recorded_result",

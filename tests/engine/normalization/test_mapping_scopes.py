@@ -11,52 +11,30 @@ import pytest
 
 from engine.semantic_rules import plain
 from tests.support.normalization import LICENCE, PERMIT, NormalizationWorld
-from tests.support.semantic_eligibility import JOIN, PROGRAM
+from tests.support.semantic_eligibility import JOIN
 from tests.support.semantic_knowledge import REALM, TENANT, profile_body
 from tests.support.semantic_programs import ProgramsWorld, programs_world
 from tests.support.semantic_proposals import _review_profile
 
 from .support import (
+    ELSEWHERE,
+    HERE,
+    OUT,
     SITE,
     STATUS,
+    abstaining,
+    another,
     batch,
+    behind,
+    edges,
     noted,
     of,
     ran,
     reasons,
-    recorded_like,
     refused,
+    room,
     widened,
 )
-
-HERE, ELSEWHERE = "synthetic-jurisdiction", "elsewhere"
-OUT = "mapping_edge_out_of_scope"
-
-
-def edges(world: NormalizationWorld, *changes: dict[str, Any]) -> None:
-    """The program's one edge once per entry, each changed; ``at`` is its only jurisdiction."""
-
-    def edit(body: Any) -> None:
-        like = body["mapping_edges"][0]
-        body["mapping_edges"] = []
-        for i, change in enumerate(changes):
-            made = copy.deepcopy(like) | {"edge_id": f"edge-{i}"}
-            made.update({k: v for k, v in change.items() if k != "at"})
-            made["scope"]["jurisdictions"] = [change["at"]]
-            body["mapping_edges"].append(made)
-            if not any(r["id"] == made["emission_rule_ref"]["id"]
-                       for r in body["emission_rule_refs"]):  # fmt: skip
-                body["emission_rule_refs"].append(made["emission_rule_ref"])
-
-    world.program(edit, PROGRAM)
-
-
-def abstaining(world: NormalizationWorld) -> Any:
-    """An emission rule of the chain that states nothing."""
-    return recorded_like(
-        world, "abstain-here", "emit-native-status",
-        action={"op": "abstain", "reason": "no mapping reviewed for this jurisdiction"},
-    )  # fmt: skip
 
 
 def test_an_edge_of_another_scope_does_not_stand(world: NormalizationWorld) -> None:
@@ -109,8 +87,6 @@ def test_an_abstaining_edge_for_elsewhere_says_nothing_here(world: Normalization
 
 def test_each_observation_takes_the_edge_of_its_own_scope(world: NormalizationWorld) -> None:
     """One permit placed elsewhere: each of the two takes only its own edge."""
-    from .support import another, room
-
     widened(world, "another-jurisdiction")
     ref = world.chain.ref(STATUS)
     edges(world, {"at": HERE}, {"at": "another-jurisdiction", "target_predicate_ref": ref,
@@ -143,6 +119,39 @@ def test_a_placement_that_leaves_an_edges_restriction_unsaid_is_no_coverage(
     assert (PERMIT, "/fields/status", OUT) in reasons(found)
 
 
+@pytest.mark.parametrize("member", ["jurisdictions", "source_refs", "representation_versions"])
+def test_an_empty_list_of_an_edge_restricts_nothing_of_its_own(
+    world: NormalizationWorld, member: str
+) -> None:
+    """ADR-190 section 3: it claims no restriction, so the activation's own holds."""
+    world.program(lambda b: b["mapping_edges"][0]["scope"].update({member: []}))
+    result = ran(world)
+    assert len(of(result["emission_batch"], STATUS)) == 1 and noted(result, OUT) == []
+
+
+def test_an_empty_list_of_an_edge_is_no_wider_than_the_activation(
+    world: NormalizationWorld,
+) -> None:
+    world.program(lambda b: b["mapping_edges"][0]["scope"].update(jurisdictions=[]))
+    another(world, "permit-far", PERMIT, "record-far")
+    world.facts.outside.add("permit-far")
+    room(world)
+    result = ran(world)
+    named = {p["support"][0]["observation_ref"]["id"]
+             for p in of(result["emission_batch"], STATUS)}  # fmt: skip
+    assert named == {PERMIT} and noted(result, "observation_withheld") == [{"permit-far"}]
+
+
+def test_the_other_members_of_an_edge_with_an_empty_list_still_restrict(
+    world: NormalizationWorld,
+) -> None:
+    widened(world)
+    edges(world, {"at": ELSEWHERE})
+    world.program(lambda b: b["mapping_edges"][0]["scope"].update(representation_versions=[]))
+    result = ran(world)
+    assert of(result["emission_batch"], STATUS) == [] and noted(result, OUT) == [{PERMIT}]
+
+
 def _unrestricted(value: Any) -> None:
     if isinstance(value, dict):
         if "consequence_class" in value and "jurisdictions" in value:
@@ -165,25 +174,6 @@ def test_a_join_contract_narrower_than_the_activation_is_not_current(
     widened(world)
     world.program(lambda b: b["scope"].update(jurisdictions=[HERE]), JOIN)
     assert refused(world) == ("stale", "scope_beyond")
-
-
-def behind(world: NormalizationWorld, end: str, **change: Any) -> None:
-    """A second edge, reading ``end``'s key cell, that targets the relation (unless changed)."""
-    selector = "permit:/fields/record_id" if end == PERMIT else "licence:/fields/related_permit_id"
-    made = copy.deepcopy(world.chain.records[PROGRAM]["mapping_edges"][0])
-    made.update(edge_id="behind", source_expression={"op": "read", "selector": selector},
-                target_predicate_ref=world.chain.ref(SITE), relation="equivalent_in_scope",
-                emission_rule_ref=world.chain.ref("emit-native-status"))  # fmt: skip
-    at = change.pop("at", HERE)
-    made.update(change)
-    made["scope"]["jurisdictions"] = [at]
-
-    def edit(body: Any) -> None:
-        body["mapping_edges"].append(made)
-        if made["emission_rule_ref"] not in body["emission_rule_refs"]:
-            body["emission_rule_refs"].append(made["emission_rule_ref"])
-
-    world.program(edit, PROGRAM)
 
 
 @pytest.mark.parametrize("end", [PERMIT, LICENCE])
@@ -228,9 +218,10 @@ def test_a_broad_edge_never_states_its_relation(world: NormalizationWorld) -> No
 # --- what the landed owners admit --------------------------------------------------------------
 
 
-def disjoint_program(programs: ProgramsWorld) -> dict[str, Any]:
-    """A program the real proposal and compile owners recorded: two edges of one source and one
-    target, ``equivalent_in_scope`` in J-A and ``approximate`` in J-B."""
+def compiled_edges(*changes: dict[str, Any]) -> list[dict[str, Any]]:
+    """The edges of a program the real proposal and compile owners recorded for J-A and J-B: one
+    source and one target, once per entry; ``at`` is the edge's own list of jurisdictions."""
+    programs: ProgramsWorld = programs_world()
     base = programs.base
     know, scope = base.knowledge, base.scope
     scope["jurisdictions"] = ["J-A", "J-B"]
@@ -243,13 +234,15 @@ def disjoint_program(programs: ProgramsWorld) -> dict[str, Any]:
     base.artifacts.pin(TENANT, view)
     body = base.mapping_body(profile_ref=dict(held.head.ref), evidence_view_ref=dict(view))
     body["scope"] = copy.deepcopy(scope)
-    first = body["edges"][0]
-    first["relation"] = "equivalent_in_scope"
-    first["scope"] = copy.deepcopy(scope) | {"jurisdictions": ["J-A"]}
-    second = copy.deepcopy(first) | {"edge_id": "in-J-B", "relation": "approximate"}
-    second["scope"]["jurisdictions"] = ["J-B"]
-    body["edges"] = [first, second]
-    return programs.compiled(programs.proposed_mapping(body)).program.document()
+    like = body["edges"][0]
+    body["edges"] = [
+        copy.deepcopy(like)
+        | {"edge_id": f"edge-{i}", "relation": change["relation"],
+           "scope": copy.deepcopy(scope) | {"jurisdictions": change["at"]}}
+        for i, change in enumerate(changes)
+    ]  # fmt: skip
+    found = programs.compiled(programs.proposed_mapping(body)).program.document()["mapping_edges"]
+    return list(found)
 
 
 @pytest.mark.parametrize("at", ["J-A", "J-B"])
@@ -258,7 +251,8 @@ def test_two_disjoint_edges_of_the_real_owners_each_apply_only_where_they_were_r
 ) -> None:
     """The landed owners compile two contradicting edges when their scopes are disjoint. Their
     relations and scopes, put on the journey's status edge, are applied one per place."""
-    compiled = disjoint_program(programs_world())["mapping_edges"]
+    compiled = compiled_edges({"relation": "equivalent_in_scope", "at": ["J-A"]},
+                              {"relation": "approximate", "at": ["J-B"]})  # fmt: skip
     stated = [(e["relation"], e["scope"]["jurisdictions"]) for e in compiled]
     assert stated == [("equivalent_in_scope", ["J-A"]), ("approximate", ["J-B"])]
     widened(world, "J-A")
@@ -271,6 +265,12 @@ def test_two_disjoint_edges_of_the_real_owners_each_apply_only_where_they_were_r
     assert len(of(found, STATUS)) == (at == "J-A")
     broad = (PERMIT, "/fields/status", "target_not_emitted:approximate") in reasons(found)
     assert broad is (at == "J-B")
+
+
+def test_the_landed_owners_compile_an_edge_that_leaves_a_list_empty() -> None:
+    """Its proposal lists two jurisdictions."""
+    (edge,) = compiled_edges({"relation": "equivalent_in_scope", "at": []})
+    assert edge["scope"]["jurisdictions"] == []
 
 
 def test_an_unmapped_relation_never_states_the_target_it_names_and_says_so(

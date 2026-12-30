@@ -89,16 +89,27 @@ def known[Answer](
     return answer
 
 
-def document(ask: Callable[[], object], unknown: str, pointer: str) -> dict[str, Any]:
+class _TooLarge(ValueError):
+    """More than ``MAX_ANSWER_NODES`` values."""
+
+
+def document(
+    ask: Callable[[], object], unknown: str, pointer: str, too_large: str | None = None
+) -> dict[str, Any]:
     """An owner's JSON object as a private plain copy, before any member of it is read. ``None``,
     a cycle, more than ``MAX_ANSWER_NODES`` values and whatever is no plain JSON (``require_plain``:
     a subclass, too deep a nesting) are unknown. The answer is measured before it is copied, each of
-    its containers once, so refusing one that is too large costs no copy of it."""
+    its containers once, so refusing one that is too large costs no copy of it. ``too_large`` is the
+    ``exhausted`` code of a document that is known and too large, not unknown."""
     answer = asked(ask, unknown, pointer)
     try:
         _measure(answer, {})
         copied = _copied(answer)
         require_plain(copied)
+    except _TooLarge:
+        if too_large is not None:
+            raise NormalizationRefusal("exhausted", too_large, pointer) from None
+        copied = None
     except Exception:
         copied = None
     if type(copied) is not dict:
@@ -121,7 +132,7 @@ def _measure(value: Any, sizes: dict[int, int]) -> int:
         for child in value.values() if type(value) in _OBJECTS else value:
             nodes += _measure(child, sizes)
             if nodes > MAX_ANSWER_NODES:
-                raise ValueError("no bounded JSON value")
+                raise _TooLarge
         sizes[id(value)] = nodes
     return sizes[id(value)]
 

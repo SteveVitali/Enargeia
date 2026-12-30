@@ -14,8 +14,9 @@ A false reference, a missing registration or a wrong clock is no withholding: th
 
 A named batch is a whole frame only when its reader says ``complete_in_frame``; the request must
 also name every member. An observation that an accepted correction supersedes, in whatever batch
-the correction is, is admitted and named as corrected: ``emission`` maps none of it. A request for
-both the corrected and the correcting one is refused.
+the correction is, is admitted and known as corrected: ``emission`` maps none of it. A request for
+both the corrected and the correcting one is refused; any other correction is judged for no use,
+scope or base here, so it is only counted and never named.
 """
 
 from __future__ import annotations
@@ -42,20 +43,21 @@ WHOLE, PARTIAL = "complete_in_frame", "partial"
 # other word (conflicting, missing, unresolved, unheard of) lets its observation support no pair.
 SOUND_KEYS: Final = ("candidate_unique_in_frame", "documented_key", "duplicate_identical")
 SOUND_CONTINUITY: Final = ("candidate", "source_scoped")
+SUPERSEDED: Final = "observation_superseded"
 
 
 @dataclass(frozen=True, slots=True)
 class Admitted:
     """One admitted observation: its exact body, its accepted batch, its bound subject and that
-    handle's continuity, the accepted ``corrections`` of it (nearest first) and, once it is
-    placed, the C202 ``Scope`` it falls in."""
+    handle's continuity, how many accepted ``corrections`` of it there are and, once it is placed,
+    the C202 ``Scope`` it falls in."""
 
     observation_id: str
     batch_id: str
     body: Doc = field(repr=False)
     binding: Doc = field(repr=False)
     continuity: str
-    corrections: tuple[str, ...] = ()
+    corrections: int = 0
     placed: Doc | None = field(default=None, repr=False)
 
     @property
@@ -72,15 +74,21 @@ class Admitted:
         return str(ref["id"]), str(ref["version"])
 
     @property
-    def superseded(self) -> str | None:
-        """Why no value or pair of it is current, naming its nearest correction."""
-        return f"observation_superseded:{self.corrections[0]}" if self.corrections else None
+    def superseded(self) -> bool:
+        """Whether the source corrected it since: no value of it is current, and it witnesses no
+        pair."""
+        return self.corrections > 0
+
+    @property
+    def clock_unreadable(self) -> bool:
+        """Whether a bound of its clock is stated in a form nobody here can read as a time."""
+        clock = self.body["observation_clock"]
+        stated = (b for b in (clock["lower"], clock["upper"]) if b is not None)
+        return any(earliest_instant(b) is None for b in stated)
 
     @property
     def unjoinable(self) -> str | None:
         """Why it can support no pair, whatever its key cell says."""
-        if self.superseded is not None:
-            return self.superseded
         if self.body["key_status"] not in SOUND_KEYS:
             return f"native_key_{self.body['key_status']}"
         if self.continuity not in SOUND_CONTINUITY:
@@ -129,13 +137,15 @@ def _permitted(binding: Mapping[str, Any], act: str, pointer: str) -> None:
 
 def covers(use: Doc, observation: Doc) -> bool:
     """Whether the derive use names the observation's exact resource version, the field policy of
-    each of its cells and every jurisdiction it was extracted from."""
+    each of its cells and every jurisdiction it was extracted from (one that names none is covered
+    by no use)."""
     scope = use["f1_evaluation"]["request_scope"]
     came = observation["policy_binding"]["f1_evaluation"]["request_scope"]
     policies = [plain(cell["policy_ref"]) for cell in observation["fields"].values()]
     return (
         plain(observation["resource_ref"]) in plain(scope["resource_versions"])
         and all(p in plain(scope["field_policy_versions"]) for p in policies)
+        and bool(came["source_jurisdictions"])
         and set(came["source_jurisdictions"]) <= set(scope["source_jurisdictions"])
     )
 
@@ -168,7 +178,7 @@ def admit(conn: Connection, native: NativeRecords, tenant_id: str, request: Doc)
             conn, native, tenant_id, Admitted(name, batch_id, body, bindings[name], ""), base,
             inferred,
         )  # fmt: skip
-        item = Admitted(name, batch_id, body, bindings[name], continuity, corrections.get(name, ()))
+        item = Admitted(name, batch_id, body, bindings[name], continuity, corrections.get(name, 0))
         if covers(execution["current_policy_binding"], body):
             admitted.append(item)
         else:
@@ -180,9 +190,10 @@ def admit(conn: Connection, native: NativeRecords, tenant_id: str, request: Doc)
 def _corrections(
     conn: Connection, native: NativeRecords, tenant_id: str, names: Sequence[str],
     found: Mapping[str, tuple[str, Doc]],
-) -> dict[str, tuple[str, ...]]:  # fmt: skip
-    """Every accepted correction of each named observation, nearest first: what the named batches
-    hold and what the native owner knows in any other. Both may not be mapped by one run."""
+) -> dict[str, int]:  # fmt: skip
+    """How many accepted corrections each named observation has, through any chain: those the named
+    batches hold and those the native owner knows in any other, each once. Both ends of one may not
+    be mapped by one run."""
     pointer = f"{EXECUTION}/observation_ids"
     stored = known(
         lambda: native.corrections(conn, tenant_id, tuple(names)), (tuple, list),
@@ -200,16 +211,15 @@ def _corrections(
     later: dict[str, set[str]] = {}
     for correction, corrected in pairs:
         later.setdefault(corrected, set()).add(correction)
-    out: dict[str, tuple[str, ...]] = {}
+    out: dict[str, int] = {}
     for name in names:
         reached = [name]
         for at in reached:  # grows while it is read: each correction's own corrections
             reached += [n for n in sorted(later.get(at, ())) if n not in reached]
         for correction in reached[1:]:
-            require(correction not in names, "invalid", "observation_superseded",
+            require(correction not in names, "invalid", SUPERSEDED,
                     f"{pointer}/{correction}")  # fmt: skip
-        if reached[1:]:
-            out[name] = tuple(reached[1:])
+        out[name] = len(reached) - 1
     return out
 
 
@@ -224,7 +234,9 @@ def _batch(
         raise NormalizationRefusal("absent", "native_batch_absent", pointer)
     require(type(held) is BatchInspection and texts(held.scope_id), "unavailable",
             "native_batch_unknown", pointer)  # fmt: skip
-    read = document(lambda: held.document, "native_batch_unknown", pointer)
+    read = document(
+        lambda: held.document, "native_batch_unknown", pointer, "native_batch_too_large"
+    )
     batch, sidecar, completeness = read["batch"], read["store_binding"], read.get("completeness")
     require(completeness in (WHOLE, PARTIAL), "unavailable", "batch_completeness_unknown", pointer)
     require((batch["kind"], batch["id"]) == (BATCH_KIND, batch_id), "invalid",
@@ -257,9 +269,12 @@ def _observation(name: str, body: Doc, inferred: Any, pointer: str) -> None:
     require(instant(body["interpretation_created_at"], pointer) <= inferred, "invalid",
             "inference_precedes_extraction", pointer)  # fmt: skip
     for bound in (body["observation_clock"]["lower"], body["observation_clock"]["upper"]):
-        if bound is not None:
-            require(earliest_instant(bound, pointer) <= inferred, "invalid",
-                    "inference_precedes_capture", pointer)  # fmt: skip
+        if bound is None:
+            continue
+        require(texts(bound), "invalid", "not_an_instant", pointer)
+        first = earliest_instant(bound)  # one nobody can read is told of (``clock_unreadable``)
+        require(first is None or first <= inferred, "invalid", "inference_precedes_capture",
+                pointer)  # fmt: skip
 
 
 def _subject(

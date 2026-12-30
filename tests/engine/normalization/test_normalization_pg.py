@@ -163,7 +163,8 @@ def test_a_correction_stored_in_another_batch_is_read(
     result = plain(stored.run(tenant_id=TENANT).result)
     assert result["emission_batch"]["proposals"] == []
     (named,) = [d for d in result["diagnostics"] if d["code"] == "observation_superseded"]
-    assert [i["id"] for i in named["input_refs"]] == [PERMIT, "permit-second", "permit-third"]
+    assert [i["id"] for i in named["input_refs"]] == [PERMIT]
+    assert named["reason"].endswith(": 2")
 
 
 def test_a_cancelled_job_normalizes_nothing(

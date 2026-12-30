@@ -18,7 +18,9 @@ judges and accepts each proposal separately. In order:
 8. steps 2 to 4 and each observation's place once more at a fresh clock (``confirm``), right
    before the effect is recorded.
 
-Any refusal raises ``NormalizationRefusal`` and records nothing. The clock is the database's.
+Any refusal raises ``NormalizationRefusal``. The kernel then keeps nothing, but only the caller's
+rollback undoes what a port already wrote in that transaction: "nothing is recorded" rests on it. A
+result no replay could read back is refused before it is recorded. The clock is the database's.
 ``inference_at`` is the actual inference time: not before anything the run rests on, not in the
 future and never older than the run's own ``max_elapsed_ms``.
 
@@ -146,6 +148,7 @@ class Normalization:
                     tenant_id,
                     stated,
                     held.program,
+                    held.binding["scope"],
                     held.joins,
                     admission,
                     rules,
@@ -455,10 +458,12 @@ class Normalization:
             "lineage_manifest_ref": lineage,
             "diagnostics": out.diagnostics,
         }
-        size = len(asked(lambda: encode(result), "result_malformed", "/result"))
+        # read exactly as a replay reads it back, so that what is recorded can always be served
+        kept = document(lambda: result, "result_malformed", "/result", "result_values_exhausted")
+        size = len(asked(lambda: encode(kept), "result_malformed", "/result"))
         require(size <= limits["max_bytes"], "exhausted", "result_bytes_exhausted",
                 "/limits/max_bytes")  # fmt: skip
-        return result
+        return kept
 
 
 def _in_transaction(conn: Connection) -> bool:

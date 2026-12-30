@@ -10,11 +10,13 @@ and all its witnesses; an occurrence is never counted twice because it was obser
 A frame that is not whole (an observation withheld, a batch member the request left out, a batch
 that is itself partial) can hide a second match, so the join abstains whole. An observation that
 can support no pair (corrected since, or of a conflicting, missing or unresolved native key) still
-counts as a match, so it can break a cardinality but never satisfy one.
+counts as a match, so it can break a cardinality but never satisfy one. A corrected capture is no
+witness: a pair stands or falls by the other captures of its two records.
 
 Every record and pair that gives no relation leaves its own trace: a pair names both its records,
-a record without a counterpart or a key is named on either side, as are a relation the witness
-grain collapsed into another one and an occurrence whose captures state different keys.
+a record without a counterpart or a key is named on either side, as are a corrected capture and an
+occurrence whose captures state different keys. Pairs that are one relation by the contract's
+witness grain stay together, in order: which of them states it is known only once one is stated.
 """
 
 from __future__ import annotations
@@ -31,18 +33,18 @@ from engine.interpreter import (
     Interpreter,
     JoinOutcome,
     JoinRecord,
-    deduplicate_witnesses,
     execution_frame,
     join_frame,
 )
 from engine.semantic_proposals import UNKNOWN_TIME, KeyValue, PairCandidate, judge_pair
 from engine.semantic_rules import parse_selector, plain
 
-from .admission import Admitted
+from .admission import SUPERSEDED, Admitted
 from .documents import stated_instant
 from .ports import ExecutionFacts, ExecutionRules
 from .records import Doc, NormalizationRefusal, document, known, require, texts
 
+PAIR_UNSUPPORTED = "join_pair_unsupported"  # the trace of every pair that is no relation
 DISJOINT = "disjoint"  # no word of the contract owner's compatible vocabulary
 # The one clock two captures are compared by, as the landed writers of native observations state
 # it: the instants the source was actually read at, both bounds included.
@@ -73,16 +75,18 @@ class Note:
 
 @dataclass(slots=True)
 class Joined:
-    """What one contract gave: its supported pairs, each observation it abstains on and every
-    other outcome, naming the records it is about."""
+    """What one contract gave: its supported pairs, those that are one relation by its witness
+    ``grain`` in one group, each observation it abstains on and every other outcome, naming the
+    records it is about."""
 
-    pairs: list[Witnessed] = field(default_factory=list)
+    groups: list[list[Witnessed]] = field(default_factory=list)
+    grain: str = ""
     abstained: list[tuple[Admitted, str]] = field(default_factory=list)
     notes: list[Note] = field(default_factory=list)
 
     def refuse(self, pair: Witnessed, reason: str) -> None:
         self.abstained.append((pair.left[0], reason))
-        self.notes.append(Note("join_pair_unsupported", reason, (*pair.left, *pair.right)))
+        self.notes.append(Note(PAIR_UNSUPPORTED, reason, (*pair.left, *pair.right)))
 
 
 def rule_body(rules: ExecutionRules, ref: Doc, kind: str, pointer: str) -> dict[str, Any]:
@@ -95,8 +99,11 @@ def rule_body(rules: ExecutionRules, ref: Doc, kind: str, pointer: str) -> dict[
 
 def key_text(cell: Doc | None) -> str | None:
     """The exact text of a key cell; anything but a present native string is a missing component
-    (an identifier is never made from a number or a representation)."""
+    (an identifier is never made from a number or a representation), and so is a literal that
+    failed its parse: an invalid operand equals nothing (09 section 4.5 step 6)."""
     if cell is None or cell["state"] != "present" or cell["native_type"] != "string":
+        return None
+    if cell.get("parse_state") == "invalid":
         return None
     value = cell["native_value"]
     return value if type(value) is str and value else None
@@ -195,49 +202,47 @@ class JoinRun:
             multiple_matches=ambiguity["multiple_matches"],
         )  # fmt: skip
         named = _keys_of(lefts), _keys_of(rights)
+        supported = []
         for pair in outcome.supported:
             shared = [k for k in named[0][pair.left] if k in named[1][pair.right]]
-            found = Witnessed(
-                tuple(i for k in shared for i in by_key[0][k][pair.left]),
-                tuple(i for k in shared for i in by_key[1][k][pair.right]),
-            )
+            held = [(by_key[0][k][pair.left], by_key[1][k][pair.right]) for k in shared]
+            found = _witnessed(held)
+            gone = tuple(i for i in (*found.left, *found.right) if i.superseded)
+            current = _witnessed([(_current(a), _current(b)) for a, b in held])
+            if not current.left:
+                out.refuse(found, SUPERSEDED)
+                continue
+            if gone:
+                out.notes.append(Note("join_witness_superseded",
+                                      "a corrected capture witnesses no pair", gone))  # fmt: skip
             # witnesses of one pair under two keys do not agree on its key: judged, they differ
-            reason = self._judge(contract, conditions, left, right, found,
+            reason = self._judge(contract, conditions, left, right, current,
                                  pair.rights_for_left, pair.lefts_for_right)  # fmt: skip
             if reason is None:
-                out.pairs.append(found)
+                supported.append(current)
             else:
-                out.refuse(found, reason)
+                out.refuse(current, reason)
         _unsupported(outcome, by_key, lefts, rights, out)
-        self._collapse(
-            list(grain["deduplicate_witnesses_by"]), left, right, relation_scope, out, at
-        )
+        declared = list(grain["deduplicate_witnesses_by"])
+        out.grain = "one relation per " + ", ".join(declared)
+        out.groups = self._groups(declared, left, right, relation_scope, supported, at)
         return out
 
-    def _collapse(
-        self, declared: list[str], left: Side, right: Side, relation_scope: str, out: Joined,
-        at: str,
-    ) -> None:  # fmt: skip
-        """Keep one pair per value of the contract's declared witness keys, the first in order,
-        and name each one it collapsed. Two different pairs never agree on both occurrences, so
-        only a contract that declares fewer keys collapses any."""
+    def _groups(
+        self, declared: list[str], left: Side, right: Side, relation_scope: str,
+        pairs: Sequence[Witnessed], at: str,
+    ) -> list[list[Witnessed]]:  # fmt: skip
+        """The supported pairs, in order, by the value of the contract's declared witness keys.
+        Two different pairs never agree on both occurrences, so only a contract that declares
+        fewer keys puts two in one group."""
         named = (f"{left.alias}.occurrence", f"{right.alias}.occurrence", "relation_scope")
         require(set(declared) <= set(named), "unavailable", "witness_key_unknown", at)
-        witnesses = [
-            dict(zip(named, (p.left[0].subject_id, p.right[0].subject_id, relation_scope),
-                     strict=True))
-            for p in out.pairs
-        ]  # fmt: skip
-        kept = deduplicate_witnesses(witnesses, declared)
-        pairs, out.pairs = out.pairs, []
-        for pair, witness in zip(pairs, witnesses, strict=True):
-            if any(witness is k for k in kept):
-                out.pairs.append(pair)
-            else:
-                out.notes.append(
-                    Note("join_pair_collapsed", "one relation per " + ", ".join(declared),
-                         (*pair.left, *pair.right))
-                )  # fmt: skip
+        out: dict[tuple[str, ...], list[Witnessed]] = {}
+        for pair in pairs:
+            stated = (pair.left[0].subject_id, pair.right[0].subject_id, relation_scope)
+            witness = dict(zip(named, stated, strict=True))
+            out.setdefault(tuple(witness[k] for k in declared), []).append(pair)
+        return list(out.values())
 
     def _judge(
         self, contract: Doc, conditions: Sequence[BoundExpression], left: Side, right: Side,
@@ -300,6 +305,16 @@ def cells(observation: Doc) -> dict[str, Doc]:
 
 def _component(item: Admitted, selector: str) -> str | None:
     return key_text(cell_of(item, selector))
+
+
+def _current(items: Sequence[Admitted]) -> list[Admitted]:
+    return [i for i in items if not i.superseded]
+
+
+def _witnessed(held: Sequence[tuple[Sequence[Admitted], Sequence[Admitted]]]) -> Witnessed:
+    """The witnesses of one pair under every key that has some on both sides."""
+    both = [(a, b) for a, b in held if a and b]
+    return Witnessed(tuple(i for a, _ in both for i in a), tuple(i for _, b in both for i in b))
 
 
 Grouped = dict[tuple[str, Key], list[Admitted]]

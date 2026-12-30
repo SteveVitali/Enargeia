@@ -129,7 +129,7 @@ REFUSED: dict[str, tuple[Edit, str, str]] = {
         "inference_precedes_extraction"),
     "an observation captured after the inference": (clocked(upper="2026-11-12T12:16:01Z"),
                                                     "invalid", "inference_precedes_capture"),
-    "a clock that is none": (clocked(lower="T"), "invalid", "not_an_instant"),
+    "a clock bound that is no text": (clocked(lower=""), "invalid", "not_an_instant"),
     # --- the handle
     "a handle owner that is down": (down("handle"), "unavailable", "native_handle_unknown"),
     "a handle that is not its body": (handle(lambda h: h.update(verified=False)), "unavailable",
@@ -268,6 +268,9 @@ def uncovered(member: str) -> Edit:
             ]
         elif member == "field policy":
             w.native.observation(LICENCE)["fields"]["licence_id"]["policy_ref"]["id"] = "other"
+        elif member == "no jurisdiction":  # one that names none is covered by none
+            came = w.native.observation(LICENCE)["policy_binding"]["f1_evaluation"]
+            came["request_scope"]["source_jurisdictions"] = []
         elif member == "jurisdiction":
             came = w.native.observation(LICENCE)["policy_binding"]["f1_evaluation"]
             came["request_scope"]["source_jurisdictions"].append("another-jurisdiction")
@@ -277,7 +280,10 @@ def uncovered(member: str) -> Edit:
     return edit
 
 
-@pytest.mark.parametrize("member", ["resource", "field policy", "jurisdiction", "approved scope"])
+@pytest.mark.parametrize(
+    "member",
+    ["resource", "field policy", "jurisdiction", "no jurisdiction", "approved scope"],
+)
 def test_an_observation_beyond_the_use_or_scope_is_withheld_alone(
     world: NormalizationWorld, member: str
 ) -> None:

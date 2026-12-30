@@ -90,16 +90,17 @@ def stated_instant(bound: str) -> Any | None:
         return None
 
 
-def earliest_instant(bound: str, pointer: str) -> Any:
+def earliest_instant(bound: str) -> Any | None:
     """The first instant a clock bound can name: the one it states, else the start of its date or
     its local time in the easternmost zone. A bound that is later than some moment read this way
-    is later in every zone."""
+    is later in every zone. ``None``: C201 allows any text there, and this one names no time that
+    can be read."""
     text = bound.upper()
     if _DATE.fullmatch(text):
         text = text + "-01" * (2 - text.count("-")) + "T00:00:00"
     if _OFFSET.search(text) is None:
         text += _EASTERNMOST
-    return instant(text, pointer)
+    return stated_instant(text)
 
 
 def _distinct(values: Sequence[Any], code: str, pointer: str) -> None:

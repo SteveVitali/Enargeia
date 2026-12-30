@@ -89,19 +89,26 @@ def elsewhere(world: NormalizationWorld, *pairs: tuple[str, str]) -> None:
     world.native.corrected += pairs
 
 
-def assert_only_named(world: NormalizationWorld, *corrections: str) -> None:
+def assert_only_counted(world: NormalizationWorld, *corrections: str) -> None:
+    """Nothing of the corrected observation is mapped, how many corrections there are is told, and
+    no correction is named anywhere: nobody judged one for this run."""
     result = ran(world)
     found = result["emission_batch"]
     assert found["proposals"] == [] and found["status"] == "partial"
-    assert (PERMIT, "/fields/status", f"observation_superseded:{corrections[0]}") in reasons(found)
-    assert noted(result, "observation_superseded") == [{PERMIT, *corrections}]
+    assert (PERMIT, "/fields/status", "observation_superseded") in reasons(found)
+    (told,) = [d for d in result["diagnostics"] if d["code"] == "observation_superseded"]
+    assert told["reason"] == (
+        f"accepted corrections of it outside this request: {len(corrections)}"
+    )
+    assert [i["id"] for i in told["input_refs"]] == [PERMIT]
+    assert not [name for name in corrections if name in str(result)]
 
 
 def test_a_correction_in_another_batch_leaves_nothing_of_the_corrected_one(
     world: NormalizationWorld,
 ) -> None:
     elsewhere(world, ("permit-again", PERMIT))
-    assert_only_named(world, "permit-again")
+    assert_only_counted(world, "permit-again")
     result = ran(world)
     assert result["emission_batch"]["complete_in_declared_frame"] is True
     # it still counts in the frame: the pair is refused by name, never dropped
@@ -110,12 +117,28 @@ def test_a_correction_in_another_batch_leaves_nothing_of_the_corrected_one(
 
 def test_a_correction_in_the_same_batch_that_nobody_requested(world: NormalizationWorld) -> None:
     corrected(world, "permit-again", PERMIT, status="CLOSED")
-    assert_only_named(world, "permit-again")
+    assert_only_counted(world, "permit-again")
 
 
-def test_every_correction_of_a_chain_is_named(world: NormalizationWorld) -> None:
+def test_every_correction_of_a_chain_is_counted(world: NormalizationWorld) -> None:
     elsewhere(world, ("third", "second"), ("second", PERMIT))
-    assert_only_named(world, "second", "third")
+    assert_only_counted(world, "second", "third")
+
+
+def test_corrections_of_the_batch_and_of_the_store_count_together(
+    world: NormalizationWorld,
+) -> None:
+    """One is in the named batch and one in another; the store also knows the first."""
+    corrected(world, "in-the-batch", PERMIT)
+    elsewhere(world, ("in-the-batch", PERMIT), ("stored", PERMIT))
+    assert_only_counted(world, "in-the-batch", "stored")
+
+
+def test_a_correction_the_use_does_not_cover_is_not_named(world: NormalizationWorld) -> None:
+    corrected(world, "restricted", PERMIT)
+    held = world.native.observation("restricted")["fields"]["status"]
+    held["policy_ref"] = held["policy_ref"] | {"id": "restricted-policy"}
+    assert_only_counted(world, "restricted")
 
 
 @pytest.mark.parametrize("withheld", [False, True])
@@ -154,7 +177,7 @@ def test_the_correction_alone_is_mapped(world: NormalizationWorld) -> None:
 
 def test_a_cycle_of_corrections_ends(world: NormalizationWorld) -> None:
     elsewhere(world, ("second", PERMIT), (PERMIT, "second"))
-    assert_only_named(world, "second")
+    assert_only_counted(world, "second")
 
 
 @pytest.mark.parametrize(

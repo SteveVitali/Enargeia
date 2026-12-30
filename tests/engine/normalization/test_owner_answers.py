@@ -15,9 +15,22 @@ import pytest
 from engine.codec import MAX_NESTING_DEPTH
 from engine.native_acceptance import BatchInspection
 from engine.normalization import NormalizationRefusal, records
-from tests.support.normalization import LICENCE, PERMIT, NormalizationWorld
+from engine.semantic_rules import plain
+from tests.support.normalization import LICENCE, PERMIT, PERMIT_BATCH, NormalizationWorld
 
-from .support import another, cell, refused, rerecord, room
+from .support import (
+    SITE,
+    STATUS,
+    another,
+    cell,
+    noted,
+    of,
+    ran,
+    reasons,
+    refused,
+    rerecord,
+    room,
+)
 
 
 class Yes(str):
@@ -320,10 +333,74 @@ def test_a_capture_that_may_be_before_the_inference_is_read(
     assert len(world.run().result["emission_batch"]["proposals"]) >= 1
 
 
-@pytest.mark.parametrize("bound", ["yesterday", "2026-13-01", "12:00:00Z", ""])
-def test_a_bound_that_is_no_time_is_refused(world: NormalizationWorld, bound: str) -> None:
+@pytest.mark.parametrize("member", ["lower", "upper"])
+@pytest.mark.parametrize(
+    "bound",
+    ["yesterday", "2026-13-01", "12:00:00Z", "2026-W46", "2026-11-12T12:00", "2026-11-12 12:00:00",
+     "T"],
+)  # fmt: skip
+def test_a_bound_nobody_can_read_makes_only_that_clock_unknown(
+    world: NormalizationWorld, bound: str, member: str
+) -> None:
+    """C201 allows any text there. The values stand with the clock as the source states it, the
+    observation is told of, and its unknown time supports no pair."""
+    world.native.observation(LICENCE)["observation_clock"].update({member: bound})
+    result = ran(world)
+    found = result["emission_batch"]
+    assert len(of(found, STATUS)) == 1 and of(found, SITE) == []
+    assert (PERMIT, "/fields/record_id", "pair_refused:time_unknown") in reasons(found)
+    assert noted(result, "observation_clock_unreadable") == [{LICENCE}]
+
+
+def test_an_unreadable_clock_is_kept_as_the_source_states_it(world: NormalizationWorld) -> None:
+    world.native.observation(PERMIT)["observation_clock"].update(lower="yesterday")
+    (status,) = of(ran(world)["emission_batch"], STATUS)
+    assert status["observation_clocks"][0]["clock"]["lower"] == "yesterday"
+
+
+def test_a_bound_nobody_can_read_hides_no_later_one(world: NormalizationWorld) -> None:
+    world.native.observation(LICENCE)["observation_clock"].update(
+        lower="yesterday", upper="2026-11-12T12:16:01Z"
+    )
+    assert refused(world) == ("invalid", "inference_precedes_capture")
+
+
+def test_clocks_that_can_be_read_are_not_told_of(world: NormalizationWorld) -> None:
+    """Neither a date nor a bound the source leaves out is unreadable."""
+    world.native.observation(LICENCE)["observation_clock"].update(lower="2026-11-12", upper=None)
+    assert noted(ran(world), "observation_clock_unreadable") == []
+
+
+@pytest.mark.parametrize("bound", ["", 7, True])
+def test_a_bound_c201_does_not_allow_is_refused(world: NormalizationWorld, bound: Any) -> None:
     world.native.observation(LICENCE)["observation_clock"].update(lower=bound)
     assert refused(world) == ("invalid", "not_an_instant")
+
+
+# --- what is too large -------------------------------------------------------------------------
+
+
+def test_a_batch_past_the_bound_is_over_a_limit_and_not_unknown(world: NormalizationWorld) -> None:
+    """Asking again would give the same batch, so nothing about it is unknown."""
+    held = world.native.batches[PERMIT_BATCH]
+    held["store_binding"] = held["store_binding"] | {"extra": huge()}
+    assert refused(world) == ("exhausted", "native_batch_too_large")
+
+
+def test_a_result_no_replay_could_read_is_never_recorded(
+    world: NormalizationWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Exactly the bound is recorded and served; one value more is refused and leaves no record."""
+    for i in range(4):  # a result larger than any one answer of an owner
+        another(world, f"p-{i}", PERMIT, None)
+    room(world)
+    size = records._measure(plain(world.run().result), {})
+    world.runs.rows.clear()
+    monkeypatch.setattr(records, "MAX_ANSWER_NODES", size)
+    assert not world.run().replayed and world.run().replayed
+    world.runs.rows.clear()
+    monkeypatch.setattr(records, "MAX_ANSWER_NODES", size - 1)
+    assert refused(world) == ("exhausted", "result_values_exhausted")
 
 
 def test_many_answers_stay_one_run(world: NormalizationWorld) -> None:
