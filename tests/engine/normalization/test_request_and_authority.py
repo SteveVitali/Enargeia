@@ -278,6 +278,10 @@ REFUSED: dict[str, Case] = {
     "a lineage nobody staged": (
         answers("facts", "lineage", None), "unavailable", "lineage_manifest_unknown",
     ),
+    "a rule owner that is down": (
+        lambda w: w.changes.update(rules=lambda realm, tenant: 1 / 0), "unavailable",
+        "rules_unknown",
+    ),
     "a mapping owner that is down": (
         lambda w: setattr(w.chain, "before", _down_after(w, "compiled", 1)), "unavailable",
         "mapping_unknown",

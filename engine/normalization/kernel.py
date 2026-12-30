@@ -128,6 +128,7 @@ class Normalization:
             result = prior
         else:
             limit = document["limits"]["max_elapsed_ms"] / 1000
+            rules = asked(lambda: self.rules(self.realm, tenant_id), "rules_unknown")
             out = emitted(
                 Emission(
                     conn,
@@ -137,7 +138,7 @@ class Normalization:
                     held.program,
                     held.joins,
                     admission,
-                    self.rules(self.realm, tenant_id),
+                    rules,
                     self.facts,
                     self.pinned,
                     lambda ref: self._emission_rule(tenant_id, ref),
