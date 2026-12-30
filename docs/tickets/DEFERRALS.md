@@ -2256,3 +2256,13 @@ Read: the rows this round touches. Opened D-RES01B-10 and D-RES01B-11.
 - D-RES01B-1 → status unchanged (OPEN 2026-12-30T14:17:51Z). Note 2026-12-30T16:47:40Z: a result over the answer bound is refused `result_values_exhausted` before it is recorded, so a store never holds one a replay could not serve. That a refusal records nothing rests on the caller's rollback, because a port may already have written in that transaction.
 - D-RES01B-9 → status unchanged (OPEN 2026-12-30T15:47:37Z). Note 2026-12-30T16:47:40Z: (3) `parse_state` belongs to the same family and is D-RES01B-11.
 - D-SEM04E-4 → status unchanged (OPEN 2026-12-30T05:07:53Z). Note 2026-12-30T16:47:40Z: who states a consequence class stays on the operator's list, now ADR-272, "For the operator" (8).
+
+## 2026-12-30T17:26:20Z — RES01B (152) repair round 3 (ADR-273)
+
+Read: the rows this round touches. Opened D-RES01B-12.
+
+| id | item | why deferred | unblocked by | how to verify | proxy now | status |
+|---|---|---|---|---|---|---|
+| D-RES01B-12 | A mapping edge whose condition reads both records of a join: the landed owners compile it, and an edge is judged on one record's frame, so the condition is always unknown and the relation behind the edge is never stated | Kind O, then the owner's. No owner says whether an edge's condition may be about a pair (ADR-273 §5). Withholds: any claim that such a program can state its relation | owner: the mapping proposal owner (`engine.semantic_proposals`) with the operator (ADR-273, point 9); trigger: RES01E (154), before a run is mounted | Either the proposal owner refuses such an edge, or a rule says it is judged on the pair's frame and the kernel's test changes with it | It fails closed: the pair is refused `abstained:edge_condition_unknown` and both records are named (`test_a_condition_over_both_records_is_unknown_to_an_edge`). The approved contract's own conditions are judged on the pair | OPEN 2026-12-30T17:26:20Z |
+
+- D-SEM01C-4 → status unchanged (PARTIAL 2026-12-30T14:17:51Z). Note 2026-12-30T17:26:20Z: two contracts of one relation with the same witness grain now give one relation whichever pair of the group is stated first, and a corrected capture without a key no longer stops a join whose record has a current capture (ADR-273 §1, §2).
