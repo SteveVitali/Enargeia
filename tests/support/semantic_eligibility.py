@@ -327,6 +327,16 @@ def journey_chain(*, active: bool = True) -> JourneyChain:
     return chain
 
 
+def standing_chain(until: str) -> JourneyChain:
+    """The journey's chain resealed to expire at ``until``, for a judgement at a database's own
+    clock (the pinned chain expired on 2026-11-13)."""
+    chain = journey_chain()
+    chain.reseal(POLICY, lambda b: b.update(expiry=until))
+    chain.reseal(PROMOTION, lambda b: b.update(expires_at=until))
+    chain.reseal(ACTIVATION, lambda b: b.update(expires_at=until))
+    return chain
+
+
 def executed(body: Doc) -> None:
     """An evaluation binding as a passing executed run would have recorded it."""
     body.update(result="pass", evidence_class="source_observed", truth_basis="independent_human",
@@ -401,6 +411,13 @@ class AssertionWorld:
     def assertion(self, body: Doc, **changes: Any) -> Doc:
         """``body`` citing the chain's records as they are identified now."""
         found: Doc = self.chain.current(copy.deepcopy(body)) | changes
+        return found
+
+    def standing_assertion(self, body: Doc, until: str) -> Doc:
+        """``assertion`` under a use binding valid until ``until``."""
+        found = self.assertion(body)
+        evaluation = found["current_policy_binding"]["f1_evaluation"]
+        evaluation["valid_until"] = evaluation["request_scope"]["valid_until"] = until
         return found
 
 
