@@ -201,11 +201,9 @@ class JoinRun:
                 tuple(i for k in shared for i in by_key[0][k][pair.left]),
                 tuple(i for k in shared for i in by_key[1][k][pair.right]),
             )
-            if len(shared) > 1:  # witnesses of one pair under two keys do not agree on its key
-                reason: str | None = "pair_refused:key_value_differs"
-            else:
-                reason = self._judge(contract, conditions, left, right, found,
-                                     pair.rights_for_left, pair.lefts_for_right)  # fmt: skip
+            # witnesses of one pair under two keys do not agree on its key: judged, they differ
+            reason = self._judge(contract, conditions, left, right, found,
+                                 pair.rights_for_left, pair.lefts_for_right)  # fmt: skip
             if reason is None:
                 out.pairs.append(found)
             else:

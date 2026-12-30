@@ -107,6 +107,35 @@ def test_a_capture_that_contradicts_a_relation_is_seen_beside_it(
     assert noted(result, "join_key_stated_differently") == [{LICENCE, "licence-again"}]
 
 
+def test_a_capture_of_the_left_record_that_contradicts_the_relation_is_seen_too(
+    world: NormalizationWorld,
+) -> None:
+    another(world, "permit-again", PERMIT, None)
+    cell(world, "permit-again", "record_id", native_value="0008")
+    room(world)
+    result = ran(world)
+    assert len(of(result["emission_batch"], SITE)) == 1
+    assert noted(result, "join_key_stated_differently") == [{PERMIT, "permit-again"}]
+
+
+def test_two_records_that_match_under_two_different_keys_are_no_relation(
+    world: NormalizationWorld,
+) -> None:
+    """Each record is captured under 0007 and under 0008: their captures do not agree on the key,
+    so the one pair is refused, naming all four."""
+    another(world, "permit-again", PERMIT, None)
+    cell(world, "permit-again", "record_id", native_value="0008")
+    another(world, "licence-again", LICENCE, None)
+    cell(world, "licence-again", "related_permit_id", native_value="0008")
+    room(world)
+    result = ran(world)
+    assert of(result["emission_batch"], SITE) == []
+    everyone = {PERMIT, "permit-again", LICENCE, "licence-again"}
+    assert noted(result, "join_pair_unsupported") == [everyone]
+    refused_for = {r for _, _, r in reasons(result["emission_batch"])}
+    assert "pair_refused:key_value_differs" in refused_for
+
+
 def test_captures_that_agree_contradict_nothing(world: NormalizationWorld) -> None:
     another(world, "licence-again", LICENCE, None)
     room(world)

@@ -15,7 +15,6 @@ from typing import Any, Final, Literal
 import psycopg
 
 from engine.canonical_commits import CommitRefusal
-from engine.codec import MAX_NESTING_DEPTH
 from engine.execution import ExecutionRefusal
 from engine.interpreter import RuntimeRefusal
 from engine.semantic_eligibility import EligibilityRefusal
@@ -92,12 +91,12 @@ def known[Answer](
 
 def document(ask: Callable[[], object], unknown: str, pointer: str) -> dict[str, Any]:
     """An owner's JSON object as a private plain copy, before any member of it is read. ``None``,
-    a cycle, more than ``MAX_ANSWER_NODES`` values, too deep a nesting, a subclass and whatever is
-    no plain JSON (``require_plain``) are unknown. The answer is measured before it is copied, each
-    of its containers once, so refusing one that is too large costs no copy of it."""
+    a cycle, more than ``MAX_ANSWER_NODES`` values and whatever is no plain JSON (``require_plain``:
+    a subclass, too deep a nesting) are unknown. The answer is measured before it is copied, each of
+    its containers once, so refusing one that is too large costs no copy of it."""
     answer = asked(ask, unknown, pointer)
     try:
-        _measure(answer, 0, {}, set())
+        _measure(answer, {})
         copied = _copied(answer)
         require_plain(copied)
     except Exception:
@@ -111,30 +110,20 @@ _OBJECTS: Final = (dict, MappingProxyType)
 _ARRAYS: Final = (list, tuple)
 
 
-def _measure(
-    value: Any, depth: int, known: dict[int, tuple[int, int]], path: set[int]
-) -> tuple[int, int]:
-    """How many values a copy of ``value`` holds and how many containers deep it is; a value past
-    either bound, or one that holds itself, raises. A container two members share is counted for
-    each of them and read once."""
+def _measure(value: Any, sizes: dict[int, int]) -> int:
+    """How many values a copy of ``value`` holds; one past the bound raises, as does one that holds
+    itself (``RecursionError``). A container two members share is counted for each of them and
+    read once."""
     if type(value) not in (*_OBJECTS, *_ARRAYS):
-        return 1, 0
-    seen = known.get(id(value))
-    if seen is None:
-        if id(value) in path or depth >= MAX_NESTING_DEPTH or len(value) >= MAX_ANSWER_NODES:
-            raise ValueError("no bounded JSON value")
-        path.add(id(value))
-        nodes, height = 1, 0
+        return 1
+    if id(value) not in sizes:
+        nodes = 1
         for child in value.values() if type(value) in _OBJECTS else value:
-            size, below = _measure(child, depth + 1, known, path)
-            nodes, height = nodes + size, max(height, below)
+            nodes += _measure(child, sizes)
             if nodes > MAX_ANSWER_NODES:
                 raise ValueError("no bounded JSON value")
-        path.discard(id(value))
-        seen = known[id(value)] = (nodes, height + 1)
-    if depth + seen[1] > MAX_NESTING_DEPTH:
-        raise ValueError("no bounded JSON value")
-    return seen
+        sizes[id(value)] = nodes
+    return sizes[id(value)]
 
 
 def _copied(value: Any) -> Any:
