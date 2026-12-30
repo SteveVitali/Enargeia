@@ -34,7 +34,6 @@ from .slices import (
     JourneySlice,
     SchemaOutcome,
     inventory_problems,
-    seal_slice,
     select_members,
     validate_body,
 )
@@ -77,7 +76,6 @@ __all__ = [
     "read_checkout_file",
     "read_journey_bytes",
     "run_checks",
-    "seal_slice",
     "select_members",
     "split_conflicts",
     "utc_instant",

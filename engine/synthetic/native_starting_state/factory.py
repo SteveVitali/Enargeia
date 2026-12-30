@@ -52,7 +52,6 @@ from engine.synthetic.execution_journey import (
     inventory_problems,
     load_journey_views,
     read_journey_bytes,
-    seal_slice,
     select_members,
     split_conflicts,
     validate_body,
@@ -202,7 +201,7 @@ def build_native_starting_state(
         schema_validated=validator is schema_validator(),
         source_conflicts=tuple(conflicts),
     )
-    seal_slice(built)
+    built._seal_build()
     return built
 
 

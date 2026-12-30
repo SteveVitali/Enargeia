@@ -514,10 +514,10 @@ def check_policy(s: Slice, c: Checker) -> None:
             scope = evaluation["request_scope"]
             moment = "interpretation_created_at" if act == "extract" else "created_at"
             at = utc_instant(body[moment])
-            until = utc_instant(evaluation["valid_until"])
             c.require(
                 evaluation["result"] == "permit", f"{here}/f1_evaluation/result", "not a permit"
             )
+            until = utc_instant(evaluation["valid_until"])
             c.require(
                 utc_instant(scope["valid_from"]) <= at <= utc_instant(scope["valid_until"])
                 and at <= until <= utc_instant(registered["valid_until"]),
