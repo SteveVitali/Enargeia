@@ -180,7 +180,21 @@ Closes the second re-review (0 major, 4 minor), of 7a5eee68. ADR-269 holds the d
 | MINOR-3, a refusal named wrongly | §3 | already pinned by round 2's test |
 | MINOR-4, two misleading texts | §3; `tasks.py` docstring; PR body | not applicable |
 
-<!-- round 3 evidence -->
+Evidence so far (last updated 2026-12-30T10:39:25Z):
+
+- `make lint`: exit 0, on the round's final code.
+- **No test of this round has run.** `test_write_lock_wait_pg.py` and `test_kernel_outside_the_lock.py` were each tried
+  once and refused with 76 (host paused for memory). Round 2's results above are from before this round's change to
+  `engine/evaluation_runs`.
+
+Still to run, in this order:
+
+1. Guarded: `test_write_lock_wait_pg.py`, then the rest of `tests/engine/use_policy/durable`, then
+   `test_run_jobs_pg.py` and `test_kernel_and_scope_rows_pg.py`, which use the changed admission.
+2. Offline: evaluation_runs with semantic_eligibility, `tests/engine/workbench/evaluation_runs`, semantic_tasks,
+   use_policy and `tests/architecture`.
+3. What is left of round 2's fail-before.
+4. Mutants: 31, none run: round 2's 29 and two for this round (the registry's memory and the kernel's state).
 
 ## Deviations and incidents
 

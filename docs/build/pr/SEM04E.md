@@ -70,6 +70,9 @@ Fail-before for evaluation_runs: 17 failed, 13 of them wrong behaviour. **No res
 PostgreSQL files (the guard stopped the run on host swap, before the test of the 5 s bound), the rest of fail-before,
 and the 29 mutants. The results below are round 1's, on 5a21c3d6.
 
+**Repair round 3:** `make lint` exit 0. No test has run on it yet (host paused for memory). The run ledger lists what is
+owed, with 31 mutants in all.
+
 - `make lint` exit 0. Own suite and architecture tests, offline: 845 passed. Neighbouring suites named in the run
   ledger: all passed.
 - PostgreSQL, guarded: 17 passed. Two callers that check and then accept both finish; on the package before this
