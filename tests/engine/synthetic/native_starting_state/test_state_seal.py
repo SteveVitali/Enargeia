@@ -86,12 +86,12 @@ def test_a_missing_checkout_file_is_refused(tmp_path: Any) -> None:
 def _views_with(change: Any) -> Any:
     """The pinned journey's two views with ``change`` applied to a copy of the stdlib view (the
     build's private selection seam ``factory._select`` is called on them directly)."""
-    from engine.synthetic.native_starting_state import source
+    from engine.synthetic import execution_journey
 
-    views = source.load_journey_views(_bytes())
+    views = execution_journey.load_journey_views(_bytes())
     plain = copy.deepcopy(views.plain)
     plain = change(plain) or plain
-    return source.JourneyViews(views.exact, plain)
+    return execution_journey.JourneyViews(views.exact, plain)
 
 
 def test_views_that_disagree_are_an_inventory_problem() -> None:
@@ -251,7 +251,7 @@ def test_a_sealed_state_of_other_selectors_never_passes(native_state: NativeStar
         MappingProxyType({s: native_state.selection(s) for s in OWNED_SELECTORS[:-1]}),
         source_conflicts=native_state.source_conflicts,
     )
-    factory._SEALED[short] = factory._seal(short)
+    factory.seal_slice(short)
     assert short.passed is False
 
 
@@ -277,7 +277,7 @@ def test_a_sealed_state_without_the_pinned_conflicts_never_passes(
         MappingProxyType({s: native_state.selection(s) for s in OWNED_SELECTORS}),
         source_conflicts=(),
     )
-    factory._SEALED[cleared] = factory._seal(cleared)
+    factory.seal_slice(cleared)
     assert cleared.passed is False
     object.__setattr__(cleared, "source_conflicts", native_state.source_conflicts)
     assert cleared.passed is False  # the seal binds the conflicts it was built with

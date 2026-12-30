@@ -22,45 +22,26 @@ RFC 6901 escaped.
 
 from __future__ import annotations
 
-import hashlib
-import re
 from collections.abc import Callable, Iterator, Mapping
-from datetime import datetime
 from typing import Any, Final
 
 from engine.codec import escape
 from engine.codec import fixture_python_json_ascii_sha256 as fixture_sha256
+from engine.synthetic.execution_journey import Checker, run_checks, utc_instant
 
 from .assignments import OTHER_PRODUCER_OBSERVATIONS, UNRESOLVED_IN_SOURCE
 from .problems import StartingStateProblem
 
 Slice = Mapping[str, Any]
-Reader = Callable[[str], bytes]
 _OBSERVATION_KIND: Final = "C201.NativeObservationV2"
 _SOURCE_PREFIX: Final = "D203:"
 # The recipe's bound: a native handle is created before the knowledge commit (sequence 10).
 KNOWLEDGE_COMMIT_SEQUENCE: Final = 10
-# The exceptions a check (or an owner leg) raises on a body whose shape it cannot read.
-UNEVALUABLE: Final = (KeyError, TypeError, IndexError, AttributeError, ValueError)
-# RFC 3339 ``date-time`` in UTC with the ``Z`` designator (seconds required, fraction optional).
-_UTC_INSTANT: Final = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z", re.ASCII)
 # The evidence-reference kinds the members use (``{kind, id, locator_id}`` references).
 EVIDENCE_KINDS: Final = frozenset({"evidence_object", "metadata_observation"})
 # The journey's own spellings of the locators the intake owner reads (ADR-210 §4, D-DATA00J2-2).
 HANDLE_BATCH_LOCATOR: Final = "synthetic://"
 ADMISSION_LOCATOR: Final = "scenario://"
-
-
-class _Checker:
-    """Collects one check's problems."""
-
-    def __init__(self, name: str) -> None:
-        self.name = name
-        self.problems: list[StartingStateProblem] = []
-
-    def require(self, condition: bool, pointer: str, detail: str) -> None:
-        if not condition:
-            self.problems.append(StartingStateProblem(self.name, pointer, detail))
 
 
 def _digest_refs(value: Any, pointer: str) -> Iterator[tuple[str, Mapping[str, Any]]]:
@@ -91,13 +72,7 @@ def _hex(digest: Any) -> Any:
     return digest.get("hex") if isinstance(digest, Mapping) else digest
 
 
-def _instant(text: Any) -> datetime:
-    if type(text) is not str or not _UTC_INSTANT.fullmatch(text):
-        raise ValueError(f"{text!r} is not an RFC 3339 UTC instant")
-    return datetime.fromisoformat(text)
-
-
-def check_source_document(s: Slice, c: _Checker) -> None:
+def check_source_document(s: Slice, c: Checker) -> None:
     """The recipe's ``source-document-hash``."""
     document = s["source_document"]
     body = s["source_registry"].get(document["id"])
@@ -106,7 +81,7 @@ def check_source_document(s: Slice, c: _Checker) -> None:
         c.require(fixture_sha256(body) == document["digest"], "/source_document/digest", "digest")
 
 
-def check_registry_refs(s: Slice, c: _Checker) -> None:
+def check_registry_refs(s: Slice, c: Checker) -> None:
     """Every digest-bearing reference in the owned members whose id names a registry body hashes
     to that body (the recipe's preservation and extraction digests are among them); one naming no
     registry body is unresolved."""
@@ -125,7 +100,7 @@ def check_registry_refs(s: Slice, c: _Checker) -> None:
                 )
 
 
-def check_evidence_refs(s: Slice, c: _Checker) -> None:
+def check_evidence_refs(s: Slice, c: Checker) -> None:
     """Every evidence-object reference names a registry body, except the journey's own pinned
     bodiless references (``UNRESOLVED_IN_SOURCE``), which must stay exactly those."""
     registry = s["source_registry"]
@@ -141,7 +116,7 @@ def check_evidence_refs(s: Slice, c: _Checker) -> None:
         c.require(False, pointer, f"pinned bodiless reference {identifier} changed")
 
 
-def check_locators(s: Slice, c: _Checker) -> None:
+def check_locators(s: Slice, c: Checker) -> None:
     """Each locator's representation digest is its capture's registry body; a locator of an owned
     observation names that observation's capture and one of its fields; the others name exactly
     the pinned observations of the execution adapter's correction."""
@@ -176,7 +151,7 @@ def check_locators(s: Slice, c: _Checker) -> None:
     )
 
 
-def check_batch_manifest(s: Slice, c: _Checker) -> None:
+def check_batch_manifest(s: Slice, c: Checker) -> None:
     """The batch manifest hash is the digest of the batch's observations, in order."""
     c.require(
         fixture_sha256(s["native_observations"]) == s["accepted_batch"]["manifest_hash"],
@@ -185,7 +160,7 @@ def check_batch_manifest(s: Slice, c: _Checker) -> None:
     )
 
 
-def check_packet_fingerprint(s: Slice, c: _Checker) -> None:
+def check_packet_fingerprint(s: Slice, c: Checker) -> None:
     """The packet fingerprint is the digest of the packet without its fingerprint."""
     packet = s["parent_packet"]
     subject = {k: v for k, v in packet.items() if k != "fingerprint"}
@@ -196,7 +171,7 @@ def check_packet_fingerprint(s: Slice, c: _Checker) -> None:
     )
 
 
-def check_receipt(s: Slice, c: _Checker) -> None:
+def check_receipt(s: Slice, c: Checker) -> None:
     """The recipe's ``packet-receipt-binding``; the receipt consumes exactly the packet's stream
     contract and native schema and claims no semantic activation."""
     packet = s["parent_packet"]
@@ -223,7 +198,7 @@ def check_receipt(s: Slice, c: _Checker) -> None:
     )
 
 
-def check_batch_members(s: Slice, c: _Checker) -> None:
+def check_batch_members(s: Slice, c: Checker) -> None:
     """The batch holds exactly the observations, in order, of its run, epoch and contract; the
     packet and every handle name the batch; the packet's extraction and evidence references are
     the members' own, in batch order."""
@@ -289,7 +264,7 @@ def check_batch_members(s: Slice, c: _Checker) -> None:
         )
 
 
-def check_occurrences(s: Slice, c: _Checker) -> None:
+def check_occurrences(s: Slice, c: Checker) -> None:
     """Each observation is its captured row: the row at its locator has exactly the observed
     fields, which are the native schema's fields of its kind; each present cell preserves the
     captured literal unparsed; the native key values are the row's key cells."""
@@ -338,7 +313,7 @@ def check_occurrences(s: Slice, c: _Checker) -> None:
         )
 
 
-def check_native_identity(s: Slice, c: _Checker) -> None:
+def check_native_identity(s: Slice, c: Checker) -> None:
     """The recipe's ``trusted-binding`` join (without the adapter's subject rows): one handle and
     one binding per observation, in order, with the same namespace, epoch and native key; the
     binding states the observation's grain and the handle's kind; the handle's namespace is its
@@ -419,7 +394,7 @@ def check_native_identity(s: Slice, c: _Checker) -> None:
         )
 
 
-def check_extractions(s: Slice, c: _Checker) -> None:
+def check_extractions(s: Slice, c: Checker) -> None:
     """Each observation's extraction record is of that observation and its capture, and its
     origin is its capture."""
     registry = s["source_registry"]
@@ -462,7 +437,7 @@ def check_extractions(s: Slice, c: _Checker) -> None:
             )
 
 
-def check_capture_clocks(s: Slice, c: _Checker) -> None:
+def check_capture_clocks(s: Slice, c: Checker) -> None:
     """Each observation clock is the instant of its own capture (the capture clock, distinct from
     the interpretation, acceptance, packet, receipt and handle clocks)."""
     for index, observation in enumerate(s["native_observations"]):
@@ -482,29 +457,29 @@ def check_capture_clocks(s: Slice, c: _Checker) -> None:
         )
 
 
-def check_clock_order(s: Slice, c: _Checker) -> None:
+def check_clock_order(s: Slice, c: Checker) -> None:
     """Capture, interpretation, acceptance, packet and receipt follow one another, and a handle is
     created no earlier than the acceptance of its batch."""
-    accepted = _instant(s["accepted_batch"]["accepted_at"])
-    packet = _instant(s["parent_packet"]["envelope"]["recorded_at"])
-    receipt = _instant(s["consumer_receipt_boundary"]["envelope"]["recorded_at"])
+    accepted = utc_instant(s["accepted_batch"]["accepted_at"])
+    packet = utc_instant(s["parent_packet"]["envelope"]["recorded_at"])
+    receipt = utc_instant(s["consumer_receipt_boundary"]["envelope"]["recorded_at"])
     for index, observation in enumerate(s["native_observations"]):
         here = f"/native_observations/{index}"
-        captured = _instant(observation["observation_clock"]["upper"])
-        interpreted = _instant(observation["interpretation_created_at"])
+        captured = utc_instant(observation["observation_clock"]["upper"])
+        interpreted = utc_instant(observation["interpretation_created_at"])
         c.require(captured <= interpreted, f"{here}/interpretation_created_at", "before capture")
         c.require(interpreted <= accepted, "/accepted_batch/accepted_at", "before interpretation")
     c.require(accepted <= packet, "/parent_packet/envelope/recorded_at", "before acceptance")
     c.require(packet <= receipt, "/consumer_receipt_boundary/envelope/recorded_at", "before packet")
     for index, handle in enumerate(s["native_handles"]):
         c.require(
-            accepted <= _instant(handle["created_at"]),
+            accepted <= utc_instant(handle["created_at"]),
             f"/native_handles/{index}/created_at",
             "before the batch acceptance",
         )
 
 
-def check_policy(s: Slice, c: _Checker) -> None:
+def check_policy(s: Slice, c: Checker) -> None:
     """The fixture authority is its registry body (fields, acts, environment; no real source);
     every recorded binding cites that authority's decision for its own act, the authority's
     resources, the registry retention and the batch's policy epoch. Recorded values only: nothing
@@ -537,14 +512,15 @@ def check_policy(s: Slice, c: _Checker) -> None:
             evaluation = binding["f1_evaluation"]
             here = f"/{name}/{index}/policy_binding"
             scope = evaluation["request_scope"]
-            at = _instant(body["interpretation_created_at" if act == "extract" else "created_at"])
+            moment = "interpretation_created_at" if act == "extract" else "created_at"
+            at = utc_instant(body[moment])
+            until = utc_instant(evaluation["valid_until"])
             c.require(
                 evaluation["result"] == "permit", f"{here}/f1_evaluation/result", "not a permit"
             )
             c.require(
-                _instant(scope["valid_from"]) <= at <= _instant(scope["valid_until"])
-                and at <= _instant(evaluation["valid_until"])
-                and _instant(evaluation["valid_until"]) <= _instant(registered["valid_until"]),
+                utc_instant(scope["valid_from"]) <= at <= utc_instant(scope["valid_until"])
+                and at <= until <= utc_instant(registered["valid_until"]),
                 f"{here}/f1_evaluation/valid_until",
                 f"not valid at the {act} act within the authority",
             )
@@ -577,7 +553,7 @@ def check_policy(s: Slice, c: _Checker) -> None:
             )
 
 
-def check_packet_bindings(s: Slice, c: _Checker) -> None:
+def check_packet_bindings(s: Slice, c: Checker) -> None:
     """The packet is its batch's (ADR-210 §4): the packet's policy epoch is the batch's (the
     canonical decimal the intake owner compares), its coverage is the batch's and is complete over
     exactly the handles' native ids, its continuity epoch is the batch's and the stream's and its
@@ -631,7 +607,7 @@ def check_packet_bindings(s: Slice, c: _Checker) -> None:
     )
 
 
-CHECKS: Final[tuple[tuple[str, Callable[[Slice, _Checker], None]], ...]] = (
+CHECKS: Final[tuple[tuple[str, Callable[[Slice, Checker], None]], ...]] = (
     ("digest:source_document", check_source_document),
     ("digest:registry_refs", check_registry_refs),
     ("reference:evidence_objects", check_evidence_refs),
@@ -652,34 +628,4 @@ CHECKS: Final[tuple[tuple[str, Callable[[Slice, _Checker], None]], ...]] = (
 
 def static_problems(selected: Slice) -> list[StartingStateProblem]:
     """Every check over the owned members, in ``CHECKS`` order."""
-    problems: list[StartingStateProblem] = []
-    for name, check in CHECKS:
-        checker = _Checker(name)
-        try:
-            check(selected, checker)
-        except UNEVALUABLE as exc:
-            checker.require(False, "", f"unevaluable: {type(exc).__name__}: {exc}")
-        problems += checker.problems
-    return problems
-
-
-def workload_file_problems(packet: Any, read: Reader) -> list[StartingStateProblem]:
-    """The packet's workload binding names committed files by their SHA-256: each must hash so."""
-    checker = _Checker("file:workload_binding")
-    try:
-        binding = packet["workload_binding"]
-        for kind in ("charter", "manifest"):
-            path, pinned = binding[f"{kind}_path"], binding[f"{kind}_sha256"]
-            try:
-                data = read(path)
-            except OSError as exc:
-                checker.require(False, f"/parent_packet/workload_binding/{kind}_path", str(exc))
-                continue
-            checker.require(
-                hashlib.sha256(data).hexdigest() == pinned,
-                f"/parent_packet/workload_binding/{kind}_sha256",
-                f"not the SHA-256 of {path}",
-            )
-    except UNEVALUABLE as exc:
-        checker.require(False, "/parent_packet/workload_binding", f"unevaluable: {exc}")
-    return checker.problems
+    return run_checks(CHECKS, selected)

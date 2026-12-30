@@ -9,15 +9,8 @@ from typing import Any
 import pytest
 
 from engine.synthetic.native_starting_state import selection_problems
-from tests.engine.synthetic.native_starting_state.support import (
-    Mutation,
-    drop,
-    edit,
-    put,
-    reported,
-    resealed,
-    reverse_members,
-)
+from tests.engine.synthetic.mutations import Mutation, drop, edit, put, reported, reverse_members
+from tests.engine.synthetic.native_starting_state.support import resealed
 
 OBS = "/native_observations"
 HANDLES = "/native_handles"

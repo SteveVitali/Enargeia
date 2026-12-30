@@ -10,12 +10,13 @@ from typing import Any
 import pytest
 
 from engine.codec import JsonNumber, parse
+from engine.synthetic.execution_journey import workload_files
 from engine.synthetic.native_starting_state import (
     NativeStartingState,
-    factory,
     selection_problems,
 )
-from tests.engine.synthetic.native_starting_state.support import put, resealed
+from tests.engine.synthetic.mutations import put
+from tests.engine.synthetic.native_starting_state.support import resealed
 from tests.support.deadlines import time_limit
 from tests.support.paths import REPO_ROOT
 
@@ -168,20 +169,20 @@ def test_a_selection_that_is_not_an_object_is_a_problem() -> None:
 )
 def test_a_workload_path_the_schema_does_not_allow_is_never_read(path: object) -> None:
     with pytest.raises(OSError):
-        factory.read_checkout_file(REPO_ROOT, path)
+        workload_files.read_checkout_file(REPO_ROOT, path)
 
 
 def test_a_backslash_path_is_refused_even_when_such_a_file_exists(tmp_path: Path) -> None:
     """A backslash is a separator elsewhere; a POSIX file whose name holds one is never read."""
     (tmp_path / "a\\b.json").write_bytes(b"{}")
     with pytest.raises(OSError, match="not a checkout-relative file path"):
-        factory.read_checkout_file(tmp_path, "a\\b.json")
+        workload_files.read_checkout_file(tmp_path, "a\\b.json")
 
 
 def test_a_fifo_workload_path_is_refused_without_blocking(tmp_path: Path) -> None:
     os.mkfifo(tmp_path / "fifo")
     with time_limit(10), pytest.raises(OSError, match="not a regular file"):
-        factory.read_checkout_file(tmp_path, "fifo")
+        workload_files.read_checkout_file(tmp_path, "fifo")
 
 
 def test_a_symlink_out_of_the_checkout_is_refused(tmp_path: Path) -> None:
@@ -191,22 +192,24 @@ def test_a_symlink_out_of_the_checkout_is_refused(tmp_path: Path) -> None:
     root.mkdir()
     (root / "link.json").symlink_to(outside)
     with pytest.raises(OSError, match="leaves the checkout"):
-        factory.read_checkout_file(root, "link.json")
+        workload_files.read_checkout_file(root, "link.json")
 
 
 def test_a_workload_file_above_the_size_bound_is_refused(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     (tmp_path / "big.json").write_bytes(b"x" * 33)
-    monkeypatch.setattr(factory, "MAX_WORKLOAD_BYTES", 32)
+    monkeypatch.setattr(workload_files, "MAX_WORKLOAD_BYTES", 32)
     with pytest.raises(OSError, match="larger than 32 bytes"):
-        factory.read_checkout_file(tmp_path, "big.json")
+        workload_files.read_checkout_file(tmp_path, "big.json")
     (tmp_path / "fits.json").write_bytes(b"x" * 32)
-    assert factory.read_checkout_file(tmp_path, "fits.json") == b"x" * 32
+    assert workload_files.read_checkout_file(tmp_path, "fits.json") == b"x" * 32
 
 
 def test_a_committed_workload_file_is_read() -> None:
-    data = factory.read_checkout_file(REPO_ROOT, "docs/design/engine-phase2/B201-workloads.json")
+    data = workload_files.read_checkout_file(
+        REPO_ROOT, "docs/design/engine-phase2/B201-workloads.json"
+    )
     assert data == (REPO_ROOT / "docs/design/engine-phase2/B201-workloads.json").read_bytes()
 
 
@@ -215,7 +218,7 @@ def test_a_fifo_named_by_the_packet_is_a_file_problem(
 ) -> None:
     """The default reader (the checkout) refuses a FIFO the packet names: a problem, quickly."""
     os.mkfifo(tmp_path / "fifo")
-    monkeypatch.setattr(factory, "repository_root", lambda: tmp_path)
+    monkeypatch.setattr(workload_files, "repository_root", lambda: tmp_path)
     resealed(put("/parent_packet/workload_binding/charter_path", "fifo"))(owned_selection)
     with time_limit(10):
         found, _ = selection_problems(owned_selection)

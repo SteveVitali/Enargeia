@@ -17,14 +17,7 @@ from engine.synthetic.native_starting_state import (
     NativeStartingState,
     selection_problems,
 )
-from tests.engine.synthetic.native_starting_state.support import (
-    Mutation,
-    checks_of,
-    drop,
-    edit,
-    put,
-    swap,
-)
+from tests.engine.synthetic.mutations import Mutation, checks_of, drop, edit, put, swap
 
 OBS = "/native_observations"
 HANDLES = "/native_handles"

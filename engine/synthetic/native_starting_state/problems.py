@@ -2,16 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from engine.synthetic.execution_journey import JourneyProblem
 
-
-@dataclass(frozen=True, slots=True)
-class StartingStateProblem:
-    """``check`` names the rule (``inventory``, ``schema:<definition>``, ``owner:<owner>``,
-    ``digest:<subject>``, ``join:<relation>``, ``clock:<rule>``, ``policy:<rule>``,
-    ``reference:<kind>``, ``file:<binding>``), ``pointer`` the RFC 6901 location in the journey
-    and ``detail`` what differs."""
-
-    check: str
-    pointer: str
-    detail: str
+# The journey factories' one problem record, under this state's public name.
+StartingStateProblem = JourneyProblem
