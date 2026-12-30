@@ -67,7 +67,6 @@ from ..commands import (
     Ref,
     TargetHead,
 )
-from ..jobs.cost_readouts import RESTRICTED
 from ..registration import GrantScope
 from ..resources import E201, servable
 from . import projection
@@ -84,6 +83,9 @@ UNVERIFIED_WHOLE: Final = "whole_cost_unverified"
 UNAVAILABLE: Final = "cost_readout_unavailable"
 WITHHELD: Final = "cost_readout_withheld"
 UNSERVABLE: Final = "exact_number_unservable"
+# The one omission a producer may disclose beside a document: lines hidden from this caller. It is
+# the job owner's own code (a test compares the two).
+RESTRICTED: Final = "cost_lines_restricted"
 # The fixed safe copy of each owner 503 (no caller data): the owner is connected, so the shared
 # "not connected" detail would be false (ADR-251 §7).
 DETAILS: Final = {

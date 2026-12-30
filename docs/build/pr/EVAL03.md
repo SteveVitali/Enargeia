@@ -109,4 +109,23 @@ reviewers', 75 of this round). Deferrals: D-EVAL03-8 done; notes on D-EVAL03-2, 
 (readings), -7, -9 and D-SEM03A-5. One existing expectation is reversed and two tests are replaced
 (listed in ADR-252). ci: pending (coordinator records at push).
 
+## Repair round 3 (eval03-fix3, ADR-253)
+
+Closes the second re-review's 6 MINOR:
+
+- **One semantic rate:** a semantic rate on the packet's all-attempt volume excludes any other semantic
+  rate in that scenario (808 and 880 are refused). Token, storage and review charges stay accepted.
+- **Omitted inputs:** a latency quantile needs the assigned count and is null when outcomes are missing. A
+  correction with work but no steps has an unknown duration, not 0 s.
+- **Exclusions:** a line of unknown cost must list its category. An actual amount without a receipt is in no
+  subtotal and is disclosed. The job owner's `cost_lines_restricted` reaches the reader.
+- **`expected_recovery_work`** names its unknown inputs.
+- **Tests** for the three surviving mutants.
+
+Evidence: `make lint` 0; offline 296 (own) and 2419 passed (economics, workbench, execution, architecture);
+fail-before on 67473670 21 failed on behaviour (30 with the changed signatures); mutants 38/38 (18
+reviewer's, 20 of this round). Deferrals: opened D-EVAL03-10 (`net_useful`, REC.1); notes on D-EVAL03-2, -4
+and -6 (readings). Existing assertions changed in shape only (listed in ADR-253). ci: pending (coordinator
+records at push).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

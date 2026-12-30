@@ -17,7 +17,7 @@ import pytest
 
 from engine.workbench.commands import CommandRefusal, Invocation
 from engine.workbench.economics import ECONOMICS_PURPOSE, READS
-from engine.workbench.economics.owner import DETAILS
+from engine.workbench.economics.owner import DETAILS, RESTRICTED
 from engine.workbench.jobs import cost_readouts
 from engine.workbench.messages import COMMAND_DETAIL
 from tests.engine.workbench.economics.support import (
@@ -218,6 +218,7 @@ def test_the_producers_own_omissions_reach_the_reader(
     w = economics_routes
     key = (w.tenant, "root")
     w.actual.readouts[key] = actual_readout()
+    assert cost_readouts.RESTRICTED == RESTRICTED
     w.actual.omissions[key] = {cost_readouts.RESTRICTED}
     served = w.json(f"{READOUTS}/root")
     assert wire_valid(served, "Wire_e201_cost_inspect") == []

@@ -80,6 +80,20 @@ def test_two_prices_per_attempt_of_one_stage_are_alternatives(other: tuple[str, 
                                                      "/rates/1")  # fmt: skip
 
 
+@pytest.mark.parametrize(("stage", "names"), [("semantic", ("low", "high")),
+                                              ("review", ("attempted_task", "high"))])  # fmt: skip
+def test_the_unit_attempt_alone_makes_two_prices_alternatives(
+    stage: str, names: tuple[str, str]
+) -> None:
+    # Neither case is a semantic rate on a packet-named volume, so only the unit refuses them.
+    volumes = [_volume(name, 400, "attempt") for name in names]
+    rates = [_rate(name, price, stage) for name, price in zip(names, (1, 2), strict=True)]
+    with pytest.raises(EconomicsRefusal) as both:
+        _subtotal(volumes, rates)
+    assert (both.value.code, both.value.pointer) == ("alternative_rates_in_one_scenario",
+                                                     "/rates/1")  # fmt: skip
+
+
 @pytest.mark.parametrize("named", ["attempted_task", "semantic_tasks_month"])
 @pytest.mark.parametrize(
     ("price", "other", "unit", "sum_refused"),

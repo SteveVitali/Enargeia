@@ -2911,3 +2911,16 @@ result. `reuse_delta` returns `ReuseDelta`; `ModelCost.reasons`. Read a seam doc
 `discovery_recall`, `latency_total`, `latency_quantile`, `query_work`, `storage_byte_months`) and
 `control_demand` (the G6 planning fixture; its storage total has no finite decimal, read `.exact`).
 They are arithmetic over the caller's inputs, never a measurement, price or cap.
+
+## 2026-12-30T01:15:23Z — EVAL03 repair round 3: one semantic rate, omitted inputs, disclosed exclusions (ADR-253)
+
+Read the EVAL03 notes above with these changes (kept as written). A semantic rate on `attempted_task` or
+`semantic_tasks_month` excludes every other semantic rate of that scenario
+(`alternative_rates_in_one_scenario`); token, storage and review charges on their own volumes stay
+accepted. API changes: `latency_quantile(outcomes, q, assigned=...)` (null `assigned_unknown` or
+`assigned_outcomes_missing`; more outcomes than assigned are refused); `expected_recovery_work(items,
+unit=...)` returns a `Quantity`; `correction_work` with no steps is unknown unless every work count is
+zero. In a `CostReadout`, a line of unknown cost and an actual amount without a receipt must have their
+stage in `unpriced_categories`, and that amount is in no subtotal. `ActualCostReadouts.readout` answers
+`(document, omissions)`, the shape of `jobs.cost_readouts.readout`: `cost_lines_restricted` is served in
+`state.omissions`, `(None, omissions)` is 503 `cost_readout_withheld` and `(None, ())` is 404.
