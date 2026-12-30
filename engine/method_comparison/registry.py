@@ -14,14 +14,17 @@ the evaluation run and design registries and two seams it never owns (``records`
   arm), the impact and each obligation by their owner, the charter's admitted budget root. Only
   ``approve`` claims anything, so only it must pass ``claims``; a rejection, an abstention or a
   request for changes is kept whatever the result. A proposal never becomes a promotion here, and
-  its ``standing`` is judged again on every read: its author, its citations, its evidence.
+  its ``standing`` is judged again on every read: its author, its citations, its evidence. The
+  first judgement that finds it fallen records that beside it, for good (ADR-262 §4).
 * **Investigations** (``record_investigation``) append immutable versions under compare-and-set of
   the head (``investigations``). Who authored what is compared decides nothing about it: such an
-  actor may only add evidence.
+  actor may only add evidence. A version resolves only the references it adds; what the head holds
+  stays as recorded, and ``basis_changes`` says which of it is no longer current (ADR-262 §1).
 
 The state judged is the state recorded: each act is judged twice, the second time after every owner
 answered the first, and is written with both registries held still on exactly the state judged. Any
-difference is 409 ``evaluation_changed``. Refusals are ``RunRefusal``; a refusal records nothing.
+difference is 409 ``evaluation_changed``. Refusals are ``RunRefusal``; a refusal records nothing
+but the observed fall of an earlier proposal, and burns no command.
 """
 
 from __future__ import annotations
@@ -56,10 +59,11 @@ from engine.evaluation_runs import (
     check_readout,
     ref_key,
     require_evidence,
+    reviewed_authorship,
     reviewer_appointed,
 )
 
-from .claims import approval_problem
+from .claims import COST_UNKNOWN, approval_problem
 from .comparison import (
     FrozenFrame,
     Stratum,
@@ -71,11 +75,13 @@ from .comparison import (
 from .costs import arm_costs
 from .frames import frame_differences, frame_identity
 from .investigations import (
+    added_refs,
     body_of,
     check_alternatives,
     check_choice,
     check_draft,
     check_revision,
+    encodable,
     only_evidence,
 )
 from .records import (
@@ -163,7 +169,7 @@ class MethodComparisons:
             found = compare(
                 state, charter, self._frame(realm, stored, charter), judged,
                 self._methods(realm, stored),
-                arm_costs(self.costs, realm, stored, str(charter["budget_root_id"])),
+                arm_costs(self.costs, realm, stored, str(charter["budget_root_id"])), now,
                 self._recorded_on(realm, tenant, comparison_id_of(run.run_id)),
             )  # fmt: skip
             if self.runs.evaluated_state(realm, run.run_id, tenant_id=tenant) == state:
@@ -216,10 +222,12 @@ class MethodComparisons:
             "cells"]}  # fmt: skip
         policy = self._body(realm, tenant, charter["metric_policy_ref"])
         predicate = self._body(realm, tenant, policy["promotion_predicate_ref"])
-        dimensions = self._body(realm, tenant, draft["split_policy_ref"])["grouping_dimensions"]
+        split = self._body(realm, tenant, draft["split_policy_ref"])
         opportunities = {str(o["opportunity_id"]): o for o in manifest["opportunities"]}
         protocol = self._protocol(realm, run)
         rows = () if protocol is None else protocol["opportunities"]
+        # Whole groups first, over the whole frame; a cell then counts those that reach it.
+        untouched = untouched_groups(rows, opportunities, split)
         included = {str(o["opportunity_id"]) for o in frozen["opportunities"]
                     if o["disposition"] == "included"}  # fmt: skip
         strata = []
@@ -237,7 +245,7 @@ class MethodComparisons:
                 required=(
                     counted["required"] or counted["cell_id"] in predicate["required_strata_ids"]
                 ),
-                groups=untouched_groups(cell, rows, opportunities, dimensions),
+                groups=sum(1 for group in untouched if group & held),
                 minimum=int(counted["minimum_count"]),
                 opportunity_ids=held,
             ))  # fmt: skip
@@ -341,8 +349,8 @@ class MethodComparisons:
         reason: str,
     ) -> PromotionProposal:
         """Append one immutable proposal (module docstring), dated and judged at ``now``."""
-        if "\x00" in reason:
-            raise RunRefusal("invalid", "nul_character")
+        if not encodable(reason):
+            raise RunRefusal("invalid", "nul_character" if "\x00" in reason else "lone_surrogate")
         if review["decision"] not in DECISIONS:
             raise RunRefusal("invalid", "decision_unknown", "/decision")
 
@@ -355,10 +363,11 @@ class MethodComparisons:
             if not unchanged:
                 raise RunRefusal("conflict", CHANGED)
             for held in self.proposals(realm, comparison.comparison_id, tenant_id=tenant_id):
-                # The same reviewer already reviewed this arm on exactly this evidence.
-                if (held.review.author_id, held.arm_id, held.basis) == (actor, arm.arm_id, basis):
+                # The same reviewer already reviewed this arm on exactly this evidence, and that
+                # review has not fallen: a fallen one never stands again, so it is replaced.
+                if held.fallen is None and self._same_review(held, actor, arm, basis):
                     raise RunRefusal("conflict", "proposal_already_recorded")
-            identifier = self._fresh(realm, tenant_id, "promotion-proposal", command_id)
+            key, identifier = self._fresh(realm, tenant_id, "promotion-proposal", command_id)
             recorded = _recorded(REVIEW_KIND, identifier, "1", review, actor, now, command_id)
             owed = {ref_key(r): r for r in (*review["remaining_obligation_refs"],
                                             *comparison.obligations)}  # fmt: skip
@@ -369,8 +378,15 @@ class MethodComparisons:
                 eligibility=comparison.eligibility, omissions=comparison.omissions,
                 obligations=tuple(copy.deepcopy(dict(r)) for r in owed.values()), basis=basis,
             )  # fmt: skip
+            self._commands.add(key)
             self._proposals[(realm, tenant_id, identifier)] = proposal
             return copy.deepcopy(proposal)
+
+    @staticmethod
+    def _same_review(
+        held: PromotionProposal, actor: str, arm: ComparedArm, basis: tuple[Any, ...]
+    ) -> bool:
+        return (held.review.author_id, held.arm_id, held.basis) == (actor, arm.arm_id, basis)
 
     def _judged_proposal(
         self, realm: str, tenant_id: str, review: Mapping[str, Any], actor: str, now: datetime,
@@ -388,6 +404,10 @@ class MethodComparisons:
         self._cited_readouts(realm, tenant_id, comparison, review["readout_refs"])
         arm = next(a for a in comparison.arms if a.outcome.binding.ref["id"] == candidate_id)
         self._evidence(realm, tenant_id, arm, review)
+        basis = evidence_basis(comparison.arms)
+        for held in self.proposals(realm, comparison.comparison_id, tenant_id=tenant_id):
+            if self._same_review(held, actor, arm, basis):
+                self.standing(realm, held, comparison, now)  # records a fall nobody read yet
         if review["decision"] == APPROVE:
             problem = approval_problem(comparison, arm)
             if problem == CHARTER_SUPERSEDED:
@@ -480,18 +500,62 @@ class MethodComparisons:
         an arm has other evidence, another lock or an invalidation; ``unsupported`` once an
         approval would be refused; the refusal its reviewer or a citation would get now (authored
         something since, no longer appointed, an impact or obligation no longer current);
-        ``unknown`` when an owner cannot answer; else ``current``. The record never changes."""
+        ``unknown`` when an owner cannot answer or the judgement is dated before the proposal;
+        else ``current``.
+
+        The review itself never changes. The first judgement that finds it fallen records the fall
+        and its instant beside it, as a lock's end is recorded: it never stands again, and an
+        answer nobody had is no fall (ADR-262 §4). Superseded evidence cannot come back, so that
+        needs no record."""
+        key = (realm, comparison.run.tenant_id, str(proposal.review.ref["id"]))
+        with self._lock:
+            stored = self._proposals.get(key, proposal)
+        if stored.fallen is not None:
+            return stored.fallen
+        if min(now, comparison.at) < proposal.review.at:
+            return "unknown"
         if proposal.basis != evidence_basis(comparison.arms):
             return "superseded"
+        found = self._judged_standing(realm, proposal, comparison, now)
+        if found in ("current", "unknown"):
+            return found
+        with self._lock:
+            stored = self._proposals.get(key, proposal)
+            if stored.fallen is None and key in self._proposals:
+                stored = replace(stored, fallen=found, fallen_at=now)
+                self._proposals[key] = stored
+        return stored.fallen or found
+
+    def _judged_standing(
+        self, realm: str, proposal: PromotionProposal, comparison: Comparison, now: datetime
+    ) -> str:
+        """``standing`` of a proposal whose arms have the evidence it was made on."""
         arm = next(a for a in comparison.arms if a.arm_id == proposal.arm_id)
-        if proposal.decision == APPROVE and approval_problem(comparison, arm) is not None:
-            return "unsupported"
+        problem = approval_problem(comparison, arm) if proposal.decision == APPROVE else None
+        if problem is not None:
+            # With no cost owner connected nobody said the cost is unknown.
+            return "unknown" if self.costs is None and problem in COST_UNKNOWN else "unsupported"
+        reviewer = proposal.review.author_id
         try:
-            self._reviewer(realm, comparison, proposal.review.author_id, now)
+            if self._authored_later(realm, comparison, reviewer, now):
+                return "unknown"
+            self._reviewer(realm, comparison, reviewer, now)
             self._evidence(realm, comparison.run.tenant_id, arm, proposal.review.body)
         except RunRefusal as refusal:
             return "unknown" if refusal.kind == "unavailable" else refusal.code
         return "current"
+
+    def _authored_later(
+        self, realm: str, comparison: Comparison, reviewer: str, now: datetime
+    ) -> bool:
+        """Whether all the reviewer authored was recorded after ``now``: a clock that far behind
+        cannot say what ended (ADR-257 §1)."""
+        state = comparison.state
+        made = reviewed_authorship(
+            self.designs, self.runs.artifacts, realm, state.run, state.charter
+        )
+        at = [when for author, when in made if author == reviewer]
+        return bool(at) and all(when is not None and now < when for when in at)
 
     # --- bounded investigations -------------------------------------------------------------------
 
@@ -532,7 +596,10 @@ class MethodComparisons:
             if not unchanged:
                 raise RunRefusal("conflict", CHANGED)
             held = self._revised(realm, tenant_id, comparison, investigation_id, expected, now)
-            fresh = self._fresh(realm, tenant_id, "investigation", command_id)
+            if decides and self._already_bound(realm, tenant_id, draft.next_study_ref):
+                # Another run bound it since it was judged, which the judged state does not show.
+                raise RunRefusal("conflict", "study_not_prospective", "/next_study_ref")
+            key, fresh = self._fresh(realm, tenant_id, "investigation", command_id)
             identifier = fresh if investigation_id is None else investigation_id
             versions = () if held is None else held.versions
             version = str(len(versions) + 1)
@@ -542,6 +609,7 @@ class MethodComparisons:
                 INVESTIGATION_KIND, identifier, version, body, actor, now, command_id
             )
             state = InvestigationState(identifier, comparison.comparison_id, (*versions, recorded))
+            self._commands.add(key)
             self._investigations[(realm, tenant_id, identifier)] = state
             return copy.deepcopy(state)
 
@@ -567,55 +635,84 @@ class MethodComparisons:
         self, realm: str, tenant_id: str, draft: InvestigationDraft, actor: str, now: datetime,
         investigation_id: str | None, expected: Mapping[str, Any] | None,
     ) -> tuple[Comparison, dict[str, Any], bool]:  # fmt: skip
-        """The comparison, the body to record and whether it decides anything, judged now."""
+        """The comparison, the body to record and whether it decides anything, judged now. What a
+        decision rests on is judged as it stands: the arms, the rejected arm's own evidence, the
+        next study, the adopted proposal. A version that decides nothing changes none of it, so
+        nothing that happened to it since keeps its new evidence out."""
         comparison = self.comparison(
             realm, draft.comparison_id, tenant_id=tenant_id, actor=actor, now=now
         )
         self._not_before(comparison, now)
         held = self._revised(realm, tenant_id, comparison, investigation_id, expected, now)
-        check_alternatives(draft, comparison)
-        arm_id = check_choice(draft, comparison)
         body = body_of(draft, comparison.ref)
         decides = held is None or not only_evidence(held.head.body, body)
+        arm_id = None
+        if decides:
+            check_alternatives(draft, comparison)
+            arm_id = check_choice(draft, comparison)
         if held is not None:
             check_revision(held.head.body, body)
             body |= {name: held.head.body[name] for name in ("decided_by", "decided_in")}
             if decides and actor not in (held.versions[0].author_id, held.head.body["owner"]):
                 raise RunRefusal("forbidden", "investigation_not_owned")
-        self._findings(realm, tenant_id, comparison, draft)
+        for member, index, ref in added_refs(None if held is None else held.head.body, draft):
+            self._basis(realm, comparison, member, f"/{member}/{index}", ref)
         if decides:
             if self._authored(realm, comparison, actor):
                 raise RunRefusal("forbidden", "decision_not_independent")
             self._next_action(realm, tenant_id, comparison, draft, arm_id, actor, now)
         return comparison, body, decides
 
-    def _findings(
-        self, realm: str, tenant_id: str, comparison: Comparison, draft: InvestigationDraft
+    def _basis(
+        self, realm: str, comparison: Comparison, member: str, pointer: str, ref: Mapping[str, Any]
     ) -> None:
-        """Each evidence and contrary reference is the comparison's own current evidence or its
-        owner's exact current record; each acceptance reference is the exact head of a recorded
-        design (a metric policy, a promotion predicate, a protocol) or its owner's current record.
-        """
-        own = {ref_key(arm.readout_ref) for arm in comparison.arms}
-        own |= {ref_key(arm.outcome.binding.ref) for arm in comparison.arms}
-        for member, refs in (("evidence_refs", draft.evidence_refs),
-                             ("contrary_refs", draft.contrary_refs)):  # fmt: skip
-            outside = [(f"/{member}/{i}", r) for i, r in enumerate(refs) if ref_key(r) not in own]
-            require_evidence(
-                self.runs.evidence, realm, tenant_id, "basis", outside,
-                comparison.arms[0].outcome.binding.ref,
-            )  # fmt: skip
-        outside = []
-        for index, ref in enumerate(draft.acceptance_refs):
-            record = self.designs.record(realm, str(ref["id"]), tenant_id=tenant_id)
-            if record is None:
-                outside.append((f"/acceptance_refs/{index}", ref))
-            elif not same(record.head.ref, ref):
-                raise RunRefusal("conflict", "acceptance_not_current", f"/acceptance_refs/{index}")
+        """Refuse a cited reference that is not current: evidence for or against is an arm's own
+        current evidence or its owner's current record; what acceptance rests on is the head of a
+        recorded design (a metric policy, a promotion predicate, a protocol) or its owner's current
+        record. An earlier version of either is 409."""
+        tenant = comparison.run.tenant_id
+        if member == "acceptance_refs":
+            record = self.designs.record(realm, str(ref["id"]), tenant_id=tenant)
+            if record is not None:
+                if not same(record.head.ref, ref):
+                    raise RunRefusal("conflict", "acceptance_not_current", pointer)
+                return
+        else:
+            own = [held for arm in comparison.arms
+                   for held in (arm.readout_ref, arm.outcome.binding.ref)]  # fmt: skip
+            if ref_key(ref) in {ref_key(held) for held in own}:
+                return
+            if any((ref["kind"], ref["id"]) == (held["kind"], held["id"]) for held in own):
+                raise RunRefusal("conflict", "basis_superseded", pointer)
         require_evidence(
-            self.runs.evidence, realm, tenant_id, "basis", outside,
+            self.runs.evidence, realm, tenant, "basis", [(pointer, ref)],
             comparison.arms[0].outcome.binding.ref,
         )  # fmt: skip
+
+    def basis_changes(
+        self, realm: str, state: InvestigationState, comparison: Comparison
+    ) -> tuple[str, ...]:
+        """What an investigation's head holds that is not current any more, each with how it stands
+        (``superseded``, ``absent``, or ``unknown`` when its owner cannot answer). It stays held:
+        this only tells a reader what the record's evidence is worth now."""
+        found = []
+        for member in ("evidence_refs", "contrary_refs", "acceptance_refs"):
+            for ref in state.head.body[member]:
+                try:
+                    self._basis(realm, comparison, member, f"/{member}", ref)
+                except RunRefusal as refusal:
+                    standing = {"unavailable": "unknown", "conflict": "superseded"}.get(
+                        refusal.kind, "absent"
+                    )
+                    found.append(f"{member}:{standing}:{ref['kind']}:{ref['id']}@{ref['version']}")
+        return tuple(found)
+
+    def _already_bound(self, realm: str, tenant_id: str, ref: Mapping[str, Any] | None) -> bool:
+        """Whether some run of the tenant binds exactly this study protocol."""
+        return ref is not None and any(
+            same(run.request.body.get("study_protocol_ref"), ref)
+            for run in self.runs.runs(realm, tenant_id=tenant_id)
+        )
 
     def _next_study_problem(
         self, realm: str, tenant_id: str, ref: Mapping[str, Any], now: datetime
@@ -623,9 +720,8 @@ class MethodComparisons:
         """Why a run could not bind the study now, by its owner's own word (``runnable_protocol``:
         absent, superseded, expired, blocked, its untouched rows exposed), or some run already
         did: a study that was looked at proves nothing prospective."""
-        for run in self.runs.runs(realm, tenant_id=tenant_id):
-            if same(run.request.body.get("study_protocol_ref"), ref):
-                return RunRefusal("conflict", "study_not_prospective", "/next_study_ref")
+        if self._already_bound(realm, tenant_id, ref):
+            return RunRefusal("conflict", "study_not_prospective", "/next_study_ref")
         try:
             self.designs.runnable_protocol(realm, ref, tenant_id=tenant_id, now=now)
         except DesignRefusal as refusal:
@@ -685,13 +781,13 @@ class MethodComparisons:
 
     # --- internals ------------------------------------------------------------------------------
 
-    def _fresh(self, realm: str, tenant_id: str, prefix: str, command_id: str) -> str:
-        """Take the command's record ID (a reused command never overwrites what it recorded)."""
+    def _fresh(self, realm: str, tenant_id: str, prefix: str, command_id: str) -> tuple[_Key, str]:
+        """The command's key and record ID (a reused command never overwrites what it recorded).
+        The caller takes the key only with the record, so a failure before it burns no command."""
         key = (realm, tenant_id, f"{prefix}:{command_id}")
         if key in self._commands:
             raise RunRefusal("conflict", "command_reused")
-        self._commands.add(key)
-        return f"{prefix}-{content_digest(['method-comparison', *key])[:24]}"
+        return key, f"{prefix}-{content_digest(['method-comparison', *key])[:24]}"
 
 
 def _judged_twice[Judged](

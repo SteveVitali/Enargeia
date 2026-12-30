@@ -180,7 +180,7 @@ def _groups(body: Mapping[str, Any]) -> None:
 # --- estimands and intervals -----------------------------------------------------------------
 
 
-def _estimand_rows(body: Mapping[str, Any], estimand: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+def estimand_rows(body: Mapping[str, Any], estimand: Mapping[str, Any]) -> list[Mapping[str, Any]]:
     """The opportunities an estimand reads: exactly its role in exactly its design (a
     challenge row never enters an untouched estimate, whatever its physical partition)."""
     return [
@@ -209,7 +209,7 @@ def _estimands(
             raise _fail("role_not_in_design", f"{pointer}/analytic_role")
         if design["design"] not in _ESTIMATOR_DESIGNS[estimand["estimator"]]:
             raise _fail("estimator_not_design", f"{pointer}/estimator")
-        if not _estimand_rows(body, estimand):
+        if not estimand_rows(body, estimand):
             raise _fail("estimand_rows_empty", pointer)
         estimands[estimand["estimand_id"]] = (index, estimand)
     return estimands
@@ -232,7 +232,7 @@ def _binomial_problem(
         return "binomial_units_not_independent"
     if estimand["estimator"] != "hajek_ipw_ratio":
         return "binomial_estimator_not_ratio"
-    weights = {exact(row["analysis_weight"]) for row in _estimand_rows(body, estimand)}
+    weights = {exact(row["analysis_weight"]) for row in estimand_rows(body, estimand)}
     if len(weights) != 1:
         return "binomial_weights_unequal"
     return None
@@ -244,7 +244,7 @@ def _carried(
     """A grouped bootstrap "needs exact sampled dependence groups": every row the estimand reads
     carries a group on each grouping dimension the plan resamples (``source_cycle`` is carried
     by no opportunity member, so it never names exact groups; ADR-231 §3)."""
-    rows = _estimand_rows(body, estimand)
+    rows = estimand_rows(body, estimand)
     for position, dimension in enumerate(plan["grouping_dimensions"]):
         member = GROUPING_MEMBER[dimension]
         if member is None or any(row[member] is None for row in rows):
@@ -535,7 +535,7 @@ def _power(
         if exact(plan["meaningful_difference"]) != abs(alternative - null):
             raise _fail("meaningful_difference_not_rates", f"{pointer}/meaningful_difference")
         n = plan["planned_independent_n"]
-        rows = _estimand_rows(body, estimand)
+        rows = estimand_rows(body, estimand)
         if n > len({row["dependence_group_id"] for row in rows}):
             # Independent units are independent groups of the estimand's own opportunities.
             raise _fail("power_n_exceeds_independent_groups", f"{pointer}/planned_independent_n")

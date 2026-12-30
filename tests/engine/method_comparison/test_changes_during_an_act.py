@@ -3,13 +3,21 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from threading import Thread
 from typing import Any
 
 import pytest
 
 from tests.support.evaluation_design import AUTHOR, ext_ref, plain_ref
 from tests.support.evaluation_runs import REVIEWER_ROLE
-from tests.support.method_comparison import SUPPORTED, ComparisonWorld, claimable_world, refused
+from tests.support.method_comparison import (
+    SUPPORTED,
+    ComparisonWorld,
+    claimable_world,
+    cost_pair,
+    next_study,
+    refused,
+)
 
 SECOND = "principal-second-reviewer"
 
@@ -108,6 +116,20 @@ def test_a_change_while_an_investigation_is_judged_records_nothing(
     assert held == ()
 
 
+def test_a_cost_that_changes_while_a_rejection_is_judged_is_seen(
+    ready: tuple[ComparisonWorld, Any],
+) -> None:
+    """No registry the write holds records an arm's cost, and a rejection claims nothing about it:
+    only the two judgements themselves differ."""
+    world, run = ready
+    known = world.compared(run).comparison_id
+    dearer = {"arm-agent": [cost_pair("arm-agent", 3)]}
+    _after_the_first_look(world, lambda: world.costs.answers.update(dearer), "impact")
+    with refused("conflict", "evaluation_changed"):
+        world.propose(run, index=2, actor=SECOND, impact_ref=OWN)
+    assert world.comparisons.proposals(world.realm, known, tenant_id=world.tenant) == ()
+
+
 @pytest.mark.parametrize("act", ["propose", "investigate"])
 @pytest.mark.parametrize("name", ["threshold", "label", "charter"])
 def test_a_change_after_the_last_look_is_seen_at_the_write(
@@ -157,3 +179,57 @@ def test_a_colleagues_proposal_is_no_change_of_the_evidence(
     mine = world.propose(run, decision="approve", actor=SECOND, impact_ref=OWN)
     held = world.comparisons.proposals(world.realm, mine.comparison_id, tenant_id=world.tenant)
     assert [p.decision for p in held] == ["abstain", "approve"]
+
+
+def test_an_exposure_of_the_next_study_after_the_last_look_is_seen_at_the_write(
+    ready: tuple[ComparisonWorld, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A next study is prospective only while nobody has seen its outcomes, and an exposure is no
+    version of any record: the design owner counts it as a write all the same."""
+    from engine.method_comparison import registry
+
+    world, run = ready
+    designs, study = world.base.design.designs, next_study(world)
+    protocol = designs.record(world.realm, study["id"], tenant_id=world.tenant)
+    assert protocol is not None
+    frame = protocol.head.body()["frame_ref"]
+    judged, seen_by = registry._judged_twice, run.outcomes[0].binding.ref
+
+    def late(*args: Any) -> Any:
+        found = judged(*args)
+        designs.record_outcome_exposure(
+            world.realm, frame, ["u1"], tenant_id=world.tenant, exposed_by=seen_by,
+            at=world.base.design.tick(),
+        )  # fmt: skip
+        return found
+
+    monkeypatch.setattr(registry, "_judged_twice", late)
+    draft = world.draft(run, action="continue", candidate_ref=None, next_study_ref=study)
+    with refused("conflict", "evaluation_changed"):
+        world.investigate(draft)
+
+
+def test_nobody_writes_a_run_or_a_design_while_a_judgement_is_recorded(
+    ready: tuple[ComparisonWorld, Any],
+) -> None:
+    """Both registries are held inside ``still``: another thread gets neither."""
+    world, run = ready
+    runs, designs = world.base.runs, world.base.design.designs
+    free: dict[str, bool] = {}
+
+    def tried() -> dict[str, bool]:
+        def take() -> None:
+            for name, lock in (("runs", runs._lock), ("designs", designs._lock)):
+                free[name] = lock.acquire(blocking=False)
+                if free[name]:
+                    lock.release()
+
+        other = Thread(target=take)
+        other.start()
+        other.join()
+        return dict(free)
+
+    with runs.still(world.realm, world.compared(run).state) as unchanged:
+        assert unchanged
+        assert tried() == {"runs": False, "designs": False}
+    assert tried() == {"runs": True, "designs": True}

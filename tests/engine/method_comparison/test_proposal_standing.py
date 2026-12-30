@@ -1,8 +1,11 @@
-"""How a recorded proposal stands is judged again on every read (ADR-261 §6)."""
+"""How a recorded proposal stands is judged again on every read (ADR-261 §6), and a fall that
+was observed is recorded for good (ADR-262 §4)."""
 
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
+from datetime import timedelta
 from typing import Any
 
 import pytest
@@ -10,6 +13,7 @@ import pytest
 from tests.support.evaluation_design import ext_ref
 from tests.support.evaluation_runs import REVIEWER_ROLE
 from tests.support.method_comparison import (
+    REVIEWER,
     SUPPORTED,
     ComparisonWorld,
     claimable_world,
@@ -137,3 +141,157 @@ def test_nobody_is_told_they_can_propose_without_an_evidence_owner() -> None:
         world.realm, comparison, actor="principal-anyone", now=now
     )
     assert found == "impact_authority_unknown"
+
+
+HEALED: dict[str, tuple[Callable[[ComparisonWorld], Any], Callable[[ComparisonWorld], Any], str]]
+HEALED = {
+    "appointment": (
+        _lapse, lambda w: w.base.design.appoint(SECOND, REVIEWER_ROLE), "reviewer_not_appointed"
+    ),
+    "impact": (
+        lambda w: w.base.evidence.drop("impact", OWN),
+        lambda w: w.base.evidence.hold("impact", OWN), "impact_unresolved",
+    ),
+    "obligation": (
+        lambda w: w.base.evidence.drop("obligation", OWED),
+        lambda w: w.base.evidence.hold("obligation", OWED), "obligation_unresolved",
+    ),
+    "cost": (
+        lambda w: w.costs.answers.update({"arm-baseline": []}),
+        lambda w: w.costs.answers.clear(), "unsupported",
+    ),
+}  # fmt: skip
+
+
+def _approved(monkeypatch: pytest.MonkeyPatch) -> tuple[ComparisonWorld, Any, Any]:
+    world = claimable_world(monkeypatch)
+    run = world.lock_all(world.reviewed(SUPPORTED))
+    world.base.design.appoint(SECOND, REVIEWER_ROLE)
+    world.base.evidence.hold("impact", OWN)
+    world.base.evidence.hold("obligation", OWED)
+    return world, run, _approve(world, run)
+
+
+def _approve(world: ComparisonWorld, run: Any) -> Any:
+    return world.propose(
+        run, decision="approve", actor=SECOND, impact_ref=OWN, remaining_obligation_refs=[OWED]
+    )
+
+
+@pytest.mark.parametrize("name", HEALED)
+def test_a_fallen_proposal_never_stands_again(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    """The first judgement that finds it fallen records that; what heals later needs a new
+    proposal, which its reviewer may make on the same evidence."""
+    fall, heal, code = HEALED[name]
+    world, run, approved = _approved(monkeypatch)
+    fall(world)
+    assert world.standing(approved, world.compared(run)) == code
+    (held,) = world.comparisons.proposals(
+        world.realm, approved.comparison_id, tenant_id=world.tenant
+    )
+    assert held.fallen == code and held.review == approved.review
+    assert held.fallen_at is not None and held.fallen_at >= approved.review.at
+    heal(world)
+    comparison = world.compared(run)
+    assert world.standing(approved, comparison) == code
+    draft = world.draft(run, action="adopt", candidate_ref=run.outcomes[0].binding.ref,
+                        proposal_ref=approved.review.ref)  # fmt: skip
+    with refused("invalid", "adoption_unsupported"):
+        world.investigate(draft)
+    again = _approve(world, run)
+    assert world.standing(again, world.compared(run)) == "current"
+    assert world.standing(approved, world.compared(run)) == code
+    with refused("conflict", "proposal_already_recorded"):
+        _approve(world, run)
+
+
+@pytest.mark.parametrize("name", ["evidence", "appointment", "artifacts", "cost owner"])
+def test_an_outage_is_no_fall(monkeypatch: pytest.MonkeyPatch, name: str) -> None:
+    world, run, approved = _approved(monkeypatch)
+    comparison = world.compared(run)
+    if name == "evidence":
+        world.base.evidence.fails = {"impact"}
+    elif name == "appointment":
+        world.base.design.authorities.unknown = True
+    elif name == "artifacts":
+        world.base.artifacts.fails = {"arm"}
+    else:
+        world.comparisons.costs = None
+        comparison = world.compared(run)
+    assert world.standing(approved, comparison) == "unknown"
+    world.base.evidence.fails, world.base.artifacts.fails = set(), set()
+    world.base.design.authorities.unknown = False
+    world.comparisons.costs = world.costs
+    assert world.standing(approved, world.compared(run)) == "current"
+
+
+def test_a_fall_nobody_read_is_seen_by_the_next_proposal(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Its impact was superseded and nobody read the proposal since: the reviewer's new one on
+    another impact is no repetition."""
+    world, run, approved = _approved(monkeypatch)
+    world.base.evidence.supersede("impact", OWN)
+    other = world.base.evidence.hold("impact", ext_ref("ImpactAssessment", "impact-3"))
+    again = world.propose(run, decision="approve", actor=SECOND, impact_ref=other)
+    first, second = world.comparisons.proposals(
+        world.realm, approved.comparison_id, tenant_id=world.tenant
+    )
+    assert (first.fallen, second.fallen, second) == ("impact_superseded", None, again)
+
+
+def test_a_judgement_before_the_proposal_records_no_fall(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A clock, or a comparison, from before the proposal cannot say that it fell."""
+    world, run, approved = _approved(monkeypatch)
+    before = approved.review.at - timedelta(microseconds=1)
+    comparison = world.compared(run)
+    early = replace(comparison, at=before)
+    _lapse(world)
+
+    def standing(judged: Any, at: Any) -> str:
+        return world.comparisons.standing(world.realm, approved, judged, at)
+
+    assert standing(comparison, before) == standing(early, comparison.at) == "unknown"
+    world.base.design.appoint(SECOND, REVIEWER_ROLE)
+    assert standing(comparison, comparison.at) == "current"
+    _lapse(world)
+    assert standing(replace(comparison, at=approved.review.at), approved.review.at) == (
+        "reviewer_not_appointed"
+    )
+
+
+def test_an_authorship_after_the_judgement_is_no_fall_yet() -> None:
+    world = comparison_world("A")
+    run = world.reviewed()
+    world.base.design.appoint(SECOND, REVIEWER_ROLE)
+    proposal = world.propose(run, actor=SECOND)
+    now = world.base.design.tick()
+    # A label recorded after ``now``: its author authored something of what they reviewed.
+    world.base.label_truth("u1", "supported", actor=SECOND)
+    comparison = world.compared(run)
+    standing = world.comparisons.standing
+    assert standing(world.realm, proposal, comparison, now) == "unknown"
+    assert world.standing(proposal, comparison) == "reviewer_not_independent"
+
+
+def test_a_recorded_fall_is_served_whatever_the_clock_says(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    world, run, approved = _approved(monkeypatch)
+    _lapse(world)
+    comparison = world.compared(run)
+    assert world.standing(approved, comparison) == "reviewer_not_appointed"
+    world.base.design.authorities.unknown = True
+    before = approved.review.at - timedelta(days=1)
+    found = world.comparisons.standing(world.realm, approved, comparison, before)
+    assert found == "reviewer_not_appointed"
+
+
+def test_an_ended_lock_supersedes_a_rejection() -> None:
+    """The lock's review stays the arm's; only that it ended is new. A rejection claims nothing an
+    approval would, so nothing else shows it."""
+    world = comparison_world("A")
+    run, _ = world.base.lock(world.reviewed())
+    world.base.design.appoint(SECOND, REVIEWER_ROLE)
+    proposal = world.propose(run, actor=SECOND)
+    assert world.standing(proposal, world.compared(run)) == "current"
+    world.base.design.authorities.appointed.discard((REVIEWER, REVIEWER_ROLE))
+    assert world.standing(proposal, world.compared(run)) == "superseded"
