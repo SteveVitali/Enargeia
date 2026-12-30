@@ -4,6 +4,7 @@ recorded end is ever earlier than what it ended or what it rests on."""
 
 from __future__ import annotations
 
+import dataclasses
 from collections.abc import Callable
 from datetime import datetime
 from typing import Any
@@ -103,7 +104,31 @@ def _revise_charter(world: RunWorld, run: Any) -> None:
     )  # fmt: skip
 
 
-@pytest.mark.parametrize("author", [_revise_input, _label, _revise_charter])
+def _adjudicate(world: RunWorld, run: Any) -> None:
+    """The stored label as if REVIEWER had adjudicated it now."""
+    designs = world.design.designs
+    opportunity = world.design.opportunity_ref(world.frame, "u1")["id"]
+    label = designs.labels_on(REALM, world.design.tenant, opportunity)[0]
+    decision = {"actor_id": REVIEWER, "at": world.design.tick().isoformat()}
+    designs._records[(REALM, world.design.tenant, label.record_id)] = dataclasses.replace(
+        label, decisions=(*label.decisions, decision)
+    )
+
+
+def _version_protocol(world: RunWorld, run: Any) -> None:
+    """The stored protocol as if REVIEWER had recorded a version of it now."""
+    assert world.protocol is not None
+    key = (REALM, world.design.tenant, world.protocol.record_id)
+    state = world.design.designs._records[key]
+    later = dataclasses.replace(state.head, author_id=REVIEWER, recorded_at=world.design.tick())
+    world.design.designs._records[key] = dataclasses.replace(
+        state, versions=(*state.versions, later)
+    )
+
+
+@pytest.mark.parametrize(
+    "author", [_revise_input, _label, _revise_charter, _adjudicate, _version_protocol]
+)
 def test_an_authorship_ends_a_lock_only_once_it_was_recorded(
     world: RunWorld, author: Callable[[RunWorld, Any], None]
 ) -> None:

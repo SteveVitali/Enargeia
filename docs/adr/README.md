@@ -248,3 +248,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-254](ADR-254-independent-readout-lock-invalidation-and-re-judged-reliance.md) | Independent readout lock, invalidation and re-judged reliance | EVAL02C (149), branch `eval02c-work` from 79154bd1 | Accepted |
 | [ADR-255](ADR-255-the-shared-protocol-reads-the-stored-author-of-a-judged-record.md) | The shared command protocol reads the stored author of a judged record | EVAL02C (149), branch `eval02c-work` | Accepted |
 | [ADR-256](ADR-256-lock-independence-by-one-list-ended-locks-and-owners-that-fail.md) | Lock independence by one list, ended locks and owners that fail | EVAL02C (149), repair round 1, branch `eval02c-fix1` | Accepted |
+| [ADR-257](ADR-257-a-lock-ends-only-on-a-declared-answer-at-an-instant-that-can-be-true.md) | A lock ends only on a declared answer, at an instant that can be true | EVAL02C (149), repair round 2, branch `eval02c-fix2` | Accepted |

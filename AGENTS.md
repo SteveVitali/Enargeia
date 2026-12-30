@@ -2959,3 +2959,16 @@ from `EvaluationRuns.judged(...)` (one consistent state), never from separate ca
 support: `run_world(by={input: person})`, `FixtureLockEvidence.supersede/fails/during`,
 `FixtureArtifacts.fails/arm_authors`, `FixtureAuthorities.fails`, `tests.support.milestone.o207_ref`,
 `milestone_run(w, role)` and `FixtureRoleChain` in the evaluation run route support.
+
+## 2026-12-30T02:13:24Z — EVAL02C repair round 2: instants, declared answers and lasting duties (ADR-257)
+
+Read the two EVAL02C notes above with these changes (kept as written). A judgment at an instant before the
+lock, or before the reviewer's authorship that would end it, is 503 `instant_before_record` and records
+nothing (a list names the row `reliance_unknown:`); so is a new lock older than anything recorded of its
+evaluation. `locked_at <= ended_at` always holds: pass one true `now`, never an older saved one.
+`EvaluationDesigns.appointment` returns exactly `"appointed"` or `"not_appointed"` (`STANDINGS`), else
+`None` (503) for every role; hold any new owner answer to its declared values and exact type the same way.
+`EvaluationDesigns.frame_authorship(realm, frame)` gives each author with the instant (`frame_authors` is its
+names). A replacement lock keeps the duties of the locks it replaced: read them with
+`engine.evaluation_runs.locking.owed_obligations(outcome)`, never from the current lock's review alone.
+Clock tests are in `tests/engine/evaluation_runs/test_lock_instants.py`.
