@@ -15,7 +15,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
-from engine.evaluation_runs import ArmOutcome, Recorded, RunState
+from engine.evaluation_runs import ArmOutcome, EvaluatedState, Recorded, RunState
 
 
 class ArmMethods(Protocol):
@@ -41,7 +41,8 @@ class ArmCosts(Protocol):
 class ComparedArm:
     """One arm of a comparison as judged now: its method, its run outcome, the exact evidence it is
     cited by (``readout_ref``: the latest ``StudyReadout`` version, or the C202 binding of a run
-    with no protocol), its current eligibility and whether its cost is known to be its own."""
+    with no protocol), its current eligibility and whether its cost is known to be its own, and
+    whole."""
 
     arm_id: str
     method: str
@@ -51,17 +52,19 @@ class ComparedArm:
     locked: bool
     result: str
     cost_known: bool
+    whole_cost_known: bool = False
 
 
 @dataclass(frozen=True, slots=True)
 class Comparison:
-    """One same-frame comparison judged at one instant on one unchanged run: its E201 document,
-    exact ref, arms, what it must keep naming (``omissions``) and, in order, everything that
-    stands between it and a scoped claim (``blockers``; empty: nothing found)."""
+    """One same-frame comparison judged at one instant on one unchanged ``state``: its E201
+    document, exact ref, arms, what it must keep naming (``omissions``) and, in order, everything
+    that stands between it and a scoped claim (``blockers``; empty: nothing found).
+    ``charter_superseded``: the charter has a later version, so no new claim rests on it."""
 
     comparison_id: str
     ref: Mapping[str, Any]
-    run: RunState
+    state: EvaluatedState
     charter: Mapping[str, Any]
     rubric_ref: Mapping[str, Any]
     document: Mapping[str, Any]
@@ -69,6 +72,11 @@ class Comparison:
     blockers: tuple[str, ...]
     omissions: tuple[str, ...]
     obligations: tuple[Mapping[str, Any], ...]
+    charter_superseded: bool
+
+    @property
+    def run(self) -> RunState:
+        return self.state.run
 
     @property
     def eligibility(self) -> str:
@@ -78,8 +86,9 @@ class Comparison:
 @dataclass(frozen=True, slots=True)
 class PromotionProposal:
     """One immutable proposal: the reviewer's recorded E201 ``ReviewInput`` on one arm, the exact
-    comparison it was judged on, and what that comparison named. It is never a promotion: C202's
-    decision owner alone accepts one, activates anything or confers a scope."""
+    comparison it was judged on, and what that comparison named. ``basis``: each arm's evidence
+    then (``comparison.evidence_basis``). It is never a promotion: C202's decision owner alone
+    accepts one, activates anything or confers a scope."""
 
     review: Recorded
     comparison_ref: Mapping[str, Any]
@@ -90,6 +99,7 @@ class PromotionProposal:
     eligibility: str
     omissions: tuple[str, ...]
     obligations: tuple[Mapping[str, Any], ...] = field(default=())
+    basis: tuple[Any, ...] = field(default=())
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,9 +117,13 @@ class InvestigationDraft:
     evidence_refs: tuple[Mapping[str, Any], ...]
     contrary_refs: tuple[Mapping[str, Any], ...]
     contrary_search: str | None
+    evidence_scope: str
+    limitations: tuple[str, ...]
+    acceptance_refs: tuple[Mapping[str, Any], ...]
     effort_limit: int
     effort_unit: str
     stop_rule: str
+    stop_limit: int
     action: str
     rationale: str
     next_study_ref: Mapping[str, Any] | None = None

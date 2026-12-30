@@ -76,7 +76,9 @@ def test_arms_of_different_scopes_support_no_common_claim(
 
     monkeypatch.setattr(world.base.artifacts, "arm", arm)
     comparison = world.compared(world.lock_all(world.reviewed(SUPPORTED)))
-    assert comparison.blockers == ("scope_differs:arm-agent",)
+    assert comparison.blockers == (
+        "scope_differs:arm-agent", "scope_beyond_maximum:arm-agent:jurisdictions"
+    )  # fmt: skip
     assert comparison.eligibility == "inconclusive"
 
 

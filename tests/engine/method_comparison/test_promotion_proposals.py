@@ -41,7 +41,7 @@ def test_a_negative_result_is_recorded_and_stays_inspectable(
     assert (held.decision, held.arm_id, held.eligibility) == (decision, "arm-agent", "inconclusive")
     assert held.review.author_id == REVIEWER and held.review.ref["kind"] == "ReviewInput"
     assert held.omissions == comparison.omissions
-    assert world.comparisons.standing(held, comparison) == "current"
+    assert world.standing(held, comparison) == "current"
 
 
 @pytest.mark.parametrize("study", ["A", "B"])
@@ -220,7 +220,7 @@ def test_a_relabel_challenge_ends_what_an_approval_rests_on(
     world.base.label_truth("u2", "contradicted", actor="principal-second-labeler")
     comparison = world.compared(run)
     assert comparison.eligibility == "invalidated"
-    assert world.comparisons.standing(proposal, comparison) in ("superseded", "unsupported")
+    assert world.standing(proposal, comparison) in ("superseded", "unsupported")
     with refused("invalid", f"claim_blocked:{comparison.blockers[0]}"):
         world.propose(run, index=1, decision="approve")
 
@@ -257,8 +257,8 @@ def test_one_reviewer_reviews_one_arm_once_on_the_same_evidence(world: Compariso
         world.realm, again.comparison_id, tenant_id=world.tenant
     )
     comparison = world.compared(run)
-    assert world.comparisons.standing(first, comparison) == "superseded"
-    assert world.comparisons.standing(latest, comparison) == "current"
+    assert world.standing(first, comparison) == "superseded"
+    assert world.standing(latest, comparison) == "current"
 
 
 def test_a_reused_command_records_nothing_twice(world: ComparisonWorld) -> None:

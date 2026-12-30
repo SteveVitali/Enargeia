@@ -48,6 +48,7 @@ from .freezing import (
     freeze_frame,
     gating_thresholds_undefined,
     promotion_undefined,
+    untouched_groups,
 )
 from .milestone_documents import decode_milestone_protocol, milestone_ref
 from .milestone_rules import ROLES as MILESTONE_ROLE_NAMES
@@ -178,4 +179,5 @@ __all__ = [
     "role_of_task_kind",
     "same",
     "tail_probability",
+    "untouched_groups",
 ]

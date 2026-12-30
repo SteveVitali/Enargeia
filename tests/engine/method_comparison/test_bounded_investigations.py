@@ -8,13 +8,14 @@ from typing import Any
 import pytest
 
 from engine.method_comparison import InvestigationDraft
-from tests.support.evaluation_design import ext_ref, http_protocol, plain_ref, retime
-from tests.support.evaluation_runs import EVALUATOR, REVIEWER
+from tests.support.evaluation_design import ext_ref, plain_ref
+from tests.support.evaluation_runs import REVIEWER
 from tests.support.method_comparison import (
     SUPPORTED,
     ComparisonWorld,
     claimable_world,
     comparison_world,
+    next_study,
     refused,
 )
 
@@ -24,16 +25,9 @@ def world() -> ComparisonWorld:
     return comparison_world("A")
 
 
-def _next_study(world: ComparisonWorld) -> dict[str, Any]:
-    """Another recorded study protocol of the frame that no run has looked at."""
-    body = retime(http_protocol(world.base.refs), world.base.design.clock)
-    protocol = world.base.design.protocol(body | {"name": "ten more independent groups"})
-    return plain_ref(protocol.head.ref)
-
-
 def _continue(world: ComparisonWorld, run: Any, **changes: Any) -> InvestigationDraft:
     members: dict[str, Any] = {
-        "action": "continue", "candidate_ref": None, "next_study_ref": _next_study(world)
+        "action": "continue", "candidate_ref": None, "next_study_ref": next_study(world)
     }  # fmt: skip
     return world.draft(run, **(members | changes))
 
@@ -119,9 +113,10 @@ def test_the_baseline_and_alternatives_are_the_comparisons_arms(world: Compariso
 def test_evidence_and_contrary_findings_resolve(world: ComparisonWorld) -> None:
     run = world.reviewed()
     finding = ext_ref("Finding", "contrary-1")
-    for member in ("evidence_refs", "contrary_refs"):
+    own = world.draft(run).evidence_refs
+    for change in ({"evidence_refs": (*own, finding)}, {"contrary_refs": (finding,)}):
         with refused("absent", "basis_unresolved"):
-            world.investigate(world.draft(run, **{member: (finding,)}))
+            world.investigate(world.draft(run, **change))
     world.base.evidence.hold("basis", finding)
     state = world.investigate(world.draft(run, contrary_refs=(finding,), contrary_search=None))
     assert state.head.body["contrary_refs"] == [finding]
@@ -203,7 +198,7 @@ def test_an_adoption_cites_an_independent_current_approval(monkeypatch: pytest.M
         world.investigate(world.draft(run, **(members | {"candidate_ref": fixed})))
     with refused("unavailable", "instant_before_record"):
         world.investigate(draft, at=approved.review.at - timedelta(microseconds=1))
-    state = world.investigate(draft, actor=EVALUATOR)
+    state = world.investigate(draft)
     world.base.invalidate(run)
     with refused("invalid", "adoption_unsupported"):
         world.investigate(world.draft(run, **members))

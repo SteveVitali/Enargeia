@@ -1,16 +1,21 @@
 """The rules of a continuing bounded investigation of an unresolved method (17 §5; G4 §8).
 
 One record keeps the observed failure or question, the hypothesis, the competent baseline and the
-credible alternatives, the original evidence with the contrary findings (or where they were searched
-for), a finite effort with its stopping rule, the named owner and method executor, and exactly one
-next action:
+credible alternatives, the original evidence with its scope and limitations and the contrary
+findings (or where they were searched for), what acceptance rests on, a finite effort with its
+stopping rule, the named owner and method executor, and exactly one next action:
 
-* ``continue``: the next bounded experiment, an exact recorded study protocol no run has looked at;
-* ``reject``: the arm given up, on the evidence cited; the baseline stays;
+* ``continue``: the next bounded experiment, an exact recorded study protocol its owner lets a run
+  bind now and no run has looked at;
+* ``reject``: the arm given up, on evidence of that arm; the baseline stays;
 * ``adopt``: the arm whose independent, still current approving proposal is cited. The record itself
   promotes and activates nothing.
 
-``check_draft`` checks the members alone; the registry resolves every reference.
+The effort is bounded by the stop rule's own number in the same unit (``stop_limit``); the packet
+gives no cap of its own (D-EVAL02B-2). ``check_draft`` checks the members alone and the registry
+resolves every reference. ``check_revision``: a next version keeps every evidence, contrary and
+limitation entry of the head and never more effort than it; ``only_evidence`` says whether it adds
+evidence and nothing else, which decides nothing.
 """
 
 from __future__ import annotations
@@ -22,11 +27,14 @@ from engine.evaluation_design import same
 from engine.evaluation_runs import RunRefusal, ref_key
 
 from .records import Comparison, InvestigationDraft
-from .vocabulary import ACTIONS, EXECUTORS
+from .vocabulary import ACTIONS, EXECUTORS, LEAST_AUTONOMOUS, SAFE_INTEGER
 
 TEXT_MAX: Final = 4096
 _TEXTS: Final = ("question", "failure", "hypothesis", "owner", "stop_rule", "effort_unit",
-                 "rationale")  # fmt: skip
+                 "rationale", "evidence_scope")  # fmt: skip
+# What a version may add to without deciding anything; its other members are the decision.
+_EVIDENCE: Final = ("evidence_refs", "contrary_refs", "limitations")
+_SERVER: Final = ("comparison_ref", "decided_by", "decided_in")
 
 
 def _invalid(code: str, member: str) -> RunRefusal:
@@ -46,16 +54,26 @@ def check_draft(draft: InvestigationDraft) -> None:
         _text(getattr(draft, member), member)
     if draft.executor not in EXECUTORS:
         raise _invalid("executor_unknown", "executor")
-    if type(draft.effort_limit) is not int or draft.effort_limit < 1:
-        raise _invalid("effort_not_finite", "effort_limit")
+    for member in ("effort_limit", "stop_limit"):
+        amount = getattr(draft, member)
+        if type(amount) is not int or not 1 <= amount <= SAFE_INTEGER:
+            raise _invalid("effort_not_finite", member)
+    if draft.effort_limit > draft.stop_limit:
+        raise _invalid("effort_beyond_stop_rule", "effort_limit")
     if draft.action not in ACTIONS:
         raise _invalid("action_unknown", "action")
     if not draft.evidence_refs:
         raise _invalid("evidence_missing", "evidence_refs")
-    if not draft.contrary_refs:
-        if draft.contrary_search is None:
-            raise _invalid("contrary_findings_missing", "contrary_refs")
+    if draft.contrary_search is not None:
         _text(draft.contrary_search, "contrary_search")
+    elif not draft.contrary_refs:
+        raise _invalid("contrary_findings_missing", "contrary_refs")
+    if not draft.limitations:
+        raise _invalid("limitations_missing", "limitations")
+    for limitation in draft.limitations:
+        _text(limitation, "limitations")
+    if not draft.acceptance_refs:
+        raise _invalid("acceptance_missing", "acceptance_refs")
     needed = {
         "continue": ("next_study_ref",),
         "reject": ("candidate_ref",),
@@ -83,6 +101,45 @@ def check_alternatives(draft: InvestigationDraft, comparison: Comparison) -> Non
         seen.add(ref_key(ref))
 
 
+def check_choice(draft: InvestigationDraft, comparison: Comparison) -> str | None:
+    """The compared arm a ``reject`` or ``adopt`` names (``None``: a ``continue`` names none). The
+    least autonomous arm is the baseline (11 §4) and is never given up, and an arm is given up only
+    on its own evidence, never on another arm's alone."""
+    if draft.candidate_ref is None:
+        return None
+    chosen = next(
+        (a for a in comparison.arms if same(a.outcome.binding.ref, draft.candidate_ref)), None
+    )
+    if chosen is None:
+        raise RunRefusal("conflict", "candidate_not_compared", "/candidate_ref")
+    if draft.action == "reject":
+        if chosen.method == LEAST_AUTONOMOUS or same(chosen.outcome.arm_ref, draft.baseline_ref):
+            raise RunRefusal("invalid", "baseline_not_rejectable", "/candidate_ref")
+        own = {ref_key(chosen.readout_ref), ref_key(chosen.outcome.binding.ref)}
+        if not own & {ref_key(ref) for ref in draft.evidence_refs}:
+            raise RunRefusal("invalid", "rejection_evidence_missing", "/evidence_refs")
+    return chosen.arm_id
+
+
+def check_revision(head: Mapping[str, Any], body: Mapping[str, Any]) -> None:
+    """Refuse (422) a next version that loses anything the head keeps or takes more effort."""
+    for member in _EVIDENCE:
+        if any(entry not in body[member] for entry in head[member]):
+            raise _invalid("investigation_evidence_dropped", member)
+    if head["contrary_search"] is not None and body["contrary_search"] is None:
+        raise _invalid("investigation_evidence_dropped", "contrary_search")
+    if body["effort"]["unit"] != head["effort"]["unit"]:
+        raise _invalid("effort_unit_changed", "effort_unit")
+    if body["effort"]["limit"] > head["effort"]["limit"]:
+        raise _invalid("effort_raised", "effort_limit")
+
+
+def only_evidence(head: Mapping[str, Any], body: Mapping[str, Any]) -> bool:
+    """Whether a next version changes nothing but its evidence members."""
+    aside = {*_EVIDENCE, *_SERVER}
+    return all(value == head[name] for name, value in body.items() if name not in aside)
+
+
 def body_of(draft: InvestigationDraft, comparison_ref: Mapping[str, Any]) -> dict[str, Any]:
     """The immutable recorded body: every member as authored, and the exact comparison judged."""
 
@@ -101,8 +158,12 @@ def body_of(draft: InvestigationDraft, comparison_ref: Mapping[str, Any]) -> dic
         "evidence_refs": [dict(r) for r in draft.evidence_refs],
         "contrary_refs": [dict(r) for r in draft.contrary_refs],
         "contrary_search": draft.contrary_search,
+        "evidence_scope": draft.evidence_scope,
+        "limitations": list(draft.limitations),
+        "acceptance_refs": [dict(r) for r in draft.acceptance_refs],
         "effort": {"limit": draft.effort_limit, "unit": draft.effort_unit},
         "stop_rule": draft.stop_rule,
+        "stop_limit": draft.stop_limit,
         "action": draft.action,
         "rationale": draft.rationale,
         "next_study_ref": ref(draft.next_study_ref),

@@ -8,15 +8,18 @@ of the arm methods (``METHOD_OF``: the packet's three arms) and of each arm's ac
 
 ``claimable_world`` is the only world in which an approval could be recorded: an exact-binomial
 study (its estimand measures the metric the promotion predicate requires) whose two untouched
-outputs are supported, all three arms locked by the reviewer, and a run owner declared to have
-decided under an adopted threshold policy (``adopt_threshold``). No such owner exists in production,
-where every result is ``inconclusive``.
+outputs are supported, whose frozen predicate's ``max_scope`` is the arms' own (``ARM_SCOPE``), all
+three arms locked by the reviewer, a run owner declared to have decided under an adopted threshold
+policy (``adopt_threshold``) and a job owner declared to have verified each arm's whole cost
+(``verify_whole_costs``). Neither owner exists in production, where every result is
+``inconclusive`` and no whole is known. ``next_study`` is a second frozen frame's own study, which
+no run has looked at.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from typing import Any, Final
 
@@ -32,16 +35,19 @@ from engine.method_comparison import (
     MethodComparisons,
     PromotionProposal,
 )
+from engine.method_comparison.costs import arm_costs
 
 from .economics import actual_body, receipted_line
-from .evaluation_design import binomial_protocol, ext_ref, http_protocol, plain_ref
-from .evaluation_runs import REVIEWER, ROOT, RunWorld, run_world
+from .evaluation_design import binomial_protocol, ext_ref, http_protocol, plain_ref, retime
+from .evaluation_runs import REVIEWER, ROOT, FixtureArtifacts, RunWorld, run_world
 
 Doc = dict[str, Any]
 READER: Final = "principal-comparison-reader"
 METHOD_OF: Final = dict(zip(("arm-baseline", "arm-fixed", "arm-agent"), METHODS, strict=True))
 IMPACT: Final = ext_ref("ImpactAssessment", "impact-1")
 SUPPORTED: Final = {"u1": "supported", "u2": "supported"}
+# The scope every fixture arm is bound to (``FixtureArtifacts.arm``).
+ARM_SCOPE: Final[Mapping[str, Any]] = FixtureArtifacts().arm("", "", {"id": "any"}).eligible_scope  # type: ignore[union-attr]
 
 
 def cost_pair(name: str, cash: Any = 2, root: str = ROOT, **changes: Any) -> tuple[Doc, Doc]:
@@ -141,6 +147,10 @@ class ComparisonWorld:
             admitted_root=root, reason=reason,
         )  # fmt: skip
 
+    def standing(self, proposal: PromotionProposal, comparison: Comparison) -> str:
+        now = self.base.design.tick()
+        return self.comparisons.standing(self.realm, proposal, comparison, now)
+
     def draft(self, run: RunState, **changes: Any) -> InvestigationDraft:
         """A complete investigation that gives up the bounded adaptive arm."""
         comparison = self.compared(run)
@@ -157,9 +167,13 @@ class ComparisonWorld:
             "evidence_refs": tuple(a.readout_ref for a in comparison.arms),
             "contrary_refs": (),
             "contrary_search": "both pinned studies; none contradicts",
+            "evidence_scope": "one synthetic frame of five opportunities",
+            "limitations": ("two independent groups only",),
+            "acceptance_refs": (self.base.design.refs["promotion"],),
             "effort_limit": 2,
             "effort_unit": "engineer days",
-            "stop_rule": "stop at the planned units or the effort limit",
+            "stop_rule": "stop at the planned units or after three engineer days",
+            "stop_limit": 3,
             "action": "reject",
             "rationale": "no gain over the least autonomous arm was shown",
             "candidate_ref": agent.outcome.binding.ref,
@@ -175,6 +189,17 @@ class ComparisonWorld:
             command_id=command or self.base.design.command(),
             now=at or self.base.design.tick(), **target,
         )  # fmt: skip
+
+
+def next_study(world: ComparisonWorld, **changes: Any) -> Doc:
+    """A frozen study protocol over a second frame, whose untouched rows no run has exposed: the
+    one study of this world a run could still bind."""
+    design = world.base.design
+    held, clock = dict(design.refs), design.clock
+    refs = design.study()
+    design.refs = held
+    body = retime(http_protocol(refs), max(clock, design.clock))
+    return plain_ref(design.protocol(body | {"name": "a second frame"} | changes).head.ref)
 
 
 def over(base: RunWorld) -> ComparisonWorld:
@@ -203,12 +228,31 @@ def adopt_threshold(monkeypatch: pytest.MonkeyPatch, *failing: str) -> None:
     monkeypatch.setattr(EvaluationRuns, "_binding", decided)
 
 
-def claimable_world(monkeypatch: pytest.MonkeyPatch, *failing: str) -> ComparisonWorld:
+def verify_whole_costs(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Declare that each arm's known cost is a whole its job owner verified (no such owner exists
+    in production, where a claimed whole is refused: D-EVAL03-2)."""
+    judged = arm_costs
+
+    def verified(*args: Any) -> Any:
+        return tuple(
+            replace(cost, whole=cost.known,
+                    omissions=tuple(o for o in cost.omissions if "whole_cost" not in o))
+            for cost in judged(*args)
+        )  # fmt: skip
+
+    monkeypatch.setattr("engine.method_comparison.registry.arm_costs", verified)
+
+
+def claimable_world(
+    monkeypatch: pytest.MonkeyPatch, *failing: str, **changes: Any
+) -> ComparisonWorld:
     """See the module docstring."""
     adopt_threshold(monkeypatch, *failing)
+    verify_whole_costs(monkeypatch)
     return comparison_world(
         protocol=lambda refs: binomial_protocol(http_protocol(refs)),
         promotion_expires=86_400,
+        **({"promotion": {"max_scope": dict(ARM_SCOPE)}} | changes),
     )
 
 

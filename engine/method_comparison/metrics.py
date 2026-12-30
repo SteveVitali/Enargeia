@@ -9,7 +9,10 @@
   the confidence interval (null whenever the study gave none) and, as ``identification:<estimand>``,
   its identification bounds, so a bound from unknown truth never reads as sampling confidence.
 
-Nothing is recomputed, pooled or filled in, and each readout's ``limits`` say what it is not. A
+Nothing is recomputed or filled in, and each readout's ``limits`` say what it is not: an interval
+covers every accounted row whatever its analytic role, so it pools exposed development, calibration
+and challenge rows with untouched ones, and only a study estimand is estimated on one role. A
+weighted count that equals no JSON number is null and stated exactly in the limits. A
 ratio (estimate or bound) is the binary float nearest its exact value, because the wire's JSON
 numbers are such floats and most ratios (one fifth, say) equal none; the counts stay exact and the
 limits say so.
@@ -29,12 +32,25 @@ SUPPORTED_PRECISION: Final = "supported_precision"
 USEFUL_YIELD: Final = "useful_yield"
 INTERVAL_METRICS: Final = (MATERIAL_ERROR, SUPPORTED_PRECISION, USEFUL_YIELD)
 IDENTIFICATION: Final = "identification bounds from unknown outcomes; not a confidence interval"
+POOLED: Final = (
+    "pools the rows of every analytic role, exposed development, calibration and challenge rows "
+    "included; not an estimate on untouched rows"
+)
 NO_THRESHOLD: Final = "no adopted threshold applied"
 NEAREST: Final = "ratios are the nearest binary floats; the numerator and denominator are exact"
 
 
 def _nearest(value: Fraction | Decimal | int | None) -> Decimal | None:
     return None if value is None else Decimal(float(value))
+
+
+def _count(value: Any, name: str, limits: list[str]) -> Any:
+    """An exact weighted count, or null with its exact value stated when no JSON number (a binary
+    float on this wire) equals it."""
+    if type(value) is Decimal and Decimal(float(value)) != value:
+        limits.append(bounded_omission(f"{name} equals no JSON number; it is exactly {value}"))
+        return None
+    return value
 
 
 def interval_readouts(
@@ -47,7 +63,7 @@ def interval_readouts(
         denominator = bounds["assigned"] if name == USEFUL_YIELD else bounds["released"]
         interval: list[Fraction] | None = bounds[name]
         low, high = interval if interval is not None else (None, None)
-        limits = [IDENTIFICATION, NO_THRESHOLD, NEAREST]
+        limits = [IDENTIFICATION, POOLED, NO_THRESHOLD, NEAREST]
         confirmed = unknown = 0
         if low is None or high is None:
             limits.append("zero denominator: undefined")
@@ -77,10 +93,11 @@ def study_readouts(
     out = []
     for result in document["metrics"]:
         name = str(result["estimand_id"])
+        unstated: list[str] = []
         shared = {
             "stratum_ref": dict(frame_ref),
-            "numerator": result["weighted_numerator"],
-            "denominator": result["weighted_denominator"],
+            "numerator": _count(result["weighted_numerator"], "numerator", unstated),
+            "denominator": _count(result["weighted_denominator"], "denominator", unstated),
             "estimate": _nearest(result["estimate"]),
             "unit": str(result["estimator"]),
             "method_ref": dict(document["study_protocol_ref"]),
@@ -92,7 +109,7 @@ def study_readouts(
         stated += [f"reason: {code}" for code in result["reason_codes"] if code != "none"]
         if result["confidence_lower"] is None and result["confidence_upper"] is None:
             stated.append("no confidence interval")
-        stated.append(NEAREST)
+        stated += [NEAREST, *unstated]
         out.append(shared | {
             "metric_id": name, "lower": _nearest(result["confidence_lower"]),
             "upper": _nearest(result["confidence_upper"]), "limits": stated,
@@ -101,6 +118,6 @@ def study_readouts(
             "metric_id": bounded_omission(f"identification:{name}"),
             "lower": _nearest(result["identification_lower"]),
             "upper": _nearest(result["identification_upper"]),
-            "limits": [measures, IDENTIFICATION, NEAREST],
+            "limits": [measures, IDENTIFICATION, NEAREST, *unstated],
         })  # fmt: skip
     return out

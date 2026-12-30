@@ -546,6 +546,24 @@ def decode_cost_readout(value: Any, pointer: str = "") -> dict[str, Any]:
     return body
 
 
+def receipt_identity(ref: Mapping[str, Any]) -> tuple[str, str, str]:
+    """One receipt is its schema, kind and id: a versioned and an unversioned reference to it, or
+    two versions of it, are the same receipt (ADR-252 §4)."""
+    return (str(ref["schema_uri"]), str(ref["kind"]), str(ref["id"]))
+
+
+def charges_of(body: Mapping[str, Any]) -> frozenset[tuple[str, ...]]:
+    """The charges a decoded readout's lines state: each line's receipt, attempt and effect. Two
+    readouts that hold one of them count the same cost, whatever their own IDs (ADR-261 §2)."""
+    found: set[tuple[str, ...]] = set()
+    for line in body["lines"]:
+        if line["receipt_ref"] is not None:
+            found.add(("receipt", *receipt_identity(line["receipt_ref"])))
+        found |= {(name, str(line[name])) for name in ("attempt_id", "effect_key")
+                  if line[name] is not None}  # fmt: skip
+    return frozenset(found)
+
+
 def readout_problems(body: Mapping[str, Any], pointer: str = "") -> None:
     """The owner rules of a decoded readout (module docstring); raises at the first. Every sum
     and ratio is exact (``Fraction``)."""
@@ -570,10 +588,7 @@ def readout_problems(body: Mapping[str, Any], pointer: str = "") -> None:
                 raise _R.fail(f"{at}/attempt_id", "attempt_repeated")
             attempts.add(line["attempt_id"])
         if line["receipt_ref"] is not None:
-            # One receipt is its schema, kind and id: a versioned and an unversioned reference
-            # to it, or two versions of it, are the same receipt (ADR-252 §4).
-            named = line["receipt_ref"]
-            receipt = (named["schema_uri"], named["kind"], named["id"])
+            receipt = receipt_identity(line["receipt_ref"])
             if receipt in receipts:
                 raise _R.fail(f"{at}/receipt_ref", "receipt_repeated")
             receipts.add(receipt)
