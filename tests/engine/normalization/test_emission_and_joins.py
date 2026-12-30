@@ -306,9 +306,15 @@ PROGRAMS: dict[str, tuple[Edit, str, str]] = {
     "a program that runs a model": (
         lambda w: (modelled(w.chain), w.rebind()), "unavailable",
         "model_execution_unavailable"),
+    "two names for the program's own source": (
+        lambda w: w.program(lambda b: b["mapping_edges"][0]["source_expression"].update(
+            selector="other:/fields/status")), "invalid", "alias_ambiguous"),
     "an edge of an undeclared rule": (
         lambda w: w.program(lambda b: b["emission_rule_refs"].pop(0)), "invalid",
         "emission_rule_not_in_program"),
+    "a declared rule that is no emission rule": (
+        lambda w: w.program(lambda b: b["emission_rule_refs"].append(w.chain.ref("null-abstain"))),
+        "invalid", "emission_rule_not_in_program"),
     "a value rule no edge reaches": (
         lambda w: w.program(lambda b: b["mapping_edges"][0].update(
             emission_rule_ref=w.chain.ref("emit-scoped-relation"))), "invalid",
