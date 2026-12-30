@@ -50,7 +50,7 @@ from .freezing import (
     gating_thresholds_undefined,
     promotion_undefined,
 )
-from .independence import StudyGroups, stated_groups, study_groups
+from .independence import StudyGroups, stated_groups, study_groups, unstated_dimensions
 from .milestone_documents import decode_milestone_protocol, milestone_ref
 from .milestone_rules import ROLES as MILESTONE_ROLE_NAMES
 from .milestone_rules import MilestoneRoleInputs, role_of_task_kind
@@ -183,4 +183,5 @@ __all__ = [
     "stated_groups",
     "study_groups",
     "tail_probability",
+    "unstated_dimensions",
 ]

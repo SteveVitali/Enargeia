@@ -3046,3 +3046,15 @@ comparison. A later read of a run whose producer reports nothing, or something u
 503; only a declared non-emission is `invalidated:observation_changed`. Test support: `compute_stated`,
 `count_by_split_keys` (`tests/support/evaluation_runs.py`); `over_sources`, `sharing`, `one_unit_protocol`
 (`tests/support/evaluation_design.py`).
+
+## 2026-12-30T08:37:46Z — EVAL02B repair round 4: what a bound needs, and old locks (ADR-264)
+
+Read the round-3 note above with these changes (kept as written). Read all interval plans of an estimand together, never
+the first one: `estimation.plans_of`, `counted_groups` (the fewest groups, `StudyGroups.fewest`) and `bound_allowed` are
+the one rule for the metric and the lock. A plan's dimension that any counted row leaves null gives no bound
+(`unstated_dimensions`), and authoring refuses it for exact-binomial plans as for the bootstrap; a null no plan names
+still joins nothing and removes no bound. A lock recorded on an earlier count is named by every read
+(`EARLIER_COUNT`, `lock_counted_by_earlier_rule:`) and its bound and `eligible_scoped` are not served; stored bytes stay.
+Pass the judged reasons to `lock_omissions(outcome, reasons)` when you serve a lock. An emitted report that later leaves
+out a member it stated to the run is 503 `observation_incomplete:<member>:` (`stated_members`): add a new report member
+there, or say why its silence means nothing. `count_by_split_keys` now applies the old rule at the lock too.

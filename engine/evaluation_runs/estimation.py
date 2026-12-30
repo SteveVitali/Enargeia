@@ -23,11 +23,17 @@ ratio or a bound that is not a finite decimal is served as the nearest binary fl
   least the plan's minimum of independent groups. The groups are the design owner's
   (``StudyGroups``, joined over the whole frame and on the plan's own grouping dimensions), never
   counted here: rows it links are no independent Bernoulli units (``invalid_sampling_design``, no
-  bound and no outcome invented per group; ADR-263 §3); equal weights of a Hajek ratio cancel and
+  bound and no outcome invented per group; ADR-263 §3), and a counted row that states no value of a
+  dimension the plan groups by has no known group (the same reason; the omission names the
+  dimension; ADR-264 §4); equal weights of a Hajek ratio cancel and
   are read as unweighted (ADR-248 §2; with zero events the upper bound is 1 - alpha^(1/n));
   ``grouped_design_bootstrap`` below its minimum of groups is null and inconclusive, and at or
   above it is null too: no resampling procedure is adopted (``bootstrap_procedure_unadopted``,
   D-EVAL02A-3). No effective N is invented.
+* Several interval plans of one estimand are read together, so their order decides nothing (ADR-264
+  §3): the groups are the fewest any of them counts, that plan is the one named, every plan's
+  minimum holds against that count, and a bound is served only when all of them ask for that one
+  bound and allow it (``agreed_plan``, ``bound_allowed``).
 * Disposition: a development, calibration or challenge role, a ``descriptive_only`` estimator or
   claim scope, or a ``none_descriptive`` interval is ``descriptive``; any reason (unknown truth,
   too few groups, no power evidence for an inferential estimand, harm stop, an invalid design)
@@ -47,10 +53,12 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import Any, Final
 
-from engine.evaluation_design import StudyGroups
+from engine.evaluation_design import StudyGroups, unstated_dimensions
 
 from .vocabulary import DESCRIPTIVE_ROLES, REASON_CODES
 
+EXACT_BINOMIAL: Final = "exact_binomial_independent"
+BOOTSTRAP: Final = "grouped_design_bootstrap"
 RELEASED: Final = frozenset({"correct", "incorrect", "unknown_truth"})
 _BISECTIONS: Final = 200
 
@@ -159,10 +167,43 @@ def rows_of(body: Mapping[str, Any], estimand: Mapping[str, Any]) -> list[Mappin
     ]
 
 
-def _plan(body: Mapping[str, Any], estimand_id: str) -> tuple[int, Mapping[str, Any]] | None:
-    return next(
-        ((i, p) for i, p in enumerate(body["interval_plans"]) if p["estimand_id"] == estimand_id),
-        None,
+def plans_of(body: Mapping[str, Any], estimand_id: str) -> dict[int, Mapping[str, Any]]:
+    """Every interval plan of an estimand, by its index in the protocol."""
+    plans = enumerate(body["interval_plans"])
+    return {index: plan for index, plan in plans if plan["estimand_id"] == estimand_id}
+
+
+def counted_groups(
+    plans: Mapping[int, Mapping[str, Any]], groups: StudyGroups, opportunity_ids: Sequence[str]
+) -> tuple[int, int]:
+    """``(plan index, independent groups)`` of an estimand's counted rows: the fewest groups any of
+    its plans counts and the plan that counts them (no plan: index 0, the frame's own groups)."""
+    if not plans:
+        return 0, groups.count(opportunity_ids)
+    return groups.fewest(opportunity_ids, plans)
+
+
+def agreed_plan(plans: Mapping[int, Mapping[str, Any]]) -> Mapping[str, Any] | None:
+    """The one exact-binomial bound every plan of an estimand asks for (``None``: they ask for none,
+    or not all for the same). Two different bounds of one estimand are never combined."""
+    asked = list(plans.values())
+    if any(plan["method"] != EXACT_BINOMIAL for plan in asked):
+        return None
+    if len({(plan["tail"], exact(plan["alpha"])) for plan in asked}) != 1:
+        return None
+    return asked[0]
+
+
+def bound_allowed(
+    plans: Mapping[int, Mapping[str, Any]], rows: Sequence[Mapping[str, Any]], independent: int
+) -> bool:
+    """Whether the counted ``rows``, which are ``independent`` groups, may have an exact-binomial
+    bound: every plan asks for that same bound, each row is a group of its own and states a value of
+    every dimension the plans group by."""
+    return (
+        agreed_plan(plans) is not None
+        and independent == len(rows)
+        and not any(unstated_dimensions(plan, rows) for plan in plans.values())
     )
 
 
@@ -194,9 +235,9 @@ def compute_metric(
     reasons: set[str] = set()
     omissions: list[str] = []
     design = _design(body, str(estimand["sampling_design_id"]))
-    found = _plan(body, estimand_id)
-    plan_index, plan = found if found is not None else (0, None)
-    if plan is None or design is None:
+    plans = plans_of(body, estimand_id)
+    methods = {str(plan["method"]) for plan in plans.values()}
+    if not plans or design is None:
         reasons.add("invalid_sampling_design")
     weighted = estimator in ("hajek_ipw_ratio", "horvitz_thompson_total")
     kept: list[tuple[Mapping[str, Any], Fraction, int | None]] = []
@@ -212,8 +253,9 @@ def compute_metric(
             weight = 1
         kept.append((row, exact(weight) if weighted else Fraction(1), value))
     unknown = [str(r["opportunity_id"]) for r, _, v in kept if v is None]
-    independent = groups.count(
-        [str(r["opportunity_id"]) for r, _, _ in kept], None if plan is None else plan_index
+    counted_rows = [r for r, _, _ in kept]
+    plan_index, independent = counted_groups(
+        plans, groups, [str(r["opportunity_id"]) for r in counted_rows]
     )
     denominator = sum((w for _, w, _ in kept), Fraction(0))
     known_ones = sum((w for _, w, v in kept if v == 1), Fraction(0))
@@ -236,24 +278,28 @@ def compute_metric(
     if unknown:
         reasons.add("unknown_truth")
     confidence_lower = confidence_upper = None
-    method = None if plan is None else str(plan["method"])
-    if plan is not None:
-        minimum = int(plan["minimum_independent_groups"])
-        if (
-            method in ("exact_binomial_independent", "grouped_design_bootstrap")
-            and independent < minimum
-        ):
-            reasons.add("insufficient_independent_groups")
-        if method == "exact_binomial_independent" and estimate is not None and not reasons:
+    grouped = [plan for plan in plans.values() if plan["method"] in (EXACT_BINOMIAL, BOOTSTRAP)]
+    minimum = max((int(plan["minimum_independent_groups"]) for plan in grouped), default=0)
+    if independent < minimum:
+        reasons.add("insufficient_independent_groups")
+    if EXACT_BINOMIAL in methods:
+        binomial = [plan for plan in plans.values() if plan["method"] == EXACT_BINOMIAL]
+        unstated = {d for plan in binomial for d in unstated_dimensions(plan, counted_rows)}
+        omissions += [f"grouping_dimension_not_carried:{estimand_id}:{d}" for d in sorted(unstated)]
+        agreed = agreed_plan(plans)
+        if agreed is None:
+            omissions.append(f"interval_plans_differ:{estimand_id}")
+        if estimate is not None and not reasons:
             if len({w for _, w, _ in kept}) != 1 or estimator == "horvitz_thompson_total":
                 reasons.add("invalid_sampling_design")
-            elif independent != len(kept):
+            elif agreed is None or not bound_allowed(plans, counted_rows, independent):
                 # Linked rows are not independent Bernoulli units: n counts independent units
-                # only, never rows, and no per-group outcome is invented.
+                # only, never rows, and no per-group outcome is invented. A row with no known
+                # group is no evidence of one either.
                 reasons.add("invalid_sampling_design")
             else:
-                alpha = exact(plan["alpha"])
-                tail = str(plan["tail"])
+                alpha = exact(agreed["alpha"])
+                tail = str(agreed["tail"])
                 events, trials = sum(v == 1 for _, _, v in kept), independent
                 if tail in ("upper", "two_sided"):
                     a = alpha / 2 if tail == "two_sided" else alpha
@@ -263,13 +309,13 @@ def compute_metric(
                     a = alpha / 2 if tail == "two_sided" else alpha
                     confidence_lower = _as_fraction(exact_lower_bound(events, trials, a))
                     confidence_upper = Fraction(1) if tail == "lower" else confidence_upper
-        if method == "grouped_design_bootstrap" and independent >= minimum:
-            omissions.append(f"bootstrap_procedure_unadopted:{estimand_id}")
+    if BOOTSTRAP in methods and independent >= minimum:
+        omissions.append(f"bootstrap_procedure_unadopted:{estimand_id}")
     role = str(estimand["analytic_role"])
     descriptive = (
         role in DESCRIPTIVE_ROLES
         or estimator == "descriptive_only"
-        or method == "none_descriptive"
+        or "none_descriptive" in methods
         or (design is not None and design["claim_scope"] == "descriptive_only")
     )
     if not descriptive and not _has_power(body, estimand_id):
@@ -278,11 +324,7 @@ def compute_metric(
         reasons.add("harm_stopped")
     if descriptive:
         disposition = "descriptive"
-    elif (
-        reasons
-        or estimate is None
-        or (method == "grouped_design_bootstrap" and confidence_lower is None)
-    ):
+    elif reasons or estimate is None or (BOOTSTRAP in methods and confidence_lower is None):
         disposition = "inconclusive"
         if not reasons:
             reasons.add(

@@ -16,7 +16,9 @@ from whole groups: how many of them the counted rows reach. A missing value join
 evidence of independence either: the protocol names no such cluster, and a claim over its rows rests
 on the ``independence_evidence_refs`` its interval plan must cite. Values are compared within one
 member: a manifest's ``entity_cluster`` and a row's ``entity_cluster_id`` are not known to be the
-same names.
+same names. A dimension an interval plan itself names is stricter: a row that states no value of it
+has no known group under that plan, so the plan supports no interval over it
+(``unstated_dimensions``; ADR-264 §4).
 
 Nothing else in the engine counts independent groups. ``EvaluationDesigns.study_groups`` gives a
 recorded protocol's groups from exactly the manifest and split its frame cites; ``stated_groups``
@@ -56,6 +58,23 @@ class StudyGroups:
         groups = self.joined if plan is None else self.planned[plan]
         read = frozenset(opportunity_ids)
         return sum(1 for group in groups if group & read)
+
+    def fewest(self, opportunity_ids: Collection[str], plans: Iterable[int]) -> tuple[int, int]:
+        """``(plan, count)``: the plan of ``plans`` under which the opportunities reach the fewest
+        groups (the first of equals), so the order of the plans never decides a count."""
+        count, plan = min((self.count(opportunity_ids, plan), plan) for plan in plans)
+        return plan, count
+
+
+def unstated_dimensions(plan: Mapping[str, Any], rows: Collection[Mapping[str, Any]]) -> list[str]:
+    """The interval plan's grouping dimensions that some of ``rows`` states no value of, in the
+    plan's order (``source_cycle``: no row can state one)."""
+    found = []
+    for dimension in plan["grouping_dimensions"]:
+        member = GROUPING_MEMBER[dimension]
+        if member is None or any(row[member] is None for row in rows):
+            found.append(str(dimension))
+    return found
 
 
 def dependence_values(member: str, opportunity: Mapping[str, Any]) -> list[str]:
