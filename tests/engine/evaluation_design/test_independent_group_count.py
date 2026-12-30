@@ -6,6 +6,8 @@ from exactly what its frozen frame cites; a power plan's ``n`` is judged by the 
 
 from __future__ import annotations
 
+import random
+from itertools import combinations
 from typing import Any
 
 import pytest
@@ -116,6 +118,34 @@ def test_an_excluded_opportunity_joins_and_is_no_row() -> None:
     found = _groups(_row("a"), _row("b"), excluded=("z",), z=("s-a", "s-b"))
     assert found.count(["a", "b"]) == 1
     assert found.untouched == (frozenset("ab"),)
+
+
+def test_random_frames_match_pairwise_joining() -> None:
+    """300 seeded frames of up to eight rows, against merging every pair that shares a value."""
+    pick = random.Random(263)
+    for _ in range(300):
+        rows = [
+            _row(f"o{n}") | {
+                member: pick.choice([None, "x", "y", "z"])
+                for member in (*CLUSTERS, "publisher_lineage_id") if pick.random() < 0.4
+            }
+            for n in range(pick.randint(1, 8))
+        ]  # fmt: skip
+        sources = {r["opportunity_id"]: (f"s-{pick.randint(0, 9)}",) for r in rows}
+        found = _groups(*rows, plans=(("publisher_lineage",),), **sources)
+        read = [r["opportunity_id"] for r in rows if pick.random() < 0.7]
+        for plan, members in ((None, CLUSTERS), (0, (*CLUSTERS, "publisher_lineage_id"))):
+            merged = [{r["opportunity_id"]} for r in rows]
+            for a, b in combinations(rows, 2):
+                one, two = a["opportunity_id"], b["opportunity_id"]
+                if sources[one] == sources[two] or any(
+                    a[m] is not None and a[m] == b[m] for m in members
+                ):
+                    left, right = (next(g for g in merged if o in g) for o in (one, two))
+                    if left is not right:
+                        merged.remove(right)
+                        left |= right
+            assert found.count(read, plan) == sum(1 for g in merged if g & set(read))
 
 
 # --- the recorded protocol's groups, and the power plan that rests on them -----------------------
