@@ -249,6 +249,19 @@ def test_whatever_an_owner_raises_is_its_legs_problem(
     assert "owner:mapping" in checks_of(found)
 
 
+def test_what_a_leg_found_before_a_failure_is_kept(
+    judge_owners: Judge, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail(manifest: Any) -> None:
+        raise RuntimeError("no manifest")
+
+    monkeypatch.setattr(owners, "check_manifest", fail)
+    found = judge_owners(put(place("nyc-compile", "/status"), "failed"))
+    status = JourneyProblem("owner:compile_record", place("nyc-compile", "/status"), MADE)
+    failed = JourneyProblem("owner:closure", "", "unevaluable: RuntimeError: no manifest")
+    assert found[-2:] == [status, failed]
+
+
 def test_the_policys_budget_is_the_exact_imported_body(
     semantic_selection: dict[str, Any], journey_fixture: PopulatedFixture
 ) -> None:

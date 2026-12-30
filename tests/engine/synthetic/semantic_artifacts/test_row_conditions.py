@@ -12,8 +12,9 @@ import pytest
 from engine.synthetic.execution_journey import JourneyProblem
 from engine.synthetic.review_journey import PopulatedFixture
 from engine.synthetic.semantic_artifacts import OWNED_SELECTORS, selection_problems
+from engine.synthetic.semantic_artifacts.bodies import JourneyBodies
 from tests.engine.synthetic.mutations import Mutation, drop, put, reverse_members, swap
-from tests.engine.synthetic.semantic_artifacts.support import Judge, place, resealed
+from tests.engine.synthetic.semantic_artifacts.support import Judge, bodies_of, place, resealed
 
 ROW, IMPORT = "/artifacts/31", "/imports/2"
 ROWS: list[Any] = [
@@ -239,3 +240,17 @@ def test_the_workload_files_are_hashed(
     found, _ = selection_problems(semantic_selection, journey_fixture, read=lambda path: b"other")
     assert {p.check for p in found} == {"file:workload_binding"}
     assert len(found) == 2
+
+
+def test_the_first_body_answers_to_an_identity_or_a_name_given_twice(
+    semantic_selection: dict[str, Any], journey_fixture: PopulatedFixture
+) -> None:
+    """In the journey's order: a later body of the same identity, or name, never takes its place."""
+    bodies = bodies_of(semantic_selection, journey_fixture)
+    first = bodies.of_kind("TaskPolicyVersion")[0]
+    again = dataclasses.replace(first, pointer="/again")
+    twice = JourneyBodies.of([*bodies.owned, again], bodies.imported)
+    assert twice.find(first.ref) is first
+    assert twice.named(first.kind, first.id) is first
+    with pytest.raises(KeyError, match="2 TaskPolicyVersion bodies, not one"):
+        twice.only("TaskPolicyVersion")

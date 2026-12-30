@@ -37,6 +37,7 @@ ANOTHER_PACKET = {
     "kind": "native_batch_ready", "id": "another", "version": "1",
     "digest": {"algorithm": "sha256", "hex": "0" * 64, "subject": "manifest"},
 }  # fmt: skip
+ONE_KEY = "not one, for the join's one key"
 VIEW, PROFILE = "view-NYCFootprintRecord", "profile-NYCFootprintRecord"
 
 
@@ -248,6 +249,12 @@ RELATIONS = [
            "review_of_another"),
     _case("relation:join_statements", "condition-BBL", "/body/expression", "not the key pair",
           put(place("condition-BBL", "/body/expression/right/selector"), "right:/fields/other")),
+    _set("relation:join_statements", "join-BBL", "/condition_rule_refs", [], ONE_KEY, "none"),
+    _case("relation:join_statements", "join-BBL", "/condition_rule_refs", ONE_KEY,
+          edit(place("join-BBL", "/condition_rule_refs"), lambda rules: rules.append(rules[0])),
+          "two"),
+    _case("relation:join_statements", "join-BBL", "/key_pairs", ONE_KEY,
+          edit(place("join-BBL", "/key_pairs"), lambda pairs: pairs.append(pairs[0])), "two"),
     _cited("relation:join_statements", "join-BBL", "/evidence_selector_refs", "evidence-BBL",
            "not one selector per side", many=True),
     _case("relation:join_statements", "evidence-right-BBL", "/body", "not the side's key cell",
@@ -350,6 +357,8 @@ CHAIN = [
                f"program-{PROGRAM_CONTRACTS[i - 1]}", "the contract of another member")
         for i, member in enumerate(PROGRAM_CONTRACTS)
     ),
+    _cited("chain:targets", "nyc-program", "/operator_registry_ref", "nyc-oracle",
+           "not an operator registry"),
     _cited("chain:targets", "nyc-task", "/input_schema_ref", "task-policy-1-result_schema_ref",
            "the contract of another member"),
     _cited("chain:targets", "nyc-task", "/result_schema_ref", "task-policy-1-input_schema_ref",
@@ -485,6 +494,20 @@ def test_a_broken_condition_is_reported_exactly(
 ) -> None:
     assert JourneyProblem(*expected) not in PINNED_FINDINGS
     assert JourneyProblem(*expected) in judge_relations(mutate)
+
+
+def test_a_join_without_a_condition_leaves_the_next_joins_judged(judge_relations: Judge) -> None:
+    """It is reported once, as what it is, and the joins after it are still compared."""
+    found = judge_relations(
+        combined(
+            put(place("join-BIN", "/condition_rule_refs"), []),
+            put(place("join-BUSINESS", "/condition_rule_refs"), []),
+        )
+    )
+    stated = [p for p in found if p.check == "relation:join_statements" and p.detail == ONE_KEY]
+    assert [p.pointer for p in stated] == [
+        place("join-BIN", "/condition_rule_refs"), place("join-BUSINESS", "/condition_rule_refs"),
+    ]  # fmt: skip
 
 
 def test_every_check_has_a_condition_case() -> None:

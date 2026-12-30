@@ -68,6 +68,14 @@ def _own_places(selection: Selection) -> None:
             put(place(name, "/schema_location"), f"design://{name}")(selection)
 
 
+def _journey_places(selection: Selection) -> None:
+    """The other true place: the descriptor's own row in the journey."""
+    for name, kind in ARTIFACT_ROWS:
+        if kind == "ArtifactDescriptor":
+            row = f"D203-execution-journey.json#{place(name)}"
+            put(place(name, "/schema_location"), row)(selection)
+
+
 JOINS = ("join-BIN", "join-BBL", "join-BUSINESS")
 # Each group of findings a change of the 59 bodies can settle: the change of every body it needs,
 # and the finding it settles as ``(check, the end of its pointer)``. The two groups left need what
@@ -125,9 +133,11 @@ REPAIRS: dict[str, tuple[Mutation, tuple[tuple[str, str], ...]]] = {
         (("chain:effect", "/effect_key"), ("chain:effect", "/effect_fingerprint")),
     ),
     "descriptor-places": (_own_places, (("unresolved:place", "/schema_location"),) * 16),
+    "journey-places": (_journey_places, (("unresolved:place", "/schema_location"),) * 16),
 }  # fmt: skip
 ALTERNATIVES = (
     "operator-requirements-once", "replay-wider-dependencies", "replay-accepted-assertions",
+    "journey-places",
 )  # fmt: skip
 
 
