@@ -166,6 +166,29 @@ def test_another_journey_is_unavailable(
     assert found[0].detail.startswith(f"unavailable: {why}")
 
 
+def test_a_journey_whose_attribute_fails_is_unavailable(
+    semantic_selection: dict[str, Any],
+) -> None:
+    """Whatever a given object raises when it is read, it is no review journey: a problem."""
+
+    class Failing:
+        @property
+        def realm(self) -> str:
+            raise RuntimeError("gone")
+
+    given: Any = Failing()
+    found, _ = selection_problems(semantic_selection, given)
+    why = "unavailable: not a review journey: RuntimeError: gone"
+    assert found[0] == JourneyProblem("import:source", "/imports", why)
+
+
+class _EqualToAny:
+    def __eq__(self, other: object) -> bool:
+        return True
+
+    __hash__ = None  # type: ignore[assignment]
+
+
 def _relabelled(record: Any) -> Any:
     return SimpleNamespace(
         identity=dataclasses.replace(record.identity, version="2"), body=record.body
@@ -180,6 +203,11 @@ def _changed(record: Any) -> Any:
     ("answer", "why"),
     [
         pytest.param(_relabelled, "the registry answered another identity", id="identity"),
+        pytest.param(
+            lambda r: SimpleNamespace(identity=_EqualToAny(), body=r.body),
+            "the registry answered another identity",
+            id="identity-type",
+        ),
         pytest.param(_changed, "not the committed body", id="body"),
         pytest.param(lambda record: None, "AttributeError", id="no-record"),
         pytest.param(lambda record: 1 / 0, "ZeroDivisionError", id="failing"),

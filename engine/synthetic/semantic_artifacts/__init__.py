@@ -30,7 +30,8 @@ from .factory import (
     build_semantic_artifacts,
     selection_problems,
 )
-from .findings import OTHER_PRODUCER_REFS, SOURCE_CONFLICTS, UNRESOLVED_IN_SOURCE
+from .findings import SOURCE_CONFLICTS, UNRESOLVED_IN_SOURCE
+from .other_producers import OTHER_PRODUCER_REFS
 from .owners import LEGS
 from .source import ARTIFACT_ROWS, IMPORT_ROWS, OWNED_SELECTORS
 

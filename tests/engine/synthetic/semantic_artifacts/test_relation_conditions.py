@@ -33,6 +33,10 @@ from tests.engine.synthetic.semantic_artifacts.support import (
 )
 
 _IMPORT = {row[0]: index for index, row in enumerate(IMPORT_ROWS)}
+ANOTHER_PACKET = {
+    "kind": "native_batch_ready", "id": "another", "version": "1",
+    "digest": {"algorithm": "sha256", "hex": "0" * 64, "subject": "manifest"},
+}  # fmt: skip
 VIEW, PROFILE = "view-NYCFootprintRecord", "profile-NYCFootprintRecord"
 
 
@@ -85,6 +89,18 @@ def _drop_entry(name: str) -> Mutation:
         ))(selection)  # fmt: skip
 
     return mutate
+
+
+def _types_with_their_predicate(selection: Selection) -> None:
+    """The join's endpoint types and the predicate's own words for them change together."""
+    predicate = place("nyc:permit_references_footprint", "/purpose")
+    text = at(selection, predicate)
+    words = "source_link NYCDOBPermitOccurrence -> NYCFootprintRecord"
+    assert words in text
+    changed = "source_link NYCPLUTOContext -> NYCPLUTOContext"
+    put(predicate, text.replace(words, changed))(selection)
+    for member in ("allowed_subject_types", "allowed_target_types"):
+        put(place("join-BIN", f"/{member}"), ["NYCPLUTOContext"])(selection)
 
 
 def _requires_uncited(selection: Selection) -> None:
@@ -171,6 +187,13 @@ EVIDENCE = [
           put(place("proposal-BIN", "/workload_binding/workload_ids"), ["Q03"])),
     _set("workload:one", "nyc-replay", "/affected_query_ids/1", "Q99",
          "not a workload of the binding"),
+    _case("producer:statements", VIEW, "/sample/population_count", "not the native handles'",
+          combined(put(place(VIEW, "/sample/selected_count"), 200),
+                   put(place(VIEW, "/sample/population_count"), 200))),
+    _case("producer:statements", "nyc-mapping", "/unmapped_selectors",
+          "not the emission batch's: physical_operating_state, other",
+          _add("nyc-mapping", "/unmapped_selectors", "other")),
+    _set("producer:statements", "nyc-activation", "/policy_epoch", 4, "not the accepted batch's"),
 ]  # fmt: skip
 
 REVIEW = "review-BBL"
@@ -187,6 +210,8 @@ RELATIONS = [
     _set("review:decisions", REVIEW, "/canonical_activation", True, "an activation claim"),
     _cited("review:decisions", REVIEW, "/reviewer_authority_ref", "nyc-authority",
            "not the review authority"),
+    _set("review:decisions", "proposal-BBL", "/status", "opportunity_only",
+         "opportunity_not_reviewable"),
     pytest.param(cite(REVIEW, "/subject_ref", "proposal-BIN"),
                  ("review:decisions", "/artifacts", "a subject decided twice"),
                  id="review:decisions-twice"),
@@ -205,6 +230,14 @@ RELATIONS = [
     ),
     _set("relation:join_rules", "nyc-validity", "/body/extent/evidence_refs", [],
          "not the source document"),
+    _case("relation:join_rules", "nyc-mapping", "/meaning_applicability/evidence_refs",
+          "not the valid-extent rule's: synthetic-codebook, D203-source-document",
+          _add("nyc-mapping", "/meaning_applicability/evidence_refs", "D203-source-document")),
+    *(
+        _case("relation:join_statements", "join-BIN", f"/{member}", "not its side's source type",
+              _types_with_their_predicate)
+        for member in ("allowed_subject_types", "allowed_target_types")
+    ),
     pytest.param(drop("/artifacts/48"),
                  ("relation:join_statements", "/artifacts/48/instance/edges",
                   "not one join, edge and emission rule per relation"),
@@ -257,7 +290,7 @@ RELATIONS = [
     *(
         _set("descriptor:fixture_only", "nyc-oracle", f"/{member}", "other",
              "not the journey's one descriptor form")
-        for member in ("owner", "contract", "schema_location")
+        for member in ("owner", "contract")
     ),
     _set("descriptor:fixture_only", "nyc-oracle", "/purpose", "D203 fixture nyc-charter; x",
          "does not describe itself"),
@@ -289,13 +322,16 @@ CHAIN = [
     _case("closure:members", "nyc-closure", "/entries", "not in the journey's order",
           swap(place("nyc-closure", "/entries"), 1, 2), "imports-order"),
     _set("closure:members", "nyc-closure", "/entries/33/schema_def", "SemanticRule",
-         "not its kind", "document"),
+         "SemanticRule, not its kind publisher_documentation", "document"),
     _set("closure:members", "nyc-closure", "/entries/20/schema_def", "SemanticRule",
-         "not its kind", "descriptor"),
-    _case("closure:members", "nyc-closure", "/entries/0/requires",
-          "not its body's citations one by one", _requires_uncited),
+         "SemanticRule, not its kind ArtifactDescriptor", "descriptor"),
     _case("closure:members", "nyc-closure", "/entries/34/requires",
-          "not its body's citations one by one",
+          "not its body's citations in their order",
+          _add("nyc-closure", "/entries/34/requires", ANOTHER_PACKET), "native"),
+    _case("closure:members", "nyc-closure", "/entries/0/requires",
+          "not its body's citations in their order", _requires_uncited),
+    _case("closure:members", "nyc-closure", "/entries/34/requires",
+          "not its body's citations in their order",
           drop(place("nyc-closure", "/entries/34/requires/5")), "repeat"),
     _chain("nyc-program", "dependency_manifest_ref", "manifest_of_another"),
     *(_chain("nyc-compile", m, "compile_of_another")
@@ -358,6 +394,23 @@ CHAIN = [
            many=True),
     _cited("chain:replay", "nyc-replay", "/affected_dependency_refs/1", "nyc-closure",
            "not a dependency of the program"),
+    _case("chain:replay", "nyc-replay", "/affected_dependency_refs/2", "a dependency again",
+          edit(place("nyc-replay", "/affected_dependency_refs"), lambda r: r.append(r[0]))),
+    _set("chain:replay", "nyc-replay", "/affected_dependency_refs", [],
+         "impact_incomplete: without profile-NYCDOBPermitOccurrence, without join-BIN, "
+         "without join-BBL, without join-BUSINESS", "none"),
+    _case("chain:replay", "nyc-replay", "/affected_dependency_refs",
+          "impact_incomplete: without join-BBL, without join-BUSINESS, in another order",
+          swap(place("nyc-replay", "/affected_dependency_refs"), 0, 1), "order"),
+    _set("chain:replay", "nyc-replay", "/affected_assertion_ids", [],
+         "names no assertion of this program: ", "none"),
+    _set("chain:replay", "nyc-replay", "/affected_assertion_ids",
+         ["expected-status", "expected-relation", "nyc-oracle"],
+         "names no assertion of this program: expected-status, expected-relation, nyc-oracle",
+         "held-name"),
+    _set("chain:replay", "nyc-replay", "/affected_assertion_ids",
+         [*(f"nyc-link-{i}" for i in range(7)), "nyc-link-0", "expected-status"],
+         "impact_incomplete: without nyc-link-7, with expected-status, an item again", "partial"),
     _set("chain:promotion", "nyc-promotion", "/decision", "deny", "promotion_not_allowed"),
     *(
         _cited("chain:promotion", "nyc-promotion", f"/{member}", "nyc-frame",
@@ -383,11 +436,20 @@ CHAIN = [
           "with nyc-frame",
           cite("nyc-promotion", "/required_approval_refs", "nyc-profile-review", "nyc-frame",
                many=True)),
+    _case("chain:promotion", "nyc-promotion", "/required_approval_refs",
+          "approvals_not_exact: without review-BBL, without review-BUSINESS, an item again",
+          edit(place("nyc-promotion", "/required_approval_refs"), lambda r: r.append(r[1])),
+          "again"),
+    _case("chain:promotion", "nyc-promotion", "/required_approval_refs",
+          "approvals_not_exact: without review-BBL, without review-BUSINESS, in another order",
+          swap(place("nyc-promotion", "/required_approval_refs"), 0, 1), "order"),
     _set("chain:effect", "nyc-activation", "/state", "proposed", "activation_not_active"),
     _set("chain:effect", "nyc-activation", "/environment", "production", "environment_mismatch"),
     _set("chain:effect", "nyc-activation", "/writer", "other", "another writer"),
     _set("clock:order", "review-BBL", "/decided_at", "2026-11-12T12:12:01Z",
          "after the compile that rests on it"),
+    _set("clock:order", "review-BBL", "/decided_at", "2026-11-12T12:02:59Z",
+         "before the receipt of what it reviews", "early"),
     _set("clock:order", "nyc-activation", "/effective_at", "2026-11-12T12:11:59Z",
          "activation_precedes_evidence"),
     _set("clock:order", "nyc-activation", "/expires_at", "2026-11-12T12:15:00Z",
@@ -411,9 +473,9 @@ NAMED = [
           put(place("join-BIN", "/key_pairs/0/issuer"), "another-publisher")),
     _set("unresolved:name", "nyc-activation", "/outbox_ref", "other", "other"),
     _set("unresolved:name", "nyc-mapping", "/author_task_id", "other", "other"),
-    _set("unresolved:name", "nyc-replay", "/affected_assertion_ids/1", "other", "other"),
-    _set("unresolved:name", "nyc-mapping", "/meaning_applicability/evidence_refs/0", "x", "x"),
-    _set("unresolved:name", "nyc-validity", "/body/extent/evidence_refs/0", "x", "x"),
+    _set("unresolved:name", "nyc-mapping", "/author_task_id", "nyc-oracle", "nyc-oracle", "held"),
+    _set("unresolved:place", "nyc-oracle", "/schema_location", "design://nyc-charter",
+         "design://nyc-charter"),
 ]  # fmt: skip
 
 
