@@ -3210,3 +3210,18 @@ Read the two RES01B notes above with these changes (kept as written).
   returns `None` for it.
 - Owed: D-RES01B-10 (an index), D-RES01B-11 (`parse_state` in the interpreter). ADR-272 lists eight operator questions.
 - Tests: `test_relation_edges.py`, `test_stated_pairs.py`; the edge helpers moved to `support.py`.
+
+## 2026-12-30T21:14:34Z — DATA00J1 the D203 semantic bodies and the shared journey package (ADR-275, ADR-276)
+
+- **`engine.synthetic.execution_journey`** holds what every slice of the D203 journey needs: the pinned bytes, the problem
+  record, `run_checks`, `split_conflicts`, the bounds, `validate_body`, and `JourneySlice` with `seal_slice`. A new factory
+  subclasses `JourneySlice` and states `OWNED`, `CONFLICTS` and `NAME`. Never copy the seal or the oracle.
+- **`engine.synthetic.semantic_artifacts`**: `build_semantic_artifacts(contracts)` takes the review journey its caller
+  loaded (`review_journey.load_journey(realm=REALM)`). No engine module imports `review_journey`, this one included.
+- `passed` means static conformance with exactly the pinned findings. It never means that a review, promotion or
+  activation in these bodies is current.
+- **`SOURCE_CONFLICTS`** are what the committed bodies contradict, and **`UNRESOLVED_IN_SOURCE`** what they name without a
+  body. Never edit a pin to pass a test: a changed finding is a decision, made by ADR (D-DATA00J1-3).
+- A new check gets a case in `test_relation_conditions.py` or `test_owner_refusals.py`. A member moves out of
+  `ORACLE_ONLY` when a check reads it; `tests/engine/synthetic/semantic_artifacts/member_coverage.py` lists the rest.
+- Generic mutations for journey tests: `tests/engine/synthetic/mutations.py`.
