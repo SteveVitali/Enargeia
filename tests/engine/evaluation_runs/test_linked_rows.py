@@ -177,7 +177,7 @@ def test_a_grouped_bootstrap_counts_the_same_groups() -> None:
     assert run.outcomes[0].readout.document()["omissions"] == []
 
 
-# --- a readout counted by another rule --------------------------------------------------------------
+# --- a readout counted by another rule ------------------------------------------------------------
 
 
 @pytest.mark.parametrize("name", LINKS)
@@ -227,7 +227,7 @@ def test_without_the_groups_nothing_is_produced_or_locked(
     _refuses(*unknown, lambda: done.lock(run))
 
 
-# --- what a producer did not say --------------------------------------------------------------------
+# --- what a producer did not say ------------------------------------------------------------------
 
 UNDECLARED: dict[str, Any] = {
     "another status": Observation("emitting", claim("u1")),

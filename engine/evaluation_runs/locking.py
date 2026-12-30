@@ -34,6 +34,7 @@ import copy
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from functools import partial
 from typing import Any, Final, Literal
 
 from engine.evaluation_design import (
@@ -237,7 +238,7 @@ def metric_problems(
         plan = index if index < len(plans) else None
         method = None if plan is None else plans[plan]["method"]
         rowwise = _row_problems(
-            metric, estimand, frozen, method, buckets, lambda ids, p=plan: groups.count(ids, p)
+            metric, estimand, frozen, method, buckets, partial(groups.count, plan=plan)
         )
         problems += [f"{member}:{name}" for member in rowwise]
     return problems
