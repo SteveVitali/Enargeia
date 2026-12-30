@@ -23,7 +23,6 @@ from .support import (
     cell,
     condition,
     edges,
-    noted,
     of,
     ran,
     reading_two,
@@ -54,7 +53,10 @@ def refused_pair(world: NormalizationWorld, reason: str) -> None:
     result = ran(world)
     assert of(result["emission_batch"], SITE) == []
     assert (PERMIT, KEY, reason) in reasons(result["emission_batch"])
-    assert noted(result, "join_pair_unsupported") == [{PERMIT, LICENCE}]
+    # the edge itself may abstain on the same cell in the same words, so the pair's own is read
+    (told,) = [d for d in result["diagnostics"] if d["code"] == "join_pair_unsupported"]
+    assert told["reason"] == reason
+    assert {i["id"] for i in told["input_refs"]} == {PERMIT, LICENCE}
 
 
 @pytest.mark.parametrize("end", [PERMIT, LICENCE])

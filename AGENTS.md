@@ -3205,8 +3205,7 @@ Read the two RES01B notes above with these changes (kept as written).
 - **Edges** are judged by every cell they read (`_Edge.reads`). An empty list in an edge's scope is the activation's list.
 - **Limits.** A batch or a result over the answer bound is `exhausted`, not unknown (`document(..., too_large=)`).
 - **Corrections** outside the request are never named or counted (`Admitted.superseded` is a yes or no). A corrected
-  capture is no witness
-  (`join_witness_superseded`) and stops no other capture of its record.
+  capture is no witness (`join_witness_superseded`) and stops no other capture of its record.
 - **Clocks.** A bound nobody can read makes only that clock unknown (`Admitted.clock_unreadable`). `earliest_instant`
   returns `None` for it.
 - Owed: D-RES01B-10 (an index), D-RES01B-11 (`parse_state` in the interpreter). ADR-272 lists eight operator questions.
