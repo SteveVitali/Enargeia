@@ -71,6 +71,7 @@ from .documents import (
     scoped_id,
 )
 from .freezing import FROZEN_VERSION, derive_split, freeze_frame, gating_thresholds_undefined
+from .independence import StudyGroups, study_groups
 from .milestone_documents import decode_milestone_protocol
 from .milestone_rules import (
     MilestoneRoleInputs,
@@ -747,14 +748,13 @@ class EvaluationDesigns:
                 raise DesignRefusal("invalid", "frozen_before_frame", "/frozen_at")
             frame_body = frame.head.body()
             bound = self._bound_frame(realm, tenant_id, frame_body, current=False)
-            split = self._records[(realm, tenant_id, str(frame_body["split_policy_ref"]["id"]))]
             frame_problems(
                 body,
                 frame.frozen or {},
                 frame_body,
                 bound["manifest"],
                 bound["strata"],
-                split.head.body(),
+                bound["split_policy"],
             )
             for pointer, item in cited_evidence(body):
                 access = self.evidence.access(realm, tenant_id, actor, item, now)
@@ -1113,6 +1113,25 @@ class EvaluationDesigns:
                 return None
             chosen = state.version(str(cited.get("version")))
             return chosen if chosen is not None and same(cited, chosen.ref) else None
+
+    def study_groups(
+        self, realm: str, cited: Mapping[str, Any], *, tenant_id: str
+    ) -> StudyGroups | None:
+        """The independent groups of the exact recorded study protocol ``cited`` names (``None``:
+        not exact), over exactly the manifest and split versions its frozen frame cites. The one
+        read every count of independent groups uses (``independence``; ADR-263 §2)."""
+        with self._lock:
+            protocol = self.study_protocol(realm, cited, tenant_id=tenant_id)
+            if protocol is None:
+                return None
+            body = protocol.body()
+            frame = self._frozen_frame(realm, tenant_id, body["frame_ref"]).head.body()
+            manifest, split = (
+                self._resolve(realm, tenant_id, frame[member], _FRAME_KINDS[member], f"/{member}")
+                for member in ("opportunity_manifest_ref", "split_policy_ref")
+            )
+        opportunities = {str(o["opportunity_id"]): o for o in manifest.body()["opportunities"]}
+        return study_groups(body, opportunities, split.body())
 
     def record_outcome_exposure(
         self,
@@ -1733,6 +1752,7 @@ class EvaluationDesigns:
             "inclusion": found["inclusion_rules_ref"].body(),
             "exclusion": found["exclusion_rules_ref"].body(),
             "split": split,
+            "split_policy": found["split_policy_ref"].body(),
             "metric_inputs": metric_inputs,
         }
 

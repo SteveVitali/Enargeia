@@ -9,9 +9,9 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import Any
 
-from engine.evaluation_runs import RowOutcome, compute_metric
+from engine.evaluation_runs import RowOutcome
 from tests.support.evaluation_design import binomial_protocol, http_protocol
-from tests.support.evaluation_runs import run_world
+from tests.support.evaluation_runs import compute_stated, run_world
 
 
 def _protocol() -> dict[str, Any]:
@@ -43,7 +43,7 @@ def test_rows_sharing_a_dependence_group_are_one_unit_never_two() -> None:
             row["analysis_weight"] = Decimal(1)
             row["dependence_group_id"] = "g-shared"
     estimand = body["estimands"][0] | {"outcome_coding": "material_error_is_one"}
-    result = compute_metric(body, estimand, _correct(), harm_stopped=False).result
+    result = compute_stated(body, estimand, _correct(), harm_stopped=False).result
     assert result["independent_group_count"] == 1
     assert result["confidence_upper"] is None and result["confidence_lower"] is None
     assert result["disposition"] == "inconclusive"
@@ -60,7 +60,7 @@ def test_a_shared_group_in_the_binomial_fixture_is_not_eligible() -> None:
         if row["opportunity_id"] == "u2":
             row["dependence_group_id"] = u1["dependence_group_id"]
     body["interval_plans"][0]["minimum_independent_groups"] = 1
-    result = compute_metric(body, body["estimands"][0], _correct(), harm_stopped=False).result
+    result = compute_stated(body, body["estimands"][0], _correct(), harm_stopped=False).result
     assert result["independent_group_count"] == 1
     assert result["confidence_lower"] is None and result["disposition"] != "eligible_scoped"
 
@@ -72,7 +72,7 @@ def test_distinct_groups_are_the_units_of_the_bound() -> None:
         if row["opportunity_id"] in ("u1", "u2"):
             row["analysis_weight"] = Decimal(1)
     estimand = body["estimands"][0] | {"outcome_coding": "material_error_is_one"}
-    result = compute_metric(body, estimand, _correct(), harm_stopped=False).result
+    result = compute_stated(body, estimand, _correct(), harm_stopped=False).result
     assert result["independent_group_count"] == 2
     assert abs(float(result["confidence_upper"]) - (1 - 0.025**0.5)) < 1e-12
     assert result["disposition"] == "eligible_scoped"
@@ -89,8 +89,8 @@ def test_equal_non_unit_weights_are_read_as_the_unweighted_ratio() -> None:
             if row["opportunity_id"] in ("u1", "u2"):
                 row["analysis_weight"] = Decimal(weight)
     estimand = unit["estimands"][0] | {"outcome_coding": "material_error_is_one"}
-    one = compute_metric(unit, estimand, _correct(), harm_stopped=False).result
-    two = compute_metric(doubled, estimand, _correct(), harm_stopped=False).result
+    one = compute_stated(unit, estimand, _correct(), harm_stopped=False).result
+    two = compute_stated(doubled, estimand, _correct(), harm_stopped=False).result
     assert "invalid_sampling_design" not in two["reason_codes"]
     assert two["confidence_upper"] == one["confidence_upper"] is not None
     assert two["estimate"] == one["estimate"] == 0
@@ -121,16 +121,16 @@ def test_an_inconclusive_metric_always_names_a_reason() -> None:
     body["interval_plans"][0]["minimum_independent_groups"] = 2
     body["power"] = [{"method": "exact_binomial_rejection_region", "estimand_id": "accuracy"}]
     rows = {"u1": RowOutcome("correct"), "u2": RowOutcome("incorrect")}
-    boot = compute_metric(body, body["estimands"][0], rows, harm_stopped=False)
+    boot = compute_stated(body, body["estimands"][0], rows, harm_stopped=False)
     assert boot.result["disposition"] == "inconclusive"
     assert boot.result["reason_codes"] == ["invalid_sampling_design"]
     assert boot.omissions == ("bootstrap_procedure_unadopted:accuracy",)
     error = body["estimands"][0] | {"outcome_coding": "material_error_is_one"}
     unreleased = {"u1": RowOutcome("abstained"), "u2": RowOutcome("failed")}
-    empty = compute_metric(body, error, unreleased, harm_stopped=False)
+    empty = compute_stated(body, error, unreleased, harm_stopped=False)
     assert empty.result["reason_codes"] == ["insufficient_independent_groups"]
     numeric = body["estimands"][0] | {"outcome_coding": "numeric_measure"}
-    measured = compute_metric(body, numeric, rows, harm_stopped=False).result
+    measured = compute_stated(body, numeric, rows, harm_stopped=False).result
     assert measured["disposition"] == "inconclusive"
     assert "none" not in measured["reason_codes"]
 
@@ -159,7 +159,7 @@ def test_unreleased_rows_stay_in_the_useful_denominator() -> None:
     body = _protocol()
     estimand = body["estimands"][0] | {"outcome_coding": "useful_is_one"}
     for bucket in ("abstained", "failed", "unexecuted"):
-        result = compute_metric(body, estimand, {"u1": RowOutcome("correct", True),
+        result = compute_stated(body, estimand, {"u1": RowOutcome("correct", True),
                                 "u2": RowOutcome(bucket)}, harm_stopped=False).result  # fmt: skip
         assert result["opportunity_ids"] == ["u1", "u2"]
         assert result["weighted_denominator"] == 11 and result["weighted_numerator"] == 1

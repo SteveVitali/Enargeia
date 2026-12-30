@@ -3030,3 +3030,19 @@ no longer current, and only a deciding version is judged on current state. `stan
 observed fall on the stored proposal (`fallen`, `fallen_at`) and it never stands again; an unknown answer is
 no fall, and its reviewer may propose again. `contrary_search` may only be continued. `Comparison.at` is the
 instant it was judged. `_fresh` returns the command key: take it only together with the record.
+
+## 2026-12-30T07:35:26Z — EVAL02B repair round 3: one count of independent groups (ADR-263)
+
+Read the EVAL02A, EVAL02C and EVAL02B notes above with these changes (kept as written). Independent groups are counted
+only by `engine/evaluation_design/independence.py`; never count `dependence_group_id`s or rows. For a recorded protocol
+ask `EvaluationDesigns.study_groups(realm, protocol_ref, tenant_id=)` (from the run owner:
+`engine.evaluation_runs.independent_groups`, 503 without an answer), then `StudyGroups.count(ids, plan)` or
+`.untouched`. `stated_groups(body)` is what a protocol shows before its frame is read. Rows join by split key, the split's
+grouping dimensions, sampling unit, and copy, entity, revision or correction cluster; an interval plan's own dimensions
+join for its count. A null joins nothing and proves nothing. `dependence_groups` and `untouched_groups` are gone.
+`compute_metric(..., groups=)`, `metric_problems(document, groups)` and `check_readout(designs, realm, run, outcome)`
+need them. Linked rows get no exact-binomial bound, and a readout counted by another rule is 409 at the lock and the
+comparison. A later read of a run whose producer reports nothing, or something undeclared (`declared_observation`), is
+503; only a declared non-emission is `invalidated:observation_changed`. Test support: `compute_stated`,
+`count_by_split_keys` (`tests/support/evaluation_runs.py`); `over_sources`, `sharing`, `one_unit_protocol`
+(`tests/support/evaluation_design.py`).

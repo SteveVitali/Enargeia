@@ -36,6 +36,7 @@ from types import MappingProxyType
 from typing import Any, Final
 
 from .documents import same
+from .independence import StudyGroups, stated_groups
 from .records import DesignRefusal
 from .study_documents import parse_instant
 from .vocabulary import (
@@ -506,12 +507,26 @@ def _power_work(body: Mapping[str, Any]) -> None:
             raise _fail("power_recomputation_unbounded", f"/power/{index}/planned_independent_n")
 
 
+def planned_groups(
+    body: Mapping[str, Any], estimand: Mapping[str, Any], groups: StudyGroups
+) -> int:
+    """The independent groups an estimand's rows give a power plan: the fewest any of its interval
+    plans counts, since each of them reports the test the plan's ``n`` is claimed for."""
+    read = [str(row["opportunity_id"]) for row in estimand_rows(body, estimand)]
+    return min(
+        groups.count(read, index)
+        for index, interval in enumerate(body["interval_plans"])
+        if interval["estimand_id"] == estimand["estimand_id"]
+    )
+
+
 def _power(
     body: Mapping[str, Any],
     designs: Mapping[str, tuple[int, Mapping[str, Any]]],
     estimands: Mapping[str, tuple[int, Mapping[str, Any]]],
     allocated: Mapping[str, set[Fraction]],
 ) -> None:
+    stated = stated_groups(body)
     for index, plan in enumerate(body["power"]):
         pointer = f"/power/{index}"
         if plan["method"] == "descriptive_no_power_claim":
@@ -535,9 +550,9 @@ def _power(
         if exact(plan["meaningful_difference"]) != abs(alternative - null):
             raise _fail("meaningful_difference_not_rates", f"{pointer}/meaningful_difference")
         n = plan["planned_independent_n"]
-        rows = estimand_rows(body, estimand)
-        if n > len({row["dependence_group_id"] for row in rows}):
-            # Independent units are independent groups of the estimand's own opportunities.
+        if n > planned_groups(body, estimand, stated):
+            # Independent units are independent groups of the estimand's own opportunities. What
+            # its frame joins further is judged with the frame (``study_frame``).
             raise _fail("power_n_exceeds_independent_groups", f"{pointer}/planned_independent_n")
         planned = body["stopping"]["planned_units"]
         if planned is not None and n > planned:

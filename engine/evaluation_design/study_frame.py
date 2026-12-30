@@ -22,9 +22,9 @@ first (an unresolvable one is 404); this module compares the protocol with them 
   ``frame_opportunity_unstratified`` at ``/frame_ref``, a named reason, never an unexplained
   refusal (D-EVAL01B-3);
 * a power plan's ``n`` is at most the independent groups its estimand's rows really are
-  (``freezing.dependence_groups``: rows under two split group keys that share a grouping value,
-  also through a row the estimand does not read, are one). The protocol alone shows only the group
-  keys, which ``study_methods`` counts first (ADR-262 §3).
+  (``independence.study_groups``: rows under two split group keys that share a grouping value,
+  also through a row the estimand does not read, are one). ``study_methods`` first judges the
+  same rule by what the protocol alone shows (ADR-262 §3, ADR-263 §2).
 """
 
 from __future__ import annotations
@@ -33,9 +33,10 @@ from collections.abc import Mapping
 from typing import Any
 
 from .documents import same
-from .freezing import cell_matches, dependence_groups
+from .freezing import cell_matches
+from .independence import study_groups
 from .records import DesignRefusal
-from .study_methods import estimand_rows
+from .study_methods import planned_groups
 
 
 def _fail(code: str, pointer: str) -> DesignRefusal:
@@ -114,11 +115,10 @@ def _power_groups(
     planned = [(i, p) for i, p in enumerate(body["power"]) if "planned_independent_n" in p]
     if not planned:
         return
-    groups = dependence_groups(opportunities, split)
+    groups = study_groups(body, opportunities, split)
     estimands = {e["estimand_id"]: e for e in body["estimands"]}
     for index, plan in planned:
-        rows = estimand_rows(body, estimands[plan["estimand_id"]])
-        read = {str(row["opportunity_id"]) for row in rows}
-        if plan["planned_independent_n"] > sum(1 for group in groups if group & read):
+        held = planned_groups(body, estimands[plan["estimand_id"]], groups)
+        if plan["planned_independent_n"] > held:
             pointer = f"/power/{index}/planned_independent_n"
             raise _fail("power_n_exceeds_independent_groups", pointer)

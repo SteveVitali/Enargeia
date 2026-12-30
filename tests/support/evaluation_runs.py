@@ -18,18 +18,28 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
-from engine.evaluation_design import LABEL_KIND, RecordState
+import pytest
+
+from engine.evaluation_design import (
+    LABEL_KIND,
+    EvaluationDesigns,
+    RecordState,
+    stated_groups,
+)
 from engine.evaluation_runs import (
     ArmBinding,
     EvaluationRuns,
     EvidenceStanding,
     JobOutcome,
     LockRequest,
+    MetricComputation,
     Observation,
+    RowOutcome,
     RunAdmission,
     RunRefusal,
     RunState,
     Staged,
+    compute_metric,
 )
 
 from .evaluation_design import (
@@ -55,6 +65,38 @@ UNTOUCHED = ("u1", "u2")
 
 def claim(opportunity_id: str) -> Doc:
     return ext_ref("RelationClaim", f"claim-{opportunity_id}")
+
+
+def compute_stated(
+    body: Mapping[str, Any], estimand: Mapping[str, Any], outcomes: Mapping[str, RowOutcome], *,
+    harm_stopped: bool,
+) -> MetricComputation:  # fmt: skip
+    """``compute_metric`` over a body whose frame links nothing more than its rows state."""
+    return compute_metric(
+        body, estimand, outcomes, groups=stated_groups(body), harm_stopped=harm_stopped
+    )
+
+
+def count_by_split_keys(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Declare that a readout is counted as before ADR-263: by the rows' split keys alone. Where no
+    such seam exists the run owner already counts so."""
+
+    def by_split_key(
+        designs: EvaluationDesigns, realm: str, tenant_id: str, protocol_ref: Mapping[str, Any]
+    ) -> Any:
+        protocol = designs.study_protocol(realm, protocol_ref, tenant_id=tenant_id)
+        assert protocol is not None
+        body = protocol.body()
+        for row in body["opportunities"]:
+            for member in tuple(row):
+                if member.endswith(("_cluster_id", "_family_id")):
+                    row[member] = None
+            row["sampling_unit_id"] = row["publisher_lineage_id"] = row["opportunity_id"]
+        return stated_groups(body)
+
+    monkeypatch.setattr(
+        "engine.evaluation_runs.registry.independent_groups", by_split_key, raising=False
+    )
 
 
 def _key(ref: Mapping[str, Any]) -> tuple[str, ...]:

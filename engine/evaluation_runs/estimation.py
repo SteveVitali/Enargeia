@@ -20,10 +20,11 @@ ratio or a bound that is not a finite decimal is served as the nearest binary fl
 * Confidence: ``none_descriptive`` and ``finite_census_bounds`` give none (census bounds are
   identification bounds, never a wider-population interval); ``exact_binomial_independent`` the
   one-sided exact (Clopper-Pearson) bound at the plan's alpha over independent units with at
-  least the plan's minimum of independent groups: n is the number of distinct dependence
-  groups, never the row count, so rows sharing a group are no independent Bernoulli units
-  (``invalid_sampling_design``, no bound); equal weights of a Hajek ratio cancel and are read as
-  unweighted (ADR-248 §2; with zero events the upper bound is 1 - alpha^(1/n));
+  least the plan's minimum of independent groups. The groups are the design owner's
+  (``StudyGroups``, joined over the whole frame and on the plan's own grouping dimensions), never
+  counted here: rows it links are no independent Bernoulli units (``invalid_sampling_design``, no
+  bound and no outcome invented per group; ADR-263 §3); equal weights of a Hajek ratio cancel and
+  are read as unweighted (ADR-248 §2; with zero events the upper bound is 1 - alpha^(1/n));
   ``grouped_design_bootstrap`` below its minimum of groups is null and inconclusive, and at or
   above it is null too: no resampling procedure is adopted (``bootstrap_procedure_unadopted``,
   D-EVAL02A-3). No effective N is invented.
@@ -45,6 +46,8 @@ from dataclasses import dataclass
 from decimal import Decimal
 from fractions import Fraction
 from typing import Any, Final
+
+from engine.evaluation_design import StudyGroups
 
 from .vocabulary import DESCRIPTIVE_ROLES, REASON_CODES
 
@@ -179,9 +182,11 @@ def compute_metric(
     estimand: Mapping[str, Any],
     outcomes: Mapping[str, RowOutcome],
     *,
+    groups: StudyGroups,
     harm_stopped: bool,
 ) -> MetricComputation:
-    """One estimand's ``StudyMetricResult`` (module docstring)."""
+    """One estimand's ``StudyMetricResult`` (module docstring); ``groups``: the protocol's, from
+    ``EvaluationDesigns.study_groups``."""
     estimand_id = str(estimand["estimand_id"])
     rows = rows_of(body, estimand)
     estimator = str(estimand["estimator"])
@@ -207,7 +212,9 @@ def compute_metric(
             weight = 1
         kept.append((row, exact(weight) if weighted else Fraction(1), value))
     unknown = [str(r["opportunity_id"]) for r, _, v in kept if v is None]
-    groups = len({str(r["dependence_group_id"]) for r, _, _ in kept})
+    independent = groups.count(
+        [str(r["opportunity_id"]) for r, _, _ in kept], None if plan is None else plan_index
+    )
     denominator = sum((w for _, w, _ in kept), Fraction(0))
     known_ones = sum((w for _, w, v in kept if v == 1), Fraction(0))
     unknown_weight = sum((w for _, w, v in kept if v is None), Fraction(0))
@@ -234,20 +241,20 @@ def compute_metric(
         minimum = int(plan["minimum_independent_groups"])
         if (
             method in ("exact_binomial_independent", "grouped_design_bootstrap")
-            and groups < minimum
+            and independent < minimum
         ):
             reasons.add("insufficient_independent_groups")
         if method == "exact_binomial_independent" and estimate is not None and not reasons:
             if len({w for _, w, _ in kept}) != 1 or estimator == "horvitz_thompson_total":
                 reasons.add("invalid_sampling_design")
-            elif groups != len(kept):
-                # Rows sharing a dependence group are not independent Bernoulli units: n counts
-                # independent units only, never rows, and no per-group outcome is invented.
+            elif independent != len(kept):
+                # Linked rows are not independent Bernoulli units: n counts independent units
+                # only, never rows, and no per-group outcome is invented.
                 reasons.add("invalid_sampling_design")
             else:
                 alpha = exact(plan["alpha"])
                 tail = str(plan["tail"])
-                events, trials = sum(v == 1 for _, _, v in kept), groups
+                events, trials = sum(v == 1 for _, _, v in kept), independent
                 if tail in ("upper", "two_sided"):
                     a = alpha / 2 if tail == "two_sided" else alpha
                     confidence_upper = _as_fraction(exact_upper_bound(events, trials, a))
@@ -256,7 +263,7 @@ def compute_metric(
                     a = alpha / 2 if tail == "two_sided" else alpha
                     confidence_lower = _as_fraction(exact_lower_bound(events, trials, a))
                     confidence_upper = Fraction(1) if tail == "lower" else confidence_upper
-        if method == "grouped_design_bootstrap" and groups >= minimum:
+        if method == "grouped_design_bootstrap" and independent >= minimum:
             omissions.append(f"bootstrap_procedure_unadopted:{estimand_id}")
     role = str(estimand["analytic_role"])
     descriptive = (
@@ -299,7 +306,7 @@ def compute_metric(
         "confidence_lower": number(confidence_lower),
         "confidence_upper": number(confidence_upper),
         "interval_plan_index": plan_index,
-        "independent_group_count": groups,
+        "independent_group_count": independent,
         "unknown_outcome_ids": unknown,
         "disposition": disposition,
         "reason_codes": codes,
