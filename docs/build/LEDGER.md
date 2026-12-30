@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      EVAL02B            # 150 (first run merged; draft PR, review and audit next); EVAL02C #94 ready after its ready head's CI
+nextTicket:      SEM04E             # 151 (worker running); inFlight: EVAL02B #95 repair round 1 (B74 O1/O6)
 lastCompleted:   EVAL02C             # ready #94, fixture/engineered layers (D-EVAL02C-1..4 owed: operator readings, production owners, mounted panel/AC3, human legs)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-30T03:26:21Z
+updatedAt:       2026-12-30T04:14:40Z
 ```
 
 ## OPEN FINDINGS
@@ -1500,3 +1500,5 @@ updatedAt:       2026-12-30T03:26:21Z
 - 2026-12-30T02:17:59Z — dispatch — EVAL02B # 150 dispatched to a fresh worker on stevenvitali/enargeia-v09-eval02b (forked from the EVAL02C head dc122ff0, B74 O1); ADRs from ADR-259 (257, 258 reserved for EVAL02C); packet about 144 KB · **Deferrals:** none opened at dispatch · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2026-12-30T03:12:26Z — worker-close — EVAL02B # 150 first run (fresh worker, one compaction; eval02b-work 1f3934b8..HEAD; ADR-259, ADR-260) · PR not opened (coordinator) · `engine.method_comparison`: one completed run's arms compared on one proven frame and judged again on every read, every blocker named, append-only promotion proposals by an independent appointed reviewer on every arm's latest readout, bounded investigations; `engine.workbench.method_comparison` owns `e201_comparison_inspect`, `c201_ui18_2`, `c201_ui18_4` (typed 503 shipped; no panel, no grant). No threshold is adopted, so every comparison is inconclusive. **Verify:** make lint 0; offline 3755 passed; guarded PG 5 passed; 112 removal mutants killed (7 needed new tests, one exposed a wrong metric rule, fixed); fail-before is absence only · **Deferrals:** opened D-EVAL02B-1..5; notes on D-EVAL02A-9, D-EVAL03-2, D-EVAL03-9 (cursor finding), D-DISC03B-8, D-EVAL01A-5, D-SEC01-3, D-OPS03-3, D-ADMIN01B-4, D-OPS03-10, D-EVAL02C-1, -2; closed none · **Deviations:** two scratch files of others were lost (run ledger) · chainTip → unchanged (coordinator) · next → coordinator review · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-30T04:14:40Z — dispatch — SEM04E # 151 dispatched to a fresh worker on stevenvitali/enargeia-v09-sem04e (forked from the EVAL02B head b3653628, B74 O1); ADRs from ADR-265 (262 to 264 reserved for EVAL02B); packet about 177 KB · **Deferrals:** none opened at dispatch · harness: claude-code/claude-opus-5-6/coordinator

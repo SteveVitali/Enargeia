@@ -62,3 +62,59 @@ Final measured companion, ticket-reread and full-run allowances are in analysis/
 - Sole operation handlers: none; prerequisite or integrated verification contribution. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/SEM04E.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+
+## 2026-12-30T04:14:40Z — coordinator dispatch note (while EVAL02B is in repair)
+
+PR-Identity: SEM04E
+
+**Branch.** `stevenvitali/enargeia-v09-sem04e` forks from the EVAL02B head b3653628 (PR #95, first hosted CI green; repair round 1 for its review and audit is running; B74 O1: pipeline depth 2; EVAL02C #94 is ready). The coordinator merges later EVAL02B changes forward. The PR targets `stevenvitali/enargeia-v09-eval02b` while #95 is open.
+
+**What this is.** One pure, current C202 eligibility check, run inside the caller's transaction. It walks the whole pinned chain and every original head (review, program, manifest, compile, evaluation, replay, impact, promotion, task, model, join, authority, environment) and refuses before any effect when one is wrong or changed. It adds no operation, no authority record, no persisted token and no cached approval. DATA02D keeps the full ActivationBinding body, reference and sidecar equality, and calls this same check on the normal, retried, idempotent and recovered paths.
+
+**What earlier tickets left for this one** (read these rows in full):
+- D-DATA02C-2: the assertion content handler (eligibility, evidence, current authority, the owner of each assertion effect by its registered rule), registered once with `ContentHandlers.with_handler`. Deliver what this packet covers; the plan, closure and other owners' handlers stay theirs;
+- D-DATA02C-5: content citing native references is refused until their owner supplies a resolver. Never read the native tables from here;
+- D-SEM03B-7: packet evidence refs carry no version or digest; say what this check can and cannot judge;
+- D-SEM00F-2, D-DATA00J0-1, D-DATA00J2-1: the runtime legs of the C202 mutation guards that name SEM04E;
+- D-EVAL02B-*, D-EVAL02C-1..4, D-PROOF03A-3 where they name promotion or activation eligibility.
+
+**Paths and owners.** The contract's proposed anchors (`engine/semantics/sem04e/`, `tests/engine/sem04e/`) are superseded: name code by responsibility (docs/engineering/architecture.md, conventions.md), never by ticket and never under `engine/foundation`, `engine/data`, `engine/semantics` or `engine/admin`. Consume the sole owners through their landed interfaces, never a second reader, registry or validator:
+- `engine.semantic_programs` (programs, manifests, compile records), `engine.semantic_rules`, `engine.semantic_proposals`, `engine.semantic_tasks`, `engine.task_configuration`;
+- `engine.evaluation_runs` (readouts, `current_reliance`, locks), `engine.evaluation_design`, `engine.method_comparison` (proposals; it activates nothing), `engine.review_decisions`;
+- `engine.canonical_content` and `engine.canonical_commits` (the caller's transaction, content handlers);
+- `engine.use_policy`, `engine.control` / `engine.current_control`, `engine.codec`, `engine.schemas`;
+- `engine.synthetic.review_journey` from tests only (production code never imports it).
+
+A new module goes into the dependency-rules table, the module map and the review checker in the same change, and every exact guard table it touches is updated too.
+
+**ADR numbers.** ADR-262 to ADR-264 are reserved for EVAL02B's later rounds; SEM04E's ADRs start at ADR-265. Validate with the CI-pinned validator in BOTH tree and range mode. PHASE LOG entries stay under 2 KiB, use the layout's closed kinds in canonical shape (`- <time> — <kind> — <ID> …`; never `first run`, and never `done` before the BUILD_INDEX row exists), and carry a `**Deferrals:**` field. Never edit LEDGER CURRENT STATE, OPEN FINDINGS or GATE DECISIONS. Date every record from `date -u` at the moment of writing, never rounded.
+
+**Never inferred.** No approval, reviewer, promotion, activation, threshold, model or environment identity is invented or defaulted. A descriptive, inconclusive, unlocked or synthetic readout never makes production eligible. No threshold policy is adopted, so nothing is eligible in the shipped runtime.
+
+**What reviews of the last six tickets found.** Name in the ADR how this ticket answers each, with a test that fails without the guard:
+- **Every link, by exact identity.** Resolve each reference in the chain, nested ones too, against its owner's current record. A well-formed reference, a stored flag or an earlier answer is not evidence.
+- **Every field of the rule.** EVAL02B read the promotion predicate's metrics and never its `max_scope`. List every member of each body this check interprets and say, member by member, where it is enforced or why it is not this ticket's.
+- **Check to use.** The state judged is the state acted on: the same transaction and snapshot, with the lock order stated. A change between the check and the effect refuses.
+- **Outages and time.** An unknown, malformed or raising owner is a typed refusal that records nothing. A judgement is never dated before the records it rests on.
+- **Groups, not rows; an unknown cost is not known; a synthetic realm never authorizes production.**
+- **Independence** comes from recorded authorship, re-judged now.
+
+**Every guard needs a test that fails without it.** Write the removal mutant for each guard as you write the guard, including refusal codes, tenancy (403/404) and boundary instants.
+
+**Owed legs.** Read the FULL DEFERRALS file, line by line (a read-only subagent may help). Close only what this ticket truly delivers. This ticket is a contributor only and stamps no sole requirement. AC3 (staging) and the human legs stay their own gated deferrals: record `met-engineered(D-id)`.
+
+**Grants.** No operator decision on F-018 is recorded: no runtime grant ships.
+
+**AC-UI and the bundle.** The shell bundle has about 6 bytes of compressed headroom (F-054). If a mounted panel can't fit, prove the HTTP leg directly and record the mounted leg as a deferral; never raise the budget yourself.
+
+**Size.** The packet is about 177 KB. Commit at coherent points and hand back with what remains rather than overflow.
+
+**Testing: the host is shared.**
+- Run offline tests (`-m "not pg"`) only through the shared runner briefs/durable-tools/one_pytest.py, which holds a host-wide lock.
+- Run EVERY PostgreSQL test only through the guarded runner, one at a time, none below 16 GiB free (through `one_pytest.py --guarded`).
+- Run no local full `make test`; CI is the full-suite gate.
+- Stop at once on PAUSE.
+- Under operator decision B76, remove only the scratch copies you create yourself.
+
+**Scope and isolation.** No network, source contact, held data or metadata, paid or model call, message, deployment or production mutation. Never edit pinned fixtures, digests or expected values to pass a test.
