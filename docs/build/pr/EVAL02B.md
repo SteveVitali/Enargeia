@@ -5,7 +5,8 @@ PR-Identity: EVAL02B
 This PR implements chain row 150. It compares the methods of one evaluation run on their one frozen
 frame, names everything that stands against a claim, and lets an independent appointed reviewer record a
 promotion proposal. It promotes and activates nothing. The decisions are ADR-259 and ADR-260, amended by
-ADR-261 (repair round 1), ADR-262 (repair round 2) and ADR-263 (repair round 3). The PR targets `stevenvitali/enargeia-v09-eval02c` while #94 is open.
+ADR-261 (repair round 1), ADR-262 (repair round 2), ADR-263 (repair round 3) and
+ADR-264 (repair round 4). The PR targets `stevenvitali/enargeia-v09-eval02c` while #94 is open.
 
 ## Requirements
 
@@ -70,6 +71,17 @@ The second re-review found 1 MAJOR and 4 MINOR defects, none reachable as shippe
 - **Shared code:** this changes EVAL02A's metric and EVAL02C's lock check. `engine.evaluation_design` gains
   `study_groups` and loses `dependence_groups` and `untouched_groups`.
 
+## Repair round 4 (ADR-264)
+
+The third re-review found 6 MINOR defects, none reachable as shipped. Now:
+
+- **A partly silent producer** is unknown (503) for each member it told the run, and ends no approval.
+- **A lock recorded on an old group count** is named by every read. Its bound and `eligible_scoped` are not served; the
+  stored bytes stay.
+- **Several interval plans of one estimand** are read together, so their order decides nothing.
+- **A grouping that some counted row does not state** gives no bound, and authoring refuses such a plan.
+- Two guards that had no failing test have one each.
+
 ## Behaviour to check in review
 
 - Arms must prove the same frame from their own recorded evidence, else 409.
@@ -89,9 +101,12 @@ The second re-review found 1 MAJOR and 4 MINOR defects, none reachable as shippe
 
 ## Evidence
 
+- Repair round 4: **no test, lint, mutant or PostgreSQL run has been made yet** (a host disk pause); the run
+  ledger lists what is owed.
 - Repair round 3: `make lint` exit 0; the offline suites pass after one fix (counts per suite in the run ledger);
   PostgreSQL kernel bridge 5 passed; fail-before on 60f9759b 85 failed, of which 4 show only a missing name. Mutants:
-  14 of 66 run, all killed. **52 mutants are still to run**; the host was below the runner's disk floor.
+  14 of 66 run, all killed.
+- Round 3's other 52 mutants: result not received yet (the coordinator runs them).
 - Repair round 2: `make lint` exit 0; offline 2115 passed (the same suites as round 1); PostgreSQL kernel bridge 5
   passed; fail-before on 2d422767 60 failed, of which 55 show a wrong answer; 64 mutants, all killed in the end (six
   needed a new test).
@@ -113,5 +128,6 @@ D-DISC03B-8, D-EVAL01A-5, D-SEC01-3, D-OPS03-3, D-ADMIN01B-4, D-OPS03-10, D-EVAL
 None closed. Repair round 1 opened and closed none; notes on D-EVAL02B-1..4 and D-EVAL03-2.
 Repair round 2 opened D-EVAL02B-6 (the readout's group count) and closed none; notes on D-EVAL02B-1, -2 and -4.
 Repair round 3 closed D-EVAL02B-6 and opened none; notes on D-EVAL02B-2 and D-EVAL01B-3.
+Repair round 4 opened and closed none; notes on D-EVAL02B-1 and -2.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

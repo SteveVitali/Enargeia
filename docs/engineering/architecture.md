@@ -1144,3 +1144,7 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > (`StudyGroups`, `study_groups`, `stated_groups`), the only count of independent groups, read through
 > `EvaluationDesigns.study_groups`. `dependence_groups` and `untouched_groups` are removed. `engine.evaluation_runs`
 > exports `independent_groups`; its metric, its lock and `engine.method_comparison` use that read. No layer changes.
+>
+> **Update (EVAL02B repair round 4, ADR-264; 2026-12-30):** `engine.evaluation_design` exports `unstated_dimensions`, and
+> `engine.evaluation_runs` exports `EARLIER_COUNT`. The metric and the lock share one rule for a bound over all interval
+> plans of an estimand (`engine/evaluation_runs/estimation.py`). No layer changes.

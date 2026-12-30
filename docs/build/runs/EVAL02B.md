@@ -241,3 +241,41 @@ Everything ran through one_pytest.py.
 - `sampling_unit_id` also joins rows; the brief did not list it (ADR-263 §1). No fixture shares one.
 - One existing assertion is extended and some test helpers changed (ADR-263, Consequences). No expected number changed.
 - D-EVAL02B-6 is closed: every part of its check holds in `test_linked_rows.py`.
+
+## Repair round 4 (eval02b-fix4, ADR-264)
+
+2026-12-30T08:37:46Z. Base 764fe17c, in the same worktree; one context compaction. Input: the third re-review (6 MINOR) and the
+coordinator's brief. Written and committed under a disk PAUSE.
+
+| Finding | Disposition |
+|---|---|
+| 1 a report without its feature time ended an approval | each member the run was told is 503 when it is left out later; `useful` and `harm_stop` change nothing (§1) |
+| 2 a lock on an old count served its bound | every read names it and serves neither the bound nor `eligible_scoped`; bytes stay (§2) |
+| 3 the order of two interval plans decided a bound | all plans are read together, on the fewest groups (§3) |
+| 4 a grouping no row states got a bound | none when any counted row leaves it out; refused when authored (§4) |
+| 5 two unguarded lines | a test each (§5); the code was right, so both pass on the base and need their mutant |
+| 6 incomplete records | the line below |
+
+Round 3's other 52 mutants: result not received by this round (the coordinator runs them).
+
+### Evidence
+
+**No test, lint, mutant or PostgreSQL run of this round has been made.** The coordinator's disk PAUSE was in force
+from before the first edit until the records were committed. Still to run on the head of `eval02b-fix4`:
+
+- `make lint`.
+- Offline: evaluation_design, evaluation_runs, method_comparison, economics, their workbench suites and architecture.
+- Guarded PostgreSQL: `tests/engine/evaluation_runs/test_run_jobs_pg.py`.
+- Fail-before on 764fe17c with this round's tests; the reviewer's three probe files.
+- This round's 28 mutants, over the four fixes and the two guards. Each edit applies exactly once to the committed code.
+
+Done without a test runner: every changed module that the evaluation workbench owner imports loads, and the reviewer's
+`hand_cases.py` gives the new answers. Two plans in either order count one group with no bound; a lineage that is null
+on every row, and `source_cycle`, give no bound; the lock check accepts each of these readouts.
+
+### Deviations
+
+- `count_by_split_keys` also applies the old rule at the lock, so a test can record such a lock. No existing assertion or
+  expected value changed.
+- A first few edit scripts of this round were written in the session scratchpad and then moved to this round's own
+  `mktemp` folder. No file of others was changed.
