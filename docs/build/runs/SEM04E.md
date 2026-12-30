@@ -180,21 +180,19 @@ Closes the second re-review (0 major, 4 minor), of 7a5eee68. ADR-269 holds the d
 | MINOR-3, a refusal named wrongly | §3 | already pinned by round 2's test |
 | MINOR-4, two misleading texts | §3; `tasks.py` docstring; PR body | not applicable |
 
-Evidence so far (last updated 2026-12-30T10:39:25Z):
+Evidence so far (last updated 2026-12-30T10:45:31Z), on the round's final code:
 
-- `make lint`: exit 0, on the round's final code.
-- **No test of this round has run.** `test_write_lock_wait_pg.py` and `test_kernel_outside_the_lock.py` were each tried
-  once and refused with 76 (host paused for memory). Round 2's results above are from before this round's change to
-  `engine/evaluation_runs`.
+- `make lint`: exit 0.
+- Offline, all passed: evaluation_runs 404, semantic_eligibility 508, workbench evaluation_runs 68, semantic_tasks 222, use_policy 428, architecture 355.
+- An earlier try at two files was refused with 76 (host paused) and is no result.
 
-Still to run, in this order:
+Still to run:
 
-1. Guarded: `test_write_lock_wait_pg.py`, then the rest of `tests/engine/use_policy/durable`, then
-   `test_run_jobs_pg.py` and `test_kernel_and_scope_rows_pg.py`, which use the changed admission.
-2. Offline: evaluation_runs with semantic_eligibility, `tests/engine/workbench/evaluation_runs`, semantic_tasks,
-   use_policy and `tests/architecture`.
-3. What is left of round 2's fail-before.
-4. Mutants: 31, none run: round 2's 29 and two for this round (the registry's memory and the kernel's state).
+1. What is left of round 2's fail-before on 5a21c3d6: semantic_eligibility offline, then the guarded files. The guarded
+   part has no equivalent in CI.
+2. Guarded: `test_write_lock_wait_pg.py`, the rest of `tests/engine/use_policy/durable`, `test_run_jobs_pg.py` and
+   `test_kernel_and_scope_rows_pg.py`. CI runs all of these once the branch is pushed.
+3. Mutants: 31, none run: round 2's 29 and two for this round (the registry's memory and the kernel's state).
 
 ## Deviations and incidents
 

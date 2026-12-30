@@ -70,8 +70,8 @@ Fail-before for evaluation_runs: 17 failed, 13 of them wrong behaviour. **No res
 PostgreSQL files (the guard stopped the run on host swap, before the test of the 5 s bound), the rest of fail-before,
 and the 29 mutants. The results below are round 1's, on 5a21c3d6.
 
-**Repair round 3:** `make lint` exit 0. No test has run on it yet (host paused for memory). The run ledger lists what is
-owed, with 31 mutants in all.
+**Repair round 3:** `make lint` exit 0. Offline, all passed: evaluation_runs 404, semantic_eligibility 508, workbench evaluation_runs 68, semantic_tasks 222, use_policy 428, architecture 355.
+Not run yet: its PostgreSQL files (CI runs them), the rest of fail-before, and 31 mutants.
 
 - `make lint` exit 0. Own suite and architecture tests, offline: 845 passed. Neighbouring suites named in the run
   ledger: all passed.
