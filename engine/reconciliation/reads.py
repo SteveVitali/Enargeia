@@ -332,8 +332,9 @@ class Reading:
     def read(self, question_id: str, cut: Cut | None = None) -> Found:
         """What is accepted about the question. Refused unless some assertion of it is told."""
         conn, tenant_id = self.conn, self.tenant_id
-        coherent = cut is None or self.records.coherent(conn, cut)
-        require(coherent, "inconsistent_knowledge_vector", "invalid")
+        coherent = True if cut is None else self.records.coherent(conn, cut)
+        require(coherent is not None, "knowledge_vector_unavailable", "unavailable")
+        require(coherent is True, "inconsistent_knowledge_vector", "invalid")
         question = self._questions.get(question_id) or self.records.question(
             conn, tenant_id, question_id
         )

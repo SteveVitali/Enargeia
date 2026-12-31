@@ -67,6 +67,7 @@ class Questions(Asked):
     unreadable: set[str] = field(default_factory=set)
     known: PredicateFacts | None = ONE
     marks: dict[str, int] = field(default_factory=dict)  # a scope's last commit, if a later one
+    forgotten: set[str] = field(default_factory=set)  # scopes whose commits' requirements are gone
 
     def accept(
         self, name: str, value: str = "Issued", *, scope: str = "A", version: str = "1",
@@ -190,8 +191,15 @@ class Questions(Asked):
         )[:most])  # fmt: skip
         return found
 
-    def coherent(self, conn: Any, cut: Mapping[str, int]) -> bool:
-        return all(n <= self.high_water(conn, [s])[s] for s, n in cut.items())
+    def coherent(self, conn: Any, cut: Mapping[str, int]) -> bool | None:
+        """As D201 judges it: no future commit, and an atomic group whole or not at all."""
+        if set(cut) & self.forgotten:
+            return None
+        inside = {h.row.group_id for h in self.held
+                  if h.row.sequence <= cut.get(h.row.scope_id, 0)}  # fmt: skip
+        whole = all(h.row.sequence <= cut.get(h.row.scope_id, 0)
+                    for h in self.held if h.row.group_id in inside)  # fmt: skip
+        return whole and all(n <= self.high_water(conn, [s])[s] for s, n in cut.items())
 
     def high_water(self, conn: Any, scope_ids: Iterable[str]) -> dict[str, int]:
         marks = dict.fromkeys(scope_ids, 0)

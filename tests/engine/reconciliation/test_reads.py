@@ -6,6 +6,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import replace
 from datetime import datetime
+from functools import partial
 from typing import Any
 
 import psycopg
@@ -157,6 +158,20 @@ def test_a_cut_that_was_never_reached_is_refused(world: QuestionWorld) -> None:
     question = world.records.accept("a")
     assert refusal(lambda: reading(world).read(question, {"A": 2})) == (
         "invalid", "inconsistent_knowledge_vector",
+    )  # fmt: skip
+
+
+def test_a_cut_that_tears_an_atomic_group_is_no_cut(world: QuestionWorld) -> None:
+    """Judged before anything is said of a scope that the cut does not name (canonical §11.4)."""
+    question = world.records.accept("a", group="both")
+    world.records.accept("b", scope="B", group="both")
+    torn = ("invalid", "inconsistent_knowledge_vector")
+    for cut in ({"A": 1}, {"B": 1}, {"A": 1, "B": 0}):
+        assert refusal(partial(reading(world).read, question, cut)) == torn
+    assert answered(world, question, cut={"A": 1, "B": 1}).whole
+    world.records.forgotten.add("B")
+    assert refusal(lambda: reading(world).read(question, {"A": 1, "B": 1})) == (
+        "unavailable", "knowledge_vector_unavailable",
     )  # fmt: skip
 
 

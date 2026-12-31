@@ -45,6 +45,7 @@ FIRST: Final = "native-v2-1"  # the observation the status assertion cites
 PRODUCED: Final = "2026-11-12T12:17:00Z"
 HANDLER: Final = VersionRef("ContentHandler", "support-attachments", "1", "d" * 64)
 RESOLVER: Final = VersionRef("NativeResolver", "support-references", "1", "e" * 64)
+BESIDE: Final = ("B", 2)  # the first change was one group over A and B: A:2 requires B:2 for ever
 
 
 def accepted_status(change: Callable[[dict[str, Any]], None] = lambda _: None) -> AcceptedAssertion:
@@ -116,7 +117,7 @@ def attach(
     *names: str, base: int = 2, name: str = "attach",
     items: Callable[[Doc], Sequence[Doc]] | None = None,
 ) -> ChangeProposal:  # fmt: skip
-    """A change of scope A alone that attaches the observations ``names`` to ``assertion``.
+    """A change that owns scope A and attaches the observations ``names`` to ``assertion``.
     ``items`` makes its attachments of the lineage reference instead."""
 
     def attached(lineage: Doc) -> Sequence[Doc]:
@@ -136,7 +137,7 @@ def later_status(
     conn: Any, assertions: AssertionWorld, name: str, base: int = 2,
     **members: Any,
 ) -> ChangeProposal:  # fmt: skip
-    """A change of scope A alone with one more assertion about the permit's status, its effect
+    """A change that owns scope A, with one more assertion about the permit's status, its effect
     ``effect-<name>``."""
     body = assertions.standing_assertion(STATUS, UNTIL) | {"effect_id": f"effect-{name}"} | members
     return later_change(conn, assertions, "assertion_effects", lambda _: [body], base, name)
@@ -146,13 +147,12 @@ def later_change(
     conn: Any, assertions: AssertionWorld, category: str,
     items: Callable[[Doc], Sequence[Doc]], base: int, name: str,
 ) -> ChangeProposal:  # fmt: skip
-    """A change of scope A alone, at A:``base``, that holds ``items`` of one content category.
-    ``conn`` may be a world that only stages."""
+    """A change that owns scope A and reads B, at A:``base`` and all it requires, that holds
+    ``items`` of one content category. ``conn`` may be a world that only stages."""
     world: Any = conn if isinstance(conn, Staging) else CommitWorld(conn)
     body = {k: v for k, v in staged_manifest(world).items() if k != "artifact"}
-    body |= {
-        "assertion_effects": [], "base_snapshot": [{"scope_id": "A", "sequence": base}],
-    }  # fmt: skip
+    vector = [{"scope_id": s, "sequence": n} for s, n in (("A", base), BESIDE)]
+    body |= {"assertion_effects": [], "base_snapshot": vector}
     body[category] = list(items(body["dependency_manifest_ref"]))
     record = sealed("ContentManifest", f"content-{name}", copy.deepcopy(body))
     world.stage(record, "A", D202_SCHEMA_ID)
@@ -161,7 +161,7 @@ def later_change(
         "form": "inline", "complete": True,
         "allocations": [{"effect_key": k, "owning_scope_id": "A"} for k in keys],
     }  # fmt: skip
-    proposal = single_owner_proposal(world, ["A"])
+    proposal = single_owner_proposal(world, [BESIDE[0]])
     effect = proposal["effect"]
     effect |= {
         "group_id": f"group-{name}", "effect_key": f"accept-{name}",
@@ -169,13 +169,12 @@ def later_change(
         "allocation_manifest_ref": world.stage_sealed(
             "EffectAllocationManifest", f"allocation-{name}", allocation
         ),
-        "activation_refs": [assertions.chain.ref(ACTIVATION)],
+        "activation_refs": [assertions.chain.ref(ACTIVATION)], "input_vector": vector,
     }  # fmt: skip
     for participant in proposal["attempt"]["participants"]:  # a reader judges them by its clock
         for binding in participant["current_policy_bindings"]:
             evaluation = binding["f1_evaluation"]
             evaluation["valid_until"] = evaluation["request_scope"]["valid_until"] = UNTIL
-    effect["input_vector"][0]["sequence"] = base
     head = effect["expected_heads"][0]
     head["version"], head["revision"] = world.head("A")
     world.conn.commit()

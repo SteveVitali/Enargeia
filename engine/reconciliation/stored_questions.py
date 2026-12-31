@@ -138,7 +138,9 @@ class QuestionRecords(Protocol):
         most: int,
     ) -> tuple[Attached | Unread, ...]: ...  # fmt: skip
 
-    def coherent(self, conn: Connection, cut: Cut) -> bool: ...
+    def coherent(self, conn: Connection, cut: Cut) -> bool | None:
+        """Whether D201 lets anybody read at ``cut``; ``None``: a commit's requirements are gone."""
+        ...
 
     def high_water(self, conn: Connection, scope_ids: Iterable[str]) -> dict[str, int]: ...
 
@@ -204,8 +206,9 @@ class StoredQuestions:
     ) -> tuple[Attached | Unread, ...]:  # fmt: skip
         return support_at(conn, tenant_id, assertions, cut, most)
 
-    def coherent(self, conn: Connection, cut: Cut) -> bool:
-        return validate_vector(conn, sorted(cut.items())).coherent
+    def coherent(self, conn: Connection, cut: Cut) -> bool | None:
+        result = validate_vector(conn, sorted(cut.items())).result
+        return None if result == "unavailable" else result == "coherent"
 
     def high_water(self, conn: Connection, scope_ids: Iterable[str]) -> dict[str, int]:
         rows = conn.execute(

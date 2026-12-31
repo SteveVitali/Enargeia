@@ -4,6 +4,7 @@ a cut, for one tenant. Synthetic fixture state only."""
 from __future__ import annotations
 
 from collections.abc import Callable
+from functools import partial
 from types import SimpleNamespace
 from typing import Any
 
@@ -89,13 +90,15 @@ def test_a_later_value_counts_from_its_own_commit(
     # the source says no time: nobody knows whether P and F held together
     assert (found.judgement.state, found.judgement.reasons[0]) == ("unknown", "valid_time_unknown")
     assert len(found.judgement.alternatives) == 2
-    earlier = answered(conn, "later", cut={"A": 2})
+    earlier = answered(conn, "later", cut={"A": 2, "B": 2})
     assert names(earlier.assertions) == ["fixture-assertion-1"]
     assert earlier.judgement.state == "supported_single"
     assert [e.sequence for e in found.events] == [2, 3]
-    # a cut that names no scope of the question does not say that nothing was asserted
     question = found.question.question_id
-    assert code(lambda: reading(conn).read(question, {"B": 2})) == "reconciliation_unknown"
+    for torn in ({"A": 2}, {"B": 2}):  # one atomic group over both: neither is a cut without it
+        assert code(partial(reading(conn).read, question, torn)) == "inconsistent_knowledge_vector"
+    # a whole cut that names no scope of the question does not say that nothing was asserted
+    assert code(lambda: reading(conn).read(question, {"B": 1})) == "reconciliation_unknown"
 
 
 def test_an_attachment_is_told_with_its_assertion(

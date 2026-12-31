@@ -137,7 +137,7 @@ class SupportRows:
             )  # fmt: skip
             conn.execute(
                 b"INSERT INTO engine_p2.support_observation (scope_id, attachment_id, version,"
-                b" observation_id) SELECT %s, %s, %s, unnest(%s::text[])",
+                b" observation_id) SELECT %s::text, %s::text, %s::text, unnest(%s::text[])",
                 (commit[0], ref["id"], ref["version"], [o["id"] for o in item["observation_refs"]]),
             )
         except psycopg.errors.UniqueViolation:
