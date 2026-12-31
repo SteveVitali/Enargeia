@@ -152,3 +152,32 @@ passing control in each run.
 - ruff, ruff format, mypy (638 files) and `check_review.py` inventory, map and live: pass, and its own tests (356 passed).
 - build-memory validator, tree mode and `--range 7af82192..HEAD`: no violations.
 - Not run here: the PostgreSQL tests, the frontend checks (no frontend change) and the full suite. Hosted CI runs them.
+
+## 2026-12-31T04:19:20Z — repair round 2, records only (ADR-278)
+
+Harness: claude-code/claude-opus-5-6/subagent (same worker). Branch `data00j1-fix2` from bda85bae. Brief:
+briefs/data00j1-fix2.md, with the focused re-review (1 major, 6 minor, 6 nits). Nothing outside `docs/` changed.
+
+| finding | disposition |
+|---|---|
+| M1, groups 9 and 10 | fixed: 07:71-72, 07:397, 15:17, 15:31 and 15:121 read and quoted, on both sides |
+| Minor 1 | fixed: batch status and the missing choice (list the fields really unmapped) are in group 5 |
+| Minor 2 | fixed: 21 places against one, recounted |
+| Minor 3 | fixed: 07:397 and the role of the source document's entry are in group 7 |
+| Minor 4 | fixed: Q14 and the profiles are asked in group 2; not settled |
+| Minor 5 | fixed: each choice says whether it passes today; ADR-278 corrects "nothing else then objects" |
+| Minor 6 | fixed: group 12, a question. The kernel's port takes no join, so one answer refuses one of the two joins |
+| Nits | fixed in groups 3, 4 and 8, in the last bullet (`horizon_ids`) and in ADR-278 (`claims/statement`); the seal scan needs nothing |
+
+**What I checked.** Every quoted line in the design files. The counts and values in the committed JSON. By a plain script,
+not a pytest run, over a copy of the bodies in memory: 2(a), alone and with all four profiles, Q14 added, 3(a), 3(b), 4(a),
+5(a), 6(a), 11(a) (one descriptor, `design://`) and 12(a) give no new refusal; for 12(a) the open name changes its text.
+2(b) and 6(b) are refused, and so is the mapping's half of 5(c). The word alone changed in group 9 is refused
+(`ontology_version_not_current`).
+
+**By reading only.** The executor's `partial` (`engine/normalization/kernel.py`), its namespace check
+(`engine/normalization/joins.py`, `ports.py`), and the effects of 1(b), 4(b), 5(b), 7(b), 8(b), 9(a) to (c), 10, 11(b) and
+12(b). The re-review ran 10(a).
+
+**Not run.** pytest, lint and the review checker: no file outside `docs/` changed. Hosted CI on bda85bae is the
+coordinator's to record.
