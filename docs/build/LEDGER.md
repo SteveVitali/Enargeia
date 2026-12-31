@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA02D            # 155 (repair round 1 pushed; CI and re-review run); RES01E #99 ready; next RES01C (B74 O1)
-lastCompleted:   RES01E              # ready #99, engineered/fixture layers (D-RES01E-1..5 owed: job, grants, ten operator readings, form, used-up root)
+nextTicket:      RES01C             # 156 (prepared; after CI on DATA02D); inFlight: DATA02D #100 CI on its ready head, then leaves draft (B74 O1)
+lastCompleted:   DATA02D             # ready #100, engineered/fixture layers (D-DATA02D-1..10 owed: identities, closures, use records, fractions)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-res01e  # PR #99 ready → …data00j1 #98 → …res01b #97; #99–#74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-data02d  # PR #100 ready → …res01e #99 → …data00j1 #98; #100–#74 ready; #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-31T10:17:23Z
+updatedAt:       2026-12-31T11:20:59Z
 ```
 
 ## OPEN FINDINGS
@@ -1596,3 +1596,5 @@ updatedAt:       2026-12-31T10:17:23Z
 - 2026-12-31T10:17:23Z — coordinator — RES01E # 154: hosted CI 52936670526 on e940c81e passed (Python 16091 passed + 3 skipped; checker 356; Chromium 175; validator clean in both modes); PR #99 left draft. DATA02D # 155: CI 52935372676 on e7029d51 failed (16128 passed, 1 failed, 80 errors): the failure is RES01E's outdated lock test, corrected since; the errors are one fault of the ticket's own database fixture. Its repair round 1 is merged; a fresh hosted run and a focused re-review follow. · **Deferrals:** none opened or closed by this entry · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2026-12-31T11:13:33Z — repair — DATA02D # 155 repair round 2, minors only (same worker; data02d-fix2 fb6ff69f..HEAD; ADR-287) · the re-review's 5 minor and 7 nits answered: stored content is compared with its own digest and its allocation, with typed refusals; a first step that swallowed a database error is refused; tests read back a value for each index column and cover projected fields, notices and both changes that were not judged offline. ADR-287 corrects ADR-286: a file name, what a read after a lost answer proves, and which index columns are not compared. **Verify:** make lint whole; offline 1283 passed; 5 new tests fail on fb6ff69f; 109 of 109 offline removal mutants killed; validator clean in both modes; guarded PG NOT RUN (exit 75), so 108 cases and 18 mutants wait for hosted CI · **Deferrals:** none opened or closed; notes on D-DATA02D-6, -7, -9 · **Deviations:** none · chainTip → unchanged (coordinator) · next → coordinator merge and hosted CI · harness: claude-code/claude-opus-5-6/subagent
+
+- 2026-12-31T11:20:59Z — ready — DATA02D # 155 ready for the operator (engineered and fixture layers; nothing is connected in production). First run (ADR-285), independent review and adversarial audit, repair round 1 (ADR-286), a focused re-review READY WITH MINORS, and round 2 (ADR-287) for the minors, read by the coordinator. Hosted CI 52946893670 on fb6ff69f (repair round 1): 16354 passed, 3 failed; 104 of its 107 database cases passed, and the three stopped in the test's own call, corrected since. Round 2 changed engine code, so the PR leaves draft only once CI has passed on this head. Before any tenant can call the act the operator decides whether tenants may share assertion IDs (D-DATA02D-1) · **Deferrals:** D-DATA02D-1 to -10 open (-6 PARTIAL); none closed · harness: claude-code/claude-opus-5-6/coordinator

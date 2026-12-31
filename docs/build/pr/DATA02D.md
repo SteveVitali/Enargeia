@@ -7,8 +7,8 @@ It judges the activation first on every path, compares the stored activation wit
 and returns each D201 `AcceptedAssertionEnvelope` read back from those rows. It is a library: no operation, route, worker, grant
 or migration, and nothing in the shipped runtime constructs it.
 
-**Nothing is proved on PostgreSQL yet, and most of the act is database work.** The first hosted run stopped all 80 database cases in the
-setup of one test fixture. That fixture is corrected, and the next hosted run is the first that can test the act.
+**The act has worked on PostgreSQL.** In hosted CI on repair round 1, 104 of the 107 database cases passed, every case of the act itself
+among them. The other three stopped in the test's own call and are corrected here. An earlier run had stopped all of them in setup.
 
 **Repair round 1 (ADR-286)** answers the review and the audit. A permit counts only inside its own window, and for the retention policy
 that its decisions name. A stored group is read whole or refused. Four database tests that could not pass are corrected, and the
@@ -48,8 +48,8 @@ and a first step that swallowed a database error is refused. Values that the ind
 
 ## Acceptance layers
 
-- AC1 engineered: implemented, its database part unproven until CI. AC2 fixture-verified: the two bound uses are judged offline by
-  the real gate; the cases inside the transaction wait for CI. AC3: the ticket owns no operation.
+- AC1 engineered: implemented; its database cases passed in hosted CI on round 1. AC2 fixture-verified: the two bound uses are judged offline by
+  the real gate; the cases inside the transaction passed in hosted CI on round 1. AC3: the ticket owns no operation.
 - AC4 staging: met-engineered(D-DATA02D-6), only once CI passes the PostgreSQL files. AC5: met.
 - Contributor only: no requirement is stamped. No composed pass is claimed: the two-scope trace is DATA02F's.
 
@@ -59,8 +59,9 @@ and a first step that swallowed a database error is refused. Values that the ind
 - Offline: this ticket's suite with canonical commits, canonical content, semantic eligibility and `tests/architecture`: 1283 passed.
   After round 1, normalization, native handles and the review checker: 1291 passed.
 - Removal mutants without a database: 109 run, all killed.
-- **PostgreSQL: no evidence yet.** First hosted run: 80 setup errors. The fixture wrote rows without a tenant into an installation that has no
-  policy for them. 108 cases and 18 mutants wait for hosted CI and a guarded run; every guarded try was refused for memory (exit 75).
+- **PostgreSQL:** hosted CI 52946893670 on repair round 1: 104 of 107 cases passed, 3 failed in the test's own call (one argument given
+  twice), corrected since. Round 2 changed engine code and added one case, so CI on this head decides. The 18 removal mutants that need
+  PostgreSQL have not run: every guarded try was refused for memory (exit 75).
 - ci: pending (coordinator records at push)
 
 ## Deferrals

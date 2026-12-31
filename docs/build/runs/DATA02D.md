@@ -199,3 +199,13 @@ Branch `data02d-fix2` from fb6ff69f. Brief: briefs/data02d-fix2.md; findings: th
 - PostgreSQL: not run. The one guarded try was refused with 75 (23% of memory free, 35 needed). 108 cases and 18 removal mutants wait for
   hosted CI and a guarded run. When this was written, the coordinator had sent no result of the hosted run on fb6ff69f.
 - ci: pending (coordinator records at push)
+
+## 2026-12-31T11:20:59Z — coordinator check of repair round 2, and the first database evidence
+
+- Hosted CI 52946893670 on fb6ff69f (repair round 1): 16354 passed, 3 skipped, 3 failed. 104 of this ticket's 107 database cases passed, every case of
+  `test_acceptance_pg.py` among them. The three failures are `test_a_row_its_registry_does_not_know_is_refused` with a changed `value`:
+  the test passed `value` twice to its own builder. The call is corrected. Over the scripted registry the three cases get the
+  refusals they name (a throwaway probe). The job stops at the first failing suite, so the checker, Chromium and the validator did not run there.
+- The coordinator read fb6ff69f..e1738a08 (engine code and tests) in full. The re-review was READY WITH MINORS on condition of the database
+  cases, so there is no third review.
+- Not run: the 18 removal mutants that need PostgreSQL.
