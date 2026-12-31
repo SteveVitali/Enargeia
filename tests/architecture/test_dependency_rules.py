@@ -404,6 +404,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "provenance",
                 "canonical_commits",
                 "use_policy",
+                "schemas",
                 "codec",
             }
         ),

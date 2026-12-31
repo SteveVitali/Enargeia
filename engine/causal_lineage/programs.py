@@ -2,19 +2,29 @@
 
 Every assertion names its activation. The activation names its program, reviews, evaluations and
 promotion, and its dependency manifest names every model, prompt, ontology, rule and schema of the
-program: so a changed model reaches the assertions it helped to make. An activation whose body, or
-whose manifest's body, is not kept here as it was named is unread (ADR-294).
+program: so a changed model reaches the assertions it helped to make. The manifest is the closure
+(C202 ``closure_complete``): each entry says all that it needs, so an entry is read with it, and so
+is the program, which names the same manifest (``semantic_eligibility`` accepts no other).
+
+An activation is unread when its body or its manifest's is not kept here, has another shape than
+C202's, or is stored under a logical digest that is not its own (ADR-294). The digest that the
+assertion names it by is not compared again here, and a body that was registered under another
+digest profile is taken as stored.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from typing import Any, Final
+
+from engine.canonical_commits import conforms
+from engine.schemas import C202
 
 from .records import Doc, Edge, Node
 
 ACTIVATION: Final = "ActivationBinding"
 MANIFEST: Final = "DependencyManifest"
+PROGRAM: Final = "SemanticProgram"
 # The members of an activation, and how each influenced what was made under it.
 _MEMBERS: Final = {
     "program_ref": ("inference", "mapping"),
@@ -43,6 +53,24 @@ ENTRY_ROLES: Final[Mapping[str, tuple[str, str]]] = {
 }  # fmt: skip
 
 
+def read_program(
+    node: Node, body_of: Callable[[Node], Doc | None]
+) -> tuple[set[Edge], set[Node]] | None:
+    """Every edge from the activation ``node`` upwards, and the nodes that are read with it."""
+    body = body_of(node)
+    if body is None or not _is(node, body, ACTIVATION):
+        return None
+    edges = set(activation_edges(node, body))
+    manifest = _named(body["dependency_manifest_ref"])
+    closure = body_of(manifest)
+    if closure is None or not _is(manifest, closure, MANIFEST):
+        return None
+    program = _named(body["program_ref"])
+    edges.add(Edge(program, manifest, *_MAPPING, "/dependency_manifest_ref"))
+    edges |= set(manifest_edges(manifest, closure))
+    return edges, {node, program, manifest, *(_named(e["ref"]) for e in closure["entries"])}
+
+
 def activation_edges(node: Node, body: Doc) -> Iterator[Edge]:
     for member, (role, kind) in _MEMBERS.items():
         named = body[member]
@@ -62,8 +90,20 @@ def manifest_edges(node: Node, body: Doc) -> Iterator[Edge]:
                 yield Edge(named, parent, "inference", "mapping", "/entries/requires")
 
 
+def _is(node: Node, body: Doc, kind: str) -> bool:
+    return conforms(body, C202, kind) and _named(body["artifact"]) == node
+
+
 def _named(ref: Mapping[str, Any]) -> Node:
     return str(ref["kind"]), str(ref["id"]), str(ref.get("version") or "")
 
 
-__all__ = ["ACTIVATION", "ENTRY_ROLES", "MANIFEST", "activation_edges", "manifest_edges"]
+__all__ = [
+    "ACTIVATION",
+    "ENTRY_ROLES",
+    "MANIFEST",
+    "PROGRAM",
+    "activation_edges",
+    "manifest_edges",
+    "read_program",
+]

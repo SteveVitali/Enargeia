@@ -114,6 +114,22 @@ def read_accepted(
     return _with_dependencies(conn, change, group_id, None, found)
 
 
+def accepted_lineage(
+    conn: Connection, tenant_id: str, group_id: str
+) -> tuple[VersionRef, tuple[Mapping[str, Any], ...]] | None:
+    """The lineage manifest of the tenant's commit group and its edges, exactly as accepted,
+    whatever content the group has. A registration of native handles has another manifest, which
+    states no edge. ``None``: absent, or another tenant's (the same answer)."""
+    stored = _change(conn, tenant_id, group_id)
+    if stored is None:
+        return None
+    change = stored[0]
+    named = change.references["lineage_manifest"]
+    if change.references["proposed_content_manifest"].kind != MANIFEST_KIND:
+        return named, ()
+    return named, tuple(change_lineage(conn, change)["edges"])
+
+
 def read_accepted_assertion(
     conn: Connection, tenant_id: str, identity: AssertionIdentity
 ) -> AcceptedAssertion | None:

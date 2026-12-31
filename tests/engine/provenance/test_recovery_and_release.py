@@ -230,7 +230,9 @@ class _Semantic:
     def __init__(self, complete: bool) -> None:
         self.complete = complete
 
-    def affected(self, nodes: tuple[RecordVersion, ...]) -> SemanticImpactReport:
+    def affected(
+        self, nodes: tuple[RecordVersion, ...], tenant_id: str | None
+    ) -> SemanticImpactReport:
         return SemanticImpactReport(self.complete, nodes)
 
 

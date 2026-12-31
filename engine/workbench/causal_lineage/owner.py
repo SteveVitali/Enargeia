@@ -21,19 +21,24 @@ consumer domain is connected and a withheld record is told of by nothing. The re
 whatever it holds: its state is ``partial`` and it has no total. No answer says that nothing rests
 on an artifact.
 
+A kept receipt is judged again whenever it is looked up: ``result_visibility`` is ``available`` only
+while the artifact it is about and every assertion it names may be told. The shared protocol prints
+the references of a receipt whatever the word is (D-RES04A-7).
+
 A tenantless grant is 403 ``platform_scope_required`` (D-OPS03-10). Nothing is connected in the
 shipped runtime (``Runtime.causal_lineage`` is ``None``): every route is a typed 503.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
 from typing import Any, Final
 
 from engine.canonical_commits import CommitRefusal
 from engine.causal_lineage import (
     ROLES,
+    Accepted,
     AcceptedLineage,
     Answer,
     Artifact,
@@ -74,7 +79,6 @@ from .projection import (
     KIND,
     LINEAGE,
     LIST,
-    artifact_id,
     document,
     head,
     history,
@@ -202,16 +206,36 @@ class LineageOwner:
     def result_visibility(
         self, scope: GrantScope, operation_id: str, result_refs: tuple[Ref, ...]
     ) -> str:
-        """Whether the accepted assertions that a kept receipt names may still all be told."""
+        """Whether every accepted assertion that a kept receipt names, the artifact it is about
+        among them, may still be told. The uses alone say it: one whose group cannot be read now
+        was named without its digest and stays so."""
+        asked = [(ref.id, ref.version) for ref in result_refs if ref.kind == KIND]
         try:
-            tenant = _tenant(scope.tenant_id)
-            for ref in (r for r in result_refs if r.kind == KIND):
-                self._told(tenant, artifact_id((KIND, ref.id, ref.version or "")))
-        except CommitRefusal as refusal:
-            return "restricted" if refusal.disposition == "absent" else "unavailable"
-        except CommandRefusal:
+            verdicts = self._stand(_tenant(scope.tenant_id), asked)
+        except (CommitRefusal, CommandRefusal):
             return "unavailable"
-        return "available"
+        if False in verdicts:
+            return "restricted"
+        return "unavailable" if None in verdicts else "available"
+
+    def _stand(self, tenant: str, asked: Sequence[tuple[str, str | None]]) -> set[bool | None]:
+        """The verdicts of these references, judged twice as whatever is told. One stands while
+        any version does that it may mean."""
+        store = self.store
+        Judged = list[tuple[tuple[Accepted, bool | None], ...]]
+
+        def find(conn: Connection) -> Judged:
+            reading = store.reading(conn, tenant)
+            return [reading.versions(*one) for one in asked]
+
+        def release(conn: Connection, found: Judged) -> set[bool | None]:
+            rows = [row for versions in found for row, _ in versions]
+            last = store.reader.released(conn, tenant, rows, store.now)
+            said = [{last.of(row) if first else first for row, first in versions}
+                    for versions in found]  # fmt: skip
+            return {True if True in one else None if None in one else False for one in said}
+
+        return store.read(tenant, find, release)
 
     # --- reads ----------------------------------------------------------------------------------
 

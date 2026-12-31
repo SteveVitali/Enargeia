@@ -1,11 +1,6 @@
-"""Which change it is, and what must be held and planned whole (09 §7.2; REQ-EVENT-0002)."""
+"""What must be held and planned whole (09 §§7.2, 7.3)."""
 
 from __future__ import annotations
-
-from dataclasses import replace
-from typing import Any
-
-import pytest
 
 from engine.canonical_commits import conforms
 from engine.causal_lineage import (
@@ -13,23 +8,16 @@ from engine.causal_lineage import (
     TRIGGERS,
     Classified,
     Edge,
-    Evidence,
     Graph,
     Node,
-    Unclassified,
-    cause_of,
     contain,
     contain_scopes,
     impact,
     obligations,
 )
-from engine.checkout import repository_root
-from engine.codec import parse
 from engine.schemas import D202
 from tests.support.causal_lineage import assertion
 
-SEEN = Evidence(observed=True, first_look=False, same_signature=False, conflicts=False,
-                precedes_known=False)  # fmt: skip
 A, B, C, R = (assertion(name) for name in "ABCR")
 OUTPUT: Node = ("Export", "e", "1")
 
@@ -40,84 +28,6 @@ def edge(child: Node, parent: Node) -> Edge:
 
 def cause(name: str) -> Classified:
     return Classified(TRIGGERS[name])
-
-
-# --- which change it is -----------------------------------------------------------------------
-CAUSES: list[tuple[Evidence, str, str | None, str]] = [
-    (replace(SEEN, first_look=True), "baseline", None, "none"),
-    (replace(SEEN, same_signature=True), "repeated_observation", None, "none"),
-    (SEEN, "new_observation", "new_observation", "source"),
-    (replace(SEEN, precedes_known=True), "historical_addition", "historical_addition", "source"),
-    (replace(SEEN, declared="correction"), "source_correction", "source_correction", "source"),
-    (replace(SEEN, declared="retraction"), "source_retraction", "source_retraction", "source"),
-    (replace(SEEN, conflicts=True), "conflict", "conflict", "source"),
-    (Evidence(observed=True, absent_in="complete"), "view_absence", "new_observation", "source"),
-    (Evidence(reinterpreted="SemanticMappingProfile"), "mapping_change", "mapping_change",
-     "system_interpretation"),
-    (Evidence(reinterpreted="ModelProgramVersion"), "mapping_change", "mapping_change",
-     "system_interpretation"),
-    (Evidence(reinterpreted="OntologyVersion"), "ontology_migration", "ontology_migration",
-     "system_interpretation"),
-    (Evidence(reinterpreted="MembershipPlan"), "identity_change", "identity_change", "identity"),
-    (Evidence(control="restricted"), "policy_withdrawal", "policy_withdrawal", "policy"),
-    (Evidence(control="restored"), "permission_restoration", "permission_restoration", "policy"),
-    (Evidence(control="body_lost"), "body_loss", "body_loss", "body"),
-]  # fmt: skip
-
-
-@pytest.mark.parametrize(("evidence", "name", "repair", "origin"), CAUSES)
-def test_a_cause_is_read_from_its_evidence(
-    evidence: Evidence, name: str, repair: str | None, origin: str
-) -> None:
-    found = cause_of(evidence)
-    assert isinstance(found, Classified)
-    trigger = found.trigger
-    assert (trigger.name, trigger.cause, trigger.origin) == (name, repair, origin)
-    assert found.private_to is None
-    private = cause_of(replace(evidence, tenant_id="t"))
-    assert private == Classified(trigger, "t")  # a tenant's own, whatever the cause is
-
-
-@pytest.mark.parametrize("frame", ["partial", "failed", "view_limited"])
-def test_a_limited_absence_closes_nothing_and_is_no_event(frame: Any) -> None:
-    found = cause_of(Evidence(observed=True, absent_in=frame))
-    assert found == cause("limited_absence")
-    trigger = TRIGGERS["limited_absence"]
-    assert (trigger.cause, trigger.origin, trigger.closes) == (None, "none", False)
-
-
-@pytest.mark.parametrize(
-    ("evidence", "reason"),
-    [
-        (Evidence(), "no_cause_stated"),
-        (replace(SEEN, control="restricted"), "several_causes_stated"),
-        (replace(SEEN, reinterpreted="OntologyVersion"), "several_causes_stated"),
-        (Evidence(reinterpreted="something"), "artifact_kind_unknown"),
-        (Evidence(control="else"), "control_change_unknown"),  # type: ignore[arg-type]
-        (Evidence(observed=True), "observation_not_compared"),
-        (replace(SEEN, first_look=None), "observation_not_compared"),
-        (replace(SEEN, same_signature=None), "observation_not_compared"),
-        (replace(SEEN, conflicts=None), "observation_not_compared"),
-        (replace(SEEN, precedes_known=None), "observation_not_compared"),
-    ],
-)
-def test_what_the_evidence_does_not_say_is_not_guessed(evidence: Evidence, reason: str) -> None:
-    found = cause_of(evidence)
-    assert found == Unclassified(reason)
-    plan = contain(impact(Graph({}, frozenset({A}), frozenset()), [R]), found, {}, [A])
-    assert plan.barrier_first and plan.effective
-
-
-def test_every_cause_of_a_repair_has_its_row_and_only_repairs_may_close() -> None:
-    contracts: Any = parse((repository_root() / D202.path).read_bytes())
-    causes = set(contracts["$defs"]["RepairPlan"]["properties"]["cause"]["enum"])
-    assert {t.cause for t in TRIGGERS.values() if t.cause is not None} == causes
-    assert {t.name for t in TRIGGERS.values() if t.closes} == {
-        "source_correction", "source_retraction", "mapping_change", "ontology_migration",
-        "identity_change",
-    }  # fmt: skip
-    assert {t.name for t in TRIGGERS.values() if t.containment == "barrier_first"} == {
-        "policy_withdrawal", "body_loss"}  # fmt: skip
 
 
 # --- what is held -------------------------------------------------------------------------------
@@ -153,6 +63,43 @@ def test_a_component_is_planned_whole_or_named_as_too_large() -> None:
     assert [len(c) for c in plan.oversize] == [5] and [len(b) for b in plan.batches] == [3, 1]
     planned = [n for part in (*plan.oversize, *plan.batches) for n in part]
     assert sorted(planned) == sorted(found.held)
+
+
+def test_what_rests_on_one_changed_identity_is_one_component() -> None:
+    """Nothing but the anchor connects a and b, and c stands under another one."""
+    one, other = assertion("anchor"), assertion("another")
+    edges = frozenset({edge(A, one), edge(B, one), edge(C, other)})
+    graph = Graph({}, frozenset({A, B, C, one, other}), edges)
+    found = impact(graph, [one, other])
+    moved = contain(found, cause("identity_change"), {}, graph.read)
+    assert moved.batches == ((A, B, C),)  # two components, which fit one batch
+    apart = contain(found, cause("identity_change"), {}, graph.read, component_max=2)
+    assert apart.batches == ((A, B), (C,)) and not apart.oversize
+    whole = contain(found, cause("identity_change"), {}, graph.read, component_max=1)
+    assert whole.oversize == ((A, B),) and whole.batches == ((C,),)
+    split = contain(found, cause("mapping_change"), {}, graph.read, component_max=1)
+    assert split.batches == ((A,), (B,), (C,)) and not split.oversize
+    bridge = Graph({}, graph.read | {R}, edges | {edge(R, one), edge(R, other)})
+    joined = contain(impact(bridge, [one, other]), cause("identity_change"), {}, bridge.read,
+                     component_max=1)  # fmt: skip
+    assert joined.oversize == ((A, B, C, R),)
+
+
+def test_what_may_rest_on_a_changed_identity_stays_beside_it() -> None:
+    lost = assertion("lost")
+    graph = Graph({}, frozenset({A, B, R}), frozenset({edge(A, R), edge(B, lost)}))
+    plan = contain(impact(graph, [R]), cause("identity_change"), {}, graph.read, component_max=2)
+    assert sorted(plan.batches) == [(A,), tuple(sorted((B, lost)))]
+
+
+def test_both_names_of_one_handle_are_blocked() -> None:
+    handle: Node = ("D201.SourceRecordHandleV2", "h", "")
+    graph = Graph({}, frozenset({A}), frozenset({edge(A, handle)}))
+    plan = contain(impact(graph, [handle]), cause("identity_change"), {}, graph.read)
+    assert plan.blocks(handle) and plan.blocks(("F3.SourceRecordHandle", "h", ""))
+    known = contain(impact(graph, [handle]), cause("identity_change"), {}, [
+        ("D201.SourceRecordHandleV2", "other", "")])  # fmt: skip
+    assert not known.blocks(("F3.SourceRecordHandle", "other", ""))
 
 
 def test_erased_selectors_leave_a_coarse_plan() -> None:

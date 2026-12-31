@@ -33,7 +33,12 @@ from .dependencies import (
     undeclared_parents,
     use_dependencies,
 )
-from .envelopes import read_accepted, read_accepted_assertion, stated_retention
+from .envelopes import (
+    accepted_lineage,
+    read_accepted,
+    read_accepted_assertion,
+    stated_retention,
+)
 from .owners import OntologySignatures, StoredAssertions, StoredEvidence, StoredHandles
 from .records import ASSERTION, AcceptedAssertion, AcceptedChange, AssertionIdentity
 from .use_gate import PolicyUseGate, RecordedUse, RecordedUses, ReviewedUses
@@ -57,6 +62,7 @@ __all__ = [
     "StoredAssertions",
     "StoredEvidence",
     "StoredHandles",
+    "accepted_lineage",
     "as_stored",
     "body_dependencies",
     "edge_problem",

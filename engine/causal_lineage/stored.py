@@ -1,8 +1,8 @@
 """The accepted rows behind the dependency graph, on PostgreSQL.
 
 Every row is the tenant's by the kernel's one rule (``visible_group``). An assertion that was
-closed is still there: history rests on its parents too. The octets of a body are counted by the
-database, so a body too large for the bound is never sent.
+closed is still there: history rests on its parents too. A group is listed whatever it holds: its
+lineage manifest states what its artifacts rest on, and support is attached by a group of its own.
 """
 
 from __future__ import annotations
@@ -13,7 +13,6 @@ from datetime import datetime
 from typing import Any, Final, Protocol
 
 from engine.canonical_commits import (
-    group_dependencies,
     merge,
     read_group,
     stored_frontier,
@@ -26,30 +25,100 @@ from engine.semantic_acceptance import (
     ASSERTION,
     AcceptedAssertion,
     AssertionIdentity,
+    accepted_lineage,
+    as_stored,
     read_accepted,
 )
 
-from .records import Accepted, Connection, Cut, Doc, Edge, Group, Node, refuse
+from .records import (
+    Accepted,
+    Connection,
+    Cut,
+    Doc,
+    Edge,
+    Group,
+    Listed,
+    Node,
+    ScopeHeld,
+    refuse,
+)
 
 _FROM: Final = (
     " FROM engine_p2.assertion_version v JOIN engine_p2.commit_group_member n"
     " ON n.scope_id = v.scope_id AND n.knowledge_sequence = v.known_from"
     " JOIN engine_p2.commit_group g ON g.group_id = n.group_id"
 )
-_MINE: Final = (
-    " WHERE" + visible_group("%(tenant)s") + " AND (%(cut)s::jsonb IS NULL"
-    " OR v.known_from <= (%(cut)s::jsonb->>v.scope_id)::bigint)"
+_BY: Final = (
+    "(%(cut)s::jsonb IS NULL"
+    " OR n.knowledge_sequence <= (%(cut)s::jsonb->>n.scope_id)::bigint)"
+)  # fmt: skip
+_MINE: Final = " WHERE" + visible_group("%(tenant)s") + " AND " + _BY
+_COMMITS: Final = (
+    " FROM engine_p2.commit_group_member n JOIN engine_p2.commit_group g"
+    " ON g.group_id = n.group_id WHERE" + visible_group("%(tenant)s")
 )
 _SCOPES: Final = (
-    "SELECT v.scope_id, count(*), max(v.known_from)" + _FROM + _MINE + " GROUP BY v.scope_id"
+    "SELECT n.scope_id, sum((SELECT count(*) FROM engine_p2.assertion_version v"
+    " WHERE v.scope_id = n.scope_id AND v.known_from = n.knowledge_sequence)), count(*),"
+    " max(n.knowledge_sequence)" + _COMMITS + " AND " + _BY + " GROUP BY n.scope_id"
 ).encode()
 _ELSEWHERE: Final = (
-    "SELECT DISTINCT v.scope_id" + _FROM + " WHERE" + visible_group("%(tenant)s")
-    + " AND NOT v.scope_id = ANY(%(scopes)s)"
+    "SELECT DISTINCT n.scope_id" + _COMMITS + " AND NOT n.scope_id = ANY(%(scopes)s)"
+).encode()
+
+
+def _of_group(what: str, order: str) -> str:
+    """``what`` of each assertion of ``g``, in one order."""
+    return (
+        f"ARRAY(SELECT {what}::text FROM engine_p2.commit_group_member n"
+        " JOIN engine_p2.assertion_version v ON v.scope_id = n.scope_id"
+        f" AND v.known_from = n.knowledge_sequence WHERE n.group_id = g.group_id ORDER BY {order})"
+    )
+
+
+_BY_NAME: Final = 'v.assertion_id COLLATE "C", v.version COLLATE "C"'
+# Everything that reading the group takes: the bodies of its assertions, of its change as each
+# member keeps it, of what it accepted, of its lineage manifest, and of the support attached to its
+# assertions. The database adds the octets up, so nothing of a group too large is sent.
+_OCTETS: Final = (
+    "(SELECT coalesce(sum(octet_length(b.body::text)), 0) FROM ("
+    "SELECT v.proposal_body AS body FROM engine_p2.commit_group_member n"
+    " JOIN engine_p2.assertion_version v ON v.scope_id = n.scope_id"
+    " AND v.known_from = n.knowledge_sequence WHERE n.group_id = g.group_id"
+    " UNION ALL SELECT c.proposal_body FROM engine_p2.change_set c WHERE c.group_id = g.group_id"
+    " UNION ALL SELECT a.body FROM engine_p2.commit_group_member n"
+    " JOIN engine_p2.accepted_artifact t ON t.scope_id = n.scope_id"
+    " AND t.knowledge_sequence = n.knowledge_sequence"
+    " JOIN engine_p2.artifact_version a USING (scope_id, kind, artifact_id, version)"
+    " WHERE n.group_id = g.group_id"
+    " UNION ALL SELECT a.body FROM engine_p2.artifact_version a WHERE"
+    " (a.kind, a.artifact_id, a.version) IN (SELECT c.proposal_body#>>'{effect,lineage_manifest,"
+    "kind}', c.proposal_body#>>'{effect,lineage_manifest,id}',"
+    " c.proposal_body#>>'{effect,lineage_manifest,version}' FROM engine_p2.change_set c"
+    " WHERE c.group_id = g.group_id)"
+    " UNION ALL SELECT a.body FROM engine_p2.commit_group_member n"
+    " JOIN engine_p2.assertion_version v ON v.scope_id = n.scope_id"
+    " AND v.known_from = n.knowledge_sequence JOIN engine_p2.support_attachment s"
+    " ON s.assertion_id = v.assertion_id AND s.assertion_version = v.version"
+    " JOIN engine_p2.artifact_version a ON a.scope_id = s.scope_id AND a.kind = s.kind"
+    " AND a.artifact_id = s.attachment_id AND a.version = s.version"
+    " WHERE n.group_id = g.group_id) b)"
+)
+_GROUPS: Final = (
+    "SELECT g.group_id,"
+    " ARRAY(SELECT n.scope_id::text FROM engine_p2.commit_group_member n"
+    ' WHERE n.group_id = g.group_id ORDER BY n.scope_id COLLATE "C"),'
+    " ARRAY(SELECT n.knowledge_sequence FROM engine_p2.commit_group_member n"
+    ' WHERE n.group_id = g.group_id ORDER BY n.scope_id COLLATE "C"), '
+    + ", ".join(_of_group(f"v.{c}", _BY_NAME) for c in ("assertion_id", "version", "scope_id"))
+    + ", " + _OCTETS + " FROM engine_p2.commit_group g WHERE" + visible_group("%(tenant)s")
+    + " AND EXISTS (SELECT 1 FROM engine_p2.commit_group_member n WHERE n.group_id = g.group_id"
+    " AND " + _BY + ')'
+    ' ORDER BY g.accepted_at, g.group_id COLLATE "C" LIMIT %(most)s'
 ).encode()  # fmt: skip
 _ROW: Final = (
     "SELECT v.assertion_id, v.version, v.scope_id, v.known_from, g.group_id,"
-    " v.proposal_body->'current_policy_binding', octet_length(v.proposal_body::text), c.known_to,"
+    " v.proposal_body->'current_policy_binding', c.known_to,"
     " c.cause, g.accepted_at, e.accepted_at" + _FROM + " LEFT JOIN engine_p2.assertion_closure c"
     " ON c.assertion_id = v.assertion_id AND c.version = v.version"
     " LEFT JOIN engine_p2.commit_group_member m ON m.scope_id = v.scope_id"
@@ -60,7 +129,6 @@ _IN_ORDER: Final = (
     ' ORDER BY g.accepted_at, g.group_id COLLATE "C", v.assertion_id COLLATE "C",'
     ' v.version COLLATE "C" LIMIT %(most)s'
 )
-_LISTED: Final = (_ROW + _IN_ORDER).encode()
 _LATEST: Final = (
     _ROW + " AND (%(only)s::text IS NULL OR %(only)s IN"
     " (v.assertion_id, v.source_record_id, v.entity_id, v.predicate_id, g.group_id))"
@@ -86,18 +154,16 @@ _LOGICAL: Final = "logical-artifact/1"
 class LineageRecords(Protocol):
     """What the graph and its readers need of the store."""
 
-    def scopes(
-        self, conn: Connection, tenant_id: str, cut: Cut | None
-    ) -> Mapping[str, tuple[int, int]]:
-        """The accepted assertions of each scope by the cut: how many, and the last's commit."""
+    def scopes(self, conn: Connection, tenant_id: str, cut: Cut | None) -> Mapping[str, ScopeHeld]:
+        """What each scope has of the tenant's accepted groups by the cut, whatever they hold."""
         ...
 
     def elsewhere(self, conn: Connection, tenant_id: str, scopes: Iterable[str]) -> set[str]:
-        """The other scopes in which the tenant has an accepted assertion."""
+        """The other scopes in which the tenant has an accepted group."""
         ...
 
-    def listed(self, conn: Connection, tenant_id: str, cut: Cut, most: int) -> Sequence[Accepted]:
-        """The accepted assertions by the cut, in the order of their acceptance, groups whole."""
+    def listed(self, conn: Connection, tenant_id: str, cut: Cut, most: int) -> Sequence[Listed]:
+        """The accepted groups by the cut, in the order of their acceptance, each one whole."""
         ...
 
     def latest(
@@ -137,18 +203,26 @@ class LineageRecords(Protocol):
 class StoredLineage:
     """``LineageRecords`` over the accepted rows and the readers of their owners."""
 
-    def scopes(
-        self, conn: Connection, tenant_id: str, cut: Cut | None
-    ) -> Mapping[str, tuple[int, int]]:
+    def scopes(self, conn: Connection, tenant_id: str, cut: Cut | None) -> Mapping[str, ScopeHeld]:
         rows = conn.execute(_SCOPES, {"tenant": tenant_id, "cut": _json(cut)}).fetchall()
-        return {str(scope): (int(count), int(last)) for scope, count, last in rows}
+        return {str(scope): ScopeHeld(*map(int, held)) for scope, *held in rows}
 
     def elsewhere(self, conn: Connection, tenant_id: str, scopes: Iterable[str]) -> set[str]:
         values = {"tenant": tenant_id, "scopes": sorted(scopes)}
         return {str(scope) for (scope,) in conn.execute(_ELSEWHERE, values).fetchall()}
 
-    def listed(self, conn: Connection, tenant_id: str, cut: Cut, most: int) -> Sequence[Accepted]:
-        return _rows(conn, _LISTED, tenant=tenant_id, cut=_json(cut), most=most)
+    def listed(self, conn: Connection, tenant_id: str, cut: Cut, most: int) -> Sequence[Listed]:
+        values = {"tenant": tenant_id, "cut": _json(cut), "most": most}
+        return [
+            Listed(
+                str(group), dict(zip(scopes, map(int, commits), strict=True)),
+                tuple(((ASSERTION, name, version), scope)
+                      for name, version, scope in zip(names, versions, of, strict=True)),
+                int(octets),
+            )
+            for group, scopes, commits, names, versions, of, octets
+            in conn.execute(_GROUPS, values).fetchall()
+        ]  # fmt: skip
 
     def latest(
         self, conn: Connection, tenant_id: str, only: str | None, most: int
@@ -169,11 +243,12 @@ class StoredLineage:
 
     def group(self, conn: Connection, tenant_id: str, group_id: str) -> Group:
         found = read_accepted(conn, tenant_id, group_id)
+        lineage = accepted_lineage(conn, tenant_id, group_id)
         view = read_group(conn, tenant_id, group_id)
-        edges = None if view is None else group_dependencies(conn, view)
-        if found is None or view is None or edges is None:
+        if found is None or view is None or lineage is None:
             raise refuse("lineage_unavailable", "unavailable", group_id)
-        return Group(found, tuple(edges), view.receipt_ref)
+        named, edges = lineage
+        return Group(found, edges, view.receipt_ref, (named.kind, named.id, named.version))
 
     def artifact(self, conn: Connection, node: Node, scopes: Iterable[str]) -> Doc | None:
         row = conn.execute(_ARTIFACT, (*node, sorted(scopes))).fetchone()
@@ -194,7 +269,7 @@ class StoredLineage:
 
     def index(self, conn: Connection, tenant_id: str, cut: Cut, most: int) -> Sequence[Edge]:
         rows = conn.execute(_EDGES, {"tenant": tenant_id, "cut": _json(cut), "most": most})
-        return [Edge((ASSERTION, r[0], r[1]), (r[2], r[3], r[4]), r[5], r[6], r[7])
+        return [Edge((ASSERTION, r[0], r[1]), as_stored((r[2], r[3], r[4])), r[5], r[6], r[7])
                 for r in rows.fetchall()]  # fmt: skip
 
     def coherent(self, conn: Connection, cut: Cut) -> bool | None:
@@ -220,8 +295,8 @@ def _rows(conn: Connection, query: bytes, **values: Any) -> list[Accepted]:
     return [
         Accepted(
             AssertionIdentity(str(r[0]), str(r[1])), str(r[2]), int(r[3]), str(r[4]), r[5],
-            int(r[6]), None if r[7] is None else int(r[7]), r[8], _instant(r[9]),
-            None if r[7] is None else _instant(r[10]),
+            None if r[6] is None else int(r[6]), r[7], _instant(r[8]),
+            None if r[6] is None else _instant(r[9]),
         )
         for r in conn.execute(query, values).fetchall()
     ]  # fmt: skip

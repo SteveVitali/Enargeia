@@ -7,9 +7,11 @@ F6 manifests of its input (``input_lineage_refs``), so those manifests are paren
 the manifests it reached; the answer is the accepted assertions below them. Nothing here reads or
 writes an F6 record.
 
-One adapter answers for one tenant's assertions, never for a tenantless question: whoever connects
-it gives each tenant's authority its own. ``complete`` is the graph's own: with one consumer domain
-not connected it is ``False``, and F6 then completes no run.
+One adapter answers for one tenant's assertions. A question for nobody in particular, or for
+another tenant, is answered with nothing and as not complete. F6's report has no name for support or
+for a consumer domain's node: when one of them must be held, the answer is not complete either.
+Otherwise ``complete`` is the graph's own: with one consumer domain not connected it is ``False``,
+and F6 then completes no run.
 """
 
 from __future__ import annotations
@@ -36,14 +38,17 @@ class TenantSemanticImpact:
     connect: Callable[[], AbstractContextManager[Connection]]
     tenant_id: str
 
-    def affected(self, nodes: tuple[RecordVersion, ...]) -> SemanticImpactReport:
+    def affected(
+        self, nodes: tuple[RecordVersion, ...], tenant_id: str | None
+    ) -> SemanticImpactReport:
+        if tenant_id != self.tenant_id:
+            return SemanticImpactReport(False, ())
         roots = [(F6_MANIFEST, node.id, node.version) for node in nodes]
         with self.connect() as conn:
             found = self.graph.impact(conn, self.tenant_id, roots)
         held = sorted(node for node in found.held if node[0] == ASSERTION)
-        return SemanticImpactReport(
-            found.complete, tuple(RecordVersion(name, version) for _, name, version in held)
-        )
+        named = tuple(RecordVersion(name, version) for _, name, version in held)
+        return SemanticImpactReport(found.complete and len(named) == len(found.held), named)
 
 
 __all__ = ["F6_MANIFEST", "TenantSemanticImpact"]
