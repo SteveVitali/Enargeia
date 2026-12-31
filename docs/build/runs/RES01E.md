@@ -252,3 +252,7 @@ it should: the code was right and untested. Its mutant fails it. The test for ma
 bodies that need one connection passed over the stand-in for the server, which is no PostgreSQL evidence.
 
 **Validator:** tree mode and `--range 9f442942..HEAD` both without violations.
+
+## 2026-12-31T08:12:08Z — coordinator check of repair round 3
+
+The second re-review ended CHANGES REQUIRED, small, and asked for a check of its major against probe e1 instead of a third re-review. The coordinator read 1e8443ad..2850389f in full: `test_a_moved_control_generation_ends_replays_and_no_read` pins what e1 observed, and ADR-283 §1, the AGENTS note and D-RES01E-3 (5) say the same. The two changed offline files ran again: 152 passed. The two real-lock tests of round 2 run first in hosted CI on the ready head.
