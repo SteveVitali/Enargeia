@@ -144,6 +144,8 @@ def test_two_unknown_times_are_not_one_time() -> None:
         (period("2026-01-01", None), False),
         (period(None, "2027-01-01"), False),
         (period(None, None), False),
+        (period(None, None) | {"lower_state": "unbounded"}, False),
+        (period(None, None) | {"upper_state": "unbounded"}, False),
         (YEAR | {"shape": "change_window"}, False),
         (UNDATED, False),
     ],
