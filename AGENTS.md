@@ -3397,3 +3397,20 @@ second judgement, grouping or attachment writer.
 - **Tests**: `tests/engine/reconciliation/`, `tests/engine/workbench/reconciliation/`; in memory `tests/support/accepted_questions.py`
   (`QuestionWorld`) and `reconciliation_routes.py`; the browser server adds `connect_reconciliation` and `judge_assertion_use`. Put each
   new database change through `test_later_changes.py` first. Removal mutants: `docs/build/reports/RES01C-proof/mutants.py`.
+
+## 2026-12-31T14:41:45Z — RES01C repair round 1: silence, one time and dissent (ADR-291)
+
+Read the note of 2026-12-31T13:22:08Z with these changes.
+
+- **Two cases of missing.** What could change the answer gives `unavailable` with `evidence_unavailable`. What cannot (a closed assertion, an attachment) leaves no
+  trace in any reason, omission, history, cut or ETag. Every answer and list has the constant words `ALWAYS` and, for a list, `COVERS`. Never add a word that varies with a
+  withheld record. `base_vector` is the last told commit in each scope, not a frontier.
+- **A stated cut is judged first** (`validate_vector`): one that tears an atomic group is refused. A whole one must name each scope that has an assertion of the question, or the answer is `unavailable`.
+- **One time** (`values.one_time`): an instant, or a state's period with both ends known and apart. The precision is read by `engine.interpreter.is_moment`; make no second
+  reading. Tests take extents from `point`, `period` and `YEAR` in `tests/support/reconciliation.py`, never a bare text.
+- **An unread source is never dissent**, and everything others say is (`Alternative.undecided` for what neither asserts nor denies).
+- **Attachments**: `support_at` starts at the accepted artifact and returns `Attached` or `Unread`. Only a reader who may be told of an `Unread` learns of it. `capture_of` is the one
+  reading of a capture. What an attachment cites counts for dependence and never for the state.
+- **A later change in a test** states the whole cut its base requires (`BESIDE` in `tests/support/support_attachments.py`). Put it through `go_through` in
+  `tests/support/first_change.py` first: the kernel's own checks up to its first write, without a database.
+- **An owner of rows** (`ContentRows`) must name one activation reference for each item, and a replay reads the content too.

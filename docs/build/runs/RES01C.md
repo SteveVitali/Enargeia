@@ -124,3 +124,68 @@ Sole owner of three. Each is stamped at the engineered and synthetic fixture lay
 | `repair_run` | RES04B (158) |
 | Layout, dependency rules, naming, test conventions | followed; `tests/architecture` passes |
 | Dates, CI, layers, protected records (operating rules) | dates from `date -u`; CI pending; layers stated per AC; records only appended |
+
+## Repair round 1 (2026-12-31T14:41:45Z)
+
+Branch `res01c-fix1` from 4e236079. Brief: briefs/res01c-fix1.md; findings: the independent review (1 major, 11 minor) and the adversarial audit
+(1 high, 6 medium, 7 low) of 4e236079. Decisions: ADR-291. Each finding was confirmed on 4e236079 before it was fixed, with the reports' own
+probes; none was found wrong.
+
+| finding | disposition |
+|---|---|
+| Audit H1: an unread source told as dissent | fixed: it is a missing side at every bound (ADR-291 §5) |
+| Review M1; audit L2, L3: withheld records that change nothing are told of | fixed: nothing varies; two constant words on every answer; `base_vector` counts told commits only; the ETag covers the rest (§1, §2) |
+| Audit M1: a cut that leaves a scope out | fixed: missing (§3) |
+| Audit M2: a year as one moment | fixed, by the interpreter's own reading; the tests use real D201 extents (§4) |
+| Audit M3: one capture counted twice | fixed: `capture_of` for both (§7) |
+| Audit M4: a moved or missing attachment row | fixed: read from the accepted artifact (§7) |
+| Audit M5: an assignment recorded in another scope | fixed: `dependence_not_assessed` (§3) |
+| Audit M6; review 4: guards without a test | a test and a mutant for each survivor (§9) |
+| Review 1; audit L1: silent dissent | fixed: everything others say (§5) |
+| Review 2: codes | fixed: different only when both are documented (§6) |
+| Review 3; audit L6: what an attachment cites | counts for dependence, never for the state; corrected ones told apart (§7) |
+| Review 5: the import scan | fixed: the shared helper, with a seeded control |
+| Audit L4, L5, L7; review 10 | fixed: uses before facts; a replay reads the content; ID with version; typed refusals (§1, §5, §7, §8) |
+| Review 6 to 9, 11 | records: D-RES01C-1, -5, -7 restated, D-RES01B-7 noted, and the corrections below |
+
+### The first hosted run (CI 52977010618 on 4e236079)
+
+21 failed, 16606 passed, 3 skipped. 3 of this ticket's 22 database cases passed: those that only read what the first change left. Two causes:
+
+1. **19 cases stopped at the kernel: `inconsistent_knowledge_vector`.** The coordinator's reading is right. The first change is one atomic group over A and B, so A:2
+   requires B:2. `later_change` stated A alone. The kernel was right and is unchanged. The helper now states A and B:2, in the input vector and the base snapshot,
+   and reads B. One test also read at the torn cut `{"A": 2}`; it now reads at the whole one and expects the refusal of the torn ones.
+   **Why the offline judging did not see it:** `test_later_changes.py` decoded each change, assembled its content and asked the content's handler. It never asked the
+   kernel's own checks, whose vector rule needs the frontiers the first change stored. It even asserted the wrong vector.
+   **The gap is closed:** `tests/support/first_change.py` holds those frontiers, computed by the kernel's own `member_frontier`, and runs its `_accept` up to the first write: vector,
+   prefixes, references, heads, allocation, the whole content validator with the real handlers, and the fingerprint. Every expected refusal of the database file is judged there.
+   With the old helper 16 of the 19 offline cases fail, with the same refusal. The act's own checks, and what `SupportRows` inserts by the columns of
+   the pinned SQL, are judged too.
+   **Still unproven on a database:** the locks, jobs and leases with this change; every row that is written; the SQL of `support_at`; and each read of a later change.
+2. **Two landed normalization cases** patch `_LOCK_TIMEOUT`, which this ticket had moved to `engine/workbench/released_reads.py`. They patch it there and prove what they did.
+   Every name that the ticket removed from a changed module was then looked for in all tests, and all 122 files with database tests were type-checked: no other one is used.
+
+### Corrections to the first run's records above
+
+- **"R17 whole"** leaves out what the test supplies: a known year with both ends, a one-valued predicate and evidence of the copy. The scenario
+  states none of the three. Without the time the same assertions are `unknown`. No landed producer emits a known extent
+  today, so no assertion of the landed kernel can reach a conflict yet (D-RES01B-4).
+- **REQ-P2-RES-0007** is stamped at the engineered and synthetic layers for predicate semantics only. Its composition clause is **not reached, not even
+  synthetically**; its join clause rests on the landed RES01B and RES01E (D-RES01C-7).
+- **Schema examples:** 12 and 14 are schema only. **20 and 21 were not run.** The PR body said that all four are schema only; it is corrected.
+- "111 written, all killed" was true of the list, and the list was not every guard: the two reports found survivors (ADR-291 §9).
+
+### Evidence of the round
+
+- Fail-before: the new tests against 4e236079 (a copy, with the new names added): 74 failed, 396 passed. About 10 of the 74 fail only because
+  `assigned` has another signature.
+- Offline, this ticket's two suites and the act's: 315 passed, 23 deselected (the database cases).
+- Offline, neighbours: semantic acceptance, canonical content and commits, interpreter: 671 passed; normalization with both workbench suites and this ticket's: 1220 passed;
+  `tests/architecture`, the harness, execution (disabled kernel) and the egress boundary: 1031 passed, 1 skipped (Linux only).
+- Removal mutants without a database: 176 of 176 killed on this round's code. The full run left two survivors, both about attached support (whether dependence is asked about it, and its own bound); each got a test and was killed in a second run.
+- Chromium: `reconciliation.spec.ts` 4 passed, now with the constant word. Frontend unit tests: 246 passed. The bundle's sources did not change.
+- `make lint`: passed whole (exit 0).
+- **PostgreSQL: not run here.** Both guarded tries were refused with 75 (the second with 27% of memory free, 35 needed). The 23 cases and 9 mutants wait for hosted CI and a guarded run. Both SQL
+  statements changed after 4e236079, so its three passing cases are no evidence for them.
+- Validator (CI-pinned) against d4e5de2e: tree and range clean.
+- ci: pending (coordinator records at push)
