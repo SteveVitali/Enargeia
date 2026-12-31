@@ -2339,8 +2339,8 @@ Opened none, closed none. The focused re-review found the code, tests and pins r
 
 ## 2026-12-31T05:24:48Z — RES01E (154) normalization and execution workbench (ADR-280)
 
-Read: the title and status of every open row, and in full the rows this ticket touches (run ledger). Opened D-RES01E-1 to
-D-RES01E-4. Closed D-RES01B-8.
+Read: the title and status of every open row, and in full the rows this ticket touches (run ledger).
+Opened D-RES01E-1 to D-RES01E-4. Closed D-RES01B-8.
 
 | id | item | why deferred | unblocked by | how to verify | proxy now | status |
 |---|---|---|---|---|---|---|

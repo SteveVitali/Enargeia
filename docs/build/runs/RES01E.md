@@ -94,7 +94,7 @@ routes and runtime member. 3. The views and their asset. 4. Records.
 - Removal mutants, offline, on `git archive` copies: 36 written. 31 were killed at once; 5 survived, each
   showed a missing test, which was added, and all 5 are killed now.
 - **Mutants that need PostgreSQL: none written.** The order of the scope lock is RES01B's.
-- Validator (CI-pinned) against c96e5624: see the last line of this section.
+- Validator (CI-pinned) against c96e5624: 0 violations in tree mode and in range mode.
 - ci: pending (coordinator records at push)
 
 ## Gap table
