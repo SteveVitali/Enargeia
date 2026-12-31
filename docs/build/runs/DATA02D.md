@@ -170,3 +170,32 @@ stopped, the file was checked to be this worker's (0 bytes, that minute) and rem
   `tests/harness`: 1549 passed, 1 skipped.
 - `make lint` passed whole on this code (exit 0).
 - ci: pending (coordinator records at push)
+
+## Repair round 2 (2026-12-31T10:43:24Z)
+
+Branch `data02d-fix2` from fb6ff69f. Brief: briefs/data02d-fix2.md; findings: the re-review of round 1 (READY WITH MINORS). Decisions: ADR-287.
+
+| finding | disposition |
+|---|---|
+| MINOR 1: no read of a value the index holds | a read test for each value column, with the real writer; both mutants die |
+| MINOR 2: content not compared with its digest; raw `KeyError` | `content_digest_differs`, `allocation_differs`; what cannot be checked is in D-DATA02D-9 |
+| MINOR 3: projected fields, notices | tests for a field less, a field left out and another notice; three mutants die |
+| MINOR 4: wrong file name | corrected in ADR-287 §4 and DEFERRALS. It stands in ADR-286 and DEFERRALS only, not in code, AGENTS, this ledger or the PR body |
+| MINOR 5: two changes not judged offline | both now are (`test_change_cases.py`) |
+| N1 | D-DATA02D-7's note |
+| N2 | docstring, ADR-287 §3, AGENTS |
+| N3 | typed refusal, one condition |
+| N4 | two statements, not one: ADR-287 §2 and the docstring. No committed text named a number |
+| N5 | no change: decided in ADR-286 §2 |
+| N6 | the extent's two columns are compared; `lineage_ref` and `unknown_reason` are named as not compared |
+| N7 | a test for each; both mutants die |
+
+- Against fb6ff69f, 5 of the new tests fail: one for each changed behaviour of the code. The others cover code that was right.
+- Removal mutants without a database: 109 run, 109 killed. The first pass left one alive, `gate: projected fields`: its test asked
+  for no field, which the evaluator refuses for another reason. Two cases that only the projection tells apart replaced it.
+- Offline, final code: `semantic_acceptance`, `canonical_commits`, `canonical_content`, `semantic_eligibility`, `tests/architecture`, the egress
+  boundary and disabled-kernel tests: 1283 passed.
+- `make lint` passed whole (exit 0). The validator is clean in both modes (range from e940c81e).
+- PostgreSQL: not run. The one guarded try was refused with 75 (23% of memory free, 35 needed). 108 cases and 18 removal mutants wait for
+  hosted CI and a guarded run. When this was written, the coordinator had sent no result of the hosted run on fb6ff69f.
+- ci: pending (coordinator records at push)

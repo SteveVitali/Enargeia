@@ -14,6 +14,9 @@ setup of one test fixture. That fixture is corrected, and the next hosted run is
 that its decisions name. A stored group is read whole or refused. Four database tests that could not pass are corrected, and the
 guards of the rows, reads and the act now have offline tests.
 
+**Repair round 2 (ADR-287)** answers the re-review's minors. A read also compares the stored content with its digest and with its allocation,
+and a first step that swallowed a database error is refused. Values that the index holds are now read back in tests.
+
 ## What to review
 
 - `engine/semantic_acceptance/act.py`: the order of the check, the kernel's acceptance, the rows and the confirmation.
@@ -22,7 +25,7 @@ guards of the rows, reads and the act now have offline tests.
 - `engine/semantic_acceptance/accepted_rows.py` and `projection.py`: what is stored, and what the index says it cannot hold.
 - `engine/semantic_acceptance/envelopes.py`: every member from a stored row; both digests computed again.
 - `engine/semantic_acceptance/use_gate.py`: when an earlier permit still counts.
-- ADR-285 with ADR-286: tables of every member. Where they differ, ADR-286 is right.
+- ADR-285, ADR-286 and ADR-287: tables of every member. Where they differ, the latest is right.
 - `engine/semantic_acceptance/accepted_content.py`: when a stored group is whole.
 
 ## Points worth a second look
@@ -34,6 +37,7 @@ guards of the rows, reads and the act now have offline tests.
 - **Content with a fraction cannot be staged**, so a point with decimal coordinates cannot be accepted yet. A landed owner refuses it
   (D-DATA02D-7).
 - **After a lost answer, a refusal of the same request does not say whether the first sending was accepted.** Its detail says so.
+  `read_accepted` settles it when it finds the group; `None` proves nothing while the first COMMIT may still run.
 - **A receipt is refused once its activation is no longer eligible**, although the change stands. D-SEM04E-3 asks for this.
 - **Corrections and retractions are refused**, because nobody yet closes the assertion they replace (D-DATA02D-3).
 - **The gate needs the original request.** An F1 binding does not state all its facts, and no production owner records it for
@@ -52,11 +56,11 @@ guards of the rows, reads and the act now have offline tests.
 ## Evidence
 
 - `make lint` passed whole on this code (exit 0).
-- Offline: this ticket's suite with its neighbours, `tests/architecture` and `tests/harness`: 1352 passed, 1 skipped (Linux only);
-  normalization, native handles and the review checker: 1291 passed.
-- 98 removal mutants without a database: 97 killed; no test can tell the last one from the code, and the run ledger says why.
+- Offline: this ticket's suite with canonical commits, canonical content, semantic eligibility and `tests/architecture`: 1283 passed.
+  After round 1, normalization, native handles and the review checker: 1291 passed.
+- Removal mutants without a database: 109 run, all killed.
 - **PostgreSQL: no evidence yet.** First hosted run: 80 setup errors. The fixture wrote rows without a tenant into an installation that has no
-  policy for them. 107 cases and 18 mutants wait for hosted CI and a guarded run; two guarded tries were refused for memory (exit 75).
+  policy for them. 108 cases and 18 mutants wait for hosted CI and a guarded run; every guarded try was refused for memory (exit 75).
 - ci: pending (coordinator records at push)
 
 ## Deferrals
