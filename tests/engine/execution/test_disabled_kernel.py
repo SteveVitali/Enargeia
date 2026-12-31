@@ -189,6 +189,15 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     assert Runtime.__dataclass_fields__["normalization"].default is None
 
 
+def test_nothing_in_production_constructs_the_semantic_acceptance_act() -> None:
+    """The act that accepts semantic proposals is a library: no production module outside its
+    package imports it, and it takes nothing of the kernel itself (ADR-285)."""
+    package = REPO_ROOT / "engine" / "semantic_acceptance"
+    assert _importers("engine.semantic_acceptance", (package,)) == []
+    named = [p.name for p in package.glob("*.py") if "engine.execution" in p.read_text("utf-8")]
+    assert named == []
+
+
 NORMALIZATION = REPO_ROOT / "engine" / "normalization"
 NORMALIZATION_NAMES = {
     "CurrentContext", "EffectRecord", "ExecutionRefusal", "JobPlan", "Limits", "read_attempts",

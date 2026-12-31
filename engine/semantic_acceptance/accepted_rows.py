@@ -20,6 +20,7 @@ from .projection import EXTENT_REASON, VERSION, Predicate, Projection, extent_co
 from .records import AssertionIdentity, Connection, refuse, require
 
 SEMANTIC_PROFILE: Final = "accepted-assertion-semantic/1"
+ENVELOPE: Final = "AcceptedAssertionEnvelope"
 SUPPORTED: Final = "supported"
 UNRESOLVED: Final = "unresolved"  # contrary evidence is stated; nobody has decided it
 
@@ -36,8 +37,8 @@ class Provenance:
 
 def semantic_digest(identity: AssertionIdentity, proposal: Mapping[str, Any]) -> str:
     """D201 ``accepted-assertion-semantic/1`` over exactly {assertion_id, version, proposal}."""
-    subject: Any = {"assertion_id": identity.assertion_id, "version": identity.version,
-                    "proposal": proposal}  # fmt: skip
+    subject: Any = {"contract_type": ENVELOPE, "assertion_id": identity.assertion_id,
+                    "version": identity.version, "proposal": proposal}  # fmt: skip
     try:
         return owner_digest(SEMANTIC_PROFILE, subject).hex
     except CodecError as error:
@@ -181,4 +182,4 @@ def _require_endpoint(
     require(found is not None, "predicate_endpoint_differs", "invalid", pointer)
 
 
-__all__ = ["Provenance", "semantic_digest", "write_assertion"]
+__all__ = ["ENVELOPE", "Provenance", "semantic_digest", "write_assertion"]

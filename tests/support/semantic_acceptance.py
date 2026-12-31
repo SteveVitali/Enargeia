@@ -1,0 +1,182 @@
+"""A two-scope world in which the semantic acceptance act can run: the D201 starting state plus the
+rows other owners will write (the ontology registry's predicates, the native owner's subjects, the
+activation owner's sidecar, a retention policy). Synthetic fixture state only."""
+
+from __future__ import annotations
+
+import copy
+from collections.abc import Callable, Mapping
+from typing import Any, Final
+
+import psycopg
+
+from engine.canonical_commits import ChangeProposal
+from engine.canonical_content import ContentHandlers
+from engine.codec import encode
+from engine.schemas import C202
+from engine.semantic_acceptance import AssertionIdentity, SemanticAcceptance
+
+from .canonical_commits import (
+    D202_SCHEMA_ID,
+    RETENTION,
+    TENANT,
+    CommitWorld,
+    decoded,
+    gates,
+    refingerprint,
+)
+from .canonical_content import (
+    content_validator,
+    sealed,
+    staged_manifest,
+    with_manifest,
+)
+from .database.contract_rows import CoreContractRows
+from .semantic_eligibility import (
+    ACTIVATION,
+    MANIFEST,
+    PROGRAM,
+    RELATION,
+    STATUS,
+    AssertionWorld,
+    standing_chain,
+)
+
+Doc = dict[str, Any]
+UNTIL: Final = "2099-01-01T00:00:00Z"
+PERMIT, LICENCE = "source-record-permit-0007", "source-record-licence-L001"
+STATUS_ID, RELATION_ID = (
+    AssertionIdentity("fixture-assertion-1", "1"),
+    AssertionIdentity("fixture-assertion-2", "1"),
+)
+IDENTITIES: Final = {"expected-status": STATUS_ID, "expected-scoped-relation": RELATION_ID}
+ROLE: Final = "source_effective"
+MODULE, TYPE = "fixture-module", "Permit"
+KINDS: Final = ("text", "decimal", "boolean", "concept", "temporal", "geometry", "native")
+
+
+def standing_world() -> AssertionWorld:
+    """The journey's assertions under an activation that is current at the database's clock."""
+    chain = standing_chain(UNTIL)
+    chain.tenant = TENANT
+    return AssertionWorld(chain)
+
+
+def acceptance(assertions: AssertionWorld, use: Any = None, **handler: Any) -> SemanticAcceptance:
+    handlers = ContentHandlers().with_handler(assertions.handler(**handler))
+    return SemanticAcceptance(content_validator(handlers), gates(use))
+
+
+def register(world: CommitWorld, assertions: AssertionWorld) -> None:
+    """Every row the act needs and does not write."""
+    x = world.x
+    x(
+        "INSERT INTO engine_p2.schema_revision VALUES (%s, '1', %s, %s, 'id_version')",
+        C202.uri, C202.sha256, C202.sha256,
+    )  # fmt: skip
+    x("INSERT INTO engine_p2.module_revision VALUES (%s, '1', 'kernel', %s, '1', %s)",
+      MODULE, C202.uri, "1" * 64)  # fmt: skip
+    x("INSERT INTO engine_p2.entity_type VALUES (%s, %s, 'source_record', 'source_occurrence')",
+      TYPE, MODULE)  # fmt: skip
+    x("INSERT INTO engine_p2.type_revision VALUES (%s, '1', %s, '1', %s)", TYPE, MODULE, "2" * 64)
+    x("INSERT INTO engine_p2.concept_revision VALUES ('active', '1', %s, '1', 'status', %s)",
+      MODULE, "3" * 64)  # fmt: skip
+    x("INSERT INTO engine_p2.unit_definition VALUES ('m2', 'area', %s)", "4" * 64)
+    x("INSERT INTO engine_p2.unit_definition VALUES ('kg', 'mass', %s)", "5" * 64)
+    predicate(world, STATUS["predicate"]["id"], "text")
+    predicate(world, RELATION["predicate"]["id"], "source_link", "native_relation")
+    for kind in KINDS:
+        predicate(world, f"predicate.{kind}", kind)
+    predicate(world, "predicate.area", "decimal", unit_rule="explicit_unit", dimension="area")
+    predicate(world, "predicate.price", "decimal", unit_rule="explicit_currency")
+    rows = CoreContractRows(world.conn, integrated=True, seed=False)
+    for record in (PERMIT, LICENCE):
+        rows.validated_record(f"storage-{record}", "F3.SourceRecordHandle", body={"id": record},
+                              object_id=record, tenant_id=None, scope_id="A")  # fmt: skip
+        x(
+            "INSERT INTO g2_contract.native_occurrence VALUES (%s, %s, 'r', '1', 'n', %s,"
+            " '{id}', ARRAY[%s], 'row', 'source_scoped')",
+            record, f"storage-{record}", TYPE, record,
+        )  # fmt: skip
+        x("INSERT INTO engine_p2.source_subject VALUES (%s, %s, '1', 'fixture')", record, TYPE)
+    world.stage_sealed("retention_policy", "scenario-retention", {"keep": "fixture"})
+    for name in (PROGRAM, MANIFEST, ACTIVATION):
+        stage_c202(world, assertions.chain.held(name).body)
+    activate(world, assertions.chain.held(ACTIVATION).body)
+
+
+def predicate(
+    world: CommitWorld, name: str, kind: str, semantics: str = "literal", *,
+    unit_rule: str = "none", dimension: str | None = None,
+) -> None:  # fmt: skip
+    world.x(
+        "INSERT INTO engine_p2.predicate_revision VALUES (%s, '1', %s, '1', %s, %s, 'many', %s,"
+        " %s, %s, %s)",
+        name, MODULE, kind, semantics, unit_rule, dimension, ROLE, "6" * 64,
+    )  # fmt: skip
+    world.x("INSERT INTO engine_p2.predicate_domain VALUES (%s, '1', %s, '1')", name, TYPE)
+
+
+def stage_c202(world: CommitWorld, body: Mapping[str, Any], scope: str = "A") -> None:
+    ref = body["artifact"]
+    world.x(
+        "INSERT INTO engine_p2.artifact_version VALUES (%s, %s, %s, %s, %s, '1', %s::jsonb, NULL,"
+        " %s, 'fixture', 'engine-cjson/1', '{}'::jsonb, %s, clock_timestamp(), 'fixture')",
+        scope, ref["kind"], ref["id"], ref["version"], C202.uri, encode(dict(body)).decode(),
+        ref["digest"], RETENTION,
+    )  # fmt: skip
+
+
+def activate(world: CommitWorld, binding: Mapping[str, Any], scope: str = "A") -> None:
+    """The rows the activation owner leaves for ``binding``."""
+    ref, program = binding["artifact"], binding["program_ref"]
+    manifest = binding["dependency_manifest_ref"]
+    world.x(
+        "INSERT INTO g2_contract.outbox VALUES (%s, %s, %s, 'publish', %s, 'activation', 'pending',"
+        " 0, NULL, 0, 5, %s, NULL)",
+        binding["outbox_ref"], scope, world.tenant, binding["effect_key"], UNTIL,
+    )  # fmt: skip
+    world.x(
+        "INSERT INTO engine_p2.activation_binding VALUES (%s, %s, %s, 'ActivationBinding',"
+        " 'SemanticProgram', %s, %s, %s, 'DependencyManifest', %s, %s, %s, %s, %s, %s, %s, %s)",
+        ref["id"], ref["version"], scope, scope, program["id"], program["version"], scope,
+        manifest["id"], manifest["version"], binding["effect_key"], binding["effect_fingerprint"],
+        binding["effective_at"], binding["expires_at"], binding["outbox_ref"],
+    )  # fmt: skip
+    world.x("INSERT INTO engine_p2.activation_head VALUES (%s, 'fixture', %s, %s, 1)",
+            scope, ref["id"], ref["version"])  # fmt: skip
+
+
+def change(
+    world: CommitWorld,
+    assertions: AssertionWorld,
+    *,
+    contents: Callable[[list[Doc]], None] = lambda _: None,
+    edit: Callable[[Doc], None] = lambda _: None,
+    name: str = "acceptance-content",
+    base: int = 1,
+) -> ChangeProposal:
+    """The two-scope proposal over the journey's assertions, staged in the open transaction.
+    ``contents`` changes the assertions and ``edit`` the whole proposal; ``base`` is the
+    sequence of each scope it was computed at."""
+    body = {k: v for k, v in staged_manifest(world).items() if k != "artifact"}
+    effects = [assertions.standing_assertion(b, UNTIL) for b in (STATUS, RELATION)]
+    contents(effects)
+    body["assertion_effects"] = effects
+    for cut in body["base_snapshot"]:
+        cut["sequence"] = base
+    record = sealed("ContentManifest", name, copy.deepcopy(body))
+    world.stage(record, "A", D202_SCHEMA_ID)
+    proposal = with_manifest(record["artifact"])
+    proposal["effect"]["activation_refs"] = [assertions.chain.ref(ACTIVATION)]
+    edit(proposal)
+    return decoded(refingerprint(proposal))
+
+
+def rows_written(conn: psycopg.Connection[Any]) -> dict[str, int]:
+    """The count of every row the act writes, the kernel's included."""
+    world = CommitWorld(conn)
+    own = ("assertion_version", "assertion_index", "temporal_extent")
+    found = world.written() | {t: world.count(f"engine_p2.{t}") for t in own}
+    conn.rollback()
+    return found

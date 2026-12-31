@@ -77,15 +77,7 @@ class PolicyUseGate:
             current.result == "permit"
             and current.authority_id == recorded.authority_id
             and current.epoch == recorded.epoch == binding["current_policy_epoch_at_gate"]
-            and _permits(current) == _permits(recorded)
         )
-
-
-def _permits(evaluation: Evaluation) -> tuple[object, ...]:
-    """What the permit is for: its projection (whose ID is each evaluation's own) and notices."""
-    projection = evaluation.projection
-    held = None if projection is None else (projection.included, projection.omitted)
-    return held, tuple(evaluation.record["required_notice_refs"])
 
 
 def _same(stated: Mapping[str, Any], recorded: Mapping[str, Any]) -> bool:

@@ -130,9 +130,15 @@ class PgCluster:
         return name
 
     def database(
-        self, prefix: str, *, owner: str | None = None, encoding: str | None = None
+        self,
+        prefix: str,
+        *,
+        owner: str | None = None,
+        encoding: str | None = None,
+        copy_of: str | None = None,
     ) -> str:
-        """A throwaway database; ``encoding`` other than the default uses ``template0``/C."""
+        """A throwaway database; ``encoding`` other than the default uses ``template0``/C.
+        ``copy_of``: a copy of another throwaway database, which nobody may be connected to."""
         name = f"{prefix}_{secrets.token_hex(4)}"
         stmt = sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name))
         if owner is not None:
@@ -141,6 +147,8 @@ class PgCluster:
             stmt = sql.SQL("{} ENCODING {} TEMPLATE template0 LOCALE 'C'").format(
                 stmt, sql.Literal(encoding)
             )
+        if copy_of is not None:
+            stmt = sql.SQL("{} TEMPLATE {}").format(stmt, sql.Identifier(copy_of))
         self.admin_execute(stmt)
         self._databases.append(name)
         return name

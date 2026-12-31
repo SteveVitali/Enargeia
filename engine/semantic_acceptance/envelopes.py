@@ -12,16 +12,15 @@ from collections.abc import Mapping, Sequence
 from typing import Any, Final
 
 from engine.canonical_commits import conforms, read_group
-from engine.codec import CodecError, VersionRef, owner_digest
+from engine.codec import VersionRef, owner_digest
 from engine.schemas import D201
 from engine.semantic_rules import freeze
 
-from .accepted_rows import semantic_digest
+from .accepted_rows import ENVELOPE, semantic_digest
 from .records import AcceptedAssertion, AssertionIdentity, Connection, refuse, require
 
 RECORD_PROFILE: Final = "accepted-assertion-record/1"
 RETENTION_KIND: Final = "retention_policy"
-ENVELOPE: Final = "AcceptedAssertionEnvelope"
 _MIRRORED: Final = ("scope_id", "known_from", "source_record_id", "predicate_id",
                     "predicate_version", "polarity", "origin", "activation_id",
                     "activation_version", "semantic_digest")  # fmt: skip
@@ -111,24 +110,32 @@ def _read(
     return tuple(found)
 
 
+def envelope_of(
+    identity: AssertionIdentity, proposal: Mapping[str, Any], cut: tuple[str, int],
+    group_id: str, retention: VersionRef,
+) -> dict[str, Any]:  # fmt: skip
+    """The D201 ``AcceptedAssertionEnvelope`` of one accepted proposal, both digests computed:
+    the semantic one first, since the record digest covers it."""
+    envelope: Any = {
+        "contract_type": ENVELOPE, "assertion_id": identity.assertion_id,
+        "version": identity.version, "proposal": proposal,
+        "knowledge_commit": {"scope_id": cut[0], "sequence": cut[1]},
+        "semantic_digest": semantic_digest(identity, proposal),
+        "retention_ref": retention.to_json(), "acceptance_group_id": group_id,
+    }  # fmt: skip
+    envelope["record_digest"] = owner_digest(RECORD_PROFILE, envelope).hex
+    name = f"{identity.assertion_id} {identity.version}"
+    require(conforms(envelope, D201, ENVELOPE), "envelope_invalid", "unavailable", name)
+    return dict(envelope)
+
+
 def _assertion(row: Sequence[Any], group_id: str, retention: VersionRef) -> AcceptedAssertion:
     (assertion_id, version, scope, sequence, effect_id, body, digest, retention_id, status,
      mirrored) = row  # fmt: skip
     identity = AssertionIdentity(assertion_id, version)
     name = f"{assertion_id} {version}"
     require(mirrored is True, "accepted_index_differs", "unavailable", name)
-    require(digest == semantic_digest(identity, body), "accepted_digest_differs", "unavailable",
-            name)  # fmt: skip
     require(retention_id == retention.id, "accepted_retention_differs", "unavailable", name)
-    envelope = {
-        "contract_type": ENVELOPE, "assertion_id": assertion_id, "version": version,
-        "proposal": body, "knowledge_commit": {"scope_id": scope, "sequence": sequence},
-        "semantic_digest": digest, "retention_ref": retention.to_json(),
-        "acceptance_group_id": group_id,
-    }  # fmt: skip
-    try:
-        envelope["record_digest"] = owner_digest(RECORD_PROFILE, envelope).hex
-    except CodecError as error:
-        raise refuse("assertion_not_exact", "invalid", str(error)) from None
-    require(conforms(envelope, D201, ENVELOPE), "envelope_invalid", "unavailable", name)
+    envelope = envelope_of(identity, body, (scope, sequence), group_id, retention)
+    require(digest == envelope["semantic_digest"], "accepted_digest_differs", "unavailable", name)
     return AcceptedAssertion(identity, effect_id, scope, sequence, status, freeze(envelope))
