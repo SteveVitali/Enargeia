@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES04A             # 157 (worker running); inFlight: RES01C #101 under review (B74 O1)
+nextTicket:      RES04A             # 157 (#102 draft): repair round 1 merged, CI and re-review; #101 ready
 lastCompleted:   RES01C              # ready #101, engineered/fixture layers (D-RES01C-1..8 owed: wire, owners, index, readings, install)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-31T17:09:26Z
+updatedAt:       2026-12-31T20:25:26Z
 ```
 
 ## OPEN FINDINGS
@@ -1621,3 +1621,5 @@ updatedAt:       2026-12-31T17:09:26Z
 - 2026-12-31T18:40:54Z — coordinator — RES01C # 156: hosted CI 53005676554 on 43dc0670 passed (Python 16741 passed + 3 skipped, all 24 database cases of the ticket included; checker 356; Chromium 179; validator clean in both modes) in 57 minutes, so the 82 minutes of the run before it were mostly the runner (F-061 stays open); PR #101 left draft. RES04A # 157: first run merged after the coordinator's offline run (849 passed: lineage, semantic acceptance, reconciliation, operations, dependency rules); none of its code has run on a database. Hosted CI, an independent review and an adversarial audit follow. · **Deferrals:** none opened or closed; a note on D-RES01C-6 · harness: claude-code/claude-opus-5-6/coordinator · ci: pending (coordinator records at push)
 
 - 2026-12-31T20:19:51Z — repair — RES04A # 157 repair round 1 (same worker, compacted; res04a-fix1 f885c03c..HEAD; ADR-298) · review 5 major and 9 minor, audit 3 high, 12 medium and 11 low, CI 53018911967 on f885c03c with 4 failures: all answered. A manifest that is incomplete, or contradicts a body or an accepted record, is refused; support and groups without assertions are in the graph; an impact is not complete while a root or a parent of an unlisted kind is unread; two causes are one only where one explains the other; the F6 port gets the tenant. CI found one real defect, a right receipt refused as a cut, which the in-memory records had hid, and two offline cases that the first run did not run. ADR-296 was wrong that no answer varies with what is withheld: two answers together do, and the operator is asked (D-RES04A-4). **Verify:** make lint whole; offline 821, 646, 1139 and 745 passed; Chromium 6; 213 of 213 offline removal mutants killed; guarded PG NOT RUN (exit 75, 2 tries), so this round's code, its new database cases and 13 mutants wait for hosted CI and a guarded run · **Deferrals:** D-RES04A-7 opened; D-RES04A-5 PARTIAL; notes on -1 to -4 and -6; none closed · chainTip → unchanged (coordinator) · next → focused re-review · harness: claude-code/claude-opus-5-6/subagent
+
+- 2026-12-31T20:25:26Z — coordinator — RES04A # 157: hosted CI 53018911967 on f885c03c FAILED (4 failed, 17045 passed, 3 skipped; it stopped there, so checker, Chromium and validator did not run). One product defect (a receipt's ID taken for its group's, which the in-memory records hid), one wrong expected set, and two offline protocol cases that neither the worker nor the coordinator had run. Repair round 1 (ADR-298) merged after the coordinator's own offline run (3445 passed: lineage, semantic acceptance, reconciliation, provenance, workbench, disabled kernel, architecture). Reading the new SQL found one more defect, fixed in e1889769: `JOIN … USING (scope_id, …)` with `scope_id` twice on its left side, which PostgreSQL refuses, so every impact would have failed. Its guarded run was refused (exit 75, 33% of memory free), so hosted CI is the first run of this round on a database. · **Deferrals:** none by the coordinator · harness: claude-code/claude-opus-5-6/coordinator · ci: pending (coordinator records at push)

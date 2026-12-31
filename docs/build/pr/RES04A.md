@@ -64,7 +64,7 @@ The review and the audit found that the first run took unknown things as known. 
 - Chromium: `artifact-lineage` and `barrier-impact`, 6 passed.
 - Removal mutants without a database: 213 of 213 killed. In the first run 9 survived; each has a test now and was run again. One more could change nothing and was removed from the list.
 - The probes of both reports: 67 of 69 failed on f885c03c, 60 of 69 pass now. The run ledger says why the other 9 do not.
-- **PostgreSQL: not run here.** Two guarded tries were refused with 75 (28% and 25% of memory free, 35 needed). Hosted CI ran the first run's cases (24 of 26 passed). This round's code, its 5 new cases and the 13 mutants of the SQL wait.
+- **PostgreSQL: not run here.** Two guarded tries were refused with 75 (28% and 25% of memory free, 35 needed). Hosted CI ran the first run's cases (24 of 26 passed). This round's code, its 5 new cases and the 13 mutants of the SQL wait. The coordinator found one more SQL defect by reading and fixed it before the push (e1889769: an ambiguous `USING` join in the octet count).
 - ci: pending (coordinator records at push)
 
 ## Deferrals
