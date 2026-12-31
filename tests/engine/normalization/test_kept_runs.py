@@ -6,9 +6,11 @@ from __future__ import annotations
 import copy
 import dataclasses
 from collections.abc import Callable
+from datetime import datetime, timedelta
 from types import SimpleNamespace
 from typing import Any
 
+import psycopg
 import pytest
 
 from engine.normalization import (
@@ -30,6 +32,7 @@ from tests.support.normalization import (
     NormalizationWorld,
     Records,
     later,
+    narrowed,
     refingerprinted,
 )
 from tests.support.semantic_eligibility import EPOCH, TENANT, FakeConnection
@@ -63,7 +66,7 @@ class KeptWorld:
 
     def released(self, told: Told, at: Any = AT) -> Any:
         """The modes still told, or the refusal's code."""
-        (now,) = self.reader.released(self.conn, TENANT, [told], at)
+        (now,), _ = self.reader.released(self.conn, TENANT, [told], lambda conn: at)
         return now.code if isinstance(now, NormalizationRefusal) else [k.mode for k in now.records]
 
     def refusal(self, run_id: str = RUN, tenant: str = TENANT, at: Any = AT) -> tuple[str, str]:
@@ -85,6 +88,10 @@ class KeptWorld:
         """The same request under another current use."""
         self.world.execution["current_policy_binding"]["f1_evaluation"]["id"] = use
         refingerprinted(self.world.request)
+
+
+def stamp(moment: datetime) -> str:
+    return moment.isoformat().replace("+00:00", "Z")
 
 
 @pytest.fixture
@@ -272,6 +279,50 @@ def test_a_use_is_kept_once_and_only_so_many_are(
     assert runs.told().shown.authorities == held
 
 
+@pytest.mark.parametrize("which", ["evaluation", "scope"])
+def test_a_use_that_has_ended_is_kept_and_takes_no_place(
+    runs: KeptWorld, monkeypatch: pytest.MonkeyPatch, which: str
+) -> None:
+    """So the effect can be served again however many of its uses ended; and one that has ended
+    is never put to its owner."""
+    monkeypatch.setattr(kept, "AUTHORITIES_MAX", 1)
+    evaluation = runs.world.execution["current_policy_binding"]["f1_evaluation"]
+    held = evaluation if which == "evaluation" else evaluation["request_scope"]
+    runs.run()
+    for i, use in enumerate(("second", "third", "fourth")):
+        runs.world.at = at = later(60 * i)
+        runs.world.execution["inference_at"] = stamp(at)
+        held["valid_until"] = stamp(at + timedelta(seconds=30))
+        runs.renew(use)
+        assert runs.run().replayed
+    ((_, row),) = runs.records.rows
+    assert [a.binding["f1_evaluation"]["id"] for a in row.authorities] == [
+        "second", "third", "fourth",
+    ]  # fmt: skip
+    gate = runs.world.use
+    assert gate is not None
+    gate.denied.add(USE)
+    gate.judged.clear()
+    assert runs.modes(at=later(120)) == ["execution"]
+    assert {use for use, _ in gate.judged} == {"fourth"}
+    runs.renew("fifth")
+    with pytest.raises(NormalizationRefusal) as caught:  # the fourth has not ended
+        runs.run()
+    assert caught.value.code == "run_authorities_exhausted"
+
+
+def test_a_use_is_kept_on_the_record_it_was_served_for(runs: KeptWorld) -> None:
+    """It is on the preview already; that does not make the execution readable by it."""
+    runs.renew("second")
+    runs.run("preview")
+    runs.renew(USE)
+    runs.run("execution")
+    runs.renew("second")
+    assert runs.run("execution").replayed
+    runs.world.use.denied.add(USE)  # type: ignore[union-attr]
+    assert runs.modes() == ["preview", "execution"]
+
+
 @pytest.mark.parametrize("fails", ["run", "authorize"])
 def test_a_use_that_cannot_be_kept_serves_nothing(runs: KeptWorld, fails: str) -> None:
     runs.run()
@@ -352,6 +403,90 @@ def test_a_scopes_row_is_read_after_its_witness_was_asked(runs: KeptWorld) -> No
     assert runs.released(told) == "normalization_absent"
 
 
+def test_every_scope_of_a_page_is_observed_once_and_ascending_before_any_run_is_judged(
+    runs: KeptWorld,
+) -> None:
+    """The order in which every owner locks the scopes' rows, whatever the order of the runs."""
+    runs.run()
+    told = runs.told()
+    asked: list[str] = []
+    real, gate = runs.controls.witness, runs.world.use
+    assert gate is not None
+
+    def witness(conn: Any, scope_id: str) -> Any:
+        asked.append(scope_id)
+        return real(conn, scope_id)
+
+    def judge(*question: Any) -> Any:
+        asked.append("gate")
+        return gate.judge(*question)
+
+    runs.reader = dataclasses.replace(
+        runs.reader,
+        controls=dataclasses.replace(runs.controls, witness=witness),
+        use=SimpleNamespace(judge=judge),  # type: ignore[arg-type]
+    )
+    page = [narrowed(told, "B"), told, narrowed(told, "A")]
+    assert runs.reader.released(runs.conn, TENANT, page, runs.world.now) == (tuple(page), AT)
+    assert asked[:2] == ["A", "B"] and set(asked[2:]) == {"gate"}
+
+
+@pytest.mark.parametrize("which", ["evaluation", "scope"])
+def test_a_use_that_ends_while_a_scope_is_waited_for_is_not_released(
+    runs: KeptWorld, which: str
+) -> None:
+    """Each witness is asked at its own moment, and the uses are judged after the last of them."""
+    use = runs.world.execution["current_policy_binding"]["f1_evaluation"]
+    (use if which == "evaluation" else use["request_scope"])["valid_until"] = stamp(later(3))
+    refingerprinted(runs.world.request)
+    runs.run()
+    told, clock = runs.told(), [AT]
+    real, seen = runs.controls.witness, []
+
+    def witness(conn: Any, scope_id: str) -> Any:
+        """Holds the caller for two seconds, and is asked with the moment before that."""
+        control = real(conn, scope_id)
+        asked = clock[0]
+        clock[0] += timedelta(seconds=2)
+
+        def available(tenant_id: str, now: datetime) -> bool:
+            seen.append((scope_id, now == asked))
+            return bool(control.available(tenant_id, now))
+
+        return SimpleNamespace(bound_to=control.bound_to, available=available)
+
+    late = dataclasses.replace(runs.controls, witness=witness)
+    runs.reader = dataclasses.replace(runs.reader, controls=late)
+    (final,), judged = runs.reader.released(runs.conn, TENANT, [told], lambda conn: clock[0])
+    assert isinstance(final, NormalizationRefusal) and final.code == "normalization_absent"
+    assert judged == AT + timedelta(seconds=4)
+    assert seen == [("A", True), ("B", True)]
+
+
+AGAIN = [psycopg.errors.DeadlockDetected, psycopg.errors.SerializationFailure]
+
+
+@pytest.mark.parametrize("error", AGAIN)
+@pytest.mark.parametrize("who", ["witness", "gate"])
+def test_an_answer_the_server_wants_asked_again_is_no_unknown(
+    runs: KeptWorld, who: str, error: type[Exception]
+) -> None:
+    runs.run()
+    told = runs.told()
+
+    def fails(*question: Any) -> Any:
+        raise error("synthetic")
+
+    changed: dict[str, Any] = (
+        {"controls": dataclasses.replace(runs.controls, witness=fails)}
+        if who == "witness"
+        else {"use": SimpleNamespace(judge=fails)}
+    )
+    runs.reader = dataclasses.replace(runs.reader, **changed)
+    with pytest.raises(error):
+        runs.released(told)
+
+
 def test_what_is_released_is_judged_by_the_witness_and_the_clock_of_that_moment(
     runs: KeptWorld,
 ) -> None:
@@ -403,8 +538,18 @@ def test_a_list_finds_a_run_by_its_name_or_by_one_exact_result(runs: KeptWorld) 
     preview, execution = told.records
     before, after = preview.run.result_digest, execution.run.result_digest
     assert before != after
-    assert told.named(RUN) is told.named(None) is told.named(after) is execution
-    assert (told.named(before), told.named("0" * 64)) == (preview, None)
+
+    def exactly(name: str) -> tuple[KeptRun, ...]:
+        found = runs.reader.read(runs.conn, TENANT, RUN, AT, name)
+        assert found.exact is (name != RUN)
+        return found.records
+
+    assert [exactly(name) for name in (RUN, before, after)] == [
+        (preview, execution), (preview,), (execution,),
+    ]  # fmt: skip
+    with pytest.raises(NormalizationRefusal) as caught:
+        exactly("0" * 64)
+    assert (caught.value.kind, caught.value.code) == ABSENT
     for name in (RUN, before, after):
         assert runs.listed(only=name) == ((RUN,), False)
     assert runs.listed(only="0" * 64) == ((), False)
@@ -414,6 +559,44 @@ def test_a_list_finds_a_run_by_its_name_or_by_one_exact_result(runs: KeptWorld) 
     runs.world.use.denied.clear()  # type: ignore[union-attr]
     runs.world.use.unknown.add(USE)  # type: ignore[union-attr]
     assert runs.listed(only=before) == ((), True)
+
+
+@pytest.mark.parametrize("which", ["denied", "unknown"])
+def test_an_exact_result_is_told_by_its_own_record_alone(runs: KeptWorld, which: str) -> None:
+    """The preview's use stands; the execution's does not, or nobody can say. By its ID the run is
+    not told, and what is said of the exact preview does not say so."""
+    runs.run("preview")
+    (preview,) = runs.told().records
+    digest = preview.run.result_digest
+    alone = runs.reader.read(runs.conn, TENANT, RUN, AT, digest)
+    runs.renew("renewed-use")
+    runs.run("execution")
+    getattr(runs.world.use, which).add("renewed-use")
+    assert runs.refusal()[0] == {"denied": "absent", "unknown": "unavailable"}[which]
+    assert runs.listed(only=digest) == ((RUN,), False)
+    beside = runs.reader.read(runs.conn, TENANT, RUN, AT, digest)
+    assert beside == alone and beside.records == (preview,)
+    assert runs.reader.released(runs.conn, TENANT, [beside], runs.world.now) == ((alone,), AT)
+    runs.world.use.denied.add(USE)  # type: ignore[union-attr]
+    assert runs.listed(only=digest) == ((), False)
+    assert runs.released(beside) == "normalization_absent"
+
+
+def test_two_records_with_one_result_are_told_by_either(runs: KeptWorld) -> None:
+    runs.run("preview")
+    runs.run("execution")
+    runs.renew("renewed-use")
+    runs.run("preview")
+    runs.world.use.denied.add(USE)  # type: ignore[union-attr]
+    digest = runs.records.rows[0][1].run.result_digest
+    assert runs.records.rows[1][1].run.result_digest == digest
+    assert runs.refusal() == ABSENT  # by its execution, which does not stand
+    told = runs.reader.read(runs.conn, TENANT, RUN, AT, digest)
+    assert ([k.mode for k in told.records], told.unknown) == (["preview"], False)
+    runs.world.use.denied.clear()  # type: ignore[union-attr]
+    runs.world.use.unknown.add(USE)  # type: ignore[union-attr]
+    told = runs.reader.read(runs.conn, TENANT, RUN, AT, digest)
+    assert ([k.mode for k in told.records], told.unknown) == (["preview"], False)
 
 
 def test_a_store_that_does_not_answer_is_unknown_never_empty(runs: KeptWorld) -> None:

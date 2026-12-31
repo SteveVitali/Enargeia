@@ -263,6 +263,21 @@ def test_a_recorded_result_is_not_served_under_a_moved_epoch(
     assert refused(world) == ("stale", "policy_epoch_changed")
 
 
+def test_after_the_epoch_moved_no_renewed_use_serves_the_effect_again(
+    world: NormalizationWorld,
+) -> None:
+    """The activation states its epoch too, and the effect names that activation exactly: renewed
+    alone, the use does not help, and under a renewed activation it is another request."""
+    world.run()
+    epoch = EPOCH + 1
+    world.conn.rows = {s: (epoch, True, False) for s in "AB"}
+    binding = world.execution["current_policy_binding"]
+    binding["current_policy_epoch_at_gate"] = binding["f1_evaluation"]["policy_epoch"] = epoch
+    assert refused(world) == ("stale", "policy_epoch_changed")
+    world.program(lambda b: b.update(policy_epoch=epoch), "activation-1")
+    assert refused(world)[0] == "conflict"
+
+
 def test_a_result_that_withheld_more_then_is_still_served(world: NormalizationWorld) -> None:
     """An observation permitted since changes nothing of what was recorded."""
     world.facts.outside.add(LICENCE)

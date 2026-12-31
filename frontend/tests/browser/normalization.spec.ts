@@ -166,6 +166,13 @@ test("first use: an empty collection, a preview, then the execution of the same 
   const [previewed] = (
     await (await direct(page, server.origin, `${RUNS}/${RUN}/history`)).json()
   ).items;
+  await view
+    .getByLabel("Find a run or one exact result")
+    .fill(previewed.after_ref.digest);
+  await page.keyboard.press("Enter");
+  await expect(view).toContainText(
+    "may be a preview and says nothing of its run",
+  );
 
   await page.goto(server.origin + "/workbench/meaning");
   const execution = panel(page, EXECUTION);
@@ -181,15 +188,30 @@ test("first use: an empty collection, a preview, then the execution of the same 
   expect(await axeViolations(page)).toEqual([]);
 
   // The exact result a preview left is found by its digest, and shown whole.
-  await execution
-    .getByLabel("Find a run or one exact result")
-    .fill(previewed.after_ref.digest);
+  // The list is asked once, when the operator submits, and not at each key.
+  const asked: string[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.pathname === RUNS) asked.push(url.search);
+  });
+  const { digest } = previewed.after_ref;
+  const find = execution.getByLabel("Find a run or one exact result");
+  await find.pressSequentially(digest);
+  await expect(find).toHaveValue(digest);
+  expect(asked).toEqual([]);
+  await page.keyboard.press("Enter");
   await expect(execution.getByRole("listitem").first()).toContainText(
     "NormalizeResult",
   );
-  await execution
-    .getByLabel("Find a run or one exact result")
-    .fill("0".repeat(64));
+  await expect(execution).toContainText(`only what was found for ${digest}`);
+  await expect(execution).toContainText(
+    "may be a preview and says nothing of its run",
+  );
+  expect(asked).toEqual([`?filter_ref=${digest}`]);
+  expect(await axeViolations(page)).toEqual([]);
+  await find.fill("0".repeat(64));
+  await execution.getByRole("button", { name: "Find", exact: true }).focus();
+  await page.keyboard.press("Enter");
   await expect(execution).toContainText("No records");
 
   // The view and the API are one handler.

@@ -17,10 +17,17 @@ refused outweighs what is unknown.
 It is judged twice. ``listing`` and ``read`` judge by the stored rows, in the read-only snapshot
 the records come from. ``released`` judges what they found again once the answer is complete, by
 the rows as they are then, the current witness and a fresh clock, in a transaction of its own.
-Nothing of a listing or a read is given to anyone before that. Then:
+The witness may wait for a row, so the clock that judges the uses is read after the last scope was
+observed (ADR-283 §2).
+Nothing of a listing or a read is given to anyone before that. It observes every scope of
+everything found once, in the one ascending order in which every owner takes the scopes' rows,
+before it judges any run: the landed witness locks the row (ADR-282 §2). Then:
 
 * a run with an execution is told by it: not at all when the execution does not stand, whatever
   the preview says, because the run would look like one that was only previewed;
+* one exact result, asked for by its digest, is told by its own record alone, also a preview whose
+  run is not told (ADR-282 §1). Whoever shows it says that it may be one, in every case with the
+  same words (ADR-283 §4);
 * a preview that does not stand is left out of what is told of its run;
 * a run that is not told gives the answer of one that never was, ``absent``: nothing says that it
   exists, or how many do;
@@ -33,7 +40,7 @@ A list looks at the latest ``LISTED_MAX`` runs of the tenant and at no other, to
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from itertools import islice
 from typing import Any, Final
@@ -43,11 +50,12 @@ from engine.evaluation_design import instant_of
 from engine.semantic_eligibility import ObservedControl, StoredControls
 from engine.semantic_rules import freeze, plain
 
-from .current_use import require_permit, require_use
+from .current_use import has_ended, require_permit, require_use
 from .documents import check_result, result_digest
 from .jobs import payload_of
 from .ports import RunRecords
 from .records import (
+    RETRYABLE,
     Authority,
     Connection,
     Doc,
@@ -65,7 +73,7 @@ from .records import (
 )
 
 LISTED_MAX: Final = 1000
-AUTHORITIES_MAX: Final = 32  # uses one record may be served under after its own
+AUTHORITIES_MAX: Final = 32  # later uses of one record whose own end has not come
 ABSENT: Final = "normalization_absent"
 _UNKNOWN: Final = "run_records_unknown"
 _USE_UNKNOWN: Final = "current_use_unknown"
@@ -105,8 +113,9 @@ class RecordedAs:
         )
 
     def served(self, conn: Connection, tenant_id: str, request: Doc) -> None:
-        """A record served under a use it does not name yet keeps that use too. One that can keep
-        no more is not served: its caller could not read what the receipt names."""
+        """A record served under a use it does not name yet keeps that use too. Those whose
+        own end has come stay with it and do not count. One that can keep no more is not served:
+        its caller could not read what the receipt names."""
         found = _records(self.records, conn, tenant_id, request["run_id"])
         kept = next((k for k in found if k.mode == self.mode), None)
         if kept is None or kept.run.fingerprint != request["request_fingerprint"]:
@@ -114,9 +123,10 @@ class RecordedAs:
         binding = request["execution_request"]["current_policy_binding"]
         if any(plain(binding) == plain(use) for use in listed_record(kept).uses):
             return
-        room = len(kept.authorities) < AUTHORITIES_MAX
-        require(room, "conflict", "run_authorities_exhausted")
-        authority = Authority(freeze(binding), self.actor_id, self._now(conn))
+        now = self._now(conn)
+        open_ones = [a for a in kept.authorities if not has_ended(a.binding, instant_of(now))]
+        require(len(open_ones) < AUTHORITIES_MAX, "conflict", "run_authorities_exhausted")
+        authority = Authority(freeze(binding), self.actor_id, now)
         self.records.authorize(conn, tenant_id, self.mode, kept.run.effect_key, authority)
 
     def _now(self, conn: Connection) -> datetime:
@@ -137,22 +147,17 @@ class Listing:
 @dataclass(frozen=True, slots=True)
 class Told:
     """The records of one run a reader may be told of now, in the order they were kept, each
-    exactly as recorded. ``unknown``: whether another may be told could not be judged."""
+    exactly as recorded. ``unknown``: whether another may be told could not be judged. ``exact``:
+    they were asked for by the digest of their result, and say nothing of the run beside it."""
 
     records: tuple[KeptRun, ...]
     unknown: bool
+    exact: bool = False
 
     @property
     def shown(self) -> KeptRun:
-        """The record the run is told by: its execution once there is one, else its preview."""
+        """The record that is told: the execution once there is one, else the preview."""
         return next((k for k in self.records if k.mode == "execution"), self.records[0])
-
-    def named(self, name: str | None) -> KeptRun | None:
-        """The record ``name`` asks for: a run ID (or nothing) the one the run is told by, the
-        digest of a result exactly the record that has it."""
-        if name is None or self.shown.request["run_id"] == name:
-            return self.shown
-        return next((k for k in self.records if k.run.result_digest == name), None)
 
 
 @dataclass(frozen=True, slots=True)
@@ -176,47 +181,63 @@ class KeptRuns:
         for row in asked(lambda: _latest(found), _UNKNOWN):  # type: ignore[arg-type]
             if not _listed_exactly(row):
                 raise NormalizationRefusal("unavailable", _UNKNOWN)
-            named = [r for r in row.records if r.result_digest == only]
-            if only is not None and row.run_id != only and not named:
-                continue
-            verdict = judge.run(row.records)
-            if verdict is True and only is not None and row.run_id != only:
-                verdict = _any(map(judge.record, named))
+            if only is None or row.run_id == only:
+                verdict = judge.run(row.records)
+            else:
+                verdict = _any(judge.record(r) for r in row.records if r.result_digest == only)
             if verdict is None:
                 unknown = True
             elif verdict:
                 told.append(row.run_id)
         return Listing(tuple(told), unknown)
 
-    def read(self, conn: Connection, tenant_id: str, run_id: str, now: datetime) -> Told:
-        """What may be told of the run, once it is ``released``."""
+    def read(
+        self, conn: Connection, tenant_id: str, run_id: str, now: datetime, only: str | None = None
+    ) -> Told:
+        """What may be told of the run, once it is ``released``. ``only``, unless it is the run's
+        own ID: of its records those whose result has this digest, each for itself."""
         kept = _records(self.records, conn, tenant_id, run_id)
-        return _told(_Judge(self, conn, tenant_id, now, False), kept)
+        exact = only is not None and only != run_id
+        if exact:
+            kept = tuple(k for k in kept if k.run.result_digest == only)
+        return _told(_Judge(self, conn, tenant_id, now, False), kept, exact)
 
     def released(
-        self, conn: Connection, tenant_id: str, found: Sequence[Told], now: datetime
-    ) -> tuple[Told | NormalizationRefusal, ...]:
-        """What of each of ``found`` may be told now, or the refusal of one that may not."""
-        judge = _Judge(self, conn, tenant_id, now, True)
-        return tuple(_still(judge, told) for told in found)
+        self, conn: Connection, tenant_id: str, found: Sequence[Told],
+        clock: Callable[[Connection], datetime],
+    ) -> tuple[tuple[Told | NormalizationRefusal, ...], datetime]:  # fmt: skip
+        """What of each of ``found`` may be told now, or the refusal of one that may not, and the
+        moment its uses were judged at. A deadlock or a serialization failure that a witness, a
+        row or a gate raises stays itself: the caller judges all of it again."""
+        scopes: dict[str, ObservedControl | None] = {}
+
+        def judge() -> _Judge:
+            return _Judge(self, conn, tenant_id, clock(conn), True, scopes)
+
+        cuts = (cut for t in found for k in t.records for cut in k.request["base_snapshot"])
+        for scope_id in sorted({cut["scope_id"] for cut in cuts}):
+            judge().control(scope_id)
+        last = judge()
+        return tuple(_still(last, told) for told in found), last.now
 
 
-def _told(judge: _Judge, kept: Sequence[KeptRun]) -> Told:
+def _told(judge: _Judge, kept: Sequence[KeptRun], exact: bool) -> Told:
     verdicts = [judge.record(listed_record(k)) for k in kept]
     execution = [v for k, v in zip(kept, verdicts, strict=True) if k.mode == "execution"]
-    stands = _any(execution or verdicts)
+    stands = _any(verdicts if exact else execution or verdicts)
     require(stands is not None, "unavailable", _USE_UNKNOWN)
     require(stands is True, "absent", ABSENT)
     told = tuple(k for k, verdict in zip(kept, verdicts, strict=True) if verdict is True)
-    return Told(told, None in verdicts)
+    # two records with one result: either gives the whole of what was asked for
+    return Told(told, None in verdicts and not exact, exact)
 
 
 def _still(judge: _Judge, told: Told) -> Told | NormalizationRefusal:
     try:
-        now = _told(judge, told.records)
+        now = _told(judge, told.records, told.exact)
     except NormalizationRefusal as refusal:
         return refusal
-    return Told(now.records, now.unknown or told.unknown)
+    return replace(now, unknown=now.unknown or told.unknown)
 
 
 @dataclass(frozen=True, slots=True)
@@ -243,11 +264,13 @@ class _Judge:
         try:
             binding = document(lambda: use, _USE_UNKNOWN, "/")
             return _all([self._in_scope(binding, scope) for scope in scope_ids])
+        except RETRYABLE:
+            raise
         except Exception:  # whatever an owner raises, it did not say yes
             return None
 
     def _in_scope(self, binding: Doc, scope_id: str) -> Verdict:
-        control = self._control(scope_id)
+        control = self.control(scope_id)
         if control is not None and control.barrier_installed:
             return False
         own = binding["f1_evaluation"]["policy_epoch"]
@@ -260,7 +283,8 @@ class _Judge:
             return False if refusal.kind in ("forbidden", "stale") else None
         return True if control is not None and control.available else None
 
-    def _control(self, scope_id: str) -> ObservedControl | None:
+    def control(self, scope_id: str) -> ObservedControl | None:
+        """The scope as it was first observed; ``None``: nobody could say."""
         if scope_id not in self.scopes:
             controls = self.owners.controls
             try:
@@ -268,6 +292,8 @@ class _Judge:
                     seen = controls.observed(self.conn, self.tenant_id, scope_id, self.now)
                 else:
                     seen = controls.stored(self.conn, scope_id)
+            except RETRYABLE:
+                raise
             except Exception:
                 seen = None
             self.scopes[scope_id] = seen if type(seen) is ObservedControl else None
@@ -334,7 +360,6 @@ def _exact(kept: Any, run_id: str) -> KeptRun:
         and _moment(kept.recorded_at)
         and run.completed is True
         and type(kept.authorities) is tuple
-        and len(kept.authorities) <= AUTHORITIES_MAX
         and all(
             type(a) is Authority and texts(a.actor_id) and _moment(a.at) for a in kept.authorities
         )

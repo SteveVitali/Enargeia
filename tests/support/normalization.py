@@ -38,10 +38,12 @@ from engine.normalization import (
     RecordedRun,
     StoredJobs,
     StoredNative,
+    Told,
     database_clock,
     listed_record,
     payload_of,
 )
+from engine.semantic_rules import plain
 
 from .canonical_commits import FixtureUse, _d201, _d202, available_witness
 from .interpreter import pinned_inputs
@@ -259,6 +261,15 @@ def kept_together(*groups: Sequence[tuple[str, KeptRun]]) -> list[tuple[str, Kep
     for tenant, kept in (row for group in groups for row in group):
         rows[(tenant, kept.mode, kept.run.effect_key)] = (tenant, kept)
     return list(rows.values())
+
+
+def narrowed(told: Told, *scopes: str) -> Told:
+    """What was found of one record, as of a run that read only ``scopes``: the fixture has one
+    base, and a page over several needs others."""
+    (record,) = told.records
+    request = plain(record.request)
+    request["base_snapshot"] = [c for c in request["base_snapshot"] if c["scope_id"] in scopes]
+    return dataclasses.replace(told, records=(dataclasses.replace(record, request=request),))
 
 
 @dataclass
