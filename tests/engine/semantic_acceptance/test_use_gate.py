@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 
 from engine.control import CONTROL_UNAVAILABLE
-from engine.semantic_acceptance import PolicyUseGate, RecordedUse, ReviewedUses
+from engine.semantic_acceptance import PolicyUseGate, RecordedUse, ReviewedUses, use_gate
 from engine.use_policy import RecordVersion, SourceHold, UseScope, format_time
 from tests.support.admission import REALM, AdmissionWorld
 from tests.support.admission import TENANT as DESK_TENANT
@@ -62,6 +62,25 @@ def test_a_permit_counts_only_inside_its_own_window(uses: BoundUses) -> None:
     assert judged(uses, binding, now=JUDGED) is True
     assert judged(uses, binding, now=JUDGED - timedelta(microseconds=1)) is False
     assert judged(uses, uses.record("store", now=LATER)) is True  # the longer one's own
+
+
+def test_the_window_is_judged_whatever_the_new_evaluation_says(
+    monkeypatch: pytest.MonkeyPatch, uses: BoundUses
+) -> None:
+    """With the landed evaluator, whatever ends a permit also changes its answer. The recorded end
+    holds without that."""
+    binding = uses.record("store")
+    kept = uses.held[binding["f1_evaluation"]["id"]].evaluation
+    monkeypatch.setattr(use_gate, "evaluate_use", lambda *_: kept)
+    assert judged(uses, binding, now=kept.valid_until - timedelta(microseconds=1)) is True
+    assert judged(uses, binding, now=kept.valid_until) is False
+
+
+def test_the_same_refusal_twice_is_no_permit(uses: BoundUses) -> None:
+    """An evaluation recorded as refused answers the same today."""
+    binding = uses.record("store", lineage_complete=False)
+    assert binding["f1_evaluation"]["result"] != "permit"
+    assert judged(uses, binding, now=JUDGED) is False
 
 
 def test_a_permit_that_now_rests_on_other_decisions_is_refused(uses: BoundUses) -> None:
@@ -169,6 +188,12 @@ def test_a_binding_that_misquotes_its_evaluation_is_refused(
     assert judged(uses, binding) is False
 
 
+def test_a_quote_that_is_no_canonical_json_is_refused(uses: BoundUses) -> None:
+    binding = uses.record("derive")
+    binding["f1_evaluation"]["policy_epoch"] = 0.5
+    assert judged(uses, binding) is False
+
+
 def test_an_unrecorded_use_is_unknown_whoever_holds_it(uses: BoundUses) -> None:
     assert judged(uses, bound_case("store")) is None  # the fixture's own evaluation
     binding = uses.record("store")
@@ -182,13 +207,13 @@ def test_an_answer_that_is_no_recorded_use_is_unknown(uses: BoundUses) -> None:
     uses.held[name] = object()  # type: ignore[assignment]
     assert judged(uses, binding) is None
     forged = dataclasses.replace(kept.evaluation)
-    uses.held[name] = RecordedUse(forged, kept.request)
+    uses.held[name] = RecordedUse(forged, kept.request, KEPT_UNDER)
     assert judged(uses, binding) is None
     foreign = dataclasses.replace(kept.request, tenant_id="t2")
-    uses.held[name] = RecordedUse(kept.evaluation, foreign)
+    uses.held[name] = RecordedUse(kept.evaluation, foreign, KEPT_UNDER)
     assert judged(uses, binding) is None
     for other in (uses.request("derive"), uses.request("store", lineage_complete=False)):
-        uses.held[name] = RecordedUse(kept.evaluation, other)
+        uses.held[name] = RecordedUse(kept.evaluation, other, KEPT_UNDER)
         assert judged(uses, binding) is False
 
 

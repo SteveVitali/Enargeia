@@ -20,7 +20,8 @@ several things that are not so.
 ### 1. The recorded evaluation (corrects ADR-285 §7)
 
 - It counts from the moment it was made until just before its own `valid_until`. ADR-285 said that the evaluator itself refuses an
-  expired use. It evaluates the request anew, and another decision may still permit it: that is another permit, not the one quoted.
+  expired use. It evaluates the request anew, and another decision may still permit it: that is another permit, not the one quoted. With the landed evaluator the comparison of the next
+  point catches each such end as well. The window is judged by itself and does not depend on that.
 - "At one authority and one epoch the same request has the same answer" was false: decisions also begin and end by time. The gate
   now compares every member of the new evaluation with the recorded one, and each projected and omitted field. Left out are only
   `id`, `evaluated_at`, `valid_until` and `allowed_projection_ref`, which name or time one evaluation. A changed decision set, notice,

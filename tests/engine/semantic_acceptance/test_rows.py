@@ -20,7 +20,7 @@ from engine.semantic_acceptance.activation_row import require_stored_activation
 from engine.semantic_acceptance.projection import VALUE_COLUMNS, extent_columns, stated
 from tests.support.accepted_group import Answer
 from tests.support.canonical_commits import TENANT, _staged
-from tests.support.change_cases import VALUES, geometry, literal, proposal
+from tests.support.change_cases import VALUES, decimal, geometry, literal, proposal
 from tests.support.scripted_registry import ScriptedRegistry
 from tests.support.semantic_eligibility import ACTIVATION, STATUS, AssertionWorld
 
@@ -65,6 +65,17 @@ def test_the_index_holds_a_value_exactly_or_says_it_does_not(
     else:
         assert held == {}
     assert row["projection_receipt_ref"] == "unissued:assertion-index/1"
+
+
+def test_an_unregistered_unit_is_not_indexed_whatever_the_predicate_asks(
+    assertions: AssertionWorld, registry: ScriptedRegistry
+) -> None:
+    kind, rule, _, role = registry.predicates["predicate.area"]
+    registry.predicates["predicate.area"] = (kind, rule, None, role)
+    unregistered = ("acre", "native_only", "the unit is not registered")
+    for unit, status, reason in (("m2", "lossless", None), unregistered):
+        row = write(registry, proposal(assertions, "area", decimal("12", unit=unit)))
+        assert (row["projection_status"], row["unknown_reason"]) == (status, reason)
 
 
 def test_an_accepted_entity_is_its_registered_one(

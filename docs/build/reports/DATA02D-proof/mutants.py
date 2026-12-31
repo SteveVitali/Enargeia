@@ -24,6 +24,7 @@ OFFLINE = [
     ("gate: sealed", GATE, "if not recorded.sealed or request", "if request"),
     ("gate: tenant", GATE, " or request.tenant_id != tenant_id:", ":"),
     ("gate: exact quote", GATE, "if not _same(quoted, recorded.to_json()):", "if False:"),
+    ("gate: an uncodable value", GATE, "    except CodecError:\n        return False", "    except CodecError:\n        return True"),
     ("gate: act", GATE, "if recorded.act != act or recorded", "if recorded"),
     ("gate: recorded permit", GATE, ' or recorded.result != "permit"', ""),
     ("gate: not made yet", GATE, 'not parse_time(quoted["evaluated_at"]) <= now < recorded', "not now < recorded"),
