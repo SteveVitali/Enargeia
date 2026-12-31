@@ -1,9 +1,12 @@
 """The normalization owner's database seam: one fresh connection per read or act.
 
 A read runs in one ``REPEATABLE READ, READ ONLY`` transaction. What it found is judged once more in
-a second transaction, begun when the answer is complete: ``READ COMMITTED``, so that it sees what
-was committed since, and not read-only, because the landed control witness locks the scope's row for
-share. Both are rolled back. An act runs
+a second transaction: ``READ COMMITTED``, so that it sees what was committed since, and not
+read-only, because the landed control witness locks the scope's row for share. A serialization
+failure or a deadlock that reaches this store from there runs that second one again, ``ATTEMPTS``
+times at most. The landed witness lets none through: it answers no, and the scope is unknown
+(ADR-283 §3). Both are rolled
+back before the caller builds its answer, so no row stays locked for that. An act runs
 ``Normalization.run`` in one ``READ COMMITTED`` transaction (the kernel judges its rows again at
 the end and must see what others committed meanwhile) and commits. The kernel's call is the
 transaction's first locking act: the read of the job's scope before it takes no lock, and no lock
@@ -78,13 +81,16 @@ class NormalizationStore:
         self, tenant_id: str, view: Callable[[Connection], Found],
         released: Callable[[Connection, Found], Answer],
     ) -> Answer:  # fmt: skip
-        """What ``released`` makes, in the second transaction, of what ``view`` found."""
+        """What ``released`` judges, in the second transaction, of what ``view`` found."""
         conn = self._open(_SNAPSHOT, tenant_id)
         try:
             found = view(conn)
-            conn.rollback()
-            _begin(conn, _COMMITTED, tenant_id)
-            return released(conn, found)
+            for _ in range(ATTEMPTS):
+                conn.rollback()
+                _begin(conn, _COMMITTED, tenant_id)
+                with contextlib.suppress(*_AGAIN):
+                    return released(conn, found)
+            raise _database()
         except psycopg.Error:
             raise _database() from None
         finally:

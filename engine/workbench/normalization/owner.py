@@ -16,7 +16,10 @@ A read tells of a run only while a use it was served under stands now (``KeptRun
 run, another tenant's and one that never was are the same 404. What the answer holds is judged once
 more when it is complete, and then the grant; one whose policy epoch moved meanwhile is 412 and
 releases nothing. ``filter_ref`` of the list takes a run ID or the digest of one exact result, as a
-receipt or a history names it: so the preview of an executed run stays readable.
+receipt or a history names it. So a preview stays readable by the use it ran under whatever became
+of its run. A page that shows a result found by its digest is always ``partial`` and says that this
+may be a preview and says nothing of its run (``ALONE``): the same words whichever record has it and
+whatever became of the other (ADR-283 §4).
 
 A list says whatever it holds that it covers the latest ``LISTED_MAX`` runs (``COVERS``): saying so
 only when older ones exist would tell of runs its reader may not know of.
@@ -29,7 +32,7 @@ shipped runtime (``Runtime.normalization`` is ``None``): every route is a typed 
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Mapping
 from datetime import datetime
 from typing import Any, Final
 
@@ -59,7 +62,7 @@ from ..commands import (
 )
 from ..jobs import Frame, ListQuery, PageCursors, serve_page
 from ..registration import GrantScope
-from ..resources import E201, history_page, history_parameters, query_parameters, servable
+from ..resources import E201, query_parameters, servable
 from ..routes import NORMALIZATION_ROUTES, addressable
 from .projection import (
     EXECUTE,
@@ -81,6 +84,7 @@ READS: Final = (LIST, INSPECT, HISTORY)
 USE_UNKNOWN: Final = "current_use_unknown"
 RUN_UNKNOWN: Final = "run_record_unknown"
 COVERS: Final = f"latest_{LISTED_MAX}_kept_runs"
+ALONE: Final = "may_be_a_preview_and_says_nothing_of_its_run"
 _ID_MAX: Final = 256
 _INSPECTED: Final = next(path for path, _, op in NORMALIZATION_ROUTES if op == INSPECT)
 _STATUS: Final = {
@@ -230,75 +234,79 @@ class NormalizationOwner:
             told: list[Told | NormalizationRefusal] = []
             for run_id in frame.window:
                 try:
-                    told.append(reader.read(conn, tenant, run_id, now))
+                    told.append(reader.read(conn, tenant, run_id, now, only))
                 except NormalizationRefusal as refusal:
                     told.append(refusal)
             return frame, told, listing.unknown
 
         def released(
             conn: Any, answer: tuple[Frame, list[Told | NormalizationRefusal], bool]
-        ) -> dict[str, Any]:
+        ) -> tuple[Frame, list[Told | NormalizationRefusal], bool]:
             frame, told, unknown = answer
             standing = [t for t in told if isinstance(t, Told)]
-            again = iter(reader.released(conn, tenant, standing, self._now(conn)))
-            final = [next(again) if isinstance(t, Told) else t for t in told]
-            codes = {COVERS} | ({USE_UNKNOWN} if unknown else set())
-            rows: list[dict[str, Any] | None] = []
-            for told_now in final:
-                record = None
-                if isinstance(told_now, Told):
-                    record = told_now.named(only)
-                    if record is None and told_now.unknown:
-                        codes.add(USE_UNKNOWN)
-                elif told_now.kind != "absent":  # one whose use ended since is said of by nothing
-                    codes.add(RUN_UNKNOWN)
-                rows.append(None if record is None else _document(record))
-            page = serve_page(frame, rows, sorted(codes), "NormalizationPage")
-            missing = set(page["omission_codes"]) - {COVERS}
-            if missing & {USE_UNKNOWN, RUN_UNKNOWN}:  # it may be anything, also everything
-                page["completeness"] = "unknown"
-            elif not missing:
-                page["completeness"] = "complete_in_frame"
-            return page
+            final, _ = reader.released(conn, tenant, standing, self._now)
+            again = iter(final)
+            return frame, [next(again) if isinstance(t, Told) else t for t in told], unknown
 
-        return self.store.read(tenant, found, released)
+        frame, final, unknown = self.store.read(tenant, found, released)
+        codes = {COVERS} | ({USE_UNKNOWN} if unknown else set())
+        rows: list[dict[str, Any] | None] = []
+        for told in final:
+            if isinstance(told, Told):
+                rows.append(_document(told.shown))
+                if told.exact:
+                    codes.add(ALONE)
+                continue
+            rows.append(None)
+            if told.kind != "absent":  # one whose use ended since is said of by nothing
+                codes.add(RUN_UNKNOWN)
+        page = serve_page(frame, rows, sorted(codes), "NormalizationPage")
+        missing = set(page["omission_codes"]) - {COVERS}
+        if missing & {USE_UNKNOWN, RUN_UNKNOWN}:  # it may be anything, also everything
+            page["completeness"] = "unknown"
+        elif not missing:
+            page["completeness"] = "complete_in_frame"
+        return page
 
-    def _told(
-        self, tenant: str, run_id: str, made: Callable[[Told, datetime], dict[str, Any]]
-    ) -> dict[str, Any]:
-        """What ``made`` makes of the run's records, once they are ``released``."""
+    def _told(self, tenant: str, run_id: str) -> tuple[Told, datetime]:
+        """What may be told of the run, ``released``, and the moment it was judged at."""
         reader = self.store.reader
 
-        def released(conn: Any, told: Told) -> dict[str, Any]:
-            now = self._now(conn)
-            (final,) = reader.released(conn, tenant, [told], now)
-            if isinstance(final, NormalizationRefusal):
-                raise final
-            return made(final, now)
+        def released(conn: Any, told: Told) -> tuple[Told | NormalizationRefusal, datetime]:
+            (final,), now = reader.released(conn, tenant, [told], self._now)
+            return final, now
 
-        return self.store.read(
+        final, now = self.store.read(
             tenant, lambda conn: reader.read(conn, tenant, run_id, self._now(conn)), released
         )
+        if isinstance(final, NormalizationRefusal):
+            raise final
+        return final, now
 
     def _inspect(self, tenant: str, grant: GrantScope, run_id: str) -> dict[str, Any]:
-        return self._told(tenant, run_id, lambda told, now: {
-            "state": state(told.shown, grant, now), "document": _document(told.shown),
-        })  # fmt: skip
+        told, now = self._told(tenant, run_id)
+        return {"state": state(told.shown, grant, now), "document": _document(told.shown)}
 
     def _history(
         self, tenant: str, grant: GrantScope, run_id: str, query: Mapping[str, str]
     ) -> dict[str, Any]:
-        cursor, limit, only = history_parameters(query)
-
-        def made(told: Told, now: datetime) -> dict[str, Any]:
-            entries = history(told.records, grant, self.pseudonyms)
-            omissions = [USE_UNKNOWN] if told.unknown else []
-            page = history_page(
-                entries, cursor, limit, only, grant, "NormalizationHistory", omissions
-            )
-            return page | ({"completeness": "unknown"} if told.unknown else {})
-
-        return self._told(tenant, run_id, made)
+        """``filter_ref`` keeps the entries that name this ID. A cursor continues only in the
+        entries its first page had: one that is no longer told, or is told again, resets it."""
+        cursor, limit, only = query_parameters(query)
+        asked = ListQuery(HISTORY, grant, run_id, only, cursor, limit)
+        self.cursors.verify(asked)
+        told, _ = self._told(tenant, run_id)
+        entries = {
+            f"{e['after_ref']['version']}:{e['after_ref']['digest']}": e
+            for e in history(told.records, grant, self.pseudonyms)
+            if only in (None, *(r["id"] for r in (*e["evidence_refs"], e["after_ref"])))
+        }
+        frame = self.cursors.frame(asked, list(entries))
+        rows = [entries[name] for name in frame.window]
+        page = serve_page(
+            frame, rows, [USE_UNKNOWN] if told.unknown else [], "NormalizationHistory"
+        )
+        return page | ({"completeness": "unknown"} if told.unknown else {})
 
     def _now(self, conn: Any) -> datetime:
         try:

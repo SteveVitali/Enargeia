@@ -1225,6 +1225,9 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > of a run's current use; `RunRecords` adds `authorize`, `Runs` adds `served`. `engine.semantic_eligibility` exports
 > `ObservedControl`, `engine.security` exports `is_path_segment`, and `engine.workbench.jobs` exports `Frame`. All record
 > views of the shell are in `record-views.ts`. No new layer or edge.
+
+> **Update (RES01E repair round 2, ADR-282; 2026-12-31):** no new module, layer or edge. `engine/workbench/resources.py`
+> loses `history_parameters`; a normalization's history uses the signed cursors of `list_pages`.
 >
 > **Update (DATA02D, ADR-285; 2026-12-31):** a new library package `engine/semantic_acceptance/` (Django-free, no
 > operation, route, worker or grant): the one act that accepts semantic proposals. `engine.canonical_commits.commit_change`

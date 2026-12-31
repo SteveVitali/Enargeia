@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA02D            # 155 (worker running); inFlight: RES01E #99 under review (B74 O1)
-lastCompleted:   DATA00J1            # ready #98, fixture layer (D-DATA00J1-1 the act; -2 readings; -3 operator decides 12 groups before 179)
+nextTicket:      DATA02D            # 155 (first run merged; CI, review and audit); inFlight: RES01E #99 CI on its ready head (B74 O1)
+lastCompleted:   RES01E              # ready #99, engineered/fixture layers (D-RES01E-1..5 owed: job, grants, ten operator readings, form, used-up root)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-data00j1  # PR #98 ready → …res01b #97 → …sem04e #96; #98–#74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-res01e  # PR #99 ready → …data00j1 #98 → …res01b #97; #99–#74 ready; #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-31T08:07:09Z
+updatedAt:       2026-12-31T08:53:19Z
 ```
 
 ## OPEN FINDINGS
@@ -1578,6 +1578,12 @@ updatedAt:       2026-12-31T08:07:09Z
 - 2026-12-31T06:52:25Z — repair — RES01E # 154 repair round 1 (same worker, compacted; res01e-fix1 83748522..HEAD; ADR-281) · review 2 major and 11 minor, audit 1 high, 4 medium and 9 low, all fixed or recorded: a kept run is judged by every use it was served under, in every scope it read, and once more at release in a second transaction; the receipt states the batch's own state; what cannot be addressed or stored is refused before a run; lists cover the latest 1,000 runs and say so. CI 52910684397 on 83748522 failed only in the setup of test_normalization_store_pg.py (seed connection not SERIALIZABLE): fixture fixed. **Verify:** make lint whole; offline 1658 passed on the final engine code, workbench and harness 1953 passed before the last engine change; 246 frontend unit tests; Chromium without a database 86 passed; 49 new route tests fail on 83748522; 78 removal mutants killed; guarded PG NOT RUN (exit 75 three times), so the 13 store cases wait for hosted CI · **Deferrals:** opened D-RES01E-5; closed none; notes on D-RES01E-1, -3 (seven readings), -4, D-RES01B-1, -12, D-SEM01C-3, -4 and D-ADMIN01A2-2 · **Deviations:** none · chainTip → unchanged (coordinator) · next → coordinator re-review · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-31T06:53:53Z — coordinator — DATA00J1 # 153: CI 52903908044 on 9f442942: success (Python 15816 + 3 skipped, checker 356, Chromium 165; validator clean in both modes; 70 min); PR #98 left draft. RES01E # 154: CI 52910684397 on 83748522 failed in the setup of its five new store tests only (15954 passed); repair round 1 (5bb78286, ADR-281) merged; CI and a focused re-review follow. RES01D (160) is the owner of D-SEM01C-3 and D-SEM01C-4 by a dated note in its contract. · **Deferrals:** none opened here; D-SEM01C-3 and -4 routed to RES01D · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2026-12-31T07:37:03Z — repair — RES01E # 154 repair round 2 (same worker, compacted; res01e-fix2 5cc16cd4..HEAD; ADR-282) · re-review 2 major and 7 minor, all fixed or recorded: a standing preview is found by its exact result also beside an execution that may not be told, and its page says so; a release observes every scope once, ascending, and runs again on a deadlock; answers are built when nothing is locked; ended uses take no place; a history that changed starts again; the filter asks on submit. Corrected: a moved policy epoch ends a run for good. **Verify:** make lint whole; offline 1862 passed; 246 frontend unit tests; normalization browser spec 10 passed; 27 new tests fail on 5cc16cd4; 30 removal mutants killed; guarded PG NOT RUN (exit 75 twice), so the 15 store cases, two with real locks, wait for hosted CI · **Deferrals:** opened none; closed none; D-RES01E-3 restated (ten readings); notes on D-RES01E-1, -2 (privilege for F-018) and D-RES01B-1 · **Deviations:** none · chainTip → unchanged (coordinator) · next → coordinator re-review · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-31T08:10:01Z — repair — RES01E # 154 repair round 3 (same worker, compacted; res01e-fix2 1e8443ad..HEAD; ADR-283) · second re-review 1 major (records) and 6 minor, all fixed or corrected: a moved control generation ends replays and no read, now pinned by a test; uses are judged after the last scope was observed; one notice for every result found by its digest; a deadlock inside the landed witness is an unknown and no retry. CI 52919304103 on 5cc16cd4 succeeded, the first run of the store tests' bodies. **Verify:** make lint whole; offline 1872 passed; 246 frontend unit tests; normalization browser spec 10 passed; 14 tests fail on 1e8443ad; 9 removal mutants killed; PG not run, as briefed, so the two real-lock tests of round 2 have not run yet · **Deferrals:** opened none; closed none; D-RES01E-3 restated (ten readings; 5, 8, 9 corrected); note on D-RES01E-1 · **Deviations:** none · chainTip → unchanged (coordinator) · next → coordinator check · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-31T08:12:08Z — ready — RES01E # 154 ready for the operator (engineered and fixture layers; nothing is connected in production). First run (ADR-280), independent review and adversarial audit, repair round 1 (ADR-281), a focused re-review, round 2 (ADR-282), a second focused re-review with all nine findings closed in the code, and round 3 (ADR-283), whose one major the coordinator checked against the re-reviewer's probe. CI 52919304103 on 5cc16cd4 (round 1): success; Python 16047 passed and 3 skipped, checker 356, Chromium 175, validator clean in both modes; 70 of 90 minutes. Rounds 2 and 3 changed engine code since, so the PR leaves draft only once CI has passed on this head, with the two real-lock tests in it. The operator confirms the ten readings of D-RES01E-3 (note of 2026-12-31T07:57:28Z) before DATA08 (198) · **Deferrals:** D-RES01E-1..5 open; D-RES01B-8 closed · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2026-12-31T08:07:09Z — dispatch — DATA02D # 155 dispatched to a fresh worker on stevenvitali/enargeia-v09-data02d (forked from the RES01E head 5cc16cd4, B74 O1); ADRs from ADR-285 (279 reserved for DATA00J1, 281 to 284 for RES01E); packet about 180 KB · **Deferrals:** none opened at dispatch; the note names D-SEM04E-1 to -4, -6, -7, D-DATA02A-1 to -4, -10, D-DATA02C-1, -2, -5, D-RES01B-1 and D-RES01E-1 · harness: claude-code/claude-opus-5-6/coordinator
 

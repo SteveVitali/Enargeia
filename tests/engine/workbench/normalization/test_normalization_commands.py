@@ -71,7 +71,7 @@ def test_a_fresh_key_for_the_same_request_is_served_the_recorded_run(
 
 
 @BOTH
-def test_a_command_can_always_be_read_by_the_use_it_ran_under(routes, operation, mode) -> None:
+def test_a_run_served_again_is_read_by_the_use_it_was_served_under(routes, operation, mode) -> None:
     routes.accepted(operation)
     body = routes.request
     body["execution_request"]["current_policy_binding"]["f1_evaluation"]["id"] = "renewed-use"

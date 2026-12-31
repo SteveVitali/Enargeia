@@ -9,6 +9,7 @@ import json
 import threading
 import time
 from collections.abc import Callable, Iterator
+from dataclasses import replace
 from datetime import datetime
 from typing import Any
 
@@ -32,6 +33,7 @@ from tests.support.native_handles import NativeWorld, accept, writer_database
 from tests.support.normalization import (
     NormalizationWorld,
     infer_now,
+    narrowed,
     refingerprinted,
     stored_world,
 )
@@ -40,6 +42,7 @@ from tests.support.postgres import PgCluster, RowSecurityFactory
 pytestmark = pytest.mark.pg
 BOUND = 30  # seconds any wait of these tests may last
 RUN = "d202-normalize-AB"
+LOCK = b"SELECT 1 FROM g2_contract.control_scope WHERE scope_id = %s FOR "
 
 
 class TableRecords:
@@ -146,7 +149,7 @@ class Stored:
             return seen
 
         def released(conn: Any, told: Told) -> Any:
-            (last,) = reader.released(conn, TENANT, [told], now(conn))
+            (last,), _ = reader.released(conn, TENANT, [told], now)
             return last.code if isinstance(last, NormalizationRefusal) else last
 
         try:
@@ -315,6 +318,86 @@ def test_a_scope_held_too_long_is_a_definite_refusal(
         holder.rollback()
     assert stored.modes() == []
     assert not stored.run().replayed
+
+
+def locked_by_its_witness(
+    stored: Stored, holds: Callable[[], None] = lambda: None
+) -> NormalizationStore:
+    """The store with a witness that locks the scope's row for share until the transaction ends,
+    as the landed one does; ``holds`` runs whenever it has one."""
+    reader = stored.store.reader
+    real = reader.controls.witness
+
+    def witness(conn: Any, scope_id: str) -> Any:
+        conn.execute(LOCK + b"SHARE", (scope_id,))
+        holds()
+        return real(conn, scope_id)
+
+    controls = replace(reader.controls, witness=witness)
+    stored.store.reader = replace(reader, controls=controls)
+    return stored.store
+
+
+def test_a_page_over_several_bases_and_a_writer_of_their_scopes_never_deadlock(
+    stored: Stored,
+) -> None:
+    """The page's first run read ``B`` alone and its second ``A`` and ``B``. The writer takes both
+    rows ascending, and starts when the reader has its first one."""
+    stored.run()
+    holding, writing = threading.Event(), threading.Event()
+
+    def holds() -> None:
+        if not holding.is_set():
+            holding.set()
+            writing.wait(1)  # until the writer has a row, or waits for the one held here
+
+    read = locked_by_its_witness(stored, holds)
+    reader, now = read.reader, stored.world.kernel().clock
+    wrote: list[str] = []
+    judged: list[Any] = []
+
+    def write() -> None:
+        conn = stored.store.connect()
+        try:
+            holding.wait(BOUND)
+            for scope_id in ("A", "B"):
+                conn.execute(LOCK + b"UPDATE", (scope_id,))
+                writing.set()
+            wrote.append("both")
+        except psycopg.Error as error:
+            wrote.append(type(error).__name__)
+        finally:
+            conn.rollback()
+            conn.close()
+
+    def found(conn: Any) -> list[Told]:
+        told = reader.read(conn, TENANT, RUN, now(conn))
+        return [narrowed(told, "B"), told]
+
+    def released(conn: Any, page: list[Told]) -> Any:
+        judged.append(reader.released(conn, TENANT, page, now)[0])
+        return judged[-1]
+
+    writer = threading.Thread(target=write, daemon=True)
+    writer.start()
+    final = read.read(TENANT, found, released)
+    writer.join(BOUND)
+    assert not writer.is_alive() and wrote == ["both"]
+    assert [type(told) for told in final] == [Told, Told]
+    assert len(judged) == 1
+
+
+def test_a_read_behind_a_writer_waits_only_so_long_and_is_then_unknown(
+    stored: Stored, pg_cluster: PgCluster, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stored.run()
+    locked_by_its_witness(stored)
+    monkeypatch.setattr(store, "_LOCK_TIMEOUT", store._LOCK_TIMEOUT.replace(b"5s", b"200ms"))
+    with pg_cluster.role_conn(stored.world.conn.info.dbname, None) as holder:
+        holder.execute(LOCK + b"UPDATE", ("B",))
+        assert stored.told() == "current_use_unknown"
+        holder.rollback()
+    assert stored.told() == ["execution"]
 
 
 def test_a_commit_the_server_refuses_recorded_nothing(stored: Stored) -> None:

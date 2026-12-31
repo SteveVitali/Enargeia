@@ -177,3 +177,82 @@ need real locks and were only read.
 memory (29, 31 and 30 % free; 35 needed). So the 13 cases of `test_normalization_store_pg.py` and this round's kernel changes on
 PostgreSQL wait for hosted CI. The audit's `test_probe_res01e_pg.py` did not run either; its `test_pg2` asserts the behaviour that
 ADR-281 replaces. The browser specs that need PostgreSQL were not run.
+
+## 2026-12-31T07:37:03Z — repair round 2 (ADR-282)
+
+Branch `res01e-fix2` from 5cc16cd4. Input: the re-review (2 major, 7 minor). Each finding was confirmed by reading or by a test
+before it was fixed.
+
+| finding | disposition |
+|---|---|
+| major 1 | fixed: an exact result is told by its own record, with a stated notice; three statements corrected (ADR-282 §1, §8; D-RES01E-3 (8)) |
+| major 2 | fixed: every scope observed once, ascending, before any run is judged; the second judgement runs again on a deadlock or serialization failure, three times at most |
+| minor 1 | fixed as decided: only later uses that have not ended count; the end that remains is stated (ADR-282 §4; D-RES01E-3 (9)) |
+| minor 2 | fixed: the answer is built after both transactions and the connection have ended; waits, readers against a writer and the privilege stated (ADR-282 §3; D-RES01E-2) |
+| minor 3 | fixed: D-RES01E-3 restated in one note with ten readings; every quotation checked by script against the file it names |
+| minor 4 | fixed: both tests added; the length check that no real store could reach is gone |
+| minor 5 | fixed: signed history cursors over the entries; 410 when they changed |
+| minor 6 | fixed: the filter asks on submit |
+| minor 7 | recorded: ADR-282 §3 |
+
+**Found beside the report.** ADR-281, and the note that the re-review accepted, said that a run hidden by a moved policy epoch can be
+served again under a new use. It cannot: the activation states the epoch and the control generation, and belongs to the effect.
+`test_after_the_epoch_moved_no_renewed_use_serves_the_effect_again` shows it (ADR-282 §7). This changes D-RES01E-3 (5).
+
+**Fail-before on 5cc16cd4.** The five offline test and support files of this round on that engine code, with only the new code's constant
+carried over: 27 fail, 244 pass. Four of the 27 fail because `KeptRuns.read` had no fifth argument; the other 23 fail by behaviour.
+
+**Removal mutants:** 30, one or more for each new guard, all killed.
+
+**Ran on this host:** offline 1862 passed (normalization, semantic eligibility, workbench normalization and jobs, architecture, egress
+boundary); `make lint` whole, exit 0; 246 frontend unit tests; Chromium: `normalization.spec.ts` 10 passed at the end,
+`refresh-acquisition` and `document-extraction` passed with the same panel. Eleven single-connection bodies of the store tests passed
+over a stand-in for the server, which is no PostgreSQL evidence.
+
+**Not run:** PostgreSQL. Both guarded tries were refused with exit 75 for memory (28 and 27 % free; 35 needed). So the 15 cases of
+`test_normalization_store_pg.py` have not run here. Two of them are new and need real locks: a page over several bases against a
+writer of their scopes, and a read that waits behind a writer. That the first deadlocks on 5cc16cd4 was not shown by a run. The
+result of CI on 5cc16cd4 had not reached this worker.
+
+**Validator:** tree mode and `--range 9f442942..HEAD` both without violations.
+
+## 2026-12-31T08:10:01Z — CI on 5cc16cd4 (repair round 1)
+
+Reported by the coordinator: CI 52919304103 on 5cc16cd4 succeeded in 70 minutes. Python 16,047 passed and 3 skipped, checker 356, Chromium
+175, validator clean in both modes. The bodies of `test_normalization_store_pg.py` as of that head ran there for the first time and all
+passed, as did `test_normalization_pg.py` (17). The two real-lock tests that repair round 2 added have **not** run yet, nor have the
+engine changes of rounds 2 and 3 on PostgreSQL.
+
+## 2026-12-31T08:10:01Z — repair round 3 (ADR-283)
+
+Branch `res01e-fix2` from 1e8443ad. Input: the second re-review (1 major in the records, 6 minor).
+
+| finding | disposition |
+|---|---|
+| major 1 | corrected by text as decided; code unchanged; `test_a_moved_control_generation_ends_replays_and_no_read` pins it (ADR-283 §1, AGENTS, D-RES01E-3 (5)). No design text asks for the generation at a read; the nearest are named in the ADR |
+| minor 1 | fixed: the clock is read again after the last scope was observed, and each witness is asked at its own moment |
+| minor 2 | statement corrected (ADR-283 §3, `store.py`); that owner is unchanged |
+| minor 3 | test added: each try ends the failed transaction before the next begins |
+| minor 4 | fixed: every result found by its digest has one notice, whichever record has it |
+| minors 5, 6 | D-RES01E-3 restated in one note with all ten readings; 5, 8 and 9 corrected; quotations checked by script |
+
+**Found beside the report.** The one landed writer that raises a policy epoch also refuses a scope that holds data, so no landed code moves the
+epoch under a run today. The note says so.
+
+**Fail-before on 1e8443ad.** The two test files of this round on that engine code, with the new constant and the new form of
+`released` carried over: 14 fail, 138 pass. Five are the use that ends during the wait, nine the notice. The test for minor 3 passes there, as
+it should: the code was right and untested. Its mutant fails it. The test for major 1 passes there too, since it pins what the code does.
+
+**Removal mutants:** 9, all killed; two of them were first refused for memory and run again.
+
+**Ran on this host:** offline 1872 passed (the same suites as in round 2); `make lint` whole, exit 0; 246 frontend unit tests;
+`normalization.spec.ts` 10 passed. Only that spec changed in the frontend.
+
+**Not run:** PostgreSQL, as briefed. `test_normalization_store_pg.py` was adapted to the new form of `released` in two lines. Eleven of its
+bodies that need one connection passed over the stand-in for the server, which is no PostgreSQL evidence.
+
+**Validator:** tree mode and `--range 9f442942..HEAD` both without violations.
+
+## 2026-12-31T08:12:08Z — coordinator check of repair round 3
+
+The second re-review ended CHANGES REQUIRED, small, and asked for a check of its major against probe e1 instead of a third re-review. The coordinator read 1e8443ad..2850389f in full: `test_a_moved_control_generation_ends_replays_and_no_read` pins what e1 observed, and ADR-283 §1, the AGENTS note and D-RES01E-3 (5) say the same. The two changed offline files ran again: 152 passed. The two real-lock tests of round 2 run first in hosted CI on the ready head.
