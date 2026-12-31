@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES04A             # 157 (#102 draft): repair round 1 merged, CI and re-review; #101 ready
+nextTicket:      RES04B             # 158 (worker running); inFlight: RES04A #102 under review (B74 O1)
 lastCompleted:   RES01C              # ready #101, engineered/fixture layers (D-RES01C-1..8 owed: wire, owners, index, readings, install)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-31T20:25:26Z
+updatedAt:       2026-12-31T21:30:32Z
 ```
 
 ## OPEN FINDINGS
@@ -1623,3 +1623,5 @@ updatedAt:       2026-12-31T20:25:26Z
 - 2026-12-31T20:19:51Z — repair — RES04A # 157 repair round 1 (same worker, compacted; res04a-fix1 f885c03c..HEAD; ADR-298) · review 5 major and 9 minor, audit 3 high, 12 medium and 11 low, CI 53018911967 on f885c03c with 4 failures: all answered. A manifest that is incomplete, or contradicts a body or an accepted record, is refused; support and groups without assertions are in the graph; an impact is not complete while a root or a parent of an unlisted kind is unread; two causes are one only where one explains the other; the F6 port gets the tenant. CI found one real defect, a right receipt refused as a cut, which the in-memory records had hid, and two offline cases that the first run did not run. ADR-296 was wrong that no answer varies with what is withheld: two answers together do, and the operator is asked (D-RES04A-4). **Verify:** make lint whole; offline 821, 646, 1139 and 745 passed; Chromium 6; 213 of 213 offline removal mutants killed; guarded PG NOT RUN (exit 75, 2 tries), so this round's code, its new database cases and 13 mutants wait for hosted CI and a guarded run · **Deferrals:** D-RES04A-7 opened; D-RES04A-5 PARTIAL; notes on -1 to -4 and -6; none closed · chainTip → unchanged (coordinator) · next → focused re-review · harness: claude-code/claude-opus-5-6/subagent
 
 - 2026-12-31T20:25:26Z — coordinator — RES04A # 157: hosted CI 53018911967 on f885c03c FAILED (4 failed, 17045 passed, 3 skipped; it stopped there, so checker, Chromium and validator did not run). One product defect (a receipt's ID taken for its group's, which the in-memory records hid), one wrong expected set, and two offline protocol cases that neither the worker nor the coordinator had run. Repair round 1 (ADR-298) merged after the coordinator's own offline run (3445 passed: lineage, semantic acceptance, reconciliation, provenance, workbench, disabled kernel, architecture). Reading the new SQL found one more defect, fixed in e1889769: `JOIN … USING (scope_id, …)` with `scope_id` twice on its left side, which PostgreSQL refuses, so every impact would have failed. Its guarded run was refused (exit 75, 33% of memory free), so hosted CI is the first run of this round on a database. · **Deferrals:** none by the coordinator · harness: claude-code/claude-opus-5-6/coordinator · ci: pending (coordinator records at push)
+
+- 2026-12-31T21:30:32Z — dispatch — RES04B # 158 dispatched to a fresh worker on stevenvitali/enargeia-v09-res04b (forked from the RES04A head 599be13206a827e144f36cf465236693ab21c4bf, B74 O1); ADRs from 301; packet about 147 KB; owner of REQ-TIME-0003, REQ-P2-ELE-0005 and REQ-P2-ADMIN-0014 · **Deferrals:** none opened at dispatch; the note names D-DATA02A-7, D-DATA00F1-3, D-OPS03-1, -3, -8, D-FUND06-6, -7, D-OPS02-18, D-OPS01-1, -9, D-DATA02D-3 and every D-RES04A row · harness: claude-code/claude-opus-5-6/coordinator
