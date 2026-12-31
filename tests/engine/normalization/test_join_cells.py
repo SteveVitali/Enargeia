@@ -219,3 +219,12 @@ def test_a_cell_both_sides_name_alike_is_named_once(world: NormalizationWorld) -
     room(world)
     said = told(ran(world), "relation_already_stated")
     assert said == [({PERMIT, LICENCE}, [LEFT])]
+
+
+@ENDS
+def test_a_corrected_record_is_told_of_its_whole_key(world: NormalizationWorld, end: str) -> None:
+    """No edge reads a cell of the licence, so there the join alone names them."""
+    two_part_key(world)
+    world.native.corrected.append(("fix", end))
+    result = ran(world)
+    assert abstained(result, end, "observation_superseded") == set(WHOLE[end])

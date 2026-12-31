@@ -332,3 +332,25 @@ Harness: claude-code/claude-opus-5-6/subagent, the same worker as round 2. Input
 - **PostgreSQL: not run here.** `test_normalization_pg.py` waits for hosted CI, and the 8 PostgreSQL mutants have not run.
 - Validator (CI-pinned) against 5ae4ade7: no violation in tree or range mode.
 - ci: pending (the coordinator records it at push).
+
+### Addition to round 3: the mutants of §9 (2026-12-30T21:35:03Z)
+
+- On 3269ff3e, whose engine and tests are those of 4b5fdb7c: 69 to 73 ran and were killed. With 66 to 68, that is 8 of the
+  25 new ones, and none survived.
+- **74 to 90 (17) have not run.** The runner refused three tries for lack of host memory or swap: at 69, and twice at 74.
+
+### Second addition to round 3: all mutants of §9 have run (2026-12-30T22:26:11Z)
+
+- On af216282, whose engine and tests are those of 3269ff3e: 74 to 89 were killed and **90 survived**. So of the 25 new ones,
+  24 were killed at once.
+- 90 tells a corrected record of the first cell of its key only. The tests asked this of the permit, whose second key cell an
+  edge reads too, so the edge named it. No edge reads a cell of the licence. New test, at each end:
+  `test_a_corrected_record_is_told_of_its_whole_key`. No engine change.
+- On 0939b1fa, which adds that test: the own suite passed as the control, and 90 is killed by the licence's case.
+- Still not run: the 8 PostgreSQL mutants.
+
+### Coordinator addition: hosted CI on the final engine code (2026-12-30T22:28:33Z)
+
+- ci: pass 52841592152 on 3269ff3e: Python 14990 passed, 3 skipped (the PostgreSQL file included); checker 356; Chromium 165;
+  validator 0 violations in tree and history mode.
+- Still owed before the PR leaves draft: CI on the head with the ready records, and the 8 PostgreSQL mutants.

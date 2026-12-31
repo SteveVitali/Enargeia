@@ -62,20 +62,22 @@ grant, and nothing constructs it in the shipped runtime.
 
 ## Evidence
 
-- **PostgreSQL tests: not run on this code** (too little free memory or swap at every try). Hosted CI run 52790051955 on
-  3597a2ab: 1 failed, 14,870 passed, 3 skipped. The failure was a test's own setup, corrected since; only hosted CI runs it.
-- Offline: 668 passed (own suite). Before the last engine change (ADR-273 §9): 1798 passed (seven neighbour suites and
-  architecture) and 356 passed (review checker); only hosted CI runs those on the final code.
+- **Hosted CI run 52841592152 on 3269ff3e, the final engine code: success.** 14,990 Python tests passed and 3 were
+  skipped, with the PostgreSQL file; 356 review checker and 165 browser tests passed; the validator is clean in both
+  modes. Since then one test and records only. The PostgreSQL tests never ran on the author's machine (too little memory).
+- Offline: 668 passed (own suite); it passed again with the last test added. Before the last engine change (ADR-273 §9): 1798 passed (seven neighbour suites and
+  architecture) and 356 passed (review checker); hosted CI ran those on the final code.
 - Fail-before: 173 of 547 tests failed on 47e28aac (round 1), 57 of 621 on 3597a2ab (round 2), 9 of 638 on 5ae4ade7
   and 25 of 668 on 51dad064 (round 3). All but 6 of round 1 failed for wrong behaviour.
 - `make lint`: the Python half and the review checker pass. The frontend half did not run, because the worktree has no
   `node_modules`; no frontend file changes.
 - Removal mutants: 167 in the first run and 77 in round 1, all answered. Rounds 2 and 3: 65 of the worker and 14 of the
-  reviewer; 76 were killed at once and the other 3 gave two tests. ADR-273 §9 adds 25: 3 ran and were killed, and **22 have
-  not run** (the host was short of memory). 8 need PostgreSQL and have not run.
+  reviewer; 76 were killed at once and the other 3 gave two tests. ADR-273 §9 adds 25: 24 were
+  killed at once and the other gave one test, which kills it. 8 more need PostgreSQL and have not run.
 - The interpreter's reference defect has a test that fails on the old line.
 
-- ci: pending (the coordinator records it at push).
+- ci: pending on the head with the ready records. The PR leaves draft only after it passes and the 8 PostgreSQL mutants
+  have run.
 
 ## Deferrals
 
