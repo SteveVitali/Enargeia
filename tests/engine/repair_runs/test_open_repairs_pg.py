@@ -101,9 +101,11 @@ class _Held:
 
 @pytest.fixture
 def world(committed: Committed) -> Iterator[RepairWorld]:
-    """Everything a test writes through this one is rolled back."""
+    """In an open transaction, which the writer asks of its caller. Everything that a test writes
+    through this one is rolled back."""
     conn = committed.open()
     try:
+        conn.execute("SELECT 1")
         yield committed.world(conn)
     finally:
         conn.rollback()
@@ -468,6 +470,22 @@ def test_the_impact_is_read_again_at_the_plans_own_base(world: RepairWorld) -> N
     assert {(n, scopes[n[1]]) for n in (status, relation)} <= now.reached
 
 
-def test_the_changes_of_a_run_are_those_its_transitions_named(world: RepairWorld) -> None:
-    run = world.ready(change=the_change())
-    assert stored.named_changes(world.conn, run.run_id) == [the_change().to_json()]
+def test_a_change_that_the_journey_accepted_is_no_repairs(world: RepairWorld) -> None:
+    """The rows are those of the kernel's own acceptance here, not of a stand-in."""
+    plan = new_plan(node_plan("source_correction", complete=True), name="late")
+    run = world.request(plan, run="late", effect="late-1")
+    run = world.go(run, "contained", "planning", "planned", "staging")
+    accepted = the_change()
+    assert stored.key_accepted(world.conn, ROOT, accepted.id)
+    assert stored.accepted_changes(world.conn, ROOT, [accepted.to_json()])
+    another = change_ref(accepted.id, "7" * 64)
+    assert not stored.accepted_changes(world.conn, ROOT, [another.to_json()])
+    for change in (accepted, another):
+        with pytest.raises(CommitRefusal) as caught:
+            world.go(run, "ready", change=change)
+        assert caught.value.code == "change_already_accepted"
+    own = change_ref("late-change", "7" * 64)
+    world.go(run, "ready", change=own)
+    assert stored.named_changes(world.conn, "late") == [own.to_json()]
+    assert stored.named_elsewhere(world.conn, ROOT, "somebody", own)
+    assert not stored.named_elsewhere(world.conn, ROOT, "late", own)
