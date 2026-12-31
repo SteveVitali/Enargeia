@@ -147,3 +147,28 @@ database, and the first run did not run that file. It belongs to every change of
 **Decided differently from the brief: nothing.** One reading beyond it: an edge under another selector than the body's is kept whatever its role (§1).
 
 **Slip:** once this round `pytest --collect-only` was run on one file directly and not through the shared runner. No test and no database ran.
+
+### Evidence of repair round 1
+
+- `make lint`: passed whole (exit 0).
+- Offline, by the shared runner: causal lineage, semantic acceptance and reconciliation 821 passed; provenance, five workbench suites and the browser protocol 646; canonical commits, content, normalization and their routes 1,139;
+  the whole-tree scans (architecture, egress boundary, disabled kernel, review checker) 745. In the first run of the scans one failed: the list of names that the lineage may take from the acceptance package was out of date. It was corrected, and that file passed.
+- Chromium: `artifact-lineage` and `barrier-impact`, 6 passed.
+- Removal mutants without a database: 213 of 213 killed. In the first run 9 survived; each has a test now and was run again. One more could change nothing and was removed from the list.
+- The probes of both reports: 67 of 69 failed on f885c03c, 60 of 69 pass now. The other 9 are explained below.
+- **PostgreSQL: not run here.** Two guarded tries were refused with 75 (28% and 25% of memory free, 35 needed). Hosted CI ran the first run's cases (24 of 26 passed). This round's code, its 5 new cases and the 13 mutants of the SQL wait.
+- Validator (CI-pinned) against origin/stevenvitali/enargeia-v09-res01c: @@VALIDATOR@@
+- ci: pending (coordinator records at push)
+
+**The 9 probes that still fail**, and why each may:
+
+| probe | why |
+|---|---|
+| a root without a version, or with a space after it | refused with a code; the probe asks for an answer |
+| a root `01` | another record (ADR-298 §6) |
+| a later record as the parent of an earlier one | its double has not the columns that the new query reads; `test_claims.py` has the case |
+| a withheld link between two answers | the decision on R-M5: the behaviour stays |
+| the versionless kinds | asserts the old wrong expectation |
+| a replay and the status route name what is withheld | D-RES04A-7 |
+| a lineage deeper than its limit | 422 now, by the decision on A-M11; the probe asks for an answer |
+| a withdrawn selection blocks the output | no release path asks a plan yet (D-RES04A-6) |

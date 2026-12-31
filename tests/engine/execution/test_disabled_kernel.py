@@ -248,8 +248,9 @@ ACCEPTANCE_NAMES = {
         "read_accepted_assertion", "stated_retention",
     },
     "causal_lineage": {
-        "ASSERTION", "ROLES", "AcceptedAssertion", "AssertionIdentity", "body_dependencies",
-        "key_of", "read_accepted",
+        "ASSERTION", "REFINES", "ROLES", "AcceptedAssertion", "AssertionIdentity",
+        "accepted_lineage", "as_stored", "body_dependencies", "edge_problem", "key_of",
+        "read_accepted", "stated_digests", "use_dependencies",
     },
 }  # fmt: skip
 NORMALIZATION = REPO_ROOT / "engine" / "normalization"

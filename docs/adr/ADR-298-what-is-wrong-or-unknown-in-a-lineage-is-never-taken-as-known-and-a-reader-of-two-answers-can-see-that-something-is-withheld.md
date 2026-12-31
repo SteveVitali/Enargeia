@@ -138,6 +138,8 @@ may still show is a rule for the protocol, not for one owner. It is left and has
 - D-DATA02D-10 is PARTIAL. ADR-293 says that it closes; that is wrong.
 - `parent_scope` is the assertion's own scope where nobody states one. The installed reverse index begins with that column, so whoever builds a generation must know it (D-RES04A-1).
 
+- `engine.causal_lineage` takes six more names of `engine.semantic_acceptance`, all of them values or readers. The guard of ADR-285 lists them; the act is not among them.
+
 ## Alternatives considered
 
 - **Read the unlisted parents as leaves and say so.** Rejected: the answer would be `none` for a changed training set.
