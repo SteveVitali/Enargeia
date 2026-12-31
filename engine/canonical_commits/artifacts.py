@@ -83,6 +83,9 @@ ARTIFACT_KIND_PRODUCERS: Final[Mapping[str, str]] = MappingProxyType(
         "NativeHandleAttachment": "native handles",
         "ContentManifest": "canonical content",
         "PartitionContent": "canonical content",
+        "RepairPlan": "repair runs",
+        "RepairContainment": "repair runs",
+        "RepairTransition": "repair runs",
     }
 )
 

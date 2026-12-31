@@ -1,0 +1,54 @@
+PR-Identity: RES04B
+
+# RES04B: one durable run for each repair, what it owes, and what it holds back while it is open
+
+Adds `engine.repair_runs`, the only writer of `repair_run`, `repair_transition`, `repair_action` and `repair_outbox`:
+
+- **The lifecycle.** The design's own table of state pairs as data. Each step is a sealed transition, written with the run in one transaction, after the kernel's authority check and a compare-and-set of the revision.
+- **What is owed.** Twelve layers of actions. Only the owner of a layer settles one, and a failed erasure stays owed with its evidence.
+- **The end.** One real receipt: an accepted group with every outbox done, a control receipt, or a comparison. A control-only repair has no semantic commit.
+- **Another plan or another run** takes over everything that was owed and held.
+- **Release holds.** Accepted questions, accepted lineage and kept normalization runs withhold whatever an open repair holds.
+
+It is a library. There is no route, worker, grant or migration, and nothing constructs it in the shipped runtime.
+
+**None of its SQL has run on PostgreSQL.** Every guarded local run was refused for lack of memory. The first hosted CI run is the first run on a database.
+
+## What to review
+
+- `engine/repair_runs/writer.py`: the order of checks, replays, cancellation and completion.
+- `engine/repair_runs/rows.py`: every statement, read against the DDL only.
+- `engine/repair_runs/transitions.py`: which pairs are the design's and which are ours (`reading`).
+- `engine/repair_runs/holds.py` and `engine/normalization/current_use.py`: what is withheld, and that no reader can be built without naming who answers.
+- `engine/repair_runs/adapters.py`: the seams to F6 and to the dependency graph.
+- ADR-301 to ADR-304, with tables of every member.
+
+## Points worth a second look
+
+- **The repair tables and `j1_contract.job` have no row security.** The statements alone keep tenants apart (D-RES04B-3).
+- **No real repair can be completed today.** No consumer domain answers for the impact, no layer has an F6 adapter, and nobody makes a control or comparison receipt (D-RES04A-3, D-OPS03-3, D-RES04B-4).
+- **One open repair without a proven impact withholds every accepted record of its tenant** from the three readers. 09 asks for that when the impact is unknown.
+- **The commit receipt routes and F6 `release` do not ask the holds** (D-RES04B-1).
+- **A repair that has its receipt and whose job was cancelled stays held and cannot move** (D-RES04B-5, the operator decides).
+- **The corrective reserve has no adopted number anywhere**, so none is enforced (D-RES04B-6, the operator decides).
+- **RES04C must call `require_acceptable`** in its accepting transaction (D-RES04B-9).
+
+## Acceptance layers
+
+- AC1 engineered: met. AC2 fixture-verified: met-engineered(D-RES04B-8). AC3: this ticket has no operation. AC4 staging: owed (D-RES04B-2, D-RES04B-8). AC5: met.
+- Requirements stamped at the engineered and fixture layers, for the clauses of ADR-304 §7 only: REQ-TIME-0003, REQ-P2-ELE-0005, REQ-P2-ADMIN-0014. The rest is D-RES04B-7.
+
+## Evidence
+
+- ruff, format, strict mypy and the review checker: clean. `make lint` as a whole was not run here (no npm).
+- Offline, by the shared runner: 1,815, 801 and 501 passed in three runs that overlap in this ticket's own suite and the disabled-kernel test.
+- Removal mutants without a database: 57 of 57 killed.
+- **PostgreSQL: not run.** `test_repair_lifecycle_pg.py` and `test_open_repairs_pg.py` wait, with the landed database cases of the three changed readers. The lifecycle cases passed over a scratch in-memory stand-in for the SQL, which
+  proves the writer's rules and nothing about SQL, locks or constraints. Over it, 33 of the 40 mutants of the writer and the SQL were killed; the other 7 need a database.
+- ci: pending (coordinator records at push)
+
+## Deferrals
+
+Opened D-RES04B-1 to -9. Closed none. D-DATA02A-7 is PARTIAL. Notes on 18 other rows.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

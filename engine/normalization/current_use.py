@@ -9,6 +9,10 @@ asks both for each scope.
 ``UsesNow`` asks both for a reader, who gets a verdict and never a refusal: whatever an owner of
 the answer does, a use stands, does not stand or nobody can say. The readers of kept runs and of
 accepted assertions (``engine.reconciliation``) share it (ADR-289 §2).
+
+It also asks whether an open repair holds what the reader is about to tell (``ReleaseHolds``;
+ADR-302): the use of something may stand while the thing itself waits for its correction. Held is
+told like a use that does not stand, and nobody is told which of the two it is.
 """
 
 from __future__ import annotations
@@ -16,7 +20,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, Final
+from typing import Any, Final, Protocol
 
 from engine.canonical_commits import UseGate
 from engine.evaluation_design import instant_of
@@ -30,6 +34,19 @@ DERIVE: Final = "derive"
 CURRENT_USE: Final = "/execution_request/current_policy_binding"
 _UNKNOWN: Final = "current_use_unknown"
 Verdict = bool | None  # ``None``: nobody can say
+Named = tuple[str, str, str]  # kind, ID and version of what a reader would tell
+
+
+class HeldNow(Protocol):
+    def blocks(self, node: Named, domain: str | None = None) -> bool: ...
+
+
+class ReleaseHolds(Protocol):
+    """The owner of open repairs (``engine.repair_runs``)."""
+
+    def held(self, conn: Connection, tenant_id: str) -> HeldNow | None:
+        """What the tenant's open repairs hold at the caller's snapshot; ``None``: not known."""
+        ...
 
 
 def require_use(binding: Doc, epoch: int, inferred: Any, moment: Any) -> None:
@@ -73,26 +90,39 @@ def require_permit(
 class UsesNow:
     """One pass of a reader's questions about uses, at one clock. ``witnessed``: a scope's current
     witness is asked too, not only its stored row. Passes that share ``scopes`` share what each
-    scope was first observed as."""
+    scope was first observed as; what is held is read again in every pass. Without ``holds`` nobody
+    can say whether a repair is open, so nothing stands."""
 
     gate: UseGate | None
     controls: StoredControls
+    holds: ReleaseHolds | None
     conn: Connection
     tenant_id: str
     now: datetime
     witnessed: bool
     scopes: dict[str, ObservedControl | None] = field(default_factory=dict)
+    _held: list[HeldNow | None] = field(default_factory=list, init=False)  # once read, its answer
 
-    def stands(self, use: Any, scope_ids: Sequence[str]) -> Verdict:
-        """Whether the ``derive`` use is current in each of ``scope_ids``. A deadlock or a
-        serialization failure stays itself."""
+    def stands(self, use: Any, scope_ids: Sequence[str], node: Named) -> Verdict:
+        """Whether ``node`` may be told: no open repair holds it, and the ``derive`` use is
+        current in each of ``scope_ids``. A deadlock or a serialization failure stays itself."""
         try:
             binding = document(lambda: use, _UNKNOWN, "/")
-            return every([self._in_scope(binding, scope) for scope in scope_ids])
+            verdicts = [self._in_scope(binding, scope) for scope in scope_ids]
+            return every([*verdicts, self._free(node)]) if verdicts else None
         except RETRYABLE:
             raise
         except Exception:  # whatever an owner raises, it did not say yes
             return None
+
+    def _free(self, node: Named) -> Verdict:
+        if not self._held:
+            self._held.append(None)
+            if self.holds is not None:
+                self._held[0] = self.holds.held(self.conn, self.tenant_id)
+        held = self._held[0]
+        blocked = None if held is None else held.blocks(node)
+        return not blocked if type(blocked) is bool else None
 
     def _in_scope(self, binding: Doc, scope_id: str) -> Verdict:
         control = self.control(scope_id)

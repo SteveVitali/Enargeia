@@ -79,7 +79,8 @@
   "engine.normalization": "normalization",
   "engine.semantic_acceptance": "semantic_acceptance",
   "engine.reconciliation": "reconciliation",
-  "engine.causal_lineage": "causal_lineage"
+  "engine.causal_lineage": "causal_lineage",
+  "engine.repair_runs": "repair_runs"
  },
  "allowed": {
   "root": [],
@@ -348,7 +349,8 @@
    "normalization",
    "semantic_acceptance",
    "reconciliation",
-   "causal_lineage"
+   "causal_lineage",
+   "repair_runs"
   ],
   "release": [
    "control",
@@ -449,6 +451,16 @@
    "normalization",
    "provenance",
    "canonical_commits",
+   "use_policy",
+   "schemas",
+   "codec"
+  ],
+  "repair_runs": [
+   "causal_lineage",
+   "provenance",
+   "canonical_commits",
+   "execution",
+   "control",
    "use_policy",
    "schemas",
    "codec"

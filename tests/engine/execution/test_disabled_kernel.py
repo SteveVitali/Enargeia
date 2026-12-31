@@ -157,7 +157,9 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     (``engine/normalization``: the effect guard, the job it stands on and the effect lookup inside
     the caller's transaction; it registers, claims or schedules nothing, and
     ``test_the_normalization_kernel_takes_reads_and_the_effect_guard_only`` pins its names,
-    ADR-270), and
+    ADR-270), the repair writer (``engine/repair_runs``: the effect guard inside the caller's
+    transaction and the caller's context; ``test_the_repair_writer_takes_the_effect_guard_only``
+    pins its names, ADR-301), and
     one vocabulary reader
     (``engine/task_configuration/budget.py``: a task policy's budget read as the kernel's own
     ``BUDGET_DIMENSIONS``, ``DECISION_CURRENCIES``, ``Usage`` and ``Limits``, so no second
@@ -171,7 +173,7 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     are ``None``) and starts no
     worker, so no headless scheduler or admission exists outside tests. Intent kept from ADR-106;
     the permitted importers are flagged in ADR-110, ADR-112, ADR-125, ADR-142, ADR-152, ADR-164,
-    ADR-170, ADR-183, ADR-191, ADR-242, ADR-247 and ADR-270 (the bridges named by file:
+    ADR-170, ADR-183, ADR-191, ADR-242, ADR-247, ADR-270 and ADR-301 (the bridges named by file:
     D-DISC02-8 (e))."""
     controller = REPO_ROOT / "engine" / "current_control"
     operations = REPO_ROOT / "engine" / "workbench" / "operations"
@@ -187,7 +189,7 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     evaluation_runs = REPO_ROOT / "engine" / "evaluation_runs" / "stepping.py"
     allowed = (PACKAGE, controller, scheduler, jobs, discovery, acquisition, commits, accepting,
                accepted, staging, semantic_tasks, evaluation_runs, NORMALIZATION,
-               TASK_BUDGET)  # fmt: skip
+               REPAIR_RUNS, TASK_BUDGET)  # fmt: skip
     assert _importers("engine.execution", allowed) == []
     assert _importers("engine.current_control", (controller, operations)) == []
     assert _importers("engine.scheduling", (scheduler,)) == []
@@ -275,6 +277,26 @@ def test_the_normalization_kernel_takes_reads_and_the_effect_guard_only() -> Non
             if isinstance(node, ast.Import):
                 assert not [a for a in node.names if a.name.startswith("engine.execution")]
     assert taken == {("engine.execution", name) for name in NORMALIZATION_NAMES}
+
+
+REPAIR_RUNS = REPO_ROOT / "engine" / "repair_runs"
+REPAIR_NAMES = {
+    "CurrentContext", "EffectAuthority", "ExecutionRefusal", "require_effect_authority",
+    "stored_policy_epoch",
+}  # fmt: skip
+
+
+def test_the_repair_writer_takes_the_effect_guard_only() -> None:
+    """The repair writer asks for effect authority and reads a scope's epoch. It never registers,
+    claims, renews, cancels or schedules a job, and nothing in production constructs it
+    (ADR-301)."""
+    taken = set[str]()
+    for path in sorted(REPAIR_RUNS.rglob("*.py")):
+        names, rest = _named(path.read_text(encoding="utf-8"), "engine.execution")
+        taken |= names
+        assert reaching(rest, "engine.execution") == [], path.name
+    assert taken == REPAIR_NAMES
+    assert _importers("engine.repair_runs", (REPAIR_RUNS,)) == []
 
 
 TASK_BUDGET = REPO_ROOT / "engine" / "task_configuration" / "budget.py"

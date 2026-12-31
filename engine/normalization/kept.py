@@ -50,7 +50,7 @@ from engine.evaluation_design import instant_of
 from engine.semantic_eligibility import ObservedControl, StoredControls
 from engine.semantic_rules import freeze, plain
 
-from .current_use import UsesNow, Verdict, has_ended, last_pass
+from .current_use import ReleaseHolds, UsesNow, Verdict, has_ended, last_pass
 from .documents import check_result, result_digest
 from .jobs import payload_of
 from .ports import RunRecords
@@ -158,6 +158,9 @@ class Told:
         return next((k for k in self.records if k.mode == "execution"), self.records[0])
 
 
+RUN_NODE: Final = "NormalizationRun"  # what a kept run is called when a repair is asked of it
+
+
 @dataclass(frozen=True, slots=True)
 class KeptRuns:
     """The kept runs a reader may be told of now (module docstring). ``controls`` is the landed
@@ -166,6 +169,7 @@ class KeptRuns:
     records: RunRecords
     use: UseGate | None
     controls: StoredControls
+    holds: ReleaseHolds | None
 
     def listing(
         self, conn: Connection, tenant_id: str, now: datetime, only: str | None = None
@@ -221,7 +225,7 @@ class KeptRuns:
         scopes: dict[str, ObservedControl | None] | None = None,
     ) -> UsesNow:  # fmt: skip
         shared = {} if scopes is None else scopes
-        return UsesNow(self.use, self.controls, conn, tenant_id, now, witnessed, shared)
+        return UsesNow(self.use, self.controls, self.holds, conn, tenant_id, now, witnessed, shared)
 
 
 def _told(judge: _Judge, kept: Sequence[KeptRun], exact: bool) -> Told:
@@ -255,8 +259,10 @@ class _Judge:
         return _any(map(self.record, execution or records))
 
     def record(self, record: ListedRecord) -> Verdict:
-        """By any use it was served under, the latest first."""
-        return _any(self.uses.stands(use, record.scope_ids) for use in reversed(record.uses))
+        """By any use it was served under, the latest first. No graph has a kept run in it, so an
+        open repair holds it unless nothing at all is held (ADR-302)."""
+        node = (RUN_NODE, record.result_digest, "1")
+        return _any(self.uses.stands(use, record.scope_ids, node) for use in reversed(record.uses))
 
 
 def _any(verdicts: Iterable[Verdict]) -> Verdict:

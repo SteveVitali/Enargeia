@@ -29,6 +29,7 @@ from engine.normalization import (
     NormalizationRefusal,
     NormalizationRun,
     RecordedAs,
+    ReleaseHolds,
     RunRecords,
 )
 
@@ -40,11 +41,14 @@ class NormalizationStore(ReleasedReads):
     """Fresh-connection reads and the one act over the kernel and its run records. ``kernel`` is
     the mounted one; its ``runs`` are replaced for each act by ``records`` in the act's mode."""
 
-    def __init__(self, connect: Connect, kernel: Normalization, records: RunRecords) -> None:
+    def __init__(
+        self, connect: Connect, kernel: Normalization, records: RunRecords,
+        holds: ReleaseHolds | None,
+    ) -> None:  # fmt: skip
         super().__init__(connect, "normalization_store")
         self.kernel = kernel
         self.records = records
-        self.reader = KeptRuns(records, kernel.use, kernel.eligibility.controls)
+        self.reader = KeptRuns(records, kernel.use, kernel.eligibility.controls, holds)
 
     def run(
         self, request: Mapping[str, Any], *, job_id: str, scope_ids: tuple[str, ...],

@@ -33,7 +33,7 @@ from typing import Final
 
 from engine.canonical_commits import CommitRefusal, UseGate
 from engine.codec import VersionRef
-from engine.normalization import UsesNow, Verdict, last_pass
+from engine.normalization import ReleaseHolds, UsesNow, Verdict, last_pass
 from engine.semantic_acceptance import (
     ASSERTION,
     AcceptedAssertion,
@@ -135,6 +135,7 @@ class AcceptedLineage:
     graph: DependencyGraph
     use: UseGate | None
     controls: StoredControls
+    holds: ReleaseHolds | None
 
     def reading(self, conn: Connection, tenant_id: str, now: datetime) -> Reading:
         return Reading(self, conn, tenant_id, self._uses(conn, tenant_id, now, False, {}))
@@ -160,7 +161,7 @@ class AcceptedLineage:
         self, conn: Connection, tenant_id: str, now: datetime, witnessed: bool,
         scopes: dict[str, ObservedControl | None],
     ) -> UsesNow:  # fmt: skip
-        return UsesNow(self.use, self.controls, conn, tenant_id, now, witnessed, scopes)
+        return UsesNow(self.use, self.controls, self.holds, conn, tenant_id, now, witnessed, scopes)
 
 
 class Verdicts:
@@ -173,7 +174,9 @@ class Verdicts:
 
     def of(self, row: Accepted) -> Verdict:
         if row.identity not in self._of:
-            self._of[row.identity] = self._uses.stands(row.use, [row.scope_id])
+            self._of[row.identity] = self._uses.stands(
+                row.use, [row.scope_id], node_of(row.identity)
+            )
         return self._of[row.identity]
 
     def require(self, row: Accepted) -> None:
