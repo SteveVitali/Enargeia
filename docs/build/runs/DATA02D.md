@@ -3,7 +3,7 @@
 Harness: claude-code/claude-opus-5-6/subagent
 Skills: implement-spec, self-review, build-memory (validator pinned per briefs/durable-tools)
 Started: 2026-12-31T08:07:47Z (first clock reading)
-Closed: 2026-12-31T08:40:30Z (provisional; the coordinator confirms after independent review and CI)
+Closed: 2026-12-31T08:51:37Z (provisional; the coordinator confirms after independent review and CI)
 
 ## Spec / Base / Branch / Config
 
@@ -62,7 +62,7 @@ Contributor only (REQ-P2-ARCH-0001, REQ-P2-RES-0001, REQ-P2-RES-0005, REQ-P2-RES
 
 ## Deviations and incidents
 
-- **The PostgreSQL files have never run.** Every guarded try was refused with 75 (19 to 27% of memory free, 35 needed). As the
+- **The PostgreSQL files have never run.** Every guarded try was refused with 75 (19 to 31% of memory free, 35 needed). As the
   dispatch note asks, this is handed back instead of waiting.
 - **LEDGER CURRENT STATE is not edited and no BUILD_INDEX row is added**, as for RES01E: the dispatch note forbids the first,
   and the row needs the PR number.
@@ -75,7 +75,19 @@ Contributor only (REQ-P2-ARCH-0001, REQ-P2-RES-0001, REQ-P2-RES-0005, REQ-P2-RES
 
 ## Evidence log
 
-EVIDENCE
+- `make lint`: passed whole (ruff, format, mypy, wire projection, Prettier, ESLint, review checker with `inventory`, `map`, `live`).
+- Offline, on the final engine code: this ticket's tests, `tests/architecture`, the egress boundary, the disabled-kernel test, the
+  review checker's tests and `tests/harness`: 869 passed, 1 skipped (Linux only). Normalization, canonical commits, canonical content,
+  semantic eligibility, native handles and native acceptance: 1639 passed.
+- Of these, 37 are this ticket's.
+- **PostgreSQL: not run.** Every guarded try was refused with 75 (19 to 31% of memory free, 35 needed). The 80 cases of
+  `test_acceptance_pg.py` and `test_rows_pg.py` have never run, nor have the 487 PostgreSQL cases of the neighbouring suites
+  on the changed `commit_change`. The SQL was read against the DDL, and every edited proposal decodes offline. That proves no behaviour.
+- Removal mutants without a database: 26 of 26 killed on the final code (`docs/build/reports/DATA02D-proof/mutants.py`). One more
+  survived and showed a repeated check, which was removed: the evaluator itself refuses an expired use.
+- Removal mutants that need PostgreSQL: 35 written, none run. Each pattern is found exactly once in the code.
+- Validator (CI-pinned) against 56fde8d7: 0 violations in tree mode and in range mode.
+- ci: pending (coordinator records at push)
 
 ## Gap table
 

@@ -41,7 +41,10 @@ first run, and most of the act is database work.
 
 ## Evidence
 
-PREVIDENCE
+- `make lint` passed whole. Offline on the final engine code: 869 passed, 1 skipped (Linux only); neighbouring suites 1639 passed.
+- 26 removal mutants without a database, all killed.
+- **PostgreSQL: not run** (exit 75 at every try). 80 cases of this ticket and its 35 mutants wait for hosted CI and a guarded
+  run. The changed `commit_change` has not run on PostgreSQL either.
 - ci: pending (coordinator records at push)
 
 ## Deferrals
