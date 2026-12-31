@@ -189,3 +189,36 @@ probes; none was found wrong.
   statements changed after 4e236079, so its three passing cases are no evidence for them.
 - Validator (CI-pinned) against d4e5de2e: tree and range clean.
 - ci: pending (coordinator records at push)
+
+## Repair round 2, the minors only (2026-12-31T16:06:55Z)
+
+Branch `res01c-fix2` from d9e15eaf. Brief: briefs/res01c-fix2.md; findings: the focused re-review (ready with 4 minor points, 4 nits). Decisions: ADR-292. All
+were confirmed; none was wrong.
+
+| finding | disposition |
+|---|---|
+| Minor 1: a withheld closed assertion changed the answer | fixed: the owners are asked for the stated cut or the latest state (ADR-292 §1). The three probes are tests |
+| Minor 2: `corrected` and `coherent` without a test | `test_stored_questions.py` over stubs; one new database case, not run |
+| Minor 3: seven guards without a test | one test each; the code is unchanged |
+| Minor 4: records stronger than the evidence | the two corrections below; ADR-292 §2, §4 |
+| Nit: the bound | recorded (ADR-292 §2, D-RES01C-3) |
+| Nit: the list and a closed assertion nobody can judge | fixed as `read` has it, with a test (ADR-292 §3) |
+| Nits: a stated cut and another tenant; `base_vector` | recorded (D-RES01C-1, ADR-292 §4) |
+
+### Corrections to round 1's records above (note of 2026-12-31T16:06:55Z)
+
+- "runs its `_accept` up to the first write" leaves out what does not run: the locks, the participants (jobs, leases, fences, own bindings), the budget root, the group check,
+  the effect lookup and the phase guard. The head row is a fixed answer, so the head check shows nothing.
+- "Every expected refusal of the database file is judged there" was false: `meaning_not_restated` was not. It is now.
+- "What is withheld and cannot change an answer leaves no trace" was false without a stated cut once an owner is connected, and holds only below the bound.
+
+### Evidence of the round
+
+- Fail-before: the new tests against the code of d9e15eaf: 10 failed, 303 passed. The tests for minors 2 and 3 pass there, as the code was right; their proof is the mutants.
+- The reviewer's 15 probes, in a copy: 15 passed (three failed on d9e15eaf).
+- Offline, this ticket's two suites and semantic acceptance: 510 passed, 132 deselected (database cases). `tests/architecture`: 363 passed.
+- Removal mutants without a database: 191 of 191 killed, 15 of them new, the re-review's nine among those. The full run left one survivor, since this round had changed the test that caught it; the test was corrected and that mutant killed in a second run.
+- `make lint`: passed whole (exit 0). No browser test ran: neither the view nor the wire changed.
+- **PostgreSQL: not run here.** The one guarded try was refused with 75 (27% of memory free, 35 needed). 24 cases and 9 mutants wait.
+- Validator (CI-pinned) against origin/stevenvitali/enargeia-v09-data02d: tree and range clean.
+- ci: pending (coordinator records at push)
