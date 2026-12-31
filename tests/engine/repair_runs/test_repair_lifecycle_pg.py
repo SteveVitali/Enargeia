@@ -166,9 +166,8 @@ def test_an_unchanged_result_completes_by_a_comparison(repairs: RepairWorld) -> 
     plan = new_plan(node_plan("historical_addition", complete=True))
     world = repairs
     world.fixture.same = ComparisonReceipt(SAME, EFFECT, plan_ref(plan), True)
-    run = world.runs.advance(
-        world.conn, world.actor(), world.step(world.request(plan), "contained")
-    )
+    first = world.step(world.request(plan), "contained")
+    run = world.runs.advance(world.conn, world.actor(), first)
     assert run.body["containment"] == "not_required" and run.body["barrier_ref"] is None
     run = world.go(run, "planning", "planned", "staging", "ready")
     receipt = Receipt("no_change", SAME)
@@ -273,7 +272,7 @@ def test_an_impact_that_nobody_proves_stops_a_repair_that_rests_on_it(repairs: R
     assert refused(lambda: repairs.go(run, "ready", change=the_change()), repairs) == (
         "impact_incomplete"
     )
-    whole = repairs.request(run="whole", effect="whole-1")
+    whole = repairs.request(new_plan(name="whole"), run="whole", effect="whole-1")
     held = repairs.go(whole, "contained", "planning", "planned", "staging")
     assert refused(lambda: repairs.go(held, "ready", change=the_change()), repairs) == (
         "impact_incomplete"
@@ -313,9 +312,8 @@ def test_a_failed_erasure_stays_owed_with_its_evidence(repairs: RepairWorld) -> 
     tried |= {"next_action": "erase the copy again"}
     assert repairs.act(run, raw, tried) == tried == repairs.actions()["P02"]
     assert repairs.act(run, raw, tried) == tried  # the same word again
-    assert refused(lambda: repairs.act(run, raw, settled(raw)), repairs) == (
-        "action_evidence_dropped"
-    )
+    bare = settled(raw) | {"evidence_refs": [SEEN]}
+    assert refused(lambda: repairs.act(run, tried, bare), repairs) == ("action_evidence_dropped")
     assert refused(lambda: repairs.act(run, raw, settled(tried)), repairs) == "action_state_stale"
     repairs.settle(run, but=["P02"])
     assert refused(lambda: repairs.go(run, "completed"), repairs) == "obligations_open"

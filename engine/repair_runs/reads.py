@@ -1,8 +1,8 @@
 """What a caller may read of its own scope's repairs: whole and compared, or refused (ADR-301).
 
 ``context`` decides: the current control of its scope and tenant, at the stored policy epoch. The
-runs of any other scope or tenant are absent. A caller without a tenant setting reads nothing under
-row security, because every statement goes through ``j1_contract.job``.
+runs of any other scope or tenant are absent. Neither the repair tables nor ``j1_contract.job`` have
+row security, so the tenant and scope that each statement asks for are the only wall between them.
 """
 
 from __future__ import annotations

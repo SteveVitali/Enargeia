@@ -1,0 +1,298 @@
+"""Repairs that stand committed, on one installation with row security: a step in a transaction of
+its own, two workers at once, the pages of a scope, and what every open repair holds back."""
+
+from __future__ import annotations
+
+import threading
+from collections.abc import Iterator
+from dataclasses import dataclass, replace
+from typing import Any
+
+import psycopg
+import pytest
+
+from engine.canonical_commits import CommitRefusal
+from engine.causal_lineage import DependencyGraph, StoredLineage
+from engine.repair_runs import (
+    GraphImpacts,
+    StoredHolds,
+    containment_record,
+    find_repair,
+    holds,
+    installed,
+    list_repairs,
+    read_repair,
+    transact,
+)
+from engine.repair_runs import rows as stored
+from tests.support.canonical_commits import ROOT, TENANT, CommitWorld, context
+from tests.support.causal_lineage import every_domain
+from tests.support.deadlines import time_limit
+from tests.support.postgres import PgCluster, RowSecurityDb
+from tests.support.repair_runs import (
+    BARRIER,
+    DETECTED,
+    EFFECT,
+    FREE,
+    ROOT_NODE,
+    RUN,
+    RepairWorld,
+    new_plan,
+    node_plan,
+    the_change,
+)
+from tests.support.semantic_acceptance import RELATION_ID, STATUS_ID
+
+pytestmark = pytest.mark.pg
+
+
+@dataclass
+class Committed:
+    """One database with the accepted journey, and its two jobs claimed; each test rolls back or
+    names its own run."""
+
+    cluster: PgCluster
+    database: str
+    owner: str
+    claims: dict[str, Any]
+
+    def open(self, tenant: str | None = TENANT) -> psycopg.Connection[Any]:
+        conn = self.cluster.connect(self.database, role=self.owner)
+        if tenant is not None:
+            conn.execute("SELECT set_config('app.tenant_id', %s, false)", (tenant,))
+            conn.commit()
+        return conn
+
+    def world(self, conn: Any) -> RepairWorld:
+        return RepairWorld(CommitWorld(conn, claims=dict(self.claims)))
+
+
+@pytest.fixture(scope="module")
+def committed(pg_cluster: PgCluster, observed_again: RowSecurityDb) -> Committed:
+    owner = observed_again.migrator
+    name = pg_cluster.database("repairs", owner=owner, copy_of=observed_again.name)
+    found = Committed(pg_cluster, name, owner, {})
+    conn = found.open()
+    commits = CommitWorld(conn)
+    for job, fence in conn.execute(
+        "SELECT job_id, fence FROM g2_contract.worker_lease WHERE job_id IN ('job-A','job-B')"
+    ).fetchall():
+        commits.claims[job] = _Held(int(fence))
+    found.claims = commits.claims
+    # The shared state may be older than its leases by the time that this file runs.
+    commits.x("UPDATE j1_contract.lease_scope SET lease_until = now() + interval '1 day'")
+    commits.x("UPDATE g2_contract.worker_lease SET lease_until = now() + interval '1 day'")
+    conn.commit()
+    conn.close()
+    return found
+
+
+@dataclass(frozen=True)
+class _Held:
+    fence: int
+
+
+@pytest.fixture
+def world(committed: Committed) -> Iterator[RepairWorld]:
+    """Everything a test writes through this one is rolled back."""
+    conn = committed.open()
+    try:
+        yield committed.world(conn)
+    finally:
+        conn.rollback()
+        conn.close()
+
+
+@pytest.fixture
+def conns(committed: Committed) -> Iterator[Any]:
+    opened: list[Any] = []
+
+    def one(tenant: str | None = TENANT) -> Any:
+        opened.append(committed.open(tenant))
+        return opened[-1]
+
+    yield one
+    for conn in opened:
+        conn.close()
+
+
+# --- a transaction of its own ----------------------------------------------------------------
+
+
+def test_two_workers_send_one_step_and_it_is_written_once(committed: Committed, conns: Any) -> None:
+    """The first real COMMIT: the deferred key from a run to its last transition is judged."""
+    first, second, reader = conns(), conns(), conns()
+    begun = committed.world(first)
+    run = transact(
+        first, lambda: begun.request(new_plan(name="raced"), run="raced", effect="raced-1")
+    )
+    assert find_repair(reader, context("A"), ROOT, "raced-1") == run
+    reader.rollback()
+    answers: dict[int, Any] = {}
+    step = begun.step(run, "contained", barrier=BARRIER)
+    gate = threading.Barrier(2)
+
+    def send(n: int, conn: Any) -> None:
+        world = committed.world(conn)
+        gate.wait()
+        try:
+            answers[n] = transact(conn, lambda: world.runs.advance(conn, world.actor(), step))
+        except Exception as error:
+            answers[n] = error
+
+    threads = [threading.Thread(target=send, args=(n, c)) for n, c in enumerate((first, second))]
+    with time_limit(60):
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+    assert sorted(a.replayed for a in answers.values()) == [False, True], answers
+    assert {a.revision for a in answers.values()} == {1}
+    count = "SELECT count(*) FROM engine_p2.repair_transition WHERE run_id = 'raced'"
+    assert reader.execute(count).fetchone() == (2,)
+
+
+def test_a_run_without_its_transition_is_no_commit(committed: Committed, conns: Any) -> None:
+    conn = conns()
+    world = committed.world(conn)
+
+    def half() -> None:
+        world.request(run="half", effect="half-1")
+        world.commits.x("UPDATE engine_p2.repair_run SET state_revision = 9,"
+                        " last_transition_revision = 9 WHERE run_id = 'half'")  # fmt: skip
+
+    with pytest.raises(CommitRefusal) as caught:
+        transact(conn, half)
+    assert caught.value.code == "commit_refused"
+    assert find_repair(conn, context("A"), ROOT, "half-1") is None
+
+
+# --- reading ---------------------------------------------------------------------------------
+
+
+def test_the_pages_of_a_scope_are_its_own_runs(world: RepairWorld) -> None:
+    for name in ("list-c", "list-a", "list-B"):
+        world.request(new_plan(name=name), run=name, effect=name)
+    context_a = context("A")
+
+    def names(after: str | None, limit: int) -> tuple[list[str], bool]:
+        found, more = list_repairs(world.conn, context_a, after, limit)
+        return [r.run_id for r in found], more
+
+    assert names("list", 2) == (["list-B", "list-a"], True)  # by bytes, whatever the collation
+    assert names("list-a", 2)[0][0] == "list-c"
+    assert list_repairs(world.conn, context("B")) == ([], False)
+    world.commits.x("SELECT set_config('app.tenant_id', 't2', true)")
+    assert list_repairs(world.conn, context("A", "t2")) == ([], False)
+
+
+def test_the_context_says_whose_a_run_is_and_no_setting_does(world: RepairWorld) -> None:
+    """Neither the repair tables nor the job have row security: the statements ask by themselves,
+    so another tenant's caller finds nothing even on a session of this one."""
+    run = world.request()
+    step = world.step(run, "contained", barrier=BARRIER)
+    theirs = replace(world.actor(), context=context("A", "t2"))
+    for setting in (TENANT, "t2", ""):
+        world.commits.x("SELECT set_config('app.tenant_id', %s, true)", setting)
+        assert find_repair(world.conn, context("A", "t2"), ROOT, EFFECT) is None
+        assert StoredHolds().held(world.conn, "t2").plans == ()
+        for work in (
+            lambda: read_repair(world.conn, context("A", "t2"), RUN),
+            lambda: world.runs.advance(world.conn, theirs, step),
+        ):
+            with pytest.raises(CommitRefusal):
+                work()
+
+
+# --- what is held ----------------------------------------------------------------------------
+
+
+def test_every_open_repair_holds_until_it_is_over(world: RepairWorld) -> None:
+    def held(tenant: str = TENANT) -> Any:
+        return StoredHolds().held(world.conn, tenant)
+
+    before = len(held().plans)
+    clear = node_plan("source_correction", known=(ROOT_NODE, FREE), complete=True)
+    run = world.request(new_plan(clear, name="part"), run="part", effect="part-1")
+    assert len(held().plans) == before + 1  # from the request, before any barrier
+    assert held().blocks(ROOT_NODE)
+    assert not any(p.blocks(FREE) for p in held().plans if p.trigger == "source_correction")
+    assert held("t2").plans == ()
+    run = world.go(run, "contained", "failed")
+    assert len(held().plans) == before + 1  # an interruption lets nothing go
+    addition = node_plan("historical_addition")
+    world.request(new_plan(addition, name="add"), run="add", effect="add-1")
+    assert len(held().plans) == before + 1  # nothing accepted changed, so nothing is held
+    over = world.go(
+        world.request(new_plan(clear, name="heir"), run="heir", effect="h"), "contained"
+    )
+    assert over.state == "contained" and len(held().plans) == before + 2
+    world.go(run, "cancelled", replacement="heir")
+    assert len(held().plans) == before + 1
+
+
+def test_a_completed_repair_holds_nothing(world: RepairWorld) -> None:
+    before = len(StoredHolds().held(world.conn, TENANT).plans)
+    run = world.propagating()
+    world.settle(run)
+    assert len(StoredHolds().held(world.conn, TENANT).plans) == before + 1
+    world.go(run, "completed")
+    assert len(StoredHolds().held(world.conn, TENANT).plans) == before
+
+
+def test_more_open_repairs_than_can_be_read_hold_everything(
+    world: RepairWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clear = node_plan("source_correction", known=(ROOT_NODE, FREE), complete=True)
+    world.request(new_plan(clear, name="part"), run="part", effect="part-1")
+    monkeypatch.setattr(holds, "HOLDS_MAX", 0)
+    found = StoredHolds().held(world.conn, TENANT)
+    assert found.whole and found.blocks(FREE)
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "UPDATE engine_p2.artifact_version SET body = body || '{\"clear\": []}'"
+        " WHERE kind = 'RepairContainment'",
+        "UPDATE engine_p2.artifact_version SET digest = repeat('0', 64)"
+        " WHERE kind = 'RepairContainment'",
+        "UPDATE engine_p2.artifact_version SET body = body - 'affected_scope_ref'"
+        " WHERE kind = 'RepairPlan'",
+    ],
+)
+def test_a_containment_that_cannot_be_believed_is_no_answer(
+    world: RepairWorld, damage: str
+) -> None:
+    clear = node_plan("source_correction", known=(ROOT_NODE, FREE), complete=True)
+    world.request(new_plan(clear, name="part"), run="part", effect="part-1")
+    world.commits.x(damage)
+    with pytest.raises(ValueError, match="differs from its reference"):
+        StoredHolds().held(world.conn, TENANT)
+
+
+# --- the impact ------------------------------------------------------------------------------
+
+
+def test_the_impact_is_read_again_at_the_plans_own_base(world: RepairWorld) -> None:
+    status, relation = (("AssertionVersion", i.assertion_id, i.version)
+                        for i in (STATUS_ID, RELATION_ID))  # fmt: skip
+    activation = ("ActivationBinding", "activation-1", "1")
+    last = {s: h.last for s, h in StoredLineage().scopes(world.conn, TENANT, None).items()}
+
+    def asked(root: Any, *known: Any, domains: Any = None) -> bool | None:
+        plan = node_plan("source_correction", held=(root,), known=(root, *known), base=last)
+        record = containment_record(plan, [root], detected_at=DETECTED)
+        graph = DependencyGraph(StoredLineage(), domains=domains or {})
+        return GraphImpacts(graph).complete(
+            world.conn, TENANT, {}, installed({"artifact": {}} | record)
+        )
+
+    assert asked(activation) is False  # no consumer domain is connected, as in this build
+    assert asked(activation, domains=every_domain()) is True
+    assert asked(activation, status, relation, domains=every_domain()) is False  # they rest on it
+
+
+def test_the_changes_of_a_run_are_those_its_transitions_named(world: RepairWorld) -> None:
+    run = world.ready(change=the_change())
+    assert stored.named_changes(world.conn, run.run_id) == [the_change().to_json()]
