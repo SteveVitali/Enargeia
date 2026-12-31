@@ -374,6 +374,10 @@ def test_what_is_attached_joins_groups_and_moves_no_state(world: QuestionWorld) 
     assert [names(g) for g in found.groups] == [["a", "b"]] and found.reasons == ()
     asked = {n.id for n in world.dependence.asked[-1][0]}
     assert asked == {"a", "b", "observation-a", "observation-b"}
+    world.records.attach("further", "a", "observation-further")  # no assertion rests on it
+    answered(world, question)
+    assert {n.id for n in world.dependence.asked[-1][0]} == asked | {"observation-further"}
+    world.records.attachments.pop()
     assert replace(found, groups=before.groups, reasons=before.reasons) == before
     world.use.denied.add("use-again")
     assert answered(world, question).judgement == before
@@ -629,10 +633,13 @@ def test_what_is_attached_never_takes_the_place_of_what_an_assertion_rests_on(
     monkeypatch.setattr(reads, "OBSERVATIONS_MAX", 2)
     first = world.records.accept("a")
     world.records.attach("again", "a", "one", "two", "three")
-    second = world.records.accept("b", valid_extent=UNDATED)
+    second = world.records.accept("b", predicate={
+        "id": "predicate.source_permit_status", "version": "2",
+    })  # fmt: skip
     pass_ = reading(world)
-    pass_.read(first)
-    assert [s.resources is None for _, s in pass_.read(second).told] == [False, False]
+    assert [s.resources is None for _, s in pass_.read(first).told] == [False]
+    # read only now, after three attached observations: the pass still has room for its evidence
+    assert [s.resources is None for _, s in pass_.read(second).told] == [False]
 
 
 def test_the_default_cut_and_the_owners_are_of_the_questions_own_scopes(
