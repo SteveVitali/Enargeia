@@ -245,7 +245,7 @@ def _row(body: dict[str, Any], /, **changes: Any) -> list[Any]:
         "scope": "A", "sequence": 3, "assertion": named["id"], "assertion_version": "1",
         "body": body, "digest": ref["digest"],
         "observed": [o["id"] for o in body["observation_refs"]], "group": "g",
-        "name": ref["id"], "version": ref["version"],
+        "name": ref["id"], "version": ref["version"], "uses": [{"gate_act": "derive"}],
     }  # fmt: skip
     return list((row | changes).values())
 
@@ -254,6 +254,8 @@ def test_a_stored_attachment_is_read_only_when_its_parts_agree(world: World) -> 
     body = world.body("again", "changed")
     found = attachment_rows._attached(_row(body))
     assert (found.observations, found.assertion) == (("again", "changed"), world.assertion.ref)
+    assert found.uses == ({"gate_act": "derive"},)
+    assert attachment_rows._attached(_row(body, uses=None)).uses == ()
     late = body | {"produced_at": "2026-11-12T12:18:00Z"}
     for harm, code in (
         ({"observed": ["again"]}, "attachment_rows_differ"),

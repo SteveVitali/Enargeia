@@ -112,6 +112,20 @@ def test_a_withheld_side_makes_the_answer_unavailable_and_is_not_named(routes) -
     assert (page["items"], page["completeness"]) == ([document], "unknown")
 
 
+def test_a_withheld_attachment_leaves_the_answer_and_says_it_is_not_whole(routes) -> None:
+    routes.mounted.accept("a")
+    routes.records.attach("again", "a", "observation-again")
+    routes.world.use.denied.add("use-again")
+    one = routes.json(routes.paths()["inspect"])
+    state = one["state"]
+    assert (state["lifecycle"], state["availability"], state["omissions"]) == (
+        "supported_single", "partial", ["evidence_unavailable"],
+    )  # fmt: skip
+    assert "again" not in json.dumps(one)
+    history = routes.json(routes.paths()["history"])
+    assert (len(history["items"]), history["omission_codes"]) == (1, ["evidence_unavailable"])
+
+
 @pytest.mark.parametrize("name", ["inspect", "history", "assertion"])
 def test_what_may_not_be_told_is_as_what_never_was(routes, name) -> None:
     routes.mounted.accept("a")

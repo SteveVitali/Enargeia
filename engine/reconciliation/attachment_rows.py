@@ -35,7 +35,11 @@ _STORED: Final = (
     b"SELECT s.scope_id, s.knowledge_sequence, s.assertion_id, s.assertion_version, a.body,"
     b" a.digest, ARRAY(SELECT o.observation_id::text FROM engine_p2.support_observation o"
     b" WHERE o.scope_id = s.scope_id AND o.attachment_id = s.attachment_id"
-    b" AND o.version = s.version), m.group_id, s.attachment_id, s.version"
+    b" AND o.version = s.version), m.group_id, s.attachment_id, s.version,"
+    b" (SELECT jsonb_path_query_array(c.proposal_body, '$.attempt.participants[*]"
+    b' ? (@.scope_id == $scope).current_policy_bindings[*] ? (@.gate_act == "derive")\','
+    b" jsonb_build_object('scope', s.scope_id)) FROM engine_p2.change_set c"
+    b" WHERE c.group_id = m.group_id AND c.scope_id = s.scope_id)"
     b" FROM engine_p2.support_attachment s"
     b" JOIN engine_p2.artifact_version a ON a.scope_id = s.scope_id AND a.kind = s.kind"
     b" AND a.artifact_id = s.attachment_id AND a.version = s.version"
@@ -53,13 +57,15 @@ _AT_CUT: Final = _STORED + (
 
 @dataclass(frozen=True, slots=True)
 class Attached:
-    """One accepted attachment: its body, the assertion it supports and its own commit."""
+    """One accepted attachment: its body, the assertion it supports, its own commit, and the
+    ``derive`` uses that its change was accepted under in that scope."""
 
     ref: VersionRef
     assertion: VersionRef
     scope_id: str
     sequence: int
     body: Doc
+    uses: tuple[Doc, ...] = ()
 
     @property
     def observations(self) -> tuple[str, ...]:
@@ -153,7 +159,7 @@ def support_at(
 
 def _attached(row: Any) -> Attached:
     """The attachment of one stored row, once its body, reference and rows agree."""
-    scope, sequence, assertion_id, version, body, digest, observed, _, name, number = row
+    scope, sequence, assertion_id, version, body, digest, observed, _, name, number, uses = row
     stated = VersionRef(ATTACHMENT, str(name), str(number), str(digest))
     try:
         exact = (
@@ -172,7 +178,9 @@ def _attached(row: Any) -> Attached:
         and sorted(listed) == sorted(observed)
     )
     require(same, "attachment_rows_differ", "unavailable", str(name))
-    return Attached(stated, VersionRef.from_json(named), str(scope), int(sequence), freeze(body))
+    assertion = VersionRef.from_json(named)
+    uses = freeze(uses or ())
+    return Attached(stated, assertion, str(scope), int(sequence), freeze(body), uses)
 
 
 __all__ = ["Attached", "SupportRows", "support_at"]

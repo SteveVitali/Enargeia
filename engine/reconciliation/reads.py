@@ -20,8 +20,9 @@ judges what is left, when no row is locked.
 * An assertion of the same subject and predicate version over another extent counts as one of them:
   it could contradict the answer. One of another predicate version changes no answer, and is said of
   only while it is told.
-* An attachment says what its assertion says, was accepted under the assertion's own use, and is
-  told with it.
+* An attachment is told while its assertion is and every ``derive`` use its own change was accepted
+  under stands. It never changes the answer, and neither does one that is missing: then the answer
+  says that it is not whole.
 
 **The cut.** Without one, it is the last commit of each scope that the told assertions are in. A
 stated cut must be coherent (D201). What was accepted or closed after it does not count. An
@@ -39,7 +40,7 @@ from typing import Any, Final
 
 from engine.canonical_commits import CommitRefusal, UseGate
 from engine.codec import VersionRef, encode
-from engine.normalization import UsesNow, Verdict, last_pass
+from engine.normalization import UsesNow, Verdict, every, last_pass
 from engine.semantic_acceptance import AcceptedAssertion, AssertionIdentity
 from engine.semantic_eligibility import ObservedControl, StoredControls
 from engine.semantic_rules import freeze, plain
@@ -92,7 +93,7 @@ class Reconciled:
     assertions: tuple[VersionRef, ...]
     attachments: tuple[VersionRef, ...]
     events: tuple[Event, ...]
-    whole: bool  # ``events`` has every commit about the question
+    whole: bool  # every assertion, attachment and commit about the question is told
 
 
 @dataclass(frozen=True, slots=True)
@@ -118,7 +119,7 @@ class Found:
     attached: tuple[Attached, ...] = field(repr=False)
     times: dict[tuple[str, int], datetime] = field(repr=False)
     missing: bool  # an assertion that counts is not told
-    gaps: bool  # an assertion of the question is not told, whether it counts or not
+    gaps: bool  # an assertion of the question or an attachment is not told, counting or not
     assertion_id: str | None = None  # the assertion it was asked for by, if any
 
     @property
@@ -230,6 +231,11 @@ class _Verdicts:
             self._of[row.identity] = self.uses.stands(row.use, [row.scope_id])
         return self._of[row.identity]
 
+    def told(self, attached: Attached) -> bool:
+        """Whether each use that the attachment was accepted under stands."""
+        verdicts = [self.uses.stands(use, [attached.scope_id]) for use in attached.uses]
+        return every(verdicts) is True
+
 
 class Reading:
     """What one snapshot holds, everything in it read once. It reads at most ``ROWS_MAX`` assertions
@@ -240,7 +246,8 @@ class Reading:
     ) -> None:
         self.reader, self.records = reader, reader.records
         self.conn, self.tenant_id = conn, tenant_id
-        self._stands = _Verdicts(uses).stands
+        self._verdicts = _Verdicts(uses)
+        self._stands = self._verdicts.stands
         self.left = ROWS_MAX
         self._rows: dict[bytes, tuple[list[Row], bool]] = {}
         self._groups: dict[str, dict[AssertionIdentity, AcceptedAssertion]] = {}
@@ -292,7 +299,7 @@ class Reading:
             verdicts = [None if self._stands(r) else self._stands(r) for r in withheld]
             _require_told([*verdicts, None] if beyond else verdicts)
         at = self.records.high_water(conn, {r.scope_id for r in same}) if cut is None else cut
-        attached = self._attached(mine, at)
+        attached, hidden = self._attached(mine, at)
         counted = [s for r, s in told if r.question_id == question_id and not r.closed(at)]
         found = Found(
             question=question, facts=facts, cut=dict(at),
@@ -301,9 +308,9 @@ class Reading:
             other_versions=tuple(
                 r for r in rows if r.predicate_version != version and self._stands(r)
             ),
-            attached=attached or (), times={},
-            missing=beyond or attached is None or any(not r.closed(at) for r in lost),
-            gaps=beyond or attached is None or bool(withheld),
+            attached=attached, times={},
+            missing=beyond or any(not r.closed(at) for r in lost),
+            gaps=beyond or hidden or bool(withheld),
         )  # fmt: skip
         return replace(found, times=self.records.times(conn, _commits(found)))
 
@@ -333,14 +340,15 @@ class Reading:
 
     def _attached(
         self, assertions: Sequence[AcceptedAssertion], cut: Cut
-    ) -> tuple[Attached, ...] | None:
-        """The attachments that count by the cut; ``None``: not every one could be read."""
+    ) -> tuple[tuple[Attached, ...], bool]:
+        """The attachments that count by the cut and may be told, and whether there are more."""
         most = READ_MAX + 1
         try:
             found = self.records.attached(self.conn, self.tenant_id, assertions, cut, most)
         except CommitRefusal:
-            return None
-        return found if len(found) < most else None
+            return (), True
+        told = tuple(a for a in found[:READ_MAX] if self._verdicts.told(a))
+        return told, len(told) < len(found)
 
     def _statement(self, accepted: AcceptedAssertion) -> Statement:
         if accepted.identity not in self._statements:
@@ -377,14 +385,16 @@ def _still(uses: _Verdicts, found: Found) -> Found | CommitRefusal:
             if row.question_id == question_id
             and found.assertion_id in (None, row.identity.assertion_id)]  # fmt: skip
     others = tuple(r for r in found.other_versions if uses.stands(r))
+    attached = tuple(a for a in found.attached if uses.told(a))
     try:
         _require_told(mine)
     except CommitRefusal as refusal:
         return refusal
     return replace(
-        found, told=told, other_versions=others,
+        found, told=told, other_versions=others, attached=attached,
         missing=found.missing or any(not row.closed(found.cut) for row in lost),
-        gaps=found.gaps or any(row.question_id == question_id for row in lost),
+        gaps=found.gaps or len(attached) < len(found.attached)
+        or any(row.question_id == question_id for row in lost),
     )  # fmt: skip
 
 

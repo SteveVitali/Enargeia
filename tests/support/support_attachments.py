@@ -151,6 +151,10 @@ def later_change(
         ),
         "activation_refs": [assertions.chain.ref(ACTIVATION)],
     }  # fmt: skip
+    for participant in proposal["attempt"]["participants"]:  # a reader judges them by its clock
+        for binding in participant["current_policy_bindings"]:
+            evaluation = binding["f1_evaluation"]
+            evaluation["valid_until"] = evaluation["request_scope"]["valid_until"] = UNTIL
     effect["input_vector"][0]["sequence"] = base
     head = effect["expected_heads"][0]
     head["version"], head["revision"] = world.head("A")

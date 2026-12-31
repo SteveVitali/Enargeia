@@ -256,18 +256,40 @@ def test_evidence_that_was_corrected_supports_no_answer(world: QuestionWorld) ->
     assert (found.state, found.reasons[0]) == ("unknown", "evidence_corrected")
 
 
-def test_an_attachment_that_cannot_be_read_takes_the_answer(world: QuestionWorld) -> None:
+@pytest.mark.parametrize("case", ["denied", "unknown", "unreadable", "no use"])
+def test_a_missing_attachment_changes_no_answer_and_is_not_named(
+    world: QuestionWorld, case: str
+) -> None:
     question = world.records.accept("a", "Issued")
-    world.records.answers["attached"] = ()
-    assert answered(world, question).judgement.state == "supported_single"
+    world.records.attach("again", "a", "observation-again")
+    world.records.attach("later", "a", "observation-later")
+    if case == "unreadable":
 
-    def differ(name: str) -> None:
-        if name == "attached":
-            raise CommitRefusal("attachment_rows_differ", "unavailable", "x")
+        def differ(name: str) -> None:
+            if name == "attached":
+                raise CommitRefusal("attachment_rows_differ", "unavailable", "x")
 
-    world.records.before = differ
+        world.records.before = differ
+    elif case == "no use":
+        tenant, attached = world.records.attachments[1]
+        world.records.attachments[1] = tenant, replace(attached, uses=())
+    else:
+        getattr(world.use, case).add("use-later")
     found = answered(world, question)
-    assert (found.judgement.state, found.whole) == ("unavailable", False)
+    assert (found.judgement.state, found.whole) == ("supported_single", False)
+    assert names(found.attachments) == ([] if case == "unreadable" else ["again"])
+    assert "later" not in [e.after and e.after.id for e in found.events]
+
+
+def test_an_attachment_is_judged_again_before_it_is_told(world: QuestionWorld) -> None:
+    question = world.records.accept("a", "Issued")
+    world.records.attach("again", "a", "observation-again")
+    found = reading(world).read(question)
+    assert found.answer().whole
+    world.use.denied.add("use-again")
+    (now,), _ = world.reader().released(world.conn, TENANT, [found], lambda conn: AT)
+    assert not isinstance(now, CommitRefusal)
+    assert (now.answer().attachments, now.answer().whole) == ((), False)
 
 
 def test_a_predicate_nobody_registered_has_no_answer(world: QuestionWorld) -> None:
@@ -385,15 +407,16 @@ def test_one_assertion_too_many_is_not_left_out_in_silence(
     assert refusal(lambda: reading(world).read(question)) == UNKNOWN
 
 
-def test_one_attachment_too_many_takes_the_answer(
+def test_one_attachment_too_many_is_not_left_out_in_silence(
     world: QuestionWorld, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(reads, "READ_MAX", 1)
     question = world.records.accept("a")
     world.records.attach("one", "a", "observation-1")
-    assert answered(world, question).judgement.state == "supported_single"
+    assert answered(world, question).whole
     world.records.attach("two", "a", "observation-2")
-    assert answered(world, question).judgement.state == "unavailable"
+    found = answered(world, question)
+    assert (names(found.attachments), found.whole) == (["one"], False)
 
 
 def test_more_evidence_than_one_pass_reads_leaves_the_origin_unknown(

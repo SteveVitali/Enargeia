@@ -93,14 +93,17 @@ class Questions(Asked):
         }  # fmt: skip
 
     def attach(self, name: str, assertion: str, *observed: str) -> None:
-        """Accept the attachment ``name`` of the observations with the next commit."""
+        """Accept the attachment ``name`` of the observations with the next commit, under a use of
+        its own (``use-<name>``)."""
         held = next(h for h in self.held if h.row.identity.assertion_id == assertion)
         scope = held.row.scope_id
         body = {"observation_refs": [{"kind": "C201.NativeObservationV2", "id": o}
                                      for o in observed]}  # fmt: skip
         ref = VersionRef("SupportAttachment", name, "1", "b" * 64)
         sequence = 1 + self.high_water(None, [scope])[scope]
-        attached = Attached(ref, held.accepted.ref, scope, sequence, freeze(body))
+        use: Doc = proposal()["current_policy_binding"]
+        use["f1_evaluation"]["id"] = f"use-{name}"
+        attached = Attached(ref, held.accepted.ref, scope, sequence, freeze(body), (freeze(use),))
         self.attachments.append((held.tenant, attached))
 
     def close(self, name: str) -> None:

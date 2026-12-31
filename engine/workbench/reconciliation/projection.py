@@ -53,15 +53,15 @@ def state(
     found: Reconciled, shown: Mapping[str, Any], grant: GrantScope, now: datetime
 ) -> dict[str, Any]:
     name = found.question.question_id
-    withheld = WITHHELD in found.judgement.reasons
+    whole = found.whole and WITHHELD not in found.judgement.reasons
     return {
         "ref": _ref(E201, KIND, name),
         "etag": f'"{digest_of([found.judgement.state, shown])}"',
         "lifecycle": found.judgement.state,
         "observed_at": wire_time(now),
         "policy_epoch": grant.policy_epoch,
-        "availability": "partial" if withheld else "available",
-        "omissions": [WITHHELD] if withheld else [],
+        "availability": "available" if whole else "partial",
+        "omissions": [] if whole else [WITHHELD],
         "actions": [],  # nobody decides here: an assertion changes only by another one
         "links": [
             {"rel": "reconciliation", "operation_id": INSPECT, "resource_id": name},
