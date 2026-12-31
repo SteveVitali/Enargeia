@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES01C             # 156 (prepared; after CI on DATA02D); inFlight: DATA02D #100 CI on its ready head, then leaves draft (B74 O1)
+nextTicket:      RES01C             # 156 (worker running, forked from the DATA02D head); DATA02D #100 ready (B74 O1)
 lastCompleted:   DATA02D             # ready #100, engineered/fixture layers (D-DATA02D-1..10 owed: identities, closures, use records, fractions)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-31T11:20:59Z
+updatedAt:       2026-12-31T12:34:20Z
 ```
 
 ## OPEN FINDINGS
@@ -1598,3 +1598,7 @@ updatedAt:       2026-12-31T11:20:59Z
 - 2026-12-31T11:13:33Z — repair — DATA02D # 155 repair round 2, minors only (same worker; data02d-fix2 fb6ff69f..HEAD; ADR-287) · the re-review's 5 minor and 7 nits answered: stored content is compared with its own digest and its allocation, with typed refusals; a first step that swallowed a database error is refused; tests read back a value for each index column and cover projected fields, notices and both changes that were not judged offline. ADR-287 corrects ADR-286: a file name, what a read after a lost answer proves, and which index columns are not compared. **Verify:** make lint whole; offline 1283 passed; 5 new tests fail on fb6ff69f; 109 of 109 offline removal mutants killed; validator clean in both modes; guarded PG NOT RUN (exit 75), so 108 cases and 18 mutants wait for hosted CI · **Deferrals:** none opened or closed; notes on D-DATA02D-6, -7, -9 · **Deviations:** none · chainTip → unchanged (coordinator) · next → coordinator merge and hosted CI · harness: claude-code/claude-opus-5-6/subagent
 
 - 2026-12-31T11:20:59Z — ready — DATA02D # 155 ready for the operator (engineered and fixture layers; nothing is connected in production). First run (ADR-285), independent review and adversarial audit, repair round 1 (ADR-286), a focused re-review READY WITH MINORS, and round 2 (ADR-287) for the minors, read by the coordinator. Hosted CI 52946893670 on fb6ff69f (repair round 1): 16354 passed, 3 failed; 104 of its 107 database cases passed, and the three stopped in the test's own call, corrected since. Round 2 changed engine code, so the PR leaves draft only once CI has passed on this head. Before any tenant can call the act the operator decides whether tenants may share assertion IDs (D-DATA02D-1) · **Deferrals:** D-DATA02D-1 to -10 open (-6 PARTIAL); none closed · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2026-12-31T12:34:20Z — coordinator — DATA02D # 155: hosted CI 52955515984 on 65614648 passed (Python 16382 passed + 3 skipped, all database cases of the ticket included; checker 356; Chromium 175; validator clean in both modes); PR #100 left draft. The 18 PostgreSQL removal mutants of `docs/build/reports/DATA02D-proof/mutants.py` have not run and stay owed to a guarded run. · **Deferrals:** none opened or closed by this entry · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2026-12-31T12:34:20Z — dispatch — RES01C # 156 dispatched to a fresh worker on stevenvitali/enargeia-v09-res01c (forked from the DATA02D head 65614648, B74 O1); ADRs from 288; packet about 180 KB; sole owner of REQ-P2-EPI-0002, REQ-P2-RES-0007 and REQ-P2-RES-0012 · **Deferrals:** none opened at dispatch; the note names D-RES01B-7, D-RES01E-1, -3, D-SEM01C-7, D-EVAL02B-6, D-DATA02A-1, -10 and D-ADMIN01A2-2 · harness: claude-code/claude-opus-5-6/coordinator

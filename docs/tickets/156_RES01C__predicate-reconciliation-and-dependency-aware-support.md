@@ -113,3 +113,69 @@ Read requirements-owner.json in full: exact root-conserved original compound bod
 - Sole operation handlers: res_c08_1, res_c08_2, res_c08_3, res_c08_4. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/RES01C.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+
+## 2026-12-31T12:34:20Z — coordinator dispatch note (RES01E ready; DATA02D's version green in CI)
+
+PR-Identity: RES01C
+
+**Branch.** `stevenvitali/enargeia-v09-res01c` forks from the DATA02D head 65614648 (B74 O1: pipeline depth 2). The coordinator merges later DATA02D changes forward. The PR targets `stevenvitali/enargeia-v09-data02d` while that PR is open.
+
+**What this is.** The one judgement of what the accepted assertions about a subject and a predicate say together at one exact cut: `supported_single`, `supported_set`, `conflict`, `unknown` or `unavailable`, with every supporting and contrary reference, the groups that depend on each other, and the reason of the policy. It changes no assertion, elects no winner by count or by latest arrival, and makes no identity. Beside it: the support attachment, which records that the same meaning was observed again. Four reads (RES-C08) show it.
+
+**What has landed, and stays the only one of its kind:**
+
+| Part | Owner |
+|---|---|
+| Accepted assertions, their exact envelope and index rows, and the activation binding | `engine.semantic_acceptance` (DATA02D, 155; ADR-285 to ADR-287 and its three AGENTS notes): `SemanticAcceptance`, `read_accepted` (a whole group or a refusal), `read_accepted_assertion`; its only accepted content is `assertion_effects`, and any other category is refused `content_rows_unowned` |
+| Transaction, effect, group receipt, frontier, retry; the content union with the category `support_attachments` and its reference closure, for which **no handler has landed** | `engine.canonical_commits`, `engine.canonical_content` (ADR-162 to ADR-165, ADR-191 to ADR-194) |
+| Proposals of a run and what a reader may be told of it; the rule for a use, two judgements, one lock order, signed cursors, the on-demand record view | `engine.normalization`, `engine.workbench.normalization` (ADR-270 on, ADR-280 to ADR-283) |
+| Value algebra and exact comparison; predicates and mappings; native observations and versions | `engine.interpreter`, `engine.ontology`, `engine.semantic_rules`, `engine.semantic_proposals`, `engine.native_handles` |
+| Eligibility, current control, use policy, codec, schemas, jobs | as in AGENTS.md |
+
+Never write a second one. Where a landed owner lacks something, extend it narrowly in the same change and say so in the ADR.
+
+**What this ticket owns:**
+- **The judgement** of 09 §4.3 over (subject, predicate, valid scope) at a cut, with the seven questions of 09 §3 kept apart. The default strategy is `preserve_assertions`. `authoritative_scoped` needs a policy that names the authority by field, domain and period, with evidence. A weighted or voting strategy is not delivered.
+- **Dependence.** Copies are one group. Unknown dependence earns no independence credit and is said. Two hostnames are no evidence of independence.
+- **The `support_attachments` handler** and the rows of `support_attachment` and `support_observation`: the body, the reference and the rows agree member by member, `knowledge_commit` is null in the body, and support at a cut counts only attachments accepted by that cut. An attachment never changes the assertion, its historical support or a conclusion: a changed conclusion is a new version.
+- **The four reads** `res_c08_1` to `res_c08_4`.
+
+**Not this ticket's.** `repair_run` stands in the packet's schema.sql for context; its writer is RES04B (158). Membership and identity are RES02A on (164), relation plans RES01D (160), F4 mapping and F5 events their own owners. Check in the storage SQL which of the tables are already installed; it is byte-pinned.
+
+**Where the contracts leave a gap. Decide none of these in silence:**
+- `ReconciliationInspection` has no member for the resolved state, the values, the dependence groups or the policy: only references, `decisions` (`PairAssessment`, an identity body), `unresolved_reasons` and `ResourceState`. Never invent a wire. Find what the closed document can truly say, keep the full judgement in the library's result, record the rest as a row for REC.2 with its owner, and never show a conflict as resolved because the wire has no word for it.
+- No contract in C202, D202 or E201 names `preserve_assertions` or `authoritative_scoped`: look where the predicate registry states a policy (`engine.ontology`). If nowhere, the default holds and a scoped authority is a seam that is not connected.
+- Who gives the evidenced `copy_of` and `derived_from` assignments. If no landed owner does, dependence is unknown, and unknown stays unknown.
+- What `{id}` names in `/assertion-reconciliations/{id}`, and what its history is, when a judgement is a pure function of a cut and nothing stores it.
+
+**This ticket is the sole owner of three requirements:** REQ-P2-EPI-0002, REQ-P2-RES-0007 and REQ-P2-RES-0012. Read requirements-owner.json in full. Stamp each with the layer truly reached, and leave every other leg to a named row: actual sources, independent people, J01 and quality are not reached here. Name for each clause of the three texts the test that shows it.
+
+**Rows to answer by name** (read them in full, with every later note): D-RES01B-7 (aggregates), D-RES01E-1, D-RES01E-3 (ten readings; the reads here follow the same rules until the operator answers), D-SEM01C-7 (copies are one basis), D-EVAL02B-6 (what is an independent group), D-DATA02A-1 and -10 (operator decisions, not yours), D-ADMIN01A2-2 (panels load on demand), and every row that DATA02D opened (D-DATA02D-1 to -10), above all -1 (identities), -3 (a replacement is refused `closure_unowned`), -5 (no production use record), -7 (no fraction can be staged) and -10 (`assertion_dependency` rows).
+
+**Oracle.** Scenario R17 is this ticket's in full: A and B are copies with 10, C says 12; groups [[A,B],[C]], conflict, both values, no majority winner, no identity edge. R01 and R13 belong to landed owners: show what this ticket adds to each, and claim no more. Say of each schema example whether it is schema only.
+
+**What reviews of recent tickets found.** Name in the ADR how this ticket answers each:
+- **A withheld record is said of by nothing**: no count, code, gap, cursor or list bound tells of it. Here that is hard: an assertion whose use has ended takes its value out of a group. The answer is then not a smaller, surer one: say `unavailable` or partial, without naming what is missing, and test that a conflict never turns into a single supported value because one side is withheld.
+- **A read is judged twice**, the second time after its last wait, with every scope observed once in ascending order, and the answer is built when nothing is locked (ADR-282, ADR-283).
+- **An owner that raises, answers nothing or answers another type** has said nothing: unavailable.
+- **A read is complete or refused** (ADR-286, ADR-287): rows are compared with the kept change, each index column with the body, and stored content with its own digest. A missing row is never a smaller group.
+- **A fixture can stop every database test.** DATA02D's first hosted run gave 80 setup errors: a plain storage installation refuses a row without a tenant to its owner. Use `writer_database` (tests/support/native_handles.py) where a row has no tenant, and run each case's proposal and arguments offline first (`tests/support/change_cases.py`, `scripted_registry.py`).
+- **Hostile sizes** are bounded before work is done; a cut bound says itself on every page.
+- **Every member of every interpreted body**: where it is judged, or why it is not this ticket's. A table in the ADR.
+- **Every guard has a test that fails without it.** Write the removal mutant as you write the guard.
+- **Statements to the operator** quote the design at its place, on both sides, and never say more than the code does.
+
+**A new package** goes into the dependency-rules table, the module map, docs/engineering/architecture.md, the review checker and the disabled-kernel test in the same change. A new panel goes into the on-demand asset; the shell has about 3.9 KB left.
+
+**ADR numbers.** RES01C's ADRs start at 288. Validate with the CI-pinned validator in BOTH tree and range mode. PHASE LOG entries stay under 2 KiB, use the layout's closed kinds in canonical shape (`- <time> — <kind> — <ID> …`; never `first run`, and never `done` before the BUILD_INDEX row exists), and carry a `**Deferrals:**` field. When a row closes, flip its own status cell too, not only a note. Never edit LEDGER CURRENT STATE, OPEN FINDINGS or GATE DECISIONS. Date every record from `date -u` at the moment of writing.
+
+**Testing: the host is shared and short of memory.**
+- Run offline tests (`-m "not pg"`) only through briefs/durable-tools/one_pytest.py, and PostgreSQL tests only through its `--guarded` form.
+- Exit codes 75 (too little disk or memory), 76 (paused) and 99 (the run used over 2 GiB) are never results. Hosted CI runs the PostgreSQL files: write them early, commit them, and hand back with what has not run rather than wait for memory.
+- Share one installation per file, and keep new tests cheap: hosted CI is near its time limit.
+- Run no local full `make test`; CI is the full-suite gate.
+- Before handing back, run every test that scans all of `engine/` (`tests/architecture`, `tests/engine/egress/test_library_boundary.py`, the disabled-kernel test and the review checker).
+- Under operator decision B76, remove only the scratch copies you create yourself.
+
+**Scope and isolation.** No network, source contact, held data or metadata, paid or model call, message, deployment or production mutation. Never edit pinned fixtures, digests, byte-pinned SQL or expected values to pass a test.
