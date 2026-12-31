@@ -287,11 +287,12 @@ class CommandService:
             return result(
                 200, "unknown", "OWNER_OUTCOME_UNKNOWN", next_action="owner_reconciliation_required"
             )
+        about, named = entry.operation.target_ref, entry.operation.result_refs
         visibility = ask(
             self.require_provider().result_visibility,
             scope,
             entry.namespace.operation_id,
-            entry.operation.result_refs,
+            named if about is None else (about, *named),
         )
         if visibility not in ("available", "restricted", "unavailable"):
             visibility = "unavailable"

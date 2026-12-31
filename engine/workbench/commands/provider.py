@@ -68,7 +68,10 @@ class CommandProvider(Protocol):
 
     def result_visibility(
         self, scope: GrantScope, operation_id: str, result_refs: tuple[Ref, ...]
-    ) -> ResultVisibility | None: ...
+    ) -> ResultVisibility | None:
+        """Whether everything that a kept receipt names may still be shown to ``scope``:
+        ``result_refs`` is its target, if it has one, and then its results."""
+        ...
 
     def stored_claim_reliance(
         self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope

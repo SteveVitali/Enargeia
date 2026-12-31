@@ -2,10 +2,11 @@
 ``engine_p2.assertion_dependency`` (D-DATA02D-10; ADR-293).
 
 An assertion's dependencies are what its own body names (``body_dependencies``) and what the lineage
-manifest of its change states of it (``manifest_dependencies``): a field that only excluded a
-record, a join or a contrary claim that changed the choice is in the manifest alone, for the body
-has no member for it. The act writes one row for each in the accepting transaction, and every
-reading compares the rows with the body and the manifest again.
+manifest of its change states of it: a field that only excluded a record, a join or a contrary
+claim that changed the choice is in the manifest alone, for the body has no member for it. Where
+both say how one field influenced the assertion, they say the same (``stated_dependencies``). The
+act writes one row for each in the accepting transaction, and every reading compares the rows with
+the body and the manifest again. ``claims`` judges what a manifest says of anything accepted.
 
 ``dependency_kind`` refines a role and never replaces it (``REFINES``). ``other_registered`` needs
 a registered rule; an edge has no member that names one, so none is ever admitted. A row has an
@@ -42,11 +43,14 @@ REFINES: Final[Mapping[str, frozenset[str]]] = MappingProxyType({
 })  # fmt: skip
 DEPENDENCIES_MAX: Final = 10_000  # of one assertion
 HANDLE: Final = "D201.SourceRecordHandleV2"
+_HANDLES: Final = (HANDLE, "F3.SourceRecordHandle")  # the two registered kinds of one handle
 ENTITY: Final = "entity_anchor"
 EVALUATION: Final = "F1.UseEvaluation"
 RESOURCE: Final = "F1.SourceResource"
 FIELD_POLICY: Final = "F1.FieldPolicy"
 F6_MANIFEST: Final = "F6.LineageManifest"
+# What PostgreSQL answers for a row it cannot keep: a key's text may be longer than an index holds.
+_REFUSED: Final = (psycopg.IntegrityError, psycopg.DataError, psycopg.errors.ProgramLimitExceeded)
 _USE: Final = "/current_policy_binding"
 _SCOPE: Final = f"{_USE}/f1_evaluation/request_scope"
 
@@ -82,16 +86,16 @@ _STORED: Final = (
     " ON d.assertion_id = v.assertion_id AND d.version = v.version"
     " WHERE m.group_id = %s AND (%s::text IS NULL OR v.assertion_id = %s) LIMIT %s"
 ).encode()  # fmt: skip
-_ACCEPTED: Final = (
-    b"SELECT v.assertion_id, v.version, v.scope_id, v.known_from FROM engine_p2.assertion_version v"
-    b" JOIN unnest(%s::text[], %s::text[]) w (assertion_id, version)"
-    b" ON w.assertion_id = v.assertion_id AND w.version = v.version WHERE v.scope_id = ANY(%s)"
-)
 
 
 def key_of(ref: Doc) -> Key:
     """The identity a D201 ``LogicalRef`` names, without its digest."""
     return str(ref["kind"]), str(ref["id"]), str(ref.get("version", ""))
+
+
+def as_stored(key: Key) -> Key:
+    """The one kind under which the graph has the record ``key``."""
+    return (HANDLE, *key[1:]) if key[0] in _HANDLES else key
 
 
 # --- what the body names ----------------------------------------------------------------------
@@ -123,7 +127,24 @@ def body_dependencies(body: Doc) -> Iterator[tuple[Key, str, str, str]]:
     if body["rule_model_ref"] is not None:
         yield key_of(body["rule_model_ref"]), "model", "calibration", "/rule_model_ref"
     yield key_of(body["activation_ref"]), "control", "policy", "/activation_ref"
-    yield from _use(body["current_policy_binding"])
+    yield from use_dependencies(body["current_policy_binding"])
+
+
+def stated_digests(body: Any) -> dict[Key, set[str]]:
+    """The digest that each exact reference in ``body`` states."""
+    found: dict[Key, set[str]] = {}
+    waiting = [body]
+    while waiting:
+        one = waiting.pop()
+        if isinstance(one, Mapping):
+            named = [one.get(member) for member in ("kind", "id", "version", "digest")]
+            if all(type(member) is str for member in named):
+                kind, name, version, digest = map(str, named)
+                found.setdefault((kind, name, version), set()).add(digest)
+            waiting += one.values()
+        elif isinstance(one, (list, tuple)):
+            waiting += one
+    return found
 
 
 def _versioned(kind: str, ref: Doc) -> Key:
@@ -170,7 +191,8 @@ def _native(value: Doc) -> Iterator[tuple[Key, str, str, str]]:
             yield from _subject(target, pointer)
 
 
-def _use(binding: Doc) -> Iterator[tuple[Key, str, str, str]]:
+def use_dependencies(binding: Doc) -> Iterator[tuple[Key, str, str, str]]:
+    """What one F1 use binding names, as ``body_dependencies`` gives it for an assertion's."""
     evaluation = binding["f1_evaluation"]
     scope = evaluation["request_scope"]
     yield (EVALUATION, str(evaluation["id"]), ""), "control", "policy", _USE
@@ -233,37 +255,53 @@ def undeclared_parents(manifest: Doc) -> list[Key]:
     return sorted(p for p in parents - known if p[0] == ASSERTION)
 
 
-def require_sound(manifest: Doc) -> None:
+def require_sound(manifest: Doc, beside: Iterable[tuple[Key, Key]] = ()) -> None:
     """Each edge states an influence the design has, none leads back to its own child, and the
-    closure the manifest claims has every assertion it names."""
+    closure the manifest claims has every assertion it names and no influence it does not know.
+    ``beside``: the ``(child, parent)`` pairs that the bodies of the change state themselves."""
+    unknown = manifest.get("unknown_influence_reason")
+    require(unknown is None, "dependency_influence_unknown", "invalid", "the lineage manifest")
     edges = manifest["edges"]
     for edge in edges:
         problem = edge_problem(edge)
         if problem is not None:
             raise refuse(problem, "invalid", f"{edge['role']} {edge['dependency_kind']}")
     pairs = [(key_of(e["child"]), key_of(e["parent"])) for e in edges]
-    require(not has_cycle(pairs), "dependency_cycle", "invalid", "the lineage manifest")
+    whole = [(as_stored(child), as_stored(parent)) for child, parent in (*pairs, *beside)]
+    require(not has_cycle(whole), "dependency_cycle", "invalid",
+            "the lineage manifest")  # fmt: skip
     require(not undeclared_parents(manifest), "dependency_root_undeclared", "invalid",
             "the lineage manifest")  # fmt: skip
 
 
-def edges_of(edges: Iterable[Doc], identity: AssertionIdentity) -> list[Doc]:
-    """The edges that state something of the assertion, whatever digest they give it."""
-    child = (ASSERTION, identity.assertion_id, identity.version)
-    return [e for e in edges if key_of(e["child"]) == child]
+def edges_by_child(edges: Iterable[Doc]) -> dict[Key, list[Doc]]:
+    found: dict[Key, list[Doc]] = {}
+    for edge in edges:
+        found.setdefault(key_of(edge["child"]), []).append(edge)
+    return found
 
 
 def stated_dependencies(
     identity: AssertionIdentity, body: Doc, edges: Iterable[Doc], scope_id: str
 ) -> tuple[Dependency, ...]:
     """Every dependency of one assertion, once each and in one order: what its body names and what
-    ``edges``, the manifest of its change, states of it."""
-    mine, name = edges_of(edges, identity), f"{identity.assertion_id} {identity.version}"
+    ``edges``, of the manifest of its change, state of it (those of another child do not).
+
+    The two agree (08 §6): a parent that both name has one digest, and a field through which the
+    body says that it had one influence has no other in the manifest. What the manifest says of the
+    parent through another field is a further influence, and is kept."""
+    child = (ASSERTION, identity.assertion_id, identity.version)
+    mine = [e for e in edges if key_of(e["child"]) == child]
+    name = f"{identity.assertion_id} {identity.version}"
     scopes: dict[Key, str] = {}
+    digests = stated_digests(body) if mine else {}
     for edge in mine:
         parent, scope = key_of(edge["parent"]), str(edge["parent_scope"])
         require(scopes.setdefault(parent, scope) == scope, "dependency_scope_differs", "invalid",
                 name)  # fmt: skip
+        stated = digests.setdefault(parent, {str(edge["parent"].get("digest"))})
+        require(stated == {str(edge["parent"].get("digest"))}, "dependency_digest_differs",
+                "invalid", name)  # fmt: skip
     kinds: dict[tuple[Key, str, str], str] = {}
 
     def add(parent: Key, role: str, kind: str, selector: str) -> None:
@@ -272,10 +310,15 @@ def stated_dependencies(
                 "dependency_kind_differs", "invalid", name)  # fmt: skip
         require(len(kinds) <= DEPENDENCIES_MAX, "dependencies_exhausted", "unavailable", name)
 
-    for stated in body_dependencies(body):
-        add(*stated)
+    said: dict[tuple[Key, str], set[str]] = {}
+    for parent, role, kind, selector in body_dependencies(body):
+        said.setdefault((parent, str(selector)), set()).add(role)
+        add(parent, role, kind, selector)
     for edge in mine:
         for selector in edge["field_selectors"]:
+            roles = said.get((key_of(edge["parent"]), selector))
+            require(roles is None or edge["role"] in roles, "dependency_role_differs", "invalid",
+                    name)  # fmt: skip
             add(key_of(edge["parent"]), edge["role"], edge["dependency_kind"], selector)
     return tuple(sorted(
         Dependency(*parent, scopes.get(parent, scope_id), role, kind, selector)
@@ -286,25 +329,6 @@ def stated_dependencies(
 # --- the rows ---------------------------------------------------------------------------------
 
 
-def require_accepted_parents(
-    conn: Connection, stated: Mapping[AssertionIdentity, Sequence[Dependency]],
-    base: Mapping[str, int], readable: Sequence[str],
-) -> None:  # fmt: skip
-    """A later record is never the parent of an earlier commit: each assertion one of ``stated``
-    rests on is another of them, or was accepted by the cut the change was computed at."""
-    own = {(i.assertion_id, i.version) for i in stated}
-    named = {d.parent[1:] for found in stated.values() for d in found if d.parent_kind == ASSERTION}
-    asked = sorted(named - own)
-    if not asked:
-        return
-    rows = conn.execute(
-        _ACCEPTED, ([i for i, _ in asked], [v for _, v in asked], list(readable))
-    ).fetchall()
-    known = {(str(i), str(v)) for i, v, scope, at in rows if at <= base.get(str(scope), 0)}
-    missing = sorted(set(asked) - known)
-    require(not missing, "dependency_not_accepted", "invalid", "; ".join(i for i, _ in missing[:3]))
-
-
 def write_dependencies(
     conn: Connection, stated: Mapping[AssertionIdentity, Sequence[Dependency]]
 ) -> None:
@@ -313,7 +337,7 @@ def write_dependencies(
         return
     try:
         conn.execute(_INSERT, [list(column) for column in zip(*rows, strict=True)])
-    except (psycopg.IntegrityError, psycopg.DataError) as error:
+    except _REFUSED as error:
         raise refuse("dependency_row_refused", "invalid", type(error).__name__) from None
 
 
@@ -333,15 +357,17 @@ __all__ = [
     "REFINES",
     "ROLES",
     "Dependency",
+    "as_stored",
     "body_dependencies",
     "edge_problem",
-    "edges_of",
+    "edges_by_child",
     "has_cycle",
     "key_of",
-    "require_accepted_parents",
     "require_sound",
     "stated_dependencies",
+    "stated_digests",
     "stored_dependencies",
     "undeclared_parents",
+    "use_dependencies",
     "write_dependencies",
 ]

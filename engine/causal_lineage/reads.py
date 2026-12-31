@@ -13,10 +13,15 @@ every answer says, whatever it holds, that it has only what this reader may be t
 
 **What rests on it.** The whole graph is read, withheld records included, because a told assertion
 that rests on it through a withheld one must be held too. Such a one is told as if it rested on the
-root itself, so the way there says nothing of what is between.
+root itself, by one edge, so the way there says nothing of what is between. That the withheld one is
+in the way is still to be seen by whoever asks for the lineage of the told one, which does not name
+the root (ADR-298 §10).
 
 An answer that does not fit the reader's stated limits is refused, never cut: the first N of an
-impact are no impact. Reads take no lock and change nothing.
+impact are no impact, and the first levels of a lineage are no lineage. The limits are held against
+what is told, once, after the last judgement: whoever was refused learns nothing of what was
+withheld from them. ``READ_MAX`` alone ends a reading before it. Reads take no lock and change
+nothing.
 """
 
 from __future__ import annotations
@@ -24,7 +29,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, Final
+from typing import Final
 
 from engine.canonical_commits import CommitRefusal, UseGate
 from engine.codec import VersionRef
@@ -35,17 +40,19 @@ from engine.semantic_acceptance import (
     AssertionIdentity,
     body_dependencies,
     key_of,
+    stated_digests,
 )
 from engine.semantic_eligibility import ObservedControl, StoredControls
 
 from .graph import DependencyGraph
 from .impact import Impact
-from .records import Accepted, Connection, Cut, Edge, Group, Node, as_stored, refuse
+from .records import Accepted, Connection, Cut, Edge, Group, Node, as_stored, node_of, refuse
 
 ABSENT: Final = "artifact_absent"
 UNKNOWN: Final = "artifact_unknown"
 TOO_MUCH: Final = "answer_exceeds_stated_limits"
-READ_MAX: Final = 1000  # accepted assertions of one list
+NOT_ITS_ROOT: Final = "root_not_of_the_artifact"
+READ_MAX: Final = 1000  # accepted assertions of one list or one answer
 
 
 Named = tuple[Node, str | None]  # a record and its digest, where one is stated
@@ -213,10 +220,10 @@ class Reading:
         if one is None:
             raise refuse(UNKNOWN, "unavailable")
         body = one.envelope()["proposal"]
-        digests, roles = dict(_digests(body)), dict[Node, set[str]]()
+        digests, roles = stated_digests(body), dict[Node, set[str]]()
         for parent, role, _, _ in body_dependencies(body):
             roles.setdefault(parent, set()).add(role)
-        parents = tuple(Parent(n, digests.get(n), frozenset(r)) for n, r in roles.items())
+        parents = tuple(Parent(n, _one(digests.get(n)), frozenset(r)) for n, r in roles.items())
         beside = self._beside(one, roles, group)
         return Artifact(row, one.ref.digest, parents, beside, group.receipt)
 
@@ -230,6 +237,8 @@ class Reading:
                 roles.setdefault(named, set()).add(d.role)
         rows = self.records.named(self.conn, self.tenant_id, roles)
         stated = {key_of(e["parent"]): e["parent"].get("digest") for e in group.edges}
+        # the manifest could not know the digest of one that its own change accepted
+        stated |= {node_of(a.identity): a.ref.digest for a in group.assertions}
         return tuple(
             (r, Parent(r.node, stated.get(r.node), frozenset(roles[r.identity])))
             for r in rows if self.verdicts.of(r)
@@ -250,38 +259,54 @@ class Reading:
             raise refuse("impact_not_narrowed", "invalid")  # what is left out rests on it too
         root = self.about(identity)
         allowed = {root.node, *(as_stored(p.node) for p in root.parents)}
+        allowed |= {row.node for row, _ in root.beside}  # the document names these as well
         if root.node not in question.roots or not set(question.roots) <= allowed:
-            raise refuse("root_not_of_the_artifact", "invalid")
+            raise refuse(NOT_ITS_ROOT, "invalid")
         cut = self._cut(question.cut)
         if root.row.sequence > cut.get(root.row.scope_id, 0):
             raise refuse("root_after_cut", "invalid")
         reached, edges, ancestors = tuple[Artifact, ...](), frozenset[Edge](), [root]
         if question.direction != "inbound":
             found = self.graph.impact(self.conn, self.tenant_id, question.roots, cut)
-            reached, edges = self._held(found, question.nodes)
+            reached, edges = self._held(found)
         if question.direction != "outbound":
             ancestors = self._ancestors(root, question)
         return Found(question, root, reached, edges, tuple(ancestors[1:]))
 
     def _cut(self, receipt: VersionRef) -> Cut:
         """The base that a told assertion's group stands on, named by its exact receipt. A group
-        with none is absent."""
-        rows = self.records.latest(self.conn, self.tenant_id, receipt.id, READ_MAX)
-        told = any(self.verdicts.of(r) for r in rows if r.group_id == receipt.id)
-        if not told or self._group(receipt.id).receipt != receipt:
+        with none is absent, and unknown where nobody can say whether one may be told."""
+        group = self.records.received(self.conn, self.tenant_id, receipt)
+        if group is None:
             raise refuse("cut_absent", "absent")
-        cut = self.records.frontier(self.conn, self.tenant_id, receipt.id)
+        rows = self.records.latest(self.conn, self.tenant_id, group, READ_MAX)
+        verdicts = {self.verdicts.of(r) for r in rows if r.group_id == group}
+        if True not in verdicts and None in verdicts:
+            raise refuse(UNKNOWN, "unavailable")
+        if True not in verdicts or self._group(group).receipt != receipt:
+            raise refuse("cut_absent", "absent")
+        cut = self.records.frontier(self.conn, self.tenant_id, group)
         if cut is None:
             raise refuse("cut_absent", "absent")
         return cut
 
-    def _held(self, found: Impact, most: int) -> tuple[tuple[Artifact, ...], frozenset[Edge]]:
-        """The held assertions that may be told, and the edges between nodes that are. More than
-        ``most`` are no answer, so none of them is read."""
+    def versions(self, name: str, version: str | None) -> tuple[tuple[Accepted, bool | None], ...]:
+        """The accepted versions that a kept reference may stand for, each with its verdict: one
+        without a version stands for every version of the ID."""
+        if version is None:
+            rows = self.records.latest(self.conn, self.tenant_id, name, READ_MAX)
+            rows = [row for row in rows if row.identity.assertion_id == name]
+        else:
+            wanted = [AssertionIdentity(name, version)]
+            rows = self.records.named(self.conn, self.tenant_id, wanted)
+        return tuple((row, self.verdicts.of(row)) for row in rows)
+
+    def _held(self, found: Impact) -> tuple[tuple[Artifact, ...], frozenset[Edge]]:
+        """The held assertions that may be told, and the edges between nodes that are."""
         held = [AssertionIdentity(n[1], n[2]) for n in sorted(found.held) if n[0] == ASSERTION]
         rows = self.records.named(self.conn, self.tenant_id, held)
         rows = [row for row in rows if self.verdicts.of(row)]
-        if len(rows) > most:
+        if len(rows) > READ_MAX:
             raise refuse(TOO_MUCH, "invalid")
         told = tuple(self._named(row) for row in rows)
         nodes = {*found.roots, *(one.node for one in told)}
@@ -303,7 +328,7 @@ class Reading:
         for _ in range(question.depth):
             above = {r.node: r for one in level for r, parent in one.beside
                      if r.node not in found and _in_role(parent, question)}  # fmt: skip
-            if len(found) + len(above) > question.nodes:
+            if len(found) + len(above) > READ_MAX:
                 raise refuse(TOO_MUCH, "invalid")
             level = [self.artifact(row) for row in above.values()]
             found |= {one.node: one for one in level}
@@ -313,36 +338,51 @@ class Reading:
 
 
 def answer(found: Found, verdicts: Verdicts) -> Answer:
-    """What of ``found`` may be told now. It reads nothing."""
+    """What of ``found`` may be told now, if it fits what was asked. It reads nothing."""
     asked = found.question
     verdicts.require(found.root.row)
+    _require_roots(found, verdicts)
     root = verdicts.told(found.root)
     below = [one for one in found.reached if verdicts.of(one.row) and one.node != root.node]
-    depths = _depths(asked.roots, found.edges, {one.node for one in below})
-    kept = {*asked.roots, *(one.node for one in below)}
-    edges = [e for e in found.edges if e.child in kept and e.parent in kept]
-    above = _above(root, found.ancestors, asked, verdicts)
+    nodes = {*asked.roots, *(one.node for one in below)}
+    pairs = {(e.child, e.parent) for e in found.edges if e.child in nodes and e.parent in nodes}
+    pairs |= {(entry, root.node) for entry in _entries(asked.roots, nodes, pairs)}
+    depths = _depths(asked.roots, pairs)
+    above, up, deepest = _above(root, found.ancestors, asked, verdicts)
     fits = (
-        len(kept) + len(above) <= asked.nodes
-        and len({(e.child, e.parent) for e in edges}) <= asked.edges
-        and max(depths.values(), default=0) <= asked.depth
+        len(nodes | set(above)) <= asked.nodes
+        and len(pairs | up) <= asked.edges
+        and max(deepest, *depths.values()) <= asked.depth
     )
     if not fits:
         raise refuse(TOO_MUCH, "invalid")
-    near = sorted(below, key=lambda one: (depths[one.node], one.node))
-    return Answer(root, tuple((one.node, one.digest) for one in near), above)
+    near = sorted(below, key=lambda one: (depths.get(one.node, 1), one.node))
+    return Answer(root, tuple((one.node, one.digest) for one in near), tuple(above.items()))
 
 
-def _in_role(parent: Parent, asked: Question) -> bool:
-    return not asked.roles or bool(parent.roles & asked.roles)
+def _require_roots(found: Found, verdicts: Verdicts) -> None:
+    """A root that only the manifest names is one the reader may be told of, still."""
+    for row, parent in found.root.beside:
+        if parent.node in found.question.roots and not (verdict := verdicts.of(row)):
+            if verdict is None:
+                raise refuse(UNKNOWN, "unavailable")
+            raise refuse(NOT_ITS_ROOT, "invalid")
 
 
-def _depths(roots: Sequence[Node], edges: Iterable[Edge], told: set[Node]) -> dict[Node, int]:
-    """How far each told node is from a root over told nodes alone; 1 where no such way is."""
+Pair = tuple[Node, Node]  # a child and what it rests on
+
+
+def _entries(roots: Sequence[Node], nodes: set[Node], pairs: set[Pair]) -> set[Node]:
+    """The told nodes that rest on a root only through something withheld, and on nothing told."""
+    reached, resting = set(_depths(roots, pairs)), {child for child, _ in pairs}
+    return {node for node in nodes if node not in reached and node not in resting}
+
+
+def _depths(roots: Sequence[Node], pairs: Iterable[Pair]) -> dict[Node, int]:
+    """How far below a root each node is over ``pairs``."""
     children: dict[Node, set[Node]] = {}
-    for edge in edges:
-        if edge.child in told:
-            children.setdefault(edge.parent, set()).add(edge.child)
+    for child, parent in pairs:
+        children.setdefault(parent, set()).add(child)
     found = dict.fromkeys(roots, 0)
     level, depth = list(roots), 0
     while level:
@@ -350,48 +390,45 @@ def _depths(roots: Sequence[Node], edges: Iterable[Edge], told: set[Node]) -> di
         below = {c for n in level for c in children.get(n, ()) if c not in found}
         found |= dict.fromkeys(below, depth)
         level = sorted(below)
-    return {node: found.get(node, 1) for node in told}
+    return found
 
 
 def _above(
     root: Artifact, ancestors: Sequence[Artifact], asked: Question, verdicts: Verdicts
-) -> tuple[Named, ...]:
+) -> tuple[dict[Node, str | None], set[Pair], int]:
     """What the root rests on, level by level: the parents that each told body names, and the told
-    assertions beside them, which alone lead further."""
-    if asked.direction == "outbound":
-        return ()
-    known = {one.node: one for one in ancestors if verdicts.of(one.row)}
+    assertions beside them, which alone lead further. With each pair of them, and how deep it goes:
+    one more than was asked for where more of it is to be told."""
     named: dict[Node, str | None] = {}
-    level = [root]
-    for _ in range(asked.depth):
-        following: list[Artifact] = []
+    pairs, depth, level = set[Pair](), 0, [root]
+    if asked.direction == "outbound":
+        return named, pairs, depth
+    known = {one.node: one for one in ancestors if verdicts.of(one.row)}
+    while level:
+        found: dict[Node, str | None] = {}
         for one in level:
-            for parent in one.parents:
-                if _in_role(parent, asked):
-                    named.setdefault(parent.node, parent.digest)
-            for row, parent in one.beside:
-                above = known.get(row.node)
-                if above is None or row.node in named or not _in_role(parent, asked):
-                    continue
-                named[row.node] = above.digest
-                following.append(above)
-        level = following
-    named.pop(root.node, None)
-    return tuple(named.items())
+            told = {p.node: p.digest for p in one.parents if _in_role(p, asked)}
+            told |= {row.node: parent.digest for row, parent in one.beside
+                     if _in_role(parent, asked) and verdicts.of(row)}  # fmt: skip
+            pairs |= {(one.node, parent) for parent in told}
+            found |= {n: d for n, d in told.items() if n not in named and n != root.node}
+        if not found:
+            break
+        depth += 1
+        if depth > asked.depth:
+            break
+        named |= found
+        level = [known[node] for node in found if node in known]
+    return named, pairs, depth
 
 
-def _digests(value: Any) -> Iterable[tuple[Node, str]]:
-    """The digest that each exact reference in ``value`` states."""
-    if isinstance(value, Mapping):
-        named = [value.get(m) for m in ("kind", "id", "version", "digest")]
-        if all(type(m) is str for m in named):
-            kind, name, version, digest = map(str, named)
-            yield (kind, name, version), digest
-        for one in value.values():
-            yield from _digests(one)
-    elif isinstance(value, (list, tuple)):
-        for one in value:
-            yield from _digests(one)
+def _one(digests: set[str] | None) -> str | None:
+    """The digest a body names a parent by, if it names one."""
+    return next(iter(digests)) if digests is not None and len(digests) == 1 else None
+
+
+def _in_role(parent: Parent, asked: Question) -> bool:
+    return not asked.roles or bool(parent.roles & asked.roles)
 
 
 __all__ = [

@@ -75,12 +75,7 @@ export type ServerCommand =
   | { op: "judge_normalization_use"; answer: string }
   | { op: "connect_reconciliation"; mailbox: string; password: string }
   | { op: "judge_assertion_use"; assertion: string; answer: string }
-  | {
-      op: "connect_lineage";
-      mailbox: string;
-      password: string;
-      empty: boolean;
-    }
+  | { op: "connect_lineage"; mailbox: string; password: string; empty: boolean }
   | { op: "lose_lineage_answer" }
   | { op: "contain_scope"; scope: string }
   | { op: "stale_commit_head" }

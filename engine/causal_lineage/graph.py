@@ -1,13 +1,14 @@
 """One bounded pass over what was accepted, as the dependency graph of ``impact``.
 
 **The base.** A cut names the last commit of each scope that counts. Without one, every commit so
-far counts. A scope that has accepted assertions and is not in the cut is not come to.
+far counts, whatever its group holds. A scope that has an accepted group and is not in the cut is
+not come to.
 
 **From the manifests.** Each accepted group is read whole and complete by its owner, which compares
 its rows, bodies and lineage manifest. Beside it: the support attached to its assertions, and what
-their activations rest on. A group that cannot be read leaves its assertions unread; one that no
-longer fits a bound, and every later one, remain. A bound is met before a group is read, so
-nothing is read in part.
+their activations rest on. A group that cannot be read leaves its assertions unread, or itself where
+it has none; one that no longer fits a bound, and every later one, remain. A bound is met before a
+group is read, so nothing is read in part.
 
 **From the index.** Only when a generation proves that it covers exactly the base (``coverage``):
 the rows by parent then stand for the accepted bodies.
@@ -16,28 +17,37 @@ the rows by parent then stand for the accepted bodies.
 08 §6). Each is asked for what rests on the nodes found so far, until nothing new is said. One that
 is not connected, raises or answers anything but edges from its own nodes is uncovered, and the
 answer is then never complete.
+
+**Time.** One bound covers all of it. It is met before each group, program and domain is asked, so
+an answer is later than its bound by one such call at the most.
 """
 
 from __future__ import annotations
 
 import time
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from itertools import groupby
 from types import MappingProxyType
 from typing import Final, Protocol
 
 import psycopg
 
 from engine.canonical_commits import CommitRefusal
-from engine.reconciliation import ATTACHMENT, Attached
-from engine.semantic_acceptance import ASSERTION, AcceptedAssertion, key_of
+from engine.reconciliation import ATTACHMENT, Attached, Unread
+from engine.semantic_acceptance import (
+    ASSERTION,
+    REFINES,
+    AcceptedAssertion,
+    edge_problem,
+    key_of,
+    use_dependencies,
+)
 
 from .coverage import NO_COVERAGE, CoverageRecords, checksum_problem, proof_problems
-from .impact import Impact, impact
-from .programs import ACTIVATION, MANIFEST, activation_edges, manifest_edges
+from .impact import Impact, asked_roots, impact
+from .nodes import named_exactly
+from .programs import ACTIVATION, MANIFEST, read_program
 from .records import (
-    Accepted,
     Connection,
     Counts,
     Cut,
@@ -45,6 +55,7 @@ from .records import (
     Edge,
     Graph,
     Limits,
+    Listed,
     Node,
     as_stored,
     node_of,
@@ -57,6 +68,7 @@ DOMAINS: Final = (
     "identity_resolution", "canonical_bundles", "projections", "query_results", "publications",
     "exports", "evaluations", "delivered_copies", "backups",
 )  # fmt: skip
+GROUP: Final = "commit_group"  # a whole accepted group, where nobody can say what it holds
 ATTACHED_MAX: Final = 4096  # attachments of one group's assertions
 _ROUNDS: Final = 64  # how often the domains are asked in turn
 
@@ -68,7 +80,8 @@ class ConsumerDomain(Protocol):
         self, conn: Connection, tenant_id: str, parents: Sequence[Node], cut: Cut, most: int
     ) -> Sequence[Edge] | None:
         """Every edge from a node of this domain to one of ``parents`` at the base, or ``None``:
-        not known, or more than ``most``."""
+        not known, or more than ``most``. An accepted assertion and support are no nodes of any
+        domain, and an influence is one that a lineage edge could state."""
         ...
 
 
@@ -76,30 +89,41 @@ NO_DOMAINS: Final[Mapping[str, ConsumerDomain]] = MappingProxyType({})
 
 
 @dataclass
+class _Deadline:
+    """The one time bound of an answer."""
+
+    ends: float
+    clock: Callable[[], float]
+
+    @property
+    def late(self) -> bool:
+        return self.clock() >= self.ends
+
+
+@dataclass
 class _Pass:
     """What one pass has read so far."""
 
     limits: Limits
-    ends: float
-    clock: Callable[[], float]
+    deadline: _Deadline
     edges: set[Edge] = field(default_factory=set)
     read: set[Node] = field(default_factory=set)
     unread: dict[Node, str] = field(default_factory=dict)
+    scope_of: dict[Node, str] = field(default_factory=dict)
     accepted: int = 0
     unknown: int = 0
     octets: int = 0
     groups: int = 0
     stopped: str | None = None
 
-    def fits(self, rows: Sequence[Accepted]) -> bool:
-        limits = self.limits
-        octets = self.octets + sum(row.octets for row in rows)
+    def fits(self, group: Listed) -> bool:
+        limits, octets = self.limits, self.octets + group.octets
         reached = {
-            "nodes": self.accepted + self.unknown + len(rows) > limits.nodes,
+            "nodes": self.accepted + self.unknown + len(group.assertions) > limits.nodes,
             "octets": octets > limits.octets,
             "groups": self.groups >= limits.groups,
             "edges": len(self.edges) >= limits.edges,
-            "seconds": self.clock() >= self.ends,
+            "seconds": self.deadline.late,
         }
         self.stopped = next((name for name, over in reached.items() if over), None)
         if self.stopped is None:
@@ -126,24 +150,27 @@ class DependencyGraph:
         self, conn: Connection, tenant_id: str, roots: Iterable[Node], cut: Cut | None = None
     ) -> Impact:
         """What rests on ``roots`` at the base, and what must be held beside it."""
-        asked = list(roots)
+        asked = asked_roots(roots)
         return impact(self.graph(conn, tenant_id, asked, cut), asked)
 
     def graph(
-        self, conn: Connection, tenant_id: str, roots: Sequence[Node], cut: Cut | None = None
+        self, conn: Connection, tenant_id: str, roots: Iterable[Node], cut: Cut | None = None
     ) -> Graph:
         """The graph of the base, the index's if it is proved, with every connected domain's nodes
         that ``roots`` reach."""
+        asked = asked_roots(roots)
+        deadline = _Deadline(self.clock() + self.limits.seconds, self.clock)
         base = self.base(conn, tenant_id, cut)
-        found, problems = self._indexed(conn, tenant_id, base)
+        found, problems = self._indexed(conn, tenant_id, base, deadline)
         if found is None:
-            found = replace(self.scan(conn, tenant_id, base), index_problems=problems)
-        return self._with_domains(conn, tenant_id, found, roots)
+            found = replace(self._scan(conn, tenant_id, base, deadline), index_problems=problems)
+        return self._with_domains(conn, tenant_id, found, asked, deadline)
 
     def base(self, conn: Connection, tenant_id: str, cut: Cut | None) -> dict[str, int]:
         """``cut``, once D201 lets anybody read at it, or the last commit of every scope."""
         if cut is None:
-            return {s: last for s, (_, last) in self.records.scopes(conn, tenant_id, None).items()}
+            held = self.records.scopes(conn, tenant_id, None)
+            return {scope: found.last for scope, found in held.items()}
         coherent = self.records.coherent(conn, cut)
         if coherent is None:
             raise refuse("knowledge_vector_unavailable", "unavailable")
@@ -151,82 +178,97 @@ class DependencyGraph:
             raise refuse("inconsistent_knowledge_vector", "invalid")
         return dict(cut)
 
-    def scan(self, conn: Connection, tenant_id: str, base: Cut) -> Graph:
+    def _scan(self, conn: Connection, tenant_id: str, base: Cut, deadline: _Deadline) -> Graph:
         """The graph of the authoritative bodies and manifests, within the limits."""
         records, limits = self.records, self.limits
         held = records.scopes(conn, tenant_id, base)
-        total = sum(count for count, _ in held.values())
-        rows = records.listed(conn, tenant_id, base, limits.nodes + 1)
-        run = _Pass(limits, self.clock() + limits.seconds, self.clock)
-        come_to: list[Accepted] = []
-        for group_id, listed in groupby(rows, key=lambda row: row.group_id):
-            members = list(listed)
-            if not run.fits(members):
+        total = sum(found.assertions for found in held.values())
+        run = _Pass(limits, deadline)
+        left, come_to = {scope: found.commits for scope, found in held.items()}, 0
+        for group in records.listed(conn, tenant_id, base, limits.groups + 1):
+            if not run.fits(group):
                 break
-            come_to += members
-            self._read_group(conn, tenant_id, base, group_id, members, run)
+            self._read_group(conn, tenant_id, base, group, run)
+            come_to += len(group.assertions)
+            for scope in group.members:
+                left[scope] = left.get(scope, 0) - 1
         self._programs(conn, held, run)
-        done = dict.fromkeys(held, 0)
-        for row in come_to:
-            done[row.scope_id] = done.get(row.scope_id, 0) + 1
-        left = {scope for scope, (count, _) in held.items() if done[scope] != count}
         return Graph(
             cut=base, read=frozenset(run.read), edges=frozenset(run.edges), unread=run.unread,
-            scopes=frozenset(left | records.elsewhere(conn, tenant_id, base)),
-            scope_of={row.node: row.scope_id for row in come_to}, uncovered=DOMAINS,
-            counts=Counts(total, run.accepted, total - len(come_to), run.unknown),
-            stopped=run.stopped if len(come_to) != total else None,
+            scopes=frozenset({scope for scope, count in left.items() if count}
+                             | records.elsewhere(conn, tenant_id, base)),
+            scope_of=run.scope_of, uncovered=DOMAINS,
+            counts=Counts(total, run.accepted, total - come_to, run.unknown),
+            stopped=run.stopped,
         )  # fmt: skip
 
     def _read_group(
-        self, conn: Connection, tenant_id: str, base: Cut, group_id: str,
-        rows: Sequence[Accepted], run: _Pass,
-    ) -> None:  # fmt: skip
-        listed = {row.node for row in rows}
+        self, conn: Connection, tenant_id: str, base: Cut, listed: Listed, run: _Pass
+    ) -> None:
+        nodes = {node for node, _ in listed.assertions}
+        run.scope_of |= dict(listed.assertions)
         try:
-            group = self.records.group(conn, tenant_id, group_id)
+            group = self.records.group(conn, tenant_id, listed.group_id)
             found = group.assertions
-            if {node_of(a.identity) for a in found} != listed:
-                raise refuse("accepted_rows_differ", "unavailable", group_id)
+            if {node_of(a.identity) for a in found} != nodes:
+                raise refuse("accepted_rows_differ", "unavailable", listed.group_id)
             edges = {e for a in found for e in _of_assertion(a)}
             edges |= {e for one in group.edges for e in _of_manifest(one)}
-            support = self.records.attached(conn, tenant_id, found, base, ATTACHED_MAX + 1)
+            support: Sequence[Attached | Unread] = ()
+            if found:
+                support = self.records.attached(conn, tenant_id, found, base, ATTACHED_MAX + 1)
         except CommitRefusal as refusal:
-            run.unread |= dict.fromkeys(listed, refusal.code)
-            run.unknown += len(listed)
+            # nobody can say what the artifacts of a group without assertions rest on either
+            run.unread |= dict.fromkeys(nodes or {(GROUP, listed.group_id, "")}, refusal.code)
+            run.unknown += len(nodes)
             return
-        run.accepted += len(listed)
-        run.read |= listed
+        run.accepted += len(nodes)
         run.edges |= edges
+        # the manifest is the whole closure of its change, so of each artifact it follows
+        stated = {e.child for e in edges if e.child[0] not in (ASSERTION, ATTACHMENT)}
+        run.read |= {*nodes, *stated, group.manifest}
         for one in support[:ATTACHED_MAX]:
-            if isinstance(one, Attached):
-                run.read.add((ATTACHMENT, one.ref.id, one.ref.version))
-                run.edges |= _of_attachment(one)
-            else:
-                run.unread[ATTACHMENT, one.name, ""] = one.code
+            self._read_support(one, run)
         if len(support) > ATTACHED_MAX:
-            run.unread[ATTACHMENT, group_id, ""] = "support_attachments_exhausted"
+            run.unread[ATTACHMENT, listed.group_id, ""] = "support_attachments_exhausted"
+
+    def _read_support(self, one: Attached | Unread, run: _Pass) -> None:
+        if isinstance(one, Attached):
+            node = (ATTACHMENT, one.ref.id, one.ref.version)
+            try:
+                edges = _of_attachment(node, one)
+            except (KeyError, TypeError):  # a use that is not whole: its change's row was altered
+                run.unread[node] = "attachment_use_differs"
+            else:
+                run.read.add(node)
+                run.edges |= edges
+        else:
+            node = (ATTACHMENT, one.name, "")
+            run.unread[node] = one.code
+        run.scope_of[node] = one.scope_id
 
     def _programs(self, conn: Connection, scopes: Iterable[str], run: _Pass) -> None:
-        """What the activations rest on. One with a missing body is unread itself."""
+        """What the activations rest on. One with a missing or damaged body is unread itself, and
+        so is every one that there was no time for."""
         readable = sorted(scopes)
+
+        def body(node: Node) -> Doc | None:
+            if run.deadline.late:
+                run.stopped = run.stopped or "seconds"
+                return None
+            return self.records.artifact(conn, node, readable)
+
         for node in sorted({e.parent for e in run.edges if e.parent[0] == ACTIVATION}):
-            late = self.clock() >= run.ends
-            body = None if late else self.records.artifact(conn, node, readable)
-            found = None if body is None else set(activation_edges(node, body))
-            for edge in found or ():
-                if edge.parent[0] == MANIFEST:
-                    closure = self.records.artifact(conn, edge.parent, readable)
-                    found = None if closure is None or found is None else (
-                        found | set(manifest_edges(edge.parent, closure)))  # fmt: skip
+            found = read_program(node, body)
             if found is None:
                 run.unread[node] = "program_not_read"
             else:
-                run.read.add(node)
-                run.edges |= found
+                edges, read = found
+                run.read |= read
+                run.edges |= edges
 
     def _indexed(
-        self, conn: Connection, tenant_id: str, base: Cut
+        self, conn: Connection, tenant_id: str, base: Cut, deadline: _Deadline
     ) -> tuple[Graph | None, tuple[str, ...]]:
         """The graph of a proved index generation, or why there is none."""
         try:
@@ -245,11 +287,11 @@ class DependencyGraph:
         problems = checksum_problem(coverage, rows)
         if problems:
             return None, problems
-        run = _Pass(limits, self.clock() + limits.seconds, self.clock)
+        run = _Pass(limits, deadline)
         run.edges |= set(rows)
         run.read |= {e.child for e in rows}
         held = records.scopes(conn, tenant_id, base)
-        total = sum(count for count, _ in held.values())
+        total = sum(found.assertions for found in held.values())
         if len(run.read) != total:  # an assertion always rests on something
             return None, ("index_children_differ",)
         self._programs(conn, held, run)
@@ -258,14 +300,15 @@ class DependencyGraph:
             scopes=frozenset(records.elsewhere(conn, tenant_id, base)),
             # its rows are the assertions' alone: no attachment, no other child of a manifest
             uncovered=(ATTACHMENT, MANIFEST, *DOMAINS), counts=Counts(total, total, 0, 0),
-            basis="index",
+            stopped=run.stopped, basis="index",
         ), ()  # fmt: skip
 
     def _with_domains(
-        self, conn: Connection, tenant_id: str, graph: Graph, roots: Sequence[Node]
-    ) -> Graph:
+        self, conn: Connection, tenant_id: str, graph: Graph, roots: Sequence[Node],
+        deadline: _Deadline,
+    ) -> Graph:  # fmt: skip
         """``graph`` with what the connected domains say of the nodes that are reached."""
-        edges, read = set(graph.edges), set(graph.read)
+        edges, read, stopped = set(graph.edges), set(graph.read), graph.stopped
         lost = [d for d in graph.uncovered if d not in self.domains]
         asked: dict[str, set[Node]] = {name: set() for name in self.domains}
         for _ in range(_ROUNDS):
@@ -278,6 +321,10 @@ class DependencyGraph:
                 break
             for name, nodes in new.items():
                 asked[name] |= set(nodes)
+                if deadline.late:
+                    stopped = stopped or "seconds"
+                    lost.append(name)
+                    continue
                 found = self._dependents(conn, tenant_id, name, nodes, graph.cut)
                 if found is None:
                     lost.append(name)
@@ -288,7 +335,7 @@ class DependencyGraph:
             lost += [name for name in self.domains if name not in lost]
         return replace(
             graph, edges=frozenset(edges), read=frozenset(read),
-            uncovered=tuple(d for d in graph.uncovered if d in lost),
+            uncovered=tuple(d for d in graph.uncovered if d in lost), stopped=stopped,
         )  # fmt: skip
 
     def _dependents(
@@ -298,7 +345,7 @@ class DependencyGraph:
         try:
             found = self.domains[name].dependents(conn, tenant_id, parents, cut, most)
             stated = isinstance(found, (list, tuple)) and len(found) <= most
-            exact = stated and all(type(e) is Edge and e.parent in asked for e in found or ())
+            exact = stated and all(_of_domain(e, asked) for e in found or ())
         except psycopg.Error:
             raise
         except Exception:  # whatever an owner raises, it did not say what rests on them
@@ -319,12 +366,32 @@ def _of_manifest(stated: Doc) -> Iterable[Edge]:
         yield Edge(child, parent, stated["role"], stated["dependency_kind"], selector)
 
 
-def _of_attachment(one: Attached) -> set[Edge]:
-    child = (ATTACHMENT, one.ref.id, one.ref.version)
-    to = (ASSERTION, one.assertion.id, one.assertion.version)
-    observed = {Edge(child, key_of(o), "value", "evidence", "/observation_refs")
-                for o in one.body["observation_refs"]}  # fmt: skip
-    return {Edge(child, to, "membership", "evidence", "/assertion_ref"), *observed}
+def _of_attachment(node: Node, one: Attached) -> set[Edge]:
+    """Support rests on what it supports, on what was seen again, on the uses its own change was
+    accepted under and on that change's manifest. Its activation is its assertion's."""
+    body, to = one.body, (ASSERTION, one.assertion.id, one.assertion.version)
+    named = [(to, "membership", "evidence", "/assertion_ref")]
+    named += [(key_of(o), "value", "evidence", "/observation_refs")
+              for o in body["observation_refs"]]  # fmt: skip
+    manifest = key_of(body["dependency_manifest_ref"])
+    named.append((manifest, "inference", "mapping", "/dependency_manifest_ref"))
+    named += [stated for use in one.uses for stated in use_dependencies(use)]
+    return {Edge(node, as_stored(parent), *how) for parent, *how in named}
+
+
+def _of_domain(edge: object, asked: Collection[Node]) -> bool:
+    """Whether a domain's ``edge`` states a whole influence of one of ``asked`` on a node that can
+    be the domain's own."""
+    if type(edge) is not Edge or edge.parent not in asked or not named_exactly(edge.child):
+        return False
+    how = {"role": edge.role, "dependency_kind": edge.dependency_kind}
+    return (
+        edge.child[0] not in (ASSERTION, ATTACHMENT)
+        and as_stored(edge.child) == edge.child
+        and edge.dependency_kind in REFINES
+        and edge_problem(how) is None
+        and type(edge.selector) is str
+    )
 
 
 __all__ = [

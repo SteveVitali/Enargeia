@@ -32,7 +32,7 @@ Sole owner of two. Each is stamped at the engineered and synthetic fixture layer
 | REQ-P2-RES-0009: index full value and control dependencies | `test_dependencies.py::test_every_reference_of_a_published_body_is_a_dependency`, `::test_contrary_evidence_and_controls_are_dependencies`, `::test_an_edge_that_only_excluded_a_record_is_kept_with_its_scope` |
 | exact reverse-index coverage | `test_impact.py::test_an_index_that_does_not_prove_its_coverage_is_not_believed`, `::test_an_empty_or_short_index_is_never_an_empty_answer`. No stored generation exists: D-RES04A-1 |
 | fail-closed unknown influence | `test_impact.py::test_one_that_could_not_be_read_is_held_with_all_that_rests_on_it`, `::test_nothing_is_said_to_be_nothing_only_when_all_was_read`, `test_containment.py::test_a_plan_holds_what_is_reached_what_may_be_and_what_nobody_knows` |
-| R18 | `test_design_cases.py::test_r18_an_input_that_only_selected_still_blocks_the_output` |
+| R18 (the plan blocks; no release path asks it yet) | `test_design_cases.py::test_r18_an_input_that_only_selected_still_blocks_the_output` |
 | R21 (index growth) | not reached: not in this ticket's case list; D-RES04A-1 |
 | reverse and full-scan equality | `test_impact.py::test_going_down_from_the_change_equals_a_full_scan`, `::test_a_proved_index_answers_what_a_full_scan_of_the_manifests_does`; on PostgreSQL **not run** (D-RES04A-5) |
 | unrelated positive | `test_design_cases.py::test_r18…`, `test_lineage_pg.py::test_a_changed_program_reaches_what_was_made_under_it_and_an_unrelated_one_nothing` (**not run**) |
@@ -47,7 +47,7 @@ Sole owner of two. Each is stamped at the engineered and synthetic fixture layer
 
 - **AC1 (engineered): met.** One reading of dependencies with its rows in the one act, one graph, one implementation of the F6 port. No second writer, codec,
   validator, use rule or operations owner.
-- **AC2 (fixture-verified): met for what is this ticket's.** R18 whole. R10 to R13 and R26 for lineage, cause and containment only: the repair, the acceptance of a correction and
+- **AC2 (fixture-verified): met for what is this ticket's.** R18 in the plan: it blocks the output, and no release path asks it yet. R10 to R13 and R26 for lineage, cause and containment only: the repair, the acceptance of a correction and
   the propagation of the F6 layers stay with RES04B, RES04C and DATA08. The oracle rules are asserted as the tests follow them. Schema example 7 is schema only: valid in shape, refused in meaning.
 - **AC3 (staging-verified): met-engineered(D-RES04A-5, D-RES04A-6).** All six operations are mounted, checked against the E201 wires, and driven by keyboard in Chromium: empty collection,
   exact precondition, refusal, lost answer and its lookup. They have not run over PostgreSQL.
@@ -120,3 +120,56 @@ Sole owner of two. Each is stamped at the engineered and synthetic fixture layer
 | Barrier installation time | D-OPS01-9, OPS04 |
 | Layout, dependency rules, naming, test conventions | followed; `tests/architecture` passes |
 | Dates, CI, layers, protected records (operating rules) | dates from `date -u`; CI pending; layers stated per AC; records only appended |
+
+## Repair round 1 (2026-12-31, branch `res04a-fix1` from f885c03c, ADR-298)
+
+Input: the independent review (CHANGES REQUIRED: 5 major, 9 minor), the audit (3 high, 12 medium, 11 low), the coordinator's 20 decisions, and hosted CI 53018911967 (4 failed, 17,045 passed, 3 skipped).
+
+**What CI found.** A right receipt was refused as a cut (`reads.py` took the receipt's ID for the group's): a defect that the in-memory records hid, because they named receipts another way. They now name them as the kernel does.
+One database expectation was wrong. Two offline cases of `tests/engine/workbench/test_workbench_server.py` failed because Prettier had broken a member of the browser protocol over several lines. **These two were missed**: they need no
+database, and the first run did not run that file. It belongs to every change of the browser protocol.
+
+| finding | result |
+|---|---|
+| R-M1; CI | five kinds without a version |
+| R-M2, A-M5, A-M6, A-L11: the manifest | refused where it is wrong, incomplete or contradicts a body or an accepted record (ADR-298 §1) |
+| R-M3, A-H1, A-M6: attachments, groups, the base | groups are listed as groups; an attachment has everything it rests on (§2) |
+| A-H2; R-m1, A-M1 | an unread root and a parent that nobody read are not complete (§3, §4) |
+| R-M4, A-H3, A-L7: causes | all shown causes first, then one row or `Unclassified` (§5) |
+| A-M2; R-m2, A-L5, A-L6 | malformed roots refused; damaged closures and domain edges unread or uncovered (§6) |
+| A-M7; A-M8; A-M9, R-m6, A-M10 | §7; §8; §9 |
+| A-M11, A-M3, A-L3; A-L1, A-L4 | limits and roots of a question (§10) |
+| R-M5 | behaviour kept, claim corrected, cost in D-RES04A-4 (2) |
+| A-M4, A-L2 | receipts judged for all they name; what the protocol prints is D-RES04A-7 |
+| A-L8, A-L9, A-L10, R-m7 | grouped once; the database adds the octets up; a row too long is a typed refusal |
+| A-M12, R-m3, R-m4, R-m5, R-m8, R-m9; survivors; doubles | tests, words and records; the records of `LineageWorld` follow the SQL |
+
+**Decided differently from the brief: nothing.** One reading beyond it: an edge under another selector than the body's is kept whatever its role (§1).
+
+**Slip:** once this round `pytest --collect-only` was run on one file directly and not through the shared runner. No test and no database ran.
+The formatter was once run over all of `docs/build/reports/` and changed other tickets' files. They were restored from the commit before anything was committed.
+
+### Evidence of repair round 1
+
+- `make lint`: passed whole (exit 0).
+- Offline, by the shared runner: causal lineage, semantic acceptance and reconciliation 821 passed; provenance, five workbench suites and the browser protocol 646; canonical commits, content, normalization and their routes 1,139;
+  the whole-tree scans (architecture, egress boundary, disabled kernel, review checker) 745. In the first run of the scans one failed: the list of names that the lineage may take from the acceptance package was out of date. It was corrected, and that file passed.
+- Chromium: `artifact-lineage` and `barrier-impact`, 6 passed.
+- Removal mutants without a database: 213 of 213 killed. In the first run 9 survived; each has a test now and was run again. One more could change nothing and was removed from the list.
+- The probes of both reports: 67 of 69 failed on f885c03c, 60 of 69 pass now. The other 9 are explained below.
+- **PostgreSQL: not run here.** Two guarded tries were refused with 75 (28% and 25% of memory free, 35 needed). Hosted CI ran the first run's cases (24 of 26 passed). This round's code, its 5 new cases and the 13 mutants of the SQL wait.
+- Validator (CI-pinned) against origin/stevenvitali/enargeia-v09-res01c: no violations in tree mode (its warnings are about older tickets) and none in range mode (0 warnings).
+- ci: pending (coordinator records at push)
+
+**The 9 probes that still fail**, and why each may:
+
+| probe | why |
+|---|---|
+| a root without a version, or with a space after it | refused with a code; the probe asks for an answer |
+| a root `01` | another record (ADR-298 §6) |
+| a later record as the parent of an earlier one | its double has not the columns that the new query reads; `test_claims.py` has the case |
+| a withheld link between two answers | the decision on R-M5: the behaviour stays |
+| the versionless kinds | asserts the old wrong expectation |
+| a replay and the status route name what is withheld | D-RES04A-7 |
+| a lineage deeper than its limit | 422 now, by the decision on A-M11; the probe asks for an answer |
+| a withdrawn selection blocks the output | no release path asks a plan yet (D-RES04A-6) |

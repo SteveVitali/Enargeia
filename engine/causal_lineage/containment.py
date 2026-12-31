@@ -32,7 +32,8 @@ REPAIR_OWNER: Final = "repair orchestration"
 
 @dataclass(frozen=True, slots=True)
 class ContainmentPlan:
-    """``batches``: whole components, each within ``COMPONENT_MAX``; ``oversize``: the components
+    """``batches``: whole components, each within ``COMPONENT_MAX`` (of a changed identity: all that
+    rests on it is one); ``oversize``: the components
     that alone exceed it, which need a staged generation or a new baseline, never their first
     ``COMPONENT_MAX`` nodes. ``effective``: whether anything must be held before planning."""
 
@@ -80,12 +81,15 @@ def contain(
     *, component_max: int = COMPONENT_MAX,
 ) -> ContainmentPlan:  # fmt: skip
     """The plan of ``impact``. ``known``: the nodes the graph read; ``scope_of``: their scopes."""
-    small = [c for c in impact.components if len(c) <= component_max]
+    components = impact.components
+    if isinstance(cause, Classified) and cause.trigger.name == "identity_change":
+        components = _through_roots(impact)
+    small = [c for c in components if len(c) <= component_max]
     return ContainmentPlan(
         cause=cause, base=dict(impact.cut), held=impact.held | frozenset(impact.roots),
         scopes=impact.scopes, scope_of=dict(scope_of), known=frozenset(known),
         closed_domains=impact.uncovered, batches=tuple(_packed(small, component_max)),
-        oversize=tuple(c for c in impact.components if len(c) > component_max),
+        oversize=tuple(c for c in components if len(c) > component_max),
         impact_complete=impact.complete, selective_proof=impact.complete,
     )  # fmt: skip
 
@@ -104,6 +108,27 @@ def whole_scope(scope_id: str) -> ContainmentPlan:
     """What is held when one control scope is contained and nobody says for which records: the
     scope whole, on every consumer domain."""
     return contain_scopes(Unclassified("whole_scope_contained"), {}, [scope_id], DOMAINS)
+
+
+def _through_roots(impact: Impact) -> tuple[tuple[Node, ...], ...]:
+    """The components, those that rest on one changed identity joined to one: what stands under it
+    moves together or not at all (09 §7.2), though nothing else connects it."""
+    joined: list[tuple[set[Node], set[Node]]] = []  # the roots of a component and its nodes
+    apart = []
+    for component in impact.components:
+        nodes = set(component)
+        roots = {e.parent for n in nodes for e in impact.affected.get(n, ())} & set(impact.roots)
+        if not roots:
+            apart.append(component)
+            continue
+        rest = []
+        for others, beside in joined:
+            if roots & others:
+                roots, nodes = roots | others, nodes | beside
+            else:
+                rest.append((others, beside))
+        joined = [*rest, (roots, nodes)]
+    return tuple(sorted([*apart, *(tuple(sorted(nodes)) for _, nodes in joined)]))
 
 
 def _packed(components: Sequence[tuple[Node, ...]], most: int) -> list[tuple[Node, ...]]:

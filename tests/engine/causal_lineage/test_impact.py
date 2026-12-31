@@ -9,6 +9,7 @@ from typing import Any
 
 import pytest
 
+from engine.canonical_commits import CommitRefusal
 from engine.causal_lineage import (
     DOMAINS,
     Counts,
@@ -22,6 +23,7 @@ from engine.causal_lineage import (
 )
 from engine.causal_lineage import graph as graph_module
 from engine.codec import VersionRef
+from engine.reconciliation import Attached
 from tests.support.causal_lineage import (
     Domain,
     LineageWorld,
@@ -64,7 +66,7 @@ def test_what_is_reached_is_named_with_every_edge_that_leads_to_it() -> None:
 
 
 def test_nothing_is_said_to_be_nothing_only_when_all_was_read() -> None:
-    whole = graph(edge(A, ACTIVATION))
+    whole = graph(edge(A, ACTIVATION), read=frozenset({A, R, ACTIVATION}))
     assert impact(whole, [R]).none
     for lost in (
         {"unread": {B: "accepted_index_differs"}},
@@ -81,9 +83,64 @@ def test_one_that_could_not_be_read_is_held_with_all_that_rests_on_it() -> None:
     found = impact(replace(base, unread={B: "x"}), [ACTIVATION])
     assert found.uncertain == {n: frozenset({"unread"}) for n in (A, B, C)}
     assert set(found.affected) == {D} and found.held == {A, B, C, D}
-    # nobody came to the assertion that A rests on
+    # nobody came to the assertion that A rests on, or to a set that it was selected from
+    labels: Node = ("LabelSet", "labels", "1")
+    for kind in ("LabelSet", "TrainingSet", "FeatureSet", "CandidateIndex", "ModelProgramVersion"):
+        other = replace(base, edges=frozenset({edge(A, (kind, *labels[1:])), edge(C, A)}))
+        found = impact(other, [ACTIVATION])
+        assert set(found.uncertain) == {A, C, (kind, *labels[1:])} and not found.none
+    leaf: Node = ("F1.FieldPolicy", "policy", "1")
+    assert impact(replace(base, edges=frozenset({edge(A, leaf)})), [ACTIVATION]).none
     found = impact(base, [ACTIVATION])
     assert found.uncertain == {n: frozenset({"parent_not_read"}) for n in (A, B, C)}
+
+
+def test_an_assertion_or_support_that_was_not_read_is_never_said_to_carry_nothing() -> None:
+    """Not come to, not whole, of another version: nothing is known of what rests on it."""
+    whole = graph(edge(A, ACTIVATION), read=frozenset({A, B, ACTIVATION}))
+    assert impact(whole, [B]).none
+    for asked in (assertion("never"), assertion("A", "2"), ("SupportAttachment", "s", "1")):
+        for answer in (impact(whole, [asked, B]), full_impact(whole, [asked, B])):
+            assert answer.unread_roots == (asked,)
+            assert not answer.complete and not answer.none and not answer.uncertain
+    lost = replace(whole, read=whole.read - {B}, unread={B: "accepted_index_differs"})
+    assert impact(lost, [B]).unread_roots == (B,) and not impact(lost, [B]).none
+
+
+@pytest.mark.parametrize(
+    ("root", "code"),
+    [
+        (assertion("a", ""), "root_version_missing"),
+        (("SemanticProgram", "p", ""), "root_version_missing"),
+        (("F1.UseEvaluation", "u", "1"), "root_version_unknown"),
+        (assertion("a", "1 "), "root_malformed"),
+        (assertion("a\n"), "root_malformed"),
+        (assertion("a\u2028"), "root_malformed"),
+        (assertion("a\ud800"), "root_malformed"),
+        (assertion(""), "root_malformed"),
+        (("", "a", "1"), "root_malformed"),
+        (("AssertionVersion", "a", 1), "root_malformed"),
+        (("AssertionVersion", "a"), "root_malformed"),
+        (["AssertionVersion", "a", "1"], "root_malformed"),
+        ("a", "root_malformed"),
+        (None, "root_malformed"),
+    ],
+)
+def test_a_root_that_names_no_record_is_refused_not_answered_with_nothing(
+    lineage: LineageWorld, root: Any, code: str
+) -> None:
+    lineage.records.accept("a")
+    for ask in (
+        lambda: impact(graph(edge(A, R)), [R, root]),
+        lambda: full_impact(graph(edge(A, R)), [R, root]),
+        lambda: lineage.graph().impact(lineage.conn, TENANT, [root]),
+    ):
+        with pytest.raises(CommitRefusal) as caught:
+            ask()
+        assert (caught.value.disposition, caught.value.code) == ("invalid", code)
+    # a version that is spelled otherwise is another record: nobody read it
+    assert impact(graph(edge(A, R)), [assertion("a", "01")]).unread_roots == (
+        assertion("a", "01"),)  # fmt: skip
 
 
 def test_a_component_is_whole_and_a_deep_or_wide_graph_is_walked() -> None:
@@ -126,6 +183,7 @@ def test_two_answers_are_compared_by_their_sets_and_causes_never_by_counts() -> 
         (replace(one, uncertain={C: frozenset({"unread"})}), ("uncertainty",)),
         (replace(one, uncovered=("exports",)), ("coverage",)),
         (replace(one, scopes=frozenset({"B"})), ("coverage",)),
+        (replace(one, unread_roots=()), ("unread_roots",)),
     ):
         assert differences(one, other) == expected
 
@@ -154,8 +212,9 @@ def test_a_program_that_is_not_kept_is_unknown_and_holds_what_was_made_under_it(
     found = lineage.graph(domains=every_domain()).impact(
         lineage.conn, TENANT, [("ModelProgramVersion", "other", "1")]
     )
-    assert found.uncertain == {n: frozenset({"unread"}) for n in (ACTIVATION, assertion("a"))}
-    assert not found.complete
+    assert "unread" in found.uncertain[A2]
+    assert found.uncertain[ACTIVATION] == frozenset({"unread"})
+    assert not found.complete and not found.none
 
 
 def test_an_unversioned_handle_is_one_record_under_both_its_kinds(lineage: LineageWorld) -> None:
@@ -171,11 +230,55 @@ def test_support_rests_on_its_assertion_and_its_observations(lineage: LineageWor
     node = lineage.records.attach("later", "a", "seen-again")
     world = lineage.graph(domains=every_domain())
     seen = ("C201.NativeObservationV2", "seen-again", "")
-    assert set(world.impact(lineage.conn, TENANT, [seen]).affected) == {node}
-    assert set(world.impact(lineage.conn, TENANT, [assertion("a")]).affected) == {node}
+    roles = {"membership": A2, "value": seen,
+             "inference": lineage.records.manifest("group-later"),
+             "control": ("F1.UseEvaluation", "use-later", "")}  # fmt: skip
+    for role, root in roles.items():
+        found = world.impact(lineage.conn, TENANT, [root])
+        assert found.affected.keys() == {node} and found.complete, root
+        assert role in {e.role for e in found.affected[node]}
+    assert world.impact(lineage.conn, TENANT, [node]).none  # it was read, and nothing rests on it
     lineage.records.attach("broken", "a", "x", broken=True)
     found = world.impact(lineage.conn, TENANT, [seen])
     assert found.uncertain == {("SupportAttachment", "broken", ""): frozenset({"unread"})}
+
+
+def test_support_counts_from_its_own_commit(lineage: LineageWorld) -> None:
+    """Not from that of the assertion it supports, which a base may well hold already."""
+    lineage.records.accept("a")
+    node = lineage.records.attach("later", "a", "seen-again")
+    graph = lineage.graph(domains=every_domain())
+    before = graph.impact(lineage.conn, TENANT, [A2], {"A": 1})
+    assert not before.affected and before.none
+    after = graph.impact(lineage.conn, TENANT, [A2], {"A": 2})
+    assert set(after.affected) == {node} and after.complete
+
+
+def test_support_whose_use_is_not_whole_is_unread(lineage: LineageWorld) -> None:
+    lineage.records.accept("a")
+    node = lineage.records.attach("later", "a", "seen-again")
+    to, one = lineage.records.attachments[0]
+    assert isinstance(one, Attached)
+    lineage.records.attachments = [(to, replace(one, uses=({"f1_evaluation": None},)))]
+    found = lineage.graph(domains=every_domain()).impact(lineage.conn, TENANT, [R])
+    assert found.uncertain == {node: frozenset({"unread"})}
+
+
+def test_a_group_without_assertions_counts_and_an_unreadable_one_is_unread(
+    lineage: LineageWorld,
+) -> None:
+    lineage.records.accept("a")
+    projection: Node = ("Projection", "p", "1")
+    lineage.records.commit("plan", "A", edges=[manifest_edge(projection, A2, "membership",
+                                                             "projection")])  # fmt: skip
+    graph = lineage.graph(domains=every_domain())
+    found = graph.impact(lineage.conn, TENANT, [A2])
+    assert set(found.affected) == {projection} and found.complete
+    assert found.cut == {"A": 2}
+    lineage.records.unreadable.add("plan")
+    found = graph.impact(lineage.conn, TENANT, [A2])
+    assert found.uncertain == {("commit_group", "plan", ""): frozenset({"unread"})}
+    assert not found.none and not found.complete
 
 
 def test_more_support_than_is_read_is_said(
@@ -243,6 +346,19 @@ def test_a_bound_ends_the_pass_between_groups_and_holds_the_rest_whole(
     assert counts.discovered == counts.processed + counts.remaining + counts.unknown
 
 
+def test_an_acceptance_of_several_scopes_is_missing_from_each_that_it_is_in(
+    lineage: LineageWorld,
+) -> None:
+    lineage.records.accept("a")
+    lineage.records.accept("both", group="wide", scope="B")
+    lineage.records.commit("wide", "C")
+    graph = lineage.graph(domains=every_domain(), limits=Limits(groups=1))
+    assert graph.impact(lineage.conn, TENANT, [A2]).scopes == {"B", "C"}
+    # a base that has it in one scope and not in the other lacks it there
+    cut = lineage.graph(domains=every_domain()).impact(lineage.conn, TENANT, [A2], {"A": 1, "C": 1})
+    assert cut.scopes == {"B"}
+
+
 def test_a_group_too_large_for_the_bound_is_not_read_in_part(lineage: LineageWorld) -> None:
     for name in "abc":
         lineage.records.accept(name, group="together")
@@ -261,6 +377,53 @@ def test_a_group_that_cannot_be_read_is_counted_and_held_apart(lineage: LineageW
     found = graph.impact(lineage.conn, TENANT, [assertion("a")])
     assert found.counts == Counts(3, 2, 0, 1) and not found.affected
     assert found.uncertain == {assertion(n): frozenset({"unread"}) for n in "bc"}
+
+
+@pytest.mark.parametrize("asked", range(1, 12))
+def test_the_time_bound_covers_groups_programs_and_domains(
+    lineage: LineageWorld, asked: int
+) -> None:
+    """Whichever call it ends before, the answer says so and is never that nothing rests on it."""
+    lineage.records.accept("a")
+    lineage.records.accept("b", scope="B")
+    made: Node = ("Export", "e", "1")
+    domains = every_domain(exports=[edge(made, A2)])
+    graph = lineage.graph(domains=domains, limits=Limits(seconds=asked), clock=Ticks())
+    found = graph.impact(lineage.conn, TENANT, [A2])
+    assert found.stopped == "seconds" and not found.complete and not found.none
+    assert made in found.affected or "exports" in found.uncovered or found.scopes
+    # what a program rests on is held too, if there was no time to read it
+    if "artifact activation-1" not in lineage.records.asked and assertion("b") in found.held:
+        assert found.uncertain[assertion("b")] == frozenset({"unread", "parent_not_read"})
+
+
+def test_no_program_is_read_after_the_bound(
+    lineage: LineageWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    lineage.records.accept("a")
+    ticks, read = Ticks(), lineage.records.group
+
+    def slow(*args: Any) -> Any:
+        ticks.now = 1000.0
+        return read(*args)
+
+    monkeypatch.setattr(lineage.records, "group", slow)
+    graph = lineage.graph(domains=every_domain(), limits=Limits(seconds=100), clock=ticks)
+    found = graph.impact(lineage.conn, TENANT, [A2])
+    assert lineage.records.asked[-1] == "group group-a" and found.stopped == "seconds"
+    assert found.uncertain[ACTIVATION] == frozenset({"unread"}) and not found.complete
+
+
+def test_an_ended_pass_never_loses_a_domain_it_did_not_ask(lineage: LineageWorld) -> None:
+    lineage.records.accept("a")
+    slow = every_domain()
+    ticks = Ticks()
+    slow["canonical_bundles"].before = lambda name: setattr(ticks, "now", 1000.0)
+    graph = lineage.graph(domains=slow, limits=Limits(seconds=100), clock=ticks)
+    found = graph.impact(lineage.conn, TENANT, [A2])
+    # one had its last word after the bound: it is asked nothing more, and so is no other
+    assert found.stopped == "seconds" and not found.none
+    assert set(found.uncovered) == set(DOMAINS) - {"identity_resolution", "canonical_bundles"}
 
 
 @pytest.mark.parametrize("value", [0, -1, float("inf"), float("nan"), None, True, "5"])
@@ -305,13 +468,12 @@ def test_a_proved_index_answers_what_a_full_scan_of_the_manifests_does(
     lineage: LineageWorld,
 ) -> None:
     indexed(lineage)
-    records, graph = lineage.records, lineage.graph()
+    records = lineage.records
     proved = lineage.graph(coverage=coverage_of(records))
     for root in (assertion("a"), assertion("b"), ACTIVATION, ("SemanticProgram", "program-1", "1"),
                  ("C201.NativeObservationV2", "observation-d", "")):  # fmt: skip
         by_index = proved.impact(lineage.conn, TENANT, [root])
-        base = graph.base(lineage.conn, TENANT, None)
-        full = full_impact(graph.scan(lineage.conn, TENANT, base), [root])
+        full = full_impact(lineage.graph().graph(lineage.conn, TENANT, [root]), [root])
         assert by_index.basis == "index" and full.basis == "manifests"
         # what these rows never hold is said: attachments, and a manifest's other children
         assert differences(by_index, full) == ("coverage",)
@@ -399,7 +561,19 @@ def test_a_domain_is_asked_again_for_what_another_one_added(lineage: LineageWorl
     assert {a, query, export, copy} <= set(found.affected) and found.complete
 
 
-@pytest.mark.parametrize("answer", [None, "text", [object()], [edge(A, R)], {}])
+OUT: Node = ("Copy", "c", "1")
+
+
+@pytest.mark.parametrize("answer", [
+    None, "text", [object()], [edge(A, R)], {},
+    [edge(OUT, R)],  # of a parent that nobody asked about
+    [edge(assertion("x"), A2)], [edge(("SupportAttachment", "x", "1"), A2)],  # not its nodes
+    [edge(("F3.SourceRecordHandle", "h", ""), A2)],
+    [Edge(OUT, A2, "membership", "whatever", "/status")], [Edge(OUT, A2, "seen", "evidence", "/")],
+    [Edge(OUT, A2, "value", "policy", "/")], [Edge(OUT, A2, "selection", "evidence", None)],  # type: ignore[arg-type]
+    [edge(("Copy", "", "1"), A2)], [edge(("Copy", "c", None), A2)],  # type: ignore[arg-type]
+    [edge(("Copy", "c"), A2)], [edge(OUT, A2), edge(("Copy", "c ", "1"), A2)],  # type: ignore[arg-type]
+])  # fmt: skip
 def test_a_domain_that_answers_anything_else_is_not_covered(
     lineage: LineageWorld, answer: Any
 ) -> None:
@@ -407,7 +581,8 @@ def test_a_domain_that_answers_anything_else_is_not_covered(
     domains = every_domain()
     domains["exports"].answers["dependents"] = answer
     found = lineage.graph(domains=domains).impact(lineage.conn, TENANT, [ACTIVATION])
-    assert found.uncovered == ("exports",)
+    assert found.uncovered == ("exports",) and not found.none
+    assert set(found.held) == {A2}  # nor is any part of it believed
     domains["exports"].answers.clear()
     domains["exports"].fails.add("dependents")
     assert not lineage.graph(domains=domains).impact(lineage.conn, TENANT, [R]).none
@@ -440,6 +615,23 @@ def test_a_manifest_edge_of_another_child_counts_too(lineage: LineageWorld) -> N
                                                        "projection")]  # fmt: skip
     found = lineage.graph().impact(lineage.conn, TENANT, [ACTIVATION])
     assert projection in found.affected
+
+
+def test_an_artifact_that_a_manifest_follows_is_read_with_every_field_it_names(
+    lineage: LineageWorld,
+) -> None:
+    lineage.records.accept("a")
+    first: Node = ("Projection", "p", "1")
+    second: Node = ("Projection", "q", "1")
+    stated = manifest_edge(first, A2, "membership", "projection")
+    stated["field_selectors"] = ["/one", "/two"]
+    follows = manifest_edge(second, first, "membership", "projection")
+    lineage.records.commit("plan", "A", edges=[stated, follows])
+    graph = lineage.graph(domains=every_domain())
+    assert graph.impact(lineage.conn, TENANT, [("entity_anchor", "elsewhere", "")]).none
+    found = graph.impact(lineage.conn, TENANT, [A2])
+    assert set(found.affected) == {first, second} and found.complete
+    assert {e.selector for e in found.affected[first]} == {"/one", "/two"}
 
 
 def test_a_generation_reference_is_exact() -> None:

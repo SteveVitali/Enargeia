@@ -12,15 +12,13 @@ import psycopg
 
 from engine.canonical_commits import CommitRefusal, Disposition
 from engine.codec import VersionRef
-from engine.semantic_acceptance import ASSERTION, AcceptedAssertion, AssertionIdentity
+from engine.semantic_acceptance import ASSERTION, AcceptedAssertion, AssertionIdentity, as_stored
 
 Connection = psycopg.Connection[Any]
 Doc = Mapping[str, Any]
 Cut = Mapping[str, int]  # the last knowledge sequence of each scope that counts
 Node = tuple[str, str, str]  # kind, ID, version ("" for an identity without one)
 CODEC: Final = "engine-p2-assertion-dependency/1"
-# One source record handle has two registered kinds.
-_HANDLES: Final = ("D201.SourceRecordHandleV2", "F3.SourceRecordHandle")
 
 
 def refuse(code: str, disposition: Disposition, detail: str = "") -> CommitRefusal:
@@ -29,11 +27,6 @@ def refuse(code: str, disposition: Disposition, detail: str = "") -> CommitRefus
 
 def node_of(identity: AssertionIdentity) -> Node:
     return ASSERTION, identity.assertion_id, identity.version
-
-
-def as_stored(node: Node) -> Node:
-    """The one kind under which the graph has ``node``."""
-    return (_HANDLES[0], *node[1:]) if node[0] in _HANDLES else node
 
 
 @dataclass(frozen=True, slots=True, order=True)
@@ -53,8 +46,8 @@ class Limits:
 
     nodes: int = 10_000  # accepted assertions
     edges: int = 500_000
-    octets: int = 256 * 1024 * 1024  # of accepted bodies
-    seconds: float = 20.0
+    octets: int = 256 * 1024 * 1024  # of the bodies that the groups are read from
+    seconds: float = 20.0  # of the whole answer: the groups, the programs and every domain
     groups: int = 5_000
 
     def __post_init__(self) -> None:
@@ -84,7 +77,6 @@ class Accepted:
     sequence: int
     group_id: str
     use: Doc = field(repr=False)
-    octets: int = 0
     closed_at: int | None = None
     cause: str | None = None
     accepted_at: datetime | None = None
@@ -96,13 +88,34 @@ class Accepted:
 
 
 @dataclass(frozen=True, slots=True)
+class ScopeHeld:
+    """What a scope has of accepted groups: its assertions, its commits and the last of them."""
+
+    assertions: int
+    commits: int
+    last: int
+
+
+@dataclass(frozen=True, slots=True)
+class Listed:
+    """One accepted group before it is read: its commit in each member scope, its assertions with
+    the scope of each, and the octets of everything that reading it takes."""
+
+    group_id: str
+    members: Cut
+    assertions: tuple[tuple[Node, str], ...]
+    octets: int
+
+
+@dataclass(frozen=True, slots=True)
 class Group:
-    """One accepted group, complete: its assertions, the edges of its lineage manifest and the
-    exact reference to its receipt."""
+    """One accepted group, complete: its assertions (it may have none), the edges of its lineage
+    manifest and that manifest, and the exact reference to its receipt."""
 
     assertions: tuple[AcceptedAssertion, ...]
     edges: tuple[Doc, ...] = field(repr=False)
     receipt: VersionRef
+    manifest: Node
 
     def assertion(self, identity: AssertionIdentity) -> AcceptedAssertion | None:
         return next((a for a in self.assertions if a.identity == identity), None)
@@ -113,8 +126,8 @@ class Graph:
     """Everything one pass knows of who rests on whom at ``cut``.
 
     ``read``: the nodes whose dependencies are all in ``edges``. ``unread``: those that were come
-    to and could not be read, with the reason. ``scopes``: those with accepted assertions that
-    nobody came to. ``uncovered``: the consumer domains nobody answered for. ``stopped``: the bound
+    to and could not be read, with the reason. ``scopes``: those with accepted groups that nobody
+    came to. ``uncovered``: the consumer domains nobody answered for. ``stopped``: the bound
     that ended the pass. ``basis``: ``index`` or ``manifests``; ``index_problems``: why the index
     was not enough."""
 
@@ -142,7 +155,9 @@ __all__ = [
     "Graph",
     "Group",
     "Limits",
+    "Listed",
     "Node",
+    "ScopeHeld",
     "as_stored",
     "node_of",
     "refuse",

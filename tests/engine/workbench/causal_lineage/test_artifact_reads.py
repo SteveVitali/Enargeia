@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 
 from engine.schemas import C202
-from engine.workbench.causal_lineage import READS
+from engine.workbench.causal_lineage import READS, projection
 from engine.workbench.commands import CommandRefusal
 from engine.workbench.runtime import Runtime
 from tests.support.causal_lineage import assertion
@@ -51,7 +51,7 @@ def test_an_inspection_names_what_the_assertion_rests_on(routes) -> None:
     assert {a["operation_id"]: a["state"] for a in state["actions"]} == {
         "res_c10_4": "available", "res_c10_5": "available"}  # fmt: skip
     cut, *related = shown["related_refs"]
-    assert (cut["kind"], cut["id"]) == ("CommitGroupReceipt", "group-b")
+    assert (cut["kind"], cut["id"]) == ("CommitGroupReceipt", "receipt:group-b")
     uris = {r["kind"]: r["schema_uri"] for r in related}
     assert uris["ActivationBinding"] == C202.uri
     assert uris["UseEvaluation"] == "urn:enargeia:schema:F1:1.0.0"
@@ -61,6 +61,14 @@ def test_an_inspection_names_what_the_assertion_rests_on(routes) -> None:
     assert "observation-b" in {r["id"] for r in evidence}
     assert shown["progress"]["total"] is None
     assert shown["progress"]["completed"] == len(related) + len(evidence)
+
+
+def test_a_document_names_at_most_what_its_wire_holds(routes, monkeypatch) -> None:
+    whole = routes.document("b")
+    monkeypatch.setattr(projection, "NAMED_MAX", 3)
+    short = routes.document("b")
+    assert whole["progress"]["completed"] > 3 == short["progress"]["completed"]
+    assert len(short["related_refs"]) - 1 + len(short["evidence_refs"]) == 3
 
 
 def test_the_history_has_the_acceptance_and_the_closing(routes) -> None:

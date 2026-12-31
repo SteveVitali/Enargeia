@@ -13,7 +13,17 @@ Adds `engine.causal_lineage`, the one dependency graph over accepted assertions,
 It mounts five RES-C10 operations with their view, and `arch_c16_4` in the operations owner that exists. Nothing is connected in the shipped runtime, so each RES-C10 route is a typed 503. There is no
 worker, grant or migration.
 
-**No PostgreSQL test has run on this code.** Every guarded try was refused for memory (exit 75). The act changed, so the landed database cases that accept or read an assertion are as much at stake as the 9 new ones: CI on this head decides (D-RES04A-5).
+**The first run (f885c03c) ran on PostgreSQL in hosted CI only.** 24 of its 26 new and changed database cases passed, with every landed one over the changed act. Two failed: a wrong expectation, and a real defect, that a right receipt was refused as a cut. **Repair round 1 (ADR-298) has not run on a database**: CI on this head decides (D-RES04A-5).
+
+## Repair round 1
+
+The review and the audit found that the first run took unknown things as known. Now:
+
+- A lineage manifest is refused when it says that an influence is unknown, contradicts a body or an accepted record, closes a cycle through a body, or adds a parent to an earlier change.
+- An impact is not complete while a root, or a parent of a kind that nobody listed, is unread. Support is a node with everything it rests on, and a group that only attaches support is read.
+- Evidence that shows two causes is one row only where one explains the other. Otherwise it is unclassified and held as the worst.
+- The F6 port gets the tenant of the question.
+- A question beyond the reader's limits is refused in both directions, counted over told records.
 
 ## What to review
 
@@ -23,13 +33,17 @@ worker, grant or migration.
 - `engine/causal_lineage/causes.py` and `containment.py`: what is unclassified, and what a plan holds.
 - `engine/causal_lineage/stored.py`: the SQL, which has only been read against the DDL.
 - `engine/workbench/causal_lineage/` and `engine/workbench/operations/owner.py`: the wire.
-- ADR-293 to ADR-297, with tables of every member.
+- `engine/semantic_acceptance/claims.py` and `engine/causal_lineage/nodes.py`, both new in the repair: what a manifest may say of accepted records, and the closed table of kinds that end the graph.
+- ADR-293 to ADR-298, with tables of every member. ADR-298 corrects the five before it.
 - The first commit only moves two views out of the shell bundle and changes no behaviour.
 
 ## Points worth a second look
 
 - **No impact is complete today.** None of the nine consumers of 08 §6 is connected (D-RES04A-3), and no stored index generation exists (D-RES04A-1). Each impact scans the accepted groups.
-- **The routes never say that something is withheld.** Every document and receipt has the same constant words, `partial` among them. RES01C chose the other way for a judgement. The operator is asked to answer both together (D-RES04A-4, D-RES01C-5).
+- **Two answers together show that something is withheld.** When A supports a withheld B and B supports C, the impact of A names C and the lineage of C does not name A. Leaving C out would hide a true impact. The operator decides (D-RES04A-4 (2)).
+- **A kept receipt still prints its references** when its result may no longer be told. That is the shared protocol's (D-RES04A-7).
+- **A lineage deeper than three levels cannot be asked for whole**: E201 caps the depth, and an answer is never cut (D-RES04A-2).
+- **No single answer says that something is withheld.** Every document and receipt has the same constant words, `partial` among them. RES01C chose the other way for a judgement. The operator is asked to answer both together (D-RES04A-4, D-RES01C-5).
 - **An answer beyond the reader's limits is refused, never cut.**
 - **The three POST operations are commands**, because E201 states `read_only_post: false`; the dispatch note called them read-only (ADR-296 §4).
 - **A contained scope is held whole**: nothing records which records a barrier was installed for (ADR-297).
@@ -38,22 +52,23 @@ worker, grant or migration.
 
 ## Acceptance layers
 
-- AC1 engineered: met. AC2 fixture-verified: R18 whole; R10 to R13 and R26 for lineage, cause and containment only; schema example 7 schema only.
+- AC1 engineered: met. AC2 fixture-verified: R18 in the plan, which blocks the output; no release path asks it yet; R10 to R13 and R26 for lineage, cause and containment only; schema example 7 schema only.
 - AC3 staging: met-engineered(D-RES04A-5, D-RES04A-6). AC4 staging: met-engineered(D-RES04A-5). AC5: met.
 - Requirements stamped at the engineered and synthetic layers only: REQ-P2-RES-0009, and REQ-EVENT-0002 for causes, containment and knowledge history. Its distinct successors, corrections with expected heads and delivery history are not reached at any layer (D-RES04A-6).
 
 ## Evidence
 
-- `make lint` passed whole (exit 0).
-- Offline: whole-tree scans 389 passed; semantic acceptance, reconciliation and causal lineage 660; six workbench suites, provenance, canonical commits and content 834.
-- Chromium: the two new specs 6 passed; seven neighbouring specs passed with them before a last change that touches no view. Frontend unit tests 246 passed.
-- Removal mutants without a database: 142 of 142 killed.
-- **PostgreSQL: not run** (7 guarded tries refused, exit 75). 9 new cases, the landed cases over the changed act and 9 mutants wait for hosted CI and a guarded run.
-- Time added: about 6 s offline and 16 s in Chromium; the database cases are not measured.
+- `make lint`: passed whole (exit 0).
+- Offline, by the shared runner: causal lineage, semantic acceptance and reconciliation 821 passed; provenance, five workbench suites and the browser protocol 646; canonical commits, content, normalization and their routes 1,139;
+  the whole-tree scans (architecture, egress boundary, disabled kernel, review checker) 745. In the first run of the scans one failed: the list of names that the lineage may take from the acceptance package was out of date. It was corrected, and that file passed.
+- Chromium: `artifact-lineage` and `barrier-impact`, 6 passed.
+- Removal mutants without a database: 213 of 213 killed. In the first run 9 survived; each has a test now and was run again. One more could change nothing and was removed from the list.
+- The probes of both reports: 67 of 69 failed on f885c03c, 60 of 69 pass now. The run ledger says why the other 9 do not.
+- **PostgreSQL: not run here.** Two guarded tries were refused with 75 (28% and 25% of memory free, 35 needed). Hosted CI ran the first run's cases (24 of 26 passed). This round's code, its 5 new cases and the 13 mutants of the SQL wait.
 - ci: pending (coordinator records at push)
 
 ## Deferrals
 
-Opened D-RES04A-1 to -6. Closed none. D-DATA02D-10 and D-OPS01-9 are PARTIAL. Notes on 12 other rows.
+Opened D-RES04A-1 to -7. Closed none. D-RES04A-5, D-DATA02D-10 and D-OPS01-9 are PARTIAL. Notes on 12 other rows.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

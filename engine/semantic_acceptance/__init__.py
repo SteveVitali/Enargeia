@@ -4,7 +4,8 @@ proposals of a semantic change, over the canonical transaction and its landed ow
 * ``act``: ``SemanticAcceptance.commit``, the order of one acceptance;
 * ``activation_row``: the stored activation equals the eligible one, member by member;
 * ``accepted_rows``, ``projection``: the assertion rows and what their index can hold;
-* ``dependencies``: what an accepted assertion rests on, and its rows;
+* ``dependencies``, ``claims``: what an accepted assertion rests on, its rows, and what a lineage
+  manifest may say of it and of anything accepted before;
 * ``envelopes``: the exact D201 ``AcceptedAssertionEnvelope`` read back from those rows;
 * ``use_gate``: the kernel's current-use gate over the one policy evaluator;
 * ``content_rows``: how the owner of another content category writes its rows in the same act;
@@ -22,14 +23,22 @@ from .dependencies import (
     REFINES,
     ROLES,
     Dependency,
+    as_stored,
     body_dependencies,
     edge_problem,
     has_cycle,
     key_of,
     stated_dependencies,
+    stated_digests,
     undeclared_parents,
+    use_dependencies,
 )
-from .envelopes import read_accepted, read_accepted_assertion, stated_retention
+from .envelopes import (
+    accepted_lineage,
+    read_accepted,
+    read_accepted_assertion,
+    stated_retention,
+)
 from .owners import OntologySignatures, StoredAssertions, StoredEvidence, StoredHandles
 from .records import ASSERTION, AcceptedAssertion, AcceptedChange, AssertionIdentity
 from .use_gate import PolicyUseGate, RecordedUse, RecordedUses, ReviewedUses
@@ -53,6 +62,8 @@ __all__ = [
     "StoredAssertions",
     "StoredEvidence",
     "StoredHandles",
+    "accepted_lineage",
+    "as_stored",
     "body_dependencies",
     "edge_problem",
     "has_cycle",
@@ -60,6 +71,8 @@ __all__ = [
     "read_accepted",
     "read_accepted_assertion",
     "stated_dependencies",
+    "stated_digests",
     "stated_retention",
     "undeclared_parents",
+    "use_dependencies",
 ]

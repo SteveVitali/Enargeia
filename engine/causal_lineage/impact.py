@@ -5,26 +5,33 @@ say (09 §7.1, §7.3 steps 2-3).
 node and knows nothing of the other's way. ``differences`` compares two answers at one base by
 their exact sets and causes, never by counts.
 
-An answer is ``none`` only when every accepted assertion of the base was read, every record that
-one rests on was known, and every consumer domain answered. Otherwise what could be reached is held
-beside what is reached: a node that could not be read, one that rests on an assertion nobody came
-to, all that rests on those, and each scope that was not come to, whole.
+An answer is ``none`` only when every accepted group of the base was read, every record that one
+rests on was read or is of a kind that ends the graph (``nodes.LEAVES``), every consumer domain
+answered, and an assertion or support that was asked for is itself one of those read. Otherwise what
+could be reached is held beside what is reached: a node that could not be read, one that rests on a
+record nobody read, all that rests on those, and each scope that was not come to, whole.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field
+from typing import Final
 
+from engine.reconciliation import ATTACHMENT
 from engine.semantic_acceptance import ASSERTION
 
-from .records import Counts, Cut, Edge, Graph, Node, as_stored
+from .nodes import is_leaf, root_problem
+from .records import Counts, Cut, Edge, Graph, Node, as_stored, refuse
+
+ACCEPTED: Final = (ASSERTION, ATTACHMENT)  # the kinds of which the graph has every one
 
 
 @dataclass(frozen=True, slots=True)
 class Impact:
     """``affected``: every node that rests on a root, with each edge through which it does.
     ``uncertain``: every other node that may, with the reason of the first cause of it.
+    ``unread_roots``: the asked assertions and support that the graph did not read, or never saw.
     ``components``: both together, in groups no edge connects; one is planned whole."""
 
     roots: tuple[Node, ...]
@@ -38,10 +45,12 @@ class Impact:
     stopped: str | None
     basis: str
     index_problems: tuple[str, ...] = ()
+    unread_roots: tuple[Node, ...] = ()
 
     @property
     def complete(self) -> bool:
-        return not (self.uncertain or self.scopes or self.uncovered or self.stopped)
+        held = self.uncertain or self.scopes or self.uncovered or self.stopped
+        return not (held or self.unread_roots or self.counts.unknown)
 
     @property
     def none(self) -> bool:
@@ -54,7 +63,7 @@ class Impact:
 
 
 def impact(graph: Graph, roots: Iterable[Node]) -> Impact:
-    asked = _asked(roots)
+    asked = asked_roots(roots)
     children: dict[Node, list[Edge]] = {}
     for edge in graph.edges:
         children.setdefault(edge.parent, []).append(edge)
@@ -67,20 +76,24 @@ def impact(graph: Graph, roots: Iterable[Node]) -> Impact:
             reasons.setdefault(node, set()).add(reason)
     uncertain = {n: frozenset(why) for n, why in reasons.items()
                  if n not in affected and n not in asked}  # fmt: skip
-    return _impact(graph, asked, affected, uncertain)
+    unread = tuple(root for root in asked if root[0] in ACCEPTED and root not in graph.read)
+    return _impact(graph, asked, affected, uncertain, unread)
 
 
 def full_impact(graph: Graph, roots: Iterable[Node]) -> Impact:
-    """The same by a full scan: every node, and everything above it."""
-    asked = _asked(roots)
-    targets, doubtful = frozenset(asked), _doubtful(graph)
+    """The same by a full scan: every node, and everything above it. What is not known it finds
+    node by node, by a way of its own."""
+    asked = asked_roots(roots)
+    targets = frozenset(asked)
     parents: dict[Node, set[Node]] = {}
     above: dict[Node, list[Edge]] = {}
     for edge in graph.edges:
         parents.setdefault(edge.child, set()).add(edge.parent)
         above.setdefault(edge.child, []).append(edge)
-    everything = {*graph.read, *doubtful, *parents}
-    reaches = {node: _up(parents, node) for node in everything}
+    named = {parent for up in parents.values() for parent in up}
+    doubts = {node: doubt for node in {*named, *graph.unread}
+              if (doubt := _doubt(graph, node)) is not None}  # fmt: skip
+    reaches = {node: _up(parents, node) for node in {*graph.read, *parents, *doubts}}
     hit = {node for node, up in reaches.items() if up & targets}
     affected = {
         node: frozenset(e for e in above[node] if e.parent in targets or e.parent in hit)
@@ -88,24 +101,39 @@ def full_impact(graph: Graph, roots: Iterable[Node]) -> Impact:
     }
     uncertain = {}
     for node, up in reaches.items():
-        reasons = frozenset(doubtful[n] for n in {node, *up} if n in doubtful)
+        reasons = frozenset(doubts[n] for n in {node, *up} if n in doubts)
         if reasons and node not in affected and node not in targets:
             uncertain[node] = reasons
-    return _impact(graph, asked, affected, uncertain)
+    accepted = {node for node in graph.read if node[0] in ACCEPTED}
+    unread = [root for root in asked if root[0] in ACCEPTED and not {root} <= accepted]
+    return _impact(graph, asked, affected, uncertain, tuple(unread))
 
 
-def _asked(roots: Iterable[Node]) -> tuple[Node, ...]:
-    return tuple(sorted({as_stored(r) for r in roots}))
+def _doubt(graph: Graph, node: Node) -> str | None:
+    """What is not known of ``node``, which something rests on or which was come to."""
+    if node in graph.unread:
+        return "unread"
+    return None if node in graph.read or is_leaf(node) else "parent_not_read"
+
+
+def asked_roots(roots: Iterable[Node]) -> tuple[Node, ...]:
+    """The roots of one question, each once and as the graph names it. One that names no record is
+    refused: nothing would rest on it, whatever was meant."""
+    asked = list(roots)
+    problems = {problem for root in asked if (problem := root_problem(root)) is not None}
+    if problems:
+        raise refuse(min(problems), "invalid")
+    return tuple(sorted({as_stored(root) for root in asked}))
 
 
 def _impact(
     graph: Graph, asked: tuple[Node, ...], affected: Mapping[Node, frozenset[Edge]],
-    uncertain: Mapping[Node, frozenset[str]],
+    uncertain: Mapping[Node, frozenset[str]], unread: tuple[Node, ...],
 ) -> Impact:  # fmt: skip
     return Impact(
         asked, dict(graph.cut), affected, uncertain, graph.scopes, graph.uncovered,
         _components(graph.edges, {*affected, *uncertain}), graph.counts, graph.stopped,
-        graph.basis, graph.index_problems,
+        graph.basis, graph.index_problems, unread,
     )  # fmt: skip
 
 
@@ -135,12 +163,12 @@ def _up(parents: Mapping[Node, Iterable[Node]], node: Node) -> set[Node]:
 
 
 def _doubtful(graph: Graph) -> dict[Node, str]:
-    """Each node whose own dependencies are not all known, and each assertion that another one
-    rests on and that nobody came to."""
+    """Each node whose own dependencies are not all known, and each one that another rests on, that
+    nobody read and whose kind does not end the graph."""
     found = {node: "unread" for node in graph.unread}
     known = {*graph.read, *graph.unread}
     for edge in graph.edges:
-        if edge.parent[0] == ASSERTION and edge.parent not in known:
+        if edge.parent not in known and not is_leaf(edge.parent):
             found[edge.parent] = "parent_not_read"
     return found
 
@@ -175,6 +203,8 @@ def _differing(one: Impact, other: Impact) -> Iterator[str]:
         yield "affected"
     if any(one.affected[n] != other.affected[n] for n in one.affected.keys() & other.affected):
         yield "causes"
+    if one.unread_roots != other.unread_roots:
+        yield "unread_roots"
     if dict(one.uncertain) != dict(other.uncertain):
         yield "uncertainty"
     if (one.scopes, set(one.uncovered)) != (other.scopes, set(other.uncovered)):
@@ -183,4 +213,4 @@ def _differing(one: Impact, other: Impact) -> Iterator[str]:
         yield "components"
 
 
-__all__ = ["Impact", "differences", "full_impact", "impact"]
+__all__ = ["Impact", "asked_roots", "differences", "full_impact", "impact"]

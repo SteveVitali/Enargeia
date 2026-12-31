@@ -2,8 +2,11 @@
 REQ-EVENT-0002; ADR-295).
 
 ``cause_of`` says which row of the design's table a change is. It decides by what the evidence
-states, never by which record came last. What the evidence does not state is ``Unclassified`` and
-is held as if it were the worst: nobody guesses that a source said something.
+states, never by which record came last. Evidence that does not say enough, says a word nobody
+listed, or shows two causes of which neither explains the other is ``Unclassified`` and is held as
+if it were the worst: nobody guesses that a source said something, and no milder cause stands in
+for a graver one beside it. Two pairs explain each other: a withdrawn record is also missing from
+its frame, and what contradicts something accepted does so at the first look too.
 
 A change of our own reading (mapping, codebook, operator, model, ontology, identity) is never a
 source event, whatever bytes changed. A first look at a source is its baseline and no event
@@ -13,9 +16,9 @@ either. A tenant's own record is a private cause and is never told outside that 
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from types import MappingProxyType
-from typing import Final, Literal
+from typing import Final, Literal, get_args
 
 Origin = Literal["source", "system_interpretation", "identity", "policy", "body", "none"]
 Containment = Literal["barrier_first", "dispute", "hold_affected", "not_required"]
@@ -108,9 +111,11 @@ class Classified:
 
 @dataclass(frozen=True, slots=True)
 class Unclassified:
-    """The evidence is of no one change: held as the worst until somebody says what it is."""
+    """The evidence is of no one change: held as the worst until somebody says what it is.
+    ``private_to``: the one tenant that may be told of it, all the same."""
 
     reason: str
+    private_to: str | None = None
 
 
 _CONTROL: Final = {
@@ -130,38 +135,78 @@ _READINGS: Final[Mapping[str, str]] = MappingProxyType({
 })  # fmt: skip
 
 
+# What each member of ``Evidence`` may say. A word that nobody listed is no evidence of anything.
+_WORDS: Final[Mapping[str, tuple[str, ...]]] = MappingProxyType({
+    "declared": get_args(Declared), "absent_in": get_args(Frame),
+    "control": get_args(ControlChange), "reinterpreted": tuple(_READINGS),
+})  # fmt: skip
+_COMPARED: Final = ("first_look", "same_signature", "conflicts", "precedes_known")
+_OF_A_SOURCE: Final = (*_COMPARED, "declared", "absent_in")
+
+
 def cause_of(evidence: Evidence) -> Classified | Unclassified:
     """The one row of the table that ``evidence`` shows."""
-    stated = [evidence.observed, evidence.reinterpreted is not None, evidence.control is not None]
+    problem = _unlisted(evidence)
+    found = _row(evidence) if problem is None else problem
+    if type(found) is Trigger:
+        return Classified(found, evidence.tenant_id)
+    return Unclassified(str(found), evidence.tenant_id)
+
+
+def _unlisted(evidence: Evidence) -> str | None:
+    """The member that says something nobody listed."""
+    for member in fields(Evidence):
+        value, words = getattr(evidence, member.name), _WORDS.get(member.name)
+        if member.name == "tenant_id":
+            continue
+        exact = type(value) is str and value in words if words else type(value) is bool
+        if not exact and (value is not None or member.name == "observed"):
+            return f"{member.name}_unknown"
+    return None
+
+
+def _row(evidence: Evidence) -> Trigger | str:
+    # what only a source can show counts as an observation, whether or not one is stated
+    source = evidence.observed or any(getattr(evidence, m) for m in _OF_A_SOURCE)
+    stated = [source, evidence.reinterpreted is not None, evidence.control is not None]
     if sum(stated) != 1:
-        return Unclassified("no_cause_stated" if not any(stated) else "several_causes_stated")
+        return "several_causes_stated" if any(stated) else "no_cause_stated"
     if evidence.control is not None:
-        found, unknown = _CONTROL.get(evidence.control), "control_change_unknown"
-    elif evidence.reinterpreted is not None:
-        found, unknown = _READINGS.get(evidence.reinterpreted), "artifact_kind_unknown"
-    else:
-        found, unknown = _observed(evidence), "observation_not_compared"
-    if found is None:
-        return Unclassified(unknown)
-    return Classified(TRIGGERS[found], evidence.tenant_id)
+        return TRIGGERS[_CONTROL[evidence.control]]
+    if evidence.reinterpreted is not None:
+        return TRIGGERS[_READINGS[evidence.reinterpreted]]
+    if not evidence.observed:
+        return "observation_not_stated"
+    found = _observed(evidence)
+    return TRIGGERS.get(found, found)
 
 
-def _observed(seen: Evidence) -> str | None:
-    if seen.absent_in is not None:
+def _observed(seen: Evidence) -> str:
+    """The row, or why there is none."""
+    shown = {name for name, holds in (
+        ("absence", seen.absent_in is not None), ("declared", seen.declared is not None),
+        ("first_look", seen.first_look), ("conflict", seen.conflicts),
+        ("repeated", seen.same_signature), ("earlier", seen.precedes_known),
+    ) if holds}  # fmt: skip
+    if seen.declared is not None and shown <= {"declared", "absence"}:
+        return _DECLARED[seen.declared]  # the publisher says why it is gone
+    if shown == {"absence"}:
         return "view_absence" if seen.absent_in == "complete" else "limited_absence"
-    if seen.declared is not None:
-        return _DECLARED[seen.declared]
-    if seen.first_look is not False:
-        return None if seen.first_look is None else "baseline"
-    if seen.same_signature is None or seen.conflicts is None:
-        return None
-    if seen.same_signature:
-        return "repeated_observation"
-    if seen.conflicts:
+    if shown == {"conflict"} | (shown & {"first_look"}):
         return "conflict"
+    if len(shown) > 1:
+        return "several_causes_stated"
+    if seen.conflicts is None or seen.first_look is None:
+        return "observation_not_compared"  # it may contradict what was accepted
+    if shown == {"first_look"}:
+        return "baseline"
+    if seen.same_signature is None:
+        return "observation_not_compared"
+    if shown == {"repeated"}:
+        return "repeated_observation"
     if seen.precedes_known is None:
-        return None
-    return "historical_addition" if seen.precedes_known else "new_observation"
+        return "observation_not_compared"
+    return "historical_addition" if shown else "new_observation"
 
 
 __all__ = ["TRIGGERS", "Classified", "Evidence", "Trigger", "Unclassified", "cause_of"]

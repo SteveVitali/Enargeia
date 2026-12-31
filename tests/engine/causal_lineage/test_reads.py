@@ -3,6 +3,7 @@ never told of (ADR-296)."""
 
 from __future__ import annotations
 
+import contextlib
 import copy
 from collections.abc import Callable
 from dataclasses import replace
@@ -12,10 +13,10 @@ from typing import Any
 import pytest
 
 from engine.canonical_commits import CommitRefusal
-from engine.causal_lineage import Answer, Limits, Question, answer
-from engine.codec import VersionRef
-from engine.semantic_acceptance import AssertionIdentity
-from tests.support.causal_lineage import LineageWorld, assertion, manifest_edge
+from engine.causal_lineage import Answer, Limits, Question, answer, reads
+from engine.semantic_acceptance import ASSERTION, AssertionIdentity
+from tests.support.canonical_commits import available_witness
+from tests.support.causal_lineage import LineageWorld, assertion, manifest_edge, receipt_of
 from tests.support.deadlines import time_limit
 from tests.support.normalization import AT
 from tests.support.semantic_eligibility import TENANT
@@ -34,7 +35,7 @@ def reading(world: LineageWorld, at: datetime = AT, tenant: str = TENANT) -> Any
 
 def asked(name: str, last: str, **members: Any) -> Question:
     """Everything that rests on ``name``, as of the group of ``last``."""
-    cut = VersionRef("CommitGroupReceipt", f"group-{last}", "1", "c" * 64)
+    cut = receipt_of(f"group-{last}")
     whole = Question((assertion(name),), cut, "outbound", frozenset(), 3, 200, 500)
     return replace(whole, **members)
 
@@ -132,10 +133,16 @@ def test_an_impact_stands_at_the_stated_base(world: LineageWorld) -> None:
     for absent in ("never", "f"):
         assert refusal(lambda absent=absent: told(world, "a", asked("a", absent))) == (  # type: ignore[misc]
             "absent", "cut_absent")  # fmt: skip
-    other = VersionRef("CommitGroupReceipt", "group-e", "1", "d" * 64)
-    assert refusal(lambda: told(world, "a", asked("a", "e", cut=other))) == ("absent", "cut_absent")
+    exact = receipt_of("group-e")
+    for changed in ({"digest": "d" * 64}, {"version": "2"}, {"kind": "Receipt"}, {"id": "group-e"}):
+        cut = replace(exact, **changed)  # the ID of the group is no name of its receipt
+        found = refusal(lambda cut=cut: told(world, "a", asked("a", "e", cut=cut)))  # type: ignore[misc]
+        assert found == ("absent", "cut_absent"), changed
     world.use.denied.add("use-e")
     assert refusal(lambda: told(world, "a", asked("a", "e"))) == ("absent", "cut_absent")
+    world.use.denied.clear()
+    world.use.unknown.add("use-e")  # nobody can say that it is absent
+    assert refusal(lambda: told(world, "a", asked("a", "e"))) == UNKNOWN
 
 
 def test_what_rests_on_it_through_a_withheld_one_is_held_too(world: LineageWorld) -> None:
@@ -158,6 +165,8 @@ def test_a_withheld_record_changes_nothing_that_is_told() -> None:
         if hidden:
             world.records.accept("hidden", a, scope="Z")
             world.use.denied.add("use-hidden")
+        else:
+            world.records.commit("group-hidden", "Z")  # the clock runs alike
         rests = [assertion("hidden")] if hidden else []
         world.records.accept("c", a, *rests)
         found = [reading(world).listing(), reading(world).about(named("c"))]
@@ -181,18 +190,49 @@ def test_what_cannot_be_read_is_named_without_a_digest(world: LineageWorld) -> N
 
 
 def test_the_lineage_leads_up_over_told_assertions(world: LineageWorld) -> None:
-    up = asked("d", "e", direction="inbound")
+    up = asked("d", "e", direction="inbound", depth=4)
     above = ids(told(world, "d", up).above)
-    assert {"a", "b", "c", "observation-d", "observation-b"} <= set(above)
-    assert "observation-a" not in above  # four steps up
-    assert above.index("c") < above.index("b") < above.index("a")
-    shallow = ids(told(world, "d", replace(up, depth=1)).above)
-    assert "c" in shallow and "b" not in shallow and "observation-c" not in shallow
+    assert {"a", "b", "c", "observation-d", "observation-a"} <= set(above)
+    assert above.index("c") < above.index("b") < above.index("a") < above.index("observation-a")
     only = ids(told(world, "d", replace(up, roles=frozenset({"selection"}))).above)
     assert {"c", "b", "a"} <= set(only) and "observation-d" not in only
     world.use.denied.add("use-b")
-    above = ids(told(world, "d", up).above)
+    above = ids(told(world, "d", replace(up, depth=2)).above)
     assert "c" in above and not {"a", "b", "observation-b"} & set(above)
+
+
+def test_a_lineage_beyond_the_stated_limits_is_refused_never_its_first_part(
+    world: LineageWorld,
+) -> None:
+    beyond = ("invalid", "answer_exceeds_stated_limits")
+    up = asked("d", "e", direction="inbound", depth=4, roles=frozenset({"selection"}))
+    whole = told(world, "d", replace(up, depth=3)).above
+    assert whole == told(world, "d", up).above  # a rests on nothing in this role
+    for depth in (1, 2):
+        less = replace(up, depth=depth)
+        found = refusal(lambda less=less: told(world, "d", less))  # type: ignore[misc]
+        assert found == beyond, depth
+    for limit, exact in (("nodes", len(whole) + 1), ("edges", len(_pairs(world, "abcd")))):
+        assert told(world, "d", replace(up, **{limit: exact})).above == whole
+        assert refusal(lambda limit=limit, exact=exact: told(  # type: ignore[misc]
+            world, "d", replace(up, **{limit: exact - 1}))) == beyond  # fmt: skip
+
+
+def _pairs(world: LineageWorld, names: str) -> set[Any]:
+    """Each told selection among these, as (child, parent)."""
+    return {(name, parent) for name in names
+            for one in [reading(world).about(named(name))]
+            for parent in (*(p.node for p in one.parents if "selection" in p.roles),
+                           *(r.node for r, p in one.beside if "selection" in p.roles))}  # fmt: skip
+
+
+def test_both_directions_are_held_against_the_limits_together(world: LineageWorld) -> None:
+    beyond = ("invalid", "answer_exceeds_stated_limits")
+    both = asked("b", "e", direction="both")
+    found = told(world, "b", both)
+    counted = {assertion("b"), *(n for n, _ in found.below), *(n for n, _ in found.above)}
+    assert told(world, "b", replace(both, nodes=len(counted))) == found
+    assert refusal(lambda: told(world, "b", replace(both, nodes=len(counted) - 1))) == beyond
 
 
 def test_an_answer_that_does_not_fit_is_refused_never_cut(world: LineageWorld) -> None:
@@ -217,27 +257,107 @@ def test_a_deep_fan_in_is_measured_once_a_record() -> None:
         assert len(told(world, "root", question).below) == 80
 
 
-def test_what_is_beyond_the_stated_nodes_is_not_even_read(world: LineageWorld) -> None:
+def test_a_withheld_record_never_decides_whether_an_answer_fits() -> None:
+    """The same limits fit or do not, with a withheld chain between and with a direct edge: a
+    refusal tells no more than an answer would."""
     beyond = ("invalid", "answer_exceeds_stated_limits")
-    down = reading(world)
-    world.records.asked.clear()
-    assert refusal(lambda: down.ask(named("a"), asked("a", "e", nodes=2))) == beyond
-    read = [one for one in world.records.asked if one == "group group-d"]
-    assert len(read) == 1  # by the graph alone
-    up = asked("d", "e", direction="inbound", nodes=3, roles=frozenset({"model"}))
-    assert told(world, "d", up).above == ()  # nothing in this role, so nothing is left out
-    up = replace(up, roles=frozenset({"selection"}))
-    assert refusal(lambda: reading(world).ask(named("d"), up)) == beyond
+
+    def world(hidden: int) -> LineageWorld:
+        found = LineageWorld()
+        parent = found.records.accept("a")
+        for n in range(3):
+            if n < hidden:
+                parent = found.records.accept(f"hidden-{n}", parent)
+                found.use.denied.add(f"use-hidden-{n}")
+            else:
+                found.records.commit(f"group-hidden-{n}", "A")
+        found.records.accept("b", parent)
+        found.records.accept("c", assertion("b"))
+        return found
+
+    def outcome(hidden: int, **limits: int) -> Any:
+        question = asked("a", "c", **limits)
+        with contextlib.suppress(CommitRefusal):
+            return told(world(hidden), "a", question).below
+        return refusal(lambda: told(world(hidden), "a", question))
+
+    fits: list[Any] = [{"nodes": 3}, {"edges": 2}, {"depth": 2}]
+    for limits in fits:
+        less = {name: value - 1 for name, value in limits.items()}
+        for hidden in range(4):
+            assert ids(outcome(hidden, **limits)) == ["b", "c"], (hidden, limits)
+            assert outcome(hidden, **less) == beyond, (hidden, less)
 
 
-def test_withheld_ones_do_not_use_up_the_stated_nodes(world: LineageWorld) -> None:
-    world.use.denied |= {"use-b", "use-c"}
-    down = reading(world)
-    world.records.asked.clear()
-    found = down.ask(named("a"), asked("a", "e", nodes=2))
-    assert ids(answer(found, down.verdicts).below) == ["d"]
-    read = [one for one in world.records.asked if one == "group group-b"]
-    assert len(read) == 1  # by the graph alone: what is withheld is not read to be told
+def test_the_limits_are_held_against_what_is_told_at_last(world: LineageWorld) -> None:
+    """Not against what the snapshot still told: a refusal would then speak of what is withheld."""
+    found = reading(world).ask(named("a"), asked("a", "e", nodes=3))
+    world.use.denied.add("use-c")
+    released = world.reader().released(world.conn, TENANT, found.rows, lambda conn: AT)
+    assert ids(answer(found, released).below) == ["b", "d"]
+
+
+def test_a_withheld_record_does_not_use_up_the_bound_of_a_reading(
+    world: LineageWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    question = asked("a", "e")
+    world.use.denied.add("use-c")
+    read = reading(world)
+    cut = read._cut(question.cut)
+    monkeypatch.setattr(read, "_cut", lambda receipt: cut)
+    monkeypatch.setattr(reads, "READ_MAX", 2)  # b and d are told, c is not
+    assert {one.row.identity.assertion_id for one in read.ask(named("a"), question).reached} == {
+        "b", "d"}  # fmt: skip
+
+
+def test_nothing_is_told_through_a_record_that_was_withdrawn_meanwhile(world: LineageWorld) -> None:
+    """Also where the body itself names it: its name is told with the body, and no more of it."""
+    found = reading(world).ask(named("d"), asked("d", "e", direction="inbound", depth=9))
+    (row, parent), *_ = found.root.beside
+    root = replace(found.root, parents=(*found.root.parents, parent), beside=())
+    found = replace(found, root=root)
+
+    def above(denied: frozenset[str]) -> list[str]:
+        world.use.denied |= denied
+        released = world.reader().released(world.conn, TENANT, found.rows, lambda conn: AT)
+        return [node[1] for node, _ in answer(found, released).above if node[0] == ASSERTION]
+
+    name = row.identity.assertion_id
+    assert above(frozenset()) == [name, "b", "a"]
+    assert above(frozenset({f"use-{name}"})) == [name]
+
+
+@pytest.mark.parametrize("direction", ["outbound", "inbound"])
+def test_a_reading_has_a_bound_of_its_own(
+    world: LineageWorld, monkeypatch: pytest.MonkeyPatch, direction: str
+) -> None:
+    beyond = ("invalid", "answer_exceeds_stated_limits")
+    name = {"outbound": "a", "inbound": "d"}[direction]
+    question = asked(name, "e", direction=direction, depth=4)
+    # three assertions rest on a; d and what it rests on are four
+    for most, fits in {"outbound": ((3, True), (2, False)),
+                       "inbound": ((4, True), (3, False))}[direction]:  # fmt: skip
+        read = reading(world)
+        monkeypatch.setattr(reads, "READ_MAX", 1000)
+        cut = read._cut(question.cut)
+        monkeypatch.setattr(read, "_cut", lambda receipt, cut=cut: cut)
+        monkeypatch.setattr(reads, "READ_MAX", most)
+        if fits:
+            assert read.ask(named(name), question)
+        else:
+            assert refusal(lambda read=read: read.ask(named(name), question)) == beyond  # type: ignore[misc]
+
+
+def test_impact_and_lineage_together_show_that_something_is_between(world: LineageWorld) -> None:
+    """The cost of naming what must be held (D-RES04A-4): b is the only way from c to a. The
+    impact of a names c, the lineage of c does not name a, and so whoever asks both knows that a
+    withheld record is there, though not which, and no answer says it."""
+    world.use.denied.add("use-b")
+    assert "c" in ids(told(world, "a", asked("a", "e")).below)
+    up = told(world, "c", asked("c", "e", direction="inbound"))
+    assert "a" not in ids(up.above) and "b" not in ids(up.above)
+    world.use.denied.clear()
+    assert "a" in ids(told(world, "c", asked("c", "e", direction="inbound")).above)
 
 
 def test_an_impact_is_asked_of_the_artifact_and_never_narrowed(world: LineageWorld) -> None:
@@ -253,6 +373,18 @@ def test_an_impact_is_asked_of_the_artifact_and_never_narrowed(world: LineageWor
         "a", "e", roots=(assertion("a"), ("ActivationBinding", "activation-1", "1"))
     )
     assert set(ids(told(world, "a", with_activation).below)) == {"b", "c", "d", "e"}
+    # one that only the manifest names is named by the document too
+    beside = asked("c", "e", roots=(assertion("c"), assertion("b")))
+    assert ids(told(world, "c", beside).below) == ["d"]
+    found = reading(world).ask(named("c"), beside)
+    for uses, expected in (
+        (world.use.denied, ("invalid", "root_not_of_the_artifact")),
+        (world.use.unknown, UNKNOWN),
+    ):
+        uses.add("use-b")
+        released = world.reader().released(world.conn, TENANT, found.rows, lambda conn: AT)
+        assert refusal(lambda released=released: answer(found, released)) == expected  # type: ignore[misc]
+        uses.clear()
     without = replace(with_activation, roots=with_activation.roots[1:])
     assert refusal(lambda: told(world, "a", without)) == ("invalid", "root_not_of_the_artifact")
 
@@ -275,6 +407,28 @@ def test_everything_is_judged_again_before_it_is_told(world: LineageWorld) -> No
     above = ids(answer(up, reading(world).verdicts).above)
     assert "c" in above and not {"a", "b", "observation-b"} & set(above)
     assert refusal(lambda: answer(found, released)) == ABSENT
+
+
+def test_the_last_judgement_has_the_current_witness_and_not_only_the_stored_rows(
+    world: LineageWorld,
+) -> None:
+    """The snapshot is judged by its rows. What is released needs somebody who says now that the
+    scope's control stands, each scope once and in one order."""
+    witnessed: list[str] = []
+
+    def witness(conn: Any, scope_id: str) -> Any:
+        witnessed.append(scope_id)
+        return None if scope_id == "B" else available_witness(conn, scope_id)
+
+    world.witness = witness
+    found = reading(world).ask(named("a"), asked("a", "e"))
+    assert "c" in {row.identity.assertion_id for row in found.rows} and not witnessed
+    released = world.reader().released(world.conn, TENANT, found.rows, lambda conn: AT)
+    assert witnessed == ["A", "B"]
+    assert ids(answer(found, released).below) == ["b", "d"]  # c is in B
+    world.witness = lambda conn, scope_id: None
+    released = world.reader().released(world.conn, TENANT, found.rows, lambda conn: AT)
+    assert refusal(lambda: answer(found, released)) == UNKNOWN
 
 
 def test_a_use_that_cannot_be_judged_is_not_told_and_the_root_is_unknown(

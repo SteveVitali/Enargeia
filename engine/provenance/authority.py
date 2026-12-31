@@ -109,9 +109,13 @@ class SemanticImpactReport:
 
 
 class SemanticImpact(Protocol):
-    """The semantic impact and recompute owner's seam: which meaning depends on these nodes."""
+    """The semantic impact and recompute owner's seam: which meaning depends on these nodes.
+    ``tenant_id``: whose meaning is asked for. ``None``: nobody's in particular, so an owner that
+    keeps each tenant's apart cannot answer completely (ADR-298 §8)."""
 
-    def affected(self, nodes: tuple[RecordVersion, ...]) -> SemanticImpactReport: ...
+    def affected(
+        self, nodes: tuple[RecordVersion, ...], tenant_id: str | None
+    ) -> SemanticImpactReport: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -289,16 +293,16 @@ class ProvenanceAuthority:
     ) -> ImpactReadout:
         """The bounded lineage impact plus the semantic leg (module docstring)."""
         lineage = self.lineage.impact(roots, direction, max_depth, max_nodes, max_edges)
-        return self._with_semantic(lineage)
+        return self._with_semantic(lineage, None)
 
-    def _with_semantic(self, lineage: Impact) -> ImpactReadout:
+    def _with_semantic(self, lineage: Impact, tenant_id: str | None) -> ImpactReadout:
         omissions = set(lineage.omissions)
         semantic = None
         if self.semantic_impact is None:
             omissions.add("semantic_impact_unavailable")
         else:
             try:
-                semantic = self.semantic_impact.affected(lineage.nodes)
+                semantic = self.semantic_impact.affected(lineage.nodes, tenant_id)
             except Exception:
                 semantic = None
             if type(semantic) is not SemanticImpactReport or semantic.complete is not True:
@@ -321,14 +325,19 @@ class ProvenanceAuthority:
             roots, direction, max_depth, max_nodes, max_edges,
             visible=lambda m: m.tenant_id in (None, tenant_id),
         )  # fmt: skip
-        return self._with_semantic(lineage)
+        return self._with_semantic(lineage, tenant_id)
 
-    def run_impact(self, directive: Mapping[str, Any], budget: Mapping[str, Any]) -> ImpactReadout:
+    def run_impact(
+        self, directive: Mapping[str, Any], budget: Mapping[str, Any], barrier_id: str
+    ) -> ImpactReadout:
         """The impact a run rests on: every manifest its directive names, within the run's own
-        node and edge budget (zero disables it), with the semantic leg."""
+        node and edge budget (zero disables it), with the semantic leg of the tenant whose barrier
+        fronts it (which fronts no other tenant's manifests)."""
         roots = [version_of(r) for r in directive["affected_lineage_refs"]]
-        return self.impact(roots, "both", 3, int(budget["max_impact_nodes"]),
-                           int(budget["max_impact_edges"]))  # fmt: skip
+        lineage = self.lineage.impact(roots, "both", 3, int(budget["max_impact_nodes"]),
+                                      int(budget["max_impact_edges"]))  # fmt: skip
+        barrier = self.barriers.current(barrier_id)
+        return self._with_semantic(lineage, None if barrier is None else barrier.tenant_id)
 
     def start_run(
         self, run_id: str, directive: object, barrier_id: str, budget: object, now: datetime
@@ -337,7 +346,7 @@ class ProvenanceAuthority:
         checked = accepted(CORRECTION_DIRECTIVE, directive)
         limits = accepted(PROPAGATION_BUDGET, budget)
         state = (
-            self.run_impact(checked, limits).impact_state
+            self.run_impact(checked, limits, barrier_id).impact_state
             if int(limits["max_impact_nodes"]) > 0
             else "incomplete"
         )
@@ -482,13 +491,13 @@ class ProvenanceAuthority:
         run = self.runs.current(run_id)
         if run is None:
             raise Refused("run_absent", run_id)
-        budget = run.record["budget"]
+        budget, barrier_id = run.record["budget"], run.record["barrier_ref"]["id"]
         state = (
-            self.run_impact(run.record["directive"], budget).impact_state
+            self.run_impact(run.record["directive"], budget, barrier_id).impact_state
             if int(budget["max_impact_nodes"]) > 0
             else "incomplete"
         )
-        barrier = self.barriers.current(run.record["barrier_ref"]["id"])
+        barrier = self.barriers.current(barrier_id)
         return self.runs.advance(
             run_id, expected_revision=expected_revision, barriers=self.barriers,
             adapters=self.adapters, dispositions=self.disposition, control=self.control, now=now,

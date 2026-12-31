@@ -3,7 +3,9 @@ state only. The accepted state is shared: every test reads in a transaction it r
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Iterator
+from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any
 
@@ -25,16 +27,21 @@ from engine.causal_lineage import (
     full_impact,
 )
 from engine.causal_lineage.records import CODEC
-from engine.codec import VersionRef
+from engine.codec import VersionRef, encode
 from engine.normalization import database_clock
-from engine.semantic_acceptance import AssertionIdentity
+from engine.semantic_acceptance import (
+    AssertionIdentity,
+    Dependency,
+    read_accepted_assertion,
+)
+from engine.semantic_acceptance.dependencies import write_dependencies
 from engine.semantic_eligibility import StoredControls
 from tests.support.canonical_commits import TENANT, CommitWorld, FixtureUse, available_witness
-from tests.support.causal_lineage import every_domain
+from tests.support.causal_lineage import every_domain, receipt_of
 from tests.support.postgres import PgCluster, RowSecurityDb
 from tests.support.semantic_acceptance import RELATION_ID, STATUS_ID, connections, standing_world
 from tests.support.semantic_eligibility import AssertionWorld
-from tests.support.support_attachments import later_status, support_act
+from tests.support.support_attachments import attach, later_status, support_act
 
 pytestmark = pytest.mark.pg
 ACTIVATION: Node = ("ActivationBinding", "activation-1", "1")
@@ -65,6 +72,35 @@ def accept_later(conn: Any, assertions: AssertionWorld) -> None:
     )
 
 
+@pytest.fixture(scope="module")
+def attached_copy(pg_cluster: PgCluster, observed_again: RowSecurityDb) -> tuple[str, str]:
+    """The shared accepted state, then one attachment to the status in a commit of its own (A:3),
+    and the observation that it names, which no assertion does."""
+    owner, seen = observed_again.migrator, ""
+    name = pg_cluster.database("lineage_attached", owner=owner, copy_of=observed_again.name)
+    for connect in connections(pg_cluster, name, owner):
+        conn, world = connect(), standing_world()
+        conn.execute("SELECT set_config('app.tenant_id', %s, false)", (TENANT,))
+        status = read_accepted_assertion(conn, TENANT, STATUS_ID)
+        assert status is not None
+        cited = {o["observation_ref"]["id"] for o in status.envelope()["proposal"]["support"]}
+        held = conn.execute("SELECT DISTINCT observation_id FROM engine_p2.native_handle_attachment"
+                            " ORDER BY 1").fetchall()  # fmt: skip
+        seen = next(str(one) for (one,) in held if one not in cited)
+        conn.commit()
+        support_act(world).commit(conn, attach(conn, world, status, seen), {}, tenant_id=TENANT)
+    return name, seen
+
+
+@pytest.fixture
+def attached_conn(
+    pg_cluster: PgCluster, attached_copy: tuple[str, str], observed_again: RowSecurityDb
+) -> Iterator[psycopg.Connection[Any]]:
+    with pg_cluster.role_conn(attached_copy[0], observed_again.migrator) as opened:
+        opened.execute("SELECT set_config('app.tenant_id', %s, false)", (TENANT,))
+        yield opened
+
+
 @pytest.fixture
 def conn(
     pg_cluster: PgCluster, lineage_copy: str, observed_again: RowSecurityDb
@@ -81,7 +117,7 @@ def graph(**options: Any) -> DependencyGraph:
 def proved(conn: Any) -> Any:
     """An owner whose generation covers the stored rows exactly as they are now."""
     records = StoredLineage()
-    knowledge = {s: last for s, (_, last) in records.scopes(conn, TENANT, None).items()}
+    knowledge = {s: held.last for s, held in records.scopes(conn, TENANT, None).items()}
     held = IndexCoverage(
         VersionRef("ReverseIndexGeneration", "g", "1", "d" * 64), frozenset(knowledge), knowledge,
         CODEC, True, edges_checksum(records.index(conn, TENANT, knowledge, 10**6)),
@@ -152,6 +188,56 @@ def test_a_group_beyond_the_bound_is_never_sent(conn: Any) -> None:
     found = graph(limits=Limits(octets=1)).impact(conn, TENANT, [ACTIVATION])
     assert found.stopped == "octets" and found.scopes == {"A", "B"}
     assert (found.counts.discovered, found.counts.remaining) == (3, 3)
+
+
+def test_the_listed_groups_are_whole_and_bounded_as_the_double_says(conn: Any) -> None:
+    records = StoredLineage()
+    held = records.scopes(conn, TENANT, None)
+    base = {scope: found.last for scope, found in held.items()}
+    listed = records.listed(conn, TENANT, base, 100)
+    assert sum(found.assertions for found in held.values()) == 3
+    assert {n for one in listed for n, _ in one.assertions} == {STATUS, RELATION, LATER}
+    for scope, found in held.items():
+        assert sum(scope in one.members for one in listed) == found.commits
+        assert max(one.members.get(scope, 0) for one in listed) == found.last
+    assert listed[-1].assertions == ((LATER, "A"),)  # the last accepted is the last listed
+    assert records.listed(conn, TENANT, base, 1) == listed[:1]
+    for one in listed:
+        group = records.group(conn, TENANT, one.group_id)
+        told = sum(len(encode(a.envelope()["proposal"])) for a in group.assertions)
+        assert one.octets > told and group.manifest[0] == "DependencyManifest"
+        assert records.received(conn, TENANT, group.receipt) == one.group_id
+        assert records.received(conn, "t2", group.receipt) is None
+        assert group.receipt == replace(receipt_of(one.group_id), digest=group.receipt.digest)
+    assert records.listed(conn, "t2", base, 100) == []
+
+
+def test_support_accepted_after_the_last_assertion_is_reached(
+    attached_conn: Any, attached_copy: tuple[str, str]
+) -> None:
+    """Its group holds no assertion, and the observation has no other mention."""
+    root: Node = ("C201.NativeObservationV2", attached_copy[1], "")
+    found = graph().impact(attached_conn, TENANT, [root])
+    [support] = found.affected
+    assert support[0] == "SupportAttachment" and found.complete and found.cut["A"] == 3
+    assert support in graph().impact(attached_conn, TENANT, [STATUS]).affected
+    before = graph().impact(attached_conn, TENANT, [STATUS], {"A": 2, "B": 2})
+    assert support not in before.held
+    [named] = [e.parent for e in graph().graph(attached_conn, TENANT, []).edges
+               if e.child == support and e.parent[0] == "DependencyManifest"]  # fmt: skip
+    assert support in graph().impact(attached_conn, TENANT, [named]).affected
+
+
+def test_a_row_too_wide_for_its_key_is_refused_and_not_raised(conn: Any) -> None:
+    """What does not compress does not fit an index row of PostgreSQL."""
+
+    def wide(seed: str) -> str:
+        return "".join(hashlib.sha512(f"{seed}{i}".encode()).hexdigest() for i in range(4))
+
+    row = Dependency(wide("k"), wide("i"), wide("v"), "A", "selection", "evidence", wide("s"))
+    with pytest.raises(CommitRefusal) as caught:
+        write_dependencies(conn, {AssertionIdentity(wide("a"), wide("b")): (row,)})
+    assert caught.value.code == "dependency_row_refused"
 
 
 def test_the_told_reads_over_the_store(conn: Any) -> None:

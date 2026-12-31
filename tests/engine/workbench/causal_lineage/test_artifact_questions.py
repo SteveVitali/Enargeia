@@ -11,7 +11,13 @@ from typing import Any
 import pytest
 
 from engine.causal_lineage import DOMAINS, Limits
-from engine.workbench.commands import CommandRefusal, PathParameter, command_fingerprint, read_body
+from engine.workbench.commands import (
+    CommandRefusal,
+    PathParameter,
+    Ref,
+    command_fingerprint,
+    read_body,
+)
 from tests.support.causal_lineage import assertion
 from tests.support.lineage_routes import ARTIFACTS, command_target, context_body, path_id
 
@@ -44,16 +50,30 @@ def test_an_impact_that_names_nothing_never_says_that_there_is_nothing(routes) -
 
 
 def test_a_lineage_names_what_the_artifact_rests_on(routes) -> None:
-    question = routes.question("c", "inbound", max_depth=1)
+    question = routes.question("c", "inbound", max_depth=3)
     receipt = routes.answered(LINEAGE, "c", question)
     assert wire_valid(receipt, "Operation") == []
-    assert "b" in ids(receipt) and "observation-c" in ids(receipt) and "a" not in ids(receipt)
-    deeper = routes.answered(LINEAGE, "c", question | {"max_depth": 2})
-    assert {"a", "b", "observation-b"} <= set(ids(deeper))
+    assert {"a", "b", "observation-c", "observation-a"} <= set(ids(receipt))
     selected = routes.answered(LINEAGE, "c", question | {"edge_kinds": ["selection"]})
-    assert "b" in ids(selected) and "observation-c" not in ids(selected)
+    assert {"a", "b"} <= set(ids(selected)) and "observation-c" not in ids(selected)
     both = routes.answered(LINEAGE, "c", question | {"direction": "both"})
     assert {"b", "d"} <= set(ids(both))
+
+
+@pytest.mark.parametrize("limits", [{"max_depth": 2}, {"max_nodes": 3}, {"max_edges": 3}])
+def test_a_lineage_that_does_not_fit_is_refused_and_never_cut(routes, limits) -> None:
+    question = routes.question("c", "inbound") | limits
+    for direction in ("inbound", "both"):
+        response, _, _ = routes.ask(LINEAGE, "c", question | {"direction": direction})
+        assert routes.problem(response) == (422, "invalid_semantics")
+
+
+def test_a_lineage_deeper_than_the_wire_allows_is_asked_by_role_or_higher_up(routes) -> None:
+    """E201's ``GraphInput`` goes no deeper than three."""
+    response, _, _ = routes.ask(LINEAGE, "d", routes.question("d", "inbound"))
+    assert routes.problem(response) == (422, "invalid_semantics")
+    selected = routes.question("d", "inbound", edge_kinds=["selection"])
+    assert {"a", "b", "c"} <= set(ids(routes.answered(LINEAGE, "d", selected)))
 
 
 def test_a_question_may_name_a_record_the_artifact_rests_on(routes) -> None:
@@ -62,6 +82,11 @@ def test_a_question_may_name_a_record_the_artifact_rests_on(routes) -> None:
     question = routes.question("a")
     question["root_refs"].append(activation)
     assert set(ids(routes.answered(IMPACT, "a", question))) == {"b", "c", "d", "e"}
+    # the document of c names b, which only the manifest states
+    question = routes.question("c")
+    question["root_refs"].append(routes.ref("b"))
+    assert routes.ref("b") in routes.document("c")["related_refs"]
+    assert ids(routes.answered(IMPACT, "c", question)) == ["d"]
 
 
 def test_a_question_stands_at_the_cut_it_names(routes) -> None:
@@ -88,7 +113,7 @@ REFUSED = {
                             "invalid_semantics"),
     "changed-cut-digest": (IMPACT, lambda q: q | {"cut_ref": _digest(q["cut_ref"])}, 404,
                            "absent"),
-    "absent-cut": (IMPACT, lambda q: q | {"cut_ref": q["cut_ref"] | {"id": "group-x"}}, 404,
+    "absent-cut": (IMPACT, lambda q: q | {"cut_ref": q["cut_ref"] | {"id": "receipt:x"}}, 404,
                    "absent"),
     "too-few-nodes": (IMPACT, lambda q: q | {"max_nodes": 3}, 422, "invalid_semantics"),
     "too-few-edges": (IMPACT, lambda q: q | {"max_edges": 2}, 422, "invalid_semantics"),
@@ -127,6 +152,18 @@ def test_the_answer_with_a_withheld_record_equals_the_one_without_it(routes) -> 
     routes.world.use.denied.add("use-hidden")
     routes.mounted.accept("last", assertion("a"), assertion("hidden"))
     assert everything() == before
+
+
+def test_a_cut_that_nobody_can_judge_is_unknown_and_not_absent(routes) -> None:
+    question = routes.question("a")
+    for uses, expected in (
+        (routes.world.use.denied, (404, "absent")),
+        (routes.world.use.unknown, (503, "current_authority_unknown")),
+    ):
+        uses.add("use-e")
+        response, _, _ = routes.ask(IMPACT, "a", question)
+        assert routes.problem(response) == expected
+        uses.clear()
 
 
 def test_what_rests_on_it_through_a_withheld_one_is_named(routes) -> None:
@@ -230,6 +267,10 @@ def test_an_unreachable_store_leaves_no_answer_and_the_lookup_says_so(routes) ->
         (lambda use: None, "available"),
         (lambda use: use.denied.add("use-c"), "restricted"),
         (lambda use: use.unknown.add("use-c"), "unavailable"),
+        (lambda use: use.denied.add("use-a"), "restricted"),  # the artifact it is about
+        (lambda use: use.unknown.add("use-a"), "unavailable"),
+        (lambda use: use.unknown.add("use-b") or use.denied.add("use-c"), "restricted"),
+        (lambda use: use.denied.add("use-e"), "available"),  # it is not named
     ],
 )
 def test_a_lost_answer_is_found_and_judged_again(routes, change, visibility) -> None:
@@ -252,6 +293,48 @@ def test_a_lost_answer_is_found_and_judged_again(routes, change, visibility) -> 
     assert found["operation"]["command_id"] == json.loads(sent.content)["command_id"]
 
 
+def test_a_receipt_that_named_one_without_its_digest_stays_judged_by_its_uses(routes) -> None:
+    """c could not be read when it was named, and still cannot: whether it may be told is known."""
+    routes.mounted.accept("c", version="2")
+    routes.records.unreadable.add("group-c")
+    receipt = routes.answered(IMPACT, "a")
+    named = next(ref for ref in receipt["result_refs"] if ref["id"] == "c")
+    assert "digest" not in named and "version" not in named
+    context = routes.sessions["author"][1]
+    grant = routes.provider.current(context, REALM, "asking", routes.mount.now())
+    refs = tuple(Ref(**{"version": None, "digest": None, **r}) for r in receipt["result_refs"])
+
+    def seen() -> str:
+        return routes.owner.result_visibility(grant, IMPACT, refs)
+
+    assert seen() == "available"
+    held = [h for h in routes.records.held if h.row.identity.assertion_id == "c"]
+    uses = [h.body["current_policy_binding"]["f1_evaluation"] for h in held]
+    assert [u["id"] for u in uses] == ["use-c", "use-c"]
+    uses[1]["id"] = "use-c2"
+    routes.world.use.denied.add("use-c")
+    assert seen() == "available"  # another version of it may be told
+    routes.world.use.unknown.add("use-c2")
+    assert seen() == "unavailable"
+    routes.world.use.denied.add("use-c2")
+    routes.world.use.unknown.clear()
+    assert seen() == "restricted"
+
+
+def test_a_receipt_is_judged_last_with_the_current_witness(routes) -> None:
+    grant = routes.provider.current(
+        routes.sessions["author"][1], REALM, "asking", routes.mount.now()
+    )
+    ref = Ref(**routes.ref("a"))
+    routes.world.witness = lambda *a: None
+    routes.owner.store.reader = routes.world.reader()
+    assert routes.owner.result_visibility(grant, IMPACT, (ref,)) == "unavailable"
+    routes.mounted.refuses_connections = True
+    assert routes.owner.result_visibility(grant, IMPACT, (ref,)) == "unavailable"
+    assert routes.owner.result_visibility(replace(grant, tenant_id=None), IMPACT, ()) == (
+        "unavailable")  # fmt: skip
+
+
 def test_the_owner_answers_no_tenantless_question(routes) -> None:
     grant = routes.provider.current(
         routes.sessions["author"][1], "synthetic", "asking", routes.mount.now()
@@ -264,6 +347,6 @@ def test_the_owner_answers_no_tenantless_question(routes) -> None:
 def test_a_question_changes_no_record(routes) -> None:
     before = copy.deepcopy([(h.row, h.body, h.stated) for h in routes.records.held])
     routes.answered(IMPACT, "a")
-    routes.answered(LINEAGE, "d", routes.question("d", "inbound"))
+    routes.answered(LINEAGE, "c", routes.question("c", "inbound"))
     assert [(h.row, h.body, h.stated) for h in routes.records.held] == before
     assert not any("commit" in c.ended for c in routes.mounted.connections)
