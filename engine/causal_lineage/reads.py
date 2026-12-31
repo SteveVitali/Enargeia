@@ -44,6 +44,7 @@ from .records import Accepted, Connection, Cut, Edge, Group, Node, as_stored, re
 
 ABSENT: Final = "artifact_absent"
 UNKNOWN: Final = "artifact_unknown"
+TOO_MUCH: Final = "answer_exceeds_stated_limits"
 READ_MAX: Final = 1000  # accepted assertions of one list
 
 
@@ -257,7 +258,7 @@ class Reading:
         reached, edges, ancestors = tuple[Artifact, ...](), frozenset[Edge](), [root]
         if question.direction != "inbound":
             found = self.graph.impact(self.conn, self.tenant_id, question.roots, cut)
-            reached, edges = self._held(found)
+            reached, edges = self._held(found, question.nodes)
         if question.direction != "outbound":
             ancestors = self._ancestors(root, question)
         return Found(question, root, reached, edges, tuple(ancestors[1:]))
@@ -274,11 +275,15 @@ class Reading:
             raise refuse("cut_absent", "absent")
         return cut
 
-    def _held(self, found: Impact) -> tuple[tuple[Artifact, ...], frozenset[Edge]]:
-        """The held assertions that may be told, and the edges between nodes that are."""
+    def _held(self, found: Impact, most: int) -> tuple[tuple[Artifact, ...], frozenset[Edge]]:
+        """The held assertions that may be told, and the edges between nodes that are. More than
+        ``most`` are no answer, so none of them is read."""
         held = [AssertionIdentity(n[1], n[2]) for n in sorted(found.held) if n[0] == ASSERTION]
         rows = self.records.named(self.conn, self.tenant_id, held)
-        told = tuple(self._named(row) for row in rows if self.verdicts.of(row))
+        rows = [row for row in rows if self.verdicts.of(row)]
+        if len(rows) > most:
+            raise refuse(TOO_MUCH, "invalid")
+        told = tuple(self._named(row) for row in rows)
         nodes = {*found.roots, *(one.node for one in told)}
         edges = frozenset(e for up in found.affected.values() for e in up
                           if e.child in nodes and e.parent in nodes)  # fmt: skip
@@ -296,10 +301,13 @@ class Reading:
         """The told assertions above ``root`` within the stated depth, nearest first."""
         found, level = {root.node: root}, [root]
         for _ in range(question.depth):
-            above = {r.node: r for one in level for r, _ in one.beside if r.node not in found}
+            above = {r.node: r for one in level for r, parent in one.beside
+                     if r.node not in found and _in_role(parent, question)}  # fmt: skip
+            if len(found) + len(above) > question.nodes:
+                raise refuse(TOO_MUCH, "invalid")
             level = [self.artifact(row) for row in above.values()]
             found |= {one.node: one for one in level}
-            if len(found) > question.nodes or not level:
+            if not level:
                 break
         return list(found.values())
 
@@ -320,9 +328,13 @@ def answer(found: Found, verdicts: Verdicts) -> Answer:
         and max(depths.values(), default=0) <= asked.depth
     )
     if not fits:
-        raise refuse("answer_exceeds_stated_limits", "invalid")
+        raise refuse(TOO_MUCH, "invalid")
     near = sorted(below, key=lambda one: (depths[one.node], one.node))
     return Answer(root, tuple((one.node, one.digest) for one in near), above)
+
+
+def _in_role(parent: Parent, asked: Question) -> bool:
+    return not asked.roles or bool(parent.roles & asked.roles)
 
 
 def _depths(roots: Sequence[Node], edges: Iterable[Edge], told: set[Node]) -> dict[Node, int]:
@@ -335,8 +347,9 @@ def _depths(roots: Sequence[Node], edges: Iterable[Edge], told: set[Node]) -> di
     level, depth = list(roots), 0
     while level:
         depth += 1
-        level = [c for n in level for c in children.get(n, ()) if c not in found]
-        found |= dict.fromkeys(level, depth)
+        below = {c for n in level for c in children.get(n, ()) if c not in found}
+        found |= dict.fromkeys(below, depth)
+        level = sorted(below)
     return {node: found.get(node, 1) for node in told}
 
 
@@ -354,12 +367,11 @@ def _above(
         following: list[Artifact] = []
         for one in level:
             for parent in one.parents:
-                if not asked.roles or parent.roles & asked.roles:
+                if _in_role(parent, asked):
                     named.setdefault(parent.node, parent.digest)
             for row, parent in one.beside:
                 above = known.get(row.node)
-                other = asked.roles and not parent.roles & asked.roles
-                if above is None or row.node in named or other:
+                if above is None or row.node in named or not _in_role(parent, asked):
                     continue
                 named[row.node] = above.digest
                 following.append(above)

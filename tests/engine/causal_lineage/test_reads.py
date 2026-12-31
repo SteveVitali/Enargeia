@@ -16,6 +16,7 @@ from engine.causal_lineage import Answer, Limits, Question, answer
 from engine.codec import VersionRef
 from engine.semantic_acceptance import AssertionIdentity
 from tests.support.causal_lineage import LineageWorld, assertion, manifest_edge
+from tests.support.deadlines import time_limit
 from tests.support.normalization import AT
 from tests.support.semantic_eligibility import TENANT
 
@@ -199,6 +200,34 @@ def test_an_answer_that_does_not_fit_is_refused_never_cut(world: LineageWorld) -
     assert ids(told(world, "a", asked("a", "e", nodes=4, edges=3)).below) == ["b", "c", "d"]
     for less in ({"nodes": 3}, {"edges": 2}, {"depth": 2}):
         assert refusal(lambda less=less: told(world, "a", asked("a", "e", **less))) == beyond  # type: ignore[misc]
+
+
+def test_a_deep_fan_in_is_measured_once_a_record() -> None:
+    """Forty layers of two, each resting on both of the layer before: 2**40 ways lead down."""
+    world = LineageWorld()
+    world.records.accept("root")
+    layer = [assertion("root")]
+    for number in range(40):
+        pair = [f"{side}{number}" for side in "ab"]
+        for name in pair:
+            world.records.accept(name, *layer)
+        layer = [assertion(name) for name in pair]
+    question = asked("root", "b39", depth=40, edges=500)
+    with time_limit(20):
+        assert len(told(world, "root", question).below) == 80
+
+
+def test_what_is_beyond_the_stated_nodes_is_not_even_read(world: LineageWorld) -> None:
+    beyond = ("invalid", "answer_exceeds_stated_limits")
+    down = reading(world)
+    world.records.asked.clear()
+    assert refusal(lambda: down.ask(named("a"), asked("a", "e", nodes=2))) == beyond
+    read = [one for one in world.records.asked if one == "group group-d"]
+    assert len(read) == 1  # by the graph alone
+    up = asked("d", "e", direction="inbound", nodes=3, roles=frozenset({"model"}))
+    assert told(world, "d", up).above == ()  # nothing in this role, so nothing is left out
+    up = replace(up, roles=frozenset({"selection"}))
+    assert refusal(lambda: reading(world).ask(named("d"), up)) == beyond
 
 
 def test_an_impact_is_asked_of_the_artifact_and_never_narrowed(world: LineageWorld) -> None:
