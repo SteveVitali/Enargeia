@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 
+from engine.canonical_commits import CommitRefusal
 from engine.codec import VersionRef
 from engine.reconciliation import judgement as module
 from engine.reconciliation.judgement import REASONS, Beside
@@ -18,10 +19,12 @@ from tests.support.reconciliation import (
     ONE,
     UNDATED,
     YEAR,
+    at,
     copied,
     decimal,
     judged,
     names,
+    period,
     question,
     said,
     statement,
@@ -33,6 +36,8 @@ OPEN = {"independence_unknown", "dependence_not_assessed"}
 
 
 def test_the_design_scenario_r17_keeps_both_values_and_elects_no_majority() -> None:
+    """The scenario states neither a time nor a multiplicity: the known year and the one value are
+    this test's, and so is the evidence of the copy. Without a known time it is unknown."""
     given, expected = (d202_scenario(16)[k] for k in ("input", "expected"))
     ends = [copied(a, b) for a, b in given["dependence"]]
     found = judged(
@@ -48,6 +53,9 @@ def test_the_design_scenario_r17_keeps_both_values_and_elects_no_majority() -> N
         "state", "alternatives", "denied", "groups", "reasons", "policy", "dissent",
     }  # fmt: skip
     assert said(found) == {"10": (["A", "B"], ["C"]), "12": (["C"], ["A", "B"])}
+    undated = judged(*(statement(a["id"], decimal(str(a["value"])), valid_extent=UNDATED)
+                       for a in given["assertions"]), assignments=ends)  # fmt: skip
+    assert undated.state == "unknown" and said(undated) == said(found)
 
 
 def test_neither_count_nor_order_nor_arrival_changes_the_answer() -> None:
@@ -93,6 +101,20 @@ def test_what_is_undecided_is_unknown_and_says_why(members: dict[str, Any], reas
     assert (found.state, found.reasons[0]) == ("unknown", reason)
 
 
+def test_a_denial_nobody_can_compare_leaves_the_value_unknown() -> None:
+    a = statement("a", decimal("10", unit="m"))
+    denial = statement("d", decimal("10", unit="ft"), polarity="denies")
+    found = judged(a, denial)
+    assert (found.state, found.reasons[0]) == ("unknown", "values_not_comparable")
+
+
+def test_a_retraction_states_no_value() -> None:
+    a, b = statement("a", text("x")), statement("b", text("y"), operation="retract")
+    found = judged(a, b)
+    assert (found.state, found.reasons[0]) == ("unknown", "retraction_not_applied")
+    assert said(found) == {"x": (["a"], [])}
+
+
 def test_nothing_said_is_unknown() -> None:
     assert (judged().state, judged().reasons[0]) == ("unknown", "nothing_asserted")
 
@@ -135,9 +157,12 @@ def test_values_at_an_unknown_time_are_kept_and_not_called_a_conflict() -> None:
     assert (found.state, found.reasons[0]) == ("unknown", "valid_time_unknown")
     assert set(said(found)) == {"a", "b"}
     assert judged(a, statement("c", text("a"), valid_extent=UNDATED)).state == "supported_single"
-    window = YEAR | {"shape": "change_window"}
-    changed = judged(*(statement(n, text(n), valid_extent=window) for n in "ab"))
-    assert changed.state == "unknown"
+    for extent in (YEAR | {"shape": "change_window"}, period("2026-01-01", None), at("2026"),
+                   at("2026-05-01")):  # fmt: skip
+        found = judged(*(statement(n, text(n), valid_extent=extent) for n in "ab"))
+        assert (found.state, found.reasons[0]) == ("unknown", "valid_time_unknown")
+    moment = at("2026-05-01T12:00:00Z")
+    assert judged(*(statement(n, text(n), valid_extent=moment) for n in "ab")).state == "conflict"
 
 
 def test_an_unregistered_multiplicity_and_an_identity_predicate_are_not_decided_here() -> None:
@@ -157,6 +182,8 @@ def test_an_unregistered_multiplicity_and_an_identity_predicate_are_not_decided_
         ({"value": text("y")}, MANY, "supported_set"),
         ({"value": text("x"), "polarity": "denies"}, MANY, "unknown"),
         ({"value": text("y"), "polarity": "denies"}, ONE, "supported_single"),
+        ({"value": text("y")}, UNKNOWN, "unknown"),
+        ({"value": _native("present"), "polarity": "denies"}, MANY, "unknown"),
         ({"value": text("x"), "polarity": "unknown"}, ONE, "unknown"),
         ({"value": text("y"), "operation": "retract"}, ONE, "supported_single"),
         ({"value": _native("explicit_null")}, ONE, "supported_single"),
@@ -166,7 +193,7 @@ def test_an_unregistered_multiplicity_and_an_identity_predicate_are_not_decided_
 def test_another_extent_is_not_counted_and_leaves_doubt_where_it_could_contradict(
     beside: dict[str, Any], facts: PredicateFacts, answer: str
 ) -> None:
-    other = statement("o", valid_extent=YEAR | {"upper": "2028"}, **beside)
+    other = statement("o", valid_extent=period("2026-01-01", "2028-01-01"), **beside)
     found = judged(statement("a", text("x")), facts=facts, beside=Beside((other,)))
     assert found.state == answer and "o" not in repr(names(found.alternatives[0].support))
     assert ("other_valid_extent_undecided" in found.reasons) == (answer == "unknown")
@@ -174,7 +201,7 @@ def test_another_extent_is_not_counted_and_leaves_doubt_where_it_could_contradic
 
 def test_every_different_statement_over_other_times_is_looked_at() -> None:
     a = statement("a", text("x"))
-    others = [statement(f"o{i}", text(v), valid_extent=YEAR | {"upper": str(2028 + i)})
+    others = [statement(f"o{i}", text(v), valid_extent=period("2026-01-01", f"{2028 + i}-01-01"))
               for i, v in enumerate("xxxy")]  # fmt: skip
     assert judged(a, beside=Beside(tuple(others[:3]))).state == "supported_single"
     assert judged(a, beside=Beside(tuple(others))).state == "unknown"
@@ -204,6 +231,12 @@ def _authority(**members: Any) -> ScopedAuthority:
     return ScopedAuthority(**stated | members)
 
 
+def test_an_unknown_strategy_is_refused_and_never_the_default() -> None:
+    for name in ("majority_vote", "authoritative_scoped", ""):
+        with pytest.raises(CommitRefusal, match="reconciliation_policy_unsupported"):
+            judged(statement("a", text("x")), policy=name)
+
+
 def test_a_scoped_authority_answers_and_the_dissent_stays_in_view() -> None:
     a = statement("a", text("x"), resource="registry")
     b, c = (statement(n, text("y"), resource="mirror") for n in "bc")
@@ -216,12 +249,60 @@ def test_a_scoped_authority_answers_and_the_dissent_stays_in_view() -> None:
 
 
 @pytest.mark.parametrize(
+    ("members", "said_so", "contrary"),
+    [
+        ({"value": text("y")}, "support", ["b"]),
+        ({"value": text("x")}, "support", []),
+        ({"value": text("x"), "polarity": "denies"}, "contrary", ["b"]),
+        ({"value": text("y"), "polarity": "denies"}, "contrary", []),
+        ({"value": text("x"), "polarity": "unknown"}, "undecided", []),
+        ({"value": text("x"), "operation": "retract"}, "undecided", []),
+        ({"value": _native("explicit_null")}, "undecided", []),
+    ],
+)
+def test_whatever_another_source_says_stays_beside_the_authority(
+    members: dict[str, Any], said_so: str, contrary: list[str]
+) -> None:
+    a = statement("a", text("x"), resource="registry")
+    found = judged(a, statement("b", resource="mirror", **members), policy=_authority())
+    assert found.state == "supported_single" and "dissent_kept" in found.reasons
+    (one,) = found.dissent
+    parts = {k: "b" in names(getattr(one, k)) for k in ("support", "contrary", "undecided")}
+    assert [k for k, named in parts.items() if named] == [said_so]
+    assert said(found) == {"x": (["a"], contrary)}
+
+
+def test_more_dissent_than_is_compared_stays_in_view(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(module, "ALTERNATIVES_MAX", 2)
+    a = statement("a", text("x"), resource="registry")
+    others = [statement(n, text(n), resource="mirror") for n in "bcd"]
+    found = judged(a, *others, policy=_authority())
+    assert found.state == "supported_single" and "too_many_values" in found.reasons
+    assert [names(d.support) for d in found.dissent] == [["b"], ["c"], ["d"]]
+
+
+def test_an_assertion_of_unread_sources_may_be_the_authoritys_own() -> None:
+    """It is no dissent: the answer waits for it, and a conflict among what was read stays."""
+    a, e = (statement(n, text(n), resource="registry") for n in "ae")
+    unread = statement("b", text("y"), resource=None)
+    found = judged(a, unread, policy=_authority())
+    assert (found.state, found.reasons[0], found.dissent) == (
+        "unavailable", "evidence_unavailable", (),
+    )  # fmt: skip
+    assert "b" not in repr([names(x.contrary) for x in found.alternatives])
+    assert judged(a, e, unread, policy=_authority()).state == "conflict"
+    alone = judged(unread, policy=_authority())
+    assert (alone.state, "authority_silent" in alone.reasons) == ("unavailable", False)
+    assert judged(a, unread).state == "conflict"  # without an authority its value counts
+
+
+@pytest.mark.parametrize(
     "other",
     [
         {"predicate": ("predicate.other", "1")},
         {"predicate": (question().predicate["id"], "2")},
         {"subject_type": "Licence"},
-        {"valid_extent": YEAR | {"upper": "2028"}},
+        {"valid_extent": period("2026-01-01", "2028-01-01")},
     ],
 )
 def test_an_authority_for_another_field_domain_or_period_has_no_say(other: dict[str, Any]) -> None:
@@ -233,7 +314,7 @@ def test_an_authority_for_another_field_domain_or_period_has_no_say(other: dict[
 
 def test_a_silent_authority_an_unknown_source_and_an_unknown_policy_decide_nothing() -> None:
     a = statement("a", text("x"), resource="mirror")
-    b = statement("b", text("y"), resource=None)
+    b = statement("b", text("y"), resource="another")
     silent = judged(a, b, policy=_authority())
     assert (silent.state, silent.reasons[0]) == ("unknown", "authority_silent")
     assert len(silent.dissent) == 2 and "dissent_kept" in silent.reasons

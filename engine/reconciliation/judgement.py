@@ -7,7 +7,8 @@ In this order:
    asserted and denied, for a time that is known. More evidence never takes that away, so a missing
    assertion does not change the answer.
 2. ``unavailable``: an assertion that counts could not be read or may not be told of. What the
-   others say would look surer than it is.
+   others say would look surer than it is. Under a scoped authority, an assertion whose sources
+   nobody could read is one of these: it may be the authority's own.
 3. ``unknown``: something that matters is undecided (``REASONS``), or nobody asserts a value.
 4. ``supported_set`` for a predicate that takes many values, else ``supported_single``.
 
@@ -31,15 +32,15 @@ from .dependence import Assignment, grouped
 from .policy import AUTHORITATIVE, PRESERVE, ScopedAuthority
 from .records import (
     Alternative,
-    Doc,
     Judgement,
     PredicateFacts,
     Question,
     State,
     Statement,
+    require,
     value_of,
 )
-from .values import SILENT, Comparison, compared, native_state
+from .values import SILENT, Comparison, compared, native_state, one_time
 
 IDENTITY: Final = frozenset({"identity", "candidate"})  # decided by RES02A, never here
 ALTERNATIVES_MAX: Final = 128  # different values of one question that are compared
@@ -49,6 +50,7 @@ REASONS: Final[Mapping[str, str]] = MappingProxyType(
         "values_differ": "only one value can hold and different ones are asserted",
         "value_denied": "a value is asserted and denied",
         "evidence_unavailable": "not everything that counts can be used for an answer",
+        "support_corrected": "an observation attached as later support was corrected since",
         "nothing_asserted": "no assertion states a value that holds",
         "too_many_values": "there are more values than are compared",
         "valid_time_unknown": "values differ, and whether they hold at one time is unknown",
@@ -64,7 +66,7 @@ REASONS: Final[Mapping[str, str]] = MappingProxyType(
         "identity_not_decided_here": "the predicate states an identity or a candidate",
         "policy_unknown": "which reconciliation policy holds is unknown",
         "authority_silent": "the scoped authority states no value",
-        "dissent_kept": "a source outside the scoped authority states another value",
+        "dissent_kept": "what sources outside the scoped authority say is kept beside the answer",
         "other_predicate_version": "the same predicate has assertions under another version",
         "source_without_value": "a source says that it has no value",
         "anomalies_stated": "an assertion carries an anomaly code",
@@ -87,41 +89,50 @@ def judge(
     question: Question, statements: Sequence[Statement], facts: PredicateFacts, *,
     policy: ScopedAuthority | str | None = PRESERVE,
     assignments: Sequence[Assignment] | None = None,
-    beside: Beside | None = None, missing: bool = False,
+    beside: Beside | None = None, missing: bool = False, also: Sequence[str] = (),
 ) -> Judgement:  # fmt: skip
     """The judgement of ``statements``, every one about ``question`` (module docstring).
     ``assignments`` ``None``: nobody assessed the dependence. ``policy`` ``None``: unknown, so no
-    strategy is known to be the right one."""
+    strategy is known to be the right one. ``also``: reasons the caller knows of that decide
+    nothing."""
+    known = policy is None or type(policy) is ScopedAuthority or policy == PRESERVE
+    require(known, "reconciliation_policy_unsupported", "invalid")
     ordered = sorted(statements, key=_order)
     beside = beside or Beside()
     authority = policy if isinstance(policy, ScopedAuthority) else None
     if authority is not None and not _applies(authority, question, facts):
         authority = None
+    # nobody can say whether one of these is the authority's: it is neither its word nor dissent
+    unread = [s for s in ordered if authority is not None and s.resources is None]
     said = [s for s in ordered if authority is None or _speaks(authority, s)]
     found = _Found(said, facts, question)
-    others = _Found([s for s in ordered if s not in said], facts, question)
+    placed = {s.ref for s in (*said, *unread)}
+    others = _Found([s for s in ordered if s.ref not in placed], facts, question)
     undecided, conflicts, notes = found.undecided(), found.conflicts(), found.notes()
-    if policy is None or (authority is not None and not said):
+    if policy is None or (authority is not None and not said and not unread):
         undecided.append("policy_unknown" if policy is None else "authority_silent")
         notes += conflicts
         conflicts = []
     if any(_may_contradict(found, s, facts) for s in _distinct(beside.other_extents)):
         undecided.append("other_valid_extent_undecided")
-    if others.values:
+    if others.statements:
         notes.append("dissent_kept")
+    if others.uncounted:
+        notes.append("too_many_values")
     if beside.other_version:
         notes.append("other_predicate_version")
     groups = grouped(ordered, assignments or ())
     if len(groups) > 1:
         notes.append("independence_unknown")
-    if assignments is None:
+    if assignments is None or any(s.origins is None for s in ordered):
         notes.append("dependence_not_assessed")
-    state, decisive = _state(found, facts, conflicts, undecided, missing=missing)
+    notes += also
+    state, decisive = _state(found, facts, conflicts, undecided, missing=missing or bool(unread))
     return Judgement(
         state=state, alternatives=found.alternatives(others), denied=refs(found.denials),
         groups=groups, reasons=tuple(dict.fromkeys((*decisive, *notes))),
         policy=PRESERVE if authority is None else AUTHORITATIVE,
-        dissent=others.alternatives(found),
+        dissent=(*others.alternatives(found), *others.others()),
     )  # fmt: skip
 
 
@@ -148,11 +159,11 @@ class _Found:
         self, statements: Sequence[Statement], facts: PredicateFacts, question: Question
     ) -> None:
         self.statements, self.facts = statements, facts
-        self.dated = _dated(question.valid_extent)
+        self.dated = one_time(question.valid_extent)
         stating = [s for s in statements if s.body["operation"] != "retract" and _present(s)]
         self.denials = [s for s in stating if s.body["polarity"] == "denies"]
         self.values: list[list[Statement]] = []  # the assertions of each value, never empty
-        self.uncounted = 0
+        self.uncounted: list[Statement] = []
         for statement in stating:
             if statement.body["polarity"] == "asserts":
                 self._add(statement)
@@ -175,7 +186,7 @@ class _Found:
         if len(self.values) < ALTERNATIVES_MAX:
             self.values.append([statement])
         else:
-            self.uncounted += 1
+            self.uncounted.append(statement)
 
     def conflicts(self) -> list[str]:
         """What cannot hold together over one time that is known."""
@@ -194,7 +205,7 @@ class _Found:
         one, several = self.facts.multiplicity == "one", len(self.values) > 1
         apart = (one and several) or "same" in self.denied.values()
         found = {
-            "too_many_values": self.uncounted or len(self.denials) > ALTERNATIVES_MAX,
+            "too_many_values": bool(self.uncounted) or len(self.denials) > ALTERNATIVES_MAX,
             "valid_time_unknown": apart and not self.dated,
             "values_not_comparable": (one and "undecided" in self.pairs.values())
             or "undecided" in self.denied.values(),
@@ -234,6 +245,23 @@ class _Found:
             found.append(Alternative(freeze(value_of(value[0].body)), refs(value), refs(against)))
         return tuple(found)
 
+    def others(self) -> tuple[Alternative, ...]:
+        """What every assertion that ``values`` does not hold says of the value it names: it
+        asserts one too many, denies it, or leaves it undecided (an unknown polarity, a
+        retraction, a cell that holds none)."""
+        listed = {s.ref for value in self.values for s in value}
+        denies, uncounted = set(refs(self.denials)), set(refs(self.uncounted))
+        found = []
+        for s in self.statements:
+            value, one = freeze(value_of(s.body)), (s.ref,)
+            if s.ref in uncounted:
+                found.append(Alternative(value, one))
+            elif s.ref in denies:
+                found.append(Alternative(value, (), one))
+            elif s.ref not in listed:
+                found.append(Alternative(value, (), (), one))
+        return tuple(found)
+
 
 def refs(statements: Iterable[Statement]) -> tuple[VersionRef, ...]:
     return tuple(s.ref for s in statements)
@@ -251,13 +279,6 @@ def _compared(left: Statement, right: Statement) -> Comparison:
     return compared(left.body, right.body)
 
 
-def _dated(extent: Doc) -> bool:
-    """Whether two statements over this one extent are known to speak of one time. A change
-    window says that something changed inside it, not that a value held throughout."""
-    known = [extent["lower_state"], extent["upper_state"]]
-    return extent["shape"] in ("point", "state_interval") and known != ["unknown", "unknown"]
-
-
 def _applies(authority: ScopedAuthority, question: Question, facts: PredicateFacts) -> bool:
     """Whether the authority is for exactly this question: field, domain and period."""
     named = question.predicate["id"], question.predicate["version"]
@@ -269,7 +290,7 @@ def _applies(authority: ScopedAuthority, question: Question, facts: PredicateFac
 
 
 def _speaks(authority: ScopedAuthority, statement: Statement) -> bool:
-    """Whether every source the assertion rests on is a named one."""
+    """Whether every source the assertion rests on is known and a named one."""
     return bool(statement.resources) and statement.resources <= authority.resources  # type: ignore[operator]
 
 

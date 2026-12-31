@@ -85,14 +85,8 @@ def test_only_the_missing_owner_of_closures_refuses_a_replacement(
     assert code_of(content, proposal) == "closure_unowned"
 
 
-def test_content_nobody_writes_is_refused_whole(assertions: AssertionWorld) -> None:
+def test_the_change_names_one_identity_for_each_effect(assertions: AssertionWorld) -> None:
     proposal, content = judged(assertions)
-    others = ChangeContent(content.assertions, ("membership_plans",))
-    assert code_of(others, proposal) == "content_rows_unowned"
-    _require_writable(others, proposal, IDENTITIES, {"membership_plans": ()})  # its rows' owner
-    two = ChangeContent(content.assertions, ("membership_plans", "support_attachments"))
-    with pytest.raises(CommitRefusal, match=r"content_rows_unowned: support_attachments$"):
-        _require_writable(two, proposal, IDENTITIES, {"membership_plans": ()})
     one = {"expected-status": IDENTITIES["expected-status"]}
     assert code_of(content, proposal, one) == "identity_set_differs"
 

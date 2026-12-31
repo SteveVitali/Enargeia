@@ -136,14 +136,11 @@ class SemanticAcceptance:
     ) -> tuple[AcceptedAssertion, ...]:  # fmt: skip
         """Write the accepted rows (nothing on a replay), then read the whole group back: complete,
         and under exactly the stated identities."""
-        cuts, content = dict(accepted.members), ChangeContent({})
-        if self._rows or not accepted.replayed:
-            content = change_content(conn, proposal, self._limits)
+        cuts, content = dict(accepted.members), change_content(conn, proposal, self._limits)
+        unowned = [c for c in content.others if c not in self._rows]
+        require(not unowned, "content_rows_unowned", "unavailable", ", ".join(unowned))
         if not accepted.replayed:
-            rests = {
-                c: self._rows[c].activations(conn, [i.body for i in content.items[c]], tenant_id)
-                for c in content.others if c in self._rows
-            }  # fmt: skip
+            rests = {c: self._activations(conn, c, content, tenant_id) for c in content.others}
             _require_writable(content, proposal, named, rests)
             references = proposal.references
             provenance = Provenance(
@@ -161,9 +158,19 @@ class SemanticAcceptance:
         require({a.effect_id: a.identity for a in found} == named, "accepted_identities_differ",
                 "conflict", accepted.group_id)  # fmt: skip
         for category in content.others:
-            require(category in self._rows, "content_rows_unowned", "unavailable", category)
             rows = self._rows[category]
             rows.require_written(conn, content.items[category], cuts, tenant_id)
+        return found
+
+    def _activations(
+        self, conn: Connection, category: str, content: ChangeContent, tenant_id: str
+    ) -> Sequence[Mapping[str, Any]]:
+        """What the owner of the rows says each item rests on: one reference for each."""
+        items = [item.body for item in content.items[category]]
+        found = self._rows[category].activations(conn, items, tenant_id)
+        exact = isinstance(found, (list, tuple)) and len(found) == len(items)
+        stated = exact and all(isinstance(ref, Mapping) for ref in found)
+        require(stated, "content_activations_malformed", "unavailable", category)
         return found
 
 
@@ -171,11 +178,9 @@ def _require_writable(
     content: ChangeContent, proposal: ChangeProposal, named: Mapping[str, AssertionIdentity],
     rests: Mapping[str, Sequence[Mapping[str, Any]]] = MappingProxyType({}),
 ) -> None:  # fmt: skip
-    """Refuse content that nobody owns whole. ``rests``: the activations the content of each other
-    owned category rests on."""
+    """Refuse a change that its content does not bear out. ``rests``: the activations the content
+    of each other category rests on."""
     bodies = {effect_id: one.body for effect_id, one in content.assertions.items()}
-    unowned = [c for c in content.others if c not in rests]
-    require(not unowned, "content_rows_unowned", "unavailable", ", ".join(unowned))
     require(set(bodies) == set(named), "identity_set_differs", "invalid",
             "one identity for each proposed effect")  # fmt: skip
     cited = {_name(b["activation_ref"]) for b in bodies.values()}

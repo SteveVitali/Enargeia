@@ -26,8 +26,9 @@ from engine.normalization import (
     listed_record,
 )
 from engine.semantic_rules import plain
+from engine.workbench import released_reads
 from engine.workbench.commands import CommandRefusal
-from engine.workbench.normalization import NormalizationStore, store
+from engine.workbench.normalization import NormalizationStore
 from tests.support.canonical_commits import TENANT
 from tests.support.native_handles import NativeWorld, accept, writer_database
 from tests.support.normalization import (
@@ -304,11 +305,17 @@ def test_two_callers_at_once_record_the_effect_once(stored: Stored) -> None:
     assert stored.modes() == ["execution"]
 
 
+def shorter_lock_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every transaction of the store waits 200 ms for a lock, not five seconds."""
+    whole = released_reads._LOCK_TIMEOUT
+    assert b"'5s'" in whole
+    monkeypatch.setattr(released_reads, "_LOCK_TIMEOUT", whole.replace(b"5s", b"200ms"))
+
+
 def test_a_scope_held_too_long_is_a_definite_refusal(
     stored: Stored, pg_cluster: PgCluster, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    assert b"'5s'" in store._LOCK_TIMEOUT
-    monkeypatch.setattr(store, "_LOCK_TIMEOUT", store._LOCK_TIMEOUT.replace(b"5s", b"200ms"))
+    shorter_lock_timeout(monkeypatch)
     with pg_cluster.role_conn(stored.world.conn.info.dbname, None) as holder:
         holder.execute(b"SELECT 1 FROM g2_contract.control_scope WHERE scope_id = 'A' FOR UPDATE")
         started = time.monotonic()
@@ -394,7 +401,7 @@ def test_a_read_behind_a_writer_waits_only_so_long_and_is_then_unavailable(
     it answers nothing: 503, and no lock or verdict is kept (ADR-283, Consequences)."""
     stored.run()
     locked_by_its_witness(stored)
-    monkeypatch.setattr(store, "_LOCK_TIMEOUT", store._LOCK_TIMEOUT.replace(b"5s", b"200ms"))
+    shorter_lock_timeout(monkeypatch)
     with pg_cluster.role_conn(stored.world.conn.info.dbname, None) as holder:
         holder.execute(LOCK + b"UPDATE", ("B",))
         with pytest.raises(CommandRefusal) as told:

@@ -18,6 +18,7 @@ from engine.reconciliation import (
     PredicateFacts,
     Question,
     Row,
+    Unread,
 )
 from engine.semantic_acceptance import AcceptedAssertion, AssertionIdentity
 from engine.semantic_eligibility import StoredControls
@@ -61,10 +62,12 @@ class Questions(Asked):
     held: list[Held] = field(default_factory=list)
     observations: dict[str, Doc] = field(default_factory=dict)
     attachments: list[tuple[str, Attached]] = field(default_factory=list)
+    broken: set[str] = field(default_factory=set)  # attachments whose rows do not agree
     corrections: set[str] = field(default_factory=set)
     unreadable: set[str] = field(default_factory=set)
     known: PredicateFacts | None = ONE
     marks: dict[str, int] = field(default_factory=dict)  # a scope's last commit, if a later one
+    forgotten: set[str] = field(default_factory=set)  # scopes whose commits' requirements are gone
 
     def accept(
         self, name: str, value: str = "Issued", *, scope: str = "A", version: str = "1",
@@ -98,6 +101,9 @@ class Questions(Asked):
         """Accept the attachment ``name`` of the observations with the next commit, under a use of
         its own (``use-<name>``)."""
         held = next(h for h in self.held if h.row.identity.assertion_id == assertion)
+        for observation in observed:
+            if observation not in self.observations:
+                self.observe(observation)
         scope = held.row.scope_id
         body = {"observation_refs": [{"kind": "C201.NativeObservationV2", "id": o}
                                      for o in observed]}  # fmt: skip
@@ -149,7 +155,8 @@ class Questions(Asked):
         most: int,
     ) -> Sequence[Row]:  # fmt: skip
         def named(held: Held) -> bool:
-            by = cut is None or held.row.sequence <= cut.get(held.row.scope_id, 0)
+            scope = held.row.scope_id
+            by = cut is None or scope not in cut or held.row.sequence <= cut[scope]
             same = held.body["predicate"]["id"] == question.predicate["id"]
             return by and same and held.body["subject"] == question.subject
 
@@ -168,22 +175,31 @@ class Questions(Asked):
     def observation(self, conn: Any, tenant_id: str, observation_id: str) -> Doc | None:
         return self.observations.get(observation_id)
 
-    def corrected(self, conn: Any, tenant_id: str, observation_ids: Sequence[str]) -> bool:
-        return bool(self.corrections & set(observation_ids))
+    def corrected(self, conn: Any, tenant_id: str, observation_ids: Sequence[str]) -> set[str]:
+        return self.corrections & set(observation_ids)
 
     def attached(
         self, conn: Any, tenant_id: str, assertions: Sequence[AcceptedAssertion],
         cut: Mapping[str, int], most: int,
-    ) -> tuple[Attached, ...]:  # fmt: skip
+    ) -> tuple[Attached | Unread, ...]:  # fmt: skip
         named = {a.ref for a in assertions}
-        found: tuple[Attached, ...] = self.ask("attached", lambda: tuple(
-            a for t, a in self.attachments if t == tenant_id and a.assertion in named
+        found: tuple[Attached | Unread, ...] = self.ask("attached", lambda: tuple(
+            Unread("attachment_rows_differ", a.ref.id, a.scope_id, a.uses)
+            if a.ref.id in self.broken else a
+            for t, a in self.attachments if t == tenant_id and a.assertion in named
             and a.sequence <= cut.get(a.scope_id, 0)
         )[:most])  # fmt: skip
         return found
 
-    def coherent(self, conn: Any, cut: Mapping[str, int]) -> bool:
-        return all(n <= self.high_water(conn, [s])[s] for s, n in cut.items())
+    def coherent(self, conn: Any, cut: Mapping[str, int]) -> bool | None:
+        """As D201 judges it: no future commit, and an atomic group whole or not at all."""
+        if set(cut) & self.forgotten:
+            return None
+        inside = {h.row.group_id for h in self.held
+                  if h.row.sequence <= cut.get(h.row.scope_id, 0)}  # fmt: skip
+        whole = all(h.row.sequence <= cut.get(h.row.scope_id, 0)
+                    for h in self.held if h.row.group_id in inside)  # fmt: skip
+        return whole and all(n <= self.high_water(conn, [s])[s] for s, n in cut.items())
 
     def high_water(self, conn: Any, scope_ids: Iterable[str]) -> dict[str, int]:
         marks = dict.fromkeys(scope_ids, 0)

@@ -7,7 +7,9 @@ reading it, so these routes have no command.
 
 A read tells only of assertions whose use stands now (``AcceptedQuestions``): a question none of
 whose assertions may be told, another tenant's and one that never was are the same 404. One of
-which some are told is ``unavailable`` for the rest, with one word that says neither which nor why.
+which some are told is ``unavailable`` for the rest that count, with one word that says neither
+which nor why. What is not told and cannot change the answer leaves no trace: every answer, list
+and history says, whatever it holds, that it has only what this reader may be told (``ALWAYS``).
 What was found is judged once more, then the answer is built, and then the grant is judged again;
 one whose policy epoch moved meanwhile is 412 and releases nothing.
 
@@ -34,15 +36,16 @@ from ..registration import GrantScope
 from ..released_reads import Connect, Connection, ReleasedReads
 from ..resources import query_parameters
 from .projection import (
+    ALWAYS,
     HISTORY,
     INSPECT,
     KIND,
     LIST,
     OF_ASSERTION,
-    WITHHELD,
     document,
     history,
     state,
+    withheld,
 )
 
 RECONCILIATION_PURPOSE: Final = "assertion reconciliation"
@@ -133,19 +136,16 @@ class ReconciliationOwner:
             return frame, [next(again) if isinstance(f, Found) else f for f in found], unknown
 
         frame, final, unknown = store.read(tenant, find, release)
-        codes = {COVERS} | ({USE_UNKNOWN} if unknown else set())
+        codes = {COVERS, *ALWAYS} | ({USE_UNKNOWN} if unknown else set())
         rows: list[dict[str, Any] | None] = []
         for found in final:
             row, code = _item(found)
             rows.append(row)
             codes |= code
         page = serve_page(frame, rows, sorted(codes), f"{KIND}Page")
-        missing = set(page["omission_codes"]) - {COVERS}
-        if missing & {USE_UNKNOWN, UNREAD}:  # it may be anything, also everything
-            page["completeness"] = "unknown"
-        elif not missing:
-            page["completeness"] = "complete_in_frame"
-        return page
+        if set(page["omission_codes"]) & {USE_UNKNOWN, UNREAD}:  # it may be anything
+            return page | {"completeness": "unknown"}
+        return _framed(page)
 
     def _found(
         self, tenant: str, name: str, *, by_assertion: bool = False
@@ -193,7 +193,14 @@ class ReconciliationOwner:
                 entries["\x00".join(key)] = entry
         frame = self.cursors.frame(asked, list(entries))
         rows = [entries[key] for key in frame.window]
-        return serve_page(frame, rows, [] if answer.whole else [WITHHELD], f"{KIND}History")
+        codes = [*ALWAYS, *withheld(answer)]
+        return _framed(serve_page(frame, rows, codes, f"{KIND}History"))
+
+
+def _framed(page: dict[str, Any]) -> dict[str, Any]:
+    """A page is complete in its frame if it says only what every page does."""
+    whole = set(page["omission_codes"]) <= {COVERS, *ALWAYS}
+    return page | {"completeness": "complete_in_frame"} if whole else page
 
 
 def _tried(reading: Reading, question_id: str) -> Found | CommitRefusal:

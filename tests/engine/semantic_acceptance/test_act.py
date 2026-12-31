@@ -193,6 +193,8 @@ def test_a_replay_is_answered_only_under_the_accepted_identities(
     accepted: Any = SimpleNamespace(replayed=True, members=(), group_id="G2")
     stored: Any = [SimpleNamespace(effect_id=e, identity=i) for e, i in IDENTITIES.items()]
     monkeypatch.setattr(act_module, "read_accepted", lambda *_: stored)
+    content = ChangeContent(accepted_bodies(assertions))
+    monkeypatch.setattr(act_module, "change_content", lambda *_: content)
     connection: Any = None
     assert act._record(connection, proposal, IDENTITIES, accepted, TENANT) == stored
     others = IDENTITIES | {"expected-status": AssertionIdentity("another", "1")}
@@ -208,6 +210,7 @@ def test_the_act_reads_back_within_its_validators_limits(
     limits = ContentLimits(max_items=7)
     handlers = ContentHandlers().with_handler(assertions.handler())
     act = SemanticAcceptance(content_validator(handlers, limits=limits), gates())
+    monkeypatch.setattr(act_module, "change_content", lambda *_: ChangeContent({}))
     monkeypatch.setattr(act_module, "read_accepted", lambda *found: given.append(found))
     accepted: Any = SimpleNamespace(replayed=True, members=(), group_id="G2")
     assert act._record(cast(Any, None), proposed(assertions), {}, accepted, TENANT) == ()
@@ -301,10 +304,11 @@ class Rows:
 
     def __init__(self) -> None:
         self.asked: list[Any] = []
+        self.answer: Any = None  # instead of the activations
 
     def activations(self, conn: Any, items: Any, tenant_id: str) -> Any:
         self.asked.append(("activations", list(items), tenant_id))
-        return [i["under"] for i in items]
+        return self.answer(items) if self.answer else [i["under"] for i in items]
 
     def write(self, conn: Any, item: Any, commit: Any, change: Any) -> None:
         self.asked.append(("write", item, commit))
@@ -313,10 +317,11 @@ class Rows:
         self.asked.append(("require_written", [i.body for i in items], commits, tenant_id))
 
 
-def test_other_content_is_written_by_its_owner_and_compared_on_every_answer(
-    monkeypatch: pytest.MonkeyPatch, assertions: AssertionWorld
-) -> None:
-    proposal, connection = proposed(assertions), cast(Any, None)
+def attaching(
+    monkeypatch: pytest.MonkeyPatch, assertions: AssertionWorld, *rows: Rows
+) -> tuple[SemanticAcceptance, Any, dict[str, Any], Any]:
+    """The act over a change with one support attachment, and the owners ``rows``."""
+    proposal = proposed(assertions)
     item = {"under": proposal.effect()["activation_refs"][0]}
     content = ChangeContent({}, ("support_attachments",),
                             {"support_attachments": (Proposed("B", item),)})  # fmt: skip
@@ -324,9 +329,15 @@ def test_other_content_is_written_by_its_owner_and_compared_on_every_answer(
     monkeypatch.setattr(act_module, "read_accepted", lambda *_: ())
     accepted: Any = SimpleNamespace(replayed=False, members=(("A", 2), ("B", 3)), group_id="G2",
                                     receipt_ref=None)  # fmt: skip
-    rows = Rows()
     handlers = ContentHandlers().with_handler(assertions.handler())
-    act = SemanticAcceptance(content_validator(handlers), gates(), (rows,))
+    return SemanticAcceptance(content_validator(handlers), gates(), rows), proposal, item, accepted
+
+
+def test_other_content_is_written_by_its_owner_and_compared_on_every_answer(
+    monkeypatch: pytest.MonkeyPatch, assertions: AssertionWorld
+) -> None:
+    rows, connection = Rows(), cast(Any, None)
+    act, proposal, item, accepted = attaching(monkeypatch, assertions, rows)
     compared = ("require_written", [item], {"A": 2, "B": 3}, TENANT)
     assert act._record(connection, proposal, {}, accepted, TENANT) == ()
     assert rows.asked == [("activations", [item], TENANT), ("write", item, ("B", 3)), compared]
@@ -334,6 +345,38 @@ def test_other_content_is_written_by_its_owner_and_compared_on_every_answer(
     accepted.replayed = True
     act._record(connection, proposal, {}, accepted, TENANT)
     assert rows.asked == [compared]
+
+
+@pytest.mark.parametrize("replayed", [False, True])
+def test_content_nobody_writes_is_refused_the_first_time_and_every_other(
+    monkeypatch: pytest.MonkeyPatch, assertions: AssertionWorld, replayed: bool
+) -> None:
+    other = Rows()
+    other.category = "membership_plans"
+    for owners in ((), (other,)):
+        act, proposal, _, accepted = attaching(monkeypatch, assertions, *owners)
+        accepted.replayed = replayed
+        with pytest.raises(CommitRefusal, match=r"content_rows_unowned: support_attachments$"):
+            act._record(cast(Any, None), proposal, {}, accepted, TENANT)
+    assert other.asked == []
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [lambda _: None, lambda _: "ab", lambda _: [], lambda _: [None], lambda _: {"x": 1},
+     lambda items: [items[0]["under"]] * 2],
+)  # fmt: skip
+def test_an_owner_of_rows_that_names_no_activation_for_each_item_is_refused(
+    monkeypatch: pytest.MonkeyPatch, assertions: AssertionWorld, answer: Any
+) -> None:
+    rows = Rows()
+    rows.answer = answer
+    act, proposal, _, accepted = attaching(monkeypatch, assertions, rows)
+    with pytest.raises(CommitRefusal) as caught:
+        act._record(cast(Any, None), proposal, {}, accepted, TENANT)
+    found = caught.value.disposition, caught.value.code
+    assert found == ("unavailable", "content_activations_malformed")
+    assert [asked[0] for asked in rows.asked] == ["activations"]
 
 
 def test_a_category_has_one_owner_of_its_rows(assertions: AssertionWorld) -> None:

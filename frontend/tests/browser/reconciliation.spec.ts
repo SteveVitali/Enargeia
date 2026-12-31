@@ -85,6 +85,10 @@ test("a listed conflict is opened by an assertion, then by itself with its histo
   const record = view.getByRole("region", { name: "Selected record" });
   await expect(record).toContainText("conflict (available)");
   await expect(record).toContainText('"id":"issued"');
+  // the same words are under every answer, whatever it holds
+  await expect(view.getByRole("list", { name: "Omissions" })).toContainText(
+    "only what this reader may be told",
+  );
   await expect(view.getByLabel("Identifier", { exact: true })).toHaveValue(
     "final",
   );

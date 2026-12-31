@@ -13,20 +13,25 @@ judges what is left, when no row is locked.
 
 * A question none of whose assertions is told is ``absent``, as one that never was; when nobody can
   judge one of them, it is ``unavailable``.
-* A question of which some are told is told by those alone, and is ``unavailable`` for the rest with
-  one word (``evidence_unavailable``), whether an assertion is withheld, cannot be judged, cannot be
-  read or is one more than ``READ_MAX``. A conflict among those told stays one. An assertion that
-  was closed counts for nothing, but the history says that it is not whole without it.
+* A question of which some are told is told by those alone. For the rest it is ``unavailable`` with
+  one word (``evidence_unavailable``), whether an assertion that counts is withheld, cannot be
+  judged, cannot be read, is one more than ``READ_MAX`` or is in a scope that the stated cut does
+  not name. A conflict among those told stays one.
+* What cannot change the answer and is not told changes nothing at all: an assertion that was
+  closed, an attachment, and their commits. No reason, cut or count hints at it. What a reader is
+  told is therefore only what this reader may be told, and every route says so whatever it holds.
 * An assertion of the same subject and predicate version over another extent counts as one of them:
   it could contradict the answer. One of another predicate version changes no answer, and is said of
   only while it is told.
 * An attachment is told while its assertion is and every ``derive`` use its own change was accepted
-  under stands. It never changes the answer, and neither does one that is missing: then the answer
-  says that it is not whole.
+  under stands. It never changes the state. What it cites counts for what shares an origin, until
+  it is corrected. One that may be told and whose stored rows do not agree is no secret: then the
+  answer says ``evidence_unavailable`` beside its state.
 
-**The cut.** Without one, it is the last commit of each scope that the told assertions are in. A
-stated cut must be coherent (D201). What was accepted or closed after it does not count. An
-observation has no knowledge sequence, so a correction counts at every cut.
+**The cut.** A stated cut must be coherent (D201). What was accepted or closed after it does not
+count. Without one, everything accepted so far counts, and the answer names the last told commit of
+each scope of the told assertions: the last commit of a scope would tell of one that is withheld.
+An observation has no knowledge sequence, so a correction counts at every cut.
 
 Reads take no lock and change nothing; ``released`` lets the control witness lock its rows.
 """
@@ -45,8 +50,8 @@ from engine.semantic_acceptance import AcceptedAssertion, AssertionIdentity
 from engine.semantic_eligibility import ObservedControl, StoredControls
 from engine.semantic_rules import freeze, plain
 
-from .attachment_rows import Attached
-from .dependence import Assignment, DependenceOwner, assigned
+from .attachment_rows import Attached, Unread
+from .dependence import Assignment, DependenceOwner, assigned, capture_of
 from .judgement import Beside, judge
 from .policy import PolicyOwner, ScopedAuthority, stated_policy
 from .records import (
@@ -63,7 +68,7 @@ from .stored_questions import QuestionRecords, Row
 
 READ_MAX: Final = 1000  # assertions of one subject and predicate, or of one list
 ROWS_MAX: Final = 5000  # assertions that one pass reads, whatever it lists
-OBSERVATIONS_MAX: Final = 4096  # supporting observations that one pass reads
+OBSERVATIONS_MAX: Final = 4096  # supporting observations that one pass reads, and attached ones
 ABSENT: Final = "reconciliation_absent"
 UNKNOWN: Final = "reconciliation_unknown"
 
@@ -85,7 +90,7 @@ class Event:
 @dataclass(frozen=True, slots=True)
 class Reconciled:
     """One question at ``cut``: what holds of it (``judgement``), the assertions that count, the
-    attachments that support them, and every told commit about it."""
+    attachments that support them now, and every told commit about it."""
 
     question: Question
     judgement: Judgement
@@ -93,7 +98,11 @@ class Reconciled:
     assertions: tuple[VersionRef, ...]
     attachments: tuple[VersionRef, ...]
     events: tuple[Event, ...]
-    whole: bool  # every assertion, attachment and commit about the question is told
+
+    @property
+    def whole(self) -> bool:
+        """Whether everything that could change the answer, and that may be told, was read."""
+        return "evidence_unavailable" not in self.judgement.reasons
 
 
 @dataclass(frozen=True, slots=True)
@@ -106,20 +115,32 @@ class Listing:
 
 
 @dataclass(frozen=True, slots=True)
+class Support:
+    """One attachment that may be told. ``captures``: what its observations go back to, or ``None``
+    when one could not be read; ``corrected``: one of them was superseded."""
+
+    attached: Attached
+    captures: frozenset[str] | None
+    corrected: bool
+
+
+@dataclass(frozen=True, slots=True)
 class Found:
     """What one read found of a question: nothing of it is told before it is ``released``."""
 
     question: Question
     facts: PredicateFacts
-    cut: Cut
+    cut: Cut = field(repr=False)  # it may name a commit that is not told
+    stated: bool  # the cut is the caller's own
     policy: ScopedAuthority | str | None
     assignments: tuple[Assignment, ...] | None
+    all_assigned: bool
     told: tuple[tuple[Row, Statement], ...] = field(repr=False)
     other_versions: tuple[Row, ...] = field(repr=False)
-    attached: tuple[Attached, ...] = field(repr=False)
+    support: tuple[Support, ...] = field(repr=False)
+    unread: tuple[Unread, ...] = field(repr=False)
     times: dict[tuple[str, int], datetime] = field(repr=False)
     missing: bool  # an assertion that counts is not told
-    gaps: bool  # an assertion of the question or an attachment is not told, counting or not
     assertion_id: str | None = None  # the assertion it was asked for by, if any
 
     @property
@@ -129,25 +150,43 @@ class Found:
     def answer(self) -> Reconciled:
         """What the told assertions say together. It reads nothing."""
         mine = [(r, s) for r, s in self.told if r.question_id == self.question.question_id]
-        open_ones = [s for r, s in mine if not r.closed(self.cut)]
+        open_ones = _with_later([s for r, s in mine if not r.closed(self.cut)], self.support)
         others = tuple(s for r, s in self.told
                        if r.question_id != self.question.question_id
                        and not r.closed(self.cut))  # fmt: skip
-        named = {s.ref for _, s in mine}
-        attached = [a for a in self.attached if a.assertion in named]
+        named, counted = {s.ref for _, s in mine}, {s.ref for s in open_ones}
+        support = [s for s in self.support if s.attached.assertion in named]
+        current = [s for s in support if s.attached.assertion in counted]
+        also = {
+            "evidence_unavailable": bool(self.unread),
+            "support_corrected": any(s.corrected for s in current),
+            "dependence_not_assessed": not self.all_assigned
+            or any(s.captures is None for s in current),
+        }
         judgement = judge(
             self.question, open_ones, self.facts, policy=self.policy,
             assignments=self.assignments, beside=Beside(others, bool(self.other_versions)),
-            missing=self.missing,
+            missing=self.missing, also=[code for code, holds in also.items() if holds],
         )  # fmt: skip
-        counted = {s.ref for s in open_ones}
-        scopes = {row.scope_id for row, _ in self.told}
+        attached = [s.attached for s in support]
         return Reconciled(
-            self.question, judgement, {s: n for s, n in self.cut.items() if s in scopes},
+            self.question, judgement, self._told_cut(attached),
             tuple(sorted(counted, key=lambda r: (r.id, r.version))),
-            tuple(a.ref for a in attached if a.assertion in counted),
-            self._events(mine, attached), whole=not self.gaps,
+            tuple(s.attached.ref for s in current if not s.corrected),
+            self._events(mine, attached),
         )  # fmt: skip
+
+    def _told_cut(self, attached: Sequence[Attached]) -> dict[str, int]:
+        """The stated cut, or the last told commit, of each scope of the told assertions."""
+        scopes = {row.scope_id for row, _ in self.told}
+        if self.stated:
+            return {scope: self.cut[scope] for scope in scopes}
+        last = dict.fromkeys(scopes, 0)
+        commits = [(row.scope_id, n) for row, _ in self.told
+                   for n in (row.sequence, row.closed_at or 0)]  # fmt: skip
+        for scope, sequence in (*commits, *((a.scope_id, a.sequence) for a in attached)):
+            last[scope] = max(last[scope], sequence)
+        return last
 
     def _events(
         self, mine: Sequence[tuple[Row, Statement]], attached: Sequence[Attached]
@@ -173,6 +212,17 @@ class Found:
     ) -> Event:  # fmt: skip
         at = self.times[scope, sequence]
         return Event(at, scope, sequence, action, before, after, evidence)
+
+
+def _with_later(
+    statements: Sequence[Statement], support: Sequence[Support]
+) -> list[Statement]:  # fmt: skip
+    """``statements``, each with the captures of the support attached to it that still counts."""
+    later: dict[VersionRef, set[str]] = {}
+    for s in support:
+        if not s.corrected:
+            later.setdefault(s.attached.assertion, set()).update(s.captures or ())
+    return [replace(s, later=frozenset(later.get(s.ref, ()))) for s in statements]
 
 
 def _when(event: Event) -> tuple[Any, ...]:
@@ -231,7 +281,7 @@ class _Verdicts:
             self._of[row.identity] = self.uses.stands(row.use, [row.scope_id])
         return self._of[row.identity]
 
-    def told(self, attached: Attached) -> bool:
+    def told(self, attached: Attached | Unread) -> bool:
         """Whether each use that the attachment was accepted under stands."""
         verdicts = [self.uses.stands(use, [attached.scope_id]) for use in attached.uses]
         return every(verdicts) is True
@@ -254,6 +304,8 @@ class Reading:
         self._groups: dict[str, dict[AssertionIdentity, AcceptedAssertion]] = {}
         self._statements: dict[AssertionIdentity, Statement] = {}
         self._observations: dict[str, Mapping[str, Any] | None] = {}
+        # apart: what is attached never takes the place of what an assertion itself rests on
+        self._attached: dict[str, Mapping[str, Any] | None] = {}
 
     def listing(self, only: str | None = None) -> Listing:
         """``only``: the ID of a question, or of a subject, a predicate or an assertion."""
@@ -280,20 +332,20 @@ class Reading:
     def read(self, question_id: str, cut: Cut | None = None) -> Found:
         """What is accepted about the question. Refused unless some assertion of it is told."""
         conn, tenant_id = self.conn, self.tenant_id
-        coherent = cut is None or self.records.coherent(conn, cut)
-        require(coherent, "inconsistent_knowledge_vector", "invalid")
+        coherent = True if cut is None else self.records.coherent(conn, cut)
+        require(coherent is not None, "knowledge_vector_unavailable", "unavailable")
+        require(coherent is True, "inconsistent_knowledge_vector", "invalid")
         question = self._questions.get(question_id) or self.records.question(
             conn, tenant_id, question_id
         )
         if question is None:
             raise refuse(ABSENT, "absent")
-        facts = self.records.facts(conn, question)
-        if facts is None:
-            raise refuse(UNKNOWN, "unavailable", "the predicate or the subject is not registered")
         rows, beyond = self._beside(question, cut)
         version = question.predicate["version"]
         same = [r for r in rows if r.predicate_version == version]
-        read = [(r, self._accepted(r)) for r in same]
+        # nobody can say whether the caller's cut has an assertion of a scope that it does not name
+        named = {r.scope_id for r in rows} if cut is None else set(cut)
+        read = [(r, self._accepted(r) if r.scope_id in named else None) for r in same]
         told = tuple((r, self._statement(a)) for r, a in read if a is not None)
         mine = [a for r, a in read if a is not None and r.question_id == question_id]
         lost = [r for r, a in read if a is None]
@@ -301,19 +353,25 @@ class Reading:
         if not mine:  # one that may be told and could not be read is unknown
             verdicts = [None if self._stands(r) else self._stands(r) for r in withheld]
             _require_told([*verdicts, None] if beyond else verdicts)
+        facts = self.records.facts(conn, question)
+        if facts is None:
+            raise refuse(UNKNOWN, "unavailable", "the predicate or the subject is not registered")
         at = self.records.high_water(conn, {r.scope_id for r in same}) if cut is None else cut
-        attached, hidden = self._attached(mine, at)
+        support, unread = self._support(mine, at)
         counted = [s for r, s in told if r.question_id == question_id and not r.closed(at)]
+        assignments, all_assigned = assigned(
+            self.reader.dependence, conn, tenant_id, _with_later(counted, support), at
+        )
         found = Found(
-            question=question, facts=facts, cut=dict(at),
+            question=question, facts=facts, cut=dict(at), stated=cut is not None,
             policy=stated_policy(self.reader.policies, conn, tenant_id, question, at),
-            assignments=assigned(self.reader.dependence, conn, tenant_id, counted, at), told=told,
+            assignments=assignments, all_assigned=all_assigned, told=told,
             other_versions=tuple(
-                r for r in rows if r.predicate_version != version and self._stands(r)
+                r for r in rows
+                if r.predicate_version != version and r.scope_id in named and self._stands(r)
             ),
-            attached=attached, times={},
+            support=support, unread=unread, times={},
             missing=beyond or any(not r.closed(at) for r in lost),
-            gaps=beyond or hidden or bool(withheld),
         )  # fmt: skip
         return replace(found, times=self.records.times(conn, _commits(found)))
 
@@ -346,17 +404,25 @@ class Reading:
             self._groups[row.group_id] = {a.identity: a for a in group}
         return self._groups[row.group_id].get(row.identity)
 
-    def _attached(
+    def _support(
         self, assertions: Sequence[AcceptedAssertion], cut: Cut
-    ) -> tuple[tuple[Attached, ...], bool]:
-        """The attachments that count by the cut and may be told, and whether there are more."""
-        most = READ_MAX + 1
-        try:
-            found = self.records.attached(self.conn, self.tenant_id, assertions, cut, most)
-        except CommitRefusal:
-            return (), True
-        told = tuple(a for a in found[:READ_MAX] if self._verdicts.told(a))
-        return told, len(told) < len(found)
+    ) -> tuple[tuple[Support, ...], tuple[Unread, ...]]:
+        """The first ``READ_MAX`` attachments that count by the cut, those that may be told."""
+        conn, tenant_id = self.conn, self.tenant_id
+        found = self.records.attached(conn, tenant_id, assertions, cut, READ_MAX)
+        told = [a for a in found if self._verdicts.told(a)]
+        attached = [a for a in told if isinstance(a, Attached)]
+        names = dict.fromkeys(o for a in attached for o in a.observations)
+        corrected = self.records.corrected(conn, tenant_id, list(names))
+        for name in names:
+            self._read(name, self._attached)
+        support = []
+        for a in attached:
+            read = [self._attached.get(name) for name in a.observations]
+            captures = [None if o is None else capture_of(o) for o in read]
+            whole = None if None in captures else frozenset(c for c in captures if c is not None)
+            support.append(Support(a, whole, bool(corrected & set(a.observations))))
+        return tuple(support), tuple(a for a in told if isinstance(a, Unread))
 
     def _statement(self, accepted: AcceptedAssertion) -> Statement:
         if accepted.identity not in self._statements:
@@ -366,22 +432,23 @@ class Reading:
     def _read_statement(self, accepted: AcceptedAssertion) -> Statement:
         body = accepted.envelope()["proposal"]
         cited = list(dict.fromkeys(e["observation_ref"]["id"] for e in body["support"]))
-        read = {name: self._observation(name) for name in cited}
+        read = {name: self._read(name, self._observations) for name in cited}
         known = {name: o for name, o in read.items() if o is not None}
         whole = bool(known) and len(known) == len(read)
-        origins = {name: o["origin_observation_id"] or name for name, o in known.items()}
+        origins = {name: capture_of(o) for name, o in known.items()}
         return Statement(
             accepted.ref, accepted.scope_id, accepted.sequence, freeze(body),
             origins=origins if whole else None,
             resources=frozenset(o["resource_ref"]["id"] for o in known.values()) if whole else None,
-            corrected=self.records.corrected(self.conn, self.tenant_id, cited),
+            corrected=bool(self.records.corrected(self.conn, self.tenant_id, cited)),
         )  # fmt: skip
 
-    def _observation(self, name: str) -> Mapping[str, Any] | None:
-        if name not in self._observations and len(self._observations) < OBSERVATIONS_MAX:
-            found = self.records.observation(self.conn, self.tenant_id, name)
-            self._observations[name] = found
-        return self._observations.get(name)
+    def _read(
+        self, name: str, among: dict[str, Mapping[str, Any] | None]
+    ) -> Mapping[str, Any] | None:
+        if name not in among and len(among) < OBSERVATIONS_MAX:
+            among[name] = self.records.observation(self.conn, self.tenant_id, name)
+        return among.get(name)
 
 
 def _still(uses: _Verdicts, found: Found) -> Found | CommitRefusal:
@@ -393,16 +460,15 @@ def _still(uses: _Verdicts, found: Found) -> Found | CommitRefusal:
             if row.question_id == question_id
             and found.assertion_id in (None, row.identity.assertion_id)]  # fmt: skip
     others = tuple(r for r in found.other_versions if uses.stands(r))
-    attached = tuple(a for a in found.attached if uses.told(a))
     try:
         _require_told(mine)
     except CommitRefusal as refusal:
         return refusal
     return replace(
-        found, told=told, other_versions=others, attached=attached,
+        found, told=told, other_versions=others,
+        support=tuple(s for s in found.support if uses.told(s.attached)),
+        unread=tuple(u for u in found.unread if uses.told(u)),
         missing=found.missing or any(not row.closed(found.cut) for row in lost),
-        gaps=found.gaps or len(attached) < len(found.attached)
-        or any(row.question_id == question_id for row in lost),
     )  # fmt: skip
 
 
@@ -417,7 +483,7 @@ def _require_told(verdicts: Iterable[Verdict]) -> None:
 def _commits(found: Found) -> set[tuple[str, int]]:
     """Every commit that ``found`` tells of."""
     cuts = {(row.scope_id, n) for row, _ in found.told for n in (row.sequence, row.closed_at) if n}
-    return cuts | {(a.scope_id, a.sequence) for a in found.attached}
+    return cuts | {(s.attached.scope_id, s.attached.sequence) for s in found.support}
 
 
 __all__ = [

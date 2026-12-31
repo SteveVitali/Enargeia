@@ -7,10 +7,12 @@ conclusion: a changed meaning is a new assertion, which this handler refuses to 
 attachment. ``SupportHandler`` accepts one only when
 
 * it names, by its record digest, one accepted assertion of the tenant that is not closed, that was
-  accepted by the change's base and whose own scope the change owns;
+  accepted by the change's base, whose own scope the change owns and whose own observations were
+  not corrected since;
 * each observation is an accepted C201 V2 observation the change may read, of the same native
-  occurrence as the assertion's subject, not cited by the assertion or by an attachment before,
-  not corrected since, and covered by the change's current ``derive`` use; and
+  occurrence as the assertion's subject, not corrected since, covered by the change's current
+  ``derive`` use, and of a capture that neither the assertion nor an attachment to it cites yet:
+  one capture is one observation of support, whatever its observations are called; and
 * each observation states the same assertion again. ``repeats`` shows that for an observation
   whose record says exactly what the cited one says under the same native contract: a program reads
   nothing else (09 §4.5), so it would answer the same. For any other observation nobody landed can
@@ -38,6 +40,7 @@ from engine.normalization import covers
 from engine.semantic_acceptance import AcceptedAssertion, AssertionIdentity, read_accepted_assertion
 from engine.semantic_rules import plain
 
+from .dependence import capture_of
 from .records import ASSERTION, OBSERVATION, Connection, Doc, refuse, require
 
 CATEGORY: Final = "support_attachments"
@@ -114,7 +117,9 @@ class SupportHandler:
         owners, taken = {}, dict[VersionRef, set[str]]()
         for item in items:
             assertion = self._assertion(conn, context, item.body)
-            cited = taken.setdefault(assertion.ref, _cited(conn, assertion))
+            if assertion.ref not in taken:
+                taken[assertion.ref] = _cited(conn, context.tenant_id, assertion)
+            cited = taken[assertion.ref]
             self._observations(conn, context, item.body, assertion, cited)
             owners[item.key] = assertion.scope_id
         return Judgement(owners)
@@ -133,6 +138,9 @@ class SupportHandler:
         require(found.sequence <= base.get(found.scope_id, 0), "assertion_not_in_base", "stale")
         require(found.scope_id in context.proposal.owning_scopes, "attachment_scope", "invalid",
                 "the change does not own the assertion's scope")  # fmt: skip
+        own = sorted({e["observation_ref"]["id"] for e in proposal["support"]})
+        require(not read_corrections(conn, context.tenant_id, own), "assertion_evidence_corrected",
+                "stale")  # fmt: skip
         return found
 
     def _observations(
@@ -144,8 +152,6 @@ class SupportHandler:
         exact = all(r == {"kind": OBSERVATION, "id": r["id"]} for r in refs)
         require(exact, "attachment_observation_kind", "unavailable", "not a V2 observation")
         names = [r["id"] for r in refs]
-        again = len(set(names)) != len(names) or bool(cited & set(names))
-        require(not again, "observation_already_cited", "conflict")
         subject = envelope["proposal"]["subject"]
         require(subject["kind"] == _SOURCE_RECORD, "subject_binding_unknown", "unavailable",
                 "nobody binds an observation to an entity")  # fmt: skip
@@ -158,10 +164,12 @@ class SupportHandler:
             stored = read_observation(conn, tenant, name)
             if stored is None or stored[0] not in readable:
                 raise refuse("observation_unavailable", "unavailable")
+            capture = capture_of(stored[1])
+            require(capture not in cited, "observation_already_cited", "conflict", name)
+            cited.add(capture)
             require(any(covers(use, stored[1]) for use in uses), "observation_not_covered",
                     "forbidden")  # fmt: skip
             self._restated(conn, tenant, envelope, stored[1])
-        cited |= set(names)
 
     def _restated(self, conn: Connection, tenant_id: str, envelope: Doc, observation: Doc) -> None:
         if repeats(conn, tenant_id, envelope["proposal"], observation):
@@ -207,17 +215,24 @@ def repeats(conn: Connection, tenant_id: str, proposal: Doc, observation: Doc) -
     )
 
 
-def _cited(conn: Connection, assertion: AcceptedAssertion) -> set[str]:
-    """Every observation the assertion or an attachment to it cites already."""
-    proposal, name = assertion.envelope()["proposal"], assertion.identity
+def _cited(conn: Connection, tenant_id: str, assertion: AcceptedAssertion) -> set[str]:
+    """Every capture the assertion or an attachment to it cites already. Refused when one of their
+    observations cannot be read: nobody could say then what is cited twice."""
+    proposal, identity = assertion.envelope()["proposal"], assertion.identity
     own = {e["observation_ref"]["id"] for e in (*proposal["support"], *proposal["contrary"])}
     rows = conn.execute(
         b"SELECT o.observation_id FROM engine_p2.support_attachment a"
         b" JOIN engine_p2.support_observation o USING (scope_id, attachment_id, version)"
         b" WHERE a.assertion_id = %s AND a.assertion_version = %s",
-        (name.assertion_id, name.version),
+        (identity.assertion_id, identity.version),
     ).fetchall()
-    return own | {str(row[0]) for row in rows}
+    captures = set()
+    for name in sorted(own | {str(row[0]) for row in rows}):
+        stored = read_observation(conn, tenant_id, name)
+        if stored is None:
+            raise refuse("observation_unavailable", "unavailable", "one that is cited already")
+        captures.add(capture_of(stored[1]))
+    return captures
 
 
 def _derive_uses(context: ContentContext, scope_id: str) -> list[Mapping[str, Any]]:

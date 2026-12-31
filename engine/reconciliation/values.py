@@ -1,11 +1,13 @@
-"""Whether two assertions state the same value, a different one, or whether nobody can say.
+"""Whether two assertions state the same value, a different one, or whether nobody can say; and
+whether two values over one valid extent are known to be of one time.
 
 The one exact comparison is ``engine.interpreter.compare``. This module only decides which stated
 values it may be asked about. Nothing is converted, normalized or guessed:
 
 * a value under another unit, currency or quantity scope is not comparable;
 * a native value has its meaning from its mapping, so two of them are compared only under one
-  mapping: the same letter in two code systems is not the same statement;
+  mapping: the same letter in two code systems is not the same statement. Two codes differ only
+  when the meaning of both is documented: nobody knows what an unresolved one says;
 * two entity anchors that differ may still be one real entity. Deciding that is identity
   resolution, which is not made here;
 * a typed native value, geometry, time or identifier that differs in a member which only qualifies
@@ -18,7 +20,7 @@ from collections.abc import Mapping
 from typing import Any, Final, Literal
 
 from engine.codec import CodecError, encode
-from engine.interpreter import Present, compare
+from engine.interpreter import Present, compare, is_moment
 from engine.semantic_rules import freeze, plain
 
 from .records import Doc, value_of
@@ -60,6 +62,31 @@ def compared(left: Doc, right: Doc) -> Comparison:
     if plain(left["mapping_ref"]) != plain(right["mapping_ref"]):
         return "undecided"
     return _native(a["value"], b["value"])
+
+
+def one_time(extent: Doc) -> bool:
+    """Whether two values that both hold over ``extent`` are known to hold at one time. So they are
+    at one moment, and in a state's period whose two ends are known and apart: between them both
+    hold. In a point of a coarser precision (a day, a year), in a change window and where an end is
+    unknown, one may follow the other."""
+    if extent["shape"] == "point":
+        return is_moment(extent)
+    states = extent["lower_state"], extent["upper_state"]
+    if extent["shape"] != "state_interval" or not set(states) <= {"known", "unbounded"}:
+        return False
+    if "unbounded" in states:
+        return True
+    lower, upper = (_at(plain(extent[end])) for end in ("lower", "upper"))
+    return compare("lt", lower, upper) == "true"
+
+
+def _at(point: Any) -> Present:
+    """One end of an extent as the interpreter compares it."""
+    extent = {
+        "shape": "point", "lower": point, "upper": point, "lower_state": "known",
+        "upper_state": "known", "bounds": "closed_point", "uncertainty_reason": None,
+    }  # fmt: skip
+    return Present(freeze({"kind": "literal", "literal": {"kind": "temporal", "value": extent}}))
 
 
 def _alike(left: Any, right: Any) -> bool:
@@ -111,8 +138,9 @@ def _native(left: dict[str, Any], right: dict[str, Any]) -> Comparison:
         return "same"
     if left["kind"] == "CodeValue":
         codes = [x.pop("code") for x in (a, b)]
-        return "different" if codes[0] != codes[1] and _alike(a, b) else "undecided"
+        documented = a["meaning_state"] == "documented" and _alike(a, b)
+        return "different" if documented and codes[0] != codes[1] else "undecided"
     return "undecided"
 
 
-__all__ = ["SILENT", "Comparison", "compared", "native_state"]
+__all__ = ["SILENT", "Comparison", "compared", "native_state", "one_time"]
