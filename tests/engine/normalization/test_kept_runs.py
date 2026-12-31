@@ -338,6 +338,20 @@ def test_a_scope_is_read_without_a_lock_until_it_is_released(runs: KeptWorld) ->
     assert runs.conn.statements and not any(" FOR " in s for s in runs.conn.statements)
 
 
+def test_a_scopes_row_is_read_after_its_witness_was_asked(runs: KeptWorld) -> None:
+    """The landed witness holds the row: an epoch that moved until then is seen."""
+    runs.run()
+    told = runs.told()
+
+    def witness(conn: Any, scope_id: str) -> Any:
+        conn.rows[scope_id] = (EPOCH + 1, True, False)
+        return runs.controls.witness(conn, scope_id)
+
+    late = dataclasses.replace(runs.controls, witness=witness)
+    runs.reader = dataclasses.replace(runs.reader, controls=late)
+    assert runs.released(told) == "normalization_absent"
+
+
 def test_what_is_released_is_judged_by_the_witness_and_the_clock_of_that_moment(
     runs: KeptWorld,
 ) -> None:

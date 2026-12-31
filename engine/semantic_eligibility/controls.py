@@ -81,9 +81,10 @@ class StoredControls:
     def observed(
         self, conn: Connection, tenant_id: str, scope_id: str, now: datetime
     ) -> ObservedControl:
-        """What the scope's row and its current witness say (module docstring)."""
-        state = self.stored(conn, scope_id)
+        """What the scope's row and its current witness say (module docstring): the witness first,
+        so that the row is read under whatever lock it took."""
         witnessed = self._witnessed(conn, tenant_id, scope_id, now)
+        state = self.stored(conn, scope_id)
         return replace(state, available=state.available and witnessed)
 
     def _row(self, conn: Connection, query: bytes, scope_id: str) -> ObservedControl:
