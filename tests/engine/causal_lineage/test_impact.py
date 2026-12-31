@@ -397,6 +397,23 @@ def test_the_time_bound_covers_groups_programs_and_domains(
         assert found.uncertain[assertion("b")] == frozenset({"unread", "parent_not_read"})
 
 
+def test_no_program_is_read_after_the_bound(
+    lineage: LineageWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    lineage.records.accept("a")
+    ticks, read = Ticks(), lineage.records.group
+
+    def slow(*args: Any) -> Any:
+        ticks.now = 1000.0
+        return read(*args)
+
+    monkeypatch.setattr(lineage.records, "group", slow)
+    graph = lineage.graph(domains=every_domain(), limits=Limits(seconds=100), clock=ticks)
+    found = graph.impact(lineage.conn, TENANT, [A2])
+    assert lineage.records.asked[-1] == "group group-a" and found.stopped == "seconds"
+    assert found.uncertain[ACTIVATION] == frozenset({"unread"}) and not found.complete
+
+
 def test_an_ended_pass_never_loses_a_domain_it_did_not_ask(lineage: LineageWorld) -> None:
     lineage.records.accept("a")
     slow = every_domain()
@@ -565,7 +582,7 @@ def test_a_domain_that_answers_anything_else_is_not_covered(
     domains["exports"].answers["dependents"] = answer
     found = lineage.graph(domains=domains).impact(lineage.conn, TENANT, [ACTIVATION])
     assert found.uncovered == ("exports",) and not found.none
-    assert not {n for n in found.held if n[0] == "Copy"}  # not in part either
+    assert set(found.held) == {A2}  # nor is any part of it believed
     domains["exports"].answers.clear()
     domains["exports"].fails.add("dependents")
     assert not lineage.graph(domains=domains).impact(lineage.conn, TENANT, [R]).none

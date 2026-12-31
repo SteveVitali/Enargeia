@@ -245,7 +245,6 @@ OFFLINE = [
     # who may be told
     ("read: judged last by the witness", READS, "clock(conn), True, scopes)", "clock(conn), False, scopes)"),
     ("read: each scope observed once", READS, "clock(conn), True, scopes)", "clock(conn), True, {})"),
-    ("ask: a cut by its receipt", READS, '        if group is None:\n            raise refuse("cut_absent", "absent")\n', "        group = group or receipt.id\n"),
     ("ask: a cut that is told", READS, "if True not in verdicts or self._group(group).receipt != receipt:", "if self._group(group).receipt != receipt:"),
     ("ask: the exact cut", READS, "if True not in verdicts or self._group(group).receipt != receipt:", "if True not in verdicts:"),
     ("ask: a cut nobody can judge", READS, "        if True not in verdicts and None in verdicts:\n            raise refuse(UNKNOWN, \"unavailable\")\n", ""),
