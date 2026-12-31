@@ -222,3 +222,11 @@ were confirmed; none was wrong.
 - **PostgreSQL: not run here.** The one guarded try was refused with 75 (27% of memory free, 35 needed). 24 cases and 9 mutants wait.
 - Validator (CI-pinned) against origin/stevenvitali/enargeia-v09-data02d: tree and range clean.
 - ci: pending (coordinator records at push)
+
+## 2026-12-31T17:08:46Z — coordinator check of repair round 2, and the first database evidence
+
+- Hosted CI 52992986362 on d9e15eaf (repair round 1) passed: Python 16719 passed, 3 skipped; checker 356; Chromium 179; validator clean in both modes. All 23
+  database cases of this ticket are among them (7 in `test_questions_pg.py`, 16 in `test_support_pg.py`).
+- The coordinator read the engine code of d9e15eaf..973cc371 in full and ran the ticket's suites, semantic acceptance and the dependency rules offline: 602 passed. The
+  re-review was READY WITH MINORS on condition of that CI run, so there is no third review.
+- Not run: the 9 removal mutants that need PostgreSQL; round 2's code and its new case on a database, until CI on this head.

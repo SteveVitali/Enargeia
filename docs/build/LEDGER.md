@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES01C             # 156 (worker running, forked from the DATA02D head); DATA02D #100 ready (B74 O1)
-lastCompleted:   DATA02D             # ready #100, engineered/fixture layers (D-DATA02D-1..10 owed: identities, closures, use records, fractions)
+nextTicket:      RES04A             # 157 (prepared); inFlight: RES01C #101 CI on its ready head, then leaves draft (B74 O1)
+lastCompleted:   RES01C              # ready #101, engineered/fixture layers (D-RES01C-1..8 owed: wire, owners, index, readings, install)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-data02d  # PR #100 ready → …res01e #99 → …data00j1 #98; #100–#74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-res01c  # PR #101 ready → …data02d #100 → …res01e #99; #101–#74 ready; #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-31T12:34:20Z
+updatedAt:       2026-12-31T17:08:46Z
 ```
 
 ## OPEN FINDINGS
@@ -186,6 +186,7 @@ updatedAt:       2026-12-31T12:34:20Z
 - 2026-12-25T21:03:47Z · F-058 · from RES01A (coordinator, CI 51817852623) · The single CI job took about 53 of its 60-minute `timeout-minutes` on a uniformly ~1.5× slower hosted runner (pytest 2100 s vs 1379 s; the unchanged checker suite 178 s vs 117 s). As the suite grows, a slow runner will time out. Raising the timeout or splitting the job is an operator choice (CI configuration); the coordinator changed nothing. · OPEN
 - 2026-12-28T22:20:25Z · F-059 · from OPS04 (coordinator; review MINOR-11) · OPS04's continuation 1 rerouted the "at the latest OPS04" and "OPS04/PROOF04 return-pass" runtime, staging, people and provider legs of 39 DEFERRALS rows to PROOF04 or the coordinator with no operator decision. Repair round 1 (ADR-222) recorded them honestly in a dated DEFERRALS note: the OPS04 trigger was reached, the legs were not delivered and stay OPEN, and PROOF04 is the proposed next trigger. Accepting PROOF04 as their next trigger, or choosing another, is the operator's; until then they are OPEN past their trigger.
 - 2026-12-29T10:50:38Z · F-060 · from PROOF01A (coordinator; audit F11, re-review MINOR-1) · The ONT-REG create path (FUND05, `engine.workbench.ontology_registry`) accepts and stores a module definition whose text holds a NUL character with 202, where every later owner refuses NUL with 400 `invalid_request` / `nul_character`. It predates PROOF01A (reproduced on its base). Owner: the FUND05 ontology registry; proposed fix: refuse NUL in every stored ONT-REG text member with 400, as the other owners do. Until fixed, a stored definition can hold a NUL. · OPEN
+- 2026-12-31T17:08:46Z · F-061 · from RES01C (coordinator, CI 52992986362) · The single CI job took 82 minutes 35 seconds of its 90 (B75, F-058): pytest 3758 s, checker 180 s, Chromium 14.5 min. The run before it on this branch did about the same Python tests in 2769 s, so a slow hosted runner alone adds a third. A slow runner with a few more tickets' tests will time out with every test passing. Splitting the job into parallel parts or raising the limit is an operator choice (CI configuration); the coordinator changed nothing. · OPEN
 
 ## GATE DECISIONS
 
@@ -1610,3 +1611,5 @@ updatedAt:       2026-12-31T12:34:20Z
 - 2026-12-31T15:43:16Z — coordinator — RES01C # 156: hosted CI 52977010618 on 4e236079 failed (16606 passed, 21 failed, 3 skipped). Both causes are in the tests: 19 database cases stated a torn knowledge vector, which the kernel rightly refused, and two landed normalization cases patched a constant that this ticket had moved. Repair round 1 (ADR-291) is merged after the coordinator's own offline run (581 passed: reconciliation, its routes, semantic acceptance, dependency rules). No attachment and no later assertion has been written on a database yet; CI on this head is the first try. A focused re-review follows. · **Deferrals:** none opened or closed · harness: claude-code/claude-opus-5-6/coordinator · ci: pending (coordinator records at push)
 
 - 2026-12-31T16:31:56Z — repair — RES01C # 156 repair round 2, minors only (same worker; res01c-fix2 d9e15eaf..HEAD; ADR-292) · the re-review's 4 minor points and 4 nits answered: without a stated cut the owners of policy and dependence are asked for the latest state of the snapshot, never for a cut made of rows, so a withheld closed assertion no longer changes an answer; a list follows the read for a closed assertion that nobody can judge; the nine guards without a test have one; ADR-292 corrects ADR-291 on the bound, on `base_vector` and on what the offline kernel checks run. **Verify:** make lint whole; offline 510 (own and semantic acceptance) and 363 (architecture) passed; 10 new or changed tests fail on d9e15eaf; 191 of 191 offline removal mutants killed; the reviewer's 15 probes pass; validator clean in both modes; guarded PG NOT RUN (exit 75), so 24 cases and 9 mutants wait for hosted CI · **Deferrals:** none opened or closed; notes on D-RES01C-1, -2, -3 and -6 · **Deviations:** none · chainTip → unchanged (coordinator) · next → coordinator check, merge and hosted CI · harness: claude-code/claude-opus-5-6/subagent
+
+- 2026-12-31T17:08:46Z — ready — RES01C # 156 ready for the operator (engineered and fixture layers; nothing is connected in production). First run (ADR-288 to ADR-290), independent review and adversarial audit, repair round 1 (ADR-291), a focused re-review READY WITH MINORS, and round 2 (ADR-292) for the minors, read by the coordinator (602 offline passed). Hosted CI 52992986362 on d9e15eaf (repair round 1) passed: Python 16719 passed + 3 skipped, all 23 database cases of the ticket among them; checker 356; Chromium 179; validator clean in both modes. Round 2 changed engine code, so the PR leaves draft only once CI has passed on this head. The job took 82 of its 90 minutes (F-061). The operator is asked whether an answer may say that something is missing (D-RES01C-5, before 198) · **Deferrals:** D-RES01C-1 to -8 open (-6 PARTIAL); none closed · harness: claude-code/claude-opus-5-6/coordinator

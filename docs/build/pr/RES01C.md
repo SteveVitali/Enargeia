@@ -12,9 +12,9 @@ Adds `engine.reconciliation`, the one owner of two things:
 It also mounts the four RES-C08 reads and their view in the knowledge module. Nothing is connected in the shipped runtime, so each route is a
 typed 503. There is no command, worker, grant or migration.
 
-**No attachment and no later assertion has been written on PostgreSQL yet.** In the first hosted run (52977010618, on the first head) 3 of 22 database cases passed and 19 stopped
-at the kernel, because the tests stated a torn vector. They are corrected. A part of the kernel's checks now runs over them offline: vector, prefixes, references, manifest, allocation, validator
-and handlers, fingerprint; not the locks, jobs, leases, budget root, group check, effect lookup or phase guard (ADR-292 §4). CI on this head decides (D-RES01C-6).
+**It has worked on PostgreSQL.** In hosted CI 52992986362 on repair round 1 all 23 database cases passed: attachments and later assertions written by the one act, and their reads.
+In the first hosted run 19 of 22 had stopped at the kernel, because the tests stated a torn vector. Repair round 2 changed engine code and added one case, so CI on this head decides (D-RES01C-6).
+Offline, only a part of the kernel's checks runs over the later changes (ADR-292 §4).
 
 ## What to review
 
@@ -62,11 +62,11 @@ and handlers, fingerprint; not the locks, jobs, leases, budget root, group check
 - Repair round 1, offline: 315 passed, 23 deselected (the database cases); neighbours 671, 1220 and 1031 passed, 1 skipped (Linux only).
 - Chromium: the new spec 4 passed (again after the repair), five neighbouring specs 39 passed (first run). Frontend unit tests 246 passed.
 - Removal mutants without a database: 191 of 191 killed, 15 of them new, the re-review's nine among those. The full run left one survivor, since this round had changed the test that caught it; the test was corrected and that mutant killed in a second run.
-- **PostgreSQL: not run here.** All guarded tries were refused for memory (exit 75). Hosted, on the first head: 3 of 22 cases passed (above). 24 cases and 9 mutants wait for hosted CI and a guarded run.
+- **PostgreSQL:** hosted CI 52992986362 on repair round 1 (d9e15eaf): 23 of 23 cases passed, in a run of 16719 passed and 3 skipped; checker 356, Chromium 179, validator clean in both modes. The 24th case and round 2's code wait for CI on this head. The 9 removal mutants that need PostgreSQL have not run: every guarded try was refused for memory (exit 75).
 - ci: pending (coordinator records at push)
 
 ## Deferrals
 
-Opened D-RES01C-1 to -8; -1, -5 and -7 are restated in repair round 1; notes on -1, -2, -3 and -6 in repair round 2. Closed none. Notes on 16 other rows.
+Opened D-RES01C-1 to -8; -1, -5 and -7 are restated in repair round 1; notes on -1, -2, -3 and -6 in repair round 2; -6 is PARTIAL. Closed none. Notes on 16 other rows.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
