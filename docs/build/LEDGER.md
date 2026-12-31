@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA02D            # 155 (first run merged; CI, review and audit); inFlight: RES01E #99 CI on its ready head (B74 O1)
+nextTicket:      DATA02D            # 155 (repair round 1 running); inFlight: RES01E #99 CI on its corrected head, then leaves draft (B74 O1)
 lastCompleted:   RES01E              # ready #99, engineered/fixture layers (D-RES01E-1..5 owed: job, grants, ten operator readings, form, used-up root)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-31T08:53:19Z
+updatedAt:       2026-12-31T09:13:32Z
 ```
 
 ## OPEN FINDINGS
@@ -1584,6 +1584,8 @@ updatedAt:       2026-12-31T08:53:19Z
 - 2026-12-31T08:10:01Z — repair — RES01E # 154 repair round 3 (same worker, compacted; res01e-fix2 1e8443ad..HEAD; ADR-283) · second re-review 1 major (records) and 6 minor, all fixed or corrected: a moved control generation ends replays and no read, now pinned by a test; uses are judged after the last scope was observed; one notice for every result found by its digest; a deadlock inside the landed witness is an unknown and no retry. CI 52919304103 on 5cc16cd4 succeeded, the first run of the store tests' bodies. **Verify:** make lint whole; offline 1872 passed; 246 frontend unit tests; normalization browser spec 10 passed; 14 tests fail on 1e8443ad; 9 removal mutants killed; PG not run, as briefed, so the two real-lock tests of round 2 have not run yet · **Deferrals:** opened none; closed none; D-RES01E-3 restated (ten readings; 5, 8, 9 corrected); note on D-RES01E-1 · **Deviations:** none · chainTip → unchanged (coordinator) · next → coordinator check · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-31T08:12:08Z — ready — RES01E # 154 ready for the operator (engineered and fixture layers; nothing is connected in production). First run (ADR-280), independent review and adversarial audit, repair round 1 (ADR-281), a focused re-review, round 2 (ADR-282), a second focused re-review with all nine findings closed in the code, and round 3 (ADR-283), whose one major the coordinator checked against the re-reviewer's probe. CI 52919304103 on 5cc16cd4 (round 1): success; Python 16047 passed and 3 skipped, checker 356, Chromium 175, validator clean in both modes; 70 of 90 minutes. Rounds 2 and 3 changed engine code since, so the PR leaves draft only once CI has passed on this head, with the two real-lock tests in it. The operator confirms the ten readings of D-RES01E-3 (note of 2026-12-31T07:57:28Z) before DATA08 (198) · **Deferrals:** D-RES01E-1..5 open; D-RES01B-8 closed · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2026-12-31T09:06:01Z — coordinator — RES01E # 154: CI 52929435195 on the ready head b3b311be failed in one test (16090 passed): a real-lock test in its first run expected `current_use_unknown` where the store answers 503, as ADR-283 says since round 3. The test is corrected, no engine code changed, and CI runs again on the new head before the PR leaves draft. · **Deferrals:** none · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2026-12-31T08:07:09Z — dispatch — DATA02D # 155 dispatched to a fresh worker on stevenvitali/enargeia-v09-data02d (forked from the RES01E head 5cc16cd4, B74 O1); ADRs from ADR-285 (279 reserved for DATA00J1, 281 to 284 for RES01E); packet about 180 KB · **Deferrals:** none opened at dispatch; the note names D-SEM04E-1 to -4, -6, -7, D-DATA02A-1 to -4, -10, D-DATA02C-1, -2, -5, D-RES01B-1 and D-RES01E-1 · harness: claude-code/claude-opus-5-6/coordinator
 
