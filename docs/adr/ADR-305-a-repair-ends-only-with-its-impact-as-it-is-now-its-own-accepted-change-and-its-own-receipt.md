@@ -16,7 +16,7 @@ review found 2 major and 9 minor points, and an audit 1 high, 8 medium and 12 lo
 
 ### 1. The impact at the end
 
-`propagating → completed` of any containment that holds something needs its impact, as does any repair by a change of meaning or by a comparison. The plan must say that its impact is complete, and `Impacts.now` must say so at the **last commits**, not
+`propagating → completed` of any containment that holds something needs its impact, as does any repair by a change of meaning or by a comparison. The plan must say that its impact is complete, and `Impacts.now` (over `DependencyGraph.impact_now`) must say so at the **last commits**, not
 at the plan's base. Whatever is reached then has to be a root of the plan, a node that it names as held, or a node in a scope that it holds. Otherwise the step is `impact_grew`.
 
 *An acceptance between that read and the COMMIT.* The completion first locks, `FOR SHARE` and in ascending order, each scope in which the tenant has an accepted group. An acceptance locks and moves the rows of its scopes, so it waits for the

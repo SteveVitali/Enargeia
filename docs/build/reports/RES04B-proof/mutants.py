@@ -199,7 +199,7 @@ OFFLINE = [
     ("f6: two runs that differ", ADAPT, "return found.pop() if len(found) == 1 else None", "return found.pop() if found else None"),
     ("f6: every recipient duty", ADAPT, 'set(duties) == {"fulfilled_to_defined_extent"}', '"fulfilled_to_defined_extent" in duties'),
     ("graph: a base and its roots", ADAPT, "if not held.base or not held.roots:", "if not held.roots:"),
-    ("graph: now is not the base", ADAPT, "graph = self.graph.graph(conn, tenant_id, held.roots)", "graph = self.graph.graph(conn, tenant_id, held.roots, dict(held.base))"),
+    ("graph: now is not the base", ADAPT, "found, scope_of = self.graph.impact_now(conn, tenant_id, held.roots)", "found, scope_of = self.graph.impact(conn, tenant_id, held.roots, dict(held.base)), {}"),
     ("graph: complete now", ADAPT, "return CurrentImpact(found.complete, reached)", "return CurrentImpact(True, reached)"),
     ("lineage: its own node", LINEAGE, "row.use, [row.scope_id], node_of(row.identity)", 'row.use, [row.scope_id], ("Assertion", row.identity.assertion_id, row.identity.version)'),
     ("questions: an attachment's own node", QUESTIONS, "node = (attached.ref.kind, attached.ref.id, attached.ref.version)", "node = (ASSERTION, attached.assertion.assertion_id, attached.assertion.version)"),

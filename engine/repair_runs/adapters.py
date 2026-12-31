@@ -15,7 +15,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Final
 
-from engine.causal_lineage import ASSERTION, DependencyGraph, impact
+from engine.causal_lineage import ASSERTION, DependencyGraph
 from engine.codec import VersionRef
 from engine.provenance import (
     FRONTING_GATE,
@@ -147,9 +147,8 @@ class GraphImpacts:
     def now(self, conn: Connection, tenant_id: str, held: Installed) -> CurrentImpact | None:
         if not held.roots:
             return None
-        graph = self.graph.graph(conn, tenant_id, held.roots)
-        found = impact(graph, held.roots)
-        reached = frozenset((node, graph.scope_of.get(node)) for node in found.held)
+        found, scope_of = self.graph.impact_now(conn, tenant_id, held.roots)
+        reached = frozenset((node, scope_of.get(node)) for node in found.held)
         return CurrentImpact(found.complete, reached)
 
 
