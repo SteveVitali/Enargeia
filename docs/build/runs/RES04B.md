@@ -70,7 +70,7 @@ Consumer only: REQ-P2-RES-0013, -0014, -0016.
 - Removal mutants without a database: 57 of 57 killed; two survived at first and got tests. They ran before the last change of `writer.py` (one condition), which none of them touches.
 - Removal mutants of the SQL and the writer (40): over the stand-in 33 killed. **7 wait for a database**: 30, 33 and 35 to 39 of the list `pg` in `docs/build/reports/RES04B-proof/mutants.py`. None has run on PostgreSQL.
 - Time added: about 1 s offline. The two database files share one installation and one copy each; not measured.
-- Validator: see the end of this file.
+- **Validator: not run.** The host was in a quiet window at the close. Both modes wait, with the range from b9f52336.
 - ci: pending (coordinator records at push)
 
 ## Gap table
