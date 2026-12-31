@@ -43,6 +43,7 @@ OPERATIONS = frozenset({"e201_precondition_read", "e201_ops_1", "e201_ops_2", *R
 class NormalizationProvider(CatalogProvider):
     """The catalog fixture provider with the normalization purpose's grant and root."""
 
+    operations: frozenset[str] = OPERATIONS
     platform: bool = False  # the grant names no tenant (platform scope)
     asked: int = 0
     moves_after: int | None = None  # the policy epoch moves once this many grants were read
@@ -56,10 +57,10 @@ class NormalizationProvider(CatalogProvider):
         epoch = self.epoch
         if self.moves_after is not None and self.asked > self.moves_after:
             epoch = "6"
-        permissions = frozenset(catalog().operation(op).permission for op in OPERATIONS)
+        permissions = frozenset(catalog().operation(op).permission for op in self.operations)
         scope = grant(
             context.principal_id, context.tenant_id, context.principal_scope_ref, now, purpose,
-            operations=OPERATIONS, permissions=permissions - self.removed, policy_epoch=epoch,
+            operations=self.operations, permissions=permissions - self.removed, policy_epoch=epoch,
         )  # fmt: skip
         return replace(scope, tenant_id=None) if self.platform else scope  # type: ignore[arg-type]
 
@@ -67,14 +68,33 @@ class NormalizationProvider(CatalogProvider):
         return self.root if budget_root_id == ROOT else "absent"
 
 
-class RouteConnection(FakeConnection):
-    """A connection of its own whose run records others see once it commits. The world's
-    ``commits`` script the next ones: an exception to raise, and whether the records were kept."""
+@dataclass
+class MountedReads:
+    """What the connections of one mounted owner's store share, and what a test may change of it."""
 
-    def __init__(self, mounted: MountedNormalization) -> None:
+    refuses_connections: bool = False
+    control: dict[str, tuple[Any, ...]] | None = None  # the control rows, when not the fixture's
+    connections: list[ReadConnection] = field(default_factory=list)
+    before: Callable[[], None] | None = None  # called as each connection opens
+    begun: list[str] = field(default_factory=list)  # the isolation of each transaction so far
+    at_begin: Callable[[int], None] | None = None  # called as the n-th of them begins
+
+    def open(self) -> ReadConnection:
+        return ReadConnection(self)
+
+    def connect(self) -> ReadConnection:
+        if self.before is not None:
+            self.before()
+        self.connections.append(self.open())
+        return self.connections[-1]
+
+
+class ReadConnection(FakeConnection):
+    """A connection of its own that says how each of its transactions began and ended."""
+
+    def __init__(self, mounted: MountedReads) -> None:
         super().__init__(mounted.control)
         self.mounted = mounted
-        self.pending: list[tuple[str, KeptRun]] = []
         self.settings: list[str] = []
         self.ended: list[str] = []
         self.broken = False
@@ -93,52 +113,56 @@ class RouteConnection(FakeConnection):
             return None
         return super().execute(query, params)
 
-    def commit(self) -> None:
-        self.ended.append("commit")
-        error, kept = self.mounted.commits.pop(0) if self.mounted.commits else (None, True)
-        if kept:
-            rows = self.mounted.records.rows
-            rows[:] = kept_together(rows, self.pending)
-        self.pending = []
-        self.broken = self.mounted.breaks
-        if error is not None:
-            raise error
-
     def rollback(self) -> None:
         self.ended.append("rollback")
-        self.pending = []
 
     def close(self) -> None:
         self.ended.append("close")
         self.closed = True
 
 
+class RouteConnection(ReadConnection):
+    """One whose run records others see once it commits. The world's ``commits`` script the next
+    ones: an exception to raise, and whether the records were kept."""
+
+    def __init__(self, mounted: MountedNormalization) -> None:
+        super().__init__(mounted)
+        self.runs = mounted
+        self.pending: list[tuple[str, KeptRun]] = []
+
+    def commit(self) -> None:
+        self.ended.append("commit")
+        error, kept = self.runs.commits.pop(0) if self.runs.commits else (None, True)
+        if kept:
+            rows = self.runs.records.rows
+            rows[:] = kept_together(rows, self.pending)
+        self.pending = []
+        self.broken = self.runs.breaks
+        if error is not None:
+            raise error
+
+    def rollback(self) -> None:
+        super().rollback()
+        self.pending = []
+
+
 @dataclass
-class MountedNormalization:
+class MountedNormalization(MountedReads):
     """The owner over one world's kernel. The fixture job ``job-A`` is admitted for one request at
     a time: the world's own until ``admit`` names another."""
 
-    world: NormalizationWorld
+    world: NormalizationWorld = field(default_factory=NormalizationWorld)
     records: Records = field(default_factory=Records)
     commits: list[tuple[Exception | None, bool]] = field(default_factory=list)
-    refuses_connections: bool = False
     breaks: bool = False  # a connection is broken once its commit was sent
-    control: dict[str, tuple[Any, ...]] | None = None  # the control rows, when not the fixture's
-    connections: list[RouteConnection] = field(default_factory=list)
-    before: Callable[[], None] | None = None  # called as each connection opens
-    begun: list[str] = field(default_factory=list)  # the isolation of each transaction so far
-    at_begin: Callable[[int], None] | None = None  # called as the n-th of them begins
 
     def __post_init__(self) -> None:
         self.owner = NormalizationOwner(
             NormalizationStore(self.connect, self.world.kernel(), self.records)
         )
 
-    def connect(self) -> RouteConnection:
-        if self.before is not None:
-            self.before()
-        self.connections.append(RouteConnection(self))
-        return self.connections[-1]
+    def open(self) -> RouteConnection:
+        return RouteConnection(self)
 
     def admit(self, request: dict[str, Any]) -> dict[str, Any]:
         """``request``, with the fixture job now admitted for exactly it."""
@@ -154,7 +178,7 @@ def mount_normalization(tenant: str, **changes: Any) -> MountedNormalization:
     world.chain.tenant = world.native.tenant = world.jobs.tenant = tenant
     world.rebind()
     refingerprinted(world.request)
-    return MountedNormalization(world, **changes)
+    return MountedNormalization(world=world, **changes)
 
 
 def another_run(request: dict[str, Any], run_id: str) -> dict[str, Any]:

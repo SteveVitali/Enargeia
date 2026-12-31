@@ -43,7 +43,7 @@ def answered(conn: Any, assertion: str, **options: Any) -> Reconciled:
     (told,), _ = reader().released(conn, TENANT, [found], database_clock)
     conn.rollback()
     assert not isinstance(told, CommitRefusal)
-    return told.answer()  # type: ignore[no-any-return]
+    return told.answer()
 
 
 def say(conn: Any, assertions: AssertionWorld, name: str, base: int, **members: Any) -> None:

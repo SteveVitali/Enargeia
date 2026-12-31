@@ -83,6 +83,8 @@ from .operations import READS as OPERATIONS_READS
 from .qualification import COMMANDS as QUALIFICATION_COMMANDS
 from .qualification import QUALIFICATION_PURPOSE, QualificationOwner
 from .qualification import READS as QUALIFICATION_READS
+from .reconciliation import READS as RECONCILIATION_READS
+from .reconciliation import RECONCILIATION_PURPOSE, ReconciliationOwner
 from .registration import DiscoveryProvider
 from .review_decisions import COMMAND as REVIEW_COMMAND
 from .review_decisions import REVIEW_PURPOSE, ReviewDecisionsOwner
@@ -151,6 +153,7 @@ OWNED_PURPOSES: Final = MappingProxyType(
             (*METHOD_COMPARISON_READS, *METHOD_COMPARISON_COMMANDS), METHOD_COMPARISON_PURPOSE
         ),
         **dict.fromkeys((*NORMALIZATION_READS, *NORMALIZATION_COMMANDS), NORMALIZATION_PURPOSE),
+        **dict.fromkeys(RECONCILIATION_READS, RECONCILIATION_PURPOSE),
         **dict.fromkeys(
             (*EVALUATION_DESIGN_READS, *EVALUATION_DESIGN_COMMANDS), EVALUATION_DESIGN_PURPOSE
         ),
@@ -235,6 +238,9 @@ class Runtime:
     # The normalization read, preview and execution owner (ADR-280): ``None`` in the shipped
     # runtime (typed 503); its activation chain, facts and run records are fixtures only.
     normalization: NormalizationOwner | None = None
+    # The assertion reconciliation reads (ADR-290): ``None`` in the shipped runtime (typed 503).
+    # Nobody is connected there who states a dependence or a scoped authority either.
+    reconciliation: ReconciliationOwner | None = None
     economics: EconomicsOwner | None = None
     # The E201-EVAL frame, label and policy owner (ADR-225): ``None`` in the shipped runtime
     # (typed 503); its reviewer-appointment and evidence-access seams are fixtures only.
@@ -384,6 +390,7 @@ class Runtime:
         connected |= dict.fromkeys(EVALUATION_RUNS_READS, self.evaluation_runs is not None)
         connected |= dict.fromkeys(METHOD_COMPARISON_READS, self.method_comparison is not None)
         connected |= dict.fromkeys(NORMALIZATION_READS, self.normalization is not None)
+        connected |= dict.fromkeys(RECONCILIATION_READS, self.reconciliation is not None)
         connected |= dict.fromkeys(ECONOMICS_READS, self.economics is not None)
         connected |= dict.fromkeys(EVALUATION_DESIGN_READS, self.evaluation_design is not None)
         connected |= dict.fromkeys(SEMANTIC_RULES_READS, self.semantic_rules is not None)
