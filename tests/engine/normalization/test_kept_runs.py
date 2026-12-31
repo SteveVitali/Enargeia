@@ -221,6 +221,9 @@ def test_a_listed_row_that_states_no_use_is_unknown(runs: KeptWorld) -> None:
         assert caught.value.code == "run_records_unknown"
     runs.records.answers["listed"] = [ListedRun(RUN, (RunUse({}, ("A",)),))]
     assert runs.listed() == ((), True, False)  # a use that says nothing cannot be judged
+    binding = plain(runs.world.execution["current_policy_binding"])
+    runs.records.answers["listed"] = [ListedRun(RUN, (RunUse(binding, ()),))]
+    assert runs.listed() == ((), True, False)  # nor one that names no scope it stands in
 
 
 def edited(row: KeptRun, **changes: Any) -> KeptRun:

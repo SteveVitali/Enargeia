@@ -229,7 +229,7 @@ class NormalizationOwner:
     def _now(self, conn: Any) -> datetime:
         try:
             return self.store.kernel.clock(conn)
-        except ConnectionError:
+        except Exception:
             raise CommandRefusal("dependency_unavailable", 503, "normalization_clock") from None
 
 

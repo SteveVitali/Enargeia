@@ -3,6 +3,7 @@ replayed and recovered, and how each refusal is stated."""
 
 from __future__ import annotations
 
+import copy
 import json
 
 import psycopg
@@ -11,8 +12,9 @@ import pytest
 from engine.normalization import NormalizationRefusal
 from engine.workbench.commands import CommandRefusal
 from engine.workbench.normalization.owner import refused
+from tests.support.canonical_commits import _d202
 from tests.support.normalization import refingerprinted
-from tests.support.normalization_routes import PATHS, another_run, context_body
+from tests.support.normalization_routes import PATHS, ROOT, another_run, context_body
 
 from .support import EXECUTE, PREVIEW, RUN, wire_valid
 
@@ -156,6 +158,14 @@ def test_an_identifier_no_reference_could_name_is_refused_before_it_runs(routes,
         {"pointer": f"/input/{member}", "code": "identifier_too_long"}
     ]
     assert routes.mounted.connections == []
+
+
+def test_the_cut_zero_request_is_schema_only(routes) -> None:
+    """D202 schema example 8 is a legal request whose job and records were never registered."""
+    body = copy.deepcopy(_d202()["schema_examples"][8]["instance"])
+    response, _, _ = routes.command(EXECUTE, body, budget_root_id=ROOT)
+    assert routes.problem(response) == (404, "absent")
+    assert routes.kept() == []
 
 
 def test_a_request_the_contract_refuses_is_named_without_running(routes) -> None:

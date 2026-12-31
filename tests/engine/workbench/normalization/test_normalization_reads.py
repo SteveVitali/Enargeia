@@ -4,9 +4,11 @@ what is withheld is never named, and what is unknown is never called empty."""
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 
 import pytest
 
+from engine.normalization import kept
 from engine.workbench.runtime import Runtime
 from tests.support.normalization_routes import EXECUTIONS, PREVIEWS, another_run, context_body
 
@@ -133,6 +135,27 @@ def test_a_listed_run_whose_record_cannot_be_read_leaves_the_page_unknown(routes
     page = routes.json()
     assert (page["items"], page["completeness"]) == ([], "unknown")
     assert "run_record_unknown" in page["omission_codes"]
+
+
+def test_a_clock_nobody_can_read_is_unavailable(routes) -> None:
+    def broken(conn: object) -> None:
+        raise RuntimeError("synthetic: no clock")
+
+    routes.owner.store.kernel = replace(routes.owner.store.kernel, clock=broken)
+    for path in READS:
+        assert routes.problem(routes.get(path)) == (503, "dependency_unavailable")
+
+
+def test_an_identifier_no_reference_could_name_is_refused(routes) -> None:
+    assert routes.problem(routes.get("/" + "x" * 257)) == (400, "invalid_request")
+
+
+def test_older_runs_that_are_not_listed_are_said_to_exist(routes, monkeypatch) -> None:
+    monkeypatch.setattr(kept, "LISTED_MAX", 1)
+    _runs(routes, "one", "two")
+    page = routes.json()
+    assert _listed(page) == ["two"]
+    assert (page["completeness"], page["omission_codes"]) == ("partial", ["older_runs_not_listed"])
 
 
 def test_a_run_withdrawn_while_the_page_is_built_is_left_out_without_a_word(routes) -> None:
