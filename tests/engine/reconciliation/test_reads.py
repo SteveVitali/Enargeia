@@ -730,9 +730,10 @@ def test_without_a_stated_cut_the_owners_are_asked_for_the_latest_state(
         "id": "predicate.source_permit_status", "version": "2",
     })  # fmt: skip
     world.dependence = Answers(())
-    reading(world).read(question)
+    found = reading(world).read(question)
     ((asked, cut),) = world.dependence.asked
     assert cut is None
+    assert found.cut == {"A": 1, "B": 2}  # its own: the scopes of this predicate version alone
     assert [n.id for n in asked] == ["a", "observation-a"]  # the closed one does not count
 
 
