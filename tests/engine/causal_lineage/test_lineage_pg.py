@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import hashlib
 from collections.abc import Iterator
+from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any
 
@@ -36,7 +37,7 @@ from engine.semantic_acceptance import (
 from engine.semantic_acceptance.dependencies import write_dependencies
 from engine.semantic_eligibility import StoredControls
 from tests.support.canonical_commits import TENANT, CommitWorld, FixtureUse, available_witness
-from tests.support.causal_lineage import every_domain
+from tests.support.causal_lineage import every_domain, receipt_of
 from tests.support.postgres import PgCluster, RowSecurityDb
 from tests.support.semantic_acceptance import RELATION_ID, STATUS_ID, connections, standing_world
 from tests.support.semantic_eligibility import AssertionWorld
@@ -205,6 +206,9 @@ def test_the_listed_groups_are_whole_and_bounded_as_the_double_says(conn: Any) -
         group = records.group(conn, TENANT, one.group_id)
         told = sum(len(encode(a.envelope()["proposal"])) for a in group.assertions)
         assert one.octets > told and group.manifest[0] == "DependencyManifest"
+        assert records.received(conn, TENANT, group.receipt) == one.group_id
+        assert records.received(conn, "t2", group.receipt) is None
+        assert group.receipt == replace(receipt_of(one.group_id), digest=group.receipt.digest)
     assert records.listed(conn, "t2", base, 100) == []
 
 

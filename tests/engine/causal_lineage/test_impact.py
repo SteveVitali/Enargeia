@@ -276,7 +276,7 @@ def test_a_group_without_assertions_counts_and_an_unreadable_one_is_unread(
     assert found.cut == {"A": 2}
     lineage.records.unreadable.add("plan")
     found = graph.impact(lineage.conn, TENANT, [A2])
-    assert found.uncertain == {("CommitGroupReceipt", "plan", ""): frozenset({"unread"})}
+    assert found.uncertain == {("commit_group", "plan", ""): frozenset({"unread"})}
     assert not found.none and not found.complete
 
 

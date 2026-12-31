@@ -14,9 +14,8 @@ import pytest
 
 from engine.canonical_commits import CommitRefusal
 from engine.causal_lineage import Answer, Limits, Question, answer, reads
-from engine.codec import VersionRef
 from engine.semantic_acceptance import AssertionIdentity
-from tests.support.causal_lineage import LineageWorld, assertion, manifest_edge
+from tests.support.causal_lineage import LineageWorld, assertion, manifest_edge, receipt_of
 from tests.support.deadlines import time_limit
 from tests.support.normalization import AT
 from tests.support.semantic_eligibility import TENANT
@@ -35,7 +34,7 @@ def reading(world: LineageWorld, at: datetime = AT, tenant: str = TENANT) -> Any
 
 def asked(name: str, last: str, **members: Any) -> Question:
     """Everything that rests on ``name``, as of the group of ``last``."""
-    cut = VersionRef("CommitGroupReceipt", f"group-{last}", "1", "c" * 64)
+    cut = receipt_of(f"group-{last}")
     whole = Question((assertion(name),), cut, "outbound", frozenset(), 3, 200, 500)
     return replace(whole, **members)
 
@@ -133,8 +132,11 @@ def test_an_impact_stands_at_the_stated_base(world: LineageWorld) -> None:
     for absent in ("never", "f"):
         assert refusal(lambda absent=absent: told(world, "a", asked("a", absent))) == (  # type: ignore[misc]
             "absent", "cut_absent")  # fmt: skip
-    other = VersionRef("CommitGroupReceipt", "group-e", "1", "d" * 64)
-    assert refusal(lambda: told(world, "a", asked("a", "e", cut=other))) == ("absent", "cut_absent")
+    exact = receipt_of("group-e")
+    for changed in ({"digest": "d" * 64}, {"version": "2"}, {"kind": "Receipt"}, {"id": "group-e"}):
+        cut = replace(exact, **changed)  # the ID of the group is no name of its receipt
+        found = refusal(lambda cut=cut: told(world, "a", asked("a", "e", cut=cut)))  # type: ignore[misc]
+        assert found == ("absent", "cut_absent"), changed
     world.use.denied.add("use-e")
     assert refusal(lambda: told(world, "a", asked("a", "e"))) == ("absent", "cut_absent")
     world.use.denied.clear()

@@ -276,13 +276,16 @@ class Reading:
     def _cut(self, receipt: VersionRef) -> Cut:
         """The base that a told assertion's group stands on, named by its exact receipt. A group
         with none is absent, and unknown where nobody can say whether one may be told."""
-        rows = self.records.latest(self.conn, self.tenant_id, receipt.id, READ_MAX)
-        verdicts = {self.verdicts.of(r) for r in rows if r.group_id == receipt.id}
+        group = self.records.received(self.conn, self.tenant_id, receipt)
+        if group is None:
+            raise refuse("cut_absent", "absent")
+        rows = self.records.latest(self.conn, self.tenant_id, group, READ_MAX)
+        verdicts = {self.verdicts.of(r) for r in rows if r.group_id == group}
         if True not in verdicts and None in verdicts:
             raise refuse(UNKNOWN, "unavailable")
-        if True not in verdicts or self._group(receipt.id).receipt != receipt:
+        if True not in verdicts or self._group(group).receipt != receipt:
             raise refuse("cut_absent", "absent")
-        cut = self.records.frontier(self.conn, self.tenant_id, receipt.id)
+        cut = self.records.frontier(self.conn, self.tenant_id, group)
         if cut is None:
             raise refuse("cut_absent", "absent")
         return cut

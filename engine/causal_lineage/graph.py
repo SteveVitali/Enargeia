@@ -68,7 +68,7 @@ DOMAINS: Final = (
     "identity_resolution", "canonical_bundles", "projections", "query_results", "publications",
     "exports", "evaluations", "delivered_copies", "backups",
 )  # fmt: skip
-GROUP: Final = "CommitGroupReceipt"
+GROUP: Final = "commit_group"  # a whole accepted group, where nobody can say what it holds
 ATTACHED_MAX: Final = 4096  # attachments of one group's assertions
 _ROUNDS: Final = 64  # how often the domains are asked in turn
 

@@ -19,7 +19,7 @@ from engine.canonical_commits import (
     validate_vector,
     visible_group,
 )
-from engine.codec import CodecError, SubjectError, encode, owner_digest
+from engine.codec import CodecError, SubjectError, VersionRef, encode, owner_digest
 from engine.reconciliation import Attached, Unread, support_at
 from engine.semantic_acceptance import (
     ASSERTION,
@@ -148,6 +148,11 @@ _ARTIFACT: Final = (
     b"SELECT a.body, a.digest, a.digest_subject FROM engine_p2.artifact_version a"
     b" WHERE a.kind = %s AND a.artifact_id = %s AND a.version = %s AND a.scope_id = ANY(%s)"
 )
+# The kernel names a receipt in its own way, so a receipt is looked up and never taken apart.
+_RECEIVED: Final = (
+    "SELECT g.group_id FROM engine_p2.commit_group g WHERE" + visible_group("%s")
+    + " AND g.receipt_kind = %s AND g.receipt_id = %s AND g.receipt_version = %s"
+).encode()  # fmt: skip
 _LOGICAL: Final = "logical-artifact/1"
 
 
@@ -179,6 +184,10 @@ class LineageRecords(Protocol):
 
     def group(self, conn: Connection, tenant_id: str, group_id: str) -> Group:
         """The tenant's group, complete; refused otherwise."""
+        ...
+
+    def received(self, conn: Connection, tenant_id: str, receipt: VersionRef) -> str | None:
+        """The ID of the tenant's group with a receipt of this name; the digest is not compared."""
         ...
 
     def artifact(self, conn: Connection, node: Node, scopes: Iterable[str]) -> Doc | None:
@@ -249,6 +258,11 @@ class StoredLineage:
             raise refuse("lineage_unavailable", "unavailable", group_id)
         named, edges = lineage
         return Group(found, edges, view.receipt_ref, (named.kind, named.id, named.version))
+
+    def received(self, conn: Connection, tenant_id: str, receipt: VersionRef) -> str | None:
+        values = (tenant_id, receipt.kind, receipt.id, receipt.version)
+        row = conn.execute(_RECEIVED, values).fetchone()
+        return None if row is None else str(row[0])
 
     def artifact(self, conn: Connection, node: Node, scopes: Iterable[str]) -> Doc | None:
         row = conn.execute(_ARTIFACT, (*node, sorted(scopes))).fetchone()

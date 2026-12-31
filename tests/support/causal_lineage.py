@@ -52,6 +52,11 @@ def assertion(name: str, version: str = "1") -> Node:
     return ASSERTION, name, version
 
 
+def receipt_of(group_id: str) -> VersionRef:
+    """The receipt of an accepted group, named as the kernel names it."""
+    return VersionRef("CommitGroupReceipt", f"receipt:{group_id}", "1", "c" * 64)
+
+
 def manifest_edge(
     child: Node, parent: Node, role: str = RESTS[0], kind: str = RESTS[1], *selectors: str
 ) -> Doc:
@@ -254,9 +259,13 @@ class Records(Asked):
             raise CommitRefusal("accepted_index_differs", "unavailable", group_id)
         mine = [h for h in self._mine(tenant_id, None) if h.row.group_id == group_id]
         edges = [e for h in mine for e in h.stated] + self.beside.get(group_id, [])
-        receipt = VersionRef("CommitGroupReceipt", group_id, "1", "c" * 64)
         accepted = tuple(h.accepted for h in mine)
-        return Group(accepted, tuple(edges), receipt, self.manifest(group_id))
+        return Group(accepted, tuple(edges), receipt_of(group_id), self.manifest(group_id))
+
+    def received(self, conn: Any, tenant_id: str, receipt: VersionRef) -> str | None:
+        """By its name alone, as the kernel gives it (``acceptance.accept``): no group ID."""
+        return next((group for group, commit in self.commits.items() if commit.tenant == tenant_id
+                     and replace(receipt, digest="c" * 64) == receipt_of(group)), None)  # fmt: skip
 
     def artifact(self, conn: Any, node: Node, scopes: Iterable[str]) -> Doc | None:
         self.asked.append(f"artifact {node[1]}")
@@ -374,5 +383,6 @@ __all__ = [
     "coverage_of",
     "every_domain",
     "manifest_edge",
+    "receipt_of",
     "stored_artifact",
 ]

@@ -51,7 +51,7 @@ def test_an_inspection_names_what_the_assertion_rests_on(routes) -> None:
     assert {a["operation_id"]: a["state"] for a in state["actions"]} == {
         "res_c10_4": "available", "res_c10_5": "available"}  # fmt: skip
     cut, *related = shown["related_refs"]
-    assert (cut["kind"], cut["id"]) == ("CommitGroupReceipt", "group-b")
+    assert (cut["kind"], cut["id"]) == ("CommitGroupReceipt", "receipt:group-b")
     uris = {r["kind"]: r["schema_uri"] for r in related}
     assert uris["ActivationBinding"] == C202.uri
     assert uris["UseEvaluation"] == "urn:enargeia:schema:F1:1.0.0"

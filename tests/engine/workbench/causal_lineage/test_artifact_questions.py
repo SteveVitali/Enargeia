@@ -113,7 +113,7 @@ REFUSED = {
                             "invalid_semantics"),
     "changed-cut-digest": (IMPACT, lambda q: q | {"cut_ref": _digest(q["cut_ref"])}, 404,
                            "absent"),
-    "absent-cut": (IMPACT, lambda q: q | {"cut_ref": q["cut_ref"] | {"id": "group-x"}}, 404,
+    "absent-cut": (IMPACT, lambda q: q | {"cut_ref": q["cut_ref"] | {"id": "receipt:x"}}, 404,
                    "absent"),
     "too-few-nodes": (IMPACT, lambda q: q | {"max_nodes": 3}, 422, "invalid_semantics"),
     "too-few-edges": (IMPACT, lambda q: q | {"max_edges": 2}, 422, "invalid_semantics"),
