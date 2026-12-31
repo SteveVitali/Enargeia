@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES04A             # 157 (prepared); inFlight: RES01C #101 CI on its ready head, then leaves draft (B74 O1)
+nextTicket:      RES04A             # 157 (worker running); inFlight: RES01C #101 under review (B74 O1)
 lastCompleted:   RES01C              # ready #101, engineered/fixture layers (D-RES01C-1..8 owed: wire, owners, index, readings, install)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-31T17:08:46Z
+updatedAt:       2026-12-31T17:09:26Z
 ```
 
 ## OPEN FINDINGS
@@ -1613,3 +1613,5 @@ updatedAt:       2026-12-31T17:08:46Z
 - 2026-12-31T16:31:56Z — repair — RES01C # 156 repair round 2, minors only (same worker; res01c-fix2 d9e15eaf..HEAD; ADR-292) · the re-review's 4 minor points and 4 nits answered: without a stated cut the owners of policy and dependence are asked for the latest state of the snapshot, never for a cut made of rows, so a withheld closed assertion no longer changes an answer; a list follows the read for a closed assertion that nobody can judge; the nine guards without a test have one; ADR-292 corrects ADR-291 on the bound, on `base_vector` and on what the offline kernel checks run. **Verify:** make lint whole; offline 510 (own and semantic acceptance) and 363 (architecture) passed; 10 new or changed tests fail on d9e15eaf; 191 of 191 offline removal mutants killed; the reviewer's 15 probes pass; validator clean in both modes; guarded PG NOT RUN (exit 75), so 24 cases and 9 mutants wait for hosted CI · **Deferrals:** none opened or closed; notes on D-RES01C-1, -2, -3 and -6 · **Deviations:** none · chainTip → unchanged (coordinator) · next → coordinator check, merge and hosted CI · harness: claude-code/claude-opus-5-6/subagent
 
 - 2026-12-31T17:08:46Z — ready — RES01C # 156 ready for the operator (engineered and fixture layers; nothing is connected in production). First run (ADR-288 to ADR-290), independent review and adversarial audit, repair round 1 (ADR-291), a focused re-review READY WITH MINORS, and round 2 (ADR-292) for the minors, read by the coordinator (602 offline passed). Hosted CI 52992986362 on d9e15eaf (repair round 1) passed: Python 16719 passed + 3 skipped, all 23 database cases of the ticket among them; checker 356; Chromium 179; validator clean in both modes. Round 2 changed engine code, so the PR leaves draft only once CI has passed on this head. The job took 82 of its 90 minutes (F-061). The operator is asked whether an answer may say that something is missing (D-RES01C-5, before 198) · **Deferrals:** D-RES01C-1 to -8 open (-6 PARTIAL); none closed · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2026-12-31T17:09:26Z — dispatch — RES04A # 157 dispatched to a fresh worker on stevenvitali/enargeia-v09-res04a (forked from the RES01C head 43dc0670240e929d3f7b169f41b3eaa5c7a07f24, B74 O1); ADRs from ADR-293; packet about 179 KB; owner of REQ-EVENT-0002 and REQ-P2-RES-0009 · **Deferrals:** none opened at dispatch; the note names D-DATA02D-3, -10, D-OPS01-1, -9, D-DISC02-7, D-DATA00F1-1, D-DATA02C-2, -5, D-RES01C-3, -5, D-RES01E-3, D-DATA02A-1, -10 and D-ADMIN01A2-2 · harness: claude-code/claude-opus-5-6/coordinator
