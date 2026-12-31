@@ -24,7 +24,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, Final
+from typing import Final
 
 from engine.canonical_commits import CommitRefusal, UseGate
 from engine.codec import VersionRef
@@ -35,12 +35,13 @@ from engine.semantic_acceptance import (
     AssertionIdentity,
     body_dependencies,
     key_of,
+    stated_digests,
 )
 from engine.semantic_eligibility import ObservedControl, StoredControls
 
 from .graph import DependencyGraph
 from .impact import Impact
-from .records import Accepted, Connection, Cut, Edge, Group, Node, as_stored, refuse
+from .records import Accepted, Connection, Cut, Edge, Group, Node, as_stored, node_of, refuse
 
 ABSENT: Final = "artifact_absent"
 UNKNOWN: Final = "artifact_unknown"
@@ -213,10 +214,10 @@ class Reading:
         if one is None:
             raise refuse(UNKNOWN, "unavailable")
         body = one.envelope()["proposal"]
-        digests, roles = dict(_digests(body)), dict[Node, set[str]]()
+        digests, roles = stated_digests(body), dict[Node, set[str]]()
         for parent, role, _, _ in body_dependencies(body):
             roles.setdefault(parent, set()).add(role)
-        parents = tuple(Parent(n, digests.get(n), frozenset(r)) for n, r in roles.items())
+        parents = tuple(Parent(n, _one(digests.get(n)), frozenset(r)) for n, r in roles.items())
         beside = self._beside(one, roles, group)
         return Artifact(row, one.ref.digest, parents, beside, group.receipt)
 
@@ -230,6 +231,8 @@ class Reading:
                 roles.setdefault(named, set()).add(d.role)
         rows = self.records.named(self.conn, self.tenant_id, roles)
         stated = {key_of(e["parent"]): e["parent"].get("digest") for e in group.edges}
+        # the manifest could not know the digest of one that its own change accepted
+        stated |= {node_of(a.identity): a.ref.digest for a in group.assertions}
         return tuple(
             (r, Parent(r.node, stated.get(r.node), frozenset(roles[r.identity])))
             for r in rows if self.verdicts.of(r)
@@ -333,6 +336,11 @@ def answer(found: Found, verdicts: Verdicts) -> Answer:
     return Answer(root, tuple((one.node, one.digest) for one in near), above)
 
 
+def _one(digests: set[str] | None) -> str | None:
+    """The digest a body names a parent by, if it names one."""
+    return next(iter(digests)) if digests is not None and len(digests) == 1 else None
+
+
 def _in_role(parent: Parent, asked: Question) -> bool:
     return not asked.roles or bool(parent.roles & asked.roles)
 
@@ -378,20 +386,6 @@ def _above(
         level = following
     named.pop(root.node, None)
     return tuple(named.items())
-
-
-def _digests(value: Any) -> Iterable[tuple[Node, str]]:
-    """The digest that each exact reference in ``value`` states."""
-    if isinstance(value, Mapping):
-        named = [value.get(m) for m in ("kind", "id", "version", "digest")]
-        if all(type(m) is str for m in named):
-            kind, name, version, digest = map(str, named)
-            yield (kind, name, version), digest
-        for one in value.values():
-            yield from _digests(one)
-    elif isinstance(value, (list, tuple)):
-        for one in value:
-            yield from _digests(one)
 
 
 __all__ = [

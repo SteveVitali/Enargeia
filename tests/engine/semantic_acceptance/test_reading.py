@@ -113,10 +113,12 @@ HELD: Any = [
 
 def written(group: AcceptedGroup, assertions: AssertionWorld, kind: str, value: Any,
             **changes: Any) -> dict[str, Any]:  # fmt: skip
-    """The first row of the group, written by the real writer for another body."""
+    """The first row of the group, written by the real writer for another body under the program
+    and activation that the group's lineage manifest names."""
     one, registry = group.rows[0], ScriptedRegistry()
     identity = AssertionIdentity(one["assertion_id"], one["version"])
-    body = proposal(assertions, kind, value, **changes)
+    under = {m: one["proposal_body"][m] for m in ("program_ref", "activation_ref")}
+    body = proposal(assertions, kind, value, **(under | changes))
     connection: Any = registry
     write_assertion(connection, identity, body, (one["scope_id"], one["known_from"]),
                     Provenance("a" * 64, one["retention_ref"], "lineage-1"))  # fmt: skip

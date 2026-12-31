@@ -10,6 +10,7 @@ from dataclasses import astuple, replace
 from types import SimpleNamespace
 from typing import Any
 
+import psycopg
 import pytest
 
 from engine.canonical_commits import CommitRefusal, conforms
@@ -26,13 +27,12 @@ from engine.semantic_acceptance import (
     read_accepted,
     read_accepted_assertion,
     stated_dependencies,
+    stated_digests,
     undeclared_parents,
 )
-from engine.semantic_acceptance import act as act_module
 from engine.semantic_acceptance import dependencies as module
-from engine.semantic_acceptance.accepted_content import ChangeContent, Proposed
-from engine.semantic_acceptance.dependencies import require_accepted_parents, require_sound
-from tests.support.accepted_group import AcceptedGroup, Answer
+from engine.semantic_acceptance.dependencies import edges_by_child, require_sound
+from tests.support.accepted_group import AcceptedGroup
 from tests.support.canonical_commits import TENANT, _staged, d201_example
 from tests.support.canonical_content import d202_example
 from tests.support.change_cases import decimal, literal, proposal
@@ -86,6 +86,24 @@ def test_the_roles_and_kinds_are_the_designs_own() -> None:
     assert len(ROLES) == 10
 
 
+def test_the_roles_a_kind_refines_are_the_designs() -> None:
+    """09 §7.1 ("exclusions/negative_coverage as selection, mapping/ontology as inference,
+    calibration as model/label, policy as control", publication "is membership plus control") and
+    the table of 08 §6, member by member. ``evidence`` alone is not narrowed by either."""
+    assert dict(REFINES) == {
+        "evidence": set(ROLES),
+        "negative_coverage": {"selection"},
+        "mapping": {"inference"},
+        "ontology": {"inference"},
+        "calibration": {"model", "label"},
+        "policy": {"control"},
+        "publication": {"membership", "control"},
+        "projection": {"membership", "control"},
+        "identity": {"membership", "inference"},
+        "other_registered": set(),
+    }
+
+
 @pytest.mark.parametrize("kind", sorted(REFINES))
 def test_a_kind_refines_only_its_roles(kind: str) -> None:
     said = {role: edge_problem(edge(role, kind)) for role in ROLES}
@@ -114,6 +132,14 @@ def test_every_reference_of_a_published_body_is_a_dependency(number: int) -> Non
     seen = [k for k, role, kind, at in body_dependencies(body)
             if (role, kind, at) == ("value", "evidence", "/observation_clocks")]  # fmt: skip
     assert seen == [key_of(c["observation_ref"]) for c in body["observation_clocks"]] != []
+
+
+def test_a_row_has_an_empty_version_only_for_a_parent_without_one() -> None:
+    """What the database test of the accepted rows expects of the same two bodies."""
+    bodies = [d201_example(n)["instance"]["proposal"] for n in (10, 11)]
+    found = {k[0] for body in bodies for k, *_ in body_dependencies(body) if not k[2]}
+    assert found == {"C201.NativeAcceptedBatchV2", "C201.NativeObservationV2",
+                     "D201.SourceRecordHandleV2", "F1.UseEvaluation", "projection"}  # fmt: skip
 
 
 def test_the_design_manifest_states_nothing_the_bodies_do_not() -> None:
@@ -263,21 +289,67 @@ def test_a_closure_that_omits_an_assertion_it_rests_on_is_refused() -> None:
         ("AssertionVersion", "a1", "1")]  # fmt: skip
 
 
-def test_the_act_judges_the_manifest_before_it_writes(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_an_influence_that_the_manifest_does_not_know_is_no_complete_closure() -> None:
+    """D202 ``DependencyManifest.unknown_influence_reason``: 09 §7.1 "an unknown influence" holds
+    the change, and an accepted record cannot say later what it rested on."""
+    known = _staged()["lineage_manifest"][0]
+    assert known["unknown_influence_reason"] is None
+    unknown = known | {"unknown_influence_reason": "labels not recorded"}
+    assert conforms(unknown, D202, "DependencyManifest")  # the shape alone does not forbid it
+    assert code_of(require_sound, unknown) == "dependency_influence_unknown"
+
+
+def test_a_cycle_through_a_body_is_a_cycle() -> None:
+    """The body says that ``a1`` rests on its program, the manifest that the program rests on it."""
+    program = ("SemanticProgram", "p", "1")
+    one = ("AssertionVersion", ONE.assertion_id, ONE.version)
+    back = edge()
+    back["child"] = dict(zip(("kind", "id", "version"), program, strict=True))
+    back["parent"] = dict(zip(("kind", "id", "version"), one, strict=True))
+    stated = manifest(back, roots=(ONE.assertion_id,))
+    require_sound(stated)
+    assert code_of(lambda: require_sound(stated, [(one, program)])) == "dependency_cycle"
+    back["child"] = {"kind": "F3.SourceRecordHandle", "id": "r"}  # one handle under its two kinds
+    handle = ("D201.SourceRecordHandleV2", "r", "")
+    assert code_of(lambda: require_sound(stated, [(one, handle)])) == "dependency_cycle"
+
+
+def test_a_parent_that_both_name_has_one_digest() -> None:
     body = d201_example(10)["instance"]["proposal"]
-    content = ChangeContent({body["effect_id"]: Proposed("A", body)})
-    change: Any = SimpleNamespace(input_vector=(("A", 4), ("B", 1)), readable_scopes=("A", "B"))
+    program = body["program_ref"]
+    assert stated_digests(body)[key_of(program)] == {program["digest"]}
+    said = edge("inference", "mapping") | {"parent": program, "field_selectors": ["/program_ref"]}
+    stated_dependencies(ONE, body, [said], "A")
+    for selector in ("/program_ref", "/elsewhere"):
+        other = said | {"parent": program | {"digest": "0" * 64}, "field_selectors": [selector]}
+        assert code_of(stated_dependencies, ONE, body, [other], "A") == "dependency_digest_differs"
+    twice = [edge(), edge("contrary_evidence", "evidence")]  # of a parent that the body has not
+    stated_dependencies(ONE, body, twice, "A")
+    twice[1]["parent"]["digest"] = "b" * 64
+    assert code_of(stated_dependencies, ONE, body, twice, "A") == "dependency_digest_differs"
 
-    def rests(*edges: Doc, **accepted: tuple[str, int]) -> Any:
-        monkeypatch.setattr(act_module, "change_lineage", lambda *_: manifest(*edges))
-        conn: Any = Accepted(**accepted)
-        return act_module._dependencies(conn, change, content, {body["effect_id"]: ONE})
 
-    assert "a0" in {d.parent_id for d in rests(edge(), a0=("A", 4))[ONE]}
-    itself = edge()
-    itself["parent"] = itself["child"]
-    assert code_of(rests, itself) == "dependency_cycle"
-    assert code_of(rests, edge()) == "dependency_not_accepted"
+def test_a_field_through_which_the_body_says_one_influence_has_no_other() -> None:
+    body = d201_example(10)["instance"]["proposal"]
+    said = {"parent": body["program_ref"], "field_selectors": ["/program_ref"]}
+    for role, kind in (("contrary_evidence", "evidence"), ("value", "evidence")):
+        other = edge(role, kind) | said
+        assert code_of(stated_dependencies, ONE, body, [other], "A") == "dependency_role_differs"
+    kind = edge("inference", "ontology") | said
+    assert code_of(stated_dependencies, ONE, body, [kind], "A") == "dependency_kind_differs"
+    further = edge("model", "calibration") | said | {"field_selectors": ["/elsewhere"]}
+    program = key_of(body["program_ref"])
+    found = [d for d in stated_dependencies(ONE, body, [further], "A") if d.parent == program]
+    assert {(d.role, d.field_selector) for d in found} == {
+        ("inference", "/program_ref"), ("model", "/elsewhere")}  # fmt: skip
+
+
+def test_the_edges_of_every_child_are_grouped_once() -> None:
+    other = edge(parent="a1")
+    other["child"]["id"] = "another"
+    found = edges_by_child([edge(), other, edge(parent="a2")])
+    assert {k[1]: [e["parent"]["id"] for e in v] for k, v in found.items()} == {
+        ONE.assertion_id: ["a0", "a2"], "another": ["a1"]}  # fmt: skip
 
 
 def test_the_designs_incomplete_closure_has_a_valid_shape_and_no_valid_meaning() -> None:
@@ -296,41 +368,6 @@ def test_a_cycle_is_found_however_deep_or_wide_the_graph() -> None:
     assert not has_cycle(deep) and has_cycle([*deep, (20_000, 0)])
     assert not has_cycle([(0, n) for n in range(1, 5_000)] * 2)
     assert not has_cycle([(0, 1), (0, 2), (1, 3), (2, 3)]) and not has_cycle([])
-
-
-class Accepted:
-    """Answers the accepted assertions asked for: ``(id, version) -> (scope, commit)``."""
-
-    def __init__(self, **held: tuple[str, int]) -> None:
-        self.held = held
-        self.asked = 0
-
-    def execute(self, query: bytes, params: Any) -> Answer:
-        assert b"FROM engine_p2.assertion_version v" in query
-        self.asked += 1
-        names, versions, scopes = params
-        return Answer((n, v, *self.held[n]) for n, v in zip(names, versions, strict=True)
-                      if n in self.held and self.held[n][0] in scopes)  # fmt: skip
-
-
-def test_a_later_record_is_never_the_parent_of_an_earlier_commit() -> None:
-    body = d201_example(10)["instance"]["proposal"]
-    stated = {ONE: stated_dependencies(ONE, body, [edge()], "A")}
-
-    def check(*scopes: str, **held: tuple[str, int]) -> None:
-        conn: Any = Accepted(**held)
-        require_accepted_parents(conn, stated, {"A": 4, "B": 1}, scopes or ("A", "B"))
-
-    check(a0=("A", 4))
-    for held in ({"a0": ("A", 5)}, {"a0": ("B", 2)}, {"a0": ("C", 0)}, {}):
-        assert code_of(lambda held=held: check(**held)) == "dependency_not_accepted"
-    assert code_of(lambda: check("B", a0=("A", 4))) == "dependency_not_accepted"
-    # one accepted by the same commit is no later record, and a body without one asks nothing
-    beside = AssertionIdentity("a0", "1")
-    conn: Any = Accepted()
-    require_accepted_parents(conn, stated | {beside: ()}, {"A": 4}, ("A",))
-    require_accepted_parents(conn, {ONE: stated_dependencies(ONE, body, [], "A")}, {}, ("A",))
-    assert not conn.asked
 
 
 # --- the rows -------------------------------------------------------------------------------
@@ -381,3 +418,19 @@ def test_a_manifest_that_is_gone_or_altered_leaves_the_group_unread(group: Accep
 def test_the_dependencies_do_not_enter_an_envelope(group: AcceptedGroup) -> None:
     one = (read_accepted(group.conn, TENANT, group.group_id) or ())[0]
     assert replace(one, dependencies=()).envelope() == one.envelope() == group.envelopes[0]
+
+
+@pytest.mark.parametrize("error", [
+    psycopg.errors.ForeignKeyViolation, psycopg.errors.StringDataRightTruncation,
+    psycopg.errors.ProgramLimitExceeded,
+])  # fmt: skip
+def test_a_row_that_the_database_cannot_keep_is_a_typed_refusal(error: Any) -> None:
+    """The last: the text of one key is longer than an index entry holds."""
+
+    def execute(*_: Any) -> Any:
+        raise error("no")
+
+    body = d201_example(10)["instance"]["proposal"]
+    conn: Any = SimpleNamespace(execute=execute)
+    stated = {ONE: stated_dependencies(ONE, body, [], "A")}
+    assert code_of(module.write_dependencies, conn, stated) == "dependency_row_refused"

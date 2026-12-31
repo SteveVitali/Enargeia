@@ -330,6 +330,7 @@ def attaching(
     content = ChangeContent({}, ("support_attachments",),
                             {"support_attachments": (Proposed("B", item),)})  # fmt: skip
     monkeypatch.setattr(act_module, "change_content", lambda *_: content)
+    monkeypatch.setattr(act_module, "change_lineage", lambda *_: {"edges": [], "roots": []})
     monkeypatch.setattr(act_module, "read_accepted", lambda *_: ())
     accepted: Any = SimpleNamespace(replayed=False, members=(("A", 2), ("B", 3)), group_id="G2",
                                     receipt_ref=None)  # fmt: skip

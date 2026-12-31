@@ -24,16 +24,19 @@ from engine.semantic_eligibility import Act, AssertionEligibility, EligibilityRe
 from .accepted_content import CATEGORY, ChangeContent, change_content, change_lineage
 from .accepted_rows import Provenance, write_assertion
 from .activation_row import require_stored_activation
+from .claims import require_claims
 from .content_rows import ContentRows
 from .dependencies import (
     Dependency,
-    require_accepted_parents,
+    body_dependencies,
+    edges_by_child,
     require_sound,
     stated_dependencies,
     write_dependencies,
 )
 from .envelopes import read_accepted, stated_retention
 from .records import (
+    ASSERTION,
     AcceptedAssertion,
     AcceptedChange,
     AssertionIdentity,
@@ -154,7 +157,7 @@ class SemanticAcceptance:
                 references["validator_version"].digest, _retention_id(proposal),
                 references["lineage_manifest"].id,
             )  # fmt: skip
-            stated = _dependencies(conn, proposal, content, named)
+            stated = _dependencies(conn, proposal, content, named, tenant_id)
             for effect_id, one in content.assertions.items():
                 cut = one.scope_id, cuts[one.scope_id]
                 write_assertion(conn, named[effect_id], one.body, cut, provenance)
@@ -202,20 +205,24 @@ def _require_writable(
 
 def _dependencies(
     conn: Connection, proposal: ChangeProposal, content: ChangeContent,
-    named: Mapping[str, AssertionIdentity],
+    named: Mapping[str, AssertionIdentity], tenant_id: str,
 ) -> dict[AssertionIdentity, tuple[Dependency, ...]]:  # fmt: skip
     """What each assertion of the change rests on: its body's references and what the change's
-    lineage manifest states of it."""
-    if not content.assertions:
-        return {}
+    lineage manifest states of it. The manifest is judged whatever content the change has."""
     lineage = change_lineage(conn, proposal)
-    require_sound(lineage)
-    edges = lineage["edges"]
+    own = {effect_id: (ASSERTION, i.assertion_id, i.version) for effect_id, i in named.items()}
+    beside = [(own[effect_id], parent) for effect_id, one in content.assertions.items()
+              for parent, *_ in body_dependencies(one.body)]  # fmt: skip
+    require_sound(lineage, beside)
+    edges = edges_by_child(lineage["edges"])
     stated = {
-        named[effect_id]: stated_dependencies(named[effect_id], one.body, edges, one.scope_id)
+        named[effect_id]: stated_dependencies(
+            named[effect_id], one.body, edges.get(own[effect_id], ()), one.scope_id
+        )
         for effect_id, one in content.assertions.items()
     }
-    require_accepted_parents(conn, stated, dict(proposal.input_vector), proposal.readable_scopes)
+    require_claims(conn, tenant_id, lineage["edges"], stated, dict(proposal.input_vector),
+                   proposal.readable_scopes)  # fmt: skip
     return stated
 
 

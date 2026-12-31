@@ -33,9 +33,9 @@ from .accepted_content import (
     require_complete,
 )
 from .accepted_rows import ENVELOPE, extent_id_of, semantic_digest, support_state
-from .dependencies import stated_dependencies, stored_dependencies
+from .dependencies import edges_by_child, stated_dependencies, stored_dependencies
 from .projection import VALUE_COLUMNS, extent_columns, stated
-from .records import AcceptedAssertion, AssertionIdentity, Connection, refuse, require
+from .records import ASSERTION, AcceptedAssertion, AssertionIdentity, Connection, refuse, require
 
 RECORD_PROFILE: Final = "accepted-assertion-record/1"
 RETENTION_KIND: Final = "retention_policy"
@@ -143,11 +143,12 @@ def _with_dependencies(
     lineage manifest state."""
     if not found:
         return ()
-    edges = change_lineage(conn, change)["edges"]
-    stated = {
-        a.identity: stated_dependencies(a.identity, a.envelope()["proposal"], edges, a.scope_id)
-        for a in found
-    }
+    edges = edges_by_child(change_lineage(conn, change)["edges"])
+    stated = {}
+    for a in found:
+        mine = edges.get((ASSERTION, a.identity.assertion_id, a.identity.version), ())
+        body = a.envelope()["proposal"]
+        stated[a.identity] = stated_dependencies(a.identity, body, mine, a.scope_id)
     most = sum(map(len, stated.values())) + 1  # one more shows that there is one too many
     stored = stored_dependencies(conn, group_id, assertion_id, most)
     same = all(sorted(stored.get(i, ())) == list(rows) for i, rows in stated.items())

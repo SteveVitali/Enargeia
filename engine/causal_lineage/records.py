@@ -12,15 +12,13 @@ import psycopg
 
 from engine.canonical_commits import CommitRefusal, Disposition
 from engine.codec import VersionRef
-from engine.semantic_acceptance import ASSERTION, AcceptedAssertion, AssertionIdentity
+from engine.semantic_acceptance import ASSERTION, AcceptedAssertion, AssertionIdentity, as_stored
 
 Connection = psycopg.Connection[Any]
 Doc = Mapping[str, Any]
 Cut = Mapping[str, int]  # the last knowledge sequence of each scope that counts
 Node = tuple[str, str, str]  # kind, ID, version ("" for an identity without one)
 CODEC: Final = "engine-p2-assertion-dependency/1"
-# One source record handle has two registered kinds.
-_HANDLES: Final = ("D201.SourceRecordHandleV2", "F3.SourceRecordHandle")
 
 
 def refuse(code: str, disposition: Disposition, detail: str = "") -> CommitRefusal:
@@ -29,11 +27,6 @@ def refuse(code: str, disposition: Disposition, detail: str = "") -> CommitRefus
 
 def node_of(identity: AssertionIdentity) -> Node:
     return ASSERTION, identity.assertion_id, identity.version
-
-
-def as_stored(node: Node) -> Node:
-    """The one kind under which the graph has ``node``."""
-    return (_HANDLES[0], *node[1:]) if node[0] in _HANDLES else node
 
 
 @dataclass(frozen=True, slots=True, order=True)
