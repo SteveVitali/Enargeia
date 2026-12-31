@@ -21,7 +21,7 @@ Doc = Mapping[str, Any]
 EVIDENCE_MAX: Final = 1024  # references of one transition, and of one action
 ACTIONS_MAX: Final = 1000  # declared actions of one plan
 OUTBOXES_MAX: Final = 256  # members of one receipt (D201 ``CommitGroupReceipt``)
-HISTORY_MAX: Final = 1000  # transitions of one run; only its last may take the last place
+HISTORY_MAX: Final = 1000  # transitions of one run (``transitions.has_room``)
 PAGE_MAX: Final = 100  # runs or transitions of one read
 ID_MAX: Final = 256
 # The caller sends the step again; no owner's answer and no refusal hides them.

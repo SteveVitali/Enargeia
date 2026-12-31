@@ -1265,3 +1265,6 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > `repair_action` and `repair_outbox`. The table of state pairs is `transitions.py`; every SQL statement is in `rows.py`; the owners it asks are ports in `ports.py`, with those over F6 and the
 > dependency graph in `adapters.py`. `engine.normalization` has a new port, `ReleaseHolds`, which `UsesNow` asks for every reader of accepted records; `StoredHolds` (`holds.py`) answers it from the open
 > runs. `engine.release.RepairLedger` is another thing, the repair of code. Tests `tests/engine/repair_runs/`; support `tests/support/{repair_runs,release_holds}.py`.
+>
+> **Update (RES04B repair round 1, ADR-305; 2026-12-31):** no new module or edge in `engine/`. `Impacts` has a second question, `now`; the writer also appends `operation_effect_outcome`. New support `tests/support/repair_rows.py`, the
+> repair tables in memory: the cases of `tests/engine/repair_runs/` that ask for `repairs` run over it and on PostgreSQL.
