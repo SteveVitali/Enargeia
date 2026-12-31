@@ -5,7 +5,8 @@ activation owner's sidecar, a retention policy). Synthetic fixture state only.""
 from __future__ import annotations
 
 import copy
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
+from dataclasses import dataclass
 from typing import Any, Final
 
 import psycopg
@@ -14,7 +15,7 @@ from engine.canonical_commits import ChangeProposal
 from engine.canonical_content import ContentHandlers
 from engine.codec import encode
 from engine.schemas import C202
-from engine.semantic_acceptance import AssertionIdentity, SemanticAcceptance
+from engine.semantic_acceptance import AcceptedChange, AssertionIdentity, SemanticAcceptance
 
 from .canonical_commits import (
     D202_SCHEMA_ID,
@@ -32,6 +33,7 @@ from .canonical_content import (
     with_manifest,
 )
 from .database.contract_rows import CoreContractRows
+from .postgres import PgCluster
 from .semantic_eligibility import (
     ACTIVATION,
     MANIFEST,
@@ -52,7 +54,16 @@ STATUS_ID, RELATION_ID = (
 IDENTITIES: Final = {"expected-status": STATUS_ID, "expected-scoped-relation": RELATION_ID}
 ROLE: Final = "source_effective"
 MODULE, TYPE = "fixture-module", "Permit"
-KINDS: Final = ("text", "decimal", "boolean", "concept", "temporal", "geometry", "native")
+KINDS: Final = (
+    "text",
+    "decimal",
+    "boolean",
+    "concept",
+    "temporal",
+    "identifier",
+    "geometry",
+    "native",
+)
 
 
 def standing_world() -> AssertionWorld:
@@ -65,6 +76,43 @@ def standing_world() -> AssertionWorld:
 def acceptance(assertions: AssertionWorld, use: Any = None, **handler: Any) -> SemanticAcceptance:
     handlers = ContentHandlers().with_handler(assertions.handler(**handler))
     return SemanticAcceptance(content_validator(handlers), gates(use))
+
+
+def connections(
+    cluster: PgCluster, database: str, role: str
+) -> Iterator[Callable[[], psycopg.Connection]]:
+    """A factory of connections to ``database`` as ``role`` for the fixture tenant, all closed at
+    the end."""
+    opened = []
+
+    def connect() -> psycopg.Connection:
+        conn = cluster.connect(database, role=role)
+        opened.append(conn)
+        conn.execute("SELECT set_config('app.tenant_id', %s, false)", (TENANT,))
+        conn.commit()
+        return conn
+
+    yield connect
+    for conn in opened:
+        conn.close()
+
+
+@dataclass(frozen=True, slots=True)
+class AcceptedCopy:
+    """A database in which one change was accepted, and what the act answered."""
+
+    database: str
+    change: AcceptedChange
+
+
+def accept(cluster: PgCluster, database: str, role: str) -> AcceptedChange:
+    """The journey's change, accepted in ``database``."""
+    assertions = standing_world()
+    with cluster.role_conn(database, role) as conn:
+        conn.execute("SELECT set_config('app.tenant_id', %s, false)", (TENANT,))
+        proposal = change(CommitWorld(conn), assertions)
+        conn.commit()
+        return acceptance(assertions).commit(conn, proposal, IDENTITIES, tenant_id=TENANT)
 
 
 def register(world: CommitWorld, assertions: AssertionWorld) -> None:

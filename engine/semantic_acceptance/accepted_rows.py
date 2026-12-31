@@ -1,5 +1,6 @@
 """The accepted rows of one change: ``engine_p2.assertion_version`` (the authority),
-``engine_p2.assertion_index`` and the extent it points at (canonical §11.3; ADR-285 §§4-5).
+``engine_p2.assertion_index`` and the extent it points at (canonical §11.3; ADR-285 §§4-5,
+ADR-286 §§5-6).
 
 The proposal is stored as it was accepted, its ``knowledge_commit`` null. What acceptance adds
 (identity, scope, commit, digests, retention) is in the other columns only.
@@ -16,13 +17,23 @@ import psycopg
 from engine.codec import CodecError, encode, owner_digest
 from engine.schemas import C202
 
-from .projection import EXTENT_REASON, VERSION, Predicate, Projection, extent_columns, project
+from .projection import (
+    VERSION,
+    Predicate,
+    Projection,
+    extent_columns,
+    extent_reason,
+    project,
+)
 from .records import AssertionIdentity, Connection, refuse, require
 
 SEMANTIC_PROFILE: Final = "accepted-assertion-semantic/1"
 ENVELOPE: Final = "AcceptedAssertionEnvelope"
 SUPPORTED: Final = "supported"
 UNRESOLVED: Final = "unresolved"  # contrary evidence is stated; nobody has decided it
+# The column must name a projection receipt. No contract defines one and nobody issues one
+# (D-DATA02D-8), so the column says so and names no other receipt.
+NO_PROJECTION_RECEIPT: Final = f"unissued:{VERSION}"
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,7 +42,6 @@ class Provenance:
 
     validator_digest: str
     retention_id: str
-    receipt_id: str
     lineage_id: str
 
 
@@ -43,6 +53,15 @@ def semantic_digest(identity: AssertionIdentity, proposal: Mapping[str, Any]) ->
         return owner_digest(SEMANTIC_PROFILE, subject).hex
     except CodecError as error:
         raise refuse("assertion_not_exact", "invalid", str(error)) from None
+
+
+def support_state(body: Mapping[str, Any]) -> str:
+    return UNRESOLVED if body["contrary"] else SUPPORTED
+
+
+def extent_id_of(digest: str) -> str:
+    """The valid extent of the assertion whose semantic digest is ``digest``."""
+    return f"valid-extent:{digest}"
 
 
 def write_assertion(
@@ -92,11 +111,12 @@ def _write(
     extent = extent_columns(body["valid_extent"])
     extent_id = None
     if extent is None:
-        reason = "; ".join(r for r in (projection.reason, EXTENT_REASON) if r)
+        missing = extent_reason(body["valid_extent"])
+        reason = "; ".join(r for r in (projection.reason, missing) if r)
         status = "native_only" if projection.status == "lossless" else projection.status
         projection = Projection(status, projection.value_state, reason)
     else:
-        extent_id = f"valid-extent:{digest}"
+        extent_id = extent_id_of(digest)
         _insert(conn, b"engine_p2.temporal_extent", extent | {"extent_id": extent_id})
     _insert(conn, b"engine_p2.assertion_index", shared | dict(projection.columns) | {
         "subject_id": None if is_source else subject["id"],
@@ -104,8 +124,8 @@ def _write(
         "value_kind": registered.value_kind, "value_state": projection.value_state,
         "valid_extent_id": extent_id, "temporal_role": registered.temporal_role,
         "projection_version": VERSION, "projection_status": projection.status,
-        "projection_receipt_ref": provenance.receipt_id,
-        "support_state": UNRESOLVED if body["contrary"] else SUPPORTED,
+        "projection_receipt_ref": NO_PROJECTION_RECEIPT,
+        "support_state": support_state(body),
         "conflict_group": body["conflict_group"], "unknown_reason": projection.reason,
         "lineage_ref": provenance.lineage_id,
     })  # fmt: skip
@@ -182,4 +202,11 @@ def _require_endpoint(
     require(found is not None, "predicate_endpoint_differs", "invalid", pointer)
 
 
-__all__ = ["ENVELOPE", "Provenance", "semantic_digest", "write_assertion"]
+__all__ = [
+    "ENVELOPE",
+    "Provenance",
+    "extent_id_of",
+    "semantic_digest",
+    "support_state",
+    "write_assertion",
+]

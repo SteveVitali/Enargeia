@@ -3,7 +3,10 @@ real policy registry can hold them.
 
 The fixture cites one decision for both acts and states neither the native fields nor the lineage
 nor the purpose class of the request. A registry decision names one act, so there are two here, and
-the unstated facts are this fixture's own."""
+the unstated facts are this fixture's own. So is the retention policy: the published bindings name
+it, the decisions and the field policy name it by ID as F1 does, and the recorded use states its
+exact version, which no owner states today (D-DATA02D-5). What else differs from the published
+cases: the evaluation's own ID, epoch, lineage and projection."""
 
 from __future__ import annotations
 
@@ -34,6 +37,7 @@ SET_UP: Final = datetime(2026, 11, 12, 11, 45, tzinfo=UTC)
 JUDGED: Final = datetime(2026, 11, 12, 12, 20, tzinfo=UTC)
 ACTS: Final = ("derive", "store")
 FIELD: Final = "status"
+KEPT_UNDER: Final = RecordVersion("scenario-retention", "1")
 
 
 def bound_case(act: str, until: str | None = None) -> Doc:
@@ -56,6 +60,7 @@ class BoundUses:
     registry: Any = field(default_factory=lambda: new_registry(APPOINTMENTS))
     control: Any = field(default_factory=Available)
     held: dict[str, RecordedUse] = field(default_factory=dict)
+    field_retention: str = KEPT_UNDER.id
 
     def __post_init__(self) -> None:
         scope = bound_case("store", self.until)["f1_evaluation"]["request_scope"]
@@ -63,9 +68,9 @@ class BoundUses:
         for resource in resources:
             self.registry.record_resource(resource_json(resource.id), actor="agent", now=SET_UP)
         ((policy),) = scope["field_policy_versions"]
-        self.registry.record_field_policy(
-            field_policy_json(policy["id"], resources, [FIELD]), actor="assessor", now=SET_UP
-        )
+        fields = field_policy_json(policy["id"], resources, [FIELD])
+        self.registry.record_field_policy(fields | {"retention_ref": self.field_retention},
+                                          actor="assessor", now=SET_UP)  # fmt: skip
         for act in ACTS:
             self.decide(act)
         for resource in resources:
@@ -77,11 +82,15 @@ class BoundUses:
                 )  # fmt: skip
 
     def decide(self, act: str, **changes: Any) -> None:
+        """The decision that permits ``act``. ``scope``: members of its scope that differ.
+        ``name``, ``retention``: another decision, another retention policy."""
         now = changes.pop("now", SET_UP)
+        name, kept = changes.pop("name", f"decision-{act}"), changes.pop("retention", KEPT_UNDER.id)
         scope = bound_case(act, self.until)["f1_evaluation"]["request_scope"]
-        value = decision_json(f"decision-{act}", scope, assessed_at=now,
+        scope |= changes.pop("scope", {})
+        value = decision_json(name, scope, assessed_at=now,
                               review_by=datetime.fromisoformat(scope["valid_until"]),
-                              **changes)  # fmt: skip
+                              **changes) | {"retention_policy_ref": kept}  # fmt: skip
         self.registry.record_decision(value, actor="assessor", purpose_class="general", now=now)
 
     def request(self, act: str, **changes: Any) -> UseRequest:
@@ -100,7 +109,7 @@ class BoundUses:
         request = self.request(act, **changes)
         evaluation = evaluate_use(request, self.registry, self.control, now)
         assert isinstance(evaluation, Evaluation), evaluation
-        self.held[evaluation.id] = RecordedUse(evaluation, request)
+        self.held[evaluation.id] = RecordedUse(evaluation, request, KEPT_UNDER)
         binding = bound_case(act, self.until)
         binding["f1_evaluation"] = evaluation.to_json()
         binding["current_policy_epoch_at_gate"] = evaluation.epoch
@@ -113,4 +122,4 @@ class BoundUses:
         return PolicyUseGate(self.registry, self.control, self)
 
 
-__all__ = ["ACTS", "EPOCH", "JUDGED", "SET_UP", "BoundUses", "bound_case"]
+__all__ = ["ACTS", "EPOCH", "JUDGED", "KEPT_UNDER", "SET_UP", "BoundUses", "bound_case"]

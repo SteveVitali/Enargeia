@@ -3,8 +3,8 @@ activation, subject, predicate and policy row is synthetic fixture state."""
 
 from __future__ import annotations
 
-import copy
 import threading
+import uuid
 from collections.abc import Callable
 from types import SimpleNamespace
 from typing import Any
@@ -12,25 +12,36 @@ from typing import Any
 import psycopg
 import pytest
 
-from engine.canonical_commits import CommitOutcomeUnknown, CommitRefusal
+from engine.canonical_commits import CommitOutcomeUnknown, CommitRefusal, commit_change
 from engine.canonical_content import NativeRef
 from engine.codec import VersionRef
 from engine.semantic_acceptance import (
     AssertionIdentity,
     StoredEvidence,
     StoredHandles,
+    accepted_rows,
     read_accepted,
     read_accepted_assertion,
 )
+from engine.semantic_acceptance import act as act_module
+from engine.semantic_acceptance.act import NOT_LOOKED_UP
 from engine.semantic_eligibility import Replaced
 from engine.use_policy import SourceHold
 from tests.support.bound_uses import ACTS, JUDGED, BoundUses
 from tests.support.canonical_commits import TENANT, CommitWorld, FixtureUse
+from tests.support.change_cases import (
+    STALE_OR_INCOMPLETE,
+    another_activation,
+    other_effect,
+    rebind,
+    supersede,
+)
 from tests.support.semantic_acceptance import (
     IDENTITIES,
     RELATION_ID,
     STATUS_ID,
     UNTIL,
+    AcceptedCopy,
     acceptance,
     at_epoch,
     change,
@@ -46,6 +57,11 @@ def staged(conn: Any, assertions: AssertionWorld, **changes: Any) -> Any:
     proposal = change(CommitWorld(conn), assertions, **changes)
     conn.commit()
     return proposal
+
+
+def staged_apart(conn: Any, assertions: AssertionWorld, **changes: Any) -> Any:
+    """``staged`` in a copy other tests stage in too."""
+    return staged(conn, assertions, name=f"content-{uuid.uuid4().hex}", **changes)
 
 
 def commit(conn: Any, assertions: AssertionWorld, proposal: Any, **options: Any) -> Any:
@@ -65,11 +81,9 @@ def refused(conn: Any, assertions: AssertionWorld, proposal: Any, **options: Any
 
 
 def test_the_change_is_accepted_with_its_exact_envelopes(
-    acceptance_scopes: Connect, assertions: AssertionWorld
+    accepted_copy: AcceptedCopy, accepted_world: CommitWorld
 ) -> None:
-    conn = acceptance_scopes()
-    proposal = staged(conn, assertions)
-    done = commit(conn, assertions, proposal)
+    done, reader = accepted_copy.change, accepted_world.conn
     assert done.acceptance.members == (("A", 2), ("B", 2)) and not done.acceptance.replayed
     by_id = {a.identity: a for a in done.assertions}
     assert set(by_id) == {STATUS_ID, RELATION_ID}
@@ -79,28 +93,58 @@ def test_the_change_is_accepted_with_its_exact_envelopes(
     assert status["proposal"]["knowledge_commit"] is None
     assert status["acceptance_group_id"] == done.acceptance.group_id == "G2"
     assert status["retention_ref"]["id"] == "scenario-retention"
-    reader = acceptance_scopes()
     assert read_accepted(reader, TENANT, "G2") == done.assertions
     assert read_accepted_assertion(reader, TENANT, STATUS_ID) == by_id[STATUS_ID]
-    stored = CommitWorld(reader)
-    row = stored.value(
+    row = accepted_world.value(
         "SELECT value_state, projection_status, valid_extent_id IS NOT NULL,"
         " projection_receipt_ref, lineage_ref, support_state, temporal_role,"
         " unknown_reason FROM engine_p2.assertion_index WHERE assertion_id = 'fixture-assertion-1'"
     )
-    assert row == ("present", "native_only", True, done.acceptance.receipt_ref.id, "lineage-AB",
+    assert row == ("present", "native_only", True, "unissued:assertion-index/1", "lineage-AB",
                    "supported", "source_effective",
                    "literal only; no canonical meaning asserted")  # fmt: skip
 
 
-def test_an_accepted_assertion_of_another_tenant_is_absent(
-    acceptance_scopes: Connect, assertions: AssertionWorld
-) -> None:
-    conn = acceptance_scopes()
-    commit(conn, assertions, staged(conn, assertions))
+def test_an_accepted_assertion_of_another_tenant_is_absent(accepted_world: CommitWorld) -> None:
+    conn = accepted_world.conn
     assert read_accepted(conn, "t2", "G2") is None is read_accepted(conn, TENANT, "G-none")
     assert read_accepted_assertion(conn, "t2", STATUS_ID) is None
     assert read_accepted_assertion(conn, TENANT, AssertionIdentity("none", "1")) is None
+
+
+NOT_WHOLE = [
+    (("DELETE FROM engine_p2.assertion_index WHERE assertion_id = 'fixture-assertion-2'",
+      "DELETE FROM engine_p2.assertion_version WHERE assertion_id = 'fixture-assertion-2'"),
+     "accepted_rows_differ"),
+    (("DELETE FROM engine_p2.assertion_index",), "accepted_index_differs"),
+    (("UPDATE engine_p2.assertion_index SET support_state = 'unresolved'",),
+     "accepted_index_differs"),
+    (("UPDATE engine_p2.assertion_index SET value_state = 'unknown'",), "accepted_index_differs"),
+    (("UPDATE engine_p2.assertion_index SET unit_id = 'm2'",), "accepted_index_differs"),
+    (("UPDATE engine_p2.assertion_index SET conflict_group = 'g'",), "accepted_index_differs"),
+    (("UPDATE engine_p2.assertion_index SET valid_extent_id = NULL",), "accepted_index_differs"),
+    (("UPDATE engine_p2.temporal_extent SET bounds = '[)'",), "accepted_index_differs"),
+    (("UPDATE engine_p2.assertion_version SET retention_ref = 'other'",),
+     "accepted_retention_differs"),
+    ((f"UPDATE engine_p2.assertion_index SET semantic_digest = '{'0' * 64}'",),
+     "accepted_index_differs"),
+    ((f"UPDATE engine_p2.assertion_version SET semantic_digest = '{'0' * 64}'",),
+     "accepted_digest_differs"),
+    ((f"UPDATE engine_p2.artifact_version SET digest = '{'0' * 64}'"
+      " WHERE kind = 'retention_policy'",), "retention_artifact_differs"),
+    (("DELETE FROM engine_p2.change_set WHERE scope_id = 'B'",), "accepted_change_missing"),
+]  # fmt: skip
+
+
+@pytest.mark.parametrize(("statements", "code"), NOT_WHOLE)
+def test_a_reading_is_complete_or_refused(
+    accepted_world: CommitWorld, statements: tuple[str, ...], code: str
+) -> None:
+    for statement in statements:
+        accepted_world.x(statement)
+    with pytest.raises(CommitRefusal) as caught:
+        read_accepted(accepted_world.conn, TENANT, "G2")
+    assert (caught.value.disposition, caught.value.code) == ("unavailable", code)
 
 
 def test_a_repeated_request_answers_what_it_accepted(
@@ -144,7 +188,7 @@ def test_a_repeat_under_other_identities_conflicts(
     proposal = staged(conn, assertions)
     commit(conn, assertions, proposal)
     others = IDENTITIES | {"expected-status": AssertionIdentity("another", "1")}
-    expected = ("conflict", "accepted_rows_differ")
+    expected = ("conflict", "accepted_identities_differ")
     assert refused(conn, assertions, proposal, identities=others) == expected
 
 
@@ -164,6 +208,82 @@ def test_a_lost_acknowledgement_is_unknown_and_the_same_request_settles_it(
         commit(conn, assertions, proposal)
     settled = commit(acceptance_scopes(), assertions, proposal)
     assert settled.acceptance.replayed and len(settled.assertions) == 2
+
+
+def test_a_refusal_after_a_lost_answer_does_not_say_nothing_was_accepted(
+    acceptance_scopes: Connect, assertions: AssertionWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Its activation is withdrawn before the request is sent again: the check withholds the
+    receipt without looking the effect up. The group settles what was accepted."""
+    conn = acceptance_scopes()
+    proposal = staged(conn, assertions)
+    commits = conn.commit
+
+    def lost() -> None:
+        commits()
+        raise psycopg.OperationalError("the connection was lost")
+
+    monkeypatch.setattr(conn, "commit", lost)
+    with pytest.raises(CommitOutcomeUnknown):
+        commit(conn, assertions, proposal)
+    assertions.chain.answers = {"may_promote": False}
+    again = acceptance_scopes()
+    with pytest.raises(CommitRefusal, match=NOT_LOOKED_UP):
+        commit(again, assertions, proposal)
+    assert len(read_accepted(again, TENANT, "G2") or ()) == 2
+
+
+def test_authority_lost_while_the_rows_are_written_accepts_nothing(
+    acceptance_scopes: Connect, assertions: AssertionWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    conn, write = acceptance_scopes(), accepted_rows.write_assertion
+    proposal = staged(conn, assertions)
+
+    def then_withdrawn(*given: Any) -> None:
+        write(*given)
+        assertions.chain.answers = {"may_promote": False}
+
+    monkeypatch.setattr(act_module, "write_assertion", then_withdrawn)
+    assert refused(conn, assertions, proposal) == ("forbidden", "authority_denied")
+
+
+def test_a_transaction_that_runs_again_is_judged_again(
+    acceptance_scopes: Connect, assertions: AssertionWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The first answer is good for the first transaction only."""
+    conn, write = acceptance_scopes(), accepted_rows.write_assertion
+    tried: list[Any] = []
+    proposal = staged(conn, assertions)
+
+    def once(*given: Any) -> None:
+        tried.append(given)
+        if len(tried) == 1:
+            raise psycopg.errors.SerializationFailure("synthetic")
+        write(*given)
+
+    monkeypatch.setattr(act_module, "write_assertion", once)
+    assert len(commit(conn, assertions, proposal).assertions) == 2
+    assert len(tried) == 3
+
+
+def test_a_first_step_that_ends_its_transaction_is_refused(
+    refusing_scopes: Connect, assertions: AssertionWorld
+) -> None:
+    conn, act = refusing_scopes(), acceptance(assertions)
+    proposal = staged_apart(conn, assertions)
+    before = rows_written(conn)
+    for ends in ((b"COMMIT",), (b"ROLLBACK",), (b"COMMIT", b"BEGIN ISOLATION LEVEL SERIALIZABLE")):
+
+        def first(conn: Any, ends: tuple[bytes, ...] = ends) -> None:
+            for statement in ends:
+                conn.execute(statement)
+
+        with pytest.raises(CommitRefusal, match="transaction_left"):
+            commit_change(
+                conn, proposal, tenant_id=TENANT, validators=act._validators, gates=act._gates,
+                retention_ref="scenario-retention", first=first,
+            )  # fmt: skip
+        assert rows_written(conn) == before
 
 
 def at_once(*acts: Callable[[], Any]) -> list[Any]:
@@ -193,10 +313,6 @@ def test_two_callers_of_one_request_accept_it_once(
     found = at_once(*(lambda c=c: commit(c, assertions, proposal) for c in (left, right)))
     assert sorted(f.acceptance.replayed for f in found) == [False, True]
     assert found[0].assertions == found[1].assertions
-
-
-def other_effect(body: Any) -> None:
-    body["effect"].update(group_id="G3", effect_key="accept-other")
 
 
 def test_two_changes_of_one_head_and_identity_accept_one(
@@ -261,64 +377,30 @@ def test_a_control_row_held_too_long_accepts_nothing(
     assert not commit(conn, assertions, proposal).acceptance.replayed
 
 
-def fence(body: Any) -> None:
-    body["attempt"]["participants"][0]["fence"] = 9
-
-
-def head(body: Any) -> None:
-    body["effect"]["expected_heads"][0]["revision"] = 7
-
-
-def epoch(body: Any) -> None:
-    for participant in body["attempt"]["participants"]:
-        for binding in participant["current_policy_bindings"]:
-            binding["current_policy_epoch_at_gate"] = 2
-
-
-def no_activation(body: Any) -> None:
-    body["effect"]["activation_refs"] = []
-
-
-def retention(body: Any) -> None:
-    for participant in body["attempt"]["participants"]:
-        for binding in participant["current_policy_bindings"]:
-            binding["retention_ref"]["version"] = "2"
-
-
-def two_retentions(body: Any) -> None:
-    for binding in body["attempt"]["participants"][1]["current_policy_bindings"]:
-        binding["retention_ref"]["id"] = "another-retention"
-
-
-@pytest.mark.parametrize(
-    ("edit", "expected"),
-    [
-        (fence, ("stale", "stale_fence")),
-        (head, ("stale", "stale_head")),
-        (epoch, ("stale", "policy_epoch_changed")),
-        (no_activation, ("invalid", "activation_missing")),
-        (retention, ("unavailable", "retention_unregistered")),
-        (two_retentions, ("invalid", "retention_not_one")),
-    ],
-)
+@pytest.mark.parametrize(("edit", "expected"), STALE_OR_INCOMPLETE)
 def test_a_stale_or_incomplete_request_is_refused(
-    acceptance_scopes: Connect, assertions: AssertionWorld, edit: Any, expected: Any
+    refusing_scopes: Connect, assertions: AssertionWorld, edit: Any, expected: Any
 ) -> None:
-    conn = acceptance_scopes()
-    assert refused(conn, assertions, staged(conn, assertions, edit=edit)) == expected
-
-
-def supersede(effects: list[Any]) -> None:
-    named = {"kind": "AssertionVersion", "id": "earlier", "version": "1", "digest": "a" * 64}
-    effects[0].update(operation="supersede", cause="correction", replaces=[named])
+    conn = refusing_scopes()
+    assert refused(conn, assertions, staged_apart(conn, assertions, edit=edit)) == expected
 
 
 def test_a_replacement_waits_for_the_owner_of_closures(
-    acceptance_scopes: Connect, assertions: AssertionWorld
+    refusing_scopes: Connect, assertions: AssertionWorld
 ) -> None:
-    conn = acceptance_scopes()
-    proposal = staged(conn, assertions, contents=supersede)
+    """Every fact of the replaced assertion is given, so only the missing owner refuses."""
+    conn = refusing_scopes()
+    proposal = staged_apart(conn, assertions, contents=supersede)
     assert refused(conn, assertions, proposal) == ("unavailable", "closure_unowned")
+
+
+def test_an_activation_no_assertion_cites_is_refused(
+    refusing_scopes: Connect, assertions: AssertionWorld
+) -> None:
+    """The check refuses it before the act compares the two sets."""
+    conn = refusing_scopes()
+    proposal = staged_apart(conn, assertions, edit=another_activation)
+    assert refused(conn, assertions, proposal)[0] == "absent"
 
 
 @pytest.mark.parametrize(
@@ -330,10 +412,10 @@ def test_a_replacement_waits_for_the_owner_of_closures(
     ],
 )  # fmt: skip
 def test_a_denied_or_unknown_use_accepts_nothing(
-    acceptance_scopes: Connect, assertions: AssertionWorld, use: FixtureUse, expected: Any
+    refusing_scopes: Connect, assertions: AssertionWorld, use: FixtureUse, expected: Any
 ) -> None:
-    conn = acceptance_scopes()
-    assert refused(conn, assertions, staged(conn, assertions), use=use) == expected
+    conn = refusing_scopes()
+    assert refused(conn, assertions, staged_apart(conn, assertions), use=use) == expected
 
 
 @pytest.mark.parametrize(
@@ -351,69 +433,76 @@ def test_a_denied_or_unknown_use_accepts_nothing(
     ],
 )  # fmt: skip
 def test_each_effect_needs_one_storable_identity(
-    acceptance_scopes: Connect, assertions: AssertionWorld, identities: Any, code: str
+    refusing_scopes: Connect, assertions: AssertionWorld, identities: Any, code: str
 ) -> None:
-    conn = acceptance_scopes()
-    found = refused(conn, assertions, staged(conn, assertions), identities=identities)
+    conn = refusing_scopes()
+    found = refused(conn, assertions, staged_apart(conn, assertions), identities=identities)
     assert found == ("invalid", code)
 
 
-@pytest.mark.parametrize("withdrawn", [False, True])
+def bound_change(conn: Any, assertions: AssertionWorld, uses: BoundUses, **changes: Any) -> Any:
+    """The change with every use binding recorded in ``uses``."""
+    bound = {act: uses.record(act) for act in ACTS}
+    world = CommitWorld(conn)
+    world.stage_sealed("retention_policy", "keep-forever", {"keep": "forever"})
+    at_epoch(world, assertions, bound["store"]["current_policy_epoch_at_gate"])
+    return staged(conn, assertions, edit=rebind(bound, **changes))
+
+
 def test_the_real_gate_decides_inside_the_transaction(
-    acceptance_scopes: Connect, assertions: AssertionWorld, withdrawn: bool
+    acceptance_scopes: Connect, assertions: AssertionWorld
 ) -> None:
     """D-DATA02A-2: the bound derive and store uses, evaluated again by the one policy evaluator
     while the change holds its rows. A hold installed after the permit writes nothing."""
     conn, uses = acceptance_scopes(), BoundUses(until=UNTIL)
-    bound = {act: uses.record(act) for act in ACTS}
-    at_epoch(CommitWorld(conn), assertions, bound["store"]["current_policy_epoch_at_gate"])
+    proposal = bound_change(conn, assertions, uses)
+    assert len(commit(conn, assertions, proposal, use=uses.gate()).assertions) == 2
+    resources = frozenset(uses.request("store").scope.resource_versions)
+    hold = SourceHold("hold-1", resources, frozenset(), "synthetic", False, "collector", JUDGED)
+    uses.registry.install_hold(hold, now=JUDGED)
+    found = refused(conn, assertions, proposal, use=uses.gate())
+    assert found == ("forbidden", "use_denied")
 
-    def rebind(body: Any) -> None:
-        for participant in body["attempt"]["participants"]:
-            participant["current_policy_bindings"] = [
-                copy.deepcopy(bound[b["gate_act"]]) for b in participant["current_policy_bindings"]
-            ]
 
-    proposal = staged(conn, assertions, edit=rebind)
-    if withdrawn:
-        resources = frozenset(uses.request("store").scope.resource_versions)
-        hold = SourceHold("hold-1", resources, frozenset(), "synthetic", False, "collector", JUDGED)
-        uses.registry.install_hold(hold, now=JUDGED)
-        found = refused(conn, assertions, proposal, use=uses.gate())
-        assert found == ("forbidden", "use_denied")
-    else:
-        done = commit(conn, assertions, proposal, use=uses.gate())
-        assert len(done.assertions) == 2
+def test_the_real_gate_refuses_another_retention_policy(
+    acceptance_scopes: Connect, assertions: AssertionWorld
+) -> None:
+    """The bindings name a registered policy that no decision names."""
+    conn, uses = acceptance_scopes(), BoundUses(until=UNTIL)
+    another = {"id": "keep-forever", "version": "1"}
+    proposal = bound_change(conn, assertions, uses, retention_ref=another)
+    found = refused(conn, assertions, proposal, use=uses.gate())
+    assert found == ("forbidden", "use_denied")
 
 
 def test_the_stored_owners_answer_from_what_was_accepted(
-    acceptance_scopes: Connect, assertions: AssertionWorld
+    accepted_copy: AcceptedCopy, accepted_world: CommitWorld
 ) -> None:
-    """D-SEM04E-4, D-DATA02C-5: an accepted assertion by its record digest, at the snapshot."""
-    conn = acceptance_scopes()
-    done = commit(conn, assertions, staged(conn, assertions))
-    status = next(a for a in done.assertions if a.identity == STATUS_ID)
+    """D-SEM04E-4: an accepted assertion by its record digest, at the snapshot."""
+    conn = accepted_world.conn
+    status = next(a for a in accepted_copy.change.assertions if a.identity == STATUS_ID)
     ref = {"kind": "AssertionVersion", "id": "fixture-assertion-1", "version": "1",
            "digest": status.envelope()["record_digest"]}  # fmt: skip
 
-    def replaced(ref: Any, cut: int = 2, tenant: str = TENANT) -> Any:
+    def at(cut: int = 2, tenant: str = TENANT) -> Any:
         union = SimpleNamespace(base_snapshot=(("A", cut), ("B", cut)))
-        context: Any = SimpleNamespace(tenant_id=tenant, union=union)
+        return SimpleNamespace(tenant_id=tenant, union=union)
+
+    def replaced(ref: Any, context: Any) -> Any:
         return StoredEvidence().replaced(conn, ref, {}, {}, context)
 
     old = status.envelope()["proposal"]
-    assert replaced(ref) == Replaced(old["subject"], old["predicate"], "A", True)
-    assert replaced(ref | {"digest": "0" * 64}) is None
-    assert replaced(ref, cut=1) is None and replaced(ref, tenant="t2") is None
-    assert StoredEvidence().clock(conn, {"kind": "C201.NativeObservationV2", "id": "none"},
-                                  SimpleNamespace(tenant_id=TENANT)) is None  # type: ignore[arg-type]  # fmt: skip
+    assert replaced(ref, at()) == Replaced(old["subject"], old["predicate"], "A", True)
+    assert replaced(ref | {"digest": "0" * 64}, at()) is None
+    assert replaced(ref, at(1)) is None and replaced(ref, at(tenant="t2")) is None
+    absent = {"kind": "C201.NativeObservationV2", "id": "none"}
+    assert StoredEvidence().clock(conn, absent, at()) is None
 
 
-def test_only_a_source_record_resolves_and_only_a_verified_one(
-    acceptance_scopes: Connect,
-) -> None:
-    handles = StoredHandles(VersionRef("native-handles", "1", "a" * 64))
+def test_no_handle_is_registered_for_a_stranger(acceptance_world: CommitWorld) -> None:
+    """D-DATA02C-5: the query runs. What resolves is shown without a database."""
+    handles = StoredHandles(VersionRef("NativeReferences", "native-handles", "1", "a" * 64))
     refs = tuple(NativeRef(kind, "nobody") for kind in ("source_record", "entity"))
-    found = handles.resolve(acceptance_scopes(), refs, scopes=("A",), base_snapshot=(("A", 1),),
-                            tenant_id=TENANT)  # fmt: skip
+    found = handles.resolve(acceptance_world.conn, refs, scopes=("A",),
+                            base_snapshot=(("A", 1),), tenant_id=TENANT)  # fmt: skip
     assert found == frozenset()

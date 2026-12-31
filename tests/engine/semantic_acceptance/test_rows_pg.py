@@ -10,10 +10,12 @@ import pytest
 
 from engine.canonical_commits import CommitRefusal
 from engine.codec import encode
+from engine.schemas import D201
 from engine.semantic_acceptance import AssertionIdentity
 from engine.semantic_acceptance.accepted_rows import Provenance, semantic_digest, write_assertion
 from engine.semantic_acceptance.activation_row import require_stored_activation
 from tests.support.canonical_commits import TENANT, CommitWorld
+from tests.support.change_cases import VALUES, literal, proposal
 from tests.support.semantic_acceptance import UNTIL, activate, stage_c202
 from tests.support.semantic_eligibility import (
     ACTIVATION,
@@ -24,7 +26,7 @@ from tests.support.semantic_eligibility import (
 )
 
 pytestmark = pytest.mark.pg
-PROVENANCE = Provenance("a" * 64, "scenario-retention", "receipt-1", "lineage-1")
+PROVENANCE = Provenance("a" * 64, "scenario-retention", "lineage-1")
 ONE = AssertionIdentity("assertion-1", "1")
 
 
@@ -76,6 +78,8 @@ def test_the_stored_activation_is_the_eligible_one(
          " WHERE artifact_id = 'activation-1'", "activation_reference_differs"),
         ("UPDATE engine_p2.artifact_version SET body = body || '{\"policy_epoch\": 4}'"
          " WHERE artifact_id = 'activation-1'", "activation_body_differs"),
+        (f"UPDATE engine_p2.artifact_version SET schema_uri = '{D201.uri}'"
+         " WHERE artifact_id = 'activation-1'", "activation_schema_differs"),
         ("DELETE FROM engine_p2.activation_head", "activation_not_head"),
     ],
 )  # fmt: skip
@@ -111,21 +115,6 @@ def test_a_program_in_a_scope_the_change_does_not_read_refuses(
     require_stored_activation(acceptance_world.conn, binding, ("A", "B"), TENANT)
 
 
-def proposal(assertions: AssertionWorld, kind: str, value: Any, **changes: Any) -> dict[str, Any]:
-    body = assertions.standing_assertion(STATUS, UNTIL)
-    body["predicate"] = {"id": f"predicate.{kind}", "version": "1"}
-    return body | {"value": value} | changes
-
-
-def literal(kind: str, **members: Any) -> dict[str, Any]:
-    return {"kind": "literal", "literal": {"kind": kind, **members}}
-
-
-def decimal(value: str = "12.50", **members: Any) -> dict[str, Any]:
-    plain = {"unit": None, "currency": None, "quantity_scope": None}
-    return literal("decimal", value=value, **(plain | members))
-
-
 def written(world: CommitWorld, body: dict[str, Any], *columns: str) -> Any:
     write_assertion(world.conn, ONE, body, ("A", 1), PROVENANCE)
     return world.value(
@@ -134,28 +123,7 @@ def written(world: CommitWorld, body: dict[str, Any], *columns: str) -> Any:
     )
 
 
-@pytest.mark.parametrize(
-    ("kind", "value", "column", "expected"),
-    [
-        ("text", literal("text", value="Issued"), "text_value", ("lossless", "present", "Issued")),
-        ("text", literal("text", value=""), "text_value", ("lossless", "empty_string", "")),
-        ("boolean", literal("boolean", value=False), "boolean_value",
-         ("lossless", "present", False)),
-        ("decimal", decimal(), "decimal_value::text", ("lossless", "present", "12.50")),
-        ("area", decimal(unit="m2"), "unit_id", ("lossless", "present", "m2")),
-        ("price", decimal(currency="USD"), "currency_code", ("lossless", "present", "USD")),
-        ("concept", literal("concept", id="active", version="1"), "concept_id",
-         ("lossless", "present", "active")),
-        # what the index cannot hold is said to be so, with no value beside it
-        ("area", decimal(), "decimal_value", ("native_only", "present", None)),
-        ("area", decimal(unit="kg"), "unit_id", ("native_only", "present", None)),
-        ("area", decimal(unit="unknown-unit"), "unit_id", ("native_only", "present", None)),
-        ("price", decimal(), "decimal_value", ("native_only", "present", None)),
-        ("decimal", decimal("1" * 1001), "decimal_value", ("native_only", "present", None)),
-        ("concept", literal("concept", id="active", version="9"), "concept_id",
-         ("native_only", "present", None)),
-    ],
-)  # fmt: skip
+@pytest.mark.parametrize(("kind", "value", "column", "expected"), VALUES)
 def test_the_index_holds_a_value_exactly_or_says_it_does_not(
     acceptance_world: CommitWorld, assertions: AssertionWorld, kind: str, value: Any, column: str,
     expected: tuple[Any, ...],
@@ -196,6 +164,14 @@ def test_a_known_extent_the_index_does_not_read_is_said_to_be_missing(
     row = written(acceptance_world, body, "projection_status", "text_value", "valid_extent_id",
                   "unknown_reason")  # fmt: skip
     assert row == ("native_only", None, None, "a known valid extent is not read into the index")
+
+
+def test_no_index_row_names_a_projection_receipt(
+    acceptance_world: CommitWorld, assertions: AssertionWorld
+) -> None:
+    body = proposal(assertions, "text", literal("text", value="Issued"))
+    row = written(acceptance_world, body, "projection_receipt_ref", "projection_version")
+    assert row == ("unissued:assertion-index/1", "assertion-index/1")
 
 
 def test_contrary_evidence_leaves_the_support_unresolved(

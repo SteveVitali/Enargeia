@@ -1,6 +1,7 @@
 """Fixtures of the semantic acceptance tests. Builders are ``tests.support.semantic_acceptance``.
 
-One installation is seeded per module and copied, so a test that commits costs one copy."""
+One installation is seeded per module and copied. A test that accepts a change costs one copy. The
+tests whose change is refused share one, and so do the readings of one accepted change."""
 
 from __future__ import annotations
 
@@ -11,7 +12,13 @@ import pytest
 
 from tests.support.canonical_commits import TENANT, CommitWorld
 from tests.support.postgres import PgCluster, StorageDb, StorageFactory
-from tests.support.semantic_acceptance import register, standing_world
+from tests.support.semantic_acceptance import (
+    AcceptedCopy,
+    accept,
+    connections,
+    register,
+    standing_world,
+)
 from tests.support.semantic_eligibility import AssertionWorld
 
 
@@ -38,18 +45,23 @@ def acceptance_scopes(
     """A factory of connections to a copy of the starting state of the test's own."""
     owner = seeded_acceptance.migrator
     name = pg_cluster.database("acceptance", owner=owner, copy_of=seeded_acceptance.name)
-    opened = []
+    yield from connections(pg_cluster, name, owner)
 
-    def connect() -> psycopg.Connection:
-        conn = pg_cluster.connect(name, role=owner)
-        opened.append(conn)
-        conn.execute("SELECT set_config('app.tenant_id', %s, false)", (TENANT,))
-        conn.commit()
-        return conn
 
-    yield connect
-    for conn in opened:
-        conn.close()
+@pytest.fixture(scope="module")
+def seeded_copy(pg_cluster: PgCluster, seeded_acceptance: StorageDb) -> str:
+    """The copy shared by a module's tests that accept nothing."""
+    owner = seeded_acceptance.migrator
+    return pg_cluster.database("acceptance", owner=owner, copy_of=seeded_acceptance.name)
+
+
+@pytest.fixture
+def refusing_scopes(
+    pg_cluster: PgCluster, seeded_acceptance: StorageDb, seeded_copy: str
+) -> Iterator[Callable[[], psycopg.Connection]]:
+    """The same factory over the shared copy, only for a test whose change is refused. What it
+    stages stays there, so it stages under a name of its own."""
+    yield from connections(pg_cluster, seeded_copy, seeded_acceptance.migrator)
 
 
 @pytest.fixture
@@ -62,7 +74,18 @@ def acceptance_world(pg_cluster: PgCluster, seeded_copy: str, seeded_acceptance:
 
 
 @pytest.fixture(scope="module")
-def seeded_copy(pg_cluster: PgCluster, seeded_acceptance: StorageDb) -> str:
-    """The copy the rolled-back tests of a module share."""
+def accepted_copy(pg_cluster: PgCluster, seeded_acceptance: StorageDb) -> AcceptedCopy:
+    """A copy in which the journey's change was accepted, and what the act answered."""
     owner = seeded_acceptance.migrator
-    return pg_cluster.database("acceptance", owner=owner, copy_of=seeded_acceptance.name)
+    name = pg_cluster.database("acceptance", owner=owner, copy_of=seeded_acceptance.name)
+    return AcceptedCopy(name, accept(pg_cluster, name, owner))
+
+
+@pytest.fixture
+def accepted_world(
+    pg_cluster: PgCluster, seeded_acceptance: StorageDb, accepted_copy: AcceptedCopy
+) -> Iterator[CommitWorld]:
+    """That copy in one rolled-back transaction."""
+    with pg_cluster.role_conn(accepted_copy.database, seeded_acceptance.migrator) as conn:
+        conn.execute("SELECT set_config('app.tenant_id', %s, false)", (TENANT,))
+        yield CommitWorld(conn)

@@ -9,11 +9,13 @@ from typing import Any
 
 import pytest
 
+from engine.canonical_content import NativeRef
+from engine.codec import VersionRef
 from engine.ontology import OntologyRegistry
-from engine.semantic_acceptance import OntologySignatures, StoredEvidence
+from engine.semantic_acceptance import OntologySignatures, StoredEvidence, StoredHandles
 from engine.semantic_acceptance import owners as landed
 from tests.engine.ontology.support import REALM, activated
-from tests.support.canonical_commits import TENANT
+from tests.support.canonical_commits import TENANT, d201_example
 from tests.support.ontology import permits
 from tests.support.semantic_eligibility import RELATION, STATUS
 
@@ -34,11 +36,14 @@ class Asked:
 
 def test_what_nobody_records_stays_unknown() -> None:
     alone, helped = StoredEvidence(), StoredEvidence(Asked())  # type: ignore[arg-type]
+    placed: Any
+    located: Any
     connection: Any = None
     assert alone.placed(connection, STATUS, {}, CONTEXT) is None
     assert alone.located(connection, (), STATUS, {}, CONTEXT) is None
-    assert helped.placed(connection, STATUS, {}, CONTEXT) == "placed"
-    assert helped.located(connection, (), STATUS, {}, CONTEXT) == "located"
+    placed = helped.placed(connection, STATUS, {}, CONTEXT)
+    located = helped.located(connection, (), STATUS, {}, CONTEXT)
+    assert (placed, located) == ("placed", "located")
 
 
 def observation(**changes: Any) -> dict[str, Any]:
@@ -67,8 +72,11 @@ def test_the_capture_clock_is_the_accepted_observations(stored: dict[str, Any]) 
     entry, connection = STATUS["observation_clocks"][0], None
     clock = StoredEvidence().clock(connection, entry["observation_ref"], CONTEXT)  # type: ignore[arg-type]
     assert clock == entry["clock"]
+    named = entry["observation_ref"]
     for ref in ({"kind": "C201.NativeObservationV2", "id": "none"},
-                {"kind": "F2.NativeObservation", "id": "native-v2-1"}):  # fmt: skip
+                {"kind": "F2.NativeObservation", "id": "native-v2-1"},
+                named | {"version": "9", "digest": "f" * 64}, named | {"digest": "f" * 64},
+                named | {"version": "1"}):  # fmt: skip
         assert StoredEvidence().clock(connection, ref, CONTEXT) is None  # type: ignore[arg-type]
     stored["native-v2-1"] = ("C", observation())  # a scope the change does not read
     assert StoredEvidence().clock(connection, entry["observation_ref"], CONTEXT) is None  # type: ignore[arg-type]
@@ -106,6 +114,53 @@ def test_a_reference_that_names_no_accepted_assertion_is_unknown() -> None:
         {"kind": "AnotherArtifact", "id": "a", "version": "1", "digest": "0" * 64},
     ):
         assert StoredEvidence().replaced(connection, ref, STATUS, {}, CONTEXT) is None  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("changes", "resolves"),
+    [
+        ({}, True),
+        ({"verified": False}, False),
+        ({"created_sequence": 2}, False),  # after the base the change was computed at
+        ({"scope_id": "C"}, False),  # a scope the change does not read
+        (None, False),
+    ],
+)
+def test_a_source_record_resolves_when_its_handle_stood_at_the_base(
+    monkeypatch: pytest.MonkeyPatch, changes: dict[str, Any] | None, resolves: bool
+) -> None:
+    """D-DATA02C-5: the positive answer and each negative one."""
+    handle = {"verified": True, "created_sequence": 1, "scope_id": "A"}
+    asked = []
+
+    def read_handle(_: Any, tenant: str, name: str) -> Any:
+        asked.append((tenant, name))
+        return None if changes is None else SimpleNamespace(**(handle | changes))
+
+    monkeypatch.setattr(landed, "read_handle", read_handle)
+    record, others = NativeRef("source_record", "r"), ("entity", "C201.NativeObservationV2")
+    refs = (record, *(NativeRef(kind, "r") for kind in others))
+    connection: Any = None
+    found = StoredHandles(VersionRef("NativeReferences", "handles", "1", "a" * 64)).resolve(
+        connection, refs, scopes=("A", "B"), base_snapshot=(("A", 1), ("C", 9)), tenant_id=TENANT
+    )
+    assert found == (frozenset({record}) if resolves else frozenset())
+    assert asked == [(TENANT, "r")]
+
+
+@pytest.mark.parametrize("closed", [False, True])
+def test_a_closed_assertion_is_no_longer_effective(
+    monkeypatch: pytest.MonkeyPatch, closed: bool
+) -> None:
+    example = d201_example(10)["instance"]
+    accepted = SimpleNamespace(envelope=lambda: example, scope_id="A", sequence=1)
+    monkeypatch.setattr(landed, "read_accepted_assertion", lambda *_: accepted)
+    answer = SimpleNamespace(fetchone=lambda: (1,) if closed else None)
+    connection: Any = SimpleNamespace(execute=lambda *_: answer)
+    ref = {"kind": "AssertionVersion", "id": example["assertion_id"],
+           "version": example["version"], "digest": example["record_digest"]}  # fmt: skip
+    found = StoredEvidence().replaced(connection, ref, STATUS, {}, CONTEXT)
+    assert found is not None and found.effective is not closed
 
 
 class Registry:
