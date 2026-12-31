@@ -147,6 +147,7 @@ database, and the first run did not run that file. It belongs to every change of
 **Decided differently from the brief: nothing.** One reading beyond it: an edge under another selector than the body's is kept whatever its role (§1).
 
 **Slip:** once this round `pytest --collect-only` was run on one file directly and not through the shared runner. No test and no database ran.
+The formatter was once run over all of `docs/build/reports/` and changed other tickets' files. They were restored from the commit before anything was committed.
 
 ### Evidence of repair round 1
 
@@ -157,7 +158,7 @@ database, and the first run did not run that file. It belongs to every change of
 - Removal mutants without a database: 213 of 213 killed. In the first run 9 survived; each has a test now and was run again. One more could change nothing and was removed from the list.
 - The probes of both reports: 67 of 69 failed on f885c03c, 60 of 69 pass now. The other 9 are explained below.
 - **PostgreSQL: not run here.** Two guarded tries were refused with 75 (28% and 25% of memory free, 35 needed). Hosted CI ran the first run's cases (24 of 26 passed). This round's code, its 5 new cases and the 13 mutants of the SQL wait.
-- Validator (CI-pinned) against origin/stevenvitali/enargeia-v09-res01c: @@VALIDATOR@@
+- Validator (CI-pinned) against origin/stevenvitali/enargeia-v09-res01c: no violations in tree mode (its warnings are about older tickets) and none in range mode (0 warnings).
 - ci: pending (coordinator records at push)
 
 **The 9 probes that still fail**, and why each may:
