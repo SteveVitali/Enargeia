@@ -19,9 +19,11 @@ from engine.codec import CodecError, VersionRef, encode, owner_digest
 from engine.schemas import D201, D202
 from engine.use_policy import thaw
 
-from .containment import CONTAINMENT_KIND, OCTETS_MAX, Installed, installed
+from .containment import CONTAINMENT_KIND, NODES_MAX, OCTETS_MAX, Installed, installed
 from .obligations import Key, planned_actions
 from .records import (
+    ACTIONS_MAX,
+    EVIDENCE_MAX,
     Actor,
     Connection,
     Doc,
@@ -78,16 +80,46 @@ def digest_of(record: Doc) -> str:
         raise refuse("repair_record_malformed", "invalid", "not plain JSON") from None
 
 
+def _octets(record: Doc) -> int:
+    try:
+        return len(encode(dict(record)))
+    except CodecError:
+        raise refuse("repair_record_malformed", "invalid", "not plain JSON") from None
+
+
 def sealed_ref(record: Any, kind: str) -> VersionRef:
     """The reference of a sealed record of ``kind`` that one row can hold."""
     require(isinstance(record, Mapping), "repair_record_malformed", "invalid", kind)
     ref = reference(record.get("artifact"), "repair_record_malformed")
     sound = ref.kind == kind and digest_of(record) == ref.digest
     require(sound, "repair_record_digest", "invalid", f"not a sealed {kind}")
-    require(len(encode(dict(record))) <= OCTETS_MAX, "repair_record_too_large", "invalid", kind)
+    require(_octets(record) <= OCTETS_MAX, "repair_record_too_large", "invalid", kind)
     identifier("artifact_id", ref.id)
     identifier("version", ref.version)
     return ref
+
+
+def _listed(value: Any, most: int, what: str) -> list[Any]:
+    """``value``, a list within the bound. The schema judges what is no list at all."""
+    sized = isinstance(value, list | tuple)
+    require(not sized or len(value) <= most, "plan_too_large", "invalid", what)
+    return list(value) if sized else []
+
+
+def _bounded(new: NewPlan) -> None:
+    """The number of everything that a plan and its containment list, before either is copied."""
+    plan = new.plan if isinstance(new.plan, Mapping) else {}
+    record = new.containment if isinstance(new.containment, Mapping) else {}
+    _listed(plan.get("base_snapshot"), NODES_MAX, "base_snapshot")
+    named = 0
+    for action in _listed(plan.get("obligations"), ACTIONS_MAX, "obligations"):
+        for member in ("target_refs", "evidence_refs"):
+            stated = action.get(member) if isinstance(action, Mapping) else None
+            named += len(_listed(stated, EVIDENCE_MAX, member))
+    # An exact reference has a digest of 64 octets, so more than this never fit one record.
+    require(named <= OCTETS_MAX // 64, "plan_too_large", "invalid", "references")
+    for member in ("base", "roots", "held", "clear", "scopes"):
+        _listed(record.get(member), NODES_MAX, member)
 
 
 def checked_plan(new: NewPlan) -> Plan:
@@ -95,8 +127,13 @@ def checked_plan(new: NewPlan) -> Plan:
     without a declared action."""
     if type(new) is not NewPlan:
         raise refuse("plan_malformed", "invalid", "not a NewPlan")
+    _bounded(new)
     record = plain_copy(new.containment, "containment_malformed")
-    plan = conforming(new.plan, PLAN_KIND, "plan_malformed")
+    copy = plain_copy(new.plan, "plan_malformed")
+    for body, kind in ((copy, PLAN_KIND), (record, CONTAINMENT_KIND)):
+        fits = _octets(body) <= OCTETS_MAX
+        require(fits, "repair_record_too_large", "invalid", kind)
+    plan = conforming(copy, PLAN_KIND, "plan_malformed")
     ref, held_ref = sealed_ref(plan, PLAN_KIND), sealed_ref(record, CONTAINMENT_KIND)
     held = installed(record)
     require(reference(plan["affected_scope_ref"]) == held_ref, "plan_containment_differs",

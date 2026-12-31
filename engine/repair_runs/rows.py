@@ -14,6 +14,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import datetime
+from types import MappingProxyType
 from typing import Any, Final
 
 import psycopg
@@ -27,6 +28,7 @@ from .plans import PLAN_KIND, TRANSITION_KIND, NewPlan, Plan, checked_plan, dige
 from .records import (
     ACTIONS_MAX,
     OUTBOXES_MAX,
+    Completion,
     Connection,
     Doc,
     RunView,
@@ -40,6 +42,10 @@ from .transitions import NORMAL
 
 OPERATION: Final = "repair"
 CHANGE_OPERATION: Final = "canonical_change"
+# The one kind of receipt that each way without an accepted group rests on.
+RECEIPT_KINDS: Final[Mapping[str, Completion]] = MappingProxyType(
+    {"ControlReceipt": "control_only", "ComparisonReceipt": "no_change"}
+)
 _COLUMNS: Final = (
     "body", "state_revision", "last_transition_revision", "job_id", "root_ledger_id", "plan_scope",
     "plan_kind", "plan_id", "plan_version", "effect_key", "fingerprint", "state", "containment",
@@ -139,6 +145,17 @@ def update_run(
     require(moved == 1, "repair_revision_stale", "stale", run_id)
 
 
+def touch_run(conn: Connection, run_id: str, expected: int) -> None:
+    """Write the run's row as it is: an action changed, so a transaction that read the run and its
+    actions before this one commits cannot write the run any more."""
+    touched = conn.execute(
+        b"UPDATE engine_p2.repair_run SET state_revision = state_revision WHERE run_id = %s"
+        b" AND state_revision = %s",
+        (run_id, expected),
+    ).rowcount
+    require(touched == 1, "repair_revision_stale", "stale", run_id)
+
+
 def reserve_effect(
     conn: Connection, scope_id: str, body: Doc, now: datetime
 ) -> None:  # fmt: skip
@@ -162,6 +179,18 @@ def reserved_effect(conn: Connection, root_id: str, effect_key: str) -> str | No
         root_id, OPERATION, effect_key,
     )  # fmt: skip
     return None if row is None else str(row[0])
+
+
+def end_effect(
+    conn: Connection, root_id: str, effect_key: str, outcome: str, ref: Doc, now: datetime
+) -> None:
+    """What became of a repair's effect, once and for ever, with the exact record that shows it."""
+    conn.execute(
+        b"INSERT INTO engine_p2.operation_effect_outcome (root_ledger_id, operation_kind,"
+        b" effect_key, outcome_id, outcome_ref, recorded_at)"
+        b" VALUES (%s, %s, %s, %s, %s::jsonb, %s)",
+        (root_id, OPERATION, effect_key, outcome, jsonb(ref), now),
+    )
 
 
 def append_transition(
@@ -245,11 +274,13 @@ def _view(conn: Connection, row: tuple[Any, ...]) -> RunView:
     if first is None:
         return view
     receipt = _transition(run_id, first).evidence[0]
-    control = held["control_receipt_ref"]
-    if control not in (None, receipt):
+    decided = RECEIPT_KINDS.get(str(receipt.get("kind")))
+    stated = held["control_receipt_ref"]
+    if decided is None or stated != (receipt if decided == "control_only" else None):
         raise _differ("receipt")
-    return replace(view, decided="no_change" if control is None else "control_only",
-                   receipt=receipt)  # fmt: skip
+    if body["completion_kind"] not in (None, decided):
+        raise _differ("completion")
+    return replace(view, decided=decided, receipt=receipt)
 
 
 def read_run(
@@ -329,15 +360,76 @@ def named_changes(conn: Connection, run_id: str) -> list[dict[str, Any]]:
     return [row[0] for row in rows]
 
 
-def accepted_changes(conn: Connection, root_id: str, effect_keys: Sequence[str]) -> bool:
-    """Whether any of these changes was accepted under the root."""
+def _exists(conn: Connection, query: str, *params: object) -> bool:
+    row = _one(conn, f"SELECT EXISTS ({query})", *params)
+    return row is None or row[0] is not False
+
+
+def accepted_changes(conn: Connection, root_id: str, changes: Sequence[Doc]) -> bool:
+    """Whether any of these changes, its effect key with its fingerprint, was accepted under the
+    root."""
+    return _exists(
+        conn,
+        "SELECT FROM engine_p2.commit_group g JOIN unnest(%s::text[], %s::text[])"
+        " AS n(effect_key, fingerprint) ON g.effect_key = n.effect_key"
+        " AND g.fingerprint = n.fingerprint WHERE g.root_ledger_id = %s AND g.operation_kind = %s",
+        [str(c["id"]) for c in changes], [str(c["digest"]) for c in changes], root_id,
+        CHANGE_OPERATION,
+    )  # fmt: skip
+
+
+def key_accepted(conn: Connection, root_id: str, effect_key: str) -> bool:
+    """Whether a canonical change of this key, whatever its content, was accepted under the root."""
+    return _exists(
+        conn,
+        "SELECT FROM engine_p2.commit_group g WHERE g.root_ledger_id = %s"
+        " AND g.operation_kind = %s AND g.effect_key = %s",
+        root_id, CHANGE_OPERATION, effect_key,
+    )  # fmt: skip
+
+
+def named_elsewhere(conn: Connection, root_id: str, run_id: str, change: VersionRef) -> bool:
+    """Whether another run under the root was ever ready with a change of this key."""
+    return _exists(
+        conn,
+        "SELECT FROM engine_p2.repair_transition t WHERE t.root_ledger_id = %s AND t.run_id <> %s"
+        " AND t.to_state = 'ready' AND t.evidence_refs -> 0 ->> 'kind' = %s"
+        " AND t.evidence_refs -> 0 ->> 'id' = %s",
+        root_id, run_id, change.kind, change.id,
+    )  # fmt: skip
+
+
+def recorded_elsewhere(conn: Connection, run_id: str, group_id: str) -> bool:
+    """Whether another run has recorded the accepted group as its own."""
+    return _exists(
+        conn,
+        "SELECT FROM engine_p2.repair_run r WHERE r.commit_group_id = %s AND r.run_id <> %s",
+        group_id, run_id,
+    )  # fmt: skip
+
+
+def group_content(conn: Connection, root_id: str, group_id: str) -> tuple[str, str] | None:
+    """The effect key and fingerprint that the group accepted under the root."""
     row = _one(
         conn,
-        "SELECT EXISTS (SELECT FROM engine_p2.commit_group WHERE root_ledger_id = %s"
-        " AND operation_kind = %s AND effect_key = ANY(%s))",
-        root_id, CHANGE_OPERATION, list(effect_keys),
+        "SELECT g.effect_key, g.fingerprint FROM engine_p2.commit_group g WHERE g.group_id = %s"
+        " AND g.root_ledger_id = %s AND g.operation_kind = %s",
+        group_id, root_id, CHANGE_OPERATION,
     )  # fmt: skip
-    return row is None or row[0] is not False
+    return None if row is None else (str(row[0]), str(row[1]))
+
+
+def hold_scopes(conn: Connection, tenant_id: str) -> None:
+    """Keep the scopes in which the tenant has an accepted group as they are until the caller's
+    transaction ends: an acceptance moves its scopes' rows. In the one ascending order in which
+    every owner takes them."""
+    conn.execute(
+        b"SELECT c.scope_id FROM g2_contract.control_scope c WHERE c.scope_id IN"
+        b" (SELECT m.scope_id FROM engine_p2.commit_group_member m"
+        b" JOIN j1_contract.job j ON j.job_id = m.job_id WHERE j.tenant_id = %s)"
+        b' ORDER BY c.scope_id COLLATE "C" FOR SHARE OF c',
+        (tenant_id,),
+    ).fetchall()
 
 
 # --- plans, actions, outboxes, groups ---------------------------------------------------------
@@ -484,25 +576,33 @@ def unique(error: psycopg.errors.UniqueViolation) -> Exception:
 
 __all__ = [
     "LOCKED",
+    "RECEIPT_KINDS",
     "SHARED",
     "accepted_changes",
     "accepted_group",
     "append_transition",
     "clock",
     "columns_of",
+    "end_effect",
     "find_run",
+    "group_content",
+    "hold_scopes",
     "insert_run",
     "job_root",
+    "key_accepted",
     "list_runs",
     "named_changes",
+    "named_elsewhere",
     "read_actions",
     "read_outboxes",
     "read_plan",
     "read_run",
     "read_transitions",
+    "recorded_elsewhere",
     "reserve_effect",
     "reserved_effect",
     "root_job",
+    "touch_run",
     "unique",
     "update_run",
     "write_action",

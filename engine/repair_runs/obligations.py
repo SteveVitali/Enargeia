@@ -126,6 +126,33 @@ def carried(held: Mapping[Key, Doc], planned: Mapping[Key, Doc]) -> dict[Key, di
     return found
 
 
+def taken_over(owed: Mapping[Key, Doc], took: Mapping[Key, Doc]) -> str | None:
+    """What a run lacks that is to take over from one with the actions ``owed``. Every action that
+    the old run declared is declared again, whatever became of it, over at least its targets. One
+    that was still owed is owed again with the evidence it had (a failure stays known), so it may
+    not be called ``not_applicable``: only a planner would have said so."""
+    for key, old in owed.items():
+        new = took.get(key)
+        if new is None or not _within(old["target_refs"], new["target_refs"]):
+            return "it leaves an action out"
+        if old["state"] in SETTLED:
+            continue
+        if new["state"] == "not_applicable":
+            return "it calls an owed action not applicable"
+        if not _within(old["evidence_refs"], new["evidence_refs"]):
+            return "it drops the evidence of an owed action"
+    return None
+
+
+def as_declared(planned: Mapping[Key, Doc], stored: Mapping[Key, Doc]) -> bool:
+    """Whether the stored actions of a run are those of its current plan, with its targets and
+    scope. A new plan carries every action of the one before, so there is none beside them."""
+    return planned.keys() == stored.keys() and all(
+        stored[key][m] == action[m]
+        for key, action in planned.items() for m in ("target_refs", "scope_ref")
+    )  # fmt: skip
+
+
 def _within(some: Sequence[Doc], listed: Sequence[Doc]) -> bool:
     held = {tuple(sorted(one.items())) for one in listed}
     return all(tuple(sorted(one.items())) in held for one in some)
@@ -138,10 +165,12 @@ __all__ = [
     "RECIPIENTS",
     "SETTLED",
     "Key",
+    "as_declared",
     "carried",
     "changed",
     "key_of",
     "planned_actions",
     "problem",
     "require_action",
+    "taken_over",
 ]

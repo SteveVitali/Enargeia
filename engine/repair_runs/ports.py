@@ -8,11 +8,13 @@ that an owner raises stays itself, so that the caller sends the step again.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import Any, Literal, Protocol
+from types import MappingProxyType
+from typing import Any, Final, Literal, Protocol
 
 from engine.canonical_commits import CommitRefusal
+from engine.causal_lineage import Node
 from engine.codec import VersionRef
 
 from .containment import Installed
@@ -21,7 +23,9 @@ from .records import RETRIED, Connection, Doc, refuse
 
 @dataclass(frozen=True, slots=True)
 class CurrentBarrier:
-    """A barrier that stands now and withholds the whole of what the containment holds."""
+    """A barrier that stands now and withholds everything that the containment names: its held
+    nodes and roots, and the whole tenant where it holds scopes or everything. What was accepted
+    since and what nobody named only the open run itself withholds (``holds``)."""
 
     ref: VersionRef
 
@@ -56,6 +60,15 @@ class LayerAnswer:
     by: Literal["disposition", "notice", "repair"] = "disposition"
 
 
+@dataclass(frozen=True, slots=True)
+class CurrentImpact:
+    """What the roots of a containment reach now, at the last commit of every scope: each node with
+    the scope it was accepted in, or ``None`` where it has none."""
+
+    complete: bool
+    reached: frozenset[tuple[Node, str | None]]
+
+
 class Barriers(Protocol):
     def current(
         self, conn: Connection, tenant_id: str, scope_id: str, ref: VersionRef, held: Installed
@@ -66,6 +79,10 @@ class Impacts(Protocol):
     def complete(self, conn: Connection, tenant_id: str, plan: Doc, held: Installed) -> bool | None:
         """Whether the plan's impact is complete at its base by the owner's own reading, with
         everything it reaches held. The plan's ``impact_complete`` is no answer."""
+        ...
+
+    def now(self, conn: Connection, tenant_id: str, held: Installed) -> CurrentImpact | None:
+        """The impact of the containment's roots at the last commits, whatever its base was."""
         ...
 
 
@@ -100,6 +117,16 @@ class Owners:
     layers: LayerOwner | None = None
 
 
+# What the members of an answer are: one that says less is no answer.
+_MEMBERS: Final[Mapping[type, Mapping[str, type]]] = MappingProxyType({
+    CurrentBarrier: {"ref": VersionRef},
+    ControlReceipt: {"ref": VersionRef, "effect_key": str, "barrier": VersionRef},
+    ComparisonReceipt: {"ref": VersionRef, "effect_key": str, "plan": VersionRef, "equal": bool},
+    CurrentImpact: {"complete": bool, "reached": frozenset},
+    LayerAnswer: {"state": str, "by": str},
+})  # fmt: skip
+
+
 def answered[T](ask: Callable[[], Any] | None, kind: type[T], code: str) -> T:
     """The owner's answer, exactly a ``kind``; anything else is no answer."""
     if ask is None:
@@ -114,6 +141,9 @@ def answered[T](ask: Callable[[], Any] | None, kind: type[T], code: str) -> T:
         raise refuse(code, "unavailable", "its owner did not answer") from None
     if type(found) is not kind:
         raise refuse(code, "unavailable", "its owner knows of none")
+    whole = all(type(getattr(found, m)) is t for m, t in _MEMBERS.get(kind, {}).items())
+    if not whole:
+        raise refuse(code, "unavailable", "its owner's answer is not whole")
     return found
 
 
@@ -124,6 +154,7 @@ __all__ = [
     "ControlReceipt",
     "ControlReceipts",
     "CurrentBarrier",
+    "CurrentImpact",
     "Impacts",
     "LayerAnswer",
     "LayerOwner",

@@ -16,6 +16,8 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Final, Literal
 
+from .records import HISTORY_MAX
+
 Phase = Literal["any", "undecided", "decided"]
 # What a pair needs beside its evidence, its owner and current authority:
 Need = Literal[
@@ -104,6 +106,20 @@ def _pairs() -> dict[tuple[str | None, str], Pair]:
 PAIRS: Final[Mapping[tuple[str | None, str], Pair]] = MappingProxyType(_pairs())
 
 
+# How many transitions a run may still need after one to this state, so that a full history never
+# leaves it without a way: an accepted change is recorded, propagated and completed; what was
+# interrupted resumes and is completed, or is cancelled.
+_STILL: Final[Mapping[str, int]] = MappingProxyType(
+    dict.fromkeys(TERMINAL, 0) | {"propagating": 1, "committed": 2} | dict.fromkeys(
+        (s for s in INTERRUPTED if s not in TERMINAL), 2)
+)  # fmt: skip
+
+
+def has_room(revision: int, to_state: str) -> bool:
+    """Whether transition ``revision`` to this state leaves room for what may have to follow."""
+    return revision + _STILL.get(to_state, 3) < HISTORY_MAX
+
+
 def refusal(from_state: str | None, to_state: str) -> str:
     """Why a pair that is not in ``PAIRS`` is refused."""
     if to_state not in STATES or (from_state is not None and from_state not in STATES):
@@ -133,6 +149,7 @@ __all__ = [
     "Need",
     "Pair",
     "Phase",
+    "has_room",
     "pair_of",
     "refusal",
 ]
