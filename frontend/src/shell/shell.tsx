@@ -24,8 +24,6 @@ import {
   AdmissionPanel,
   DiscoveryPanel,
   NativeContractsPanel,
-  CommitsPanel,
-  SourceRecordsPanel,
   CatalogPanel,
   ContainmentPanel,
   InventoryPanel,
@@ -76,10 +74,10 @@ const PANELS: readonly (readonly [
   ["operations", "operations", OperationsPanel],
   ["operations", "jobs", JobsPanel],
   ["operations", "containment", ContainmentPanel],
-  ["knowledge", "nativeHandles", SourceRecordsPanel],
+  ["knowledge", "nativeHandles", records("Source records")],
   ["knowledge", "normalization", records("Normalization preview")],
   ["knowledge", "reconciliation", records("Assertion reconciliation")],
-  ["operations", "commits", CommitsPanel],
+  ["operations", "commits", records("Commits and dependencies")],
   ["operations", "recovery", RecoveryPanel],
 ];
 

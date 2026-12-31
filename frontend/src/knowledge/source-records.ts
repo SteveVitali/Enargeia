@@ -3,14 +3,10 @@
 // an entity or a mapping decision), with its E201 state and the link to its
 // registration's commit group. Read only; the dedicated subject, source-link,
 // projection and support views are owed.
-import {
-  NATIVE_HANDLE_FAMILIES,
-  type CommandClient,
-} from "../workbench-client.ts";
-import type { CommandScope } from "../workbench-commands.ts";
-import { RecordPanel, type RecordConfig } from "../catalog/record-panel.tsx";
+import type { RecordConfig } from "../catalog/record-panel.tsx";
+import { NATIVE_HANDLE_FAMILIES } from "../workbench-client.ts";
 
-const SOURCE_RECORDS: RecordConfig = {
+export const SOURCE_RECORDS: RecordConfig = {
   title: "Source records",
   intro: "A source record is native identity only, not an entity.",
   unavailable:
@@ -21,11 +17,3 @@ const SOURCE_RECORDS: RecordConfig = {
   listed: false,
   template: () => ({}),
 };
-
-export function SourceRecordsPanel(props: {
-  client: CommandClient;
-  scope: CommandScope;
-  purpose: string;
-}) {
-  return <RecordPanel {...props} config={SOURCE_RECORDS} />;
-}

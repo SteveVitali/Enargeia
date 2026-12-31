@@ -21,8 +21,6 @@ export {
   useRead,
   type Read,
 } from "./commands/owned-resource.tsx";
-export { CommitsPanel } from "./operations/commits-panel.tsx";
-export { SourceRecordsPanel } from "./knowledge/source-records-panel.tsx";
 export { LoadedRecordPanel } from "./catalog/loaded-record-panel.tsx";
 export { AdmissionPanel } from "./catalog/admission-panel.tsx";
 export { CatalogPanel } from "./catalog/catalog-panel.tsx";

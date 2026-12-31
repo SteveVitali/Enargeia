@@ -13,6 +13,8 @@ import {
   SEMANTIC_EXECUTION,
 } from "../knowledge/normalization-records.ts";
 import { ASSERTION_RECONCILIATION } from "../knowledge/reconciliation-records.ts";
+import { SOURCE_RECORDS } from "../knowledge/source-records.ts";
+import { COMMITS } from "../operations/commit-records.ts";
 
 const VIEWS: Readonly<Record<string, RecordConfig>> = {
   "catalog/acquisition": ACQUISITION_RECORDS,
@@ -22,5 +24,7 @@ const VIEWS: Readonly<Record<string, RecordConfig>> = {
   "meaning/normalization": SEMANTIC_EXECUTION,
   "knowledge/normalization": NORMALIZATION_PREVIEW,
   "knowledge/reconciliation": ASSERTION_RECONCILIATION,
+  "knowledge/nativeHandles": SOURCE_RECORDS,
+  "operations/commits": COMMITS,
 };
 export default VIEWS;
