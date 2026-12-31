@@ -9,7 +9,7 @@ from typing import Any, Final, Literal
 import psycopg
 
 from engine.canonical_commits import CommitRefusal, Disposition
-from engine.codec import VersionRef
+from engine.codec import CodecError, VersionRef, encode
 from engine.semantic_acceptance import ASSERTION
 from engine.semantic_rules import plain
 
@@ -57,7 +57,7 @@ class PredicateFacts:
 class Statement:
     """One accepted assertion. ``origins``: the capture each supporting observation of its own body
     goes back to, by observation ID; ``resources``: the source resources they came from. Both are
-    ``None`` when an observation could not be read."""
+    ``None`` when an observation could not be read. ``corrected``: one of them was superseded."""
 
     ref: VersionRef
     scope_id: str
@@ -65,6 +65,16 @@ class Statement:
     body: Doc = field(repr=False)
     origins: Mapping[str, str] | None = None
     resources: frozenset[str] | None = None
+    corrected: bool = False
+    saying: bytes | None = field(init=False, repr=False)  # equal for two that say exactly one thing
+
+    def __post_init__(self) -> None:
+        members = ("value", "object", "polarity", "operation", "mapping_ref")
+        try:
+            said = encode([plain(self.body[name]) for name in members])
+        except CodecError:  # a binary float has no exact text
+            said = None
+        object.__setattr__(self, "saying", said)
 
 
 @dataclass(frozen=True, slots=True)

@@ -35,8 +35,8 @@ from .canonical_commits import (
 )
 from .canonical_content import content_validator, sealed, staged_manifest
 from .native_handles import NativeWorld, journey
-from .semantic_acceptance import PERMIT
-from .semantic_eligibility import ACTIVATION, AssertionWorld
+from .semantic_acceptance import PERMIT, UNTIL
+from .semantic_eligibility import ACTIVATION, STATUS, AssertionWorld
 
 Doc = dict[str, Any]
 FIRST: Final = "native-v2-1"  # the observation the status assertion cites
@@ -106,17 +106,37 @@ def attach(
 ) -> ChangeProposal:  # fmt: skip
     """A change of scope A alone that attaches the observations ``names`` to ``assertion``.
     ``items`` makes its attachments of the lineage reference instead."""
+
+    def attached(lineage: Doc) -> Sequence[Doc]:
+        return [attachment(assertion.ref.to_json(), names, lineage, f"attachment-{name}")]
+
+    return later_change(conn, assertions, CATEGORY, items or attached, base, name)
+
+
+def later_status(
+    conn: psycopg.Connection[Any], assertions: AssertionWorld, name: str, base: int = 2,
+    **members: Any,
+) -> ChangeProposal:  # fmt: skip
+    """A change of scope A alone with one more assertion about the permit's status, its effect
+    ``effect-<name>``."""
+    body = assertions.standing_assertion(STATUS, UNTIL) | {"effect_id": f"effect-{name}"} | members
+    return later_change(conn, assertions, "assertion_effects", lambda _: [body], base, name)
+
+
+def later_change(
+    conn: psycopg.Connection[Any], assertions: AssertionWorld, category: str,
+    items: Callable[[Doc], Sequence[Doc]], base: int, name: str,
+) -> ChangeProposal:  # fmt: skip
+    """A change of scope A alone, at A:``base``, that holds ``items`` of one content category."""
     world = CommitWorld(conn)
     body = {k: v for k, v in staged_manifest(world).items() if k != "artifact"}
-    lineage = body["dependency_manifest_ref"]
-    made = [attachment(assertion.ref.to_json(), names, lineage, f"attachment-{name}")]
     body |= {
         "assertion_effects": [], "base_snapshot": [{"scope_id": "A", "sequence": base}],
-        CATEGORY: made if items is None else list(items(lineage)),
     }  # fmt: skip
+    body[category] = list(items(body["dependency_manifest_ref"]))
     record = sealed("ContentManifest", f"content-{name}", copy.deepcopy(body))
     world.stage(record, "A", D202_SCHEMA_ID)
-    keys = sorted(effect_key(CATEGORY, item) for item in body[CATEGORY])
+    keys = sorted(effect_key(category, item) for item in body[category])
     allocation = {
         "form": "inline", "complete": True,
         "allocations": [{"effect_key": k, "owning_scope_id": "A"} for k in keys],

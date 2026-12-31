@@ -57,6 +57,7 @@ REASONS: Final[Mapping[str, str]] = MappingProxyType(
         "polarity_unknown": "an assertion does not say whether its value holds",
         "value_unknown": "a source has a value that it does not give",
         "contrary_evidence_undecided": "an assertion cites evidence against itself",
+        "evidence_corrected": "an observation that an assertion rests on was corrected since",
         "conflict_stated": "an assertion was accepted as part of a conflict",
         "retraction_not_applied": "a retraction was accepted and nothing was closed by it",
         "other_valid_extent_undecided": "another value holds for a time that cannot be compared",
@@ -104,7 +105,7 @@ def judge(
         undecided.append("policy_unknown" if policy is None else "authority_silent")
         notes += conflicts
         conflicts = []
-    if any(_may_contradict(found, s, facts) for s in beside.other_extents):
+    if any(_may_contradict(found, s, facts) for s in _distinct(beside.other_extents)):
         undecided.append("other_valid_extent_undecided")
     if others.values:
         notes.append("dissent_kept")
@@ -201,6 +202,7 @@ class _Found:
             "polarity_unknown": any(b["polarity"] == "unknown" for b in bodies),
             "value_unknown": any(native_state(b) not in {*SILENT, "present"} for b in bodies),
             "contrary_evidence_undecided": any(b["contrary"] for b in bodies),
+            "evidence_corrected": any(s.corrected for s in self.statements),
             "conflict_stated": any(b["conflict_group"] is not None for b in bodies),
             "retraction_not_applied": any(b["operation"] == "retract" for b in bodies),
             "identity_not_decided_here": self.facts.relation_semantics in IDENTITY,
@@ -269,6 +271,14 @@ def _applies(authority: ScopedAuthority, question: Question, facts: PredicateFac
 def _speaks(authority: ScopedAuthority, statement: Statement) -> bool:
     """Whether every source the assertion rests on is a named one."""
     return bool(statement.resources) and statement.resources <= authority.resources  # type: ignore[operator]
+
+
+def _distinct(statements: Iterable[Statement]) -> list[Statement]:
+    """One of those that say exactly the same: a series over many extents repeats itself."""
+    found: dict[object, Statement] = {}
+    for s in statements:
+        found.setdefault(s.saying or s.ref, s)
+    return list(found.values())
 
 
 def _may_contradict(found: _Found, other: Statement, facts: PredicateFacts) -> bool:

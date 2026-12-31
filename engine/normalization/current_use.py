@@ -13,7 +13,7 @@ accepted assertions (``engine.reconciliation``) share it (ADR-289 §2).
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Final
@@ -122,6 +122,15 @@ class UsesNow:
                 seen = None
             self.scopes[scope_id] = seen if type(seen) is ObservedControl else None
         return self.scopes[scope_id]
+
+
+def last_pass(uses: Callable[[], UsesNow], scope_ids: Iterable[str]) -> UsesNow:
+    """The pass that judges last: every scope is observed first, each once and in the one ascending
+    order in which all owners take the scopes' rows, and the last clock is read after that. The
+    passes that ``uses`` gives share their ``scopes``."""
+    for scope_id in sorted(set(scope_ids)):
+        uses().control(scope_id)
+    return uses()
 
 
 def every(verdicts: Sequence[Verdict]) -> Verdict:

@@ -50,7 +50,7 @@ from engine.evaluation_design import instant_of
 from engine.semantic_eligibility import ObservedControl, StoredControls
 from engine.semantic_rules import freeze, plain
 
-from .current_use import UsesNow, Verdict, has_ended
+from .current_use import UsesNow, Verdict, has_ended, last_pass
 from .documents import check_result, result_digest
 from .jobs import payload_of
 from .ports import RunRecords
@@ -209,14 +209,12 @@ class KeptRuns:
         row or a gate raises stays itself: the caller judges all of it again."""
         scopes: dict[str, ObservedControl | None] = {}
 
-        def judge() -> _Judge:
-            return _Judge(self._uses(conn, tenant_id, clock(conn), True, scopes))
+        def uses() -> UsesNow:
+            return self._uses(conn, tenant_id, clock(conn), True, scopes)
 
         cuts = (cut for t in found for k in t.records for cut in k.request["base_snapshot"])
-        for scope_id in sorted({cut["scope_id"] for cut in cuts}):
-            judge().uses.control(scope_id)
-        last = judge()
-        return tuple(_still(last, told) for told in found), last.now
+        last = last_pass(uses, (cut["scope_id"] for cut in cuts))
+        return tuple(_still(_Judge(last), told) for told in found), last.now
 
     def _uses(
         self, conn: Connection, tenant_id: str, now: datetime, witnessed: bool,
@@ -250,10 +248,6 @@ class _Judge:
     """One pass of a reader's judgements, at one clock."""
 
     uses: UsesNow
-
-    @property
-    def now(self) -> datetime:
-        return self.uses.now
 
     def run(self, records: Sequence[ListedRecord]) -> Verdict:
         """By its execution once there is one, else by its preview."""
