@@ -5,21 +5,31 @@ runs or serves an effect and for a reader of what was kept (ADR-271 §3, ADR-281
 what its owner says now in one scope of the base. The one use states one epoch, so it is current
 only while every scope of the base, owned or read, is at that epoch (D-SEM04E-6 (1)): the caller
 asks both for each scope.
+
+``UsesNow`` asks both for a reader, who gets a verdict and never a refusal: whatever an owner of
+the answer does, a use stands, does not stand or nobody can say. The readers of kept runs and of
+accepted assertions (``engine.reconciliation``) share it (ADR-289 §2).
 """
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Final
 
 from engine.canonical_commits import UseGate
+from engine.evaluation_design import instant_of
+from engine.semantic_eligibility import ObservedControl, StoredControls
 from engine.semantic_rules import plain
 
 from .documents import instant
-from .records import Doc, NormalizationRefusal, asked, require
+from .records import RETRYABLE, Connection, Doc, NormalizationRefusal, asked, document, require
 
 DERIVE: Final = "derive"
 CURRENT_USE: Final = "/execution_request/current_policy_binding"
+_UNKNOWN: Final = "current_use_unknown"
+Verdict = bool | None  # ``None``: nobody can say
 
 
 def require_use(binding: Doc, epoch: int, inferred: Any, moment: Any) -> None:
@@ -57,3 +67,65 @@ def require_permit(
     )  # fmt: skip
     require(type(allowed) is bool, "unavailable", "current_use_unknown", CURRENT_USE)
     require(allowed is True, "forbidden", "use_denied", CURRENT_USE)
+
+
+@dataclass(frozen=True, slots=True)
+class UsesNow:
+    """One pass of a reader's questions about uses, at one clock. ``witnessed``: a scope's current
+    witness is asked too, not only its stored row. Passes that share ``scopes`` share what each
+    scope was first observed as."""
+
+    gate: UseGate | None
+    controls: StoredControls
+    conn: Connection
+    tenant_id: str
+    now: datetime
+    witnessed: bool
+    scopes: dict[str, ObservedControl | None] = field(default_factory=dict)
+
+    def stands(self, use: Any, scope_ids: Sequence[str]) -> Verdict:
+        """Whether the ``derive`` use is current in each of ``scope_ids``. A deadlock or a
+        serialization failure stays itself."""
+        try:
+            binding = document(lambda: use, _UNKNOWN, "/")
+            return every([self._in_scope(binding, scope) for scope in scope_ids])
+        except RETRYABLE:
+            raise
+        except Exception:  # whatever an owner raises, it did not say yes
+            return None
+
+    def _in_scope(self, binding: Doc, scope_id: str) -> Verdict:
+        control = self.control(scope_id)
+        if control is not None and control.barrier_installed:
+            return False
+        own = binding["f1_evaluation"]["policy_epoch"]
+        moment = instant_of(self.now)
+        try:
+            # a use that ended or is refused does not stand, whether or not its scope can be read
+            require_use(binding, own if control is None else control.policy_epoch, moment, moment)
+            require_permit(self.gate, binding, scope_id, self.tenant_id, self.now)
+        except NormalizationRefusal as refusal:
+            return False if refusal.kind in ("forbidden", "stale") else None
+        return True if control is not None and control.available else None
+
+    def control(self, scope_id: str) -> ObservedControl | None:
+        """The scope as it was first observed; ``None``: nobody could say."""
+        if scope_id not in self.scopes:
+            try:
+                if self.witnessed:
+                    seen = self.controls.observed(self.conn, self.tenant_id, scope_id, self.now)
+                else:
+                    seen = self.controls.stored(self.conn, scope_id)
+            except RETRYABLE:
+                raise
+            except Exception:
+                seen = None
+            self.scopes[scope_id] = seen if type(seen) is ObservedControl else None
+        return self.scopes[scope_id]
+
+
+def every(verdicts: Sequence[Verdict]) -> Verdict:
+    """Whether each holds; none at all says nothing."""
+    if any(verdict is False for verdict in verdicts):
+        return False
+    return True if verdicts and all(verdict is True for verdict in verdicts) else None

@@ -40,7 +40,7 @@ A list looks at the latest ``LISTED_MAX`` runs of the tenant and at no other, to
 from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, replace
 from datetime import datetime
 from itertools import islice
 from typing import Any, Final
@@ -50,12 +50,11 @@ from engine.evaluation_design import instant_of
 from engine.semantic_eligibility import ObservedControl, StoredControls
 from engine.semantic_rules import freeze, plain
 
-from .current_use import has_ended, require_permit, require_use
+from .current_use import UsesNow, Verdict, has_ended
 from .documents import check_result, result_digest
 from .jobs import payload_of
 from .ports import RunRecords
 from .records import (
-    RETRYABLE,
     Authority,
     Connection,
     Doc,
@@ -78,7 +77,6 @@ ABSENT: Final = "normalization_absent"
 _UNKNOWN: Final = "run_records_unknown"
 _USE_UNKNOWN: Final = "current_use_unknown"
 _MODES: Final = ("preview", "execution")
-Verdict = bool | None  # ``None``: nobody can say
 
 
 def listed_record(kept: KeptRun) -> ListedRecord:
@@ -173,7 +171,7 @@ class KeptRuns:
         self, conn: Connection, tenant_id: str, now: datetime, only: str | None = None
     ) -> Listing:
         """``only``: the run of this ID, or the one with a record whose result has this digest."""
-        judge = _Judge(self, conn, tenant_id, now, False)
+        judge = _Judge(self._uses(conn, tenant_id, now, False))
         found = asked(lambda: self.records.listed(conn, tenant_id), _UNKNOWN)
         require(found is not None, "unavailable", _UNKNOWN)
         told: list[str] = []
@@ -200,7 +198,7 @@ class KeptRuns:
         exact = only is not None and only != run_id
         if exact:
             kept = tuple(k for k in kept if k.run.result_digest == only)
-        return _told(_Judge(self, conn, tenant_id, now, False), kept, exact)
+        return _told(_Judge(self._uses(conn, tenant_id, now, False)), kept, exact)
 
     def released(
         self, conn: Connection, tenant_id: str, found: Sequence[Told],
@@ -212,13 +210,20 @@ class KeptRuns:
         scopes: dict[str, ObservedControl | None] = {}
 
         def judge() -> _Judge:
-            return _Judge(self, conn, tenant_id, clock(conn), True, scopes)
+            return _Judge(self._uses(conn, tenant_id, clock(conn), True, scopes))
 
         cuts = (cut for t in found for k in t.records for cut in k.request["base_snapshot"])
         for scope_id in sorted({cut["scope_id"] for cut in cuts}):
-            judge().control(scope_id)
+            judge().uses.control(scope_id)
         last = judge()
         return tuple(_still(last, told) for told in found), last.now
+
+    def _uses(
+        self, conn: Connection, tenant_id: str, now: datetime, witnessed: bool,
+        scopes: dict[str, ObservedControl | None] | None = None,
+    ) -> UsesNow:  # fmt: skip
+        shared = {} if scopes is None else scopes
+        return UsesNow(self.use, self.controls, conn, tenant_id, now, witnessed, shared)
 
 
 def _told(judge: _Judge, kept: Sequence[KeptRun], exact: bool) -> Told:
@@ -244,12 +249,11 @@ def _still(judge: _Judge, told: Told) -> Told | NormalizationRefusal:
 class _Judge:
     """One pass of a reader's judgements, at one clock."""
 
-    owners: KeptRuns
-    conn: Connection
-    tenant_id: str
-    now: datetime
-    witnessed: bool  # whether a scope's witness is asked too
-    scopes: dict[str, ObservedControl | None] = field(default_factory=dict)
+    uses: UsesNow
+
+    @property
+    def now(self) -> datetime:
+        return self.uses.now
 
     def run(self, records: Sequence[ListedRecord]) -> Verdict:
         """By its execution once there is one, else by its preview."""
@@ -258,46 +262,7 @@ class _Judge:
 
     def record(self, record: ListedRecord) -> Verdict:
         """By any use it was served under, the latest first."""
-        return _any(self._use(use, record.scope_ids) for use in reversed(record.uses))
-
-    def _use(self, use: Any, scope_ids: tuple[str, ...]) -> Verdict:
-        try:
-            binding = document(lambda: use, _USE_UNKNOWN, "/")
-            return _all([self._in_scope(binding, scope) for scope in scope_ids])
-        except RETRYABLE:
-            raise
-        except Exception:  # whatever an owner raises, it did not say yes
-            return None
-
-    def _in_scope(self, binding: Doc, scope_id: str) -> Verdict:
-        control = self.control(scope_id)
-        if control is not None and control.barrier_installed:
-            return False
-        own = binding["f1_evaluation"]["policy_epoch"]
-        moment = instant_of(self.now)
-        try:
-            # a use that ended or is refused does not stand, whether or not its scope can be read
-            require_use(binding, own if control is None else control.policy_epoch, moment, moment)
-            require_permit(self.owners.use, binding, scope_id, self.tenant_id, self.now)
-        except NormalizationRefusal as refusal:
-            return False if refusal.kind in ("forbidden", "stale") else None
-        return True if control is not None and control.available else None
-
-    def control(self, scope_id: str) -> ObservedControl | None:
-        """The scope as it was first observed; ``None``: nobody could say."""
-        if scope_id not in self.scopes:
-            controls = self.owners.controls
-            try:
-                if self.witnessed:
-                    seen = controls.observed(self.conn, self.tenant_id, scope_id, self.now)
-                else:
-                    seen = controls.stored(self.conn, scope_id)
-            except RETRYABLE:
-                raise
-            except Exception:
-                seen = None
-            self.scopes[scope_id] = seen if type(seen) is ObservedControl else None
-        return self.scopes[scope_id]
+        return _any(self.uses.stands(use, record.scope_ids) for use in reversed(record.uses))
 
 
 def _any(verdicts: Iterable[Verdict]) -> Verdict:
@@ -308,13 +273,6 @@ def _any(verdicts: Iterable[Verdict]) -> Verdict:
             return True
         unknown = unknown or verdict is None
     return None if unknown else False
-
-
-def _all(verdicts: Sequence[Verdict]) -> Verdict:
-    """Whether each holds; none at all says nothing."""
-    if any(verdict is False for verdict in verdicts):
-        return False
-    return True if verdicts and all(verdict is True for verdict in verdicts) else None
 
 
 def _latest(found: Iterable[ListedRun]) -> list[ListedRun]:
