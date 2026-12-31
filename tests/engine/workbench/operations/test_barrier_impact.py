@@ -16,6 +16,7 @@ from engine.schemas import D202
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.commands import CommandRegistry
 from engine.workbench.operations import OperationsOwner
+from engine.workbench.operations.projection import barrier_head
 from tests.engine.workbench.causal_lineage.support import wire_valid
 from tests.engine.workbench.support import T0
 from tests.support.operations import (
@@ -103,6 +104,26 @@ def test_a_scope_with_no_recorded_control_is_asked_about_as_it_stands(world) -> 
     question = world.question()
     assert question["cut_ref"] == question["root_refs"][0]
     assert world.ask(question)[0] == 202
+
+
+def test_a_scope_without_a_semantic_barrier_is_held_whole_all_the_same(world) -> None:
+    """The question is what a containment of it would hold. That nothing is owed yet is what the
+    document says, and the answer does not (ADR-298 §12)."""
+    world.restrict()
+    world.state.barriers.clear()
+    state, document = world.read()
+    assert document["required_obligations"] == []
+    assert "required_obligations_unavailable" in state["omissions"]
+    status, receipt = world.ask(world.question())
+    assert status == 202 and receipt["result_refs"] == [state["ref"]]
+    assert (receipt["state"], receipt["progress"]["completed"]) == ("partial", 0)
+
+
+def test_a_mirror_that_is_pending_is_another_state_of_the_scope(world) -> None:
+    scope = next(s for s in world.state.scopes(world.provider.grant) if s.scope_id == "s1")
+    pending = replace(scope, mirror_pending=not scope.mirror_pending)
+    assert barrier_head(scope)[1] == barrier_head(pending)[1]
+    assert barrier_head(scope)[0] != barrier_head(pending)[0]
 
 
 def test_a_barriers_document_names_what_is_owed_in_each_layer(world) -> None:

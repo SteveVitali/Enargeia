@@ -15,6 +15,7 @@ import pytest
 from engine.canonical_commits import CommitRefusal
 from engine.causal_lineage import Answer, Limits, Question, answer, reads
 from engine.semantic_acceptance import AssertionIdentity
+from tests.support.canonical_commits import available_witness
 from tests.support.causal_lineage import LineageWorld, assertion, manifest_edge, receipt_of
 from tests.support.deadlines import time_limit
 from tests.support.normalization import AT
@@ -376,6 +377,28 @@ def test_everything_is_judged_again_before_it_is_told(world: LineageWorld) -> No
     above = ids(answer(up, reading(world).verdicts).above)
     assert "c" in above and not {"a", "b", "observation-b"} & set(above)
     assert refusal(lambda: answer(found, released)) == ABSENT
+
+
+def test_the_last_judgement_has_the_current_witness_and_not_only_the_stored_rows(
+    world: LineageWorld,
+) -> None:
+    """The snapshot is judged by its rows. What is released needs somebody who says now that the
+    scope's control stands, each scope once and in one order."""
+    witnessed: list[str] = []
+
+    def witness(conn: Any, scope_id: str) -> Any:
+        witnessed.append(scope_id)
+        return None if scope_id == "B" else available_witness(conn, scope_id)
+
+    world.witness = witness
+    found = reading(world).ask(named("a"), asked("a", "e"))
+    assert "c" in {row.identity.assertion_id for row in found.rows} and not witnessed
+    released = world.reader().released(world.conn, TENANT, found.rows, lambda conn: AT)
+    assert witnessed == ["A", "B"]
+    assert ids(answer(found, released).below) == ["b", "d"]  # c is in B
+    world.witness = lambda conn, scope_id: None
+    released = world.reader().released(world.conn, TENANT, found.rows, lambda conn: AT)
+    assert refusal(lambda: answer(found, released)) == UNKNOWN
 
 
 def test_a_use_that_cannot_be_judged_is_not_told_and_the_root_is_unknown(

@@ -163,3 +163,26 @@ def test_every_cause_of_a_repair_has_its_row_and_only_repairs_may_close() -> Non
     }  # fmt: skip
     assert {t.name for t in TRIGGERS.values() if t.containment == "barrier_first"} == {
         "policy_withdrawal", "body_loss"}  # fmt: skip
+
+
+READINGS = {
+    "mapping_change": (
+        "SemanticMappingProfile", "MappingProposal", "ApprovedJoinContract", "SemanticRule",
+        "EmissionRule", "TransformRule", "OperatorRegistryVersion", "NativePreservationProfile",
+        "SemanticProgram", "ModelProgramVersion", "ActivationBinding", "F3.CodeMapping",
+    ),
+    "ontology_migration": (
+        "OntologyVersion", "predicate_revision", "type_revision", "concept_revision",
+        "unit_definition",
+    ),
+    "identity_change": ("MembershipPlan", "ResolutionPolicy", "entity_anchor"),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("kind", "name"), [(kind, name) for name, kinds in READINGS.items() for kind in kinds]
+)
+def test_each_of_our_own_artifacts_changes_a_reading(kind: str, name: str) -> None:
+    found = cause_of(Evidence(reinterpreted=kind))
+    assert found == Classified(TRIGGERS[name]) and TRIGGERS[name].origin in (
+        "system_interpretation", "identity")  # fmt: skip

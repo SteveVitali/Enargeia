@@ -9,7 +9,8 @@ from typing import Any
 
 import pytest
 
-from engine.causal_lineage import DOMAINS, Node, StoredLineage, as_stored
+from engine.canonical_commits import CommitRefusal
+from engine.causal_lineage import DOMAINS, Node, StoredLineage, as_stored, stored
 from engine.causal_lineage.graph import GROUP
 from engine.causal_lineage.nodes import LEAVES, VERSIONLESS, root_problem
 from engine.causal_lineage.programs import ENTRY_ROLES, read_program
@@ -157,6 +158,21 @@ def test_a_stored_body_is_the_one_that_its_digest_names(changes: Any, kept: bool
     conn: Any = SimpleNamespace(execute=lambda query, values: SimpleNamespace(fetchone=lambda: row))
     found = StoredLineage().artifact(conn, ACTIVATION, ["A"])
     assert (found is not None) == kept
+
+
+def test_the_knowledge_of_a_group_is_what_each_member_stands_on(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    kept: dict[Any, Any] = {("A", 3): {"A": 3, "B": 1}, ("C", 1): {"C": 1, "B": 2}}
+    view = SimpleNamespace(members=(("A", 3), ("C", 1)))
+    monkeypatch.setattr(stored, "read_group", lambda *a: view if a[2] == "g" else None)
+    monkeypatch.setattr(stored, "stored_frontier", lambda conn, cut: kept.get(cut))
+    conn: Any = None
+    assert StoredLineage().frontier(conn, TENANT, "g") == {"A": 3, "B": 2, "C": 1}
+    assert StoredLineage().frontier(conn, TENANT, "other") is None
+    del kept["C", 1]  # what one member stands on is not kept: nobody knows the base
+    with pytest.raises(CommitRefusal, match="knowledge_vector_unavailable"):
+        StoredLineage().frontier(conn, TENANT, "g")
 
 
 # --- which records end the graph ----------------------------------------------------------------

@@ -1,9 +1,11 @@
-"""The D202 cases this ticket is given, by what this package adds to each. R18 is its own in full.
-What the others show elsewhere, and what they still wait for, is named in each. Example 7 is
+"""The D202 cases this ticket is given, by what this package adds to each. What
+they show elsewhere, and what they still wait for, is named in each: no release path asks a plan yet
+(RES04B). Example 7 is
 ``tests/engine/semantic_acceptance/test_dependencies.py``."""
 
 from __future__ import annotations
 
+from engine.canonical_commits import conforms
 from engine.causal_lineage import (
     DOMAINS,
     TRIGGERS,
@@ -19,6 +21,7 @@ from engine.causal_lineage import (
     full_impact,
     obligations,
 )
+from engine.schemas import D202
 from tests.support.canonical_commits import d202_scenario
 from tests.support.canonical_content import d202_oracle_rules
 from tests.support.causal_lineage import LineageWorld, assertion, every_domain
@@ -37,6 +40,7 @@ def held(lineage: LineageWorld, evidence: Evidence, *roots: Node, **domains: obj
 
 
 def test_r18_an_input_that_only_selected_still_blocks_the_output() -> None:
+    """In the plan: ``blocks`` is what a release has to ask, and none does yet (D-RES04A-5)."""
     case = d202_scenario(17)
     expected, given = case["expected"], case["input"]
     assert given["influence"] == "selection_only"
@@ -107,7 +111,8 @@ def test_r11_a_withdrawal_holds_all_of_it_and_a_restoration_brings_nothing_back(
 
 
 def test_r12_a_failed_frame_closes_and_deletes_nothing() -> None:
-    """The coverage state is the acquisition's; here, that nothing follows from it."""
+    """The coverage state and the revocation are the acquisition's and the source's; here, that
+    nothing follows from the frame."""
     case = d202_scenario(11)
     lineage = LineageWorld()
     kept = lineage.records.accept("P")
@@ -120,7 +125,8 @@ def test_r12_a_failed_frame_closes_and_deletes_nothing() -> None:
 
 
 def test_r13_a_corrected_program_is_our_reading_and_never_a_source_event() -> None:
-    """The mismatched artifact is refused by the kernel (RES01E, SEM04E). Here: what the wrong
+    """The mismatched artifact, its decision and that no effect was accepted are the kernel's
+    (RES01E, SEM04E). Here: what the wrong
     program made is found, and the repair is our own interpretation's."""
     expected = d202_scenario(12)["expected"]
     lineage = LineageWorld()
@@ -135,7 +141,8 @@ def test_r13_a_corrected_program_is_our_reading_and_never_a_source_event() -> No
 def test_r26_erased_selectors_leave_whole_scopes_and_no_layer_done() -> None:
     """The run and the restore are F6's (``engine.provenance``). Here: without the selectors the
     containment is coarse, proves nothing selective, and says no layer is done."""
-    expected = d202_scenario(25)["expected"]
+    case = d202_scenario(25)
+    given, expected = case["input"], case["expected"]
     cause = cause_of(Evidence(control="body_lost"))
     plan = contain_scopes(cause, {"A": 1}, ["A"], DOMAINS)
     assert expected["containment"] == "coarse" and plan.scopes == {"A"}
@@ -144,6 +151,11 @@ def test_r26_erased_selectors_leave_whole_scopes_and_no_layer_done() -> None:
     scope = {"kind": "ControlMutation", "id": "m", "version": "1", "digest": "a" * 64}
     backup = obligations(scope_ref=scope, prefix="m")[-1]
     assert (backup["layer"], backup["completed_at"]) == ("P12", None)
+    # The oracle's delete was tried and failed. Here nobody has tried one, and D202 says both:
+    # "failed" would claim an attempt. Whoever runs the layer records what came of it (RES04B).
+    assert given["required_backup_delete"] == expected["required_action_state"] == "failed"
+    assert backup["state"] == "unavailable"
+    assert conforms(backup | {"state": "failed"}, D202, "RepairObligation")
     assert expected["run_complete"] is False
 
 
