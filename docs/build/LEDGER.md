@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-31T22:28:40Z
+updatedAt:       2026-12-31T22:38:09Z
 ```
 
 ## OPEN FINDINGS
@@ -1631,3 +1631,5 @@ updatedAt:       2026-12-31T22:28:40Z
 - 2026-12-31T21:30:32Z — dispatch — RES04B # 158 dispatched to a fresh worker on stevenvitali/enargeia-v09-res04b (forked from the RES04A head 599be13206a827e144f36cf465236693ab21c4bf, B74 O1); ADRs from 301; packet about 147 KB; owner of REQ-TIME-0003, REQ-P2-ELE-0005 and REQ-P2-ADMIN-0014 · **Deferrals:** none opened at dispatch; the note names D-DATA02A-7, D-DATA00F1-3, D-OPS03-1, -3, -8, D-FUND06-6, -7, D-OPS02-18, D-OPS01-1, -9, D-DATA02D-3 and every D-RES04A row · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2026-12-31T22:27:14Z — worker-close — RES04B # 158 implementation ready for independent review (res04b-work b9f52336..HEAD; ADR-301 to ADR-304) · `engine.repair_runs`: the one writer of repair runs, transitions, actions and outboxes; the table of state pairs is D202's own; replay, replan, cancellation and completion by one real receipt; accepted questions, lineage and kept runs withhold what an open repair holds. A library: no route, worker or grant. **Verify:** ruff, format, mypy and review checker clean; offline 1815, 801 and 501 passed; 57 of 57 offline removal mutants killed; guarded PG NOT RUN (exit 75), so both database files, the landed cases of the three changed readers and 7 mutants wait for hosted CI; the lifecycle cases passed over a scratch stand-in for the SQL only · **Deferrals:** D-RES04B-1 to -9 opened; D-DATA02A-7 PARTIAL; none closed · **Deviations:** DEFERRALS and LEDGER read only in part; the repair tables have no row security to prove · chainTip → unchanged (coordinator) · next → independent review · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-31T22:38:09Z — coordinator — RES04B # 158: first run (ADR-301 to ADR-304) merged, with RES04A's round 2 and ready records brought forward. The coordinator read the writer, every statement and the changed readers against the DDL and found no defect, ran the affected offline suites (4976 passed) and the validator in both modes (clean). The dispatch note was wrong that no table of state pairs exists: it is `D202-contracts.json#/x_repair_transitions`, and ADR-301 follows it. None of this ticket's code has run on a database: the guarded try was refused (exit 75, 32% of memory free). RES04A # 157: hosted CI 53033088486 on 599be132 passed; its ready head cc81de38 is in CI. Hosted CI, an independent review and an adversarial audit of RES04B follow. · **Deferrals:** none by the coordinator · harness: claude-code/claude-opus-5-6/coordinator · ci: pending (coordinator records at push)
