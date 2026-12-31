@@ -128,7 +128,8 @@ def test_every_reference_of_a_published_body_is_a_dependency(number: int) -> Non
     named = {(k[1], k[2]) for k, *_ in body_dependencies(body)}
     asked = {(r["id"], str(r.get("version", ""))) for _, r in references(body)}
     assert asked <= named
-    assert (body["extraction_ref"]["id"], "1") in named
+    extraction = (key_of(body["extraction_ref"]), "value", "evidence", "/extraction_ref")
+    assert extraction in set(body_dependencies(body))
     seen = [k for k, role, kind, at in body_dependencies(body)
             if (role, kind, at) == ("value", "evidence", "/observation_clocks")]  # fmt: skip
     assert seen == [key_of(c["observation_ref"]) for c in body["observation_clocks"]] != []
@@ -229,6 +230,8 @@ def test_an_edge_that_only_excluded_a_record_is_kept_with_its_scope() -> None:
     (added,) = set(found) - set(alone)
     assert astuple(added) == ("AssertionVersion", "a0", "1", "B", "selection",
                               "negative_coverage", "/status")  # fmt: skip
+    both = stated_dependencies(ONE, body, [edge(field_selectors=["/status", "/date"])], "A")
+    assert {d.field_selector for d in set(both) - set(alone)} == {"/status", "/date"}
     other = edge(parent_scope="B")
     other["child"]["id"] = "another"  # of another assertion of the change
     assert stated_dependencies(ONE, body, [other], "A") == alone

@@ -237,6 +237,7 @@ def test_support_rests_on_its_assertion_and_its_observations(lineage: LineageWor
         found = world.impact(lineage.conn, TENANT, [root])
         assert found.affected.keys() == {node} and found.complete, root
         assert role in {e.role for e in found.affected[node]}
+    assert world.impact(lineage.conn, TENANT, [node]).none  # it was read, and nothing rests on it
     lineage.records.attach("broken", "a", "x", broken=True)
     found = world.impact(lineage.conn, TENANT, [seen])
     assert found.uncertain == {("SupportAttachment", "broken", ""): frozenset({"unread"})}
@@ -597,6 +598,23 @@ def test_a_manifest_edge_of_another_child_counts_too(lineage: LineageWorld) -> N
                                                        "projection")]  # fmt: skip
     found = lineage.graph().impact(lineage.conn, TENANT, [ACTIVATION])
     assert projection in found.affected
+
+
+def test_an_artifact_that_a_manifest_follows_is_read_with_every_field_it_names(
+    lineage: LineageWorld,
+) -> None:
+    lineage.records.accept("a")
+    first: Node = ("Projection", "p", "1")
+    second: Node = ("Projection", "q", "1")
+    stated = manifest_edge(first, A2, "membership", "projection")
+    stated["field_selectors"] = ["/one", "/two"]
+    follows = manifest_edge(second, first, "membership", "projection")
+    lineage.records.commit("plan", "A", edges=[stated, follows])
+    graph = lineage.graph(domains=every_domain())
+    assert graph.impact(lineage.conn, TENANT, [("entity_anchor", "elsewhere", "")]).none
+    found = graph.impact(lineage.conn, TENANT, [A2])
+    assert set(found.affected) == {first, second} and found.complete
+    assert {e.selector for e in found.affected[first]} == {"/one", "/two"}
 
 
 def test_a_generation_reference_is_exact() -> None:
