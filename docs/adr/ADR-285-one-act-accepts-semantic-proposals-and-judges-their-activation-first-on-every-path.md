@@ -107,15 +107,15 @@ D201's examples 10 and 11 are rebuilt exactly. The composed trace is DATA02F's.
 ### 7. The real current-use gate
 
 `PolicyUseGate` evaluates the exact recorded request again with `evaluate_use`, at the act, and permits only if:
-the binding quotes the recorded evaluation exactly; that evaluation is sealed, a permit, of the stated act and unexpired;
-and the new one is a permit of the same authority at the same epoch as the recorded one and the binding. A use it does not
+the binding quotes the recorded evaluation exactly; that evaluation is sealed, a permit, of the stated act, and was made for
+exactly the request kept with it; and the new one is a permit of the same authority at the same epoch as the recorded one and the binding. A use it does not
 find, another tenant's, an unsealed one, or policy or control that cannot answer is unknown. Unknown refuses.
 
 An F1 binding does not state the native fields, lineage and purpose class of the request, and `evaluate_use` needs all three. The
 gate therefore reads the request where it was evaluated (`RecordedUses`). The admission desk keeps it, so `ReviewedUses`
 answers for its reviews. For a derive or store use of a semantic writer, no landed owner records the request (D-DATA02D-5).
 
-The permitted set of values (`allowed_projection_ref`) and the notices are not compared one by one: at one authority and one epoch
+The evaluator itself refuses an expired use. The permitted set of values (`allowed_projection_ref`) and the notices are not compared one by one: at one authority and one epoch
 the same request has the same answer. What a projection means for the content is not judged (D-RES01B-9 (4)).
 
 ### 8. What landed owners can answer the handler

@@ -16,6 +16,7 @@ from typing import Any, Protocol
 from engine.admission import CandidateAdmission
 from engine.codec import CodecError, encode
 from engine.control import CurrentControl
+from engine.semantic_rules import plain
 from engine.use_policy import Evaluation, PolicySource, UseRequest, evaluate_use
 
 
@@ -66,9 +67,10 @@ class PolicyUseGate:
         recorded, request = found.evaluation, found.request
         if not recorded.sealed or request.tenant_id != tenant_id:
             return None
-        if not _same(quoted, recorded.to_json()) or recorded.act != act:
-            return False
-        if request.scope.act != act or recorded.result != "permit" or now >= recorded.valid_until:
+        stated = recorded.to_json()
+        if not _same(quoted, stated) or not _same(request.scope.raw, stated["request_scope"]):
+            return False  # misquoted, or kept beside a request it was not made for
+        if recorded.act != act or recorded.result != "permit":
             return False
         current = evaluate_use(request, self.policy, self.control, now)
         if not isinstance(current, Evaluation):
@@ -82,6 +84,6 @@ class PolicyUseGate:
 
 def _same(stated: Mapping[str, Any], recorded: Mapping[str, Any]) -> bool:
     try:
-        return encode(dict(stated)) == encode(dict(recorded))
+        return encode(plain(stated)) == encode(plain(recorded))
     except CodecError:
         return False

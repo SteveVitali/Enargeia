@@ -11,7 +11,7 @@ import pytest
 
 from engine.control import CONTROL_UNAVAILABLE
 from engine.semantic_acceptance import PolicyUseGate, RecordedUse, ReviewedUses
-from engine.use_policy import SourceHold
+from engine.use_policy import SourceHold, UseScope
 from tests.support.admission import REALM, AdmissionWorld
 from tests.support.admission import TENANT as DESK_TENANT
 from tests.support.bound_uses import ACTS, JUDGED, BoundUses, bound_case
@@ -109,12 +109,25 @@ def test_an_answer_that_is_no_recorded_use_is_unknown(uses: BoundUses) -> None:
         assert judged(uses, binding) is False
 
 
+@pytest.mark.parametrize("member", ["purpose", "recipients", "actors"])
+def test_a_request_kept_beside_another_evaluation_is_refused(uses: BoundUses, member: str) -> None:
+    """The evaluation permits one request; the store kept it with a different one."""
+    binding = uses.record("store")
+    name = binding["f1_evaluation"]["id"]
+    scope = bound_case("store")["f1_evaluation"]["request_scope"]
+    scope[member] = ["another"] if isinstance(scope[member], list) else "another"
+    other = uses.request("store", scope=UseScope.from_json(scope))
+    uses.held[name] = RecordedUse(uses.held[name].evaluation, other)
+    assert judged(uses, binding) is False
+
+
 def test_a_recorded_denial_never_becomes_a_permit(uses: BoundUses) -> None:
     denied = uses.record("store", lineage_complete=False)
     assert denied["f1_evaluation"]["result"] != "permit"
     name = denied["f1_evaluation"]["id"]
     uses.held[name] = RecordedUse(uses.held[name].evaluation, uses.request("store"))
     assert judged(uses, denied) is False
+    assert judged(uses, denied, now=JUDGED - timedelta(minutes=1)) is False
 
 
 def test_an_unavailable_policy_or_control_is_unknown(uses: BoundUses) -> None:
