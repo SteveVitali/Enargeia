@@ -3310,3 +3310,16 @@ Read the two RES01E notes above with these changes (kept as written).
   effect again cannot bring it back, because the activation states both. The same facts need a new effect key.
 - A normalization's history has signed cursors over its entries (410 when they changed). `history_parameters` is gone.
 - `RecordPanel`'s filter asks on submit. D-RES01E-3's last note alone is to be read.
+
+## 2026-12-31T07:57:38Z — RES01E repair round 3 (ADR-283)
+
+Read the RES01E notes above with these changes (kept as written).
+
+- **Correction:** a moved policy epoch ends reads and replays of a run. A moved control generation ends replays only, and a read goes on.
+  To stop reads use the barrier, the control or the use, never the generation.
+- `KeptRuns.released(conn, tenant, found, clock)` takes the clock and returns `(answers, moment)`. It asks each witness at a moment
+  of its own and judges the uses after the last scope was observed. Never pass a moment read earlier.
+- Every page with a result found by its digest is `partial` with `may_be_a_preview_and_says_nothing_of_its_run` (`owner.ALONE`),
+  whichever record has it. `preview_says_nothing_of_an_execution` is gone.
+- The landed witness turns a deadlock into "no", so its scope is unknown and nothing runs again. D-RES01E-3's last note
+  alone is to be read.

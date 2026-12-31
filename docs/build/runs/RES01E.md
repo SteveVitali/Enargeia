@@ -215,3 +215,37 @@ writer of their scopes, and a read that waits behind a writer. That the first de
 result of CI on 5cc16cd4 had not reached this worker.
 
 **Validator:** tree mode and `--range 9f442942..HEAD` both without violations.
+
+## 2026-12-31T08:10:01Z — CI on 5cc16cd4 (repair round 1)
+
+Reported by the coordinator: CI 52919304103 on 5cc16cd4 succeeded in 70 minutes. Python 16,047 passed and 3 skipped, checker 356, Chromium
+175, validator clean in both modes. The bodies of `test_normalization_store_pg.py` as of that head ran there for the first time and all
+passed, as did `test_normalization_pg.py` (17). The two real-lock tests that repair round 2 added have **not** run yet, nor have the
+engine changes of rounds 2 and 3 on PostgreSQL.
+
+## 2026-12-31T08:10:01Z — repair round 3 (ADR-283)
+
+Branch `res01e-fix2` from 1e8443ad. Input: the second re-review (1 major in the records, 6 minor).
+
+| finding | disposition |
+|---|---|
+| major 1 | corrected by text as decided; code unchanged; `test_a_moved_control_generation_ends_replays_and_no_read` pins it (ADR-283 §1, AGENTS, D-RES01E-3 (5)). No design text asks for the generation at a read; the nearest are named in the ADR |
+| minor 1 | fixed: the clock is read again after the last scope was observed, and each witness is asked at its own moment |
+| minor 2 | statement corrected (ADR-283 §3, `store.py`); that owner is unchanged |
+| minor 3 | test added: each try ends the failed transaction before the next begins |
+| minor 4 | fixed: every result found by its digest has one notice, whichever record has it |
+| minors 5, 6 | D-RES01E-3 restated in one note with all ten readings; 5, 8 and 9 corrected; quotations checked by script |
+
+**Found beside the report.** The one landed writer that raises a policy epoch also refuses a scope that holds data, so no landed code moves the
+epoch under a run today. The note says so.
+
+**Fail-before on 1e8443ad.** The two test files of this round on that engine code, with the new constant and the new form of
+`released` carried over: 14 fail, 138 pass. Five are the use that ends during the wait, nine the notice. The test for minor 3 passes there, as
+it should: the code was right and untested. Its mutant fails it. The test for major 1 passes there too, since it pins what the code does.
+
+**Removal mutants:** 9, all killed; two of them were first refused for memory and run again.
+
+**Ran on this host:** offline 1872 passed (the same suites as in round 2); `make lint` whole, exit 0; 246 frontend unit tests;
+`normalization.spec.ts` 10 passed. Only that spec changed in the frontend.
+
+**Not run:** PostgreSQL, as briefed. `test_normalization_store_pg.py` was adapted to the new form of `released` and only type-checked.
