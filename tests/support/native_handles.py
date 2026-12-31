@@ -426,10 +426,12 @@ def register(
     )  # fmt: skip
 
 
-def writer_database(cluster: PgCluster, factory: RowSecurityFactory) -> RowSecurityDb:
+def writer_database(
+    cluster: PgCluster, factory: RowSecurityFactory, prefix: str = "native_handles"
+) -> RowSecurityDb:
     """A row-security installation whose owner is a member of its validated-writer role, so the
     AM-02 writer-only tenantless path applies to the owner's handle rows (test-only grant)."""
-    db = factory("native_handles")
+    db = factory(prefix)
     writer = db.binding.role("validated_writer")
     cluster.admin_execute(f'GRANT "{writer}" TO "{db.migrator}"')
     return db

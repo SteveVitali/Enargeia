@@ -16,20 +16,12 @@ from engine.canonical_commits import (
     SubtypeValidators,
     commit_change,
     decode_proposal,
-    read_allocation,
-    resolve,
 )
-from engine.canonical_content import (
-    ContentUnion,
-    ContentValidator,
-    assemble,
-    install_validator,
-    resolver,
-)
+from engine.canonical_content import ContentValidator, install_validator
 from engine.semantic_eligibility import Act, AssertionEligibility, EligibilityRefusal, Eligible
-from engine.semantic_rules import plain
 
-from .accepted_rows import Provenance, semantic_digest, write_assertion
+from .accepted_content import CATEGORY, ChangeContent, change_content
+from .accepted_rows import Provenance, write_assertion
 from .activation_row import require_stored_activation
 from .envelopes import read_accepted, stated_retention
 from .records import (
@@ -42,7 +34,8 @@ from .records import (
     storable_id,
 )
 
-CATEGORY: Final = "assertion_effects"
+# Added to a refusal by the check, which comes before the kernel looks the effect up.
+NOT_LOOKED_UP: Final = "whether the effect was accepted before was not looked up"
 
 
 class SemanticAcceptance:
@@ -53,7 +46,7 @@ class SemanticAcceptance:
 
     def __init__(self, validator: ContentValidator, gates: CurrentGates) -> None:
         handler = validator.handlers.require(CATEGORY)
-        if not isinstance(handler, AssertionEligibility):
+        if type(handler) is not AssertionEligibility:
             raise TypeError("the assertion handler is exactly an AssertionEligibility")
         self._validators = install_validator(SubtypeValidators(), validator)
         self._handler, self._limits, self._gates = handler, validator.limits, gates
@@ -66,8 +59,11 @@ class SemanticAcceptance:
         same request accepted before. ``identities`` names the identity of each proposed effect.
 
         Every path first asks, in the same transaction, whether each activation is eligible now
-        (D-SEM04E-3). A ``CommitRefusal`` accepted nothing. ``CommitOutcomeUnknown`` may have: the
-        same request settles it."""
+        (D-SEM04E-3). A ``CommitRefusal`` wrote nothing and withholds any receipt. It does not say
+        that an earlier sending of the request accepted nothing: the check refuses before the
+        effect is looked up, and its refusal says so. After a ``CommitOutcomeUnknown`` the same
+        request settles it only if it is answered. If it is refused, ``read_accepted`` with the
+        change's group settles it."""
         if type(proposal) is not ChangeProposal:
             raise refuse("proposal_shape", "invalid", "decode the proposal first")
         proposal = decode_proposal(proposal.body())
@@ -78,7 +74,11 @@ class SemanticAcceptance:
 
         def judge(conn: Connection) -> None:
             held.clear()  # an answer is good for its own transaction only
-            held.extend(self._eligible(conn, proposal, activations, tenant_id))
+            try:
+                held.extend(self._eligible(conn, proposal, activations, tenant_id))
+            except CommitRefusal as refusal:
+                detail = f"{refusal.detail}; {NOT_LOOKED_UP}"
+                raise refuse(refusal.code, refusal.disposition, detail) from None
 
         def record(conn: Connection, accepted: Acceptance) -> AcceptedChange:
             found = self._record(conn, proposal, named, accepted, tenant_id)
@@ -115,7 +115,7 @@ class SemanticAcceptance:
         act = Act(handler.realm, tenant_id, proposal.owning_scopes, handler.effect, _now(conn),
                   proposal.read_only_scopes)  # fmt: skip
         found = []
-        for ref in refs:
+        for ref in {_name(r): r for r in refs}.values():  # each distinct one once
             eligible = _judged(partial(handler.eligibility.require_current, conn, ref, act))
             require_stored_activation(conn, eligible.binding, proposal.readable_scopes, tenant_id)
             found.append(eligible)
@@ -125,64 +125,39 @@ class SemanticAcceptance:
         self, conn: Connection, proposal: ChangeProposal, named: Mapping[str, AssertionIdentity],
         accepted: Acceptance, tenant_id: str,
     ) -> tuple[AcceptedAssertion, ...]:  # fmt: skip
-        """Write the accepted rows (nothing on a replay), then read them back and compare them
-        with the exact content."""
-        union, owners = self._content(conn, proposal)
-        bodies = _bodies(union, proposal, named)
-        cuts = dict(accepted.members)
+        """Write the accepted rows (nothing on a replay), then read the whole group back: complete,
+        and under exactly the stated identities."""
         if not accepted.replayed:
+            content = change_content(conn, proposal, self._limits)
+            _require_writable(content, proposal, named)
             references = proposal.references
             provenance = Provenance(
                 references["validator_version"].digest, _retention_id(proposal),
-                accepted.receipt_ref.id, references["lineage_manifest"].id,
+                references["lineage_manifest"].id,
             )  # fmt: skip
-            for effect_id, (key, body) in bodies.items():
-                scope = owners[key]
-                write_assertion(conn, named[effect_id], body, (scope, cuts[scope]), provenance)
-        found = read_accepted(conn, tenant_id, accepted.group_id) or ()
-        expected = {
-            (e, named[e], owners[key], cuts[owners[key]], semantic_digest(named[e], body))
-            for e, (key, body) in bodies.items()
-        }
-        stored = {
-            (a.effect_id, a.identity, a.scope_id, a.sequence, a.envelope()["semantic_digest"])
-            for a in found
-        }
-        require(stored == expected and len(found) == len(expected), "accepted_rows_differ",
+            cuts = dict(accepted.members)
+            for effect_id, one in content.assertions.items():
+                cut = one.scope_id, cuts[one.scope_id]
+                write_assertion(conn, named[effect_id], one.body, cut, provenance)
+        found = read_accepted(conn, tenant_id, accepted.group_id, self._limits) or ()
+        require({a.effect_id: a.identity for a in found} == named, "accepted_identities_differ",
                 "conflict", accepted.group_id)  # fmt: skip
         return found
 
-    def _content(
-        self, conn: Connection, proposal: ChangeProposal
-    ) -> tuple[ContentUnion, dict[str, str]]:
-        """The exact stored content of the change and the scope that owns each item."""
-        readable = proposal.readable_scopes
-        manifest = resolve(conn, proposal.references["proposed_content_manifest"], scopes=readable)
-        allocation = resolve(conn, proposal.references["allocation_manifest_ref"], scopes=readable)
-        if manifest is None or manifest.body is None or allocation is None:
-            raise refuse("content_unavailable", "unavailable", "not retained inline")
-        union = assemble(manifest.body, resolver(conn, readable), self._limits)
-        limits = self._limits
-        rows = read_allocation(conn, allocation, readable, max_partitions=limits.max_partitions,
-                               max_rows=limits.max_items)  # fmt: skip
-        return union, dict(rows)
 
-
-def _bodies(
-    union: ContentUnion, proposal: ChangeProposal, named: Mapping[str, AssertionIdentity]
-) -> dict[str, tuple[str, dict[str, Any]]]:
-    """Each proposed assertion by its effect ID, with its allocation key."""
-    others = sorted({i.category for i in union.items} - {CATEGORY})
-    require(not others, "content_rows_unowned", "unavailable", ", ".join(others))
-    bodies = {i.body["effect_id"]: (i.key, plain(i.body)) for i in union.items}
+def _require_writable(
+    content: ChangeContent, proposal: ChangeProposal, named: Mapping[str, AssertionIdentity]
+) -> None:
+    """Refuse content this act does not own whole."""
+    bodies = {effect_id: one.body for effect_id, one in content.assertions.items()}
+    require(not content.others, "content_rows_unowned", "unavailable", ", ".join(content.others))
     require(set(bodies) == set(named), "identity_set_differs", "invalid",
             "one identity for each proposed effect")  # fmt: skip
-    cited = {_name(b["activation_ref"]) for _, b in bodies.values()}
+    cited = {_name(b["activation_ref"]) for b in bodies.values()}
     stated = {_name(r) for r in proposal.effect()["activation_refs"]}
     require(cited == stated, "activation_set_differs", "invalid", "/effect/activation_refs")
-    for effect_id, (_, body) in bodies.items():  # nobody closes what one would replace
+    for effect_id, body in bodies.items():  # nobody closes what one would replace
         require(not body["replaces"], "closure_unowned", "unavailable", effect_id)
-    return bodies
 
 
 def _retention_id(proposal: ChangeProposal) -> str:

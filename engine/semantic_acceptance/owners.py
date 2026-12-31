@@ -143,8 +143,9 @@ class StoredEvidence:
 def _observation(
     conn: Connection, ref: Mapping[str, Any], context: ContentContext
 ) -> dict[str, Any] | None:
-    """The accepted observation, in a scope the change reads."""
-    if ref["kind"] != OBSERVATION:
+    """The accepted observation, in a scope the change reads. Its identity has no version and no
+    digest (C201), so a reference that states one is not to a stored fact: unknown."""
+    if dict(ref) != {"kind": OBSERVATION, "id": ref["id"]}:
         return None
     found = read_observation(conn, context.tenant_id, ref["id"])
     readable = {scope for scope, _ in context.union.base_snapshot}

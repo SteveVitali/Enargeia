@@ -1,5 +1,6 @@
 """The stored activation behind an eligible one: its body, its exact reference, its sidecar row and
-its head agree member by member (canonical §10.2; ADR-285 §3).
+its head agree member by member (canonical §10.2; ADR-285 §3,
+ADR-286 §4).
 
 The eligibility check judges the C202 body its owner holds. This judges that the database rows an
 accepted assertion will point at state the same activation. It only reads: writing an activation is
@@ -14,14 +15,16 @@ from typing import Any, Final
 
 from engine.codec import CodecError, encode
 from engine.evaluation_design import instant_of, parse_instant
+from engine.schemas import C202
 from engine.semantic_rules import plain
 
 from .records import Connection, refuse, require
 
 KIND: Final = "ActivationBinding"
 _ROW: Final = (
-    b"SELECT b.scope_id, a.body, a.digest, b.program_kind, b.program_id, b.program_version,"
-    b" p.digest, b.dependency_kind, b.dependency_id, b.dependency_version, d.digest,"
+    b"SELECT b.scope_id, a.body, a.digest, a.schema_uri, a.schema_version, b.program_kind,"
+    b" b.program_id, b.program_version, p.digest, b.dependency_kind, b.dependency_id,"
+    b" b.dependency_version, d.digest,"
     b" b.effect_key, b.fingerprint, b.effective_at, b.expires_at, b.outbox_id, o.scope_id,"
     b" o.tenant_id, b.program_scope, b.dependency_scope,"
     b" EXISTS (SELECT 1 FROM engine_p2.activation_head h WHERE h.scope_id = b.scope_id"
@@ -48,12 +51,16 @@ def require_stored_activation(
     ref = binding["artifact"]
     name = f"{ref['id']} {ref['version']}"
     row = conn.execute(_ROW, (ref["id"], ref["version"], list(scopes))).fetchone()
-    if row is None or row[17] != tenant_id:
+    if row is None:
         raise refuse("activation_unregistered", "absent", name)
-    (scope, body, digest, program_kind, program_id, program_version, program_digest, manifest_kind,
-     manifest_id, manifest_version, manifest_digest, effect_key, fingerprint, effective, expires,
-     outbox, outbox_scope, _, program_scope, manifest_scope, headed) = row  # fmt: skip
+    (scope, body, digest, schema_uri, schema_version, program_kind, program_id, program_version,
+     program_digest, manifest_kind, manifest_id, manifest_version, manifest_digest, effect_key,
+     fingerprint, effective, expires, outbox, outbox_scope, tenant, program_scope, manifest_scope,
+     headed) = row  # fmt: skip
+    require(tenant == tenant_id, "activation_unregistered", "absent", name)
     require(ref["kind"] == KIND and digest == ref["digest"], "activation_reference_differs",
+            "conflict", name)  # fmt: skip
+    require((schema_uri, schema_version) == (C202.uri, C202.version), "activation_schema_differs",
             "conflict", name)  # fmt: skip
     require(_equal(body, plain(binding)), "activation_body_differs",
             "conflict", name)  # fmt: skip

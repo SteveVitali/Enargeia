@@ -989,6 +989,9 @@ def commit_change[T](
     ``first``, when given, runs in every attempt before anything else in its transaction, also
     when the effect was accepted before: a caller's own judgement that must hold on every path,
     whose locks come before the kernel's (ADR-285 §1). What it raises rolls back and propagates.
+    One that ended this transaction is refused (``transaction_left``; ADR-286 §7): the kernel
+    accepted nothing, but what ``first`` itself committed stands. It must not change the tenant
+    setting or write the kernel's rows either, which is not checked: the phase guard starts later.
 
     A serialization failure or deadlock, in ``first``, the kernel or ``then``, retries the whole
     transaction under the same immutable proposal, running ``then`` again (at most ``attempts``
@@ -1006,7 +1009,10 @@ def commit_change[T](
         try:
             conn.execute(b"BEGIN ISOLATION LEVEL SERIALIZABLE")
             if first is not None:
+                began = _transaction(conn)
                 first(conn)
+                if _transaction(conn) != began:
+                    raise CommitRefusal("transaction_left", "invalid", "first ended it")
             accepted = accept_change(
                 conn, proposal, tenant_id=tenant_id, validators=validators, gates=gates,
                 retention_ref=retention_ref, then=then,
@@ -1032,6 +1038,14 @@ def commit_change[T](
             raise CommitOutcomeUnknown(str(error)) from error
         return accepted
     raise CommitRefusal("serialization_exhausted", "unavailable", "retry the same proposal")
+
+
+def _transaction(conn: Connection) -> tuple[Any, ...]:
+    """What tells the open transaction from any other on ``conn``."""
+    if conn.info.transaction_status == psycopg.pq.TransactionStatus.IDLE:
+        return ()  # a statement now would open another one
+    row = _one(conn, "SELECT transaction_timestamp(), current_setting('transaction_isolation')")
+    return tuple(row or ())
 
 
 def _definite(conn: Connection, error: psycopg.Error) -> bool:

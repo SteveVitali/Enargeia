@@ -36,8 +36,9 @@ def storable_id(value: object) -> bool:
 
 @dataclass(frozen=True, slots=True)
 class AssertionIdentity:
-    """The identity an accepted proposal is stored under. No contract derives it from the proposal
-    (D-DATA02D-1), so the caller states it."""
+    """The identity an accepted proposal is stored under. Whoever stages the effect mints the ID,
+    once and at random (08 §4), and states it here again for the same request. Nothing derives it
+    (D-DATA02D-1)."""
 
     assertion_id: str
     version: str
