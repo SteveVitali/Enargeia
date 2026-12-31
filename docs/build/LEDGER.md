@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES01E             # 154 (dispatch follows); inFlight: DATA00J1 #98 CI on its ready head, then leaves draft (B74 O1)
+nextTicket:      RES01E             # 154 (worker running); inFlight: DATA00J1 #98 CI on its ready head (B74 O1)
 lastCompleted:   DATA00J1            # ready #98, fixture layer (D-DATA00J1-1 the act; -2 readings; -3 operator decides 12 groups before 179)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-31T04:47:52Z
+updatedAt:       2026-12-31T04:48:26Z
 ```
 
 ## OPEN FINDINGS
@@ -1570,3 +1570,5 @@ updatedAt:       2026-12-31T04:47:52Z
 - 2026-12-31T04:19:20Z — repair — DATA00J1 # 153 repair round 2, records only (same worker; data00j1-fix2 bda85bae..HEAD; ADR-278) · the focused re-review's major, six minors and nits: D-DATA00J1-3 is restated in one note of 12 groups, each with the design on both sides, the choices, and whether today's checks or an owner refuse them. The documents support correcting the journey in groups 1, 2 (joins), 4, 6, 7, 8, 10 and 11; they do not settle 3, 5, 9 (for the example), 12, nor Q14 and the profiles in group 2. New group 12: one cell has two key namespaces, and by reading the kernel can take only one. **Verify:** every quotation read at its place; 17 changes tried by a plain script over the bodies in memory; build-memory validator, tree and range; NOT RUN: pytest and lint (nothing outside docs/ changed) · **Deferrals:** none opened; notes on D-DATA00J1-3, D-RES01B-2 and five rows that point to it · **Deviations:** none · chainTip → unchanged (coordinator) · next → coordinator; operator decides D-DATA00J1-3 before DATA00J3 (179) · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-31T04:47:52Z — ready — DATA00J1 # 153 ready for the operator (fixture layer; no production path). First run (ADR-275, ADR-276), independent review and adversarial audit, repair round 1 (ADR-277), then a focused re-review: code, tests and pins right, changes asked in the records only; round 2 (ADR-278) made them, and the coordinator checked the quoted design lines. CI 52893939442 on bda85bae (final code): success; Python 15816 passed and 3 skipped, checker 356, Chromium 165, validator clean in both modes; 78 of 90 minutes. Since then records only. The PR leaves draft only once CI has passed on this head. The operator decides the 12 groups of D-DATA00J1-3 (note of 2026-12-31T04:19:20Z) before DATA00J3 (179) · **Deferrals:** D-DATA00J1-1..3 open; none closed · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2026-12-31T04:48:26Z — dispatch — RES01E # 154 dispatched to a fresh worker on stevenvitali/enargeia-v09-res01e (forked from the DATA00J1 head 9f442942, B74 O1); ADRs from ADR-280 (274 reserved for RES01B, 277 to 279 for DATA00J1); packet about 185 KB · **Deferrals:** none opened at dispatch; the note names D-RES01B-1, -2, -5, -6, -8, -9, -12, D-SEM01C-3, D-SEM01C-4, D-RES01A-3 and D-SEM04E-3 · harness: claude-code/claude-opus-5-6/coordinator

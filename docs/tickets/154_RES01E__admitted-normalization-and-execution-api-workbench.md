@@ -114,3 +114,61 @@ Read the exact producer boundary in owning-sections.md in full. No operation, lo
 - Sole operation handlers: e201_semantic_execute, res_c01_1, res_c01_2, res_c01_3, res_c01_5. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/RES01E.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+
+## 2026-12-31T04:48:26Z — coordinator dispatch note (RES01B ready; DATA00J1's version green in CI)
+
+PR-Identity: RES01E
+
+**Branch.** `stevenvitali/enargeia-v09-res01e` forks from the DATA00J1 head 9f442942 (PR #98; B74 O1: pipeline depth 2). The coordinator merges later DATA00J1 changes forward. The PR targets `stevenvitali/enargeia-v09-data00j1` while #98 is open.
+
+**What this is.** The five operations and the browser panel over RES01B's kernel, `engine.normalization`:
+
+| Operation | Route |
+|---|---|
+| `res_c01_1` list | `GET /v1/engine/normalizations` |
+| `res_c01_2` inspect | `GET /v1/engine/normalizations/{id}` |
+| `res_c01_3` history | `GET /v1/engine/normalizations/{id}/history` |
+| `res_c01_5` preview | `POST /v1/engine/normalizations/preview` (admission `If-Match`) |
+| `e201_semantic_execute` | `POST /v1/engine/semantic/executions` (admission `If-Match`) |
+
+Both commands take a D202 `NormalizeRequest` and call `Normalization.run` inside one pinned, current transaction. The answer is the kernel's own `NormalizeResult`, never a cached or rebuilt one.
+
+**Follow the landed owners.** Use the shared command protocol (`engine.workbench.commands`, ADR-104), the owned-route and read shapes (`views/owned_routes.py`, `resources.py`), the signed cursors of the recent owners, and a panel in the module `routes.MODULES` already assigns to these operations. `Runtime`'s new member is `None` in the shipped runtime, so every route is a typed 503. A new owner goes into the dependency-rules table, the module map, the review checker and the disabled-kernel test in the same change.
+
+**Never a second one** of: normalizer, admission, eligibility check, job kernel, budget ledger, receipt store, codec or validator. No grant (F-018). An owner nobody has built stays a port that answers unknown; a fixture answers it only in tests.
+
+**What earlier tickets left for this one** (read the rows in full, and answer each by name):
+- **D-RES01B-1:** the durable store of run effects. The installed schema has no table for it, and a new one belongs to DATA08 with the storage owner. A list, an inspection and a history need the same store. Extend the port only by what these reads need, and say what a restart loses.
+- **D-RES01B-8:** the payload of a normalization job. This ticket registers these jobs, so it defines the payload and binds it to the exact request before it mounts the kernel. The job kind is an open operator question (D-SEM03B-5, D-EVAL02A-2): never invent one silently.
+- **D-RES01B-5:** who authorized a run's limits. **D-RES01B-2, -6, -9, -12**, D-RES01A-3 and D-SEM01C-4 (the contract's HTTP producer) where they name this ticket or its mounting.
+- **D-SEM01C-3:** the join diagnostics job over a draft contract. Its owner is this ticket with the job owner. Deliver it, or show in the ADR why it can't be delivered here and which later ticket does.
+- **D-SEM04E-3:** the caller's own check on the completed, retried and recovered paths.
+
+**Decide in the ADR, from the packet's own words:**
+- What preview and execute may each leave behind. The packet gives both the same request and result, and says a command appends an immutable proposal or executes an owner-declared transition only.
+- Which modes and records the reader may see. An abstention, a refusal for a correction and a limit must not say more to a reader than the kernel's result does (ADR-272 §7, canonical §8): no ID or count of a record the reader may not see.
+
+**What reviews of recent tickets found.** Name in the ADR how this ticket answers each:
+- **Current rights at release:** the use, policy epoch, control and membership are judged again when bytes are released, on every read, page, replayed receipt and history entry.
+- **Another tenant's record is not found**, with the same answer as a record that does not exist.
+- **Two callers at once:** same effect key, a moved head, a cancelled job, a lost acknowledgement. No registry lock is held while a control scope row is awaited (D-SEM04E-7).
+- **An unknown answer is unknown**, never an empty list, a zero or a yes. The panel shows it as such.
+- **Every guard has a test that fails without it.** Write the removal mutant as you write the guard.
+- **No tenant word reaches a URL, a title or a log**, and the panel sends only what the operator entered.
+
+**Browser.** The shell's entry bundle is at its limit of 153,600 compressed bytes: the panel loads on selection, as the recent ones do. New test-server commands go into `ServerCommand` and `Op` together. Cover first use with an empty collection, exact precondition lookup, a current refusal and unknown-effect recovery by keyboard.
+
+**ADR numbers.** ADR-274 stays reserved for RES01B, and ADR-277 to ADR-279 for DATA00J1; RES01E's ADRs start at ADR-280. Validate with the CI-pinned validator in BOTH tree and range mode. PHASE LOG entries stay under 2 KiB, use the layout's closed kinds in canonical shape (`- <time> — <kind> — <ID> …`; never `first run`, and never `done` before the BUILD_INDEX row exists), and carry a `**Deferrals:**` field. Never edit LEDGER CURRENT STATE, OPEN FINDINGS or GATE DECISIONS. Date every record from `date -u` at the moment of writing.
+
+**Owed legs.** Read the FULL DEFERRALS file (a read-only subagent may help). Close only what this ticket truly delivers. It is a contributor only and stamps no sole requirement. AC3 and AC4 at staging are recorded as `met-engineered(D-id)` with their owner.
+
+**Testing: the host is shared and short of memory.**
+- Run offline tests (`-m "not pg"`) only through briefs/durable-tools/one_pytest.py, and PostgreSQL tests only through its `--guarded` form.
+- Exit codes 75 (too little disk or memory), 76 (paused) and 99 (the run used over 2 GiB) are never results. Hosted CI runs the PostgreSQL file, so write it early.
+- Run no local full `make test`; CI is the full-suite gate.
+- Before handing back, run every test that scans all of `engine/` (`tests/architecture`, `tests/engine/egress/test_library_boundary.py`, the disabled-kernel test and the review checker): a clash of names failed DATA00J1's first CI run.
+- Under operator decision B76, remove only the scratch copies you create yourself.
+- Hosted CI took 78 of its 90 minutes on DATA00J1. Keep new tests cheap: share worlds, and start one PostgreSQL installation per file at most.
+
+**Scope and isolation.** No network, source contact, held data or metadata, paid or model call, message, deployment or production mutation. Never edit pinned fixtures, digests or expected values to pass a test.
