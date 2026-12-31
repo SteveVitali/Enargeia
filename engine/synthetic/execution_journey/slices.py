@@ -1,14 +1,15 @@
 """One producer's slice of the execution journey: its exact selection, bounds, schema validation
 and sealed result.
 
-``JourneySlice.passed`` is derived: only the exact object a factory sealed (``seal_slice``) from
-the pinned bytes with exactly ``schema_validator()`` passes, with no problem, exactly the
-producer's pinned source conflicts and every sealed field unchanged since: selectors, problems,
-conflicts, schema outcomes, ``schema_validated``, qualification, and the bodies (member order,
-JSON types, list never tuple, compared with a private copy taken at the build). A constructed,
-copied or altered slice never does. ``oracle_problems`` compares a candidate value with the exact
-original member (value, exact JSON type, member and array order, null; an exact ``JsonNumber`` is
-never the original's ``int``): the oracle a later consumer's produced state is held to.
+``JourneySlice.passed`` is derived: only the exact object a factory sealed (``_seal_build``, which
+the journey factories alone call) from the pinned bytes with exactly ``schema_validator()``
+passes, with no problem, exactly the producer's pinned source conflicts and every sealed field
+unchanged since: selectors, problems, conflicts, schema outcomes, ``schema_validated``,
+qualification, and the bodies (member order, JSON types, list never tuple, compared with a private
+copy taken at the build). A constructed, copied or altered slice never does. ``oracle_problems``
+compares a candidate value with the exact original member (value, exact JSON type, member and
+array order, null; an exact ``JsonNumber`` is never the original's ``int``): the oracle a later
+consumer's produced state is held to.
 """
 
 from __future__ import annotations
@@ -68,6 +69,12 @@ class JourneySlice:
             and self.selectors == self.OWNED
         )
 
+    def _seal_build(self) -> None:
+        """Bind this slice as its factory made it: a factory's last act. Not public: whoever calls
+        it vouches for the bodies (``tests/architecture/test_journey_seal.py`` names the callers).
+        """
+        _SEALED[self] = _Seal(_fields(self), copy.deepcopy(dict(self._bodies)))
+
     def selection(self, selector: str) -> Any:
         """A fresh copy of the exact owned member (stdlib view, source member order)."""
         if selector not in self._bodies:
@@ -99,11 +106,6 @@ def _fields(built: JourneySlice) -> tuple[object, ...]:
         built.schema_validated,
         built.qualification,
     )
-
-
-def seal_slice(built: JourneySlice) -> None:
-    """Bind ``built`` as its factory made it (a factory's last act, called by nothing else)."""
-    _SEALED[built] = _Seal(_fields(built), copy.deepcopy(dict(built._bodies)))
 
 
 def _sealed(built: JourneySlice) -> bool:

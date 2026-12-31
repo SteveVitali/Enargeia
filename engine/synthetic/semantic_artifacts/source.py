@@ -17,7 +17,8 @@ OWNED_SELECTORS: Final = ("/evidence_class", "/codec", "/imports", "/artifacts")
 EVIDENCE_CLASS: Final = "fully invented expected execution; no production activation"
 CODEC: Final = "Python sorted compact ensure_ascii JSON SHA256; own artifact.digest excluded only"
 SHARED_TEXTS: Final = {"/evidence_class": EVIDENCE_CLASS, "/codec": CODEC}
-JOURNEY_FILE: Final = "C202-contracts.json"
+JOURNEY_DOCUMENT: Final = "D203-execution-journey.json"  # the owned bodies' own document
+JOURNEY_FILE: Final = "C202-contracts.json"  # the imported bodies'
 JOURNEY_MEMBER: Final = "/x_review_journey"
 
 SOURCE_TYPES: Final = (

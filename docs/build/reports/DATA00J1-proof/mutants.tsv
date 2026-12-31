@@ -1,0 +1,223 @@
+mutant	module	change	first pass	killed by
+0	semantic_artifacts/checks.py	checks 88-88 c.require(False, at, "no exact body")	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[reference:bodies/compiler_ref]
+1	semantic_artifacts/checks.py	checks 90-90 c.require(exact_key(held.ref) in cited, held.pointer, "an im	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[reference:bodies-uncited-import]
+2	semantic_artifacts/checks.py	checks 102-102 c.require(_same(view[member], first[member]), f"{at}/{member	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:views/parent_packet_ref]
+3	semantic_artifacts/checks.py	checks 103-106 c.require(	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:views/parent_packet_kind-own]
+4	semantic_artifacts/checks.py	checks 107-110 c.require(	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:views/parent_packet_fingerprint]
+5	semantic_artifacts/checks.py	checks 111-120 c.require(	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:views/sample-availability]
+6	semantic_artifacts/checks.py	checks 122-122 c.require(_same(sample["frame_ref"], frame), f"{at}/sample/f	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:views/sample/frame_ref]
+7	semantic_artifacts/checks.py	checks 123-123 c.require(_same(view["coverage_refs"], [frame]), f"{at}/cove	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:views/coverage_refs]
+8	semantic_artifacts/checks.py	checks 124-127 c.require(	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:views/source_contracts]
+9	semantic_artifacts/checks.py	checks 129-131 c.require(	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:views/current_use_refs]
+10	semantic_artifacts/checks.py	checks 132-132 c.require(_same(view["retention_refs"], uses), f"{at}/retent	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:views/retention_refs]
+11	semantic_artifacts/checks.py	checks 134-134 c.require(view[member] == [], f"{at}/{member}", "not empty i	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:views/excluded_scope_reasons]
+12	semantic_artifacts/checks.py	checks 135-135 c.require(len(views) == len(profiles), "/artifacts", "not on	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:views-count]
+13	semantic_artifacts/checks.py	checks 139-139 c.require(held.id == f"profile-{kind}", at, "not its view's	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:views/profile-NYCFootprintRecord]
+14	semantic_artifacts/checks.py	checks 140-140 c.require(_same(held.body["packet_ref"], view_held.ref), f"{	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:views/packet_ref]
+15	semantic_artifacts/checks.py	checks 141-144 c.require(	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:views/claims-order]
+16	semantic_artifacts/checks.py	checks 145-147 c.require(held.body["source_semantics_effective_interval"] i	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:views/source_semantics_effective_interval]
+17	semantic_artifacts/checks.py	checks 149-152 c.require(	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:views/claims/2/claim_id]
+18	semantic_artifacts/checks.py	checks 153-156 c.require(	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:views/claims/2-contrary]
+19	semantic_artifacts/checks.py	checks 166-166 c.require(_same(node, item), at, "not the journey's one evid	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:items/namespace_evidence/0]
+20	semantic_artifacts/checks.py	checks 167-171 c.require(	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:items/evidence/0-capture_ref]
+21	semantic_artifacts/checks.py	checks 182-182 c.require(_same(node[member], scope), f"{at}/{member}", "sco	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[scope:one/claims/3/scope]
+22	semantic_artifacts/checks.py	checks 190-193 c.require(	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[workload:one/workload_binding]
+23	semantic_artifacts/checks.py	checks 196-199 c.require(	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[workload:one/affected_query_ids/1]
+24	semantic_artifacts/checks.py	checks 207-208 c.require(_same(held.body["sample"]["population_count"], POP	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[producer:statements/sample/population_count]
+25	semantic_artifacts/checks.py	checks 211-212 c.require(_same(unmapped, list(EMISSION_UNMAPPED)), f"{mappi	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[producer:statements/unmapped_selectors]
+26	semantic_artifacts/checks.py	checks 213-214 c.require(_same(activation.body["policy_epoch"], POLICY_EPOC	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[producer:statements/policy_epoch]
+27	semantic_artifacts/checks.py	checks 244-244 c.require(holds, f"{at}/{member}", code)	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[review:decisions/subject_ref]
+28	semantic_artifacts/checks.py	checks 246-247 c.require(subject.body["status"] == "proposed", f"{subject.p	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[review:decisions/status]
+29	semantic_artifacts/checks.py	checks 248-248 c.require(len(set(subjects)) == len(subjects), "/artifacts",	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[review:decisions-twice]
+30	semantic_artifacts/checks.py	checks 280-281 c.require(_same(rule.body["body"][member], value), f"{rule.p	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[relation:join_rules/body/null_equals_null]
+31	semantic_artifacts/checks.py	checks 282-283 c.require(join["grants_identity_equivalence"] is False,	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[relation:join_rules/grants_identity_equivalence]
+32	semantic_artifacts/checks.py	checks 287-289 c.require(extent["evidence_refs"] == [SOURCE_DOCUMENT["id"]]	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[relation:join_rules/body/extent/evidence_refs]
+33	semantic_artifacts/checks.py	checks 292-294 c.require(_same(applies[member], extent[member]),	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[relation:join_rules/meaning_applicability/kind]
+34	semantic_artifacts/checks.py	checks 302-305 c.require(	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[relation:join_statements-count]
+35	semantic_artifacts/checks.py	checks 307-308 c.require(_same(mapping.body["joinability_proposal_refs"], p	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[relation:join_statements/joinability_proposal_refs]
+36	semantic_artifacts/checks.py	checks 312-313 c.require(_same(join[types], [join[f"{side}_grain"]]), f"{at	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[relation:join_statements/allowed_subject_types]
+37	semantic_artifacts/checks.py	checks 314-315 c.require(_same(b.cited(join["review_ref"]).body["subject_re	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[relation:join_statements/review_ref]
+38	semantic_artifacts/checks.py	checks 318-318 c.require(member in single, f"{at}/{member}", "not one, for	survived	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[relation:join_statements/condition_rule_refs-none]
+39	semantic_artifacts/checks.py	checks 328-331 c.require(	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[relation:join_statements/body/expression]
+40	semantic_artifacts/checks.py	checks 333-334 c.require(len(selectors) == len(sides), f"{at}/evidence_sele	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[relation:join_statements/evidence_selector_refs]
+41	semantic_artifacts/checks.py	checks 338-342 c.require(	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[relation:join_statements/body-alias]
+42	semantic_artifacts/checks.py	checks 365-366 c.require(_same(body[member], value), f"{pointer}/{member}",	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[relation:join_statements/action/subject_expression]
+43	semantic_artifacts/checks.py	checks 375-376 c.require(held.body["runtime_authority"] is False, f"{held.p	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[descriptor:fixture_only/runtime_authority]
+44	semantic_artifacts/checks.py	checks 377-378 c.require(held.body["content_status"] == "synthetic_fixture"	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[descriptor:fixture_only/content_status]
+45	semantic_artifacts/checks.py	checks 381-382 c.require(held.body[member] == owned[0].body[member], f"{hel	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[descriptor:fixture_only/owner]
+46	semantic_artifacts/checks.py	checks 386-386 c.require(named or relation, f"{held.pointer}/purpose", "doe	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[descriptor:fixture_only/purpose]
+47	semantic_artifacts/checks.py	checks 410-410 c.require(key in wanted, f"{held.pointer}/entries/{i}/ref",	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[closure:members/entries/3/ref]
+48	semantic_artifacts/checks.py	checks 411-411 c.require(key not in seen, f"{held.pointer}/entries/{i}/ref"	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[closure:members/entries/1/ref]
+49	semantic_artifacts/checks.py	checks 414-414 c.require(not missing, f"{held.pointer}/entries", f"without	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[closure:members/entries]
+50	semantic_artifacts/checks.py	checks 418-419 c.require(kept == sorted(kept), f"{held.pointer}/entries",	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[closure:members/entries-owned-order]
+51	semantic_artifacts/checks.py	checks 424-425 c.require(label.rsplit("/", 1)[-1] == kind, f"{held.pointer}	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[closure:members/entries/33/schema_def-document]
+52	semantic_artifacts/checks.py	checks 430-432 c.require(_same(entry["requires"], cited) or _same(entry["re	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[closure:members/entries/34/requires-native]
+53	semantic_artifacts/checks.py	checks 455-456 c.require(_same(program.body[_MANIFEST], manifest.ref),	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:identities/dependency_manifest_ref0]
+54	semantic_artifacts/checks.py	checks 474-474 c.require(_same(held.body[member], wanted), f"{held.pointer}	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:identities/program_ref0]
+55	semantic_artifacts/checks.py	checks 475-476 c.require(_same(review.body["subject_ref"], program.body["so	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:identities/profile_review_ref]
+56	semantic_artifacts/checks.py	checks 494-495 c.require(b.cited(held.body[member]).body["contract"] == con	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:targets/compiler_ref]
+57	semantic_artifacts/checks.py	checks 497-498 c.require(registry.kind == "OperatorRegistryVersion",	survived	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:targets/operator_registry_ref]
+58	semantic_artifacts/checks.py	checks 522-522 c.require(holds, f"{held.pointer}/{member}", code)	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:policy/budget_ref]
+59	semantic_artifacts/checks.py	checks 536-537 c.require(_same(held.body[member], wanted), f"{held.pointer}	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:evaluation/evidence_class]
+60	semantic_artifacts/checks.py	checks 543-544 c.require(held.body[member]["id"] == wanted, f"{held.pointer	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:evaluation/charter_ref]
+61	semantic_artifacts/checks.py	checks 571-571 c.require(holds, f"{at}/{member}", code)	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:replay/replay_status]
+62	semantic_artifacts/checks.py	checks 578-579 c.require(key in entries, f"{at}/affected_dependency_refs/{i	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:replay/affected_dependency_refs/1]
+63	semantic_artifacts/checks.py	checks 580-580 c.require(key not in seen, f"{at}/affected_dependency_refs/{	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:replay/affected_dependency_refs/2]
+64	semantic_artifacts/checks.py	checks 583-583 c.require(not differing, f"{at}/affected_dependency_refs", f	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:replay/affected_dependency_refs-none]
+65	semantic_artifacts/checks.py	checks 585-585 c.require(not differing, f"{at}/affected_assertion_ids", dif	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:replay/affected_assertion_ids-none]
+66	semantic_artifacts/checks.py	checks 605-605 c.require(promotion["decision"] == "allow", f"{at}/decision"	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:promotion/decision]
+67	semantic_artifacts/checks.py	checks 618-618 c.require(_same(promotion[member], wanted), f"{at}/{member}"	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:promotion/program_ref]
+68	semantic_artifacts/checks.py	checks 629-629 c.require(holds, f"{at}/{member}", code)	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:promotion/discretion_mode]
+69	semantic_artifacts/checks.py	checks 633-634 c.require(not differing, f"{at}/required_approval_refs",	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:promotion/required_approval_refs]
+70	semantic_artifacts/checks.py	checks 647-647 c.require(binding[member] == wanted, f"{at}/{member}", code)	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:effect/state]
+71	semantic_artifacts/checks.py	checks 648-648 c.require(bool(b.other_activations), at, "no other activatio	killed	semantic_artifacts/test_relation_conditions.py::test_an_effect_is_compared_with_other_programs_activations_only
+72	semantic_artifacts/checks.py	checks 653-654 c.require(binding[member] != other[member], f"{at}/{member}"	killed	semantic_artifacts/test_relation_conditions.py::test_an_effect_is_compared_with_other_programs_activations_only
+73	semantic_artifacts/checks.py	checks 667-667 c.require(decided <= compiled, at, "after the compile that r	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[clock:order/decided_at]
+74	semantic_artifacts/checks.py	checks 668-668 c.require(utc_instant(RECEIVED_AT) <= decided, at, "before t	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[clock:order/decided_at-early]
+75	semantic_artifacts/checks.py	checks 669-670 c.require(compiled <= effective, f"{activation.pointer}/effe	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[clock:order/effective_at]
+76	semantic_artifacts/checks.py	checks 671-671 c.require(effective < expires, f"{activation.pointer}/expire	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[clock:order/expires_at0]
+77	semantic_artifacts/checks.py	checks 679-679 c.require(expires <= utc_instant(held.body[member]), f"{held	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[clock:order/expiry]
+78	semantic_artifacts/checks.py	entry ("reference:bodies", check_references),	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[reference:bodies/compiler_ref]
+79	semantic_artifacts/checks.py	entry ("evidence:views", check_evidence_views),	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:views/parent_packet_ref]
+80	semantic_artifacts/checks.py	entry ("evidence:items", check_evidence_items),	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:items/namespace_evidence/0]
+81	semantic_artifacts/checks.py	entry ("scope:one", check_scope),	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[scope:one/claims/3/scope]
+82	semantic_artifacts/checks.py	entry ("workload:one", check_workloads),	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[workload:one/workload_binding]
+83	semantic_artifacts/checks.py	entry ("producer:statements", check_other_producers),	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[producer:statements/sample/population_count]
+84	semantic_artifacts/checks.py	entry ("review:decisions", check_reviews),	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[review:decisions/subject_ref]
+85	semantic_artifacts/checks.py	entry ("relation:join_rules", check_join_rules),	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[relation:join_rules/body/null_equals_null]
+86	semantic_artifacts/checks.py	entry ("relation:join_statements", check_join_statements),	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[relation:join_statements/allowed_subject_types]
+87	semantic_artifacts/checks.py	entry ("descriptor:fixture_only", check_descriptors),	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[descriptor:fixture_only/runtime_authority]
+88	semantic_artifacts/checks.py	entry ("closure:members", check_closure),	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[closure:members/entries/3/ref]
+89	semantic_artifacts/checks.py	entry ("chain:identities", check_chain),	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:identities/dependency_manifest_ref0]
+90	semantic_artifacts/checks.py	entry ("chain:targets", check_targets),	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:targets/compiler_ref]
+91	semantic_artifacts/checks.py	entry ("chain:policy", check_policy),	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:policy/budget_ref]
+92	semantic_artifacts/checks.py	entry ("chain:evaluation", check_evaluation),	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:evaluation/evidence_class]
+93	semantic_artifacts/checks.py	entry ("chain:replay", check_replay),	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:replay/replay_status]
+94	semantic_artifacts/checks.py	entry ("chain:promotion", check_promotion),	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:promotion/decision]
+95	semantic_artifacts/checks.py	entry ("chain:effect", check_effect),	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:effect/state]
+96	semantic_artifacts/checks.py	entry ("clock:order", check_clock_order),	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[clock:order/decided_at]
+97	semantic_artifacts/owners.py	entry ("owner:semantic_rules", rule_problems),	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:semantic_rules-selector_malformed]
+98	semantic_artifacts/owners.py	entry ("owner:emission_rules", emission_problems),	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:emission_rules-emission_schema_invalid]
+99	semantic_artifacts/owners.py	entry ("owner:source_profiles", profile_problems),	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:source_profiles-required_unresolved_unknown]
+100	semantic_artifacts/owners.py	entry ("owner:joinability", joinability_problems),	killed	semantic_artifacts/test_source_findings.py::test_the_build_carries_exactly_the_pinned_findings
+101	semantic_artifacts/owners.py	entry ("owner:join_contracts", contract_problems),	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:join_contracts-contract_differs_from_proposal]
+102	semantic_artifacts/owners.py	entry ("owner:mapping", mapping_problems),	killed	semantic_artifacts/test_source_findings.py::test_the_build_carries_exactly_the_pinned_findings
+103	semantic_artifacts/owners.py	entry ("owner:task_policy", policy_problems),	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:task_policy-budget_unresolved]
+104	semantic_artifacts/owners.py	entry ("owner:closure", program_problems),	killed	semantic_artifacts/test_source_findings.py::test_the_build_carries_exactly_the_pinned_findings
+105	execution_journey/problems.py	run_checks drops earlier problems	killed	semantic_artifacts/test_activation_owner.py::test_the_owner_and_the_relation_checks_agree[decision]
+106	execution_journey/problems.py	run_checks passes an unreadable body	killed	semantic_artifacts/test_row_conditions.py::test_a_body_that_cannot_be_read_is_reported[join-BIN-None]
+107	execution_journey/problems.py	guarded passes an unreadable body	killed	native_starting_state/test_bounds_and_inputs.py::test_a_malformed_member_is_unevaluable_never_raised[handles-not-iterable]
+108	execution_journey/problems.py	split hides unpinned refusals	killed	semantic_artifacts/test_adverse_cases.py::test_a_reference_that_differs_in_one_member_is_refused[id]
+109	execution_journey/problems.py	split accepts a pin that no longer holds	killed	semantic_artifacts/test_source_findings.py::test_nothing_objects_to_a_repaired_conflict[schema-defs]
+110	execution_journey/source.py	source bytes type	killed	native_starting_state/test_state_seal.py::test_bytes_other_than_the_pinned_original_are_refused[bytearray]
+111	execution_journey/slices.py	passed ignores conflicts	killed	native_starting_state/test_state_seal.py::test_a_sealed_state_without_the_pinned_conflicts_never_passes
+112	execution_journey/slices.py	passed ignores problems	killed	native_starting_state/test_state_seal.py::test_a_build_reads_the_workload_files_of_its_own_root
+113	execution_journey/slices.py	passed ignores validator	killed	semantic_artifacts/test_artifacts_seal.py::test_a_callers_validator_is_recorded_and_never_passes
+114	execution_journey/slices.py	passed ignores seal	killed	semantic_artifacts/test_artifacts_seal.py::test_a_copy_never_passes
+115	execution_journey/slices.py	seal ignores bodies	killed	semantic_artifacts/test_artifacts_seal.py::test_a_sealed_build_changed_afterwards_stops_passing
+116	execution_journey/slices.py	seal ignores fields	killed	semantic_artifacts/test_artifacts_seal.py::test_a_rewritten_member_stops_passing[qualification]
+117	execution_journey/slices.py	selection hands out the body	killed	semantic_artifacts/test_activation_owner.py::test_the_owner_and_the_relation_checks_agree[outlives-policy]
+118	execution_journey/slices.py	oracle silent	killed	semantic_artifacts/test_adverse_cases.py::test_the_oracle_is_the_exact_member[missing-body]
+119	execution_journey/slices.py	missing member	killed	semantic_artifacts/test_row_conditions.py::test_a_missing_member_blocks_every_later_check[/evidence_class]
+120	execution_journey/slices.py	foreign member	killed	native_starting_state/test_adverse_cases.py::test_an_unavailable_body_blocks_conformance[another-producers-member-added]
+121	execution_journey/slices.py	value bound	killed	native_starting_state/test_bounds_and_inputs.py::test_an_unbounded_member_is_a_problem_not_an_exception[too-many-values]
+122	execution_journey/slices.py	depth bound	killed	semantic_artifacts/test_row_conditions.py::test_a_member_past_the_bounds_blocks_every_later_check
+123	execution_journey/slices.py	schema issues	killed	semantic_artifacts/test_adverse_cases.py::test_a_changed_state_is_refused_by_its_owner_or_relation[latest-resolution]
+124	execution_journey/slices.py	schema unavailable	killed	native_starting_state/test_decisive_checks.py::test_an_unregistered_definition_blocks
+125	semantic_artifacts/factory.py	blocked checks	killed	semantic_artifacts/test_row_conditions.py::test_a_missing_member_blocks_every_later_check[/evidence_class]
+126	semantic_artifacts/factory.py	shared texts	killed	semantic_artifacts/test_row_conditions.py::test_a_changed_row_is_refused_where_it_stands[codec]
+127	semantic_artifacts/factory.py	row inventory	killed	semantic_artifacts/test_row_conditions.py::test_a_changed_row_is_refused_where_it_stands[rows-missing]
+128	semantic_artifacts/factory.py	row count	killed	semantic_artifacts/test_row_conditions.py::test_a_changed_row_is_refused_where_it_stands[rows-missing]
+129	semantic_artifacts/factory.py	row members	killed	semantic_artifacts/test_row_conditions.py::test_a_changed_row_is_refused_where_it_stands[row-members]
+130	semantic_artifacts/factory.py	row expected	killed	semantic_artifacts/test_row_conditions.py::test_a_changed_row_is_refused_where_it_stands[rows-reordered]
+131	semantic_artifacts/factory.py	row id	killed	semantic_artifacts/test_row_conditions.py::test_a_changed_row_is_refused_where_it_stands[row-id]
+132	semantic_artifacts/factory.py	row schema	killed	semantic_artifacts/test_row_conditions.py::test_a_changed_row_is_refused_where_it_stands[row-schema]
+133	semantic_artifacts/factory.py	body checks	killed	semantic_artifacts/test_row_conditions.py::test_a_member_of_another_type_never_passes[null-]
+134	semantic_artifacts/factory.py	imported bodies unchecked	killed	semantic_artifacts/test_exact_selection.py::test_every_body_was_validated_under_its_own_kind
+135	semantic_artifacts/factory.py	identity	killed	semantic_artifacts/test_adverse_cases.py::test_a_changed_body_with_its_digest_unchanged_is_refused[nyc-frame]
+136	semantic_artifacts/factory.py	import refusals	killed	semantic_artifacts/test_row_conditions.py::test_a_changed_row_is_refused_where_it_stands[imports-missing]
+137	semantic_artifacts/factory.py	owner refusals	killed	semantic_artifacts/test_row_conditions.py::test_the_workload_files_are_hashed
+138	semantic_artifacts/factory.py	relations	killed	semantic_artifacts/test_row_conditions.py::test_a_body_that_cannot_be_read_is_reported[join-BIN-None]
+139	semantic_artifacts/factory.py	unresolved	killed	semantic_artifacts/test_row_conditions.py::test_the_workload_files_are_hashed
+140	semantic_artifacts/factory.py	other refusals	killed	semantic_artifacts/test_row_conditions.py::test_a_body_that_cannot_be_read_is_reported[nyc-mapping-None]
+141	semantic_artifacts/factory.py	workload files	killed	semantic_artifacts/test_row_conditions.py::test_the_workload_files_are_hashed
+142	semantic_artifacts/factory.py	root reader	killed	semantic_artifacts/test_artifacts_seal.py::test_a_checkout_without_the_sources_does_not_pass
+143	semantic_artifacts/factory.py	unavailable journey in a build	killed	semantic_artifacts/test_artifacts_seal.py::test_a_checkout_without_the_sources_does_not_pass
+144	semantic_artifacts/factory.py	unavailable journey in a selection	killed	semantic_artifacts/test_row_conditions.py::test_an_unavailable_review_journey_leaves_no_import
+145	semantic_artifacts/factory.py	validator identity	killed	semantic_artifacts/test_artifacts_seal.py::test_a_callers_validator_is_recorded_and_never_passes
+146	semantic_artifacts/imports.py	journey realm	killed	semantic_artifacts/test_row_conditions.py::test_another_journey_is_unavailable[realm]
+147	semantic_artifacts/imports.py	journey authority	killed	semantic_artifacts/test_row_conditions.py::test_another_journey_is_unavailable[authority]
+148	semantic_artifacts/imports.py	journey source	killed	semantic_artifacts/test_row_conditions.py::test_another_journey_is_unavailable[source]
+149	semantic_artifacts/imports.py	journey shape	killed	semantic_artifacts/test_row_conditions.py::test_a_journey_whose_attribute_fails_is_unavailable
+150	semantic_artifacts/imports.py	import count	killed	semantic_artifacts/test_row_conditions.py::test_a_changed_row_is_refused_where_it_stands[imports-missing]
+151	semantic_artifacts/imports.py	import members	killed	semantic_artifacts/test_row_conditions.py::test_a_changed_row_is_refused_where_it_stands[import-members]
+152	semantic_artifacts/imports.py	import beyond	killed	semantic_artifacts/test_row_conditions.py::test_an_import_row_too_many_is_refused
+153	semantic_artifacts/imports.py	import id	killed	semantic_artifacts/test_row_conditions.py::test_a_changed_row_is_refused_where_it_stands[imports-reordered]
+154	semantic_artifacts/imports.py	import file	killed	semantic_artifacts/test_row_conditions.py::test_a_changed_row_is_refused_where_it_stands[import-file]
+155	semantic_artifacts/imports.py	import hash	killed	semantic_artifacts/test_row_conditions.py::test_a_changed_row_is_refused_where_it_stands[import-hash]
+156	semantic_artifacts/imports.py	import place	killed	semantic_artifacts/test_row_conditions.py::test_a_changed_row_is_refused_where_it_stands[import-selector]
+157	semantic_artifacts/imports.py	import kind	killed	semantic_artifacts/test_row_conditions.py::test_a_changed_row_is_refused_where_it_stands[import-kind]
+158	semantic_artifacts/imports.py	import unavailable	killed	semantic_artifacts/test_row_conditions.py::test_an_unavailable_review_journey_leaves_no_import
+159	semantic_artifacts/imports.py	import unlocated	killed	semantic_artifacts/test_row_conditions.py::test_an_import_of_another_identity_has_no_body[version]
+160	semantic_artifacts/imports.py	registry identity	killed	semantic_artifacts/test_row_conditions.py::test_a_registry_answer_is_held_to_the_committed_bytes[identity]
+161	semantic_artifacts/imports.py	registry body	killed	semantic_artifacts/test_row_conditions.py::test_a_registry_answer_is_held_to_the_committed_bytes[body]
+162	semantic_artifacts/bodies.py	reference by id only	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[reference:bodies/compiler_ref]
+163	semantic_artifacts/bodies.py	only accepts several	survived	semantic_artifacts/test_row_conditions.py::test_the_first_body_answers_to_an_identity_or_a_name_given_twice
+164	semantic_artifacts/answers.py	grain claim	survived	semantic_artifacts/test_answers.py::test_a_grain_needs_both_claims_of_its_profile
+165	semantic_artifacts/answers.py	grain namespace	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:join_contracts-namespace-claim]
+166	semantic_artifacts/answers.py	endpoints	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:join_contracts-endpoint_types_not_declared]
+167	semantic_artifacts/answers.py	endpoint count	survived	semantic_artifacts/test_answers.py::test_a_relation_has_one_type_at_each_end[allowed_subject_types]
+168	semantic_artifacts/answers.py	issuer	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:join_contracts-issuer]
+169	semantic_artifacts/answers.py	namespace	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:join_contracts-namespace]
+170	semantic_artifacts/answers.py	workload answer	survived	semantic_artifacts/test_answers.py::test_only_the_bound_workload_and_a_known_question_are_answered
+171	semantic_artifacts/answers.py	unknown members resolve	survived	semantic_artifacts/test_answers.py::test_only_the_bound_workload_and_a_known_question_are_answered
+172	semantic_artifacts/answers.py	view kind	survived	semantic_artifacts/test_answers.py::test_a_body_of_another_kind_is_no_view_and_no_rule
+173	semantic_artifacts/answers.py	rule kind	survived	semantic_artifacts/test_answers.py::test_a_body_of_another_kind_is_no_view_and_no_rule
+174	semantic_artifacts/answers.py	budget kind	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:task_policy-budget_unresolved]
+175	semantic_artifacts/answers.py	budget identity	killed	semantic_artifacts/test_owner_refusals.py::test_the_policys_budget_is_the_exact_imported_body
+176	semantic_artifacts/answers.py	budget expiry	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:task_policy-budget_expired]
+177	semantic_artifacts/answers.py	ontology refusal kept	killed	semantic_artifacts/test_owner_refusals.py::test_the_owners_refuse_exactly_the_pinned_conflicts
+178	semantic_artifacts/answers.py	unknown profile	survived	semantic_artifacts/test_answers.py::test_an_unknown_profile_is_refused_before_its_review_is_asked
+179	semantic_artifacts/owners.py	unreviewed profile	killed	semantic_artifacts/test_owner_refusals.py::test_the_owners_refuse_exactly_the_pinned_conflicts
+180	semantic_artifacts/owners.py	program emission	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:mapping-emission_rule_unresolved]
+181	semantic_artifacts/owners.py	mapping judged	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:mapping-evidence_view_differs]
+182	semantic_artifacts/owners.py	leaf	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:closure-leaf_unresolved]
+183	semantic_artifacts/owners.py	walk refusals	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:closure-walk]
+184	semantic_artifacts/owners.py	projection	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:program-not what the owner makes of its inputs]
+185	semantic_artifacts/owners.py	compile record	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:compile_record-checks]
+186	semantic_artifacts/owners.py	repair names nothing	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:closure-manifest_schema_def_mismatch: program-compiler_ref
+187	semantic_artifacts/owners.py	instant	killed	semantic_artifacts/test_owner_refusals.py::test_an_unreadable_instant_blocks_the_owners
+188	semantic_artifacts/owners.py	differences: a missing or extra member	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:program-extra-member]
+189	semantic_artifacts/owners.py	ask: a body the owner cannot read escapes	killed	semantic_artifacts/test_owner_refusals.py::test_whatever_an_owner_raises_is_its_legs_problem
+190	semantic_artifacts/owners.py	ask: an owner refusal escapes	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:semantic_rules-selector_malformed]
+191	semantic_artifacts/owners.py	leg: a failure escapes	killed	semantic_artifacts/test_owner_refusals.py::test_an_unreadable_instant_blocks_the_owners
+192	semantic_artifacts/owners.py	leg: drops what it found	survived	semantic_artifacts/test_owner_refusals.py::test_what_a_leg_found_before_a_failure_is_kept
+193	semantic_artifacts/owners.py	manifest: no bound	killed	semantic_artifacts/test_owner_refusals.py::test_the_work_of_a_wrong_manifest_is_bounded
+194	semantic_artifacts/owners.py	manifest: a silent bound	killed	semantic_artifacts/test_owner_refusals.py::test_the_work_of_a_wrong_manifest_is_bounded
+195	semantic_artifacts/owners.py	manifest: only the first repair	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:closure-manifest_not_closed]
+196	semantic_artifacts/owners.py	manifest: entries the program does not reach	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:closure-unreached]
+197	semantic_artifacts/owners.py	manifest: the first check	killed	semantic_artifacts/test_owner_refusals.py::test_the_owner_refuses_by_its_own_code[owner:closure-manifest_not_closed]
+198	execution_journey/problems.py	split: a repeat is hidden	killed	native_starting_state/test_state_seal.py::test_a_refusal_reported_twice_or_out_of_order_never_passes[twice]
+199	semantic_artifacts/bodies.py	exact index: the last body wins	survived	semantic_artifacts/test_row_conditions.py::test_the_first_body_answers_to_an_identity_or_a_name_given_twice
+200	semantic_artifacts/bodies.py	named index: the last body wins	survived	semantic_artifacts/test_row_conditions.py::test_the_first_body_answers_to_an_identity_or_a_name_given_twice
+201	semantic_artifacts/answers.py	proposal status fixed	survived	semantic_artifacts/test_answers.py::test_a_proposal_has_the_status_its_body_states
+202	semantic_artifacts/checks.py	differing: without	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:replay/affected_dependency_refs-none]
+203	semantic_artifacts/checks.py	differing: with	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:replay/affected_assertion_ids-partial]
+204	semantic_artifacts/checks.py	differing: again	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:replay/affected_assertion_ids-partial]
+205	semantic_artifacts/checks.py	differing: order	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:replay/affected_dependency_refs-order]
+206	semantic_artifacts/checks.py	replay: effects only	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:replay/affected_assertion_ids-partial]
+207	semantic_artifacts/checks.py	replay: accepted only	killed	semantic_artifacts/test_source_findings.py::test_nothing_objects_to_a_repaired_conflict[replay-proposed-effects]
+208	semantic_artifacts/checks.py	replay: part of the assertions	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[chain:replay/affected_assertion_ids-partial]
+209	semantic_artifacts/checks.py	requires: once refused	killed	semantic_artifacts/test_source_findings.py::test_nothing_objects_to_a_repaired_conflict[operator-requirements-once]
+210	semantic_artifacts/checks.py	requires: native references unread	killed	semantic_artifacts/test_source_findings.py::test_nothing_objects_to_a_repaired_conflict[view-requirements]
+211	semantic_artifacts/checks.py	label: descriptors unread	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[closure:members/entries/20/schema_def-descriptor]
+212	semantic_artifacts/checks.py	label: another producer unread	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[closure:members/entries/33/schema_def-document]
+213	semantic_artifacts/checks.py	extent: judged once for each join	killed	semantic_artifacts/test_source_findings.py::test_the_build_carries_exactly_the_pinned_findings
+214	semantic_artifacts/checks.py	joins: a second key read past	survived	semantic_artifacts/test_relation_conditions.py::test_a_join_without_a_condition_leaves_the_next_joins_judged
+215	semantic_artifacts/checks.py	place: an own place reported	killed	semantic_artifacts/test_source_findings.py::test_nothing_objects_to_a_repaired_conflict[descriptor-places]
+216	semantic_artifacts/checks.py	place: a journey row reported	survived	semantic_artifacts/test_source_findings.py::test_nothing_objects_to_a_repaired_conflict[journey-places]
+217	semantic_artifacts/checks.py	place: unread	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[unresolved:place/schema_location]
+218	native_starting_state/checks.py	native policy: the end read before the result	killed	native_starting_state/test_condition_coverage.py::test_each_condition_reports_its_own_problem[derive-binding-deny-with-an-unreadable-end]
+219	semantic_artifacts/checks.py	review: evidence item needs both	killed	semantic_artifacts/test_relation_conditions.py::test_a_broken_condition_is_reported_exactly[evidence:items/edges/1/support/0-no-capture]
+220	execution_journey/slices.py	review: seal order unread	killed	native_starting_state/test_state_seal.py::test_a_rewritten_sealed_state_never_passes[owned-member-order]
+221	semantic_artifacts/imports.py	review: identity type unread	killed	semantic_artifacts/test_row_conditions.py::test_a_registry_answer_is_held_to_the_committed_bytes[identity-type]

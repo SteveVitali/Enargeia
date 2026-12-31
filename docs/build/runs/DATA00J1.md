@@ -91,3 +91,64 @@ All through the shared runner, offline (`-m "not pg"`). This ticket has no Postg
   edits of the other modules have not run**: the runner refused for swap, then the host's tests were paused.
 - Fail-before: not run yet.
 - ci: pending (the coordinator records it at push).
+
+## 2026-12-31T03:20:41Z — repair round 1 (ADR-277)
+
+Harness: claude-code/claude-opus-5-6/subagent (the first run's worker, compacted). Branch `data00j1-fix1` from 7af82192.
+Brief: briefs/data00j1-fix1.md, with the independent review (2 major, 7 minor, 3 nits) and the audit (F1 to F8).
+
+**Hosted CI on 7af82192** (run 52841927630): 1 failed, 15,730 passed, 3 skipped. The review checker, the browser tests
+and the validator did not run, because the step stops at the first failing suite. The failure was
+`tests/engine/egress/test_library_boundary.py::test_no_production_module_grants_a_fixture_activation`: `findings.py` named
+a row constant `_ACTIVATION`, a name that guard refuses in all of `engine/`. The constants are renamed (f702630e); the
+guard is unchanged. My first run had not run that file. This round runs every test that scans `engine/`.
+
+| finding | disposition |
+|---|---|
+| Review major 1 | fixed: 22 conflicts and 25 names without a body; D-DATA00J1-3 restated in full |
+| Review major 2 | fixed: every citation is read; each repair these bodies allow passes everything, alone and together |
+| F1, F8 | fixed: every owner call goes through `_ask` or `_Asked`, each leg through `_run_leg`; `read_contracts` reports any failure |
+| F2, F3, F6; minors 2, 3, 7 | fixed where another body states the value; else said truthfully (ADR-277 §4) |
+| F4 | fixed: a repeated or reordered approval is reported beside the pinned one |
+| F5, minor 6 | fixed: `_seal_build`, two callers named by an architecture test; repeats and order kept |
+| F7 | fixed: linear searches, 32 repairs at most |
+| Minor 4 | explained, not pinned: no document asks for the entry |
+| Nits | fixed: one `ci: pending` line; the packet and receipt entries explained; "not a permit" before the end is read |
+
+**Correction of the evidence log above.** "Every member of all 59 bodies changed one at a time (… 1147 changes): none is
+silent" was wrong. It counted a pin that no longer holds, and a changed citation that its manifest entry had not followed,
+as findings. The new sweep makes 1,435 schema-valid changes to the last instance of each of the 297 members: for 32
+members at least one change is silent, for 18 every change is. `ORACLE_ONLY` lists them.
+
+**Where a report is to be qualified.** The audit says the eligibility owner compares approvals as a set: right, so this
+factory's order rule is stricter than that owner. Review minor 4 compares with the C202 manifest correctly, but no document
+asks for the entry. The review calls `output_grain` unread: right; the emission batch words the same grain otherwise.
+
+**Fail-before on 7af82192.** A probe of 23 behaviours, using only names both versions have: 21 fail there, all by
+behaviour; 23 pass here. The other two are the 200-entry manifest (the growth shows only above it) and a status text the
+schema refuses in both. Of the changed test files on that code: 32 failed and 3 files could not be imported (missing names
+`MAX_REPAIRS` and `other_producers`). Of the 32, 2 fail for the missing name `_seal_build`, 1 for the new check's name
+and 2 because a message changed (the manifest entries' `requires`); the other 27 by behaviour.
+Manifest leg with 200, 400 and 800 wrong entries added: 0.05, 0.11 and 0.25 s more there; 0.02, 0.04 and 0.06 s here.
+
+**Mutants on the final engine code** (f702630e; only tests changed after it). 222: 78 conditions of `checks.py`, 27 entries
+of the check and leg tables, 117 edits of the other guards. The 16 of the reviewer are among them; the one on the
+manifest's repair bound is rewritten for the new bound. Each ran in a fresh interpreter from an in-memory change, with a
+passing control in each run.
+
+- First pass, on the test files that name the guard (`test_member_coverage.py` left out): 206 killed, 16 survived. None of
+  the 16 was then run on the whole own suite before a test was written for it.
+- The 16: two conditions new in this round (one key per join, the operator registry), eight answers to questions no
+  journey body asks, two indexes with a body given twice, the count in `only`, a leg's findings before a failure, a join
+  without a condition, and a descriptor placed at its journey row. Tests: the new `test_answers.py` and cases in four files.
+- Rerun with those tests: 13 on the whole own suite and 3 on the named files, all killed. **222 of 222 killed.** Each
+  mutant and the test that kills it: `docs/build/reports/DATA00J1-proof/mutants.tsv`.
+
+**Runs on 0f1ba691** (offline, `-m "not pg"`, shared runner):
+
+- `tests/engine/synthetic` whole and `tests/architecture`: 1,828 passed (257 s).
+- `tests/engine/schemas`, `codec`, `semantic_programs` and 13 more files that scan or list `engine/`, the egress guard
+  among them: 1,161 passed, 58 deselected (PostgreSQL).
+- ruff, ruff format, mypy (638 files) and `check_review.py` inventory, map and live: pass, and its own tests (356 passed).
+- build-memory validator, tree mode and `--range 7af82192..HEAD`: no violations.
+- Not run here: the PostgreSQL tests, the frontend checks (no frontend change) and the full suite. Hosted CI runs them.

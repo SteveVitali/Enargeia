@@ -44,7 +44,9 @@ class JourneyBodies:
     owned: tuple[HeldBody, ...]
     imported: tuple[HeldBody, ...]
     other_activations: tuple[Body, ...] = field(repr=False)
-    _exact: Mapping[tuple[str, ...], HeldBody] = field(repr=False)
+    _exact: Mapping[tuple[str, ...], HeldBody] = field(init=False, repr=False)
+    _named: Mapping[tuple[str, str], HeldBody] = field(init=False, repr=False)
+    _kinds: Mapping[str, tuple[HeldBody, ...]] = field(init=False, repr=False)
 
     @classmethod
     def of(
@@ -53,10 +55,20 @@ class JourneyBodies:
         imported: Sequence[HeldBody],
         other_activations: Sequence[Body] = (),
     ) -> JourneyBodies:
+        return cls(tuple(owned), tuple(imported), tuple(other_activations))
+
+    def __post_init__(self) -> None:
         exact: dict[tuple[str, ...], HeldBody] = {}
-        for held in (*owned, *imported):
+        named: dict[tuple[str, str], HeldBody] = {}
+        kinds: dict[str, list[HeldBody]] = {}
+        for held in self:
             exact.setdefault(exact_key(held.ref), held)
-        return cls(tuple(owned), tuple(imported), tuple(other_activations), exact)
+            named.setdefault((held.kind, held.id), held)
+        for held in self.owned:
+            kinds.setdefault(held.kind, []).append(held)
+        object.__setattr__(self, "_exact", exact)
+        object.__setattr__(self, "_named", named)
+        object.__setattr__(self, "_kinds", {kind: tuple(found) for kind, found in kinds.items()})
 
     def __iter__(self) -> Iterator[HeldBody]:
         yield from self.owned
@@ -73,9 +85,14 @@ class JourneyBodies:
             raise KeyError(f"no body for {ref!r}")
         return found
 
+    def named(self, kind: str, identifier: str) -> HeldBody | None:
+        """The first body of ``kind`` called ``identifier``: what an owner's registry finds by ID,
+        before the owner itself compares the whole reference."""
+        return self._named.get((kind, identifier))
+
     def of_kind(self, kind: str) -> tuple[HeldBody, ...]:
         """The owned bodies of ``kind``, in journey order."""
-        return tuple(held for held in self.owned if held.kind == kind)
+        return self._kinds.get(kind, ())
 
     def only(self, kind: str) -> HeldBody:
         """The one owned body of ``kind`` (``KeyError`` when there is none or another)."""

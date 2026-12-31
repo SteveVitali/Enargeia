@@ -14,7 +14,11 @@ body's place in the journey:
 
 Where an owner refuses the first thing it meets, the leg reports it and asks again: over a private
 copy that repairs only the refused manifest member, or past the one refused reference. So a pinned
-source conflict never hides a later one. The repaired copy is dropped; no body changes.
+source conflict never hides a later one. The repaired copy is dropped; no body changes. After
+``MAX_REPAIRS`` refusals the owner is asked no more, and that is a problem.
+
+An owner's refusal is a problem of its leg wherever it is raised (``_run_leg``): it never leaves
+this module, what the leg found before it is kept and the other legs still judge.
 
 The owners' judgements that need a transaction, a clock or an appointment (whether an activation
 is eligible now) are never asked here: ``checks`` holds the relations the bodies must have for
@@ -23,7 +27,7 @@ them, and the execution oracle adapter owes the act (D-DATA00J1-1).
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from datetime import datetime
 from functools import partial
 from typing import Any, Final, cast
@@ -48,7 +52,7 @@ from engine.semantic_programs import (
 from engine.semantic_proposals import JoinContracts, MappingProposals, ProposalRefusal
 from engine.semantic_rules import RuleRefusal, plain
 from engine.synthetic import REALM
-from engine.synthetic.execution_journey import JourneyProblem, guarded, utc_instant
+from engine.synthetic.execution_journey import JourneyProblem, utc_instant
 from engine.task_configuration import ConfigurationRefusal
 
 from .answers import (
@@ -67,8 +71,12 @@ REFUSALS: Final = (
     ConfigurationRefusal, KnowledgeRefusal, ProgramRefusal, ProposalRefusal, RuleRefusal,
 )  # fmt: skip
 OPERATION: Final = "synthetic-journey-check"
+Problems = Iterator[JourneyProblem]
 # The walk's bound: far above the 74 entries the journey's manifest holds.
 MAX_CLOSURE: Final = 10_000
+# The refusals of one manifest repaired one by one (the journey's has 8): each repair asks the
+# owner again from the first entry, so without a bound the work grows with the entries' square.
+MAX_REPAIRS: Final = 32
 
 
 class _Owners:
@@ -89,13 +97,15 @@ class _Owners:
 
 def _ask(
     check: str, held: HeldBody, judge: Callable[..., object], *args: Any, **named: Any
-) -> list[JourneyProblem]:
-    """The refusal of ``held`` by the owner's ``judge``, by its code, or nothing."""
+) -> Problems:
+    """The refusal of ``held`` by the owner's ``judge``, by its code, or nothing; a body the owner
+    cannot read is a problem of that body, and the leg goes on."""
     try:
         judge(*args, **named)
     except REFUSALS as refusal:
-        return [JourneyProblem(check, held.pointer + (refusal.pointer or ""), refusal.code)]
-    return []
+        yield JourneyProblem(check, held.pointer + (refusal.pointer or ""), refusal.code)
+    except Exception as exc:
+        yield JourneyProblem(check, held.pointer, f"unevaluable: {type(exc).__name__}: {exc}")
 
 
 def _command(o: _Owners, held: HeldBody) -> dict[str, Any]:
@@ -103,87 +113,76 @@ def _command(o: _Owners, held: HeldBody) -> dict[str, Any]:
     return {"tenant_id": TENANT, "actor": AUTHOR, "command_id": held.id, "now": o.at}
 
 
-def rule_problems(o: _Owners) -> list[JourneyProblem]:
-    found = []
+def rule_problems(o: _Owners) -> Problems:
     for held in o.bodies:
         if held.kind in ("SemanticRule", "OperatorRegistryVersion"):
-            found += _ask(
+            yield from _ask(
                 "owner:semantic_rules", held, o.rules.create, REALM, held.kind, plain(held.body),
                 operation_id=OPERATION, **_command(o, held),
             )  # fmt: skip
-    return found
 
 
-def emission_problems(o: _Owners) -> list[JourneyProblem]:
+def emission_problems(o: _Owners) -> Problems:
     create = EmissionRuleRegistry(o.rules).create
-    found = []
     for held in o.bodies.of_kind("EmissionRule"):
         body, command = plain(held.body), _command(o, held)
-        found += _ask("owner:emission_rules", held, create, REALM, body, **command)
-    return found
+        yield from _ask("owner:emission_rules", held, create, REALM, body, **command)
 
 
-def profile_problems(o: _Owners) -> list[JourneyProblem]:
+def profile_problems(o: _Owners) -> Problems:
     book = cast(Any, o.answers)
     create = SourceProfiles(o.answers, book, references=o.answers, clock=lambda: o.at).create
-    found = []
     for held in o.bodies.of_kind("SemanticMappingProfile"):
         body, command = plain(held.body), _command(o, held)
-        found += _ask("owner:source_profiles", held, create, REALM, body, **command)
-    return found
+        yield from _ask("owner:source_profiles", held, create, REALM, body, **command)
 
 
-def joinability_problems(o: _Owners) -> list[JourneyProblem]:
+def joinability_problems(o: _Owners) -> Problems:
     """Each proposal's own rules, then whether every source profile it rests on is reviewed."""
     check = "owner:joinability"
-    found = []
+
+    def reviewed(ref: Mapping[str, Any], at: str) -> None:
+        if not o.resolver.reviewed(REALM, ref, at):
+            raise ProposalRefusal("invalid", f"profile_not_reviewed: {ref['id']}", at)
+
     for held in o.bodies.of_kind("JoinabilityProposal"):
-        found += _ask(check, held, o.joins.check, REALM, TENANT, held.body, o.at)
+        yield from _ask(check, held, o.joins.check, REALM, TENANT, held.body, o.at)
         for i, ref in enumerate(held.body["source_profile_refs"]):
-            at = f"/source_profile_refs/{i}"
-            if not o.resolver.reviewed(REALM, ref, at):
-                detail = f"profile_not_reviewed: {ref['id']}"
-                found.append(JourneyProblem(check, held.pointer + at, detail))
-    return found
+            yield from _ask(check, held, reviewed, ref, f"/source_profile_refs/{i}")
 
 
-def contract_problems(o: _Owners) -> list[JourneyProblem]:
+def contract_problems(o: _Owners) -> Problems:
     """Each approved join against its proposal and its review, one contract to an approval."""
     record = JoinContracts(o.joins).record
-    found = []
     for held in o.bodies.of_kind("ApprovedJoinContract"):
         body, command = plain(held.body), _command(o, held)
-        found += _ask("owner:join_contracts", held, record, REALM, body, **command)
-    return found
+        yield from _ask("owner:join_contracts", held, record, REALM, body, **command)
 
 
-def mapping_problems(o: _Owners) -> list[JourneyProblem]:
+def mapping_problems(o: _Owners) -> Problems:
     """The mapping's own rules, then every emission rule the program declares."""
     check, book = "owner:mapping", cast(Any, o.answers)
     mappings = MappingProposals(o.resolver, o.joins, book, emissions=o.answers, clock=lambda: o.at)
     held, program = o.bodies.only("MappingProposal"), o.bodies.only("SemanticProgram")
     o.resolver.refused = []
-    judged = _ask(check, held, mappings.check, REALM, TENANT, held.body, o.at)
-    found = [
-        JourneyProblem(check, f"{held.pointer}{pointer}", f"{refusal.code}: {name}")
-        for pointer, name, refusal in o.resolver.refused
-    ]
-    found += judged
+    judged = list(_ask(check, held, mappings.check, REALM, TENANT, held.body, o.at))
+    for pointer, name, refusal in o.resolver.refused:
+        yield JourneyProblem(check, f"{held.pointer}{pointer}", f"{refusal.code}: {name}")
+    yield from judged
     for i, ref in enumerate(program.body["emission_rule_refs"]):
-        found += _ask(
+        yield from _ask(
             check, program, mappings.program_emission, REALM, TENANT, ref, held.body,
             f"/emission_rule_refs/{i}",
         )  # fmt: skip
-    return found
 
 
-def policy_problems(o: _Owners) -> list[JourneyProblem]:
+def policy_problems(o: _Owners) -> Problems:
     """The task policy over its budget; a policy that allows no model asks neither a processor
     authority nor a retrieval package, so none is given."""
     none = cast(Any, None)
     held = o.bodies.only("TaskPolicyVersion")
     create = JourneyConfigurations(o.answers, none, o.answers, none).create
-    return _ask(
+    yield from _ask(
         "owner:task_policy", held, create, REALM, held.kind, plain(held.body),
         operation_id=OPERATION, **_command(o, held),
     )  # fmt: skip
@@ -230,33 +229,35 @@ def _repair(manifest: dict[str, Any], refusal: ProgramRefusal, bodies: JourneyBo
     return f"{entry['ref']['id']} without {names}" if missing else None
 
 
-def _until_accepted[Answer](
-    o: _Owners, held: HeldBody, manifest: dict[str, Any], ask: Callable[[], Answer]
-) -> tuple[list[JourneyProblem], Answer | None]:
+class _Asked[Answer]:
     """The owner's refusals of the manifest one after the other, each repaired in the copy before
-    asking again, and its answer once nothing repairable is left. Each entry has two repairable
-    members, so the loop ends."""
-    found: list[JourneyProblem] = []
-    for _ in range(2 * len(manifest["entries"]) + 1):
-        try:
-            return found, ask()
-        except ProgramRefusal as refusal:
-            wrong = _repair(manifest, refusal, o.bodies)
-            detail = refusal.code if wrong is None else f"{refusal.code}: {wrong}"
-            at = held.pointer + (refusal.pointer or "")
-            found.append(JourneyProblem("owner:closure", at, detail))
-            if wrong is None:
-                return found, None
-    return found, None
+    asking again, and its ``answer`` once nothing is refused."""
+
+    def __init__(self, o: _Owners, held: HeldBody, manifest: dict[str, Any]) -> None:
+        self._bodies, self._held, self._manifest = o.bodies, held, manifest
+        self.answer: Answer | None = None
+
+    def refusals(self, ask: Callable[[], Answer]) -> Problems:
+        check, at = "owner:closure", self._held.pointer
+        for _ in range(MAX_REPAIRS):
+            try:
+                self.answer = ask()
+                return
+            except ProgramRefusal as refusal:
+                wrong = _repair(self._manifest, refusal, self._bodies)
+                detail = refusal.code if wrong is None else f"{refusal.code}: {wrong}"
+                yield JourneyProblem(check, at + (refusal.pointer or ""), detail)
+                if wrong is None:
+                    return
+        yield JourneyProblem(check, at, f"refused {MAX_REPAIRS} times: not asked further")
 
 
-def program_problems(o: _Owners) -> list[JourneyProblem]:
+def program_problems(o: _Owners) -> Problems:
     """The manifest, the walk from the program's own roots, the program they compile to and the
-    compile record, each by the program owner's functions."""
+    compile record, each by the program owner's functions; then the same walk from every entry,
+    so an entry the program does not reach states its body's citations as well."""
     held, program = o.bodies.only("DependencyManifest"), o.bodies.only("SemanticProgram")
     body = program.body
-    manifest = plain(held.body)
-    found, _ = _until_accepted(o, held, manifest, lambda: check_manifest(manifest))
     request = {
         "proposal_ref": body["mapping_proposal_ref"],
         "compiler_ref": body["compiler_ref"],
@@ -267,6 +268,8 @@ def program_problems(o: _Owners) -> list[JourneyProblem]:
         body["runtime_ref"], body["transform_library_ref"], body["input_schema_ref"],
         body["output_schema_ref"], body["budget_profile_ref"],
     )  # fmt: skip
+    yield from _compile_problems(o, program, request)
+    manifest = plain(held.body)
     reader = _Reader(o.answers)
 
     def walk() -> Closure:
@@ -276,12 +279,16 @@ def program_problems(o: _Owners) -> list[JourneyProblem]:
         )
         return walk_closure(roots, index, reader, limit=MAX_CLOSURE)
 
-    refused, closure = _until_accepted(o, held, manifest, walk)
-    found += refused
-    if closure is not None:
-        found += _projection_problems(o, program, request, target, manifest, closure)
-    found += _compile_problems(o, program, request)
-    return found
+    def walk_every_entry() -> Closure:
+        roots = [(f"/entries/{i}/ref", e["ref"]) for i, e in enumerate(manifest["entries"])]
+        return walk_closure(roots, ManifestIndex.of(manifest), reader, limit=MAX_CLOSURE)
+
+    yield from _Asked[None](o, held, manifest).refusals(lambda: check_manifest(manifest))
+    reached = _Asked[Closure](o, held, manifest)
+    yield from reached.refusals(walk)
+    if reached.answer is not None:
+        yield from _projection_problems(o, program, request, target, manifest, reached.answer)
+        yield from _Asked[Closure](o, held, manifest).refusals(walk_every_entry)
 
 
 def _projection_problems(
@@ -291,42 +298,44 @@ def _projection_problems(
     target: CompilerTarget,
     manifest: Mapping[str, Any],
     closure: Closure,
-) -> list[JourneyProblem]:
+) -> Problems:
     check, mapping = "owner:program", o.bodies.only("MappingProposal").body
-    try:
-        projected = project_program(
+
+    def project() -> None:
+        projected.append(project_program(
             request, mapping, target, ManifestIndex.of(manifest), closure,
             approved_joins(mapping, closure), deterministic=not closure_is_stochastic(closure),
-        )  # fmt: skip
-    except ProgramRefusal as refusal:
-        return [JourneyProblem(check, program.pointer + (refusal.pointer or ""), refusal.code)]
-    return _differences(check, program, projected)
+        ))  # fmt: skip
+
+    projected: list[Mapping[str, Any]] = []
+    yield from _ask(check, program, project)
+    for made in projected:
+        yield from _differences(check, program, made)
 
 
-def _compile_problems(
-    o: _Owners, program: HeldBody, request: Mapping[str, Any]
-) -> list[JourneyProblem]:
+def _compile_problems(o: _Owners, program: HeldBody, request: Mapping[str, Any]) -> Problems:
     held = o.bodies.only("CompileRecord")
     compiled_at = utc_instant(held.body["compiled_at"])
-    return _differences(
-        "owner:compile_record", held, compile_record_body(request, program.ref, compiled_at)
-    )
+    made = compile_record_body(request, program.ref, compiled_at)
+    yield from _differences("owner:compile_record", held, made)
 
 
-def _differences(check: str, held: HeldBody, expected: Mapping[str, Any]) -> list[JourneyProblem]:
+def _differences(check: str, held: HeldBody, expected: Mapping[str, Any]) -> Problems:
     """Every member of ``held`` that is not what the owner makes of its inputs."""
     stated = {k: v for k, v in held.body.items() if k != "artifact"}
     names = [*expected, *(k for k in stated if k not in expected)]
-    return [
-        JourneyProblem(check, f"{held.pointer}/{name}", "not what the owner makes of its inputs")
-        for name in names
-        if name not in stated
-        or name not in expected
-        or typed_problems(plain(expected[name]), plain(stated[name]))
-    ]
+    for name in names:
+        if (
+            name not in stated
+            or name not in expected
+            or typed_problems(plain(expected[name]), plain(stated[name]))
+        ):
+            yield JourneyProblem(
+                check, f"{held.pointer}/{name}", "not what the owner makes of its inputs"
+            )
 
 
-LEGS: Final[tuple[tuple[str, Callable[[_Owners], list[JourneyProblem]]], ...]] = (
+LEGS: Final[tuple[tuple[str, Callable[[_Owners], Problems]], ...]] = (
     ("owner:semantic_rules", rule_problems),
     ("owner:emission_rules", emission_problems),
     ("owner:source_profiles", profile_problems),
@@ -338,16 +347,28 @@ LEGS: Final[tuple[tuple[str, Callable[[_Owners], list[JourneyProblem]]], ...]] =
 )
 
 
+def _run_leg(check: str, leg: Callable[[], Problems]) -> list[JourneyProblem]:
+    """What the leg reports, up to a body it (or the owner it asks) cannot read: that is its last
+    problem, whatever the owner raised, never an exception and never a pass."""
+    found: list[JourneyProblem] = []
+    try:
+        for problem in leg():
+            found.append(problem)
+    except Exception as exc:  # an owner may refuse or fail outside the calls a leg expects
+        found.append(JourneyProblem(check, "", f"unevaluable: {type(exc).__name__}: {exc}"))
+    return found
+
+
 def owner_problems(bodies: JourneyBodies) -> list[JourneyProblem]:
     """Every leg's refusals, in ``LEGS`` order; a body a leg cannot read is its problem."""
     owners: list[_Owners] = []
 
-    def connect() -> list[JourneyProblem]:
+    def connect() -> Problems:
         owners.append(_Owners(bodies))
-        return []
+        yield from ()
 
-    found = guarded("owner:instant", connect)
+    found = _run_leg("owner:instant", connect)
     for owner in owners:
         for check, leg in LEGS:
-            found += guarded(check, partial(leg, owner))
+            found += _run_leg(check, partial(leg, owner))
     return found

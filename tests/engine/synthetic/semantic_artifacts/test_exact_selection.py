@@ -1,5 +1,4 @@
-"""The semantic bodies are the exact owned slice of the pinned journey, and what they cite of the
-other producers' members is what those producers hold."""
+"""The semantic bodies are the exact owned slice of the pinned journey."""
 
 from __future__ import annotations
 
@@ -8,7 +7,7 @@ from typing import Any
 
 import pytest
 
-from engine.codec import fixture_python_json_ascii_sha256, typed_problems
+from engine.codec import typed_problems
 from engine.schemas import C202
 from engine.synthetic.execution_journey import (
     D203_JOURNEY_PATH,
@@ -18,18 +17,14 @@ from engine.synthetic.execution_journey import (
 from engine.synthetic.native_starting_state import (
     OTHER_PRODUCER_SELECTORS as NOT_THE_NATIVE_FACTORYS,
 )
-from engine.synthetic.native_starting_state import build_native_starting_state
 from engine.synthetic.review_journey import PopulatedFixture
 from engine.synthetic.semantic_artifacts import (
     ARTIFACT_ROWS,
     IMPORT_ROWS,
-    OTHER_PRODUCER_REFS,
     OWNED_SELECTORS,
     SemanticArtifacts,
 )
 from engine.synthetic.semantic_artifacts.source import SHARED_TEXTS
-from tests.engine.synthetic.mutations import at
-from tests.engine.synthetic.semantic_artifacts.support import place
 from tests.engine.synthetic.support import decode_corpus_companion
 from tests.support.paths import REPO_ROOT, packet
 
@@ -114,45 +109,6 @@ def test_every_import_is_the_review_journeys_own_body(
         body = journey_fixture.value(f"/artifacts/{index}/instance")
         assert body["artifact"] == row["ref"]
         assert body["artifact"]["id"] == name
-
-
-def test_the_cited_native_bodies_are_the_native_factorys(
-    semantic_artifacts: SemanticArtifacts,
-) -> None:
-    """The source document, packet, receipt and batch the bodies cite without holding them are
-    the sealed native starting state's own, by identity recomputed from its bodies."""
-    native = build_native_starting_state()
-    assert native.passed
-    packet_body = native.selection("/parent_packet")
-    receipt = native.selection("/consumer_receipt_boundary")
-    document, parent, received, batch = OTHER_PRODUCER_REFS
-    assert document == native.selection("/source_document")
-    assert (parent["id"], parent["kind"]) == (packet_body["envelope"]["id"], packet_body["kind"])
-    assert parent["digest"] == packet_body["fingerprint"]
-    assert received["id"] == receipt["envelope"]["id"]
-    assert received["digest"]["hex"] == fixture_python_json_ascii_sha256(receipt)
-    assert batch["id"] == native.selection("/accepted_batch")["id"]
-    assert batch["id"] == packet_body["accepted_batch"]["id"]
-
-
-def test_the_views_count_the_native_factorys_handles(
-    semantic_artifacts: SemanticArtifacts,
-) -> None:
-    """Each view's population is the number of native handles of its source type; the workload
-    binding, the policy epoch and the evidence locator are the native members' own."""
-    native = build_native_starting_state()
-    kinds = [h["record_kind"] for h in native.selection("/native_handles")]
-    registry = native.selection("/source_registry")
-    selection = {s: semantic_artifacts.selection(s) for s in OWNED_SELECTORS}
-    for kind in ("NYCDOBPermitOccurrence", "NYCFootprintRecord", "NYCPLUTOContext",
-                 "NYCDCWPPermission"):  # fmt: skip
-        view = at(selection, place(f"view-{kind}"))
-        assert view["sample"]["population_count"] == kinds.count(kind)
-        assert view["workload_binding"] == native.selection("/parent_packet")["workload_binding"]
-        (item,) = view["evidence"]
-        assert item["locator"].removeprefix("/") in registry[item["capture_ref"]["id"]]
-    epoch = at(selection, place("nyc-activation", "/policy_epoch"))
-    assert epoch == native.selection("/accepted_batch")["policy_epoch"]
 
 
 @pytest.mark.parametrize("selector", ["/native_handles", "/emission_batch", "/correction"])

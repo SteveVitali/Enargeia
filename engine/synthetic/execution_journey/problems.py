@@ -73,9 +73,10 @@ def run_checks[Selected](
 def split_conflicts(
     refusals: Sequence[JourneyProblem], pinned: Sequence[JourneyProblem]
 ) -> tuple[list[JourneyProblem], list[JourneyProblem]]:
-    """``(conflicts, problems)`` of what was refused: the pinned source conflicts found, in their
-    pinned order, and as problems every other refusal and every pinned one that no longer holds."""
-    conflicts = [p for p in pinned if p in refusals]
+    """``(conflicts, problems)`` of what was refused: the pinned source conflicts found, in the
+    order and as often as they were reported (a slice carrying another list never passes), and as
+    problems every other refusal and every pinned one that no longer holds."""
+    conflicts = [p for p in refusals if p in pinned]
     problems = [p for p in refusals if p not in pinned]
     problems += [
         JourneyProblem(p.check, p.pointer, f"pinned source conflict no longer holds: {p.detail}")

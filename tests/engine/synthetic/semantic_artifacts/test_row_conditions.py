@@ -12,8 +12,9 @@ import pytest
 from engine.synthetic.execution_journey import JourneyProblem
 from engine.synthetic.review_journey import PopulatedFixture
 from engine.synthetic.semantic_artifacts import OWNED_SELECTORS, selection_problems
+from engine.synthetic.semantic_artifacts.bodies import JourneyBodies
 from tests.engine.synthetic.mutations import Mutation, drop, put, reverse_members, swap
-from tests.engine.synthetic.semantic_artifacts.support import Judge, place, resealed
+from tests.engine.synthetic.semantic_artifacts.support import Judge, bodies_of, place, resealed
 
 ROW, IMPORT = "/artifacts/31", "/imports/2"
 ROWS: list[Any] = [
@@ -166,6 +167,29 @@ def test_another_journey_is_unavailable(
     assert found[0].detail.startswith(f"unavailable: {why}")
 
 
+def test_a_journey_whose_attribute_fails_is_unavailable(
+    semantic_selection: dict[str, Any],
+) -> None:
+    """Whatever a given object raises when it is read, it is no review journey: a problem."""
+
+    class Failing:
+        @property
+        def realm(self) -> str:
+            raise RuntimeError("gone")
+
+    given: Any = Failing()
+    found, _ = selection_problems(semantic_selection, given)
+    why = "unavailable: not a review journey: RuntimeError: gone"
+    assert found[0] == JourneyProblem("import:source", "/imports", why)
+
+
+class _EqualToAny:
+    def __eq__(self, other: object) -> bool:
+        return True
+
+    __hash__ = None  # type: ignore[assignment]
+
+
 def _relabelled(record: Any) -> Any:
     return SimpleNamespace(
         identity=dataclasses.replace(record.identity, version="2"), body=record.body
@@ -180,6 +204,11 @@ def _changed(record: Any) -> Any:
     ("answer", "why"),
     [
         pytest.param(_relabelled, "the registry answered another identity", id="identity"),
+        pytest.param(
+            lambda r: SimpleNamespace(identity=_EqualToAny(), body=r.body),
+            "the registry answered another identity",
+            id="identity-type",
+        ),
         pytest.param(_changed, "not the committed body", id="body"),
         pytest.param(lambda record: None, "AttributeError", id="no-record"),
         pytest.param(lambda record: 1 / 0, "ZeroDivisionError", id="failing"),
@@ -211,3 +240,17 @@ def test_the_workload_files_are_hashed(
     found, _ = selection_problems(semantic_selection, journey_fixture, read=lambda path: b"other")
     assert {p.check for p in found} == {"file:workload_binding"}
     assert len(found) == 2
+
+
+def test_the_first_body_answers_to_an_identity_or_a_name_given_twice(
+    semantic_selection: dict[str, Any], journey_fixture: PopulatedFixture
+) -> None:
+    """In the journey's order: a later body of the same identity, or name, never takes its place."""
+    bodies = bodies_of(semantic_selection, journey_fixture)
+    first = bodies.of_kind("TaskPolicyVersion")[0]
+    again = dataclasses.replace(first, pointer="/again")
+    twice = JourneyBodies.of([*bodies.owned, again], bodies.imported)
+    assert twice.find(first.ref) is first
+    assert twice.named(first.kind, first.id) is first
+    with pytest.raises(KeyError, match="2 TaskPolicyVersion bodies, not one"):
+        twice.only("TaskPolicyVersion")

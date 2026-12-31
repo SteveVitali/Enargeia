@@ -54,7 +54,6 @@ from engine.synthetic.execution_journey import (
     inventory_problems,
     load_journey_views,
     read_journey_bytes,
-    seal_slice,
     select_members,
     split_conflicts,
     validate_body,
@@ -212,5 +211,5 @@ def build_semantic_artifacts(
         schema_validated=validator is schema_validator(),
         source_conflicts=tuple(findings),
     )
-    seal_slice(built)
+    built._seal_build()
     return built

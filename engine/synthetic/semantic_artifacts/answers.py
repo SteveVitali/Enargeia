@@ -38,7 +38,7 @@ from engine.synthetic.execution_journey import utc_instant
 from engine.task_configuration import ConfigurationRefusal, TaskConfigurations, decode_budget
 
 from .bodies import HeldBody, JourneyBodies
-from .findings import SOURCE_DOCUMENT
+from .other_producers import SOURCE_DOCUMENT
 from .source import RELATIONS
 
 # The one tenant the bodies are answered for, and who is said to have recorded them.
@@ -163,10 +163,8 @@ class JourneyRules(SemanticRules):
         self._bodies, self._at = answers.bodies, at
 
     def record(self, realm: str, kind: str, record_id: str, *, tenant_id: str) -> Recorded | None:
-        for held in self._bodies:
-            if (held.kind, held.id) == (kind, record_id) and kind in RULE_KINDS:
-                return _recorded(held, self._at)
-        return None
+        held = self._bodies.named(kind, record_id) if kind in RULE_KINDS else None
+        return None if held is None else _recorded(held, self._at)
 
     def records(self, realm: str, kind: str, *, tenant_id: str) -> tuple[Recorded, ...]:
         return tuple(_recorded(h, self._at) for h in self._bodies if h.kind == kind)
@@ -183,13 +181,11 @@ class JourneyProfiles(SourceProfiles):
         self._answers, self._at = answers, at
 
     def profile(self, realm: str, profile_id: str, *, tenant_id: str) -> ProfileState | None:
-        for held in self._answers.bodies.of_kind("SemanticMappingProfile"):
-            if held.id == profile_id:
-                version = ProfileVersion(
-                    freeze(held.ref), AUTHOR, held.id, self._at, freeze(held.body)
-                )
-                return self._state(realm, tenant_id, profile_id, (version,), set(), ())
-        return None
+        held = self._answers.bodies.named("SemanticMappingProfile", profile_id)
+        if held is None:
+            return None
+        version = ProfileVersion(freeze(held.ref), AUTHOR, held.id, self._at, freeze(held.body))
+        return self._state(realm, tenant_id, profile_id, (version,), set(), ())
 
 
 class JourneyResolver(Resolver):
@@ -215,18 +211,19 @@ class JourneyResolver(Resolver):
 
 
 class JourneyJoins(JoinabilityProposals):
-    """The joinability owner reading the journey's proposals."""
+    """The joinability owner reading the journey's proposals, each at the status it states (that
+    a mere opportunity is not reviewed is ``review:decisions``'s: the owner asks it at the act)."""
 
     def __init__(self, resolver: Resolver, answers: JourneyAnswers, at: datetime) -> None:
         super().__init__(resolver, cast(Any, answers), clock=lambda: at)
         self._answers, self._at = answers, at
 
     def proposal(self, realm: str, proposal_id: str, *, tenant_id: str) -> RecordState | None:
-        for held in self._answers.bodies.of_kind("JoinabilityProposal"):
-            if held.id == proposal_id:
-                versions = (_version(held, self._at),)
-                return RecordState(held.id, tenant_id, held.kind, versions, "proposed", (), ())
-        return None
+        held = self._answers.bodies.named("JoinabilityProposal", proposal_id)
+        if held is None:
+            return None
+        versions, status = (_version(held, self._at),), str(held.body["status"])
+        return RecordState(held.id, tenant_id, held.kind, versions, status, (), ())
 
 
 class JourneyConfigurations(TaskConfigurations):

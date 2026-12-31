@@ -92,8 +92,8 @@ def read_contracts(
         source = journey.parsed.source
         pinned = (source.path, source.sha256) == (C202.path, C202.sha256)
         registry = journey.registry
-    except AttributeError as exc:
-        return unavailable(f"not a review journey: {exc}")
+    except Exception as exc:  # whatever the caller gave: an attribute may do anything
+        return unavailable(f"not a review journey: {type(exc).__name__}: {exc}")
     if not (synthetic and pinned):
         return unavailable("not the synthetic review journey of the pinned bytes")
     try:

@@ -9,7 +9,15 @@ from typing import Any
 import pytest
 
 from engine.synthetic.native_starting_state import selection_problems
-from tests.engine.synthetic.mutations import Mutation, drop, edit, put, reported, reverse_members
+from tests.engine.synthetic.mutations import (
+    Mutation,
+    combined,
+    drop,
+    edit,
+    put,
+    reported,
+    reverse_members,
+)
 from tests.engine.synthetic.native_starting_state.support import resealed
 
 OBS = "/native_observations"
@@ -232,6 +240,11 @@ CASES: list[Any] = [
         put(f"{DERIVE}/result", "deny"),
         ("policy:bindings", f"{DERIVE}/result", "not a permit"),
         id="derive-binding-deny",
+    ),
+    pytest.param(
+        combined(put(f"{DERIVE}/result", "deny"), put(f"{DERIVE}/valid_until", "unreadable")),
+        ("policy:bindings", f"{DERIVE}/result", "not a permit"),
+        id="derive-binding-deny-with-an-unreadable-end",
     ),
     pytest.param(
         resealed(put(f"{EXTRACT}/valid_until", "2026-11-01T00:00:00Z")),
