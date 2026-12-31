@@ -93,6 +93,7 @@ class RouteConnection(FakeConnection):
         if kept:
             self.mounted.records.rows.extend(self.pending)
         self.pending = []
+        self.broken = self.mounted.breaks
         if error is not None:
             raise error
 
@@ -114,6 +115,7 @@ class MountedNormalization:
     records: Records = field(default_factory=Records)
     commits: list[tuple[Exception | None, bool]] = field(default_factory=list)
     refuses_connections: bool = False
+    breaks: bool = False  # a connection is broken once its commit was sent
     control: dict[str, tuple[Any, ...]] | None = None  # the control rows, when not the fixture's
     connections: list[RouteConnection] = field(default_factory=list)
     before: Callable[[], None] | None = None  # called as each connection opens

@@ -285,6 +285,23 @@ def test_a_lost_commit_answer_is_unknown_until_the_request_is_sent_again(routes,
     assert routes.kept() == [("execution", RUN)]
 
 
+@pytest.mark.parametrize(
+    ("error", "breaks", "code"),
+    [
+        (psycopg.errors.UniqueViolation("synthetic"), False, "dependency_unavailable"),
+        (psycopg.errors.UniqueViolation("synthetic"), True, "outcome_unknown"),
+        (psycopg.errors.AdminShutdown("synthetic"), False, "outcome_unknown"),
+        (psycopg.DatabaseError("synthetic: no SQLSTATE"), False, "outcome_unknown"),
+    ],
+    ids=["refused", "broken", "operator", "no-answer"],
+)
+def test_only_the_servers_own_refusal_of_a_commit_is_definite(routes, error, breaks, code) -> None:
+    routes.mounted.commits = [(error, False)]
+    routes.mounted.breaks = breaks
+    response, _, _ = routes.command(EXECUTE)
+    assert routes.problem(response) == (503, code)
+
+
 def test_a_serialization_failure_runs_the_transaction_again(routes) -> None:
     failed = (psycopg.errors.SerializationFailure("synthetic"), False)
     routes.mounted.commits = [failed, failed]
@@ -309,6 +326,15 @@ def test_a_database_that_does_not_answer_is_unavailable(routes) -> None:
     assert routes.problem(response) == (503, "dependency_unavailable")
     assert routes.mounted.connections[0].ended == ["rollback", "close"]
     assert routes.problem(routes.get()) == (503, "dependency_unavailable")
+
+
+def test_a_job_owner_that_fails_before_anything_was_sent_is_a_definite_refusal(routes) -> None:
+    routes.world.jobs.fails.add("scope_of")
+    response, if_match, key = routes.command(EXECUTE)
+    assert routes.problem(response) == (503, "dependency_unavailable")
+    routes.world.jobs.fails.clear()
+    again, _, _ = routes.command(EXECUTE, key=key, if_match=if_match)
+    assert again.status_code == 202
 
 
 def test_a_failure_before_the_commit_recorded_nothing_and_releases_the_key(routes) -> None:

@@ -3255,3 +3255,20 @@ Read the RES01B notes above with these changes (kept as written).
   when it is about that member.
 - Never name a module constant `_ACTIVATION`: `tests/engine/egress/test_library_boundary.py` refuses the name in all of
   `engine/`. A new engine module needs every test that scans `engine/`, not only `tests/architecture`.
+
+## 2026-12-31T05:24:48Z — RES01E the normalization workbench and views loaded on demand (ADR-280)
+
+- `engine.workbench.normalization` owns the five normalization operations over `engine.normalization`, under the purpose
+  `native normalization`. `Runtime.normalization` is `None` in the shipped runtime, so every route is a typed 503.
+- **A preview never spends the effect.** The store is the port `RunRecords` (one namespace of effect keys per mode);
+  `RecordedAs` is the kernel's `Runs` in one mode. Read a kept run only through `KeptRuns`: it asks the current-use gate
+  for every record and scope. A withheld run is absent, never counted; an unknown one is unknown, never an empty list.
+- **Admit a normalization job with `job_plan` / `payload_of`.** Its `payload_digest` is the request's
+  `normalize-effect/1` fingerprint, and the kernel refuses a job of another payload.
+- **A new small record view goes into `frontend/src/catalog/record-views.ts`,** not into the shell: give `PANELS` in
+  `shell.tsx` a row with `LoadedRecordPanel` and the name of its served purpose. The shell has about 90 bytes left.
+  `idMember` names the member that identifies a listed document.
+- Shared list pages are `ListQuery`, `PageCursors` and `serve_page` from `engine.workbench.jobs`.
+- Tests: `tests/engine/workbench/normalization/` (fixture `routes`; PostgreSQL `test_normalization_store_pg.py`), support
+  `tests/support/normalization_routes.py`; the browser server adds `connect_normalization`, `lose_normalization_answer`
+  and `judge_normalization_use`; spec `normalization.spec.ts` (no database).
