@@ -21,6 +21,10 @@ the change's base snapshot: stored with exactly its digest in a readable scope a
 the whole change as ``reference_resolver_unavailable`` (unavailable, D-DATA02C-5), never handed to
 a semantic handler silently.
 
+A ``VersionRef`` of a kind that is no artifact, such as an accepted assertion, resolves only
+through the ``RecordReferences`` seam of the record's owner, for exactly the kinds the seam names
+(ADR-289 §4). Without it such a reference is looked for among the artifacts and found nowhere.
+
 An unresolved closure is ``closure_unknown``; any other unresolved reference is
 ``reference_unresolved`` (both invalid: the whole generation is refused). More references than the
 admitted bound defer the change (``content_deferred_oversize``), before any is resolved.
@@ -87,7 +91,8 @@ class NativeReferences(Protocol):
     """The native-reference owner's seam: which of ``refs`` resolve for the change (its exact
     native records admitted and visible in the change's readable scopes at its base snapshot)."""
 
-    resolver: VersionRef
+    @property
+    def resolver(self) -> VersionRef: ...
 
     def resolve(
         self,
@@ -99,6 +104,21 @@ class NativeReferences(Protocol):
         tenant_id: str,
     ) -> frozenset[NativeRef]:
         """The resolved subset of ``refs``."""
+        ...
+
+
+class RecordReferences(Protocol):
+    """The seam of the owner of versioned records that are no artifacts: which of ``refs``, each of
+    one of ``kinds``, were accepted at the change's base snapshot with exactly their digest."""
+
+    @property
+    def kinds(self) -> frozenset[str]: ...
+
+    def accepted(
+        self, conn: Connection, refs: tuple[VersionRef, ...],
+        base_snapshot: tuple[tuple[str, int], ...], tenant_id: str,
+    ) -> frozenset[VersionRef]:  # fmt: skip
+        """The accepted subset of ``refs``."""
         ...
 
 
@@ -201,5 +221,30 @@ def accepted_in_base(
             if (ref := VersionRef(kind, artifact_id, version, digest)) in wanted
             and int(sequence) <= cuts[scope]
         )
+
+    return found
+
+
+def with_records(
+    conn: Connection, artifacts: AcceptedInBase, records: RecordReferences | None,
+    base_snapshot: tuple[tuple[str, int], ...], tenant_id: str,
+) -> AcceptedInBase:  # fmt: skip
+    """``artifacts``, with the references of the record owner's kinds answered by that owner."""
+    if records is None:
+        return artifacts
+    kinds = records.kinds
+
+    def found(refs: tuple[VersionRef, ...]) -> frozenset[VersionRef]:
+        theirs = tuple(r for r in refs if r.kind in kinds)
+        others = tuple(r for r in refs if r.kind not in kinds)
+        answer: object = frozenset()
+        if theirs:
+            answer = records.accepted(conn, theirs, base_snapshot, tenant_id)
+        if type(answer) is not frozenset or not answer <= set(theirs):
+            raise refuse(
+                "reference_resolver_result", "not a subset of the record references asked",
+                "unavailable",
+            )  # fmt: skip
+        return answer | (artifacts(others) if others else frozenset())
 
     return found

@@ -42,7 +42,7 @@ from .records import (
 from .values import SILENT, Comparison, compared, native_state
 
 IDENTITY: Final = frozenset({"identity", "candidate"})  # decided by RES02A, never here
-ALTERNATIVES_MAX: Final = 256  # different values of one question that are compared
+ALTERNATIVES_MAX: Final = 128  # different values of one question that are compared
 
 REASONS: Final[Mapping[str, str]] = MappingProxyType(
     {

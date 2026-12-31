@@ -8,8 +8,9 @@ from typing import Any, Final, Literal
 
 import psycopg
 
-from engine.canonical_commits import Disposition
+from engine.canonical_commits import CommitRefusal, Disposition
 from engine.codec import VersionRef
+from engine.semantic_acceptance import ASSERTION
 from engine.semantic_rules import plain
 
 Doc = Mapping[str, Any]
@@ -19,18 +20,17 @@ State = Literal["supported_single", "supported_set", "conflict", "unknown", "una
 Multiplicity = Literal["one", "many", "unknown"]
 RETRYABLE: Final = (psycopg.errors.SerializationFailure, psycopg.errors.DeadlockDetected)
 
-ASSERTION: Final = "AssertionVersion"
 ATTACHMENT: Final = "SupportAttachment"
 OBSERVATION: Final = "C201.NativeObservationV2"
 
 
-class ReconciliationRefusal(Exception):
-    """There is no answer. ``kind`` is a canonical disposition and ``code`` a stable reason."""
+def refuse(code: str, disposition: Disposition, detail: str = "") -> CommitRefusal:
+    return CommitRefusal(code, disposition, detail)
 
-    def __init__(self, kind: Disposition, code: str) -> None:
-        super().__init__(f"{kind}: {code}")
-        self.kind: Disposition = kind
-        self.code = code
+
+def require(holds: bool, code: str, disposition: Disposition, detail: str = "") -> None:
+    if not holds:
+        raise refuse(code, disposition, detail)
 
 
 @dataclass(frozen=True, slots=True)
@@ -116,8 +116,9 @@ __all__ = [
     "Multiplicity",
     "PredicateFacts",
     "Question",
-    "ReconciliationRefusal",
     "State",
     "Statement",
+    "refuse",
+    "require",
     "value_of",
 ]

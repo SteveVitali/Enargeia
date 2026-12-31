@@ -1,0 +1,138 @@
+"""Support attachments of the journey's accepted status assertion, and the observations, native
+bindings and change a database needs for them. Synthetic only.
+
+Written as the installation owner, for owners whose writer these tests do not run: the native
+observations and batches (as ``NativeWorld`` does) and the registration that attached each to the
+permit's handle."""
+
+from __future__ import annotations
+
+import copy
+from collections.abc import Callable, Mapping, Sequence
+from typing import Any, Final
+
+import psycopg
+
+from engine.canonical_commits import ChangeProposal
+from engine.canonical_content import ContentHandlers, effect_key
+from engine.codec import VersionRef
+from engine.reconciliation.attachment_rows import SupportRows
+from engine.reconciliation.attachments import CATEGORY, SupportHandler, SupportReferences
+from engine.semantic_acceptance import (
+    AcceptedAssertion,
+    SemanticAcceptance,
+    StoredAssertions,
+    StoredHandles,
+)
+
+from .canonical_commits import (
+    D202_SCHEMA_ID,
+    CommitWorld,
+    decoded,
+    gates,
+    refingerprint,
+    single_owner_proposal,
+)
+from .canonical_content import content_validator, sealed, staged_manifest
+from .native_handles import NativeWorld, journey
+from .semantic_acceptance import PERMIT
+from .semantic_eligibility import ACTIVATION, AssertionWorld
+
+Doc = dict[str, Any]
+FIRST: Final = "native-v2-1"  # the observation the status assertion cites
+PRODUCED: Final = "2026-11-12T12:17:00Z"
+HANDLER: Final = VersionRef("ContentHandler", "support-attachments", "1", "d" * 64)
+RESOLVER: Final = VersionRef("NativeResolver", "support-references", "1", "e" * 64)
+
+
+def observation(name: str, **changes: Any) -> Doc:
+    """The permit row observed again, in a capture of its own."""
+    body = journey("primary_native_observation")
+    body |= {"id": name, "origin_observation_id": f"capture-{name}", "run_id": f"run-{name}"}
+    return body | changes
+
+
+def with_status(name: str, value: str) -> Doc:
+    body = observation(name)
+    body["fields"]["status"] |= {"native_value": value, "representation_value": value}
+    return body
+
+
+def record_observation(world: CommitWorld, body: Doc, record: str | None = PERMIT) -> None:
+    """``body`` accepted in a batch of its own and, at A:2, attached to ``record``'s handle."""
+    native, name = NativeWorld(world.conn), body["id"]
+    batch = journey("primary_native_batch")
+    batch |= {"id": f"batch-{name}", "observation_refs": [name],
+              "publication_idempotency_key": f"native-intake:{name}"}  # fmt: skip
+    native.observation(body, "A")
+    native.native_batch(batch, "A")
+    if record is not None:
+        ref = world.stage_sealed("NativeHandleAttachment", f"bound-{name}", {"to": record})
+        world.x(
+            "INSERT INTO engine_p2.native_handle_attachment VALUES ('A', %s, %s, %s, %s, %s, %s,"
+            " 2)",
+            ref["kind"], ref["id"], ref["version"], record, name, batch["id"],
+        )  # fmt: skip
+
+
+def attachment(
+    assertion: Mapping[str, Any], names: Sequence[str], lineage: Mapping[str, Any],
+    name: str = "attachment-1", **changes: Any,
+) -> Doc:  # fmt: skip
+    body = {
+        "contract_type": "SupportAttachment", "assertion_ref": dict(assertion),
+        "observation_refs": [{"kind": "C201.NativeObservationV2", "id": n} for n in names],
+        "dependency_manifest_ref": dict(lineage), "produced_at": PRODUCED,
+        "knowledge_commit": None,
+    }  # fmt: skip
+    return sealed("SupportAttachment", name, body | changes)
+
+
+def support_act(assertions: AssertionWorld, restatements: Any = None) -> SemanticAcceptance:
+    """The one act with the attachments' handler, rows and reference owners installed."""
+    handlers = ContentHandlers().with_handler(assertions.handler())
+    validator = content_validator(
+        handlers.with_handler(SupportHandler(HANDLER, restatements)),
+        native_references=SupportReferences(RESOLVER, StoredHandles(RESOLVER)),
+        record_references=StoredAssertions(),
+    )
+    return SemanticAcceptance(validator, gates(), (SupportRows(),))
+
+
+def attach(
+    conn: psycopg.Connection[Any], assertions: AssertionWorld, assertion: AcceptedAssertion,
+    *names: str, base: int = 2, name: str = "attach",
+    items: Callable[[Doc], Sequence[Doc]] | None = None,
+) -> ChangeProposal:  # fmt: skip
+    """A change of scope A alone that attaches the observations ``names`` to ``assertion``.
+    ``items`` makes its attachments of the lineage reference instead."""
+    world = CommitWorld(conn)
+    body = {k: v for k, v in staged_manifest(world).items() if k != "artifact"}
+    lineage = body["dependency_manifest_ref"]
+    made = [attachment(assertion.ref.to_json(), names, lineage, f"attachment-{name}")]
+    body |= {
+        "assertion_effects": [], "base_snapshot": [{"scope_id": "A", "sequence": base}],
+        CATEGORY: made if items is None else list(items(lineage)),
+    }  # fmt: skip
+    record = sealed("ContentManifest", f"content-{name}", copy.deepcopy(body))
+    world.stage(record, "A", D202_SCHEMA_ID)
+    keys = sorted(effect_key(CATEGORY, item) for item in body[CATEGORY])
+    allocation = {
+        "form": "inline", "complete": True,
+        "allocations": [{"effect_key": k, "owning_scope_id": "A"} for k in keys],
+    }  # fmt: skip
+    proposal = single_owner_proposal(world, ["A"])
+    effect = proposal["effect"]
+    effect |= {
+        "group_id": f"group-{name}", "effect_key": f"accept-{name}",
+        "proposed_content_manifest": record["artifact"],
+        "allocation_manifest_ref": world.stage_sealed(
+            "EffectAllocationManifest", f"allocation-{name}", allocation
+        ),
+        "activation_refs": [assertions.chain.ref(ACTIVATION)],
+    }  # fmt: skip
+    effect["input_vector"][0]["sequence"] = base
+    head = effect["expected_heads"][0]
+    head["version"], head["revision"] = world.head("A")
+    conn.commit()
+    return decoded(refingerprint(proposal))

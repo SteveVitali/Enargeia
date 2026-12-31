@@ -6,6 +6,7 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
 from functools import partial
+from types import MappingProxyType
 from typing import Any, Final
 
 from engine.canonical_commits import (
@@ -23,6 +24,7 @@ from engine.semantic_eligibility import Act, AssertionEligibility, EligibilityRe
 from .accepted_content import CATEGORY, ChangeContent, change_content
 from .accepted_rows import Provenance, write_assertion
 from .activation_row import require_stored_activation
+from .content_rows import ContentRows
 from .envelopes import read_accepted, stated_retention
 from .records import (
     AcceptedAssertion,
@@ -40,16 +42,22 @@ NOT_LOOKED_UP: Final = "whether the effect was accepted before was not looked up
 
 class SemanticAcceptance:
     """The act over one content validator, whose assertion handler is the one eligibility check,
-    and the current gates. Nothing constructs it in the shipped runtime."""
+    and the current gates. ``rows``: the owners of the rows of other content categories. Nothing
+    constructs it in the shipped runtime."""
 
-    __slots__ = ("_gates", "_handler", "_limits", "_validators")
+    __slots__ = ("_gates", "_handler", "_limits", "_rows", "_validators")
 
-    def __init__(self, validator: ContentValidator, gates: CurrentGates) -> None:
+    def __init__(
+        self, validator: ContentValidator, gates: CurrentGates, rows: Sequence[ContentRows] = ()
+    ) -> None:
         handler = validator.handlers.require(CATEGORY)
         if type(handler) is not AssertionEligibility:
             raise TypeError("the assertion handler is exactly an AssertionEligibility")
         self._validators = install_validator(SubtypeValidators(), validator)
         self._handler, self._limits, self._gates = handler, validator.limits, gates
+        self._rows = {owner.category: owner for owner in rows}
+        if CATEGORY in self._rows or len(self._rows) != len(rows):
+            raise ValueError("each other content category has one owner of its rows")
 
     def commit(
         self, conn: Connection, proposal: ChangeProposal,
@@ -128,33 +136,50 @@ class SemanticAcceptance:
     ) -> tuple[AcceptedAssertion, ...]:  # fmt: skip
         """Write the accepted rows (nothing on a replay), then read the whole group back: complete,
         and under exactly the stated identities."""
-        if not accepted.replayed:
+        cuts, content = dict(accepted.members), ChangeContent({})
+        if self._rows or not accepted.replayed:
             content = change_content(conn, proposal, self._limits)
-            _require_writable(content, proposal, named)
+        if not accepted.replayed:
+            rests = {
+                c: self._rows[c].activations(conn, [i.body for i in content.items[c]], tenant_id)
+                for c in content.others if c in self._rows
+            }  # fmt: skip
+            _require_writable(content, proposal, named, rests)
             references = proposal.references
             provenance = Provenance(
                 references["validator_version"].digest, _retention_id(proposal),
                 references["lineage_manifest"].id,
             )  # fmt: skip
-            cuts = dict(accepted.members)
             for effect_id, one in content.assertions.items():
                 cut = one.scope_id, cuts[one.scope_id]
                 write_assertion(conn, named[effect_id], one.body, cut, provenance)
+            for category in content.others:
+                for item in content.items[category]:
+                    cut = item.scope_id, cuts[item.scope_id]
+                    self._rows[category].write(conn, item.body, cut, proposal)
         found = read_accepted(conn, tenant_id, accepted.group_id, self._limits) or ()
         require({a.effect_id: a.identity for a in found} == named, "accepted_identities_differ",
                 "conflict", accepted.group_id)  # fmt: skip
+        for category in content.others:
+            require(category in self._rows, "content_rows_unowned", "unavailable", category)
+            rows = self._rows[category]
+            rows.require_written(conn, content.items[category], cuts, tenant_id)
         return found
 
 
 def _require_writable(
-    content: ChangeContent, proposal: ChangeProposal, named: Mapping[str, AssertionIdentity]
-) -> None:
-    """Refuse content this act does not own whole."""
+    content: ChangeContent, proposal: ChangeProposal, named: Mapping[str, AssertionIdentity],
+    rests: Mapping[str, Sequence[Mapping[str, Any]]] = MappingProxyType({}),
+) -> None:  # fmt: skip
+    """Refuse content that nobody owns whole. ``rests``: the activations the content of each other
+    owned category rests on."""
     bodies = {effect_id: one.body for effect_id, one in content.assertions.items()}
-    require(not content.others, "content_rows_unowned", "unavailable", ", ".join(content.others))
+    unowned = [c for c in content.others if c not in rests]
+    require(not unowned, "content_rows_unowned", "unavailable", ", ".join(unowned))
     require(set(bodies) == set(named), "identity_set_differs", "invalid",
             "one identity for each proposed effect")  # fmt: skip
     cited = {_name(b["activation_ref"]) for b in bodies.values()}
+    cited |= {_name(ref) for refs in rests.values() for ref in refs}
     stated = {_name(r) for r in proposal.effect()["activation_refs"]}
     require(cited == stated, "activation_set_differs", "invalid", "/effect/activation_refs")
     for effect_id, body in bodies.items():  # nobody closes what one would replace

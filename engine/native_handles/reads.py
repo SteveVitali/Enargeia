@@ -79,6 +79,20 @@ def read_handle(conn: Connection, tenant_id: str, source_record_id: str) -> Hand
         verified = handle_digest(body) == stored
     except ValueError:
         verified = False
+    return HandleView(
+        source_record_id=source_record_id, storage_id=str(storage), scope_id=str(scope),
+        created_sequence=int(sequence), body_sha256=str(stored), group_id=str(member[0]),
+        verified=verified,
+        attachments=read_attachments(conn, tenant_id, source_record_id),
+        _body=body,
+    )  # fmt: skip
+
+
+def read_attachments(
+    conn: Connection, tenant_id: str, source_record_id: str
+) -> tuple[Attachment, ...]:
+    """The observations the tenant's registrations attached to the native occurrence, whether its
+    handle is a V2 one or a legacy one, in acceptance order."""
     rows = conn.execute(
         b"SELECT a.attachment_id, a.observation_id, a.batch_id, a.scope_id, a.accepted_sequence,"
         b" m.group_id FROM engine_p2.native_handle_attachment a"
@@ -87,19 +101,10 @@ def read_handle(conn: Connection, tenant_id: str, source_record_id: str) -> Hand
         b" ORDER BY a.accepted_sequence, a.scope_id, a.attachment_id",
         (source_record_id,),
     ).fetchall()
-    visible: dict[str, bool] = {str(member[0]): True}
-    for attached in rows:
-        group = str(attached[5])
-        if group not in visible:
-            visible[group] = read_group(conn, tenant_id, group) is not None
-    return HandleView(
-        source_record_id=source_record_id, storage_id=str(storage), scope_id=str(scope),
-        created_sequence=int(sequence), body_sha256=str(stored), group_id=str(member[0]),
-        verified=verified,
-        attachments=tuple(Attachment(str(a), str(o), str(b), str(s), int(n))
-                          for a, o, b, s, n, g in rows if visible[str(g)]),
-        _body=body,
-    )  # fmt: skip
+    groups = {str(row[5]) for row in rows}
+    visible = {g for g in sorted(groups) if read_group(conn, tenant_id, g) is not None}
+    return tuple(Attachment(str(a), str(o), str(b), str(s), int(n))
+                 for a, o, b, s, n, g in rows if str(g) in visible)  # fmt: skip
 
 
 def read_subject_binding(
