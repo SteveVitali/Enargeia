@@ -3272,3 +3272,25 @@ Read the RES01B notes above with these changes (kept as written).
 - Tests: `tests/engine/workbench/normalization/` (fixture `routes`; PostgreSQL `test_normalization_store_pg.py`), support
   `tests/support/normalization_routes.py`; the browser server adds `connect_normalization`, `lose_normalization_answer`
   and `judge_normalization_use`; spec `normalization.spec.ts` (no database).
+
+## 2026-12-31T06:21:34Z — RES01E repair round 1 (ADR-281)
+
+Read the RES01E note above with these changes (kept as written).
+
+- **Who may be told of a run** stands once, at the head of `engine/normalization/kept.py`. Each record is judged by itself; an
+  execution that does not stand takes its run with it; a withheld preview is left out without a word. A record stands by any
+  use it was served under: a replay keeps its use as one more `Authority` (`RunRecords.authorize`, only added to).
+- **`engine/normalization/current_use.py` is the one statement of a run's current use.** The kernel and the reader both
+  call it. A reader takes a scope's epoch, control and barrier from `StoredControls` (`stored` for a read-only transaction,
+  `observed` with the witness), never from a query of its own.
+- **`KeptRuns.listing` and `read` only find.** Nothing they return may leave before `released` judged it in a second
+  transaction (`NormalizationStore.read(tenant, view, released)`).
+- A list covers the latest `LISTED_MAX` runs and says so always. `filter_ref` takes a run ID or the digest of one result.
+- **An identifier that a route must carry** is checked with `engine.security.is_path_segment`, or with
+  `engine.workbench.routes.addressable(pattern, id)`, which also refuses a fixed route's name. Never copy the grammar.
+- `PageCursors.verify(query)` refuses a bad cursor before the store is read; `history_parameters` does so for a history.
+- `JobHeld` has the job's `kind` and `payload_ref`.
+- **Every record view of the shell is in `record-views.ts`.** Give `PANELS` a row with `records("<the view's title>")`. The
+  shell has 3,904 bytes left. `sideEffects` in `frontend/package.json` lists the entry points and CSS: a new module
+  that must run for its effect alone has to be added there. `RecordConfig.filter` gives a view the list's filter.
+- Tests: a second transaction's view is scripted by `MountedNormalization.at_begin` and `control`.

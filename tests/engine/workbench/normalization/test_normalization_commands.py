@@ -5,13 +5,16 @@ from __future__ import annotations
 
 import copy
 import json
+from typing import Any
 
 import psycopg
 import pytest
 
 from engine.normalization import NormalizationRefusal
-from engine.workbench.commands import CommandRefusal
+from engine.schemas import C202, schema_registry
+from engine.workbench.commands import CommandRefusal, presentation_state
 from engine.workbench.normalization.owner import refused
+from engine.workbench.normalization.projection import producer_state
 from tests.support.canonical_commits import _d202
 from tests.support.normalization import refingerprinted
 from tests.support.normalization_routes import PATHS, ROOT, another_run, context_body
@@ -65,6 +68,70 @@ def test_a_fresh_key_for_the_same_request_is_served_the_recorded_run(
     second = routes.accepted(operation)
     assert second["result_refs"] == first["result_refs"]
     assert routes.kept() == [(mode, RUN)]
+
+
+@BOTH
+def test_a_command_can_always_be_read_by_the_use_it_ran_under(routes, operation, mode) -> None:
+    routes.accepted(operation)
+    body = routes.request
+    body["execution_request"]["current_policy_binding"]["f1_evaluation"]["id"] = "renewed-use"
+    routes.world.use.denied.add("semantic-execution-use")
+    (named,) = routes.accepted(operation, refingerprinted(body))["result_refs"]
+    assert routes.json(f"/{RUN}")["state"]["ref"] == named
+    assert len(routes.json(f"/{RUN}/history")["items"]) == 1  # one record, served twice
+
+
+def _whole(routes) -> None:
+    """Nothing left unmapped and no abstention: the program states an equivalence everywhere."""
+    world, status = routes.world, routes.world.chain.ref("predicate.source_permit_status")
+    world.program(lambda b: b.update(unmapped_selectors=[]), "mapping-proposal-1")
+    world.program(
+        lambda b: b["mapping_edges"][0].update(
+            target_predicate_ref=status, relation="equivalent_in_scope"
+        )
+    )
+    routes.mounted.admit(refingerprinted(world.request))
+
+
+def _all_withheld(routes) -> None:
+    ids = routes.world.execution["observation_ids"]
+    routes.world.facts.outside |= set(ids)
+
+
+@BOTH
+@pytest.mark.parametrize(
+    ("change", "status", "state"),
+    [
+        (_whole, "success", "succeeded"),
+        (lambda routes: None, "partial", "partial"),
+        (_all_withheld, "blocked", "blocked"),
+    ],
+    ids=["whole", "as-it-is", "all-withheld"],
+)
+def test_a_receipt_says_what_came_of_the_run(
+    routes, operation, mode, change, status, state
+) -> None:
+    change(routes)
+    receipt = routes.accepted(operation)
+    assert wire_valid(receipt, "Operation") == []
+    result = routes.recorded()
+    batch = result["emission_batch"]
+    assert (batch["status"], receipt["state"], receipt["producer_state"]) == (status, state, state)
+    assert (receipt["progress"]["completed"], receipt["progress"]["total"]) == (
+        batch["processed_observations"], result["input_count"],
+    )  # fmt: skip
+    assert (receipt["progress"]["completed"] == 0) == (state == "blocked")
+
+
+def test_each_state_of_a_batch_has_its_word_in_a_receipt() -> None:
+    """Exactly C202's four; the shared receipt has a word for each."""
+    batch: Any = schema_registry().lookup_uri(C202.uri, "/$defs/EmissionBatch").body()
+    states = batch["properties"]["status"]["enum"]
+    words = {s: producer_state({"emission_batch": {"status": s}}) for s in states}
+    assert {s: presentation_state(w) for s, w in words.items()} == {
+        "success": "succeeded", "partial": "partial", "quarantined": "blocked",
+        "blocked": "blocked",
+    }  # fmt: skip
 
 
 def test_a_key_used_for_another_body_conflicts(routes) -> None:
@@ -157,6 +224,36 @@ def test_an_identifier_no_reference_could_name_is_refused_before_it_runs(routes,
     assert json.loads(response.content)["field_errors"] == [
         {"pointer": f"/input/{member}", "code": "identifier_too_long"}
     ]
+    assert routes.mounted.connections == []
+
+
+@BOTH
+@pytest.mark.parametrize("name", ["a/b", "a.b", "run 1", "caf\u00e9", "run\n", "preview"])
+def test_a_run_nobody_could_read_is_refused_before_it_runs(routes, operation, mode, name) -> None:
+    """Its result would be named by a receipt and served by no route."""
+    body = routes.mounted.admit(another_run(routes.request, name))
+    response, _, _ = routes.command(operation, body)
+    assert routes.problem(response) == (422, "invalid_semantics")
+    assert json.loads(response.content)["field_errors"] == [
+        {"pointer": "/input/run_id", "code": "identifier_not_addressable"}
+    ]
+    assert routes.mounted.connections == []
+
+
+def _nul_scope(body) -> None:
+    body["base_snapshot"][1]["scope_id"] = "B\x00"
+
+
+def _nul_effect(body) -> None:
+    body["execution_request"]["effect_key"] = "effect\x00"
+
+
+@pytest.mark.parametrize("change", [_nul_scope, _nul_effect])
+def test_a_text_no_store_can_keep_is_refused_before_it_runs(routes, change) -> None:
+    body = routes.request
+    change(body)
+    response, _, _ = routes.command(EXECUTE, refingerprinted(body))
+    assert routes.problem(response) == (400, "invalid_request")
     assert routes.mounted.connections == []
 
 
@@ -262,6 +359,7 @@ def test_an_act_is_one_read_committed_transaction_of_the_callers_tenant(routes) 
     routes.accepted(EXECUTE)
     (conn,) = routes.mounted.connections
     assert conn.settings[0] == "SET TRANSACTION ISOLATION LEVEL READ COMMITTED"
+    assert conn.settings[2] == "SELECT set_config('lock_timeout', '5s', true)"
     assert conn.settings[1].endswith(f"'app.tenant_id', %s, true) {routes.tenant}")
     assert conn.ended == ["commit", "rollback", "close"]
 

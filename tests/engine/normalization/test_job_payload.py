@@ -103,6 +103,22 @@ def test_a_job_admitted_for_another_request_authorizes_none(world: Normalization
     assert not world.run().replayed
 
 
+@pytest.mark.parametrize(
+    ("changes", "code"),
+    [
+        ({"kind": "extract"}, "job_of_another_kind"),
+        ({"prefix": "extraction:"}, "job_of_another_payload"),
+    ],
+)
+def test_a_job_of_another_kind_authorizes_none(
+    world: NormalizationWorld, changes: Doc, code: str
+) -> None:
+    """Another kernel may state the same digest for a payload of its own."""
+    for name, value in changes.items():
+        setattr(world.jobs, name, value)
+    assert refused(world) == ("stale", code)
+
+
 @pytest.mark.parametrize("answer", ["", None, 7])
 def test_a_job_whose_payload_nobody_states_authorizes_nothing(
     world: NormalizationWorld, answer: Any

@@ -10,7 +10,7 @@ const records = (
   commands: RecordConfig["commands"],
 ): RecordConfig => ({
   title,
-  intro,
+  intro: `${intro} The list covers the latest 1,000 runs that were kept.`,
   unavailable:
     "Normalization is unavailable: the normalization owner is not connected.",
   service: "the normalization service",
@@ -18,6 +18,7 @@ const records = (
   commands,
   listed: true,
   idMember: "run_id",
+  filter: "Find a run or one exact result (run identifier or result digest)",
   template: () => ({}),
 });
 

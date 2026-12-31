@@ -27,7 +27,7 @@ from engine.workbench.normalization import (
     NormalizationStore,
 )
 
-from .normalization import NormalizationWorld, Records, refingerprinted
+from .normalization import NormalizationWorld, Records, kept_together, refingerprinted
 from .semantic_eligibility import FakeConnection
 from .source_catalog import REALM, CatalogProvider, grant
 
@@ -83,6 +83,12 @@ class RouteConnection(FakeConnection):
         if query.startswith(b"SET TRANSACTION") or b"set_config" in query:
             if self.mounted.refuses_connections:
                 raise psycopg.OperationalError("synthetic: the server closed the connection")
+            if query.startswith(b"SET TRANSACTION"):  # what this transaction will see
+                self.mounted.begun.append(query.rpartition(b"LEVEL ")[2].decode())
+                if self.mounted.at_begin is not None:
+                    self.mounted.at_begin(len(self.mounted.begun))
+                if self.mounted.control is not None:
+                    self.rows = dict(self.mounted.control)
             self.settings.append(query.decode() + (f" {params[0]}" if params else ""))
             return None
         return super().execute(query, params)
@@ -91,7 +97,8 @@ class RouteConnection(FakeConnection):
         self.ended.append("commit")
         error, kept = self.mounted.commits.pop(0) if self.mounted.commits else (None, True)
         if kept:
-            self.mounted.records.rows.extend(self.pending)
+            rows = self.mounted.records.rows
+            rows[:] = kept_together(rows, self.pending)
         self.pending = []
         self.broken = self.mounted.breaks
         if error is not None:
@@ -119,6 +126,8 @@ class MountedNormalization:
     control: dict[str, tuple[Any, ...]] | None = None  # the control rows, when not the fixture's
     connections: list[RouteConnection] = field(default_factory=list)
     before: Callable[[], None] | None = None  # called as each connection opens
+    begun: list[str] = field(default_factory=list)  # the isolation of each transaction so far
+    at_begin: Callable[[int], None] | None = None  # called as the n-th of them begins
 
     def __post_init__(self) -> None:
         self.owner = NormalizationOwner(

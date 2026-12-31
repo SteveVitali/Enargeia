@@ -6,6 +6,7 @@ program over it, inside the caller's transaction, as typed proposals.
 * ``documents``: the D202 request and result, and what their schemas cannot say;
 * ``admission``: accepted batches, observations, registered handles and the base vector;
 * ``emission``, ``joins``: emission rules and approved joins as C202 ``AssertionProposalV2``;
+* ``current_use``: whether the use of a run is current, for the kernel and for a reader;
 * ``jobs``: the payload that binds a job to exactly one request;
 * ``kept``: a run recorded as a preview or an execution, and which records a reader may be told of;
 * ``owners``, ``ports``: the landed owners it reads and what nobody owns yet.
@@ -19,7 +20,7 @@ ADR-280.
 
 from .documents import decode_request, result_digest
 from .jobs import JOB_KIND, PAYLOAD_PREFIX, job_plan, payload_of
-from .kept import LISTED_MAX, KeptRuns, Listing, RecordedAs, use_of
+from .kept import AUTHORITIES_MAX, LISTED_MAX, KeptRuns, Listing, RecordedAs, Told, listed_record
 from .kernel import Normalization, database_clock
 from .owners import StoredJobs, StoredNative
 from .ports import (
@@ -32,22 +33,25 @@ from .ports import (
     Runs,
 )
 from .records import (
+    Authority,
     EmissionWords,
     JobHeld,
     KeptRun,
+    ListedRecord,
     ListedRun,
     Mode,
     NormalizationRefusal,
     NormalizationRun,
     RecordedRun,
-    RunUse,
 )
 
 __all__ = [
+    "AUTHORITIES_MAX",
     "JOB_KIND",
     "LISTED_MAX",
     "PAYLOAD_PREFIX",
     "UNCONNECTED",
+    "Authority",
     "EmissionWords",
     "ExecutionFacts",
     "ExecutionRules",
@@ -55,6 +59,7 @@ __all__ = [
     "Jobs",
     "KeptRun",
     "KeptRuns",
+    "ListedRecord",
     "ListedRun",
     "Listing",
     "Mode",
@@ -65,14 +70,14 @@ __all__ = [
     "RecordedAs",
     "RecordedRun",
     "RunRecords",
-    "RunUse",
     "Runs",
     "StoredJobs",
     "StoredNative",
+    "Told",
     "database_clock",
     "decode_request",
     "job_plan",
+    "listed_record",
     "payload_of",
     "result_digest",
-    "use_of",
 ]

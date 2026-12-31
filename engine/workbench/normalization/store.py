@@ -1,10 +1,13 @@
 """The normalization owner's database seam: one fresh connection per read or act.
 
-A read runs in one ``REPEATABLE READ, READ ONLY`` transaction and is rolled back. An act runs
+A read runs in one ``REPEATABLE READ, READ ONLY`` transaction. What it found is judged once more in
+a second transaction, begun when the answer is complete: ``READ COMMITTED``, so that it sees what
+was committed since, and not read-only, because the landed control witness locks the scope's row for
+share. Both are rolled back. An act runs
 ``Normalization.run`` in one ``READ COMMITTED`` transaction (the kernel judges its rows again at
 the end and must see what others committed meanwhile) and commits. The kernel's call is the
 transaction's first locking act: the read of the job's scope before it takes no lock, and no lock
-of this process is held while it waits. Each connection carries the caller's tenant, from the
+of this process is held while it waits. Each transaction carries the caller's tenant, from the
 authenticated grant and never from the request, as ``app.tenant_id``.
 
 A refusal, or a database error before the commit, rolls everything back: nothing was recorded. A
@@ -40,7 +43,7 @@ Connection = Any
 Connect = Callable[[], Connection]
 ATTEMPTS: Final = 3
 _SNAPSHOT: Final = b"SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"
-_ACT: Final = b"SET TRANSACTION ISOLATION LEVEL READ COMMITTED"
+_COMMITTED: Final = b"SET TRANSACTION ISOLATION LEVEL READ COMMITTED"
 _TENANT: Final = b"SELECT set_config('app.tenant_id', %s, true)"
 _LOCK_TIMEOUT: Final = b"SELECT set_config('lock_timeout', '5s', true)"
 _AGAIN: Final = (psycopg.errors.SerializationFailure, psycopg.errors.DeadlockDetected)
@@ -58,25 +61,30 @@ class NormalizationStore:
         self.connect = connect
         self.kernel = kernel
         self.records = records
-        self.reader = KeptRuns(records, kernel.use)
+        self.reader = KeptRuns(records, kernel.use, kernel.eligibility.controls)
 
     def _open(self, isolation: bytes, tenant_id: str) -> Connection:
         conn = None
         try:
             conn = self.connect()
-            conn.execute(isolation)
-            conn.execute(_TENANT, (tenant_id,))
-            conn.execute(_LOCK_TIMEOUT)
+            _begin(conn, isolation, tenant_id)
         except Exception:
             if conn is not None:
                 _ended(conn)
             raise _database() from None
         return conn
 
-    def read[Answer](self, tenant_id: str, view: Callable[[Connection], Answer]) -> Answer:
+    def read[Found, Answer](
+        self, tenant_id: str, view: Callable[[Connection], Found],
+        released: Callable[[Connection, Found], Answer],
+    ) -> Answer:  # fmt: skip
+        """What ``released`` makes, in the second transaction, of what ``view`` found."""
         conn = self._open(_SNAPSHOT, tenant_id)
         try:
-            return view(conn)
+            found = view(conn)
+            conn.rollback()
+            _begin(conn, _COMMITTED, tenant_id)
+            return released(conn, found)
         except psycopg.Error:
             raise _database() from None
         finally:
@@ -91,7 +99,7 @@ class NormalizationStore:
             self.kernel, runs=RecordedAs(self.records, mode, actor_id, self.kernel.clock)
         )
         for attempt in range(1, ATTEMPTS + 1):
-            conn = self._open(_ACT, tenant_id)
+            conn = self._open(_COMMITTED, tenant_id)
             try:
                 scope_id = kernel.jobs.scope_of(conn, job_id, scope_ids, tenant_id)
                 if scope_id is None:
@@ -114,6 +122,12 @@ class NormalizationStore:
             finally:
                 _ended(conn)
         raise _database()
+
+
+def _begin(conn: Connection, isolation: bytes, tenant_id: str) -> None:
+    conn.execute(isolation)
+    conn.execute(_TENANT, (tenant_id,))
+    conn.execute(_LOCK_TIMEOUT)
 
 
 def _refused(conn: Connection, error: Exception) -> bool:

@@ -21,6 +21,7 @@ from engine.native_acceptance import BatchInspection
 from engine.native_handles import HandleView
 
 from .records import (
+    Authority,
     Connection,
     Doc,
     EmissionWords,
@@ -89,12 +90,18 @@ class Runs(Protocol):
         recorded raises."""
         ...
 
+    def served(self, conn: Connection, tenant_id: str, request: Doc) -> None:
+        """Keep, in the caller's transaction, that the recorded run of ``request``'s effect was
+        served under the use ``request`` states."""
+        ...
+
 
 class RunRecords(Protocol):
     """The durable store behind ``Runs``, for both ways a run is asked for, and what a list, an
     inspection and a history read of it (D-RES01B-1: no landed table; the owner is DATA08 with the
-    storage owner). Its records are immutable and one tenant's. A tenant has at most one record per
-    mode and effect key and at most one fingerprint per run ID, whoever writes at the same time."""
+    storage owner). Its records are one tenant's, and nothing in one changes but its authorities,
+    which are only added to. A tenant has at most one record per mode and effect key and at most
+    one fingerprint per run ID, whoever writes at the same time."""
 
     def effect(
         self, conn: Connection, tenant_id: str, mode: Mode, effect_key: str
@@ -102,6 +109,13 @@ class RunRecords(Protocol):
 
     def keep(self, conn: Connection, tenant_id: str, kept: KeptRun) -> None:
         """Keep the record in the caller's transaction; one that breaks a rule above raises."""
+        ...
+
+    def authorize(
+        self, conn: Connection, tenant_id: str, mode: Mode, effect_key: str, authority: Authority
+    ) -> None:
+        """Add ``authority`` after the record's others in the caller's transaction; a record that
+        is not there raises."""
         ...
 
     def run(self, conn: Connection, tenant_id: str, run_id: str) -> Sequence[KeptRun] | None:
@@ -158,9 +172,17 @@ class _Unconnected:
     def record(self, conn: Connection, tenant_id: str, run: RecordedRun, request: Doc) -> None:
         raise ConnectionError("no run effect store is connected")
 
+    def served(self, conn: Connection, tenant_id: str, request: Doc) -> None:
+        raise ConnectionError("no run effect store is connected")
+
     def effect(
         self, conn: Connection, tenant_id: str, mode: Mode, effect_key: str
     ) -> RecordedRun | None:
+        raise ConnectionError("no run effect store is connected")
+
+    def authorize(
+        self, conn: Connection, tenant_id: str, mode: Mode, effect_key: str, authority: Authority
+    ) -> None:
         raise ConnectionError("no run effect store is connected")
 
     def keep(self, conn: Connection, tenant_id: str, kept: KeptRun) -> None:

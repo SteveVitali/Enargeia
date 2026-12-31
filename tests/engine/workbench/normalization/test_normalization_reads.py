@@ -9,8 +9,11 @@ from dataclasses import replace
 import pytest
 
 from engine.normalization import kept
+from engine.workbench.normalization.owner import COVERS
 from engine.workbench.runtime import Runtime
+from tests.support.normalization import refingerprinted
 from tests.support.normalization_routes import EXECUTIONS, PREVIEWS, another_run, context_body
+from tests.support.semantic_eligibility import EPOCH
 
 from .support import EXECUTE, PREVIEW, RUN, wire_valid
 
@@ -49,7 +52,7 @@ def test_first_use_is_an_empty_collection(routes) -> None:
     page = routes.json()
     assert wire_valid(page, "Wire_res_c01_1") == []
     assert (page["items"], page["completeness"], page["omission_codes"]) == (
-        [], "complete_in_frame", [],
+        [], "complete_in_frame", [COVERS],
     )  # fmt: skip
 
 
@@ -68,12 +71,122 @@ def test_every_read_is_the_wire_the_contract_closes(routes) -> None:
     assert history["items"][0]["after_ref"]["version"] == "preview"
 
 
-def test_a_read_is_one_read_only_snapshot_of_the_callers_tenant(routes) -> None:
-    routes.json()
+@pytest.mark.parametrize("path", READS)
+def test_a_read_finds_in_one_snapshot_and_releases_by_another(routes, path) -> None:
+    """Both of the caller's tenant, and neither commits."""
+    routes.accepted(EXECUTE)
+    routes.mounted.connections.clear()
+    routes.json(path)
     (conn,) = routes.mounted.connections
     assert conn.settings[0] == "SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY"
-    assert conn.settings[1].endswith(routes.tenant)
-    assert conn.ended == ["rollback", "close"]
+    assert conn.settings[3] == "SET TRANSACTION ISOLATION LEVEL READ COMMITTED"
+    assert conn.settings[1].endswith(routes.tenant) and conn.settings[4].endswith(routes.tenant)
+    assert conn.ended == ["rollback", "rollback", "close"]
+
+
+@pytest.mark.parametrize("path", READS)
+@pytest.mark.parametrize("change", ["use", "epoch", "barrier"])
+def test_a_run_whose_use_ends_while_the_answer_is_built_is_not_told(routes, path, change) -> None:
+    routes.accepted(EXECUTE)
+    routes.mounted.begun.clear()
+
+    def end(transaction: int) -> None:
+        if transaction == 2 and change == "use":
+            routes.world.use.denied.add("semantic-execution-use")
+        elif transaction == 2:
+            ended = (EPOCH + 1, True, False) if change == "epoch" else (EPOCH, True, True)
+            routes.mounted.control = {"A": (EPOCH, True, False), "B": ended}
+
+    routes.mounted.at_begin = end
+    response = routes.get(path)
+    if path == "":
+        page = json.loads(response.content)
+        assert (page["items"], page["omission_codes"]) == ([], [COVERS])
+        assert page["completeness"] == "complete_in_frame"
+    else:
+        assert routes.problem(response) == (404, "absent")
+
+
+@pytest.mark.parametrize("path", READS)
+def test_a_scope_nobody_can_read_when_the_answer_is_released_leaves_it_unknown(
+    routes, path
+) -> None:
+    routes.accepted(EXECUTE)
+    routes.mounted.begun.clear()
+
+    def lose(transaction: int) -> None:
+        if transaction == 2:
+            routes.mounted.control = {"A": (EPOCH, True, False)}
+
+    routes.mounted.at_begin = lose
+    response = routes.get(path)
+    if path == "":
+        page = json.loads(response.content)
+        assert (page["items"], page["completeness"]) == ([], "unknown")
+        assert "run_record_unknown" in page["omission_codes"]
+    else:
+        assert routes.problem(response) == (503, "current_authority_unknown")
+
+
+def test_a_server_lost_between_the_two_transactions_is_unavailable(routes) -> None:
+    routes.accepted(EXECUTE)
+    routes.mounted.begun.clear()
+
+    def lose(transaction: int) -> None:
+        routes.mounted.refuses_connections = transaction == 1  # the next begin fails
+
+    routes.mounted.at_begin = lose
+    assert routes.problem(routes.get(f"/{RUN}")) == (503, "dependency_unavailable")
+
+
+def test_a_preview_stays_readable_by_its_exact_result(routes) -> None:
+    """The run is told by its execution; the digest its preview's receipt or history names finds
+    the preview's own document."""
+    (named,) = routes.accepted(PREVIEW)["result_refs"]
+    preview = routes.recorded()
+    routes.world.facts.outside.add("native-licence-v2-1")
+    routes.accepted(EXECUTE)
+    execution = routes.recorded()
+    assert preview != execution
+    assert routes.json(f"/{RUN}")["document"] == execution
+    assert routes.json(f"/{RUN}/history")["items"][0]["after_ref"] == named
+    found = routes.json(f"?filter_ref={named['digest']}")
+    assert wire_valid(found, "Wire_res_c01_1") == []
+    assert found["items"] == [preview]
+    assert routes.json(f"?filter_ref={RUN}")["items"] == routes.json()["items"] == [execution]
+
+
+def test_an_execution_is_told_without_its_withdrawn_preview(routes) -> None:
+    routes.accepted(PREVIEW)
+    body = routes.request
+    renew(body, "renewed-use")
+    (executed,) = routes.accepted(EXECUTE, body)["result_refs"]
+    routes.world.use.denied.add("semantic-execution-use")
+    assert routes.json(f"/{RUN}")["state"]["lifecycle"] == "executed"
+    history = routes.json(f"/{RUN}/history")
+    assert [(e["sequence"], e["after_ref"]) for e in history["items"]] == [(0, executed)]
+    assert (history["completeness"], history["omission_codes"]) == ("complete_in_frame", [])
+    routes.world.use.denied.clear()
+    routes.world.use.unknown.add("semantic-execution-use")
+    history = routes.json(f"/{RUN}/history")
+    assert (history["completeness"], history["omission_codes"]) == (
+        "unknown", ["current_use_unknown"],
+    )  # fmt: skip
+
+
+def test_an_execution_is_told_as_one_whichever_record_came_last(routes) -> None:
+    routes.accepted(EXECUTE)
+    routes.accepted(PREVIEW)
+    assert routes.json(f"/{RUN}")["state"]["lifecycle"] == "executed"
+    assert [e["operation_id"] for e in routes.json(f"/{RUN}/history")["items"]] == [
+        EXECUTE, PREVIEW,
+    ]  # fmt: skip
+
+
+def renew(body, use: str) -> None:
+    """The same request under another current use."""
+    body["execution_request"]["current_policy_binding"]["f1_evaluation"]["id"] = use
+    refingerprinted(body)
 
 
 def test_another_tenant_sees_what_it_would_see_had_the_run_never_been(routes) -> None:
@@ -84,7 +197,7 @@ def test_another_tenant_sees_what_it_would_see_had_the_run_never_been(routes) ->
         assert routes.problem(theirs) == routes.problem(never) == (404, "absent")
         assert _less_ids(theirs) == _less_ids(never)
     page = routes.json(who="other")
-    assert (page["items"], page["omission_codes"]) == ([], [])
+    assert (page["items"], page["omission_codes"]) == ([], [COVERS])
 
 
 def _less_ids(response):
@@ -99,7 +212,7 @@ def test_a_withdrawn_run_is_absent_without_a_word(routes) -> None:
     routes.world.use.denied.add("use-one")
     page = routes.json()
     assert _listed(page) == ["two"]
-    assert (page["completeness"], page["omission_codes"]) == ("complete_in_frame", [])
+    assert (page["completeness"], page["omission_codes"]) == ("complete_in_frame", [COVERS])
     for part in ("", "/history"):
         withdrawn, never = routes.get(f"/one{part}"), routes.get(f"/never{part}")
         assert routes.problem(withdrawn) == (404, "absent")
@@ -111,7 +224,9 @@ def test_a_use_nobody_can_judge_is_never_an_empty_answer(routes) -> None:
     routes.world.use.unknown.add("use-one")
     page = routes.json()
     assert _listed(page) == ["two"]
-    assert (page["completeness"], page["omission_codes"]) == ("unknown", ["current_use_unknown"])
+    assert (page["completeness"], page["omission_codes"]) == (
+        "unknown", ["current_use_unknown", COVERS],
+    )  # fmt: skip
     assert "use-one" not in json.dumps(page)
     assert routes.problem(routes.get("/one")) == (503, "current_authority_unknown")
     routes.world.use.unknown.add("use-two")
@@ -150,12 +265,36 @@ def test_an_identifier_no_reference_could_name_is_refused(routes) -> None:
     assert routes.problem(routes.get("/" + "x" * 257)) == (400, "invalid_request")
 
 
-def test_older_runs_that_are_not_listed_are_said_to_exist(routes, monkeypatch) -> None:
+def test_a_list_says_what_it_covers_whether_or_not_there_is_more(routes, monkeypatch) -> None:
+    """Said only when older runs exist, it would tell of runs the reader may not know of."""
     monkeypatch.setattr(kept, "LISTED_MAX", 1)
+    said = []
+    for names in ((), ("one",), ("two",)):
+        _runs(routes, *names)
+        page = routes.json()
+        assert _listed(page) == list(names)
+        said.append((page["completeness"], page["omission_codes"], page["next_cursor"]))
+    assert said == [("complete_in_frame", [COVERS], None)] * 3
+    assert COVERS == "latest_1000_kept_runs"
+
+
+@pytest.mark.parametrize(
+    "path",
+    ["?cursor=forged", "?limit=0", f"/{RUN}/history?cursor=x", f"/{RUN}/history?limit=0",
+     f"/{RUN}/history?other=1"],
+)  # fmt: skip
+def test_a_query_is_refused_before_anything_is_read(routes, path) -> None:
+    assert routes.problem(routes.get(path)) == (400, "invalid_request")
+    assert routes.mounted.connections == []
+
+
+def test_a_cursor_of_a_past_policy_epoch_is_reset_before_anything_is_read(routes) -> None:
     _runs(routes, "one", "two")
-    page = routes.json()
-    assert _listed(page) == ["two"]
-    assert (page["completeness"], page["omission_codes"]) == ("partial", ["older_runs_not_listed"])
+    cursor = routes.json("?limit=1")["next_cursor"]
+    opened = len(routes.mounted.connections)
+    routes.provider.epoch = "6"
+    assert routes.problem(routes.get(f"?limit=1&cursor={cursor}")) == (410, "expired")
+    assert len(routes.mounted.connections) == opened
 
 
 def test_a_run_withdrawn_while_the_page_is_built_is_left_out_without_a_word(routes) -> None:
@@ -220,7 +359,10 @@ def test_history_never_names_the_actor(routes) -> None:
     (entry,) = routes.json(f"/{RUN}/history")["items"]
     actor = routes.sessions["author"][1].principal_id
     assert actor not in json.dumps(entry)
-    assert entry["evidence_refs"][0]["id"] == "program-1"
+    stated = routes.request["execution_request"]
+    assert [(r["id"], r["digest"]) for r in entry["evidence_refs"]] == [
+        (stated[m]["id"], stated[m]["digest"]) for m in ("program_ref", "activation_ref")
+    ]
 
 
 def test_the_state_repeats_only_kinds_of_limitation(routes) -> None:

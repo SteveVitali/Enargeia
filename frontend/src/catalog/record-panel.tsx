@@ -44,6 +44,9 @@ export type RecordConfig = {
   readonly listed: boolean | readonly string[];
   // The member that identifies a listed document ("id" unless it has another).
   readonly idMember?: string;
+  // What the list's one filter names, when the view offers it. What it finds is
+  // shown whole: it may be a record its identifier alone does not lead to.
+  readonly filter?: string;
   // The input a command starts from, given the selected record.
   readonly template: (
     operation: string,
@@ -108,6 +111,7 @@ export function RecordPanel({
   const [family, setFamily] = useState(names[0] ?? "");
   const [selected, setSelected] = useState("");
   const [sub, setSub] = useState(config.families[family]?.[0] ?? "");
+  const [filter, setFilter] = useState("");
   const [generation, setGeneration] = useState(0);
   const [operation, setOperation] = useState(operations[0] ?? "");
   const [input, setInput] = useState("");
@@ -128,7 +132,9 @@ export function RecordPanel({
     (config.listed !== false && config.listed.includes(family));
   const list = useRead(
     client,
-    on && listed ? BASE + family : null,
+    on && listed
+      ? BASE + family + (filter && `?filter_ref=${encodeURIComponent(filter)}`)
+      : null,
     isAcquisitionPage,
     generation,
   );
@@ -186,6 +192,15 @@ export function RecordPanel({
           ))}
         </select>
       </label>
+      {config.filter && (
+        <label>
+          {config.filter}
+          <input
+            value={filter}
+            onChange={(e) => setFilter(e.target.value.trim())}
+          />
+        </label>
+      )}
       {list && list.kind !== "current" && <ReadNotice read={list} />}
       {list?.kind === "current" && (
         <>
@@ -198,7 +213,7 @@ export function RecordPanel({
               const named = d[config.idMember ?? "id"];
               return (
                 <li key={i}>
-                  {typeof named === "string" ? (
+                  {typeof named === "string" && !filter ? (
                     <button type="button" onClick={() => setSelected(named)}>
                       {named}
                     </button>

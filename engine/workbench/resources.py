@@ -121,6 +121,14 @@ def query_parameters(query: Mapping[str, str]) -> tuple[str | None, int, str | N
     return query.get("cursor"), int(raw), query.get("filter_ref")
 
 
+def history_parameters(query: Mapping[str, str]) -> tuple[str | None, int, str | None]:
+    """``query_parameters`` of a history read, whose cursor is a sequence."""
+    cursor, limit, only = query_parameters(query)
+    if cursor is not None and not cursor.isdecimal():
+        raise CommandRefusal("invalid_request", 400, "cursor_parameter")
+    return cursor, limit, only
+
+
 def page_window(
     keys: Sequence[str], cursor: str | None, limit: int, only: str | None
 ) -> tuple[list[str], str | None]:

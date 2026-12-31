@@ -1213,3 +1213,8 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > exports its signed list pages (`ListQuery`, `PageCursors`, `serve_page`). The record views of the semantic packets and of
 > normalization are an asset of their own (`frontend/src/catalog/record-views.ts`), loaded by `LoadedRecordPanel`. Tests
 > `tests/engine/workbench/normalization/`; support `tests/support/normalization_routes.py`.
+>
+> **Update (RES01E repair round 1, ADR-281; 2026-12-31):** `engine/normalization/` adds `current_use`, the one statement
+> of a run's current use; `RunRecords` adds `authorize`, `Runs` adds `served`. `engine.semantic_eligibility` exports
+> `ObservedControl`, `engine.security` exports `is_path_segment`, and `engine.workbench.jobs` exports `Frame`. All record
+> views of the shell are in `record-views.ts`. No new layer or edge.

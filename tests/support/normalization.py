@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import contextlib
 import copy
+import dataclasses
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -26,6 +27,7 @@ from engine.native_handles import HandleView
 from engine.native_handles.reads import Attachment
 from engine.normalization import (
     JOB_KIND,
+    Authority,
     EmissionWords,
     JobHeld,
     KeptRun,
@@ -37,8 +39,8 @@ from engine.normalization import (
     StoredJobs,
     StoredNative,
     database_clock,
+    listed_record,
     payload_of,
-    use_of,
 )
 
 from .canonical_commits import FixtureUse, _d201, _d202, available_witness
@@ -202,6 +204,8 @@ class Native(Asked):
 @dataclass
 class Jobs(Asked):
     effect_key: str = "program-1:native-batch-v2-1"
+    kind: Any = "normalize"
+    prefix: str = "normalization:"
     payload_digest: Any = None  # ``None``: admitted for the world's own request
     admitted: str = ""
     root: str = "fixture-root"
@@ -219,8 +223,9 @@ class Jobs(Asked):
             if fence != self.fence:
                 raise ExecutionRefusal("stale_fence", job_id)
             payload = self.admitted if self.payload_digest is None else self.payload_digest
-            return JobHeld(self.effect_key, payload, self.root, self.cancellation,
-                           self.generation, self.claimed_at)  # fmt: skip
+            return JobHeld(self.effect_key, self.kind, f"{self.prefix}{payload}", payload,
+                           self.root, self.cancellation, self.generation,
+                           self.claimed_at)  # fmt: skip
 
         return self.ask("held", answer)
 
@@ -244,6 +249,17 @@ class Runs(Asked):
 
         self.ask("record", keep)
 
+    def served(self, conn: Any, tenant_id: str, request: Any) -> None:
+        self.ask("served", lambda: None)
+
+
+def kept_together(*groups: Sequence[tuple[str, KeptRun]]) -> list[tuple[str, KeptRun]]:
+    """The records of every group in order; a later form of a record stands in its place."""
+    rows: dict[Any, tuple[str, KeptRun]] = {}
+    for tenant, kept in (row for group in groups for row in group):
+        rows[(tenant, kept.mode, kept.run.effect_key)] = (tenant, kept)
+    return list(rows.values())
+
 
 @dataclass
 class Records(Asked):
@@ -253,7 +269,7 @@ class Records(Asked):
     rows: list[tuple[str, KeptRun]] = field(default_factory=list)
 
     def _seen(self, conn: Any) -> list[tuple[str, KeptRun]]:
-        return [*self.rows, *getattr(conn, "pending", ())]
+        return kept_together(self.rows, getattr(conn, "pending", ()))
 
     def effect(self, conn: Any, tenant_id: str, mode: str, effect_key: str) -> Any:
         found = [k.run for t, k in self._seen(conn)
@@ -269,6 +285,18 @@ class Records(Asked):
 
         self.ask("keep", write)
 
+    def authorize(
+        self, conn: Any, tenant_id: str, mode: str, effect_key: str, authority: Authority
+    ) -> None:
+        def write() -> None:
+            named = (tenant_id, mode, effect_key)
+            (kept,) = [k for t, k in self._seen(conn) if (t, k.mode, k.run.effect_key) == named]
+            grown = dataclasses.replace(kept, authorities=(*kept.authorities, authority))
+            pending = getattr(conn, "pending", self.rows)
+            pending[:] = kept_together(pending, [(tenant_id, grown)])
+
+        self.ask("authorize", write)
+
     def run(self, conn: Any, tenant_id: str, run_id: str) -> Any:
         named = (tenant_id, run_id)
         return self.ask(
@@ -277,11 +305,11 @@ class Records(Asked):
 
     def listed(self, conn: Any, tenant_id: str) -> Any:
         def answer() -> Any:
-            uses: dict[str, list[Any]] = {}
+            runs: dict[str, list[Any]] = {}
             for tenant, kept in reversed(self._seen(conn)):
                 if tenant == tenant_id:
-                    uses.setdefault(kept.request["run_id"], []).append(use_of(kept.request))
-            return (ListedRun(run_id, tuple(held)) for run_id, held in uses.items())
+                    runs.setdefault(kept.request["run_id"], []).append(listed_record(kept))
+            return (ListedRun(run_id, tuple(held)) for run_id, held in runs.items())
 
         return self.ask("listed", answer)
 

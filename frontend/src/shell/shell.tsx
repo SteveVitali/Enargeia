@@ -24,9 +24,6 @@ import {
   AdmissionPanel,
   DiscoveryPanel,
   NativeContractsPanel,
-  ACQUISITION_RECORDS,
-  EXTRACTION_RECORDS,
-  NATIVE_ACCEPTANCE_RECORDS,
   CommitsPanel,
   SourceRecordsPanel,
   CatalogPanel,
@@ -35,12 +32,10 @@ import {
   JobsPanel,
   OntologyPanel,
   ReviewDecisionPanel,
-  RecordPanel,
   OperationsPanel,
   RecoveryPanel,
   LoadedRecordPanel,
   type CommandScope,
-  type RecordConfig,
 } from "../workbench-commands.ts";
 import { CommandPalette } from "./command-palette.tsx";
 import type { WorkbenchModule } from "./modules.ts";
@@ -53,9 +48,9 @@ type PanelProps = {
   purpose: string;
   view: string;
 };
-const recordsOf = (config: RecordConfig) =>
+const records = (title: string) =>
   function Records(props: PanelProps) {
-    return <RecordPanel {...props} config={config} />;
+    return <LoadedRecordPanel {...props} title={title} />;
   };
 // Each module's command panels in the order they are shown. The name is the
 // panel's key and that of the served purpose it runs under (`data-<name>-purpose`;
@@ -71,18 +66,18 @@ const PANELS: readonly (readonly [
   ["catalog", "admission", AdmissionPanel],
   ["catalog", "discovery", DiscoveryPanel],
   ["catalog", "nativeContracts", NativeContractsPanel],
-  ["catalog", "acquisition", recordsOf(ACQUISITION_RECORDS)],
-  ["catalog", "extraction", recordsOf(EXTRACTION_RECORDS)],
-  ["catalog", "nativeAcceptance", recordsOf(NATIVE_ACCEPTANCE_RECORDS)],
-  ["meaning", "semanticIntake", LoadedRecordPanel],
+  ["catalog", "acquisition", records("Refresh and acquisition")],
+  ["catalog", "extraction", records("Documents and extraction")],
+  ["catalog", "nativeAcceptance", records("Coverage and native acceptance")],
+  ["meaning", "semanticIntake", records("Semantic packets")],
   ["meaning", "review", ReviewDecisionPanel],
-  ["meaning", "normalization", LoadedRecordPanel],
+  ["meaning", "normalization", records("Semantic execution")],
   ["operations", "inventory", InventoryPanel],
   ["operations", "operations", OperationsPanel],
   ["operations", "jobs", JobsPanel],
   ["operations", "containment", ContainmentPanel],
   ["knowledge", "nativeHandles", SourceRecordsPanel],
-  ["knowledge", "normalization", LoadedRecordPanel],
+  ["knowledge", "normalization", records("Normalization preview")],
   ["operations", "commits", CommitsPanel],
   ["operations", "recovery", RecoveryPanel],
 ];

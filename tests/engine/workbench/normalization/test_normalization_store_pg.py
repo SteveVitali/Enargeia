@@ -7,16 +7,26 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 from collections.abc import Callable, Iterator
+from datetime import datetime
 from typing import Any
 
 import psycopg
 import pytest
 
-from engine.normalization import KeptRun, ListedRun, NormalizationRefusal, RecordedRun, use_of
+from engine.normalization import (
+    Authority,
+    KeptRun,
+    ListedRun,
+    NormalizationRefusal,
+    RecordedRun,
+    Told,
+    listed_record,
+)
 from engine.semantic_rules import plain
 from engine.workbench.commands import CommandRefusal
-from engine.workbench.normalization import NormalizationStore
+from engine.workbench.normalization import NormalizationStore, store
 from tests.support.canonical_commits import TENANT
 from tests.support.native_handles import NativeWorld, accept, writer_database
 from tests.support.normalization import (
@@ -44,18 +54,28 @@ class TableRecords:
         conn.execute(
             b"CREATE TABLE normalization_test.run (place bigserial, tenant text, mode text,"
             b" effect_key text, run_id text, fingerprint text, digest text, actor text,"
-            b" kept_at timestamptz, request json, result json,"
+            b" kept_at timestamptz, request json, result json, authorities jsonb DEFAULT '[]',"
             b" UNIQUE (tenant, mode, effect_key) DEFERRABLE INITIALLY DEFERRED)"
         )
 
     def _rows(self, conn: Any, tenant: str, where: bytes = b"true", *params: Any) -> list[KeptRun]:
         rows = conn.execute(
-            b"SELECT mode, effect_key, fingerprint, digest, actor, kept_at, request, result"
-            b" FROM normalization_test.run WHERE tenant = %s AND " + where + b" ORDER BY place",
+            b"SELECT mode, effect_key, fingerprint, digest, actor, kept_at, request, result,"
+            b" authorities FROM normalization_test.run WHERE tenant = %s AND "
+            + where
+            + b" ORDER BY place",
             (tenant, *params),
         ).fetchall()
         return [
-            KeptRun(r[0], RecordedRun(r[1], r[2], r[7], r[3], True), r[6], r[4], r[5]) for r in rows
+            KeptRun(
+                r[0],
+                RecordedRun(r[1], r[2], r[7], r[3], True),
+                r[6],
+                r[4],
+                r[5],
+                tuple(Authority(b, a, datetime.fromisoformat(at)) for b, a, at in r[8]),
+            )
+            for r in rows
         ]
 
     def effect(self, conn: Any, tenant_id: str, mode: str, effect_key: str) -> Any:
@@ -74,13 +94,26 @@ class TableRecords:
              json.dumps(plain(kept.request)), json.dumps(plain(kept.run.result))),
         )  # fmt: skip
 
+    def authorize(
+        self, conn: Any, tenant_id: str, mode: str, effect_key: str, authority: Authority
+    ) -> None:
+        added = [plain(authority.binding), authority.actor_id, authority.at.isoformat()]
+        found = conn.execute(
+            b"UPDATE normalization_test.run SET authorities = authorities || %s::jsonb"
+            b" WHERE tenant = %s AND mode = %s AND effect_key = %s",
+            (json.dumps([added]), tenant_id, mode, effect_key),
+        )
+        assert found.rowcount == 1
+
     def run(self, conn: Any, tenant_id: str, run_id: str) -> Any:
         return self._rows(conn, tenant_id, b"run_id = %s", run_id)
 
     def listed(self, conn: Any, tenant_id: str) -> Any:
+        runs: dict[str, list[KeptRun]] = {}
+        for kept in reversed(self._rows(conn, tenant_id)):
+            runs.setdefault(kept.request["run_id"], []).append(kept)
         return [
-            ListedRun(k.request["run_id"], (use_of(k.request),))
-            for k in reversed(self._rows(conn, tenant_id))
+            ListedRun(name, tuple(listed_record(k) for k in kept)) for name, kept in runs.items()
         ]
 
 
@@ -97,7 +130,30 @@ class Stored:
         )  # fmt: skip
 
     def modes(self) -> list[str]:
-        return self.store.read(TENANT, lambda c: [k.mode for k in self.records.run(c, TENANT, RUN)])
+        """The committed records of the run, whoever may be told of them."""
+        return self.store.read(
+            TENANT, lambda c: [k.mode for k in self.records.run(c, TENANT, RUN)], lambda c, f: f
+        )
+
+    def told(self, between: Callable[[], None] = lambda: None) -> list[str] | str:
+        """The modes a reader is told of, or the refusal's code; ``between`` runs after the
+        records were found and before they are released."""
+        reader, now = self.store.reader, self.world.kernel().clock
+
+        def found(conn: Any) -> Told:
+            seen = reader.read(conn, TENANT, RUN, now(conn))
+            between()
+            return seen
+
+        def released(conn: Any, told: Told) -> Any:
+            (last,) = reader.released(conn, TENANT, [told], now(conn))
+            return last.code if isinstance(last, NormalizationRefusal) else last
+
+        try:
+            last = self.store.read(TENANT, found, released)
+        except NormalizationRefusal as refusal:
+            return refusal.code
+        return last if isinstance(last, str) else [k.mode for k in last.records]
 
 
 @pytest.fixture(scope="module")
@@ -118,10 +174,12 @@ def installed(
 
     seed = connect()
     seed.execute("SELECT set_config('app.tenant_id', %s, false)", (TENANT,))
+    seed.commit()  # ``seed`` makes only an idle connection SERIALIZABLE, which a registration needs
     native = NativeWorld(seed).seed()
     accept(native)
     world = stored_world(native)
     seed.commit()
+    seed.isolation_level = None
     yield world, connect
     seed.close()
 
@@ -142,6 +200,72 @@ def test_a_preview_and_an_execution_are_two_records_of_one_run(stored: Stored) -
     assert plain(preview.result) == plain(execution.result)
     assert stored.run().replayed and stored.run("preview").replayed
     assert stored.modes() == ["preview", "execution"]
+
+
+MOVED = {
+    "epoch": b"UPDATE g2_contract.control_scope SET policy_epoch = policy_epoch + 1"
+    b" WHERE scope_id = %s",
+    "barrier": b"UPDATE g2_contract.control_scope SET barrier_installed = true WHERE scope_id = %s",
+}
+
+
+@pytest.fixture
+def control(
+    installed: tuple[NormalizationWorld, Callable[[], Any]], pg_cluster: PgCluster
+) -> Iterator[Callable[[str, str], None]]:
+    """Commits a change of one scope's control row by an administrator, and undoes them all."""
+    name = installed[0].conn.info.dbname
+    scopes = b"SELECT scope_id, policy_epoch, barrier_installed FROM g2_contract.control_scope"
+    with pg_cluster.role_conn(name, None) as admin:
+        before = admin.execute(scopes).fetchall()
+
+        def change(which: str, scope_id: str) -> None:
+            admin.execute(MOVED[which], (scope_id,))
+            admin.commit()
+
+        yield change
+        for scope_id, epoch, barrier in before:
+            admin.execute(
+                b"UPDATE g2_contract.control_scope SET policy_epoch = %s,"
+                b" barrier_installed = %s WHERE scope_id = %s",
+                (epoch, barrier, scope_id),
+            )
+        admin.commit()
+
+
+@pytest.mark.parametrize("scope_id", ["A", "B"])
+@pytest.mark.parametrize("which", MOVED)
+def test_a_run_is_not_told_once_a_scope_of_its_base_moved(
+    stored: Stored, control: Callable[[str, str], None], which: str, scope_id: str
+) -> None:
+    stored.run()
+    assert stored.told() == ["execution"]  # both transactions can read what they judge by
+    control(which, scope_id)
+    assert stored.told() == "normalization_absent"
+
+
+@pytest.mark.parametrize("which", MOVED)
+def test_a_change_committed_after_the_snapshot_is_seen_before_the_release(
+    stored: Stored, control: Callable[[str, str], None], which: str
+) -> None:
+    stored.run()
+    assert stored.told(between=lambda: control(which, "B")) == "normalization_absent"
+
+
+def test_a_run_served_again_keeps_the_use_it_was_served_under(stored: Stored) -> None:
+    stored.run()
+    binding = stored.world.execution["current_policy_binding"]["f1_evaluation"]
+    first = binding["id"]
+    binding["id"] = "renewed-use"
+    gate = stored.world.use
+    assert gate is not None
+    try:
+        assert stored.run().replayed
+        gate.denied.add(first)
+        assert stored.told() == ["execution"]
+    finally:
+        binding["id"] = first
+        gate.denied.discard(first)
 
 
 def test_two_callers_at_once_record_the_effect_once(stored: Stored) -> None:
@@ -175,6 +299,22 @@ def test_two_callers_at_once_record_the_effect_once(stored: Stored) -> None:
     assert [type(o).__name__ for o in outcome] == ["NormalizationRun"] * 2, outcome
     assert sorted(o.replayed for o in outcome) == [False, True]
     assert stored.modes() == ["execution"]
+
+
+def test_a_scope_held_too_long_is_a_definite_refusal(
+    stored: Stored, pg_cluster: PgCluster, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert b"'5s'" in store._LOCK_TIMEOUT
+    monkeypatch.setattr(store, "_LOCK_TIMEOUT", store._LOCK_TIMEOUT.replace(b"5s", b"200ms"))
+    with pg_cluster.role_conn(stored.world.conn.info.dbname, None) as holder:
+        holder.execute(b"SELECT 1 FROM g2_contract.control_scope WHERE scope_id = 'A' FOR UPDATE")
+        started = time.monotonic()
+        with pytest.raises((CommandRefusal, NormalizationRefusal)):
+            stored.run()
+        assert time.monotonic() - started < BOUND
+        holder.rollback()
+    assert stored.modes() == []
+    assert not stored.run().replayed
 
 
 def test_a_commit_the_server_refuses_recorded_nothing(stored: Stored) -> None:
@@ -213,7 +353,10 @@ def test_another_tenant_runs_and_reads_nothing(stored: Stored) -> None:
         )  # fmt: skip
     assert (told.value.kind, told.value.code) == ("absent", "job_absent")
     now = stored.world.kernel().clock
-    listing = stored.store.read("t2", lambda c: stored.store.reader.listing(c, "t2", now(c)))
-    assert (listing.run_ids, listing.unknown) == ((), False)
-    own = stored.store.read(TENANT, lambda c: stored.store.reader.listing(c, TENANT, now(c)))
-    assert own.run_ids == (RUN,)
+
+    def listed(tenant: str) -> Any:
+        listing = stored.store.reader.listing
+        return stored.store.read(tenant, lambda c: listing(c, tenant, now(c)), lambda c, f: f)
+
+    assert (listed("t2").run_ids, listed("t2").unknown) == ((), False)
+    assert listed(TENANT).run_ids == (RUN,)

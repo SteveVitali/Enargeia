@@ -12,9 +12,14 @@ The request names a job its caller already holds a claim of; neither command adm
 finishes one (``engine.normalization.job_plan`` says what such a job is). The root the command
 guard names must be the request's own (422 ``budget_root_differs``).
 
-A read tells of a run only while the use it ran under stands now (``KeptRuns``): a withdrawn run,
-another tenant's and one that never was are the same 404. The grant is judged again when the answer
-is complete; one whose policy epoch moved meanwhile is 412 and releases nothing.
+A read tells of a run only while a use it was served under stands now (``KeptRuns``): a withdrawn
+run, another tenant's and one that never was are the same 404. What the answer holds is judged once
+more when it is complete, and then the grant; one whose policy epoch moved meanwhile is 412 and
+releases nothing. ``filter_ref`` of the list takes a run ID or the digest of one exact result, as a
+receipt or a history names it: so the preview of an executed run stays readable.
+
+A list says whatever it holds that it covers the latest ``LISTED_MAX`` runs (``COVERS``): saying so
+only when older ones exist would tell of runs its reader may not know of.
 
 A refusal names the member of the request that failed only by a pointer that is in the request, and
 a reason without what a deeper owner appended to it: no ID of a record the caller did not name.
@@ -24,12 +29,20 @@ shipped runtime (``Runtime.normalization`` is ``None``): every route is a typed 
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from datetime import datetime
 from typing import Any, Final
 
 from engine.codec import PointerError, resolve_pointer
-from engine.normalization import Mode, NormalizationRefusal, decode_request, result_digest
+from engine.normalization import (
+    LISTED_MAX,
+    KeptRun,
+    Mode,
+    NormalizationRefusal,
+    Told,
+    decode_request,
+    result_digest,
+)
 from engine.security import DigestKey, SecurityContext
 from engine.semantic_rules import plain
 
@@ -41,14 +54,25 @@ from ..commands import (
     Invocation,
     OwnerResult,
     PathParameter,
-    Progress,
     Ref,
     TargetHead,
 )
-from ..jobs import ListQuery, PageCursors, serve_page
+from ..jobs import Frame, ListQuery, PageCursors, serve_page
 from ..registration import GrantScope
-from ..resources import E201, history_page, query_parameters, servable
-from .projection import EXECUTE, HISTORY, INSPECT, LIST, PREVIEW, history, result_ref, shown, state
+from ..resources import E201, history_page, history_parameters, query_parameters, servable
+from ..routes import NORMALIZATION_ROUTES, addressable
+from .projection import (
+    EXECUTE,
+    HISTORY,
+    INSPECT,
+    LIST,
+    PREVIEW,
+    history,
+    producer_state,
+    progress,
+    result_ref,
+    state,
+)
 from .store import NormalizationStore
 
 NORMALIZATION_PURPOSE: Final = "native normalization"
@@ -56,8 +80,9 @@ COMMANDS: Final = (PREVIEW, EXECUTE)
 READS: Final = (LIST, INSPECT, HISTORY)
 USE_UNKNOWN: Final = "current_use_unknown"
 RUN_UNKNOWN: Final = "run_record_unknown"
-OLDER: Final = "older_runs_not_listed"
+COVERS: Final = f"latest_{LISTED_MAX}_kept_runs"
 _ID_MAX: Final = 256
+_INSPECTED: Final = next(path for path, _, op in NORMALIZATION_ROUTES if op == INSPECT)
 _STATUS: Final = {
     "absent": ("absent", 404),
     "conflict": ("conflict", 409),
@@ -147,6 +172,8 @@ class NormalizationOwner:
         for member in ("run_id", "job_id"):
             if len(stated[member]) > _ID_MAX:  # no E201 reference could name it
                 raise _invalid(f"/{member}", "identifier_too_long")
+        if not addressable(_INSPECTED, stated["run_id"]):  # nobody could read it
+            raise _invalid("/run_id", "identifier_not_addressable")
         try:
             done = self.store.run(
                 request, job_id=stated["job_id"],
@@ -156,12 +183,11 @@ class NormalizationOwner:
         except NormalizationRefusal as refusal:
             raise refused(refusal, request) from None
         target = result_ref(stated["run_id"], mode, result_digest(plain(done.result)))
-        inputs = done.result["input_count"]
         return OwnerResult(
             target_ref=target,
             job_id=stated["job_id"],
-            producer_state="succeeded",  # a replay reports the same completed effect
-            progress=Progress(inputs, inputs, "native observation", None),
+            producer_state=producer_state(done.result),  # a replay reports the same effect
+            progress=progress(done.result),
             result_refs=(target,),
             audit_ref=Ref(E201, "AuditRecord", invocation.command_id),
         )
@@ -181,56 +207,109 @@ class NormalizationOwner:
             raise CommandRefusal("invalid_request", 400, "identifier")
         try:
             if operation_id == LIST:
-                body = self.store.read(tenant, lambda conn: self._list(conn, tenant, grant, query))
+                body = self._list(tenant, grant, query)
+            elif operation_id == INSPECT:
+                body = self._inspect(tenant, grant, identifier)
             else:
-                body = self.store.read(
-                    tenant, lambda conn: self._one(conn, operation_id, tenant, grant, identifier,
-                                                   query))  # fmt: skip
+                body = self._history(tenant, grant, identifier, query)
         except NormalizationRefusal as refusal:
             raise refused(refusal) from None
         served: dict[str, Any] = servable(body)
         return served
 
-    def _list(
-        self, conn: Any, tenant: str, grant: GrantScope, query: Mapping[str, str]
-    ) -> dict[str, Any]:
+    def _list(self, tenant: str, grant: GrantScope, query: Mapping[str, str]) -> dict[str, Any]:
         cursor, limit, only = query_parameters(query)
-        found = self.store.reader.listing(conn, tenant, self._now(conn))
-        ids = [i for i in found.run_ids if only is None or i == only]
-        frame = self.cursors.frame(ListQuery(LIST, grant, "", only, cursor, limit), ids)
-        codes = {USE_UNKNOWN: found.unknown, OLDER: found.more}
-        rows: list[dict[str, Any] | None] = []
-        for run_id in frame.window:
-            try:
-                kept = self.store.reader.read(conn, tenant, run_id, self._now(conn))
-                rows.append(servable(plain(shown(kept).run.result)))
-            except NormalizationRefusal as refusal:
-                if refusal.kind != "absent":  # its use ended since it was listed: say nothing
-                    codes[RUN_UNKNOWN] = True
-                rows.append(None)
-        omissions = [code for code, holds in codes.items() if holds]
-        page = serve_page(frame, rows, omissions, "NormalizationPage")
-        if codes[USE_UNKNOWN] or codes.get(RUN_UNKNOWN):
-            page["completeness"] = "unknown"  # what is missing may be anything, also everything
-        return page
+        asked = ListQuery(LIST, grant, "", only, cursor, limit)
+        self.cursors.verify(asked)
+        reader = self.store.reader
 
-    def _one(
-        self, conn: Any, operation_id: str, tenant: str, grant: GrantScope, run_id: str,
-        query: Mapping[str, str],
-    ) -> dict[str, Any]:  # fmt: skip
-        now = self._now(conn)
-        kept = self.store.reader.read(conn, tenant, run_id, now)
-        if operation_id == INSPECT:
-            return {"state": state(kept, grant, now), "document": plain(shown(kept).run.result)}
-        cursor, limit, only = query_parameters(query)
-        entries = history(kept, grant, self.pseudonyms)
-        return history_page(entries, cursor, limit, only, grant, "NormalizationHistory")
+        def found(conn: Any) -> tuple[Frame, list[Told | NormalizationRefusal], bool]:
+            now = self._now(conn)
+            listing = reader.listing(conn, tenant, now, only)
+            frame = self.cursors.frame(asked, listing.run_ids)
+            told: list[Told | NormalizationRefusal] = []
+            for run_id in frame.window:
+                try:
+                    told.append(reader.read(conn, tenant, run_id, now))
+                except NormalizationRefusal as refusal:
+                    told.append(refusal)
+            return frame, told, listing.unknown
+
+        def released(
+            conn: Any, answer: tuple[Frame, list[Told | NormalizationRefusal], bool]
+        ) -> dict[str, Any]:
+            frame, told, unknown = answer
+            standing = [t for t in told if isinstance(t, Told)]
+            again = iter(reader.released(conn, tenant, standing, self._now(conn)))
+            final = [next(again) if isinstance(t, Told) else t for t in told]
+            codes = {COVERS} | ({USE_UNKNOWN} if unknown else set())
+            rows: list[dict[str, Any] | None] = []
+            for told_now in final:
+                record = None
+                if isinstance(told_now, Told):
+                    record = told_now.named(only)
+                    if record is None and told_now.unknown:
+                        codes.add(USE_UNKNOWN)
+                elif told_now.kind != "absent":  # one whose use ended since is said of by nothing
+                    codes.add(RUN_UNKNOWN)
+                rows.append(None if record is None else _document(record))
+            page = serve_page(frame, rows, sorted(codes), "NormalizationPage")
+            missing = set(page["omission_codes"]) - {COVERS}
+            if missing & {USE_UNKNOWN, RUN_UNKNOWN}:  # it may be anything, also everything
+                page["completeness"] = "unknown"
+            elif not missing:
+                page["completeness"] = "complete_in_frame"
+            return page
+
+        return self.store.read(tenant, found, released)
+
+    def _told(
+        self, tenant: str, run_id: str, made: Callable[[Told, datetime], dict[str, Any]]
+    ) -> dict[str, Any]:
+        """What ``made`` makes of the run's records, once they are ``released``."""
+        reader = self.store.reader
+
+        def released(conn: Any, told: Told) -> dict[str, Any]:
+            now = self._now(conn)
+            (final,) = reader.released(conn, tenant, [told], now)
+            if isinstance(final, NormalizationRefusal):
+                raise final
+            return made(final, now)
+
+        return self.store.read(
+            tenant, lambda conn: reader.read(conn, tenant, run_id, self._now(conn)), released
+        )
+
+    def _inspect(self, tenant: str, grant: GrantScope, run_id: str) -> dict[str, Any]:
+        return self._told(tenant, run_id, lambda told, now: {
+            "state": state(told.shown, grant, now), "document": _document(told.shown),
+        })  # fmt: skip
+
+    def _history(
+        self, tenant: str, grant: GrantScope, run_id: str, query: Mapping[str, str]
+    ) -> dict[str, Any]:
+        cursor, limit, only = history_parameters(query)
+
+        def made(told: Told, now: datetime) -> dict[str, Any]:
+            entries = history(told.records, grant, self.pseudonyms)
+            omissions = [USE_UNKNOWN] if told.unknown else []
+            page = history_page(
+                entries, cursor, limit, only, grant, "NormalizationHistory", omissions
+            )
+            return page | ({"completeness": "unknown"} if told.unknown else {})
+
+        return self._told(tenant, run_id, made)
 
     def _now(self, conn: Any) -> datetime:
         try:
             return self.store.kernel.clock(conn)
         except Exception:
             raise CommandRefusal("dependency_unavailable", 503, "normalization_clock") from None
+
+
+def _document(record: KeptRun) -> dict[str, Any]:
+    document: dict[str, Any] = servable(plain(record.run.result))
+    return document
 
 
 def read_normalizations(

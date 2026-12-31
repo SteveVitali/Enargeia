@@ -1,8 +1,9 @@
 """The E201 shapes of kept normalization runs: a run's reference, state and history.
 
 The document is always the kernel's own D202 ``NormalizeResult``, exactly as it was recorded. What
-is said about it beside it (lifecycle, omissions, history) repeats only what that result says to
-the same reader: which kinds of limitation it has, never how many or of which record.
+is said about it beside it (receipt, lifecycle, omissions, history) repeats only what that result
+says to the same reader. A read names which kinds of limitation it has, never how many or of which
+record.
 """
 
 from __future__ import annotations
@@ -15,7 +16,7 @@ from engine.normalization import KeptRun
 from engine.schemas import C202, D202
 from engine.security import DigestKey
 
-from ..commands import Ref
+from ..commands import Progress, Ref
 from ..registration import GrantScope
 from ..resources import actor_display, wire_time
 
@@ -25,6 +26,13 @@ HISTORY: Final = "res_c01_3"
 PREVIEW: Final = "res_c01_5"
 EXECUTE: Final = "e201_semantic_execute"
 RESULT_KIND: Final = "NormalizeResult"
+# C202's four batch states, as the producer state of a receipt
+_PRODUCER: Final = {
+    "success": "succeeded",
+    "partial": "partial",
+    "quarantined": "quarantined",  # shown as ``blocked``
+    "blocked": "blocked",
+}
 _COMMAND: Final = {"preview": PREVIEW, "execution": EXECUTE}
 _LIFECYCLE: Final = {"preview": "previewed", "execution": "executed"}
 
@@ -35,9 +43,15 @@ def result_ref(run_id: str, mode: str, digest: str) -> Ref:
     return Ref(D202.uri, RESULT_KIND, run_id, mode, digest)
 
 
-def shown(kept: Sequence[KeptRun]) -> KeptRun:
-    """The record a run is shown by: its execution once there is one, else its preview."""
-    return next((k for k in kept if k.mode == "execution"), kept[-1])
+def producer_state(result: Mapping[str, Any]) -> str:
+    """What the batch says of itself, not that the command ended."""
+    return _PRODUCER[result["emission_batch"]["status"]]
+
+
+def progress(result: Mapping[str, Any]) -> Progress:
+    """The batch's own count of the observations it processed, of those the request named."""
+    done = result["emission_batch"]["processed_observations"]
+    return Progress(done, result["input_count"], "native observation", None)
 
 
 def limitations(result: Mapping[str, Any]) -> list[str]:
@@ -52,8 +66,7 @@ def limitations(result: Mapping[str, Any]) -> list[str]:
     return [name for name, holds in stated.items() if holds]
 
 
-def state(kept: Sequence[KeptRun], grant: GrantScope, now: datetime) -> dict[str, Any]:
-    run = shown(kept)
+def state(run: KeptRun, grant: GrantScope, now: datetime) -> dict[str, Any]:
     run_id = str(run.request["run_id"])
     omissions = limitations(run.run.result)
     return {
