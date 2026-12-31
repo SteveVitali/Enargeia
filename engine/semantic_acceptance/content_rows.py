@@ -1,4 +1,4 @@
-"""The rows of a content category other than the assertions, written by the one act (ADR-289 §4).
+"""The rows of a content category other than the assertions, written by the one act (ADR-289 §1).
 
 The act accepts a whole change or nothing, so whoever owns such rows writes them inside it, in the
 same phase of the same transaction as the assertions, and never in an act of its own."""

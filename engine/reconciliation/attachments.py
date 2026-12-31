@@ -1,5 +1,5 @@
 """The ``support_attachments`` content: an accepted assertion was observed again (09 §4.3, §7.4;
-D202 x_required_semantic_checks/13; ADR-289 §4).
+D202 x_required_semantic_checks/13; ADR-289 §3).
 
 A ``SupportAttachment`` says that a later accepted observation supports the same accepted
 assertion. It changes nothing about the assertion, what supported it at an earlier cut, or any

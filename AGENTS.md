@@ -3372,3 +3372,28 @@ Read the notes of 2026-12-31T08:40:30Z and 2026-12-31T09:39:27Z with these chang
 - **`None` from `read_accepted` settles nothing while the first COMMIT may still run.** It takes no lock. A group that it finds settles a lost answer.
 - A test that changes a stored content manifest gets `content_digest_differs` unless it seals the body again.
 - A `first` given to `commit_change` must not swallow a database error (`transaction_left`).
+
+## 2026-12-31T13:22:08Z — RES01C engine.reconciliation and the RES-C08 reads (ADR-288, ADR-289, ADR-290)
+
+`engine.reconciliation` (library) is the one owner of what accepted assertions say together and of support attachments. Never add a
+second judgement, grouping or attachment writer.
+
+- **`judge`** is pure: a question (one subject, one exact predicate version, one exact extent), its statements, the registered facts, a
+  policy and the known dependence give `supported_single`, `supported_set`, `conflict`, `unknown` or `unavailable`. It elects no winner,
+  counts nothing and makes no identity. `REASONS` holds every reason code: add one there with its sentence.
+- **Values** are compared only by `engine.interpreter.compare`; `values.py` decides what it may be asked. Never convert or normalize one.
+- **Ports without an owner** (D-RES01C-2): `DependenceOwner`, `PolicyOwner`, `Restatements`. Unconnected or failing, they have said
+  nothing. Two groups are never called independent.
+- **Attachments** go through `SemanticAcceptance(validator, gates, rows)` with `SupportHandler`, `SupportReferences`,
+  `StoredAssertions` and `SupportRows` (`tests/support/support_attachments.py`: `support_act`, `attach`). The owner of another content
+  category implements `ContentRows` and is passed in `rows`; never a second act.
+- **Reads**: `AcceptedQuestions(records, use, controls)`; `reading(conn, tenant, now)` is one pass (`listing`, `about`, `read(cut=)`), then
+  `released` and `Found.answer()`. A missing assertion makes the answer `unavailable`, a missing attachment only not whole. Never tell which.
+- **Shared rules**: `UsesNow`, `last_pass` and `every` (`engine.normalization`) judge a use for a reader; `ReleasedReads`
+  (`engine/workbench/released_reads.py`) holds the two transactions of a read. Use both for the next reader of kept or accepted records.
+- **Workbench**: `engine.workbench.reconciliation` (purpose `assertion reconciliation`, routes `routes.RECONCILIATION_ROUTES`,
+  `Runtime.reconciliation` is `None` in the shipped runtime: typed 503). The view is `frontend/src/knowledge/reconciliation-records.ts`;
+  `RecordConfig.leads` opens a listed document that cannot name itself. The mounted shell has 265 compressed bytes left.
+- **Tests**: `tests/engine/reconciliation/`, `tests/engine/workbench/reconciliation/`; in memory `tests/support/accepted_questions.py`
+  (`QuestionWorld`) and `reconciliation_routes.py`; the browser server adds `connect_reconciliation` and `judge_assertion_use`. Put each
+  new database change through `test_later_changes.py` first. Removal mutants: `docs/build/reports/RES01C-proof/mutants.py`.
