@@ -17,7 +17,7 @@ from engine.semantic_acceptance import AssertionIdentity
 from engine.semantic_eligibility import StoredControls
 from tests.support.canonical_commits import TENANT, CommitWorld, FixtureUse, available_witness
 from tests.support.reconciliation import names
-from tests.support.semantic_acceptance import LICENCE, PERMIT, RELATION_ID, STATUS_ID
+from tests.support.semantic_acceptance import PERMIT, RELATION_ID, STATUS_ID
 from tests.support.semantic_eligibility import STATUS, AssertionWorld
 from tests.support.support_attachments import attach, later_status, native_status, support_act
 
@@ -70,8 +70,11 @@ def test_the_accepted_change_states_two_questions(support_scopes: Connect) -> No
     status, relation = (reading(conn).about(i.assertion_id) for i in (STATUS_ID, RELATION_ID))
     assert {status.question.question_id, relation.question.question_id} == set(listing.question_ids)
     assert status.question.subject["id"] == PERMIT
-    assert reading(conn).listing(PERMIT).question_ids == (status.question.question_id,)
-    assert reading(conn).listing(LICENCE).question_ids == (relation.question.question_id,)
+    assert set(reading(conn).listing(PERMIT).question_ids) == set(listing.question_ids)
+    for found in (status, relation):
+        question = found.question
+        for only in (question.question_id, question.predicate["id"]):
+            assert reading(conn).listing(only).question_ids == (question.question_id,)
     assert reading(conn).listing("nothing").question_ids == ()
 
 
