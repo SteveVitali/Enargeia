@@ -3364,3 +3364,11 @@ Read the note of 2026-12-31T08:40:30Z with these changes.
   judges it offline first.
 - The seeded database of these tests comes from `writer_database(cluster, factory, prefix)`: only a row-security installation admits a row
   without a tenant (an F3 handle), and only to a member of the writer role. A plain `storage_factory` database never does.
+
+## 2026-12-31T10:43:24Z — DATA02D repair round 2 (ADR-287)
+
+Read the notes of 2026-12-31T08:40:30Z and 2026-12-31T09:39:27Z with these changes.
+
+- **`None` from `read_accepted` settles nothing while the first COMMIT may still run.** It takes no lock. A group that it finds settles a lost answer.
+- A test that changes a stored content manifest gets `content_digest_differs` unless it seals the body again.
+- A `first` given to `commit_change` must not swallow a database error (`transaction_left`).

@@ -12,7 +12,14 @@ import pytest
 
 from engine.control import CONTROL_UNAVAILABLE
 from engine.semantic_acceptance import PolicyUseGate, RecordedUse, ReviewedUses, use_gate
-from engine.use_policy import RecordVersion, SourceHold, UseScope, evaluate_use, format_time
+from engine.use_policy import (
+    Evaluation,
+    RecordVersion,
+    SourceHold,
+    UseScope,
+    evaluate_use,
+    format_time,
+)
 from tests.support.admission import REALM, AdmissionWorld
 from tests.support.admission import TENANT as DESK_TENANT
 from tests.support.bound_uses import ACTS, JUDGED, KEPT_UNDER, BoundUses, bound_case
@@ -229,19 +236,23 @@ def test_a_request_kept_beside_another_evaluation_is_refused(uses: BoundUses, me
     assert judged(uses, binding) is False
 
 
-@pytest.mark.parametrize("fields", [set(), {"status", "unlisted"}])
-def test_a_request_for_other_fields_is_not_the_recorded_one(
-    uses: BoundUses, fields: set[str]
+@pytest.mark.parametrize(
+    "other", [{"roles": frozenset({"selection"})}, {"fields": frozenset({"status", "unlisted"})}]
+)
+def test_a_request_for_another_projection_is_not_the_recorded_one(
+    uses: BoundUses, other: Any
 ) -> None:
-    """F1 states no field: only the projection tells it, by a field less or one it leaves out."""
+    """The new evaluation permits it with the same members. Only the projection tells: a field
+    whose value is not asked for is not in it, and one that no policy lists is left out."""
     binding = uses.record("store")
     name = binding["f1_evaluation"]["id"]
     kept = uses.held[name]
     first, *rest = kept.request.inputs
-    inputs = (dataclasses.replace(first, fields=frozenset(fields)), *rest)
-    uses.held[name] = dataclasses.replace(
-        kept, request=dataclasses.replace(kept.request, inputs=inputs)
-    )
+    inputs = (dataclasses.replace(first, **other), *rest)
+    request = dataclasses.replace(kept.request, inputs=inputs)
+    current = evaluate_use(request, uses.registry, uses.control, LATER)
+    assert isinstance(current, Evaluation) and current.result == "permit"
+    uses.held[name] = dataclasses.replace(kept, request=request)
     assert judged(uses, binding) is False
 
 
