@@ -9,13 +9,13 @@ from dataclasses import replace
 import psycopg
 import pytest
 
-from engine.reconciliation import REASONS
+from engine.reconciliation import REASONS, ScopedAuthority
 from engine.workbench.commands import CommandRefusal
 from engine.workbench.reconciliation import READS, owner
 from engine.workbench.reconciliation.owner import COVERS
 from engine.workbench.reconciliation.projection import ALWAYS
 from engine.workbench.runtime import Runtime
-from tests.support.reconciliation import UNDATED
+from tests.support.reconciliation import UNDATED, YEAR, Answers, copied
 from tests.support.reconciliation_routes import QUESTIONS, assertion_path
 from tests.support.semantic_eligibility import EPOCH
 
@@ -132,6 +132,43 @@ def test_what_is_withheld_and_changes_no_answer_leaves_every_byte_as_it_was(rout
     routes.records.attach("again", "a", "observation-again")
     routes.records.accept("theirs", "Final", tenant="t2")
     assert {name: routes.get(path).content for name, path in paths.items()} == before
+
+
+@pytest.mark.parametrize("port", ["policies", "dependence"])
+def test_what_an_owner_recorded_elsewhere_is_answered_alike_beside_a_withheld_one(
+    routes, port
+) -> None:
+    """Known at B:1, where only a withheld closed assertion is: every byte stays, ETag included."""
+    routes.mounted.accept("a")
+    routes.mounted.accept("c")
+    copy = replace(copied("c", "a"), known=("B", 1))
+    ports = {"dependence": Answers((copy,))}
+    if port == "policies":
+        ports["policies"] = Answers(ScopedAuthority(
+            copy.ref, ("predicate.source_permit_status", "1"), "Permit", YEAR, frozenset({"r"}),
+            copy.evidence, ("B", 1),
+        ))  # fmt: skip
+    store = routes.mounted.owner.store
+    store.reader = replace(store.reader, **ports)
+    paths = routes.paths()
+    before = {name: routes.get(path).content for name, path in paths.items()}
+    said = _codes(json.loads(before["inspect"])["document"])
+    assert "policy_unknown" not in said and "dependence_not_assessed" not in said
+    routes.world.use.denied.add("use-b")
+    routes.mounted.accept("b", "Final", scope="B")
+    routes.records.close("b")
+    assert {name: routes.get(path).content for name, path in paths.items()} == before
+
+
+def test_the_etag_covers_the_document_and_not_the_state_alone(routes) -> None:
+    routes.mounted.accept("a")
+    path = routes.paths()["inspect"]
+    first = routes.json(path)
+    routes.records.attach("again", "a", "observation-again")
+    second = routes.json(path)
+    assert first["state"]["lifecycle"] == second["state"]["lifecycle"]
+    assert first["document"] != second["document"]
+    assert first["state"]["etag"] != second["state"]["etag"]
 
 
 def test_how_much_is_withheld_is_not_said_either(routes) -> None:

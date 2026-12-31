@@ -3414,3 +3414,13 @@ Read the note of 2026-12-31T13:22:08Z with these changes.
 - **A later change in a test** states the whole cut its base requires (`BESIDE` in `tests/support/support_attachments.py`). Put it through `go_through` in
   `tests/support/first_change.py` first: the kernel's own checks up to its first write, without a database.
 - **An owner of rows** (`ContentRows`) must name one activation reference for each item, and a replay reads the content too.
+
+## 2026-12-31T16:06:55Z — RES01C repair round 2: what the owners are asked, and two corrections (ADR-292)
+
+Read the two RES01C notes above with these changes.
+
+- **`PolicyOwner.policy` and `DependenceOwner.assignments` take `Cut | None`.** `None` is the latest state of the snapshot: whatever it holds is known, in any scope. A
+  stated cut is passed on as it is. Never make a cut of rows for an owner: a withheld row would choose what is known.
+- **"No trace" holds below the bound**: withheld attachments and closed assertions use up the 1,000 that a pass reads (D-RES01C-3).
+- **`go_through` runs only a part of the kernel's checks**: read bindings, vector, prefixes, references, manifest, allocation, validator and handlers, fingerprint. Not the locks,
+  participants (jobs, leases, fences, own bindings), budget root, group check, effect lookup or phase guard, and its head row is a fixed answer.

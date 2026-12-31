@@ -2604,3 +2604,12 @@ Opened none. Closed none. The notes on D-RES01C-1, -5 and -7 replace the item te
 - D-RES01B-7 → status unchanged (OPEN 2026-12-30T14:17:51Z). Note 2026-12-31T14:40:37Z: RES01D's packet and ticket (160) were read for it: they hold no contract of an aggregate over a join either; their only mention is canonical §8 on counts. The owner of the contract is therefore REC.2, trigger REC.2. The refusal `aggregate_unavailable` stays.
 - D-RES01B-4 → status unchanged. Note 2026-12-31T14:40:37Z: the landed kernel emits only unknown extents, so no assertion that it emits today can reach `values_differ` or `value_denied`; the tests of both supply a known extent (ADR-291 §4).
 - D-DATA02D-3 → status unchanged. Note 2026-12-31T14:40:37Z: `support_at` names an assertion by its ID and version, so the closure's owner may accept a second version without touching it.
+
+## 2026-12-31T16:06:55Z — RES01C (156), repair round 2 (ADR-292)
+
+Opened none. Closed none.
+
+- D-RES01C-1 → status unchanged (OPEN 2026-12-31T13:22:08Z). Note 2026-12-31T16:06:55Z: two conditions for any route that takes a cut. The vector is judged over all tenants' commits, so a stated cut tells whether another tenant's scope has reached a sequence: that must be closed first. A bad cut must be a 4xx: `owner._STATUS` has no `invalid`, so it would be 503. Also, `base_vector` names the last told commit about the subject and predicate version, over whatever extent.
+- D-RES01C-2 → status unchanged. Note 2026-12-31T16:06:55Z: both ports take `Cut | None`. Without a cut the owner answers with the latest state of the snapshot it is given, and all of it is known; the rule about a scope that the cut does not name holds for a stated cut only (ADR-292 §1).
+- D-RES01C-3 → status unchanged. Note 2026-12-31T16:06:55Z: the bound shows withheld records. Withheld attachments use up the 1,000 that a pass reads, so a told one beyond them is left out with only the constant word; more than 1,000 assertions of one subject and predicate, withheld closed ones among them, make the answer `unavailable` or 503. An index would allow a bound over told records. Verify also: 1,000 withheld records leave a small told answer as it was.
+- D-RES01C-6 → status unchanged. Note 2026-12-31T16:06:55Z: 24 database cases now, one of them new (corrected evidence read through the store), and 9 mutants. None has run on this round's code.

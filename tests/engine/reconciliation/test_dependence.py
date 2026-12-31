@@ -124,6 +124,9 @@ def test_one_recorded_in_a_scope_the_cut_does_not_name_is_not_dropped_in_silence
     own = replace(copied("a", "b"), known=("D", 1))
     assert _ask((copied("a", "b"), own)) == ((copied("a", "b"),), False)
     assert _ask((own,), {"A": 1, "D": 1}) == ((own,), True)
+    conn: Any = None
+    asked = [statement("a")]
+    assert assigned(Answers((own,)), conn, "t", asked, None) == ((own,), True)  # the latest state
 
 
 def test_a_deadlock_stays_a_deadlock_and_no_owner_is_no_assessment() -> None:

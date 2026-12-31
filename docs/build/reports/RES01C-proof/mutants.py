@@ -23,6 +23,13 @@ JUDGE, VALUES, DEP, POLICY, ATT, ROWS, READS, STORED = (
 OWNER, PROJ = (f"engine/workbench/reconciliation/{n}.py" for n in ("owner", "projection"))
 SHARED = "engine/workbench/released_reads.py"
 ACT, LOGIC = "engine/semantic_acceptance/act.py", "engine/interpreter/logic.py"
+_VECTOR = '        require(coherent is True, "inconsistent_knowledge_vector", "invalid")\n'
+_LOOKUP = """        question = self._questions.get(question_id) or self.records.question(
+            conn, tenant_id, question_id
+        )
+        if question is None:
+            raise refuse(ABSENT, "absent")
+"""
 OFFLINE = [
     # what is said together
     ("judge: a missing side", JUDGE, "    if missing:\n        return \"unavailable\", reasons\n", ""),
@@ -99,7 +106,7 @@ OFFLINE = [
     ("dependence: cycles", DEP, " and step not in seen", " and (len(seen) < 99 or step not in seen)"),
     ("dependence: an owner that fails", DEP, "    except Exception:\n        return None", "    except ZeroDivisionError:\n        return None"),
     ("dependence: retried", DEP, "    except RETRYABLE:\n        raise\n", ""),
-    ("policy: known by the cut", POLICY, "            and found.known[1] <= cut.get(found.known[0], -1)\n", ""),
+    ("policy: known by the cut", POLICY, "            and (cut is None or found.known[1] <= cut.get(found.known[0], -1))\n", ""),
     ("policy: evidence", POLICY, "bool(found.resources and found.evidence)", "bool(found.resources)"),
     ("policy: an owner that fails", POLICY, "    except Exception:\n        return None", "    except ZeroDivisionError:\n        return None"),
     # attachments
@@ -156,7 +163,7 @@ OFFLINE = [
     ("read: corrected support joins nothing", READS, '        if not s.corrected:\n', '        if True:\n'),
     ("read: an owner's own scope is said", READS, 'not self.all_assigned\n            or any(', 'any('),
     ("read: an attached capture nobody knows", READS, '\n            or any(s.captures is None for s in current)', ''),
-    ("read: dependence asked of what is attached", READS, '_with_later(counted, support), at', 'counted, at'),
+    ("read: dependence asked of what is attached", READS, '_with_later(counted, support), cut', 'counted, cut'),
     ("read: attachment's use", READS, 'told = [a for a in found if self._verdicts.told(a)]', 'told = list(found)'),
     ("read: attachment without a use", READS, "return every(verdicts) is True", "return every(verdicts) is not False"),
     ("read: what is attached has its own bound", READS, 'self._read(name, self._attached)', 'self._attached[name] = self._read(name, self._observations)'),
@@ -178,7 +185,7 @@ OFFLINE = [
     ("read: observations", READS, ' and len(among) < OBSERVATIONS_MAX', ''),
     ("read: whole origins", READS, "whole = bool(known) and len(known) == len(read)", "whole = True"),
     ("read: two questions", READS, 'require(len(questions) == 1, "assertion_questions_differ", "conflict")', "pass"),
-    ("list: unknown", READS, "            unknown = unknown or verdict is None\n", ""),
+    ("list: unknown", READS, "            unknown = unknown or (verdict is None and row.closed_at is None)\n", ""),
     ("release: judged again", READS, "told = tuple(t for t, stands in zip(found.told, verdicts, strict=True) if stands)", "told = found.told"),
     ("release: missing", READS, "missing=found.missing or any(not row.closed(found.cut) for row in lost),", "missing=found.missing,"),
     ("release: attachments", READS, 'tuple(s for s in found.support if uses.told(s.attached))', 'found.support'),
@@ -207,6 +214,22 @@ OFFLINE = [
     ("wire: an answer says what it is of", PROJ, '[*ALWAYS, *withheld(found)]', '[*withheld(found)]'),
     ("shared: run again", SHARED, "with contextlib.suppress(*AGAIN):", "if True:"),
     ("shared: a transaction of its own", SHARED, "                conn.rollback()\n                _begin(conn, COMMITTED, tenant_id)\n", ""),
+    # repair round 2: the owners' cut, the list, and what the re-review took away unseen (ADR-292)
+    ("read: the policy owner's cut", READS, 'question, cut),', 'question, at),'),
+    ("read: the dependence owner's cut", READS, '_with_later(counted, support), cut', '_with_later(counted, support), at'),
+    ("dependence: the latest state", DEP, '    if cut is None:\n        return answer, True\n', '    cut = cut or {}\n'),
+    ("policy: the latest state", POLICY, '(cut is None or found.known[1] <= cut.get(found.known[0], -1))', '(cut is not None and found.known[1] <= cut.get(found.known[0], -1))'),
+    ("list: a closed one beside a told one", READS, 'verdict is None and row.closed_at is None)', 'verdict is None)'),
+    ("list: a closed one alone", READS, 'unknown or not closed <= told.keys()', 'unknown'),
+    ("judge: unread without an authority", JUDGE, 'if authority is not None and s.resources is None]', 'if s.resources is None]'),
+    ("time: ends in reverse", VALUES, 'compare("lt", lower, upper)', 'compare("ne", lower, upper)'),
+    ("attach: each own observation", ATT, 'for e in proposal["support"]})\n        require(not read_corr', 'for e in proposal["support"][:1]})\n        require(not read_corr'),
+    ("rows: the assertion's record", ROWS, '(of.ref, of.scope_id) == (attached.assertion, attached.scope_id)', 'of.scope_id == attached.scope_id'),
+    ("store: a vector nobody can judge", STORED, 'None if result == "unavailable" else result == "coherent"', 'result == "coherent"'),
+    ("store: the corrected one", STORED, '{corrected for _, corrected in found}', '{later for later, _ in found}'),
+    ("read: support of a withheld one", READS, 'support = [s for s in self.support if s.attached.assertion in named]', 'support = list(self.support)'),
+    ("read: the vector first", READS, _VECTOR + _LOOKUP, _LOOKUP + _VECTOR),
+    ("reply: the etag covers the document", PROJ, 'digest_of([found.judgement.state, shown])', 'digest_of([found.judgement.state])'),
 ]  # fmt: skip
 # What only PostgreSQL can show: the SQL text.
 PG = [

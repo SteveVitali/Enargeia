@@ -31,6 +31,7 @@ judges what is left, when no row is locked.
 **The cut.** A stated cut must be coherent (D201). What was accepted or closed after it does not
 count. Without one, everything accepted so far counts, and the answer names the last told commit of
 each scope of the told assertions: the last commit of a scope would tell of one that is withheld.
+The owners of policy and dependence are asked by the stated cut, or else for the latest state.
 An observation has no knowledge sequence, so a correction counts at every cut.
 
 Reads take no lock and change nothing; ``released`` lets the control witness lock its rows.
@@ -309,13 +310,16 @@ class Reading:
 
     def listing(self, only: str | None = None) -> Listing:
         """``only``: the ID of a question, or of a subject, a predicate or an assertion."""
-        told, unknown = dict[str, None](), False
+        told, unknown, closed = dict[str, None](), False, set[str]()
         for row in self._known(self.records.listed(self.conn, self.tenant_id, only, READ_MAX)):
             verdict = self._stands(row)
             if verdict:
                 told[row.question_id] = None
-            unknown = unknown or verdict is None
-        return Listing(tuple(told), unknown)
+            if verdict is None and row.closed_at is not None:
+                closed.add(row.question_id)
+            unknown = unknown or (verdict is None and row.closed_at is None)
+        # a closed one is of no account beside one that is told, as in ``read``
+        return Listing(tuple(told), unknown or not closed <= told.keys())
 
     def about(self, assertion_id: str) -> Found:
         """The question that the accepted assertion ``assertion_id`` states."""
@@ -358,13 +362,14 @@ class Reading:
             raise refuse(UNKNOWN, "unavailable", "the predicate or the subject is not registered")
         at = self.records.high_water(conn, {r.scope_id for r in same}) if cut is None else cut
         support, unread = self._support(mine, at)
+        # the owners get the caller's cut or none: ``at`` may name a scope only a withheld row has
         counted = [s for r, s in told if r.question_id == question_id and not r.closed(at)]
         assignments, all_assigned = assigned(
-            self.reader.dependence, conn, tenant_id, _with_later(counted, support), at
+            self.reader.dependence, conn, tenant_id, _with_later(counted, support), cut
         )
         found = Found(
             question=question, facts=facts, cut=dict(at), stated=cut is not None,
-            policy=stated_policy(self.reader.policies, conn, tenant_id, question, at),
+            policy=stated_policy(self.reader.policies, conn, tenant_id, question, cut),
             assignments=assignments, all_assigned=all_assigned, told=told,
             other_versions=tuple(
                 r for r in rows
