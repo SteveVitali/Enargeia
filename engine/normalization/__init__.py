@@ -18,6 +18,7 @@ runs in the shipped runtime. The proposals are not accepted, true or reviewed. S
 ADR-280.
 """
 
+from .admission import covers
 from .documents import decode_request, result_digest
 from .jobs import JOB_KIND, PAYLOAD_PREFIX, job_plan, payload_of
 from .kept import AUTHORITIES_MAX, LISTED_MAX, KeptRuns, Listing, RecordedAs, Told, listed_record
@@ -74,6 +75,7 @@ __all__ = [
     "StoredJobs",
     "StoredNative",
     "Told",
+    "covers",
     "database_clock",
     "decode_request",
     "job_plan",
