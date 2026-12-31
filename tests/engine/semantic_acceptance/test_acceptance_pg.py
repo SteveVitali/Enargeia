@@ -3,6 +3,7 @@ activation, subject, predicate and policy row is synthetic fixture state."""
 
 from __future__ import annotations
 
+import copy
 import threading
 from collections.abc import Callable
 from types import SimpleNamespace
@@ -370,7 +371,7 @@ def test_the_real_gate_decides_inside_the_transaction(
     def rebind(body: Any) -> None:
         for participant in body["attempt"]["participants"]:
             participant["current_policy_bindings"] = [
-                bound[b["gate_act"]] for b in participant["current_policy_bindings"]
+                copy.deepcopy(bound[b["gate_act"]]) for b in participant["current_policy_bindings"]
             ]
 
     proposal = staged(conn, assertions, edit=rebind)
