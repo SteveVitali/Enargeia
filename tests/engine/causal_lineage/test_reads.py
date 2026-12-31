@@ -13,6 +13,7 @@ import pytest
 
 from engine.canonical_commits import CommitRefusal
 from engine.causal_lineage import Answer, Limits, Question, answer
+from engine.codec import VersionRef
 from engine.semantic_acceptance import AssertionIdentity
 from tests.support.causal_lineage import LineageWorld, assertion, manifest_edge
 from tests.support.normalization import AT
@@ -32,7 +33,8 @@ def reading(world: LineageWorld, at: datetime = AT, tenant: str = TENANT) -> Any
 
 def asked(name: str, last: str, **members: Any) -> Question:
     """Everything that rests on ``name``, as of the group of ``last``."""
-    whole = Question((assertion(name),), f"group-{last}", "outbound", frozenset(), 3, 200, 500)
+    cut = VersionRef("CommitGroupReceipt", f"group-{last}", "1", "c" * 64)
+    whole = Question((assertion(name),), cut, "outbound", frozenset(), 3, 200, 500)
     return replace(whole, **members)
 
 
@@ -129,6 +131,8 @@ def test_an_impact_stands_at_the_stated_base(world: LineageWorld) -> None:
     for absent in ("never", "f"):
         assert refusal(lambda absent=absent: told(world, "a", asked("a", absent))) == (  # type: ignore[misc]
             "absent", "cut_absent")  # fmt: skip
+    other = VersionRef("CommitGroupReceipt", "group-e", "1", "d" * 64)
+    assert refusal(lambda: told(world, "a", asked("a", "e", cut=other))) == ("absent", "cut_absent")
     world.use.denied.add("use-e")
     assert refusal(lambda: told(world, "a", asked("a", "e"))) == ("absent", "cut_absent")
 

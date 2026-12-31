@@ -112,6 +112,7 @@ class Records(Asked):
             body["current_policy_binding"], len(encode(body)), cause=closed,
             closed_at=None if closed is None else sequence + 1,
             accepted_at=AT + timedelta(minutes=sequence),
+            ended_at=None if closed is None else AT + timedelta(minutes=sequence + 1),
         )  # fmt: skip
         self.held.append(Held(tenant, row, body, stated))
         return node

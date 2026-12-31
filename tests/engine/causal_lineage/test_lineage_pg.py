@@ -165,12 +165,14 @@ def test_the_told_reads_over_the_store(conn: Any) -> None:
     assert reading.listing("later")[0][0].node == LATER
     one = reading.about(STATUS_ID)
     assert ACTIVATION in {p.node for p in one.parents} and one.receipt is not None
-    question = Question((STATUS, ACTIVATION), rows[0].group_id, "both", frozenset(), 3, 200, 500)
+    last = reading.about(AssertionIdentity("later", "1")).receipt
+    assert last is not None
+    question = Question((STATUS, ACTIVATION), last, "both", frozenset(), 3, 200, 500)
     found = reading.ask(STATUS_ID, question)
     told = answer(found, reader.released(conn, TENANT, found.rows, database_clock))
     assert {n for n, _ in told.below} == {RELATION, LATER}
     assert ACTIVATION in {n for n, _ in told.above}
-    earlier = Question((STATUS,), one.receipt.id, "outbound", frozenset(), 3, 200, 500)
+    earlier = Question((STATUS,), one.receipt, "outbound", frozenset(), 3, 200, 500)
     found = reading.ask(STATUS_ID, earlier)
     told = answer(found, reader.released(conn, TENANT, found.rows, database_clock))
     assert LATER not in {n for n, _ in told.below}

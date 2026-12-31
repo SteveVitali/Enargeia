@@ -88,6 +88,7 @@ class Accepted:
     closed_at: int | None = None
     cause: str | None = None
     accepted_at: datetime | None = None
+    ended_at: datetime | None = None  # when the commit that closed it was accepted
 
     @property
     def node(self) -> Node:

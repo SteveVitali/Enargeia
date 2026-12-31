@@ -50,8 +50,11 @@ _ELSEWHERE: Final = (
 _ROW: Final = (
     "SELECT v.assertion_id, v.version, v.scope_id, v.known_from, g.group_id,"
     " v.proposal_body->'current_policy_binding', octet_length(v.proposal_body::text), c.known_to,"
-    " c.cause, g.accepted_at" + _FROM + " LEFT JOIN engine_p2.assertion_closure c"
-    " ON c.assertion_id = v.assertion_id AND c.version = v.version" + _MINE
+    " c.cause, g.accepted_at, e.accepted_at" + _FROM + " LEFT JOIN engine_p2.assertion_closure c"
+    " ON c.assertion_id = v.assertion_id AND c.version = v.version"
+    " LEFT JOIN engine_p2.commit_group_member m ON m.scope_id = v.scope_id"
+    " AND m.knowledge_sequence = c.known_to LEFT JOIN engine_p2.commit_group e"
+    " ON e.group_id = m.group_id" + _MINE
 )
 _IN_ORDER: Final = (
     ' ORDER BY g.accepted_at, g.group_id COLLATE "C", v.assertion_id COLLATE "C",'
@@ -218,6 +221,7 @@ def _rows(conn: Connection, query: bytes, **values: Any) -> list[Accepted]:
         Accepted(
             AssertionIdentity(str(r[0]), str(r[1])), str(r[2]), int(r[3]), str(r[4]), r[5],
             int(r[6]), None if r[7] is None else int(r[7]), r[8], _instant(r[9]),
+            None if r[7] is None else _instant(r[10]),
         )
         for r in conn.execute(query, values).fetchall()
     ]  # fmt: skip

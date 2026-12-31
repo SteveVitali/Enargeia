@@ -34,6 +34,7 @@ from engine.semantic_acceptance import (
     AcceptedAssertion,
     AssertionIdentity,
     body_dependencies,
+    key_of,
 )
 from engine.semantic_eligibility import ObservedControl, StoredControls
 
@@ -51,7 +52,8 @@ Named = tuple[Node, str | None]  # a record and its digest, where one is stated
 
 @dataclass(frozen=True, slots=True)
 class Parent:
-    """One parent that is told, with each role it plays. ``digest``: as the body names it."""
+    """One parent that is told, with each role it plays. ``digest``: as the body, or else the
+    manifest, names it."""
 
     node: Node
     digest: str | None
@@ -67,7 +69,7 @@ class Artifact:
     row: Accepted
     digest: str | None
     parents: tuple[Parent, ...] = field(repr=False)
-    beside: tuple[tuple[Accepted, frozenset[str]], ...] = field(repr=False)
+    beside: tuple[tuple[Accepted, Parent], ...] = field(repr=False)
     receipt: VersionRef | None = None
 
     @property
@@ -80,7 +82,7 @@ class Question:
     """One stated question about the graph: E201's ``GraphInput``."""
 
     roots: tuple[Node, ...]
-    group_id: str  # whose knowledge is the base
+    cut: VersionRef  # the receipt of the group whose knowledge is the base
     direction: str
     roles: frozenset[str]  # empty: every one
     depth: int
@@ -174,7 +176,7 @@ class Verdicts:
 
     def told(self, one: Artifact) -> Artifact:
         """``one`` with those beside it that may be told."""
-        beside = tuple((row, roles) for row, roles in one.beside if self.of(row))
+        beside = tuple((row, parent) for row, parent in one.beside if self.of(row))
         return Artifact(one.row, one.digest, one.parents, beside, one.receipt)
 
 
@@ -214,18 +216,23 @@ class Reading:
         for parent, role, _, _ in body_dependencies(body):
             roles.setdefault(parent, set()).add(role)
         parents = tuple(Parent(n, digests.get(n), frozenset(r)) for n, r in roles.items())
-        return Artifact(row, one.ref.digest, parents, self._beside(one, roles), group.receipt)
+        beside = self._beside(one, roles, group)
+        return Artifact(row, one.ref.digest, parents, beside, group.receipt)
 
     def _beside(
-        self, one: AcceptedAssertion, own: Mapping[Node, object]
-    ) -> tuple[tuple[Accepted, frozenset[str]], ...]:
+        self, one: AcceptedAssertion, own: Mapping[Node, object], group: Group
+    ) -> tuple[tuple[Accepted, Parent], ...]:
         roles: dict[AssertionIdentity, set[str]] = {}
         for d in one.dependencies:
             if d.parent_kind == ASSERTION and d.parent not in own:
                 named = AssertionIdentity(d.parent_id, d.parent_version)
                 roles.setdefault(named, set()).add(d.role)
         rows = self.records.named(self.conn, self.tenant_id, roles)
-        return tuple((r, frozenset(roles[r.identity])) for r in rows if self.verdicts.of(r))
+        stated = {key_of(e["parent"]): e["parent"].get("digest") for e in group.edges}
+        return tuple(
+            (r, Parent(r.node, stated.get(r.node), frozenset(roles[r.identity])))
+            for r in rows if self.verdicts.of(r)
+        )  # fmt: skip
 
     def _group(self, group_id: str) -> Group:
         if group_id not in self._groups:
@@ -244,7 +251,7 @@ class Reading:
         allowed = {root.node, *(as_stored(p.node) for p in root.parents)}
         if root.node not in question.roots or not set(question.roots) <= allowed:
             raise refuse("root_not_of_the_artifact", "invalid")
-        cut = self._cut(question.group_id)
+        cut = self._cut(question.cut)
         if root.row.sequence > cut.get(root.row.scope_id, 0):
             raise refuse("root_after_cut", "invalid")
         reached, edges, ancestors = tuple[Artifact, ...](), frozenset[Edge](), [root]
@@ -255,12 +262,14 @@ class Reading:
             ancestors = self._ancestors(root, question)
         return Found(question, root, reached, edges, tuple(ancestors[1:]))
 
-    def _cut(self, group_id: str) -> Cut:
-        """The base that a told assertion's group stands on. A group with none is absent."""
-        rows = self.records.latest(self.conn, self.tenant_id, group_id, READ_MAX)
-        if not any(self.verdicts.of(r) for r in rows if r.group_id == group_id):
+    def _cut(self, receipt: VersionRef) -> Cut:
+        """The base that a told assertion's group stands on, named by its exact receipt. A group
+        with none is absent."""
+        rows = self.records.latest(self.conn, self.tenant_id, receipt.id, READ_MAX)
+        told = any(self.verdicts.of(r) for r in rows if r.group_id == receipt.id)
+        if not told or self._group(receipt.id).receipt != receipt:
             raise refuse("cut_absent", "absent")
-        cut = self.records.frontier(self.conn, self.tenant_id, group_id)
+        cut = self.records.frontier(self.conn, self.tenant_id, receipt.id)
         if cut is None:
             raise refuse("cut_absent", "absent")
         return cut
@@ -347,9 +356,10 @@ def _above(
             for parent in one.parents:
                 if not asked.roles or parent.roles & asked.roles:
                     named.setdefault(parent.node, parent.digest)
-            for row, roles in one.beside:
+            for row, parent in one.beside:
                 above = known.get(row.node)
-                if above is None or row.node in named or (asked.roles and not roles & asked.roles):
+                other = asked.roles and not parent.roles & asked.roles
+                if above is None or row.node in named or other:
                     continue
                 named[row.node] = above.digest
                 following.append(above)
