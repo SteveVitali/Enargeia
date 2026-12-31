@@ -4,13 +4,16 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any, Final
+from typing import TYPE_CHECKING, Any, Final
 
 import psycopg
 
 from engine.canonical_commits import Acceptance, CommitRefusal, Disposition
 from engine.codec import VersionRef
 from engine.semantic_rules import plain
+
+if TYPE_CHECKING:
+    from .dependencies import Dependency
 
 Connection = psycopg.Connection[Any]
 ID_OCTETS: Final = 512  # engine_p2.id
@@ -49,7 +52,8 @@ class AssertionIdentity:
 @dataclass(frozen=True, slots=True)
 class AcceptedAssertion:
     """One accepted assertion as its stored rows state it. ``projection_status``: what the index
-    holds of its value (``lossless``, ``native_only``, ``unavailable``)."""
+    holds of its value (``lossless``, ``native_only``, ``unavailable``). ``dependencies``: what it
+    rests on, by its rows, its body and the lineage manifest of its change alike."""
 
     identity: AssertionIdentity
     effect_id: str
@@ -57,6 +61,7 @@ class AcceptedAssertion:
     sequence: int
     projection_status: str
     _envelope: Mapping[str, Any] = field(repr=False)
+    dependencies: tuple[Dependency, ...] = field(default=(), repr=False)
 
     def envelope(self) -> dict[str, Any]:
         """A private copy of the D201 ``AcceptedAssertionEnvelope``."""

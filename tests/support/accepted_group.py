@@ -6,13 +6,13 @@ from __future__ import annotations
 
 import copy
 from collections.abc import Sequence
-from dataclasses import dataclass, field
+from dataclasses import astuple, dataclass, field
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
-from engine.semantic_acceptance import envelopes
+from engine.semantic_acceptance import AssertionIdentity, envelopes, stated_dependencies
 
 from .canonical_commits import TENANT, _staged, accepted_proposal, d201_example
 
@@ -75,6 +75,7 @@ class AcceptedGroup:
         }
         self.retention: Any = (one["retention_ref"]["digest"], "fixture", None)
         self.content_profile = "logical-artifact/1"
+        self.dependencies: list[tuple[str, ...]] | None = None
         self.executed: list[str] = []
 
     @property
@@ -84,6 +85,8 @@ class AcceptedGroup:
     def execute(self, query: bytes, params: Sequence[Any] = ()) -> Answer:
         text = query.decode()
         self.executed.append(text)
+        if "engine_p2.assertion_dependency" in text:
+            return Answer(self.dependency_rows(params[1])[: params[3]])
         if "engine_p2.change_set" in text:
             return Answer(self.kept.items())
         if "engine_p2.assertion_version" in text and "LEFT JOIN" in text:
@@ -103,6 +106,22 @@ class AcceptedGroup:
             scope, uri, body = held
             return Answer([(scope, uri, "1", body, None, body["artifact"]["digest"])])
         raise AssertionError(text)
+
+    def dependency_rows(self, assertion_id: str | None) -> list[tuple[str, ...]]:
+        """The rows the act writes for the present bodies, unless ``dependencies`` gives others."""
+        if self.dependencies is not None:
+            return self.dependencies
+        lineage = next(b for (kind, *_), (*_, b) in self.artifacts.items()
+                       if kind == "DependencyManifest")  # fmt: skip
+        found = []
+        for row in self.rows:
+            identity = AssertionIdentity(row["assertion_id"], row["version"])
+            stated = stated_dependencies(
+                identity, row["proposal_body"], lineage["edges"], row["scope_id"]
+            )
+            if assertion_id in (None, identity.assertion_id):
+                found += [(*astuple(identity), *astuple(d)) for d in stated]
+        return found
 
     def install(self, monkeypatch: pytest.MonkeyPatch) -> None:
         def group(_: Any, tenant: str, group_id: str) -> Any:

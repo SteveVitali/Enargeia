@@ -6,6 +6,7 @@ from __future__ import annotations
 import threading
 import uuid
 from collections.abc import Callable
+from dataclasses import astuple
 from types import SimpleNamespace
 from typing import Any
 
@@ -106,6 +107,24 @@ def test_the_change_is_accepted_with_its_exact_envelopes(
                    "literal only; no canonical meaning asserted")  # fmt: skip
 
 
+def test_each_dependency_is_one_row_and_its_parent_is_found_by_it(
+    accepted_copy: AcceptedCopy, accepted_world: CommitWorld
+) -> None:
+    stated = {(a.identity.assertion_id, *astuple(d))
+              for a in accepted_copy.change.assertions for d in a.dependencies}  # fmt: skip
+    rows = accepted_world.conn.execute(
+        "SELECT assertion_id, parent_kind, parent_id, parent_version, parent_scope, role,"
+        " dependency_kind, field_selector FROM engine_p2.assertion_dependency"
+    ).fetchall()
+    assert len(rows) == len(stated) and set(rows) == stated
+    assert {r[1] for r in rows if r[3] == ""} == {"D201.SourceRecordHandleV2", "F1.UseEvaluation"}
+    bound = accepted_world.conn.execute(
+        "SELECT DISTINCT assertion_id FROM engine_p2.assertion_dependency"
+        " WHERE parent_kind = 'ActivationBinding' AND parent_id = 'activation-1'"
+    ).fetchall()
+    assert {b for (b,) in bound} == {STATUS_ID.assertion_id, RELATION_ID.assertion_id}
+
+
 def test_an_accepted_assertion_of_another_tenant_is_absent(accepted_world: CommitWorld) -> None:
     conn = accepted_world.conn
     assert read_accepted(conn, "t2", "G2") is None is read_accepted(conn, TENANT, "G-none")
@@ -136,6 +155,10 @@ NOT_WHOLE = [
     (("UPDATE engine_p2.artifact_version SET body = body || '{\"complete\": false}'"
       " WHERE artifact_id = 'acceptance-content'",), "content_digest_differs"),
     (("DELETE FROM engine_p2.change_set WHERE scope_id = 'B'",), "accepted_change_missing"),
+    (("DELETE FROM engine_p2.assertion_dependency WHERE parent_kind = 'ActivationBinding'",),
+     "accepted_dependencies_differ"),
+    (("UPDATE engine_p2.assertion_dependency SET dependency_kind = 'evidence'"
+      " WHERE parent_kind = 'ActivationBinding'",), "accepted_dependencies_differ"),
 ]  # fmt: skip
 
 

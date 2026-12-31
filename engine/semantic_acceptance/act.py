@@ -21,10 +21,17 @@ from engine.canonical_commits import (
 from engine.canonical_content import ContentValidator, install_validator
 from engine.semantic_eligibility import Act, AssertionEligibility, EligibilityRefusal, Eligible
 
-from .accepted_content import CATEGORY, ChangeContent, change_content
+from .accepted_content import CATEGORY, ChangeContent, change_content, change_edges
 from .accepted_rows import Provenance, write_assertion
 from .activation_row import require_stored_activation
 from .content_rows import ContentRows
+from .dependencies import (
+    Dependency,
+    require_accepted_parents,
+    require_sound,
+    stated_dependencies,
+    write_dependencies,
+)
 from .envelopes import read_accepted, stated_retention
 from .records import (
     AcceptedAssertion,
@@ -147,9 +154,11 @@ class SemanticAcceptance:
                 references["validator_version"].digest, _retention_id(proposal),
                 references["lineage_manifest"].id,
             )  # fmt: skip
+            stated = _dependencies(conn, proposal, content, named)
             for effect_id, one in content.assertions.items():
                 cut = one.scope_id, cuts[one.scope_id]
                 write_assertion(conn, named[effect_id], one.body, cut, provenance)
+            write_dependencies(conn, stated)
             for category in content.others:
                 for item in content.items[category]:
                     cut = item.scope_id, cuts[item.scope_id]
@@ -189,6 +198,24 @@ def _require_writable(
     require(cited == stated, "activation_set_differs", "invalid", "/effect/activation_refs")
     for effect_id, body in bodies.items():  # nobody closes what one would replace
         require(not body["replaces"], "closure_unowned", "unavailable", effect_id)
+
+
+def _dependencies(
+    conn: Connection, proposal: ChangeProposal, content: ChangeContent,
+    named: Mapping[str, AssertionIdentity],
+) -> dict[AssertionIdentity, tuple[Dependency, ...]]:  # fmt: skip
+    """What each assertion of the change rests on: its body's references and what the change's
+    lineage manifest states of it."""
+    if not content.assertions:
+        return {}
+    edges = change_edges(conn, proposal)
+    require_sound(edges)
+    stated = {
+        named[effect_id]: stated_dependencies(named[effect_id], one.body, edges, one.scope_id)
+        for effect_id, one in content.assertions.items()
+    }
+    require_accepted_parents(conn, stated, dict(proposal.input_vector), proposal.readable_scopes)
+    return stated
 
 
 def _retention_id(proposal: ChangeProposal) -> str:

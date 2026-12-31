@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from typing import Any, Final
 
 from engine.canonical_commits import ChangeProposal, read_allocation, resolve
-from engine.canonical_content import ContentLimits, assemble, resolver
+from engine.canonical_content import ContentLimits, assemble, decode_dependencies, resolver
 from engine.codec import CodecError, SubjectError, owner_digest
 from engine.semantic_rules import plain
 
@@ -75,6 +75,19 @@ def change_content(
         i.body["effect_id"]: Proposed(owners[i.key], plain(i.body)) for i in union.of(CATEGORY)
     }
     return ChangeContent(assertions, others, items)
+
+
+def change_edges(conn: Connection, change: ChangeProposal) -> list[Any]:
+    """The edges of the lineage manifest ``change`` was accepted with, exactly as stored."""
+    named = change.references["lineage_manifest"]
+    held = resolve(conn, named, scopes=change.readable_scopes)
+    if held is None or held.body is None:
+        raise refuse("lineage_unavailable", "unavailable", "not retained inline")
+    (profile,) = conn.execute(_PROFILE, (named.kind, named.id, named.version)).fetchone() or (None,)
+    require(fits_digest(profile, held.body, named.digest), "lineage_digest_differs", "unavailable",
+            named.id)  # fmt: skip
+    edges: list[Any] = decode_dependencies(held.body, "lineage_malformed")["edges"]
+    return edges
 
 
 def require_complete(
