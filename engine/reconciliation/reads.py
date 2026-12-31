@@ -343,7 +343,7 @@ class Reading:
         version = question.predicate["version"]
         same = [r for r in rows if r.predicate_version == version]
         # nobody can say whether the caller's cut has an assertion of a scope that it does not name
-        named = {r.scope_id for r in same} if cut is None else set(cut)
+        named = {r.scope_id for r in rows} if cut is None else set(cut)
         read = [(r, self._accepted(r) if r.scope_id in named else None) for r in same]
         told = tuple((r, self._statement(a)) for r, a in read if a is not None)
         mine = [a for r, a in read if a is not None and r.question_id == question_id]
@@ -355,7 +355,7 @@ class Reading:
         facts = self.records.facts(conn, question)
         if facts is None:
             raise refuse(UNKNOWN, "unavailable", "the predicate or the subject is not registered")
-        at = self.records.high_water(conn, named) if cut is None else cut
+        at = self.records.high_water(conn, {r.scope_id for r in same}) if cut is None else cut
         support, unread = self._support(mine, at)
         counted = [s for r, s in told if r.question_id == question_id and not r.closed(at)]
         assignments, all_assigned = assigned(
@@ -367,8 +367,7 @@ class Reading:
             assignments=assignments, all_assigned=all_assigned, told=told,
             other_versions=tuple(
                 r for r in rows
-                if r.predicate_version != version and r.scope_id in (cut or {r.scope_id})
-                and self._stands(r)
+                if r.predicate_version != version and r.scope_id in named and self._stands(r)
             ),
             support=support, unread=unread, times={},
             missing=beyond or any(not r.closed(at) for r in lost),
