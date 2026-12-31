@@ -13,7 +13,7 @@ Adds `engine.causal_lineage`, the one dependency graph over accepted assertions,
 It mounts five RES-C10 operations with their view, and `arch_c16_4` in the operations owner that exists. Nothing is connected in the shipped runtime, so each RES-C10 route is a typed 503. There is no
 worker, grant or migration.
 
-**The first run (f885c03c) ran on PostgreSQL in hosted CI only.** 24 of its 26 new and changed database cases passed, with every landed one over the changed act. Two failed: a wrong expectation, and a real defect, that a right receipt was refused as a cut. **Repair round 1 (ADR-298) has not run on a database**: CI on this head decides (D-RES04A-5).
+**The first run (f885c03c) ran on PostgreSQL in hosted CI only.** 24 of its 26 new and changed database cases passed, with every landed one over the changed act. Two failed: a wrong expectation, and a real defect, that a right receipt was refused as a cut. **Repair round 1 (ADR-298) has worked on PostgreSQL**: hosted CI 53033088486 on 599be132 passed with every database case. Round 2 added one query and extended two cases, so CI on this head decides (D-RES04A-5).
 
 ## Repair round 1
 
@@ -70,7 +70,7 @@ The review and the audit found that the first run took unknown things as known. 
 - Chromium: `artifact-lineage` and `barrier-impact`, 6 passed.
 - Removal mutants without a database: 213 of 213 killed. In the first run 9 survived; each has a test now and was run again. One more could change nothing and was removed from the list.
 - The probes of both reports: 67 of 69 failed on f885c03c, 60 of 69 pass now. The run ledger says why the other 9 do not.
-- **PostgreSQL: not run here.** Two guarded tries were refused with 75 (28% and 25% of memory free, 35 needed). Hosted CI ran the first run's cases (24 of 26 passed). This round's code, its 5 new cases and the 13 mutants of the SQL wait. The coordinator found one more SQL defect by reading and fixed it before the push (e1889769: an ambiguous `USING` join in the octet count).
+- **PostgreSQL:** hosted CI 53033088486 on 599be132 passed: Python 17229 passed and 3 skipped, all database cases of this ticket among them; checker 356; Chromium 185; validator clean in both modes. No guarded run was possible here (exit 75), so the mutants of the SQL wait. The coordinator found one more SQL defect by reading and fixed it before the push (e1889769: an ambiguous `USING` join in the octet count).
 
 Repair round 2:
 

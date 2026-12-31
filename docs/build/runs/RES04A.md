@@ -198,3 +198,10 @@ Input: the re-review of 599be132, READY WITH MINORS (2 minor, 3 nits), and the c
 - No browser test ran: neither a view nor the wire changed.
 - Validator (CI-pinned) against origin/stevenvitali/enargeia-v09-res01c: no violations in tree mode and in range mode.
 - ci: pending (coordinator records at push)
+
+## 2026-12-31T21:47:29Z — coordinator check of repair round 2, and the database evidence of round 1
+
+- Hosted CI 53033088486 on 599be132 (repair round 1) passed in 64 minutes: Python 17229 passed, 3 skipped, with every database case of this ticket; checker 356; Chromium 185; validator clean in both modes.
+- The focused re-review of round 1 was READY WITH MINORS on condition of that run, so there is no third review. The coordinator read the engine code of 599be132..d465b164 in full and ran causal lineage, semantic
+  acceptance, reconciliation, provenance, the workbench, the disabled kernel and the architecture tests offline: 3450 passed.
+- Not run: the 14 removal mutants that need PostgreSQL; round 2's one new query and its two extended cases on a database, until CI on this head.
