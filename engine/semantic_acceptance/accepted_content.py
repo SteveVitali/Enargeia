@@ -77,8 +77,8 @@ def change_content(
     return ChangeContent(assertions, others, items)
 
 
-def change_edges(conn: Connection, change: ChangeProposal) -> list[Any]:
-    """The edges of the lineage manifest ``change`` was accepted with, exactly as stored."""
+def change_lineage(conn: Connection, change: ChangeProposal) -> Mapping[str, Any]:
+    """The lineage manifest ``change`` names, exactly as stored."""
     named = change.references["lineage_manifest"]
     held = resolve(conn, named, scopes=change.readable_scopes)
     if held is None or held.body is None:
@@ -86,8 +86,7 @@ def change_edges(conn: Connection, change: ChangeProposal) -> list[Any]:
     (profile,) = conn.execute(_PROFILE, (named.kind, named.id, named.version)).fetchone() or (None,)
     require(fits_digest(profile, held.body, named.digest), "lineage_digest_differs", "unavailable",
             named.id)  # fmt: skip
-    edges: list[Any] = decode_dependencies(held.body, "lineage_malformed")["edges"]
-    return edges
+    return decode_dependencies(held.body, "lineage_malformed")
 
 
 def require_complete(

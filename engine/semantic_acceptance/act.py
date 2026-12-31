@@ -21,7 +21,7 @@ from engine.canonical_commits import (
 from engine.canonical_content import ContentValidator, install_validator
 from engine.semantic_eligibility import Act, AssertionEligibility, EligibilityRefusal, Eligible
 
-from .accepted_content import CATEGORY, ChangeContent, change_content, change_edges
+from .accepted_content import CATEGORY, ChangeContent, change_content, change_lineage
 from .accepted_rows import Provenance, write_assertion
 from .activation_row import require_stored_activation
 from .content_rows import ContentRows
@@ -208,8 +208,9 @@ def _dependencies(
     lineage manifest states of it."""
     if not content.assertions:
         return {}
-    edges = change_edges(conn, proposal)
-    require_sound(edges)
+    lineage = change_lineage(conn, proposal)
+    require_sound(lineage)
+    edges = lineage["edges"]
     stated = {
         named[effect_id]: stated_dependencies(named[effect_id], one.body, edges, one.scope_id)
         for effect_id, one in content.assertions.items()

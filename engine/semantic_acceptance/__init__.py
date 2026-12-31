@@ -27,6 +27,7 @@ from .dependencies import (
     has_cycle,
     key_of,
     stated_dependencies,
+    undeclared_parents,
 )
 from .envelopes import read_accepted, read_accepted_assertion, stated_retention
 from .owners import OntologySignatures, StoredAssertions, StoredEvidence, StoredHandles
@@ -60,4 +61,5 @@ __all__ = [
     "read_accepted_assertion",
     "stated_dependencies",
     "stated_retention",
+    "undeclared_parents",
 ]

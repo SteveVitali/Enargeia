@@ -1,0 +1,176 @@
+"""The dependency graph over the rows that the one act writes, on PostgreSQL. Synthetic fixture
+state only. The accepted state is shared: every test reads in a transaction it rolls back."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from types import SimpleNamespace
+from typing import Any
+
+import psycopg
+import pytest
+
+from engine.canonical_commits import CommitRefusal
+from engine.causal_lineage import (
+    AcceptedLineage,
+    DependencyGraph,
+    IndexCoverage,
+    Limits,
+    Node,
+    Question,
+    StoredLineage,
+    answer,
+    differences,
+    edges_checksum,
+    full_impact,
+)
+from engine.causal_lineage.records import CODEC
+from engine.codec import VersionRef
+from engine.normalization import database_clock
+from engine.semantic_acceptance import AssertionIdentity
+from engine.semantic_eligibility import StoredControls
+from tests.support.canonical_commits import TENANT, CommitWorld, FixtureUse, available_witness
+from tests.support.causal_lineage import every_domain
+from tests.support.postgres import PgCluster, RowSecurityDb
+from tests.support.semantic_acceptance import RELATION_ID, STATUS_ID, connections, standing_world
+from tests.support.semantic_eligibility import AssertionWorld
+from tests.support.support_attachments import later_status, support_act
+
+pytestmark = pytest.mark.pg
+ACTIVATION: Node = ("ActivationBinding", "activation-1", "1")
+
+
+def node(identity: AssertionIdentity) -> Node:
+    return "AssertionVersion", identity.assertion_id, identity.version
+
+
+STATUS, RELATION = node(STATUS_ID), node(RELATION_ID)
+LATER = node(AssertionIdentity("later", "1"))
+
+
+@pytest.fixture(scope="module")
+def lineage_copy(pg_cluster: PgCluster, observed_again: RowSecurityDb) -> str:
+    """The shared accepted state with one more assertion, accepted alone (A:3)."""
+    owner = observed_again.migrator
+    name = pg_cluster.database("lineage", owner=owner, copy_of=observed_again.name)
+    for connect in connections(pg_cluster, name, owner):
+        accept_later(connect(), standing_world())
+    return name
+
+
+def accept_later(conn: Any, assertions: AssertionWorld) -> None:
+    proposal = later_status(conn, assertions, "later", 2)
+    support_act(assertions).commit(
+        conn, proposal, {"effect-later": AssertionIdentity("later", "1")}, tenant_id=TENANT
+    )
+
+
+@pytest.fixture
+def conn(
+    pg_cluster: PgCluster, lineage_copy: str, observed_again: RowSecurityDb
+) -> Iterator[psycopg.Connection[Any]]:
+    with pg_cluster.role_conn(lineage_copy, observed_again.migrator) as opened:
+        opened.execute("SELECT set_config('app.tenant_id', %s, false)", (TENANT,))
+        yield opened
+
+
+def graph(**options: Any) -> DependencyGraph:
+    return DependencyGraph(StoredLineage(), **({"domains": every_domain()} | options))
+
+
+def proved(conn: Any) -> Any:
+    """An owner whose generation covers the stored rows exactly as they are now."""
+    records = StoredLineage()
+    knowledge = {s: last for s, (_, last) in records.scopes(conn, TENANT, None).items()}
+    held = IndexCoverage(
+        VersionRef("ReverseIndexGeneration", "g", "1", "d" * 64), frozenset(knowledge), knowledge,
+        CODEC, True, edges_checksum(records.index(conn, TENANT, knowledge, 10**6)),
+    )  # fmt: skip
+    return SimpleNamespace(current=lambda conn, tenant_id: held)
+
+
+def test_an_incremental_answer_equals_a_full_scan_of_the_manifests_at_the_same_base(
+    conn: Any,
+) -> None:
+    """By the index, by the scan going down, and by each assertion's own ancestors: one answer."""
+    whole = graph()
+    parents = {e.parent for e in whole.graph(conn, TENANT, []).edges}
+    assert {ACTIVATION, ("SemanticProgram", "program-1", "1")} <= parents
+    for root in [ACTIVATION, STATUS, *sorted(parents)[:12]]:
+        full = full_impact(whole.graph(conn, TENANT, [root]), [root])
+        assert differences(whole.impact(conn, TENANT, [root]), full) == (), root
+        by_index = graph(coverage=proved(conn)).impact(conn, TENANT, [root])
+        assert by_index.basis == "index" and differences(by_index, full) == ("coverage",), root
+
+
+def test_a_changed_program_reaches_what_was_made_under_it_and_an_unrelated_one_nothing(
+    conn: Any,
+) -> None:
+    found = graph().impact(conn, TENANT, [ACTIVATION])
+    assert {STATUS, RELATION, LATER} <= set(found.affected) and found.complete
+    assert graph().impact(conn, TENANT, [("SemanticProgram", "another", "1")]).none
+    assert graph().impact(conn, "t2", [ACTIVATION]).affected == {}
+
+
+def test_a_stated_base_is_a_whole_group_and_has_no_later_assertion(conn: Any) -> None:
+    found = graph().impact(conn, TENANT, [ACTIVATION], {"A": 2, "B": 2})
+    assert LATER not in found.affected and {STATUS, RELATION} <= set(found.affected)
+    with pytest.raises(CommitRefusal, match="inconsistent_knowledge_vector"):
+        graph().impact(conn, TENANT, [ACTIVATION], {"A": 2})
+
+
+@pytest.mark.parametrize(
+    "damage",
+    [
+        "DELETE FROM engine_p2.assertion_dependency WHERE assertion_id = 'later'"
+        " AND parent_kind = 'ActivationBinding'",
+        "UPDATE engine_p2.assertion_dependency SET role = 'context' WHERE assertion_id = 'later'"
+        " AND parent_kind = 'ActivationBinding'",
+        "DELETE FROM engine_p2.assertion_index WHERE assertion_id = 'later'",
+    ],
+)
+def test_rows_that_differ_from_the_accepted_body_are_unknown_and_held(
+    conn: Any, damage: str
+) -> None:
+    CommitWorld(conn).x(damage)
+    found = graph().impact(conn, TENANT, [("SemanticProgram", "another", "1")])
+    assert set(found.uncertain) == {LATER} and not found.none and found.counts.unknown == 1
+
+
+def test_a_missing_index_row_is_no_absence_when_the_index_was_proved_before(conn: Any) -> None:
+    before = proved(conn)
+    CommitWorld(conn).x(
+        "DELETE FROM engine_p2.assertion_dependency WHERE assertion_id = 'later'"
+        " AND parent_kind = 'ActivationBinding'"
+    )
+    found = graph(coverage=before).impact(conn, TENANT, [ACTIVATION])
+    assert found.basis == "manifests" and "index_checksum_differs" in found.index_problems
+    assert LATER in found.held
+
+
+def test_a_group_beyond_the_bound_is_never_sent(conn: Any) -> None:
+    found = graph(limits=Limits(octets=1)).impact(conn, TENANT, [ACTIVATION])
+    assert found.stopped == "octets" and found.scopes == {"A", "B"}
+    assert (found.counts.discovered, found.counts.remaining) == (3, 3)
+
+
+def test_the_told_reads_over_the_store(conn: Any) -> None:
+    generations: Any = SimpleNamespace()
+    use = FixtureUse()
+    reader = AcceptedLineage(graph(), use, StoredControls(available_witness, generations))
+    reading = reader.reading(conn, TENANT, database_clock(conn))
+    rows, unknown = reading.listing()
+    assert {r.node for r in rows} == {STATUS, RELATION, LATER} and rows[0].node == LATER
+    assert not unknown
+    assert reading.listing("later")[0][0].node == LATER
+    one = reading.about(STATUS_ID)
+    assert ACTIVATION in {p.node for p in one.parents} and one.receipt is not None
+    question = Question((STATUS, ACTIVATION), rows[0].group_id, "both", frozenset(), 3, 200, 500)
+    found = reading.ask(STATUS_ID, question)
+    told = answer(found, reader.released(conn, TENANT, found.rows, database_clock))
+    assert {n for n, _ in told.below} == {RELATION, LATER}
+    assert ACTIVATION in {n for n, _ in told.above}
+    earlier = Question((STATUS,), one.receipt.id, "outbound", frozenset(), 3, 200, 500)
+    found = reading.ask(STATUS_ID, earlier)
+    told = answer(found, reader.released(conn, TENANT, found.rows, database_clock))
+    assert LATER not in {n for n, _ in told.below}

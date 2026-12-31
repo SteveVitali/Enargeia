@@ -163,7 +163,7 @@ def test_an_identity_is_exactly_what_the_caller_minted(
         replayed=False, members=(("A", 2), ("B", 2)), group_id="G2", receipt_ref=None
     )
     monkeypatch.setattr(act_module, "change_content", lambda *_: ChangeContent(bodies))
-    monkeypatch.setattr(act_module, "change_edges", lambda *_: [])
+    monkeypatch.setattr(act_module, "change_lineage", lambda *_: {"edges": [], "roots": []})
     resting: list[Any] = []
     monkeypatch.setattr(act_module, "write_dependencies", lambda _, rows: resting.append(rows))
     for minted in ("7f3a", "c019"):

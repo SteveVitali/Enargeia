@@ -28,7 +28,7 @@ from engine.semantic_rules import freeze
 from .accepted_content import (
     ChangeContent,
     change_content,
-    change_edges,
+    change_lineage,
     fits_digest,
     require_complete,
 )
@@ -143,7 +143,7 @@ def _with_dependencies(
     lineage manifest state."""
     if not found:
         return ()
-    edges = change_edges(conn, change)
+    edges = change_lineage(conn, change)["edges"]
     stated = {
         a.identity: stated_dependencies(a.identity, a.envelope()["proposal"], edges, a.scope_id)
         for a in found

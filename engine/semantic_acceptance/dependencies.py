@@ -224,14 +224,27 @@ def has_cycle(edges: Iterable[tuple[Any, Any]]) -> bool:
     return ordered != len(waiting)
 
 
-def require_sound(edges: Sequence[Doc]) -> None:
-    """Each edge states an influence the design has, and none leads back to its own child."""
+def undeclared_parents(manifest: Doc) -> list[Key]:
+    """The accepted assertions that ``manifest`` has as parents and neither declares as roots nor
+    follows further: its closure is not complete whatever it says (D202 example 7)."""
+    known = {key_of(r) for r in manifest["roots"]}
+    known |= {key_of(e["child"]) for e in manifest["edges"]}
+    parents = {key_of(e["parent"]) for e in manifest["edges"]}
+    return sorted(p for p in parents - known if p[0] == ASSERTION)
+
+
+def require_sound(manifest: Doc) -> None:
+    """Each edge states an influence the design has, none leads back to its own child, and the
+    closure the manifest claims has every assertion it names."""
+    edges = manifest["edges"]
     for edge in edges:
         problem = edge_problem(edge)
         if problem is not None:
             raise refuse(problem, "invalid", f"{edge['role']} {edge['dependency_kind']}")
     pairs = [(key_of(e["child"]), key_of(e["parent"])) for e in edges]
     require(not has_cycle(pairs), "dependency_cycle", "invalid", "the lineage manifest")
+    require(not undeclared_parents(manifest), "dependency_root_undeclared", "invalid",
+            "the lineage manifest")  # fmt: skip
 
 
 def edges_of(edges: Iterable[Doc], identity: AssertionIdentity) -> list[Doc]:
@@ -329,5 +342,6 @@ __all__ = [
     "require_sound",
     "stated_dependencies",
     "stored_dependencies",
+    "undeclared_parents",
     "write_dependencies",
 ]

@@ -1,0 +1,148 @@
+"""The values of the one dependency graph: its nodes, edges, bounds and counts."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass, field, fields
+from datetime import datetime
+from types import MappingProxyType
+from typing import Any, Final
+
+import psycopg
+
+from engine.canonical_commits import CommitRefusal, Disposition
+from engine.codec import VersionRef
+from engine.semantic_acceptance import ASSERTION, AcceptedAssertion, AssertionIdentity
+
+Connection = psycopg.Connection[Any]
+Doc = Mapping[str, Any]
+Cut = Mapping[str, int]  # the last knowledge sequence of each scope that counts
+Node = tuple[str, str, str]  # kind, ID, version ("" for an identity without one)
+CODEC: Final = "engine-p2-assertion-dependency/1"
+# One source record handle has two registered kinds.
+_HANDLES: Final = ("D201.SourceRecordHandleV2", "F3.SourceRecordHandle")
+
+
+def refuse(code: str, disposition: Disposition, detail: str = "") -> CommitRefusal:
+    return CommitRefusal(code, disposition, detail)
+
+
+def node_of(identity: AssertionIdentity) -> Node:
+    return ASSERTION, identity.assertion_id, identity.version
+
+
+def as_stored(node: Node) -> Node:
+    """The one kind under which the graph has ``node``."""
+    return (_HANDLES[0], *node[1:]) if node[0] in _HANDLES else node
+
+
+@dataclass(frozen=True, slots=True, order=True)
+class Edge:
+    """``child`` rests on ``parent`` in one role, through one field."""
+
+    child: Node
+    parent: Node
+    role: str
+    dependency_kind: str
+    selector: str
+
+
+@dataclass(frozen=True, slots=True)
+class Limits:
+    """What one answer may read. A group is read whole or not at all."""
+
+    nodes: int = 10_000  # accepted assertions
+    edges: int = 500_000
+    octets: int = 256 * 1024 * 1024  # of accepted bodies
+    seconds: float = 20.0
+    groups: int = 5_000
+
+    def __post_init__(self) -> None:
+        for one in fields(self):
+            value = getattr(self, one.name)
+            if type(value) not in (int, float) or not 0 < value < float("inf"):
+                raise ValueError(f"{one.name}: a finite positive bound")
+
+
+@dataclass(frozen=True, slots=True)
+class Counts:
+    """Of the accepted assertions of the base: ``discovered`` = ``processed`` + ``remaining`` (a
+    bound was reached first) + ``unknown`` (they were come to and could not be read)."""
+
+    discovered: int
+    processed: int
+    remaining: int
+    unknown: int
+
+
+@dataclass(frozen=True, slots=True)
+class Accepted:
+    """The row of one accepted assertion, before its group is read."""
+
+    identity: AssertionIdentity
+    scope_id: str
+    sequence: int
+    group_id: str
+    use: Doc = field(repr=False)
+    octets: int = 0
+    closed_at: int | None = None
+    cause: str | None = None
+    accepted_at: datetime | None = None
+
+    @property
+    def node(self) -> Node:
+        return node_of(self.identity)
+
+
+@dataclass(frozen=True, slots=True)
+class Group:
+    """One accepted group, complete: its assertions, the edges of its lineage manifest and the
+    exact reference to its receipt."""
+
+    assertions: tuple[AcceptedAssertion, ...]
+    edges: tuple[Doc, ...] = field(repr=False)
+    receipt: VersionRef
+
+    def assertion(self, identity: AssertionIdentity) -> AcceptedAssertion | None:
+        return next((a for a in self.assertions if a.identity == identity), None)
+
+
+@dataclass(frozen=True, slots=True)
+class Graph:
+    """Everything one pass knows of who rests on whom at ``cut``.
+
+    ``read``: the nodes whose dependencies are all in ``edges``. ``unread``: those that were come
+    to and could not be read, with the reason. ``scopes``: those with accepted assertions that
+    nobody came to. ``uncovered``: the consumer domains nobody answered for. ``stopped``: the bound
+    that ended the pass. ``basis``: ``index`` or ``manifests``; ``index_problems``: why the index
+    was not enough."""
+
+    cut: Cut
+    read: frozenset[Node]
+    edges: frozenset[Edge] = field(repr=False)
+    unread: Mapping[Node, str] = MappingProxyType({})
+    scopes: frozenset[str] = frozenset()
+    scope_of: Mapping[Node, str] = field(default_factory=dict, repr=False)
+    uncovered: tuple[str, ...] = ()
+    counts: Counts = Counts(0, 0, 0, 0)
+    stopped: str | None = None
+    basis: str = "manifests"
+    index_problems: tuple[str, ...] = ()
+
+
+__all__ = [
+    "CODEC",
+    "Accepted",
+    "Connection",
+    "Counts",
+    "Cut",
+    "Doc",
+    "Edge",
+    "Graph",
+    "Group",
+    "Limits",
+    "Node",
+    "as_stored",
+    "node_of",
+    "refuse",
+]

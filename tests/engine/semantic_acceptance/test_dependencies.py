@@ -11,9 +11,9 @@ from typing import Any
 
 import pytest
 
-from engine.canonical_commits import CommitRefusal
+from engine.canonical_commits import CommitRefusal, conforms
 from engine.checkout import repository_root
-from engine.schemas import D201
+from engine.schemas import D201, D202
 from engine.semantic_acceptance import (
     REFINES,
     ROLES,
@@ -25,11 +25,13 @@ from engine.semantic_acceptance import (
     read_accepted,
     read_accepted_assertion,
     stated_dependencies,
+    undeclared_parents,
 )
 from engine.semantic_acceptance import dependencies as module
 from engine.semantic_acceptance.dependencies import require_accepted_parents, require_sound
 from tests.support.accepted_group import AcceptedGroup, Answer
 from tests.support.canonical_commits import TENANT, _staged, d201_example
+from tests.support.canonical_content import d202_example
 from tests.support.change_cases import decimal, literal, proposal
 from tests.support.semantic_eligibility import AssertionWorld
 
@@ -226,17 +228,44 @@ def test_an_assertion_has_a_bounded_number_of_dependencies(monkeypatch: pytest.M
     assert code_of(stated_dependencies, ONE, body, [edge()], "A") == "dependencies_exhausted"
 
 
+def manifest(*edges: Doc, roots: tuple[str, ...] = ("a0",)) -> Doc:
+    named = [{"kind": "AssertionVersion", "id": r, "version": "1"} for r in roots]
+    return {"edges": list(edges), "roots": named}
+
+
 def test_a_manifest_is_sound_or_refused() -> None:
-    require_sound([edge(), edge("control", "policy")])
-    assert code_of(require_sound, [edge("value", "policy")]) == "dependency_kind_role_differs"
-    assert code_of(require_sound, [edge("value", "other_registered")]) == (
+    require_sound(manifest(edge(), edge("control", "policy")))
+    assert code_of(require_sound, manifest(edge("value", "policy"))) == (
+        "dependency_kind_role_differs")  # fmt: skip
+    assert code_of(require_sound, manifest(edge("value", "other_registered"))) == (
         "dependency_rule_unregistered")  # fmt: skip
     back = edge()
     back["child"], back["parent"] = back["parent"], back["child"]
-    assert code_of(require_sound, [edge(), back]) == "dependency_cycle"
+    assert code_of(require_sound, manifest(edge(), back)) == "dependency_cycle"
     itself = edge()
     itself["parent"] = itself["child"]
-    assert code_of(require_sound, [itself]) == "dependency_cycle"
+    assert code_of(require_sound, manifest(itself)) == "dependency_cycle"
+
+
+def test_a_closure_that_omits_an_assertion_it_rests_on_is_refused() -> None:
+    require_sound(_staged()["lineage_manifest"][0])  # the design's own complete manifest
+    assert code_of(require_sound, manifest(edge(), roots=("another",))) == (
+        "dependency_root_undeclared")  # fmt: skip
+    further = edge(parent="a1") | {"child": edge()["parent"]}
+    require_sound(manifest(edge(), further, roots=("a1",)))  # a0 is followed to a1
+    assert undeclared_parents(manifest(edge(), further, roots=())) == [
+        ("AssertionVersion", "a1", "1")]  # fmt: skip
+
+
+def test_the_designs_incomplete_closure_has_a_valid_shape_and_no_valid_meaning() -> None:
+    """D202 schema example 7. Its kind ``assertion`` is D201's ``AssertionVersion``."""
+    example = d202_example(7)
+    assert (example["schema_valid"], example["semantic_valid"]) == (True, False)
+    assert conforms(example["instance"], D202, "DependencyManifest")
+    text = json.dumps(example["instance"]).replace('"assertion"', '"AssertionVersion"')
+    assert code_of(require_sound, json.loads(text)) == "dependency_root_undeclared"
+    text = text.replace('"cov1"', '"a0"').replace('"coverage"', '"AssertionVersion"')
+    require_sound(json.loads(text))  # what its guard asks for
 
 
 def test_a_cycle_is_found_however_deep_or_wide_the_graph() -> None:
