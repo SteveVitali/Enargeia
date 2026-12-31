@@ -3,7 +3,7 @@
 Harness: claude-code/claude-opus-5-6/subagent
 Skills: implement-spec, self-review, build-memory (validator pinned per briefs/durable-tools)
 Started: 2026-12-31T12:34:48Z (dispatch)
-Closed: 2026-12-31T13:29:59Z (provisional; the coordinator confirms after independent review and CI)
+Closed: 2026-12-31T13:54:14Z (provisional; the coordinator confirms after independent review and CI)
 
 ## Spec / Base / Branch / Config
 
@@ -76,7 +76,7 @@ Sole owner of three. Each is stamped at the engineered and synthetic fixture lay
 
 ## Deviations and incidents
 
-- **The PostgreSQL files have never run.** Every guarded try was refused with 75 (27 to 31% of memory free, 35 needed).
+- **The PostgreSQL files have never run.** Every guarded try was refused with 75.
 - **LEDGER CURRENT STATE is not edited and no BUILD_INDEX row is added**, as for DATA02D: the dispatch forbids the first, and the row
   needs the PR number.
 - **The disabled-kernel test changed.** It said that nobody imports `engine.semantic_acceptance`. Now it allows
@@ -89,7 +89,23 @@ Sole owner of three. Each is stamped at the engineered and synthetic fixture lay
 
 ## Evidence log
 
-@@EVIDENCE@@
+- `make lint`: passed whole (exit 0).
+- Offline, this ticket's tests (`tests/engine/reconciliation`, `tests/engine/workbench/reconciliation`): 215 passed.
+- Offline, neighbours: normalization, canonical commits and content, semantic eligibility, native handles, native acceptance, semantic
+  acceptance, workbench normalization: 2008 passed. Shared workbench tests, inventory and commits: 566. Two further runs over other
+  suites: 3762 and 1781.
+- Offline, whole-tree scans: architecture, harness, egress boundary, disabled kernel and the review checker's tests: 832 passed, 1
+  skipped (Linux only). Architecture and the three boundary tests again on the final code: 387 passed.
+- Chromium: `reconciliation.spec.ts` 4 passed. Normalization, layout, common inspection, refresh and native acceptance: 39 passed.
+  Frontend unit tests: 246 passed.
+- Removal mutants without a database: 111 written, all killed. In the first round 7 survived; tests were added for them.
+  Those 7 and the 29 other mutants of the reader and the stored rows were then run on the final code, the other 75 on 2af8d49d.
+  (`docs/build/reports/RES01C-proof/mutants.py`)
+- **PostgreSQL: not run.** All 7 guarded tries were refused with 75 (27 to 31% of memory free, 35 needed). The 22 cases and the 8
+  mutants that need a database have never run. The SQL was read against the DDL and each later change was judged offline. That proves
+  no behaviour.
+- Validator (CI-pinned) against d4e5de2e: 0 violations in tree mode and in range mode.
+- ci: pending (coordinator records at push)
 
 ## Gap table
 

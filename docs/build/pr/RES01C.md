@@ -47,7 +47,11 @@ typed 503. There is no command, worker, grant or migration.
 
 ## Evidence
 
-@@EVIDENCE@@
+- `make lint` passed whole (exit 0).
+- Offline: this ticket's tests 215 passed; the neighbouring suites 2008; whole-tree scans 832 passed, 1 skipped (Linux only).
+- Chromium: the new spec 4 passed, five neighbouring specs 39 passed. Frontend unit tests 246 passed.
+- Removal mutants without a database: 111, all killed.
+- **PostgreSQL: not run.** All guarded tries were refused for memory (exit 75): 22 cases and 8 mutants wait for hosted CI and a guarded run.
 - ci: pending (coordinator records at push)
 
 ## Deferrals
