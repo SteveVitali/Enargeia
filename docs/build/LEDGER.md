@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES01E             # 154 (repair round 1 merged; CI and focused re-review); then 155 DATA02D (B74 O1)
+nextTicket:      DATA02D            # 155 (worker running); inFlight: RES01E #99 under review (B74 O1)
 lastCompleted:   DATA00J1            # ready #98, fixture layer (D-DATA00J1-1 the act; -2 readings; -3 operator decides 12 groups before 179)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-31T06:53:53Z
+updatedAt:       2026-12-31T08:07:09Z
 ```
 
 ## OPEN FINDINGS
@@ -1578,3 +1578,5 @@ updatedAt:       2026-12-31T06:53:53Z
 - 2026-12-31T06:52:25Z — repair — RES01E # 154 repair round 1 (same worker, compacted; res01e-fix1 83748522..HEAD; ADR-281) · review 2 major and 11 minor, audit 1 high, 4 medium and 9 low, all fixed or recorded: a kept run is judged by every use it was served under, in every scope it read, and once more at release in a second transaction; the receipt states the batch's own state; what cannot be addressed or stored is refused before a run; lists cover the latest 1,000 runs and say so. CI 52910684397 on 83748522 failed only in the setup of test_normalization_store_pg.py (seed connection not SERIALIZABLE): fixture fixed. **Verify:** make lint whole; offline 1658 passed on the final engine code, workbench and harness 1953 passed before the last engine change; 246 frontend unit tests; Chromium without a database 86 passed; 49 new route tests fail on 83748522; 78 removal mutants killed; guarded PG NOT RUN (exit 75 three times), so the 13 store cases wait for hosted CI · **Deferrals:** opened D-RES01E-5; closed none; notes on D-RES01E-1, -3 (seven readings), -4, D-RES01B-1, -12, D-SEM01C-3, -4 and D-ADMIN01A2-2 · **Deviations:** none · chainTip → unchanged (coordinator) · next → coordinator re-review · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-31T06:53:53Z — coordinator — DATA00J1 # 153: CI 52903908044 on 9f442942: success (Python 15816 + 3 skipped, checker 356, Chromium 165; validator clean in both modes; 70 min); PR #98 left draft. RES01E # 154: CI 52910684397 on 83748522 failed in the setup of its five new store tests only (15954 passed); repair round 1 (5bb78286, ADR-281) merged; CI and a focused re-review follow. RES01D (160) is the owner of D-SEM01C-3 and D-SEM01C-4 by a dated note in its contract. · **Deferrals:** none opened here; D-SEM01C-3 and -4 routed to RES01D · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2026-12-31T08:07:09Z — dispatch — DATA02D # 155 dispatched to a fresh worker on stevenvitali/enargeia-v09-data02d (forked from the RES01E head 5cc16cd4, B74 O1); ADRs from ADR-285 (279 reserved for DATA00J1, 281 to 284 for RES01E); packet about 180 KB · **Deferrals:** none opened at dispatch; the note names D-SEM04E-1 to -4, -6, -7, D-DATA02A-1 to -4, -10, D-DATA02C-1, -2, -5, D-RES01B-1 and D-RES01E-1 · harness: claude-code/claude-opus-5-6/coordinator
