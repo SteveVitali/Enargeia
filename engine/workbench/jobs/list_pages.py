@@ -118,27 +118,46 @@ class PageCursors:
         carried = f"{start}.{framed}.{epoch}.{self.manifest(frame.ids)}"
         return f"{carried}.{self._mac(frame.query, carried)}"
 
-    def frame(self, query: ListQuery, ids: Sequence[str], *, append_only: bool = False) -> Frame:
-        """The frame of ``query`` over the identifiers its read selects now (400 for a cursor
-        that does not verify, 410 for one whose epoch or manifest changed)."""
+    def verify(self, query: ListQuery) -> None:
+        """Refuse a cursor that is not this query's or whose policy epoch is past, before the read
+        selects anything; ``frame`` refuses one whose manifest changed."""
+        self._carried(query)
+
+    def _carried(self, query: ListQuery) -> tuple[int, int, str] | None:
+        """``(start, framed, manifest)`` of the query's verified cursor."""
         if query.cursor is None:
-            return Frame(query, tuple(ids), 0, append_only, self)
+            return None
         parsed = _CURSOR.fullmatch(query.cursor)
         if parsed is None:
             raise CommandRefusal("invalid_request", 400, "cursor_parameter")
         start, framed, epoch, manifest, mac = parsed.groups()
         if not digests_equal(mac, self._mac(query, f"{start}.{framed}.{epoch}.{manifest}")):
             raise CommandRefusal("invalid_request", 400, "cursor_parameter")
-        kept = tuple(ids[: int(framed)] if append_only else ids)
-        if epoch != self._epoch(query.grant) or manifest != self.manifest(kept):
-            raise CommandRefusal(
-                "expired",
-                410,
-                "cursor_reset",
-                detail=CURSOR_RESET,
-                next_operation_ids=(query.operation_id,),
-            )
-        return Frame(query, kept, int(start), append_only, self)
+        if epoch != self._epoch(query.grant):
+            raise _reset(query)
+        return int(start), int(framed), manifest
+
+    def frame(self, query: ListQuery, ids: Sequence[str], *, append_only: bool = False) -> Frame:
+        """The frame of ``query`` over the identifiers its read selects now (400 for a cursor
+        that does not verify, 410 for one whose epoch or manifest changed)."""
+        carried = self._carried(query)
+        if carried is None:
+            return Frame(query, tuple(ids), 0, append_only, self)
+        start, framed, manifest = carried
+        kept = tuple(ids[:framed] if append_only else ids)
+        if manifest != self.manifest(kept):
+            raise _reset(query)
+        return Frame(query, kept, start, append_only, self)
+
+
+def _reset(query: ListQuery) -> CommandRefusal:
+    return CommandRefusal(
+        "expired",
+        410,
+        "cursor_reset",
+        detail=CURSOR_RESET,
+        next_operation_ids=(query.operation_id,),
+    )
 
 
 def serve(

@@ -17,7 +17,8 @@ judges and accepts each proposal separately. In order:
 6. the native admission and each observation's place in the approved scope;
 7. the program, then the result's own checks and limits;
 8. steps 2 to 4 and each observation's place once more at a fresh clock (``confirm``), right
-   before the effect is recorded.
+   before the effect is recorded or, for one that is served again, the use it is now served under
+   is kept as one more authority of its record.
 
 Any refusal raises ``NormalizationRefusal``. The kernel then keeps nothing, but only the caller's
 rollback undoes what a port already wrote in that transaction: "nothing is recorded" rests on it. A
@@ -58,6 +59,7 @@ from engine.semantic_eligibility import (
 from engine.semantic_rules import freeze, plain, same
 
 from .admission import Admission, admit
+from .current_use import CURRENT_USE, require_permit, require_use
 from .documents import (
     EXECUTION,
     check_result,
@@ -67,12 +69,12 @@ from .documents import (
     valid_scope,
 )
 from .emission import WITHHELD, Emission, Emitted, emitted, observation_ref
+from .jobs import JOB_KIND, PAYLOAD_PREFIX
 from .ports import UNCONNECTED, ExecutionFacts, ExecutionRules, Jobs, NativeRecords, Runs
 from .records import (
     Connection,
     Doc,
     JobHeld,
-    NormalizationRefusal,
     NormalizationRun,
     RecordedRun,
     asked,
@@ -82,7 +84,6 @@ from .records import (
     texts,
 )
 
-DERIVE: Final = "derive"
 MAX_STEPS: Final = 1 << 16  # the pure runtime's own bound; D202 states no limit for it
 
 
@@ -178,6 +179,8 @@ class Normalization:
                 True,
             )
             asked(lambda: self.runs.record(conn, tenant_id, run, stated), "run_record_unknown")
+        else:
+            asked(lambda: self.runs.served(conn, tenant_id, stated), "run_record_unknown")
         # an owner that ended the transaction released its locks, even if it began another one
         require(_in_transaction(conn), "unavailable", "transaction_ended")
         same_one = asked(lambda: current_transaction(conn), "transaction_ended")
@@ -238,6 +241,7 @@ class Normalization:
         now: datetime,
     ) -> None:  # fmt: skip
         execution, epoch = request["execution_request"], held.binding["policy_epoch"]
+        fingerprint = request["request_fingerprint"]
         control = asked(lambda: self.control(conn, scope_id), "control_unavailable")
         job = known(
             lambda: self.jobs.held(
@@ -248,7 +252,8 @@ class Normalization:
         )  # fmt: skip
         claimed = job.claimed_at
         exact = (
-            texts(job.effect_key, job.payload_digest, job.root_ledger_id, job.cancellation_scope_id)
+            texts(job.kind, job.payload_ref, job.payload_digest)
+            and texts(job.effect_key, job.root_ledger_id, job.cancellation_scope_id)
             and type(job.cancellation_generation) is int
             and type(claimed) is datetime
             and asked(claimed.utcoffset, "job_unknown", "/job_id") is not None
@@ -256,9 +261,10 @@ class Normalization:
         require(exact, "unavailable", "job_unknown", "/job_id")
         for stated, current, code, pointer in (
             (execution["effect_key"], job.effect_key, "job_of_another_effect", "/job_id"),
+            (JOB_KIND, job.kind, "job_of_another_kind", "/job_id"),
             # one effect key takes one fingerprint, and the job was admitted for exactly this one
-            (request["request_fingerprint"], job.payload_digest, "job_of_another_payload",
-             "/job_id"),
+            ((PAYLOAD_PREFIX + fingerprint, fingerprint), (job.payload_ref, job.payload_digest),
+             "job_of_another_payload", "/job_id"),
             (request["root_budget_id"], job.root_ledger_id, "job_of_another_root",
              "/root_budget_id"),
             (request["cancellation_scope_id"], job.cancellation_scope_id,
@@ -278,42 +284,13 @@ class Normalization:
         self, request: Doc, epoch: int, epochs: Mapping[str, int], tenant_id: str, inferred: Any,
         now: datetime,
     ) -> None:  # fmt: skip
-        """The run's own current ``derive`` use: an extraction or acceptance permit is another
-        act's and never stands in for it. The one use states one epoch, so it is current only
-        while every scope of the base, owned or read, is at that epoch (D-SEM04E-6 (1))."""
-        pointer = f"{EXECUTION}/current_policy_binding"
+        """The run's own current ``derive`` use (``current_use``), in every scope of the base."""
         binding = request["execution_request"]["current_policy_binding"]
-        evaluation = binding["f1_evaluation"]
-        scope = evaluation["request_scope"]
-        require(binding["gate_act"] == scope["act"] == DERIVE, "forbidden", "use_act_mismatch",
-                pointer)  # fmt: skip
-        require(evaluation["result"] == "permit", "forbidden", "use_denied", pointer)
-        require(binding["current_policy_epoch_at_gate"] == evaluation["policy_epoch"] == epoch,
-                "stale", "policy_epoch_changed", pointer)  # fmt: skip
-        # what the use lets out: the gate's owner calls no permit without a projection executable
-        require(evaluation["allowed_projection_ref"] is not None, "forbidden",
-                "use_without_projection", pointer)  # fmt: skip
-        moment = instant_of(now)
-        starts = [instant(t, pointer) for t in (evaluation["evaluated_at"], scope["valid_from"])]
-        ends = [
-            instant(t, pointer)
-            for t in (evaluation["valid_until"], scope["valid_until"])
-            if t is not None
-        ]
-        require(all(t <= inferred for t in starts) and all(moment < t for t in ends), "stale",
-                "use_expired", pointer)  # fmt: skip
-        gate = self.use
-        if gate is None:
-            raise NormalizationRefusal("unavailable", "current_use_unknown", pointer)
+        require_use(binding, epoch, inferred, instant_of(now))
         for cut in request["base_snapshot"]:
-            allowed = asked(
-                lambda cut=cut: gate.judge(plain(binding), cut["scope_id"], tenant_id, now),  # type: ignore[misc]
-                "current_use_unknown", pointer,
-            )  # fmt: skip
-            require(type(allowed) is bool, "unavailable", "current_use_unknown", pointer)
-            require(allowed is True, "forbidden", "use_denied", pointer)
-            require(epochs.get(cut["scope_id"]) == evaluation["policy_epoch"], "stale",
-                    "policy_epoch_changed", pointer)  # fmt: skip
+            require_permit(self.use, binding, cut["scope_id"], tenant_id, now)
+            current = epochs.get(cut["scope_id"]) == binding["f1_evaluation"]["policy_epoch"]
+            require(current, "stale", "policy_epoch_changed", CURRENT_USE)
 
     # --- the effect and its inputs -------------------------------------------------------------
 

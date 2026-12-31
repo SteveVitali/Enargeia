@@ -20,6 +20,7 @@ from engine.security.browser import (
     RouteTableError,
     TrustedOrigin,
     check_transport,
+    is_path_segment,
     parse_origin,
     referer_origin,
 )
@@ -76,6 +77,16 @@ def test_route_table_refuses_mutating_safe_methods_and_class_mismatch() -> None:
     ):
         with pytest.raises(RouteTableError):
             RouteTable([bad])
+
+
+def test_a_path_segment_is_exactly_what_a_routes_name_carries() -> None:
+    table = RouteTable([Route("/x/{id}/y", "GET", RequestClass.SAFE_JSON, "getUsage")])
+    for value, carried in (
+        ("a", True), ("A-1_b", True), ("", False), ("a/b", False), ("a.b", False), ("a b", False),
+        ("a%2Fb", False), ("caf\u00e9", False), ("a\n", False), ("a\x00", False),
+    ):  # fmt: skip
+        assert is_path_segment(value) is carried, value
+        assert isinstance(table.match(f"/x/{value}/y", "GET"), Route) is carried, value
 
 
 def _check(route: Route, headers: dict[str, list[str]], *, cookie: bool = True,

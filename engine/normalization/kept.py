@@ -6,40 +6,57 @@ and an execution are two records: a preview is never found, replayed or served a
 its effect, and an execution never stands in for a preview. One run ID names one request in a
 tenant, so the two records of a run always answer the same request.
 
-``KeptRuns`` judges every record again when it is read, because the use it ran under may have
-ended since. The gate of current use is asked for every scope of the record's base. A run is told
-only when the use of each of its records stands now:
+**Who may be told of a run** (ADR-281 §1). ``KeptRuns`` judges every record again whenever it is
+read, by itself. A record stands when one of the uses under which exactly its effect was served
+stands now: the request's own, or one of a later replay, which the kernel judged in full before
+``RecordedAs.served`` kept it. A use stands when it is current in every scope of the base that the
+run read (``current_use``): its own clock, its owner's answer, and that scope's stored policy epoch,
+control and barrier in the reader's snapshot. An answer nobody can give is unknown, and what is
+refused outweighs what is unknown.
 
-* one that no longer stands, another tenant's run and one that never was give the same answer,
-  ``absent``: nothing says that a withheld run exists, or how many do;
-* an answer nobody can give is ``unavailable`` for the run, and marks a list as incomplete. It is
-  never an empty list and never an ``absent`` run.
+It is judged twice. ``listing`` and ``read`` judge by the stored rows, in the read-only snapshot
+the records come from. ``released`` judges what they found again once the answer is complete, by
+the rows as they are then, the current witness and a fresh clock, in a transaction of its own.
+Nothing of a listing or a read is given to anyone before that. Then:
 
-A list reads newest first and stops at ``LISTED_MAX`` runs the reader may see.
+* a run with an execution is told by it: not at all when the execution does not stand, whatever
+  the preview says, because the run would look like one that was only previewed;
+* a preview that does not stand is left out of what is told of its run;
+* a run that is not told gives the answer of one that never was, ``absent``: nothing says that it
+  exists, or how many do;
+* what nobody can judge is ``unavailable`` for the run and marks a list or a history as unknown.
+  It is never an empty list and never an ``absent`` run.
+
+A list looks at the latest ``LISTED_MAX`` runs of the tenant and at no other, told or not.
 """
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Sequence
+from dataclasses import dataclass, field
 from datetime import datetime
+from itertools import islice
 from typing import Any, Final
 
 from engine.canonical_commits import UseGate
 from engine.evaluation_design import instant_of
-from engine.semantic_rules import freeze
+from engine.semantic_eligibility import ObservedControl, StoredControls
+from engine.semantic_rules import freeze, plain
 
-from .documents import check_result, instant, result_digest
+from .current_use import require_permit, require_use
+from .documents import check_result, result_digest
+from .jobs import payload_of
 from .ports import RunRecords
 from .records import (
+    Authority,
     Connection,
     Doc,
     KeptRun,
+    ListedRecord,
     ListedRun,
     Mode,
     NormalizationRefusal,
     RecordedRun,
-    RunUse,
     asked,
     document,
     known,
@@ -48,17 +65,22 @@ from .records import (
 )
 
 LISTED_MAX: Final = 1000
+AUTHORITIES_MAX: Final = 32  # uses one record may be served under after its own
 ABSENT: Final = "normalization_absent"
 _UNKNOWN: Final = "run_records_unknown"
 _USE_UNKNOWN: Final = "current_use_unknown"
 _MODES: Final = ("preview", "execution")
+Verdict = bool | None  # ``None``: nobody can say
 
 
-def use_of(request: Doc) -> RunUse:
-    """The use and the base ``request`` ran under."""
-    return RunUse(
-        request["execution_request"]["current_policy_binding"],
-        tuple(cut["scope_id"] for cut in request["base_snapshot"]),
+def listed_record(kept: KeptRun) -> ListedRecord:
+    """What a list needs of ``kept``."""
+    own = kept.request["execution_request"]["current_policy_binding"]
+    return ListedRecord(
+        kept.mode,
+        kept.run.result_digest,
+        tuple(cut["scope_id"] for cut in kept.request["base_snapshot"]),
+        (own, *(authority.binding for authority in kept.authorities)),
     )
 
 
@@ -77,87 +99,219 @@ class RecordedAs:
     def record(self, conn: Connection, tenant_id: str, run: RecordedRun, request: Doc) -> None:
         for kept in _records(self.records, conn, tenant_id, request["run_id"]):
             require(kept.run.fingerprint == run.fingerprint, "conflict", "run_id_used", "/run_id")
-        at = self.clock(conn)
+        at = self._now(conn)
         self.records.keep(
             conn, tenant_id, KeptRun(self.mode, run, freeze(request), self.actor_id, at)
         )
 
+    def served(self, conn: Connection, tenant_id: str, request: Doc) -> None:
+        """A record served under a use it does not name yet keeps that use too. One that can keep
+        no more is not served: its caller could not read what the receipt names."""
+        found = _records(self.records, conn, tenant_id, request["run_id"])
+        kept = next((k for k in found if k.mode == self.mode), None)
+        if kept is None or kept.run.fingerprint != request["request_fingerprint"]:
+            raise NormalizationRefusal("unavailable", _UNKNOWN)
+        binding = request["execution_request"]["current_policy_binding"]
+        if any(plain(binding) == plain(use) for use in listed_record(kept).uses):
+            return
+        room = len(kept.authorities) < AUTHORITIES_MAX
+        require(room, "conflict", "run_authorities_exhausted")
+        authority = Authority(freeze(binding), self.actor_id, self._now(conn))
+        self.records.authorize(conn, tenant_id, self.mode, kept.run.effect_key, authority)
+
+    def _now(self, conn: Connection) -> datetime:
+        now = self.clock(conn)
+        require(_moment(now), "unavailable", "clock_unknown")
+        return now
+
 
 @dataclass(frozen=True, slots=True)
 class Listing:
-    """The IDs of the runs a reader may be told of now, the latest first; ``unknown``: the current
-    use of some run could not be judged; ``more``: older runs the reader may see are not here."""
+    """The IDs of the runs a reader may be told of now among the latest ``LISTED_MAX``, the latest
+    first; ``unknown``: whether some run may be told could not be judged."""
 
     run_ids: tuple[str, ...]
     unknown: bool
-    more: bool
+
+
+@dataclass(frozen=True, slots=True)
+class Told:
+    """The records of one run a reader may be told of now, in the order they were kept, each
+    exactly as recorded. ``unknown``: whether another may be told could not be judged."""
+
+    records: tuple[KeptRun, ...]
+    unknown: bool
+
+    @property
+    def shown(self) -> KeptRun:
+        """The record the run is told by: its execution once there is one, else its preview."""
+        return next((k for k in self.records if k.mode == "execution"), self.records[0])
+
+    def named(self, name: str | None) -> KeptRun | None:
+        """The record ``name`` asks for: a run ID (or nothing) the one the run is told by, the
+        digest of a result exactly the record that has it."""
+        if name is None or self.shown.request["run_id"] == name:
+            return self.shown
+        return next((k for k in self.records if k.run.result_digest == name), None)
 
 
 @dataclass(frozen=True, slots=True)
 class KeptRuns:
-    """The kept runs a reader may be told of now (module docstring)."""
+    """The kept runs a reader may be told of now (module docstring). ``controls`` is the landed
+    reader of a scope's stored control; the reader's transaction may be read-only."""
 
     records: RunRecords
     use: UseGate | None
+    controls: StoredControls
 
-    def listing(self, conn: Connection, tenant_id: str, now: datetime) -> Listing:
+    def listing(
+        self, conn: Connection, tenant_id: str, now: datetime, only: str | None = None
+    ) -> Listing:
+        """``only``: the run of this ID, or the one with a record whose result has this digest."""
+        judge = _Judge(self, conn, tenant_id, now, False)
         found = asked(lambda: self.records.listed(conn, tenant_id), _UNKNOWN)
         require(found is not None, "unavailable", _UNKNOWN)
-        rows = asked(lambda: iter(found), _UNKNOWN)  # type: ignore[arg-type]
-        shown: list[str] = []
+        told: list[str] = []
         unknown = False
-        while True:
-            row = asked(lambda: next(rows, None), _UNKNOWN)
-            if row is None:
-                return Listing(tuple(shown), unknown, False)
-            exact = type(row) is ListedRun and texts(row.run_id) and type(row.uses) is tuple
-            require(exact and bool(row.uses), "unavailable", _UNKNOWN)
-            standing = self._stands(row.uses, tenant_id, now)
-            if standing is None:
+        for row in asked(lambda: _latest(found), _UNKNOWN):  # type: ignore[arg-type]
+            if not _listed_exactly(row):
+                raise NormalizationRefusal("unavailable", _UNKNOWN)
+            named = [r for r in row.records if r.result_digest == only]
+            if only is not None and row.run_id != only and not named:
+                continue
+            verdict = judge.run(row.records)
+            if verdict is True and only is not None and row.run_id != only:
+                verdict = _any(map(judge.record, named))
+            if verdict is None:
                 unknown = True
-            elif standing:
-                if len(shown) == LISTED_MAX:
-                    return Listing(tuple(shown), unknown, True)
-                shown.append(row.run_id)
+            elif verdict:
+                told.append(row.run_id)
+        return Listing(tuple(told), unknown)
 
-    def read(
-        self, conn: Connection, tenant_id: str, run_id: str, now: datetime
-    ) -> tuple[KeptRun, ...]:
-        """Every record of the run, in the order they were kept, each exactly as recorded."""
+    def read(self, conn: Connection, tenant_id: str, run_id: str, now: datetime) -> Told:
+        """What may be told of the run, once it is ``released``."""
         kept = _records(self.records, conn, tenant_id, run_id)
-        require(bool(kept), "absent", ABSENT)
-        standing = self._stands([use_of(k.request) for k in kept], tenant_id, now)
-        require(standing is not None, "unavailable", _USE_UNKNOWN)
-        require(standing is True, "absent", ABSENT)
-        return kept
+        return _told(_Judge(self, conn, tenant_id, now, False), kept)
 
-    def _stands(self, uses: Sequence[RunUse], tenant_id: str, now: datetime) -> bool | None:
-        """Whether every use stands now in every scope it read; ``None``: nobody can say."""
-        known_all = True
-        for use in uses:
-            stands = self._use_stands(use, tenant_id, now)
-            if stands is False:
-                return False
-            known_all = known_all and stands is True
-        return True if known_all else None
+    def released(
+        self, conn: Connection, tenant_id: str, found: Sequence[Told], now: datetime
+    ) -> tuple[Told | NormalizationRefusal, ...]:
+        """What of each of ``found`` may be told now, or the refusal of one that may not."""
+        judge = _Judge(self, conn, tenant_id, now, True)
+        return tuple(_still(judge, told) for told in found)
 
-    def _use_stands(self, use: Any, tenant_id: str, now: datetime) -> bool | None:
-        """One use: ended by its own clock, refused by the gate, or unknown."""
-        gate, answers = self.use, []
+
+def _told(judge: _Judge, kept: Sequence[KeptRun]) -> Told:
+    verdicts = [judge.record(listed_record(k)) for k in kept]
+    execution = [v for k, v in zip(kept, verdicts, strict=True) if k.mode == "execution"]
+    stands = _any(execution or verdicts)
+    require(stands is not None, "unavailable", _USE_UNKNOWN)
+    require(stands is True, "absent", ABSENT)
+    told = tuple(k for k, verdict in zip(kept, verdicts, strict=True) if verdict is True)
+    return Told(told, None in verdicts)
+
+
+def _still(judge: _Judge, told: Told) -> Told | NormalizationRefusal:
+    try:
+        now = _told(judge, told.records)
+    except NormalizationRefusal as refusal:
+        return refusal
+    return Told(now.records, now.unknown or told.unknown)
+
+
+@dataclass(frozen=True, slots=True)
+class _Judge:
+    """One pass of a reader's judgements, at one clock."""
+
+    owners: KeptRuns
+    conn: Connection
+    tenant_id: str
+    now: datetime
+    witnessed: bool  # whether a scope's witness is asked too
+    scopes: dict[str, ObservedControl | None] = field(default_factory=dict)
+
+    def run(self, records: Sequence[ListedRecord]) -> Verdict:
+        """By its execution once there is one, else by its preview."""
+        execution = [r for r in records if r.mode == "execution"]
+        return _any(map(self.record, execution or records))
+
+    def record(self, record: ListedRecord) -> Verdict:
+        """By any use it was served under, the latest first."""
+        return _any(self._use(use, record.scope_ids) for use in reversed(record.uses))
+
+    def _use(self, use: Any, scope_ids: tuple[str, ...]) -> Verdict:
         try:
-            binding = document(lambda: use.binding, _USE_UNKNOWN, "/")
-            evaluation = binding["f1_evaluation"]
-            ends = (evaluation["valid_until"], evaluation["request_scope"]["valid_until"])
-            if any(instant_of(now) >= instant(t, "/") for t in ends if t is not None):
-                return False
-            if gate is None or not use.scope_ids:
-                return None
-            answers = [gate.judge(binding, scope, tenant_id, now) for scope in use.scope_ids]
+            binding = document(lambda: use, _USE_UNKNOWN, "/")
+            return _all([self._in_scope(binding, scope) for scope in scope_ids])
         except Exception:  # whatever an owner raises, it did not say yes
             return None
-        if any(answer is False for answer in answers):
+
+    def _in_scope(self, binding: Doc, scope_id: str) -> Verdict:
+        control = self._control(scope_id)
+        if control is not None and control.barrier_installed:
             return False
-        return True if all(answer is True for answer in answers) else None
+        own = binding["f1_evaluation"]["policy_epoch"]
+        moment = instant_of(self.now)
+        try:
+            # a use that ended or is refused does not stand, whether or not its scope can be read
+            require_use(binding, own if control is None else control.policy_epoch, moment, moment)
+            require_permit(self.owners.use, binding, scope_id, self.tenant_id, self.now)
+        except NormalizationRefusal as refusal:
+            return False if refusal.kind in ("forbidden", "stale") else None
+        return True if control is not None and control.available else None
+
+    def _control(self, scope_id: str) -> ObservedControl | None:
+        if scope_id not in self.scopes:
+            controls = self.owners.controls
+            try:
+                if self.witnessed:
+                    seen = controls.observed(self.conn, self.tenant_id, scope_id, self.now)
+                else:
+                    seen = controls.stored(self.conn, scope_id)
+            except Exception:
+                seen = None
+            self.scopes[scope_id] = seen if type(seen) is ObservedControl else None
+        return self.scopes[scope_id]
+
+
+def _any(verdicts: Iterable[Verdict]) -> Verdict:
+    """Whether one holds; asked only until one does."""
+    unknown = False
+    for verdict in verdicts:
+        if verdict is True:
+            return True
+        unknown = unknown or verdict is None
+    return None if unknown else False
+
+
+def _all(verdicts: Sequence[Verdict]) -> Verdict:
+    """Whether each holds; none at all says nothing."""
+    if any(verdict is False for verdict in verdicts):
+        return False
+    return True if verdicts and all(verdict is True for verdict in verdicts) else None
+
+
+def _latest(found: Iterable[ListedRun]) -> list[ListedRun]:
+    return list(islice(found, LISTED_MAX))
+
+
+def _moment(value: object) -> bool:
+    return type(value) is datetime and value.utcoffset() is not None
+
+
+def _listed_exactly(row: Any) -> bool:
+    """A run ID and at most one record of each mode, each with the uses and scopes it needs."""
+    if type(row) is not ListedRun or not texts(row.run_id) or type(row.records) is not tuple:
+        return False
+    for r in row.records:
+        exact = type(r) is ListedRecord and type(r.scope_ids) is tuple and type(r.uses) is tuple
+        if not exact or not texts(r.mode, r.result_digest, *r.scope_ids) or not r.uses:
+            return False
+    return _one_of_each([r.mode for r in row.records]) and bool(row.records)
+
+
+def _one_of_each(modes: Sequence[str]) -> bool:
+    return len(set(modes)) == len(modes) and set(modes) <= set(_MODES)
 
 
 def _records(
@@ -165,33 +319,44 @@ def _records(
 ) -> tuple[KeptRun, ...]:
     """The store's records of one run, each checked to be exactly what was recorded."""
     found = known(lambda: records.run(conn, tenant_id, run_id), (tuple, list), _UNKNOWN, "/run_id")
-    return tuple(_exact(kept, run_id) for kept in found)
+    exact = tuple(_exact(kept, run_id) for kept in found)
+    require(_one_of_each([k.mode for k in exact]), "unavailable", "run_record_not_exact")
+    return exact
 
 
 def _exact(kept: Any, run_id: str) -> KeptRun:
     differs = "run_record_not_exact"
     require(type(kept) is KeptRun and type(kept.run) is RecordedRun, "unavailable", differs)
-    run, at = kept.run, kept.recorded_at
+    run = kept.run
     exact = (
-        kept.mode in _MODES
-        and texts(kept.actor_id, run.effect_key, run.fingerprint, run.result_digest)
-        and type(at) is datetime
-        and at.utcoffset() is not None
+        texts(kept.mode, kept.actor_id, run.effect_key, run.fingerprint, run.result_digest)
+        and kept.mode in _MODES
+        and _moment(kept.recorded_at)
         and run.completed is True
+        and type(kept.authorities) is tuple
+        and len(kept.authorities) <= AUTHORITIES_MAX
+        and all(
+            type(a) is Authority and texts(a.actor_id) and _moment(a.at) for a in kept.authorities
+        )
     )
     require(exact, "unavailable", differs)
     request = document(lambda: kept.request, differs, "/")
     result = document(lambda: run.result, differs, "/")
+    uses = [document(lambda a=a: a.binding, differs, "/") for a in kept.authorities]  # type: ignore[misc]
     try:
         check_result(request, result)
-        same = (
+        same_run = (
             request["run_id"] == run_id
-            and request["request_fingerprint"] == run.fingerprint
+            and payload_of(request)[1] == request["request_fingerprint"] == run.fingerprint
             and request["execution_request"]["effect_key"] == run.effect_key
             and result_digest(result) == run.result_digest
         )
     except (NormalizationRefusal, KeyError, TypeError):
-        same = False
-    require(same, "unavailable", differs)
+        same_run = False
+    require(same_run, "unavailable", differs)
     whole = RecordedRun(run.effect_key, run.fingerprint, freeze(result), run.result_digest, True)
-    return KeptRun(kept.mode, whole, freeze(request), kept.actor_id, at)
+    authorities = tuple(
+        Authority(freeze(use), a.actor_id, a.at)
+        for use, a in zip(uses, kept.authorities, strict=True)
+    )
+    return KeptRun(kept.mode, whole, freeze(request), kept.actor_id, kept.recorded_at, authorities)

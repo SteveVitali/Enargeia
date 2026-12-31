@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from engine.security import RequestClass, Route, RouteTable
+from engine.security import RequestClass, Route, RouteTable, is_path_segment
 
 MODULES = {
     "catalog": "Catalog & acquisition",
@@ -550,3 +550,10 @@ def _bindings() -> dict[tuple[str, str], Binding]:
 
 BINDINGS = _bindings()
 TABLE = RouteTable(b.route for b in BINDINGS.values())
+
+
+def addressable(pattern: str, identifier: str) -> bool:
+    """Whether ``identifier`` at ``{id}`` of ``pattern`` is served by that route: the route table
+    can carry it, and no fixed route has its path."""
+    path = pattern.replace("{id}", identifier)
+    return is_path_segment(identifier) and all(route != path for route, _ in BINDINGS)

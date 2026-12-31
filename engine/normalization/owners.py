@@ -66,7 +66,8 @@ class StoredJobs:
         if not claims:
             raise ExecutionRefusal("attempt_unknown", job_id)
         return JobHeld(
-            authority.effect_key, view.spec["payload_digest"], view.root_ledger_id,
+            authority.effect_key, view.kind, view.spec["payload_ref"],
+            view.spec["payload_digest"], view.root_ledger_id,
             view.cancellation_scope_id, authority.cancellation_generation,
             datetime.fromisoformat(claims[0]["started_at"]),
         )  # fmt: skip

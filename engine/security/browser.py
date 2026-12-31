@@ -73,13 +73,22 @@ class RouteTableError(ValueError):
     """A route table that would let a safe method mutate or a class mismatch its method."""
 
 
+_SEGMENT: Final = r"[A-Za-z0-9_\-]+"  # what ``{name}`` matches
+
+
+def is_path_segment(value: str) -> bool:
+    """Whether a ``{name}`` of some route can carry ``value``: an identifier that is not one is
+    named by no route."""
+    return re.fullmatch(_SEGMENT, value) is not None
+
+
 def _compile(pattern: str) -> re.Pattern[str]:
     if not pattern.startswith("/") or "//" in pattern:
         raise RouteTableError(f"bad route pattern {pattern!r}")
     parts = []
     for seg in pattern.strip("/").split("/"):
         if seg.startswith("{") and seg.endswith("}"):
-            parts.append(r"[A-Za-z0-9_\-]+")
+            parts.append(_SEGMENT)
         else:
             parts.append(re.escape(seg))
     return re.compile("^/" + "/".join(parts) + ("/" if pattern.endswith("/") else "") + "$")
