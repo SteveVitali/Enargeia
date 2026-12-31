@@ -2641,3 +2641,9 @@ Opened D-RES04A-1 to -6. Closed none; D-DATA02D-10 and D-OPS01-9 are PARTIAL. "0
 - D-RES01C-5, D-RES01E-3 → status unchanged. Note 2026-12-31T18:08:00Z: the reads here follow the same rule of who may be told. D-RES04A-4 adds five readings, and its first differs from D-RES01C-5's on purpose.
 - D-DATA02A-1, D-DATA02A-10 → status unchanged. Note 2026-12-31T18:08:00Z: operator decisions, not touched.
 - D-ADMIN01A2-2 → status unchanged. Note 2026-12-31T18:08:00Z: the commit and source-record views moved to the on-demand asset first, in a commit of their own. With this ticket's two views, also on demand, the mounted shell is 153,295 of 153,600 compressed bytes, 305 left: the next change to the shell needs another split.
+
+## 2026-12-31T18:40:54Z — coordinator note on RES01C (156)
+
+Opened none. Closed none.
+
+- D-RES01C-6 → status unchanged (PARTIAL). Note 2026-12-31T18:40:54Z: hosted CI 53005676554 on the ready head 43dc0670 passed all 24 PostgreSQL cases, the one of round 2 among them. Still owed: the 9 removal mutants that need PostgreSQL, in a guarded run, and the staging leg of AC3 and AC4.
