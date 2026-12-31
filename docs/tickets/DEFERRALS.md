@@ -2388,3 +2388,55 @@ Read: the rows this round touches. Opened D-RES01E-5. Closed none.
 - D-SEM01C-3 → status unchanged (OPEN 2026-12-25). Note 2026-12-31T06:18:14Z: owner RES01D (160), named by the coordinator, who adds the duty and its inputs to that contract. Correction of the note of 2026-12-31T05:25:08Z: `sem_c04_7` does judge the proposal's current use and requires an admitted snapshot. It cannot run here for one reason: this kernel runs joins only inside an activated program (ADR-281 §8). Trigger: RES01D.
 - D-SEM01C-4 → status unchanged (PARTIAL 2026-12-30T14:17:51Z). Note 2026-12-31T06:18:14Z: owner of the HTTP producer: RES01D (160), named by the coordinator, who adds the duty and its inputs to that contract. Trigger: RES01D.
 - D-ADMIN01A2-2 → status unchanged (PARTIAL 2026-12-31T05:40:39Z). Note 2026-12-31T06:18:14Z: all record views of the shell are now in `record-views.js` (2,193 bytes as gzip); the shell is at 149,696 of 153,600. The rest is unchanged: chunks for the heavy modules, and a tested budget for each asset.
+
+## 2026-12-31T07:25:58Z — RES01E (154) repair round 2 (ADR-282)
+
+Read: the rows this round touches. Opened none. Closed none.
+
+- D-RES01E-3 → status unchanged (OPEN 2026-12-31T05:25:08Z), restated in full. Note 2026-12-31T07:25:58Z: **this note alone is to be read**; it replaces the row's text and the note of 2026-12-31T06:18:14Z. The operator confirms or changes ten readings. Until then the code does what each reading says, and nothing is connected in production.
+
+  Words used. A **run** is one request to turn source observations into proposals. A **preview** computes and keeps the result without spending the request's one permitted effect; an **execution** spends it. A **use** is the permission, with an end, under which the source data was processed. The **policy epoch** is a counter that rises whenever the rules or permissions of a data area (a **scope**) change. A **claim** is a job's right to act now. "09" is `09_resolution_maintenance.md` and "10" is `10_admin_api.md`, both in `docs/design/engine-phase2/`; "E201" is `E201-contracts.json` there. That a preview is kept is no question: 09 §9 (row RES-C01) says "NormalizeRequest → immutable NormalizeResult/diagnostics".
+
+  1. **A preview does not spend the execution's one effect.** It is reserved under a name of its own.
+     For: 09 §7.5, "`operation_effect(root_ledger_id,operation_kind,effect_key)` permanently reserves each immutable subject/fingerprint". The kind is part of the name. If both shared one name, a preview would make its own execution impossible.
+     Against: E201 `$defs/Input_res_c01_5/x-command-semantics/guard_order` lists "reserve durable effect once" for the preview, in the same words as for other commands, and no text names a kind for previews.
+     Recommended: yes. If no: a preview keeps nothing under an effect name, or replaces the execution; the operator must say which.
+  2. **A preview needs a job with a held claim, like an execution.**
+     For: D202 `NormalizeRequest` requires `job_id`, `fence` and `root_budget_id`, and 09 §9 gives the preview that same request.
+     Against: no text asks for a running claim for a preview. One request has one job, so preview and execution must both happen before that job ends (D-RES01E-1). An operator who looks at the preview for a day has lost the execution.
+     Recommended: yes for now, and decide with the job owner how long such a job may wait. If no: a preview gets a job of its own, and the request's job fields need another meaning.
+  3. **One run ID names one request in a tenant.** A second request with that ID is refused (`run_id_used`).
+     For: the read route is `/normalizations/{id}`; with two requests under one ID it could not say which it shows.
+     Against: the design's conflict rule is about the effect key and not about the run ID (09 §7.5, "Changed plan/base/content/dependency under the same effect key conflicts"). The refusal also tells a caller that a run they may not see has that ID.
+     Recommended: yes. If no: the routes need another identifier.
+  4. **A run whose uses have all ended is "not found" (404), also for the person who ran it.**
+     For: 10 §3, "inaccessible versus absent object 404 with uniform safe projection": the answer tells nobody that something is hidden. 10 §3 also expects that "A result can become unavailable after completion while the safe operation receipt remains visible under its independent retention basis."
+     Against: 09 §9 (row RES-C01) asks for "inspect/retry same effect under new authority", so an ended use should not be the last word. 10 §6, "A now-unavailable historical object displays its safe availability state, not reconstructed content." 10 §3 has "410 expired retained cursor/result", the history rule of RES-C01 (`E201-capabilities.json`) says "retained availability explicit", and E201 `ResourceState` has the words `unavailable` and `restricted`. The person who holds the receipt already knows that the run exists, so 404 protects nothing from them and may read as data loss.
+     Recommended: yes for everyone else; for the person who ran it, a plain "no longer available" is the better answer and can be added later. If no: the read needs a rule for who may be told that a run exists.
+  5. **When the policy epoch of any scope of the run moves, the run can no longer be read, for good.** The same holds when the control generation moves. (Corrected: the earlier note said that serving the effect again brings it back. It cannot; ADR-282 §7.)
+     For: ADR-271 §3, "every scope of the base must be at it, before and after execution and on a replay", and 09 §7.2 for a changed permission or retention, "Install current authoritative barrier first; fence reads/derive/release". A changed rule may forbid exactly this content, and nobody has judged it under the new one.
+     Against: ADR-271 speaks of execution and replay and not of a read. Every unrelated change of a rule in the scope hides all earlier runs, and the same facts need a new run with a new effect key. 09 §9 asks for "inspect/retry same effect under new authority", which then never works across an epoch.
+     Recommended: yes until real use shows the cost, since it fails on the safe side. If no: a read needs a fresh use for the old run at the new epoch, and an owner who grants it.
+  6. **A read is judged by the reader's own read permission and by the use the run was made under.**
+     For: the request carries no other use, and no owner yet gives a permission to show proposals to people. The two together are stricter than either.
+     Against: 10 §10, "interpreted semantic execution requires current derive/derive; query serving and publication have their own current grants." Permission to process is not permission to show.
+     Recommended: yes for the engineering workbench; not for any customer view. If no: these reads stay closed until an owner gives a serve permission.
+  7. **A result's reference has `preview` or `execution` as its version.**
+     For: one run can have two results, and in E201 only a `Ref`, which has a version, carries a digest.
+     Against: E201 has `UnversionedRef` for things without a version, and 10 §3 forbids a "fabricated version for an unversioned J1 origin". That line names J1 only.
+     Recommended: yes. If no: the two results need two kinds or two identifiers.
+  8. **(new) A preview can be opened by the exact digest of its result, also when the run has an execution that may no longer be read. By its run ID the run stays "not found".**
+     For: every receipt then names a result that its caller can open, and the page says that a preview says nothing of an execution, whether or not there is one.
+     Against: someone who finds the preview by digest and gets "not found" for the run can conclude that an execution exists which they may no longer read. 10 §3 asks for a "uniform safe projection". The digest finds only among the latest 1,000 runs.
+     Recommended: yes; they learn nothing of what the execution holds, who ran it or when. If no: the preview is hidden too, and a successful preview may name a result that nobody can open.
+  9. **(new) One result can be served again under at most 32 later uses that have not yet ended.** Ended ones do not count. The next is refused.
+     For: each read may have to ask about every one of them, so there must be a bound.
+     Against: 09 §9, "inspect/retry same effect under new authority", has no bound. Uses that have no end and were all withdrawn still fill the places, and then the run can be neither served nor read until one ends.
+     Recommended: yes. If no: withdrawn uses are to be asked about and dropped at each new use, which is slower, or the bound is raised.
+  10. **(new) A read still shows a run when one of its observations has since left the scope that was approved for it.**
+     For: a read shows what was computed then, and it is a proposal that nobody has accepted. 10 §6 says that accepted observations, evaluation results and audit history "are never edited in place to make a screen look correct". To judge each observation's place again needs the source packet at every read.
+     Against: the kernel refuses to serve the same run again in that case (`recorded_use_withdrawn`), because what is no longer in scope "is not served from a record". A read then shows what a repeat of the command would refuse. 10 §4, "Each read, history entry, count, export, operation lookup, completed replay and controlled response chunk rechecks current authority", can be read as covering this.
+     Recommended: no for production; accept it only while nothing is connected. If the answer is no, a read also asks the native owner for each observation's present place, and DATA08 (198) builds that with the source owner. If yes: the difference stays and is stated to readers.
+- D-RES01E-1 → status unchanged (OPEN 2026-12-31T05:25:08Z). Note 2026-12-31T07:25:58Z: correction of the note of 2026-12-31T06:18:14Z. A later use can serve the effect again only at the same policy epoch and control generation, while the job's claim is held (ADR-282 §7).
+- D-RES01E-2 → status unchanged (OPEN 2026-12-31T05:25:08Z). Note 2026-12-31T07:25:58Z, for the grant decision F-018: a role that only reads runs also needs the UPDATE privilege on at least one column of `g2_contract.control_scope` besides SELECT, because the control witness locks the row with `SELECT … FOR SHARE` (ADR-282 §3). Reads that overlap without a gap can keep a control writer waiting. No grant is made here.
+- D-RES01B-1 → status unchanged (OPEN 2026-12-30T14:17:51Z). Note 2026-12-31T07:25:58Z: a store sets no bound of its own on the later uses of a record: at most 32 that have not ended are kept, and any number that have (ADR-282 §4). It must raise a deadlock or a serialization failure as such.

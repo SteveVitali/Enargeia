@@ -177,3 +177,39 @@ need real locks and were only read.
 memory (29, 31 and 30 % free; 35 needed). So the 13 cases of `test_normalization_store_pg.py` and this round's kernel changes on
 PostgreSQL wait for hosted CI. The audit's `test_probe_res01e_pg.py` did not run either; its `test_pg2` asserts the behaviour that
 ADR-281 replaces. The browser specs that need PostgreSQL were not run.
+
+## 2026-12-31T07:37:03Z — repair round 2 (ADR-282)
+
+Branch `res01e-fix2` from 5cc16cd4. Input: the re-review (2 major, 7 minor). Each finding was confirmed by reading or by a test
+before it was fixed.
+
+| finding | disposition |
+|---|---|
+| major 1 | fixed: an exact result is told by its own record, with a stated notice; three statements corrected (ADR-282 §1, §8; D-RES01E-3 (8)) |
+| major 2 | fixed: every scope observed once, ascending, before any run is judged; the second judgement runs again on a deadlock or serialization failure, three times at most |
+| minor 1 | fixed as decided: only later uses that have not ended count; the end that remains is stated (ADR-282 §4; D-RES01E-3 (9)) |
+| minor 2 | fixed: the answer is built after both transactions and the connection have ended; waits, readers against a writer and the privilege stated (ADR-282 §3; D-RES01E-2) |
+| minor 3 | fixed: D-RES01E-3 restated in one note with ten readings; every quotation checked by script against the file it names |
+| minor 4 | fixed: both tests added; the length check that no real store could reach is gone |
+| minor 5 | fixed: signed history cursors over the entries; 410 when they changed |
+| minor 6 | fixed: the filter asks on submit |
+| minor 7 | recorded: ADR-282 §3 |
+
+**Found beside the report.** ADR-281, and the note that the re-review accepted, said that a run hidden by a moved policy epoch can be
+served again under a new use. It cannot: the activation states the epoch and the control generation, and belongs to the effect.
+`test_after_the_epoch_moved_no_renewed_use_serves_the_effect_again` shows it (ADR-282 §7). This changes D-RES01E-3 (5).
+
+**Fail-before on 5cc16cd4.** The five offline test and support files of this round on that engine code, with only the new code's constant
+carried over: 27 fail, 244 pass. Four of the 27 fail because `KeptRuns.read` had no fifth argument; the other 23 fail by behaviour.
+
+**Removal mutants:** 30, one or more for each new guard, all killed.
+
+**Ran on this host:** offline 1862 passed (normalization, semantic eligibility, workbench normalization and jobs, architecture, egress
+boundary); `make lint` whole, exit 0; 246 frontend unit tests; Chromium: `normalization.spec.ts` 10 passed at the end,
+`refresh-acquisition` and `document-extraction` passed with the same panel. Eleven single-connection bodies of the store tests passed
+over a stand-in for the server, which is no PostgreSQL evidence.
+
+**Not run:** PostgreSQL. Both guarded tries were refused with exit 75 for memory (28 and 27 % free; 35 needed). So the 15 cases of
+`test_normalization_store_pg.py` have not run here. Two of them are new and need real locks: a page over several bases against a
+writer of their scopes, and a read that waits behind a writer. That the first deadlocks on 5cc16cd4 was not shown by a run. The
+result of CI on 5cc16cd4 had not reached this worker.

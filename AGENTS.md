@@ -3294,3 +3294,19 @@ Read the RES01E note above with these changes (kept as written).
   shell has 3,904 bytes left. `sideEffects` in `frontend/package.json` lists the entry points and CSS: a new module
   that must run for its effect alone has to be added there. `RecordConfig.filter` gives a view the list's filter.
 - Tests: a second transaction's view is scripted by `MountedNormalization.at_begin` and `control`.
+
+## 2026-12-31T07:26:14Z — RES01E repair round 2 (ADR-282)
+
+Read the two RES01E notes above with these changes (kept as written).
+
+- `KeptRuns.read(conn, tenant, run_id, now, only)` with a result's digest judges only the records that have it (`Told.exact`),
+  so a standing preview is given although its run is not. `Told.named` is gone. Whoever shows an exact preview says so:
+  the page is `partial` with `preview_says_nothing_of_an_execution`.
+- `KeptRuns.released` observes every scope of everything found once, ascending, before it judges a run. Never ask a witness per
+  run. A deadlock or serialization failure passes through; `NormalizationStore.read` runs the second judgement again (three
+  times at most). Build and serialize an answer only after `store.read` has returned.
+- `AUTHORITIES_MAX` counts later uses that have not ended (`current_use.has_ended`).
+- **Correction:** when the policy epoch or the control generation of a base scope moves, a run is absent for good. Serving the
+  effect again cannot bring it back, because the activation states both. The same facts need a new effect key.
+- A normalization's history has signed cursors over its entries (410 when they changed). `history_parameters` is gone.
+- `RecordPanel`'s filter asks on submit. D-RES01E-3's last note alone is to be read.
