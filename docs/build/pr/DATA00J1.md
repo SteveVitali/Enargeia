@@ -58,7 +58,8 @@ Offline through the shared runner (`-m "not pg"`), on 0f1ba691. This ticket has 
   egress guard refuses; it is renamed, and the guard is unchanged.
 - The focused re-review of round 1 ran its own probes and 18 mutants and found no fault in the code or tests; it asked for
   changes in the records only. Round 2 changes files under `docs/` only, so no test ran again.
-- ci: pending (the coordinator records it at push).
+- ci: pass 52893939442 on bda85bae, the final code: Python 15,816 passed and 3 skipped, checker 356, Chromium 165, validator clean
+  in both modes. Only records changed after it; the PR leaves draft once CI has passed on the head with the ready records.
 
 ## Deferrals
 

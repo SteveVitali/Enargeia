@@ -181,3 +181,10 @@ not a pytest run, over a copy of the bodies in memory: 2(a), alone and with all 
 
 **Not run.** pytest, lint and the review checker: no file outside `docs/` changed. Hosted CI on bda85bae is the
 coordinator's to record.
+
+### Coordinator addition: hosted CI on the final code (2026-12-31T04:47:52Z)
+
+- ci: pass 52893939442 on bda85bae: Python 15816 passed, 3 skipped (PostgreSQL files included); checker 356; Chromium 165;
+  validator 0 violations in tree and history mode. The run took 78 of its 90 minutes.
+- Since bda85bae only files under `docs/` changed (round 2 and the ready records).
+- Still owed before the PR leaves draft: CI on the head with the ready records.

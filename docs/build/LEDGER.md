@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA00J1           # 153 (repair round 1 merged; CI and focused re-review); then 154 RES01E (B74 O1)
-lastCompleted:   RES01B              # ready #97, engineered/fixture layers (D-RES01B-1..12 owed: landed owners, durable effects, staging, operator readings)
+nextTicket:      RES01E             # 154 (dispatch follows); inFlight: DATA00J1 #98 CI on its ready head, then leaves draft (B74 O1)
+lastCompleted:   DATA00J1            # ready #98, fixture layer (D-DATA00J1-1 the act; -2 readings; -3 operator decides 12 groups before 179)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-res01b  # PR #97 ready → …sem04e #96 → …eval02b #95; #97–#74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-data00j1  # PR #98 ready → …res01b #97 → …sem04e #96; #98–#74 ready; #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-31T03:26:13Z
+updatedAt:       2026-12-31T04:47:52Z
 ```
 
 ## OPEN FINDINGS
@@ -1568,3 +1568,5 @@ updatedAt:       2026-12-31T03:26:13Z
 - 2026-12-31T03:26:13Z — coordinator — RES01B # 152: CI 52853341416 on dd898a97: success (Python 14992 + 3 skipped, checker 356, Chromium 165; validator clean in both modes); its PostgreSQL file passed locally (16 tests) and all 8 PostgreSQL mutants were killed (2026-12-30T23:56:21Z to 2026-12-31T00:01:45Z); PR #97 left draft. DATA00J1 # 153: repair round 1 (780e448f, ADR-277) merged into the ticket branch with dd898a97 forward; CI and a focused re-review follow. · **Deferrals:** none · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2026-12-31T04:19:20Z — repair — DATA00J1 # 153 repair round 2, records only (same worker; data00j1-fix2 bda85bae..HEAD; ADR-278) · the focused re-review's major, six minors and nits: D-DATA00J1-3 is restated in one note of 12 groups, each with the design on both sides, the choices, and whether today's checks or an owner refuse them. The documents support correcting the journey in groups 1, 2 (joins), 4, 6, 7, 8, 10 and 11; they do not settle 3, 5, 9 (for the example), 12, nor Q14 and the profiles in group 2. New group 12: one cell has two key namespaces, and by reading the kernel can take only one. **Verify:** every quotation read at its place; 17 changes tried by a plain script over the bodies in memory; build-memory validator, tree and range; NOT RUN: pytest and lint (nothing outside docs/ changed) · **Deferrals:** none opened; notes on D-DATA00J1-3, D-RES01B-2 and five rows that point to it · **Deviations:** none · chainTip → unchanged (coordinator) · next → coordinator; operator decides D-DATA00J1-3 before DATA00J3 (179) · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-31T04:47:52Z — ready — DATA00J1 # 153 ready for the operator (fixture layer; no production path). First run (ADR-275, ADR-276), independent review and adversarial audit, repair round 1 (ADR-277), then a focused re-review: code, tests and pins right, changes asked in the records only; round 2 (ADR-278) made them, and the coordinator checked the quoted design lines. CI 52893939442 on bda85bae (final code): success; Python 15816 passed and 3 skipped, checker 356, Chromium 165, validator clean in both modes; 78 of 90 minutes. Since then records only. The PR leaves draft only once CI has passed on this head. The operator decides the 12 groups of D-DATA00J1-3 (note of 2026-12-31T04:19:20Z) before DATA00J3 (179) · **Deferrals:** D-DATA00J1-1..3 open; none closed · harness: claude-code/claude-opus-5-6/coordinator
