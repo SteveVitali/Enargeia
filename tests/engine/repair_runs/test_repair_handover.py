@@ -76,6 +76,22 @@ def test_a_run_that_is_over_takes_nothing_over(repairs: RepairWorld) -> None:
     assert refused(handed_over(repairs, run), repairs) == "replacement_unfit"
 
 
+def test_a_run_that_is_over_takes_nothing_over_where_nothing_is_held(repairs: RepairWorld) -> None:
+    """No hold would be gone, but what is owed would have nobody left."""
+    addition = node_plan("historical_addition")
+    others = {RUN: repairs.actor(), "next": repairs.another_job(), "third": repairs.actor()}
+    runs = {}
+    for name, actor in others.items():
+        plan = new_plan(addition, name=name)
+        asked = repairs.request(plan, run=name, effect=f"{name}-1", actor=actor)
+        step = repairs.step(asked, "contained")
+        runs[name] = repairs.runs.advance(repairs.conn, actor, step)
+    run, taking = runs[RUN], runs["next"]
+    over = repairs.go(taking, "cancelled", replacement="third", actor=others["next"])
+    assert over.state == "cancelled"
+    assert refused(handed_over(repairs, run), repairs) == "replacement_unfit"
+
+
 def test_a_run_that_has_not_looked_at_its_containment_takes_nothing_over(
     repairs: RepairWorld,
 ) -> None:
@@ -221,9 +237,11 @@ def test_a_run_id_leaves_room_for_the_name_of_its_last_transition(repairs: Repai
 def test_a_decided_run_can_always_resume_and_complete(
     repairs: RepairWorld, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(transitions, "HISTORY_MAX", 10)
     run = repairs.propagating()  # revision 6
     repairs.settle(run)
+    monkeypatch.setattr(transitions, "HISTORY_MAX", 9)  # no room to fail, resume and complete
+    assert refused(lambda: repairs.go(run, "failed"), repairs) == "repair_history_full"
+    monkeypatch.setattr(transitions, "HISTORY_MAX", 10)
     run = repairs.go(run, "failed", "propagating")  # 7 and 8
     assert refused(lambda: repairs.go(run, "failed"), repairs) == "repair_history_full"
     done = repairs.go(run, "completed")
