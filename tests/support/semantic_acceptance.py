@@ -147,6 +147,30 @@ def activate(world: CommitWorld, binding: Mapping[str, Any], scope: str = "A") -
             scope, ref["id"], ref["version"])  # fmt: skip
 
 
+def at_epoch(world: CommitWorld, assertions: AssertionWorld, epoch: int) -> None:
+    """Both scopes, the activation and what is proposed under it, at another policy epoch."""
+    chain, old = assertions.chain, assertions.chain.ref(ACTIVATION)
+    chain.reseal(ACTIVATION, lambda b: b.update(policy_epoch=epoch))
+    body = chain.held(ACTIVATION).body
+    world.x("UPDATE g2_contract.control_scope SET policy_epoch = %s", epoch)
+    world.x(
+        "UPDATE engine_p2.artifact_version SET digest = %s, body = %s::jsonb"
+        " WHERE artifact_id = %s AND digest = %s",
+        body["artifact"]["digest"], encode(dict(body)).decode(), old["id"], old["digest"],
+    )  # fmt: skip
+    standing = assertions.standing_assertion
+
+    def rebound(body: Doc, until: str) -> Doc:
+        found = standing(body, until)
+        binding = found["current_policy_binding"]
+        binding["current_policy_epoch_at_gate"] = epoch
+        binding["f1_evaluation"]["policy_epoch"] = epoch
+        return found
+
+    assertions.standing_assertion = rebound  # type: ignore[method-assign]
+    world.conn.commit()
+
+
 def change(
     world: CommitWorld,
     assertions: AssertionWorld,

@@ -5,23 +5,33 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Callable
+from types import SimpleNamespace
 from typing import Any
 
 import psycopg
 import pytest
 
 from engine.canonical_commits import CommitOutcomeUnknown, CommitRefusal
+from engine.canonical_content import NativeRef
+from engine.codec import VersionRef
 from engine.semantic_acceptance import (
     AssertionIdentity,
+    StoredEvidence,
+    StoredHandles,
     read_accepted,
     read_accepted_assertion,
 )
+from engine.semantic_eligibility import Replaced
+from engine.use_policy import SourceHold
+from tests.support.bound_uses import ACTS, JUDGED, BoundUses
 from tests.support.canonical_commits import TENANT, CommitWorld, FixtureUse
 from tests.support.semantic_acceptance import (
     IDENTITIES,
     RELATION_ID,
     STATUS_ID,
+    UNTIL,
     acceptance,
+    at_epoch,
     change,
     rows_written,
 )
@@ -345,3 +355,64 @@ def test_each_effect_needs_one_storable_identity(
     conn = acceptance_scopes()
     found = refused(conn, assertions, staged(conn, assertions), identities=identities)
     assert found == ("invalid", code)
+
+
+@pytest.mark.parametrize("withdrawn", [False, True])
+def test_the_real_gate_decides_inside_the_transaction(
+    acceptance_scopes: Connect, assertions: AssertionWorld, withdrawn: bool
+) -> None:
+    """D-DATA02A-2: the bound derive and store uses, evaluated again by the one policy evaluator
+    while the change holds its rows. A hold installed after the permit writes nothing."""
+    conn, uses = acceptance_scopes(), BoundUses(until=UNTIL)
+    bound = {act: uses.record(act) for act in ACTS}
+    at_epoch(CommitWorld(conn), assertions, bound["store"]["current_policy_epoch_at_gate"])
+
+    def rebind(body: Any) -> None:
+        for participant in body["attempt"]["participants"]:
+            participant["current_policy_bindings"] = [
+                bound[b["gate_act"]] for b in participant["current_policy_bindings"]
+            ]
+
+    proposal = staged(conn, assertions, edit=rebind)
+    if withdrawn:
+        resources = frozenset(uses.request("store").scope.resource_versions)
+        hold = SourceHold("hold-1", resources, frozenset(), "synthetic", False, "collector", JUDGED)
+        uses.registry.install_hold(hold, now=JUDGED)
+        found = refused(conn, assertions, proposal, use=uses.gate())
+        assert found == ("forbidden", "use_denied")
+    else:
+        done = commit(conn, assertions, proposal, use=uses.gate())
+        assert len(done.assertions) == 2
+
+
+def test_the_stored_owners_answer_from_what_was_accepted(
+    acceptance_scopes: Connect, assertions: AssertionWorld
+) -> None:
+    """D-SEM04E-4, D-DATA02C-5: an accepted assertion by its record digest, at the snapshot."""
+    conn = acceptance_scopes()
+    done = commit(conn, assertions, staged(conn, assertions))
+    status = next(a for a in done.assertions if a.identity == STATUS_ID)
+    ref = {"kind": "AssertionVersion", "id": "fixture-assertion-1", "version": "1",
+           "digest": status.envelope()["record_digest"]}  # fmt: skip
+
+    def replaced(ref: Any, cut: int = 2, tenant: str = TENANT) -> Any:
+        union = SimpleNamespace(base_snapshot=(("A", cut), ("B", cut)))
+        context: Any = SimpleNamespace(tenant_id=tenant, union=union)
+        return StoredEvidence().replaced(conn, ref, {}, {}, context)
+
+    old = status.envelope()["proposal"]
+    assert replaced(ref) == Replaced(old["subject"], old["predicate"], "A", True)
+    assert replaced(ref | {"digest": "0" * 64}) is None
+    assert replaced(ref, cut=1) is None and replaced(ref, tenant="t2") is None
+    assert StoredEvidence().clock(conn, {"kind": "C201.NativeObservationV2", "id": "none"},
+                                  SimpleNamespace(tenant_id=TENANT)) is None  # type: ignore[arg-type]  # fmt: skip
+
+
+def test_only_a_source_record_resolves_and_only_a_verified_one(
+    acceptance_scopes: Connect,
+) -> None:
+    handles = StoredHandles(VersionRef("native-handles", "1", "a" * 64))
+    refs = tuple(NativeRef(kind, "nobody") for kind in ("source_record", "entity"))
+    found = handles.resolve(acceptance_scopes(), refs, scopes=("A",), base_snapshot=(("A", 1),),
+                            tenant_id=TENANT)  # fmt: skip
+    assert found == frozenset()

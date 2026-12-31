@@ -32,27 +32,33 @@ from .use_policy import (
 Doc = dict[str, Any]
 SET_UP: Final = datetime(2026, 11, 12, 11, 45, tzinfo=UTC)
 JUDGED: Final = datetime(2026, 11, 12, 12, 20, tzinfo=UTC)
-REVIEW_BY: Final = datetime(2027, 1, 1, tzinfo=UTC)
 ACTS: Final = ("derive", "store")
 FIELD: Final = "status"
 
 
-def bound_case(act: str) -> Doc:
-    return copy.deepcopy(dict(_d201()["current_use_bindings"][act]))
+def bound_case(act: str, until: str | None = None) -> Doc:
+    """The published case, or the same one for a use that ends at ``until``."""
+    found = copy.deepcopy(dict(_d201()["current_use_bindings"][act]))
+    if until is not None:
+        evaluation = found["f1_evaluation"]
+        evaluation["valid_until"] = evaluation["request_scope"]["valid_until"] = until
+    return found
 
 
 @dataclass
 class BoundUses:
     """A policy registry that permits exactly the two bound cases, and the evaluations recorded
-    against it. ``tenant``: whose they are."""
+    against it. ``tenant``: whose they are. ``until``: their end, if not the published one (a test
+    at a database's own clock)."""
 
     tenant: str = TENANT
+    until: str | None = None
     registry: Any = field(default_factory=lambda: new_registry(APPOINTMENTS))
     control: Any = field(default_factory=Available)
     held: dict[str, RecordedUse] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
-        scope = bound_case("store")["f1_evaluation"]["request_scope"]
+        scope = bound_case("store", self.until)["f1_evaluation"]["request_scope"]
         resources = [RecordVersion(r["id"], r["version"]) for r in scope["resource_versions"]]
         for resource in resources:
             self.registry.record_resource(resource_json(resource.id), actor="agent", now=SET_UP)
@@ -72,13 +78,14 @@ class BoundUses:
 
     def decide(self, act: str, **changes: Any) -> None:
         now = changes.pop("now", SET_UP)
-        scope = bound_case(act)["f1_evaluation"]["request_scope"]
-        value = decision_json(f"decision-{act}", scope, assessed_at=now, review_by=REVIEW_BY,
+        scope = bound_case(act, self.until)["f1_evaluation"]["request_scope"]
+        value = decision_json(f"decision-{act}", scope, assessed_at=now,
+                              review_by=datetime.fromisoformat(scope["valid_until"]),
                               **changes)  # fmt: skip
         self.registry.record_decision(value, actor="assessor", purpose_class="general", now=now)
 
     def request(self, act: str, **changes: Any) -> UseRequest:
-        scope = bound_case(act)["f1_evaluation"]["request_scope"]
+        scope = bound_case(act, self.until)["f1_evaluation"]["request_scope"]
         inputs = tuple(
             value_input(RecordVersion(r["id"], r["version"]), [FIELD])
             for r in scope["resource_versions"]
@@ -94,7 +101,7 @@ class BoundUses:
         evaluation = evaluate_use(request, self.registry, self.control, now)
         assert isinstance(evaluation, Evaluation), evaluation
         self.held[evaluation.id] = RecordedUse(evaluation, request)
-        binding = bound_case(act)
+        binding = bound_case(act, self.until)
         binding["f1_evaluation"] = evaluation.to_json()
         binding["current_policy_epoch_at_gate"] = evaluation.epoch
         return binding
