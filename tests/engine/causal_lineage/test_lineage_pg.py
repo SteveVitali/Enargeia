@@ -39,6 +39,7 @@ from engine.semantic_eligibility import StoredControls
 from tests.support.canonical_commits import TENANT, CommitWorld, FixtureUse, available_witness
 from tests.support.causal_lineage import every_domain, receipt_of
 from tests.support.postgres import PgCluster, RowSecurityDb
+from tests.support.release_holds import NO_HOLDS
 from tests.support.semantic_acceptance import RELATION_ID, STATUS_ID, connections, standing_world
 from tests.support.semantic_eligibility import AssertionWorld
 from tests.support.support_attachments import attach, later_status, support_act
@@ -243,7 +244,8 @@ def test_a_row_too_wide_for_its_key_is_refused_and_not_raised(conn: Any) -> None
 def test_the_told_reads_over_the_store(conn: Any) -> None:
     generations: Any = SimpleNamespace()
     use = FixtureUse()
-    reader = AcceptedLineage(graph(), use, StoredControls(available_witness, generations))
+    controls = StoredControls(available_witness, generations)
+    reader = AcceptedLineage(graph(), use, controls, NO_HOLDS)
     reading = reader.reading(conn, TENANT, database_clock(conn))
     rows, unknown = reading.listing()
     assert {r.node for r in rows} == {STATUS, RELATION, LATER} and rows[0].node == LATER

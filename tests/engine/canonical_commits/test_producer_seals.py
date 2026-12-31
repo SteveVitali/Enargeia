@@ -42,9 +42,15 @@ MINTERS = {
     "canonical commits": "engine/canonical_commits/artifacts.py",
     "canonical content": "engine/canonical_content/staging.py",
     "native handles": "engine/native_handles/registration.py",
+    "repair runs": "engine/repair_runs/plans.py",
 }
 PRODUCER_REF = {"kind": "SubtypeValidator", "id": "v", "version": "1", "digest": "a" * 64}
-OWNER_PACKAGES = ("engine.canonical_commits", "engine.canonical_content", "engine.native_handles")
+OWNER_PACKAGES = (
+    "engine.canonical_commits",
+    "engine.canonical_content",
+    "engine.native_handles",
+    "engine.repair_runs",
+)
 
 
 class _IdleConnection:
@@ -276,11 +282,13 @@ def _closure_seal(writer: Any) -> ProducerSeal:
 
 def _writers() -> dict[str, Any]:
     from engine.canonical_content import stage_content
+    from engine.repair_runs import plans
 
     return {
         "canonical commits": kernel_artifacts._store_kernel_record,
         "canonical content": stage_content,
         "native handles": registration._store_attachment,
+        "repair runs": plans.store_record,
     }
 
 

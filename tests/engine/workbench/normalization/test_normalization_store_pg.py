@@ -39,6 +39,7 @@ from tests.support.normalization import (
     stored_world,
 )
 from tests.support.postgres import PgCluster, RowSecurityFactory
+from tests.support.release_holds import NO_HOLDS
 
 pytestmark = pytest.mark.pg
 BOUND = 30  # seconds any wait of these tests may last
@@ -124,7 +125,7 @@ class TableRecords:
 class Stored:
     def __init__(self, world: NormalizationWorld, connect: Callable[[], Any]) -> None:
         self.world, self.records = world, TableRecords()
-        self.store = NormalizationStore(connect, world.kernel(), self.records)
+        self.store = NormalizationStore(connect, world.kernel(), self.records, NO_HOLDS)
 
     def run(self, mode: str = "execution") -> Any:
         request = refingerprinted(self.world.request)

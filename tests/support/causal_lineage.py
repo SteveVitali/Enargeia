@@ -42,6 +42,7 @@ from engine.semantic_rules import freeze
 from .canonical_commits import FixtureUse, available_witness
 from .normalization import AT, Asked
 from .reconciliation import proposal, text
+from .release_holds import NO_HOLDS
 from .semantic_eligibility import TENANT, FakeConnection, journey_chain
 
 Doc = dict[str, Any]
@@ -360,13 +361,15 @@ class LineageWorld:
     witness: Any = available_witness
     conn: Any = field(default_factory=FakeConnection)
     options: dict[str, Any] = field(default_factory=dict)  # of the graph
+    holds: Any = NO_HOLDS
 
     def graph(self, **options: Any) -> DependencyGraph:
         return DependencyGraph(self.records, **(self.options | options))
 
     def reader(self) -> AcceptedLineage:
         generations: Any = SimpleNamespace()
-        return AcceptedLineage(self.graph(), self.use, StoredControls(self.witness, generations))
+        controls = StoredControls(self.witness, generations)
+        return AcceptedLineage(self.graph(), self.use, controls, self.holds)
 
     @contextmanager
     def connect(self) -> Iterator[Any]:

@@ -28,6 +28,7 @@ from engine.workbench.normalization import (
 )
 
 from .normalization import NormalizationWorld, Records, kept_together, refingerprinted
+from .release_holds import NO_HOLDS
 from .semantic_eligibility import FakeConnection
 from .source_catalog import REALM, CatalogProvider, grant
 
@@ -158,7 +159,7 @@ class MountedNormalization(MountedReads):
 
     def __post_init__(self) -> None:
         self.owner = NormalizationOwner(
-            NormalizationStore(self.connect, self.world.kernel(), self.records)
+            NormalizationStore(self.connect, self.world.kernel(), self.records, NO_HOLDS)
         )
 
     def open(self) -> RouteConnection:
