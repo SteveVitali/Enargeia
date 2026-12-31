@@ -8,7 +8,8 @@ judges and accepts each proposal separately. In order:
 1. the request: schema, every control identity it states twice, its fingerprint, its clocks;
 2. the current activation (``SemanticEligibility.require_current``), the transaction's first lock:
    the job's scope as owned, every other scope of the base vector as read, ascending;
-3. the job: the execution kernel's effect authority at this fence, root, cancellation generation;
+3. the job: the execution kernel's effect authority at this fence, root, cancellation generation,
+   for a job admitted with exactly this request as its payload (``jobs``);
 4. the current ``derive`` use, in every scope of the base and at that scope's own stored epoch;
 5. the run effect: a changed request under the same key is a conflict, an unknown outcome is
    refused, and a completed one is served, its original clocks and policy unchanged, only after
@@ -247,7 +248,7 @@ class Normalization:
         )  # fmt: skip
         claimed = job.claimed_at
         exact = (
-            texts(job.effect_key, job.root_ledger_id, job.cancellation_scope_id)
+            texts(job.effect_key, job.payload_digest, job.root_ledger_id, job.cancellation_scope_id)
             and type(job.cancellation_generation) is int
             and type(claimed) is datetime
             and asked(claimed.utcoffset, "job_unknown", "/job_id") is not None
@@ -255,6 +256,9 @@ class Normalization:
         require(exact, "unavailable", "job_unknown", "/job_id")
         for stated, current, code, pointer in (
             (execution["effect_key"], job.effect_key, "job_of_another_effect", "/job_id"),
+            # one effect key takes one fingerprint, and the job was admitted for exactly this one
+            (request["request_fingerprint"], job.payload_digest, "job_of_another_payload",
+             "/job_id"),
             (request["root_budget_id"], job.root_ledger_id, "job_of_another_root",
              "/root_budget_id"),
             (request["cancellation_scope_id"], job.cancellation_scope_id,

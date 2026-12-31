@@ -313,17 +313,24 @@ class NativeWorld(CommitWorld):
             )
 
     def semantic_job(
-        self, job_id: str, scope: str, parent: str, cancellation: str, effect_key: str | None = None
+        self,
+        job_id: str,
+        scope: str,
+        parent: str,
+        cancellation: str,
+        effect_key: str | None = None,
+        **changes: Any,
     ) -> None:
         """A kernel child of ``parent`` in its scope and cancellation scope under the root (the
-        later semantic group's participant), claimed at fence 1."""
+        later semantic group's participant), claimed at fence 1; ``changes`` replace members of
+        its plan."""
         job = plan(
             job_id, scope_id=scope, tenant_id=self.tenant, ledger_id=ROOT, parent=parent,
             cancellation=cancellation, lease_key=f"lease-{job_id}", approved=limits(),
             effect_key=effect_key,
         )  # fmt: skip
         job = replace(job, created_at=self.now(), not_before=self.now())
-        job = replace(job, deadline_at=self.now().replace(year=self.now().year + 5))
+        job = replace(job, deadline_at=self.now().replace(year=self.now().year + 5), **changes)
         register_job(self.conn, job, AUTHORITY, context(scope, self.tenant))
         JOBS_BY_ID[job_id] = scope
         self.claim(job_id)

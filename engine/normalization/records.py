@@ -25,6 +25,7 @@ Connection = psycopg.Connection[Any]
 RefusalKind = Literal[
     "absent", "conflict", "exhausted", "forbidden", "invalid", "stale", "unavailable"
 ]
+Mode = Literal["preview", "execution"]
 RETRYABLE = (psycopg.errors.SerializationFailure, psycopg.errors.DeadlockDetected)
 # What each owner's own words mean here; an execution code not named is unknown authority.
 _RUNTIME: Mapping[str, RefusalKind] = {"cancelled": "exhausted"}
@@ -182,13 +183,44 @@ class RecordedRun:
 @dataclass(frozen=True, slots=True)
 class JobHeld:
     """The running job a run acts for, read under its own locks: what it is authorized to do,
-    under which root and cancellation scope, and when its current attempt was claimed."""
+    for exactly which payload (``jobs.payload_of``), under which root and cancellation scope, and
+    when its current attempt was claimed."""
 
     effect_key: str
+    payload_digest: str
     root_ledger_id: str
     cancellation_scope_id: str
     cancellation_generation: int
     claimed_at: Any
+
+
+@dataclass(frozen=True, slots=True)
+class KeptRun:
+    """One run as its store keeps it: how it ran (a preview is never served as an execution), the
+    exact request it answered, who asked for it and when it was recorded. Immutable."""
+
+    mode: Mode
+    run: RecordedRun
+    request: Doc = field(repr=False)
+    actor_id: str
+    recorded_at: Any
+
+
+@dataclass(frozen=True, slots=True)
+class RunUse:
+    """The use one record of a run was made under, and the scopes of the base it read."""
+
+    binding: Doc = field(repr=False)
+    scope_ids: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class ListedRun:
+    """What is needed to judge whether a run may be named: its ID and the use of every record
+    kept of it."""
+
+    run_id: str
+    uses: tuple[RunUse, ...]
 
 
 @dataclass(frozen=True, slots=True)

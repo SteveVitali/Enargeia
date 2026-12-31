@@ -6,38 +6,72 @@ program over it, inside the caller's transaction, as typed proposals.
 * ``documents``: the D202 request and result, and what their schemas cannot say;
 * ``admission``: accepted batches, observations, registered handles and the base vector;
 * ``emission``, ``joins``: emission rules and approved joins as C202 ``AssertionProposalV2``;
+* ``jobs``: the payload that binds a job to exactly one request;
+* ``kept``: a run recorded as a preview or an execution, and which records a reader may be told of;
 * ``owners``, ``ports``: the landed owners it reads and what nobody owns yet.
 
-Library only, Django-free and checkout-only: no operation, route, worker or grant. The activation
+Django-free and checkout-only: no worker or grant; its operations are
+``engine.workbench.normalization``'s. The activation
 stores, the run effect store and the facts of ``ExecutionFacts`` have no landed owner, so nothing
-runs in the shipped runtime. The proposals are not accepted, true or reviewed. See ADR-270.
+runs in the shipped runtime. The proposals are not accepted, true or reviewed. See ADR-270 and
+ADR-280.
 """
 
+from .documents import decode_request
+from .jobs import JOB_KIND, PAYLOAD_PREFIX, job_plan, payload_of
+from .kept import LISTED_MAX, KeptRuns, Listing, RecordedAs, use_of
 from .kernel import Normalization, database_clock
 from .owners import StoredJobs, StoredNative
-from .ports import UNCONNECTED, ExecutionFacts, ExecutionRules, Jobs, NativeRecords, Runs
+from .ports import (
+    UNCONNECTED,
+    ExecutionFacts,
+    ExecutionRules,
+    Jobs,
+    NativeRecords,
+    RunRecords,
+    Runs,
+)
 from .records import (
     EmissionWords,
     JobHeld,
+    KeptRun,
+    ListedRun,
+    Mode,
     NormalizationRefusal,
     NormalizationRun,
     RecordedRun,
+    RunUse,
 )
 
 __all__ = [
+    "JOB_KIND",
+    "LISTED_MAX",
+    "PAYLOAD_PREFIX",
     "UNCONNECTED",
     "EmissionWords",
     "ExecutionFacts",
     "ExecutionRules",
     "JobHeld",
     "Jobs",
+    "KeptRun",
+    "KeptRuns",
+    "ListedRun",
+    "Listing",
+    "Mode",
     "NativeRecords",
     "Normalization",
     "NormalizationRefusal",
     "NormalizationRun",
+    "RecordedAs",
     "RecordedRun",
+    "RunRecords",
+    "RunUse",
     "Runs",
     "StoredJobs",
     "StoredNative",
     "database_clock",
+    "decode_request",
+    "job_plan",
+    "payload_of",
+    "use_of",
 ]

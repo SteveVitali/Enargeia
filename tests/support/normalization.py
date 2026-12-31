@@ -11,6 +11,7 @@ therefore no evidence that the kernel produces it. Synthetic realm only.
 
 from __future__ import annotations
 
+import contextlib
 import copy
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -24,14 +25,20 @@ from engine.native_acceptance import BatchInspection
 from engine.native_handles import HandleView
 from engine.native_handles.reads import Attachment
 from engine.normalization import (
+    JOB_KIND,
     EmissionWords,
     JobHeld,
+    KeptRun,
+    ListedRun,
     Normalization,
+    NormalizationRefusal,
     NormalizationRun,
     RecordedRun,
     StoredJobs,
     StoredNative,
     database_clock,
+    payload_of,
+    use_of,
 )
 
 from .canonical_commits import FixtureUse, _d201, _d202, available_witness
@@ -194,6 +201,8 @@ class Native(Asked):
 @dataclass
 class Jobs(Asked):
     effect_key: str = "program-1:native-batch-v2-1"
+    payload_digest: Any = None  # ``None``: admitted for the world's own request
+    admitted: str = ""
     root: str = "fixture-root"
     cancellation: str = "cancel-A"
     generation: int = 3
@@ -207,10 +216,15 @@ class Jobs(Asked):
                 raise ExecutionRefusal("unknown_job", job_id)
             if fence != self.fence:
                 raise ExecutionRefusal("stale_fence", job_id)
-            return JobHeld(self.effect_key, self.root, self.cancellation, self.generation,
-                           self.claimed_at)  # fmt: skip
+            payload = self.admitted if self.payload_digest is None else self.payload_digest
+            return JobHeld(self.effect_key, payload, self.root, self.cancellation,
+                           self.generation, self.claimed_at)  # fmt: skip
 
         return self.ask("held", answer)
+
+    def scope_of(self, conn: Any, job_id: str, scope_ids: Sequence[str], tenant_id: str) -> Any:
+        mine = (job_id, tenant_id) == ("job-A", TENANT) and self.scope in scope_ids
+        return self.ask("scope_of", lambda: self.scope if mine else None)
 
 
 @dataclass
@@ -227,6 +241,47 @@ class Runs(Asked):
             self.rows[(tenant_id, run.effect_key)] = run
 
         self.ask("record", keep)
+
+
+@dataclass
+class Records(Asked):
+    """The run records of every tenant in memory: what a connection keeps is there for others once
+    that connection commits (``pending``; a connection without one keeps at once)."""
+
+    rows: list[tuple[str, KeptRun]] = field(default_factory=list)
+
+    def _seen(self, conn: Any) -> list[tuple[str, KeptRun]]:
+        return [*self.rows, *getattr(conn, "pending", ())]
+
+    def effect(self, conn: Any, tenant_id: str, mode: str, effect_key: str) -> Any:
+        found = [k.run for t, k in self._seen(conn)
+                 if (t, k.mode, k.run.effect_key) == (tenant_id, mode, effect_key)]  # fmt: skip
+        return self.ask("effect", lambda: found[0] if found else None)
+
+    def keep(self, conn: Any, tenant_id: str, kept: KeptRun) -> None:
+        def write() -> None:
+            if any((t, k.mode, k.run.effect_key) == (tenant_id, kept.mode, kept.run.effect_key)
+                   for t, k in self._seen(conn)):  # fmt: skip
+                raise RuntimeError("the effect is recorded")
+            getattr(conn, "pending", self.rows).append((tenant_id, kept))
+
+        self.ask("keep", write)
+
+    def run(self, conn: Any, tenant_id: str, run_id: str) -> Any:
+        named = (tenant_id, run_id)
+        return self.ask(
+            "run", lambda: [k for t, k in self._seen(conn) if (t, k.request["run_id"]) == named]
+        )
+
+    def listed(self, conn: Any, tenant_id: str) -> Any:
+        def answer() -> Any:
+            uses: dict[str, list[Any]] = {}
+            for tenant, kept in reversed(self._seen(conn)):
+                if tenant == tenant_id:
+                    uses.setdefault(kept.request["run_id"], []).append(use_of(kept.request))
+            return (ListedRun(run_id, tuple(held)) for run_id, held in uses.items())
+
+        return self.ask("listed", answer)
 
 
 @dataclass
@@ -383,6 +438,9 @@ class NormalizationWorld:
         self.request["execution_request"] = self.chain.current(self.execution)
 
     def kernel(self) -> Normalization:
+        if type(self.jobs) is Jobs:
+            with contextlib.suppress(NormalizationRefusal):  # a malformed request has no job
+                self.jobs.admitted = payload_of(self.request)[1]
         members: Doc = {
             "realm": self.chain.realm, "effect": EFFECT, "eligibility": self.chain.check(),
             "native": self.native, "jobs": self.jobs,
@@ -400,14 +458,16 @@ class NormalizationWorld:
         return self.kernel().run(self.conn, request, tenant_id=tenant_id, scope_id=scope)
 
 
-def stored_world(native: NativeWorld) -> NormalizationWorld:
+def stored_world(
+    native: NativeWorld, edit: Callable[[Doc], Any] = lambda request: None
+) -> NormalizationWorld:
     """``execution-AB`` over ``native``'s own database rows, job kernel and clock: its registered
-    records (``accept`` first), and ``job-A`` a claimed kernel child of the native job. The
+    records (``accept`` first), and ``job-A`` a claimed kernel child of the native job, admitted for
+    exactly the request ``edit`` leaves (``engine.normalization.payload_of``). The
     activation chain, the facts and the run effect store stay fixtures; every fixture interval is
     moved to end in 2099 because the database's clock is the real one."""
     chain = standing_chain(UNTIL)
     chain.tenant = native.tenant
-    native.semantic_job("job-A", "A", "native-job-A", "cancel-A", "program-1:native-batch-v2-1")
     world = NormalizationWorld(
         chain=chain, native=StoredNative(), jobs=StoredJobs(), conn=native.conn,
         clock=database_clock,
@@ -416,6 +476,12 @@ def stored_world(native: NativeWorld) -> NormalizationWorld:
     world.request["limits"]["expires_at"] = UNTIL
     evaluation = world.execution["current_policy_binding"]["f1_evaluation"]
     evaluation["valid_until"] = evaluation["request_scope"]["valid_until"] = UNTIL
+    edit(world.request)
+    payload_ref, payload_digest = payload_of(world.request)
+    native.semantic_job(
+        "job-A", "A", "native-job-A", "cancel-A", world.execution["effect_key"], kind=JOB_KIND,
+        payload_ref=payload_ref, payload_digest=payload_digest,
+    )  # fmt: skip
     infer_now(world)
     return world
 

@@ -103,9 +103,23 @@ def test_another_tenant_has_neither_records_nor_job(stored: NormalizationWorld) 
     assert kind == "unavailable"  # the execution kernel knows no such job for it
 
 
-def test_a_registered_binding_is_compared_with_the_requests(stored: NormalizationWorld) -> None:
-    stored.execution["native_subject_bindings"][0]["native_grain"] = "another grain"
-    assert refused(stored, tenant_id=TENANT) == ("invalid", "subject_binding_differs")
+def test_a_registered_binding_is_compared_with_the_requests(native: NativeWorld) -> None:
+    accept(native)
+
+    def another_grain(request: Any) -> None:
+        request["execution_request"]["native_subject_bindings"][0]["native_grain"] = "another grain"
+
+    world = stored_world(native, another_grain)
+    assert refused(world, tenant_id=TENANT) == ("invalid", "subject_binding_differs")
+
+
+def test_a_job_admitted_for_another_request_runs_none(stored: NormalizationWorld) -> None:
+    """The same job, effect key, root, scope and claim; only the request differs from the one the
+    job was registered for."""
+    stored.request["limits"]["max_output_assertions"] = 1
+    assert refused(stored, tenant_id=TENANT) == ("stale", "job_of_another_payload")
+    stored.request["limits"]["max_output_assertions"] = 2
+    assert not stored.run(tenant_id=TENANT).replayed
 
 
 def test_a_handle_whose_stored_body_changed_is_not_read(
