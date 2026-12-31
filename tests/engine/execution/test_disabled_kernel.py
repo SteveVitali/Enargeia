@@ -187,17 +187,35 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     assert Runtime.__dataclass_fields__["semantic_tasks"].default is None
     assert Runtime.__dataclass_fields__["evaluation_runs"].default is None
     assert Runtime.__dataclass_fields__["normalization"].default is None
+    assert Runtime.__dataclass_fields__["reconciliation"].default is None
 
 
 def test_nothing_in_production_constructs_the_semantic_acceptance_act() -> None:
-    """The act that accepts semantic proposals is a library: no production module outside its
-    package imports it, and it takes nothing of the kernel itself (ADR-285)."""
+    """The act that accepts semantic proposals is a library, and it takes nothing of the kernel
+    itself (ADR-285). Outside its package only reconciliation imports it: its values and its readers
+    of accepted assertions, never the act (ADR-289)."""
     package = REPO_ROOT / "engine" / "semantic_acceptance"
-    assert _importers("engine.semantic_acceptance", (package,)) == []
+    reconciliation = REPO_ROOT / "engine" / "reconciliation"
+    assert _importers("engine.semantic_acceptance", (package, reconciliation)) == []
+    taken: set[str] = set()
+    for path in sorted(reconciliation.rglob("*.py")):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            assert not isinstance(node, ast.Import) or all(
+                not alias.name.startswith("engine.semantic_acceptance") for alias in node.names
+            )
+            if isinstance(node, ast.ImportFrom) and node.module == "engine.semantic_acceptance":
+                taken |= {alias.name for alias in node.names}
+            elif isinstance(node, ast.ImportFrom):
+                assert not (node.module or "").startswith("engine.semantic_acceptance.")
+    assert taken == RECONCILIATION_NAMES
     named = [p.name for p in package.glob("*.py") if "engine.execution" in p.read_text("utf-8")]
     assert named == []
 
 
+RECONCILIATION_NAMES = {
+    "ASSERTION", "AcceptedAssertion", "AssertionIdentity", "Proposed", "read_accepted",
+    "read_accepted_assertion", "stated_retention",
+}  # fmt: skip
 NORMALIZATION = REPO_ROOT / "engine" / "normalization"
 NORMALIZATION_NAMES = {
     "CurrentContext", "EffectRecord", "ExecutionRefusal", "JobPlan", "Limits", "read_attempts",

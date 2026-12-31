@@ -153,6 +153,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.normalization": "normalization",
         # the one act that accepts semantic proposals, and their exact envelopes (ADR-285)
         "engine.semantic_acceptance": "semantic_acceptance",
+        # what accepted assertions say together, and later support for them (ADR-288)
+        "engine.reconciliation": "reconciliation",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
@@ -166,7 +168,7 @@ PRODUCTION_LAYERS = frozenset(
      "task_configuration", "semantic_rules", "semantic_proposals", "canonical_content",
      "interpreter", "semantic_programs", "release", "evaluation_design", "workload_profiles",
      "semantic_tasks", "evaluation_runs", "economics", "method_comparison",
-     "semantic_eligibility", "normalization", "semantic_acceptance"}
+     "semantic_eligibility", "normalization", "semantic_acceptance", "reconciliation"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -229,6 +231,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "economics",
                 "method_comparison",
                 "normalization",
+                "reconciliation",
             }
         ),
         "execution": frozenset({"control", "codec"}),
@@ -368,6 +371,22 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "canonical_commits",
                 "use_policy",
                 "control",
+                "schemas",
+                "codec",
+            }
+        ),
+        "reconciliation": frozenset(
+            {
+                "semantic_acceptance",
+                "semantic_eligibility",
+                "semantic_rules",
+                "interpreter",
+                "evaluation_design",
+                "normalization",
+                "native_acceptance",
+                "native_handles",
+                "canonical_content",
+                "canonical_commits",
                 "schemas",
                 "codec",
             }

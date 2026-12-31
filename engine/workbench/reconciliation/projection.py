@@ -14,9 +14,8 @@ from datetime import datetime
 from typing import Any, Final
 
 from engine.codec import VersionRef
-from engine.reconciliation import REASONS, Event, Reconciled
+from engine.reconciliation import ATTACHMENT, REASONS, Event, Reconciled
 from engine.schemas import C201, C202, D201, D202
-from engine.semantic_acceptance import ASSERTION
 
 from ..commands import CommandRefusal, Ref
 from ..registration import GrantScope
@@ -92,7 +91,7 @@ def _entry(sequence: int, event: Event) -> dict[str, Any]:
 
 
 def _record(ref: VersionRef) -> dict[str, str]:
-    return _exact(D201.uri if ref.kind == ASSERTION else D202.uri, ref)
+    return _exact(D202.uri if ref.kind == ATTACHMENT else D201.uri, ref)
 
 
 def _exact(schema_uri: str, ref: VersionRef) -> dict[str, str]:
