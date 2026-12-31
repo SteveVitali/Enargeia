@@ -144,6 +144,7 @@ from .postgres import (
     session_server,
 )
 from .provenance import authority as provenance_authority
+from .reconciliation_routes import MountedReconciliation, ReconciliationProvider
 from .source_catalog import BUDGET_ROOT as CATALOG_ROOT
 from .source_catalog import (
     FIXTURE_KIND,
@@ -523,6 +524,8 @@ class Op(StrEnum):
     CONNECT_NORMALIZATION = "connect_normalization"
     LOSE_NORMALIZATION_ANSWER = "lose_normalization_answer"
     JUDGE_NORMALIZATION_USE = "judge_normalization_use"
+    CONNECT_RECONCILIATION = "connect_reconciliation"
+    JUDGE_ASSERTION_USE = "judge_assertion_use"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -585,6 +588,8 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.CONNECT_NORMALIZATION: frozenset({"mailbox", "password"}),
     Op.LOSE_NORMALIZATION_ANSWER: frozenset(),
     Op.JUDGE_NORMALIZATION_USE: frozenset({"answer"}),
+    Op.CONNECT_RECONCILIATION: frozenset({"mailbox", "password"}),
+    Op.JUDGE_ASSERTION_USE: frozenset({"assertion", "answer"}),
 }
 
 # Statuses whose response has no body, so it declares no length (RFC 9110 §8.6).
@@ -697,6 +702,7 @@ def main() -> None:
         commit_worlds: list[tuple[LosingStore, PgCluster, StorageDb]] = []  # the commit store
         acceptance_mounts: list[AcceptanceMount] = []  # the connected native acceptance owner
         normalizations: list[MountedNormalization] = []
+        reconciliations: list[MountedReconciliation] = []
         try:
             for line in sys.stdin:
                 req = json.loads(line)
@@ -1366,6 +1372,32 @@ def main() -> None:
                     used = "semantic-execution-use"
                     gate.denied = {used} if req["answer"] == "denied" else set()
                     gate.unknown = {used} if req["answer"] == "unknown" else set()
+                    reply = {"ok": True}
+                elif op is Op.CONNECT_RECONCILIATION:
+                    # Connects the reconciliation owner for the signed-in owner's tenant over
+                    # accepted assertions in memory: ``issued`` (with one later attachment) and
+                    # ``final`` state two values of one question. It also passes the registration
+                    # read.
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    principal = str(ctx.metadata["principal_id"])
+                    tenant = str(ctx.metadata["tenant_id"])
+                    assert isinstance(rt.provider, Provider)
+                    rt.provider.also.add((principal, tenant))
+                    rt.identity.control = Control()
+                    reconciling = MountedReconciliation(tenant=tenant)
+                    question = reconciling.accept("issued", "Issued")
+                    reconciling.world.records.attach("again", "issued", "observation-again")
+                    reconciling.accept("final", "Final")
+                    reconciliations[:] = [reconciling]
+                    rt.command_provider = ReconciliationProvider(None)
+                    rt.reconciliation = reconciling.owner
+                    reply = {"question": question}
+                elif op is Op.JUDGE_ASSERTION_USE:
+                    # What the current use of one accepted assertion is from now on.
+                    judged, used = reconciliations[0].world.use, f"use-{req['assertion']}"
+                    judged.denied = {used} if req["answer"] == "denied" else set()
+                    judged.unknown = {used} if req["answer"] == "unknown" else set()
                     reply = {"ok": True}
                 elif op is Op.DISABLE:
                     rt.provider = None

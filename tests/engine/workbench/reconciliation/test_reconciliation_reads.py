@@ -229,7 +229,7 @@ def test_each_read_needs_its_own_permission_and_a_tenant(routes) -> None:
     for operation, path in zip(READS, routes.paths().values(), strict=True):
         assert routes.get(path).status_code == 200
         routes.provider.operations = frozenset(READS) - {operation}
-        assert routes.problem(routes.get(path)) == (404, "absent")
+        assert routes.problem(routes.get(path)) == (403, "forbidden")
         routes.provider.operations = frozenset(READS)
 
 
