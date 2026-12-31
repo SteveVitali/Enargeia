@@ -170,7 +170,9 @@ test("first use: an empty collection, a preview, then the execution of the same 
     .getByLabel("Find a run or one exact result")
     .fill(previewed.after_ref.digest);
   await page.keyboard.press("Enter");
-  await expect(view).toContainText("preview says nothing of an execution");
+  await expect(view).toContainText(
+    "may be a preview and says nothing of its run",
+  );
 
   await page.goto(server.origin + "/workbench/meaning");
   const execution = panel(page, EXECUTION);
@@ -202,6 +204,9 @@ test("first use: an empty collection, a preview, then the execution of the same 
     "NormalizeResult",
   );
   await expect(execution).toContainText(`only what was found for ${digest}`);
+  await expect(execution).toContainText(
+    "may be a preview and says nothing of its run",
+  );
   expect(asked).toEqual([`?filter_ref=${digest}`]);
   expect(await axeViolations(page)).toEqual([]);
   await find.fill("0".repeat(64));

@@ -17,8 +17,9 @@ run, another tenant's and one that never was are the same 404. What the answer h
 more when it is complete, and then the grant; one whose policy epoch moved meanwhile is 412 and
 releases nothing. ``filter_ref`` of the list takes a run ID or the digest of one exact result, as a
 receipt or a history names it. So a preview stays readable by the use it ran under whatever became
-of its run. That page is ``partial`` and says that a preview is what it shows (``A_PREVIEW``): the
-same words whether or not there is an execution beside it (ADR-282 §1).
+of its run. A page that shows a result found by its digest is always ``partial`` and says that this
+may be a preview and says nothing of its run (``ALONE``): the same words whichever record has it and
+whatever became of the other (ADR-283 §4).
 
 A list says whatever it holds that it covers the latest ``LISTED_MAX`` runs (``COVERS``): saying so
 only when older ones exist would tell of runs its reader may not know of.
@@ -83,7 +84,7 @@ READS: Final = (LIST, INSPECT, HISTORY)
 USE_UNKNOWN: Final = "current_use_unknown"
 RUN_UNKNOWN: Final = "run_record_unknown"
 COVERS: Final = f"latest_{LISTED_MAX}_kept_runs"
-A_PREVIEW: Final = "preview_says_nothing_of_an_execution"
+ALONE: Final = "may_be_a_preview_and_says_nothing_of_its_run"
 _ID_MAX: Final = 256
 _INSPECTED: Final = next(path for path, _, op in NORMALIZATION_ROUTES if op == INSPECT)
 _STATUS: Final = {
@@ -243,7 +244,8 @@ class NormalizationOwner:
         ) -> tuple[Frame, list[Told | NormalizationRefusal], bool]:
             frame, told, unknown = answer
             standing = [t for t in told if isinstance(t, Told)]
-            again = iter(reader.released(conn, tenant, standing, self._now(conn)))
+            final, _ = reader.released(conn, tenant, standing, self._now)
+            again = iter(final)
             return frame, [next(again) if isinstance(t, Told) else t for t in told], unknown
 
         frame, final, unknown = self.store.read(tenant, found, released)
@@ -252,8 +254,8 @@ class NormalizationOwner:
         for told in final:
             if isinstance(told, Told):
                 rows.append(_document(told.shown))
-                if told.exact and told.shown.mode == "preview":
-                    codes.add(A_PREVIEW)
+                if told.exact:
+                    codes.add(ALONE)
                 continue
             rows.append(None)
             if told.kind != "absent":  # one whose use ended since is said of by nothing
@@ -271,8 +273,7 @@ class NormalizationOwner:
         reader = self.store.reader
 
         def released(conn: Any, told: Told) -> tuple[Told | NormalizationRefusal, datetime]:
-            now = self._now(conn)
-            (final,) = reader.released(conn, tenant, [told], now)
+            (final,), now = reader.released(conn, tenant, [told], self._now)
             return final, now
 
         final, now = self.store.read(

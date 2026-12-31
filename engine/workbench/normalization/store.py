@@ -3,7 +3,9 @@
 A read runs in one ``REPEATABLE READ, READ ONLY`` transaction. What it found is judged once more in
 a second transaction: ``READ COMMITTED``, so that it sees what was committed since, and not
 read-only, because the landed control witness locks the scope's row for share. A serialization
-failure or a deadlock there runs that second one again, ``ATTEMPTS`` times at most. Both are rolled
+failure or a deadlock that reaches this store from there runs that second one again, ``ATTEMPTS``
+times at most. The landed witness lets none through: it answers no, and the scope is unknown
+(ADR-283 §3). Both are rolled
 back before the caller builds its answer, so no row stays locked for that. An act runs
 ``Normalization.run`` in one ``READ COMMITTED`` transaction (the kernel judges its rows again at
 the end and must see what others committed meanwhile) and commits. The kernel's call is the

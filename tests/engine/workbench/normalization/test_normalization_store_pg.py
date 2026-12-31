@@ -149,7 +149,7 @@ class Stored:
             return seen
 
         def released(conn: Any, told: Told) -> Any:
-            (last,) = reader.released(conn, TENANT, [told], now(conn))
+            (last,), _ = reader.released(conn, TENANT, [told], now)
             return last.code if isinstance(last, NormalizationRefusal) else last
 
         try:
@@ -375,7 +375,7 @@ def test_a_page_over_several_bases_and_a_writer_of_their_scopes_never_deadlock(
         return [narrowed(told, "B"), told]
 
     def released(conn: Any, page: list[Told]) -> Any:
-        judged.append(reader.released(conn, TENANT, page, now(conn)))
+        judged.append(reader.released(conn, TENANT, page, now)[0])
         return judged[-1]
 
     writer = threading.Thread(target=write, daemon=True)

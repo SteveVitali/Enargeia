@@ -10,12 +10,13 @@ import psycopg
 import pytest
 
 from engine.normalization import kept
+from engine.semantic_rules import plain
 from engine.workbench.normalization import owner
-from engine.workbench.normalization.owner import A_PREVIEW, COVERS
+from engine.workbench.normalization.owner import ALONE, COVERS
 from engine.workbench.runtime import Runtime
 from tests.support.normalization import refingerprinted
 from tests.support.normalization_routes import EXECUTIONS, PREVIEWS, another_run, context_body
-from tests.support.semantic_eligibility import EPOCH
+from tests.support.semantic_eligibility import EPOCH, GENERATION
 
 from .support import EXECUTE, PREVIEW, RUN, wire_valid
 
@@ -111,6 +112,19 @@ def test_a_run_whose_use_ends_while_the_answer_is_built_is_not_told(routes, path
         assert routes.problem(response) == (404, "absent")
 
 
+def test_a_moved_control_generation_ends_replays_and_no_read(routes) -> None:
+    """The generation belongs to the activation, which a read does not judge again (ADR-283 §1)."""
+    routes.accepted(EXECUTE)
+    before = [routes.json(path)["items"] for path in ("", f"/{RUN}/history")]
+    routes.world.chain.answers["generation"] = GENERATION + 1
+    refused, _, _ = routes.command(EXECUTE)
+    assert routes.problem(refused) == (412, "stale_version")
+    (fault,) = json.loads(refused.content)["field_errors"]
+    assert fault["code"] == "control_generation_changed"
+    assert [routes.json(path)["items"] for path in ("", f"/{RUN}/history")] == before
+    assert routes.json(f"/{RUN}")["document"] == before[0][0]
+
+
 @pytest.mark.parametrize("path", READS)
 def test_a_scope_nobody_can_read_when_the_answer_is_released_leaves_it_unknown(
     routes, path
@@ -152,10 +166,16 @@ def test_a_release_the_server_wants_run_again_is_run_again(routes, path, error) 
 
     controls = replace(store.reader.controls, witness=witness)
     store.reader = replace(store.reader, controls=controls)
+    before: list[int] = []
+    routes.mounted.at_begin = lambda _: before.append(
+        routes.mounted.connections[-1].ended.count("rollback")
+    )
     routes.mounted.begun.clear()
     again = routes.json(path)
     committed = ["READ COMMITTED"]
     assert routes.mounted.begun == ["REPEATABLE READ, READ ONLY", *committed * 3]
+    # the failed transaction is ended before each next one: the server answers nothing in it
+    assert before == [0, 1, 2, 3]
     assert again.keys() == whole.keys() and again.get("items") == whole.get("items")
     left[0] = 3
     routes.mounted.begun.clear()
@@ -207,23 +227,29 @@ def test_a_preview_stays_readable_by_its_exact_result(routes) -> None:
     assert routes.json(f"?filter_ref={RUN}")["items"] == routes.json()["items"] == [execution]
 
 
+@pytest.mark.parametrize("one_digest", [True, False])
 @pytest.mark.parametrize("beside", ["nothing", "standing", "denied", "unknown"])
-def test_a_preview_can_always_be_opened_by_the_use_it_ran_under(routes, beside) -> None:
+def test_a_preview_can_always_be_opened_by_the_use_it_ran_under(routes, beside, one_digest) -> None:
     """Its receipt names a result that its digest finds, and the page says the same of it whatever
     became of an execution of the same request. The run itself keeps its one answer."""
     if beside != "nothing":
         routes.accepted(EXECUTE)
     body = routes.request
+    if one_digest:
+        routes.accepted(PREVIEW)
     renew(body, "renewed-use")
     (named,) = routes.accepted(PREVIEW, body)["result_refs"]
-    preview = routes.recorded()
+    preview = next(k for _, k in routes.mounted.records.rows if k.mode == "preview")
+    preview = plain(preview.run.result)
+    if beside != "nothing":
+        assert (named["digest"] == executed_digest(routes)) is one_digest
     if beside in ("denied", "unknown"):
         getattr(routes.world.use, beside).add(USE)
     page = routes.json(f"?filter_ref={named['digest']}")
     assert wire_valid(page, "Wire_res_c01_1") == []
     assert page["items"] == [preview]
     assert (page["completeness"], page["omission_codes"], page["next_cursor"]) == (
-        "partial", [COVERS, A_PREVIEW], None,
+        "partial", [COVERS, ALONE], None,
     )  # fmt: skip
     told = {"nothing": 200, "standing": 200, "denied": 404, "unknown": 503}
     for part in ("", "/history"):
@@ -232,13 +258,20 @@ def test_a_preview_can_always_be_opened_by_the_use_it_ran_under(routes, beside) 
         assert routes.json()["items"] == routes.json(f"?filter_ref={RUN}")["items"] == []
 
 
-def test_only_an_exact_preview_is_said_to_be_one(routes) -> None:
-    routes.accepted(PREVIEW)
+def test_a_result_found_by_its_digest_is_said_of_in_one_way_whichever_record_has_it(routes) -> None:
+    (named,) = routes.accepted(PREVIEW)["result_refs"]
     routes.world.facts.outside.add("native-licence-v2-1")
     (executed,) = routes.accepted(EXECUTE)["result_refs"]
-    for query in ("", f"?filter_ref={RUN}", f"?filter_ref={executed['digest']}"):
+    assert named["digest"] != executed["digest"]
+    for query, codes in (
+        ("", [COVERS]),
+        (f"?filter_ref={RUN}", [COVERS]),
+        (f"?filter_ref={named['digest']}", [COVERS, ALONE]),
+        (f"?filter_ref={executed['digest']}", [COVERS, ALONE]),
+    ):
         page = routes.json(query)
-        assert (len(page["items"]), page["omission_codes"]) == (1, [COVERS])
+        assert (len(page["items"]), page["omission_codes"]) == (1, codes)
+        assert page["completeness"] == ("partial" if ALONE in codes else "complete_in_frame")
 
 
 @pytest.mark.parametrize("change", ["denied", "unknown"])
@@ -328,6 +361,12 @@ def test_an_execution_is_told_as_one_whichever_record_came_last(routes) -> None:
     assert [e["operation_id"] for e in routes.json(f"/{RUN}/history")["items"]] == [
         EXECUTE, PREVIEW,
     ]  # fmt: skip
+
+
+def executed_digest(routes) -> str:
+    return next(
+        k.run.result_digest for _, k in routes.mounted.records.rows if k.mode == "execution"
+    )
 
 
 def renew(body, use: str) -> None:

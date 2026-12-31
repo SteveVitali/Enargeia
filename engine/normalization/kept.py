@@ -17,6 +17,8 @@ refused outweighs what is unknown.
 It is judged twice. ``listing`` and ``read`` judge by the stored rows, in the read-only snapshot
 the records come from. ``released`` judges what they found again once the answer is complete, by
 the rows as they are then, the current witness and a fresh clock, in a transaction of its own.
+The witness may wait for a row, so the clock that judges the uses is read after the last scope was
+observed (ADR-283 §2).
 Nothing of a listing or a read is given to anyone before that. It observes every scope of
 everything found once, in the one ascending order in which every owner takes the scopes' rows,
 before it judges any run: the landed witness locks the row (ADR-282 §2). Then:
@@ -24,7 +26,8 @@ before it judges any run: the landed witness locks the row (ADR-282 §2). Then:
 * a run with an execution is told by it: not at all when the execution does not stand, whatever
   the preview says, because the run would look like one that was only previewed;
 * one exact result, asked for by its digest, is told by its own record alone, also a preview whose
-  run is not told (ADR-282 §1). Whoever shows it says that it is a preview;
+  run is not told (ADR-282 §1). Whoever shows it says that it may be one, in every case with the
+  same words (ADR-283 §4);
 * a preview that does not stand is left out of what is told of its run;
 * a run that is not told gives the answer of one that never was, ``absent``: nothing says that it
   exists, or how many do;
@@ -200,13 +203,22 @@ class KeptRuns:
         return _told(_Judge(self, conn, tenant_id, now, False), kept, exact)
 
     def released(
-        self, conn: Connection, tenant_id: str, found: Sequence[Told], now: datetime
-    ) -> tuple[Told | NormalizationRefusal, ...]:
-        """What of each of ``found`` may be told now, or the refusal of one that may not. A
-        deadlock or a serialization failure stays itself: the caller judges all of it again."""
-        judge = _Judge(self, conn, tenant_id, now, True)
-        judge.observe(k for told in found for k in told.records)
-        return tuple(_still(judge, told) for told in found)
+        self, conn: Connection, tenant_id: str, found: Sequence[Told],
+        clock: Callable[[Connection], datetime],
+    ) -> tuple[tuple[Told | NormalizationRefusal, ...], datetime]:  # fmt: skip
+        """What of each of ``found`` may be told now, or the refusal of one that may not, and the
+        moment its uses were judged at. A deadlock or a serialization failure that a witness, a
+        row or a gate raises stays itself: the caller judges all of it again."""
+        scopes: dict[str, ObservedControl | None] = {}
+
+        def judge() -> _Judge:
+            return _Judge(self, conn, tenant_id, clock(conn), True, scopes)
+
+        cuts = (cut for t in found for k in t.records for cut in k.request["base_snapshot"])
+        for scope_id in sorted({cut["scope_id"] for cut in cuts}):
+            judge().control(scope_id)
+        last = judge()
+        return tuple(_still(last, told) for told in found), last.now
 
 
 def _told(judge: _Judge, kept: Sequence[KeptRun], exact: bool) -> Told:
@@ -239,13 +251,6 @@ class _Judge:
     witnessed: bool  # whether a scope's witness is asked too
     scopes: dict[str, ObservedControl | None] = field(default_factory=dict)
 
-    def observe(self, kept: Iterable[KeptRun]) -> None:
-        """Every scope of ``kept`` once, ascending: whatever its witness locks, it locks here."""
-        for scope_id in sorted(
-            {cut["scope_id"] for k in kept for cut in k.request["base_snapshot"]}
-        ):
-            self._control(scope_id)
-
     def run(self, records: Sequence[ListedRecord]) -> Verdict:
         """By its execution once there is one, else by its preview."""
         execution = [r for r in records if r.mode == "execution"]
@@ -265,7 +270,7 @@ class _Judge:
             return None
 
     def _in_scope(self, binding: Doc, scope_id: str) -> Verdict:
-        control = self._control(scope_id)
+        control = self.control(scope_id)
         if control is not None and control.barrier_installed:
             return False
         own = binding["f1_evaluation"]["policy_epoch"]
@@ -278,7 +283,8 @@ class _Judge:
             return False if refusal.kind in ("forbidden", "stale") else None
         return True if control is not None and control.available else None
 
-    def _control(self, scope_id: str) -> ObservedControl | None:
+    def control(self, scope_id: str) -> ObservedControl | None:
+        """The scope as it was first observed; ``None``: nobody could say."""
         if scope_id not in self.scopes:
             controls = self.owners.controls
             try:

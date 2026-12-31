@@ -66,7 +66,7 @@ class KeptWorld:
 
     def released(self, told: Told, at: Any = AT) -> Any:
         """The modes still told, or the refusal's code."""
-        (now,) = self.reader.released(self.conn, TENANT, [told], at)
+        (now,), _ = self.reader.released(self.conn, TENANT, [told], lambda conn: at)
         return now.code if isinstance(now, NormalizationRefusal) else [k.mode for k in now.records]
 
     def refusal(self, run_id: str = RUN, tenant: str = TENANT, at: Any = AT) -> tuple[str, str]:
@@ -427,8 +427,40 @@ def test_every_scope_of_a_page_is_observed_once_and_ascending_before_any_run_is_
         use=SimpleNamespace(judge=judge),  # type: ignore[arg-type]
     )
     page = [narrowed(told, "B"), told, narrowed(told, "A")]
-    assert list(runs.reader.released(runs.conn, TENANT, page, AT)) == page
+    assert runs.reader.released(runs.conn, TENANT, page, runs.world.now) == (tuple(page), AT)
     assert asked[:2] == ["A", "B"] and set(asked[2:]) == {"gate"}
+
+
+@pytest.mark.parametrize("which", ["evaluation", "scope"])
+def test_a_use_that_ends_while_a_scope_is_waited_for_is_not_released(
+    runs: KeptWorld, which: str
+) -> None:
+    """Each witness is asked at its own moment, and the uses are judged after the last of them."""
+    use = runs.world.execution["current_policy_binding"]["f1_evaluation"]
+    (use if which == "evaluation" else use["request_scope"])["valid_until"] = stamp(later(3))
+    refingerprinted(runs.world.request)
+    runs.run()
+    told, clock = runs.told(), [AT]
+    real, seen = runs.controls.witness, []
+
+    def witness(conn: Any, scope_id: str) -> Any:
+        """Holds the caller for two seconds, and is asked with the moment before that."""
+        control = real(conn, scope_id)
+        asked = clock[0]
+        clock[0] += timedelta(seconds=2)
+
+        def available(tenant_id: str, now: datetime) -> bool:
+            seen.append((scope_id, now == asked))
+            return bool(control.available(tenant_id, now))
+
+        return SimpleNamespace(bound_to=control.bound_to, available=available)
+
+    late = dataclasses.replace(runs.controls, witness=witness)
+    runs.reader = dataclasses.replace(runs.reader, controls=late)
+    (final,), judged = runs.reader.released(runs.conn, TENANT, [told], lambda conn: clock[0])
+    assert isinstance(final, NormalizationRefusal) and final.code == "normalization_absent"
+    assert judged == AT + timedelta(seconds=4)
+    assert seen == [("A", True), ("B", True)]
 
 
 AGAIN = [psycopg.errors.DeadlockDetected, psycopg.errors.SerializationFailure]
@@ -544,7 +576,7 @@ def test_an_exact_result_is_told_by_its_own_record_alone(runs: KeptWorld, which:
     assert runs.listed(only=digest) == ((RUN,), False)
     beside = runs.reader.read(runs.conn, TENANT, RUN, AT, digest)
     assert beside == alone and beside.records == (preview,)
-    assert runs.reader.released(runs.conn, TENANT, [beside], AT) == (alone,)
+    assert runs.reader.released(runs.conn, TENANT, [beside], runs.world.now) == ((alone,), AT)
     runs.world.use.denied.add(USE)  # type: ignore[union-attr]
     assert runs.listed(only=digest) == ((), False)
     assert runs.released(beside) == "normalization_absent"
