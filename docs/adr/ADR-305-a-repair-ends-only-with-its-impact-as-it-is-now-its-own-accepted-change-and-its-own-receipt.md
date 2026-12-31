@@ -87,7 +87,7 @@ A free cancellation, of a run that holds and owes nothing, may rest on the plann
   To refuse it would stop all normalization of a tenant while any repair is open, so it is not a small change. Its owner is RES04C (D-RES04B-1).
 - **ADR-301 Alternatives, ADR-304 Spec**: "A coordinator has no independent write authority" is canonical §11.4.
 - **Barriers**: an artifact-set barrier covers the roots and the held nodes that it names. What the plan does not know, or what was accepted since, only the hold withholds, and only from the readers that ask it.
-- **ADR-304 §8**, "every guard has a test", was wrong: 14 of the auditor's 18 mutants survived, and 5 of the reviewer's points were guards without a test. Each has one now.
+- **ADR-304 §8**, "every guard has a test", was wrong: 14 of the auditor's 18 mutants survived, and 5 of the reviewer's points were guards without a test. Each was given one; the run ledger says which mutants have run.
 
 ### 9. Tests
 
