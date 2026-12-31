@@ -22,7 +22,7 @@ from engine.native_acceptance import read_corrections, read_observation
 from engine.semantic_acceptance import AcceptedAssertion, AssertionIdentity, read_accepted
 from engine.semantic_rules import freeze, plain
 
-from .attachment_rows import Attached, support_at
+from .attachment_rows import Attached, Unread, support_at
 from .records import Connection, Cut, Doc, PredicateFacts, Question
 
 _QUESTION: Final = (
@@ -56,7 +56,7 @@ _STATED: Final = (
 ).encode()
 _BESIDE: Final = (
     _ROWS + "v.predicate_id = %(predicate)s AND v.proposal_body->'subject' = %(subject)s::jsonb"
-    " AND (%(cut)s::jsonb IS NULL OR v.known_from <= (%(cut)s::jsonb->>v.scope_id)::bigint)"
+    " AND coalesce(v.known_from <= (%(cut)s::jsonb->>v.scope_id)::bigint, true)"
     + _LATEST
 ).encode()  # fmt: skip
 _NAMED: Final = (_ROWS + "v.assertion_id = %(assertion)s" + _LATEST).encode()
@@ -114,7 +114,7 @@ class QuestionRecords(Protocol):
         self, conn: Connection, tenant_id: str, question: Question, cut: Cut | None, most: int
     ) -> Sequence[Row]:
         """The assertions of the question's subject and predicate, of any version and extent, that
-        were accepted by the cut."""
+        were accepted by the cut, and every one of a scope that the cut does not name."""
         ...
 
     def facts(self, conn: Connection, question: Question) -> PredicateFacts | None: ...
@@ -129,12 +129,14 @@ class QuestionRecords(Protocol):
 
     def corrected(
         self, conn: Connection, tenant_id: str, observation_ids: Sequence[str]
-    ) -> bool: ...
+    ) -> set[str]:
+        """Those of ``observation_ids`` that were superseded."""
+        ...
 
     def attached(
         self, conn: Connection, tenant_id: str, assertions: Sequence[AcceptedAssertion], cut: Cut,
         most: int,
-    ) -> tuple[Attached, ...]: ...  # fmt: skip
+    ) -> tuple[Attached | Unread, ...]: ...  # fmt: skip
 
     def coherent(self, conn: Connection, cut: Cut) -> bool: ...
 
@@ -190,13 +192,16 @@ class StoredQuestions:
         found = read_observation(conn, tenant_id, observation_id)
         return None if found is None else found[1]
 
-    def corrected(self, conn: Connection, tenant_id: str, observation_ids: Sequence[str]) -> bool:
-        return bool(observation_ids and read_corrections(conn, tenant_id, observation_ids))
+    def corrected(
+        self, conn: Connection, tenant_id: str, observation_ids: Sequence[str]
+    ) -> set[str]:
+        found = read_corrections(conn, tenant_id, observation_ids) if observation_ids else ()
+        return {corrected for _, corrected in found} & set(observation_ids)
 
     def attached(
         self, conn: Connection, tenant_id: str, assertions: Sequence[AcceptedAssertion], cut: Cut,
         most: int,
-    ) -> tuple[Attached, ...]:  # fmt: skip
+    ) -> tuple[Attached | Unread, ...]:  # fmt: skip
         return support_at(conn, tenant_id, assertions, cut, most)
 
     def coherent(self, conn: Connection, cut: Cut) -> bool:

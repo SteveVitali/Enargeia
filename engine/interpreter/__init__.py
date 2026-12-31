@@ -19,7 +19,7 @@ from .evaluation import BoundExpression, Evaluated, Interpreter, Trace, version_
 from .frame import AdmittedRecord, ExecutionFrame, admitted_record, execution_frame
 from .joins import JoinedPair, JoinOutcome, JoinRecord, deduplicate_witnesses, join_frame
 from .keys import encode_key
-from .logic import compare, kleene_and, kleene_not, kleene_or
+from .logic import compare, is_moment, kleene_and, kleene_not, kleene_or
 from .pinned import interpreter_unicode_tables, zone_rules
 from .programs import ProgramRun, ProgramValue, run_program
 from .records import (
@@ -95,6 +95,7 @@ __all__ = [
     "evaluate_condition_parameters",
     "execution_frame",
     "interpreter_unicode_tables",
+    "is_moment",
     "join_frame",
     "kleene_and",
     "kleene_not",

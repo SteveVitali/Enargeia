@@ -137,6 +137,13 @@ def _point_key(extent: Mapping[str, Any]) -> tuple[str, str, str | None, datetim
     return str(point["domain"]), precision, point.get("timezone_basis"), moment
 
 
+def is_moment(extent: Mapping[str, Any]) -> bool:
+    """Whether a temporal extent is one known moment. A date or a local time is a period of its
+    precision, as ``compare`` reads it; only an instant is a point of time."""
+    key = _point_key(extent)
+    return key is not None and key[0] == "instant"
+
+
 def _temporal_order(left: Any, right: Any) -> int | None:
     a, b = _point_key(left), _point_key(right)
     if a is None or b is None or a[0] != b[0]:

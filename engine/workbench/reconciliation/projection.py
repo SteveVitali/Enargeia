@@ -14,7 +14,7 @@ from datetime import datetime
 from typing import Any, Final
 
 from engine.codec import VersionRef
-from engine.reconciliation import ATTACHMENT, REASONS, Event, Reconciled
+from engine.reconciliation import ATTACHMENT, READ_MAX, REASONS, Event, Reconciled
 from engine.schemas import C201, C202, D201, D202
 
 from ..commands import CommandRefusal, Ref
@@ -27,6 +27,11 @@ HISTORY: Final = "res_c08_3"
 OF_ASSERTION: Final = "res_c08_4"
 KIND: Final = "ReconciliationInspection"
 WITHHELD: Final = "evidence_unavailable"
+# What every answer says whatever it holds, so that saying it tells nothing.
+ALWAYS: Final = (
+    "only_what_this_reader_may_be_told",
+    f"first_{READ_MAX}_support_attachments",
+)
 WRITER_DISPLAY: Final = "the canonical transaction"
 _ACCEPTS: Final = "e201_canonical_commit"
 _ID_MAX: Final = 256
@@ -52,22 +57,28 @@ def document(found: Reconciled) -> dict[str, Any]:
 def state(
     found: Reconciled, shown: Mapping[str, Any], grant: GrantScope, now: datetime
 ) -> dict[str, Any]:
+    """Its ETag is a digest of the state and the document: what else is told follows from them, or
+    says who asked and when."""
     name = found.question.question_id
-    whole = found.whole and WITHHELD not in found.judgement.reasons
     return {
         "ref": _ref(E201, KIND, name),
         "etag": f'"{digest_of([found.judgement.state, shown])}"',
         "lifecycle": found.judgement.state,
         "observed_at": wire_time(now),
         "policy_epoch": grant.policy_epoch,
-        "availability": "available" if whole else "partial",
-        "omissions": [] if whole else [WITHHELD],
+        "availability": "available" if found.whole else "partial",
+        "omissions": [*ALWAYS, *withheld(found)],
         "actions": [],  # nobody decides here: an assertion changes only by another one
         "links": [
             {"rel": "reconciliation", "operation_id": INSPECT, "resource_id": name},
             {"rel": "history", "operation_id": HISTORY, "resource_id": name},
         ],
     }
+
+
+def withheld(found: Reconciled) -> tuple[str, ...]:
+    """The one word for all that could change the answer and is not in it."""
+    return () if found.whole else (WITHHELD,)
 
 
 def history(found: Reconciled) -> list[dict[str, Any]]:

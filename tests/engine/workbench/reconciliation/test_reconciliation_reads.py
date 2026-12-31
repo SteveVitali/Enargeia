@@ -13,6 +13,7 @@ from engine.reconciliation import REASONS
 from engine.workbench.commands import CommandRefusal
 from engine.workbench.reconciliation import READS, owner
 from engine.workbench.reconciliation.owner import COVERS
+from engine.workbench.reconciliation.projection import ALWAYS
 from engine.workbench.runtime import Runtime
 from tests.support.reconciliation import UNDATED
 from tests.support.reconciliation_routes import QUESTIONS, assertion_path
@@ -22,6 +23,7 @@ from .support import wire_valid
 
 WIRE = {"list": "Wire_res_c08_1", "inspect": "Wire_res_c08_2", "history": "Wire_res_c08_3",
         "assertion": "Wire_res_c08_4"}  # fmt: skip
+CONSTANT = sorted([COVERS, *ALWAYS])  # what every list says
 
 
 def _codes(document) -> list[str]:
@@ -40,7 +42,7 @@ def test_first_use_is_an_empty_collection(routes) -> None:
     page = routes.json()
     assert wire_valid(page, WIRE["list"]) == []
     assert (page["items"], page["completeness"], page["omission_codes"]) == (
-        [], "complete_in_frame", [COVERS],
+        [], "complete_in_frame", CONSTANT,
     )  # fmt: skip
 
 
@@ -56,7 +58,13 @@ def test_every_read_is_the_wire_the_contract_closes(routes) -> None:
     assert answers["list"]["items"] == [document] == [answers["assertion"]["document"]]
     assert answers["assertion"]["state"]["ref"] == state["ref"]
     assert (state["ref"]["id"], state["lifecycle"]) == (question, "conflict")
-    assert (state["availability"], state["omissions"], state["actions"]) == ("available", [], [])
+    assert (state["availability"], state["omissions"], state["actions"]) == (
+        "available", list(ALWAYS), [],
+    )  # fmt: skip
+    for page, constant in (("list", CONSTANT), ("history", sorted(ALWAYS))):
+        assert (answers[page]["completeness"], answers[page]["omission_codes"]) == (
+            "complete_in_frame", constant,
+        )  # fmt: skip
     assert [(k["operation_id"], k["resource_id"]) for k in state["links"]] == [
         ("res_c08_2", question), ("res_c08_3", question),
     ]  # fmt: skip
@@ -93,12 +101,12 @@ def test_a_withheld_side_makes_the_answer_unavailable_and_is_not_named(routes) -
     withheld = {name: routes.json(path) for name, path in paths.items()}
     document, state = withheld["inspect"]["document"], withheld["inspect"]["state"]
     assert (state["lifecycle"], state["availability"], state["omissions"]) == (
-        "unavailable", "partial", ["evidence_unavailable"],
+        "unavailable", "partial", [*ALWAYS, "evidence_unavailable"],
     )  # fmt: skip
     assert _codes(document)[0] == "evidence_unavailable"
     history = withheld["history"]
     assert (len(history["items"]), history["completeness"], history["omission_codes"]) == (
-        1, "partial", ["evidence_unavailable"],
+        1, "partial", ["evidence_unavailable", *sorted(ALWAYS)],
     )  # fmt: skip
     text = json.dumps(withheld)
     for of_the_other in ('"b"', "for-b", "use-b", "Final", "observation-b", '"B"'):
@@ -112,18 +120,39 @@ def test_a_withheld_side_makes_the_answer_unavailable_and_is_not_named(routes) -
     assert (page["items"], page["completeness"]) == ([document], "unknown")
 
 
-def test_a_withheld_attachment_leaves_the_answer_and_says_it_is_not_whole(routes) -> None:
+def test_what_is_withheld_and_changes_no_answer_leaves_every_byte_as_it_was(routes) -> None:
+    """A closed assertion, an attachment, a use that ends, another tenant's commit in the scope."""
     routes.mounted.accept("a")
+    paths = routes.paths()
+    before = {name: routes.get(path).content for name, path in paths.items()}
+    routes.world.use.denied |= {"use-b", "use-again", "use-of-b"}
+    routes.mounted.accept("b", "Final", valid_extent=UNDATED)
+    routes.records.attach("of-b", "b", "observation-of-b")
+    routes.records.close("b")
     routes.records.attach("again", "a", "observation-again")
-    routes.world.use.denied.add("use-again")
-    one = routes.json(routes.paths()["inspect"])
-    state = one["state"]
-    assert (state["lifecycle"], state["availability"], state["omissions"]) == (
-        "supported_single", "partial", ["evidence_unavailable"],
-    )  # fmt: skip
-    assert "again" not in json.dumps(one)
-    history = routes.json(routes.paths()["history"])
-    assert (len(history["items"]), history["omission_codes"]) == (1, ["evidence_unavailable"])
+    routes.records.accept("theirs", "Final", tenant="t2")
+    assert {name: routes.get(path).content for name, path in paths.items()} == before
+
+
+def test_how_much_is_withheld_is_not_said_either(routes) -> None:
+    """One word and one cut, for one assertion or three, of whatever value and extent."""
+    routes.mounted.accept("a")
+    paths = {name: path for name, path in routes.paths().items() if name != "list"}
+    routes.world.use.denied |= {"use-b", "use-c", "use-d"}
+    routes.mounted.accept("b")
+    one = {name: routes.get(path).content for name, path in paths.items()}
+    assert b"evidence_unavailable" in one["inspect"]
+    routes.mounted.accept("c", "Final", valid_extent=UNDATED)
+    routes.mounted.accept("d", "Final")
+    assert {name: routes.get(path).content for name, path in paths.items()} == one
+
+
+def test_a_question_nobody_may_be_told_of_is_404_whatever_is_registered(routes) -> None:
+    routes.mounted.accept("a")
+    routes.world.use.denied.add("use-a")
+    routes.records.known = None
+    for name, path in routes.paths().items():
+        assert name == "list" or routes.problem(routes.get(path)) == (404, "absent")
 
 
 @pytest.mark.parametrize("name", ["inspect", "history", "assertion"])
@@ -182,8 +211,8 @@ def test_a_use_that_ends_while_the_answer_is_built_is_not_told(routes, name, cha
         return
     page = json.loads(response.content)
     assert (page["items"], page["completeness"], page["omission_codes"]) == (
-        ([], "unknown", [COVERS, "reconciliation_unknown"]) if change == "unreadable"
-        else ([], "complete_in_frame", [COVERS])
+        ([], "unknown", [*CONSTANT, "reconciliation_unknown"]) if change == "unreadable"
+        else ([], "complete_in_frame", CONSTANT)
     )  # fmt: skip
 
 
@@ -297,7 +326,7 @@ def test_an_identifier_the_wire_cannot_hold_is_said_and_never_cut(routes) -> Non
     routes.mounted.accept("a" * 257)
     page = routes.json()
     assert (page["items"], page["completeness"], page["omission_codes"]) == (
-        [], "unknown", [COVERS, "reconciliation_unknown"],
+        [], "unknown", [*CONSTANT, "reconciliation_unknown"],
     )  # fmt: skip
     question = routes.records.held[0].row.question_id
     for part in ("", "/history"):

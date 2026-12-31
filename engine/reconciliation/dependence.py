@@ -2,7 +2,8 @@
 
 Two assertions are in one group when the evidence says that they go back to one origin:
 
-* they cite one capture: the same observation, or two observations of one original observation; or
+* they cite one capture: the same observation, or two observations of one original observation,
+  in the assertion itself or in support attached to it since; or
 * their owner assigned it: an evidenced, versioned ``copy_of`` or ``derived_from`` between their
   captures or the assertions themselves, known by the cut, for the member they were read from.
 
@@ -14,9 +15,9 @@ grouped and the answer says that nobody assessed the rest.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Final, Literal, Protocol
+from typing import Any, Final, Literal, Protocol
 
 from engine.codec import VersionRef
 
@@ -58,6 +59,11 @@ class DependenceOwner(Protocol):
         ...
 
 
+def capture_of(observation: Mapping[str, Any]) -> str:
+    """The capture an observation goes back to: the original one it names, or itself."""
+    return str(observation["origin_observation_id"] or observation["id"])
+
+
 def node_of(statement: Statement) -> Node:
     return Node(statement.ref.kind, statement.ref.id, statement.ref.version)
 
@@ -65,27 +71,30 @@ def node_of(statement: Statement) -> Node:
 def nodes(statements: Sequence[Statement]) -> tuple[Node, ...]:
     """The assertions and the original captures an owner is asked about."""
     found = [node_of(s) for s in statements]
-    origins = sorted({o for s in statements for o in (s.origins or {}).values()})
+    origins = sorted({o for s in statements for o in (*(s.origins or {}).values(), *s.later)})
     return (*found, *(Node(CAPTURE, o) for o in origins))
 
 
 def assigned(
     owner: DependenceOwner | None, conn: Connection, tenant_id: str,
     statements: Sequence[Statement], cut: Cut,
-) -> tuple[Assignment, ...] | None:  # fmt: skip
-    """What the owner assigned by the cut. An owner that is missing, raises, answers nothing or
-    answers anything that is not an evidenced assignment has said nothing: ``None``."""
+) -> tuple[tuple[Assignment, ...] | None, bool]:  # fmt: skip
+    """What the owner assigned by the cut, and whether that is all it assigned. An owner that is
+    missing, raises, answers nothing or answers anything that is not an evidenced assignment has
+    said nothing: ``None``. Nobody can say whether one recorded in a scope that the cut does not
+    name was known by it: it does not count, and the rest is not all."""
     if owner is None:
-        return None
+        return None, False
     try:
         answer = owner.assignments(conn, tenant_id, nodes(statements), cut)
         if type(answer) is not tuple or not all(_exact(a) for a in answer):
-            return None
+            return None, False
     except RETRYABLE:
         raise
     except Exception:
-        return None
-    return tuple(a for a in answer if a.known[1] <= cut.get(a.known[0], -1))
+        return None, False
+    known = tuple(a for a in answer if a.known[1] <= cut.get(a.known[0], -1))
+    return known, all(a.known[0] in cut for a in answer)
 
 
 def _exact(value: object) -> bool:
@@ -136,13 +145,25 @@ def grouped(
 
 
 def _reads(statement: Statement) -> list[tuple[str, str]]:
-    """The original capture and the member of each supporting locator whose capture is known."""
-    origins = statement.origins or {}
-    return [
+    """The original capture and the member of each supporting locator whose capture is known. Later
+    support repeats the assertion, so it was read from the same members."""
+    origins, support = statement.origins or {}, statement.body["support"]
+    own = [
         (origins[e["observation_ref"]["id"]], e["selector"])
-        for e in statement.body["support"]
+        for e in support
         if e["observation_ref"]["id"] in origins
     ]
+    selectors = dict.fromkeys(e["selector"] for e in support)
+    return own + [(capture, member) for capture in sorted(statement.later) for member in selectors]
 
 
-__all__ = ["CAPTURE", "Assignment", "DependenceOwner", "Node", "assigned", "grouped", "nodes"]
+__all__ = [
+    "CAPTURE",
+    "Assignment",
+    "DependenceOwner",
+    "Node",
+    "assigned",
+    "capture_of",
+    "grouped",
+    "nodes",
+]

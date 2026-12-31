@@ -15,7 +15,7 @@ from engine.canonical_commits import CommitRefusal
 from engine.canonical_content import ContentItem, NativeRef
 from engine.codec import VersionRef
 from engine.native_handles import Attachment
-from engine.reconciliation import attachment_rows, attachments
+from engine.reconciliation import Unread, attachment_rows, attachments
 from engine.reconciliation.attachments import SupportHandler, SupportReferences, repeats
 from engine.semantic_acceptance import AcceptedAssertion, AssertionIdentity
 from tests.support.canonical_commits import TENANT, accepted_proposal, decoded
@@ -115,9 +115,14 @@ def test_an_exact_repetition_is_owned_by_the_scope_of_its_assertion(world: World
         ({"of_record": {FIRST}}, ("invalid", "observation_of_another_record")),
         ({"corrected": {"again"}}, ("stale", "observation_corrected")),
         ({"now": datetime(2026, 11, 12, 12, tzinfo=UTC)}, ("invalid", "attachment_not_produced")),
+        ({"corrected": {FIRST}}, ("stale", "assertion_evidence_corrected")),
         ({"observations": {}}, ("unavailable", "observation_unavailable")),
-        ({"observations": {"again": ("Z", observation("again"))}},
+        ({"observations": {FIRST: ("A", observation(FIRST))}},
          ("unavailable", "observation_unavailable")),
+        ({"observations": {FIRST: ("A", observation(FIRST)),
+                           "again": ("Z", observation("again"))}},
+         ("unavailable", "observation_unavailable")),
+        ({"cited": {"nobody reads this one"}}, ("unavailable", "observation_unavailable")),
         ({"assertion": accepted_status(lambda p: p.update(operation="retract"))},
          ("invalid", "attachment_to_retraction")),
         ({"assertion": accepted_status(lambda p: p["subject"].update(kind="entity"))},
@@ -146,6 +151,35 @@ def test_an_observation_supports_an_assertion_once(world: World) -> None:
     assert _refusal(world, world.body(FIRST))[1] == "observation_already_cited"
     first, second = world.body("again", name="a"), world.body("again", name="b")
     assert _refusal(world, first, second)[1] == "observation_already_cited"
+
+
+def test_one_capture_is_one_observation_of_support(world: World) -> None:
+    """Whatever name a second observation of it has."""
+    for body in (
+        observation("renamed", origin_observation_id=f"capture-{FIRST}"),
+        observation("the-original", origin_observation_id=None),
+        observation("read-again", origin_observation_id="the-original"),
+    ):
+        world.observations[body["id"]] = ("A", body)
+        world.of_record.add(body["id"])
+    cited = ("conflict", "observation_already_cited")
+    assert _refusal(world, world.body("renamed")) == cited  # the assertion's own capture
+    assert _refusal(world, world.body("the-original", "read-again")) == cited
+    first, second = (world.body(n, name=n) for n in ("the-original", "read-again"))
+    assert _refusal(world, first, second) == cited
+    assert world.judge(first).owners
+    world.cited = {"the-original"}
+    assert _refusal(world, second) == cited
+
+
+def test_what_an_assertion_cites_against_itself_is_cited(world: World) -> None:
+    def contrary(proposal: dict[str, Any]) -> None:
+        other = copy.deepcopy(proposal["support"][0])
+        other["observation_ref"]["id"] = "again"
+        proposal["contrary"] = [other]
+
+    world.assertion = accepted_status(contrary)
+    assert _refusal(world, world.body("again")) == ("conflict", "observation_already_cited")
 
 
 def test_only_a_plain_v2_observation_is_read(world: World) -> None:
@@ -212,11 +246,12 @@ def test_an_assertion_that_read_more_than_one_record_is_never_repeated_by_one(
     for change in ({"approved_join_ref": {"id": "j"}}, {"rule_model_ref": {"id": "m"}}):
         proposal = world.assertion.envelope()["proposal"] | change
         assert not repeats(None, TENANT, proposal, observation("again"))  # type: ignore[arg-type]
-    proposal = world.assertion.envelope()["proposal"]
-    second = copy.deepcopy(proposal["support"][0])
-    second["observation_ref"]["id"] = "again"
-    proposal["contrary"] = [second]
-    assert not repeats(None, TENANT, proposal, observation("again"))  # type: ignore[arg-type]
+    for member in ("contrary", "observation_clocks", "support"):
+        proposal = world.assertion.envelope()["proposal"]
+        second = copy.deepcopy(proposal["support"][0])
+        second["observation_ref"]["id"] = "again"
+        proposal[member] = [*proposal[member], second]
+        assert not repeats(None, TENANT, proposal, observation("again"))  # type: ignore[arg-type]
 
 
 def test_an_observation_resolves_from_the_commit_that_attached_it_to_a_record(
@@ -270,6 +305,48 @@ def test_a_stored_attachment_is_read_only_when_its_parts_agree(world: World) -> 
         with pytest.raises(CommitRefusal) as caught:
             attachment_rows._attached(_row(body, **harm))
         assert (caught.value.disposition, caught.value.code) == ("unavailable", code), harm
+
+
+def _support(
+    monkeypatch: pytest.MonkeyPatch, rows: list[Any], *assertions: AcceptedAssertion,
+    group: Any = True,
+) -> Any:  # fmt: skip
+    def read(*_: Any) -> Any:
+        if isinstance(group, Exception):
+            raise group
+        return group
+
+    monkeypatch.setattr(attachment_rows, "read_group", read)
+    conn: Any = SimpleNamespace(execute=lambda *_: SimpleNamespace(fetchall=lambda: rows))
+    return attachment_rows.support_at(conn, TENANT, assertions, {"A": 9}, 9)
+
+
+def test_an_attachment_whose_row_was_moved_or_is_gone_is_told_apart_and_never_left_out(
+    monkeypatch: pytest.MonkeyPatch, world: World
+) -> None:
+    body, fine = world.body("again", name="a"), world.body("changed", name="b")
+    use = ({"gate_act": "derive"},)
+    for harm in ({"assertion": None, "assertion_version": None}, {"assertion": "other"},
+                 {"observed": []}, {"scope": "B"}):  # fmt: skip
+        lost, kept = _support(monkeypatch, [_row(body, **harm), _row(fine)], world.assertion)
+        assert lost == Unread("attachment_rows_differ", "a", harm.get("scope", "A"), use)
+        assert kept.observations == ("changed",)
+    broken = CommitRefusal("accepted_group_incomplete", "unavailable", "g")
+    (lost,) = _support(monkeypatch, [_row(body)], world.assertion, group=broken)
+    assert lost == Unread("accepted_group_incomplete", "a", "A", use)
+    assert _support(monkeypatch, [_row(body)], world.assertion, group=None) == ()  # another's
+
+
+def test_attachments_are_read_for_the_exact_version_of_an_assertion(
+    monkeypatch: pytest.MonkeyPatch, world: World
+) -> None:
+    one = world.assertion
+    two = replace(one, identity=AssertionIdentity(one.identity.assertion_id, "2"))
+    for named in ((one, two), (two, one)):
+        (found,) = _support(monkeypatch, [_row(world.body("again"))], *named)
+        assert found.observations == ("again",)
+    (found,) = _support(monkeypatch, [_row(world.body("again"))], two)
+    assert isinstance(found, Unread)
 
 
 def test_the_owners_answer_is_asked_about_the_accepted_envelope(world: World) -> None:

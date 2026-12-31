@@ -16,10 +16,37 @@ from engine.reconciliation.records import Judgement, PredicateFacts, Question, S
 from .canonical_content import d202_example
 
 Doc = dict[str, Any]
-YEAR: Final[Doc] = {
-    "shape": "state_interval", "lower": "2026", "upper": "2027", "lower_state": "known",
-    "upper_state": "known", "bounds": "[)", "uncertainty_reason": None,
-}  # fmt: skip
+PRECISION: Final = {4: "year", 7: "month", 10: "day"}
+
+
+def point(literal: str) -> Doc:
+    """The D201 ``Point`` of a date, or of a moment (``2026-05-01T12:00:00Z``)."""
+    if "T" in literal:
+        return {"domain": "instant", "literal": literal, "precision": "second",
+                "timezone_basis": None}  # fmt: skip
+    return {"domain": "date", "literal": literal, "precision": PRECISION[len(literal)],
+            "timezone_basis": None}  # fmt: skip
+
+
+def period(lower: str | None, upper: str | None, **members: Any) -> Doc:
+    """The D201 ``Extent`` of a state that holds from ``lower`` until ``upper``, if known."""
+    ends = lower, upper
+    states = ["unknown" if end is None else "known" for end in ends]
+    values = [None if end is None else point(end) for end in ends]
+    reason = "an end is not documented" if None in ends else None
+    return {
+        "shape": "state_interval", "lower": values[0], "upper": values[1],
+        "lower_state": states[0], "upper_state": states[1], "bounds": "[)",
+        "uncertainty_reason": reason,
+    } | members  # fmt: skip
+
+
+def at(literal: str) -> Doc:
+    """The D201 ``Extent`` of one point of time, as precise as ``literal``."""
+    return period(literal, literal, shape="point", bounds="closed_point")
+
+
+YEAR: Final[Doc] = period("2026-01-01", "2027-01-01")
 UNDATED: Final[Doc] = {
     "shape": "unknown", "lower": None, "upper": None, "lower_state": "unknown",
     "upper_state": "unknown", "bounds": "unknown", "uncertainty_reason": "not documented",

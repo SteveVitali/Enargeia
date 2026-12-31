@@ -10,7 +10,7 @@ import psycopg
 import pytest
 
 from engine.canonical_commits import CommitRefusal
-from engine.reconciliation.attachment_rows import support_at
+from engine.reconciliation import Attached, Unread, support_at
 from engine.semantic_acceptance import AcceptedAssertion, read_accepted_assertion
 from tests.support.canonical_commits import (
     TENANT,
@@ -44,7 +44,7 @@ def rows(conn: Any) -> dict[str, int]:
 def supported_by(conn: Any, cut: int) -> list[tuple[str, ...]]:
     found = support_at(conn, TENANT, [status(conn)], {"A": cut}, 10)
     conn.rollback()
-    return [a.observations for a in found]
+    return [a.observations for a in found if isinstance(a, Attached)]
 
 
 def test_a_later_observation_supports_the_assertion_from_its_own_commit(
@@ -169,6 +169,8 @@ def test_the_assertion_is_named_by_its_exact_record(
         'UPDATE engine_p2.artifact_version SET body = body || \'{"produced_at":'
         " \"2026-11-12T12:18:00Z\"}' WHERE kind = 'SupportAttachment'",
         "UPDATE engine_p2.support_attachment SET assertion_id = 'fixture-assertion-2'",
+        "WITH o AS (DELETE FROM engine_p2.support_observation)"
+        " DELETE FROM engine_p2.support_attachment",
     ],
 )
 def test_rows_that_differ_from_the_accepted_body_are_no_answer(
@@ -184,6 +186,7 @@ def test_rows_that_differ_from_the_accepted_body_are_no_answer(
     with pytest.raises(CommitRefusal) as replayed:
         act.commit(conn, proposal, {}, tenant_id=TENANT)
     assert replayed.value.disposition == "unavailable"
-    if "UPDATE engine_p2.support_attachment" not in harm:  # a moved row is another's
-        with pytest.raises(CommitRefusal):
-            support_at(conn, TENANT, [before], {"A": 3}, 10)
+    conn.rollback()
+    (found,) = support_at(conn, TENANT, [before], {"A": 3}, 10)  # moved or gone, it is missed
+    assert isinstance(found, Unread) and len(found.uses) == 1
+    assert (found.name, found.scope_id) == ("attachment-attach", "A")

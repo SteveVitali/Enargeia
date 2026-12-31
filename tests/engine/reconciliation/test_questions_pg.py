@@ -93,6 +93,9 @@ def test_a_later_value_counts_from_its_own_commit(
     assert names(earlier.assertions) == ["fixture-assertion-1"]
     assert earlier.judgement.state == "supported_single"
     assert [e.sequence for e in found.events] == [2, 3]
+    # a cut that names no scope of the question does not say that nothing was asserted
+    question = found.question.question_id
+    assert code(lambda: reading(conn).read(question, {"B": 2})) == "reconciliation_unknown"
 
 
 def test_an_attachment_is_told_with_its_assertion(
@@ -110,6 +113,12 @@ def test_an_attachment_is_told_with_its_assertion(
     assert names(found.attachments) == ["attachment-attach"]
     assert [e.action for e in found.events] == ["assertion accepted", "support attached"]
     assert found.assertions == (status.ref,)
+    assert found.whole and found.cut == {"A": 3}
+    conn.execute(b"UPDATE engine_p2.support_attachment SET assertion_id = 'fixture-assertion-2'")
+    conn.commit()
+    moved = answered(conn, STATUS_ID.assertion_id)
+    assert (moved.judgement.state, moved.whole) == (found.judgement.state, False)
+    assert moved.attachments == () and moved.cut == {"A": 2}
 
 
 def test_a_group_whose_rows_are_not_whole_takes_the_answer(

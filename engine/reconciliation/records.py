@@ -57,7 +57,9 @@ class PredicateFacts:
 class Statement:
     """One accepted assertion. ``origins``: the capture each supporting observation of its own body
     goes back to, by observation ID; ``resources``: the source resources they came from. Both are
-    ``None`` when an observation could not be read. ``corrected``: one of them was superseded."""
+    ``None`` when an observation could not be read. ``corrected``: one of them was superseded.
+    ``later``: the captures of the support attached to it since. They count for what shares an
+    origin and for nothing else."""
 
     ref: VersionRef
     scope_id: str
@@ -66,6 +68,7 @@ class Statement:
     origins: Mapping[str, str] | None = None
     resources: frozenset[str] | None = None
     corrected: bool = False
+    later: frozenset[str] = frozenset()
     saying: bytes | None = field(init=False, repr=False)  # equal for two that say exactly one thing
 
     def __post_init__(self) -> None:
@@ -79,12 +82,14 @@ class Statement:
 
 @dataclass(frozen=True, slots=True)
 class Alternative:
-    """One value that is asserted. ``support`` asserts it; ``contrary`` asserts another where only
-    one can hold, or denies it. How many support it is no measure of its truth."""
+    """One value that is spoken of. ``support`` asserts it; ``contrary`` asserts another where only
+    one can hold, or denies it; ``undecided`` does neither. How many support it is no measure of
+    its truth."""
 
     value: Doc
     support: tuple[VersionRef, ...]
     contrary: tuple[VersionRef, ...] = ()
+    undecided: tuple[VersionRef, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,7 +97,8 @@ class Judgement:
     """What the accepted assertions say together at one cut. It elects no winner and makes no
     identity. ``alternatives``: every asserted value, in the order of the smallest reference that
     supports it. Under a scoped authority they are the authority's own, and ``dissent`` holds what
-    the other sources assert.
+    the other sources say, whatever that is. An assertion whose sources could not be read is in
+    neither, only in ``groups``.
 
     ``groups``: the assertions with evidence that they share an origin. Two groups are not two
     independent sources: nobody states independence, and ``reasons`` says so. ``reasons`` are the
