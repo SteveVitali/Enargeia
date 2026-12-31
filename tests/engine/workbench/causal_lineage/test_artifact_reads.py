@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 from typing import Any
 
@@ -87,8 +88,10 @@ def test_pages_continue_and_reset(routes) -> None:
     routes.mounted.accept("f")
     moved = routes.get(f"{ARTIFACTS}?limit=2&cursor={first['next_cursor']}")
     assert routes.problem(moved) == (410, "expired")
+    routes.mounted.begun.clear()
     other = routes.get(f"{ARTIFACTS}?limit=2&cursor={first['next_cursor']}x")
     assert routes.problem(other) == (400, "invalid_request")
+    assert routes.mounted.begun == []  # refused before anything is read
 
 
 def test_the_filter_finds_an_assertion_its_group_and_its_subject(routes) -> None:
@@ -118,7 +121,9 @@ def test_withheld_another_tenants_malformed_and_unknown_are_one_404(routes) -> N
 def test_an_identifier_is_read_only_as_it_is_written(routes) -> None:
     exact = path_id("b")
     assert routes.get(f"{ARTIFACTS}/{exact}").status_code == 200
-    for other in (exact + "A", exact[:-1], exact.swapcase()):
+    spelled = [b'["AssertionVersion", "b", "1"]', b'["ActivationBinding","b","1"]']
+    encoded = [base64.urlsafe_b64encode(one).decode().rstrip("=") for one in spelled]
+    for other in (exact + "A", exact[:-1], exact.swapcase(), *encoded):
         assert routes.problem(routes.get(f"{ARTIFACTS}/{other}")) == (404, "absent")
 
 
@@ -167,6 +172,10 @@ def test_a_use_that_ends_between_the_two_judgements_is_not_told(routes) -> None:
     assert names(page) == ["e", "d", "b", "a"]
     assert page["completeness"] == "complete_in_frame"
     assert routes.mounted.begun == ["REPEATABLE READ, READ ONLY", "READ COMMITTED"]
+    routes.world.use.denied.clear()
+    routes.mounted.begun.clear()
+    one = routes.get(f"{ARTIFACTS}/{path_id('c')}")
+    assert routes.problem(one) == (404, "absent")
 
 
 def test_a_policy_epoch_that_moves_during_a_read_releases_nothing(routes) -> None:

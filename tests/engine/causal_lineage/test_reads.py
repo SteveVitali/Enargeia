@@ -267,6 +267,13 @@ def test_everything_is_judged_again_before_it_is_told(world: LineageWorld) -> No
     world.use.denied.add("use-a")
     released = world.reader().released(world.conn, TENANT, found.rows, lambda conn: AT)
     assert one.beside and released.told(one).beside == ()
+    up = reading(world).ask(named("d"), asked("d", "e", direction="inbound"))
+    assert ids(answer(up, reading(world).verdicts).above).count("b") == 0  # c is withheld by now
+    world.use.denied.clear()
+    up = reading(world).ask(named("d"), asked("d", "e", direction="inbound"))
+    world.use.denied.add("use-b")
+    above = ids(answer(up, reading(world).verdicts).above)
+    assert "c" in above and not {"a", "b", "observation-b"} & set(above)
     assert refusal(lambda: answer(found, released)) == ABSENT
 
 

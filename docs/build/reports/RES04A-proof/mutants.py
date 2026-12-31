@@ -135,7 +135,7 @@ OFFLINE = [
     ("ask: what may be told of", READS, "        rows = [row for row in rows if self.verdicts.of(row)]\n", ""),
     ("ask: more than the nodes below", READS, "        if len(rows) > most:\n            raise refuse(TOO_MUCH, \"invalid\")\n", ""),
     ("ask: more than the nodes above", READS, "            if len(found) + len(above) > question.nodes:\n                raise refuse(TOO_MUCH, \"invalid\")\n", ""),
-    ("ask: a record measured once", READS, "below = {c for n in level", "below = [c for n in level"),
+    ("ask: a record measured once", READS, "below = {c for n in level for c in children.get(n, ()) if c not in found}", "below = [c for n in level for c in children.get(n, ()) if c not in found]"),
     ("tell: the root", READS, "    verdicts.require(found.root.row)\n", ""),
     ("tell: below", READS, "if verdicts.of(one.row) and one.node != root.node]", "if one.node != root.node]"),
     ("tell: above", READS, "known = {one.node: one for one in ancestors if verdicts.of(one.row)}", "known = {one.node: one for one in ancestors}"),

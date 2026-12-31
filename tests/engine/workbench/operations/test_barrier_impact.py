@@ -192,6 +192,18 @@ def test_an_unknown_hidden_or_retired_scope_has_no_impact(world, monkeypatch) ->
     )
     assert world.admission().status_code == 404
     assert world.ask(question, if_match=admitted)[0] == 404
+    met = []
+    for before in range(5):  # hidden from any later look on, the handler's own among them
+        looks = iter(range(before))
+
+        def seen(grant, looks=looks):
+            return visible(grant) if next(looks, None) is not None else ()
+
+        monkeypatch.setattr(world.state, "scopes", visible)
+        fresh = json.loads(world.admission().content)["admission_etag"]
+        monkeypatch.setattr(world.state, "scopes", seen)
+        met.append(world.ask(question, if_match=fresh)[0])
+    assert met[:2] == [404, 404] and set(met) <= {404, 202}
     monkeypatch.setattr(world.state, "scopes", visible)
     world.state.retired = ("s1",)
     status, problem = world.ask(question)
