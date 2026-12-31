@@ -248,4 +248,7 @@ it should: the code was right and untested. Its mutant fails it. The test for ma
 **Ran on this host:** offline 1872 passed (the same suites as in round 2); `make lint` whole, exit 0; 246 frontend unit tests;
 `normalization.spec.ts` 10 passed. Only that spec changed in the frontend.
 
-**Not run:** PostgreSQL, as briefed. `test_normalization_store_pg.py` was adapted to the new form of `released` and only type-checked.
+**Not run:** PostgreSQL, as briefed. `test_normalization_store_pg.py` was adapted to the new form of `released` in two lines. Eleven of its
+bodies that need one connection passed over the stand-in for the server, which is no PostgreSQL evidence.
+
+**Validator:** tree mode and `--range 9f442942..HEAD` both without violations.
