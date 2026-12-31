@@ -387,16 +387,20 @@ def test_a_page_over_several_bases_and_a_writer_of_their_scopes_never_deadlock(
     assert len(judged) == 1
 
 
-def test_a_read_behind_a_writer_waits_only_so_long_and_is_then_unknown(
+def test_a_read_behind_a_writer_waits_only_so_long_and_is_then_unavailable(
     stored: Stored, pg_cluster: PgCluster, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """The server ends the transaction in which the wait timed out, so the clock that is read after
+    it answers nothing: 503, and no lock or verdict is kept (ADR-283, Consequences)."""
     stored.run()
     locked_by_its_witness(stored)
     monkeypatch.setattr(store, "_LOCK_TIMEOUT", store._LOCK_TIMEOUT.replace(b"5s", b"200ms"))
     with pg_cluster.role_conn(stored.world.conn.info.dbname, None) as holder:
         holder.execute(LOCK + b"UPDATE", ("B",))
-        assert stored.told() == "current_use_unknown"
+        with pytest.raises(CommandRefusal) as told:
+            stored.told()
         holder.rollback()
+    assert (told.value.code, told.value.status) == ("dependency_unavailable", 503)
     assert stored.told() == ["execution"]
 
 

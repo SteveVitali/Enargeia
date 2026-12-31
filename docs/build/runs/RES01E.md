@@ -256,3 +256,10 @@ bodies that need one connection passed over the stand-in for the server, which i
 ## 2026-12-31T08:12:08Z — coordinator check of repair round 3
 
 The second re-review ended CHANGES REQUIRED, small, and asked for a check of its major against probe e1 instead of a third re-review. The coordinator read 1e8443ad..2850389f in full: `test_a_moved_control_generation_ends_replays_and_no_read` pins what e1 observed, and ADR-283 §1, the AGENTS note and D-RES01E-3 (5) say the same. The two changed offline files ran again: 152 passed. The two real-lock tests of round 2 run first in hosted CI on the ready head.
+
+## 2026-12-31T09:06:01Z — coordinator: CI on the first ready head, and one test corrected
+
+- ci: fail 52929435195 on b3b311be: 16090 passed, 3 skipped, 1 failed. Checker, browser and validator did not run.
+- The failed test is `test_a_read_behind_a_writer_waits_only_so_long_and_is_then_unknown`, in its first run on PostgreSQL. It expected `current_use_unknown`; the store answered 503 `dependency_unavailable`. The engine does what ADR-283 (Consequences) says: the server ends the transaction in which the wait timed out, and the clock of round 3, which is read after the wait, asks the database. The answer is a 503 in both cases, and nothing is told.
+- Changed: that test only. It expects the 503, that the run is told again once the writer has let go, and is renamed `…_and_is_then_unavailable`. No engine code changed.
+- The other real-lock test, a page over several bases beside a writer of their scopes, passed in its first run.
