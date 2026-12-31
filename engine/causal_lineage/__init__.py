@@ -15,6 +15,8 @@ closes, recomputes, accepts or releases anything. While one consumer domain is n
 impact is complete, and none is ever said to be nothing.
 """
 
+from engine.semantic_acceptance import ASSERTION, ROLES, AssertionIdentity
+
 from .causes import TRIGGERS, Classified, Evidence, Trigger, Unclassified, cause_of
 from .containment import (
     COMPONENT_MAX,
@@ -23,6 +25,7 @@ from .containment import (
     contain,
     contain_scopes,
     obligations,
+    whole_scope,
 )
 from .coverage import (
     NO_COVERAGE,
@@ -55,6 +58,7 @@ from .stored import LineageRecords, StoredLineage
 
 __all__ = [
     "ABSENT",
+    "ASSERTION",
     "ATTACHED_MAX",
     "CODEC",
     "COMPONENT_MAX",
@@ -64,12 +68,14 @@ __all__ = [
     "NO_DOMAINS",
     "READ_MAX",
     "REPAIR_OWNER",
+    "ROLES",
     "TRIGGERS",
     "UNKNOWN",
     "Accepted",
     "AcceptedLineage",
     "Answer",
     "Artifact",
+    "AssertionIdentity",
     "Classified",
     "ConsumerDomain",
     "ContainmentPlan",
@@ -108,4 +114,5 @@ __all__ = [
     "obligations",
     "proof_problems",
     "rows_of",
+    "whole_scope",
 ]

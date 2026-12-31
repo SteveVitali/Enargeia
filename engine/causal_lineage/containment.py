@@ -19,6 +19,7 @@ from typing import Any, Final
 from engine.provenance import LAYERS
 
 from .causes import Classified, Trigger, Unclassified
+from .graph import DOMAINS
 from .impact import Impact
 from .records import Cut, Node, as_stored
 
@@ -99,6 +100,12 @@ def contain_scopes(
     )  # fmt: skip
 
 
+def whole_scope(scope_id: str) -> ContainmentPlan:
+    """What is held when one control scope is contained and nobody says for which records: the
+    scope whole, on every consumer domain."""
+    return contain_scopes(Unclassified("whole_scope_contained"), {}, [scope_id], DOMAINS)
+
+
 def _packed(components: Sequence[tuple[Node, ...]], most: int) -> list[tuple[Node, ...]]:
     batches: list[list[Node]] = []
     for one in components:
@@ -134,4 +141,5 @@ __all__ = [
     "contain",
     "contain_scopes",
     "obligations",
+    "whole_scope",
 ]

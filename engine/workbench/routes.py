@@ -33,7 +33,6 @@ COMMAND_ROUTES = (
 
 
 # The ARCH-C15 recovery and ARCH-C16 barrier routes: (route pattern, method, E201 operation).
-# Barrier impact (``arch_c16_4``) is not mounted until its semantic owner lands (RES04A).
 OPERATION_ROUTES = (
     ("/v1/engine/recovery", "GET", "arch_c15_1"),
     # Before ``{id}``: a literal segment is matched first.
@@ -45,6 +44,7 @@ OPERATION_ROUTES = (
     ("/v1/engine/barriers", "GET", "arch_c16_1"),
     ("/v1/engine/barriers/{id}", "GET", "arch_c16_2"),
     ("/v1/engine/barriers/{id}/history", "GET", "arch_c16_3"),
+    ("/v1/engine/barriers/{id}/impact", "POST", "arch_c16_4"),
     ("/v1/engine/barrier-actions", "POST", "arch_c16_5"),
 )
 

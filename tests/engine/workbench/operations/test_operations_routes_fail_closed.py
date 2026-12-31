@@ -2,8 +2,8 @@
 
 Shipped runtime (no provider, no owner): every route is a typed 503. A connected provider without
 the operations owner: reads are 503 ``dependency_unavailable`` and commands the registry's 503
-``dependency_unavailable``; barrier impact (``arch_c16_4``) is not mounted at all. A memory
-control state shows the same handlers answer through the shared registry only.
+``dependency_unavailable``. A memory control state shows the same handlers answer through the
+shared registry only.
 """
 
 from __future__ import annotations
@@ -38,18 +38,17 @@ COMMAND_PATHS = {
     "arch_c15_4": "/v1/engine/recovery/r1/validate",
     "arch_c15_5": "/v1/engine/recovery/r1/cutover",
     "arch_c15_6": "/v1/engine/recovery/rehearsals",
+    "arch_c16_4": "/v1/engine/barriers/s1/impact",
     "arch_c16_5": "/v1/engine/barrier-actions",
 }
 
 
-def test_the_routes_are_the_catalog_bindings_and_impact_is_unmounted():
+def test_the_routes_are_the_catalog_bindings():
     for path, method, operation_id in OPERATION_ROUTES:
         http = catalog().operation(operation_id).http()
         assert (http["path"], http["method"].upper()) == (path, method)
         assert BINDINGS[path, method].operations == (operation_id,)
     assert {op for _, _, op in OPERATION_ROUTES} == set(READS) | set(COMMANDS)
-    assert "arch_c16_4" not in {op for _, _, op in OPERATION_ROUTES}
-    assert not any("/impact" in path for path, _ in BINDINGS)
 
 
 def _problems(session, tenant_id):
@@ -69,8 +68,6 @@ def test_the_shipped_runtime_refuses_every_route(operations_session):
     problems = _problems(session, context.tenant_id)
     assert set(problems) == set(READS) | set(COMMANDS)
     assert {status for status, _ in problems.values()} == {503}, problems
-    impact = session.post("/v1/engine/barriers/s1/impact", b"{}")
-    assert impact.status_code == 404
 
 
 def test_a_provider_without_the_owner_still_refuses(workbench_mount, operations_session):

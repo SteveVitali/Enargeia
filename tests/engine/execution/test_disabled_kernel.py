@@ -203,6 +203,7 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     assert Runtime.__dataclass_fields__["evaluation_runs"].default is None
     assert Runtime.__dataclass_fields__["normalization"].default is None
     assert Runtime.__dataclass_fields__["reconciliation"].default is None
+    assert Runtime.__dataclass_fields__["causal_lineage"].default is None
 
 
 def test_nothing_in_production_constructs_the_semantic_acceptance_act() -> None:
@@ -247,8 +248,8 @@ ACCEPTANCE_NAMES = {
         "read_accepted_assertion", "stated_retention",
     },
     "causal_lineage": {
-        "ASSERTION", "AcceptedAssertion", "AssertionIdentity", "body_dependencies", "key_of",
-        "read_accepted",
+        "ASSERTION", "ROLES", "AcceptedAssertion", "AssertionIdentity", "body_dependencies",
+        "key_of", "read_accepted",
     },
 }  # fmt: skip
 NORMALIZATION = REPO_ROOT / "engine" / "normalization"

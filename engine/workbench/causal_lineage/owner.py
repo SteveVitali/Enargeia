@@ -32,9 +32,11 @@ from typing import Any, Final
 
 from engine.canonical_commits import CommitRefusal
 from engine.causal_lineage import (
+    ROLES,
     AcceptedLineage,
     Answer,
     Artifact,
+    AssertionIdentity,
     Found,
     Question,
     Reading,
@@ -44,7 +46,6 @@ from engine.causal_lineage import (
 )
 from engine.codec import VersionRef
 from engine.security import SecurityContext
-from engine.semantic_acceptance import ROLES, AssertionIdentity
 
 from ..capability_catalog import Catalog
 from ..commands import (
@@ -57,8 +58,8 @@ from ..commands import (
     Progress,
     Ref,
     TargetHead,
+    decode_graph_input,
 )
-from ..containment import decode_graph_input
 from ..jobs import Frame, ListQuery, PageCursors, serve_page
 from ..registration import GrantScope
 from ..released_reads import Connect, Connection, ReleasedReads

@@ -30,7 +30,8 @@ from tests.support.lineage_routes import (
 
 IMPACT, LINEAGE = "res_c10_4", "res_c10_5"
 PARTS = {IMPACT: "impact", LINEAGE: "lineage"}
-WIRES = ("Wire_res_c10_1", "Wire_res_c10_2", "Wire_res_c10_3", "Operation", "Problem")
+WIRES = ("Wire_res_c10_1", "Wire_res_c10_2", "Wire_res_c10_3", "Operation", "Problem",
+         "BarrierInspection", "ResourceState")  # fmt: skip
 
 
 class LineageRouteWorld:

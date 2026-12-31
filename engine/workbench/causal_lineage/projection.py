@@ -15,10 +15,17 @@ import binascii
 from datetime import datetime
 from typing import Any, Final
 
-from engine.causal_lineage import READ_MAX, Accepted, Artifact, Named, Node
+from engine.causal_lineage import (
+    ASSERTION,
+    READ_MAX,
+    Accepted,
+    Artifact,
+    AssertionIdentity,
+    Named,
+    Node,
+)
 from engine.codec import CodecError, encode, parse
 from engine.schemas import C201, C202, D201, D202, schema_registry
-from engine.semantic_acceptance import ASSERTION, AssertionIdentity
 
 from ..capability_catalog import Catalog
 from ..commands import CommandRefusal, Ref

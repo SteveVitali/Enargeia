@@ -55,7 +55,6 @@ from ..commands import (
     CommandRefusal,
     CommandRegistry,
     CommandService,
-    FieldReader,
     Invocation,
     OwnerResult,
     PathParameter,
@@ -63,6 +62,7 @@ from ..commands import (
     Ref,
     TargetHead,
     decode_control_input,
+    decode_graph_input,
 )
 from ..operations import decode_recovery_plan
 from ..registration import GrantScope
@@ -72,10 +72,7 @@ from .plans import PlanBook, PlanVersion
 CONTAINMENT_PURPOSE: Final = "operations containment"
 READS: Final = ("c201_ui17_2",)
 COMMANDS: Final = ("c201_ui17_1", "c201_ui17_3", "c201_ui17_4")
-DIRECTIONS: Final = ("inbound", "outbound", "both")
 EDGE_KINDS: Final = ("lineage", "semantic")
-_GRAPH: Final = ("root_refs", "direction", "edge_kinds", "max_depth", "max_nodes", "max_edges",
-                 "cut_ref")  # fmt: skip
 _REFUSED: Final = {
     "run_busy": ("conflict", 409),
     "barrier_absent": ("absent", 404),
@@ -111,39 +108,6 @@ def _digest(record: Mapping[str, Any]) -> str:
 
 def _audit(invocation: Invocation) -> Ref:
     return Ref(E201, "AuditRecord", invocation.command_id)
-
-
-def _bounded(reader: FieldReader, value: object, pointer: str, low: int, high: int) -> int:
-    if type(value) is not int or not low <= value <= high:
-        reader.fail(pointer, "range")
-        return low
-    return value
-
-
-def decode_graph_input(plain: object, pointer: str = "/input") -> dict[str, Any]:
-    """The E201 ``GraphInput`` at ``pointer`` (400 with every field error otherwise)."""
-    reader = FieldReader()
-    got = reader.members(plain, pointer, _GRAPH)
-    roots = reader.refs(got.get("root_refs"), f"{pointer}/root_refs")
-    if not 1 <= len(roots) <= 20:
-        reader.fail(f"{pointer}/root_refs", "items")
-    direction = got.get("direction")
-    if direction not in DIRECTIONS:
-        reader.fail(f"{pointer}/direction", "enum")
-    kinds = reader.items(got.get("edge_kinds"), f"{pointer}/edge_kinds")
-    for index, kind in enumerate(kinds):
-        reader.text(kind, f"{pointer}/edge_kinds/{index}")
-    graph = {
-        "roots": roots,
-        "direction": direction,
-        "edge_kinds": tuple(k for k in kinds if type(k) is str),
-        "max_depth": _bounded(reader, got.get("max_depth"), f"{pointer}/max_depth", 0, 3),
-        "max_nodes": _bounded(reader, got.get("max_nodes"), f"{pointer}/max_nodes", 1, 200),
-        "max_edges": _bounded(reader, got.get("max_edges"), f"{pointer}/max_edges", 0, 500),
-        "cut": reader.ref(got.get("cut_ref"), f"{pointer}/cut_ref"),
-    }
-    reader.done("graph_input_shape")
-    return graph
 
 
 def _root(ref: Ref) -> Any:
@@ -497,6 +461,5 @@ __all__ = [
     "CONTAINMENT_PURPOSE",
     "READS",
     "ContainmentOwner",
-    "decode_graph_input",
     "read_containment",
 ]

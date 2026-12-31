@@ -4,15 +4,19 @@
 Every document is projected from the controller's current state or the rehearsal book under the
 caller's current grant scope: each action's availability repeats the caller's exact scoped
 permission (``disabled``/``permission_denied`` when the grant lacks the operation or its
-permission), and barrier impact (``arch_c16_4``) is always ``unsupported`` until its semantic
-owner lands (RES04A), with the omission ``impact_unavailable``. A restore manifest and restore
-readiness are never claimed (``null``): the candidate restore is not built (D-OPS01-3).
+permission). Barrier impact (``arch_c16_4``) is ``unsupported``, with the omission
+``impact_unavailable``, unless its semantic owner is connected (``connected``); then the document of
+a scope that a semantic barrier contains names what is owed in each layer (ADR-297). A restore
+manifest and restore readiness are never claimed (``null``): the candidate restore is not built
+(D-OPS01-3).
 """
 
 from __future__ import annotations
 
 from datetime import datetime
 from typing import Any, Final
+
+from engine.causal_lineage import obligations
 
 from .. import resources
 from ..capability_catalog import Catalog
@@ -91,7 +95,7 @@ _REASONS: Final = {
 }
 
 
-def _blocked(scope: ScopeControl) -> str | None:
+def _blocked(scope: ScopeControl, connected: bool) -> str | None:
     if scope.retired:
         return "scope_retired"
     if scope.recovery_fenced:
@@ -101,8 +105,8 @@ def _blocked(scope: ScopeControl) -> str | None:
     if scope.open_phase is not None:
         return "open_intent"
     if scope.barrier_installed:
-        # Reopening a semantic barrier relies on its impact, which has no provider yet.
-        return "impact_provider_unavailable"
+        # Reopening a semantic barrier relies on a complete impact, which nobody can give yet.
+        return "impact_incomplete" if connected else "impact_provider_unavailable"
     return None
 
 
@@ -119,20 +123,36 @@ def floor_ref(scope: ScopeControl) -> Ref | None:
     )
 
 
-def barrier_omissions(scopes: list[ScopeControl]) -> list[str]:
-    """What the barrier documents of ``scopes`` cannot state (ADR-113 §7): the required repair
-    obligations while the impact provider is unavailable (``required_obligations`` is then
-    empty, not "none required"), and the installation time of a scope with no recorded control
-    evidence (its ``installed_at`` is then only the scope's review time)."""
-    found = ["required_obligations_unavailable"]
-    if any(s.installed_at is None for s in scopes):
+def required_obligations(
+    scope: ScopeControl, events: tuple[ControlEvent, ...], connected: bool
+) -> list[dict[str, Any]]:
+    """What is owed before the semantic barrier of ``scope`` may go: one ``RepairObligation`` a
+    layer, each not started, over the scope as its last recorded control names it. Empty where that
+    cannot be said, which ``barrier_omissions`` declares: it never means that nothing is owed."""
+    if not (connected and scope.barrier_installed and not scope.retired and events):
+        return []
+    last = evidence_ref(events[-1])
+    named = {"kind": last.kind, "id": last.id, "version": last.version, "digest": last.digest}
+    return obligations(scope_ref=named, evidence=[named], prefix=f"barrier:{scope.scope_id}")
+
+
+def barrier_omissions(shown: list[tuple[ScopeControl, dict[str, Any]]]) -> list[str]:
+    """What the barrier documents ``shown`` cannot state (ADR-113 §7, ADR-297): required repair
+    obligations where a document has none (not "none required"), and the installation time of a
+    scope with no recorded control evidence (its ``installed_at`` is then only the scope's review
+    time)."""
+    found = []
+    if not shown or any(not document["required_obligations"] for _, document in shown):
+        found.append("required_obligations_unavailable")
+    if any(scope.installed_at is None for scope, _ in shown):
         found.append("barrier_installed_at_unknown")
     return sorted(found)
 
 
 def barrier(
-    scope: ScopeControl, events: tuple[ControlEvent, ...], grant: GrantScope, catalog: Catalog
-) -> dict[str, Any]:
+    scope: ScopeControl, events: tuple[ControlEvent, ...], grant: GrantScope, catalog: Catalog,
+    connected: bool,
+) -> dict[str, Any]:  # fmt: skip
     """The E201 ``BarrierInspection`` of one control scope (read with ``barrier_omissions``)."""
     phase = lifecycle(scope)
     evidence = [evidence_ref(e).wire() for e in events[-1:]]
@@ -146,43 +166,53 @@ def barrier(
         "reason": reason,
         "installed_at": wire_time(scope.installed_at or scope.review_at),
         "current_generation": scope.settled_generation,
-        "required_obligations": [],
+        "required_obligations": required_obligations(scope, events, connected),
         "repair_refs": [],
         "reopen_eligible": (
             not scope.control_available
-            and _blocked(scope) is None
+            and _blocked(scope, connected) is None
             and permitted(catalog, grant, "arch_c16_5")
         ),
         "evidence_refs": evidence,
     }
 
 
-def barrier_state(
-    scope: ScopeControl, grant: GrantScope, catalog: Catalog, now: datetime
-) -> dict[str, Any]:
-    """The E201 ``ResourceState`` of one control scope."""
-    phase = lifecycle(scope)
+def barrier_head(scope: ScopeControl) -> tuple[str, Ref]:
+    """The ETag and reference of one control scope's current state."""
     floor = floor_ref(scope)
     state = {
-        "phase": phase,
+        "phase": lifecycle(scope),
         "generations": [scope.prepare_generation, scope.settled_generation],
         "revision": scope.witness_revision,
         "pending": scope.mirror_pending,
         "floor": None if floor is None else floor.wire(),
     }
+    return digest_of(state)[:32], scope_ref(scope.scope_id)
+
+
+def barrier_state(
+    scope: ScopeControl, document: dict[str, Any], grant: GrantScope, catalog: Catalog,
+    now: datetime, connected: bool,
+) -> dict[str, Any]:  # fmt: skip
+    """The E201 ``ResourceState`` of one control scope and its ``document``."""
+    etag, ref = barrier_head(scope)
     omissions = sorted(
-        ["impact_unavailable", *barrier_omissions([scope])]
-        + ([] if floor else ["recovery_floor_absent"])
+        ["impact_incomplete" if connected else "impact_unavailable"]
+        + barrier_omissions([(scope, document)])
+        + ([] if scope.floor else ["recovery_floor_absent"])
     )
+    impact = dict(IMPACT_ACTION)
+    if connected:
+        impact = action(catalog, grant, "arch_c16_4", "scope_retired" if scope.retired else None)
     return {
-        "ref": scope_ref(scope.scope_id).wire(),
-        "etag": digest_of(state)[:32],
-        "lifecycle": phase,
+        "ref": ref.wire(),
+        "etag": etag,
+        "lifecycle": lifecycle(scope),
         "observed_at": wire_time(now),
         "policy_epoch": grant.policy_epoch,
         "availability": "available",
         "omissions": omissions,
-        "actions": [action(catalog, grant, "arch_c16_5", _blocked(scope)), dict(IMPACT_ACTION)],
+        "actions": [action(catalog, grant, "arch_c16_5", _blocked(scope, connected)), impact],
         "links": [{"rel": "history", "operation_id": "arch_c16_3", "resource_id": scope.scope_id}],
     }
 
