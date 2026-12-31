@@ -211,6 +211,20 @@ def test_a_replay_is_judged_under_the_current_job_and_use(routes) -> None:
     assert routes.problem(response) == (403, "forbidden")
 
 
+def test_a_repeated_key_is_judged_under_the_current_grant_and_tells_no_result(routes) -> None:
+    """The receipt names the caller's own run and never carries its result; the result itself is
+    read under the use that stands now."""
+    first, if_match, key = routes.command(EXECUTE)
+    routes.world.use.denied.add("semantic-execution-use")
+    again, _, _ = routes.command(EXECUTE, key=key, if_match=if_match)
+    assert again.content == first.content
+    assert b"emission_batch" not in again.content
+    assert routes.get(f"/{RUN}").status_code == 404
+    routes.provider.removed = frozenset({"engine.meaning.execute"})
+    refused_now, _, _ = routes.command(EXECUTE, key=key, if_match=if_match)
+    assert refused_now.status_code == 403
+
+
 def test_a_use_nobody_can_judge_is_unknown_authority(routes) -> None:
     routes.world.use.unknown.add("semantic-execution-use")
     response, _, _ = routes.command(PREVIEW)

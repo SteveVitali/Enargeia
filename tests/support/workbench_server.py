@@ -27,6 +27,7 @@ from functools import partial
 from typing import Any
 from wsgiref.simple_server import make_server
 
+import psycopg
 from django.core.wsgi import get_wsgi_application
 from django.template.loader import render_to_string
 
@@ -120,6 +121,12 @@ from .native_contracts import (
 from .native_contracts import wire_time as contract_time
 from .native_handle_routes import NativeHandlesProvider, mount_native_handles
 from .native_handles import writer_database
+from .normalization_routes import ROOT as NORMALIZATION_ROOT
+from .normalization_routes import (
+    MountedNormalization,
+    NormalizationProvider,
+    mount_normalization,
+)
 from .ontology import FixtureComponents, LosingRegistry, MeaningProvider, component
 from .operations import (
     BUDGET_ROOT,
@@ -513,6 +520,9 @@ class Op(StrEnum):
     CONNECT_NATIVE_ACCEPTANCE = "connect_native_acceptance"
     DECIDE_NATIVE_ACCEPTANCE = "decide_native_acceptance"
     LOSE_NATIVE_ACCEPTANCE_ANSWER = "lose_native_acceptance_answer"
+    CONNECT_NORMALIZATION = "connect_normalization"
+    LOSE_NORMALIZATION_ANSWER = "lose_normalization_answer"
+    JUDGE_NORMALIZATION_USE = "judge_normalization_use"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -572,6 +582,9 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.DECIDE_NATIVE_ACCEPTANCE: frozenset(),
     Op.LOSE_NATIVE_ACCEPTANCE_ANSWER: frozenset(),
     Op.LOSE_ADMISSION_ANSWER: frozenset(),
+    Op.CONNECT_NORMALIZATION: frozenset({"mailbox", "password"}),
+    Op.LOSE_NORMALIZATION_ANSWER: frozenset(),
+    Op.JUDGE_NORMALIZATION_USE: frozenset({"answer"}),
 }
 
 # Statuses whose response has no body, so it declares no length (RFC 9110 §8.6).
@@ -683,6 +696,7 @@ def main() -> None:
         extraction_documents: list[str] = []  # and its observed document
         commit_worlds: list[tuple[LosingStore, PgCluster, StorageDb]] = []  # the commit store
         acceptance_mounts: list[AcceptanceMount] = []  # the connected native acceptance owner
+        normalizations: list[MountedNormalization] = []
         try:
             for line in sys.stdin:
                 req = json.loads(line)
@@ -1320,6 +1334,38 @@ def main() -> None:
                     world.adopt("ledger-job-spent")
                     world.handler.script["job-spent"] = ["unknown"]
                     world.worker.run_once()
+                    reply = {"ok": True}
+                elif op is Op.CONNECT_NORMALIZATION:
+                    # Connects the normalization owner for the signed-in owner's tenant over the
+                    # review journey's fixture chain, records, claimed job and facts, its run
+                    # records in memory. The reply carries the closed D202 request and its root.
+                    # It also passes the registration read.
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    principal = str(ctx.metadata["principal_id"])
+                    tenant = str(ctx.metadata["tenant_id"])
+                    assert isinstance(rt.provider, Provider)
+                    rt.provider.also.add((principal, tenant))
+                    rt.identity.control = Control()
+                    normalizing = mount_normalization(tenant)
+                    normalizations[:] = [normalizing]
+                    rt.command_provider = NormalizationProvider(None)
+                    rt.command_registry = normalizing.owner.install(CommandRegistry(catalog()))
+                    rt.normalization = normalizing.owner
+                    reply = {"input": normalizing.world.request, "root": NORMALIZATION_ROOT}
+                elif op is Op.LOSE_NORMALIZATION_ANSWER:
+                    # The next commit keeps its record and then loses its acknowledgement.
+                    normalizations[0].commits.append(
+                        (psycopg.OperationalError("synthetic: connection lost"), True)
+                    )
+                    reply = {"ok": True}
+                elif op is Op.JUDGE_NORMALIZATION_USE:
+                    # What the current use of the recorded runs is from now on.
+                    gate = normalizations[0].world.use
+                    assert gate is not None
+                    used = "semantic-execution-use"
+                    gate.denied = {used} if req["answer"] == "denied" else set()
+                    gate.unknown = {used} if req["answer"] == "unknown" else set()
                     reply = {"ok": True}
                 elif op is Op.DISABLE:
                     rt.provider = None
