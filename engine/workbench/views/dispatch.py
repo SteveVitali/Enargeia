@@ -37,6 +37,7 @@ from . import (
     native_acceptance,
     native_contracts,
     native_handles,
+    normalization,
     ontology_registry,
     operations,
     qualification,
@@ -116,6 +117,8 @@ def route_view(route: str) -> View:
             return evaluation_runs.serve(request, runtime(), route)
         if route in method_comparison.ROUTES:
             return method_comparison.serve(request, runtime(), route)
+        if route in normalization.ROUTES:
+            return normalization.serve(request, runtime(), route)
         if route in evaluation_design.ROUTES:
             return evaluation_design.serve(request, runtime(), route)
         if route in semantic_rules.ROUTES:

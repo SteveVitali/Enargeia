@@ -374,6 +374,16 @@ METHOD_COMPARISON_ROUTES = (
     ("/v1/engine/promotion-proposals", "POST", "c201_ui18_4"),
 )
 
+# The RES-C01 normalization reads and preview, and SEM-C05's semantic execution (ADR-280).
+NORMALIZATION_ROUTES = (
+    ("/v1/engine/normalizations", "GET", "res_c01_1"),
+    # before ``{id}``: the URL table mounts the first matching pattern
+    ("/v1/engine/normalizations/preview", "POST", "res_c01_5"),
+    ("/v1/engine/normalizations/{id}", "GET", "res_c01_2"),
+    ("/v1/engine/normalizations/{id}/history", "GET", "res_c01_3"),
+    ("/v1/engine/semantic/executions", "POST", "e201_semantic_execute"),
+)
+
 # The E201-EVAL frame, label, metric-policy, split-policy and rubric routes (ADR-225).
 EVALUATION_DESIGN_ROUTES = (
     ("/v1/engine/workloads", "GET", "e201_eval_1"),
@@ -490,6 +500,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *(f"/workbench/{key}" for key in MODULES),
         "/workbench/assets/account.js",
         "/workbench/assets/workbench.js",
+        "/workbench/assets/record-views.js",  # loaded by its panels
         "/workbench/assets/workbench.css",
     ):
         add(path, "GET", RequestClass.HTML_GET)
@@ -521,6 +532,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *SEMANTIC_TASKS_ROUTES,
         *EVALUATION_RUNS_ROUTES,
         *METHOD_COMPARISON_ROUTES,
+        *NORMALIZATION_ROUTES,
         *ECONOMICS_ROUTES,
         *EVALUATION_DESIGN_ROUTES,
         *SEMANTIC_RULES_ROUTES,

@@ -111,6 +111,7 @@ class Native(Asked):
     bindings: dict[str, Doc] = field(default_factory=dict)
     # accepted corrections in other batches, as (correction, corrected)
     corrected: list[tuple[str, str]] = field(default_factory=list)
+    tenant: str = TENANT
 
     @classmethod
     def fixture(cls) -> Native:
@@ -167,7 +168,7 @@ class Native(Asked):
     def batch(self, conn: Any, tenant_id: str, batch_id: str) -> Any:
         def answer() -> BatchInspection | None:
             held = self.batches.get(batch_id)
-            if held is None or tenant_id != TENANT:
+            if held is None or tenant_id != self.tenant:
                 return None
             return BatchInspection(
                 held["scope_id"],
@@ -179,7 +180,7 @@ class Native(Asked):
     def handle(self, conn: Any, tenant_id: str, record_id: str) -> Any:
         def answer() -> HandleView | None:
             held = self.handles.get(record_id)
-            if held is None or tenant_id != TENANT:
+            if held is None or tenant_id != self.tenant:
                 return None
             attached = tuple(Attachment(f"at-{a[0]}", *a) for a in held["attachments"])
             return HandleView(record_id, f"storage-{record_id}", held["scope_id"],
@@ -209,10 +210,11 @@ class Jobs(Asked):
     claimed_at: Any = CLAIMED
     fence: int = 1
     scope: str = "A"
+    tenant: str = TENANT
 
     def held(self, conn: Any, job_id: str, fence: int, context: CurrentContext) -> Any:
         def answer() -> JobHeld:
-            if (job_id, context.scope_id, context.tenant_id) != ("job-A", self.scope, TENANT):
+            if (job_id, context.scope_id, context.tenant_id) != ("job-A", self.scope, self.tenant):
                 raise ExecutionRefusal("unknown_job", job_id)
             if fence != self.fence:
                 raise ExecutionRefusal("stale_fence", job_id)
@@ -223,7 +225,7 @@ class Jobs(Asked):
         return self.ask("held", answer)
 
     def scope_of(self, conn: Any, job_id: str, scope_ids: Sequence[str], tenant_id: str) -> Any:
-        mine = (job_id, tenant_id) == ("job-A", TENANT) and self.scope in scope_ids
+        mine = (job_id, tenant_id) == ("job-A", self.tenant) and self.scope in scope_ids
         return self.ask("scope_of", lambda: self.scope if mine else None)
 
 

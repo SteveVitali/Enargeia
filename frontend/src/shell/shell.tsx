@@ -1,8 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentType,
+} from "react";
 import {
   poll,
   refusalStatus,
   type ReadStatus,
+  type CommandClient,
   type Registration,
   type WorkbenchClient,
 } from "../workbench-client.ts";
@@ -28,15 +35,57 @@ import {
   JobsPanel,
   OntologyPanel,
   ReviewDecisionPanel,
-  SEMANTIC_INTAKE_RECORDS,
   RecordPanel,
   OperationsPanel,
   RecoveryPanel,
+  LoadedRecordPanel,
+  type CommandScope,
+  type RecordConfig,
 } from "../workbench-commands.ts";
 import { CommandPalette } from "./command-palette.tsx";
 import type { WorkbenchModule } from "./modules.ts";
 import { OperationResults } from "./operation-results.tsx";
 import { statusMessages } from "./status.ts";
+
+type PanelProps = {
+  client: CommandClient;
+  scope: CommandScope;
+  purpose: string;
+  view: string;
+};
+const recordsOf = (config: RecordConfig) =>
+  function Records(props: PanelProps) {
+    return <RecordPanel {...props} config={config} />;
+  };
+// Each module's command panels in the order they are shown. The name is the
+// panel's key and that of the served purpose it runs under (`data-<name>-purpose`;
+// a panel without one is given an empty purpose).
+const PANELS: readonly (readonly [
+  module: string,
+  name: string,
+  panel: ComponentType<PanelProps>,
+])[] = [
+  ["meaning", "authoring", AuthoringPanel],
+  ["meaning", "meaning", OntologyPanel],
+  ["catalog", "catalog", CatalogPanel],
+  ["catalog", "admission", AdmissionPanel],
+  ["catalog", "discovery", DiscoveryPanel],
+  ["catalog", "nativeContracts", NativeContractsPanel],
+  ["catalog", "acquisition", recordsOf(ACQUISITION_RECORDS)],
+  ["catalog", "extraction", recordsOf(EXTRACTION_RECORDS)],
+  ["catalog", "nativeAcceptance", recordsOf(NATIVE_ACCEPTANCE_RECORDS)],
+  ["meaning", "semanticIntake", LoadedRecordPanel],
+  ["meaning", "review", ReviewDecisionPanel],
+  ["meaning", "normalization", LoadedRecordPanel],
+  ["operations", "inventory", InventoryPanel],
+  ["operations", "operations", OperationsPanel],
+  ["operations", "jobs", JobsPanel],
+  ["operations", "containment", ContainmentPanel],
+  ["knowledge", "nativeHandles", SourceRecordsPanel],
+  ["knowledge", "normalization", LoadedRecordPanel],
+  ["operations", "commits", CommitsPanel],
+  ["operations", "recovery", RecoveryPanel],
+];
 
 // The workbench shell: polls the registration while mounted, shows the
 // permitted operations, the read status and the capability inspection, and
@@ -268,150 +317,18 @@ export function Shell({
             module={module && { key: module[0], label: module[1] }}
             focusHeading={mount.refocus}
           />
-          {commands && root.dataset.module === "meaning" && (
-            <AuthoringPanel
-              key={"authoring-" + mount.generation}
-              client={commands}
-              scope={commandScope}
-            />
-          )}
-          {commands && root.dataset.module === "meaning" && (
-            <OntologyPanel
-              key={"ontology-" + mount.generation}
-              client={commands}
-              scope={commandScope}
-              purpose={root.dataset.meaningPurpose ?? ""}
-            />
-          )}
-          {commands && root.dataset.module === "catalog" && (
-            <CatalogPanel
-              key={"catalog-" + mount.generation}
-              client={commands}
-              scope={commandScope}
-              purpose={root.dataset.catalogPurpose ?? ""}
-            />
-          )}
-          {commands && root.dataset.module === "catalog" && (
-            <AdmissionPanel
-              key={"admission-" + mount.generation}
-              client={commands}
-              scope={commandScope}
-              purpose={root.dataset.admissionPurpose ?? ""}
-            />
-          )}
-          {commands && root.dataset.module === "catalog" && (
-            <DiscoveryPanel
-              key={"discovery-" + mount.generation}
-              client={commands}
-              scope={commandScope}
-              purpose={root.dataset.discoveryPurpose ?? ""}
-            />
-          )}
-          {commands && root.dataset.module === "catalog" && (
-            <NativeContractsPanel
-              key={"native-contracts-" + mount.generation}
-              client={commands}
-              scope={commandScope}
-              purpose={root.dataset.nativeContractsPurpose ?? ""}
-            />
-          )}
-          {commands && root.dataset.module === "catalog" && (
-            <RecordPanel
-              key={"acquisition-" + mount.generation}
-              config={ACQUISITION_RECORDS}
-              client={commands}
-              scope={commandScope}
-              purpose={root.dataset.acquisitionPurpose ?? ""}
-            />
-          )}
-          {commands && root.dataset.module === "catalog" && (
-            <RecordPanel
-              key={"extraction-" + mount.generation}
-              config={EXTRACTION_RECORDS}
-              client={commands}
-              scope={commandScope}
-              purpose={root.dataset.extractionPurpose ?? ""}
-            />
-          )}
-          {commands && root.dataset.module === "catalog" && (
-            <RecordPanel
-              key={"acceptance-" + mount.generation}
-              config={NATIVE_ACCEPTANCE_RECORDS}
-              client={commands}
-              scope={commandScope}
-              purpose={root.dataset.nativeAcceptancePurpose ?? ""}
-            />
-          )}
-          {commands && root.dataset.module === "meaning" && (
-            <RecordPanel
-              key={"intake-" + mount.generation}
-              config={SEMANTIC_INTAKE_RECORDS}
-              client={commands}
-              scope={commandScope}
-              purpose={root.dataset.semanticIntakePurpose ?? ""}
-            />
-          )}
-          {commands && root.dataset.module === "meaning" && (
-            <ReviewDecisionPanel
-              key={"review-" + mount.generation}
-              client={commands}
-              scope={commandScope}
-              purpose={root.dataset.reviewPurpose ?? ""}
-            />
-          )}
-          {commands && root.dataset.module === "operations" && (
-            <InventoryPanel
-              key={"inventory-" + mount.generation}
-              client={commands}
-            />
-          )}
-          {commands && root.dataset.module === "operations" && (
-            <OperationsPanel
-              key={"operations-" + mount.generation}
-              client={commands}
-              scope={commandScope}
-              purpose={root.dataset.operationsPurpose ?? ""}
-            />
-          )}
-          {commands && root.dataset.module === "operations" && (
-            <JobsPanel
-              key={"jobs-" + mount.generation}
-              client={commands}
-              scope={commandScope}
-              purpose={root.dataset.jobsPurpose ?? ""}
-            />
-          )}
-          {commands && root.dataset.module === "operations" && (
-            <ContainmentPanel
-              key={"containment-" + mount.generation}
-              client={commands}
-              scope={commandScope}
-              purpose={root.dataset.containmentPurpose ?? ""}
-            />
-          )}
-          {commands && root.dataset.module === "knowledge" && (
-            <SourceRecordsPanel
-              key={"records-" + mount.generation}
-              client={commands}
-              scope={commandScope}
-              purpose={root.dataset.nativeHandlesPurpose ?? ""}
-            />
-          )}
-          {commands && root.dataset.module === "operations" && (
-            <CommitsPanel
-              key={"commits-" + mount.generation}
-              client={commands}
-              scope={commandScope}
-              purpose={root.dataset.commitsPurpose ?? ""}
-            />
-          )}
-          {commands && root.dataset.module === "operations" && (
-            <RecoveryPanel
-              key={"recovery-" + mount.generation}
-              client={commands}
-              scope={commandScope}
-            />
-          )}
+          {commands &&
+            PANELS.filter(([owner]) => owner === root.dataset.module).map(
+              ([module, name, Panel]) => (
+                <Panel
+                  key={name + "-" + mount.generation}
+                  client={commands}
+                  scope={commandScope}
+                  purpose={root.dataset[name + "Purpose"] ?? ""}
+                  view={module + "/" + name}
+                />
+              ),
+            )}
           <ActivityDrawer items={items} status={status} />
         </section>
       </div>

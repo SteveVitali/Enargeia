@@ -145,7 +145,8 @@
    "semantic_tasks",
    "evaluation_runs",
    "economics",
-   "method_comparison"
+   "method_comparison",
+   "normalization"
   ],
   "execution": [
    "control",

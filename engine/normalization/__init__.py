@@ -17,7 +17,7 @@ runs in the shipped runtime. The proposals are not accepted, true or reviewed. S
 ADR-280.
 """
 
-from .documents import decode_request
+from .documents import decode_request, result_digest
 from .jobs import JOB_KIND, PAYLOAD_PREFIX, job_plan, payload_of
 from .kept import LISTED_MAX, KeptRuns, Listing, RecordedAs, use_of
 from .kernel import Normalization, database_clock
@@ -73,5 +73,6 @@ __all__ = [
     "decode_request",
     "job_plan",
     "payload_of",
+    "result_digest",
     "use_of",
 ]
