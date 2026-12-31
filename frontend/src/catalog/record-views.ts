@@ -3,6 +3,9 @@
 // is open. Plain configuration, so it imports nothing at run time. The key is
 // the module and the name of the purpose the view runs under.
 import type { RecordConfig } from "./record-panel.tsx";
+import { ACQUISITION_RECORDS } from "./acquisition-records.ts";
+import { EXTRACTION_RECORDS } from "./extraction-records.ts";
+import { NATIVE_ACCEPTANCE_RECORDS } from "./native-acceptance-records.ts";
 import { SEMANTIC_INTAKE_RECORDS } from "./semantic-intake-records.ts";
 import {
   NORMALIZATION_PREVIEW,
@@ -10,6 +13,9 @@ import {
 } from "../knowledge/normalization-records.ts";
 
 const VIEWS: Readonly<Record<string, RecordConfig>> = {
+  "catalog/acquisition": ACQUISITION_RECORDS,
+  "catalog/extraction": EXTRACTION_RECORDS,
+  "catalog/nativeAcceptance": NATIVE_ACCEPTANCE_RECORDS,
   "meaning/semanticIntake": SEMANTIC_INTAKE_RECORDS,
   "meaning/normalization": SEMANTIC_EXECUTION,
   "knowledge/normalization": NORMALIZATION_PREVIEW,

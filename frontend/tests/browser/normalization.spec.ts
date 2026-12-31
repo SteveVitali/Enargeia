@@ -102,25 +102,37 @@ test("the other view served with this one still opens in its module", async ({
   ).toContainText("the semantic intake owner is not connected");
 });
 
-test("a view that cannot be loaded is said to be missing, and one still loading too", async ({
-  owner,
-  server,
-}) => {
-  const { page } = owner;
-  let fail = () => {};
-  const asked = new Promise<void>((resolve) => (fail = resolve));
-  await page.route(VIEWS, async (route) => {
-    await asked;
-    await route.abort();
+const script = (body: string) => ({ contentType: "text/javascript", body });
+for (const [how, answer] of [
+  ["is not served", null],
+  ["does not hold the view", script("export default {};")],
+  ["exports nothing", script("export const other = 1;")],
+] as const)
+  test(`while its asset loads a view says so under its own heading, and when the asset ${how} that it is missing`, async ({
+    owner,
+    server,
+  }) => {
+    const { page } = owner;
+    let go = () => {};
+    const asked = new Promise<void>((resolve) => (go = resolve));
+    await page.route(VIEWS, async (route) => {
+      await asked;
+      await (answer ? route.fulfill(answer) : route.abort());
+    });
+    await page.goto(server.origin + "/workbench/knowledge");
+    const view = panel(page, PREVIEW);
+    await expect(view).toContainText("Loading");
+    await expect(view).toHaveAttribute("aria-busy", "true");
+    await expect(
+      view.getByRole("heading", { name: PREVIEW.title, exact: true }),
+    ).toBeVisible();
+    go();
+    await expect(view).toContainText(
+      "This view could not be loaded; reload this page.",
+    );
+    await expect(view).toHaveAttribute("aria-busy", "false");
+    expect(await axeViolations(page)).toEqual([]);
   });
-  await page.goto(server.origin + "/workbench/knowledge");
-  await expect(page.getByText("Loading").first()).toBeVisible();
-  fail();
-  await expect(page.locator("main")).toContainText(
-    "This view could not be loaded; reload this page.",
-  );
-  await expect(panel(page, PREVIEW)).toHaveCount(0);
-});
 
 test("first use: an empty collection, a preview, then the execution of the same request", async ({
   owner,
@@ -151,6 +163,9 @@ test("first use: an empty collection, a preview, then the execution of the same 
   );
   await expect(view).toContainText("normalization previewed");
   expect(await axeViolations(page)).toEqual([]);
+  const [previewed] = (
+    await (await direct(page, server.origin, `${RUNS}/${RUN}/history`)).json()
+  ).items;
 
   await page.goto(server.origin + "/workbench/meaning");
   const execution = panel(page, EXECUTION);
@@ -164,6 +179,18 @@ test("first use: an empty collection, a preview, then the execution of the same 
     execution.getByRole("region", { name: "Selected record" }),
   ).toContainText("executed (partial)");
   expect(await axeViolations(page)).toEqual([]);
+
+  // The exact result a preview left is found by its digest, and shown whole.
+  await execution
+    .getByLabel("Find a run or one exact result")
+    .fill(previewed.after_ref.digest);
+  await expect(execution.getByRole("listitem").first()).toContainText(
+    "NormalizeResult",
+  );
+  await execution
+    .getByLabel("Find a run or one exact result")
+    .fill("0".repeat(64));
+  await expect(execution).toContainText("No records");
 
   // The view and the API are one handler.
   const history = await (
@@ -237,7 +264,7 @@ test("a withdrawn use empties the view, and an unknown one never looks empty", a
   ).toHaveCount(0);
 });
 
-test("a lost answer is an unknown outcome, never a second execution", async ({
+test("a lost answer is an unknown outcome until the same request settles it, never a second execution", async ({
   owner,
   server,
 }) => {
@@ -256,6 +283,25 @@ test("a lost answer is an unknown outcome, never a second execution", async ({
   await unknown.getByRole("button", { name: "Look up the outcome" }).focus();
   await page.keyboard.press("Enter");
   await expect(unknown).toContainText("The outcome is unknown");
+  // The draft is kept: the same request, sent as a new command, is served the
+  // run that was recorded, and its receipt is the settled answer.
+  await unknown
+    .getByRole("button", { name: /^Set this command aside/ })
+    .focus();
+  await page.keyboard.press("Enter");
+  await view
+    .getByRole("button", { name: "Review the command", exact: true })
+    .focus();
+  await page.keyboard.press("Enter");
+  await view.getByRole("button", { name: "Send exactly this command" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    view.getByRole("region", { name: "Command receipt" }),
+  ).toContainText(RUN);
+  await expect(unknown).toHaveCount(0);
+  await expect(
+    view.getByRole("button", { name: RUN, exact: true }),
+  ).toBeVisible();
   const history = await (
     await direct(page, server.origin, `${RUNS}/${RUN}/history`)
   ).json();
