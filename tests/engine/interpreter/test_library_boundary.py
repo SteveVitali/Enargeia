@@ -75,6 +75,7 @@ def test_no_clock_file_environment_or_code_execution() -> None:
 # The runtime's production importers: the closed IR compiler and IR registry binds its IR and
 # connects the compiler seam (SEM02B, D-RES01A-1; ADR-203 §6 records this changed assertion), and
 # the one execution kernel runs it over admitted records (RES01B, D-RES01A-3; ADR-270 §9).
+# Reconciliation asks its one comparison about two stated values (RES01C; ADR-288 §3).
 RUNTIME_IMPORTERS = [
     "engine/normalization/documents.py",
     "engine/normalization/emission.py",
@@ -82,6 +83,7 @@ RUNTIME_IMPORTERS = [
     "engine/normalization/kernel.py",
     "engine/normalization/ports.py",
     "engine/normalization/records.py",
+    "engine/reconciliation/values.py",
     "engine/semantic_programs/compiler.py",
     "engine/semantic_programs/programs.py",
 ]
