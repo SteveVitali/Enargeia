@@ -89,6 +89,10 @@ def test_content_nobody_writes_is_refused_whole(assertions: AssertionWorld) -> N
     proposal, content = judged(assertions)
     others = ChangeContent(content.assertions, ("membership_plans",))
     assert code_of(others, proposal) == "content_rows_unowned"
+    _require_writable(others, proposal, IDENTITIES, {"membership_plans": ()})  # its rows' owner
+    two = ChangeContent(content.assertions, ("membership_plans", "support_attachments"))
+    with pytest.raises(CommitRefusal, match=r"content_rows_unowned: support_attachments$"):
+        _require_writable(two, proposal, IDENTITIES, {"membership_plans": ()})
     one = {"expected-status": IDENTITIES["expected-status"]}
     assert code_of(content, proposal, one) == "identity_set_differs"
 
@@ -98,6 +102,11 @@ def test_the_change_names_exactly_the_activations_its_assertions_cite(
 ) -> None:
     proposal, content = judged(assertions, edit=another_activation)
     assert code_of(content, proposal) == "activation_set_differs"
+    stated = proposal.effect()["activation_refs"]
+    _require_writable(content, proposal, IDENTITIES, {"support_attachments": stated[1:]})
+    extra = {"support_attachments": [stated[0] | {"id": "activation-3"}]}
+    with pytest.raises(CommitRefusal, match="activation_set_differs"):
+        _require_writable(content, proposal, IDENTITIES, extra)
 
 
 def test_an_unknown_activation_is_absent(assertions: AssertionWorld) -> None:

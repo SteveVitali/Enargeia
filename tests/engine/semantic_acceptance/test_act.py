@@ -292,3 +292,54 @@ def test_a_first_step_that_swallowed_a_database_error_is_refused() -> None:
     with pytest.raises(CommitRefusal, match="transaction_left"):
         commit_change(connection, decoded(accepted_proposal()), tenant_id=TENANT, **given)
     assert connection.info.transaction_status == STATUS.IDLE
+
+
+class Rows:
+    """The owner of the rows of support attachments, and what it was asked."""
+
+    category = "support_attachments"
+
+    def __init__(self) -> None:
+        self.asked: list[Any] = []
+
+    def activations(self, conn: Any, items: Any, tenant_id: str) -> Any:
+        self.asked.append(("activations", list(items), tenant_id))
+        return [i["under"] for i in items]
+
+    def write(self, conn: Any, item: Any, commit: Any, change: Any) -> None:
+        self.asked.append(("write", item, commit))
+
+    def require_written(self, conn: Any, items: Any, commits: Any, tenant_id: str) -> None:
+        self.asked.append(("require_written", [i.body for i in items], commits, tenant_id))
+
+
+def test_other_content_is_written_by_its_owner_and_compared_on_every_answer(
+    monkeypatch: pytest.MonkeyPatch, assertions: AssertionWorld
+) -> None:
+    proposal, connection = proposed(assertions), cast(Any, None)
+    item = {"under": proposal.effect()["activation_refs"][0]}
+    content = ChangeContent({}, ("support_attachments",),
+                            {"support_attachments": (Proposed("B", item),)})  # fmt: skip
+    monkeypatch.setattr(act_module, "change_content", lambda *_: content)
+    monkeypatch.setattr(act_module, "read_accepted", lambda *_: ())
+    accepted: Any = SimpleNamespace(replayed=False, members=(("A", 2), ("B", 3)), group_id="G2",
+                                    receipt_ref=None)  # fmt: skip
+    rows = Rows()
+    handlers = ContentHandlers().with_handler(assertions.handler())
+    act = SemanticAcceptance(content_validator(handlers), gates(), (rows,))
+    compared = ("require_written", [item], {"A": 2, "B": 3}, TENANT)
+    assert act._record(connection, proposal, {}, accepted, TENANT) == ()
+    assert rows.asked == [("activations", [item], TENANT), ("write", item, ("B", 3)), compared]
+    rows.asked.clear()
+    accepted.replayed = True
+    act._record(connection, proposal, {}, accepted, TENANT)
+    assert rows.asked == [compared]
+
+
+def test_a_category_has_one_owner_of_its_rows(assertions: AssertionWorld) -> None:
+    validator = content_validator(ContentHandlers().with_handler(assertions.handler()))
+    own = Rows()
+    own.category = "assertion_effects"
+    for rows in ((Rows(), Rows()), (own,)):
+        with pytest.raises(ValueError, match="one owner"):
+            SemanticAcceptance(validator, gates(), rows)

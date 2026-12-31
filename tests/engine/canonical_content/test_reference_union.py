@@ -21,6 +21,7 @@ from engine.canonical_content import (
     references,
     require_references,
 )
+from engine.canonical_content.references import with_records
 from engine.codec import VersionRef
 
 LIMITS = ContentLimits()
@@ -185,3 +186,35 @@ def test_exactly_the_admitted_number_of_references_is_resolved() -> None:
     union = union_of(closure(), relation(EVIDENCE))
     require_references(union, base(OLD, EVIDENCE), None, ContentLimits(max_references=2))
     assert code_of(union, base(OLD, EVIDENCE), max_references=1) == "content_deferred_oversize"
+
+
+class Records:
+    """The owner of accepted assertions, which are no artifacts."""
+
+    kinds = frozenset({"AssertionVersion"})
+
+    def __init__(self, answer: Any) -> None:
+        self.answer = answer
+        self.asked: list[Any] = []
+
+    def accepted(self, conn: Any, refs: Any, base_snapshot: Any, tenant_id: str) -> Any:
+        self.asked.append((refs, base_snapshot, tenant_id))
+        return self.answer
+
+
+def test_a_record_reference_is_answered_only_by_its_owner() -> None:
+    """ADR-289 §4: an accepted assertion is no artifact, so its owner is asked, and only for its
+    own kinds."""
+    old, evidence = (VersionRef.from_json(dict(r)) for r in (OLD, EVIDENCE))
+    cut, conn = (("A", 1),), None
+    artifacts = lambda refs: frozenset(refs)  # noqa: E731
+    asked: Any = Records(frozenset({old}))
+    found = with_records(conn, artifacts, asked, cut, "t1")((old, evidence))  # type: ignore[arg-type]
+    assert found == {old, evidence} and asked.asked == [((old,), cut, "t1")]
+    unknown: Any = Records(frozenset())
+    assert with_records(conn, artifacts, unknown, cut, "t1")((old,)) == frozenset()  # type: ignore[arg-type]
+    assert with_records(conn, artifacts, None, cut, "t1") is artifacts  # type: ignore[arg-type]
+    for wrong in (frozenset({evidence}), {old}, None):
+        owner: Any = Records(wrong)
+        with pytest.raises(CommitRefusal, match="reference_resolver_result"):
+            with_records(conn, artifacts, owner, cut, "t1")((old,))  # type: ignore[arg-type]
