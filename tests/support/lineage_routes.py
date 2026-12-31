@@ -20,7 +20,14 @@ from engine.workbench.causal_lineage import (
     LineageStore,
     artifact_id,
 )
-from engine.workbench.commands import PathParameter, Ref, ResultVisibility, TargetHead
+from engine.workbench.commands import (
+    Invocation,
+    OwnerResult,
+    PathParameter,
+    Ref,
+    ResultVisibility,
+    TargetHead,
+)
 from engine.workbench.registration import GrantScope
 
 from .causal_lineage import LineageWorld, assertion
@@ -55,6 +62,8 @@ class LineageProvider(NormalizationProvider):
 
 @dataclass
 class MountedLineage(MountedReads):
+    """``loses``: whether the next question is answered and then loses its answer."""
+
     world: LineageWorld = field(default_factory=LineageWorld)
     at: datetime = AT
     tenant: str = ""
@@ -62,6 +71,17 @@ class MountedLineage(MountedReads):
     def __post_init__(self) -> None:
         store = LineageStore(self.connect, self.world.reader(), lambda conn: self.at)
         self.owner = LineageOwner(store, catalog())
+        self.loses = False
+        ask = self.owner.ask
+
+        def asked(invocation: Invocation) -> OwnerResult:
+            result = ask(invocation)
+            if self.loses:
+                self.loses = False
+                raise RuntimeError("the answer was lost")
+            return result
+
+        self.owner.ask = asked  # type: ignore[method-assign]  # before the owner is installed
 
     def accept(self, name: str, *rests_on: Node | dict[str, Any], **members: Any) -> str:
         """Accept an assertion of the mounted tenant; its path identifier."""

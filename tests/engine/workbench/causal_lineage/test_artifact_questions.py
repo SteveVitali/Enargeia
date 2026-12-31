@@ -30,7 +30,7 @@ def test_an_impact_names_every_told_assertion_that_rests_on_the_artifact(routes)
     assert (receipt["state"], receipt["job_id"]) == ("partial", None)
     assert receipt["progress"] == {
         "completed": 3, "total": None, "basis_ref": routes.cut(),
-        "unit": "accepted assertions told of that rest on it, others may",
+        "unit": "accepted assertions told of that rested on it at the cut, others may",
     }  # fmt: skip
 
 
@@ -65,8 +65,9 @@ def test_a_question_may_name_a_record_the_artifact_rests_on(routes) -> None:
 
 
 def test_a_question_stands_at_the_cut_it_names(routes) -> None:
-    question = routes.question("a") | {"cut_ref": routes.cut("b")}
-    assert ids(routes.answered(IMPACT, "a", question)) == ["b"]
+    question = routes.question("a")
+    for cut, found in (("a", []), ("b", ["b"]), ("e", ["b", "c", "d"])):
+        assert ids(routes.answered(IMPACT, "a", question | {"cut_ref": routes.cut(cut)})) == found
 
 
 def _digest(ref: dict[str, Any]) -> dict[str, Any]:

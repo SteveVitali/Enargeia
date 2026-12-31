@@ -12,8 +12,9 @@ commands: they need the artifact's exact admission and a key, and their answer i
 the question. Impact goes to what rests on the artifact and is never narrowed; lineage goes either
 way. The ``GraphInput`` names as roots the artifact itself and, if the caller wants, records that
 its document names, each by its exact reference; ``edge_kinds`` are dependency roles; ``cut_ref``
-is the receipt of the accepted group whose knowledge is the base. An answer beyond the stated
-limits is 422, never its first part.
+is the receipt of the accepted group whose knowledge is the base: what was accepted later is not
+in the answer, so the latest listed artifact's receipt asks about now and an artifact's own asks
+about the moment it was accepted. An answer beyond the stated limits is 422, never its first part.
 
 **An answer is always partial.** It names only accepted assertions this reader may be told, no
 consumer domain is connected and a withheld record is told of by nothing. The receipt says so
@@ -89,8 +90,8 @@ UNREAD: Final = "artifact_unknown"
 USE_UNKNOWN: Final = "current_use_unknown"
 RECEIPT: Final = "CommitGroupReceipt"
 _UNITS: Final = {
-    IMPACT: "accepted assertions told of that rest on it, others may",
-    LINEAGE: "records told of, others may exist",
+    IMPACT: "accepted assertions told of that rested on it at the cut, others may",
+    LINEAGE: "records told of at the cut, others may exist",
 }
 _ID_MAX: Final = 256
 _STATUS: Final = {

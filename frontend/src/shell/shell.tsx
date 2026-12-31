@@ -72,11 +72,13 @@ const PANELS: readonly (readonly [
   ["meaning", "normalization", records("Semantic execution")],
   ["operations", "inventory", InventoryPanel],
   ["operations", "operations", OperationsPanel],
+  ["operations", "operations", records("Barrier impact")],
   ["operations", "jobs", JobsPanel],
   ["operations", "containment", ContainmentPanel],
   ["knowledge", "nativeHandles", records("Source records")],
   ["knowledge", "normalization", records("Normalization preview")],
   ["knowledge", "reconciliation", records("Assertion reconciliation")],
+  ["knowledge", "lineage", records("Artifact lineage")],
   ["operations", "commits", records("Commits and dependencies")],
   ["operations", "recovery", RecoveryPanel],
 ];
@@ -313,9 +315,9 @@ export function Shell({
           />
           {commands &&
             PANELS.filter(([owner]) => owner === root.dataset.module).map(
-              ([module, name, Panel]) => (
+              ([module, name, Panel], i) => (
                 <Panel
-                  key={name + "-" + mount.generation}
+                  key={i + "-" + mount.generation}
                   client={commands}
                   scope={commandScope}
                   purpose={root.dataset[name + "Purpose"] ?? ""}
