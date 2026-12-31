@@ -32,6 +32,7 @@ from tests.support.canonical_commits import TENANT, CommitWorld, FixtureUse
 from tests.support.change_cases import (
     STALE_OR_INCOMPLETE,
     another_activation,
+    on_heads,
     other_effect,
     rebind,
     supersede,
@@ -132,6 +133,8 @@ NOT_WHOLE = [
      "accepted_digest_differs"),
     ((f"UPDATE engine_p2.artifact_version SET digest = '{'0' * 64}'"
       " WHERE kind = 'retention_policy'",), "retention_artifact_differs"),
+    (("UPDATE engine_p2.artifact_version SET body = body || '{\"complete\": false}'"
+      " WHERE artifact_id = 'acceptance-content'",), "content_digest_differs"),
     (("DELETE FROM engine_p2.change_set WHERE scope_id = 'B'",), "accepted_change_missing"),
 ]  # fmt: skip
 
@@ -335,15 +338,7 @@ def test_an_identity_in_use_is_never_taken_again(
     conn = acceptance_scopes()
     commit(conn, assertions, staged(conn, assertions))
     heads = {s: CommitWorld(conn).head(s) for s in "AB"}
-
-    def later(body: Any) -> None:
-        other_effect(body)
-        for cut in body["effect"]["input_vector"]:
-            cut["sequence"] = 2
-        for head in body["effect"]["expected_heads"]:
-            head["version"], head["revision"] = heads[head["scope_id"]]
-
-    proposal = staged(conn, assertions, edit=later, name="later-content", base=2)
+    proposal = staged(conn, assertions, edit=on_heads(heads), name="later-content", base=2)
     identities = IDENTITIES | {"expected-status": AssertionIdentity("fixture-assertion-1", "2")}
     expected = ("conflict", "identifier_conflict")
     assert refused(conn, assertions, proposal, identities=identities) == expected

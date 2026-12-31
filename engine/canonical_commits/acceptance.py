@@ -989,8 +989,10 @@ def commit_change[T](
     ``first``, when given, runs in every attempt before anything else in its transaction, also
     when the effect was accepted before: a caller's own judgement that must hold on every path,
     whose locks come before the kernel's (ADR-285 §1). What it raises rolls back and propagates.
-    One that ended this transaction is refused (``transaction_left``; ADR-286 §7): the kernel
-    accepted nothing, but what ``first`` itself committed stands. It must not change the tenant
+    One that ended this transaction, or left it aborted by an error it swallowed, is refused
+    (``transaction_left``; ADR-286 §7, ADR-287 §2): the kernel accepted nothing, but what ``first``
+    itself committed stands. The comparison reads the transaction before and after ``first``, so
+    the transaction's snapshot is taken before ``first`` begins. It must not change the tenant
     setting or write the kernel's rows either, which is not checked: the phase guard starts later.
 
     A serialization failure or deadlock, in ``first``, the kernel or ``then``, retries the whole
@@ -1012,7 +1014,7 @@ def commit_change[T](
                 began = _transaction(conn)
                 first(conn)
                 if _transaction(conn) != began:
-                    raise CommitRefusal("transaction_left", "invalid", "first ended it")
+                    raise CommitRefusal("transaction_left", "invalid", "first ended or aborted it")
             accepted = accept_change(
                 conn, proposal, tenant_id=tenant_id, validators=validators, gates=gates,
                 retention_ref=retention_ref, then=then,
@@ -1042,8 +1044,8 @@ def commit_change[T](
 
 def _transaction(conn: Connection) -> tuple[Any, ...]:
     """What tells the open transaction from any other on ``conn``."""
-    if conn.info.transaction_status == psycopg.pq.TransactionStatus.IDLE:
-        return ()  # a statement now would open another one
+    if conn.info.transaction_status != psycopg.pq.TransactionStatus.INTRANS:
+        return ()  # ended (a statement now would open another one) or aborted
     row = _one(conn, "SELECT transaction_timestamp(), current_setting('transaction_isolation')")
     return tuple(row or ())
 

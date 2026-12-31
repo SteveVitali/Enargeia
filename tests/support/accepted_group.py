@@ -45,6 +45,15 @@ def stored_row(envelope: Doc) -> Doc:
     return row | {f"extent_{m}": extent[m] for m in EXTENT}
 
 
+def written_row(inserted: dict[str, Doc], body: Doc) -> Doc:
+    """What PostgreSQL would answer for the rows the writer inserted for ``body``."""
+    index, version = inserted["assertion_index"], inserted["assertion_version"]
+    extent = inserted.get("temporal_extent", {})
+    row = {c: extent.get(c.removeprefix("extent_")) if c.startswith("extent_")
+           else (index | version).get(c) for c in envelopes._COLUMNS}  # fmt: skip
+    return row | {"proposal_body": body, "mirrored": True}
+
+
 @dataclass
 class AcceptedGroup:
     """Change any answer, then read ``self.conn``."""
@@ -65,6 +74,7 @@ class AcceptedGroup:
             for body, uri in _staged().values()
         }
         self.retention: Any = (one["retention_ref"]["digest"], "fixture", None)
+        self.content_profile = "logical-artifact/1"
         self.executed: list[str] = []
 
     @property
@@ -84,6 +94,8 @@ class AcceptedGroup:
             return Answer((self.group_id,) for _ in named)
         if text.startswith("SELECT digest, digest_subject"):
             return Answer([] if self.retention is None else [self.retention])
+        if text.startswith("SELECT digest_subject"):
+            return Answer([(self.content_profile,)])
         if "engine_p2.artifact_version" in text:
             held = self.artifacts.get(tuple(params[:3]))
             if held is None or held[0] not in params[3]:
@@ -100,4 +112,4 @@ class AcceptedGroup:
         monkeypatch.setattr(envelopes, "read_group", group)
 
 
-__all__ = ["AcceptedGroup", "stored_row"]
+__all__ = ["AcceptedGroup", "stored_row", "written_row"]

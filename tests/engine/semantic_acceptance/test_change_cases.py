@@ -22,6 +22,7 @@ from tests.support.change_cases import (
     Staging,
     another_activation,
     no_activation,
+    on_heads,
     other_effect,
     rebind,
     supersede,
@@ -33,13 +34,16 @@ from tests.support.semantic_eligibility import AssertionWorld, FakeConnection
 NOW = datetime(2026, 12, 31, 9, tzinfo=UTC)
 
 
-def judged(assertions: AssertionWorld, **changes: Any) -> tuple[Any, ChangeContent]:
+def judged(
+    assertions: AssertionWorld, epoch: int = EPOCH, **changes: Any
+) -> tuple[Any, ChangeContent]:
     """The staged change, its content judged by the real handler as the kernel does."""
     world: Any = Staging()
     proposal = change(world, assertions, **changes)
     union = assemble(world.staged[-1], lambda _: None, ContentLimits())
+    assert union.base_snapshot == proposal.input_vector
     context = ContentContext(proposal, union, TENANT, NOW)
-    connection: Any = FakeConnection()
+    connection: Any = FakeConnection({s: (epoch, True, False) for s in "AB"})
     found = assertions.handler().judge(connection, context, union.items)
     bodies = {i.body["effect_id"]: Proposed(found.owners[i.key], dict(i.body)) for i in union.items}
     return proposal, ChangeContent(bodies)
@@ -58,6 +62,14 @@ def test_the_content_of_an_edited_change_is_eligible(assertions: AssertionWorld,
             _retention_id(proposal)
     else:
         assert _retention_id(proposal) == "scenario-retention"
+
+
+def test_a_later_change_on_the_heads_of_the_first_is_eligible(assertions: AssertionWorld) -> None:
+    heads = dict.fromkeys("AB", ("the-first-change", 2))
+    proposal, content = judged(assertions, edit=on_heads(heads), name="later-content", base=2)
+    assert {cut[1] for cut in proposal.input_vector} == {2} and proposal.group_id == "G3"
+    assert {(h.version, h.revision) for h in proposal.expected_heads} == {heads["A"]}
+    _require_writable(content, proposal, IDENTITIES)
 
 
 def code_of(content: ChangeContent, proposal: Any, named: Any = IDENTITIES) -> str:
@@ -109,7 +121,8 @@ def test_the_real_gate_permits_every_binding_of_the_bound_change(
     bound = {act: uses.record(act) for act in ACTS}
     epoch = bound["store"]["current_policy_epoch_at_gate"]
     at_epoch(world, assertions, epoch)  # type: ignore[arg-type]
-    proposal = change(world, assertions, edit=rebind(bound))  # type: ignore[arg-type]
+    proposal, content = judged(assertions, epoch, edit=rebind(bound))
+    _require_writable(content, proposal, IDENTITIES)
     current = gates(uses.gate())  # type: ignore[arg-type]
     for participant in proposal.participants:
         for binding in participant.bindings:

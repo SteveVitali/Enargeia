@@ -1239,3 +1239,5 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > **Update (DATA02D repair round 1, ADR-286; 2026-12-31):** one module in the same package, `accepted_content.py`; no new layer or
 > edge. `commit_change` refuses a `first` that ended its transaction. Test support adds `change_cases.py`, `accepted_group.py` and
 > `scripted_registry.py`.
+>
+> **Update (DATA02D repair round 2, ADR-287; 2026-12-31):** no new module, layer or edge. A read judges the stored content by its digest.

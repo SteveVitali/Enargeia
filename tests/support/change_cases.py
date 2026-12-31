@@ -56,6 +56,19 @@ def other_effect(body: Doc) -> None:
     body["effect"].update(group_id="G3", effect_key="accept-other")
 
 
+def on_heads(heads: dict[str, tuple[str, int]]) -> Edit:
+    """Another effect, computed on what the first change left: its heads and commit 2."""
+
+    def edit(body: Doc) -> None:
+        other_effect(body)
+        for cut in body["effect"]["input_vector"]:
+            cut["sequence"] = 2
+        for one in body["effect"]["expected_heads"]:
+            one["version"], one["revision"] = heads[one["scope_id"]]
+
+    return edit
+
+
 def rebind(bound: dict[str, Doc], **changes: Any) -> Edit:
     """Every binding of the attempt, a read one included, replaced by the recorded one of its
     act. ``changes``: members that differ."""
