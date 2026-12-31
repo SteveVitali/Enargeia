@@ -3454,3 +3454,14 @@ Read the RES04A note above with these changes (kept as written).
 - **Together, an impact and a lineage show that something withheld lies between.** One answer alone does not. Never write that nothing varies with a withheld record (D-RES04A-4).
 - **Receipts**: `result_visibility` gets the target of the receipt as well as its results. The shared protocol still prints both (D-RES04A-7).
 - A change of the browser protocol needs `tests/engine/workbench/test_workbench_server.py`: each member of `ServerCommand` is one line.
+
+## 2026-12-31T22:26:31Z — RES04B engine.repair_runs and the release holds of open repairs (ADR-301 to ADR-304)
+
+- **`engine.repair_runs`** (library) is the only writer of `repair_run`, `repair_transition`, `repair_action` and `repair_outbox`: `RepairRuns.request`, `advance`, `record_action`, inside the caller's open
+  transaction, or `transact` for one step alone. Never write these tables another way. `PAIRS` (`transitions.py`) is `D202-contracts.json#/x_repair_transitions` as data; a pair of ours is marked `reading`.
+- **RES04C must call `RepairRuns.require_acceptable`** in the transaction that accepts a correction (D-RES04B-9). `RepairOutcomeUnknown` is resolved by `find_repair` or by sending the same step again.
+- **What an open repair holds is told to nobody.** `UsesNow`, `KeptRuns` and the readers of accepted questions and lineage take a required `holds` (`engine.normalization.ReleaseHolds`); `StoredHolds` answers from
+  the rows of the tenant's open runs. A new release path asks it too (D-RES04B-1). Tests pass `tests.support.release_holds.NO_HOLDS`.
+- **Only the owner of a layer settles an action** (`LayerOwner`), and only a real receipt completes a run. No landed owner makes a control or comparison receipt (D-RES04B-4).
+- **The repair tables and `j1_contract.job` have no row security** (D-RES04B-3): each statement joins the run's job by tenant and scope. Keep that join in every new statement.
+- **Tests**: `tests/engine/repair_runs/`; `tests/support/repair_runs.py` (`RepairWorld`, `node_plan`, `new_plan`). Removal mutants: `docs/build/reports/RES04B-proof/mutants.py`.

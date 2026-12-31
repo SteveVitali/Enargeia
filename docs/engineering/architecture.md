@@ -1260,3 +1260,8 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 >
 > **Update (RES04A repair round 1, ADR-298; 2026-12-31):** new modules `engine/semantic_acceptance/claims.py` and `engine/causal_lineage/nodes.py`; a new edge
 > `causal_lineage -> schemas`, for the shapes of C202's stored bodies. `engine.provenance`'s `SemanticImpact.affected` takes the tenant of the question.
+>
+> **Update (RES04B, ADR-301 to ADR-304; 2026-12-31):** a new library package `engine/repair_runs/` (Django-free; no route, worker or grant): the one writer of `repair_run`, `repair_transition`,
+> `repair_action` and `repair_outbox`. The table of state pairs is `transitions.py`; every SQL statement is in `rows.py`; the owners it asks are ports in `ports.py`, with those over F6 and the
+> dependency graph in `adapters.py`. `engine.normalization` has a new port, `ReleaseHolds`, which `UsesNow` asks for every reader of accepted records; `StoredHolds` (`holds.py`) answers it from the open
+> runs. `engine.release.RepairLedger` is another thing, the repair of code. Tests `tests/engine/repair_runs/`; support `tests/support/{repair_runs,release_holds}.py`.
