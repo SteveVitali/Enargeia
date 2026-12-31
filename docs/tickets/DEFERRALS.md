@@ -2663,6 +2663,15 @@ Opened D-RES04A-7. Closed none. "09" and "canonical" as in the first run's secti
 - D-RES04A-5 → PARTIAL 2026-12-31T19:35:13Z (was OPEN 2026-12-31T18:08:00Z). Note: hosted CI 53018911967 on f885c03c ran every database case. 8 of the 9 lineage cases, 16 of the 17 acceptance cases and all landed cases over the changed act passed. The two failures were a wrong expectation and a real defect: a right receipt was refused as a cut. Both are repaired, not yet on a database. Still owed: this round's code and its new cases on hosted CI, and the removal mutants of the SQL, now 13, in a guarded run.
 - D-RES04A-6 → status unchanged. Note 2026-12-31T19:35:13Z: R18 is shown in the plan only. `ContainmentPlan.blocks` has no caller in `engine/`: a release path must ask it. Owner: RES04B (158) with the installed plan; trigger: RES04B. R26's failed backup delete is recorded by whoever runs the layer, RES04B as well.
 
+## 2026-12-31T21:37:38Z — RES04A (157), repair round 2 (ADR-299)
+
+Opened none. Closed none.
+
+- D-RES04A-3 → status unchanged. Note 2026-12-31T21:37:38Z: a record of an unlisted kind now counts as read only where the change that accepted it also describes it, or where an activation's closure lists it. No change can accept a label, feature or training set yet, so each one that is cited holds what rests on it. Its owner must accept it in the change that describes it, and the closure of an activation must list what a model was trained on.
+- D-RES04A-1 → status unchanged. Note 2026-12-31T21:37:38Z: only assertions have dependency rows. So the act cannot tell whether an edge about an artifact or attachment accepted earlier adds a later parent to it, or closes a cycle through stored rows (09 §7.1 forbids both). Both only make an impact hold more (ADR-299 §2). Withholds: any claim that the stored graph has no cycle and no later parent. Whoever keeps rows for the dependencies of artifacts makes the act judge them.
+- D-RES04A-5 → status unchanged (PARTIAL). Note 2026-12-31T21:47:29Z: hosted CI 53033088486 on 599be132 (repair round 1) passed with every database case of `test_lineage_pg.py`, `test_acceptance_pg.py` and `test_claims_pg.py`, and every landed case over the changed act. So the rows, the graph's SQL, the repaired cut and the manifest checks have worked on a database. Still owed: round 2's one new query and its two extended cases, on this head's CI; the 14 removal mutants of the SQL, in a guarded run.
+- D-DATA02D-10 → status unchanged (PARTIAL). Note 2026-12-31T21:47:29Z: the same run shows its rows written in the accepting transaction and compared on reading, on PostgreSQL. Round 2 changed that code, so the row closes with the CI of this head.
+
 ## 2026-12-31T22:19:28Z — RES04B (158), first run (ADR-301 to ADR-304)
 
 Opened D-RES04B-1 to -9. Closed none. D-DATA02A-7 is PARTIAL. "09" is `docs/design/engine-phase2/09_resolution_maintenance.md`; "canonical" is `docs/2_canonical_design_spec_v0.9.1.md`.

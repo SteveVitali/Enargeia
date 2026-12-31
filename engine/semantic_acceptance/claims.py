@@ -1,13 +1,16 @@
 """What the lineage manifest of a change says of assertions that were accepted before it (08 §6,
 09 §7.1; ADR-298 §1).
 
-A later record is never the parent of an earlier commit, and nobody restates what an accepted
-record rests on. So each accepted assertion that the manifest has as a parent was accepted for the
-same tenant by the cut the change was computed at, in a scope it reads, and is named by its record
-digest. An edge whose child was accepted before says only what that child's own rows say already.
-What the manifest says of the change's own assertions, of its artifacts and of records with other
-owners is not compared with anything stored: the digest that the first ones will have covers the
-commit that is being made.
+A later record is never the parent of an earlier commit. For assertions that is judged here. Each
+accepted one that the manifest has as a parent was accepted for the same tenant by the cut the
+change was computed at, in a scope it reads, and is named by its record digest. An edge whose child
+is an assertion accepted before says only what that child's own rows say already.
+
+**Not judged:** what the manifest says of any other child, whoever accepted it. An edge can so give
+a later parent to an accepted attachment or artifact, and a cycle can close through rows that are
+stored already. Both only add to what an impact holds, and neither makes such a child count as read
+(``engine.causal_lineage``; ADR-299 §§1, 2). The change's own assertions are named without a
+comparison: the digest that they will have covers the commit that is being made.
 """
 
 from __future__ import annotations

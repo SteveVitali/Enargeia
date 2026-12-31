@@ -3455,6 +3455,15 @@ Read the RES04A note above with these changes (kept as written).
 - **Receipts**: `result_visibility` gets the target of the receipt as well as its results. The shared protocol still prints both (D-RES04A-7).
 - A change of the browser protocol needs `tests/engine/workbench/test_workbench_server.py`: each member of `ServerCommand` is one line.
 
+## 2026-12-31T21:37:38Z — RES04A repair round 2: a correction (ADR-299)
+
+Read the two RES04A notes above with these changes (kept as written).
+
+- **What the act judges of a manifest.** "Adds nothing to what an earlier change accepted" is true of assertions only. An edge about an attachment or another artifact that was accepted earlier is not compared with anything, and a cycle through stored rows is not found.
+- **An artifact is read** only where the change that accepted it describes it in its own manifest, an activation's closure lists it, or a consumer domain answers with it. What another change says of it is an edge and leaves it `parent_not_read`.
+- `Graph.accepted_in` and `Graph.stated_in` keep the facts, and `impact` and `full_impact` judge them separately: never let the scan decide for both. In tests, `Records.commit(..., artifacts=[node])` accepts an artifact.
+- **A model in an activation's closure** counts as read even when its `requires` is empty.
+
 ## 2026-12-31T22:26:31Z — RES04B engine.repair_runs and the release holds of open repairs (ADR-301 to ADR-304)
 
 - **`engine.repair_runs`** (library) is the only writer of `repair_run`, `repair_transition`, `repair_action` and `repair_outbox`: `RepairRuns.request`, `advance`, `record_action`, inside the caller's open

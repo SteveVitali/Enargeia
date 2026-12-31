@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES04B             # 158 (worker running); inFlight: RES04A #102 under review (B74 O1)
-lastCompleted:   RES01C              # ready #101, engineered/fixture layers (D-RES01C-1..8 owed: wire, owners, index, readings, install)
+nextTicket:      RES04B             # 158 (first run merged; CI and review next); inFlight: RES04A #102 CI on its ready head (B74 O1)
+lastCompleted:   RES04A              # ready #102, engineered/fixture layers (D-RES04A-1..7 owed: index, wire, domains, readings, mutants, connection)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-res01c  # PR #101 ready → …data02d #100 → …res01e #99; #101–#74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-res04a  # PR #102 ready → …res01c #101 → …data02d #100; #102–#74 ready; #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-31T21:30:32Z
+updatedAt:       2026-12-31T22:28:40Z
 ```
 
 ## OPEN FINDINGS
@@ -1623,6 +1623,10 @@ updatedAt:       2026-12-31T21:30:32Z
 - 2026-12-31T20:19:51Z — repair — RES04A # 157 repair round 1 (same worker, compacted; res04a-fix1 f885c03c..HEAD; ADR-298) · review 5 major and 9 minor, audit 3 high, 12 medium and 11 low, CI 53018911967 on f885c03c with 4 failures: all answered. A manifest that is incomplete, or contradicts a body or an accepted record, is refused; support and groups without assertions are in the graph; an impact is not complete while a root or a parent of an unlisted kind is unread; two causes are one only where one explains the other; the F6 port gets the tenant. CI found one real defect, a right receipt refused as a cut, which the in-memory records had hid, and two offline cases that the first run did not run. ADR-296 was wrong that no answer varies with what is withheld: two answers together do, and the operator is asked (D-RES04A-4). **Verify:** make lint whole; offline 821, 646, 1139 and 745 passed; Chromium 6; 213 of 213 offline removal mutants killed; guarded PG NOT RUN (exit 75, 2 tries), so this round's code, its new database cases and 13 mutants wait for hosted CI and a guarded run · **Deferrals:** D-RES04A-7 opened; D-RES04A-5 PARTIAL; notes on -1 to -4 and -6; none closed · chainTip → unchanged (coordinator) · next → focused re-review · harness: claude-code/claude-opus-5-6/subagent
 
 - 2026-12-31T20:25:26Z — coordinator — RES04A # 157: hosted CI 53018911967 on f885c03c FAILED (4 failed, 17045 passed, 3 skipped; it stopped there, so checker, Chromium and validator did not run). One product defect (a receipt's ID taken for its group's, which the in-memory records hid), one wrong expected set, and two offline protocol cases that neither the worker nor the coordinator had run. Repair round 1 (ADR-298) merged after the coordinator's own offline run (3445 passed: lineage, semantic acceptance, reconciliation, provenance, workbench, disabled kernel, architecture). Reading the new SQL found one more defect, fixed in e1889769: `JOIN … USING (scope_id, …)` with `scope_id` twice on its left side, which PostgreSQL refuses, so every impact would have failed. Its guarded run was refused (exit 75, 33% of memory free), so hosted CI is the first run of this round on a database. · **Deferrals:** none by the coordinator · harness: claude-code/claude-opus-5-6/coordinator · ci: pending (coordinator records at push)
+
+- 2026-12-31T21:43:13Z — repair — RES04A # 157 repair round 2, minors only (same worker; res04a-fix2 599be132..HEAD; ADR-299) · an artifact counts as read only where the change that accepted it describes it, so an edge that another change states no longer ends a hold; both names of a source record handle are one in the comparisons; ADR-299 says what the act does not judge of a manifest (later parents of earlier support and artifacts, cycles through stored rows) and corrects ADR-298 on causes and on models that a closure lists. **Verify:** make lint whole; offline 1039, 2048 (all workbench suites) and 363 (architecture) passed; 14 new or changed removal mutants killed, the other 207 not run again; validator clean in both modes; guarded PG NOT RUN (exit 75, 1 try), so one new query, 69 cases and 14 mutants wait · **Deferrals:** none opened or closed; notes on D-RES04A-1 and -3 · chainTip → unchanged (coordinator) · next → coordinator check and CI · harness: claude-code/claude-opus-5-6/subagent
+
+- 2026-12-31T21:47:29Z — ready — RES04A # 157 ready for the operator (engineered and fixture layers; nothing is connected in production). First run (ADR-293 to ADR-297), independent review and adversarial audit, hosted CI with 4 failures, repair round 1 (ADR-298), a focused re-review READY WITH MINORS, and round 2 (ADR-299) for the minors, read by the coordinator (3450 offline passed). Hosted CI 53033088486 on 599be132 (repair round 1) passed: Python 17229 passed + 3 skipped, all database cases of the ticket among them; checker 356; Chromium 185; validator clean in both modes; 64 minutes. Round 2 changed engine code, so the PR leaves draft only once CI has passed on this head. The operator is asked what a reader of two answers may learn of a withheld record (D-RES04A-4, before 198) · **Deferrals:** D-RES04A-1 to -7 open (-5 PARTIAL); none closed · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2026-12-31T21:30:32Z — dispatch — RES04B # 158 dispatched to a fresh worker on stevenvitali/enargeia-v09-res04b (forked from the RES04A head 599be13206a827e144f36cf465236693ab21c4bf, B74 O1); ADRs from 301; packet about 147 KB; owner of REQ-TIME-0003, REQ-P2-ELE-0005 and REQ-P2-ADMIN-0014 · **Deferrals:** none opened at dispatch; the note names D-DATA02A-7, D-DATA00F1-3, D-OPS03-1, -3, -8, D-FUND06-6, -7, D-OPS02-18, D-OPS01-1, -9, D-DATA02D-3 and every D-RES04A row · harness: claude-code/claude-opus-5-6/coordinator
 

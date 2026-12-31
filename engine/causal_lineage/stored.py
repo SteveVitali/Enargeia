@@ -154,6 +154,11 @@ _RECEIVED: Final = (
     "SELECT g.group_id FROM engine_p2.commit_group g WHERE" + visible_group("%s")
     + " AND g.receipt_kind = %s AND g.receipt_id = %s AND g.receipt_version = %s"
 ).encode()  # fmt: skip
+_ARTIFACTS: Final = (
+    b"SELECT t.kind, t.artifact_id, t.version FROM engine_p2.commit_group_member n"
+    b" JOIN engine_p2.accepted_artifact t ON t.scope_id = n.scope_id"
+    b" AND t.knowledge_sequence = n.knowledge_sequence WHERE n.group_id = %s"
+)
 _LOGICAL: Final = "logical-artifact/1"
 
 
@@ -258,7 +263,10 @@ class StoredLineage:
         if found is None or view is None or lineage is None:
             raise refuse("lineage_unavailable", "unavailable", group_id)
         named, edges = lineage
-        return Group(found, edges, view.receipt_ref, (named.kind, named.id, named.version))
+        rows = conn.execute(_ARTIFACTS, (group_id,)).fetchall()  # of a group that is the tenant's
+        artifacts = frozenset(as_stored((str(k), str(i), str(v))) for k, i, v in rows)
+        manifest = named.kind, named.id, named.version
+        return Group(found, edges, view.receipt_ref, manifest, artifacts)
 
     def received(self, conn: Connection, tenant_id: str, receipt: VersionRef) -> str | None:
         values = (tenant_id, receipt.kind, receipt.id, receipt.version)

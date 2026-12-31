@@ -289,7 +289,8 @@ def stated_dependencies(
 
     The two agree (08 §6): a parent that both name has one digest, and a field through which the
     body says that it had one influence has no other in the manifest. What the manifest says of the
-    parent through another field is a further influence, and is kept."""
+    parent through another field is a further influence, and is kept. A source record handle is one
+    record under both its kinds, and each row keeps the kind it was named by."""
     child = (ASSERTION, identity.assertion_id, identity.version)
     mine = [e for e in edges if key_of(e["child"]) == child]
     name = f"{identity.assertion_id} {identity.version}"
@@ -297,31 +298,33 @@ def stated_dependencies(
     digests = stated_digests(body) if mine else {}
     for edge in mine:
         parent, scope = key_of(edge["parent"]), str(edge["parent_scope"])
-        require(scopes.setdefault(parent, scope) == scope, "dependency_scope_differs", "invalid",
-                name)  # fmt: skip
+        require(scopes.setdefault(as_stored(parent), scope) == scope,
+                "dependency_scope_differs", "invalid", name)  # fmt: skip
         stated = digests.setdefault(parent, {str(edge["parent"].get("digest"))})
         require(stated == {str(edge["parent"].get("digest"))}, "dependency_digest_differs",
                 "invalid", name)  # fmt: skip
     kinds: dict[tuple[Key, str, str], str] = {}
+    agreed: dict[tuple[Key, str, str], str] = {}  # the same, under the one name of each record
 
     def add(parent: Key, role: str, kind: str, selector: str) -> None:
         # the row's key has no kind: two kinds of one influence cannot both be kept
-        require(kinds.setdefault((parent, role, str(selector)), kind) == kind,
+        require(agreed.setdefault((as_stored(parent), role, str(selector)), kind) == kind,
                 "dependency_kind_differs", "invalid", name)  # fmt: skip
+        kinds[parent, role, str(selector)] = kind
         require(len(kinds) <= DEPENDENCIES_MAX, "dependencies_exhausted", "unavailable", name)
 
     said: dict[tuple[Key, str], set[str]] = {}
     for parent, role, kind, selector in body_dependencies(body):
-        said.setdefault((parent, str(selector)), set()).add(role)
+        said.setdefault((as_stored(parent), str(selector)), set()).add(role)
         add(parent, role, kind, selector)
     for edge in mine:
         for selector in edge["field_selectors"]:
-            roles = said.get((key_of(edge["parent"]), selector))
+            roles = said.get((as_stored(key_of(edge["parent"])), selector))
             require(roles is None or edge["role"] in roles, "dependency_role_differs", "invalid",
                     name)  # fmt: skip
             add(key_of(edge["parent"]), edge["role"], edge["dependency_kind"], selector)
     return tuple(sorted(
-        Dependency(*parent, scopes.get(parent, scope_id), role, kind, selector)
+        Dependency(*parent, scopes.get(as_stored(parent), scope_id), role, kind, selector)
         for (parent, role, selector), kind in kinds.items()
     ))  # fmt: skip
 

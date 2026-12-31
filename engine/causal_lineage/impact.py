@@ -7,9 +7,11 @@ their exact sets and causes, never by counts.
 
 An answer is ``none`` only when every accepted group of the base was read, every record that one
 rests on was read or is of a kind that ends the graph (``nodes.LEAVES``), every consumer domain
-answered, and an assertion or support that was asked for is itself one of those read. Otherwise what
-could be reached is held beside what is reached: a node that could not be read, one that rests on a
-record nobody read, all that rests on those, and each scope that was not come to, whole.
+answered, and an assertion or support that was asked for is itself one of those read. An artifact is
+read where the change that accepted it says what it rests on; what another change says of it does
+not end the doubt. Otherwise what could be reached is held beside what is reached: a node that could
+not be read, one that rests on a record nobody read, all that rests on those, and each scope that
+was not come to, whole.
 """
 
 from __future__ import annotations
@@ -113,7 +115,10 @@ def _doubt(graph: Graph, node: Node) -> str | None:
     """What is not known of ``node``, which something rests on or which was come to."""
     if node in graph.unread:
         return "unread"
-    return None if node in graph.read or is_leaf(node) else "parent_not_read"
+    if node in graph.read or is_leaf(node):
+        return None
+    own = graph.accepted_in.get(node)  # the one group that can say all that the artifact rests on
+    return None if own is not None and own in graph.stated_in.get(node, ()) else "parent_not_read"
 
 
 def asked_roots(roots: Iterable[Node]) -> tuple[Node, ...]:
@@ -166,7 +171,9 @@ def _doubtful(graph: Graph) -> dict[Node, str]:
     """Each node whose own dependencies are not all known, and each one that another rests on, that
     nobody read and whose kind does not end the graph."""
     found = {node: "unread" for node in graph.unread}
+    described = {(node, group) for node, groups in graph.stated_in.items() for group in groups}
     known = {*graph.read, *graph.unread}
+    known |= {node for node, _ in described & set(graph.accepted_in.items())}
     for edge in graph.edges:
         if edge.parent not in known and not is_leaf(edge.parent):
             found[edge.parent] = "parent_not_read"

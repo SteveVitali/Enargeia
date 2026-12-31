@@ -173,3 +173,35 @@ The formatter was once run over all of `docs/build/reports/` and changed other t
 | a replay and the status route name what is withheld | D-RES04A-7 |
 | a lineage deeper than its limit | 422 now, by the decision on A-M11; the probe asks for an answer |
 | a withdrawn selection blocks the output | no release path asks a plan yet (D-RES04A-6) |
+
+## Repair round 2 (2026-12-31T21:43:13Z, branch `res04a-fix2` from 599be132, ADR-299)
+
+Input: the re-review of 599be132, READY WITH MINORS (2 minor, 3 nits), and the coordinator's five decisions. Before the push of round 1 the coordinator had found and corrected a query that PostgreSQL refuses (e1889769): no offline test could see it.
+
+| finding | result |
+|---|---|
+| 1: one edge stated by anybody made a record count as read | corrected in the graph; `impact` and the oracle judge it separately (ADR-299 §1) |
+| 2: later parents of earlier support, cycles through stored rows | not judged, and now said so in `claims.py`, AGENTS, ADR-299 §2 and D-RES04A-1. A refusal would also refuse a true restatement |
+| 3: the F3 name of a handle evaded the role check | one name for role, kind and scope (§3) |
+| 4: an absence whose comparison nobody made | words (§5). Nothing is held too little: the evidence is about a record that was not seen |
+| 5: a model that a closure lists | words, in `nodes.py` and §4 |
+
+**Correction, 2026-12-31T21:43:13Z:** the table of the 9 probes above says that "the versionless kinds" fails because it asserts the old wrong expectation. It fails earlier, with `dependency_digest_differs`, because the digests of its fixture disagree with the body. The expectation that it goes on to assert is wrong as well.
+
+### Evidence of repair round 2
+
+- `make lint`: passed whole (exit 0).
+- Offline, by the shared runner: causal lineage, semantic acceptance, reconciliation, provenance and the disabled kernel 1,039 passed; all workbench suites 2,048; `tests/architecture` 363.
+- Removal mutants without a database: the 14 that are new or whose code changed were run, all killed. The other 207 were not run again.
+- The re-review's own probes: the two for findings 1 and 3 failed on 599be132 and pass now, as does its case with a later change. Seven others still fail: one about the path identifier, five for what ADR-299 §2 leaves as it is, and one for §4.
+- **PostgreSQL: not run here.** The one guarded try was refused with 75 (24% of memory free, 35 needed). The one new query and the two extended database cases were only read against the DDL. 69 cases of the three files and 14 mutants of the SQL wait.
+- No browser test ran: neither a view nor the wire changed.
+- Validator (CI-pinned) against origin/stevenvitali/enargeia-v09-res01c: no violations in tree mode and in range mode.
+- ci: pending (coordinator records at push)
+
+## 2026-12-31T21:47:29Z — coordinator check of repair round 2, and the database evidence of round 1
+
+- Hosted CI 53033088486 on 599be132 (repair round 1) passed in 64 minutes: Python 17229 passed, 3 skipped, with every database case of this ticket; checker 356; Chromium 185; validator clean in both modes.
+- The focused re-review of round 1 was READY WITH MINORS on condition of that run, so there is no third review. The coordinator read the engine code of 599be132..d465b164 in full and ran causal lineage, semantic
+  acceptance, reconciliation, provenance, the workbench, the disabled kernel and the architecture tests offline: 3450 passed.
+- Not run: the 14 removal mutants that need PostgreSQL; round 2's one new query and its two extended cases on a database, until CI on this head.

@@ -347,6 +347,29 @@ def test_a_field_through_which_the_body_says_one_influence_has_no_other() -> Non
         ("inference", "/program_ref"), ("model", "/elsewhere")}  # fmt: skip
 
 
+def test_the_other_name_of_a_handle_says_nothing_else_about_it() -> None:
+    """F3 and D201 name one source record handle by two kinds (``as_stored``)."""
+    body = d201_example(10)["instance"]["proposal"]
+    handle, other = body["subject"]["id"], "F3.SourceRecordHandle"
+
+    def named(kind: str, role: str, of: str, **changes: Any) -> Doc:
+        found = edge(role, of, field_selectors=["/subject"], **changes)
+        found["parent"] = {"kind": kind, "id": handle, "digest": "a" * 64}
+        return found
+
+    for kind in ("D201.SourceRecordHandleV2", other):
+        assert code_of(stated_dependencies, ONE, body, [named(kind, "selection", "evidence")],
+                       "A") == "dependency_role_differs"  # fmt: skip
+        assert code_of(stated_dependencies, ONE, body, [named(kind, "membership", "evidence")],
+                       "A") == "dependency_kind_differs"  # fmt: skip
+    two = [named("D201.SourceRecordHandleV2", "membership", "identity"),
+           named(other, "membership", "identity", parent_scope="B")]  # fmt: skip
+    assert code_of(stated_dependencies, ONE, body, two, "A") == "dependency_scope_differs"
+    found = stated_dependencies(ONE, body, two[1:], "A")
+    assert {(d.parent_kind, d.parent_scope) for d in found if d.parent_id == handle} == {
+        ("D201.SourceRecordHandleV2", "B"), (other, "B")}  # fmt: skip
+
+
 def test_the_edges_of_every_child_are_grouped_once() -> None:
     other = edge(parent="a1")
     other["child"]["id"] = "another"

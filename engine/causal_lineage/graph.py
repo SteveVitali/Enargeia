@@ -6,9 +6,10 @@ not come to.
 
 **From the manifests.** Each accepted group is read whole and complete by its owner, which compares
 its rows, bodies and lineage manifest. Beside it: the support attached to its assertions, and what
-their activations rest on. A group that cannot be read leaves its assertions unread, or itself where
-it has none; one that no longer fits a bound, and every later one, remain. A bound is met before a
-group is read, so nothing is read in part.
+their activations rest on. What a manifest says of an artifact that its own change did not accept is
+an edge, and no reading of that artifact (``Graph.accepted_in``). A group that cannot be read leaves
+its assertions unread, or itself where it has none; one that no longer fits a bound, and every later
+one, remain. A bound is met before a group is read, so nothing is read in part.
 
 **From the index.** Only when a generation proves that it covers exactly the base (``coverage``):
 the rows by parent then stand for the accepted bodies.
@@ -109,6 +110,8 @@ class _Pass:
     edges: set[Edge] = field(default_factory=set)
     read: set[Node] = field(default_factory=set)
     unread: dict[Node, str] = field(default_factory=dict)
+    accepted_in: dict[Node, str] = field(default_factory=dict)
+    stated_in: dict[Node, set[str]] = field(default_factory=dict)
     scope_of: dict[Node, str] = field(default_factory=dict)
     accepted: int = 0
     unknown: int = 0
@@ -197,6 +200,8 @@ class DependencyGraph:
             cut=base, read=frozenset(run.read), edges=frozenset(run.edges), unread=run.unread,
             scopes=frozenset({scope for scope, count in left.items() if count}
                              | records.elsewhere(conn, tenant_id, base)),
+            accepted_in=run.accepted_in,
+            stated_in={node: frozenset(groups) for node, groups in run.stated_in.items()},
             scope_of=run.scope_of, uncovered=DOMAINS,
             counts=Counts(total, run.accepted, total - come_to, run.unknown),
             stopped=run.stopped,
@@ -224,9 +229,11 @@ class DependencyGraph:
             return
         run.accepted += len(nodes)
         run.edges |= edges
-        # the manifest is the whole closure of its change, so of each artifact it follows
-        stated = {e.child for e in edges if e.child[0] not in (ASSERTION, ATTACHMENT)}
-        run.read |= {*nodes, *stated, group.manifest}
+        run.read |= {*nodes, group.manifest}
+        # the manifest is the whole closure of what its own change accepted, and of nothing else
+        run.accepted_in |= dict.fromkeys(group.artifacts, listed.group_id)
+        for child in {e.child for e in edges if e.child[0] not in (ASSERTION, ATTACHMENT)}:
+            run.stated_in.setdefault(child, set()).add(listed.group_id)
         for one in support[:ATTACHED_MAX]:
             self._read_support(one, run)
         if len(support) > ATTACHED_MAX:
