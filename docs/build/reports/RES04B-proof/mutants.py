@@ -126,7 +126,6 @@ OFFLINE = [
     ("reads: the policy epoch", READS, 'require(epoch == context.policy_epoch, "policy_epoch_changed", "stale", context.scope_id)', "pass"),
     ("w: this repair's control receipt", WRITER, 'require(of == (ref, run.effect_key, barrier), "receipt_is_anothers", "conflict", ref.id)', "pass"),
     ("w: a control receipt of exactly this barrier", WRITER, "of = (found.ref, found.effect_key, found.barrier.to_json())", 'of = (found.ref, found.effect_key, {**barrier, "id": found.barrier.id})'),
-    ("holds: a run is over by its row and its body", HELD, " OR r.body ->> 'state' IS DISTINCT FROM r.state) LIMIT", ") LIMIT"),
     ("holds: a record that cannot be believed", HELD, '        raise ValueError("a containment record differs from its reference")\n', "        pass\n"),
     # repair round 1: the guards of its items, and of the mutants that survived the first round
     ("end: the impact now", WRITER, "                self._require_nothing_new(conn, actor, plan, always=meaning)\n", "                pass\n"),
@@ -141,7 +140,6 @@ OFFLINE = [
     ("change: accepted before", WRITER, 'require(not accepted, "change_already_accepted", "conflict", change.id)', "pass"),
     ("change: of another run", WRITER, 'require(not theirs, "change_is_anothers", "conflict", "another run named it")', "pass"),
     ("change: a group of another run", WRITER, 'require(not theirs, "group_is_anothers", "conflict", "another run has recorded it")', "pass"),
-    ("change: accepted with this content", ROWS, '        " AND g.fingerprint = n.fingerprint WHERE', '        " WHERE'),
     ("change: the one that was recorded", WRITER, ' and (one["id"], one["digest"]) == content', ""),
     ("change: outstanding", WRITER, 'require(not outstanding, "change_outstanding", "conflict", "the run is ready with a change")', "pass"),
     ("change: ready to be accepted with exactly it", WRITER, 'run.state == "ready" and run.last.evidence[0] == change.to_json()', 'run.state == "ready"'),
@@ -206,6 +204,8 @@ OFFLINE = [
     ("kept: a node that no graph has", KEPT, 'node = (RUN_NODE, record.result_digest, "1")', 'node = ("AssertionVersion", record.result_digest, "1")'),
 ]
 PG = [
+    ("holds: a run is over by its row and its body", HELD, " OR r.body ->> 'state' IS DISTINCT FROM r.state) LIMIT", ") LIMIT"),
+    ("change: accepted with this content", ROWS, '        " AND g.fingerprint = n.fingerprint WHERE', '        " WHERE'),
     ("rows: the tenant and the scope", ROWS, " WHERE j.tenant_id = %s AND j.scope_id = %s AND r.plan_scope = %s", " WHERE (j.tenant_id, j.scope_id, r.plan_scope) IS DISTINCT FROM (%s::text, %s::text, %s::text)"),
     ("rows: by bytes", ROWS, ' ORDER BY r.run_id COLLATE "C"\'', " ORDER BY r.run_id'"),
     ("holds: the tenant", HELD, "WHERE j.tenant_id = %s", "WHERE %s::text IS NOT NULL"),
