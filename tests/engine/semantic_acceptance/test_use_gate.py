@@ -1,0 +1,163 @@
+"""The real current-use gate over the one evaluator, for the two uses D201 binds (AC1, AC2;
+D-DATA02A-2). The policy records are synthetic."""
+
+from __future__ import annotations
+
+import dataclasses
+from datetime import timedelta
+from typing import Any
+
+import pytest
+
+from engine.control import CONTROL_UNAVAILABLE
+from engine.semantic_acceptance import PolicyUseGate, RecordedUse, ReviewedUses
+from engine.use_policy import SourceHold, UseScope
+from tests.support.admission import REALM, AdmissionWorld
+from tests.support.admission import TENANT as DESK_TENANT
+from tests.support.bound_uses import ACTS, JUDGED, BoundUses, bound_case
+from tests.support.canonical_commits import TENANT
+from tests.support.use_policy import resource_json
+
+LATER = JUDGED + timedelta(minutes=5)
+
+
+@pytest.fixture
+def uses() -> BoundUses:
+    return BoundUses()
+
+
+def judged(uses: Any, binding: Any, *, now: Any = LATER, tenant: str = TENANT) -> bool | None:
+    answer: bool | None = uses.gate().judge(binding, "A", tenant, now)
+    return answer
+
+
+@pytest.mark.parametrize("act", ACTS)
+def test_a_current_permit_passes_for_exactly_the_bound_request(uses: BoundUses, act: str) -> None:
+    binding = uses.record(act)
+    stated = bound_case(act)["f1_evaluation"]
+    recorded = binding["f1_evaluation"]
+    for member in ("request_scope", "result", "valid_until"):
+        assert recorded[member] == stated[member]
+    assert judged(uses, binding) is True
+
+
+@pytest.mark.parametrize("act", ACTS)
+def test_an_expired_permit_is_refused(uses: BoundUses, act: str) -> None:
+    binding = uses.record(act)
+    until = uses.held[binding["f1_evaluation"]["id"]].evaluation.valid_until
+    assert judged(uses, binding, now=until - timedelta(seconds=1)) is True
+    assert judged(uses, binding, now=until) is False
+
+
+@pytest.mark.parametrize("act", ACTS)
+def test_a_withdrawn_term_is_refused(uses: BoundUses, act: str) -> None:
+    binding = uses.record(act)
+    held = frozenset(uses.request(act).scope.resource_versions)
+    hold = SourceHold("hold-1", held, frozenset({act}), "synthetic", False, "collector", JUDGED)
+    uses.registry.install_hold(hold, now=JUDGED)
+    assert judged(uses, binding) is False
+
+
+def test_a_permit_of_an_earlier_epoch_is_refused(uses: BoundUses) -> None:
+    """Something unrelated changed: the same request is permitted, at another epoch."""
+    binding = uses.record("store")
+    other = uses.record("derive")
+    uses.registry.record_resource(resource_json("unrelated"), actor="agent", now=JUDGED)
+    assert judged(uses, binding) is False and judged(uses, other) is False
+
+
+def test_a_binding_states_its_own_act_and_epoch(uses: BoundUses) -> None:
+    binding = uses.record("derive")
+    assert judged(uses, binding | {"gate_act": "store"}) is False
+    epoch = binding["current_policy_epoch_at_gate"]
+    assert judged(uses, binding | {"current_policy_epoch_at_gate": epoch + 1}) is False
+
+
+@pytest.mark.parametrize(
+    ("member", "value"),
+    [("act", "store"), ("purpose", "another purpose"), ("recipients", ["somebody-else"]),
+     ("source_jurisdictions", []), ("valid_until", "2099-01-01T00:00:00Z")],
+)  # fmt: skip
+def test_a_binding_that_misquotes_its_evaluation_is_refused(
+    uses: BoundUses, member: str, value: Any
+) -> None:
+    binding = uses.record("derive")
+    binding["f1_evaluation"]["request_scope"][member] = value
+    assert judged(uses, binding) is False
+
+
+def test_an_unrecorded_use_is_unknown_whoever_holds_it(uses: BoundUses) -> None:
+    assert judged(uses, bound_case("store")) is None  # the fixture's own evaluation
+    binding = uses.record("store")
+    assert judged(uses, binding, tenant="t2") is None
+
+
+def test_an_answer_that_is_no_recorded_use_is_unknown(uses: BoundUses) -> None:
+    binding = uses.record("store")
+    name = binding["f1_evaluation"]["id"]
+    kept = uses.held[name]
+    uses.held[name] = object()  # type: ignore[assignment]
+    assert judged(uses, binding) is None
+    forged = dataclasses.replace(kept.evaluation)
+    uses.held[name] = RecordedUse(forged, kept.request)
+    assert judged(uses, binding) is None
+    foreign = dataclasses.replace(kept.request, tenant_id="t2")
+    uses.held[name] = RecordedUse(kept.evaluation, foreign)
+    assert judged(uses, binding) is None
+    for other in (uses.request("derive"), uses.request("store", lineage_complete=False)):
+        uses.held[name] = RecordedUse(kept.evaluation, other)
+        assert judged(uses, binding) is False
+
+
+@pytest.mark.parametrize("member", ["purpose", "recipients", "actors"])
+def test_a_request_kept_beside_another_evaluation_is_refused(uses: BoundUses, member: str) -> None:
+    """The evaluation permits one request; the store kept it with a different one."""
+    binding = uses.record("store")
+    name = binding["f1_evaluation"]["id"]
+    scope = bound_case("store")["f1_evaluation"]["request_scope"]
+    scope[member] = ["another"] if isinstance(scope[member], list) else "another"
+    other = uses.request("store", scope=UseScope.from_json(scope))
+    uses.held[name] = RecordedUse(uses.held[name].evaluation, other)
+    assert judged(uses, binding) is False
+
+
+def test_a_recorded_denial_never_becomes_a_permit(uses: BoundUses) -> None:
+    denied = uses.record("store", lineage_complete=False)
+    assert denied["f1_evaluation"]["result"] != "permit"
+    name = denied["f1_evaluation"]["id"]
+    uses.held[name] = RecordedUse(uses.held[name].evaluation, uses.request("store"))
+    assert judged(uses, denied) is False
+    assert judged(uses, denied, now=JUDGED - timedelta(minutes=1)) is False
+
+
+def test_an_unavailable_policy_or_control_is_unknown(uses: BoundUses) -> None:
+    binding = uses.record("store")
+    without = PolicyUseGate(uses.registry, CONTROL_UNAVAILABLE, uses)
+    assert without.judge(binding, "A", TENANT, LATER) is None
+
+
+def test_a_permit_of_another_policy_authority_is_refused(uses: BoundUses) -> None:
+    """Another registry at the same epoch permits the same request."""
+    binding = uses.record("store")
+    another = PolicyUseGate(BoundUses().registry, uses.control, uses)
+    assert another.judge(binding, "A", TENANT, LATER) is False
+
+
+def test_the_gate_reads_the_desks_reviews() -> None:
+    admission_world = AdmissionWorld()
+    admission_world.walk("provenance_checked")
+    admission_world.bind()
+    admission_world.triage()
+    admission_world.decide()
+    admission_world.walk("active", decision="D-use")
+    review = admission_world.review()
+    uses = ReviewedUses(admission_world.desk, REALM)
+    assert uses.recorded(DESK_TENANT, review.evaluation.id) == RecordedUse(
+        review.evaluation, review.request
+    )
+    assert uses.recorded("another-tenant", review.evaluation.id) is None
+    assert uses.recorded(DESK_TENANT, "use-eval-none") is None
+    gate = PolicyUseGate(admission_world.registry, admission_world.policy.control, uses)
+    binding = {"f1_evaluation": review.evaluation.to_json(), "gate_act": review.evaluation.act,
+               "current_policy_epoch_at_gate": review.evaluation.epoch}  # fmt: skip
+    assert gate.judge(binding, "A", DESK_TENANT, admission_world.tick()) is True

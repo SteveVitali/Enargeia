@@ -3294,3 +3294,24 @@ Read the RES01E note above with these changes (kept as written).
   shell has 3,904 bytes left. `sideEffects` in `frontend/package.json` lists the entry points and CSS: a new module
   that must run for its effect alone has to be added there. `RecordConfig.filter` gives a view the list's filter.
 - Tests: a second transaction's view is scripted by `MountedNormalization.at_begin` and `control`.
+
+## 2026-12-31T08:40:30Z — DATA02D engine.semantic_acceptance (ADR-285)
+
+- **`SemanticAcceptance(validator, gates).commit(conn, proposal, identities, tenant_id=)` is the one act that accepts semantic
+  proposals.** Never call `commit_change` with a content validator for them: that writes a group without assertion rows. It
+  needs an idle connection and opens its own transaction. The validator's assertion handler must be an `AssertionEligibility`.
+- The activation is judged first and confirmed last, on every path, also a replay (`commit_change(first=)`). A new locking step
+  goes after that check, never before it.
+- `identities` maps each effect ID to an `AssertionIdentity` the caller states (D-DATA02D-1). A replay states the same ones.
+- Refused for want of an owner: a proposal with `replaces` (`closure_unowned`) and any other content category
+  (`content_rows_unowned`). Their owners extend this package; they write no second act.
+- Read an accepted assertion with `read_accepted` or `read_accepted_assertion`. Its envelope is built from the stored rows and
+  both digests are computed again. Never read `assertion_index` as the authority: a `native_only` row holds no value.
+- `PolicyUseGate(policy, control, uses)` is the `UseGate` over `evaluate_use`. It needs the exact `UseRequest` kept beside its
+  evaluation (`RecordedUses`): never rebuild one from an F1 binding.
+- `StoredHandles`, `OntologySignatures` and `StoredEvidence` are what landed owners answer the assertion handler. `placed` and
+  `located` stay unknown until an owner records them.
+- Nothing constructs any of this in the shipped runtime, and no grant is added.
+- Tests: `tests/engine/semantic_acceptance/`; worlds in `tests/support/semantic_acceptance.py` and `bound_uses.py`. For many
+  tests that commit, seed one database per module and copy it with `pg_cluster.database(prefix, owner=, copy_of=)`; nobody may
+  be connected to the source. Removal mutants: `docs/build/reports/DATA02D-proof/mutants.py`.

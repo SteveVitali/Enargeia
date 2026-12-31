@@ -6,6 +6,8 @@ inside the caller's transaction (``app.tenant_id`` set).
   its member observations in batch order, the store sidecar and the members' adapter records;
   ``complete_in_frame`` only for a comparable batch, else ``partial`` (positive observations
   only). Another tenant's batch, or none, is ``None``.
+* ``read_observation``: one accepted observation of the caller's tenant (a member of one of its
+  batches) with its scope. Another tenant's, one in no batch, or none, is ``None``.
 * ``read_corrections``: every accepted observation of the caller's tenant that supersedes one of
   the named observations, directly or through another correction (a re-extraction is a new
   observation in a new batch, C201 I20), as ``(correction, corrected)`` pairs.
@@ -94,6 +96,23 @@ def read_native_batch(conn: Connection, tenant_id: str, batch_id: str) -> BatchI
             ),
         },
     )
+
+
+_OBSERVATION = (
+    b"SELECT o.scope_id, o.body FROM engine_p2.native_observation o WHERE o.observation_id = %s"
+    b" AND EXISTS (SELECT 1 FROM engine_p2.native_batch_member m"
+    b" JOIN engine_p2.native_batch b ON b.batch_id = m.batch_id"
+    b" JOIN g2_contract.outbox x ON x.outbox_id = b.outbox_id"
+    b" WHERE m.observation_id = o.observation_id AND x.tenant_id = %s)"
+)
+
+
+def read_observation(
+    conn: Connection, tenant_id: str, observation_id: str
+) -> tuple[str, dict[str, Any]] | None:
+    """The scope and exact body of one accepted observation (module docstring)."""
+    row = conn.execute(_OBSERVATION, (observation_id, tenant_id)).fetchone()
+    return None if row is None else (str(row[0]), dict(row[1]))
 
 
 _CORRECTIONS = (

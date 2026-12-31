@@ -952,6 +952,7 @@ def commit_change(
     retention_ref: str,
     attempts: int = 3,
     then: None = None,
+    first: Callable[[Connection], None] | None = None,
 ) -> Acceptance: ...
 
 
@@ -966,6 +967,7 @@ def commit_change[T](
     retention_ref: str,
     attempts: int = 3,
     then: SubtypeWrites[T],
+    first: Callable[[Connection], None] | None = None,
 ) -> T: ...
 
 
@@ -979,11 +981,16 @@ def commit_change[T](
     retention_ref: str,
     attempts: int = 3,
     then: SubtypeWrites[T] | None = None,
+    first: Callable[[Connection], None] | None = None,
 ) -> Acceptance | T:
     """``accept_change`` (with ``then``, if given) in its own SERIALIZABLE transaction on the idle
     ``conn``, committed; the result of ``then``, else the ``Acceptance``.
 
-    A serialization failure or deadlock, in the kernel or in ``then``, retries the whole
+    ``first``, when given, runs in every attempt before anything else in its transaction, also
+    when the effect was accepted before: a caller's own judgement that must hold on every path,
+    whose locks come before the kernel's (ADR-285 §1). What it raises rolls back and propagates.
+
+    A serialization failure or deadlock, in ``first``, the kernel or ``then``, retries the whole
     transaction under the same immutable proposal, running ``then`` again (at most ``attempts``
     times, then ``serialization_exhausted``); a refusal or any other exception rolls back and
     propagates. A deferred check that fails before the COMMIT, when ``accept_change`` fires the
@@ -998,6 +1005,8 @@ def commit_change[T](
     for _ in range(attempts):
         try:
             conn.execute(b"BEGIN ISOLATION LEVEL SERIALIZABLE")
+            if first is not None:
+                first(conn)
             accepted = accept_change(
                 conn, proposal, tenant_id=tenant_id, validators=validators, gates=gates,
                 retention_ref=retention_ref, then=then,
