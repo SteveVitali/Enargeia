@@ -12,6 +12,7 @@ from .. import account_forms
 from ..acquisition import ACQUISITION_PURPOSE
 from ..admission import ADMISSION_PURPOSE
 from ..capability_catalog import catalog
+from ..causal_lineage import LINEAGE_PURPOSE
 from ..commits import COMMITS_PURPOSE
 from ..containment import CONTAINMENT_PURPOSE
 from ..discovery import DISCOVERY_PURPOSE
@@ -137,6 +138,8 @@ def _module_page(
             "normalization_purpose": NORMALIZATION_PURPOSE if rt.normalization else "",
             # The reconciliation purpose (empty while no reconciliation owner is connected).
             "reconciliation_purpose": RECONCILIATION_PURPOSE if rt.reconciliation else "",
+            # The artifact lineage purpose (empty while no lineage owner is connected).
+            "lineage_purpose": LINEAGE_PURPOSE if rt.causal_lineage else "",
             # The semantic intake purpose (empty while no semantic intake owner is connected).
             "semantic_intake_purpose": SEMANTIC_INTAKE_PURPOSE if rt.semantic_intake else "",
             # The ontology registry's purpose (empty while no registry owner is connected) and its

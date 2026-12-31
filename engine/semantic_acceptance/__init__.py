@@ -4,6 +4,7 @@ proposals of a semantic change, over the canonical transaction and its landed ow
 * ``act``: ``SemanticAcceptance.commit``, the order of one acceptance;
 * ``activation_row``: the stored activation equals the eligible one, member by member;
 * ``accepted_rows``, ``projection``: the assertion rows and what their index can hold;
+* ``dependencies``: what an accepted assertion rests on, and its rows;
 * ``envelopes``: the exact D201 ``AcceptedAssertionEnvelope`` read back from those rows;
 * ``use_gate``: the kernel's current-use gate over the one policy evaluator;
 * ``content_rows``: how the owner of another content category writes its rows in the same act;
@@ -17,6 +18,17 @@ assertion is a recorded claim with its evidence, never a verified fact.
 from .accepted_content import Proposed
 from .act import SemanticAcceptance
 from .content_rows import ContentRows
+from .dependencies import (
+    REFINES,
+    ROLES,
+    Dependency,
+    body_dependencies,
+    edge_problem,
+    has_cycle,
+    key_of,
+    stated_dependencies,
+    undeclared_parents,
+)
 from .envelopes import read_accepted, read_accepted_assertion, stated_retention
 from .owners import OntologySignatures, StoredAssertions, StoredEvidence, StoredHandles
 from .records import ASSERTION, AcceptedAssertion, AcceptedChange, AssertionIdentity
@@ -24,10 +36,13 @@ from .use_gate import PolicyUseGate, RecordedUse, RecordedUses, ReviewedUses
 
 __all__ = [
     "ASSERTION",
+    "REFINES",
+    "ROLES",
     "AcceptedAssertion",
     "AcceptedChange",
     "AssertionIdentity",
     "ContentRows",
+    "Dependency",
     "OntologySignatures",
     "PolicyUseGate",
     "Proposed",
@@ -38,7 +53,13 @@ __all__ = [
     "StoredAssertions",
     "StoredEvidence",
     "StoredHandles",
+    "body_dependencies",
+    "edge_problem",
+    "has_cycle",
+    "key_of",
     "read_accepted",
     "read_accepted_assertion",
+    "stated_dependencies",
     "stated_retention",
+    "undeclared_parents",
 ]

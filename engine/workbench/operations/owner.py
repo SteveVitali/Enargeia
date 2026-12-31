@@ -23,7 +23,9 @@ current-control witness, provider, grant scope and the exact operation permissio
   scopes' definitions travel in the live readmission request), and
   otherwise refuses with a typed 503 until restore readiness and the candidate cutover exist
   (D-OPS01-3).
-* ``arch_c16_4`` (barrier impact) is never installed: its semantic owner is RES04A.
+* ``arch_c16_4`` (barrier impact) asks the semantic owner given as ``impact`` what a containment of
+  the whole scope holds; without one it is a typed 503. It changes nothing and is never complete:
+  the receipt is ``partial`` and names no record, for the answer is the scope itself (ADR-297).
 
 Nothing is connected in the shipped runtime (``Runtime.operations`` is ``None``): every read and
 command refuses with a typed 503.
@@ -35,6 +37,7 @@ from collections.abc import Callable, Mapping
 from datetime import datetime
 from typing import Any, Final
 
+from engine.causal_lineage import ContainmentPlan
 from engine.current_control import DEPLOYMENT_SCOPE, evidence_id
 from engine.security import SecurityContext
 
@@ -50,17 +53,21 @@ from ..commands import (
     Ref,
     TargetHead,
     decode_control_input,
+    decode_graph_input,
     decode_review_input,
 )
 from ..registration import GrantScope
 from ..resources import history_page, page, query_parameters
 from . import projection
-from .control_state import ControlOutcome, ControlState
+from .control_state import ControlOutcome, ControlState, ScopeControl
 from .rehearsals import E201, RehearsalBook, decode_rehearsal
 
 OPERATIONS_PURPOSE: Final = "operations control"
 READS: Final = ("arch_c15_1", "arch_c15_2", "arch_c15_3", "arch_c16_1", "arch_c16_2", "arch_c16_3")
-COMMANDS: Final = ("arch_c15_4", "arch_c15_5", "arch_c15_6", "arch_c16_5")
+IMPACT: Final = "arch_c16_4"
+COMMANDS: Final = ("arch_c15_4", "arch_c15_5", "arch_c15_6", IMPACT, "arch_c16_5")
+# What a containment of one whole control scope holds: the semantic owner's answer.
+ScopeImpact = Callable[[str], ContainmentPlan]
 # The omission code of a retired scope's history page: the control audit only (ADR-117 §7).
 RETIRED_HISTORY_LOST: Final = "scope_retired_history_and_replay_lost"
 _DEPENDENCY_ERRORS: Final = (TimeoutError, ConnectionError)
@@ -117,20 +124,24 @@ def _parameter(invocation: Invocation) -> str:
 class OperationsOwner:
     """The owner of the ARCH-C15/C16 handlers and reads (module docstring)."""
 
-    def __init__(self, state: ControlState, catalog: Catalog) -> None:
+    def __init__(
+        self, state: ControlState, catalog: Catalog, impact: ScopeImpact | None = None
+    ) -> None:
         self.state = state
+        self.impact = impact
         self.catalog = catalog
         self.book = RehearsalBook()
         # (scope_id, mutation_id) -> the command that ran it, for the history's receipt IDs.
         self._control_commands: dict[tuple[str, str], str] = {}
 
     def install(self, registry: CommandRegistry) -> CommandRegistry:
-        """``registry`` with this owner's four handlers installed (impact stays uninstalled),
-        each declared to run under the operations purpose only (ADR-124 §3)."""
+        """``registry`` with this owner's five handlers installed, each declared to run under the
+        operations purpose only (ADR-124 §3)."""
         handlers = {
             "arch_c15_4": self.validate,
             "arch_c15_5": self.cutover,
             "arch_c15_6": self.plan,
+            IMPACT: self.contained,
             "arch_c16_5": self.control,
         }
         for operation_id in COMMANDS:
@@ -142,7 +153,14 @@ class OperationsOwner:
     def target_head(
         self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope
     ) -> TargetHead | None:
-        """The current transport head of a rehearsal command's target (``None``: absent)."""
+        """The current transport head of a rehearsal or barrier command's target (``None``:
+        absent)."""
+        if operation_id == IMPACT:
+            shown = self._scope(scope, {p.name: p.value for p in path_parameters}.get("id", ""))
+            if shown is None:
+                return None
+            etag, ref = projection.barrier_head(shown)
+            return TargetHead(etag, (ref,))
         if operation_id not in ("arch_c15_4", "arch_c15_5"):
             return None
         names = {p.name: p.value for p in path_parameters}
@@ -171,6 +189,52 @@ class OperationsOwner:
             result_refs=(request.target_ref, *request.basis_refs),
             audit_ref=_audit(outcome),
         )
+
+    def contained(self, invocation: Invocation) -> OwnerResult:
+        """``arch_c16_4``: what a containment of the barrier's whole scope holds."""
+        asked = decode_graph_input(invocation.input)
+        scope = self._scope(invocation.scope, _parameter(invocation))
+        if scope is None:
+            raise CommandRefusal("absent", 404, "barrier_absent")
+        if scope.retired:
+            raise CommandRefusal("conflict", 409, "scope_retired")
+        ref = projection.scope_ref(scope.scope_id)
+        events = self._events(invocation.scope, scope.scope_id)
+        base = projection.evidence_ref(events[-1]) if events else ref
+        if asked["direction"] == "inbound" or asked["edge_kinds"]:
+            raise CommandRefusal("invalid_semantics", 422, "impact_not_narrowed")
+        if set(asked["roots"]) != {ref}:
+            raise CommandRefusal("invalid_semantics", 422, "root_not_of_the_barrier")
+        if asked["cut"] != base:
+            raise CommandRefusal("conflict", 409, "control_head_differs")
+        plan = self._contain(scope.scope_id)
+        return OwnerResult(
+            target_ref=ref,
+            job_id=None,
+            producer_state="partial",  # no selective answer exists for a whole scope
+            progress=Progress(0, len(plan.closed_domains), "consumer domains that answered", base),
+            result_refs=(ref,),
+            audit_ref=Ref(E201, "AuditRecord", invocation.command_id),
+        )
+
+    def _contain(self, scope_id: str) -> ContainmentPlan:
+        """The semantic owner's answer. No owner, a failing one, another answer, or one that does
+        not hold the whole scope is no answer."""
+        if self.impact is None:
+            raise CommandRefusal("dependency_unavailable", 503, "impact_provider_unavailable")
+        try:
+            plan = self.impact(scope_id)
+        except Exception:
+            plan = None
+        if not isinstance(plan, ContainmentPlan) or not (
+            plan.effective and plan.scopes == {scope_id} and plan.closed_domains
+        ):
+            raise CommandRefusal("dependency_unavailable", 503, "impact_provider_unanswered")
+        return plan
+
+    def _scope(self, grant: GrantScope, scope_id: str) -> ScopeControl | None:
+        """The scope, if ``grant`` may see it."""
+        return next((s for s in _ask(self.state.scopes, grant) if s.scope_id == scope_id), None)
 
     def plan(self, invocation: Invocation) -> OwnerResult:
         """``arch_c15_6``: append one immutable recovery rehearsal proposal."""
@@ -284,6 +348,7 @@ class OperationsOwner:
         """One of the six reads for ``grant`` (already checked for ``operation_id``)."""
         cursor, limit, only = query_parameters(query)
         if operation_id.startswith("arch_c16"):
+            connected = self.impact is not None
             scopes = {s.scope_id: s for s in _ask(self.state.scopes, grant)}
             if operation_id == "arch_c16_1":
                 ids = sorted(  # RB7 retired scopes are no longer barrier inventory (ADR-116)
@@ -295,20 +360,27 @@ class OperationsOwner:
                 )
                 shown = ids[:limit]
                 items = [
-                    projection.barrier(scopes[i], self._events(grant, i), grant, self.catalog)
+                    projection.barrier(
+                        scopes[i], self._events(grant, i), grant, self.catalog, connected
+                    )
                     for i in shown
                 ]
                 more = shown[-1] if len(ids) > limit else None
-                omitted = projection.barrier_omissions([scopes[i] for i in shown])
+                omitted = projection.barrier_omissions(
+                    list(zip((scopes[i] for i in shown), items, strict=True))
+                )
                 return page(items, more, omitted, grant, "BarrierPage")
             scope = scopes.get(identifier)
             if scope is None:
                 raise CommandRefusal("absent", 404, "barrier_absent")
             events = self._events(grant, identifier)
             if operation_id == "arch_c16_2":
+                body = projection.barrier(scope, events, grant, self.catalog, connected)
                 return {
-                    "state": projection.barrier_state(scope, grant, self.catalog, now),
-                    "document": projection.barrier(scope, events, grant, self.catalog),
+                    "state": projection.barrier_state(
+                        scope, body, grant, self.catalog, now, connected
+                    ),
+                    "document": body,
                 }
             receipts = self._receipts(receipt)
             entries = [

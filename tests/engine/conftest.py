@@ -1,6 +1,7 @@
-"""Fixtures of the reconciliation tests on PostgreSQL: the journey's change accepted (A:2, B:2) in
-a row-security installation, with later observations of the permit recorded. Builders are
-``tests.support.semantic_acceptance`` and ``tests.support.support_attachments``."""
+"""One accepted state on PostgreSQL that the reconciliation and causal lineage tests share, so its
+installation is made once: the journey's change accepted (A:2, B:2) in a row-security installation,
+with later observations of the permit recorded. Builders are ``tests.support.semantic_acceptance``
+and ``tests.support.support_attachments``."""
 
 from __future__ import annotations
 

@@ -163,6 +163,9 @@ def test_an_identity_is_exactly_what_the_caller_minted(
         replayed=False, members=(("A", 2), ("B", 2)), group_id="G2", receipt_ref=None
     )
     monkeypatch.setattr(act_module, "change_content", lambda *_: ChangeContent(bodies))
+    monkeypatch.setattr(act_module, "change_lineage", lambda *_: {"edges": [], "roots": []})
+    resting: list[Any] = []
+    monkeypatch.setattr(act_module, "write_dependencies", lambda _, rows: resting.append(rows))
     for minted in ("7f3a", "c019"):
         written: dict[str, AssertionIdentity] = {}
         monkeypatch.setattr(
@@ -177,6 +180,7 @@ def test_an_identity_is_exactly_what_the_caller_minted(
         connection: Any = None
         acceptance(assertions)._record(connection, proposal, named, accepted, TENANT)
         assert written == named
+        assert resting[-1].keys() == set(named.values()) and all(resting[-1].values())
 
 
 def accepted_bodies(assertions: AssertionWorld) -> dict[str, Proposed]:

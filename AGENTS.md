@@ -3424,3 +3424,19 @@ Read the two RES01C notes above with these changes.
 - **"No trace" holds below the bound**: withheld attachments and closed assertions use up the 1,000 that a pass reads (D-RES01C-3).
 - **`go_through` runs only a part of the kernel's checks**: read bindings, vector, prefixes, references, manifest, allocation, validator and handlers, fingerprint. Not the locks,
   participants (jobs, leases, fences, own bindings), budget root, group check, effect lookup or phase guard, and its head row is a fixed answer.
+
+## 2026-12-31T18:08:13Z — RES04A engine.causal_lineage, assertion dependencies and the RES-C10 routes (ADR-293 to ADR-297)
+
+- **What an assertion rests on** has one reading: `engine.semantic_acceptance.dependencies` (`body_dependencies`, `stated_dependencies`). The one act writes the rows
+  `engine_p2.assertion_dependency` and every reading of a group compares them with the body and the lineage manifest (`accepted_dependencies_differ`). A new member of an
+  assertion body that names a record needs its role there. A manifest must declare or follow each accepted assertion it has as a parent, and may name none that was accepted after the change's base.
+- **`engine.causal_lineage`** (library) is the one graph: `DependencyGraph(records, coverage, domains, limits)`; `impact(conn, tenant, roots, cut)`. Never add a second reverse
+  index. An impact is `none` only if it is `complete`, and today it never is: nobody proves an index (`NO_COVERAGE`) and none of the nine `DOMAINS` is connected. A
+  consumer of accepted assertions implements `ConsumerDomain` and is passed in `domains`. `full_impact` and `differences` are the same-base oracle: use them in the tests of any new domain.
+- **Causes and containment**: `cause_of(Evidence)` never guesses; `Unclassified` is held as a withdrawal is. `contain` plans whole components; `whole_scope` is the coarse form. `RepairRun` is RES04B's.
+- **F6** meets this graph only in `TenantSemanticImpact`, the implementation of `engine.provenance.SemanticImpact`, one for each tenant.
+- **Workbench**: `engine.workbench.causal_lineage` (purpose `causal lineage`, routes `routes.CAUSAL_LINEAGE_ROUTES`, `Runtime.causal_lineage` is `None` when shipped: typed 503). `res_c10_4`, `res_c10_5` and
+  `arch_c16_4` are admitted commands. Every document and receipt says the same constant words (`ALWAYS`): never add one that varies with a withheld record. `arch_c16_4` is in
+  `OperationsOwner(state, catalog, impact=whole_scope)`. `decode_graph_input` is in `engine.workbench.commands`.
+- **Tests**: `tests/engine/causal_lineage/`, `tests/engine/workbench/causal_lineage/`; in memory `tests/support/causal_lineage.py` (`LineageWorld`) and `lineage_routes.py`; the browser server adds
+  `connect_lineage`, `lose_lineage_answer` and `contain_scope`. Removal mutants: `docs/build/reports/RES04A-proof/mutants.py`. The mounted shell has 305 compressed bytes left; a new view goes to the on-demand asset.

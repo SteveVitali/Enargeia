@@ -22,6 +22,7 @@ from . import (
     admission,
     assets,
     bulk,
+    causal_lineage,
     commands,
     commits,
     containment,
@@ -122,6 +123,8 @@ def route_view(route: str) -> View:
             return normalization.serve(request, runtime(), route)
         if route in reconciliation.ROUTES:
             return reconciliation.serve(request, runtime(), route)
+        if route in causal_lineage.ROUTES:
+            return causal_lineage.serve(request, runtime(), route)
         if route in evaluation_design.ROUTES:
             return evaluation_design.serve(request, runtime(), route)
         if route in semantic_rules.ROUTES:

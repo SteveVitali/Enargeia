@@ -32,6 +32,7 @@ from django.core.wsgi import get_wsgi_application
 from django.template.loader import render_to_string
 
 from engine.admission import CandidateAdmission
+from engine.causal_lineage import whole_scope
 from engine.discovery import RANKING_POLICY_REF, DiscoveryCampaigns
 from engine.review_decisions import ReviewDecisionBook
 from engine.security import SecurityContext
@@ -83,6 +84,7 @@ from .admission import (
 )
 from .canonical_commits import ROOT as COMMIT_ROOT
 from .canonical_commits import accepted_proposal
+from .causal_lineage import assertion
 from .commit_routes import CommitsProvider, LosingStore, mount_commits
 from .containment import ContainmentProvider, seed_world
 from .database.contract_rows import CoreContractRows
@@ -108,6 +110,7 @@ from .jobs import (
     jobs_grant,
     origin_record,
 )
+from .lineage_routes import LineageProvider, MountedLineage, path_id
 from .native_acceptance import AcceptanceProvider, permits
 from .native_acceptance_routes import AcceptanceMount
 from .native_contracts import REALM as CONTRACT_REALM
@@ -526,6 +529,9 @@ class Op(StrEnum):
     JUDGE_NORMALIZATION_USE = "judge_normalization_use"
     CONNECT_RECONCILIATION = "connect_reconciliation"
     JUDGE_ASSERTION_USE = "judge_assertion_use"
+    CONNECT_LINEAGE = "connect_lineage"
+    LOSE_LINEAGE_ANSWER = "lose_lineage_answer"
+    CONTAIN_SCOPE = "contain_scope"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -590,6 +596,9 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.JUDGE_NORMALIZATION_USE: frozenset({"answer"}),
     Op.CONNECT_RECONCILIATION: frozenset({"mailbox", "password"}),
     Op.JUDGE_ASSERTION_USE: frozenset({"assertion", "answer"}),
+    Op.CONNECT_LINEAGE: frozenset({"mailbox", "password", "empty"}),
+    Op.LOSE_LINEAGE_ANSWER: frozenset(),
+    Op.CONTAIN_SCOPE: frozenset({"scope"}),
 }
 
 # Statuses whose response has no body, so it declares no length (RFC 9110 §8.6).
@@ -702,7 +711,8 @@ def main() -> None:
         commit_worlds: list[tuple[LosingStore, PgCluster, StorageDb]] = []  # the commit store
         acceptance_mounts: list[AcceptanceMount] = []  # the connected native acceptance owner
         normalizations: list[MountedNormalization] = []
-        reconciliations: list[MountedReconciliation] = []
+        # the owner over accepted assertions in memory that was connected last
+        accepted: list[MountedReconciliation | MountedLineage] = []
         try:
             for line in sys.stdin:
                 req = json.loads(line)
@@ -1389,15 +1399,52 @@ def main() -> None:
                     question = reconciling.accept("issued", "Issued")
                     reconciling.world.records.attach("again", "issued", "observation-again")
                     reconciling.accept("final", "Final")
-                    reconciliations[:] = [reconciling]
+                    accepted[:] = [reconciling]
                     rt.command_provider = ReconciliationProvider(None)
                     rt.reconciliation = reconciling.owner
                     reply = {"question": question}
                 elif op is Op.JUDGE_ASSERTION_USE:
                     # What the current use of one accepted assertion is from now on.
-                    judged, used = reconciliations[0].world.use, f"use-{req['assertion']}"
+                    judged, used = accepted[0].world.use, f"use-{req['assertion']}"
                     judged.denied = {used} if req["answer"] == "denied" else set()
                     judged.unknown = {used} if req["answer"] == "unknown" else set()
+                    reply = {"ok": True}
+                elif op is Op.CONNECT_LINEAGE:
+                    # Connects the lineage owner for the signed-in owner's tenant over accepted
+                    # assertions in memory: ``base``, ``middle`` that rests on it, and ``last`` that
+                    # rests on that; or none at all. It also passes the registration read.
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    tenant = str(ctx.metadata["tenant_id"])
+                    assert isinstance(rt.provider, Provider)
+                    rt.provider.also.add((str(ctx.metadata["principal_id"]), tenant))
+                    rt.identity.control = Control()
+                    lineage = MountedLineage(tenant=tenant)
+                    accepted[:] = [lineage]
+                    rests_on: list[Any] = []
+                    for name in () if req["empty"] is True else ("base", "middle", "last"):
+                        lineage.accept(name, *rests_on)
+                        rests_on = [assertion(name)]
+                    rt.command_provider = LineageProvider(None, lineage=lineage.owner)
+                    rt.command_registry = lineage.owner.install(CommandRegistry(catalog()))
+                    rt.causal_lineage = lineage.owner
+                    reply = {n: path_id(n) for n in ("base", "middle", "last")}
+                elif op is Op.LOSE_LINEAGE_ANSWER:
+                    # The next question is answered and then loses its answer.
+                    assert isinstance(accepted[0], MountedLineage)
+                    accepted[0].loses = True
+                    reply = {"ok": True}
+                elif op is Op.CONTAIN_SCOPE:
+                    # One recorded restriction of the scope, a semantic barrier over it, and the
+                    # owner that answers for its impact.
+                    assert isinstance(rt.operations, OperationsOwner)
+                    kept = rt.operations.state
+                    assert isinstance(kept, MemoryControlState)
+                    grant = operations_grant("operator", "tenant", "scope", rt.now())
+                    asked = kept.request(req["scope"], "restrict", False, "operator")
+                    kept.control(grant, asked, BUDGET_ROOT)
+                    kept.barriers.add(req["scope"])
+                    rt.operations.impact = whole_scope
                     reply = {"ok": True}
                 elif op is Op.DISABLE:
                     rt.provider = None

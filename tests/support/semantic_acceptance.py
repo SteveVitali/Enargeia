@@ -248,7 +248,7 @@ def change(
 def rows_written(conn: psycopg.Connection[Any]) -> dict[str, int]:
     """The count of every row the act writes, the kernel's included."""
     world = CommitWorld(conn)
-    own = ("assertion_version", "assertion_index", "temporal_extent")
+    own = ("assertion_version", "assertion_index", "temporal_extent", "assertion_dependency")
     found = world.written() | {t: world.count(f"engine_p2.{t}") for t in own}
     conn.rollback()
     return found

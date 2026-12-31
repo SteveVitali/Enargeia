@@ -155,6 +155,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.semantic_acceptance": "semantic_acceptance",
         # what accepted assertions say together, and later support for them (ADR-288)
         "engine.reconciliation": "reconciliation",
+        # what rests on what, what a change reaches and what must be held (ADR-294)
+        "engine.causal_lineage": "causal_lineage",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
@@ -168,7 +170,8 @@ PRODUCTION_LAYERS = frozenset(
      "task_configuration", "semantic_rules", "semantic_proposals", "canonical_content",
      "interpreter", "semantic_programs", "release", "evaluation_design", "workload_profiles",
      "semantic_tasks", "evaluation_runs", "economics", "method_comparison",
-     "semantic_eligibility", "normalization", "semantic_acceptance", "reconciliation"}
+     "semantic_eligibility", "normalization", "semantic_acceptance", "reconciliation",
+     "causal_lineage"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -232,6 +235,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "method_comparison",
                 "normalization",
                 "reconciliation",
+                "causal_lineage",
             }
         ),
         "execution": frozenset({"control", "codec"}),
@@ -388,6 +392,18 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "canonical_content",
                 "canonical_commits",
                 "schemas",
+                "codec",
+            }
+        ),
+        "causal_lineage": frozenset(
+            {
+                "reconciliation",
+                "semantic_acceptance",
+                "semantic_eligibility",
+                "normalization",
+                "provenance",
+                "canonical_commits",
+                "use_policy",
                 "codec",
             }
         ),
