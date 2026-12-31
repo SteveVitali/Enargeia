@@ -4,6 +4,12 @@ A record that something rests on either says here what it rests on itself, or is
 ``LEAVES``. One of any other kind that nobody read is ``parent_not_read``, and what rests on it is
 held: a feature, label set, training set, model or candidate index is made of further records, and
 nobody here knows which.
+
+Two things read such a record. One is the change that accepted it, by its own lineage manifest. The
+other is the closure of an activation that has it as an entry, which C202 calls complete
+(``closure_complete``): an entry is taken to need what its ``requires`` lists, and one that lists
+nothing to need nothing. So a model that the closure lists without its training set counts as read,
+and a change of that training set does not reach it.
 """
 
 from __future__ import annotations

@@ -25,6 +25,12 @@ The review and the audit found that the first run took unknown things as known. 
 - The F6 port gets the tenant of the question.
 - A question beyond the reader's limits is refused in both directions, counted over told records.
 
+## Repair round 2 (ADR-299)
+
+- An artifact of a kind that does not end the graph counts as read only where the change that accepted it describes it. What another change says of it is an edge, and the hold stays.
+- The two names of a source record handle are one in every comparison of the manifest with the body.
+- **What the act does not judge:** whether an edge gives a later parent to an attachment or artifact that was accepted earlier, and whether a cycle closes through stored rows. Both only make an impact hold more (D-RES04A-1).
+
 ## What to review
 
 - `engine/semantic_acceptance/dependencies.py`: the role of each reference, when a manifest is refused, the SQL. Then `act.py` and `envelopes.py`: where the rows are written and compared.
@@ -34,7 +40,7 @@ The review and the audit found that the first run took unknown things as known. 
 - `engine/causal_lineage/stored.py`: the SQL, which has only been read against the DDL.
 - `engine/workbench/causal_lineage/` and `engine/workbench/operations/owner.py`: the wire.
 - `engine/semantic_acceptance/claims.py` and `engine/causal_lineage/nodes.py`, both new in the repair: what a manifest may say of accepted records, and the closed table of kinds that end the graph.
-- ADR-293 to ADR-298, with tables of every member. ADR-298 corrects the five before it.
+- ADR-293 to ADR-299, with tables of every member. ADR-298 corrects the five before it, and ADR-299 corrects ADR-298.
 - The first commit only moves two views out of the shell bundle and changes no behaviour.
 
 ## Points worth a second look
@@ -65,6 +71,15 @@ The review and the audit found that the first run took unknown things as known. 
 - Removal mutants without a database: 213 of 213 killed. In the first run 9 survived; each has a test now and was run again. One more could change nothing and was removed from the list.
 - The probes of both reports: 67 of 69 failed on f885c03c, 60 of 69 pass now. The run ledger says why the other 9 do not.
 - **PostgreSQL: not run here.** Two guarded tries were refused with 75 (28% and 25% of memory free, 35 needed). Hosted CI ran the first run's cases (24 of 26 passed). This round's code, its 5 new cases and the 13 mutants of the SQL wait. The coordinator found one more SQL defect by reading and fixed it before the push (e1889769: an ambiguous `USING` join in the octet count).
+
+Repair round 2:
+
+- `make lint`: passed whole (exit 0).
+- Offline, by the shared runner: causal lineage, semantic acceptance, reconciliation, provenance and the disabled kernel 1,039 passed; all workbench suites 2,048; `tests/architecture` 363.
+- Removal mutants without a database: the 14 that are new or whose code changed were run, all killed. The other 207 were not run again.
+- The re-review's own probes: the two for findings 1 and 3 failed on 599be132 and pass now, as does its case with a later change. Seven others still fail: one about the path identifier, five for what ADR-299 §2 leaves as it is, and one for §4.
+- **PostgreSQL: not run here.** The one guarded try was refused with 75 (24% of memory free, 35 needed). The one new query and the two extended database cases were only read against the DDL. 69 cases of the three files and 14 mutants of the SQL wait.
+- No browser test ran: neither a view nor the wire changed.
 - ci: pending (coordinator records at push)
 
 ## Deferrals

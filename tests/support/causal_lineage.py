@@ -109,6 +109,7 @@ class Records(Asked):
     held: list[Held] = field(default_factory=list)
     commits: dict[str, Commit] = field(default_factory=dict)
     beside: dict[str, list[Doc]] = field(default_factory=dict)  # a group's edges of other children
+    artifacts: dict[str, set[Node]] = field(default_factory=dict)  # that a group accepted
     attachments: list[tuple[str, Attached | Unread]] = field(default_factory=list)
     unreadable: set[str] = field(default_factory=set)  # groups whose stored rows disagree
     lost: set[str] = field(default_factory=set)  # artifacts whose bodies are not kept
@@ -149,10 +150,13 @@ class Records(Asked):
             edge["parent"]["digest"] = held.accepted.ref.digest
         return edge
 
-    def commit(self, group: str, *scopes: str, tenant: str = TENANT, edges: Any = ()) -> int:
+    def commit(
+        self, group: str, *scopes: str, tenant: str = TENANT, edges: Iterable[Doc] = (),
+        artifacts: Iterable[Node] = (),
+    ) -> int:  # fmt: skip
         """Have ``group`` accepted in ``scopes``, whatever it holds: a scope that it is not in yet
-        gets its next sequence. ``edges``: what its manifest says of its artifacts. The last
-        scope's sequence."""
+        gets its next sequence. ``artifacts``: what it accepts beside assertions. ``edges``: what
+        its manifest says beside them. The last scope's sequence."""
         found = self.commits.setdefault(
             group, Commit(tenant, {}, AT + timedelta(minutes=len(self.commits) + 1))
         )
@@ -160,13 +164,15 @@ class Records(Asked):
             others = [c.members[scope] for c in self.commits.values() if scope in c.members]
             found.members.setdefault(scope, 1 + max(others, default=0))
         self.beside.setdefault(group, []).extend(edges)
+        self.artifacts.setdefault(group, set()).update(artifacts)
         return found.members[scopes[-1]]
 
     def attach(self, name: str, to: str, *observed: str, broken: bool = False) -> Node:
         """Support of the assertion ``to``, accepted in the next group of its scope."""
         held = next(h for h in self.held if h.row.identity.assertion_id == to)
         scope, group = held.row.scope_id, f"group-{name}"
-        sequence = self.commit(group, scope, tenant=held.tenant)
+        node: Node = ("SupportAttachment", name, "1")
+        sequence = self.commit(group, scope, tenant=held.tenant, artifacts=[node])
         use = copy.deepcopy(held.body["current_policy_binding"])
         use["f1_evaluation"]["id"] = f"use-{name}"
         body = {
@@ -180,7 +186,7 @@ class Records(Asked):
         if broken:
             one = Unread("attachment_rows_differ", name, scope)
         self.attachments.append((to, one))
-        return "SupportAttachment", name, "1"
+        return node
 
     @staticmethod
     def manifest(group: str) -> Node:
@@ -260,7 +266,9 @@ class Records(Asked):
         mine = [h for h in self._mine(tenant_id, None) if h.row.group_id == group_id]
         edges = [e for h in mine for e in h.stated] + self.beside.get(group_id, [])
         accepted = tuple(h.accepted for h in mine)
-        return Group(accepted, tuple(edges), receipt_of(group_id), self.manifest(group_id))
+        artifacts = frozenset(as_stored(node) for node in self.artifacts[group_id])
+        manifest = self.manifest(group_id)
+        return Group(accepted, tuple(edges), receipt_of(group_id), manifest, artifacts)
 
     def received(self, conn: Any, tenant_id: str, receipt: VersionRef) -> str | None:
         """By its name alone, as the kernel gives it (``acceptance.accept``): no group ID."""
