@@ -20,6 +20,7 @@ from typing import Any, Final
 from engine.canonical_commits import conforms
 from engine.schemas import C202
 
+from .nodes import VERSIONLESS
 from .records import Doc, Edge, Node
 
 ACTIVATION: Final = "ActivationBinding"
@@ -50,6 +51,12 @@ ENTRY_ROLES: Final[Mapping[str, tuple[str, str]]] = {
     "model": _MODEL, "prompt": _MODEL, "schema": _MAPPING, "task_policy": _POLICY,
     "budget": _POLICY, "package": _MAPPING, "evidence": ("feature", "evidence"),
     "test": _MODEL, "dependency": _MAPPING,
+}  # fmt: skip
+
+# C202's own word for a record of F1.
+_F1: Final[Mapping[str, str]] = {
+    "source_resource": "F1.SourceResource", "field_policy": "F1.FieldPolicy",
+    "use_decision": "F1.AdmissionDecision",
 }  # fmt: skip
 
 
@@ -95,7 +102,9 @@ def _is(node: Node, body: Doc, kind: str) -> bool:
 
 
 def _named(ref: Mapping[str, Any]) -> Node:
-    return str(ref["kind"]), str(ref["id"]), str(ref.get("version") or "")
+    """The record of a C202 reference under the name that an accepted assertion has for it."""
+    kind = _F1.get(ref["kind"], str(ref["kind"]))
+    return kind, str(ref["id"]), "" if kind in VERSIONLESS else str(ref.get("version") or "")
 
 
 __all__ = [

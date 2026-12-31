@@ -450,6 +450,7 @@
    "provenance",
    "canonical_commits",
    "use_policy",
+   "schemas",
    "codec"
   ]
  },
