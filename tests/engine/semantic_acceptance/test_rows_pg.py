@@ -201,7 +201,7 @@ def test_contrary_evidence_leaves_the_support_unresolved(
 def test_a_row_its_registry_does_not_know_is_refused(
     acceptance_world: CommitWorld, assertions: AssertionWorld, changes: Any, code: str
 ) -> None:
-    body = proposal(assertions, "text", literal("text", value="Issued"), **changes)
+    body = proposal(assertions, "text", literal("text", value="Issued")) | changes
     with pytest.raises(CommitRefusal) as caught:
         write_assertion(acceptance_world.conn, ONE, body, ("A", 1), PROVENANCE)
     assert caught.value.code == code
