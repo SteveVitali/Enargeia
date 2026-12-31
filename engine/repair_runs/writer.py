@@ -295,8 +295,9 @@ class RepairRuns:
         """The receipt's own owner says now that it is this repair's."""
         tenant, scope, ref = actor.context.tenant_id, run.scope_id, receipt.ref
         if receipt.kind == "control_only":
-            require(plan.body["cause"] in CONTROL_CAUSES, "control_cannot_settle", "conflict",
-                    str(plan.body["cause"]))  # fmt: skip
+            # A cause that nobody could tell from the evidence may be one of meaning.
+            settles = plan.held.trigger is not None and plan.body["cause"] in CONTROL_CAUSES
+            require(settles, "control_cannot_settle", "conflict", str(plan.body["cause"]))
             if barrier is None:
                 raise refuse("barrier_missing", "conflict", "a control receipt is of a barrier")
             owner = self.owners.control

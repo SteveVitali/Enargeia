@@ -13,6 +13,7 @@ import pytest
 
 from engine.canonical_commits import CommitRefusal
 from engine.causal_lineage import DependencyGraph, StoredLineage
+from engine.control import CONTROL_UNAVAILABLE
 from engine.repair_runs import (
     GraphImpacts,
     StoredHolds,
@@ -22,6 +23,7 @@ from engine.repair_runs import (
     installed,
     list_repairs,
     read_repair,
+    repair_history,
     transact,
 )
 from engine.repair_runs import rows as stored
@@ -202,6 +204,24 @@ def test_the_context_says_whose_a_run_is_and_no_setting_does(world: RepairWorld)
         ):
             with pytest.raises(CommitRefusal):
                 work()
+
+
+def test_a_reader_needs_current_control_at_the_stored_epoch(world: RepairWorld) -> None:
+    world.request()
+    good = context("A")
+    for reader, code in (
+        (replace(good, policy_epoch=good.policy_epoch + 1), "policy_epoch_changed"),
+        (replace(good, control=CONTROL_UNAVAILABLE), "control_unavailable"),
+    ):
+        for read in (
+            lambda c: read_repair(world.conn, c, RUN),
+            lambda c: find_repair(world.conn, c, ROOT, EFFECT),
+            lambda c: list_repairs(world.conn, c),
+            lambda c: repair_history(world.conn, c, RUN),
+        ):
+            with pytest.raises(CommitRefusal) as caught:
+                read(reader)
+            assert caught.value.code == code
 
 
 # --- what is held ----------------------------------------------------------------------------

@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 import pytest
 
-from engine.repair_runs import INTERRUPTED, NORMAL, PAIRS, STATES, TERMINAL, refusal
+from engine.repair_runs import INTERRUPTED, LAYERS, NORMAL, PAIRS, STATES, TERMINAL, refusal
 from tests.support.paths import REPO_ROOT
 
 
@@ -52,6 +53,34 @@ def test_every_allowed_pair_has_its_source_and_every_other_a_reason(design: Any)
     for (one, after), pair in PAIRS.items():
         if one in INTERRUPTED and after in ("contained", "cancelled"):
             assert pair.reading
+
+
+def _listed(sql: str, table: str, column: str) -> list[str]:
+    """The words that the installed table takes in a column."""
+    body = sql.partition(f"CREATE TABLE engine_p2.{table} (")[2].partition("\n);")[0]
+    found = re.search(rf"\b{column} text[^\n]*?CHECK\({column} IN \(([^)]*)\)\)", body)
+    assert found is not None, (table, column)
+    return re.findall(r"'([^']*)'", found[1])
+
+
+def test_the_authored_tables_take_exactly_the_words_of_the_contract(design: Any) -> None:
+    """The SQL is written by hand and the contract is a schema: nothing derives one from the
+    other, so a word that either gains or loses alone fails here (REQ-P2-ELE-0005)."""
+    path = REPO_ROOT / "engine/database/storage/sql/engine_storage.sql"
+    sql, defs = path.read_text(encoding="utf-8"), design["$defs"]
+    run, action = defs["RepairRun"]["properties"], defs["RepairObligation"]["properties"]
+    assert set(_listed(sql, "repair_run", "state")) == set(run["state"]["enum"]) == set(STATES)
+    assert set(_listed(sql, "repair_run", "containment")) == set(run["containment"]["enum"])
+    kinds = {k for k in _enum(run["completion_kind"]) if k is not None}
+    assert set(_listed(sql, "repair_run", "completion_kind")) == kinds
+    assert _listed(sql, "repair_action", "layer") == action["layer"]["enum"] == list(LAYERS)
+    assert set(_listed(sql, "repair_action", "state")) == set(action["state"]["enum"])
+
+
+def _enum(schema: Any) -> list[Any]:
+    if "enum" in schema:
+        return list(schema["enum"])
+    return [word for one in schema.get("anyOf", schema.get("oneOf", [])) for word in _enum(one)]
 
 
 def test_what_each_kind_of_pair_needs() -> None:

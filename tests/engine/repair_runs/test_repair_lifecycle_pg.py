@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import replace
+from functools import partial
 from typing import Any
 
 import pytest
@@ -15,10 +16,12 @@ from engine.repair_runs import (
     ComparisonReceipt,
     Receipt,
     Replan,
+    change_ref,
     find_repair,
     read_repair,
     repair_history,
 )
+from engine.repair_runs.steps import CONTROL_CAUSES
 from tests.support.canonical_commits import ROOT, context
 from tests.support.repair_runs import (
     BARRIER,
@@ -117,9 +120,13 @@ def test_a_semantic_repair_keeps_its_whole_accepted_group(repairs: RepairWorld) 
     assert refused(lambda: repairs.go(ready, "committed", change=the_change()), repairs) == (
         "change_not_accepted"
     )
-    assert repairs.runs.require_acceptable(
-        repairs.conn, repairs.actor(), RUN, the_change()
-    ).state == "ready"  # fmt: skip
+    another = change_ref("another", "a" * 64)
+    assert refused(lambda: repairs.go(ready, "committed", change=another), repairs) == (
+        "change_not_named"
+    )
+    acceptable = partial(repairs.runs.require_acceptable, repairs.conn, repairs.actor(), RUN)
+    assert acceptable(the_change()).state == "ready"
+    assert refused(lambda: acceptable(another), repairs) == "repair_not_ready"
     change, accepted = repairs.accept()
     # What was accepted is recorded or nothing is: it is never accepted, dropped or retried again.
     for to in ("stale", "failed", "cancelled"):
@@ -152,6 +159,8 @@ def test_a_change_found_accepted_after_an_interruption_goes_on(repairs: RepairWo
     """The acceptance stood and nobody recorded it: the run was interrupted before."""
     ready = repairs.ready(repairs.request(new_plan(node_plan(complete=True))), change=the_change())
     failed = repairs.go(ready, "stale")
+    accepting = partial(repairs.runs.require_acceptable, repairs.conn, repairs.actor(), RUN)
+    assert refused(lambda: accepting(the_change()), repairs) == "repair_not_ready"
     change, _ = repairs.accept()
     plan = Replan("effect-2", new_plan(node_plan(complete=True), version="2"))
     assert refused(lambda: repairs.go(failed, "contained", replan=plan), repairs) == (
@@ -160,6 +169,18 @@ def test_a_change_found_accepted_after_an_interruption_goes_on(repairs: RepairWo
     run = repairs.go(failed, "propagating", change=change)
     assert run.decided == "semantic_commit" and run.body["commit_vector"]
     assert repairs.commits.count("engine_p2.repair_outbox") == 2
+
+
+def test_a_group_of_the_same_key_with_another_content_is_not_this_change(
+    repairs: RepairWorld,
+) -> None:
+    plan = new_plan(node_plan("source_correction", complete=True))
+    named = change_ref(the_change().id, "a" * 64)
+    ready = repairs.ready(repairs.request(plan), change=named)
+    repairs.accept()
+    assert refused(lambda: repairs.go(ready, "committed", change=named), repairs) == (
+        "change_is_another"
+    )
 
 
 def test_an_unchanged_result_completes_by_a_comparison(repairs: RepairWorld) -> None:
@@ -295,12 +316,20 @@ def test_a_control_receipt_is_this_repairs_and_settles_no_meaning(repairs: Repai
         assert refused(lambda: repairs.go(ready, "propagating", receipt=receipt), repairs) == code
     repairs.fixture.control = good
     assert refused(lambda: repairs.go(ready, "propagating"), repairs) == "repair_undecided"
-    said = repairs.request(new_plan(node_plan("source_retraction"), name="said"), run="said",
-                           effect="said-1")  # fmt: skip
-    said = repairs.ready(said)
-    assert refused(lambda: repairs.go(said, "propagating", receipt=receipt), repairs) == (
-        "control_cannot_settle"
-    )
+    # The source took it back; or the evidence did not tell the change, whatever the plan says.
+    for trigger in ("source_retraction", None):
+        name = str(trigger)
+        said = repairs.request(new_plan(node_plan(trigger), name=name), run=name, effect=name)
+        assert trigger is not None or repairs_cause(said, repairs) in CONTROL_CAUSES
+        said = repairs.ready(said)
+        assert refused(lambda r=said: repairs.go(r, "propagating", receipt=receipt), repairs) == (
+            "control_cannot_settle"
+        )
+
+
+def repairs_cause(run: Any, repairs: RepairWorld) -> str:
+    detail = read_repair(repairs.conn, context("A"), run.run_id)
+    return str(detail.plan.body["cause"])
 
 
 def test_a_failed_erasure_stays_owed_with_its_evidence(repairs: RepairWorld) -> None:
@@ -417,6 +446,8 @@ def test_a_repair_is_another_scopes_and_tenants_secret(repairs: RepairWorld) -> 
          "repair_rows_differ"),
         ("UPDATE engine_p2.repair_run SET control_receipt_ref = '{\"kind\": \"x\"}'",
          "repair_rows_differ"),
+        ("UPDATE engine_p2.artifact_version SET body = body || '{\"actor_ref\": \"x\"}'"
+         " WHERE kind = 'RepairTransition'", "repair_rows_differ"),
     ],
 )  # fmt: skip
 def test_rows_that_disagree_are_no_answer(repairs: RepairWorld, change: str, code: str) -> None:

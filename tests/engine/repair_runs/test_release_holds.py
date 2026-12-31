@@ -175,6 +175,13 @@ def test_a_barrier_must_withhold_the_whole_of_what_is_held() -> None:
     wider = held_record(node_plan("conflict", held=(node("a"), node("c")),
                                   known=(node("a"), node("b"), node("c"))))  # fmt: skip
     assert asks(found, ref, wider) is None
+    # Every node that is named is covered, and yet more is held than anybody named.
+    nothing_clear = held_record(
+        node_plan("source_correction", held=(node("a"),), known=(node("a"),))
+    )
+    whole_scope = held_record(node_plan("source_correction", held=(node("a"),), scopes=["B"],
+                                        known=(node("a"), node("b"))))  # fmt: skip
+    assert asks(found, ref, nothing_clear) is None and asks(found, ref, whole_scope) is None
     found, ref = standing(tenant_id=TENANT)  # by resource: nobody knows which nodes that reaches
     assert asks(found, ref, PART) is None
 

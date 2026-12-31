@@ -95,6 +95,7 @@ class ScriptedConnection:
     def __init__(self, *answers: Any) -> None:
         self.answers, self.log = list(answers), list[str]()
         self.closed = self.broken = False
+        self.notices = True
         self.info = SimpleNamespace(transaction_status=psycopg.pq.TransactionStatus.IDLE)
 
     def execute(self, query: Any, *params: Any) -> None:
@@ -107,7 +108,7 @@ class ScriptedConnection:
         self.log.append("commit")
         answer = self.answers.pop(0)
         if isinstance(answer, BaseException):
-            self.broken = isinstance(answer, psycopg.OperationalError)
+            self.broken = self.notices and isinstance(answer, psycopg.OperationalError)
             raise answer
 
 
@@ -126,8 +127,15 @@ def test_a_step_is_committed_or_known_not_to_be() -> None:
     )
 
 
-def test_a_commit_that_does_not_answer_is_an_unknown_outcome() -> None:
-    conn = ScriptedConnection(psycopg.OperationalError("connection lost"))
+@pytest.mark.parametrize("noticed", [True, False])
+@pytest.mark.parametrize(
+    "lost",
+    [psycopg.OperationalError("lost"), psycopg.errors.AdminShutdown(), psycopg.InterfaceError("?")],
+)
+def test_a_commit_that_does_not_answer_is_an_unknown_outcome(lost: Any, noticed: bool) -> None:
+    """Whether or not the driver has noticed that the connection is gone."""
+    conn = ScriptedConnection(lost)
+    conn.notices = noticed
     with pytest.raises(RepairOutcomeUnknown, match="not looked up"):
         run(conn)
     assert conn.log == ["begin", "commit"]  # never sent again by itself

@@ -34,7 +34,7 @@ _STALE: Final = frozenset(
 
 class RepairOutcomeUnknown(Exception):
     """The COMMIT of a repair step did not answer: it may or may not stand. Never send it under a
-    new effect key; look the effect up (``RepairRuns.find``) or send the same step again."""
+    new effect key; look the effect up (``find_repair``) or send the same step again."""
 
 
 @dataclass(frozen=True, slots=True)
