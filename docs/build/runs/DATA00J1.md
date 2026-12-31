@@ -149,5 +149,6 @@ passing control in each run.
 - `tests/engine/synthetic` whole and `tests/architecture`: 1,828 passed (257 s).
 - `tests/engine/schemas`, `codec`, `semantic_programs` and 13 more files that scan or list `engine/`, the egress guard
   among them: 1,161 passed, 58 deselected (PostgreSQL).
-- ruff, ruff format, mypy (638 files) and `check_review.py` inventory, map and live: pass.
+- ruff, ruff format, mypy (638 files) and `check_review.py` inventory, map and live: pass, and its own tests (356 passed).
+- build-memory validator, tree mode and `--range 7af82192..HEAD`: no violations.
 - Not run here: the PostgreSQL tests, the frontend checks (no frontend change) and the full suite. Hosted CI runs them.
