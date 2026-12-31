@@ -174,10 +174,12 @@ def installed(
 
     seed = connect()
     seed.execute("SELECT set_config('app.tenant_id', %s, false)", (TENANT,))
+    seed.commit()  # ``seed`` makes only an idle connection SERIALIZABLE, which a registration needs
     native = NativeWorld(seed).seed()
     accept(native)
     world = stored_world(native)
     seed.commit()
+    seed.isolation_level = None
     yield world, connect
     seed.close()
 
