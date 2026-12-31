@@ -124,7 +124,7 @@ def test_a_stated_base_is_a_whole_group_and_has_no_later_assertion(conn: Any) ->
     [
         "DELETE FROM engine_p2.assertion_dependency WHERE assertion_id = 'later'"
         " AND parent_kind = 'ActivationBinding'",
-        "UPDATE engine_p2.assertion_dependency SET role = 'context' WHERE assertion_id = 'later'"
+        "UPDATE engine_p2.assertion_dependency SET role = 'selection' WHERE assertion_id = 'later'"
         " AND parent_kind = 'ActivationBinding'",
         "DELETE FROM engine_p2.assertion_index WHERE assertion_id = 'later'",
     ],

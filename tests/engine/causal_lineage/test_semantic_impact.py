@@ -41,6 +41,8 @@ def test_the_assertions_below_the_manifests_are_named(world: LineageWorld) -> No
     whole = port(world, domains=every_domain())
     found = whole.affected((RecordVersion("m1", "1"),))
     assert found == SemanticImpactReport(True, (RecordVersion("a", "1"), RecordVersion("b", "1")))
+    world.records.attach("support", "a", "seen")  # rests on it too, and is no assertion
+    assert whole.affected((RecordVersion("m1", "1"),)) == found
     assert whole.affected((RecordVersion("m1", "2"),)) == SemanticImpactReport(True, ())
     assert F6_MANIFEST == "F6.LineageManifest"
 

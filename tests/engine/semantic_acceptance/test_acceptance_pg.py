@@ -134,6 +134,7 @@ def test_an_accepted_assertion_of_another_tenant_is_absent(accepted_world: Commi
 
 NOT_WHOLE = [
     (("DELETE FROM engine_p2.assertion_index WHERE assertion_id = 'fixture-assertion-2'",
+      "DELETE FROM engine_p2.assertion_dependency WHERE assertion_id = 'fixture-assertion-2'",
       "DELETE FROM engine_p2.assertion_version WHERE assertion_id = 'fixture-assertion-2'"),
      "accepted_rows_differ"),
     (("DELETE FROM engine_p2.assertion_index",), "accepted_index_differs"),

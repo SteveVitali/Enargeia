@@ -213,7 +213,7 @@ def test_a_deep_fan_in_is_measured_once_a_record() -> None:
             world.records.accept(name, *layer)
         layer = [assertion(name) for name in pair]
     question = asked("root", "b39", depth=40, edges=500)
-    with time_limit(20):
+    with time_limit(5):
         assert len(told(world, "root", question).below) == 80
 
 
@@ -230,6 +230,16 @@ def test_what_is_beyond_the_stated_nodes_is_not_even_read(world: LineageWorld) -
     assert refusal(lambda: reading(world).ask(named("d"), up)) == beyond
 
 
+def test_withheld_ones_do_not_use_up_the_stated_nodes(world: LineageWorld) -> None:
+    world.use.denied |= {"use-b", "use-c"}
+    down = reading(world)
+    world.records.asked.clear()
+    found = down.ask(named("a"), asked("a", "e", nodes=2))
+    assert ids(answer(found, down.verdicts).below) == ["d"]
+    read = [one for one in world.records.asked if one == "group group-b"]
+    assert len(read) == 1  # by the graph alone: what is withheld is not read to be told
+
+
 def test_an_impact_is_asked_of_the_artifact_and_never_narrowed(world: LineageWorld) -> None:
     other = asked("a", "e", roots=(assertion("a"), assertion("e")))
     assert refusal(lambda: told(world, "a", other)) == ("invalid", "root_not_of_the_artifact")
@@ -243,6 +253,8 @@ def test_an_impact_is_asked_of_the_artifact_and_never_narrowed(world: LineageWor
         "a", "e", roots=(assertion("a"), ("ActivationBinding", "activation-1", "1"))
     )
     assert set(ids(told(world, "a", with_activation).below)) == {"b", "c", "d", "e"}
+    without = replace(with_activation, roots=with_activation.roots[1:])
+    assert refusal(lambda: told(world, "a", without)) == ("invalid", "root_not_of_the_artifact")
 
 
 # --- the second judgement -----------------------------------------------------------------------
@@ -251,8 +263,10 @@ def test_everything_is_judged_again_before_it_is_told(world: LineageWorld) -> No
     world.use.denied.add("use-c")
     released = world.reader().released(world.conn, TENANT, found.rows, lambda conn: AT)
     assert ids(answer(found, released).below) == ["b", "d"]
+    one = reading(world).about(named("b"))
     world.use.denied.add("use-a")
     released = world.reader().released(world.conn, TENANT, found.rows, lambda conn: AT)
+    assert one.beside and released.told(one).beside == ()
     assert refusal(lambda: answer(found, released)) == ABSENT
 
 

@@ -7,6 +7,7 @@ import copy
 import json
 from collections.abc import Iterator
 from dataclasses import astuple, replace
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -27,7 +28,9 @@ from engine.semantic_acceptance import (
     stated_dependencies,
     undeclared_parents,
 )
+from engine.semantic_acceptance import act as act_module
 from engine.semantic_acceptance import dependencies as module
+from engine.semantic_acceptance.accepted_content import ChangeContent, Proposed
 from engine.semantic_acceptance.dependencies import require_accepted_parents, require_sound
 from tests.support.accepted_group import AcceptedGroup, Answer
 from tests.support.canonical_commits import TENANT, _staged, d201_example
@@ -108,6 +111,9 @@ def test_every_reference_of_a_published_body_is_a_dependency(number: int) -> Non
     asked = {(r["id"], str(r.get("version", ""))) for _, r in references(body)}
     assert asked <= named
     assert (body["extraction_ref"]["id"], "1") in named
+    seen = [k for k, role, kind, at in body_dependencies(body)
+            if (role, kind, at) == ("value", "evidence", "/observation_clocks")]  # fmt: skip
+    assert seen == [key_of(c["observation_ref"]) for c in body["observation_clocks"]] != []
 
 
 def test_the_design_manifest_states_nothing_the_bodies_do_not() -> None:
@@ -255,6 +261,23 @@ def test_a_closure_that_omits_an_assertion_it_rests_on_is_refused() -> None:
     require_sound(manifest(edge(), further, roots=("a1",)))  # a0 is followed to a1
     assert undeclared_parents(manifest(edge(), further, roots=())) == [
         ("AssertionVersion", "a1", "1")]  # fmt: skip
+
+
+def test_the_act_judges_the_manifest_before_it_writes(monkeypatch: pytest.MonkeyPatch) -> None:
+    body = d201_example(10)["instance"]["proposal"]
+    content = ChangeContent({body["effect_id"]: Proposed("A", body)})
+    change: Any = SimpleNamespace(input_vector=(("A", 4), ("B", 1)), readable_scopes=("A", "B"))
+
+    def rests(*edges: Doc, **accepted: tuple[str, int]) -> Any:
+        monkeypatch.setattr(act_module, "change_lineage", lambda *_: manifest(*edges))
+        conn: Any = Accepted(**accepted)
+        return act_module._dependencies(conn, change, content, {body["effect_id"]: ONE})
+
+    assert "a0" in {d.parent_id for d in rests(edge(), a0=("A", 4))[ONE]}
+    itself = edge()
+    itself["parent"] = itself["child"]
+    assert code_of(rests, itself) == "dependency_cycle"
+    assert code_of(rests, edge()) == "dependency_not_accepted"
 
 
 def test_the_designs_incomplete_closure_has_a_valid_shape_and_no_valid_meaning() -> None:

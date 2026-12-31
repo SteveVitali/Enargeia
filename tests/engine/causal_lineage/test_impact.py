@@ -20,6 +20,7 @@ from engine.causal_lineage import (
     full_impact,
     impact,
 )
+from engine.causal_lineage import graph as graph_module
 from engine.codec import VersionRef
 from tests.support.causal_lineage import (
     Domain,
@@ -43,6 +44,7 @@ def graph(*edges: Edge, **changes: Any) -> Graph:
     return replace(Graph({"A": 9}, nodes, frozenset(edges)), **changes)
 
 
+A2 = assertion("a")
 A, B, C, D, E, R = (assertion(name) for name in "ABCDER")
 
 
@@ -174,6 +176,32 @@ def test_support_rests_on_its_assertion_and_its_observations(lineage: LineageWor
     lineage.records.attach("broken", "a", "x", broken=True)
     found = world.impact(lineage.conn, TENANT, [seen])
     assert found.uncertain == {("SupportAttachment", "broken", ""): frozenset({"unread"})}
+
+
+def test_more_support_than_is_read_is_said(
+    lineage: LineageWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    lineage.records.accept("a")
+    for name in ("s1", "s2"):
+        lineage.records.attach(name, "a", "seen")
+    monkeypatch.setattr(graph_module, "ATTACHED_MAX", 2)
+    whole = lineage.graph(domains=every_domain())
+    assert whole.impact(lineage.conn, TENANT, [A2]).complete
+    monkeypatch.setattr(graph_module, "ATTACHED_MAX", 1)
+    found = whole.impact(lineage.conn, TENANT, [R])
+    assert set(found.uncertain) == {("SupportAttachment", "group-a", "")} and not found.none
+
+
+def test_a_group_with_other_assertions_than_were_listed_is_unread(
+    lineage: LineageWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    lineage.records.accept("a", group="g")
+    lineage.records.accept("b", group="g")
+    group = lineage.records.group
+    short = lambda *a: replace(group(*a), assertions=group(*a).assertions[:1])  # noqa: E731
+    monkeypatch.setattr(lineage.records, "group", short)
+    found = lineage.graph(domains=every_domain()).impact(lineage.conn, TENANT, [R])
+    assert names(found.uncertain) == {"a", "b"} and found.counts.unknown == 2
 
 
 def test_another_tenants_assertion_is_not_in_the_graph(lineage: LineageWorld) -> None:
@@ -383,6 +411,15 @@ def test_a_domain_that_answers_anything_else_is_not_covered(
     domains["exports"].answers.clear()
     domains["exports"].fails.add("dependents")
     assert not lineage.graph(domains=domains).impact(lineage.conn, TENANT, [R]).none
+
+
+def test_a_domain_that_answers_more_than_the_bound_is_not_covered(lineage: LineageWorld) -> None:
+    lineage.records.accept("a")
+    domains = every_domain(exports=[edge(("Copy", str(n), "1"), A2) for n in range(200)])
+    said = lineage.graph(domains=domains, limits=Limits(edges=150))
+    assert said.impact(lineage.conn, TENANT, [ACTIVATION]).uncovered == ("exports",)
+    said = lineage.graph(domains=domains, limits=Limits(edges=200))
+    assert said.impact(lineage.conn, TENANT, [ACTIVATION]).uncovered == ()
 
 
 def test_an_endless_domain_is_ended_and_said(lineage: LineageWorld) -> None:
