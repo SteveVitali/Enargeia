@@ -202,8 +202,12 @@ def test_the_listed_groups_are_whole_and_bounded_as_the_double_says(conn: Any) -
         assert max(one.members.get(scope, 0) for one in listed) == found.last
     assert listed[-1].assertions == ((LATER, "A"),)  # the last accepted is the last listed
     assert records.listed(conn, TENANT, base, 1) == listed[:1]
+    accepted: set[Node] = set()
     for one in listed:
         group = records.group(conn, TENANT, one.group_id)
+        assert "ContentManifest" in {node[0] for node in group.artifacts}
+        assert accepted.isdisjoint(group.artifacts)  # an artifact is accepted by one group
+        accepted |= group.artifacts
         told = sum(len(encode(a.envelope()["proposal"])) for a in group.assertions)
         assert one.octets > told and group.manifest[0] == "DependencyManifest"
         assert records.received(conn, TENANT, group.receipt) == one.group_id
@@ -221,6 +225,10 @@ def test_support_accepted_after_the_last_assertion_is_reached(
     [support] = found.affected
     assert support[0] == "SupportAttachment" and found.complete and found.cut["A"] == 3
     assert support in graph().impact(attached_conn, TENANT, [STATUS]).affected
+    whole = graph().graph(attached_conn, TENANT, [])
+    [content] = [n for n, by in whole.accepted_in.items()
+                 if by == whole.accepted_in[support] and n[0] == "ContentManifest"]  # fmt: skip
+    assert content not in whole.stated_in  # nothing says what it rests on
     before = graph().impact(attached_conn, TENANT, [STATUS], {"A": 2, "B": 2})
     assert support not in before.held
     [named] = [e.parent for e in graph().graph(attached_conn, TENANT, []).edges

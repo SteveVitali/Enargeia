@@ -24,6 +24,7 @@ from engine.causal_lineage import (
 from engine.causal_lineage import graph as graph_module
 from engine.codec import VersionRef
 from engine.reconciliation import Attached
+from engine.semantic_acceptance import ASSERTION
 from tests.support.causal_lineage import (
     Domain,
     LineageWorld,
@@ -153,16 +154,22 @@ def test_a_component_is_whole_and_a_deep_or_wide_graph_is_walked() -> None:
 
 
 def random_graph(seed: int) -> tuple[Graph, list[Node]]:
-    """Edges from later nodes to earlier ones, some unread and some never come to."""
+    """Edges from later nodes to earlier ones, some unread and some never come to. Every third node
+    is an artifact: none is read, and some are described, by whom it may."""
     chance = random.Random(seed)
-    nodes = [assertion(f"n{i}") for i in range(30)]
+    nodes = [("LabelSet", f"n{i}", "1") if i % 3 == 0 else assertion(f"n{i}") for i in range(30)]
     edges = {edge(nodes[i], nodes[j], chance.choice(["value", "selection", "control"]))
              for i in range(1, 30) for j in range(i) if chance.random() < 0.06}  # fmt: skip
     unread = {n: "x" for n in nodes if chance.random() < 0.06}
     missed = {n for n in nodes if chance.random() < 0.04}
-    read = frozenset(nodes) - set(unread) - missed
-    kept = frozenset(e for e in edges if e.child in read)
-    return graph(read=read, edges=kept, unread=unread), chance.sample(nodes, 3)
+    read = {n for n in nodes if n[0] == ASSERTION} - set(unread) - missed
+    left = [n for n in nodes if n[0] != ASSERTION and n not in unread]
+    stated = {n: frozenset(g for g in "fgh" if chance.random() < 0.5) for n in left}
+    accepted = {n: chance.choice("fgh") for n in left if chance.random() < 0.7}
+    kept = frozenset(e for e in edges if e.child in read or stated.get(e.child))
+    found = graph(read=frozenset(read), edges=kept, unread=unread, stated_in=stated,
+                  accepted_in=accepted)  # fmt: skip
+    return found, chance.sample(nodes, 3)
 
 
 @pytest.mark.parametrize("seed", range(40))
@@ -269,8 +276,8 @@ def test_a_group_without_assertions_counts_and_an_unreadable_one_is_unread(
 ) -> None:
     lineage.records.accept("a")
     projection: Node = ("Projection", "p", "1")
-    lineage.records.commit("plan", "A", edges=[manifest_edge(projection, A2, "membership",
-                                                             "projection")])  # fmt: skip
+    lineage.records.commit("plan", "A", artifacts=[projection], edges=[
+        manifest_edge(projection, A2, "membership", "projection")])  # fmt: skip
     graph = lineage.graph(domains=every_domain())
     found = graph.impact(lineage.conn, TENANT, [A2])
     assert set(found.affected) == {projection} and found.complete
@@ -626,12 +633,52 @@ def test_an_artifact_that_a_manifest_follows_is_read_with_every_field_it_names(
     stated = manifest_edge(first, A2, "membership", "projection")
     stated["field_selectors"] = ["/one", "/two"]
     follows = manifest_edge(second, first, "membership", "projection")
-    lineage.records.commit("plan", "A", edges=[stated, follows])
+    lineage.records.commit("plan", "A", artifacts=[first, second], edges=[stated, follows])
     graph = lineage.graph(domains=every_domain())
     assert graph.impact(lineage.conn, TENANT, [("entity_anchor", "elsewhere", "")]).none
     found = graph.impact(lineage.conn, TENANT, [A2])
     assert set(found.affected) == {first, second} and found.complete
     assert {e.selector for e in found.affected[first]} == {"/one", "/two"}
+
+
+@pytest.mark.parametrize("by", ["itself", "another", "nobody"])
+def test_an_artifact_is_read_only_where_the_change_that_accepted_it_describes_it(
+    lineage: LineageWorld, by: str
+) -> None:
+    """What anybody else says of it is an edge, and does not end the doubt."""
+    labels: Node = ("LabelSet", "l", "1")
+    policy, unrelated = ("F1.FieldPolicy", "fp", "1"), ("TrainingSet", "t", "1")
+    a = lineage.records.accept("a", manifest_edge(A2, labels, "label", "calibration"))
+    if by == "another":
+        lineage.records.commit("labels", "A", artifacts=[labels])  # its manifest says nothing
+    graph = lineage.graph(domains=every_domain())
+    held = {labels: frozenset({"parent_not_read"}), a: frozenset({"parent_not_read"})}
+    assert graph.impact(lineage.conn, TENANT, [unrelated]).uncertain == held
+    lineage.records.commit("later", "A", edges=[manifest_edge(labels, policy, "control", "policy")],
+                           artifacts=[labels] if by == "itself" else [])  # fmt: skip
+    found = graph.impact(lineage.conn, TENANT, [unrelated])
+    assert found.none == (by == "itself")
+    assert found.uncertain == ({} if by == "itself" else held)
+    # one more that speaks of it neither helps nor harms
+    lineage.records.commit("last", "A", edges=[manifest_edge(labels, policy, "control", "policy")])
+    assert graph.impact(lineage.conn, TENANT, [unrelated]).uncertain == found.uncertain
+    below = graph.impact(lineage.conn, TENANT, [policy])
+    assert set(below.affected) == {labels, a}  # whoever says so
+    for root in (unrelated, policy):
+        whole = graph.graph(lineage.conn, TENANT, [root])
+        assert differences(impact(whole, [root]), full_impact(whole, [root])) == ()
+
+
+def test_the_change_of_an_assertion_does_not_speak_for_what_the_assertion_rests_on(
+    lineage: LineageWorld,
+) -> None:
+    labels: Node = ("LabelSet", "l", "1")
+    a = lineage.records.accept("a", manifest_edge(A2, labels, "label", "calibration"))
+    lineage.records.beside["group-a"] = [
+        manifest_edge(labels, ("F1.FieldPolicy", "fp", "1"), "control", "policy")]  # fmt: skip
+    found = lineage.graph(domains=every_domain()).impact(
+        lineage.conn, TENANT, [("TrainingSet", "t", "1")])  # fmt: skip
+    assert set(found.uncertain) == {labels, a} and not found.none
 
 
 def test_a_generation_reference_is_exact() -> None:

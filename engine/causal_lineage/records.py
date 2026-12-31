@@ -110,12 +110,14 @@ class Listed:
 @dataclass(frozen=True, slots=True)
 class Group:
     """One accepted group, complete: its assertions (it may have none), the edges of its lineage
-    manifest and that manifest, and the exact reference to its receipt."""
+    manifest and that manifest, the exact reference to its receipt, and the artifacts that it
+    accepted, its attachments among them."""
 
     assertions: tuple[AcceptedAssertion, ...]
     edges: tuple[Doc, ...] = field(repr=False)
     receipt: VersionRef
     manifest: Node
+    artifacts: frozenset[Node] = frozenset()
 
     def assertion(self, identity: AssertionIdentity) -> AcceptedAssertion | None:
         return next((a for a in self.assertions if a.identity == identity), None)
@@ -125,7 +127,10 @@ class Group:
 class Graph:
     """Everything one pass knows of who rests on whom at ``cut``.
 
-    ``read``: the nodes whose dependencies are all in ``edges``. ``unread``: those that were come
+    ``read``: the nodes whose dependencies are all in ``edges``. An artifact that a group accepted
+    is such a node only where that group's own manifest says what it rests on, which each reader of
+    a graph finds for itself: ``accepted_in`` has the group that accepted each artifact, and
+    ``stated_in`` the groups whose manifests say anything of it. ``unread``: those that were come
     to and could not be read, with the reason. ``scopes``: those with accepted groups that nobody
     came to. ``uncovered``: the consumer domains nobody answered for. ``stopped``: the bound
     that ended the pass. ``basis``: ``index`` or ``manifests``; ``index_problems``: why the index
@@ -135,6 +140,8 @@ class Graph:
     read: frozenset[Node]
     edges: frozenset[Edge] = field(repr=False)
     unread: Mapping[Node, str] = MappingProxyType({})
+    accepted_in: Mapping[Node, str] = field(default_factory=dict, repr=False)
+    stated_in: Mapping[Node, frozenset[str]] = field(default_factory=dict, repr=False)
     scopes: frozenset[str] = frozenset()
     scope_of: Mapping[Node, str] = field(default_factory=dict, repr=False)
     uncovered: tuple[str, ...] = ()
