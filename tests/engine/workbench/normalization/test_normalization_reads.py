@@ -14,7 +14,7 @@ from engine.semantic_rules import plain
 from engine.workbench.normalization import owner
 from engine.workbench.normalization.owner import ALONE, COVERS
 from engine.workbench.runtime import Runtime
-from tests.support.normalization import refingerprinted
+from tests.support.normalization import later, refingerprinted
 from tests.support.normalization_routes import EXECUTIONS, PREVIEWS, another_run, context_body
 from tests.support.semantic_eligibility import EPOCH, GENERATION
 
@@ -110,6 +110,29 @@ def test_a_run_whose_use_ends_while_the_answer_is_built_is_not_told(routes, path
         assert page["completeness"] == "complete_in_frame"
     else:
         assert routes.problem(response) == (404, "absent")
+
+
+@pytest.mark.parametrize("path", READS)
+def test_a_use_that_ends_while_the_release_waits_for_a_scope_is_not_told(routes, path) -> None:
+    body = routes.request
+    use = body["execution_request"]["current_policy_binding"]["f1_evaluation"]
+    use["valid_until"] = later(3).isoformat().replace("+00:00", "Z")
+    routes.accepted(EXECUTE, refingerprinted(body))
+    reader = routes.owner.store.reader
+    assert routes.get(path).status_code == 200
+
+    def witness(conn, scope_id):
+        control = reader.controls.witness(conn, scope_id)
+        routes.world.at = later(4)
+        return control
+
+    controls = replace(reader.controls, witness=witness)
+    routes.owner.store.reader = replace(reader, controls=controls)
+    response = routes.get(path)
+    if path:
+        assert routes.problem(response)[0] == 404
+    else:
+        assert json.loads(response.content)["items"] == []
 
 
 def test_a_moved_control_generation_ends_replays_and_no_read(routes) -> None:
