@@ -12,7 +12,7 @@ import pytest
 
 from engine.control import CONTROL_UNAVAILABLE
 from engine.semantic_acceptance import PolicyUseGate, RecordedUse, ReviewedUses, use_gate
-from engine.use_policy import RecordVersion, SourceHold, UseScope, format_time
+from engine.use_policy import RecordVersion, SourceHold, UseScope, evaluate_use, format_time
 from tests.support.admission import REALM, AdmissionWorld
 from tests.support.admission import TENANT as DESK_TENANT
 from tests.support.bound_uses import ACTS, JUDGED, KEPT_UNDER, BoundUses, bound_case
@@ -227,6 +227,38 @@ def test_a_request_kept_beside_another_evaluation_is_refused(uses: BoundUses, me
     other = uses.request("store", scope=UseScope.from_json(scope))
     uses.held[name] = RecordedUse(uses.held[name].evaluation, other)
     assert judged(uses, binding) is False
+
+
+@pytest.mark.parametrize("fields", [set(), {"status", "unlisted"}])
+def test_a_request_for_other_fields_is_not_the_recorded_one(
+    uses: BoundUses, fields: set[str]
+) -> None:
+    """F1 states no field: only the projection tells it, by a field less or one it leaves out."""
+    binding = uses.record("store")
+    name = binding["f1_evaluation"]["id"]
+    kept = uses.held[name]
+    first, *rest = kept.request.inputs
+    inputs = (dataclasses.replace(first, fields=frozenset(fields)), *rest)
+    uses.held[name] = dataclasses.replace(
+        kept, request=dataclasses.replace(kept.request, inputs=inputs)
+    )
+    assert judged(uses, binding) is False
+
+
+@pytest.mark.parametrize(("notices", "expected"), [(None, True), (["another-notice"], False)])
+def test_a_permit_that_now_requires_another_notice_is_refused(
+    monkeypatch: pytest.MonkeyPatch, uses: BoundUses, notices: Any, expected: bool
+) -> None:
+    """Nothing else of the answer differs."""
+    binding, evaluate = uses.record("store"), evaluate_use
+
+    def now(*given: Any) -> Any:
+        current: Any = evaluate(*given)
+        changed = {} if notices is None else {"required_notice_refs": notices}
+        return dataclasses.replace(current, record=dict(current.record) | changed)
+
+    monkeypatch.setattr(use_gate, "evaluate_use", now)
+    assert judged(uses, binding) is expected
 
 
 def test_a_recorded_denial_never_becomes_a_permit(uses: BoundUses) -> None:

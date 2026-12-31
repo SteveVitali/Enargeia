@@ -63,7 +63,8 @@ class SemanticAcceptance:
         that an earlier sending of the request accepted nothing: the check refuses before the
         effect is looked up, and its refusal says so. After a ``CommitOutcomeUnknown`` the same
         request settles it only if it is answered. If it is refused, ``read_accepted`` with the
-        change's group settles it."""
+        change's group settles it, but only a group settles it at once: that read takes no lock,
+        so ``None`` proves nothing while the server may still be at the first COMMIT."""
         if type(proposal) is not ChangeProposal:
             raise refuse("proposal_shape", "invalid", "decode the proposal first")
         proposal = decode_proposal(proposal.body())

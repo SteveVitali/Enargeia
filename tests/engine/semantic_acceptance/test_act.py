@@ -6,14 +6,14 @@ from __future__ import annotations
 import copy
 from collections.abc import Callable
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 import psycopg
 import pytest
 
 from engine.canonical_commits import CommitRefusal, commit_change
 from engine.canonical_commits import acceptance as kernel
-from engine.canonical_content import ContentHandlers
+from engine.canonical_content import ContentHandlers, ContentLimits
 from engine.semantic_acceptance import AssertionIdentity, SemanticAcceptance
 from engine.semantic_acceptance import act as act_module
 from engine.semantic_acceptance.accepted_content import ChangeContent, Proposed
@@ -201,6 +201,19 @@ def test_a_replay_is_answered_only_under_the_accepted_identities(
             act._record(connection, proposal, named, accepted, TENANT)
 
 
+def test_the_act_reads_back_within_its_validators_limits(
+    monkeypatch: pytest.MonkeyPatch, assertions: AssertionWorld
+) -> None:
+    given: list[Any] = []
+    limits = ContentLimits(max_items=7)
+    handlers = ContentHandlers().with_handler(assertions.handler())
+    act = SemanticAcceptance(content_validator(handlers, limits=limits), gates())
+    monkeypatch.setattr(act_module, "read_accepted", lambda *found: given.append(found))
+    accepted: Any = SimpleNamespace(replayed=True, members=(), group_id="G2")
+    assert act._record(cast(Any, None), proposed(assertions), {}, accepted, TENANT) == ()
+    assert given == [(None, TENANT, "G2", limits)]
+
+
 # --- the kernel's first step ----------------------------------------------------------------
 class Transactions:
     """A connection that follows its transaction: which one is open, and at what isolation."""
@@ -220,6 +233,8 @@ class Transactions:
         elif text == "COMMIT":
             self.info.transaction_status = STATUS.IDLE
         else:
+            if self.info.transaction_status == STATUS.INERROR:
+                raise psycopg.errors.InFailedSqlTransaction("aborted")
             assert "transaction_timestamp()" in text and "transaction_isolation" in text
         return SimpleNamespace(fetchone=lambda: (self.number, self.isolation))
 
@@ -263,4 +278,17 @@ def test_a_first_step_stays_in_its_transaction(
     else:
         assert commit_change(connection, proposal, tenant_id=TENANT, **given) == "accepted"
         assert seen == ["serializable"]
+    assert connection.info.transaction_status == STATUS.IDLE
+
+
+def test_a_first_step_that_swallowed_a_database_error_is_refused() -> None:
+    """The server refuses every further statement of the transaction until it is rolled back."""
+    connection: Any = Transactions()
+
+    def first(conn: Any) -> None:
+        conn.info.transaction_status = STATUS.INERROR
+
+    given: Any = {"validators": None, "gates": None, "retention_ref": "r", "first": first}
+    with pytest.raises(CommitRefusal, match="transaction_left"):
+        commit_change(connection, decoded(accepted_proposal()), tenant_id=TENANT, **given)
     assert connection.info.transaction_status == STATUS.IDLE

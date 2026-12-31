@@ -20,23 +20,22 @@ from engine.canonical_commits import (
     read_group,
 )
 from engine.canonical_content import MANIFEST_KIND, ContentLimits
-from engine.codec import CodecError, SubjectError, VersionRef, encode, owner_digest
+from engine.codec import CodecError, VersionRef, encode, owner_digest
 from engine.schemas import D201
 from engine.semantic_rules import freeze
 
-from .accepted_content import ChangeContent, change_content, require_complete
+from .accepted_content import ChangeContent, change_content, fits_digest, require_complete
 from .accepted_rows import ENVELOPE, extent_id_of, semantic_digest, support_state
 from .projection import VALUE_COLUMNS, extent_columns, stated
 from .records import AcceptedAssertion, AssertionIdentity, Connection, refuse, require
 
 RECORD_PROFILE: Final = "accepted-assertion-record/1"
-ARTIFACT_PROFILE: Final = "logical-artifact/1"
 RETENTION_KIND: Final = "retention_policy"
 _MIRRORED: Final = ("scope_id", "known_from", "source_record_id", "predicate_id",
                     "predicate_version", "polarity", "origin", "activation_id",
                     "activation_version", "semantic_digest")  # fmt: skip
 _EXTENT: Final = ("shape", "domain", "precision", "lower_state", "upper_state", "bounds",
-                  "uncertainty_reason")  # fmt: skip
+                  "uncertainty_reason", "timezone_basis", "native_literal")  # fmt: skip
 _COLUMNS: Final[Mapping[str, str]] = {
     **{name: f"v.{name}" for name in ("assertion_id", "version", "scope_id", "known_from",
                                       "proposal_effect_id", "proposal_body", "semantic_digest",
@@ -85,17 +84,8 @@ def _retention(conn: Connection, change: ChangeProposal, scope_id: str) -> Versi
     if row is None:
         raise refuse("retention_unregistered", "unavailable", name)
     digest, subject, body = row
-    if subject == ARTIFACT_PROFILE and body is not None:
-        require(_artifact_digest(body) == digest, "retention_artifact_differs", "unavailable",
-                name)  # fmt: skip
+    require(fits_digest(subject, body, digest), "retention_artifact_differs", "unavailable", name)
     return VersionRef(RETENTION_KIND, policy_id, version, str(digest))
-
-
-def _artifact_digest(body: Mapping[str, Any]) -> str | None:
-    try:
-        return owner_digest(ARTIFACT_PROFILE, dict(body)).hex
-    except (CodecError, SubjectError):
-        return None
 
 
 def read_accepted(

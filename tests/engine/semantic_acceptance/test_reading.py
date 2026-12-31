@@ -12,9 +12,16 @@ from engine.canonical_commits import CommitRefusal
 from engine.canonical_content import ContentLimits
 from engine.codec import owner_digest
 from engine.semantic_acceptance import AssertionIdentity, read_accepted, read_accepted_assertion
-from engine.semantic_acceptance.accepted_rows import semantic_digest
-from tests.support.accepted_group import AcceptedGroup
+from engine.semantic_acceptance.accepted_rows import Provenance, semantic_digest, write_assertion
+from engine.semantic_acceptance.projection import VALUE_COLUMNS, stated
+from tests.support.accepted_group import AcceptedGroup, written_row
 from tests.support.canonical_commits import TENANT, refingerprint
+from tests.support.change_cases import VALUES, decimal, literal, proposal
+from tests.support.scripted_registry import ScriptedRegistry
+from tests.support.semantic_eligibility import STATUS, AssertionWorld
+
+ENTITY = {"kind": "entity", "id": "e", "identity_scope": "s",
+          "type": {"id": "Permit", "version": "1"}}  # fmt: skip
 
 
 @pytest.fixture
@@ -89,11 +96,78 @@ def test_an_assertion_stands_in_its_owners_commit(group: AcceptedGroup) -> None:
         {"projection_status": "lossless"}, {"projection_status": "unavailable"},
         {"projection_status": None}, {"valid_extent_id": None}, {"valid_extent_id": "another"},
         {"extent_bounds": "[)"}, {"extent_uncertainty_reason": None}, {"extent_shape": None},
+        {"extent_timezone_basis": "UTC"}, {"extent_native_literal": "2026"},
     ],
 )  # fmt: skip
 def test_an_index_that_contradicts_the_body_is_said(group: AcceptedGroup, changes: Any) -> None:
     group.rows[0] |= changes
     assert code_of(group) == "accepted_index_differs"
+
+
+HELD: Any = [
+    *((kind, value, {}) for kind, value, _, (status, *_) in VALUES if status == "lossless"),
+    ("decimal", decimal("7.50", quantity_scope="per-unit"), {}),
+    ("object", None, {"object": ENTITY}),
+]
+
+
+def written(group: AcceptedGroup, assertions: AssertionWorld, kind: str, value: Any,
+            **changes: Any) -> dict[str, Any]:  # fmt: skip
+    """The first row of the group, written by the real writer for another body."""
+    one, registry = group.rows[0], ScriptedRegistry()
+    identity = AssertionIdentity(one["assertion_id"], one["version"])
+    body = proposal(assertions, kind, value, **changes)
+    connection: Any = registry
+    write_assertion(connection, identity, body, (one["scope_id"], one["known_from"]),
+                    Provenance("a" * 64, one["retention_ref"], "lineage-1"))  # fmt: skip
+    group.rows[0] = written_row(registry.inserted, body)
+    return group.rows[0]
+
+
+def read_one(group: AcceptedGroup) -> Any:
+    one = group.rows[0]
+    identity = AssertionIdentity(one["assertion_id"], one["version"])
+    return read_accepted_assertion(group.conn, TENANT, identity)
+
+
+@pytest.mark.parametrize(("kind", "value", "changes"), HELD)
+def test_an_assertion_whose_value_the_index_holds_is_read_back(
+    group: AcceptedGroup, assertions: AssertionWorld, kind: str, value: Any, changes: Any
+) -> None:
+    row = written(group, assertions, kind, value, **changes)
+    found = read_one(group)
+    assert found.projection_status == "lossless"
+    assert found.envelope()["proposal"] == row["proposal_body"]
+    for column in [c for c in VALUE_COLUMNS if row[c] is not None]:
+        group.rows[0] = row | {column: None}
+        with pytest.raises(CommitRefusal, match="accepted_index_differs"):
+            read_one(group)
+
+
+def test_every_value_column_is_read_back_by_some_case() -> None:
+    held = {c for _, value, changes in HELD
+            for c, v in stated({"value": value, "object": None} | changes).columns.items()
+            if v is not None}  # fmt: skip
+    assert held == set(VALUE_COLUMNS)
+
+
+def test_an_index_row_holds_a_value_exactly_when_it_says_so(
+    group: AcceptedGroup, assertions: AssertionWorld
+) -> None:
+    text = literal("text", value="Issued")
+    row = written(group, assertions, "text", text)
+    group.rows[0] = row | {"projection_status": "native_only"}  # and the value beside it
+    with pytest.raises(CommitRefusal, match="accepted_index_differs"):
+        read_one(group)
+    group.rows[0] |= {"text_value": None}  # it says less than it could, truly
+    assert read_one(group).projection_status == "native_only"
+    group.rows[0] = row
+    unstated = copy.deepcopy(STATUS["valid_extent"]) | {"uncertainty_reason": None}
+    row = written(group, assertions, "text", text, valid_extent=unstated)
+    assert read_one(group).projection_status == "native_only"
+    group.rows[0] = row | {"projection_status": "lossless", "text_value": "Issued"}
+    with pytest.raises(CommitRefusal, match="accepted_index_differs"):  # the extent is missing
+        read_one(group)
 
 
 def test_a_stored_digest_or_retention_that_differs_is_said(group: AcceptedGroup) -> None:
@@ -115,6 +189,8 @@ def test_a_retention_artifact_that_contradicts_itself_is_said(group: AcceptedGro
     for wrong in (("d" * 64, body), (digest, body | {"keep": "for ever"}), (digest, {"keep": 0.5})):
         group.retention = (wrong[0], "logical-artifact/1", wrong[1])
         assert code_of(group) == "retention_artifact_differs"
+        group.retention = (wrong[0], "fixture", wrong[1])  # a profile nobody can compute here
+        assert read(group)[0].envelope()["retention_ref"]["digest"] == wrong[0]
 
 
 def test_a_change_kept_by_fewer_scopes_or_differently_is_said(group: AcceptedGroup) -> None:
@@ -142,6 +218,26 @@ def test_content_that_is_not_kept_leaves_the_group_unread(group: AcceptedGroup) 
     del group.artifacts[content]
     assert code_of(group) == "content_unavailable"
     assert read_accepted_assertion(group.conn, TENANT, one.identity) == one
+
+
+def test_content_that_is_not_what_its_digest_names_is_said(group: AcceptedGroup) -> None:
+    """One assertion is gone from the content and from the rows; the digest column stays."""
+    key = next(k for k in group.artifacts if k[0] == "ContentManifest")
+    scope, uri, body = group.artifacts[key]
+    less = copy.deepcopy(body)
+    gone = less["assertion_effects"].pop()
+    group.artifacts[key] = (scope, uri, less)
+    group.rows = [r for r in group.rows if r["proposal_effect_id"] != gone["effect_id"]]
+    assert code_of(group) == "content_digest_differs"
+
+
+def test_an_allocation_that_is_not_the_contents_is_said(group: AcceptedGroup) -> None:
+    key = next(k for k in group.artifacts if k[0] == "EffectAllocationManifest")
+    scope, uri, body = group.artifacts[key]
+    less = copy.deepcopy(body)
+    less["allocations"].pop()
+    group.artifacts[key] = (scope, uri, less)
+    assert code_of(group) == "allocation_differs"
 
 
 def test_a_group_without_semantic_content_holds_no_assertion(group: AcceptedGroup) -> None:
