@@ -10,6 +10,7 @@ import pytest
 
 from engine.codec import VersionRef
 from engine.reconciliation.dependence import CAPTURE, Assignment, Node, assigned, grouped
+from tests.support.deadlines import time_limit
 from tests.support.reconciliation import Answers, copied, judged, names, statement, text
 
 
@@ -29,6 +30,13 @@ def test_an_assigned_copy_is_followed_through_records_nobody_asserted() -> None:
     assert _groups([a, b, c], copied("a", "x"), copied("x", "y"), copied("c", "y")) == [
         ["a", "c"], ["b"],
     ]  # fmt: skip
+
+
+def test_copies_that_name_each_other_end_somewhere() -> None:
+    a, b = statement("a"), statement("b")
+    ring = copied("a", "x"), copied("x", "y"), copied("y", "a")
+    with time_limit(5):
+        assert _groups([a, b], *ring) == [["a"], ["b"]]
 
 
 def test_a_copy_of_other_members_says_nothing_of_this_one() -> None:

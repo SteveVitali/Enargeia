@@ -2,12 +2,12 @@
 """Removal mutants of ``engine.reconciliation`` and its reads: each takes one guard away, and a test
 must fail.
 
-    python mutants.py <copy of the repository> offline|pg[:first] <runner command...>
+    python mutants.py <copy of the repository> offline|pg[:which] <runner command...>
 
 Works on a throwaway copy only (``git archive``), never on a checkout. The runner is the shared
 test runner's command line up to the test paths. A refused run (75, 76, 99) stops the script: it
 is no result. The unchanged code must pass first.
-``:first`` starts at the mutant of that number, to go on after a refusal."""
+``:12`` starts at the mutant of that number, to go on after a refusal; ``:3,12,`` runs only those."""
 
 import pathlib
 import subprocess
@@ -161,10 +161,11 @@ def main(copy: pathlib.Path, group: str, runner: list[str]) -> int:
         first := subprocess.run([*runner, *T], capture_output=True, text=True, check=False)
     ).returncode:
         raise SystemExit(f"the unchanged code does not pass: {first.returncode}")
-    chosen, _, first_number = group.partition(":")
-    start = int(first_number or 0)
+    chosen, _, which = group.partition(":")
+    only = {int(n) for n in which.split(",") if n} if "," in which else None
+    start = 0 if only else int(which or 0)
     for number, (name, path, old, new) in enumerate({"offline": OFFLINE, "pg": PG}[chosen]):
-        if number < start:
+        if number < start or (only and number not in only):
             continue
         file = copy / path
         whole = file.read_text("utf-8")

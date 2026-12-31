@@ -59,6 +59,20 @@ def test_native_values_are_compared_only_under_one_mapping() -> None:
     assert _compared(_cell("P"), _cell("F"), mapping_ref=other) == "undecided"
 
 
+def test_a_quantity_compares_only_once_it_was_read_and_under_one_unit() -> None:
+    def quantity(amount: str, **members: Any) -> dict[str, Any]:
+        stated = {"kind": "QuantityValue", "decimal_value": amount, "unit": "m2",
+                  "parse_state": "valid", "native_cell_ref": amount, "unknowns": []}  # fmt: skip
+        return {"kind": "inherited_native", "value": stated | members}
+
+    assert _compared(quantity("10"), quantity("10.0")) == "same"
+    assert _compared(quantity("10"), quantity("12")) == "different"
+    unread = {"parse_state": "unparsed"}
+    assert _compared(quantity("10", **unread), quantity("12", **unread)) == "undecided"
+    assert _compared(quantity("10"), quantity("10", unit="ft2")) == "undecided"
+    assert _compared(quantity("10"), quantity("10", unknowns=["scope"])) == "undecided"
+
+
 def test_two_entity_anchors_that_differ_may_be_one_entity() -> None:
     def entity(name: str) -> dict[str, Any]:
         kind = {"kind": "ontology_type", "id": "Org", "version": "1", "digest": "0" * 64}

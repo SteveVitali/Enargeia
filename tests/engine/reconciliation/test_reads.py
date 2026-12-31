@@ -357,6 +357,23 @@ def test_everything_is_judged_again_before_it_is_told(world: QuestionWorld) -> N
     assert "other_predicate_version" not in answer.judgement.reasons
 
 
+def test_what_did_not_stand_when_it_was_found_is_not_told_later(world: QuestionWorld) -> None:
+    question = world.records.accept("a")
+    world.records.attach("again", "a", "observation-again")
+    world.records.accept("b", predicate={
+        "id": "predicate.source_permit_status", "version": "2",
+    })  # fmt: skip
+    withheld = {"use-again", "use-b"}
+    world.use.denied |= withheld
+    found = reading(world).read(question)
+    world.use.denied -= withheld
+    (now,), _ = world.reader().released(world.conn, TENANT, [found], lambda conn: AT)
+    assert not isinstance(now, CommitRefusal)
+    answer = now.answer()
+    assert (answer.attachments, answer.whole) == ((), False)
+    assert "other_predicate_version" not in answer.judgement.reasons
+
+
 def test_the_clock_that_judges_is_read_after_the_last_wait(world: QuestionWorld) -> None:
     """The use ends at midnight, while the second scope's witness makes this one wait."""
     question = world.records.accept("a", scope="B")

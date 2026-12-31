@@ -172,6 +172,23 @@ def test_another_extent_is_not_counted_and_leaves_doubt_where_it_could_contradic
     assert ("other_valid_extent_undecided" in found.reasons) == (answer == "unknown")
 
 
+def test_every_different_statement_over_other_times_is_looked_at() -> None:
+    a = statement("a", text("x"))
+    others = [statement(f"o{i}", text(v), valid_extent=YEAR | {"upper": str(2028 + i)})
+              for i, v in enumerate("xxxy")]  # fmt: skip
+    assert judged(a, beside=Beside(tuple(others[:3]))).state == "supported_single"
+    assert judged(a, beside=Beside(tuple(others))).state == "unknown"
+
+
+def test_two_values_nobody_can_compare_leave_the_answer_unknown() -> None:
+    a = statement("a")
+    other = a.body["mapping_ref"] | {"version": "2"}
+    found = judged(a, statement("b", mapping_ref=other))
+    assert (found.state, found.reasons[0]) == ("unknown", "values_not_comparable")
+    assert len(found.alternatives) == 2
+    assert judged(a, statement("b", mapping_ref=other), facts=MANY).state == "supported_set"
+
+
 def test_another_predicate_version_is_said() -> None:
     found = judged(statement("a", text("x")), beside=Beside((), other_version=True))
     assert found.state == "supported_single" and "other_predicate_version" in found.reasons

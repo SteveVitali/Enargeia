@@ -163,6 +163,13 @@ def test_the_changes_derive_use_must_cover_the_observation(world: World) -> None
     assert _refusal(world, world.body("again")) == ("forbidden", "observation_not_covered")
 
 
+def test_a_use_for_another_act_covers_nothing(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(attachments, "covers", lambda use, _: use["gate_act"] == "store")
+    assert _refusal(world, world.body("again")) == ("forbidden", "observation_not_covered")
+
+
 @pytest.mark.parametrize(
     ("answer", "refusal"),
     [
