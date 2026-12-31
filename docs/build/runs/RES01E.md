@@ -117,3 +117,63 @@ routes and runtime member. 3. The views and their asset. 4. Records.
 
 Both commands and all three reads run end to end over fixtures, in the API and in the browser. Nothing is connected in the
 shipped runtime. The PostgreSQL behaviour is unproven until hosted CI or a guarded run.
+
+## 2026-12-31T06:29:36Z — repair round 1 (ADR-281)
+
+Harness: claude-code/claude-opus-5-6/subagent (the first run's worker, compacted). Branch `res01e-fix1` from 83748522.
+Brief: briefs/res01e-fix1.md, with the independent review (R: 2 major, 11 minor) and the audit (A: 1 high, 4 medium, 9 low).
+
+| finding | disposition |
+|---|---|
+| R M1, A H1, A M1, A L5 | fixed: each record judged by itself, by every use it was served under, in every scope's epoch, control and barrier (ADR-281 §1) |
+| A L1, R minor 10 (release) | fixed: every run of the answer judged again in a second transaction, with the witness and a fresh clock |
+| R M2 | fixed: state and counts from the batch; success, partial and blocked tested over the route, the fourth state by its mapping |
+| R minor 1, A M2, A L7 | fixed: refused before anything runs; one owner of the grammar; a NUL anywhere in the request |
+| A M3 | fixed: `filter_ref` gives one exact result; the panel has the field |
+| A M4, A L8, R minor 10 (cost) | fixed: query and cursor before the store; the latest 1,000 runs, said always |
+| A L2, L3, L4, L9 | fixed: request against fingerprint, the record's clock, an exact mode, the job's kind and prefix, an asset without the view |
+| A L6 | recorded: ADR-281 §7, D-RES01E-5; B70 not widened |
+| R minor 2 | recorded: ADR-281 §8, D-RES01E-1 |
+| R minor 3 | recorded: ADR-281 §1 (6), D-RES01E-3 (6) |
+| R minor 4, 5, 6, 7 | records corrected: ADR-281 §8; D-SEM01C-3, -4 to RES01D (160); D-RES01E-4 to DATA08 (198); D-RES01B-12 has a new trigger |
+| R minor 8 | fixed: title, labelled region and `aria-busy` for a loading and a failed view |
+| R minor 9 | fixed: the browser test goes on to the settled answer |
+| R minor 11 | fixed: tests for the lock timeout, an execution before its preview, the activation reference |
+
+**Where a report is to be qualified.** The C202 batch has no `failed` state; its fourth is `quarantined`. The review counts the
+seven readings with the kept preview among them; the design settles that one.
+
+**Earlier assertions that changed on purpose:** a list always carries `latest_1000_kept_runs`; `older_runs_not_listed` is gone; a
+read has two transactions, not one; a run with a withheld preview is told by its standing execution; the panel of a view that
+cannot be loaded now has its name.
+
+**Fail-before on 83748522.** The two offline route test files of this round, on that engine code, with only the test support
+and one missing constant carried over: 49 fail and 88 pass. Of the 49, one fails for a missing name, and four because the list
+now always states what it covers. The other 44 fail by behaviour. The library faults (A L2, L3, L4, L9) were shown there by
+the audit's own probes, which I read and did not run; the mutants below stand for their guards.
+
+**Removal mutants, all killed:** 43 for this round's guards, 8 more for the shared use check and the control reader, and 27 of
+the first run's 36 again; the other 9 had no such text left and their successors are among the 43 and 8.
+
+**CI 52910684397 on 83748522** (reported by the coordinator, log read): 15954 passed, 3 skipped, 5 errors, all five in the setup
+of `test_normalization_store_pg.py`. `test_normalization_pg.py` (17) passed. The checker, browser and validator did not run.
+The fixture was wrong, not the engine: it set the tenant on the seed connection and left that transaction open, and
+`NativeWorld.seed` makes only an idle connection SERIALIZABLE, which `accept_registration` requires. It now commits first and gives
+the connection its default isolation back after the seed, as `test_normalization_pg.py` does. The store still runs at READ COMMITTED.
+The rest of the file was compared with that one and no other setup fault was found. Eleven of its 13 cases then ran
+over a stand-in for the server (the table's statements with a JSON round trip, uniqueness checked at COMMIT, a control snapshot
+per transaction) and passed. That is no PostgreSQL evidence. The other two, two callers at once and the lock timeout,
+need real locks and were only read.
+
+**Ran on this host:**
+- `make lint` whole, on the final code: exit 0.
+- Offline: own suites, semantic eligibility, native acceptance, canonical commits, dependency rules and egress boundary, on the
+  final engine code: 1658 passed. Before the last change to `controls.py`: normalization, execution, eligibility, security,
+  architecture and egress boundary 2274 passed; workbench and harness 1953 passed, 1 skipped (Linux only); the review checker's
+  tests with `tests/architecture` 719 passed.
+- 246 frontend unit tests. Chromium: 86 passed in 15 spec selections, then the 10 of `normalization.spec.ts` again at the end.
+
+**Not run:** PostgreSQL. Three guarded tries (the first before 06:27Z, then 06:33Z and 06:48Z) were refused with exit 75 for
+memory (29, 31 and 30 % free; 35 needed). So the 13 cases of `test_normalization_store_pg.py` and this round's kernel changes on
+PostgreSQL wait for hosted CI. The audit's `test_probe_res01e_pg.py` did not run either; its `test_pg2` asserts the behaviour that
+ADR-281 replaces. The browser specs that need PostgreSQL were not run.
