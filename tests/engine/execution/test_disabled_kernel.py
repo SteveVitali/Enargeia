@@ -17,6 +17,7 @@ import engine.execution as execution
 from engine.control import CONTROL_UNAVAILABLE
 from engine.execution import CurrentContext, ExecutionRefusal
 from tests.support.execution import AvailableWitness, RaisingWitness
+from tests.support.imports import reaching
 from tests.support.paths import REPO_ROOT
 
 NOW = datetime(2026, 1, 1, tzinfo=UTC)
@@ -110,13 +111,27 @@ def _importers(prefix: str, skip: tuple[Path, ...]) -> list[Path]:
     for path in sorted((REPO_ROOT / "engine").rglob("*.py")):
         if any(path == allowed or allowed in path.parents for allowed in skip):
             continue
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-        for node in ast.walk(tree):
-            if isinstance(node, ast.ImportFrom) and (node.module or "").startswith(prefix):
-                found.append(path)
-            if isinstance(node, ast.Import) and any(a.name.startswith(prefix) for a in node.names):
-                found.append(path)
+        if _reaching(path, prefix):
+            found.append(path)
     return found
+
+
+def _reaching(path: Path, prefix: str) -> list[str]:
+    """What the module at ``path`` can import of ``prefix``, in whatever form it says so."""
+    package = path.name == "__init__.py"
+    parts = (path.parent if package else path.with_suffix("")).relative_to(REPO_ROOT).parts
+    text = path.read_text(encoding="utf-8")
+    return reaching(text, prefix, module=".".join(parts), is_package=package)
+
+
+def _named(text: str, package: str) -> tuple[set[str], str]:
+    """The names ``text`` takes by ``from package import``, and ``text`` without those."""
+    tree, taken = ast.parse(text), set[str]()
+    for node in list(ast.walk(tree)):
+        if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module == package:
+            taken |= {alias.name for alias in node.names}
+            node.module, node.names = "__future__", [ast.alias("annotations")]
+    return taken, ast.unparse(tree)
 
 
 def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
@@ -199,17 +214,29 @@ def test_nothing_in_production_constructs_the_semantic_acceptance_act() -> None:
     assert _importers("engine.semantic_acceptance", (package, reconciliation)) == []
     taken: set[str] = set()
     for path in sorted(reconciliation.rglob("*.py")):
-        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-            assert not isinstance(node, ast.Import) or all(
-                not alias.name.startswith("engine.semantic_acceptance") for alias in node.names
-            )
-            if isinstance(node, ast.ImportFrom) and node.module == "engine.semantic_acceptance":
-                taken |= {alias.name for alias in node.names}
-            elif isinstance(node, ast.ImportFrom):
-                assert not (node.module or "").startswith("engine.semantic_acceptance.")
+        names, rest = _named(path.read_text(encoding="utf-8"), "engine.semantic_acceptance")
+        taken |= names
+        assert reaching(rest, "engine.semantic_acceptance") == [], path.name
     assert taken == RECONCILIATION_NAMES
     named = [p.name for p in package.glob("*.py") if "engine.execution" in p.read_text("utf-8")]
     assert named == []
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "import engine.semantic_acceptance", "import engine.semantic_acceptance as a",
+        "from engine import semantic_acceptance", "from engine import codec, semantic_acceptance",
+        "from engine.semantic_acceptance.act import SemanticAcceptance",
+        'importlib.import_module("engine.semantic_acceptance")',
+    ],
+)  # fmt: skip
+def test_the_scan_sees_every_way_to_the_module_that_holds_the_act(line: str) -> None:
+    text = f"import importlib\nfrom engine.semantic_acceptance import Proposed\n{line}\n"
+    names, rest = _named(text, "engine.semantic_acceptance")
+    assert names == {"Proposed"} and reaching(rest, "engine.semantic_acceptance")
+    assert not reaching(_named(text.replace(line, ""), "engine.semantic_acceptance")[1],
+                        "engine.semantic_acceptance")  # fmt: skip
 
 
 RECONCILIATION_NAMES = {
