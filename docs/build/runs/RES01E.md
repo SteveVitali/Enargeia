@@ -213,3 +213,5 @@ over a stand-in for the server, which is no PostgreSQL evidence.
 `test_normalization_store_pg.py` have not run here. Two of them are new and need real locks: a page over several bases against a
 writer of their scopes, and a read that waits behind a writer. That the first deadlocks on 5cc16cd4 was not shown by a run. The
 result of CI on 5cc16cd4 had not reached this worker.
+
+**Validator:** tree mode and `--range 9f442942..HEAD` both without violations.
