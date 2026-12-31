@@ -186,18 +186,20 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     assert Runtime.__dataclass_fields__["native_acceptance"].default is None
     assert Runtime.__dataclass_fields__["semantic_tasks"].default is None
     assert Runtime.__dataclass_fields__["evaluation_runs"].default is None
+    assert Runtime.__dataclass_fields__["normalization"].default is None
 
 
 NORMALIZATION = REPO_ROOT / "engine" / "normalization"
 NORMALIZATION_NAMES = {
-    "CurrentContext", "EffectRecord", "ExecutionRefusal", "read_attempts", "read_job",
-    "require_effect_authority", "resolve_effect", "scoped_ref",
+    "CurrentContext", "EffectRecord", "ExecutionRefusal", "JobPlan", "Limits", "read_attempts",
+    "read_job", "require_effect_authority", "resolve_effect", "scoped_ref",
 }  # fmt: skip
 
 
 def test_the_normalization_kernel_takes_reads_and_the_effect_guard_only() -> None:
     """The normalization package takes exactly these names, all from the kernel's root: it reads
-    a job, asks for effect authority and compares effects; it never registers, claims, renews,
+    a job, asks for effect authority, compares effects and states the plan of a job as the kernel's
+    own value types (``JobPlan``, ``Limits``, ADR-280 §3); it never registers, claims, renews,
     finishes or schedules a job (ADR-270)."""
     taken: set[tuple[str | None, str]] = set()
     for path in sorted(NORMALIZATION.rglob("*.py")):

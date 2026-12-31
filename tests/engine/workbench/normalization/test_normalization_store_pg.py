@@ -194,7 +194,7 @@ def test_a_connection_lost_before_the_commit_recorded_nothing(
     connect = stored.store.connect
     stored.store.connect = lambda: opened.append(connect()) or opened[-1]  # type: ignore[func-returns-value]
     stored.records.before = lambda: pg_cluster.admin_execute(
-        "SELECT pg_terminate_backend(%s)", (opened[-1].info.backend_pid,)
+        "SELECT pg_terminate_backend(%s, 5000)", (opened[-1].info.backend_pid,)
     )
     with pytest.raises((CommandRefusal, NormalizationRefusal)):
         stored.run()

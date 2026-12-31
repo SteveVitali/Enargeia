@@ -30,6 +30,8 @@ reader may see, or what a normalization job's payload is (D-RES01B-8). No table 
    `job_of_another_payload`. The fingerprint covers the limits with their `binding_ref`, so whoever admits the job admits
    exactly those limits. That does not say who set them (D-RES01B-5 stays open). The job kind is `normalize`, the G4 kind
    of that name; whether other work should share it is D-SEM03B-5 and D-EVAL02A-2, for the operator.
+   One earlier assertion changed: `test_disabled_kernel.py` pins the names this package takes from the execution kernel,
+   and now lists the value types `JobPlan` and `Limits`. Its intent stands: nothing here registers, claims or ends a job.
    None of the five operations admits, claims or finishes a job. The caller brings a claim (D-RES01E-1).
 4. **What a reader may see.** Every read asks the current-use gate again, for every record of the run, in every scope
    that the run read.
@@ -52,8 +54,8 @@ reader may see, or what a normalization job's payload is (D-RES01B-8). No table 
    of its own (`record-views.js`, 0.6 KB), loaded when the module is open. The panel says when it is loading and when
    it could not be loaded. The dispatch note says that recent panels load on selection. None did: this is the first
    dynamic import. The repeated panel conditions of the shell became one table, in the same order. The shell is now
-   153,507 of 153,600 bytes with this panel. A page that calls itself partial or unknown is no longer called empty,
-   in every record panel.
+   153,507 of 153,600 bytes with this panel. A page that calls itself partial or unknown is no longer called empty, in
+   every record panel.
 
 ### The review lessons, one by one
 
