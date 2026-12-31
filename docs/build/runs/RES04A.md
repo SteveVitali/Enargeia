@@ -1,0 +1,122 @@
+# RES04A — Complete causal lineage, impact and containment planning
+
+Harness: claude-code/claude-opus-5-6/subagent
+Skills: implement-spec, self-review, build-memory (validator pinned per briefs/durable-tools)
+Started: 2026-12-31T17:09:26Z (dispatch)
+Closed: 2026-12-31T18:37:26Z (provisional; the coordinator confirms after independent review and CI)
+
+## Spec / Base / Branch / Config
+
+Spec: docs/tickets/157_RES04A__complete-causal-lineage-impact-and-containment-planning.md with its dispatch note, plus briefs/res04a.md
+and briefs/worker-common.md.
+Base: f8bb642f. Branch: res04a-work in /Users/stevenvitali/Enargeia-wt/res04a (one worker, one context compaction).
+The coordinator opens the PR, which targets `stevenvitali/enargeia-v09-res01c`.
+Config: autonomous, no push and no PR; no model, provider, paid or source call; no grant. `make setup` ran in full.
+
+## Inputs read
+
+AGENTS.md; the ticket and dispatch note; the RES04A packet with requirements-owner.json; 09 §7 and §9; 08 §4.3 and §6; the D202 fixtures named by the ticket;
+the storage SQL; the landed packages it extends (`semantic_acceptance`, `canonical_commits`, `canonical_content`, `reconciliation`, `provenance`, `current_control`) and the
+reconciliation, containment and operations owners of the workbench, with their ADRs as far as they bear on it.
+
+## Deferrals read
+
+**Not the whole file**: the rows the dispatch note names, with their later notes (deviation below). Opened D-RES04A-1 to -6. Closed none; D-DATA02D-10 and D-OPS01-9 are PARTIAL. Notes on 12 others.
+
+## Requirements
+
+Sole owner of two. Each is stamped at the engineered and synthetic fixture layers only; every other leg is D-RES04A-6 unless another row is named.
+
+| requirement, clause | test |
+|---|---|
+| REQ-P2-RES-0009: index full value and control dependencies | `test_dependencies.py::test_every_reference_of_a_published_body_is_a_dependency`, `::test_contrary_evidence_and_controls_are_dependencies`, `::test_an_edge_that_only_excluded_a_record_is_kept_with_its_scope` |
+| exact reverse-index coverage | `test_impact.py::test_an_index_that_does_not_prove_its_coverage_is_not_believed`, `::test_an_empty_or_short_index_is_never_an_empty_answer`. No stored generation exists: D-RES04A-1 |
+| fail-closed unknown influence | `test_impact.py::test_one_that_could_not_be_read_is_held_with_all_that_rests_on_it`, `::test_nothing_is_said_to_be_nothing_only_when_all_was_read`, `test_containment.py::test_a_plan_holds_what_is_reached_what_may_be_and_what_nobody_knows` |
+| R18 | `test_design_cases.py::test_r18_an_input_that_only_selected_still_blocks_the_output` |
+| R21 (index growth) | not reached: not in this ticket's case list; D-RES04A-1 |
+| reverse and full-scan equality | `test_impact.py::test_going_down_from_the_change_equals_a_full_scan`, `::test_a_proved_index_answers_what_a_full_scan_of_the_manifests_does`; on PostgreSQL **not run** (D-RES04A-5) |
+| unrelated positive | `test_design_cases.py::test_r18…`, `test_lineage_pg.py::test_a_changed_program_reaches_what_was_made_under_it_and_an_unrelated_one_nothing` (**not run**) |
+| staging | not reached |
+| REQ-EVENT-0002: classify causes from evidence | `test_containment.py::test_a_cause_is_read_from_its_evidence`, `::test_what_the_evidence_does_not_say_is_not_guessed` |
+| preserve same-claim ID and explicit distinct successors | the ID and version stay in every node; a successor is not reached: RES04C |
+| bounded coherent corrections with expected heads | only the plan: `test_containment.py::test_a_component_is_planned_whole_or_named_as_too_large`; corrections and heads are RES04B, RES04C |
+| original knowledge history | `test_design_cases.py::test_r10_history_is_reached_at_its_own_cut_and_no_clock_is_rewritten` |
+| original delivery history | not reached at any layer |
+
+## Acceptance criteria
+
+- **AC1 (engineered): met.** One reading of dependencies with its rows in the one act, one graph, one implementation of the F6 port. No second writer, codec,
+  validator, use rule or operations owner.
+- **AC2 (fixture-verified): met for what is this ticket's.** R18 whole. R10 to R13 and R26 for lineage, cause and containment only: the repair, the acceptance of a correction and
+  the propagation of the F6 layers stay with RES04B, RES04C and DATA08. The oracle rules are asserted as the tests follow them. Schema example 7 is schema only: valid in shape, refused in meaning.
+- **AC3 (staging-verified): met-engineered(D-RES04A-5, D-RES04A-6).** All six operations are mounted, checked against the E201 wires, and driven by keyboard in Chromium: empty collection,
+  exact precondition, refusal, lost answer and its lookup. They have not run over PostgreSQL.
+- **AC4 (staging-verified): met-engineered(D-RES04A-5).** Changed head, epoch, generation, permission and use, withdrawal after admission, lost server and lost answer, the same key again, and a new
+  key only by the reader. Digest: a manifest or row that differs is refused. Cancellation and fences do not apply: no job here; the act's own are ADR-285's.
+- **AC5: met.** Gap table below. Synthetic fixtures only.
+
+## Plan
+
+1. Shell split, alone. 2. Dependency rows in the act and every reading. 3. Graph, coverage, oracle, F6 port, causes, containment. 4. RES-C10 reads and questions. 5. `arch_c16_4` and owed layers.
+6. Views and browser specs. 7. Self-review, mutants, records.
+
+## Test matrix
+
+| Concern | Tests | Ran |
+|---|---|---|
+| Dependencies, soundness, comparison; example 7 | `tests/engine/semantic_acceptance/test_dependencies.py` | yes |
+| Graph, bounds, index proof, domains, oracle | `tests/engine/causal_lineage/test_impact.py` | yes |
+| Causes, containment, obligations | `test_containment.py` | yes |
+| R10 to R13, R18, R26, oracle rules | `test_design_cases.py` | yes |
+| F6 port | `test_semantic_impact.py` | yes |
+| Who may be told; withheld and not | `test_reads.py` | yes |
+| The same over PostgreSQL (9) | `test_lineage_pg.py` | **no** |
+| Five routes against the wires | `tests/engine/workbench/causal_lineage/` | yes |
+| `arch_c16_4`, owed layers | `tests/engine/workbench/operations/test_barrier_impact.py` | yes |
+| Views by keyboard | `frontend/tests/browser/{artifact-lineage,barrier-impact}.spec.ts` | yes |
+
+## Deviations and incidents
+
+- **No PostgreSQL test has run**, neither the new ones nor the landed ones that the changed act touches. Every guarded try was refused with 75.
+- **DEFERRALS.md and LEDGER.md were not read in full**, as the task asked: they are too large for one context. The named rows with their notes and the ledger's end were read.
+- **The dispatch note calls the three POST operations read-only; E201 does not** (`read_only_post: false`). They are mounted as admitted commands (ADR-296 §4).
+- **`decode_graph_input` moved** from the containment owner to `engine.workbench.commands`, to avoid an import cycle.
+- **The disabled-kernel test changed**: `engine.causal_lineage` may import a stated list of names from `engine.semantic_acceptance`, never the act.
+- **LEDGER CURRENT STATE is not edited and no BUILD_INDEX row is added**: the dispatch forbids the first, and the row needs the PR number.
+- **Self-review found and fixed**: the oracle and the graph disagreed on children that were never read; an indexed answer said nothing of attachments; a question's default cut was the artifact's
+  own, so an impact always named nothing; a deep fan-in cost one step for each way (2^40 for 40 layers of two); a lineage narrowed by role could be refused, or end, on records outside the role.
+- No fresh-context review was made by this worker. The coordinator's independent review follows.
+
+## Evidence log
+
+- `make setup` exit 0. Baseline on f8bb642f, offline (semantic acceptance, reconciliation and its routes, operations, architecture): 941 passed, 182 deselected.
+- `make lint`: passed whole on the final code (exit 0), the review checker's inventory, map and live among it.
+- Offline, final code: whole-tree scans (`tests/architecture`, the egress boundary, the disabled kernel) 389 passed; semantic acceptance, reconciliation and causal lineage 660 passed, 144
+  deselected (database cases); six workbench suites, provenance, canonical commits and content 834 passed, 409 deselected.
+- Chromium: the two new specs 6 passed, again on the final code (16.3 s). Before the last change of `reads.py`, with seven neighbouring specs: 48 passed. Frontend unit tests: 246 passed.
+- Removal mutants without a database: 142 written, all killed. In the first run 17 survived, one was malformed and stopped the run; a test was added for each survivor, and those 18 were run again.
+  The others were run before those tests were added, on the same engine code. (`docs/build/reports/RES04A-proof/mutants.py`)
+- **PostgreSQL: not run.** All 7 guarded tries were refused with 75 (30 to 32% of memory free, 35 needed). Never run: the 9 cases of `test_lineage_pg.py`, one new test and three new or changed damage cases of
+  `test_acceptance_pg.py`, the landed cases over the changed act, and the 9 database mutants. Reading the cases against the DDL found two that would have failed: a damage that a CHECK refuses, and a landed
+  deletion that the new foreign key refuses. Both are corrected. That proves no behaviour.
+- Time added: about 6 s of offline tests, 16 s in Chromium; the database cases share one installation and one copy of it, not measured.
+- Validator (CI-pinned) against f8bb642f: @VALIDATOR@
+- Shell bundle: 153,335 bytes before, 153,295 after, of 153,600 compressed.
+- ci: pending (coordinator records at push)
+
+## Gap table
+
+| gap | disposition |
+|---|---|
+| A stored index generation | D-RES04A-1 |
+| Members of the wire; other kinds of artifacts | D-RES04A-2 |
+| Consumer domains; labels, features, calibration | D-RES04A-3 |
+| Readings for the operator | D-RES04A-4 |
+| PostgreSQL evidence | D-RES04A-5 |
+| Connection, staging, real evidence, delivery | D-RES04A-6 |
+| `RepairRun`, transitions, completion of obligations | RES04B (158) |
+| Restaging and acceptance of a correction | RES04C (166) |
+| Composed stateful acceptance | DATA08 (198) |
+| Barrier installation time | D-OPS01-9, OPS04 |
+| Layout, dependency rules, naming, test conventions | followed; `tests/architecture` passes |
+| Dates, CI, layers, protected records (operating rules) | dates from `date -u`; CI pending; layers stated per AC; records only appended |
