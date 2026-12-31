@@ -2,6 +2,11 @@
   "name": "enargeia-workbench",
   "private": true,
   "type": "module",
+  "sideEffects": [
+    "./src/index.tsx",
+    "./src/account.ts",
+    "*.css"
+  ],
   "engines": {
     "node": "26.13.0",
     "npm": "11.20.0"

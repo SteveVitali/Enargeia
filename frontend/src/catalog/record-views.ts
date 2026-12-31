@@ -1,7 +1,8 @@
 // The record views the shell does not carry: an asset of its own
 // (`record-views.js`), loaded by `LoadedRecordPanel` when a module that has one
-// is open. Plain configuration, so it imports nothing at run time. The key is
-// the module and the name of the purpose the view runs under.
+// is open. Plain configuration over the client's route tables; `sideEffects` in
+// `package.json` keeps the rest of the client out of it. The key is the module
+// and the name of the purpose the view runs under.
 import type { RecordConfig } from "./record-panel.tsx";
 import { ACQUISITION_RECORDS } from "./acquisition-records.ts";
 import { EXTRACTION_RECORDS } from "./extraction-records.ts";
