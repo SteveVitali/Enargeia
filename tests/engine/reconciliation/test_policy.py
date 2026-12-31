@@ -43,6 +43,13 @@ def test_another_strategy_or_an_authority_without_evidence_is_unknown(answer: An
     assert _ask(answer) is None
 
 
+def test_without_a_cut_what_the_owner_states_is_known() -> None:
+    own = replace(AUTHORITY, known=("registry", 7))
+    assert stated_policy(Answers(own), CONN, "t", question(), None) is own
+    assert _ask(own) is None
+    assert stated_policy(Answers(replace(own, evidence=())), CONN, "t", question(), None) is None
+
+
 def test_a_deadlock_stays_a_deadlock() -> None:
     with pytest.raises(psycopg.errors.DeadlockDetected):
         _ask(psycopg.errors.DeadlockDetected())

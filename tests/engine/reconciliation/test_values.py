@@ -139,6 +139,7 @@ def test_two_unknown_times_are_not_one_time() -> None:
         (at("2026-05"), False),
         (at("2026-05-01"), False),
         (period("2026", "2026"), False),
+        (period("2027", "2026"), False),
         (period("2026", "2026-05-01"), False),
         (period("2026-05-01T12:00:00Z", "2026-05-01T12:00:00Z"), False),
         (period("2026-01-01", None), False),

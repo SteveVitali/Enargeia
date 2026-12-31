@@ -146,6 +146,19 @@ def test_the_attachment_names_one_exact_record_and_the_changes_own_lineage(world
     assert _refusal(world, other) == ("invalid", "attachment_dependency")
 
 
+def test_every_observation_the_assertion_rests_on_is_asked_for_corrections(
+    world: World,
+) -> None:
+    def twice(body: dict[str, Any]) -> None:
+        locator = copy.deepcopy(body["support"][0])
+        locator["observation_ref"]["id"] = "zz-last"
+        body["support"].append(locator)
+
+    world.assertion = accepted_status(twice)
+    world.corrected = {"zz-last"}
+    assert _refusal(world, world.body("again")) == ("stale", "assertion_evidence_corrected")
+
+
 def test_an_observation_supports_an_assertion_once(world: World) -> None:
     assert _refusal(world, world.body("again", "again"))[1] == "observation_already_cited"
     assert _refusal(world, world.body(FIRST))[1] == "observation_already_cited"
@@ -347,6 +360,10 @@ def test_attachments_are_read_for_the_exact_version_of_an_assertion(
         assert found.observations == ("again",)
     (found,) = _support(monkeypatch, [_row(world.body("again"))], two)
     assert isinstance(found, Unread)
+    # the same ID and version, and another record: it repeats what is not accepted
+    ref = one.ref.to_json() | {"digest": "0" * 64}
+    (found,) = _support(monkeypatch, [_row(world.body("again", assertion_ref=ref))], one)
+    assert isinstance(found, Unread) and found.code == "attachment_rows_differ"
 
 
 def test_the_owners_answer_is_asked_about_the_accepted_envelope(world: World) -> None:

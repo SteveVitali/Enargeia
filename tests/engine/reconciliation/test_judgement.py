@@ -294,6 +294,7 @@ def test_an_assertion_of_unread_sources_may_be_the_authoritys_own() -> None:
     alone = judged(unread, policy=_authority())
     assert (alone.state, "authority_silent" in alone.reasons) == ("unavailable", False)
     assert judged(a, unread).state == "conflict"  # without an authority its value counts
+    assert judged(unread).state == "supported_single"
 
 
 @pytest.mark.parametrize(

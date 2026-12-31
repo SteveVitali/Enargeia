@@ -20,7 +20,13 @@ from tests.support.canonical_commits import TENANT, CommitWorld, FixtureUse, ava
 from tests.support.reconciliation import names
 from tests.support.semantic_acceptance import PERMIT, RELATION_ID, STATUS_ID
 from tests.support.semantic_eligibility import STATUS, AssertionWorld
-from tests.support.support_attachments import attach, later_status, native_status, support_act
+from tests.support.support_attachments import (
+    FIRST,
+    attach,
+    later_status,
+    native_status,
+    support_act,
+)
 
 pytestmark = pytest.mark.pg
 Connect = Callable[[], psycopg.Connection]
@@ -122,6 +128,21 @@ def test_an_attachment_is_told_with_its_assertion(
     moved = answered(conn, STATUS_ID.assertion_id)
     assert (moved.judgement.state, moved.whole) == (found.judgement.state, False)
     assert moved.attachments == () and moved.cut == {"A": 2}
+
+
+def test_evidence_corrected_since_is_read_from_the_store(support_scopes: Connect) -> None:
+    """The observation it rests on is corrected by another, and not the other way round."""
+    conn = support_scopes()
+    one_value(conn)
+    assert answered(conn, STATUS_ID.assertion_id).judgement.state == "supported_single"
+    CommitWorld(conn).x(
+        "UPDATE engine_p2.native_observation SET supersedes_observation_id = %s"
+        " WHERE observation_id = 'again'", FIRST,
+    )  # fmt: skip
+    conn.commit()
+    assert StoredQuestions().corrected(conn, TENANT, [FIRST, "again"]) == {FIRST}
+    found = answered(conn, STATUS_ID.assertion_id).judgement
+    assert (found.state, found.reasons[0]) == ("unknown", "evidence_corrected")
 
 
 def test_a_group_whose_rows_are_not_whole_takes_the_answer(

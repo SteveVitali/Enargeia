@@ -36,17 +36,23 @@ class ScopedAuthority:
 
 class PolicyOwner(Protocol):
     def policy(
-        self, conn: Connection, tenant_id: str, question: Question, cut: Cut
+        self, conn: Connection, tenant_id: str, question: Question, cut: Cut | None
     ) -> ScopedAuthority | str | None:
-        """``PRESERVE``, or the authority for the question; ``None``: unknown."""
+        """``PRESERVE``, or the authority for the question, by ``cut`` or, without one, the latest
+        that the snapshot of ``conn`` holds; ``None``: unknown."""
         ...
 
 
 def stated_policy(
-    owner: PolicyOwner | None, conn: Connection, tenant_id: str, question: Question, cut: Cut
+    owner: PolicyOwner | None,
+    conn: Connection,
+    tenant_id: str,
+    question: Question,
+    cut: Cut | None,
 ) -> ScopedAuthority | str | None:
     """The default without an owner. ``None``: a connected owner did not say, or named a strategy
-    this package does not have, so no strategy is known to be the right one."""
+    this package does not have, so no strategy is known to be the right one. Without a cut,
+    what it states is known; with one, only in a scope that the cut names."""
     if owner is None:
         return PRESERVE
     try:
@@ -60,7 +66,7 @@ def stated_policy(
             and type(found.evidence) is tuple
             and all(type(e) is VersionRef for e in found.evidence)
             and bool(found.resources and found.evidence)
-            and found.known[1] <= cut.get(found.known[0], -1)
+            and (cut is None or found.known[1] <= cut.get(found.known[0], -1))
         )
     except RETRYABLE:
         raise

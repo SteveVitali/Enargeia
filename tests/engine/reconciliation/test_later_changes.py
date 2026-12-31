@@ -224,6 +224,23 @@ def test_what_the_database_tests_expect_of_each_observation(
     assert kernel.outcome(proposal) == refusal
 
 
+@pytest.mark.parametrize(
+    ("answer", "refusal"),
+    [
+        (False, ("invalid", "meaning_not_restated")),
+        (None, ("unavailable", "restatement_unknown")),
+        ("yes", ("unavailable", "restatement_unknown")),
+        (True, None),
+    ],
+)
+def test_what_the_database_tests_expect_of_an_owner_of_restatements(
+    kernel: Kernel, answer: Any, refusal: Any
+) -> None:
+    kernel.restatements = SimpleNamespace(restates=lambda *_: answer)
+    proposal = attach(kernel.world, kernel.assertions, kernel.status, "changed")
+    assert kernel.outcome(proposal) == refusal
+
+
 def test_what_the_database_tests_expect_once_something_changed(kernel: Kernel) -> None:
     def refusal(*names: str, **state: Any) -> Any:
         kernel.world = Later()

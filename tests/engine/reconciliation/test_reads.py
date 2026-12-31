@@ -13,7 +13,7 @@ import psycopg
 import pytest
 
 from engine.canonical_commits import CommitRefusal
-from engine.reconciliation import Reconciled, ScopedAuthority, reads
+from engine.reconciliation import AUTHORITATIVE, Reconciled, ScopedAuthority, reads
 from tests.support.accepted_questions import CAUSE, QuestionWorld
 from tests.support.canonical_commits import available_witness
 from tests.support.normalization import AT, later
@@ -159,6 +159,28 @@ def test_a_cut_that_was_never_reached_is_refused(world: QuestionWorld) -> None:
     assert refusal(lambda: reading(world).read(question, {"A": 2})) == (
         "invalid", "inconsistent_knowledge_vector",
     )  # fmt: skip
+
+
+def test_the_vector_is_judged_before_the_question_is_looked_up(world: QuestionWorld) -> None:
+    world.records.accept("a")
+    for name in ("never-was", world.records.held[0].row.question_id):
+        assert refusal(lambda name=name: reading(world).read(name, {"A": 9})) == (
+            "invalid", "inconsistent_knowledge_vector",
+        )  # fmt: skip
+
+
+def test_support_goes_with_its_assertion_when_that_is_withheld_at_the_release(
+    world: QuestionWorld,
+) -> None:
+    question = world.records.accept("a")
+    world.records.accept("b", scope="B")
+    world.records.attach("for-b", "b", "observation-again")
+    found = reading(world).read(question)
+    world.use.denied.add("use-b")
+    (told,), _ = world.reader().released(world.conn, TENANT, [found], lambda conn: AT)
+    answer = told.answer()
+    assert [e.after and e.after.id for e in answer.events] == ["a"]
+    assert (names(answer.attachments), answer.cut) == ([], {"A": 1})
 
 
 def test_a_cut_that_tears_an_atomic_group_is_no_cut(world: QuestionWorld) -> None:
@@ -315,7 +337,9 @@ def test_the_owners_are_asked_about_this_question_and_cut(world: QuestionWorld) 
     assert [names(g) for g in found.groups] == [["a", "b"]]
     assert found.reasons[0] == "policy_unknown"
     ((asked, cut),) = world.policies.asked
-    assert (asked.question_id, cut) == (question, {"A": 2})
+    assert (asked.question_id, cut) == (question, None)  # the latest that the snapshot holds
+    answered(world, question, cut={"A": 2})
+    assert world.policies.asked[-1][1] == world.dependence.asked[-1][1] == {"A": 2}
 
 
 def test_evidence_that_was_corrected_supports_no_answer(world: QuestionWorld) -> None:
@@ -422,16 +446,50 @@ def test_an_owner_known_in_a_scope_of_its_own_is_not_dropped_in_silence(
 ) -> None:
     question = world.records.accept("a", "Issued")
     world.records.accept("b", "Issued")
+    for name in "ab":
+        world.records.observe(f"observation-{name}", origin=f"capture-{name}")
     own = replace(copied("b", "a"), known=("D", 1))
     world.dependence = Answers((own,))
-    found = answered(world, question).judgement
+    latest = answered(world, question).judgement
+    assert "dependence_not_assessed" not in latest.reasons and len(latest.groups) == 1
+    found = answered(world, question, cut={"A": 2}).judgement
     assert "dependence_not_assessed" in found.reasons and len(found.groups) == 2
     world.dependence = Answers(())
     assert "dependence_not_assessed" not in answered(world, question).judgement.reasons
     authority = ScopedAuthority(own.ref, ("predicate.source_permit_status", "1"), "Permit", YEAR,
                                 frozenset({"r"}), own.evidence, ("D", 1))  # fmt: skip
     world.policies = Answers(authority)
-    assert answered(world, question).judgement.reasons[0] == "policy_unknown"
+    assert answered(world, question).judgement.policy == AUTHORITATIVE
+    assert answered(world, question, cut={"A": 2}).judgement.reasons[0] == "policy_unknown"
+
+
+@pytest.mark.parametrize("cut", [None, {"A": 2, "B": 2}])
+@pytest.mark.parametrize("port", ["policies", "dependence"])
+def test_the_owners_answer_does_not_hang_on_a_scope_only_a_withheld_assertion_has(
+    port: str, cut: dict[str, int] | None
+) -> None:
+    """What was recorded at B:1 is known, whether or not a closed one in B is withheld."""
+    replies = []
+    for withheld in (False, True):
+        world = QuestionWorld()
+        question = world.records.accept("a", "Issued")
+        world.records.accept("c", "Issued")
+        copy = replace(copied("c", "a"), known=("B", 1))
+        world.dependence = Answers((copy,))
+        if port == "policies":
+            world.policies = Answers(ScopedAuthority(
+                copy.ref, ("predicate.source_permit_status", "1"), "Permit", YEAR,
+                frozenset({"r"}), copy.evidence, ("B", 1),
+            ))  # fmt: skip
+        world.records.marks["B"] = 0 if withheld else 2  # B:2 in both
+        if withheld:
+            world.records.accept("b", "Final", scope="B")
+            world.records.close("b")
+            world.use.denied.add("use-b")
+        replies.append(answered(world, question, cut=cut))
+    assert replies[0] == replies[1]
+    unsaid = "policy_unknown" if port == "policies" else "dependence_not_assessed"
+    assert unsaid not in replies[0].judgement.reasons
 
 
 def test_an_attachment_is_judged_again_before_it_is_told(world: QuestionWorld) -> None:
@@ -566,6 +624,26 @@ def test_a_list_has_each_question_once_the_latest_first(world: QuestionWorld) ->
         assert reading(world).listing(only).question_ids == found
 
 
+def test_a_closed_assertion_nobody_can_judge_leaves_a_list_known_beside_a_told_one(
+    world: QuestionWorld,
+) -> None:
+    question = world.records.accept("a", "Issued")
+    world.records.accept("b", "Final")
+    world.records.close("b")
+    world.use.unknown.add("use-b")
+    listing = reading(world).listing()
+    assert (listing.question_ids, listing.unknown) == ((question,), False)
+    world.records.accept("open", "Final")
+    world.use.unknown.add("use-open")
+    assert reading(world).listing().unknown
+    # one closed alone may be told of: then its question is unknown, as ``read`` says of it
+    alone = QuestionWorld()
+    alone.records.accept("b")
+    alone.records.close("b")
+    alone.use.unknown.add("use-b")
+    assert (reading(alone).listing().question_ids, reading(alone).listing().unknown) == ((), True)
+
+
 def test_one_assertion_too_many_is_not_left_out_in_silence(
     world: QuestionWorld, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -642,7 +720,7 @@ def test_what_is_attached_never_takes_the_place_of_what_an_assertion_rests_on(
     assert [s.resources is None for _, s in pass_.read(second).told] == [False]
 
 
-def test_the_default_cut_and_the_owners_are_of_the_questions_own_scopes(
+def test_without_a_stated_cut_the_owners_are_asked_for_the_latest_state(
     world: QuestionWorld,
 ) -> None:
     question = world.records.accept("a")
@@ -654,7 +732,7 @@ def test_the_default_cut_and_the_owners_are_of_the_questions_own_scopes(
     world.dependence = Answers(())
     reading(world).read(question)
     ((asked, cut),) = world.dependence.asked
-    assert cut == {"A": 1, "B": 2}
+    assert cut is None
     assert [n.id for n in asked] == ["a", "observation-a"]  # the closed one does not count
 
 

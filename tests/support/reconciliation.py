@@ -4,7 +4,6 @@ owners a test can answer for. Synthetic only."""
 from __future__ import annotations
 
 import copy
-from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, Final
 
@@ -131,8 +130,8 @@ class Answers:
             raise self.answer
         return self.answer
 
-    def assignments(self, conn: Any, tenant: str, nodes: Any, cut: Mapping[str, int]) -> Any:
-        return self._give(nodes, dict(cut))
+    def assignments(self, conn: Any, tenant: str, nodes: Any, cut: Any) -> Any:
+        return self._give(nodes, cut)
 
-    def policy(self, conn: Any, tenant: str, question: Any, cut: Mapping[str, int]) -> Any:
-        return self._give(question, dict(cut))
+    def policy(self, conn: Any, tenant: str, question: Any, cut: Any) -> Any:
+        return self._give(question, cut)

@@ -53,9 +53,10 @@ class Assignment:
 
 class DependenceOwner(Protocol):
     def assignments(
-        self, conn: Connection, tenant_id: str, nodes: tuple[Node, ...], cut: Cut
+        self, conn: Connection, tenant_id: str, nodes: tuple[Node, ...], cut: Cut | None
     ) -> tuple[Assignment, ...] | None:
-        """Every assignment on a path from one of ``nodes`` to its origins; ``None``: unknown."""
+        """Every assignment on a path from one of ``nodes`` to its origins, by ``cut``, or, without
+        one, all that the snapshot of ``conn`` holds; ``None``: unknown."""
         ...
 
 
@@ -77,12 +78,13 @@ def nodes(statements: Sequence[Statement]) -> tuple[Node, ...]:
 
 def assigned(
     owner: DependenceOwner | None, conn: Connection, tenant_id: str,
-    statements: Sequence[Statement], cut: Cut,
+    statements: Sequence[Statement], cut: Cut | None,
 ) -> tuple[tuple[Assignment, ...] | None, bool]:  # fmt: skip
     """What the owner assigned by the cut, and whether that is all it assigned. An owner that is
     missing, raises, answers nothing or answers anything that is not an evidenced assignment has
-    said nothing: ``None``. Nobody can say whether one recorded in a scope that the cut does not
-    name was known by it: it does not count, and the rest is not all."""
+    said nothing: ``None``. Without a cut, all that it answers is known. Nobody can say whether one
+    recorded in a scope that a cut does not name was known by it: it does not count, and the rest
+    is not all."""
     if owner is None:
         return None, False
     try:
@@ -93,6 +95,8 @@ def assigned(
         raise
     except Exception:
         return None, False
+    if cut is None:
+        return answer, True
     known = tuple(a for a in answer if a.known[1] <= cut.get(a.known[0], -1))
     return known, all(a.known[0] in cut for a in answer)
 
