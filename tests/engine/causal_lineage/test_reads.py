@@ -14,7 +14,7 @@ import pytest
 
 from engine.canonical_commits import CommitRefusal
 from engine.causal_lineage import Answer, Limits, Question, answer, reads
-from engine.semantic_acceptance import AssertionIdentity
+from engine.semantic_acceptance import ASSERTION, AssertionIdentity
 from tests.support.canonical_commits import available_witness
 from tests.support.causal_lineage import LineageWorld, assertion, manifest_edge, receipt_of
 from tests.support.deadlines import time_limit
@@ -295,6 +295,36 @@ def test_the_limits_are_held_against_what_is_told_at_last(world: LineageWorld) -
     world.use.denied.add("use-c")
     released = world.reader().released(world.conn, TENANT, found.rows, lambda conn: AT)
     assert ids(answer(found, released).below) == ["b", "d"]
+
+
+def test_a_withheld_record_does_not_use_up_the_bound_of_a_reading(
+    world: LineageWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    question = asked("a", "e")
+    world.use.denied.add("use-c")
+    read = reading(world)
+    cut = read._cut(question.cut)
+    monkeypatch.setattr(read, "_cut", lambda receipt: cut)
+    monkeypatch.setattr(reads, "READ_MAX", 2)  # b and d are told, c is not
+    assert {one.row.identity.assertion_id for one in read.ask(named("a"), question).reached} == {
+        "b", "d"}  # fmt: skip
+
+
+def test_nothing_is_told_through_a_record_that_was_withdrawn_meanwhile(world: LineageWorld) -> None:
+    """Also where the body itself names it: its name is told with the body, and no more of it."""
+    found = reading(world).ask(named("d"), asked("d", "e", direction="inbound", depth=9))
+    (row, parent), *_ = found.root.beside
+    root = replace(found.root, parents=(*found.root.parents, parent), beside=())
+    found = replace(found, root=root)
+
+    def above(denied: frozenset[str]) -> list[str]:
+        world.use.denied |= denied
+        released = world.reader().released(world.conn, TENANT, found.rows, lambda conn: AT)
+        return [node[1] for node, _ in answer(found, released).above if node[0] == ASSERTION]
+
+    name = row.identity.assertion_id
+    assert above(frozenset()) == [name, "b", "a"]
+    assert above(frozenset({f"use-{name}"})) == [name]
 
 
 @pytest.mark.parametrize("direction", ["outbound", "inbound"])
