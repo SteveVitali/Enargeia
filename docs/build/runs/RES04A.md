@@ -100,7 +100,7 @@ Sole owner of two. Each is stamped at the engineered and synthetic fixture layer
   `test_acceptance_pg.py`, the landed cases over the changed act, and the 9 database mutants. Reading the cases against the DDL found two that would have failed: a damage that a CHECK refuses, and a landed
   deletion that the new foreign key refuses. Both are corrected. That proves no behaviour.
 - Time added: about 6 s of offline tests, 16 s in Chromium; the database cases share one installation and one copy of it, not measured.
-- Validator (CI-pinned) against f8bb642f: @VALIDATOR@
+- Validator (CI-pinned) against f8bb642f: 0 violations in tree mode (19 warnings, none about this ticket) and in range mode.
 - Shell bundle: 153,335 bytes before, 153,295 after, of 153,600 compressed.
 - ci: pending (coordinator records at push)
 
