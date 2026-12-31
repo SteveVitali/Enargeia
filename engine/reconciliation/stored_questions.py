@@ -39,7 +39,8 @@ _FROM: Final = (
 )
 _ROWS: Final = (
     f"SELECT {_QUESTION}, v.assertion_id, v.version, v.scope_id, v.known_from, g.group_id,"
-    " v.proposal_body->'current_policy_binding', v.predicate_version, c.known_to, c.cause" + _FROM
+    " v.proposal_body->'current_policy_binding', c.known_to, c.cause, v.proposal_body->'subject',"
+    " v.proposal_body->'predicate', v.proposal_body->'valid_extent'" + _FROM
 )
 _LATEST: Final = (
     ' ORDER BY g.accepted_at DESC, v.scope_id COLLATE "C", v.known_from DESC,'
@@ -73,15 +74,22 @@ _FACTS: Final = (
 class Row:
     """One accepted assertion as a read finds it, before its group is read whole."""
 
-    question_id: str
+    question: Question
     identity: AssertionIdentity
     scope_id: str
     sequence: int
     group_id: str
     use: Doc = field(repr=False)
-    predicate_version: str
     closed_at: int | None
     cause: str | None
+
+    @property
+    def question_id(self) -> str:
+        return self.question.question_id
+
+    @property
+    def predicate_version(self) -> str:
+        return str(self.question.predicate["version"])
 
     def closed(self, cut: Cut) -> bool:
         return self.closed_at is not None and self.closed_at <= cut.get(self.scope_id, 0)
@@ -217,8 +225,11 @@ class StoredQuestions:
 
 def _rows(conn: Connection, query: bytes, **values: Any) -> list[Row]:
     return [
-        Row(str(r[0]), AssertionIdentity(str(r[1]), str(r[2])), str(r[3]), int(r[4]), str(r[5]),
-            r[6], str(r[7]), None if r[8] is None else int(r[8]), r[9])
+        Row(
+            Question(str(r[0]), *(freeze(part) for part in r[9:])),
+            AssertionIdentity(str(r[1]), str(r[2])), str(r[3]), int(r[4]), str(r[5]), r[6],
+            None if r[7] is None else int(r[7]), r[8],
+        )
         for r in conn.execute(query, values).fetchall()
     ]  # fmt: skip
 

@@ -80,9 +80,11 @@ class Questions(Asked):
         self.observe(observation)
         body |= members
         sequence = 1 + self.high_water(None, [scope])[scope]
-        row = Row(question_id(tenant, body), AssertionIdentity(name, version), scope, sequence,
+        question = Question(question_id(tenant, body), body["subject"], body["predicate"],
+                            body["valid_extent"])  # fmt: skip
+        row = Row(question, AssertionIdentity(name, version), scope, sequence,
                   group or f"group-{name}-{version}", body["current_policy_binding"],
-                  body["predicate"]["version"], None, None)  # fmt: skip
+                  None, None)  # fmt: skip
         self.held.append(Held(tenant, row, body))
         return row.question_id
 
@@ -135,11 +137,9 @@ class Questions(Asked):
 
     def question(self, conn: Any, tenant_id: str, question_id: str) -> Question | None:
         def answer() -> Question | None:
-            for h in self.held:
-                if (h.tenant, h.row.question_id) == (tenant_id, question_id):
-                    return Question(question_id, h.body["subject"], h.body["predicate"],
-                                    h.body["valid_extent"])  # fmt: skip
-            return None
+            named = (h.row.question for h in self.held
+                     if (h.tenant, h.row.question_id) == (tenant_id, question_id))  # fmt: skip
+            return next(named, None)
 
         found: Question | None = self.ask("question", answer)
         return found

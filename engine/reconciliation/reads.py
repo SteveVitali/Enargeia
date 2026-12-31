@@ -249,6 +249,7 @@ class Reading:
         self._verdicts = _Verdicts(uses)
         self._stands = self._verdicts.stands
         self.left = ROWS_MAX
+        self._questions: dict[str, Question] = {}
         self._rows: dict[bytes, tuple[list[Row], bool]] = {}
         self._groups: dict[str, dict[AssertionIdentity, AcceptedAssertion]] = {}
         self._statements: dict[AssertionIdentity, Statement] = {}
@@ -257,7 +258,7 @@ class Reading:
     def listing(self, only: str | None = None) -> Listing:
         """``only``: the ID of a question, or of a subject, a predicate or an assertion."""
         told, unknown = dict[str, None](), False
-        for row in self.records.listed(self.conn, self.tenant_id, only, READ_MAX):
+        for row in self._known(self.records.listed(self.conn, self.tenant_id, only, READ_MAX)):
             verdict = self._stands(row)
             if verdict:
                 told[row.question_id] = None
@@ -266,7 +267,7 @@ class Reading:
 
     def about(self, assertion_id: str) -> Found:
         """The question that the accepted assertion ``assertion_id`` states."""
-        rows = self.records.versions(self.conn, self.tenant_id, assertion_id, READ_MAX)
+        rows = self._known(self.records.versions(self.conn, self.tenant_id, assertion_id, READ_MAX))
         verdicts = [self._stands(row) for row in rows]
         _require_told(verdicts)
         questions = {r.question_id for r, told in zip(rows, verdicts, strict=True) if told}
@@ -281,7 +282,9 @@ class Reading:
         conn, tenant_id = self.conn, self.tenant_id
         coherent = cut is None or self.records.coherent(conn, cut)
         require(coherent, "inconsistent_knowledge_vector", "invalid")
-        question = self.records.question(conn, tenant_id, question_id)
+        question = self._questions.get(question_id) or self.records.question(
+            conn, tenant_id, question_id
+        )
         if question is None:
             raise refuse(ABSENT, "absent")
         facts = self.records.facts(conn, question)
@@ -313,6 +316,11 @@ class Reading:
             gaps=beyond or hidden or bool(withheld),
         )  # fmt: skip
         return replace(found, times=self.records.times(conn, _commits(found)))
+
+    def _known(self, rows: Sequence[Row]) -> Sequence[Row]:
+        """``rows``, whose questions need not be looked up again."""
+        self._questions |= {row.question_id: row.question for row in rows}
+        return rows
 
     def _beside(self, question: Question, cut: Cut | None) -> tuple[list[Row], bool]:
         """The rows of the question's subject and predicate, and whether there are more."""
