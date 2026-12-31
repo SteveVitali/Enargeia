@@ -1,4 +1,4 @@
-"""The life of a repair on PostgreSQL: every step, its compare and set, and what is refused."""
+"""The life of a repair: every step, its compare and set, and what is refused."""
 
 from __future__ import annotations
 
@@ -39,16 +39,7 @@ from tests.support.repair_runs import (
     the_change,
 )
 
-pytestmark = pytest.mark.pg
-
-
-def refused(work: Callable[[], Any], world: RepairWorld) -> str:
-    """The code of a refusal that left every row as it was."""
-    before = world.written()
-    with pytest.raises(CommitRefusal) as caught:
-        work()
-    assert world.written() == before
-    return caught.value.code
+from .support import refused
 
 
 def test_a_policy_repair_completes_by_a_control_receipt_alone(repairs: RepairWorld) -> None:
@@ -181,6 +172,11 @@ def test_a_group_of_the_same_key_with_another_content_is_not_this_change(
     assert refused(lambda: repairs.go(ready, "committed", change=named), repairs) == (
         "change_is_another"
     )
+    # It never was this repair's and never can be, so the run is not lost to it.
+    stale = repairs.go(ready, "stale")
+    again = Replan("effect-2", new_plan(node_plan("source_correction", complete=True), version="2"))
+    run = repairs.go(stale, "contained", replan=again)
+    assert (run.state, run.decided) == ("contained", None)
 
 
 def test_an_unchanged_result_completes_by_a_comparison(repairs: RepairWorld) -> None:
@@ -298,9 +294,14 @@ def test_an_impact_that_nobody_proves_stops_a_repair_that_rests_on_it(repairs: R
     assert refused(lambda: repairs.go(held, "ready", change=the_change()), repairs) == (
         "impact_incomplete"
     )
-    # Everything is held and no meaning changes: nothing rests on the impact.
+    # Everything is held and no meaning changes: nothing rests on the impact yet. Its end does,
+    # because a completed repair holds nothing.
     repairs.fixture.impact = None
-    assert repairs.go(held, "ready").state == "ready"
+    repairs.fixture.control = replace(repairs.fixture.control, effect_key="whole-1")
+    held = repairs.go(held, "ready")
+    held = repairs.go(held, "propagating", receipt=Receipt("control_only", CONTROL))
+    repairs.settle(held)
+    assert refused(lambda: repairs.go(held, "completed"), repairs) == "impact_incomplete"
 
 
 def test_a_control_receipt_is_this_repairs_and_settles_no_meaning(repairs: RepairWorld) -> None:
@@ -311,6 +312,10 @@ def test_a_control_receipt_is_this_repairs_and_settles_no_meaning(repairs: Repai
         (replace(good, effect_key="another"), "receipt_is_anothers"),
         (replace(good, ref=SAME), "receipt_is_anothers"),
         (replace(good, barrier=SAME), "receipt_is_anothers"),
+        (replace(good, barrier=replace(BARRIER, version="2")), "receipt_is_anothers"),
+        (replace(good, barrier=replace(BARRIER, digest="0" * 64)), "receipt_is_anothers"),
+        (replace(good, barrier=None), "control_receipt_unavailable"),  # type: ignore[arg-type]
+        (replace(good, ref=CONTROL.to_json()), "control_receipt_unavailable"),  # type: ignore[arg-type]
     ):  # fmt: skip
         repairs.fixture.control = wrong
         assert refused(lambda: repairs.go(ready, "propagating", receipt=receipt), repairs) == code
@@ -411,8 +416,9 @@ def test_a_cancelled_repair_loses_nothing(repairs: RepairWorld) -> None:
 )
 def test_an_unfit_run_does_not_take_over(repairs: RepairWorld, make: Callable[[], Any]) -> None:
     """One owes less, repairs another change, or holds less."""
-    run = repairs.go(repairs.request(), "contained")
-    repairs.go(repairs.request(make(), run="next", effect="next-1"), "contained")
+    run, other = repairs.go(repairs.request(), "contained"), repairs.another_job()
+    taking = repairs.request(make(), run="next", effect="next-1", actor=other)
+    repairs.go(taking, "contained", actor=other)
     assert refused(lambda: repairs.go(run, "cancelled", replacement="next"), repairs) == (
         "replacement_unfit"
     )
@@ -445,6 +451,10 @@ def test_a_repair_is_another_scopes_and_tenants_secret(repairs: RepairWorld) -> 
         ("UPDATE engine_p2.repair_transition SET body = body || '{\"actor_ref\": \"x\"}'",
          "repair_rows_differ"),
         ("UPDATE engine_p2.repair_run SET control_receipt_ref = '{\"kind\": \"x\"}'",
+         "repair_rows_differ"),
+        ("UPDATE engine_p2.repair_run SET control_receipt_ref = NULL", "repair_rows_differ"),
+        ("UPDATE engine_p2.repair_action SET body = body || '{\"target_refs\": [{\"kind\": \"k\","
+         " \"id\": \"i\", \"version\": \"1\", \"digest\": \"" + "a" * 64 + "\"}]}'",
          "repair_rows_differ"),
         ("UPDATE engine_p2.artifact_version SET body = body || '{\"actor_ref\": \"x\"}'"
          " WHERE kind = 'RepairTransition'", "repair_rows_differ"),

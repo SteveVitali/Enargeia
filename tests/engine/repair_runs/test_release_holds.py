@@ -4,7 +4,8 @@ over the landed owners."""
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import replace
+from dataclasses import dataclass, replace
+from types import SimpleNamespace
 from typing import Any
 
 import psycopg
@@ -12,9 +13,18 @@ import pytest
 
 from engine.canonical_commits import CommitRefusal
 from engine.causal_lineage import DependencyGraph
-from engine.provenance import LAYER_IDS, LAYERS, PropagationRuns, ProvenanceAuthority
+from engine.provenance import (
+    LAYER_IDS,
+    LAYERS,
+    AdapterRegistry,
+    LayerReport,
+    PropagationRuns,
+    ProvenanceAuthority,
+    Run,
+)
 from engine.repair_runs import (
     CurrentBarrier,
+    CurrentImpact,
     GraphImpacts,
     Held,
     Installed,
@@ -125,6 +135,16 @@ def test_a_deadlock_of_the_holds_stays_itself(questions: QuestionWorld) -> None:
         told_questions(questions)
 
 
+def test_an_attachment_is_asked_for_under_its_own_name(questions: QuestionWorld) -> None:
+    questions.records.attach("again", "b", "observation-again")
+    told = questions.reader().reading(questions.conn, TENANT, AT).about("b").answer().attachments
+    (name,) = {ref.id for ref in told}
+    questions.holds = FixtureHolds(lambda node: node[1] == name)
+    held = questions.reader().reading(questions.conn, TENANT, AT).about("b")
+    # Its assertion, which nothing holds, is still told.
+    assert held.answer().attachments == () and held.told and not held.missing
+
+
 def test_a_lineage_leaves_out_what_is_held(lineage: LineageWorld) -> None:
     for name in ("a", "b", "since"):
         lineage.records.accept(name)
@@ -165,7 +185,7 @@ def test_a_barrier_must_withhold_the_whole_of_what_is_held() -> None:
     assert asks(found, ref, WHOLE) == asks(found, ref, PART) == CurrentBarrier(ref)
     assert asks(found, ref, WHOLE, "t2") is None
     assert asks(found, replace(ref, digest="0" * 64), WHOLE) is None
-    assert asks(found, replace(ref, version="1"), WHOLE) is None  # it was only proposed then
+    assert asks(found, replace(ref, version="1"), WHOLE) is None  # not the current version
     assert asks(found, replace(ref, id="none"), WHOLE) is None
     found, ref = standing(precision="tenant_use", tenant_id=TENANT, gates=("notice",))
     assert asks(found, ref, WHOLE) is None
@@ -186,12 +206,42 @@ def test_a_barrier_must_withhold_the_whole_of_what_is_held() -> None:
     assert asks(found, ref, PART) is None
 
 
+def test_a_barrier_that_is_only_proposed_withholds_nothing() -> None:
+    found = authority(World().registry, adapters=all_adapters(), semantic=CompleteSemantic())
+    keep(found)
+    found.lineage.record(manifest("LM-A"))
+    proposed = found.barriers.propose(barrier("B", precision="tenant_use", tenant_id=TENANT))
+    ref = exact_ref("ServingBarrier", "B", proposed.ref.version, proposed.record)
+    current = found.barriers.current("B")
+    assert current is not None and current.ref == proposed.ref  # the newest version there is
+    assert asks(found, ref, WHOLE) is None
+
+
 # --- F6 layers -------------------------------------------------------------------------------
 
 
-def worked(actions: tuple[str, ...] = ("restrict",), **adapters: Any) -> tuple[Any, Any, Any]:
-    found = authority(World().registry, adapters=all_adapters(**adapters),
-                      semantic=CompleteSemantic())  # fmt: skip
+@dataclass
+class Worked:
+    """A layer consumer that worked on the assertion ``a``."""
+
+    scripted: ScriptedAdapter
+
+    def dispose(self, request: Any) -> LayerReport:
+        report = self.scripted.dispose(request)
+        return replace(report, outcome=dict(report.outcome) | {"affected_refs": [assertion("a")]})
+
+
+TARGET = {"kind": "AssertionVersion", "id": "a", "version": "1", "digest": "a" * 64}
+
+
+def worked(
+    actions: tuple[str, ...] = ("restrict",), semantic: Any = None, **adapters: Any
+) -> tuple[Any, Any, Any]:
+    layers = AdapterRegistry()
+    for spec in LAYERS:
+        scripted = adapters.get(spec.layer_id, ScriptedAdapter())
+        layers = layers.with_adapter(spec.layer_id, Worked(scripted))
+    found = authority(World().registry, adapters=layers, semantic=semantic or CompleteSemantic())
     keep(found)
     found.lineage.record(manifest("LM-A", tenant_id=TENANT))
     found.barriers.propose(barrier("B", precision="tenant_use", tenant_id=TENANT))
@@ -204,7 +254,8 @@ def worked(actions: tuple[str, ...] = ("restrict",), **adapters: Any) -> tuple[A
 
 def answer(runs: PropagationRuns, ref: Any, stands: Any, layer: str = "P02", **more: Any) -> Any:
     declared = next(a for a in new_plan().plan["obligations"] if a["layer"] == layer)
-    action = settled(declared) | {"evidence_refs": [CLEANED, ref.to_json()]} | more
+    action = settled(declared) | {"evidence_refs": [CLEANED, ref.to_json()]}
+    action |= {"target_refs": [TARGET]} | more
     return PropagationLayers(runs).answer(None, TENANT, action, stands)  # type: ignore[arg-type]
 
 
@@ -219,8 +270,72 @@ def test_an_f6_run_answers_for_its_layers_by_exact_reference() -> None:
     assert answer(runs, ref, replace(stands, id="another")) is None
     assert answer(runs, ref, None) is None
     assert answer(runs, ref, stands, evidence_refs=[CLEANED]) is None
-    target = {"kind": "AssertionVersion", "id": "a", "version": "1", "digest": "a" * 64}
-    assert answer(runs, ref, stands, target_refs=[target]) is None  # F6 did not work on it
+    assert answer(runs, ref, stands, target_refs=[TARGET, TARGET | {"id": "b"}]) is None
+    action = settled(new_plan().plan["obligations"][1]) | {"target_refs": [TARGET]}
+    action |= {"evidence_refs": [ref.to_json()]}
+    asked = PropagationLayers(runs)
+    conn: Any = None
+    assert asked.answer(conn, TENANT, action, stands) == LayerAnswer("completed")
+    assert asked.answer(conn, "t2", action, stands) is None  # the run is another tenant's
+
+
+def test_an_action_without_a_target_is_answered_by_no_f6_run() -> None:
+    """F6 says which artifacts a layer worked on. It cannot show that it covered the scope of a
+    whole containment, so nothing is concluded from an empty list of targets."""
+    runs, ref, stands = worked()
+    assert answer(runs, ref, stands, target_refs=[]) is None
+
+
+def test_the_current_revision_speaks_wherever_it_stands_in_the_evidence() -> None:
+    runs, ref, stands = worked()
+    old = replace(ref, version="1", digest="0" * 64)
+    for order in ([old, ref], [ref, old]):
+        named = [r.to_json() for r in order]
+        assert answer(runs, ref, stands, evidence_refs=named) == LayerAnswer("completed")
+    assert answer(runs, ref, stands, evidence_refs=[old.to_json()]) is None
+
+
+def test_a_run_whose_own_impact_is_not_complete_settles_nothing() -> None:
+    class Unread:
+        def affected(self, nodes: Any, tenant_id: str | None) -> Any:
+            return replace(CompleteSemantic().affected(nodes, tenant_id), complete=False)
+
+    runs, ref, stands = worked(semantic=Unread())
+    assert runs.current("RUN-1").record["impact_state"] == "incomplete"
+    assert answer(runs, ref, stands) is None
+
+
+def one_run(record: Any, stands: Any) -> tuple[Any, Any]:
+    """A hand-made F6 record behind the port, and its exact reference."""
+    run = Run(record, 7)
+    ref = exact_ref("PropagationRun", run.run_id, "7", record)
+    return SimpleNamespace(current=lambda name: run if name == run.run_id else None), ref
+
+
+def test_every_recipient_duty_is_met_before_the_recipients_are() -> None:
+    runs, _, stands = worked()
+    record = dict(runs.current("RUN-1").record)
+    for states, by in (
+        (["fulfilled_to_defined_extent"] * 2, "notice"),
+        (["fulfilled_to_defined_extent", "failed"], "disposition"),
+        (["unreachable"], "disposition"), ([], "disposition"),
+    ):  # fmt: skip
+        told = record | {"recipient_repairs": [{"obligation_state": s} for s in states]}
+        made, ref = one_run(told, stands)
+        assert answer(made, ref, stands, "P08") == LayerAnswer("completed", by)  # type: ignore[arg-type]
+
+
+def test_two_runs_that_say_different_things_settle_nothing() -> None:
+    runs, ref, stands = worked()
+    failed = dict(runs.current("RUN-1").record) | {"id": "RUN-2"}
+    failed["layer_outcomes"] = [dict(o) | {"state": "failed"} for o in failed["layer_outcomes"]]
+    other, second = one_run(failed, stands)
+    both: Any = SimpleNamespace(current=lambda n: runs.current(n) or other.current(n))
+    for named, said in (([ref], "completed"), ([second], "failed")):
+        found = answer(both, ref, stands, evidence_refs=[r.to_json() for r in named])
+        assert found == LayerAnswer(said)
+    listed = [ref.to_json(), second.to_json()]
+    assert answer(both, ref, stands, evidence_refs=listed) is None
 
 
 def test_a_copy_kept_though_it_is_to_be_deleted_settles_nothing() -> None:
@@ -253,6 +368,23 @@ def test_no_impact_is_complete_before_every_domain_answers() -> None:
                                   base={"A": 3}))  # fmt: skip
     assert whole.complete(conn, TENANT, plan, freed) is False  # c rests on a and is not held
     assert whole.complete(conn, TENANT, plan, held_record(node_plan(base={}))) is None
+
+
+def test_the_impact_now_reaches_what_was_accepted_since() -> None:
+    """At its own base the plan still holds everything; at the last commits it does not."""
+    records = Records()
+    a = records.accept("a")
+    held = held_record(node_plan("source_correction", held=(a,), known=(a, node("b")),
+                                 base={"A": 1}))  # fmt: skip
+    connected = GraphImpacts(DependencyGraph(records, domains=every_domain()))
+    conn: Any = None
+    assert connected.now(conn, TENANT, held) == CurrentImpact(True, frozenset())
+    since = records.accept("c", a)
+    assert connected.complete(conn, TENANT, {}, held) is True
+    assert connected.now(conn, TENANT, held) == CurrentImpact(True, frozenset({(since, "A")}))
+    bare = GraphImpacts(DependencyGraph(records)).now(conn, TENANT, held)
+    assert bare is not None and not bare.complete  # no consumer domain is connected
+    assert connected.now(conn, TENANT, replace(held, roots=())) is None
 
 
 def test_the_plan_of_a_repair_says_what_it_holds() -> None:

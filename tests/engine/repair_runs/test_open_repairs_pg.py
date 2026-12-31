@@ -3,8 +3,10 @@ its own, two workers at once, the pages of a scope, and what every open repair h
 
 from __future__ import annotations
 
+import contextlib
 import threading
-from collections.abc import Iterator
+import time
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -16,7 +18,9 @@ from engine.causal_lineage import DependencyGraph, StoredLineage
 from engine.control import CONTROL_UNAVAILABLE
 from engine.repair_runs import (
     GraphImpacts,
+    Receipt,
     StoredHolds,
+    change_ref,
     containment_record,
     find_repair,
     holds,
@@ -33,6 +37,7 @@ from tests.support.deadlines import time_limit
 from tests.support.postgres import PgCluster, RowSecurityDb
 from tests.support.repair_runs import (
     BARRIER,
+    CONTROL,
     DETECTED,
     EFFECT,
     FREE,
@@ -169,6 +174,145 @@ def test_a_run_without_its_transition_is_no_commit(committed: Committed, conns: 
     assert find_repair(conn, context("A"), ROOT, "half-1") is None
 
 
+def test_work_that_swallowed_an_error_is_never_told_as_done(
+    committed: Committed, conns: Any
+) -> None:
+    """COMMIT of an aborted transaction answers ROLLBACK and raises nothing."""
+    conn = conns()
+    world = committed.world(conn)
+
+    def swallowed() -> None:
+        world.request(run="lost", effect="lost-1")
+        with contextlib.suppress(psycopg.Error):
+            conn.execute("SELECT 1/0")
+
+    def ended() -> None:
+        world.request(run="lost", effect="lost-1")
+        conn.rollback()
+
+    for work in (swallowed, ended):
+        with pytest.raises(CommitRefusal) as caught:
+            transact(conn, work)
+        assert caught.value.code == "transaction_left"
+        assert find_repair(conn, context("A"), ROOT, "lost-1") is None
+        conn.rollback()
+
+
+# --- two connections --------------------------------------------------------------------------
+
+
+def in_thread(work: Callable[[], Any]) -> tuple[threading.Thread, dict[str, Any]]:
+    """``work`` on a thread of its own, and where its answer or its error will be."""
+    found: dict[str, Any] = {}
+
+    def send() -> None:
+        try:
+            found["is"] = work()
+        except Exception as error:
+            found["is"] = error
+
+    thread = threading.Thread(target=send)
+    thread.start()
+    return thread, found
+
+
+def wait_for_a_lock(conn: Any, waiter: Any) -> None:
+    """Until another backend blocks the one of ``waiter``."""
+    asked = "SELECT cardinality(pg_blocking_pids(%s)) > 0"
+    while conn.execute(asked, (waiter.info.backend_pid,)).fetchone() != (True,):
+        conn.rollback()
+        time.sleep(0.02)
+    conn.rollback()
+
+
+def test_two_runs_at_once_do_not_name_one_change(committed: Committed, conns: Any) -> None:
+    first, second, reader = conns(), conns(), conns()
+    one, two = committed.world(first), committed.world(second)
+    staged = {}
+    for name in ("twin-1", "twin-2"):
+        plan = new_plan(node_plan("source_correction", complete=True), name=name)
+
+        def stage(name: str = name, plan: Any = plan) -> Any:
+            run = one.request(plan, run=name, effect=name)
+            return one.go(run, "contained", "planning", "planned", "staging")
+
+        staged[name] = transact(first, stage)
+    change = change_ref("twins", "7" * 64)
+    with time_limit(60):
+        first.execute("BEGIN ISOLATION LEVEL SERIALIZABLE")
+        one.go(staged["twin-1"], "ready", change=change)
+        thread, answer = in_thread(
+            lambda: transact(second, lambda: two.go(staged["twin-2"], "ready", change=change))
+        )
+        wait_for_a_lock(reader, second)
+        first.commit()
+        thread.join()
+    assert isinstance(answer["is"], CommitRefusal), answer
+    assert answer["is"].code == "change_is_anothers"
+
+
+def settled_run(committed: Committed, conn: Any, name: str) -> tuple[RepairWorld, Any]:
+    """A committed repair by control whose work is all done."""
+    world = committed.world(conn)
+    world.fixture.control = replace(world.fixture.control, effect_key=name)
+
+    def all_of_it() -> Any:
+        run = world.request(new_plan(node_plan(complete=True), name=name), run=name, effect=name)
+        run = world.go(world.ready(run), "propagating", receipt=Receipt("control_only", CONTROL))
+        world.settle(run)
+        return run
+
+    return world, transact(conn, all_of_it)
+
+
+def test_an_action_opened_again_is_not_missed_by_a_completion(
+    committed: Committed, conns: Any
+) -> None:
+    """The completion waits for the run's row with a snapshot from before the change."""
+    first, second, reader = conns(), conns(), conns()
+    one, run = settled_run(committed, first, "reopened")
+    two = committed.world(second)
+    two.fixture.control = one.fixture.control
+    done = one.actions("reopened")["P02"]
+    first.rollback()
+    again = dict(done) | {"state": "failed", "completed_at": None, "next_action": "erase again"}
+    with time_limit(60):
+        first.execute("BEGIN")  # READ COMMITTED, as a caller's own transaction may be
+        one.act(run, done, again)
+        thread, answer = in_thread(lambda: transact(second, lambda: two.go(run, "completed")))
+        wait_for_a_lock(reader, second)
+        first.commit()
+        thread.join()
+    assert isinstance(answer["is"], CommitRefusal), answer
+    assert answer["is"].code == "obligations_open"
+
+
+def test_nothing_is_accepted_between_the_impact_and_the_commit(
+    committed: Committed, conns: Any
+) -> None:
+    """An acceptance moves the rows of its scopes, and a completion keeps them all until its own
+    COMMIT. One that committed after the completion's snapshot makes it start again."""
+    first, second = conns(), conns()
+    one, run = settled_run(committed, first, "kept-scopes")
+    first.execute("BEGIN ISOLATION LEVEL SERIALIZABLE")
+    one.go(run, "completed")
+    for scope in ("A", "B"):
+        with pytest.raises(psycopg.errors.LockNotAvailable):
+            second.execute("SELECT 1 FROM g2_contract.control_scope WHERE scope_id = %s"
+                           " FOR UPDATE NOWAIT", (scope,))  # fmt: skip
+        second.rollback()
+    first.rollback()
+    first.execute("BEGIN ISOLATION LEVEL SERIALIZABLE")
+    first.execute("SELECT 1 FROM g2_contract.control_scope")
+    # The other scope's row is written, as by an acceptance, once the snapshot is taken.
+    second.execute("UPDATE g2_contract.control_scope SET review_at = review_at"
+                   " WHERE scope_id = 'B'")  # fmt: skip
+    second.commit()
+    with pytest.raises(psycopg.errors.SerializationFailure):
+        one.go(run, "completed")
+    first.rollback()
+
+
 # --- reading ---------------------------------------------------------------------------------
 
 
@@ -231,21 +375,22 @@ def test_every_open_repair_holds_until_it_is_over(world: RepairWorld) -> None:
     def held(tenant: str = TENANT) -> Any:
         return StoredHolds().held(world.conn, tenant)
 
-    before = len(held().plans)
+    others = held().plans  # what other cases of this file committed
+    before = len(others)
     clear = node_plan("source_correction", known=(ROOT_NODE, FREE), complete=True)
     run = world.request(new_plan(clear, name="part"), run="part", effect="part-1")
     assert len(held().plans) == before + 1  # from the request, before any barrier
     assert held().blocks(ROOT_NODE)
-    assert not any(p.blocks(FREE) for p in held().plans if p.trigger == "source_correction")
+    assert not any(p.blocks(FREE) for p in held().plans if p not in others)
     assert held("t2").plans == ()
     run = world.go(run, "contained", "failed")
     assert len(held().plans) == before + 1  # an interruption lets nothing go
     addition = node_plan("historical_addition")
     world.request(new_plan(addition, name="add"), run="add", effect="add-1")
     assert len(held().plans) == before + 1  # nothing accepted changed, so nothing is held
-    over = world.go(
-        world.request(new_plan(clear, name="heir"), run="heir", effect="h"), "contained"
-    )
+    other = world.another_job()
+    over = world.request(new_plan(clear, name="heir"), run="heir", effect="h", actor=other)
+    over = world.go(over, "contained", actor=other)
     assert over.state == "contained" and len(held().plans) == before + 2
     world.go(run, "cancelled", replacement="heir")
     assert len(held().plans) == before + 1
@@ -279,6 +424,7 @@ def test_more_open_repairs_than_can_be_read_hold_everything(
         " WHERE kind = 'RepairContainment'",
         "UPDATE engine_p2.artifact_version SET body = body - 'affected_scope_ref'"
         " WHERE kind = 'RepairPlan'",
+        "UPDATE engine_p2.repair_run SET state = 'cancelled' WHERE run_id = 'part'",
     ],
 )
 def test_a_containment_that_cannot_be_believed_is_no_answer(
@@ -287,7 +433,7 @@ def test_a_containment_that_cannot_be_believed_is_no_answer(
     clear = node_plan("source_correction", known=(ROOT_NODE, FREE), complete=True)
     world.request(new_plan(clear, name="part"), run="part", effect="part-1")
     world.commits.x(damage)
-    with pytest.raises(ValueError, match="differs from its reference"):
+    with pytest.raises(ValueError, match="differs from its"):
         StoredHolds().held(world.conn, TENANT)
 
 
@@ -311,6 +457,15 @@ def test_the_impact_is_read_again_at_the_plans_own_base(world: RepairWorld) -> N
     assert asked(activation) is False  # no consumer domain is connected, as in this build
     assert asked(activation, domains=every_domain()) is True
     assert asked(activation, status, relation, domains=every_domain()) is False  # they rest on it
+    # At the last commits: the same nodes, each with the scope it was accepted in.
+    plan = node_plan("source_correction", held=(activation,), known=(activation,), base={"A": 1})
+    record = containment_record(plan, [activation], detected_at=DETECTED)
+    graph = DependencyGraph(StoredLineage(), domains=every_domain())
+    now = GraphImpacts(graph).now(world.conn, TENANT, installed({"artifact": {}} | record))
+    scopes = dict(world.conn.execute(
+        "SELECT assertion_id, scope_id FROM engine_p2.assertion_version").fetchall())  # fmt: skip
+    assert now is not None and now.complete
+    assert {(n, scopes[n[1]]) for n in (status, relation)} <= now.reached
 
 
 def test_the_changes_of_a_run_are_those_its_transitions_named(world: RepairWorld) -> None:

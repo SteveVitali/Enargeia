@@ -52,6 +52,10 @@ def code_of(work: Any) -> str:
         ({"replacement": "other"}, "step_member_misplaced"),
         ({"to_state": "propagating", "receipt": Receipt("semantic_commit", CONTROL)},  # type: ignore[arg-type]
          "receipt_malformed"),
+        ({"to_state": "propagating", "receipt": Receipt("no_change", CONTROL)},
+         "receipt_malformed"),
+        ({"frontier": change_ref("e", "a" * 64)}, "reference_malformed"),
+        ({"barrier": change_ref("e", "a" * 64)}, "reference_malformed"),
     ],
 )  # fmt: skip
 def test_a_malformed_step_is_refused_before_anything_is_read(members: Any, code: str) -> None:
@@ -97,15 +101,22 @@ class ScriptedConnection:
         self.closed = self.broken = False
         self.notices = True
         self.info = SimpleNamespace(transaction_status=psycopg.pq.TransactionStatus.IDLE)
+        self.began = 0
 
-    def execute(self, query: Any, *params: Any) -> None:
-        self.log.append("begin")
+    def execute(self, query: Any, *params: Any) -> Any:
+        if query.startswith(b"BEGIN"):
+            self.log.append("begin")
+            self.began += 1
+            self.info.transaction_status = psycopg.pq.TransactionStatus.INTRANS
+        return SimpleNamespace(fetchone=lambda: (self.began, "serializable"))
 
     def rollback(self) -> None:
         self.log.append("rollback")
+        self.info.transaction_status = psycopg.pq.TransactionStatus.IDLE
 
     def commit(self) -> None:
         self.log.append("commit")
+        self.info.transaction_status = psycopg.pq.TransactionStatus.IDLE
         answer = self.answers.pop(0)
         if isinstance(answer, BaseException):
             self.broken = self.notices and isinstance(answer, psycopg.OperationalError)
@@ -139,6 +150,28 @@ def test_a_commit_that_does_not_answer_is_an_unknown_outcome(lost: Any, noticed:
     with pytest.raises(RepairOutcomeUnknown, match="not looked up"):
         run(conn)
     assert conn.log == ["begin", "commit"]  # never sent again by itself
+
+
+def test_work_that_left_its_transaction_is_never_told_as_done() -> None:
+    """It swallowed a database error, ended the transaction, began another or closed all of it."""
+    conn = ScriptedConnection(None, None)
+
+    def aborted() -> None:
+        conn.info.transaction_status = psycopg.pq.TransactionStatus.INERROR
+
+    def another() -> None:
+        conn.commit()
+        conn.execute(b"BEGIN")
+
+    def closed() -> None:
+        conn.closed = True
+
+    for left in (aborted, conn.commit, another, closed):
+        conn.log.clear()
+        assert code_of(lambda work=left: run(conn, work)) == "transaction_left"
+        assert conn.log.count("commit") == (left in (conn.commit, another))
+        conn.closed = False
+        conn.info.transaction_status = psycopg.pq.TransactionStatus.IDLE
 
 
 def test_a_refused_step_is_rolled_back_and_a_busy_connection_is_left_alone() -> None:

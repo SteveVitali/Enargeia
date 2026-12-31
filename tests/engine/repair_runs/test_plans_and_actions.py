@@ -20,6 +20,7 @@ from engine.repair_runs import (
     checked_plan,
     containment_record,
     installed,
+    plans,
     seal,
 )
 from engine.repair_runs import containment as containments
@@ -157,6 +158,7 @@ def test_a_containment_too_large_for_one_record_holds_everything(
         {"containment": "not_required"}, {"trigger": "nobody"}, {"clear": [list(ROOT_NODE)]},
         {"clear": [["AssertionVersion", "free"]]}, {"selective_proof": 1}, {"scopes": [""]},
         {"base": [{"scope_id": "A", "sequence": True}]}, {"extra": 1}, {"held": None},
+        {"base": [{"scope_id": "A", "sequence": n} for n in (1, 2)]},
     ],
 )  # fmt: skip
 def test_a_containment_that_does_not_say_everything_is_none(members: dict[str, Any]) -> None:
@@ -226,6 +228,35 @@ def test_sizes_are_bounded_before_any_work(monkeypatch: pytest.MonkeyPatch) -> N
     assert code_of(lambda: rules.planned_actions(plan)) == "plan_too_large"
 
 
+@pytest.mark.parametrize(
+    ("part", "members"),
+    [
+        ("plan", {"obligations": [{}] * (plans.ACTIONS_MAX + 1)}),
+        ("plan", {"obligations": ({},) * (plans.ACTIONS_MAX + 1)}),
+        ("plan", {"obligations": [{"target_refs": [CLEANED] * (plans.EVIDENCE_MAX + 1)}]}),
+        ("plan", {"obligations": [{"evidence_refs": [CLEANED] * 1024}] * 14}),
+        ("plan", {"base_snapshot": [{}] * (plans.NODES_MAX + 1)}),
+        ("containment", {"clear": [list(FREE)] * (plans.NODES_MAX + 1)}),
+        ("containment", {"scopes": ["A"] * (plans.NODES_MAX + 1)}),
+    ],
+)
+def test_a_plan_too_large_is_refused_before_it_is_copied(
+    monkeypatch: pytest.MonkeyPatch, part: str, members: dict[str, Any]
+) -> None:
+    good = new_plan()
+    parts: dict[str, Any] = {part: dict(getattr(good, part)) | members}
+    monkeypatch.setattr(plans, "plain_copy", lambda *a: pytest.fail("copied"))
+    assert code_of(lambda: checked_plan(replace(good, **parts))) == "plan_too_large"
+
+
+def test_a_plan_of_too_many_octets_is_refused_before_it_is_judged(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    long = new_plan(change=lambda b: b["obligations"][0].update(next_action="x" * 900_000))
+    monkeypatch.setattr(plans, "conforming", lambda *a: pytest.fail("judged"))
+    assert code_of(lambda: checked_plan(long)) == "repair_record_too_large"
+
+
 def test_a_new_plan_carries_every_owed_action() -> None:
     old = {("P02", "x"): settled(action() | {"action_id": "x"})}
     new = {("P02", "x"): action() | {"action_id": "x"}}
@@ -235,6 +266,26 @@ def test_a_new_plan_carries_every_owed_action() -> None:
     assert (again["state"], again["evidence_refs"]) == ("pending", [CLEANED])
     assert code_of(lambda: rules.carried(wider, new)) == "action_dropped_by_plan"
     assert code_of(lambda: rules.carried(old, {})) == "action_dropped_by_plan"
+
+
+def test_who_takes_over_has_every_action_and_its_evidence() -> None:
+    key, other = ("P02", "x"), ("P03", "y")
+    raw = action() | {"action_id": "x"}
+    failed = settled(raw, "failed") | {"next_action": "erase it again"}
+    idle = settled(action("P03") | {"action_id": "y"}, "not_applicable")
+    old = {key: failed, other: idle}
+    knows = raw | {"evidence_refs": [CLEANED]}
+    assert rules.taken_over(old, {key: knows, other: action("P03")}) is None
+    assert rules.taken_over(old, {key: knows}) == "it leaves an action out"
+    assert rules.taken_over(old, {key: raw, other: idle}) == (
+        "it drops the evidence of an owed action"
+    )
+    dismissed = settled(raw, "not_applicable")
+    assert rules.taken_over(old, {key: dismissed, other: idle}) == (
+        "it calls an owed action not applicable"
+    )
+    wider = {key: raw | {"target_refs": [CLEANED]}}
+    assert rules.taken_over(wider, {key: raw}) == "it leaves an action out"
 
 
 def test_a_plan_is_only_what_newplan_says() -> None:
