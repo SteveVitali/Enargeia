@@ -35,13 +35,15 @@ def require_use(binding: Doc, epoch: int, inferred: Any, moment: Any) -> None:
     require(evaluation["allowed_projection_ref"] is not None, "forbidden",
             "use_without_projection", CURRENT_USE)  # fmt: skip
     starts = [instant(t, CURRENT_USE) for t in (evaluation["evaluated_at"], scope["valid_from"])]
-    ends = [
-        instant(t, CURRENT_USE)
-        for t in (evaluation["valid_until"], scope["valid_until"])
-        if t is not None
-    ]
-    require(all(t <= inferred for t in starts) and all(moment < t for t in ends), "stale",
+    require(all(t <= inferred for t in starts) and not has_ended(binding, moment), "stale",
             "use_expired", CURRENT_USE)  # fmt: skip
+
+
+def has_ended(binding: Doc, moment: Any) -> bool:
+    """Whether the use's own end has come: it is never current again, whatever its owner says."""
+    evaluation = binding["f1_evaluation"]
+    ends = (evaluation["valid_until"], evaluation["request_scope"]["valid_until"])
+    return any(moment >= instant(t, CURRENT_USE) for t in ends if t is not None)
 
 
 def require_permit(

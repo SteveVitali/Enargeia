@@ -6,16 +6,20 @@ from __future__ import annotations
 import json
 from dataclasses import replace
 
+import psycopg
 import pytest
 
 from engine.normalization import kept
-from engine.workbench.normalization.owner import COVERS
+from engine.workbench.normalization import owner
+from engine.workbench.normalization.owner import A_PREVIEW, COVERS
 from engine.workbench.runtime import Runtime
 from tests.support.normalization import refingerprinted
 from tests.support.normalization_routes import EXECUTIONS, PREVIEWS, another_run, context_body
 from tests.support.semantic_eligibility import EPOCH
 
 from .support import EXECUTE, PREVIEW, RUN, wire_valid
+
+USE = "semantic-execution-use"
 
 READS = ("", f"/{RUN}", f"/{RUN}/history")
 
@@ -128,6 +132,53 @@ def test_a_scope_nobody_can_read_when_the_answer_is_released_leaves_it_unknown(
         assert routes.problem(response) == (503, "current_authority_unknown")
 
 
+AGAIN = [psycopg.errors.DeadlockDetected, psycopg.errors.SerializationFailure]
+
+
+@pytest.mark.parametrize("path", READS)
+@pytest.mark.parametrize("error", AGAIN)
+def test_a_release_the_server_wants_run_again_is_run_again(routes, path, error) -> None:
+    """In a transaction of its own each time, from the first judgement on, three times at most."""
+    routes.accepted(EXECUTE)
+    whole = routes.json(path)
+    store = routes.owner.store
+    real, left = store.reader.controls.witness, [2]
+
+    def witness(conn, scope_id):
+        if left[0]:
+            left[0] -= 1
+            raise error("synthetic")
+        return real(conn, scope_id)
+
+    controls = replace(store.reader.controls, witness=witness)
+    store.reader = replace(store.reader, controls=controls)
+    routes.mounted.begun.clear()
+    again = routes.json(path)
+    committed = ["READ COMMITTED"]
+    assert routes.mounted.begun == ["REPEATABLE READ, READ ONLY", *committed * 3]
+    assert again.keys() == whole.keys() and again.get("items") == whole.get("items")
+    left[0] = 3
+    routes.mounted.begun.clear()
+    assert routes.problem(routes.get(path)) == (503, "dependency_unavailable")
+    assert len(routes.mounted.begun) == 4
+
+
+@pytest.mark.parametrize("path", READS)
+def test_an_answer_is_built_when_no_row_is_locked_any_more(routes, path, monkeypatch) -> None:
+    routes.accepted(EXECUTE)
+    ended = []
+    for name in ("serve_page", "state", "history", "_document"):
+        made = getattr(owner, name)
+
+        def built(*members, made=made):
+            ended.append(routes.mounted.connections[-1].ended[-1])
+            return made(*members)
+
+        monkeypatch.setattr(owner, name, built)
+    routes.json(path)
+    assert ended and set(ended) == {"close"}
+
+
 def test_a_server_lost_between_the_two_transactions_is_unavailable(routes) -> None:
     routes.accepted(EXECUTE)
     routes.mounted.begun.clear()
@@ -156,6 +207,57 @@ def test_a_preview_stays_readable_by_its_exact_result(routes) -> None:
     assert routes.json(f"?filter_ref={RUN}")["items"] == routes.json()["items"] == [execution]
 
 
+@pytest.mark.parametrize("beside", ["nothing", "standing", "denied", "unknown"])
+def test_a_preview_can_always_be_opened_by_the_use_it_ran_under(routes, beside) -> None:
+    """Its receipt names a result that its digest finds, and the page says the same of it whatever
+    became of an execution of the same request. The run itself keeps its one answer."""
+    if beside != "nothing":
+        routes.accepted(EXECUTE)
+    body = routes.request
+    renew(body, "renewed-use")
+    (named,) = routes.accepted(PREVIEW, body)["result_refs"]
+    preview = routes.recorded()
+    if beside in ("denied", "unknown"):
+        getattr(routes.world.use, beside).add(USE)
+    page = routes.json(f"?filter_ref={named['digest']}")
+    assert wire_valid(page, "Wire_res_c01_1") == []
+    assert page["items"] == [preview]
+    assert (page["completeness"], page["omission_codes"], page["next_cursor"]) == (
+        "partial", [COVERS, A_PREVIEW], None,
+    )  # fmt: skip
+    told = {"nothing": 200, "standing": 200, "denied": 404, "unknown": 503}
+    for part in ("", "/history"):
+        assert routes.get(f"/{RUN}{part}").status_code == told[beside]
+    if beside == "denied":
+        assert routes.json()["items"] == routes.json(f"?filter_ref={RUN}")["items"] == []
+
+
+def test_only_an_exact_preview_is_said_to_be_one(routes) -> None:
+    routes.accepted(PREVIEW)
+    routes.world.facts.outside.add("native-licence-v2-1")
+    (executed,) = routes.accepted(EXECUTE)["result_refs"]
+    for query in ("", f"?filter_ref={RUN}", f"?filter_ref={executed['digest']}"):
+        page = routes.json(query)
+        assert (len(page["items"]), page["omission_codes"]) == (1, [COVERS])
+
+
+@pytest.mark.parametrize("change", ["denied", "unknown"])
+def test_an_exact_result_is_judged_again_when_it_is_released(routes, change) -> None:
+    (named,) = routes.accepted(PREVIEW)["result_refs"]
+    routes.mounted.begun.clear()
+
+    def end(transaction: int) -> None:
+        if transaction == 2:
+            getattr(routes.world.use, change).add(USE)
+
+    routes.mounted.at_begin = end
+    page = routes.json(f"?filter_ref={named['digest']}")
+    assert (page["items"], page["completeness"], page["omission_codes"]) == {
+        "denied": ([], "complete_in_frame", [COVERS]),
+        "unknown": ([], "unknown", [COVERS, "run_record_unknown"]),
+    }[change]
+
+
 def test_an_execution_is_told_without_its_withdrawn_preview(routes) -> None:
     routes.accepted(PREVIEW)
     body = routes.request
@@ -172,6 +274,51 @@ def test_an_execution_is_told_without_its_withdrawn_preview(routes) -> None:
     assert (history["completeness"], history["omission_codes"]) == (
         "unknown", ["current_use_unknown"],
     )  # fmt: skip
+
+
+@pytest.mark.parametrize("change", ["denied", "unknown"])
+def test_a_history_whose_entries_changed_between_two_pages_starts_again(routes, change) -> None:
+    """Not one is lost without a word, and the word is that of any list whose entries changed."""
+    routes.accepted(PREVIEW)
+    body = routes.request
+    renew(body, "renewed-use")
+    routes.accepted(EXECUTE, body)
+    first = routes.json(f"/{RUN}/history?limit=1")
+    assert wire_valid(first, "Wire_res_c01_3") == []
+    assert [e["operation_id"] for e in first["items"]] == [PREVIEW]
+    following = f"/{RUN}/history?limit=1&cursor={first['next_cursor']}"
+    second = routes.json(following)
+    assert ([e["operation_id"] for e in second["items"]], second["next_cursor"]) == (
+        [EXECUTE], None,
+    )  # fmt: skip
+    getattr(routes.world.use, change).add(USE)
+    assert routes.problem(routes.get(following)) == (410, "expired")
+    again = routes.json(f"/{RUN}/history?limit=1")
+    assert [(e["sequence"], e["operation_id"]) for e in again["items"]] == [(0, EXECUTE)]
+
+
+def test_a_history_cursor_is_its_own_runs_and_epochs(routes) -> None:
+    _runs(routes, "one")
+    routes.world.jobs.payload_digest = None
+    routes.world.jobs.effect_key = routes.request["execution_request"]["effect_key"]
+    routes.accepted(PREVIEW)
+    routes.accepted(EXECUTE)
+    cursor = routes.json(f"/{RUN}/history?limit=1")["next_cursor"]
+    opened = len(routes.mounted.connections)
+    for path in (f"/one/history?cursor={cursor}", f"/{RUN}/history?filter_ref=x&cursor={cursor}"):
+        assert routes.problem(routes.get(path)) == (400, "invalid_request")
+    routes.provider.epoch = "6"
+    assert routes.problem(routes.get(f"/{RUN}/history?cursor={cursor}")) == (410, "expired")
+    assert len(routes.mounted.connections) == opened
+
+
+def test_a_history_filter_keeps_the_entries_that_name_it(routes) -> None:
+    routes.accepted(PREVIEW)
+    routes.accepted(EXECUTE)
+    program = routes.request["execution_request"]["program_ref"]["id"]
+    for only, found in ((RUN, 2), (program, 2), ("never", 0)):
+        page = routes.json(f"/{RUN}/history?filter_ref={only}")
+        assert (len(page["items"]), page["completeness"]) == (found, "complete_in_frame")
 
 
 def test_an_execution_is_told_as_one_whichever_record_came_last(routes) -> None:

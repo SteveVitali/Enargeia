@@ -193,13 +193,26 @@ export function RecordPanel({
         </select>
       </label>
       {config.filter && (
-        <label>
-          {config.filter}
-          <input
-            value={filter}
-            onChange={(e) => setFilter(e.target.value.trim())}
-          />
-        </label>
+        // The list is asked for when the operator submits, not at each key.
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const { find } = Object.fromEntries(new FormData(e.currentTarget));
+            setFilter(String(find).trim());
+            setGeneration((g) => g + 1);
+          }}
+        >
+          <label>
+            {config.filter}
+            <input name="find" />
+          </label>
+          <button type="submit">Find</button>
+          {filter && (
+            <p>
+              The list shows only what was found for <code>{filter}</code>.
+            </p>
+          )}
+        </form>
       )}
       {list && list.kind !== "current" && <ReadNotice read={list} />}
       {list?.kind === "current" && (
