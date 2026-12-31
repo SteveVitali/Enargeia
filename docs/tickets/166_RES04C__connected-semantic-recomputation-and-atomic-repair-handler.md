@@ -125,3 +125,13 @@ The exact30-record shared static fixture factory DATA00F1 supplies the complete 
 - Sole operation handlers: none; prerequisite or integrated verification contribution. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/RES04C.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+## 2026-12-31T09:36:12Z — note from DATA02D (155) repair round 1 (ADR-286)
+
+- `SemanticAcceptance.commit` refuses a proposal that replaces an accepted assertion (`closure_unowned`), because nobody writes the
+  closure of the one it replaces. The first owner of a correction is this ticket, by its "stage/commit/propagate adapter", although neither
+  this contract nor its packet names the table `assertion_closure`. It is in the packets of DATA02A and DATA03A. D-DATA02D-3.
+- This ticket is the first production stager of assertions. It mints each `assertion_id` once, at random, when it stages the effect
+  (08 §4), and states the version of a correction. D-DATA02D-1.
+- It needs a recorded use with its exact request and retention version (D-DATA02D-5), and content with a fraction cannot be staged
+  today (D-DATA02D-7).

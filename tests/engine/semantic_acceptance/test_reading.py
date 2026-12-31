@@ -107,8 +107,8 @@ def test_a_stored_digest_or_retention_that_differs_is_said(group: AcceptedGroup)
 
 
 def test_a_retention_artifact_that_contradicts_itself_is_said(group: AcceptedGroup) -> None:
-    body: Any = {"keep": "fixture", "artifact": {"kind": "retention_policy", "id": "scenario-retention",
-                                            "version": "1", "digest": "0" * 64}}  # fmt: skip
+    named = {"kind": "retention_policy", "id": "scenario-retention", "version": "1"}
+    body: Any = {"keep": "fixture", "artifact": named | {"digest": "0" * 64}}
     digest = owner_digest("logical-artifact/1", body).hex
     group.retention = (digest, "logical-artifact/1", body)
     assert read(group)[0].envelope()["retention_ref"]["digest"] == digest
@@ -138,8 +138,10 @@ def test_a_change_kept_by_fewer_scopes_or_differently_is_said(group: AcceptedGro
 def test_content_that_is_not_kept_leaves_the_group_unread(group: AcceptedGroup) -> None:
     content = next(k for k in group.artifacts if k[0] == "ContentManifest")
     assert code_of(group, limits=ContentLimits(max_items=1)) == "content_deferred_oversize"
+    one = read(group)[0]
     del group.artifacts[content]
     assert code_of(group) == "content_unavailable"
+    assert read_accepted_assertion(group.conn, TENANT, one.identity) == one
 
 
 def test_a_group_without_semantic_content_holds_no_assertion(group: AcceptedGroup) -> None:
