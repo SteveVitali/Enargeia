@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA02D            # 155 (repair round 1 running); inFlight: RES01E #99 CI on its corrected head, then leaves draft (B74 O1)
+nextTicket:      DATA02D            # 155 (repair round 1 pushed; CI and re-review run); RES01E #99 ready; next RES01C (B74 O1)
 lastCompleted:   RES01E              # ready #99, engineered/fixture layers (D-RES01E-1..5 owed: job, grants, ten operator readings, form, used-up root)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-31T09:13:32Z
+updatedAt:       2026-12-31T10:17:23Z
 ```
 
 ## OPEN FINDINGS
@@ -1592,3 +1592,5 @@ updatedAt:       2026-12-31T09:13:32Z
 - 2026-12-31T08:51:37Z — worker-close — DATA02D # 155 handed back by its worker (data02d-work 56fde8d7..HEAD; ADR-285) · engine.semantic_acceptance: one act accepts semantic proposals, judges the activation first on every path, compares the stored activation, writes the accepted rows and reads back exact D201 envelopes; the real current-use gate; adapters over landed owners. **Verify:** make lint whole; offline 869 passed + 1 skipped and 1639 passed; 26 offline removal mutants killed; validator clean in both modes; guarded PG NOT RUN (exit 75 at every try), so 80 cases and 35 mutants wait for hosted CI and a guarded run · **Deferrals:** opened D-DATA02D-1 to -6; closed none; PARTIAL: D-SEM04E-3, D-SEM04E-4, D-DATA02A-2, D-DATA02C-5 · **Deviations:** no BUILD_INDEX row (needs the PR number) · chainTip → unchanged (coordinator) · next → coordinator review · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
 
 - 2026-12-31T10:15:32Z — repair — DATA02D # 155 repair round 1 (same worker; data02d-fix1 168ac210..HEAD; ADR-286) · review 2 major and audit 5 medium answered, with the small ones: a recorded permit counts only inside its own window and only for the retention policy its decisions name; a group is read whole or refused; a refusal after a lost answer says that the effect was not looked up; four database tests that could not pass are corrected. First hosted run (e7029d51): 80 setup errors, no evidence on the act; cause: the fixture wrote rows without a tenant into a plain storage installation, now a row-security one. **Verify:** make lint whole; offline 1352, 1291 and, after the fixture change, 1549 passed; 97 of 98 offline removal mutants killed, the last equivalent; validator clean in both modes; guarded PG NOT RUN (exit 75 twice), so 107 cases and 18 mutants wait for hosted CI · **Deferrals:** opened D-DATA02D-7 to -10; closed none; D-DATA02C-5 back to OPEN; D-DATA02D-1, -2, -4, -5 restated; notes on D-DATA02D-3, -6, D-SEM04E-3, -4, D-DATA02A-2 · **Deviations:** none in scope; one stray empty file in /tmp, removed (run ledger) · chainTip → unchanged (coordinator) · next → coordinator check, push, re-review · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-31T10:17:23Z — coordinator — RES01E # 154: hosted CI 52936670526 on e940c81e passed (Python 16091 passed + 3 skipped; checker 356; Chromium 175; validator clean in both modes); PR #99 left draft. DATA02D # 155: CI 52935372676 on e7029d51 failed (16128 passed, 1 failed, 80 errors): the failure is RES01E's outdated lock test, corrected since; the errors are one fault of the ticket's own database fixture. Its repair round 1 is merged; a fresh hosted run and a focused re-review follow. · **Deferrals:** none opened or closed by this entry · harness: claude-code/claude-opus-5-6/coordinator
