@@ -3362,3 +3362,5 @@ Read the note of 2026-12-31T08:40:30Z with these changes.
 - Tests over scripted rows: `tests/support/accepted_group.py` (a stored group), `scripted_registry.py` (the registries) and
   `change_cases.py` (the edits of the database tests). Put a new database case's edit in `change_cases.py`, and `test_change_cases.py`
   judges it offline first.
+- The seeded database of these tests comes from `writer_database(cluster, factory, prefix)`: only a row-security installation admits a row
+  without a tenant (an F3 handle), and only to a member of the writer role. A plain `storage_factory` database never does.

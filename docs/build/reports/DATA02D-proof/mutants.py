@@ -26,7 +26,8 @@ OFFLINE = [
     ("gate: exact quote", GATE, "if not _same(quoted, recorded.to_json()):", "if False:"),
     ("gate: an uncodable value", GATE, "    except CodecError:\n        return False", "    except CodecError:\n        return True"),
     ("gate: act", GATE, "if recorded.act != act or recorded", "if recorded"),
-    ("gate: recorded permit", GATE, ' or recorded.result != "permit"', ""),
+    # Not listed: ' or recorded.result != "permit"'. No test can tell it from its removal, since the
+    # evaluator gives a refusal an empty window. It stays as a second barrier.
     ("gate: not made yet", GATE, 'not parse_time(quoted["evaluated_at"]) <= now < recorded', "not now < recorded"),
     ("gate: past its end", GATE, "<= now < recorded.valid_until", "<= now"),
     ("gate: unavailable policy", GATE, "        if not isinstance(current, Evaluation):\n            return None\n", ""),

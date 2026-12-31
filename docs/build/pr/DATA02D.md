@@ -7,8 +7,12 @@ It judges the activation first on every path, compares the stored activation wit
 and returns each D201 `AcceptedAssertionEnvelope` read back from those rows. It is a library: no operation, route, worker, grant
 or migration, and nothing in the shipped runtime constructs it.
 
-**The PostgreSQL tests of this PR had not run when it was written.** The host refused every try for memory. Hosted CI is their
-first run, and most of the act is database work.
+**Nothing is proved on PostgreSQL yet, and most of the act is database work.** The first hosted run stopped all 80 database cases in the
+setup of one test fixture. That fixture is corrected, and the next hosted run is the first that can test the act.
+
+**Repair round 1 (ADR-286)** answers the review and the audit. A permit counts only inside its own window, and for the retention policy
+that its decisions name. A stored group is read whole or refused. Four database tests that could not pass are corrected, and the
+guards of the rows, reads and the act now have offline tests.
 
 ## What to review
 
@@ -18,12 +22,18 @@ first run, and most of the act is database work.
 - `engine/semantic_acceptance/accepted_rows.py` and `projection.py`: what is stored, and what the index says it cannot hold.
 - `engine/semantic_acceptance/envelopes.py`: every member from a stored row; both digests computed again.
 - `engine/semantic_acceptance/use_gate.py`: when an earlier permit still counts.
-- ADR-285: tables of every member, and an answer to each review lesson.
+- ADR-285 with ADR-286: tables of every member. Where they differ, ADR-286 is right.
+- `engine/semantic_acceptance/accepted_content.py`: when a stored group is whole.
 
 ## Points worth a second look
 
-- **The caller names each accepted assertion.** No design text states a rule (D-DATA02D-1). A name in use is refused, also when another
-  tenant holds it, because the table's key has no tenant.
+- **The stager names each accepted assertion, once and at random** (08 §4), and the act takes the name from its caller. A name in use is
+  refused, also when another tenant holds it, because the table's key has no tenant. Settle that before a tenant can call the act
+  (D-DATA02D-1).
+- **Nobody produces the exact version of a retention policy today**, so a store use stays unknown in production (D-DATA02D-5).
+- **Content with a fraction cannot be staged**, so a point with decimal coordinates cannot be accepted yet. A landed owner refuses it
+  (D-DATA02D-7).
+- **After a lost answer, a refusal of the same request does not say whether the first sending was accepted.** Its detail says so.
 - **A receipt is refused once its activation is no longer eligible**, although the change stands. D-SEM04E-3 asks for this.
 - **Corrections and retractions are refused**, because nobody yet closes the assertion they replace (D-DATA02D-3).
 - **The gate needs the original request.** An F1 binding does not state all its facts, and no production owner records it for
@@ -41,14 +51,16 @@ first run, and most of the act is database work.
 
 ## Evidence
 
-- `make lint` passed whole. Offline on the final engine code: 869 passed, 1 skipped (Linux only); neighbouring suites 1639 passed.
-- 26 removal mutants without a database, all killed.
-- **PostgreSQL: not run** (exit 75 at every try). 80 cases of this ticket and its 35 mutants wait for hosted CI and a guarded
-  run. The changed `commit_change` has not run on PostgreSQL either.
+- `make lint` passed whole on this code (exit 0).
+- Offline: this ticket's suite with its neighbours, `tests/architecture` and `tests/harness`: 1352 passed, 1 skipped (Linux only);
+  normalization, native handles and the review checker: 1291 passed.
+- 98 removal mutants without a database: 97 killed; no test can tell the last one from the code, and the run ledger says why.
+- **PostgreSQL: no evidence yet.** First hosted run: 80 setup errors. The fixture wrote rows without a tenant into an installation that has no
+  policy for them. 107 cases and 18 mutants wait for hosted CI and a guarded run; two guarded tries were refused for memory (exit 75).
 - ci: pending (coordinator records at push)
 
 ## Deferrals
 
-Opened D-DATA02D-1 to -6. Closed none. D-SEM04E-3, D-SEM04E-4, D-DATA02A-2 and D-DATA02C-5 are PARTIAL.
+Opened D-DATA02D-1 to -10. Closed none. D-SEM04E-3, D-SEM04E-4 and D-DATA02A-2 are PARTIAL. D-DATA02C-5 is OPEN again.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
