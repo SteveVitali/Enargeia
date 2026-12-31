@@ -12,7 +12,7 @@ import pathlib
 import subprocess
 import sys
 
-T = ("tests/engine/causal_lineage", "tests/engine/workbench/causal_lineage",
+T = ("tests/engine/causal_lineage", "tests/engine/provenance", "tests/engine/workbench/causal_lineage",
      "tests/engine/workbench/operations/test_barrier_impact.py",
      "tests/engine/semantic_acceptance/test_dependencies.py",
      "tests/engine/semantic_acceptance/test_claims.py",
@@ -23,8 +23,15 @@ CAUSES, HOLD, COVER, GRAPH, IMPACT, PROGRAMS, READS, SEMANTIC, STORED = (
     for n in ("causes", "containment", "coverage", "graph", "impact", "programs", "reads",
               "semantic_impact", "stored")
 )  # fmt: skip
-DEP, ACT, CONTENT, ENV, CLAIMS = (f"engine/semantic_acceptance/{n}.py" for n in ("dependencies", "act", "accepted_content", "envelopes", "claims"))
-NODES, F6, SERVICE = ("engine/causal_lineage/nodes.py", "engine/provenance/authority.py", "engine/workbench/commands/service.py")
+DEP, ACT, CONTENT, ENV, CLAIMS = (
+    f"engine/semantic_acceptance/{n}.py"
+    for n in ("dependencies", "act", "accepted_content", "envelopes", "claims")
+)
+NODES, F6, SERVICE = (
+    "engine/causal_lineage/nodes.py",
+    "engine/provenance/authority.py",
+    "engine/workbench/commands/service.py",
+)
 OWNER, PROJ = (f"engine/workbench/causal_lineage/{n}.py" for n in ("owner", "projection"))
 OPS, OPSP = (f"engine/workbench/operations/{n}.py" for n in ("owner", "projection"))
 OFFLINE = [
@@ -278,6 +285,17 @@ PG = [
 ]  # fmt: skip
 
 
+def near(path: str) -> tuple[str, ...]:
+    """The tests beside a file."""
+    if "semantic_acceptance" in path:
+        return tuple(t for t in T if "semantic_acceptance" in t)
+    if path == F6:
+        return ("tests/engine/provenance", "tests/engine/causal_lineage")
+    if path in (OPS, OPSP):
+        return ("tests/engine/workbench/operations/test_barrier_impact.py",)
+    return T[2:3] if "workbench" in path else T[:1]
+
+
 def main(copy: pathlib.Path, group: str, runner: list[str]) -> int:
     if (copy / ".git").exists():
         raise SystemExit("a checkout, not a copy")
@@ -298,12 +316,17 @@ def main(copy: pathlib.Path, group: str, runner: list[str]) -> int:
             raise SystemExit(f"{name}: found {whole.count(old)} times")
         file.write_text(whole.replace(old, new), "utf-8")
         try:
-            run = subprocess.run([*runner, *T], capture_output=True, text=True, check=False)
+            for tests in (near(path), T):  # all of them only when the nearest see nothing
+                run = subprocess.run([*runner, *tests], capture_output=True, text=True, check=False)
+                if run.returncode:
+                    break
         finally:
             file.write_text(whole, "utf-8")
         if run.returncode in (75, 76, 99) or not run.stdout:
             raise SystemExit(f"{number} {name}: refused {run.returncode}: no result")
-        print("killed  " if run.returncode == 1 else "SURVIVED", name, *run.stdout.split("\n")[-2:-1])
+        print(
+            "killed  " if run.returncode == 1 else "SURVIVED", name, *run.stdout.split("\n")[-2:-1]
+        )
         survived += [name] if run.returncode != 1 else []
     print(f"{len(survived)} survived: {survived}")
     return 1 if survived else 0

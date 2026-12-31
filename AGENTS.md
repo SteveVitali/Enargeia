@@ -3440,3 +3440,17 @@ Read the two RES01C notes above with these changes.
   `OperationsOwner(state, catalog, impact=whole_scope)`. `decode_graph_input` is in `engine.workbench.commands`.
 - **Tests**: `tests/engine/causal_lineage/`, `tests/engine/workbench/causal_lineage/`; in memory `tests/support/causal_lineage.py` (`LineageWorld`) and `lineage_routes.py`; the browser server adds
   `connect_lineage`, `lose_lineage_answer` and `contain_scope`. Removal mutants: `docs/build/reports/RES04A-proof/mutants.py`. The mounted shell has 305 compressed bytes left; a new view goes to the on-demand asset.
+
+## 2026-12-31T19:35:58Z — RES04A repair round 1 (ADR-298)
+
+Read the RES04A note above with these changes (kept as written).
+
+- **The manifest of a change** is judged whether or not the change has assertions: `require_sound` and `engine.semantic_acceptance.claims.require_claims`. It has no `unknown_influence_reason`, contradicts neither a body nor an accepted record,
+  has a parent's true digest, and adds nothing to what an earlier change accepted. Test manifests take their digests from the bodies.
+- **A new kind of parent** is held (`parent_not_read`) until `engine/causal_lineage/nodes.py` lists it: in `LEAVES` with the owner who says what it rests on, and in `VERSIONLESS` if its records have no version. A root has a version exactly when its kind has one.
+- **Causes**: `cause_of` answers `Unclassified` for two causes that do not explain each other, for a word nobody listed and for a comparison nobody made.
+- **F6**: `SemanticImpact.affected(nodes, tenant_id)` answers for one tenant. For another, or for none, it says incomplete.
+- **A cut is found by its receipt** (`StoredLineage.received`). A receipt's ID is `receipt:<group>`; never take it apart, and give doubles that form (`tests.support.causal_lineage.receipt_of`).
+- **Together, an impact and a lineage show that something withheld lies between.** One answer alone does not. Never write that nothing varies with a withheld record (D-RES04A-4).
+- **Receipts**: `result_visibility` gets the target of the receipt as well as its results. The shared protocol still prints both (D-RES04A-7).
+- A change of the browser protocol needs `tests/engine/workbench/test_workbench_server.py`: each member of `ServerCommand` is one line.

@@ -1257,3 +1257,6 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > `None` in the shipped runtime); `arch_c16_4` is `engine.workbench.operations`', which asks the seam `OperationsOwner(impact=)`.
 > `decode_graph_input` moved from `engine.workbench.containment` to `engine.workbench.commands`. Tests `tests/engine/causal_lineage/`,
 > `tests/engine/workbench/causal_lineage/` and `tests/engine/workbench/operations/test_barrier_impact.py`.
+>
+> **Update (RES04A repair round 1, ADR-298; 2026-12-31):** new modules `engine/semantic_acceptance/claims.py` and `engine/causal_lineage/nodes.py`; a new edge
+> `causal_lineage -> schemas`, for the shapes of C202's stored bodies. `engine.provenance`'s `SemanticImpact.affected` takes the tenant of the question.

@@ -40,7 +40,7 @@ def held(lineage: LineageWorld, evidence: Evidence, *roots: Node, **domains: obj
 
 
 def test_r18_an_input_that_only_selected_still_blocks_the_output() -> None:
-    """In the plan: ``blocks`` is what a release has to ask, and none does yet (D-RES04A-5)."""
+    """In the plan: ``blocks`` is what a release has to ask, and none does yet (D-RES04A-6)."""
     case = d202_scenario(17)
     expected, given = case["expected"], case["input"]
     assert given["influence"] == "selection_only"
