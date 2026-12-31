@@ -4,7 +4,6 @@ owners. PostgreSQL's part is ``test_support_pg.py``."""
 from __future__ import annotations
 
 import copy
-from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from types import SimpleNamespace
@@ -19,13 +18,13 @@ from engine.native_handles import Attachment
 from engine.reconciliation import attachment_rows, attachments
 from engine.reconciliation.attachments import SupportHandler, SupportReferences, repeats
 from engine.semantic_acceptance import AcceptedAssertion, AssertionIdentity
-from engine.semantic_rules import freeze
-from tests.support.canonical_commits import TENANT, accepted_proposal, d201_example, decoded
+from tests.support.canonical_commits import TENANT, accepted_proposal, decoded
 from tests.support.reconciliation import Answers
 from tests.support.support_attachments import (
     FIRST,
     HANDLER,
     RESOLVER,
+    accepted_status,
     attachment,
     observation,
     with_status,
@@ -34,20 +33,11 @@ from tests.support.support_attachments import (
 LINEAGE = VersionRef("DependencyManifest", "lineage-AB", "1", "9" * 64)
 
 
-def accepted(change: Callable[[dict[str, Any]], None] = lambda _: None) -> AcceptedAssertion:
-    envelope = d201_example(10)["instance"]
-    change(envelope["proposal"])
-    name = AssertionIdentity(envelope["assertion_id"], envelope["version"])
-    cut = envelope["knowledge_commit"]
-    return AcceptedAssertion(name, "expected-status", cut["scope_id"], cut["sequence"],
-                             "native_only", freeze(envelope))  # fmt: skip
-
-
 @dataclass
 class World:
     """What each landed owner answers. ``cited``: what earlier attachments cite."""
 
-    assertion: AcceptedAssertion = field(default_factory=accepted)
+    assertion: AcceptedAssertion = field(default_factory=accepted_status)
     observations: dict[str, tuple[str, Any]] = field(default_factory=dict)
     of_record: set[str] = field(default_factory=lambda: {FIRST, "again", "changed"})
     corrected: set[str] = field(default_factory=set)
@@ -128,9 +118,9 @@ def test_an_exact_repetition_is_owned_by_the_scope_of_its_assertion(world: World
         ({"observations": {}}, ("unavailable", "observation_unavailable")),
         ({"observations": {"again": ("Z", observation("again"))}},
          ("unavailable", "observation_unavailable")),
-        ({"assertion": accepted(lambda p: p.update(operation="retract"))},
+        ({"assertion": accepted_status(lambda p: p.update(operation="retract"))},
          ("invalid", "attachment_to_retraction")),
-        ({"assertion": accepted(lambda p: p["subject"].update(kind="entity"))},
+        ({"assertion": accepted_status(lambda p: p["subject"].update(kind="entity"))},
          ("unavailable", "subject_binding_unknown")),
     ],
 )  # fmt: skip

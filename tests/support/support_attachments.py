@@ -11,8 +11,6 @@ import copy
 from collections.abc import Callable, Mapping, Sequence
 from typing import Any, Final
 
-import psycopg
-
 from engine.canonical_commits import ChangeProposal
 from engine.canonical_content import ContentHandlers, effect_key
 from engine.codec import VersionRef
@@ -20,20 +18,24 @@ from engine.reconciliation.attachment_rows import SupportRows
 from engine.reconciliation.attachments import CATEGORY, SupportHandler, SupportReferences
 from engine.semantic_acceptance import (
     AcceptedAssertion,
+    AssertionIdentity,
     SemanticAcceptance,
     StoredAssertions,
     StoredHandles,
 )
+from engine.semantic_rules import freeze
 
 from .canonical_commits import (
     D202_SCHEMA_ID,
     CommitWorld,
+    d201_example,
     decoded,
     gates,
     refingerprint,
     single_owner_proposal,
 )
 from .canonical_content import content_validator, sealed, staged_manifest
+from .change_cases import Staging
 from .native_handles import NativeWorld, journey
 from .semantic_acceptance import PERMIT, UNTIL
 from .semantic_eligibility import ACTIVATION, STATUS, AssertionWorld
@@ -43,6 +45,16 @@ FIRST: Final = "native-v2-1"  # the observation the status assertion cites
 PRODUCED: Final = "2026-11-12T12:17:00Z"
 HANDLER: Final = VersionRef("ContentHandler", "support-attachments", "1", "d" * 64)
 RESOLVER: Final = VersionRef("NativeResolver", "support-references", "1", "e" * 64)
+
+
+def accepted_status(change: Callable[[dict[str, Any]], None] = lambda _: None) -> AcceptedAssertion:
+    """The status assertion as D201 states it once accepted, its proposal ``change``d."""
+    envelope = d201_example(10)["instance"]
+    change(envelope["proposal"])
+    name = AssertionIdentity(envelope["assertion_id"], envelope["version"])
+    cut = envelope["knowledge_commit"]
+    return AcceptedAssertion(name, "expected-status", cut["scope_id"], cut["sequence"],
+                             "native_only", freeze(envelope))  # fmt: skip
 
 
 def observation(name: str, **changes: Any) -> Doc:
@@ -100,7 +112,7 @@ def support_act(assertions: AssertionWorld, restatements: Any = None) -> Semanti
 
 
 def attach(
-    conn: psycopg.Connection[Any], assertions: AssertionWorld, assertion: AcceptedAssertion,
+    conn: Any, assertions: AssertionWorld, assertion: AcceptedAssertion,
     *names: str, base: int = 2, name: str = "attach",
     items: Callable[[Doc], Sequence[Doc]] | None = None,
 ) -> ChangeProposal:  # fmt: skip
@@ -113,8 +125,15 @@ def attach(
     return later_change(conn, assertions, CATEGORY, items or attached, base, name)
 
 
+def native_status(value: str) -> Doc:
+    """The status assertion's value where the source says ``value`` instead."""
+    body: Doc = copy.deepcopy(STATUS["value"])
+    body["value"]["cell"] |= {"native_value": value, "representation_value": value}
+    return body
+
+
 def later_status(
-    conn: psycopg.Connection[Any], assertions: AssertionWorld, name: str, base: int = 2,
+    conn: Any, assertions: AssertionWorld, name: str, base: int = 2,
     **members: Any,
 ) -> ChangeProposal:  # fmt: skip
     """A change of scope A alone with one more assertion about the permit's status, its effect
@@ -124,11 +143,12 @@ def later_status(
 
 
 def later_change(
-    conn: psycopg.Connection[Any], assertions: AssertionWorld, category: str,
+    conn: Any, assertions: AssertionWorld, category: str,
     items: Callable[[Doc], Sequence[Doc]], base: int, name: str,
 ) -> ChangeProposal:  # fmt: skip
-    """A change of scope A alone, at A:``base``, that holds ``items`` of one content category."""
-    world = CommitWorld(conn)
+    """A change of scope A alone, at A:``base``, that holds ``items`` of one content category.
+    ``conn`` may be a world that only stages."""
+    world: Any = conn if isinstance(conn, Staging) else CommitWorld(conn)
     body = {k: v for k, v in staged_manifest(world).items() if k != "artifact"}
     body |= {
         "assertion_effects": [], "base_snapshot": [{"scope_id": "A", "sequence": base}],
@@ -158,5 +178,5 @@ def later_change(
     effect["input_vector"][0]["sequence"] = base
     head = effect["expected_heads"][0]
     head["version"], head["revision"] = world.head("A")
-    conn.commit()
+    world.conn.commit()
     return decoded(refingerprint(proposal))

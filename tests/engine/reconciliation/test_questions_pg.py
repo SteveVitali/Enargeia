@@ -3,7 +3,6 @@ a cut, for one tenant. Synthetic fixture state only."""
 
 from __future__ import annotations
 
-import copy
 from collections.abc import Callable
 from types import SimpleNamespace
 from typing import Any
@@ -20,7 +19,7 @@ from tests.support.canonical_commits import TENANT, CommitWorld, FixtureUse, ava
 from tests.support.reconciliation import names
 from tests.support.semantic_acceptance import LICENCE, PERMIT, RELATION_ID, STATUS_ID
 from tests.support.semantic_eligibility import STATUS, AssertionWorld
-from tests.support.support_attachments import attach, later_status, support_act
+from tests.support.support_attachments import attach, later_status, native_status, support_act
 
 pytestmark = pytest.mark.pg
 Connect = Callable[[], psycopg.Connection]
@@ -81,9 +80,7 @@ def test_a_later_value_counts_from_its_own_commit(
 ) -> None:
     conn = support_scopes()
     one_value(conn)
-    value = copy.deepcopy(STATUS["value"])
-    value["value"]["cell"] |= {"native_value": "F", "representation_value": "F"}
-    say(conn, assertions, "later", 2, value=value)
+    say(conn, assertions, "later", 2, value=native_status("F"))
     found = answered(conn, "later")
     assert (names(found.assertions), found.cut) == (["fixture-assertion-1", "later"], {"A": 3})
     # the source says no time: nobody knows whether P and F held together

@@ -1,0 +1,187 @@
+# ruff: noqa: E501
+"""Removal mutants of ``engine.reconciliation`` and its reads: each takes one guard away, and a test
+must fail.
+
+    python mutants.py <copy of the repository> offline|pg[:first] <runner command...>
+
+Works on a throwaway copy only (``git archive``), never on a checkout. The runner is the shared
+test runner's command line up to the test paths. A refused run (75, 76, 99) stops the script: it
+is no result. The unchanged code must pass first.
+``:first`` starts at the mutant of that number, to go on after a refusal."""
+
+import pathlib
+import subprocess
+import sys
+
+T = ("tests/engine/reconciliation", "tests/engine/workbench/reconciliation")
+JUDGE, VALUES, DEP, POLICY, ATT, ROWS, READS, STORED = (
+    f"engine/reconciliation/{n}.py"
+    for n in ("judgement", "values", "dependence", "policy", "attachments", "attachment_rows",
+              "reads", "stored_questions")
+)  # fmt: skip
+OWNER, PROJ = (f"engine/workbench/reconciliation/{n}.py" for n in ("owner", "projection"))
+SHARED = "engine/workbench/released_reads.py"
+OFFLINE = [
+    # what is said together
+    ("judge: a missing side", JUDGE, "    if missing:\n        return \"unavailable\", reasons\n", ""),
+    ("judge: conflict before missing", JUDGE, "    if conflicts:\n        return \"conflict\", reasons\n    if missing:\n        return \"unavailable\", reasons\n", "    if missing:\n        return \"unavailable\", reasons\n    if conflicts:\n        return \"conflict\", reasons\n"),
+    ("judge: undecided", JUDGE, "if undecided or not found.values:", "if not found.values:"),
+    ("judge: nothing asserted", JUDGE, "if undecided or not found.values:", "if undecided:"),
+    ("judge: set or single", JUDGE, '"supported_set" if facts.multiplicity == "many" else "supported_single"', '"supported_single"'),
+    ("judge: unknown policy", JUDGE, "if policy is None or (authority is not None and not said):", "if authority is not None and not said:"),
+    ("judge: silent authority", JUDGE, "if policy is None or (authority is not None and not said):", "if policy is None:"),
+    ("judge: authority applies", JUDGE, "if authority is not None and not _applies(authority, question, facts):", "if False:"),
+    ("judge: authority's period", JUDGE, "return period and authority.predicate", "return authority.predicate"),
+    ("judge: authority's subject", JUDGE, " and authority.subject_type == facts.subject_type", ""),
+    ("judge: authority's predicate", JUDGE, "authority.predicate == named and ", ""),
+    ("judge: every source named", JUDGE, "bool(statement.resources) and statement.resources <= authority.resources", "bool(statement.resources & authority.resources if statement.resources else False)"),
+    ("judge: other extents", JUDGE, "    if any(_may_contradict(found, s, facts) for s in _distinct(beside.other_extents)):\n        undecided.append(\"other_valid_extent_undecided\")\n", ""),
+    ("judge: one that says the same", JUDGE, "found.setdefault(s.saying or s.ref, s)", 'found.setdefault("", s)'),
+    ("judge: dissent", JUDGE, '    if others.values:\n        notes.append("dissent_kept")\n', ""),
+    ("judge: other version", JUDGE, '    if beside.other_version:\n        notes.append("other_predicate_version")\n', ""),
+    ("judge: independence", JUDGE, '    if len(groups) > 1:\n        notes.append("independence_unknown")\n', ""),
+    ("judge: not assessed", JUDGE, '    if assignments is None:\n        notes.append("dependence_not_assessed")\n', ""),
+    ("judge: undated values", JUDGE, "        if not self.dated:\n            return []\n", ""),
+    ("judge: denied value", JUDGE, '        if "same" in self.denied.values():\n            found.append("value_denied")\n', ""),
+    ("judge: one value holds", JUDGE, 'if one and "different" in self.pairs.values():', 'if "different" in self.pairs.values():'),
+    ("judge: too many values", JUDGE, '            "too_many_values": self.uncounted or len(self.denials) > ALTERNATIVES_MAX,\n', ""),
+    ("judge: not comparable", JUDGE, '(one and "undecided" in self.pairs.values())\n            or ', ""),
+    ("judge: unknown multiplicity", JUDGE, '            "multiplicity_unknown": several and self.facts.multiplicity == "unknown",\n', ""),
+    ("judge: unknown polarity", JUDGE, '            "polarity_unknown": any(b["polarity"] == "unknown" for b in bodies),\n', ""),
+    ("judge: contrary evidence", JUDGE, '            "contrary_evidence_undecided": any(b["contrary"] for b in bodies),\n', ""),
+    ("judge: corrected evidence", JUDGE, '            "evidence_corrected": any(s.corrected for s in self.statements),\n', ""),
+    ("judge: accepted conflict", JUDGE, '            "conflict_stated": any(b["conflict_group"] is not None for b in bodies),\n', ""),
+    ("judge: retraction", JUDGE, '            "retraction_not_applied": any(b["operation"] == "retract" for b in bodies),\n', ""),
+    ("judge: identity", JUDGE, '            "identity_not_decided_here": self.facts.relation_semantics in IDENTITY,\n', ""),
+    # what compares
+    ("values: one mapping", VALUES, '    if plain(left["mapping_ref"]) != plain(right["mapping_ref"]):\n        return "undecided"\n', ""),
+    ("values: two entities", VALUES, '    if left["object"] is not None:\n        return "same" if _alike(a, b) else "undecided"', '    if left["object"] is not None:\n        return "same" if _alike(a, b) else "different"'),
+    ("values: unknown times", VALUES, 'return "same" if known else "undecided"', 'return "same"'),
+    ("values: concept revision", VALUES, 'return "different" if left["id"] != right["id"] else "undecided"', 'return "different"'),
+    ("values: unparsed quantity", VALUES, "if a[\"parse_state\"] != \"valid\" or not _alike(a, b):", "if not _alike(a, b):"),
+    # what shares an origin
+    ("dependence: evidenced", DEP, "return ends and evidenced and named", "return ends and named"),
+    ("dependence: relation", DEP, " and value.relation in RELATIONS", ""),
+    ("dependence: known by the cut", DEP, "return tuple(a for a in answer if a.known[1] <= cut.get(a.known[0], -1))", "return answer"),
+    ("dependence: member read", DEP, "(a.selectors is None or selector in a.selectors) and ", ""),
+    ("dependence: cycles", DEP, " and step not in seen", " and (len(seen) < 99 or step not in seen)"),
+    ("dependence: an owner that fails", DEP, "    except Exception:\n        return None", "    except ZeroDivisionError:\n        return None"),
+    ("dependence: retried", DEP, "    except RETRYABLE:\n        raise\n", ""),
+    ("policy: known by the cut", POLICY, "            and found.known[1] <= cut.get(found.known[0], -1)\n", ""),
+    ("policy: evidence", POLICY, "bool(found.resources and found.evidence)", "bool(found.resources)"),
+    ("policy: an owner that fails", POLICY, "    except Exception:\n        return None", "    except ZeroDivisionError:\n        return None"),
+    # attachments
+    ("attach: dependency", ATT, 'require(plain(body["dependency_manifest_ref"]) == lineage,', "require(True,"),
+    ("attach: produced", ATT, 'require(produced <= instant_of(context.now), "attachment_not_produced", "invalid")', "pass"),
+    ("attach: retraction", ATT, 'require(proposal["operation"] != "retract", "attachment_to_retraction", "invalid")', "pass"),
+    ("attach: closed", ATT, 'require(not is_closed(conn, found), "assertion_closed", "stale")', "pass"),
+    ("attach: base", ATT, 'require(found.sequence <= base.get(found.scope_id, 0), "assertion_not_in_base", "stale")', "pass"),
+    ("attach: scope", ATT, "require(found.scope_id in context.proposal.owning_scopes,", "require(True,"),
+    ("attach: kind", ATT, 'require(exact, "attachment_observation_kind", "unavailable", "not a V2 observation")', "pass"),
+    ("attach: cited already", ATT, 'require(not again, "observation_already_cited", "conflict")', "pass"),
+    ("attach: cited in the change", ATT, "        cited |= set(names)\n", ""),
+    ("attach: entity", ATT, 'require(subject["kind"] == _SOURCE_RECORD,', "require(True,"),
+    ("attach: another record", ATT, 'require(set(names) <= ofthis, "observation_of_another_record", "invalid")', "pass"),
+    ("attach: corrected", ATT, 'require(not read_corrections(conn, tenant, names), "observation_corrected", "stale")', "pass"),
+    ("attach: readable", ATT, "if stored is None or stored[0] not in readable:", "if stored is None:"),
+    ("attach: covered", ATT, "require(any(covers(use, stored[1]) for use in uses),", "require(True,"),
+    ("attach: derive use", ATT, '        if binding["gate_act"] == "derive"\n', ""),
+    ("attach: restated unknown", ATT, 'require(type(answer) is bool, "restatement_unknown", "unavailable")', "pass"),
+    ("attach: exact assertion", ATT, "if found is None or found.ref.to_json() != ref:", "if found is None:"),
+    ("attach: a join or a model", ATT, "if not alone or len(used) != 1:", "if len(used) != 1:"),
+    ("attach: one observation", ATT, "if not alone or len(used) != 1:", "if not alone:"),
+    ("attach: resolved at the base", ATT, "            if a.sequence <= base.get(a.scope_id, 0)\n", ""),
+    ("attached: exact", ROWS, 'require(exact, "attachment_body_differs", "unavailable", str(name))', "pass"),
+    ("attached: rows", ROWS, 'require(same, "attachment_rows_differ", "unavailable", str(name))', "pass"),
+    # who may be told
+    ("read: withheld", READS, "        if not self._stands(row):\n            return None\n", ""),
+    ("read: absent or unknown", READS, 'raise refuse(UNKNOWN, "unavailable") if unknown else refuse(ABSENT, "absent")', 'raise refuse(ABSENT, "absent")'),
+    ("read: unreadable is unknown", READS, "[None if self._stands(r) else self._stands(r) for r in withheld]", "[self._stands(r) for r in withheld]"),
+    ("read: missing", READS, "missing=beyond or any(not r.closed(at) for r in lost),", "missing=beyond,"),
+    ("read: closed is not missing", READS, "missing=beyond or any(not r.closed(at) for r in lost),", "missing=beyond or bool(lost),"),
+    ("read: too many", READS, "missing=beyond or any(", "missing=any("),
+    ("read: gaps", READS, "gaps=beyond or hidden or bool(withheld),", "gaps=False,"),
+    ("read: hidden attachment", READS, "gaps=beyond or hidden or bool(withheld),", "gaps=beyond or bool(withheld),"),
+    ("read: attachment's use", READS, "if self._verdicts.told(a))", ")"),
+    ("read: attachment without a use", READS, "return every(verdicts) is True", "return every(verdicts) is not False"),
+    ("read: too many attachments", READS, "return told, len(told) < len(found)", "return told, False"),
+    ("read: other version", READS, "if r.predicate_version != version and self._stands(r)", "if r.predicate_version != version"),
+    ("read: exact version", READS, "same = [r for r in rows if r.predicate_version == version]", "same = list(rows)"),
+    ("read: coherent cut", READS, 'require(coherent, "inconsistent_knowledge_vector", "invalid")', "pass"),
+    ("read: closed", READS, "open_ones = [s for r, s in mine if not r.closed(self.cut)]", "open_ones = [s for r, s in mine]"),
+    ("read: closed by the cut", READS, "            if row.closed(self.cut) and row.closed_at is not None:", "            if row.closed_at is not None:"),
+    ("read: told scopes", READS, "{s: n for s, n in self.cut.items() if s in scopes}", "dict(self.cut)"),
+    ("read: budget of a pass", READS, '            require(self.left > 0, UNKNOWN, "unavailable")\n', ""),
+    ("read: read once", READS, "        if key not in self._rows:", "        if True:"),
+    ("read: observations", READS, " and len(self._observations) < OBSERVATIONS_MAX", ""),
+    ("read: whole origins", READS, "whole = bool(known) and len(known) == len(read)", "whole = True"),
+    ("read: two questions", READS, 'require(len(questions) == 1, "assertion_questions_differ", "conflict")', "pass"),
+    ("list: unknown", READS, "            unknown = unknown or verdict is None\n", ""),
+    ("release: judged again", READS, "told = tuple(t for t, stands in zip(found.told, verdicts, strict=True) if stands)", "told = found.told"),
+    ("release: missing", READS, "missing=found.missing or any(not row.closed(found.cut) for row in lost),", "missing=found.missing,"),
+    ("release: attachments", READS, "attached = tuple(a for a in found.attached if uses.told(a))", "attached = found.attached"),
+    ("release: other versions", READS, "others = tuple(r for r in found.other_versions if uses.stands(r))", "others = found.other_versions"),
+    ("release: asked for by", READS, "and found.assertion_id in (None, row.identity.assertion_id)", "and True"),
+    ("release: every scope", READS, "last_pass(uses, (row.scope_id for f in found for row in f.rows))", "last_pass(uses, ())"),
+    ("release: witnessed", READS, "clock(conn), True, scopes)", "clock(conn), False, scopes)"),
+    # the routes
+    ("route: tenant", OWNER, "        if grant.tenant_id is None:\n            raise CommandRefusal(\"forbidden\", 403, \"platform_scope_required\")\n", ""),
+    ("route: nul", OWNER, '        if any("\\x00" in text for text in (identifier, *query.values())):\n            raise CommandRefusal("invalid_request", 400, "nul_character")\n', ""),
+    ("route: query of an inspection", OWNER, "if operation_id in (INSPECT, OF_ASSERTION) and query:", "if False:"),
+    ("route: identifier", OWNER, "if operation_id != LIST and not 1 <= len(identifier) <= _ID_MAX:", "if False:"),
+    ("route: unknown page", OWNER, '            page["completeness"] = "unknown"\n', "            pass\n"),
+    ("route: absent is not said", OWNER, 'set() if found.disposition == "absent" else {UNREAD}', "{UNREAD}"),
+    ("route: unservable item", OWNER, "    except CommandRefusal:\n        return None, {UNREAD}", "    except ZeroDivisionError:\n        return None, {UNREAD}"),
+    ("route: history not whole", OWNER, "[] if answer.whole else [WITHHELD]", "[]"),
+    ("route: epoch", OWNER, "    if (again.policy_epoch, again.tenant_id) != (grant.policy_epoch, grant.tenant_id):\n        raise CommandRefusal(\"stale_version\", 412, \"policy_epoch_changed\")\n", ""),
+    ("route: another query's cursor", OWNER, "        asked = ListQuery(LIST, grant, \"\", only, cursor, limit)\n        self.cursors.verify(asked)\n", "        asked = ListQuery(LIST, grant, \"\", only, cursor, limit)\n"),
+    ("wire: identifier never cut", PROJ, '        raise unservable("identifier_too_long")', "        name = name[:_ID_MAX]"),
+    ("wire: not whole", PROJ, "whole = found.whole and WITHHELD not in found.judgement.reasons", "whole = True"),
+    ("shared: run again", SHARED, "with contextlib.suppress(*AGAIN):", "if True:"),
+    ("shared: a transaction of its own", SHARED, "                conn.rollback()\n                _begin(conn, COMMITTED, tenant_id)\n", ""),
+]  # fmt: skip
+# What only PostgreSQL can show: the SQL text.
+PG = [
+    ("sql: tenant", STORED, '" WHERE " + visible_group("%(tenant)s") + " AND "', '" WHERE %(tenant)s::text IS NOT NULL AND "'),
+    ("sql: subject", STORED, " AND v.proposal_body->'subject' = %(subject)s::jsonb", " AND %(subject)s::jsonb IS NOT NULL"),
+    ("sql: cut", STORED, "v.known_from <= (%(cut)s::jsonb->>v.scope_id)::bigint", "true"),
+    ("sql: extent", STORED, "v.proposal_body->'predicate', v.proposal_body->'valid_extent')::text", "v.proposal_body->'predicate')::text"),
+    ("sql: support at the cut", ROWS, " AND s.knowledge_sequence <= c.cut", ""),
+    ("sql: attachment's tenant", ROWS, "        if visible[group]:", "        if True:"),
+    ("sql: attachment's own uses", ROWS, ' ? (@.gate_act == "derive")', ""),
+    ("rows: written exactly", ROWS, 'require(exact and commit, "attachment_rows_differ", "unavailable", ref["id"])', "pass"),
+]  # fmt: skip
+
+
+def main(copy: pathlib.Path, group: str, runner: list[str]) -> int:
+    if (copy / ".git").exists():
+        raise SystemExit("a checkout, not a copy")
+    survived = []
+    if (
+        first := subprocess.run([*runner, *T], capture_output=True, text=True, check=False)
+    ).returncode:
+        raise SystemExit(f"the unchanged code does not pass: {first.returncode}")
+    chosen, _, first_number = group.partition(":")
+    start = int(first_number or 0)
+    for number, (name, path, old, new) in enumerate({"offline": OFFLINE, "pg": PG}[chosen]):
+        if number < start:
+            continue
+        file = copy / path
+        whole = file.read_text("utf-8")
+        if whole.count(old) != 1:
+            raise SystemExit(f"{name}: found {whole.count(old)} times")
+        file.write_text(whole.replace(old, new), "utf-8")
+        try:
+            run = subprocess.run([*runner, *T], capture_output=True, text=True, check=False)
+        finally:
+            file.write_text(whole, "utf-8")
+        if run.returncode in (75, 76, 99):
+            raise SystemExit(f"{number} {name}: refused {run.returncode}: no result")
+        print("killed  " if run.returncode == 1 else "SURVIVED", name, run.stdout.split("\n")[-2])
+        survived += [name] if run.returncode != 1 else []
+    print(f"{len(survived)} survived: {survived}")
+    return 1 if survived else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(pathlib.Path(sys.argv[1]).resolve(), sys.argv[2], sys.argv[3:]))
