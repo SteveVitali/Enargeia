@@ -42,7 +42,8 @@ In the shipped runtime no reader is connected, so no reader holds a `StoredHolds
 
 No impact is complete today: no consumer domain and no index generation is connected (D-RES04A-1, -3). So:
 
-- `staging → ready` and `propagating → completed` need it proven when the repair changes meaning, when it says that nothing changes, or when anything is clear. The plan's own `impact_complete` must be true **and** the owner must say so.
+- `staging → ready` needs it proven when the run names a change of meaning, or when anything is clear. `propagating → completed` needs it then too, and for a repair that says that nothing changes: only its comparison, which comes after `ready`, says so.
+  The plan's own `impact_complete` must be true **and** the owner must say so.
 - A control-only repair that holds everything needs none. It does not matter then what the graph did not reach.
 
 So today only the last kind can be completed. All nine domains, each answering for its nodes, would let the others: a test shows the same question answered `False` without them and `True` with them.
