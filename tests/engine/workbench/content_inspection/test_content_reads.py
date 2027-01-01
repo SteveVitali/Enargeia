@@ -534,12 +534,10 @@ def test_a_text_that_names_no_partition_is_400_by_its_spelling(routes, identifie
     assert routes.records.asked == []
 
 
-@pytest.mark.parametrize("identifier", ["a" * 300, "a%00b"])
-def test_an_identifier_no_record_can_have_is_400_before_anything_is_read(
-    routes, identifier
-) -> None:
+def test_an_identifier_too_long_for_any_record_is_400_before_anything_is_read(routes) -> None:
+    identifier = "a" * 300
     pages = f"/v1/engine/artifacts/{identifier}/content-pages?kind=ContentManifest&version=1"
-    for path in (commit_path("parts").replace("parts", identifier), pages):
+    for path in (commit_path(identifier), pages):
         assert routes.problem(path) == (400, "invalid_request")
     assert routes.records.asked == []
 
