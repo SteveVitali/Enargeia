@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES04B             # 158 (repair round 1 merged; CI and focused re-review next); then DATA02E 159
+nextTicket:      RES04B             # 158 (repair round 2 merged; CI and short re-check next); then DATA02E 159
 lastCompleted:   RES04A              # ready #102, engineered/fixture layers (D-RES04A-1..7 owed: index, wire, domains, readings, mutants, connection)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-01T00:23:15Z
+updatedAt:       2027-01-01T01:15:32Z
 ```
 
 ## OPEN FINDINGS
@@ -1639,3 +1639,5 @@ updatedAt:       2027-01-01T00:23:15Z
 - 2027-01-01T00:23:15Z — coordinator — RES04B # 158: repair round 1 (ADR-305) merged. Before it, hosted CI 53049790802 on 7903e34f: 17,379 passed, 3 skipped, 8 failed, all in `test_open_repairs_pg.py` and all from one test setup fault (the fixture handed over a connection without an open transaction; the writer rightly refused); the lifecycle cases and the changed readers passed on PostgreSQL. The coordinator read the repaired writer and every new statement against the DDL and found no defect, and ran ruff, format, mypy and the review checker on the merge (clean). Its own run of the affected offline suites was stopped for memory and is no result (exit 75), so the worker's run and hosted CI stand alone for this head. This round's statements have not run on a database: the guarded tries were refused for memory (exit 75). Mutants 59 to 91, 141, 142 and 154 are owed offline. RES04A # 157, PR #102: hosted CI 53043642143 on cc81de38 passed (17,234 passed, 3 skipped; checker 356; Chromium 185; validator clean in both modes), marked ready. A focused re-review of RES04B follows. · **Deferrals:** closed D-DATA02D-10; notes on D-RES04A-5 and D-RES04B-8 · harness: claude-code/claude-opus-5-6/coordinator · ci: pending (coordinator records at push)
 
 - 2027-01-01T01:05:06Z — repair — RES04B # 158 repair round 2 (same worker; res04b-fix2 b91af0a4..HEAD; ADR-306) · re-review 3 major, 4 minor and nits: all answered. A new plan or an heir names every root and has no older base; no receipt is taken for a run that could not end; a repair's own accepted group is no growth; "another job" is who requested; the guard of an acceptance takes its scopes before the ledger. **Verify:** ruff, format, mypy and review checker clean; offline 1,040 passed (own suite, kept runs, causal lineage, architecture); 23 of 23 removal mutants of what changed killed; validator clean in both modes. Guarded PG NOT RUN (two tries, exit 75), so `group_nodes`, the two scope locks and 12 mutants wait for hosted CI · **Deferrals:** notes on D-RES04A-3 (corrects that of 2026-12-31T23:27:03Z), D-RES04B-3, -5, -9 and -11; none opened or closed · **Deviations:** none · chainTip → unchanged (coordinator) · next → focused re-review and CI · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2027-01-01T01:15:32Z — coordinator — RES04B # 158: hosted CI 53061980793 on b91af0a4 (repair round 1): 17,545 passed, 3 skipped, 2 failed, both test faults. One compared this state's accepted change with the content of another fixture (same key, other fingerprint; the code told them apart rightly); the other wrote an exact number as `10000000.0`. The second showed that `StoredHolds` raised another error than the one it promises for a body that no digest can be taken of; no reader could tell anything by it, since every error withholds. Fixed by the coordinator with a test that fails on the old code. A focused re-review found CHANGES REQUIRED (3 major, 4 minor); repair round 2 (ADR-306) answers them, was read by the coordinator against the DDL and merged. Offline on the merge: 1,660 and 3,043 passed, 1 failed (`test_a_record_with_an_unservable_decimal_is_withheld_from_list_pages`, SEM03A's): it passes alone, and it gives up after 64 tries to place an identifier between random ones; now 4,096. Round 2's statements have not run on a database. A short re-check of round 2 runs. · **Deferrals:** none by the coordinator · harness: claude-code/claude-opus-5-6/coordinator · ci: pending (coordinator records at push)

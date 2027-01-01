@@ -47,12 +47,14 @@ def test_a_completed_run_holds_nothing_and_its_row_and_body_say_so(repairs: Repa
         held(repairs)
 
 
-def another_containment(repairs: RepairWorld) -> str:
-    """The stored plan, sealed again over the containment of another run, which holds nothing."""
+def another_containment(repairs: RepairWorld, named: Any = None) -> str:
+    """The stored plan, sealed again over the containment of another run, which holds nothing;
+    ``named``: under this reference instead of its own."""
     repairs.request(new_plan(node_plan("historical_addition"), name="add"), run="add", effect="add")
     other = checked_plan(new_plan(node_plan("historical_addition"), name="add")).body
     body = dict(new_plan().plan) | {"affected_scope_ref": other["affected_scope_ref"]}
-    return encode(seal(body, "RepairPlan", "policy-plan")).decode()
+    sealed = dict(seal(body, "RepairPlan", "policy-plan"))
+    return encode(sealed | ({} if named is None else {"artifact": dict(named)})).decode()
 
 
 def test_more_open_repairs_than_are_read_hold_everything(
@@ -69,14 +71,23 @@ def test_a_plan_that_points_to_another_containment_is_no_answer(
 ) -> None:
     """Its bytes give it away where it kept its name, or its own name or the run's reference."""
     run = repairs.go(repairs.request(), "contained")
-    changed = another_containment(repairs)
-    if sealed is None:
-        changed = json.dumps(json.loads(changed) | {"artifact": dict(run.body["plan_ref"])})
+    changed = another_containment(repairs, run.body["plan_ref"] if sealed is None else None)
     where = " WHERE artifact_id = 'policy-plan'"
     repairs.commits.x(f"UPDATE engine_p2.artifact_version SET body = '{changed}'{where}")
     if sealed:
         digest = json.loads(changed)["artifact"]["digest"]
         repairs.commits.x(f"UPDATE engine_p2.artifact_version SET digest = '{digest}'{where}")
+    with pytest.raises(ValueError, match="differs from its reference"):
+        held(repairs)
+
+
+@pytest.mark.parametrize("kind", ["RepairPlan", "RepairContainment"])
+def test_a_body_that_no_digest_can_be_taken_of_is_no_answer(
+    repairs: RepairWorld, kind: str
+) -> None:
+    repairs.go(repairs.request(), "contained")
+    repairs.commits.x("UPDATE engine_p2.artifact_version SET body = body || '{\"n\": 1.50}'"
+                      f" WHERE kind = '{kind}'")  # fmt: skip
     with pytest.raises(ValueError, match="differs from its reference"):
         held(repairs)
 

@@ -12,6 +12,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any, Final
 
+from engine.canonical_commits import CommitRefusal
 from engine.causal_lineage import Node
 
 from .containment import Installed, installed
@@ -62,7 +63,7 @@ def _containment(
         exact = {"kind": kind, "id": name, "version": version, "digest": plan_digest}
         sound = ref == exact == plan["artifact"] and plan_digest == digest_of(plan)
         sound = sound and digest == plan["affected_scope_ref"]["digest"] == digest_of(record)
-    except (KeyError, TypeError):
+    except (KeyError, TypeError, CommitRefusal):  # a body that no digest can be taken of, too
         sound = False
     if not sound:
         raise ValueError("a containment record differs from its reference")

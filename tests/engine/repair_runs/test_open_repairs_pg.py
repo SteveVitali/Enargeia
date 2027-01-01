@@ -502,7 +502,11 @@ def test_a_change_that_the_journey_accepted_is_no_repairs(world: RepairWorld) ->
     plan = new_plan(node_plan("source_correction", complete=True), name="late")
     run = world.request(plan, run="late", effect="late-1")
     run = world.go(run, "contained", "planning", "planned", "staging")
-    accepted = the_change()
+    # This state's journey accepted the same key with a content of its own.
+    row = world.conn.execute(
+        "SELECT fingerprint FROM engine_p2.commit_group WHERE effect_key = %s", (the_change().id,)
+    ).fetchone()
+    accepted = change_ref(the_change().id, str(row[0]))
     assert stored.key_accepted(world.conn, ROOT, accepted.id)
     assert stored.accepted_changes(world.conn, ROOT, [accepted.to_json()])
     another = change_ref(accepted.id, "7" * 64)

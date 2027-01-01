@@ -222,7 +222,7 @@ def test_a_record_with_an_unservable_decimal_is_withheld_from_list_pages(
     prompt = world.prompt()
     seven = {"temperature": Decimal("0.7"), "max_output_tokens": 8, "seed": None}
     configurations = world.world.configurations
-    for attempt in range(64):  # the withheld record lies between two shown ones in list order:
+    for attempt in range(4096):  # the withheld record lies between two shown ones in list order:
         command_id = f"library-0.7-list-{attempt}"  # chosen by its derived id, never by chance
         if (
             min(servable)
