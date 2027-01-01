@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
-from datetime import datetime, timedelta
+from datetime import datetime
 from types import SimpleNamespace
 from typing import Any
 
@@ -177,17 +177,6 @@ def command_target(operation: str, index: str, tenant_id: str | None) -> dict[st
             "realm": REALM, "tenant_id": tenant_id, "purpose": INDEXES_PURPOSE}  # fmt: skip
 
 
-def ticking(start: datetime) -> Callable[[], datetime]:
-    """A clock that moves one second each time it is read."""
-    passed = [0]
-
-    def read() -> datetime:
-        passed[0] += 1
-        return start + timedelta(seconds=passed[0])
-
-    return read
-
-
 __all__ = [
     "GENERATIONS",
     "INDEXES",
@@ -196,5 +185,4 @@ __all__ = [
     "MountedIndexes",
     "command_target",
     "context_body",
-    "ticking",
 ]

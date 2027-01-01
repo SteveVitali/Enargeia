@@ -153,6 +153,23 @@ def test_the_components_name_every_kind_that_is_missing(routes) -> None:
     assert [c["component_id"] for c in only] == ["key_index"]
 
 
+def test_no_answer_tells_how_many_assertions_an_index_holds_or_misses(routes) -> None:
+    """Two tenants' worth of counts side by side: one body could not be projected in the second.
+    Nothing here judges a use either, so an assertion that was withheld since changes no answer."""
+    routes.operated()
+    (held,) = routes.records.generations
+    counts = {"held": 2, "native_only": 0, "unavailable": 0, "not_projected": 0}
+    parts = f"{GENERATIONS}/generation:1/components"
+    told = []
+    for coverage in (counts, counts | {"held": 1, "unavailable": 1}):
+        again = replace(held, _body=held.body() | {"coverage": coverage})
+        routes.records.generations[:] = [again]
+        answers = [routes.json(p) for p in (PATH, f"{PATH}/key", f"{PATH}/key/history", parts)]
+        assert "native_only" not in json.dumps(answers)
+        told.append(answers)
+    assert told[0] == told[1]
+
+
 def test_pages_continue_and_a_forged_cursor_reads_nothing(routes) -> None:
     first = routes.json(f"{PATH}?limit=4")
     second = routes.json(f"{PATH}?limit=4&cursor={first['next_cursor']}")
