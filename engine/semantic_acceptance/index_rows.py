@@ -64,8 +64,8 @@ _EXTENT: Final = ("shape", "domain", "precision", "lower_state", "upper_state", 
 _IDENTIFIER: Final = ("literal", "issuer", "namespace", "program", "epoch", "unknown_reason")
 _LINK: Final = ("target_record_id", "target_type", "target_type_version")
 # Every column a reading compares, by the name ``differs`` looks it up under. ``v``, ``i``, ``l``,
-# ``x``, ``t`` and ``n`` are the tables of ``JOINS``.
-COLUMNS: Final[Mapping[str, str]] = MappingProxyType({
+# ``x``, ``t`` and ``n`` are the tables of ``INDEX_JOINS``.
+INDEX_COLUMNS: Final[Mapping[str, str]] = MappingProxyType({
     **{name: f"i.{name}" for name in ("projection_status", "value_state", "support_state",
                                       "conflict_group", "valid_extent_id", "value_kind",
                                       "unknown_reason", "projection_version",
@@ -80,7 +80,7 @@ COLUMNS: Final[Mapping[str, str]] = MappingProxyType({
     "linked": "CASE WHEN l.assertion_id IS NOT NULL THEN "
     + " AND ".join(f"l.{n} IS NOT DISTINCT FROM i.{n}" for n in _LINKED) + " END",
 })  # fmt: skip
-JOINS: Final = (
+INDEX_JOINS: Final = (
     " LEFT JOIN engine_p2.assertion_index i"
     " ON i.assertion_id = v.assertion_id AND i.version = v.version"
     " LEFT JOIN engine_p2.source_link_index l"
@@ -92,7 +92,7 @@ JOINS: Final = (
 
 
 @dataclass(frozen=True, slots=True)
-class Accepted:
+class IndexedAssertion:
     """What the rows of one assertion share: where it was accepted, and under what lineage."""
 
     identity: AssertionIdentity
@@ -192,7 +192,7 @@ def resolve_body(conn: Connection, body: Mapping[str, Any]) -> Resolved:
 
 
 def write_rows(
-    conn: Connection, at: Accepted, body: Mapping[str, Any], digest: str, resolved: Resolved
+    conn: Connection, at: IndexedAssertion, body: Mapping[str, Any], digest: str, resolved: Resolved
 ) -> None:
     """Write the index rows of one stored assertion version, whose semantic digest is ``digest``."""
     found, extent, registered = resolved.found, resolved.extent, resolved.predicate
@@ -389,7 +389,7 @@ HELD: Final = "held"
 NOT_PROJECTED: Final = "not_projected"
 
 
-def state_of(row: Mapping[str, Any], body: Mapping[str, Any], digest: str) -> str:
+def index_row_state(row: Mapping[str, Any], body: Mapping[str, Any], digest: str) -> str:
     """How far the current projection covers one accepted body: ``held``, ``native_only`` or
     ``unavailable`` as its receipt says, or ``not_projected``: it has no row, a row of another
     version, or one that is not its own."""
@@ -400,14 +400,14 @@ def state_of(row: Mapping[str, Any], body: Mapping[str, Any], digest: str) -> st
     return str(row["projection_status"])
 
 
-def row_operators(row: Mapping[str, Any], body: Mapping[str, Any]) -> tuple[str, ...]:
-    """The operators of a row ``state_of`` found to be the body's."""
+def index_row_operators(row: Mapping[str, Any], body: Mapping[str, Any]) -> tuple[str, ...]:
+    """The operators of a row ``index_row_state`` found to be the body's."""
     found = _as_read(row, stated(body, row["value_kind"]), linked=row["linked"] is True)
     held = row["valid_extent_id"] is not None
     return operators_of(row["value_kind"], found, extent_held=held)
 
 
-def project_again(conn: Connection, at: Accepted, body: Mapping[str, Any]) -> str | None:
+def project_again(conn: Connection, at: IndexedAssertion, body: Mapping[str, Any]) -> str | None:
     """Write the index rows of one stored version anew, from its exact body. ``None``, or the code
     of what refused it: then its rows are as they were. The accepted version is not touched."""
     try:

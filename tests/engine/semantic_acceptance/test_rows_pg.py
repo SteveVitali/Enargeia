@@ -16,7 +16,7 @@ from engine.semantic_acceptance import AssertionIdentity
 from engine.semantic_acceptance.accepted_rows import Provenance, write_assertion
 from engine.semantic_acceptance.activation_row import require_stored_activation
 from engine.semantic_acceptance.index_rows import (
-    Accepted,
+    IndexedAssertion,
     project_again,
     receipt_of,
     receipt_ref,
@@ -333,11 +333,12 @@ def test_index_rows_are_written_again_from_the_exact_body(
     write_assertion(world.conn, ONE, body, ("A", 1), PROVENANCE)
     first = {table: rows_of(world, table) for table in DERIVED}
     accepted = rows_of(world, "assertion_version")
-    at = Accepted(ONE, "A", 1, PROVENANCE.lineage_id)
+    at = IndexedAssertion(ONE, "A", 1, PROVENANCE.lineage_id)
     world.x("UPDATE engine_p2.assertion_index SET projection_version = 'assertion-index/1'")
     assert project_again(world.conn, at, body) is None
     assert {table: rows_of(world, table) for table in DERIVED} == first
-    nowhere = Accepted(ONE, "A", 9, PROVENANCE.lineage_id)  # refused once the rows are erased
+    # no such commit: PostgreSQL refuses the row once the old ones are erased
+    nowhere = IndexedAssertion(ONE, "A", 9, PROVENANCE.lineage_id)
     assert project_again(world.conn, nowhere, body) == "index_row_refused"
     assert {table: rows_of(world, table) for table in DERIVED} == first
     assert rows_of(world, "assertion_version") == accepted

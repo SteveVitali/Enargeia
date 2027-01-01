@@ -1,0 +1,434 @@
+"""Rebuilding and validating an index: one maintenance operation, run by one job of the kernel
+(ADR-319).
+
+``admit`` records the sealed plan, a job of the kernel and the ``maintenance_operation`` row that
+joins them, in one transaction. The vector is fixed there. The job is a child of the job that owns
+the budget root which the command names, and is charged to it. A tenant has one open operation at a
+time. Asked again under the same command, ``admit`` answers what it recorded.
+
+``IndexOperationHandler`` runs the job. What it finds is recorded in the same transaction as what
+it built, after the kernel said again that the job may still act. A build that is refused is undone
+whole, and then its refusal is recorded: the operation has failed, and the accepted assertions, the
+index rows and the generations are as they were. An operation whose commit did not answer is settled
+by ``recorded``, which waits for that transaction to end.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from typing import Any, Final, Literal
+
+import psycopg
+
+from engine.canonical_commits import CommitRefusal, resolve
+from engine.codec import VersionRef, selected_bytes_digest
+from engine.control import CurrentControl
+from engine.execution import (
+    AttemptOutcome,
+    Claim,
+    CurrentContext,
+    ExecutionRefusal,
+    JobPlan,
+    JobView,
+    RecordAuthority,
+    Usage,
+    read_job,
+    read_ledger,
+    register_job,
+    require_effect_authority,
+    scoped_ref,
+    stored_policy_epoch,
+)
+from engine.schemas import D201
+from engine.semantic_acceptance import PROJECTION_VERSION as VERSION
+
+from .generations import (
+    Builder,
+    Generation,
+    build,
+    compare,
+    generation_id_of,
+    lock_tenant,
+    read_generation,
+    store_record,
+)
+from .kinds import INDEXES, ROW_QUERY, UNBUILT, require_buildable
+from .stored import Bounds, Connection, Doc, Vector, latest_vector, require_vector
+
+PLAN_KIND: Final = "IndexOperationPlan"
+OUTCOME_KIND: Final = "IndexOperationOutcome"
+# The kernel has no kind for index work. Components are built for publication, so the job is of
+# that kind; its payload says whose it is (``engine.scheduling.PayloadHandlers``).
+JOB_KIND: Final = "publish"
+PAYLOAD_PREFIX: Final = "index-operation:"
+WINDOW: Final = timedelta(hours=6)
+Action = Literal["rebuild", "validate"]
+KINDS: Final[Mapping[Action, str]] = {"rebuild": "index_rebuild", "validate": "verify"}
+OPEN: Final = ("planned", "approved", "running")
+# The states a job of an open operation may have; after any other nobody will run it.
+ALIVE: Final = ("waiting", "ready", "running", "retry_wait", "suspended", "cancel_requested",
+                "reconciliation_hold", "blocked_dependency")  # fmt: skip
+
+
+@dataclass(frozen=True, slots=True)
+class Request:
+    """``expected``: the generation the command was given for, or ``None`` for an index that has
+    none. ``root_id``: the budget root that pays."""
+
+    action: Action
+    index: str
+    expected: VersionRef | None
+    command_id: str
+    actor_ref: str
+    root_id: str
+
+
+@dataclass(frozen=True, slots=True)
+class Operation:
+    """One maintenance operation as its rows and sealed records state it. ``position``: its place
+    among the tenant's index operations, the oldest first."""
+
+    position: int
+    operation_id: str
+    job_id: str
+    job_state: str
+    state: str
+    recorded_at: datetime
+    plan: Doc = field(repr=False)
+    plan_ref: VersionRef = field(repr=False)
+    result: str | None
+    outcome: Doc | None = field(repr=False)
+    outcome_ref: VersionRef | None = field(repr=False)
+    ended_at: datetime | None
+
+    @property
+    def open(self) -> bool:
+        return self.state in OPEN and self.job_state in ALIVE
+
+    @property
+    def failure(self) -> str | None:
+        """Why it failed. An operation whose job ended and recorded nothing failed too, unless
+        somebody cancelled it."""
+        if self.outcome is not None:
+            return str(self.outcome["code"]) if self.state == "failed" else None
+        dead = not self.open and self.job_state != "cancelled"
+        return f"job_{self.job_state}" if dead else None
+
+
+def operation_id_of(tenant_id: str, command_id: str) -> str:
+    return scoped_ref("index-operation", tenant_id, command_id)
+
+
+def require_index(index: str) -> None:
+    """Refuse an index nobody knows, and one that nobody can build."""
+    if index not in INDEXES:
+        raise CommitRefusal("index_absent", "absent", index)
+    if INDEXES[index] in UNBUILT:
+        why = UNBUILT[INDEXES[index]]
+        raise CommitRefusal("index_disabled", "unavailable", f"{why.reason} ({why.owner})")
+
+
+def admit(
+    conn: Connection, request: Request, *, context: CurrentContext, authority: RecordAuthority,
+    builder: Builder, bounds: Bounds | None = None,
+) -> Operation:  # fmt: skip
+    """Record one operation and its job in the caller's transaction (module docstring)."""
+    tenant, bounds = context.tenant_id, bounds or Bounds()
+    require_index(request.index)
+    lock_tenant(conn, tenant)
+    name = operation_id_of(tenant, request.command_id)
+    plan: dict[str, Any] = {
+        "operation_id": name, "tenant_id": tenant, "action": request.action,
+        "index": request.index,
+        "expected_ref": None if request.expected is None else request.expected.to_json(),
+        "command_id": request.command_id, "actor_ref": request.actor_ref,
+        "budget_root_id": request.root_id, "capabilities": list(ROW_QUERY),
+        "projection_version": VERSION,
+    }  # fmt: skip
+    held = read_operation(conn, tenant, name)
+    if held is not None:
+        same = all(held.plan[member] == value for member, value in plan.items())
+        if not same:
+            raise CommitRefusal("index_operation_differs", "conflict", name)
+        return held
+    if any(one.open for one in read_operations(conn, tenant, 1)):
+        raise CommitRefusal("index_operation_open", "conflict")
+    current = read_generation(conn, tenant, None)
+    if (None if current is None else current.ref) != request.expected:
+        raise CommitRefusal("generation_changed", "stale")
+    if request.action == "validate" and current is None:
+        raise CommitRefusal("generation_absent", "invalid", request.index)
+    vector = latest_vector(conn, tenant)
+    if current is not None and request.action == "validate":
+        vector = current.vector
+    require_vector(conn, tenant, vector, bounds)
+    plan["vector"], now = [list(cut) for cut in vector], _now(conn)
+    job_id = _register(conn, request, name, context, authority, now)
+    ref = store_record(conn, builder, plan, PLAN_KIND, name, now)
+    conn.execute(
+        b"INSERT INTO engine_p2.maintenance_operation (operation_id, job_id, kind,"
+        b" expected_generation, result_generation, plan_digest, outcome_ref, state)"
+        b" VALUES (%s, %s, %s, %s, NULL, %s, NULL, 'planned')",
+        (
+            name,
+            job_id,
+            KINDS[request.action],
+            None if request.expected is None else request.expected.id,
+            ref.digest,
+        ),
+    )
+    found = read_operation(conn, tenant, name)
+    if found is None:
+        raise CommitRefusal("index_operation_unrecorded", "unavailable", name)
+    return found
+
+
+def _register(
+    conn: Connection, request: Request, name: str, context: CurrentContext,
+    authority: RecordAuthority, now: datetime,
+) -> str:  # fmt: skip
+    """The operation's job: a child of the job that owns the named root."""
+    scopes = (context.scope_id,)
+    ledger = read_ledger(conn, request.root_id, scopes, context.tenant_id)
+    root = None
+    if ledger is not None:
+        root = read_job(conn, ledger.ledger.root_job_id, scopes, context.tenant_id)
+    if ledger is None or root is None:
+        raise CommitRefusal("budget_root_absent", "invalid", request.root_id)
+    limits, payload = ledger.ledger.limits, PAYLOAD_PREFIX + name
+    digest = selected_bytes_digest([payload.encode()]).hex
+    plan = JobPlan(
+        job_id=name, kind=JOB_KIND, scope_id=context.scope_id, tenant_id=context.tenant_id,
+        effect_key=name, payload_ref=payload, payload_digest=digest,
+        contract_refs=(D201.uri,), dependencies=(), authority_ref=request.command_id,
+        budget_ledger_id=ledger.ledger.ledger_id, limits=limits, created_at=now, not_before=now,
+        deadline_at=min(limits.expires_at, now + WINDOW),
+        lease_key=scoped_ref("index-operations", context.tenant_id),
+        parent_job_id=root.job_id, cancellation_scope_id=root.cancellation_scope_id,
+    )  # fmt: skip
+    return register_job(conn, plan, authority, context).job_id
+
+
+# --- reading --------------------------------------------------------------------------------
+_OPERATIONS: Final = (
+    b'SELECT row_number() OVER (ORDER BY p.recorded_at, m.operation_id COLLATE "C"),'
+    b" m.operation_id, m.job_id, j.state, m.state, m.result_generation, m.plan_digest,"
+    b" m.kind, m.expected_generation, p.recorded_at, p.scope_id, p.body, o.body, o.digest,"
+    b" o.recorded_at FROM engine_p2.maintenance_operation m"
+    b" JOIN j1_contract.job j ON j.job_id = m.job_id"
+    b" JOIN engine_p2.artifact_version p ON p.kind = 'IndexOperationPlan'"
+    b" AND p.artifact_id = m.operation_id AND p.version = '1'"
+    b" LEFT JOIN engine_p2.artifact_version o ON o.kind = 'IndexOperationOutcome'"
+    b" AND o.artifact_id = m.outcome_ref AND o.version = '1'"
+    b" WHERE j.tenant_id = %s AND m.kind IN ('index_rebuild', 'verify')"
+)
+# The place of an operation is found among all of them, and only then one is chosen.
+_CHOSEN: Final = (
+    b"SELECT * FROM (" + _OPERATIONS + b") AS one (place, name, job_id, job_state, state, result,"
+    b" plan_digest, kind, expected, at, scope, plan, outcome, outcome_digest, ended)"
+    b" WHERE %s::text IS NULL OR one.name = %s ORDER BY one.place DESC LIMIT %s"
+)
+
+
+def read_operations(
+    conn: Connection, tenant_id: str, most: int, name: str | None = None
+) -> tuple[Operation, ...]:
+    """The tenant's latest index operations, the newest first."""
+    rows = conn.execute(_CHOSEN, (tenant_id, name, name, most)).fetchall()
+    return tuple(_operation(conn, tenant_id, row) for row in rows)
+
+
+def read_operation(conn: Connection, tenant_id: str, name: str) -> Operation | None:
+    return next(iter(read_operations(conn, tenant_id, 1, name)), None)
+
+
+def _operation(conn: Connection, tenant_id: str, row: tuple[Any, ...]) -> Operation:
+    place, name, job_id, job_state, state, result, digest, kind, expected, *rest = row
+    at, scope, plan, outcome, outcome_digest, ended_at = rest
+    wanted = None if plan["expected_ref"] is None else plan["expected_ref"]["id"]
+    ref = VersionRef(PLAN_KIND, name, "1", digest)
+    stored = resolve(conn, ref, scopes=[scope])
+    told = None if outcome is None else VersionRef(OUTCOME_KIND, name, "1", outcome_digest)
+    if (
+        stored is None
+        or (plan["operation_id"], plan["tenant_id"]) != (name, tenant_id)
+        or (KINDS.get(plan["action"]), wanted) != (kind, expected)
+        or (outcome is None) != (state in OPEN)
+        or (outcome is not None and (outcome["state"], outcome["generation_id"]) != (state, result))
+    ):
+        raise CommitRefusal("index_operation_records_differ", "unavailable", str(name))
+    return Operation(int(place), name, job_id, job_state, state, at, plan, ref, result, outcome,
+                     told, ended_at)  # fmt: skip
+
+
+# --- running --------------------------------------------------------------------------------
+Finding = Literal["absent", "completed", "unknown"]
+
+
+class IndexOperationHandler:
+    """The ``JobHandler`` of index operations (module docstring)."""
+
+    def __init__(
+        self, connect: Callable[[], Connection],
+        witness: Callable[[Connection, str], CurrentControl], builder: Builder, scope_id: str,
+        bounds: Bounds | None = None,
+    ) -> None:  # fmt: skip
+        self._connect, self._witness = connect, witness
+        self.builder, self.scope_id, self.bounds = builder, scope_id, bounds or Bounds()
+
+    def reservation(self, job: JobView) -> Usage:
+        return Usage.of(attempts=1)
+
+    def run(self, job: JobView, claim: Claim, heartbeat: Callable[[], datetime]) -> AttemptOutcome:
+        """The attempt's effect is the recorded outcome, and that is committed or it is not. What
+        the outcome says of the index is the operation's state."""
+        used, tenant = Usage.of(attempts=1), job.tenant_id
+        name = str(job.spec["payload_ref"]).removeprefix(PAYLOAD_PREFIX)
+        if tenant is None or name != job.job_id:
+            return AttemptOutcome(claim.attempt_id, "known_no_effect", "payload", used)
+        conn = self._open(tenant)
+        try:
+            lock_tenant(conn, tenant)
+            held = read_operation(conn, tenant, name)
+            if held is None:
+                return AttemptOutcome(claim.attempt_id, "known_no_effect", "payload", used)
+            if held.outcome is None:
+                outcome = self._worked(conn, tenant, held, heartbeat)
+                self._record(conn, tenant, held, outcome, claim.fence)
+        except ExecutionRefusal as refusal:  # nothing was committed
+            failure: _Failure = _FAILURES.get(refusal.code, "transient")
+            return AttemptOutcome(claim.attempt_id, "known_no_effect", failure, used)
+        except psycopg.Error:
+            return AttemptOutcome(claim.attempt_id, "known_no_effect", "transient", used)
+        else:
+            conn.commit()  # what this raises is an unknown effect, which ``recorded`` settles
+        finally:
+            conn.close()
+        return AttemptOutcome(claim.attempt_id, "committed", None, used, result_ref=name)
+
+    def recorded(self, job: JobView) -> Finding:
+        """Whether the operation's outcome was recorded, for a job whose attempt did not say. The
+        tenant's lock is free only when the transaction that may have recorded it has ended."""
+        if job.tenant_id is None:
+            return "unknown"
+        conn = self._open(job.tenant_id)
+        try:
+            lock_tenant(conn, job.tenant_id)
+            held = read_operation(conn, job.tenant_id, job.job_id)
+        finally:
+            conn.close()
+        if held is None:
+            return "unknown"
+        return "absent" if held.outcome is None else "completed"
+
+    def _open(self, tenant_id: str) -> Connection:
+        conn = self._connect()
+        conn.execute(b"SELECT set_config('app.tenant_id', %s, false)", (tenant_id,))
+        conn.commit()
+        return conn
+
+    def _worked(
+        self, conn: Connection, tenant: str, held: Operation, beat: Callable[[], datetime]
+    ) -> dict[str, Any]:
+        """What the operation did, or why it was refused, and then everything it did is undone."""
+        try:
+            return self._work(conn, tenant, held, beat)
+        except CommitRefusal as refusal:
+            conn.rollback()
+            lock_tenant(conn, tenant)  # it ended with the transaction
+            return {"state": "failed", "code": refusal.code, "generation_id": None,
+                    "generation_ref": None}  # fmt: skip
+
+    def _work(
+        self, conn: Connection, tenant: str, held: Operation, beat: Callable[[], datetime]
+    ) -> dict[str, Any]:
+        """What the operation did, in the open transaction."""
+        plan, now = held.plan, _now(conn)
+        vector: Vector = tuple((str(s), int(n)) for s, n in plan["vector"])
+        current = read_generation(conn, tenant, None)
+        _require_unchanged(tenant, plan, vector, current)
+        if plan["action"] == "validate" and current is not None:
+            found = compare(conn, tenant, current, self.bounds, beat)
+            return {
+                "state": "failed" if found.differing else "completed",
+                "code": "components_differ" if found.differing else None,
+                "generation_id": current.generation_id, "generation_ref": current.ref.to_json(),
+                "differing": list(found.differing),
+                "counts": found.coverage.counts, "resumed": True, "rewritten": 0,
+            }  # fmt: skip
+        built = build(
+            conn, tenant, vector, self.builder, capabilities=plan["capabilities"], now=now,
+            bounds=self.bounds, beat=beat,
+        )  # fmt: skip
+        return {
+            "state": "completed", "code": None, "generation_id": built.generation.generation_id,
+            "generation_ref": built.generation.ref.to_json(),
+            "differing": [], "counts": built.coverage.counts, "resumed": built.resumed,
+            "rewritten": built.rewritten,
+        }  # fmt: skip
+
+    def _record(
+        self, conn: Connection, tenant: str, held: Operation, outcome: Mapping[str, Any],
+        fence: int,
+    ) -> None:  # fmt: skip
+        """The outcome, in the transaction of the work itself, once the job may still act."""
+        epoch = stored_policy_epoch(conn, self.scope_id)
+        if epoch is None:
+            raise ExecutionRefusal("control_unavailable", "no such control scope")
+        witness = self._witness(conn, self.scope_id)
+        context = CurrentContext(witness, self.scope_id, epoch, tenant)
+        require_effect_authority(conn, held.job_id, fence, context)
+        body = {"operation_id": held.operation_id, "plan_ref": held.plan_ref.to_json(), **outcome}
+        name = held.operation_id
+        store_record(conn, self.builder, body, OUTCOME_KIND, name, _now(conn))
+        conn.execute(
+            b"UPDATE engine_p2.maintenance_operation SET state = %s, result_generation = %s,"
+            b" outcome_ref = %s WHERE operation_id = %s AND outcome_ref IS NULL",
+            (outcome["state"], outcome["generation_id"], name, name),
+        )
+
+
+# What the kernel's refusals mean for the attempt. Any other one may pass.
+_Failure = Literal["stale_fence", "deadline", "transient"]
+_FAILURES: Final[Mapping[str, _Failure]] = {
+    "stale_fence": "stale_fence", "lease_expired": "stale_fence", "cancelled": "stale_fence",
+    "deadline": "deadline",
+}  # fmt: skip
+
+
+def _require_unchanged(tenant: str, plan: Doc, vector: Vector, current: Generation | None) -> None:
+    """The newest generation is the one the command was given for, or already its own result."""
+    if plan["projection_version"] != VERSION:
+        raise CommitRefusal("projection_version_changed", "stale")
+    mine = generation_id_of(tenant, vector, require_buildable(plan["capabilities"]))
+    newest = None if current is None else current.ref.to_json()
+    if newest != plan["expected_ref"] and (newest is None or newest["id"] != mine):
+        raise CommitRefusal("generation_changed", "stale")
+
+
+def _now(conn: Connection) -> datetime:
+    row = conn.execute(b"SELECT clock_timestamp()").fetchone()
+    if row is None or not isinstance(row[0], datetime):
+        raise CommitRefusal("clock_unavailable", "unavailable")
+    return row[0]
+
+
+__all__ = [
+    "JOB_KIND",
+    "KINDS",
+    "OUTCOME_KIND",
+    "PAYLOAD_PREFIX",
+    "PLAN_KIND",
+    "Action",
+    "Finding",
+    "IndexOperationHandler",
+    "Operation",
+    "Request",
+    "admit",
+    "operation_id_of",
+    "read_operation",
+    "read_operations",
+    "require_index",
+]

@@ -43,6 +43,7 @@ MINTERS = {
     "canonical content": "engine/canonical_content/staging.py",
     "native handles": "engine/native_handles/registration.py",
     "repair runs": "engine/repair_runs/plans.py",
+    "canonical projections": "engine/canonical_projections/generations.py",
 }
 PRODUCER_REF = {"kind": "SubtypeValidator", "id": "v", "version": "1", "digest": "a" * 64}
 OWNER_PACKAGES = (
@@ -50,6 +51,7 @@ OWNER_PACKAGES = (
     "engine.canonical_content",
     "engine.native_handles",
     "engine.repair_runs",
+    "engine.canonical_projections",
 )
 
 

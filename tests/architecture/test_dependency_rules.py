@@ -163,6 +163,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.repair_runs": "repair_runs",
         # associating two records under an approved join contract, and applying it (ADR-311)
         "engine.relation_planning": "relation_planning",
+        # what the indexes hold, and the components of one generation (ADR-318)
+        "engine.canonical_projections": "canonical_projections",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
@@ -177,7 +179,8 @@ PRODUCTION_LAYERS = frozenset(
      "interpreter", "semantic_programs", "release", "evaluation_design", "workload_profiles",
      "semantic_tasks", "evaluation_runs", "economics", "method_comparison",
      "semantic_eligibility", "normalization", "semantic_acceptance", "reconciliation",
-     "causal_lineage", "content_inspection", "repair_runs", "relation_planning"}
+     "causal_lineage", "content_inspection", "repair_runs", "relation_planning",
+     "canonical_projections"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -244,6 +247,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "causal_lineage",
                 "content_inspection",
                 "relation_planning",
+                "canonical_projections",
             }
         ),
         "execution": frozenset({"control", "codec"}),
@@ -450,6 +454,17 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "normalization",
                 "canonical_content",
                 "canonical_commits",
+                "schemas",
+                "codec",
+            }
+        ),
+        "canonical_projections": frozenset(
+            {
+                "causal_lineage",
+                "semantic_acceptance",
+                "canonical_commits",
+                "execution",
+                "control",
                 "schemas",
                 "codec",
             }

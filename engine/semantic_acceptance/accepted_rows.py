@@ -16,7 +16,7 @@ import psycopg
 from engine.codec import encode
 from engine.schemas import C202
 
-from .index_rows import Accepted, insert, resolve_body, semantic_digest, write_rows
+from .index_rows import IndexedAssertion, insert, resolve_body, semantic_digest, write_rows
 from .records import AssertionIdentity, Connection, refuse, require
 
 
@@ -67,7 +67,9 @@ def _write(
         "predicate_id": predicate["id"], "predicate_version": predicate["version"],
         "polarity": body["polarity"], "origin": body["origin"],
     })  # fmt: skip
-    write_rows(conn, Accepted(identity, *cut, provenance.lineage_id), body, digest, resolved)
+    write_rows(
+        conn, IndexedAssertion(identity, *cut, provenance.lineage_id), body, digest, resolved
+    )
 
 
 def _held(conn: Connection, assertion_id: str) -> bool:

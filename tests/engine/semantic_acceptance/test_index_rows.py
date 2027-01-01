@@ -14,11 +14,11 @@ from engine.semantic_acceptance.accepted_rows import Provenance, write_assertion
 from engine.semantic_acceptance.index_rows import (
     HELD,
     NOT_PROJECTED,
-    Accepted,
+    IndexedAssertion,
+    index_row_operators,
+    index_row_state,
     project_again,
-    row_operators,
     semantic_digest,
-    state_of,
 )
 from engine.semantic_acceptance.projection import Projection
 from tests.support.accepted_group import written_row
@@ -47,7 +47,7 @@ def row_of(body: Any, registry: ScriptedRegistry | None = None) -> dict[str, Any
 
 
 def state(row: dict[str, Any], body: Any) -> str:
-    return state_of(row, body, semantic_digest(ONE, body))
+    return index_row_state(row, body, semantic_digest(ONE, body))
 
 
 def refused(body: Any, registry: ScriptedRegistry | None = None) -> str:
@@ -72,7 +72,7 @@ def test_a_native_link_is_held_in_its_own_index_and_never_as_an_entity(
     )  # fmt: skip
     assert index.get("object_id") is None and "entity_anchor" not in registry.inserted
     assert state(row, body) == HELD
-    assert row_operators(row, body) == ("missing", "traverse", "valid_time")
+    assert index_row_operators(row, body) == ("missing", "traverse", "valid_time")
 
 
 RESOURCE = {"kind": "source_resource", "id": "resource-1", "version": "1"}
@@ -217,7 +217,7 @@ def test_a_row_of_the_first_version_is_read_but_covers_nothing(
     row = row_of(body) | {"projection_version": "assertion-index/1",
                           "projection_receipt_ref": "unissued:assertion-index/1"}  # fmt: skip
     assert index_rows.indexed(row, body, digest)
-    assert state_of(row, body, digest) == NOT_PROJECTED
+    assert index_row_state(row, body, digest) == NOT_PROJECTED
 
 
 @pytest.mark.parametrize(
@@ -237,11 +237,11 @@ def test_only_the_operators_that_keep_the_meaning_are_stated(
     assertions: AssertionWorld, kind: str, value: Any, operators: set[str]
 ) -> None:
     body = proposal(assertions, kind, value)
-    assert set(row_operators(row_of(body), body)) == operators | {"missing", "valid_time"}
+    assert set(index_row_operators(row_of(body), body)) == operators | {"missing", "valid_time"}
 
 
 # --- again, from the exact body -------------------------------------------------------------
-AT = Accepted(ONE, "A", 1, "lineage-1")
+AT = IndexedAssertion(ONE, "A", 1, "lineage-1")
 
 
 def test_a_body_is_projected_again_as_it_was_accepted(assertions: AssertionWorld) -> None:

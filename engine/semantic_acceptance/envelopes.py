@@ -43,12 +43,12 @@ _COLUMNS: Final[Mapping[str, str]] = {
     **{name: f"v.{name}" for name in ("assertion_id", "version", "scope_id", "known_from",
                                       "proposal_effect_id", "proposal_body", "semantic_digest",
                                       "retention_ref")},
-    **index_rows.COLUMNS,
+    **index_rows.INDEX_COLUMNS,
 }  # fmt: skip
 _ROWS: Final = (
     "SELECT " + ", ".join(f"({c})" for c in _COLUMNS.values())
     + " FROM engine_p2.commit_group_member m JOIN engine_p2.assertion_version v"
-    " ON v.scope_id = m.scope_id AND v.known_from = m.knowledge_sequence" + index_rows.JOINS
+    " ON v.scope_id = m.scope_id AND v.known_from = m.knowledge_sequence" + index_rows.INDEX_JOINS
     + " WHERE m.group_id = %s AND (%s::text IS NULL OR v.assertion_id = %s)"
     ' ORDER BY v.assertion_id COLLATE "C", v.version COLLATE "C"'
 ).encode()  # fmt: skip
