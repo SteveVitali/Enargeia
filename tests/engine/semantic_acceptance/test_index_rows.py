@@ -112,7 +112,7 @@ def test_a_link_takes_a_registered_target_of_the_predicates_range(
 def test_a_cell_that_states_nothing_under_a_link_predicate_keeps_its_state(
     assertions: AssertionWorld, cell: str
 ) -> None:
-    """It has no target that could be represented wrongly (ADR-321 §4)."""
+    """It has no target that could be represented wrongly (ADR-321 §5)."""
     body, registry = missing(proposal(assertions, "source_link", None), cell), ScriptedRegistry()
     row = row_of(body, registry)
     assert (state(row, body), row["value_state"]) == ("native_only", cell)
@@ -361,7 +361,7 @@ def test_a_body_of_the_first_version_never_stops_a_rebuild(
     assertions: AssertionWorld, value: Any, change: Any, reason: str
 ) -> None:
     """The first version took every native value under a link predicate. The act refuses these now,
-    and what was accepted stays (ADR-321 §4)."""
+    and what was accepted stays (ADR-321 §5)."""
     body, registry = proposal(assertions, "source_link", value), ScriptedRegistry()
     if change is not None:
         change(registry)

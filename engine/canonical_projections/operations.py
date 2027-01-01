@@ -25,6 +25,7 @@ a general one (``engine.workbench.indexes``).
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
@@ -322,8 +323,11 @@ class IndexOperationHandler:
         self, connect: Callable[[], Connection],
         witness: Callable[[Connection, str], CurrentControl], builder: Builder, scope_id: str,
         bounds: Bounds | None = None,
+        on_fault: Callable[[Exception], None] = lambda fault: None,
     ) -> None:  # fmt: skip
         self._connect, self._witness = connect, witness
+        # Told of what no refusal foresaw, as ``JobWorker`` is: a retry alone would hide a fault.
+        self._on_fault = on_fault
         self.builder, self.scope_id, self.bounds = builder, scope_id, bounds or Bounds()
 
     def reservation(self, job: JobView) -> Usage:
@@ -354,7 +358,9 @@ class IndexOperationHandler:
             return AttemptOutcome(claim.attempt_id, "known_no_effect", failure, used)
         except CommitRefusal:  # the operation's own records disagree: no later attempt can do more
             return AttemptOutcome(claim.attempt_id, "known_no_effect", "payload", used)
-        except Exception:  # nor was anything committed by what anybody else raised
+        except Exception as fault:  # nor was anything committed by what anybody else raised
+            with contextlib.suppress(Exception):  # reporting changes no outcome
+                self._on_fault(fault)
             return AttemptOutcome(claim.attempt_id, "known_no_effect", "transient", used)
         else:
             conn.commit()  # what this raises is an unknown effect, which ``recorded`` settles

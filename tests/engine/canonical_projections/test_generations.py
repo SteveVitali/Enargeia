@@ -262,9 +262,10 @@ def test_the_index_is_judged_by_the_generation_of_its_own_vector(stored: Any) ->
 def test_a_record_that_the_table_cannot_keep_is_refused_first(
     stored: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(record_store, "RECORD_OCTETS", 300)
-    with pytest.raises(CommitRefusal, match="projection_exceeds_bound"):
-        made(stored)
+    with monkeypatch.context() as small:
+        small.setattr(record_store, "RECORD_OCTETS", 300)
+        with pytest.raises(CommitRefusal, match="projection_exceeds_bound"):
+            made(stored)
     assert not stored.conn.artifacts
     with pytest.raises(CommitRefusal, match="projection_exceeds_bound"):
         made(stored, bounds=Bounds(predicates=1))

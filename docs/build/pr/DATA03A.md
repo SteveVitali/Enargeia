@@ -23,6 +23,8 @@ Mounts six operations over a new library, `engine.canonical_projections`, with o
 
 ## Points worth a second look
 
+Written with the first version. Where the section on repair round 1 says something else, that section holds.
+
 - **Landed tests changed their expectations**: source links, identifiers and unknown temporal literals are held now, under `assertion-index/2` (ADR-316 §5).
 - **`valid` is not published.** It says that the newest generation holds the last commits. Every answer repeats what it does not say.
 - **No count of assertions is told.** The vector and the component digests are, because the contracts require them (D-DATA03A-3).
@@ -35,7 +37,9 @@ Mounts six operations over a new library, `engine.canonical_projections`, with o
 - AC1 engineered: met. AC2 fixture-verified: met-engineered(D-DATA03A-5). AC3 and AC4 staging: met-engineered(D-DATA03A-4, D-DATA03A-5). AC5: met.
 - Contributor only; no requirement is claimed.
 
-## Evidence
+## Evidence of the first version
+
+The numbers of round 1 are in its own section.
 
 - `make lint` whole: exit 0 on the final code (ruff, format, mypy over 762 files, the wire, TypeScript, ESLint, prettier, the review checker's inventory, map and live).
 - Frontend unit tests: 257 passed, 0 failed.

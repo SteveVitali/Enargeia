@@ -165,6 +165,7 @@ OFFLINE = [
     ("told: a failure that depends on the assertions", SHAPES, "return code if code is None or code in OPEN_CODES else REFUSED", "return code"),
     ("told: no digest over a number", SHAPES, "    return Ref(D201.uri, ref.kind, ref.id)\n", "    return exact(ref)\n"),
     ("told: no number under a receipt", MADE, '             "component_digest": content.digest,\n', '             "component_digest": content.digest, "rows": content.rows,\n'),
+    ("run: a fault that no refusal foresaw is reported", RUNS, "                self._on_fault(fault)\n", "                pass\n"),
 ]  # fmt: skip
 # What only PostgreSQL can show.
 PG = [

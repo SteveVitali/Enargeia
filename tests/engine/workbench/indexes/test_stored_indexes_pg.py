@@ -13,10 +13,10 @@ from typing import Any
 import psycopg
 import pytest
 
+from engine.canonical_commits import CommitRefusal
 from engine.canonical_projections import BUILT, INDEXES, IndexOperationHandler, Request
 from engine.execution import claim, finish, read_job
 from engine.workbench.capability_catalog import catalog
-from engine.workbench.commands import CommandRefusal
 from engine.workbench.indexes import IndexesOwner, StoredIndexes
 from engine.workbench.jobs import JobStore
 from engine.workbench.routes import addressable
@@ -61,7 +61,7 @@ def test_a_rebuild_over_the_mounted_owner_is_told_by_every_read(connect: Connect
         )
 
     assert read("arch_c10_2", "key")["document"]["state"] == "stale"
-    with pytest.raises(CommandRefusal, match="budget_root_differs"):
+    with pytest.raises(CommitRefusal, match="budget_root_differs"):
         asked("another")
     operation = asked("ledger-index")
     assert read("arch_c10_2", "lineage")["document"]["state"] == "staging"

@@ -161,6 +161,26 @@ def test_records_that_cannot_be_read_never_leave_an_unknown_effect(
     assert scripted.conn.ended == ["commit", "close"] * 2
 
 
+@pytest.mark.parametrize("also_raises", [False, True])
+def test_what_no_refusal_foresaw_is_reported_and_changes_no_outcome(also_raises: bool) -> None:
+    fault, told = TypeError("a fault in the code"), list[Exception]()
+
+    def broken() -> Any:
+        raise fault
+
+    def on_fault(found: Exception) -> None:
+        told.append(found)
+        if also_raises:
+            raise RuntimeError("the report fails too")
+
+    unused: Any = None
+    alone = IndexOperationHandler(broken, unused, BUILDER, "A", on_fault=on_fault)
+    claim: Any = SimpleNamespace(attempt_id="a", fence=2)
+    outcome = alone.run(job_of(), claim, lambda: AT)
+    assert (outcome.effect_state, outcome.failure_class) == ("known_no_effect", "transient")
+    assert told == [fault]
+
+
 def test_a_database_that_does_not_answer_had_no_effect(scripted: Any) -> None:
     def refuse() -> Any:
         raise psycopg.OperationalError("no connection")
