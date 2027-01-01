@@ -292,7 +292,7 @@ def test_a_partition_that_another_commit_accepted_is_not_this_ones(world: Conten
     assert refused(world)["commit"] == "partition_of_another_commit"
 
 
-@pytest.mark.parametrize("wrong", ["manifest", "fewer", "sequence", "scope", "other"])
+@pytest.mark.parametrize("wrong", ["manifest", "fewer", "more", "sequence", "scope", "other"])
 def test_an_inspection_of_something_else_is_no_answer(world: ContentWorld, wrong: str) -> None:
     """Its owner answers about another manifest, or not about each partition of this one."""
     found = world.records._inspected(TENANT, world.records.artifacts[MANIFEST].ref)
@@ -300,6 +300,7 @@ def test_an_inspection_of_something_else_is_no_answer(world: ContentWorld, wrong
     world.records.answers["inspected"] = {
         "manifest": replace(found, manifest=replace(found.manifest, digest="0" * 64)),
         "fewer": replace(found, partitions=(first,)),
+        "more": replace(found, partitions=(first, last, last)),
         "sequence": replace(found, partitions=(first, replace(last, accepted_sequence=99))),
         "scope": replace(found, partitions=(first, replace(last, scope_id="B"))),
         "other": replace(found, partitions=(first, first)),
