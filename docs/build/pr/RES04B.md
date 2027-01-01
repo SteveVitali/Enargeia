@@ -68,4 +68,16 @@ impact grew has no way on. D-RES04B-12: F6 never settles an action without targe
 
 Evidence: own suite and kept runs 285 passed; every suite that the brief names 5,074 passed and 2 failed in one run; both failures were one import of an internal module, fixed (`DependencyGraph.impact_now`), and the suites it touches passed again (690 and 587); removal mutants 130 of 166 offline ones killed, three of them only after tests were added; 33 never ran and 3 survivors got tests but were not run again (host memory), 10 wait for a database. **PostgreSQL**: hosted CI 53049790802 on the first run's head passed the lifecycle, the race and the holds, and failed 8 cases by one fault of a test fixture, now fixed. This round's code has not run on a database. Validator: clean in both modes (range from cc81de38).
 
+## Repair round 2 (ADR-306)
+
+Answers the re-review. Where this differs from the text above, this is right.
+
+- **A new plan and an heir name every root** of the plan before them and have no older base. Before, a root could be left out, and what rested on it was let go without being looked at.
+- **No receipt for a run that could not end.** `ready → propagating` asks of the impact what the end asks. Every plan of today says that its impact is not complete, so no repair gets a receipt today.
+- **A repair's own accepted change is no growth**, read from the rows of its recorded group.
+- "Another job" compares the jobs that requested the runs.
+- `require_acceptable` takes the `owning_scopes` of the change first, so that it and a completion lock in one order.
+
+Evidence: own suite, kept runs, causal lineage and architecture 1,040 passed offline; 23 of 23 removal mutants of what changed killed. **This round's code has not run on PostgreSQL**: two guarded tries were refused for host memory. Look first at `rows.group_nodes` and its case in `test_open_repairs_pg.py`.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

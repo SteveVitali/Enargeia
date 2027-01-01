@@ -3486,3 +3486,13 @@ Read the RES04B note above with these changes (kept as written).
 - **`StoredHolds`** raises when the row and the body of a run, or its plan and its reference, disagree. Test damage has to keep them equal or expect that.
 - `transact` refuses work that ended or broke its transaction (`transaction_left`). `operation_effect_outcome` gets one row when a repair effect ends (`rows.end_effect`).
 - **Tests**: the fixture `repairs` runs each case over rows in memory (`tests/support/repair_rows.py`) and on PostgreSQL (mark `pg`). The first judges the writer's rules only. A new statement in `rows.py` or `holds.py` needs an answer there and a PostgreSQL case. `tests/engine/repair_runs/support.py` has `refused`.
+
+## 2027-01-01T01:04:43Z — RES04B repair round 2 (ADR-306)
+
+Read the two RES04B notes above with these changes (kept as written).
+
+- **A new plan, and the plan of an heir, name every root** of the plan before it and have no older base (`plan_drops_roots`, `plan_base_older`, `replacement_unfit`). A run that ever named a change is planned again only with `impact_complete: true`.
+- **A receipt needs the impact as the end does**: `ready → propagating` asks `Impacts.now`. A test that gives one uses `node_plan(complete=True)`.
+- **`require_acceptable(..., owning_scopes)`** locks the scopes of the change first. Call it before anything that takes the root ledger.
+- **`DependencyGraph.impact_and_graph`** replaces `impact_now`: the impact at a cut, or at the last commits, with the graph it was read from.
+- **Tests**: `GraphWorld` in `tests/engine/repair_runs/support.py` runs a repair over the real graph with records in memory; `new_plan(roots=...)`.
