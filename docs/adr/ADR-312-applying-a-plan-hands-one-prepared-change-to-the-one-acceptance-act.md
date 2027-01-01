@@ -33,7 +33,7 @@ The staged content must hold this plan and its effect, and nothing else. Whoever
 
 ### 3. A lost answer
 
-After an unknown COMMIT the same change is kept beside the plan, which says `outcome_unknown`. The next apply first reads whether that group was accepted. If it was, the plan is applied and nothing is sent. If not, every check is made again and **exactly that change** is sent again; the act accepts an effect once. Another change is staged only after the act itself has refused the first one. An error that is no refusal, and a refusal that says "unavailable", settle nothing. This is E201's "reconcile same effect if unknown". In process, the memory of it ends with the process (D-RES01D-2).
+After an unknown COMMIT the same change is kept beside the plan, which says `outcome_unknown`. The next apply first reads whether that group was accepted. If it was, the plan is applied and nothing is sent. If not, every check is made again and **exactly that change** is sent again; the act accepts an effect once. Another change is staged only after the act itself has refused the first one. An error that is no refusal, and a refusal that says "unavailable", settle nothing. This is E201's "reconcile same effect if unknown". A plan that a later one took the place of meanwhile is not sent again; if its group was never accepted, it goes on saying `outcome_unknown`. In process, the memory of it ends with the process (D-RES01D-2).
 
 ### 4. Relation plans as accepted content
 

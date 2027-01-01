@@ -127,6 +127,19 @@ def test_one_thing_wrong_is_never_supported(
     assert (plan.body()["decision"], plan.body()["effect"]) == (decision, None)
 
 
+def test_why_nobody_can_say_the_cardinality_is_told_apart(planning: PlanWorld) -> None:
+    """A frame with a keyless record and a frame with a second match are both unknown."""
+    contract, reasons = planning.contract(), set[str]()
+    for key in (None, "K1"):
+        planning.pairs.add(_also("lefts", key)(planning.facts(contract)))
+        checks = planning.create(planning.body(contract)).body()["checks"]
+        reasons |= {c["reason"] for c in checks if c["code"] == "cardinality"}
+    assert reasons == {
+        "a record of the frame has no whole key, and the null rule abstains",
+        "the frame does not hold this pair, or its ambiguity rule abstains",
+    }
+
+
 def test_keys_that_differ_contradict_only_where_they_identify(planning: PlanWorld) -> None:
     """Two addresses written otherwise say nothing about the two sites."""
     contract = planning.contract()
