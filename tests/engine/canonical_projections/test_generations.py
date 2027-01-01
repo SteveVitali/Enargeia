@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from engine.canonical_commits import CommitRefusal
+from engine.canonical_commits import CommitRefusal, seal_artifact
 from engine.canonical_projections import (
     BUILT,
     ROW_QUERY,
@@ -211,6 +211,34 @@ def test_a_generation_is_not_told_beside_an_altered_receipt_or_manifest(
     for name in (held.generation_id, None):
         with pytest.raises(CommitRefusal, match="generation_records_differ"):
             read_generation(stored.conn, TENANT, name)
+
+
+def sealed_again(stored: Any, kind: str, name: str, **changes: Any) -> str:
+    """The record with ``changes`` and a digest that is right for them."""
+    body = {k: v for k, v in stored.conn.artifacts[kind, name].items() if k != "artifact"}
+    sealed = seal_artifact(body | changes, kind, name)
+    stored.conn.artifacts[kind, name] = sealed
+    digest = stored.conn.digests[kind, name] = str(sealed["artifact"]["digest"])
+    return digest
+
+
+def test_an_account_of_another_generation_stands_for_none(stored: Any) -> None:
+    held = made(stored).generation
+    another = held.ref.to_json() | {"id": "another"}
+    sealed_again(stored, "GenerationAccount", held.generation_id, generation_ref=another)
+    with pytest.raises(CommitRefusal, match="generation_records_differ"):
+        made(stored)
+
+
+def test_a_manifest_names_the_vector_that_its_components_are_of(stored: Any) -> None:
+    """Sealed rightly, and its row names it: only the vector is not the one of the digest."""
+    name = made(stored).generation.generation_id
+    vector = [{"scope_id": "A", "sequence": 9}]
+    digest = sealed_again(stored, "GenerationManifest", name, vector=vector)
+    row = list(stored.conn.generations[name])
+    stored.conn.generations[name] = (*row[:2], digest, *row[3:])
+    with pytest.raises(CommitRefusal, match="generation_records_differ"):
+        read_generation(stored.conn, TENANT, name)
 
 
 def test_a_generation_whose_receipt_is_gone_is_not_told(stored: Any) -> None:
