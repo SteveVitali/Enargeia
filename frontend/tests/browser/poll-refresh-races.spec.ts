@@ -182,164 +182,175 @@ test("pagehide during a refusal notification closes the stalled read", async ({
   await restore(owner);
 });
 
-// Hold the native navigation until the outgoing, legitimately signed-in
-// document has finished a real registration poll. Only the incoming response
-// is replaced. Both editions render the same unverified state in the Shell.
-test("a previous document's refusal is not the reloaded document's response", async ({
-  owner,
-  server,
-}) => {
-  const { page, endpoint, reads } = owner;
-  await server.command({ op: "hide_capabilities" });
-  const shell = page.url();
-  const wakeURL = new URL("/wake-old-registration-fixture", shell).href;
-  let wake!: (route: Route) => void;
-  const pendingWake = new Promise<Route>((resolve) => {
-    wake = resolve;
-  });
-  await page.route(wakeURL, (route) => wake(route), { times: 1 });
-  const script = await page.addInitScript((url) => {
-    if (sessionStorage.getItem(url)) return;
-    sessionStorage.setItem(url, "started");
-    void fetch(url)
-      .then((r) => r.text())
-      .then(() => {
-        // Every document of this test reports hidden (ADR-067), so this
-        // document's only read during the navigation is this refresh.
-        Reflect.deleteProperty(document, "hidden");
-        document.dispatchEvent(new Event("visibilitychange"));
-      });
-  }, wakeURL);
+// Retried once, and only this test (F-047, operator decision B74): on a hosted runner the awaited
+// end of the outgoing document's refusal is now and then not seen, and the test then waits out its
+// limit. Playwright reports such a pass as flaky. A wrong answer fails both times.
+test.describe(() => {
+  test.describe.configure({ retries: 1 });
 
-  // Chromium's loader IDs independently identify the actual documents; each
-  // request's own record names its document (ADR-100 §4).
-  const cdp = await openPageSession(page);
-  const records = recordFrameRequests(cdp);
-  await cdp.session.send("Network.enable");
-  let navigations = 0;
-  const slowReload = async (route: Route) => {
-    if (++navigations === 2) {
-      const finished = page.waitForEvent(
-        "requestfinished",
-        (request) =>
-          request.url() === endpoint &&
-          request.resourceType() === "fetch" &&
-          request.existingResponse()?.status() === 403 &&
-          request.frame() === page.mainFrame(),
+  // Hold the native navigation until the outgoing, legitimately signed-in
+  // document has finished a real registration poll. Only the incoming response
+  // is replaced. Both editions render the same unverified state in the Shell.
+  test("a previous document's refusal is not the reloaded document's response", async ({
+    owner,
+    server,
+  }) => {
+    const { page, endpoint, reads } = owner;
+    await server.command({ op: "hide_capabilities" });
+    const shell = page.url();
+    const wakeURL = new URL("/wake-old-registration-fixture", shell).href;
+    let wake!: (route: Route) => void;
+    const pendingWake = new Promise<Route>((resolve) => {
+      wake = resolve;
+    });
+    await page.route(wakeURL, (route) => wake(route), { times: 1 });
+    const script = await page.addInitScript((url) => {
+      if (sessionStorage.getItem(url)) return;
+      sessionStorage.setItem(url, "started");
+      void fetch(url)
+        .then((r) => r.text())
+        .then(() => {
+          // Every document of this test reports hidden (ADR-067), so this
+          // document's only read during the navigation is this refresh.
+          Reflect.deleteProperty(document, "hidden");
+          document.dispatchEvent(new Event("visibilitychange"));
+        });
+    }, wakeURL);
+
+    // Chromium's loader IDs independently identify the actual documents; each
+    // request's own record names its document (ADR-100 §4).
+    const cdp = await openPageSession(page);
+    const records = recordFrameRequests(cdp);
+    await cdp.session.send("Network.enable");
+    let navigations = 0;
+    const slowReload = async (route: Route) => {
+      if (++navigations === 2) {
+        const finished = page.waitForEvent(
+          "requestfinished",
+          (request) =>
+            request.url() === endpoint &&
+            request.resourceType() === "fetch" &&
+            request.existingResponse()?.status() === 403 &&
+            request.frame() === page.mainFrame(),
+        );
+        await (await pendingWake).fulfill({ body: "wake" });
+        // This request still uses the forwarded middleware route below.
+        // Capture its terminal before allowing the new page.
+        await finished;
+        await page.route(
+          endpoint,
+          (r) => r.fulfill({ status: 200, json: {} }),
+          {
+            times: 1,
+          },
+        );
+      }
+      await route.continue();
+    };
+    await page.route(shell, slowReload, { times: 2 });
+    const hidden = await reads.hideNewDocuments();
+    const refresh = async () => {
+      const { registration } = await withReloadedRegistration(
+        page,
+        endpoint,
+        () => page.reload(),
       );
-      await (await pendingWake).fulfill({ body: "wake" });
-      // This request still uses the forwarded middleware route below.
-      // Capture its terminal before allowing the new page.
-      await finished;
-      await page.route(endpoint, (r) => r.fulfill({ status: 200, json: {} }), {
-        times: 1,
+      const banner = page.getByRole("status");
+      await expect(banner).toBeVisible();
+      await expect(banner).not.toHaveText("Checking current access…");
+      return registration;
+    };
+    try {
+      // The first navigation loads the document that sends the wake fetch.
+      await reads.quiesce();
+      const empty = await withStreamedBody(
+        page,
+        endpoint,
+        refresh,
+        "single-json-value",
+      );
+      expect(empty.response.status()).toBe(200);
+      expect(JSON.parse(empty.bytes.toString("utf8")).items).toEqual([]);
+      expect(await page.getByRole("status").innerText()).toBe(CHECKED);
+      await expect(page.locator("time")).toBeVisible();
+      expect(
+        await page
+          .getByRole("heading", { name: "Scoped operations" })
+          .locator("..")
+          .innerText(),
+      ).toContain("No operations are available in this registration.");
+      // The second is held until that document's refusal has finished.
+      await reads.quiesce();
+      await page.route(endpoint, async (route) => {
+        const refused = await route.fetch({
+          headers: { ...route.request().headers(), Origin: "null" },
+        });
+        await route.fulfill({ response: refused });
       });
+      const outcome = await withStreamedBody(
+        page,
+        endpoint,
+        refresh,
+        "single-json-value",
+      )
+        .then((denied) => {
+          expect(denied.response.status()).toBe(403);
+          return "denied comparison accepted";
+        })
+        .catch((error: unknown) => error);
+      await cdp.drain();
+      const all = [...records];
+      const wakeRead = all.find(([, r]) => r.url === wakeURL);
+      expect(wakeRead).toBeDefined();
+      const previous = wakeRead![1].loaderId;
+      // The document the held navigation requested after the wake was sent.
+      const current = all
+        .slice(all.indexOf(wakeRead!) + 1)
+        .find(([, r]) => r.type === "Document")?.[1].loaderId;
+      expect(previous).toBeTruthy();
+      expect(current).toBeTruthy();
+      expect(current).not.toBe(previous);
+      const read = (document: string, status: number) =>
+        all.find(
+          ([, r]) =>
+            r.type === "Fetch" &&
+            r.url === endpoint &&
+            r.loaderId === document &&
+            r.status === status,
+        );
+      const oldRefusal = read(previous, 403);
+      const newResponse = read(current!, 200);
+      expect(oldRefusal).toBeDefined();
+      expect(newResponse).toBeDefined();
+      expect(newResponse![0]).not.toBe(oldRefusal![0]);
+      await test.info().attach("registration-reload", {
+        contentType: "application/json",
+        body: JSON.stringify({ oldRefusal, newResponse }),
+      });
+      expect(
+        outcome,
+        "the denied comparison must inspect the reloaded document's response",
+      ).toMatchObject({
+        matcherResult: { name: "toBe", expected: 403, actual: 200 },
+      });
+      await expect(page.getByRole("status")).toHaveText(
+        "Current registration is unknown. The response could not be verified.",
+      );
+      await expect(
+        page
+          .getByRole("heading", { name: "Scoped operations" })
+          .locator("..")
+          .getByText("Operation search requires current access."),
+      ).toBeVisible();
+    } finally {
+      await hidden.dispose();
+      await script.dispose();
+      await page.unroute(shell, slowReload);
+      await page.unroute(endpoint);
+      await page.unroute(wakeURL);
+      await page.evaluate((url) => sessionStorage.removeItem(url), wakeURL);
+      await cdp.detach();
     }
-    await route.continue();
-  };
-  await page.route(shell, slowReload, { times: 2 });
-  const hidden = await reads.hideNewDocuments();
-  const refresh = async () => {
-    const { registration } = await withReloadedRegistration(
-      page,
-      endpoint,
-      () => page.reload(),
-    );
-    const banner = page.getByRole("status");
-    await expect(banner).toBeVisible();
-    await expect(banner).not.toHaveText("Checking current access…");
-    return registration;
-  };
-  try {
-    // The first navigation loads the document that sends the wake fetch.
-    await reads.quiesce();
-    const empty = await withStreamedBody(
-      page,
-      endpoint,
-      refresh,
-      "single-json-value",
-    );
-    expect(empty.response.status()).toBe(200);
-    expect(JSON.parse(empty.bytes.toString("utf8")).items).toEqual([]);
-    expect(await page.getByRole("status").innerText()).toBe(CHECKED);
-    await expect(page.locator("time")).toBeVisible();
-    expect(
-      await page
-        .getByRole("heading", { name: "Scoped operations" })
-        .locator("..")
-        .innerText(),
-    ).toContain("No operations are available in this registration.");
-    // The second is held until that document's refusal has finished.
-    await reads.quiesce();
-    await page.route(endpoint, async (route) => {
-      const refused = await route.fetch({
-        headers: { ...route.request().headers(), Origin: "null" },
-      });
-      await route.fulfill({ response: refused });
-    });
-    const outcome = await withStreamedBody(
-      page,
-      endpoint,
-      refresh,
-      "single-json-value",
-    )
-      .then((denied) => {
-        expect(denied.response.status()).toBe(403);
-        return "denied comparison accepted";
-      })
-      .catch((error: unknown) => error);
-    await cdp.drain();
-    const all = [...records];
-    const wakeRead = all.find(([, r]) => r.url === wakeURL);
-    expect(wakeRead).toBeDefined();
-    const previous = wakeRead![1].loaderId;
-    // The document the held navigation requested after the wake was sent.
-    const current = all
-      .slice(all.indexOf(wakeRead!) + 1)
-      .find(([, r]) => r.type === "Document")?.[1].loaderId;
-    expect(previous).toBeTruthy();
-    expect(current).toBeTruthy();
-    expect(current).not.toBe(previous);
-    const read = (document: string, status: number) =>
-      all.find(
-        ([, r]) =>
-          r.type === "Fetch" &&
-          r.url === endpoint &&
-          r.loaderId === document &&
-          r.status === status,
-      );
-    const oldRefusal = read(previous, 403);
-    const newResponse = read(current!, 200);
-    expect(oldRefusal).toBeDefined();
-    expect(newResponse).toBeDefined();
-    expect(newResponse![0]).not.toBe(oldRefusal![0]);
-    await test.info().attach("registration-reload", {
-      contentType: "application/json",
-      body: JSON.stringify({ oldRefusal, newResponse }),
-    });
-    expect(
-      outcome,
-      "the denied comparison must inspect the reloaded document's response",
-    ).toMatchObject({
-      matcherResult: { name: "toBe", expected: 403, actual: 200 },
-    });
-    await expect(page.getByRole("status")).toHaveText(
-      "Current registration is unknown. The response could not be verified.",
-    );
-    await expect(
-      page
-        .getByRole("heading", { name: "Scoped operations" })
-        .locator("..")
-        .getByText("Operation search requires current access."),
-    ).toBeVisible();
-  } finally {
-    await hidden.dispose();
-    await script.dispose();
-    await page.unroute(shell, slowReload);
-    await page.unroute(endpoint);
-    await page.unroute(wakeURL);
-    await page.evaluate((url) => sessionStorage.removeItem(url), wakeURL);
-    await cdp.detach();
-  }
-  await restore(owner);
+    await restore(owner);
+  });
 });
