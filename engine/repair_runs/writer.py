@@ -20,7 +20,7 @@ from typing import Any, Final
 
 import psycopg
 
-from engine.canonical_commits import GroupView, require_schema_revision
+from engine.canonical_commits import CommitRefusal, GroupView, require_schema_revision
 from engine.codec import CodecError, VersionRef, owner_digest
 from engine.execution import EffectAuthority, ExecutionRefusal, require_effect_authority
 from engine.schemas import D201, D202
@@ -198,9 +198,10 @@ class RepairRuns:
     ) -> RunView:  # fmt: skip
         """The guard of whoever accepts the canonical change of a repair, in the transaction that
         accepts it: the run is ``ready`` with exactly this change, and stays so until that
-        transaction ends. It first takes the ``owning_scopes`` of the change, as the acceptance
-        will, because after it that transaction has the root ledger, and scopes come before it."""
-        rows.take_scopes(conn, owning_scopes)
+        transaction ends. It first takes the acting scope and the ``owning_scopes`` of the change,
+        as the acceptance will, because after it that transaction has the root ledger, and scopes
+        come before it."""
+        rows.take_scopes(conn, {actor.context.scope_id, *_named_scopes(owning_scopes)})
         _authority(conn, actor)
         run = _locked(conn, actor, identifier("run_id", run_id))
         self._acting(conn, actor, run, None)
@@ -489,9 +490,9 @@ class RepairRuns:
         same = all(new.body[m] == old.body[m] for m in ("trigger_ref", "cause"))
         require(same and new.held.trigger == old.held.trigger, "plan_trigger_differs", "conflict",
                 "another change is another repair")  # fmt: skip
-        # A root left out would be asked about never again, nor would what rests on it.
-        require(new.held.names_roots_of(old.held), "plan_drops_roots", "conflict", new.ref.id)
-        require(new.held.reads_as_late_as(old.held), "plan_base_older", "conflict", new.ref.id)
+        asks = self._asks_as_much(conn, actor, new, old)
+        require(asks, "plan_drops_roots", "conflict", new.ref.id)
+        require(new.reads_as_late_as(old), "plan_base_older", "conflict", new.ref.id)
         # A change that was named may be accepted yet, and then this plan has to come to its end.
         named = rows.named_changes(conn, run.run_id)
         known = new.body["impact_complete"] is True
@@ -504,14 +505,32 @@ class RepairRuns:
             not new.held.effective or bool(new.held.clear - old.held.clear)
             or bool(old.held.closed_domains - new.held.closed_domains)
         )  # fmt: skip
-        if looser:
+        if looser:  # shown at its own base, and not reached by what was accepted since
             self._impact_proven(conn, actor, new)
+            self._require_nothing_new(conn, actor, run, new, always=True)
         coming.new_plan, coming.actions = new, carried(coming.actions, new.actions)
         coming.body |= {
             "plan_ref": new.ref.to_json(), "effect_key": key,
             "request_fingerprint": _fingerprint(key, new.ref, run.root_id),
             "supersedes_effect_key": run.effect_key,
         }  # fmt: skip
+
+    def _asks_as_much(self, conn: Connection, actor: Actor, new: Plan, old: Plan) -> bool:
+        """Whether ``new`` names every root of ``old``, but for those of which the impact's owner
+        shows that nothing ever had the name. A root left out is asked about never again, nor is
+        what rests on it. Without an answer it stays, and nobody is told why."""
+        left = frozenset(old.held.roots) - frozenset(new.held.roots)
+        if not left:
+            return True
+        owner, tenant = self.owners.impacts, actor.context.tenant_id
+        try:
+            never = answered(
+                None if owner is None else lambda: owner.never_accepted(conn, tenant, left),
+                frozenset, "impact_unproven",
+            )  # fmt: skip
+        except CommitRefusal:
+            return False
+        return left <= never
 
     def _require_nothing_lost(
         self, conn: Connection, actor: Actor, run: RunView, plan: Plan, coming: _Next,
@@ -531,7 +550,7 @@ class RepairRuns:
         same = theirs.held.trigger == plan.held.trigger and all(
             theirs.body[m] == plan.body[m] for m in ("trigger_ref", "cause")
         )
-        asks = theirs.held.names_roots_of(plan.held) and theirs.held.reads_as_late_as(plan.held)
+        asks = theirs.reads_as_late_as(plan) and self._asks_as_much(conn, actor, theirs, plan)
         holds = not plan.held.effective or (
             other.body["containment"] == "installed" and theirs.held.clear <= plan.held.clear
             and plan.held.closed_domains <= theirs.held.closed_domains
@@ -639,6 +658,13 @@ def _authority(conn: Connection, actor: Actor) -> EffectAuthority:
         return require_effect_authority(conn, actor.job_id, actor.fence, actor.context)
     except ExecutionRefusal as refusal_:
         raise of_kernel(refusal_) from None
+
+
+def _named_scopes(named: object) -> list[str]:
+    """The scopes that a caller names: a text alone would be read as its letters."""
+    listed = isinstance(named, Collection) and not isinstance(named, str | bytes)
+    require(listed, "scopes_malformed", "invalid", "owning_scopes")
+    return [identifier("owning_scopes", scope) for scope in named]  # type: ignore[attr-defined]
 
 
 def _locked(conn: Connection, actor: Actor, run_id: str) -> RunView:

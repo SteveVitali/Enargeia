@@ -15,7 +15,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any, Final
 
-from engine.causal_lineage import ASSERTION, DependencyGraph
+from engine.causal_lineage import ASSERTION, DependencyGraph, Node
 from engine.codec import VersionRef
 from engine.provenance import (
     FRONTING_GATE,
@@ -151,6 +151,22 @@ class GraphImpacts:
         found, graph = self.graph.impact_and_graph(conn, tenant_id, held.roots)
         reached = frozenset((node, graph.scope_of.get(node)) for node in found.held)
         return CurrentImpact(found.complete, reached)
+
+    def never_accepted(
+        self, conn: Connection, tenant_id: str, roots: frozenset[Node]
+    ) -> frozenset[Node] | None:
+        """Only of an assertion or support, of which the graph has every one (``unread_roots``),
+        and only where it has read all that was accepted. Of any other kind it knows what it came
+        to, and not what there is."""
+        found, graph = self.graph.impact_and_graph(conn, tenant_id, roots)
+        if graph.unread or graph.scopes or graph.stopped:
+            return None
+        named = {node for edge in graph.edges for node in (edge.child, edge.parent)}
+        named |= graph.accepted_in.keys()
+        return frozenset(
+            root for root in found.unread_roots
+            if root not in named and root[0] not in graph.uncovered
+        )  # fmt: skip
 
 
 __all__ = [

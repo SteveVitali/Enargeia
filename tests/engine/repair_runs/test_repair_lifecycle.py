@@ -116,7 +116,7 @@ def test_a_semantic_repair_keeps_its_whole_accepted_group(repairs: RepairWorld) 
         "change_not_named"
     )
     acceptable = partial(repairs.runs.require_acceptable, repairs.conn, repairs.actor(), RUN,
-                         owning_scopes="AB")  # fmt: skip
+                         owning_scopes=["A", "B"])  # fmt: skip
     assert acceptable(the_change()).state == "ready"
     assert refused(lambda: acceptable(another), repairs) == "repair_not_ready"
     change, accepted = repairs.accept()
@@ -152,7 +152,7 @@ def test_a_change_found_accepted_after_an_interruption_goes_on(repairs: RepairWo
     ready = repairs.ready(repairs.request(new_plan(node_plan(complete=True))), change=the_change())
     failed = repairs.go(ready, "stale")
     accepting = partial(repairs.runs.require_acceptable, repairs.conn, repairs.actor(), RUN,
-                        owning_scopes="AB")  # fmt: skip
+                        owning_scopes=["A", "B"])  # fmt: skip
     assert refused(lambda: accepting(the_change()), repairs) == "repair_not_ready"
     change, _ = repairs.accept()
     plan = Replan("effect-2", new_plan(node_plan(complete=True), version="2"))
