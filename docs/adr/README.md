@@ -301,3 +301,8 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-312](ADR-312-applying-a-plan-hands-one-prepared-change-to-the-one-acceptance-act.md) | Applying a relation plan hands one prepared change to the one acceptance act | RES01D | Accepted |
 | [ADR-313](ADR-313-who-may-be-told-of-a-relation-plan-and-what-its-five-operations-say.md) | Who may be told of a relation plan, and what its five operations say | RES01D | Accepted |
 | [ADR-314](ADR-314-relation-plan-one-accepted-change-per-question.md) | One relation is accepted once; a plan is judged by what was observed, at every reliance | RES01D | Accepted |
+| [ADR-316](ADR-316-an-index-row-names-a-receipt-computed-from-the-row-and-the-body.md) | An index row names a receipt that is computed from the row and the body | DATA03A | Accepted |
+| [ADR-317](ADR-317-coverage-counts-every-accepted-body-and-an-unknown-one-is-never-complete.md) | Coverage counts every accepted body, and an unknown one is never complete | DATA03A | Accepted |
+| [ADR-318](ADR-318-a-generation-pins-four-components-of-one-vector-and-stays-building.md) | A generation pins the components of one vector, and stays building | DATA03A | Accepted |
+| [ADR-319](ADR-319-a-rebuild-or-validation-is-one-job-of-the-kernel.md) | A rebuild or validation is one job of the kernel | DATA03A | Accepted |
+| [ADR-320](ADR-320-what-the-six-index-operations-say-and-refuse.md) | What the six index operations say and refuse | DATA03A | Accepted |

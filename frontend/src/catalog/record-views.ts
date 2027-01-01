@@ -19,6 +19,7 @@ import { RELATION_PLANS } from "../knowledge/relation-plan-records.ts";
 import { SOURCE_RECORDS } from "../knowledge/source-records.ts";
 import { BARRIER_IMPACT } from "../operations/barrier-impact-records.ts";
 import { COMMITS } from "../operations/commit-records.ts";
+import { INDEXES } from "../operations/index-records.ts";
 
 const VIEWS: Readonly<Record<string, RecordConfig>> = {
   "catalog/acquisition": ACQUISITION_RECORDS,
@@ -34,5 +35,6 @@ const VIEWS: Readonly<Record<string, RecordConfig>> = {
   "knowledge/nativeHandles": SOURCE_RECORDS,
   "operations/operations": BARRIER_IMPACT,
   "operations/commits": COMMITS,
+  "operations/indexes": INDEXES,
 };
 export default VIEWS;

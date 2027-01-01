@@ -401,6 +401,16 @@ CAUSAL_LINEAGE_ROUTES = (
     ("/v1/engine/artifacts/{id}/lineage", "POST", "res_c10_5"),
 )
 
+# The ARCH-C10 index reads and commands and a generation's components (ADR-320).
+INDEX_ROUTES = (
+    ("/v1/engine/indexes", "GET", "arch_c10_1"),
+    ("/v1/engine/indexes/{id}", "GET", "arch_c10_2"),
+    ("/v1/engine/indexes/{id}/history", "GET", "arch_c10_3"),
+    ("/v1/engine/indexes/{id}/rebuild", "POST", "arch_c10_4"),
+    ("/v1/engine/indexes/{id}/validate", "POST", "arch_c10_5"),
+    ("/v1/engine/generations/{id}/components", "GET", "arch_c04_7"),
+)
+
 # The RES-C07 relation plan reads and commands (ADR-313).
 RELATION_PLANNING_ROUTES = (
     ("/v1/engine/relation-plans", "GET", "res_c07_1"),
@@ -569,6 +579,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *RECONCILIATION_ROUTES,
         *CAUSAL_LINEAGE_ROUTES,
         *RELATION_PLANNING_ROUTES,
+        *INDEX_ROUTES,
         *CONTENT_ROUTES,
         *ECONOMICS_ROUTES,
         *EVALUATION_DESIGN_ROUTES,

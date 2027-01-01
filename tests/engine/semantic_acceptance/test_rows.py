@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 from datetime import datetime
 from typing import Any
 
@@ -15,12 +16,13 @@ from engine.canonical_content import decode_manifest
 from engine.codec import JsonNumber
 from engine.schemas import C202, D201, SchemaDocument
 from engine.semantic_acceptance import AssertionIdentity
-from engine.semantic_acceptance.accepted_rows import Provenance, semantic_digest, write_assertion
+from engine.semantic_acceptance.accepted_rows import Provenance, write_assertion
 from engine.semantic_acceptance.activation_row import require_stored_activation
+from engine.semantic_acceptance.index_rows import semantic_digest
 from engine.semantic_acceptance.projection import VALUE_COLUMNS, extent_columns, stated
 from tests.support.accepted_group import Answer
 from tests.support.canonical_commits import TENANT, _staged
-from tests.support.change_cases import VALUES, decimal, geometry, literal, proposal
+from tests.support.change_cases import VALUES, decimal, geometry, literal, pointed, proposal
 from tests.support.scripted_registry import ScriptedRegistry
 from tests.support.semantic_eligibility import ACTIVATION, STATUS, AssertionWorld
 
@@ -57,14 +59,18 @@ def test_the_index_holds_a_value_exactly_or_says_it_does_not(
     body = proposal(assertions, kind, value)
     row = write(registry, body)
     name = column.partition("::")[0]
-    assert (row["projection_status"], row["value_state"], row.get(name)) == expected
+    assert (row["projection_status"], row["value_state"], pointed(row.get(name))) == expected
     assert (row["unknown_reason"] is None) == (expected[0] == "lossless")
     held = {c: row.get(c) for c in VALUE_COLUMNS if row.get(c) is not None}
     if expected[0] == "lossless":  # what a later reading compares it with
-        assert held == {c: v for c, v in stated(body).columns.items() if v is not None}
+        most = stated(body)
+        pointer = {} if most.table is None else {name: f"{expected[2]}:{row['semantic_digest']}"}
+        assert held == {c: v for c, v in most.columns.items() if v is not None} | pointer
     else:
         assert held == {}
-    assert row["projection_receipt_ref"] == "unissued:assertion-index/1"
+    assert row["projection_version"] == "assertion-index/2"
+    assert re.fullmatch(r"projection-receipt:assertion-index/2:[0-9a-f]{64}",
+                        row["projection_receipt_ref"])  # fmt: skip
 
 
 def test_an_unregistered_unit_is_not_indexed_whatever_the_predicate_asks(
@@ -146,6 +152,7 @@ def test_an_extent_the_index_does_not_hold_has_a_true_reason(
     value = literal("text", value="Issued")
     for extent, reason in (
         (silent, "the index does not hold a valid extent stated this way"),
+        (unknown | {"lower": day}, "the index does not hold a valid extent stated this way"),
         (known, "a known valid extent is not read into the index"),
     ):
         assert extent_columns(extent) is None

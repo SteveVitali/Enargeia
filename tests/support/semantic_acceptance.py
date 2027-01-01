@@ -170,6 +170,8 @@ def predicate(
         name, MODULE, kind, semantics, unit_rule, dimension, ROLE, "6" * 64,
     )  # fmt: skip
     world.x("INSERT INTO engine_p2.predicate_domain VALUES (%s, '1', %s, '1')", name, TYPE)
+    if kind == "source_link":
+        world.x("INSERT INTO engine_p2.predicate_range VALUES (%s, '1', %s, '1')", name, TYPE)
 
 
 def stage_c202(world: CommitWorld, body: Mapping[str, Any], scope: str = "A") -> None:

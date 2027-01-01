@@ -82,6 +82,7 @@ const PANELS: readonly (readonly [
   ["knowledge", "relations", records("Relation plans")],
   ["knowledge", "content", records("Accepted content")],
   ["operations", "commits", records("Commits and dependencies")],
+  ["operations", "indexes", records("Indexes")],
   ["operations", "recovery", RecoveryPanel],
 ];
 

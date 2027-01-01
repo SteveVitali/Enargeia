@@ -81,6 +81,9 @@ export type ServerCommand =
   | { op: "connect_content"; mailbox: string; password: string }
   | { op: "spoil_content"; partition: string; how: string }
   | { op: "connect_relations"; mailbox: string; password: string }
+  | { op: "connect_indexes"; mailbox: string; password: string }
+  | { op: "end_index_operation"; code: string }
+  | { op: "lose_indexes_answer" }
   | { op: "stale_commit_head" }
   | { op: "connect_native_handles"; mailbox: string; password: string }
   | { op: "connect_native_acceptance"; mailbox: string; password: string }
@@ -191,6 +194,9 @@ type Replies = {
     | "applied",
     string
   >;
+  connect_indexes: { ok: true };
+  end_index_operation: { ok: true };
+  lose_indexes_answer: { ok: true };
   stale_commit_head: { ok: true };
   connect_native_handles: { ok: true; handles: string[] };
   connect_native_acceptance: {

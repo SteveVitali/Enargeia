@@ -86,6 +86,9 @@ ARTIFACT_KIND_PRODUCERS: Final[Mapping[str, str]] = MappingProxyType(
         "RepairPlan": "repair runs",
         "RepairContainment": "repair runs",
         "RepairTransition": "repair runs",
+        "GenerationManifest": "canonical projections",
+        "IndexOperationPlan": "canonical projections",
+        "IndexOperationOutcome": "canonical projections",
     }
 )
 

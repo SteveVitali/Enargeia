@@ -3,7 +3,8 @@ proposals of a semantic change, over the canonical transaction and its landed ow
 
 * ``act``: ``SemanticAcceptance.commit``, the order of one acceptance;
 * ``activation_row``: the stored activation equals the eligible one, member by member;
-* ``accepted_rows``, ``projection``: the assertion rows and what their index can hold;
+* ``accepted_rows``, ``index_rows``, ``projection``: the accepted versions, the index rows derived
+  from them with the receipt of each, and the one place that decides what an index can hold;
 * ``dependencies``, ``claims``: what an accepted assertion rests on, its rows, and what a lineage
   manifest may say of it and of anything accepted before;
 * ``envelopes``: the exact D201 ``AcceptedAssertionEnvelope`` read back from those rows;
@@ -40,12 +41,29 @@ from .envelopes import (
     read_accepted_assertion,
     stated_retention,
 )
+from .index_rows import (
+    HELD,
+    INDEX_COLUMNS,
+    INDEX_JOINS,
+    NOT_PROJECTED,
+    IndexedAssertion,
+    index_row_operators,
+    index_row_state,
+    project_again,
+    semantic_digest,
+)
 from .owners import OntologySignatures, StoredAssertions, StoredEvidence, StoredHandles
+from .projection import VERSION as PROJECTION_VERSION
 from .records import ASSERTION, AcceptedAssertion, AcceptedChange, AssertionIdentity
 from .use_gate import PolicyUseGate, RecordedUse, RecordedUses, ReviewedUses
 
 __all__ = [
     "ASSERTION",
+    "HELD",
+    "INDEX_COLUMNS",
+    "INDEX_JOINS",
+    "NOT_PROJECTED",
+    "PROJECTION_VERSION",
     "REFINES",
     "ROLES",
     "AcceptedAssertion",
@@ -54,6 +72,7 @@ __all__ = [
     "ChangeContent",
     "ContentRows",
     "Dependency",
+    "IndexedAssertion",
     "OntologySignatures",
     "PolicyUseGate",
     "Proposed",
@@ -70,9 +89,13 @@ __all__ = [
     "change_content",
     "edge_problem",
     "has_cycle",
+    "index_row_operators",
+    "index_row_state",
     "key_of",
+    "project_again",
     "read_accepted",
     "read_accepted_assertion",
+    "semantic_digest",
     "stated_dependencies",
     "stated_digests",
     "stated_retention",

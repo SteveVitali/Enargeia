@@ -11,8 +11,8 @@ import pytest
 from engine.canonical_commits import CommitRefusal
 from engine.codec import VersionRef
 from engine.semantic_acceptance import AssertionIdentity
-from engine.semantic_acceptance.accepted_rows import semantic_digest
 from engine.semantic_acceptance.envelopes import envelope_of, stated_retention
+from engine.semantic_acceptance.index_rows import semantic_digest
 from tests.support.canonical_commits import accepted_proposal, d201_example
 
 
