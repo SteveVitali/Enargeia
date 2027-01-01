@@ -96,4 +96,12 @@ Look first at `engine/relation_planning/questions.py`, `applying.py`, and the ch
 
 Opened D-RES01D-6. Notes on D-RES01D-1 to -5, D-SEM01C-3, D-SEM01C-4, D-FUND05-7 and D-RES01B-4.
 
+## Hosted CI (replaces what the evidence above calls not run)
+
+- **Hosted CI 53150956987, attempt 2, passed on 5f366ddb (repair round 1 and the answers to the re-review): 18,146 passed and 3 skipped in Python and PostgreSQL, checker 356, Chromium 204, validator clean in both modes.** It was the first complete run of round 1. Attempt 1 was stopped by the 90-minute limit with nothing failed (F-061).
+- The run before it, on 26da8faa, had one failure: a test that still expected an effect with contrary evidence to be kept (ADR-314 ended that). The test was changed, no engine code.
+- `poll-refresh-races.spec.ts` has one retry for its one known flaky test (F-047, operator decision B74); it passed at the first try here.
+- Not run anywhere, because the host refuses local runs for lack of memory: the offline removal mutants 52 to 119 and the changed ones 12, 13, 16, 38 to 42 and 46, the 6 marked `pg`, and the probes of the reviewer and the auditor.
+- CI on the closing head is a condition of leaving draft.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

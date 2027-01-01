@@ -83,7 +83,7 @@ Contributor only. Consumed, not owned: REQ-P2-RES-0013 (DATA07), REQ-P2-RES-0016
 - Not run here: the other suites of `tests/engine/workbench`, `tests/engine/causal_lineage`, and the browser specs `accepted-content` and `artifact-lineage`, which share the asset loaded on demand. Hosted CI runs them.
 - Time added: about 14 s of offline tests and 11 s in Chromium. The three database cases share one copy of the accepted state that other suites use, not measured.
 - Validator (CI-pinned) against a48580a5: 0 violations in tree mode (19 warnings, none about this ticket) and in range mode.
-- ci: pending (coordinator records at push)
+- ci: 53132026472 on 32cece8d failed on two test faults (18,087 passed); 53137282501 on ce280cc0 failed only the flaky browser test F-047 (18,088 passed)
 
 ## Gap table
 
@@ -138,6 +138,6 @@ Evidence:
 - Owed, with a database: `test_accepted_plans_pg.py` and the database cases of `tests/engine/canonical_commits`. In Chromium: `relation-plans`, `layout-accessibility`, `common-inspection`.
 - Owed, mutants: offline 52 to 119 and the changed ones 12, 13, 16, 38 to 42 and 46; `pg` 0 to 5. Each anchor was checked to occur exactly once. The probes of the reviewer and the auditor were read, not run.
 - Found by reading the tests again, after the code was committed: two creations at once shared one command ID, a route case ran on the wrong clock, and a case named a predicate without its module. Fixed in b5bbdf93.
-- ci: pending (coordinator records at push)
+- ci: 53144513838 on 26da8faa failed on one test fault (18,145 passed); 53150956987 on 5f366ddb: attempt 1 stopped by the time limit, attempt 2 passed (18,146 passed and 3 skipped in Python and PostgreSQL, checker 356, Chromium 204, validator clean in both modes). Not run anywhere, because the host refuses local runs for lack of memory: the offline removal mutants 52 to 119 and the changed ones 12, 13, 16, 38 to 42 and 46, the 6 marked `pg`, and the probes of the reviewer and the auditor.
 
 Gap: may an apply that only settles use an exhausted root: D-RES01D-6.

@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES01D             # 160 (merged for review; independent review, audit and CI pending)
-lastCompleted:   DATA02E             # ready #104, engineered/fixture layers (D-DATA02E-1..7 owed: contract gaps, hidden content, pg mutants, connection)
+nextTicket:      DATA03A             # 161 (dispatched from the RES01D #105 closing head, which leaves draft when CI passes on it)
+lastCompleted:   RES01D             # ready #105, engineered/fixture layers (D-RES01D-1..6 owed: pair facts, durable store, stager and evidence, readings, mutants)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-data02e  # PR #104 ready → …res04b #103 → …res04a #102; #103–#74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-res01d  # PR #105 ready → …data02e #104 → …res04b #103; #104–#74 ready; #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-01T11:27:49Z
+updatedAt:       2027-01-01T17:18:17Z
 ```
 
 ## OPEN FINDINGS
@@ -1678,3 +1678,5 @@ updatedAt:       2027-01-01T11:27:49Z
 - 2027-01-01T14:19:59Z — coordinator — RES01D # 160 hosted CI 53144513838 on 26da8faa: failure, 18,145 passed, 1 failed, 3 skipped; the checker, Chromium and validator steps were not reached. It is the first run of repair round 1, whose other Python and PostgreSQL cases passed. The failure is a test fault: `test_a_contrary_observation_is_named_by_the_plan_too` still expected an effect with contrary evidence to be kept, which ADR-314 ended (the plan abstains and keeps no effect). Production code is unchanged. The test now pins that the plan is recorded with its evidence, abstained and without the effect, and that a contrary observation which the plan does not name is refused. **Verify:** ruff and mypy clean on the file; no local pytest (refused, 18% memory free); hosted CI decides · **Deferrals:** none · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2027-01-01T15:53:18Z — coordinator — RES01D # 160 hosted CI 53150956987 attempt 1 on 5f366ddb: cancelled by the 90-minute limit (F-061), not a pass. Until then 18,146 passed and 3 skipped in Python and PostgreSQL, checker 356, and 144 of 204 Chromium tests, with no failure. The run is repeated on the same head. **Deferrals:** none · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2027-01-01T17:18:17Z — ready — RES01D # 160 ready for the operator (engineered and fixture layers; nothing is connected in production). First run (ADR-311 to ADR-313), independent review and adversarial audit, repair round 1 (ADR-314), a focused re-review READY WITH MINORS by reading, and the answers to its minors. Hosted CI 53150956987, attempt 2, passed on 5f366ddb (repair round 1 and the answers to the re-review): 18,146 passed and 3 skipped in Python and PostgreSQL, checker 356, Chromium 204, validator clean in both modes. This head adds records only; the PR leaves draft once CI has passed on it. Not run anywhere, because the host refuses local runs for lack of memory: the offline removal mutants 52 to 119 and the changed ones 12, 13, 16, 38 to 42 and 46, the 6 marked `pg`, and the probes of the reviewer and the auditor. The operator is asked about the readings of D-RES01D-4, about D-RES01D-6, about the act that records an approved join contract (D-SEM01C-4) and about the join diagnostics (D-SEM01C-3) · **Deferrals:** D-RES01D-1 to -6 open (-5 PARTIAL); none closed · harness: claude-code/claude-opus-5-6/coordinator
