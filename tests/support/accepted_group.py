@@ -29,7 +29,8 @@ class Answer(list[Any]):
 
 
 def stored_row(envelope: Doc) -> Doc:
-    """The assertion's row, its index row and its extent, as the act writes a native value."""
+    """The assertion's row, its index row and its extent, as the first projection version wrote a
+    native value. Such rows are read as they are until a rebuild writes them again."""
     body, digest = envelope["proposal"], envelope["semantic_digest"]
     row: Doc = dict.fromkeys(envelopes._COLUMNS)
     cut, extent = envelope["knowledge_commit"], body["valid_extent"]
@@ -40,18 +41,26 @@ def stored_row(envelope: Doc) -> Doc:
         "retention_ref": envelope["retention_ref"]["id"], "projection_status": "native_only",
         "value_state": "present", "support_state": "supported", "mirrored": True,
         "valid_extent_id": f"valid-extent:{digest}", "extent_domain": "unknown",
-        "extent_precision": "unknown",
+        "extent_precision": "unknown", "value_kind": "native",
+        "projection_version": "assertion-index/1",
+        "projection_receipt_ref": "unissued:assertion-index/1",
     }  # fmt: skip
     return row | {f"extent_{m}": extent[m] for m in EXTENT}
 
 
 def written_row(inserted: dict[str, Doc], body: Doc) -> Doc:
     """What PostgreSQL would answer for the rows the writer inserted for ``body``."""
-    index, version = inserted["assertion_index"], inserted["assertion_version"]
-    extent = inserted.get("temporal_extent", {})
-    row = {c: extent.get(c.removeprefix("extent_")) if c.startswith("extent_")
-           else (index | version).get(c) for c in envelopes._COLUMNS}  # fmt: skip
-    return row | {"proposal_body": body, "mirrored": True}
+    link = inserted.get("source_link_index", {})
+    plain = {**link, **inserted["assertion_index"], **inserted["assertion_version"]}
+    parts = {"extent_": inserted.get("temporal_extent", {}),
+             "temporal_": inserted.get("temporal_value", {}),
+             "identifier_": inserted.get("identifier_value", {})}  # fmt: skip
+    own = {"temporal_value", "identifier_id"}  # columns of assertion_index itself
+    row = {}
+    for c in envelopes._COLUMNS:
+        prefix = next((p for p in parts if c.startswith(p) and c not in own), None)
+        row[c] = plain.get(c) if prefix is None else parts[prefix].get(c.removeprefix(prefix))
+    return row | {"proposal_body": body, "mirrored": True, "linked": True if link else None}
 
 
 @dataclass

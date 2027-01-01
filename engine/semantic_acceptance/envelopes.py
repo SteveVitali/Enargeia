@@ -25,6 +25,7 @@ from engine.codec import CodecError, VersionRef, encode, owner_digest
 from engine.schemas import D201
 from engine.semantic_rules import freeze
 
+from . import index_rows
 from .accepted_content import (
     ChangeContent,
     change_content,
@@ -32,37 +33,23 @@ from .accepted_content import (
     fits_digest,
     require_complete,
 )
-from .accepted_rows import ENVELOPE, extent_id_of, semantic_digest, support_state
 from .dependencies import edges_by_child, stated_dependencies, stored_dependencies
-from .projection import VALUE_COLUMNS, extent_columns, stated
+from .index_rows import ENVELOPE, semantic_digest
 from .records import ASSERTION, AcceptedAssertion, AssertionIdentity, Connection, refuse, require
 
 RECORD_PROFILE: Final = "accepted-assertion-record/1"
 RETENTION_KIND: Final = "retention_policy"
-_MIRRORED: Final = ("scope_id", "known_from", "source_record_id", "predicate_id",
-                    "predicate_version", "polarity", "origin", "activation_id",
-                    "activation_version", "semantic_digest")  # fmt: skip
-_EXTENT: Final = ("shape", "domain", "precision", "lower_state", "upper_state", "bounds",
-                  "uncertainty_reason", "timezone_basis", "native_literal")  # fmt: skip
 _COLUMNS: Final[Mapping[str, str]] = {
     **{name: f"v.{name}" for name in ("assertion_id", "version", "scope_id", "known_from",
                                       "proposal_effect_id", "proposal_body", "semantic_digest",
                                       "retention_ref")},
-    **{name: f"i.{name}" for name in ("projection_status", "value_state", "support_state",
-                                      "conflict_group", "valid_extent_id", *VALUE_COLUMNS)},
-    "decimal_value": "i.decimal_value::text",
-    **{f"extent_{name}": f"x.{name}" for name in _EXTENT},
-    "mirrored": " AND ".join(f"v.{n} IS NOT DISTINCT FROM i.{n}" for n in _MIRRORED)
-    + " AND v.entity_id IS NOT DISTINCT FROM i.subject_id",
+    **index_rows.COLUMNS,
 }  # fmt: skip
 _ROWS: Final = (
     "SELECT " + ", ".join(f"({c})" for c in _COLUMNS.values())
     + " FROM engine_p2.commit_group_member m JOIN engine_p2.assertion_version v"
-    " ON v.scope_id = m.scope_id AND v.known_from = m.knowledge_sequence"
-    " LEFT JOIN engine_p2.assertion_index i"
-    " ON i.assertion_id = v.assertion_id AND i.version = v.version"
-    " LEFT JOIN engine_p2.temporal_extent x ON x.extent_id = i.valid_extent_id"
-    " WHERE m.group_id = %s AND (%s::text IS NULL OR v.assertion_id = %s)"
+    " ON v.scope_id = m.scope_id AND v.known_from = m.knowledge_sequence" + index_rows.JOINS
+    + " WHERE m.group_id = %s AND (%s::text IS NULL OR v.assertion_id = %s)"
     ' ORDER BY v.assertion_id COLLATE "C", v.version COLLATE "C"'
 ).encode()  # fmt: skip
 
@@ -240,26 +227,7 @@ def _assertion(row: Mapping[str, Any], group_id: str, retention: VersionRef) -> 
     envelope = envelope_of(identity, body, cut, group_id, retention)
     require(row["semantic_digest"] == envelope["semantic_digest"], "accepted_digest_differs",
             "unavailable", name)  # fmt: skip
-    require(row["mirrored"] is True and _indexed(row, body), "accepted_index_differs",
-            "unavailable", name)  # fmt: skip
+    digest = envelope["semantic_digest"]
+    require(index_rows.indexed(row, body, digest), "accepted_index_differs", "unavailable", name)
     return AcceptedAssertion(identity, row["proposal_effect_id"], *cut, row["projection_status"],
                              freeze(envelope))  # fmt: skip
-
-
-def _indexed(row: Mapping[str, Any], body: Mapping[str, Any]) -> bool:
-    """Whether what the index says of ``body`` is ``body``'s. That the registry kept a value out of
-    the index (``native_only`` where the body alone would be lossless) is taken as stated."""
-    most, status = stated(body), row["projection_status"]
-    held = most.columns if status == "lossless" else {}
-    extent = extent_columns(body["valid_extent"])
-    extent_id = None if extent is None else extent_id_of(row["semantic_digest"])
-    return (
-        status in (most.status, "native_only")
-        and (status != "lossless" or extent is not None)
-        and row["value_state"] == most.value_state
-        and all(row[c] == held.get(c) for c in VALUE_COLUMNS)
-        and row["support_state"] == support_state(body)
-        and row["conflict_group"] == body["conflict_group"]
-        and row["valid_extent_id"] == extent_id
-        and all(row[f"extent_{c}"] == (extent or {}).get(c) for c in _EXTENT)
-    )

@@ -10,7 +10,7 @@ from typing import Any, Final
 
 from .canonical_commits import _staged
 from .semantic_acceptance import UNTIL
-from .semantic_eligibility import STATUS, AssertionWorld
+from .semantic_eligibility import RELATION, STATUS, AssertionWorld
 
 Doc = dict[str, Any]
 Edit = Callable[[Doc], None]
@@ -141,6 +141,32 @@ def geometry(*coordinates: Any) -> Doc:
     }}  # fmt: skip
 
 
+def identifier(**members: Any) -> Doc:
+    stated = {"literal": "0007", "issuer": None, "namespace": "permits", "program": None,
+              "epoch": None}  # fmt: skip
+    return {"kind": "literal", "literal": {"kind": "identifier", **stated, **members}}
+
+
+def link(target: Doc | None = None, **members: Any) -> Doc:
+    """A native link, by default to the journey's licence record."""
+    found = copy.deepcopy(RELATION["value"])
+    found["value"].update({"target": target} if target else {}, **members)
+    return dict(found)
+
+
+def pointed(found: Any) -> Any:
+    """Which table's row an index column points at. The digest behind it is its assertion's."""
+    own = type(found) is str and found.startswith(("identifier-value:", "temporal-value:"))
+    return found.partition(":")[0] if own else found
+
+
+DAY: Final = {"domain": "date", "literal": "2026-11-01", "precision": "day",
+              "timezone_basis": None}  # fmt: skip
+KNOWN_EXTENT: Final[Doc] = {
+    "shape": "state_interval", "lower": DAY, "upper": None, "lower_state": "known",
+    "upper_state": "unknown", "bounds": "[)", "uncertainty_reason": None,
+}  # fmt: skip
+
 # (predicate, value, index column, (projection status, value state, the column))
 VALUES: Final = [
     ("text", literal("text", value="Issued"), "text_value", ("lossless", "present", "Issued")),
@@ -163,10 +189,19 @@ VALUES: Final = [
     ("decimal", decimal("1" * 1001), "decimal_value", ("native_only", "present", None)),
     ("concept", literal("concept", id="active", version="9"), "concept_id",
      ("native_only", "present", None)),
+    # a value with a row of its own, which the index row points at (``pointed``)
     ("temporal", literal("temporal", value=dict(STATUS["valid_extent"])), "temporal_value",
+     ("lossless", "present", "temporal-value")),
+    ("temporal", literal("temporal", value=KNOWN_EXTENT), "temporal_value",
      ("native_only", "present", None)),
-    ("identifier", literal("identifier", literal="0007", issuer=None, namespace="permits",
-                           program=None, epoch=None), "identifier_id",
+    ("identifier", identifier(issuer="city"), "identifier_id",
+     ("lossless", "present", "identifier-value")),
+    ("identifier", identifier(issuer="city", program="p", epoch="2026"), "identifier_id",
+     ("lossless", "present", "identifier-value")),
+    ("identifier", identifier(), "identifier_id", ("native_only", "present", None)),
+    ("identifier", identifier(issuer="city", namespace=None), "identifier_id",
+     ("native_only", "present", None)),
+    ("identifier", identifier(issuer="city", literal="0" * 2000), "identifier_id",
      ("native_only", "present", None)),
     ("geometry", geometry(-79, 43), "geometry_id", ("native_only", "present", None)),
 ]  # fmt: skip

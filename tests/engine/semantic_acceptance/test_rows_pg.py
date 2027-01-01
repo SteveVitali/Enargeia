@@ -4,6 +4,7 @@ test is one rolled-back transaction over synthetic fixture rows."""
 from __future__ import annotations
 
 import copy
+import secrets
 from typing import Any
 
 import pytest
@@ -12,15 +13,32 @@ from engine.canonical_commits import CommitRefusal
 from engine.codec import encode
 from engine.schemas import D201
 from engine.semantic_acceptance import AssertionIdentity
-from engine.semantic_acceptance.accepted_rows import Provenance, semantic_digest, write_assertion
+from engine.semantic_acceptance.accepted_rows import Provenance, write_assertion
 from engine.semantic_acceptance.activation_row import require_stored_activation
+from engine.semantic_acceptance.index_rows import (
+    Accepted,
+    project_again,
+    receipt_of,
+    receipt_ref,
+    resolve_body,
+    semantic_digest,
+)
+from engine.semantic_acceptance.projection import IDENTIFIER_OCTETS
 from tests.support.canonical_commits import TENANT, CommitWorld
-from tests.support.change_cases import VALUES, literal, proposal
+from tests.support.change_cases import (
+    VALUES,
+    identifier,
+    link,
+    literal,
+    pointed,
+    proposal,
+)
 from tests.support.semantic_acceptance import UNTIL, activate, stage_c202
 from tests.support.semantic_eligibility import (
     ACTIVATION,
     MANIFEST,
     PROGRAM,
+    RELATION,
     STATUS,
     AssertionWorld,
 )
@@ -131,7 +149,7 @@ def test_the_index_holds_a_value_exactly_or_says_it_does_not(
     body = proposal(assertions, kind, value)
     row = written(acceptance_world, body, "projection_status", "value_state", column,
                   "unknown_reason")  # fmt: skip
-    assert row[:3] == expected
+    assert (*row[:2], pointed(row[2])) == expected
     assert (row[3] is None) == (expected[0] == "lossless")
     stored = acceptance_world.value("SELECT proposal_body FROM engine_p2.assertion_version"
                                     " WHERE assertion_id = %s", ONE.assertion_id)  # fmt: skip
@@ -166,12 +184,14 @@ def test_a_known_extent_the_index_does_not_read_is_said_to_be_missing(
     assert row == ("native_only", None, None, "a known valid extent is not read into the index")
 
 
-def test_no_index_row_names_a_projection_receipt(
+def test_every_index_row_names_the_receipt_of_what_it_says(
     acceptance_world: CommitWorld, assertions: AssertionWorld
 ) -> None:
     body = proposal(assertions, "text", literal("text", value="Issued"))
     row = written(acceptance_world, body, "projection_receipt_ref", "projection_version")
-    assert row == ("unissued:assertion-index/1", "assertion-index/1")
+    found = resolve_body(acceptance_world.conn, body)
+    receipt = receipt_of(semantic_digest(ONE, body), "text", found.found, found.extent)
+    assert row == (receipt_ref(receipt), "assertion-index/2")
 
 
 def test_contrary_evidence_leaves_the_support_unresolved(
@@ -234,3 +254,90 @@ def test_a_second_activation_does_not_stand_for_the_first(
     activate(acceptance_world, second)
     require_stored_activation(acceptance_world.conn, second, ("A", "B"), TENANT)
     assert "activation_not_head" in code_of(acceptance_world, binding_of(assertions))
+
+
+# --- the second projection version (ADR-316) ------------------------------------------------
+def rows_of(world: CommitWorld, table: str) -> Any:
+    found = world.conn.execute(f"SELECT to_jsonb(r) FROM engine_p2.{table} r").fetchall()
+    return sorted((row for (row,) in found), key=str)
+
+
+def linked(assertions: AssertionWorld, **changes: Any) -> dict[str, Any]:
+    return proposal(assertions, "text", link(), predicate=RELATION["predicate"], **changes)
+
+
+def test_a_link_is_one_row_of_its_own_to_a_registered_record(
+    acceptance_world: CommitWorld, assertions: AssertionWorld
+) -> None:
+    write_assertion(acceptance_world.conn, ONE, linked(assertions), ("A", 1), PROVENANCE)
+    found = acceptance_world.conn.execute(
+        "SELECT l.target_record_id, l.target_type = s.registered_type, i.projection_status,"
+        " i.value_kind, l.projection_receipt_ref = i.projection_receipt_ref"
+        " FROM engine_p2.source_link_index l JOIN engine_p2.assertion_index i"
+        " USING (assertion_id, version) JOIN engine_p2.source_subject s"
+        " ON s.source_record_id = l.target_record_id"
+    ).fetchall()
+    target = RELATION["value"]["value"]["target"]["id"]
+    assert found == [(target, True, "native_only", "source_link", True)]
+    assert acceptance_world.count("engine_p2.entity_anchor") == 0
+
+
+@pytest.mark.parametrize("target", ["nobody", None])
+def test_a_link_to_an_unregistered_record_or_type_is_refused(
+    acceptance_world: CommitWorld, assertions: AssertionWorld, target: str | None
+) -> None:
+    body = linked(assertions)
+    if target is None:
+        acceptance_world.x("DELETE FROM engine_p2.predicate_range")
+    else:
+        body["value"]["value"]["target"]["id"] = target
+    expected = "predicate_endpoint_differs" if target is None else "source_link_target_unregistered"
+    with pytest.raises(CommitRefusal, match=expected):
+        write_assertion(acceptance_world.conn, ONE, body, ("A", 1), PROVENANCE)
+    assert acceptance_world.count("engine_p2.assertion_version") == 0
+
+
+def test_the_longest_identifier_the_index_holds_fits_its_btree(
+    acceptance_world: CommitWorld, assertions: AssertionWorld
+) -> None:
+    """Text that does not compress: PostgreSQL refuses an entry above 2,704 octets."""
+    names = {m: secrets.token_hex(200) for m in ("issuer", "namespace", "program", "epoch")}
+    body = proposal(assertions, "identifier",
+                    identifier(literal=secrets.token_hex(200), **names))  # fmt: skip
+    row = written(acceptance_world, body, "projection_status")
+    assert row == "lossless" and IDENTIFIER_OCTETS == 2000
+    stored = acceptance_world.conn.execute(
+        "SELECT literal, issuer, namespace, program, epoch FROM engine_p2.identifier_value"
+    ).fetchall()
+    stated = body["value"]["literal"]
+    members = ("literal", "issuer", "namespace", "program", "epoch")
+    assert stored == [tuple(stated[m] for m in members)]
+
+
+DERIVED = ("assertion_index", "source_link_index", "temporal_extent", "identifier_value")
+
+
+@pytest.mark.parametrize("value", ["link", "identifier", "temporal"])
+def test_index_rows_are_written_again_from_the_exact_body(
+    acceptance_world: CommitWorld, assertions: AssertionWorld, value: str
+) -> None:
+    world = acceptance_world
+    bodies = {
+        "link": linked(assertions),
+        "identifier": proposal(assertions, "identifier", identifier(issuer="city")),
+        "temporal": proposal(
+            assertions, "temporal", literal("temporal", value=dict(STATUS["valid_extent"]))
+        ),
+    }
+    body = bodies[value]
+    write_assertion(world.conn, ONE, body, ("A", 1), PROVENANCE)
+    first = {table: rows_of(world, table) for table in DERIVED}
+    accepted = rows_of(world, "assertion_version")
+    at = Accepted(ONE, "A", 1, PROVENANCE.lineage_id)
+    world.x("UPDATE engine_p2.assertion_index SET projection_version = 'assertion-index/1'")
+    assert project_again(world.conn, at, body) is None
+    assert {table: rows_of(world, table) for table in DERIVED} == first
+    nowhere = Accepted(ONE, "A", 9, PROVENANCE.lineage_id)  # refused once the rows are erased
+    assert project_again(world.conn, nowhere, body) == "index_row_refused"
+    assert {table: rows_of(world, table) for table in DERIVED} == first
+    assert rows_of(world, "assertion_version") == accepted
