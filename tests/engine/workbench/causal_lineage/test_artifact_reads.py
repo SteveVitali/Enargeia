@@ -135,6 +135,17 @@ def test_an_identifier_is_read_only_as_it_is_written(routes) -> None:
         assert routes.problem(routes.get(f"{ARTIFACTS}/{other}")) == (404, "absent")
 
 
+@pytest.mark.parametrize("kind", ["ContentManifest", "AssertionVersion"])
+def test_a_name_whose_exact_spelling_no_path_could_carry_names_nothing(routes, kind) -> None:
+    """It is short as it is written here, and the codec would write it longer than any path."""
+    written = f'["{kind}","' + "\\n" * 80 + '","1"]'
+    identifier = base64.urlsafe_b64encode(written.encode()).decode().rstrip("=")
+    assert len(identifier) <= 256
+    for part in ("", "/history"):
+        found = routes.problem(routes.get(f"{ARTIFACTS}/{identifier}{part}"))
+        assert found == (404, "absent")
+
+
 def test_every_read_with_a_withheld_record_equals_the_one_without_it(routes) -> None:
     """Below the stated bounds: list, inspections and histories, whole bodies."""
 

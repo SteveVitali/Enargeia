@@ -9,23 +9,34 @@ const COMMITS = "commits";
 const CONTENT = "content";
 const PARTITIONS = "content-partitions";
 const ARTIFACTS = "artifacts";
-const pages = (kind: string) => `content-pages?kind=${kind}`;
+const pages = (kind: string, version = "1") =>
+  `content-pages?kind=${kind}&version=${encodeURIComponent(version)}`;
 const KINDS = ["ContentManifest", "PartitionContent", "SupportAttachment"];
 
-/** The bytes of one page as text. A character that the end of a page cuts shows
- * as a replacement mark in both pages; the bytes themselves are whole. */
+/** The bytes of one page as text, a byte order mark too. A character that the end
+ * of a page cuts shows as a replacement mark in both pages; the bytes themselves
+ * are whole. */
 export function text(chunk: string): string {
   const bytes = Uint8Array.from(atob(chunk), (c) => c.charCodeAt(0));
-  return new TextDecoder().decode(bytes);
+  return new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes);
 }
 
-/** What each link of a record of `kind` opens, in the words of its button. */
+// The reads of the commit itself, which another owner serves.
+const OF_COMMIT: Readonly<Record<string, readonly [string, string]>> = {
+  e201_commit_content: ["Open the content of its commit", CONTENT],
+  arch_c03_2: ["Open the receipt of its commit", ""],
+  arch_c03_3: ["Open the history of its commit", "history"],
+};
+
+/** What each link of a record opens, in the words of its button; `exact`: where
+ * the bytes of this very version are. */
 function linked(
   links: readonly { operation_id: string; resource_id: string }[],
   kind: string,
+  exact: string,
 ): Opens[] {
   let partitions = 0;
-  return links.map(({ operation_id, resource_id: id }) => {
+  return links.flatMap(({ operation_id, resource_id: id }) => {
     if (operation_id === "e201_content_partition") {
       partitions += 1;
       const label = `Open partition ${partitions} of those shown`;
@@ -35,11 +46,13 @@ function linked(
       return {
         label: `Read the exact bytes of this ${kind}`,
         family: ARTIFACTS,
-        part: pages(kind),
+        part: exact,
         id,
       };
-    const label = "Open the content of its commit";
-    return { label, family: COMMITS, part: CONTENT, id };
+    const [label, part] = OF_COMMIT[operation_id] ?? [];
+    return label === undefined || part === undefined
+      ? []
+      : { label, family: COMMITS, part, id };
   });
 }
 
@@ -59,15 +72,19 @@ export const ACCEPTED_CONTENT: RecordConfig = {
     "Accepted content is unavailable: the content owner is not connected.",
   service: "the accepted content service",
   families: {
-    [COMMITS]: [CONTENT],
+    [COMMITS]: [CONTENT, "", "history"],
     [PARTITIONS]: [""],
-    [ARTIFACTS]: KINDS.map(pages),
+    [ARTIFACTS]: KINDS.map((kind) => pages(kind)),
   },
   commands: {},
   listed: false,
   shown: ({ state, document }) => {
     const { chunk, next_cursor, next_partition_cursor, ...rest } = document;
     const { kind } = state.ref;
+    const exact = pages(
+      kind,
+      "version" in state.ref ? state.ref.version : undefined,
+    );
     return {
       document:
         typeof chunk === "string" ? { ...rest, text: text(chunk) } : rest,
@@ -77,8 +94,8 @@ export const ACCEPTED_CONTENT: RecordConfig = {
           "Show the partitions that follow",
           CONTENT,
         ),
-        ...following(next_cursor, "Show the bytes that follow", pages(kind)),
-        ...linked(state.links, kind),
+        ...following(next_cursor, "Show the bytes that follow", exact),
+        ...linked(state.links, kind, exact),
       ],
     };
   },
