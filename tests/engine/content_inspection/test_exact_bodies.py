@@ -11,7 +11,7 @@ import pytest
 from engine.canonical_commits import CommitRefusal
 from engine.canonical_content import ContentLimits
 from engine.codec import encode, owner_digest
-from engine.content_inspection import KINDS, Reading
+from engine.content_inspection import KINDS, Attached, Reading
 from tests.support.canonical_content import d202_example
 from tests.support.content_inspection import (
     INLINE,
@@ -194,6 +194,40 @@ def test_an_accepted_row_that_no_body_names_is_no_answer(world: ContentWorld) ->
     more = type(change)(**fields | {"effects": change.effects | {"another"}})
     world.records.changes[TENANT, "g"] = more
     assert set(refused(world).values()) == {"accepted_rows_differ"}
+
+
+def judged_instead(world: ContentWorld, **members: Any) -> None:
+    change = world.records.changes[TENANT, "g"]
+    fields = {f: getattr(change, f) for f in change.__slots__}
+    world.records.changes[TENANT, "g"] = type(change)(**fields | members)
+
+
+def test_an_inline_body_names_only_records_that_were_judged() -> None:
+    world = ContentWorld()
+    world.records.accept("g", content("ContentManifest", "m", [effect("a")]))
+    judged_instead(world, effects=frozenset({"other"}))
+    for ask in (lambda r: r.commit("g"), lambda r: r.artifact(MANIFEST)):
+        with pytest.raises(CommitRefusal, match="accepted_rows_differ"):
+            ask(reading(world))
+
+
+def test_a_record_between_the_ends_of_a_partition_is_compared_too() -> None:
+    world = ContentWorld()
+    part = content("PartitionContent", "p-1", [effect(n) for n in "abc"], partition_id="1")
+    world.records.accept("g", pinning("m", [part]), part)
+    judged_instead(world, effects=frozenset({"a", "other", "c"}))
+    for ask in (lambda r: r.partition(node_of(part)), lambda r: r.artifact(node_of(part))):
+        with pytest.raises(CommitRefusal, match="accepted_rows_differ"):
+            ask(reading(world))
+
+
+def test_an_attachment_that_supports_another_assertion_than_was_judged_is_not_told() -> None:
+    world = ContentWorld()
+    part = content("PartitionContent", "p-1", [], [support("s", "b")], partition_id="1")
+    world.records.accept("g", pinning("m", [part]), part)
+    judged_instead(world, attachments=frozenset({Attached("s", "1", "other", "1")}))
+    with pytest.raises(CommitRefusal, match="accepted_rows_differ"):
+        reading(world).artifact(("SupportAttachment", "s", "1"))
 
 
 def test_a_category_that_nobody_owns_is_not_told() -> None:
