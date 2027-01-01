@@ -182,3 +182,10 @@ Deviations: none.
 - Nit: a new plan that calls nothing clear lets nothing go, so it needs no proof for a closed domain that it no longer lists.
 - Each old line was put back once: 4 and 1 cases fail. The repair suite: 280 passed offline. Before these two lines, the affected offline suites on the merge of round 3 passed: 1,709, 996 and 2,048.
 - Not run on PostgreSQL.
+
+## 2027-01-01T02:09:20Z — coordinator: hosted CI of repair round 2
+
+- Hosted CI 53067854220 on 9eaa3ffe: 17,577 passed, 3 skipped, 1 failed. `test_every_open_repair_holds_until_it_is_over` registered another job in the shared accepted state, whose root budget had passed its wall time by then (`budget_exhausted`): a fault of the test.
+- That leg now runs in `test_stored_holds.py` over a fresh state, in memory and on PostgreSQL; the rest keeps its place as `test_every_open_repair_holds_from_its_request`. The limits document of a root cannot be renewed: `j1_contract.document` refuses every update.
+- Every other database case of this ticket passed, those of rounds 1 and 2 among them. CI stopped before the checker, Chromium and the validator.
+- Not run on PostgreSQL: round 3 and the moved leg (a guarded try was refused, exit 75), until CI on the head with these records.

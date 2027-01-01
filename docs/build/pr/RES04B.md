@@ -12,7 +12,7 @@ Adds `engine.repair_runs`, the only writer of `repair_run`, `repair_transition`,
 
 It is a library. There is no route, worker, grant or migration, and nothing constructs it in the shipped runtime.
 
-**None of its SQL has run on PostgreSQL.** Every guarded local run was refused for lack of memory. The first hosted CI run is the first run on a database.
+**Its SQL has worked on PostgreSQL in hosted CI only**: hosted CI 53067854220 on 9eaa3ffe (repair round 2): 17,577 passed, 3 skipped and 1 failed, the 1 a time fault of a test. Every guarded local run was refused for lack of memory. Round 3 changed no statement; CI on this head runs its cases on a database for the first time.
 
 ## What to review
 
@@ -21,13 +21,13 @@ It is a library. There is no route, worker, grant or migration, and nothing cons
 - `engine/repair_runs/transitions.py`: which pairs are the design's and which are ours (`reading`).
 - `engine/repair_runs/holds.py` and `engine/normalization/current_use.py`: what is withheld, and that no reader can be built without naming who answers.
 - `engine/repair_runs/adapters.py`: the seams to F6 and to the dependency graph.
-- ADR-301 to ADR-304, with tables of every member.
+- ADR-301 to ADR-304, with tables of every member, and ADR-305 to ADR-307, which correct them.
 
 ## Points worth a second look
 
 - **The repair tables and `j1_contract.job` have no row security.** The statements alone keep tenants apart (D-RES04B-3).
 - **No real repair can be completed today.** No consumer domain answers for the impact, no layer has an F6 adapter, and nobody makes a control or comparison receipt (D-RES04A-3, D-OPS03-3, D-RES04B-4).
-- **One open repair without a proven impact withholds every accepted record of its tenant** from the three readers. 09 asks for that when the impact is unknown.
+- **An open repair withholds whatever its plan does not call clear** from the three readers: everything, where the plan clears nothing.
 - **The commit receipt routes and F6 `release` do not ask the holds** (D-RES04B-1).
 - **A repair that has its receipt and whose job was cancelled stays held and cannot move** (D-RES04B-5, the operator decides).
 - **The corrective reserve has no adopted number anywhere**, so none is enforced (D-RES04B-6, the operator decides).

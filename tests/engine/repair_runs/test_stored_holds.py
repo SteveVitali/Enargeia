@@ -32,7 +32,8 @@ def test_a_run_holds_from_its_request_to_its_end(repairs: RepairWorld) -> None:
     assert StoredHolds().held(repairs.conn, "t2").plans == ()
     other = repairs.another_job()
     taking = repairs.request(new_plan(name="next"), run="next", effect="next-1", actor=other)
-    repairs.go(taking, "contained", actor=other)
+    taking = repairs.go(taking, "contained", actor=other)
+    assert taking.state == "contained" and len(held(repairs).plans) == 2
     repairs.go(run, "cancelled", replacement="next")
     assert len(held(repairs).plans) == 1 and held(repairs).blocks(FREE)
 

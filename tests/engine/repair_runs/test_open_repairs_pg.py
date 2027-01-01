@@ -373,7 +373,10 @@ def test_a_reader_needs_current_control_at_the_stored_epoch(world: RepairWorld) 
 # --- what is held ----------------------------------------------------------------------------
 
 
-def test_every_open_repair_holds_until_it_is_over(world: RepairWorld) -> None:
+def test_every_open_repair_holds_from_its_request(world: RepairWorld) -> None:
+    """Until which end: ``test_stored_holds.py``. A run that takes over needs another job, and the
+    wall time of this state's root may have passed by the time that this file runs."""
+
     def held(tenant: str = TENANT) -> Any:
         return StoredHolds().held(world.conn, tenant)
 
@@ -390,12 +393,8 @@ def test_every_open_repair_holds_until_it_is_over(world: RepairWorld) -> None:
     addition = node_plan("historical_addition")
     world.request(new_plan(addition, name="add"), run="add", effect="add-1")
     assert len(held().plans) == before + 1  # nothing accepted changed, so nothing is held
-    other = world.another_job()
-    over = world.request(new_plan(clear, name="heir"), run="heir", effect="h", actor=other)
-    over = world.go(over, "contained", actor=other)
-    assert over.state == "contained" and len(held().plans) == before + 2
-    world.go(run, "cancelled", replacement="heir")
-    assert len(held().plans) == before + 1
+    world.request(new_plan(clear, name="heir"), run="heir", effect="h")
+    assert len(held().plans) == before + 2
 
 
 def test_a_completed_repair_holds_nothing(world: RepairWorld) -> None:

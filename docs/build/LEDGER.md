@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES04B             # 158 (repair round 2 merged; CI and short re-check next); then DATA02E 159
-lastCompleted:   RES04A              # ready #102, engineered/fixture layers (D-RES04A-1..7 owed: index, wire, domains, readings, mutants, connection)
+nextTicket:      DATA02E             # 159 (prepared; dispatched when CI passes on RES04B #103 ready head, which then leaves draft)
+lastCompleted:   RES04B              # ready #103, engineered/fixture layers (D-RES04B-1..12 owed: release paths, receipts, reserve, mutants, connection)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-res04a  # PR #102 ready → …res01c #101 → …data02d #100; #102–#74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-res04b  # PR #103 ready → …res04a #102 → …res01c #101; #103–#74 ready; #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-01T01:15:32Z
+updatedAt:       2027-01-01T02:09:20Z
 ```
 
 ## OPEN FINDINGS
@@ -1643,3 +1643,5 @@ updatedAt:       2027-01-01T01:15:32Z
 - 2027-01-01T01:15:32Z — coordinator — RES04B # 158: hosted CI 53061980793 on b91af0a4 (repair round 1): 17,545 passed, 3 skipped, 2 failed, both test faults. One compared this state's accepted change with the content of another fixture (same key, other fingerprint; the code told them apart rightly); the other wrote an exact number as `10000000.0`. The second showed that `StoredHolds` raised another error than the one it promises for a body that no digest can be taken of; no reader could tell anything by it, since every error withholds. Fixed by the coordinator with a test that fails on the old code. A focused re-review found CHANGES REQUIRED (3 major, 4 minor); repair round 2 (ADR-306) answers them, was read by the coordinator against the DDL and merged. Offline on the merge: 1,660 and 3,043 passed, 1 failed (`test_a_record_with_an_unservable_decimal_is_withheld_from_list_pages`, SEM03A's): it passes alone, and it gives up after 64 tries to place an identifier between random ones; now 4,096. Round 2's statements have not run on a database. A short re-check of round 2 runs. · **Deferrals:** none by the coordinator · harness: claude-code/claude-opus-5-6/coordinator · ci: pending (coordinator records at push)
 
 - 2027-01-01T01:28:18Z — repair — RES04B # 158 repair round 3 (same worker; res04b-fix3 9eaa3ffe..HEAD; ADR-307) · re-check 1 major, 3 minor and nits: all answered. A root that nothing accepted ever had the name of may be left out of a new plan or an heir's, if the graph shows it (assertions and support only); a root that cannot be a node is refused; a plan that holds less is also asked what is reached now, and bases are compared by the plans; the guard of an acceptance takes the acting scope too and refuses a plain text. **Verify:** ruff, format, mypy and review checker clean; offline 1,089 passed (own suite, kept runs, causal lineage, architecture); 23 of 23 removal mutants of what changed killed; validator clean in both modes. Guarded PG NOT RUN (one try, exit 75); no statement changed · **Deferrals:** notes on D-RES04B-3, -9 (corrects that of 2027-01-01T01:04:43Z) and -11; none opened or closed · **Deviations:** none · chainTip → unchanged (coordinator) · next → focused re-review and CI · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2027-01-01T02:09:20Z — ready — RES04B # 158 ready for the operator (engineered and fixture layers; nothing is connected in production, and no real repair can end yet). First run (ADR-301 to ADR-304), independent review and adversarial audit, repair round 1 (ADR-305), a re-review with 3 major findings, round 2 (ADR-306), a re-check with 1, round 3 (ADR-307), READY WITH MINORS, and the two minor points fixed by the coordinator. Hosted CI 53067854220 on 9eaa3ffe (repair round 2): Python 17,577 passed, 3 skipped and 1 failed; the 1 was a test whose shared state had outlived its budget, now on a fresh state. The affected offline suites passed on the merge of round 3 (4,753). Round 3 changed engine code, so the PR leaves draft only once CI has passed on this head. The operator is asked about a repair that has its receipt and cannot end (D-RES04B-5, -11) and for a corrective reserve (D-RES04B-6), before 198 · **Deferrals:** D-RES04B-1 to -12 open (-8 PARTIAL); D-DATA02D-10 closed earlier on this branch · harness: claude-code/claude-opus-5-6/coordinator
