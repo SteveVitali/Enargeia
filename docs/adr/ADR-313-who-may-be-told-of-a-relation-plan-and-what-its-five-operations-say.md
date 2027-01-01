@@ -14,7 +14,7 @@ A plan names both subjects, the observations it rests on and its contract. It is
 
 It is judged from the snapshot, and again with the current witness and a clock read last. The grant is judged again after that; a changed policy epoch is 412.
 
-- Withheld, another tenant's and never recorded are one 404, byte for byte but for the request's own ID.
+- Withheld, another tenant's and never recorded are one 404 with the same type, detail and field errors.
 - "Nobody can say" is 503, never an absence. In a list it is the omission `relation_plan_unknown`, without a count or a name.
 - A list that left a withheld plan out equals the list of a tenant that never had it: items, order, total, cursor and completeness. `test_the_list_without_a_withheld_plan_equals_the_one_that_never_had_it` puts the two side by side.
 

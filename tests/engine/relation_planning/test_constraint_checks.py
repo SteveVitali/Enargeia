@@ -191,6 +191,18 @@ def test_evidence_of_one_side_says_nothing_of_the_other(planning: PlanWorld) -> 
         assert plan.body()["decision"] == "candidate"
 
 
+def test_a_source_record_is_no_object_of_a_predicate_between_entities(
+    planning: PlanWorld,
+) -> None:
+    contract = planning.contract()
+    record = {"kind": "source_record", "id": "record-of-Z"}
+    facts = planning.facts(contract, PERMIT, record)
+    planning.pairs.add(replace(facts, right=replace(facts.right, type_id="sites/Site")))
+    plan = planning.create(planning.body(contract, PERMIT, record))
+    assert verdicts(plan)["endpoint_types"] == "fail"
+    assert plan.body()["decision"] == "candidate"
+
+
 def test_a_direction_that_the_predicate_does_not_register_is_a_candidate(
     planning: PlanWorld,
 ) -> None:

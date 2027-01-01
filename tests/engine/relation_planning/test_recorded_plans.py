@@ -175,6 +175,19 @@ def test_a_later_plan_about_the_same_question_takes_the_place_of_the_earlier(
     )  # fmt: skip
 
 
+def test_an_applied_plan_stays_applied_when_a_later_one_is_made(planning: PlanWorld) -> None:
+    first = planning.planned()
+    receipt = {"kind": "CommitGroupReceipt", "id": "r", "version": "1", "digest": "e" * 64}
+    for _ in range(2):  # said again, it changes nothing
+        planning.plans.mark_applied(REALM, first, receipt, "applier", NOW)
+    contract = first.body()["join_contract_ref"]
+    later = planning.create(first.body())
+    found = planning.plans.plan(REALM, first.plan_id, tenant_id=TENANT)
+    assert found is not None and later.body()["join_contract_ref"] == contract
+    assert [e.action for e in found.state.events] == ["created", "applied"]
+    assert (found.state.lifecycle, later.state.lifecycle) == ("applied", "supported")
+
+
 def test_plans_are_listed_latest_first(planning: PlanWorld) -> None:
     first = planning.planned()
     contract = planning.contract("License")

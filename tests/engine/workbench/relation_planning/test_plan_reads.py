@@ -149,6 +149,17 @@ def test_what_nobody_can_judge_is_unknown_and_not_absent(routes) -> None:
     assert "relation_plan_unknown" in page["omission_codes"]
 
 
+def test_a_plan_is_told_only_while_its_contract_is_current(routes) -> None:
+    plan = routes.created()
+    references = routes.world.proposals.references
+    references.unknown = True
+    assert routes.problem(routes.get(f"{PLANS}/{plan}")) == (503, "current_authority_unknown")
+    references.unknown = False
+    references.admitted.clear()
+    assert routes.problem(routes.get(f"{PLANS}/{plan}")) == (404, "absent")
+    assert routes.json()["items"] == []
+
+
 def test_a_use_that_ends_between_the_two_judgements_is_not_told(routes) -> None:
     plan = routes.created()
 
