@@ -3530,3 +3530,7 @@ Read the DATA02E note above with these changes (kept as written).
 - **Who may be told** is `engine.content_inspection.reads.told`. What a change could only half read comes as `Partly`: it can say no and never yes. Bounds: `USES_MAX` different uses, `RECORDS_MAX`, `ARTIFACTS_MAX`. `CHANGE_USES` (`engine.normalization`) is the one path to the uses of a change.
 - **View**: the shared record panel drops the place of a page with the identifier and has "Show from the start".
 - **Tests**: the first change of `observed_again` was accepted under uses that ended on 2026-11-13. A positive case over it needs a change whose participants' bindings reach `UNTIL` (`two_scopes` in `test_stored_content_pg.py`). `FixtureHolds(rule, named=...)` answers both questions. Never look for a short text in `str(...)` of records with random identifiers.
+
+## 2027-01-01T08:02:53Z — DATA02E repair round 2
+
+`FixtureHolds(rule, named=...)`: `named` takes the node and the scope now, as `HeldNow.names` does. `reads.told` asks `blocks` once for each record in a pass, however many uses let it out. New mutants go at the end of their list in `docs/build/reports/DATA02E-proof/mutants.py`: the run ledger names them by number.

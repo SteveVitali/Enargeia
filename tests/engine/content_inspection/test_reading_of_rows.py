@@ -14,6 +14,7 @@ from engine.codec import VersionRef
 from engine.content_inspection import Change, Partly, StoredContent, Under, stored
 from tests.support.content_inspection import ContentWorld, use
 from tests.support.normalization import AT
+from tests.support.release_holds import NO_HOLDS, FixtureHolds
 from tests.support.semantic_eligibility import TENANT
 
 Row = tuple[Any, ...]
@@ -64,13 +65,14 @@ def attachments(count: int, *uses: str) -> list[Row]:
 
 
 @pytest.fixture(autouse=True)
-def one_group(monkeypatch: pytest.MonkeyPatch) -> None:
-    """``read_group`` is the kernel's, with its own tests."""
-    view = SimpleNamespace(
+def view(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
+    """The group: ``read_group`` is the kernel's, with its own tests."""
+    found = SimpleNamespace(
         members=(("A", 4),), accepted_at=AT, outboxes=(),
         receipt_ref=VersionRef("CommitGroupReceipt", "receipt:g", "1", "c" * 64),
     )  # fmt: skip
-    monkeypatch.setattr(stored, "read_group", lambda *_: view)
+    monkeypatch.setattr(stored, "read_group", lambda *_: found)
+    return found
 
 
 def change(rows: Rows) -> Change | Partly | None:
@@ -78,8 +80,8 @@ def change(rows: Rows) -> Change | Partly | None:
     return StoredContent().change(conn, TENANT, "g")
 
 
-def asked(rows: Rows, *denied: str) -> tuple[str, str]:
-    world = ContentWorld()
+def asked(rows: Rows, *denied: str, holds: Any = NO_HOLDS) -> tuple[str, str]:
+    world = ContentWorld(holds=holds)
     world.use.denied |= set(denied)
     records: Any = StoredContent()
     world.records, world.conn = records, rows
@@ -105,6 +107,41 @@ def test_equal_uses_are_one_wherever_they_are_stated() -> None:
     assert type(found) is Change
     (under,) = found.under
     assert {node[1] for node in under.nodes} == {"s-0", "a-0", "a-1", "one"}
+
+
+def test_equal_uses_of_two_scopes_are_judged_in_each() -> None:
+    rows = Rows(own=[("A", use("one")), ("B", use("one"))], assertions=[
+        ("A", use("one"), "a-0", "1", "e-0"), ("B", use("one"), "b-0", "1", "e-1"),
+    ])  # fmt: skip
+    found = change(rows)
+    assert type(found) is Change
+    assert found.under == tuple(
+        Under(scope, use("one"), (("AssertionVersion", name, "1"),))
+        for scope, name in (("A", "a-0"), ("B", "b-0"))
+    )
+
+
+@pytest.mark.parametrize("name", ["m", "receipt:g"])
+def test_what_could_only_be_half_read_is_held_by_a_repair_that_names_its_content(
+    monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    """What the change accepted, and its receipt."""
+    rows = Rows(assertions=assertions(1, "x"))
+    monkeypatch.setattr(stored, "RECORDS_MAX", 0)
+    assert asked(rows) == ("unavailable", "content_unknown")
+    holds = FixtureHolds(lambda node: False, lambda node, scope: (node[1], scope) == (name, "A"))
+    assert asked(rows, holds=holds) == ("absent", "content_absent")
+
+
+@pytest.mark.parametrize(
+    ("states", "owed"), [((), False), (("done", "done"), False), (("done", "pending"), True)]
+)
+def test_a_publication_is_owed_until_every_outbox_is_done(
+    view: SimpleNamespace, states: tuple[str, ...], owed: bool
+) -> None:
+    view.outboxes = tuple((f"outbox-{n}", state) for n, state in enumerate(states))
+    found = change(Rows())
+    assert type(found) is Change and found.owed is owed
 
 
 @pytest.mark.parametrize("bound", ["RECORDS_MAX", "USES_MAX", "ARTIFACTS_MAX"])

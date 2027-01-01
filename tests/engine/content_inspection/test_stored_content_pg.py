@@ -255,7 +255,7 @@ def test_what_a_change_accepted_is_known_by_scope_and_sequence(conn: Any) -> Non
     records = StoredContent()
     assert records.artifact(conn, PART, ["A"]) is not None
     assert records.artifact(conn, PART, ["B"]) is None
-    named = FixtureHolds(lambda node: False, lambda node: node == PART)
+    named = FixtureHolds(lambda node: False, lambda node, _: node == PART)
     for ask in (lambda r: r.commit(found.group_id), lambda r: r.artifact(MANIFEST)):
         assert refusal(lambda ask=ask: ask(reading(conn, holds=named)))[0] == "absent"
 

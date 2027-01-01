@@ -30,6 +30,7 @@ answers are the 404 of a commit that never was.
 - **Two answers together still show that something is withheld**: the commit receipt route names a group whose content is 404 here. That route does not ask open repairs yet either (D-RES04B-1, RES04E).
 - **An artifact's bytes are asked for by ID, `kind` and `version`**, as E201 says ("exact registered native kind/id/version"). Without `version` it is 422. Only the partition route, which has `{id}` alone, takes a packed name of ours
   (D-DATA02E-1). The route table's `{id}` allows letters, digits, `_` and `-` only: an artifact with another character in its ID has no route to its bytes, and the answer says that it has no link.
+- **The view's Part list offers version 1** of each kind of artifact. Another version is reached by a link.
 - **What the answers do not show**: the current restrictions, the schema and retention of the stored row, the budget root and other obligations. No member and no owner exists for them (D-DATA02E-7).
 - **A page costs the whole body again**, because each page asks everything again. Listing the assertions of one commit has no index (D-DATA02E-6).
 - **Damaged content is refused, and nothing contains it** (D-DATA02E-4).

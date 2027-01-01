@@ -185,7 +185,7 @@ def test_an_open_repair_that_names_the_content_itself_holds_all_of_it(
     world: ContentWorld, named: Any
 ) -> None:
     """By whichever way it is asked for, and in the last judgement too."""
-    world.holds = FixtureHolds(lambda node: False, lambda node: node == named)
+    world.holds = FixtureHolds(lambda node: False, lambda node, _: node == named)
     assert refusals(world) == {("absent", ABSENT)}
     assert released(world) == "absent"
 
@@ -205,8 +205,8 @@ def test_a_change_without_records_is_told_and_held_by_name_alone() -> None:
     empty.records.accept("g", content("ContentManifest", "m"))
     for holds, said in (
         (FixtureHolds(lambda node: True), "told"),  # nothing in it is a record to ask about
-        (FixtureHolds(lambda node: True, lambda node: node == MANIFEST), "absent"),
-        (FixtureHolds(lambda node: False, lambda node: None), "unavailable"),
+        (FixtureHolds(lambda node: True, lambda node, _: node == MANIFEST), "absent"),
+        (FixtureHolds(lambda node: False, lambda node, _: None), "unavailable"),
     ):
         empty.holds = holds
         try:
@@ -219,6 +219,47 @@ def test_a_change_without_records_is_told_and_held_by_name_alone() -> None:
     empty.use.denied.add("change-g")
     with pytest.raises(CommitRefusal, match="absent"):
         reading(empty).commit("g")
+
+
+@pytest.mark.parametrize(("scope", "said"), [("A", "absent"), ("B", "absent"), ("C", "told")])
+def test_a_repair_that_holds_a_whole_scope_holds_what_the_change_has_there(
+    scope: str, said: str
+) -> None:
+    """Of a change of A and B without records: in A its manifest and its receipt, in B only the
+    receipt, which is every member's."""
+    world = ContentWorld()
+    world.records.accept("g", content("ContentManifest", "m"))
+    world.records.alter("g", members={"A": 1, "B": 7})
+    world.holds = FixtureHolds(lambda node: False, lambda node, scope_id: scope_id == scope)
+    try:
+        reading(world).commit("g")
+        found = "told"
+    except CommitRefusal as refusal:
+        found = refusal.disposition
+    assert (found, released(world)) == (said, said)
+
+
+def test_a_record_is_asked_about_once_in_a_pass_however_many_uses_let_it_out(
+    world: ContentWorld,
+) -> None:
+    """Every use is still judged, and the one answer about a record counts for the whole."""
+    under = world.records.changes[TENANT, "g"].under
+    nodes = under[0].nodes
+    more = [effect(f"more-{n}")["current_policy_binding"] for n in range(5)]
+    world.records.alter("g", under=(*under, *(Under("A", use, nodes) for use in more)))
+    asked = list[Any]()
+    world.holds = FixtureHolds(lambda node: asked.append(node) or False)
+    reading(world).commit("g")
+    assert nodes == (LATER,) and len(asked) == len(set(asked)) == 4
+    judged = [one for one, _ in world.use.judged]
+    assert {f"use-more-{n}" for n in range(5)} <= set(judged) and len(judged) == len(set(judged))
+    asked.clear()
+    assert released(world) == "told" and len(asked) == 4
+    world.holds = FixtureHolds(lambda node: node == LATER)
+    assert refusals(world) == {("absent", ABSENT)} and released(world) == "absent"
+    world.holds = FixtureHolds(lambda node: False)
+    world.use.denied.add("use-more-4")
+    assert refusals(world) == {("absent", ABSENT)}
 
 
 def test_without_an_owner_of_repairs_nobody_knows_whether_one_names_it() -> None:
@@ -242,7 +283,7 @@ def test_an_owner_that_does_not_say_whether_it_names_it_said_nothing(world: Cont
         def blocks(self, node: Any, domain: str | None = None) -> bool:
             return False
 
-    for holds in (Blocks(), FixtureHolds(lambda node: False, lambda node: 0)):
+    for holds in (Blocks(), FixtureHolds(lambda node: False, lambda node, _: 0)):
         world.holds = holds
         assert refusals(world) == {("unavailable", UNKNOWN)}
         assert released(world) == "unavailable"
@@ -254,7 +295,7 @@ def test_an_ended_use_wins_over_what_could_not_be_read(world: ContentWorld) -> N
     partly: Any = Partly(change.under, change.content)
     world.records.changes[TENANT, "g"] = partly
     assert refusals(world) == {("unavailable", UNKNOWN)}
-    world.holds = FixtureHolds(lambda node: False, lambda node: node == MANIFEST)
+    world.holds = FixtureHolds(lambda node: False, lambda node, _: node == MANIFEST)
     assert refusals(world) == {("absent", ABSENT)}
     world.holds = FixtureHolds(lambda node: node == LATER)
     assert refusals(world) == {("absent", ABSENT)}
