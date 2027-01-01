@@ -66,7 +66,7 @@ def _pairs() -> dict[tuple[str | None, str], Pair]:
         ("planned", "staging"): Pair("normal", "undecided"),
         ("staging", "ready"): Pair("normal", "undecided", ("impact",)),
         ("ready", "committed"): Pair("normal", "undecided", ("accepted_group",)),
-        ("ready", "propagating"): Pair("normal", "undecided", ("receipt",)),
+        ("ready", "propagating"): Pair("normal", "undecided", ("receipt", "impact")),
         ("committed", "propagating"): Pair("normal", "decided"),
         ("propagating", "completed"): Pair(
             "normal", "decided", ("containment", "impact", "settled")

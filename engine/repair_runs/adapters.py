@@ -141,14 +141,15 @@ class GraphImpacts:
     def complete(self, conn: Connection, tenant_id: str, plan: Doc, held: Installed) -> bool | None:
         if not held.base or not held.roots:
             return None
-        found = self.graph.impact(conn, tenant_id, held.roots, dict(held.base))
-        return found.complete and not (found.held & held.clear)
+        found, graph = self.graph.impact_and_graph(conn, tenant_id, held.roots, dict(held.base))
+        # What was not read there, as what was accepted since, nobody has shown to be clear.
+        return found.complete and held.clear <= graph.read - found.held
 
     def now(self, conn: Connection, tenant_id: str, held: Installed) -> CurrentImpact | None:
         if not held.roots:
             return None
-        found, scope_of = self.graph.impact_now(conn, tenant_id, held.roots)
-        reached = frozenset((node, scope_of.get(node)) for node in found.held)
+        found, graph = self.graph.impact_and_graph(conn, tenant_id, held.roots)
+        reached = frozenset((node, graph.scope_of.get(node)) for node in found.held)
         return CurrentImpact(found.complete, reached)
 
 

@@ -115,7 +115,8 @@ def test_a_semantic_repair_keeps_its_whole_accepted_group(repairs: RepairWorld) 
     assert refused(lambda: repairs.go(ready, "committed", change=another), repairs) == (
         "change_not_named"
     )
-    acceptable = partial(repairs.runs.require_acceptable, repairs.conn, repairs.actor(), RUN)
+    acceptable = partial(repairs.runs.require_acceptable, repairs.conn, repairs.actor(), RUN,
+                         owning_scopes="AB")  # fmt: skip
     assert acceptable(the_change()).state == "ready"
     assert refused(lambda: acceptable(another), repairs) == "repair_not_ready"
     change, accepted = repairs.accept()
@@ -150,7 +151,8 @@ def test_a_change_found_accepted_after_an_interruption_goes_on(repairs: RepairWo
     """The acceptance stood and nobody recorded it: the run was interrupted before."""
     ready = repairs.ready(repairs.request(new_plan(node_plan(complete=True))), change=the_change())
     failed = repairs.go(ready, "stale")
-    accepting = partial(repairs.runs.require_acceptable, repairs.conn, repairs.actor(), RUN)
+    accepting = partial(repairs.runs.require_acceptable, repairs.conn, repairs.actor(), RUN,
+                        owning_scopes="AB")  # fmt: skip
     assert refused(lambda: accepting(the_change()), repairs) == "repair_not_ready"
     change, _ = repairs.accept()
     plan = Replan("effect-2", new_plan(node_plan(complete=True), version="2"))
@@ -294,14 +296,15 @@ def test_an_impact_that_nobody_proves_stops_a_repair_that_rests_on_it(repairs: R
     assert refused(lambda: repairs.go(held, "ready", change=the_change()), repairs) == (
         "impact_incomplete"
     )
-    # Everything is held and no meaning changes: nothing rests on the impact yet. Its end does,
-    # because a completed repair holds nothing.
+    # Everything is held and no change is named: nothing rests on the impact yet. Its end does,
+    # because a completed repair holds nothing, and no receipt is taken for a run without an end.
     repairs.fixture.impact = None
     repairs.fixture.control = replace(repairs.fixture.control, effect_key="whole-1")
     held = repairs.go(held, "ready")
-    held = repairs.go(held, "propagating", receipt=Receipt("control_only", CONTROL))
-    repairs.settle(held)
-    assert refused(lambda: repairs.go(held, "completed"), repairs) == "impact_incomplete"
+    receipt = Receipt("control_only", CONTROL)
+    assert refused(lambda: repairs.go(held, "propagating", receipt=receipt), repairs) == (
+        "impact_incomplete"
+    )
 
 
 def test_a_control_receipt_is_this_repairs_and_settles_no_meaning(repairs: RepairWorld) -> None:

@@ -375,8 +375,9 @@ def test_the_impact_now_reaches_what_was_accepted_since() -> None:
     """At its own base the plan still holds everything; at the last commits it does not."""
     records = Records()
     a = records.accept("a")
+    records.accept("b")
     held = held_record(node_plan("source_correction", held=(a,), known=(a, node("b")),
-                                 base={"A": 1}))  # fmt: skip
+                                 base={"A": 2}))  # fmt: skip
     connected = GraphImpacts(DependencyGraph(records, domains=every_domain()))
     conn: Any = None
     assert connected.now(conn, TENANT, held) == CurrentImpact(True, frozenset())
@@ -386,6 +387,10 @@ def test_the_impact_now_reaches_what_was_accepted_since() -> None:
     bare = GraphImpacts(DependencyGraph(records)).now(conn, TENANT, held)
     assert bare is not None and not bare.complete  # no consumer domain is connected
     assert connected.now(conn, TENANT, replace(held, roots=())) is None
+    # What was accepted after its base is not shown to be clear by a proof at its base.
+    other = replace(held, clear=held.clear | {records.accept("d")})
+    assert connected.complete(conn, TENANT, {}, other) is False
+    assert connected.complete(conn, TENANT, {}, replace(other, base={"A": 4})) is True
 
 
 def test_the_plan_of_a_repair_says_what_it_holds() -> None:

@@ -13,6 +13,7 @@ from engine.canonical_commits import CommitRefusal
 from engine.codec import VersionRef
 from engine.repair_runs import Receipt, Replan, Request, RunView, repair_history, transitions
 from tests.support.canonical_commits import context
+from tests.support.repair_rows import RowsWorld
 from tests.support.repair_runs import (
     BARRIER,
     CLEANED,
@@ -26,9 +27,10 @@ from tests.support.repair_runs import (
     new_plan,
     node_plan,
     settled,
+    the_change,
 )
 
-from .support import refused
+from .support import GraphWorld, refused
 
 HERE = VersionRef("Checkpoint", "page-7", "1", "7" * 64)
 THERE = replace(HERE, id="page-9")
@@ -64,6 +66,84 @@ def test_the_job_of_the_cancelled_run_does_not_take_over(repairs: RepairWorld) -
     run = repairs.go(repairs.request(), "contained")
     repairs.go(repairs.request(new_plan(name="next"), run="next", effect="next-1"), "contained")
     assert refused(handed_over(repairs, run), repairs) == "replacement_unfit"
+
+
+def test_the_jobs_that_asked_for_the_runs_are_compared_and_not_the_last_writers(
+    repairs: RepairWorld,
+) -> None:
+    run = repairs.go(repairs.request(), "contained")
+    same = repairs.request(new_plan(name="same"), run="same", effect="same-1")
+    repairs.go(same, "contained", "planning", actor=repairs.another_job())
+    assert refused(handed_over(repairs, run, "same"), repairs) == "replacement_unfit"
+    # The job of the run is gone. Another one says so, and asks for the next run itself.
+    other = repairs.actor("job-A2")
+    run = repairs.go(run, "failed", actor=other)
+    repairs.go(repairs.request(new_plan(name="next"), run="next", effect="next-1", actor=other),
+               "contained", actor=other)  # fmt: skip
+    step = repairs.step(run, "cancelled", replacement="next")
+    assert repairs.runs.advance(repairs.conn, other, step).state == "cancelled"
+
+
+OTHER = ("AssertionVersion", "another-root", "1")
+TWO = node_plan(held=(ROOT_NODE, OTHER), known=(ROOT_NODE, OTHER), complete=True,
+                base={"A": 2, "B": 1})  # fmt: skip
+LESS = [
+    ("plan_drops_roots", TWO, [ROOT_NODE]),
+    ("plan_base_older", replace(TWO, base={"A": 1, "B": 1}), [ROOT_NODE, OTHER]),
+    ("plan_base_older", replace(TWO, base={"A": 2}), [ROOT_NODE, OTHER]),
+]
+
+
+@pytest.mark.parametrize(("code", "plan", "roots"), LESS)
+def test_what_takes_the_place_of_a_plan_asks_about_as_much(
+    repairs: RepairWorld, code: str, plan: Any, roots: Any
+) -> None:
+    """It holds the same and lets nothing go today, and would never ask about the rest again."""
+    both = [ROOT_NODE, OTHER]
+    run = repairs.go(repairs.request(new_plan(TWO, roots=both)), "contained")
+    heir(repairs, new_plan(plan, name="next", roots=roots))
+    assert refused(handed_over(repairs, run), repairs) == "replacement_unfit"
+    stale = repairs.go(run, "stale")
+
+    def again(plan: Any, roots: Any) -> RunView:
+        replan = Replan("effect-2", new_plan(plan, version="2", roots=roots))
+        return repairs.go(stale, "contained", replan=replan)
+
+    assert refused(lambda: again(plan, roots), repairs) == code
+    more = ("AssertionVersion", "a-third-root", "1")
+    assert again(replace(TWO, base={"A": 2, "B": 1, "C": 1}), [*both, more]).state == "contained"
+
+
+@pytest.mark.parametrize("handed", [False, True])
+def test_the_end_asks_about_every_root_that_the_repair_began_with(
+    in_memory: RowsWorld, monkeypatch: pytest.MonkeyPatch, handed: bool
+) -> None:
+    """After a new plan and after a takeover: what came to rest on the second root since."""
+    over, actor = GraphWorld(in_memory, monkeypatch), in_memory.actor()
+    one, two = over.accept("one"), over.accept("two")
+    rests = over.accept("rests", two)
+    run = in_memory.go(in_memory.request(over.plan(one, two)), "contained")
+    if handed:
+        actor, old = in_memory.another_job(), run
+        next_run = in_memory.request(over.plan(one, two, name="next"), run="next", effect="next-1",
+                                     actor=actor)  # fmt: skip
+        run = in_memory.go(next_run, "contained", actor=actor)
+        in_memory.go(old, "cancelled", replacement="next")
+    else:
+        fewer, same = (over.plan(*roots, version="2") for roots in ([one], [one, two]))
+        run = in_memory.go(run, "stale")
+        assert refused(lambda: in_memory.go(run, "contained", replan=Replan("effect-2", fewer)),
+                       in_memory) == "plan_drops_roots"  # fmt: skip
+        run = in_memory.go(run, "contained", replan=Replan("effect-2", same))
+    run = in_memory.go(run, "planning", "planned", "staging", "ready", change=the_change(),
+                       actor=actor)  # fmt: skip
+    in_memory.accept()
+    run = in_memory.go(run, "committed", change=the_change(), actor=actor)
+    run = in_memory.go(run, "propagating", actor=actor)
+    in_memory.settle(run)
+    in_memory.commits.x("UPDATE g2_contract.outbox SET state = 'done'")
+    over.accept("late", rests)
+    assert refused(lambda: in_memory.go(run, "completed", actor=actor), in_memory) == "impact_grew"
 
 
 def test_a_run_that_is_over_takes_nothing_over(repairs: RepairWorld) -> None:

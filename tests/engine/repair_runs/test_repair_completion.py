@@ -21,7 +21,7 @@ from engine.repair_runs import (
     rows,
 )
 from tests.support.canonical_commits import context
-from tests.support.repair_rows import RowsWorld
+from tests.support.repair_rows import KERNEL, RowsWorld
 from tests.support.repair_runs import (
     CONTROL,
     EFFECT,
@@ -35,7 +35,7 @@ from tests.support.repair_runs import (
     the_change,
 )
 
-from .support import refused
+from .support import GraphWorld, refused
 
 MEANING = node_plan("source_correction", complete=True)
 BY_CONTROL = Receipt("control_only", CONTROL)
@@ -116,13 +116,105 @@ def test_an_unchanged_result_too_rests_on_its_impact(repairs: RepairWorld) -> No
     assert repairs.outcomes() == {EFFECT: ("completed", SAME.to_json())} and done.revision == 7
 
 
-def test_the_scopes_are_kept_as_they_are_before_anything_is_read(in_memory: RowsWorld) -> None:
-    run = in_memory.propagating()
+def test_scopes_are_taken_before_the_kernels_locks_and_before_anything_is_read(
+    in_memory: RowsWorld,
+) -> None:
+    """The kernel takes the root ledger, and whoever accepts takes his scopes before it."""
+    run, log = in_memory.propagating(), in_memory.conn.log
     in_memory.settle(run)
-    in_memory.conn.log.clear()
+    log.clear()
     in_memory.go(run, "completed")
-    kept = [n for n, text in enumerate(in_memory.conn.log) if "g2_contract.control_scope" in text]
-    assert kept == [0] and in_memory.conn.log[0].endswith("FOR SHARE OF c")
+    scopes = [n for n, text in enumerate(log) if "g2_contract.control_scope" in text]
+    assert scopes == [0] and log[0].endswith("FOR SHARE OF c") and log[1] == KERNEL
+    ready = in_memory.ready(
+        in_memory.request(new_plan(MEANING, name="other"), run="other", effect="other-1"),
+        change=the_change(),
+    )
+    log.clear()
+    in_memory.runs.require_acceptable(
+        in_memory.conn, in_memory.actor(), ready.run_id, the_change(), ["B", "A"]
+    )
+    assert log[0].endswith("FOR UPDATE OF c") and log[1] == KERNEL
+
+
+@pytest.mark.parametrize("kind", ["control_only", "no_change"])
+def test_no_receipt_is_taken_for_a_repair_that_could_not_end(
+    repairs: RepairWorld, kind: Any
+) -> None:
+    """A run with a receipt is never planned again, so what its end asks is asked before."""
+
+    def given(run: RunView, plan: Any) -> Any:
+        ref = VersionRef.from_json(plan.plan["artifact"])
+        repairs.fixture.same = ComparisonReceipt(SAME, run.effect_key, ref, True)
+        repairs.fixture.control = replace(repairs.fixture.control, effect_key=run.effect_key)
+        receipt = Receipt(kind, CONTROL if kind == "control_only" else SAME)
+        return lambda: repairs.go(run, "propagating", receipt=receipt)
+
+    plan = new_plan()  # it holds everything, and says that it does not know what is reached
+    run = repairs.ready(repairs.request(plan))
+    assert refused(given(run, plan), repairs) == "impact_incomplete"
+    # Nothing was decided, so the run is planned again, now with what is reached.
+    plan = new_plan(node_plan(complete=True), version="2")
+    run = repairs.go(repairs.go(run, "stale"), "contained", replan=Replan("effect-2", plan))
+    run = repairs.go(run, "planning", "planned", "staging", "ready")
+    for answer, code in (
+        (None, "impact_unproven"), (reached(complete=False), "impact_incomplete"),
+        (reached((FREE, "B")), "impact_grew"),
+    ):  # fmt: skip
+        repairs.fixture.reached = answer
+        assert refused(given(run, plan), repairs) == code
+    repairs.fixture.reached = reached()
+    run = given(run, plan)()
+    repairs.settle(run)
+    assert repairs.go(run, "completed").body["completion_kind"] == kind
+
+
+def test_a_run_that_named_a_change_is_planned_again_only_with_a_known_impact(
+    repairs: RepairWorld,
+) -> None:
+    """Somebody may accept that change yet, and a run with an accepted change has to end."""
+    named = repairs.ready(repairs.request(new_plan(MEANING)), change=the_change())
+    stale = repairs.go(named, "stale")
+    unknown = Replan("effect-2", new_plan(node_plan("source_correction"), version="2"))
+    assert refused(lambda: repairs.go(stale, "contained", replan=unknown), repairs) == (
+        "impact_incomplete"
+    )
+    known = Replan("effect-2", new_plan(MEANING, version="2"))
+    assert repairs.go(stale, "contained", replan=known).state == "contained"
+
+
+def test_what_its_own_group_accepted_is_no_growth(repairs: RepairWorld) -> None:
+    run = committed(repairs)
+    own = [(node, "A") for node in rows.group_nodes(repairs.conn, str(run.group_id))]
+    repairs.fixture.reached = reached(*own, (FREE, "B"))
+    assert refused(lambda: repairs.go(run, "completed"), repairs) == "impact_grew"
+    repairs.fixture.reached = reached(*own)
+    assert repairs.go(run, "completed").state == "completed"
+
+
+def test_a_correction_under_an_unversioned_root_ends_and_what_rests_on_it_is_growth(
+    in_memory: RowsWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The replacement stands under the same entity as what it replaces."""
+    over = GraphWorld(in_memory, monkeypatch)
+    entity = {"kind": "entity", "id": "entity-1", "type": {"id": "type.project", "version": "1"}}
+    over.accept("old", subject=entity)
+    plan = over.plan(("entity_anchor", "entity-1", ""), trigger="identity_change")
+    run = in_memory.ready(in_memory.request(plan), change=the_change())
+    new = over.accept("old", version="2", group="group-1", subject=entity)
+    in_memory.accept(nodes=[new])
+    run = in_memory.go(in_memory.go(run, "committed", change=the_change()), "propagating")
+    in_memory.settle(run)
+    in_memory.commits.x("UPDATE g2_contract.outbox SET state = 'done'")
+    kept = list(over.records.held)
+    for name, rests_on, members in (
+        ("dependent", [new], {}), ("another", [], {"subject": entity}),
+    ):  # fmt: skip
+        over.accept(name, *rests_on, **members)
+        assert refused(lambda: in_memory.go(run, "completed"), in_memory) == "impact_grew"
+        over.records.held[:] = kept
+        del over.records.commits[f"group-{name}"]
+    assert in_memory.go(run, "completed").state == "completed"
 
 
 # --- its own accepted change -------------------------------------------------------------------
@@ -222,6 +314,41 @@ def test_a_decided_run_that_resumes_asks_for_its_barrier_again(repairs: RepairWo
     assert refused(lambda: repairs.go(failed, "propagating"), repairs) == "barrier_not_current"
     repairs.fixture.barrier = stands
     assert repairs.go(failed, "propagating").body["attempt"] == 2
+
+
+@pytest.mark.parametrize("kind", ["control_only", "no_change"])
+def test_a_receipt_that_was_withdrawn_since_ends_nothing(repairs: RepairWorld, kind: Any) -> None:
+    plan = new_plan(node_plan(complete=True))
+    ref = VersionRef.from_json(plan.plan["artifact"])
+    repairs.fixture.same = ComparisonReceipt(SAME, EFFECT, ref, True)
+    receipt = Receipt(kind, CONTROL if kind == "control_only" else SAME)
+    run = repairs.go(repairs.ready(repairs.request(plan)), "propagating", receipt=receipt)
+    repairs.settle(run)
+    repairs.fixture.control = repairs.fixture.same = None
+    code = "control_receipt_unavailable" if kind == "control_only" else "comparison_unavailable"
+    assert refused(lambda: repairs.go(run, "completed"), repairs) == code
+
+
+def test_a_run_without_a_control_receipt_has_none_in_its_row(repairs: RepairWorld) -> None:
+    """Undecided, and by an accepted change."""
+    repairs.ready(repairs.request(new_plan(name="undecided"), run="undecided", effect="undecided"))
+    committed(repairs)
+    for run in ("undecided", RUN):
+        read_repair(repairs.conn, context("A"), run)
+        stray = 'SET control_receipt_ref = \'{"kind": "x"}\''
+        repairs.commits.x(f"UPDATE engine_p2.repair_run {stray} WHERE run_id = '{run}'")
+        with pytest.raises(CommitRefusal) as caught:
+            read_repair(repairs.conn, context("A"), run)
+        assert caught.value.code == "repair_rows_differ"
+
+
+def test_a_reader_of_an_old_policy_epoch_is_refused(in_memory: RowsWorld) -> None:
+    in_memory.request()
+    assert read_repair(in_memory.conn, context("A"), RUN).run.revision == 0
+    in_memory.conn.epoch = 4
+    with pytest.raises(CommitRefusal) as caught:
+        read_repair(in_memory.conn, context("A"), RUN)
+    assert caught.value.code == "policy_epoch_changed"
 
 
 # --- what became of an effect --------------------------------------------------------------------
