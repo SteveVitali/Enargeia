@@ -142,9 +142,11 @@ def test_a_body_of_exactly_one_page_has_no_second(routes) -> None:
 
 @pytest.mark.parametrize("gone", [0, 1])
 def test_a_missing_partition_is_counted_and_not_linked(routes, gone) -> None:
+    whole = routes.json(commit_path("parts"))["state"]["etag"]
     routes.records.keep(None, node_of(routes.parts[gone]))
     answer = routes.json(commit_path("parts"))
     assert wire_valid(answer, COMMIT) == []
+    assert answer["state"]["etag"] != whole
     document, state = answer["document"], answer["state"]
     assert document["missing_partition_count"] == 1
     assert document["available_partition_refs"] == [routes.pinned["partitions"][1 - gone]]
