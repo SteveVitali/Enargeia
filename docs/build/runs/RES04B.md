@@ -95,7 +95,7 @@ Branch `res04b-fix1` from 7903e34f, same worker (compacted). Inputs: the indepen
 
 Corrections of what stands above:
 
-- "Each guard has a test" was not so. Each was given one, and the mutant list has 177 entries (168 without a database). How many have run is stated below.
+- "Each guard has a test" was not so. Each was given one, and the mutant list has 176 entries (166 without a database). How many have run is stated below.
 - AC2: "R30 … passed over a scratch stand-in". The stand-in is committed now (`tests/support/repair_rows.py`), smaller, and says what it does not judge.
 - `test_repair_lifecycle_pg.py` is `test_repair_lifecycle.py`. New: `test_repair_completion.py`, `test_repair_handover.py`, `test_stored_holds.py`, and `support.py` with the shared helper.
 - A control-only repair that holds everything can **not** be completed today either.
@@ -111,16 +111,17 @@ Corrections of what stands above:
 Evidence:
 
 - ruff check, ruff format --check, strict mypy (720 files) and the review checker (`live`, `map`, `inventory`): clean. `make lint` as a whole was not run (no npm).
-- Offline, by the shared runner: own suite and kept runs 282 passed; every suite that the brief names 5,074 passed and 2 failed in one run; both failures were one import of an internal module, fixed (`DependencyGraph.impact_now`), and the suites it touches passed again (690 and 587).
-- Removal mutants: **32 of the 168 offline ones have run, all killed**: numbers 0 to 25 and 92 to 97 of the list (17 to 25 on the head before the last engine change, which they do not touch). The other 136 were refused for host
-  memory (exit 75: 20 to 21% free, 22 needed). To go on: `offline:26` (92 to 97 may be left out). 9 more need a database and have not run.
+- Offline, by the shared runner: own suite and kept runs 283 passed (before the last three test cases, see below); every suite that the brief names 5,074 passed and 2 failed in one run; both failures were one import of an internal module, fixed (`DependencyGraph.impact_now`), and the suites it touches passed again (690 and 587).
+- Removal mutants: **130 of the 166 offline ones have run and are killed.** Numbers 59 to 91 (most of the writer's own) have not run on this round's code: refused for host memory (exit 75: 18 to 21% free, 22 needed). 10 more need a database and have not run.
+- **Six mutants survived at first, so "each was given one" was not true when it was written.** Tests were added: an heir that is over where nothing is held, room after a failure, the writer's own check of actions against the plan, the digest of a stored plan, more open repairs than are read, a root that nothing rests on.
+  The first three were run again and are killed. **The last three cases (`test_stored_holds.py`, two; `test_release_holds.py`, one line) and their mutants 141, 142 and 154 have not run**: memory again. Beside them, one guard was redundant ("the same job" refuses a run that names itself) and is gone, and three mutants that only SQL can tell moved to the database list.
 - The reports' probes: before, 88 passed, so every defect was reproduced. After, over the committed rows: 25 of 62 fail: 20 at the repaired behaviour, and 5 (two of the full history, one of an aborted transaction, two of the review) because they reach for something that the code or the stand-in no longer has, so they say nothing. The rest print, or state facts that stay.
 - **Hosted CI 53049790802 on 7903e34f, the first run of this ticket on a database: 17,379 passed, 3 skipped, 8 failed.** *It showed*: the whole lifecycle file of the first run, the race of two workers over one step, the refused half-written run, the stored holds, the impact at a
   plan's base, and the landed database cases of the three changed readers. *It did not show*: the pages of a scope, the tenant settings, a reader's control and epoch, more open repairs than can be read, the three damage cases and the changes of a run.
   Those 8 stopped at their first line: the fixture handed over an idle connection, and the writer rightly refused it (`transaction_required`). It is a fault of the test setup. The fixture now opens the transaction. The run stopped at that suite,
   so the checker tests, Chromium and the validator did not run either.
 - The 8 were read again as if new. One had a second fault that the first hid: it made a run ready with the change that the journey had already accepted, under a plan of a policy cause. It is now `test_a_change_that_the_journey_accepted_is_no_repairs`.
-- **PostgreSQL, this round's code: not run.** The coordinator holds guarded runs back. Every new statement was read against the DDL. D-RES04B-8 stays open.
+- **PostgreSQL, this round's code: not run.** One guarded try each for the committed-state file and the four files that run twice was refused (exit 75: 28% free, 35 needed). Every new statement was read against the DDL. D-RES04B-8 stays open.
 - Time added offline: about 10 s (F-061). On PostgreSQL the 3 new files and the lifecycle file share one installation; not measured.
 - Validator: clean in both modes (range from cc81de38).
 - ci: pending (coordinator records at push)

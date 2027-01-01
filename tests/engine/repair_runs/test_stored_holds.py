@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from engine.codec import encode
-from engine.repair_runs import StoredHolds, checked_plan, seal
+from engine.repair_runs import StoredHolds, checked_plan, holds, seal
 from tests.support.canonical_commits import TENANT
 from tests.support.repair_runs import (
     FREE,
@@ -55,13 +55,23 @@ def another_containment(repairs: RepairWorld) -> str:
     return encode(seal(body, "RepairPlan", "policy-plan")).decode()
 
 
-@pytest.mark.parametrize("sealed", [False, True])
-def test_a_plan_that_points_to_another_containment_is_no_answer(
-    repairs: RepairWorld, sealed: bool
+def test_more_open_repairs_than_are_read_hold_everything(
+    repairs: RepairWorld, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Its digest gives it away, or the reference in the run does."""
-    repairs.go(repairs.request(), "contained")
+    repairs.request(new_plan(node_plan(known=(ROOT_NODE, FREE), complete=True)))
+    monkeypatch.setattr(holds, "HOLDS_MAX", 0)
+    assert held(repairs).whole and held(repairs).blocks(FREE)
+
+
+@pytest.mark.parametrize("sealed", [None, False, True])
+def test_a_plan_that_points_to_another_containment_is_no_answer(
+    repairs: RepairWorld, sealed: bool | None
+) -> None:
+    """Its bytes give it away where it kept its name, or its own name or the run's reference."""
+    run = repairs.go(repairs.request(), "contained")
     changed = another_containment(repairs)
+    if sealed is None:
+        changed = json.dumps(json.loads(changed) | {"artifact": dict(run.body["plan_ref"])})
     where = " WHERE artifact_id = 'policy-plan'"
     repairs.commits.x(f"UPDATE engine_p2.artifact_version SET body = '{changed}'{where}")
     if sealed:

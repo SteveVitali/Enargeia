@@ -195,6 +195,7 @@ def test_a_barrier_must_withhold_the_whole_of_what_is_held() -> None:
     wider = held_record(node_plan("conflict", held=(node("a"), node("c")),
                                   known=(node("a"), node("b"), node("c"))))  # fmt: skip
     assert asks(found, ref, wider) is None
+    assert asks(found, ref, replace(PART, roots=(node("c"),))) is None  # a root nothing rests on
     # Every node that is named is covered, and yet more is held than anybody named.
     nothing_clear = held_record(
         node_plan("source_correction", held=(node("a"),), known=(node("a"),))
