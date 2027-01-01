@@ -15,12 +15,20 @@ from engine.canonical_content import ContentLimits
 from engine.codec import encode, owner_digest
 from engine.workbench.commands import CommandRefusal
 from engine.workbench.content_inspection import CONTENT_PURPOSE, READS
-from engine.workbench.content_inspection.owner import BEYOND, GONE, NOT_EXACT
+from engine.workbench.content_inspection.owner import (
+    BEYOND,
+    GONE,
+    NOBODY_SAYS,
+    NOT_EXACT,
+    STATE_VERSION,
+)
 from engine.workbench.content_inspection.projection import (
     MISSING,
     NOT_COMPARED,
+    OWED,
+    SEVERAL,
     TOO_LARGE,
-    UNNAMED,
+    UNLINKED,
 )
 from engine.workbench.path_names import named_by, path_name
 from engine.workbench.runtime import Runtime
@@ -40,6 +48,7 @@ from tests.support.release_holds import FixtureHolds
 from .support import WIRES, wire_valid
 
 COMMIT, PARTITION, PAGES = WIRES
+PAGES_READ = "e201_artifact_content"
 
 
 def _parts(count, prefix="p"):
@@ -80,9 +89,10 @@ def test_a_partitioned_commit_names_its_partitions_in_order_and_links_each(route
     assert document["available_partition_refs"] == routes.pinned["partitions"]
     assert (document["missing_partition_count"], document["next_partition_cursor"]) == (0, None)
     links = {(k["operation_id"], k["resource_id"]) for k in answer["state"]["links"]}
-    assert links == {("e201_artifact_content", path_name(node_of(routes.pinned)))} | {
-        ("e201_content_partition", path_name(node_of(body))) for body in routes.parts
-    }
+    assert links == {
+        ("e201_artifact_content", "d202-partitioned"),
+        ("arch_c03_2", "parts"), ("arch_c03_3", "parts"),
+    } | {("e201_content_partition", path_name(node_of(body))) for body in routes.parts}  # fmt: skip
 
 
 def test_each_partition_is_its_stored_body_member_by_member(routes) -> None:
@@ -111,6 +121,7 @@ def test_the_pages_put_together_are_the_exact_bytes(routes) -> None:
             assert page["projection_sha256"] == hashlib.sha256(encode(body)).hexdigest()
             assert page["digest_subject"] == "exact_registered_body"
             assert page["projection_ref"] == page["artifact_ref"]
+            assert page["complete_projection"] is True
             assert page["artifact_ref"]["digest"] == body["artifact"]["digest"]
             data, seen, cursor = data + chunk, seen + 1, page["next_cursor"]
             assert (cursor is None) == (len(data) == page["total_bytes"])
@@ -344,13 +355,112 @@ def test_a_partition_no_answer_can_hold_is_refused_and_says_where_to_read_it(rou
     assert routes.get(pages_path(large)).status_code == 200
 
 
+def test_an_answer_leaves_room_for_its_state(routes) -> None:
+    """A body that alone would fit the response is refused once its state does not fit beside it."""
+
+    def sized(fill: int):
+        effects = [effect(f"e-{n}", effect_id=f"e-{n}-" + "x" * 2_000) for n in range(137)]
+        effects[0]["effect_id"] += "x" * fill
+        return content("PartitionContent", "edge", effects, partition_id="edge")
+
+    most = (1 << 20) - (1 << 14)
+    missing = most - len(json.dumps(sized(0)))
+    for over in (0, 1):
+        body = sized(missing + over)
+        assert len(json.dumps(body)) == most + over
+        routes.mounted.accept("edge", pinning("m-edge", [body]), body)
+        response = routes.get(partition_path(body))
+        assert response.status_code == (200, 503)[over]
+        assert len(response.content) <= 1 << 20
+
+
+def test_partitions_that_no_answer_can_hold_even_without_the_manifest(routes) -> None:
+    """The entries of one page name the first and last record, and each ``é`` is six bytes."""
+    parts = [
+        content("PartitionContent", f"w-{n:02}", [effect("a", effect_id=f"{n:02}" + "é" * 3_000)],
+                partition_id=str(n))
+        for n in range(60)
+    ]  # fmt: skip
+    manifest = pinning("m-wide", parts)
+    assert len(encode(manifest)) < 1 << 20
+    routes.mounted.accept("wide", manifest, *parts)
+    response = routes.get(commit_path("wide"))
+    body = json.loads(response.content)
+    assert (response.status_code, body["next_operation_ids"]) == (503, [PAGES_READ])
+
+
 def test_a_partition_whose_name_no_path_can_carry_is_named_without_a_link(routes) -> None:
-    named = content("PartitionContent", "n" * 200, [effect("a")], partition_id="0")
-    routes.mounted.accept("long", pinning("m-long", [named]), named)
-    answer = routes.json(commit_path("long"))
+    """On both sides of the limit: 256 characters of base64url are 192 bytes of JSON."""
+    for size, operations in ((165, ["e201_content_partition"]), (166, [])):
+        named = content("PartitionContent", "n" * size, [effect("a")], partition_id="0")
+        assert (len(encode(list(node_of(named)))) <= 192) == (operations != [])
+        routes.mounted.accept("long", pinning("m-long", [named]), named)
+        answer = routes.json(commit_path("long"))
+        assert wire_valid(answer, COMMIT) == []
+        state = answer["state"]
+        found = [k["operation_id"] for k in state["links"]]
+        assert [o for o in found if o == "e201_content_partition"] == operations
+        assert state["omissions"] == ([] if operations else [UNLINKED])
+        assert state["availability"] == "available"  # the content is all there
+        assert len(answer["document"]["available_partition_refs"]) == 1
+
+
+@pytest.mark.parametrize(
+    ("name", "linked"), [("m" * 167, True), ("m" * 256, True), ("scope:m", False), ("a/b", False)]
+)
+def test_a_manifest_whose_name_no_path_can_carry_is_told_without_a_link(
+    routes, name, linked
+) -> None:
+    routes.mounted.accept("named", content("ContentManifest", name, [effect("a")]))
+    answer = routes.json(commit_path("named"))
     assert wire_valid(answer, COMMIT) == []
-    assert answer["state"]["omissions"] == [UNNAMED]
-    assert len(answer["document"]["available_partition_refs"]) == 1
+    state = answer["state"]
+    pages = [k["resource_id"] for k in state["links"] if k["operation_id"] == PAGES_READ]
+    assert pages == [name] * linked
+    assert state["omissions"] == [UNLINKED] * (not linked)
+    assert answer["document"]["manifest"]["artifact"]["id"] == name
+    if linked:
+        body = content("ContentManifest", name, [effect("a")])
+        assert routes.get(pages_path(body)).status_code == 200
+
+
+def test_the_commit_of_a_partition_is_linked_only_where_a_path_can_name_it(routes) -> None:
+    for group, linked in (("g" * 256, True), ("g" * 257, False), ("g:1", False)):
+        part = content("PartitionContent", "short", [effect("a")], partition_id="0")
+        routes.mounted.accept(group, pinning("m-short", [part]), part)
+        for path in (partition_path(part), pages_path(part)):
+            state = routes.json(path)["state"]
+            found = [k["resource_id"] for k in state["links"] if k["rel"] == "commit"]
+            assert found == [group] * linked
+            assert state["omissions"] == [UNLINKED] * (not linked)
+
+
+def test_a_commit_of_several_members_says_that_one_of_them_is_named(routes) -> None:
+    routes.records.alter("parts", members={"A": 2, "B": 7})
+    answer = routes.json(commit_path("parts"))
+    assert answer["document"]["accepted_commit"] == {"scope_id": "A", "sequence": 2}
+    assert (answer["state"]["availability"], answer["state"]["omissions"]) == (
+        "available", [SEVERAL],
+    )  # fmt: skip
+
+
+def test_a_publication_that_is_still_owed_is_said(routes) -> None:
+    routes.records.alter("parts", owed=True)
+    state = routes.json(commit_path("parts"))["state"]
+    assert (state["availability"], state["omissions"]) == ("available", [OWED])
+
+
+def test_a_category_without_an_owner_is_current_authority_that_nobody_knows(routes) -> None:
+    reset = [{"kind": "ReleaseManifest", "id": "released", "version": "1", "digest": "a" * 64}]
+    body = content("ContentManifest", "reset", [effect("a")], publication_reset_obligations=reset)
+    routes.mounted.accept("reset", body)
+    for path in (commit_path("reset"), pages_path(body)):
+        response = routes.get(path)
+        problem = json.loads(response.content)
+        assert wire_valid(problem, "Problem") == []
+        assert (response.status_code, problem["code"], problem["detail"]) == (
+            503, "current_authority_unknown", NOBODY_SAYS,
+        )  # fmt: skip
 
 
 def test_a_name_longer_than_the_contract_allows_is_refused_and_never_cut(routes) -> None:
@@ -364,8 +474,8 @@ def test_a_name_longer_than_the_contract_allows_is_refused_and_never_cut(routes)
 def test_only_content_and_its_attachments_have_pages(routes) -> None:
     """A lineage manifest names parents that may be withheld (ADR-298 §10)."""
     for name in (LINEAGE["id"], "never"):
-        path = f"/v1/engine/artifacts/{path_name(('DependencyManifest', name, '1'))}/content-pages"
-        response = routes.get(path + "?kind=DependencyManifest")
+        path = f"/v1/engine/artifacts/{name}/content-pages"
+        response = routes.get(path + "?kind=DependencyManifest&version=1")
         body = json.loads(response.content)
         assert (response.status_code, body["field_errors"][0]["code"]) == (
             422, "artifact_kind_not_served",
@@ -375,13 +485,38 @@ def test_only_content_and_its_attachments_have_pages(routes) -> None:
 
 @pytest.mark.parametrize(
     "query",
-    ["", "kind=", "kind=PartitionContent", "kind=ContentManifest&version=2",
-     "kind=ContentManifest&cursor=x", "kind=ContentManifest&limit=1", "kind=Content%00Manifest"],
+    ["", "version=1", "kind=&version=1", "kind=ContentManifest&version=",
+     "kind=ContentManifest&version=1&cursor=x", "kind=ContentManifest&version=1&limit=1",
+     "kind=Content%00Manifest&version=1", "kind=ContentManifest&version=1%00",
+     "kind=ContentManifest&version=" + "1" * 257, "kind=ContentManifest&kind=x&version=1"],
 )  # fmt: skip
-def test_parameters_that_are_not_of_the_named_artifact_are_400(routes, query) -> None:
+def test_malformed_parameters_are_400_before_anything_is_read(routes, query) -> None:
     path = pages_path(routes.inline).partition("?")[0]
     assert routes.problem(f"{path}?{query}") == (400, "invalid_request")
     assert routes.records.asked == []
+
+
+def test_without_a_version_nothing_is_looked_for_and_never_the_latest(routes) -> None:
+    for name in ("d202-content-1", "never"):
+        path = f"/v1/engine/artifacts/{name}/content-pages?kind=ContentManifest"
+        response = routes.get(path)
+        problem = json.loads(response.content)
+        assert wire_valid(problem, "Problem") == []
+        assert (response.status_code, problem["code"], problem["detail"]) == (
+            422, "invalid_semantics", STATE_VERSION,
+        )  # fmt: skip
+        assert problem["field_errors"] == [
+            {"pointer": "/query/version", "code": "artifact_version_required"}
+        ]
+    assert routes.records.asked == []
+
+
+def test_another_kind_or_version_of_the_name_is_another_artifact(routes) -> None:
+    path = pages_path(routes.inline)
+    assert routes.get(path).status_code == 200
+    for other in (path.replace("version=1", "version=2"),
+                  path.replace("ContentManifest", "PartitionContent")):  # fmt: skip
+        assert routes.problem(other) == (404, "absent")
 
 
 @pytest.mark.parametrize("path", ["commit", "partition"])
@@ -390,20 +525,18 @@ def test_the_other_reads_take_no_other_parameter(routes, path) -> None:
 
 
 @pytest.mark.parametrize(
-    "identifier", ["plain", "partition-0", "W10", "WyJhIl0", "_-_-", "a" * 300]
+    "identifier", ["plain", "partition-0", "W10", "WyJhIl0", "_-_-", "a" * 256, "a" * 300]
 )
-def test_an_identifier_that_names_no_artifact_finds_none(routes, identifier) -> None:
-    for path in (
-        f"/v1/engine/content-partitions/{identifier}",
-        f"/v1/engine/artifacts/{identifier}/content-pages?kind=ContentManifest",
-    ):
-        status, code = routes.problem(path)
-        assert (status, code) in ((404, "absent"), (400, "invalid_request"))
-        assert (status == 400) == (len(identifier) > 256)
+def test_a_text_that_names_no_partition_is_400_by_its_spelling(routes, identifier) -> None:
+    for read in (partition_path(routes.parts[0]),):
+        path = read.replace(read.rpartition("/")[2], identifier)
+        assert routes.problem(path) == (400, "invalid_request")
+    assert routes.records.asked == []
 
 
 def test_a_manifest_is_no_partition(routes) -> None:
     assert routes.problem(partition_path(routes.pinned)) == (404, "absent")
+    assert routes.records.asked == []
 
 
 def _large(routes):
@@ -419,12 +552,31 @@ def test_a_cursor_is_of_one_caller_one_artifact_and_one_epoch(routes) -> None:
     other = content("PartitionContent", "second", body["assertion_effects"], partition_id="large")
     routes.mounted.accept("second", pinning("m-second", [other]), other)
     assert routes.problem(pages_path(other, cursor=cursor)) == (400, "invalid_request")
+    for said in ({"version": "2"}, {"kind": "SupportAttachment"}):  # of the same path
+        found = routes.problem(pages_path(body, **said, cursor=cursor))
+        assert found == (400, "invalid_request")
     assert routes.problem(commit_path("large", cursor=cursor)) == (400, "invalid_request")
     assert routes.problem(pages_path(body, cursor=cursor), "other") == (400, "invalid_request")
     assert routes.problem(pages_path(body, cursor=f"9{cursor}")) == (400, "invalid_request")
     assert routes.get(pages_path(body, cursor=cursor)).status_code == 200
+    first = routes.json(commit_path("parts"))["state"]
+    page = routes.json(pages_path(body))
+    told = page["state"]["policy_epoch"], page["document"]["current_policy_epoch"]
+    assert told == (first["policy_epoch"], first["policy_epoch"])
     routes.provider.epoch = "6"
+    later = routes.json(pages_path(body))
+    assert later["state"]["policy_epoch"] == later["document"]["current_policy_epoch"] == "6"
     assert routes.problem(pages_path(body, cursor=cursor)) == (410, "expired")
+
+
+def test_a_cursor_of_partitions_is_of_one_commit(routes) -> None:
+    """Also where another commit has the very same partitions missing and pins the same manifest."""
+    parts = _parts(201, "s")
+    routes.mounted.accept("one", pinning("m-same", parts), *parts)
+    cursor = routes.json(commit_path("one"))["document"]["next_partition_cursor"]
+    assert routes.get(commit_path("one", cursor=cursor)).status_code == 200
+    routes.mounted.accept("other", pinning("m-same", parts), *parts)
+    assert routes.problem(commit_path("other", cursor=cursor)) == (400, "invalid_request")
 
 
 def test_the_next_page_of_another_body_under_the_same_name_is_expired(routes) -> None:
@@ -457,6 +609,21 @@ def test_an_epoch_that_moves_while_the_answer_is_built_releases_nothing(routes) 
         assert routes.problem(path) == (412, "stale_version")
 
 
+def test_a_grant_that_loses_its_tenant_releases_nothing(routes, monkeypatch) -> None:
+    """At the same policy epoch: the shared check of the grant finds no such one for the caller."""
+    current = routes.provider.current
+    asked = list[None]()
+
+    def moving(*args):
+        asked.append(None)
+        found = current(*args)
+        return found if len(asked) % 2 else replace(found, tenant_id=None)
+
+    monkeypatch.setattr(routes.provider, "current", moving)
+    for path in routes.paths().values():
+        assert routes.problem(path) == (404, "absent")
+
+
 def test_a_grant_without_a_tenant_or_the_permission_is_refused(routes) -> None:
     routes.provider.platform = True
     context = routes.sessions["author"][1]
@@ -482,8 +649,13 @@ def test_reads_change_nothing_and_leave_no_connection_open(routes) -> None:
 def test_the_path_name_of_an_artifact_is_exact() -> None:
     node = ("PartitionContent", "scope/name é", "1")
     assert named_by(path_name(node)) == node
-    for wrong in (path_name(node) + "=", path_name(node)[:-1], "", "W10"):
+    spelled = [["PartitionContent", "a\x00b", "1"], ["PartitionContent", "\n" * 80, "1"]]
+    encoded = [base64.urlsafe_b64encode(json.dumps(one, separators=(",", ":")).encode())
+               for one in spelled]  # fmt: skip
+    for wrong in (path_name(node) + "=", path_name(node)[:-1], "", "W10",
+                  *(one.decode().rstrip("=") for one in encoded)):  # fmt: skip
         assert named_by(wrong) is None
+    assert named_by(path_name(("PartitionContent", "a\nb", "1"))) is not None
     with pytest.raises(CommandRefusal):
         path_name(("PartitionContent", "n" * 256, "1"))
 
@@ -498,7 +670,7 @@ def _own_uses(routes) -> None:
     change = routes.records.changes[key]
     own = tuple(
         replace(u, use=use(u.nodes[0][1].removeprefix("assertion-")))
-        if u.nodes[0][0] == "AssertionVersion" and i
+        if i and u.nodes[0][0] == "AssertionVersion"
         else u
         for i, u in enumerate(change.under)
     )

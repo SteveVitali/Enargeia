@@ -38,6 +38,19 @@ def test_a_run_holds_from_its_request_to_its_end(repairs: RepairWorld) -> None:
     assert len(held(repairs).plans) == 1 and held(repairs).blocks(FREE)
 
 
+def test_the_open_runs_of_a_tenant_name_what_any_of_them_names(repairs: RepairWorld) -> None:
+    manifest, part = ("ContentManifest", "m", "1"), ("PartitionContent", "p", "1")
+    clear = node_plan(known=(ROOT_NODE, FREE), complete=True)
+    assert not held(repairs).names(manifest, "A")
+    repairs.request(new_plan(clear))
+    assert held(repairs).blocks(manifest) and not held(repairs).names(manifest, "A")
+    other = repairs.another_job()
+    second = new_plan(clear, name="next", roots=(manifest,))
+    repairs.request(second, run="next", effect="next-1", actor=other)
+    assert held(repairs).names(manifest, "A") and not held(repairs).names(part, "A")
+    assert not StoredHolds().held(repairs.conn, "t2").names(manifest, "A")
+
+
 def test_a_completed_run_holds_nothing_and_its_row_and_body_say_so(repairs: RepairWorld) -> None:
     run = repairs.propagating()
     repairs.settle(run)
@@ -63,7 +76,7 @@ def test_more_open_repairs_than_are_read_hold_everything(
 ) -> None:
     repairs.request(new_plan(node_plan(known=(ROOT_NODE, FREE), complete=True)))
     monkeypatch.setattr(holds, "HOLDS_MAX", 0)
-    assert held(repairs).whole and held(repairs).blocks(FREE)
+    assert held(repairs).whole and held(repairs).blocks(FREE) and held(repairs).names(FREE, "A")
 
 
 @pytest.mark.parametrize("sealed", [None, False, True])

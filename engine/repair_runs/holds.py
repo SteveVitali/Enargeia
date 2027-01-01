@@ -33,6 +33,9 @@ class Held:
     def blocks(self, node: Node, domain: str | None = None) -> bool:
         return self.whole or any(plan.blocks(node, domain) for plan in self.plans)
 
+    def names(self, node: Node, scope_id: str) -> bool:
+        return self.whole or any(plan.names(node, scope_id) for plan in self.plans)
+
 
 def _stored(conn: Connection, tenant_id: str) -> Sequence[tuple[Any, ...]]:
     return conn.execute(

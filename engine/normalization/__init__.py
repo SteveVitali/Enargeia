@@ -19,7 +19,7 @@ ADR-280.
 """
 
 from .admission import covers
-from .current_use import HeldNow, ReleaseHolds, UsesNow, Verdict, every, last_pass
+from .current_use import CHANGE_USES, HeldNow, ReleaseHolds, UsesNow, Verdict, every, last_pass
 from .documents import decode_request, result_digest
 from .jobs import JOB_KIND, PAYLOAD_PREFIX, job_plan, payload_of
 from .kept import AUTHORITIES_MAX, LISTED_MAX, KeptRuns, Listing, RecordedAs, Told, listed_record
@@ -49,6 +49,7 @@ from .records import (
 
 __all__ = [
     "AUTHORITIES_MAX",
+    "CHANGE_USES",
     "JOB_KIND",
     "LISTED_MAX",
     "PAYLOAD_PREFIX",

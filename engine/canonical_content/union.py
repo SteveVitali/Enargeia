@@ -36,6 +36,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from itertools import pairwise
 from types import MappingProxyType
 from typing import Any, Final
 
@@ -238,29 +239,60 @@ def verify_partition(
     manifest: object, ref: VersionRef, resolve: Resolve, limits: ContentLimits
 ) -> PartitionView:
     """The one partition ``ref`` of ``manifest``, compared with its entry as ``assemble`` compares
-    each. It says nothing of the other partitions, nor of the order and ranges between them."""
+    each, in a manifest that agrees with itself (``_require_listed``). It says nothing of what the
+    other partitions hold."""
     body = decode_manifest(manifest)
     entries = body["partitions"] if body["storage_form"] == "partitioned" else []
     named = [i for i, e in enumerate(entries) if e["partition_ref"] == ref.to_json()]
     if len(named) != 1 or entries[named[0]]["ordinal"] != named[0]:
         raise refuse("partition_unpinned", "the manifest does not pin it once at its ordinal")
+    _require_listed(body, entries)
     found = _found(entries[named[0]], named[0], ref, body, resolve, limits)
     if found is None:
         raise refuse("partition_unavailable", f"partition {named[0]}", "unavailable")
+    _require_total(body, entries)
     return found
 
 
 def kept_partitions(manifest: object, resolve: Resolve, limits: ContentLimits) -> tuple[bool, ...]:
     """Of each partition of ``manifest``, in its order, whether its exact body is there. One that is
-    there is compared as ``verify_partition`` compares it, and refused if it differs."""
+    there is compared as ``verify_partition`` compares it, and refused if it differs. What no one
+    compares then: what the missing ones hold, and whether a key is theirs and another's too."""
     body = decode_manifest(manifest)
     entries = body["partitions"] if body["storage_form"] == "partitioned" else []
     _require_bounded(entries, limits)
-    refs = [_entry_ref(entry, index) for index, entry in enumerate(entries)]
-    return tuple(
+    refs = _require_listed(body, entries)
+    kept = tuple(
         _found(entry, index, ref, body, resolve, limits) is not None
         for index, (entry, ref) in enumerate(zip(entries, refs, strict=True))
     )
+    _require_total(body, entries)
+    return kept
+
+
+def _require_listed(
+    manifest: Mapping[str, Any], entries: Sequence[Mapping[str, Any]]
+) -> list[VersionRef]:
+    """The references of ``entries``, once all that ``assemble`` asks of them without a body holds:
+    complete, as many as stated, in order, each once, and in ascending ranges that do not meet."""
+    if manifest["complete"] is not True:
+        raise refuse("content_incomplete", "the manifest is not complete")
+    refs = [_entry_ref(entry, index) for index, entry in enumerate(entries)]
+    if len({(ref.kind, ref.id, ref.version) for ref in refs}) != len(refs):
+        raise refuse("partition_repeated", "a partition is pinned twice")
+    if manifest["storage_form"] == "partitioned" and manifest["partition_count"] != len(refs):
+        raise refuse("partition_count", "partition_count is not the number of partitions")
+    for index, (one, later) in enumerate(pairwise(entries), 1):
+        if not _byte_order(one["last_effect_key"]) < _byte_order(later["first_effect_key"]):
+            raise refuse("partition_range", f"partition {index} overlaps or precedes the last")
+    return refs
+
+
+def _require_total(manifest: Mapping[str, Any], entries: Sequence[Mapping[str, Any]]) -> None:
+    """``total_counts`` are the sums of what the entries state."""
+    stated = {name: sum(e["counts"][name] for e in entries) for name in COUNT_NAMES.values()}
+    if manifest["storage_form"] == "partitioned" and manifest["total_counts"] != stated:
+        raise refuse("content_counts", "total_counts are not the sums of the entries")
 
 
 def _found(

@@ -50,8 +50,9 @@ def partition_path(body: Mapping[str, Any], **query: str) -> str:
 
 
 def pages_path(body: Mapping[str, Any], **query: str) -> str:
-    node = node_of(body)
-    return _path(f"/v1/engine/artifacts/{path_name(node)}/content-pages", {"kind": node[0]} | query)
+    kind, name, version = node_of(body)
+    named = {"kind": kind, "version": version}
+    return _path(f"/v1/engine/artifacts/{name}/content-pages", named | query)
 
 
 def _path(path: str, query: Mapping[str, str]) -> str:

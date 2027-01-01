@@ -105,3 +105,64 @@ Contributor only. Consumed, not owned: REQ-P2-ARCH-0001, REQ-P2-RES-0001, REQ-P2
 | Composed stateful acceptance | DATA07 (184), DATA08 (198) |
 | Code map and conventions (B45) | followed: `docs/engineering/architecture.md` has the new package; names by responsibility, one import path for each symbol |
 | Operating clauses | dates from `date -u`; harness in the header and trailers; append-only records; layers stated; hosted CI is the coordinator's |
+
+## Repair round 1 (2027-01-01T07:45:49Z; ADR-310)
+
+Branch `data02e-work` from f830aa3f, same worker (compacted). Inputs: the independent review (2 major, 8 minor, 3 nits), the audit (4 medium, 7 low, 1 nit), the coordinator's decisions, and hosted CI 53088197112 on f830aa3f. All are answered in ADR-310, which corrects ADR-308 and ADR-309 by section.
+
+Corrections of what stands above:
+
+- "E201 does not say what `{id}` of an artifact is" was not so. The route takes its ID, `kind` and `version` as E201 has them.
+- AC5 is met for what is served. The current restrictions, the stored row's metadata, the budget root and other obligations are not: D-DATA02E-7.
+- "Each guard has a test" was not so: 9 of the reviewer's 15 mutants and 10 of the auditor's 18 survived. One was equivalent (a category without an owner in a partition: the manifest's counts refuse it first) and one guarded something that the shared check of a grant already refuses (the tenant of the second grant), so it is gone.
+- The case "a registration has no content" ran over no row.
+
+| finding | what was done | test |
+|---|---|---|
+| MAJOR-1, M2 | uses grouped and counted once; 1,000 uses, 100,000 records, 4,096 artifacts | `test_reading_of_rows.py`; `test_stored_content_pg.py` (each side of each bound) |
+| MAJOR-2 | ID, `kind`, `version`; without `version` 422 before the store is asked; a partition name that is none is 400 | `test_content_reads.py` |
+| M1, L3 | `HeldNow.names` beside `blocks`, for all that the group accepted and its receipt | `test_who_may_be_told.py`, `repair_runs/test_stored_holds.py`, `test_plans_and_actions.py` |
+| L1 | a use that was read and does not stand wins; what remains is in ADR-310 §3 | `test_who_may_be_told.py`, `test_reading_of_rows.py` |
+| L2, L6 | each partition among the accepted artifacts; the inspection compared with what was asked | `test_exact_bodies.py` |
+| M3 | a name that no route carries has no link, the manifest's too; both sides of each length | `test_content_reads.py` |
+| M4, MINOR-6 | another identifier drops the place; "Show from the start" | `accepted-content.spec.ts` |
+| MINOR-1 | `current_authority_unknown` with its own words | `test_content_reads.py` |
+| MINOR-2 | cases for a registration, a member without a use and two manifests | `test_stored_content_pg.py`, `test_reading_of_rows.py` |
+| MINOR-3 | omission `accepted_commit_names_one_of_several_members` | `test_content_reads.py` |
+| MINOR-4 | owed publications, links to receipts and history; the rest is D-DATA02E-7 | `test_content_reads.py` |
+| MINOR-5 | quotes for and against in ADR-310 §6 and a note to D-DATA02E-2 | |
+| MINOR-7, L7 | an assertion for each survivor | the mutant list |
+| MINOR-8 | `complete`, `partition_count`, repetition, ranges and `total_counts` checked without a body | `test_single_partitions.py` |
+| L4 | `named_by` never raises; the lineage routes answer 404 again | `causal_lineage/test_artifact_reads.py` |
+| L5 | measured and stated (ADR-310 §8, D-DATA02E-6) | `read_times.py` |
+| nits | one owner of the jsonpath; the cost of a commit page; the missing `ETag` header; "byte for byte"; U+FEFF | `accepted-content.test.ts` |
+
+**Hosted CI 53088197112 on f830aa3f: 17,771 passed, 3 skipped, 2 failed.**
+
+- *It showed*: nine of the ten database cases pass, over the statements of f830aa3f.
+- *It did not show*: a `pg` mutant, the review checker, Chromium or the validator; it stopped before them. The statements have changed since, so the SQL of this round is unproven.
+- `test_the_first_change_is_told_whole_with_every_record_of_both_scopes` was a fault of the test. The first change of the shared state was accepted under uses that ended on 2026-11-13; only its assertions' reach 2099. The reader was right, and is unchanged there.
+  It is now `test_a_change_whose_own_use_ended_is_absent_though_every_assertions_stands`. The positive case of two scopes is a later change whose own uses stand, in a copy of its own. The shared state is as it was.
+- **A landed test of SEM03 was changed**: `tests/engine/extraction/test_locator_resolution.py::test_an_ocr_literal_is_never_coerced`. It looked for `0010` in the text of whole records, and a random segment ID contained it. It compares whole values now. Its comparison finds a coerced `text`, number or added member, and not an ID that contains `0010`; that was checked directly, not by a mutant of the engine (memory). The same pattern was looked for in that
+  file's and this ticket's tests: none is left.
+
+Deviations:
+
+- `HeldNow.names` also says yes where a repair holds the **whole scope**. The decision names roots, held nodes and everything. A change without records has nothing else by which such a repair could hold it (ADR-310 §2).
+- `UsesNow.all_stand`, new in the first run, is gone: the reader asks about uses and records one by one.
+- With E201's form, an artifact whose stored ID has a character that the route table does not take has no route to its bytes (D-DATA02E-1).
+
+Evidence:
+
+- `make lint` whole: exit 0 (ruff, format, mypy, prettier, TypeScript, ESLint, the review checker's inventory, map and live). After it only a part of the view, its tests and records changed; their own lint ran again.
+- Offline, by the shared runner, on this round's engine code: content inspection, canonical content, repair runs, reconciliation and causal lineage 1,082 passed; normalization, the changed extraction file, `tests/architecture`, the egress boundary and the disabled
+  kernel 1,187 passed; all workbench suites 2,126 passed; canonical commits, semantic acceptance, `tests/support` and `tests/harness` 449 passed, 1 skipped (Linux only).
+- Frontend unit tests 252 passed. Chromium, on the final frontend code: `accepted-content` and `layout-accessibility` 27 passed. The reviewer's `stuck-cursor.spec.ts` is one of the cases.
+- Budgets: the mounted shell is at most 153,437 of 153,600 compressed bytes, 163 left; `record-views.js` is 4,070 of 8,192.
+- Removal mutants: the list has 128 without a database and 12 with one. **45 of the 128 have run on this round's code (numbers 0 to 44: who may be told, what open repairs name, exact bodies, records) and are killed.** Two more survived and showed a dead path (`all_stand`, removed), and one survived until it got a test and was run again.
+  **Numbers 45 to 127 have not run**: the host had 18 to 21% of memory free for over an hour, 22 are needed (exit 75). 34 of them are mutants that were killed on f830aa3f; 49 are new (the checks without a body, the version parameter, names, notes, links, the bounds). The tests for them pass on the unchanged code.
+- The probes of both reports, adapted to ADR-310 §1, **have not run again** (75, 900 refusals). Each defect that they showed has a landed test, named in the table above.
+- **PostgreSQL: not run on this round's code.** Two guarded tries were refused (75: 22% and 18% of memory free, 35 needed). Not run: the 22 cases of `test_stored_content_pg.py`, the changed landed cases over `CHANGE_USES`, and the 12 `pg` mutants. Each changed statement was read against the DDL again.
+- Validator against d0ff5a94: 0 violations in tree mode and in range mode.
+- Time added offline: about 10 s; in Chromium about 15 s.
+- ci: pending (coordinator records at push)

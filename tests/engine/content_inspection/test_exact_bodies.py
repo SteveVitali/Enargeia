@@ -171,42 +171,41 @@ def test_an_entry_that_is_wrong_about_its_partition_is_refused(member: str) -> N
 
 def test_records_that_nobody_judged_are_never_told(world: ContentWorld) -> None:
     """A row is missing: the body names an assertion for which nobody was asked."""
-    change = world.records.changes[TENANT, "g"]
-    fields = {f: getattr(change, f) for f in change.__slots__}
-    world.records.changes[TENANT, "g"] = type(change)(**fields | {"effects": frozenset({"e-0"})})
+    world.records.alter("g", effects=frozenset({"e-0"}))
     assert set(refused(world).values()) == {"accepted_rows_differ"}
-    named = type(change)(**fields | {"effects": frozenset({"e-0", "other"})})
-    world.records.changes[TENANT, "g"] = named
+    world.records.alter("g", effects=frozenset({"e-0", "other"}))
     assert refused(world)["partition"] == "accepted_rows_differ"
 
 
 def test_an_entry_that_names_a_record_nobody_judged_is_not_told(world: ContentWorld) -> None:
-    """As many rows as records, and one of them is another."""
-    change = world.records.changes[TENANT, "g"]
-    fields = {f: getattr(change, f) for f in change.__slots__}
-    other = type(change)(**fields | {"effects": frozenset({"e-0", "other"})})
-    world.records.changes[TENANT, "g"] = other
+    """As many rows as records, and one of them is another, which an entry names as its first or as
+    its last."""
+    world.records.alter("g", effects=frozenset({"e-0", "other"}))
     assert set(refused(world, "p-0").values()) == {"accepted_rows_differ"}
 
 
+@pytest.mark.parametrize("unjudged", ["a", "c"])
+def test_either_end_of_a_partition_is_a_record_that_was_judged(unjudged: str) -> None:
+    """Of a partition that is not the one asked for, so that no body says it."""
+    world = ContentWorld()
+    two = [
+        content("PartitionContent", "p-0", [effect(n) for n in "abc"], partition_id="0"),
+        content("PartitionContent", "p-1", [effect("d")], partition_id="1"),
+    ]
+    world.records.accept("g", pinning("m", two), *two)
+    world.records.alter("g", effects=frozenset({*"abcd", "other"} - {unjudged}))
+    assert refused(world) == dict.fromkeys(("commit", "partition", "bytes"), "accepted_rows_differ")
+
+
 def test_an_accepted_row_that_no_body_names_is_no_answer(world: ContentWorld) -> None:
-    change = world.records.changes[TENANT, "g"]
-    fields = {f: getattr(change, f) for f in change.__slots__}
-    more = type(change)(**fields | {"effects": change.effects | {"another"}})
-    world.records.changes[TENANT, "g"] = more
+    world.records.alter("g", effects=world.records.changes[TENANT, "g"].effects | {"another"})
     assert set(refused(world).values()) == {"accepted_rows_differ"}
-
-
-def judged_instead(world: ContentWorld, **members: Any) -> None:
-    change = world.records.changes[TENANT, "g"]
-    fields = {f: getattr(change, f) for f in change.__slots__}
-    world.records.changes[TENANT, "g"] = type(change)(**fields | members)
 
 
 def test_an_inline_body_names_only_records_that_were_judged() -> None:
     world = ContentWorld()
     world.records.accept("g", content("ContentManifest", "m", [effect("a")]))
-    judged_instead(world, effects=frozenset({"other"}))
+    world.records.alter("g", effects=frozenset({"other"}))
     for ask in (lambda r: r.commit("g"), lambda r: r.artifact(MANIFEST)):
         with pytest.raises(CommitRefusal, match="accepted_rows_differ"):
             ask(reading(world))
@@ -216,7 +215,7 @@ def test_a_record_between_the_ends_of_a_partition_is_compared_too() -> None:
     world = ContentWorld()
     part = content("PartitionContent", "p-1", [effect(n) for n in "abc"], partition_id="1")
     world.records.accept("g", pinning("m", [part]), part)
-    judged_instead(world, effects=frozenset({"a", "other", "c"}))
+    world.records.alter("g", effects=frozenset({"a", "other", "c"}))
     for ask in (lambda r: r.partition(node_of(part)), lambda r: r.artifact(node_of(part))):
         with pytest.raises(CommitRefusal, match="accepted_rows_differ"):
             ask(reading(world))
@@ -226,7 +225,7 @@ def test_an_attachment_that_supports_another_assertion_than_was_judged_is_not_to
     world = ContentWorld()
     part = content("PartitionContent", "p-1", [], [support("s", "b")], partition_id="1")
     world.records.accept("g", pinning("m", [part]), part)
-    judged_instead(world, attachments=frozenset({Attached("s", "1", "other", "1")}))
+    world.records.alter("g", attachments=frozenset({Attached("s", "1", "other", "1")}))
     with pytest.raises(CommitRefusal, match="accepted_rows_differ"):
         reading(world).artifact(("SupportAttachment", "s", "1"))
 
@@ -283,10 +282,63 @@ def test_a_body_nested_beyond_what_the_codec_reads_is_refused(world: ContentWorl
     assert refused(world)["partition"] == "content_body_differs"
 
 
-def test_partitions_of_another_commit_are_not_this_ones(world: ContentWorld) -> None:
+def test_a_partition_that_another_commit_accepted_is_not_this_ones(world: ContentWorld) -> None:
+    """Whether or not another one is missing."""
     change = world.records.changes[TENANT, "g"]
-    found = world.records._inspected(TENANT, world.records.artifacts[MANIFEST].ref)
-    world.records.answers["inspected"] = found
-    fields = {f: getattr(change, f) for f in change.__slots__}
-    world.records.changes[TENANT, "g"] = type(change)(**fields | {"members": {"A": 99}})
+    own = {node: at for node, at in change.artifacts.items() if node[1] != "p-0"}
+    world.records.alter("g", artifacts=own)
     assert refused(world)["commit"] == "partition_of_another_commit"
+    world.records.keep(None, ("PartitionContent", "p-1", "1"))
+    assert refused(world)["commit"] == "partition_of_another_commit"
+
+
+@pytest.mark.parametrize("wrong", ["manifest", "fewer", "sequence", "scope", "other"])
+def test_an_inspection_of_something_else_is_no_answer(world: ContentWorld, wrong: str) -> None:
+    """Its owner answers about another manifest, or not about each partition of this one."""
+    found = world.records._inspected(TENANT, world.records.artifacts[MANIFEST].ref)
+    first, last = found.partitions
+    world.records.answers["inspected"] = {
+        "manifest": replace(found, manifest=replace(found.manifest, digest="0" * 64)),
+        "fewer": replace(found, partitions=(first,)),
+        "sequence": replace(found, partitions=(first, replace(last, accepted_sequence=99))),
+        "scope": replace(found, partitions=(first, replace(last, scope_id="B"))),
+        "other": replace(found, partitions=(first, first)),
+    }[wrong]
+    assert refused(world)["commit"] == UNKNOWN
+
+
+def test_an_inspection_of_another_manifest_finds_nothing_missing_here(world: ContentWorld) -> None:
+    world.records.keep(None, ("PartitionContent", "p-1", "1"))
+    found = world.records._inspected(TENANT, world.records.artifacts[MANIFEST].ref)
+    assert found.structural == "partition_unavailable"
+    world.records.answers["inspected"] = replace(
+        found, manifest=replace(found.manifest, id="another")
+    )
+    assert refused(world)["commit"] == UNKNOWN
+
+
+def test_only_the_scopes_of_the_change_are_looked_in(world: ContentWorld) -> None:
+    world.records.alter("g", members={"B": 1}, manifest_scope="B")
+    assert set(refused(world).values()) == {UNKNOWN}
+
+
+@pytest.mark.parametrize("absent", [0, 1])
+def test_each_body_is_looked_at_in_its_own_place(absent: int) -> None:
+    """One that differs is found behind a missing one and before it."""
+    world, three = ContentWorld(), parts(3)
+    world.records.accept("g", pinning("m", three), *three)
+    world.records.keep(None, ("PartitionContent", f"p-{absent}", "1"))
+    found = reading(world).commit("g")
+    assert found.kept == tuple(n != absent for n in range(3))
+    world.records.keep(three[2] | {"partition_id": "other"}, ("PartitionContent", "p-2", "1"))
+    assert refused(world)["commit"] == "content_body_differs"
+
+
+def test_a_manifest_that_is_not_complete_is_refused_though_a_partition_is_missing() -> None:
+    world, two = ContentWorld(), parts()
+    manifest = pinning("m", two) | {"partition_count": 3}
+    manifest["artifact"]["digest"] = owner_digest("logical-artifact/1", manifest).hex
+    world.records.accept("g", manifest, *two)
+    world.records.keep(None, ("PartitionContent", "p-1", "1"))
+    assert refused(world)["commit"] == "partition_count"
+    assert refused(world, "p-0")["partition"] == "partition_count"

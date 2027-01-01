@@ -80,7 +80,9 @@ test("a commit, its partition and its exact bytes are opened by keyboard", async
   await press(page, "Read the exact bytes of this PartitionContent");
   await expect(record(page)).toContainText("exact_registered_body");
   await expect(record(page)).toContainText("partition_id");
-  await expect(part(page)).toHaveValue("content-pages?kind=PartitionContent");
+  await expect(part(page)).toHaveValue(
+    "content-pages?kind=PartitionContent&version=1",
+  );
   expect(await axeViolations(page)).toEqual([]);
   await press(page, "Open the content of its commit");
   await expect(record(page)).toContainText("receipt:two");
@@ -109,8 +111,89 @@ test("partitions and bytes that follow are read only when asked for", async ({
   await press(page, "Read the exact bytes of this ContentManifest");
   await press(page, "Show the bytes that follow");
   await expect(record(page)).toContainText("65536");
-  await expect(part(page)).toHaveValue("content-pages?kind=ContentManifest");
+  await expect(part(page)).toHaveValue(
+    "content-pages?kind=ContentManifest&version=1",
+  );
   expect(asked).toHaveLength(2);
+});
+
+test("another commit can be found after a later page", async ({
+  owner,
+  server,
+}) => {
+  const { page } = owner;
+  await opened(server, owner, "many");
+  await press(page, "Show the partitions that follow");
+  await expect(
+    panel(page).getByRole("button", { name: /^Open partition / }),
+  ).toHaveCount(1);
+  const asked: string[] = [];
+  page.on("request", (r) => asked.push(r.url()));
+  await panel(page).getByLabel("Identifier").fill("two");
+  await expect(record(page)).toContainText("receipt:two");
+  expect(asked.filter((url) => url.includes("cursor="))).toEqual([]);
+});
+
+test("a later page, and one that is refused because the content changed, lead back to the start", async ({
+  owner,
+  server,
+}) => {
+  const { page } = owner;
+  const partitions = panel(page).getByRole("button", {
+    name: /^Open partition /,
+  });
+  const start = panel(page).getByRole("button", {
+    name: "Show from the start",
+    exact: true,
+  });
+  await opened(server, owner, "many");
+  await expect(partitions).toHaveCount(200);
+  await expect(start).toHaveCount(0);
+  await press(page, "Show the partitions that follow");
+  await expect(partitions).toHaveCount(1);
+  expect(await axeViolations(page)).toEqual([]);
+  await press(page, "Show from the start");
+  await expect(partitions).toHaveCount(200);
+
+  await server.command({ op: "spoil_content", partition: "q-0", how: "gone" });
+  await press(page, "Show the partitions that follow");
+  await expect(panel(page).getByRole("alert").first()).toBeVisible();
+  await expect(record(page)).toHaveCount(0);
+  await press(page, "Show from the start");
+  await expect(partitions).toHaveCount(199);
+  await expect(start).toHaveCount(0);
+});
+
+test("the bytes of an artifact are found by its kind, its identifier and its version", async ({
+  owner,
+  server,
+}) => {
+  const { page } = owner;
+  await opened(server, owner, "two");
+  await panel(page).getByLabel("Collection").selectOption("artifacts");
+  await panel(page).getByLabel("Identifier").fill("p-1");
+  await part(page).selectOption(
+    "content-pages?kind=PartitionContent&version=1",
+  );
+  await expect(record(page)).toContainText("exact_registered_body");
+  await expect(record(page)).toContainText("partition_id");
+});
+
+test("the receipt of a commit is another owner's, and is asked for by its own read", async ({
+  owner,
+  server,
+}) => {
+  const { page } = owner;
+  await opened(server, owner, "two");
+  const asked = page.waitForResponse((r) =>
+    r.url().endsWith("/v1/engine/commits/two"),
+  );
+  await press(page, "Open the receipt of its commit");
+  expect((await asked).status()).toBe(403); // another grant than this one
+  await expect(record(page)).toHaveCount(0);
+  await expect(panel(page).getByRole("alert").first()).toContainText(
+    "does not permit this operation",
+  );
 });
 
 test("what is gone, changed, withheld or never was has words of its own", async ({

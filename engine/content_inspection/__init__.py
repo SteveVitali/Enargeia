@@ -18,6 +18,7 @@ from .reads import (
     ABSENT,
     KINDS,
     UNKNOWN,
+    UNSTATED,
     AcceptedContent,
     Bytes,
     CommitContent,
@@ -25,6 +26,7 @@ from .reads import (
     Reading,
 )
 from .records import (
+    ARTIFACTS_MAX,
     ATTACHMENT,
     RECORDS_MAX,
     USES_MAX,
@@ -32,6 +34,7 @@ from .records import (
     Change,
     ContentRecords,
     Node,
+    Partly,
     Stored,
     Under,
 )
@@ -39,10 +42,12 @@ from .stored import StoredContent
 
 __all__ = [
     "ABSENT",
+    "ARTIFACTS_MAX",
     "ATTACHMENT",
     "KINDS",
     "RECORDS_MAX",
     "UNKNOWN",
+    "UNSTATED",
     "USES_MAX",
     "AcceptedContent",
     "Attached",
@@ -52,6 +57,7 @@ __all__ = [
     "ContentRecords",
     "Node",
     "PartitionBody",
+    "Partly",
     "Reading",
     "Stored",
     "StoredContent",

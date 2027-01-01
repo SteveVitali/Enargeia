@@ -71,7 +71,11 @@ def test_an_entry_that_is_wrong_about_its_partition(member: str, value: Any, cod
         lambda: verify_partition(manifest, ref(parts[1]), resolving(*parts), LIMITS)
     ) == code  # fmt: skip
     assert refusal(lambda: kept_partitions(manifest, resolving(*parts), LIMITS)) == code
-    verify_partition(manifest, ref(parts[0]), resolving(*parts), LIMITS)
+    first: Any = lambda: verify_partition(manifest, ref(parts[0]), resolving(*parts), LIMITS)  # noqa: E731
+    if member == "counts":  # the sums of the entries are then not what the manifest states
+        assert refusal(first) == "content_counts"
+    else:
+        first()
 
 
 def test_another_body_under_the_reference_is_refused() -> None:
@@ -99,6 +103,33 @@ def test_a_partition_that_is_not_pinned_once_at_its_ordinal(case: str) -> None:
     assert refusal(lambda: verify_partition(manifest, asked, resolving(*parts), LIMITS)) == (
         "partition_unpinned"
     )
+
+
+@pytest.mark.parametrize(
+    ("change", "code"),
+    [
+        (lambda m: m.update(complete=False), "content_incomplete"),
+        (lambda m: m.update(partition_count=3), "partition_count"),
+        (lambda m: m["total_counts"].update(assertions=7), "content_counts"),
+        (lambda m: m["partitions"][0].update(ordinal=5), "partition_order"),
+        (lambda m: m["partitions"][1].update(
+            partition_ref=dict(m["partitions"][0]["partition_ref"])), "partition_repeated"),
+        (lambda m: m["partitions"][1].update(
+            first_effect_key=m["partitions"][0]["last_effect_key"]), "partition_range"),
+    ],
+)  # fmt: skip
+def test_a_manifest_that_disagrees_with_itself_is_refused_without_a_body(
+    change: Any, code: str
+) -> None:
+    """One partition is missing, and the other agrees with its entry."""
+    manifest, parts = world()
+    change(manifest)
+    if code not in ("partition_order", "partition_repeated"):  # the one asked for is unpinned then
+        asked, found = ref(parts[0]), resolving(parts[0])
+        assert refusal(lambda: verify_partition(manifest, asked, found, LIMITS)) == code
+    nothing = resolving()
+    assert refusal(lambda: kept_partitions(manifest, nothing, LIMITS)) == code
+    assert kept_partitions(world()[0], nothing, LIMITS) == (False, False)
 
 
 def test_the_entries_are_bounded_before_any_partition_is_asked_for() -> None:

@@ -16,10 +16,11 @@ const found = (
   kind: string,
   document: Record<string, unknown>,
   links: readonly ReturnType<typeof link>[] = [],
+  version = "1",
 ) =>
   ACCEPTED_CONTENT.shown!({
     document,
-    state: { ref: { kind }, links },
+    state: { ref: { kind, version }, links },
   } as unknown as Parameters<NonNullable<typeof ACCEPTED_CONTENT.shown>>[0]);
 
 test("a page's bytes are shown as text, and the page that follows is offered", () => {
@@ -33,7 +34,7 @@ test("a page's bytes are shown as text, and the page that follows is offered", (
   assert.deepEqual(opens, [
     {
       label: "Show the bytes that follow",
-      part: "content-pages?kind=PartitionContent&cursor=1.0.c",
+      part: "content-pages?kind=PartitionContent&version=1&cursor=1.0.c",
     },
   ]);
 });
@@ -53,6 +54,9 @@ test("the last page offers none, and each link opens its own record", () => {
       link("e201_content_partition", "one"),
       link("e201_content_partition", "two"),
       link("e201_commit_content", "group"),
+      link("arch_c03_2", "group"),
+      link("arch_c03_3", "group"),
+      link("arch_c03_4", "group"),
     ],
   );
   assert.deepEqual(document, { missing_partition_count: 0 });
@@ -60,12 +64,34 @@ test("the last page offers none, and each link opens its own record", () => {
     opens.map((o) => [o.label, o.family, o.part, o.id]),
     [
       ["Read the exact bytes of this ContentManifest", "artifacts",
-        "content-pages?kind=ContentManifest", "manifest"],
+        "content-pages?kind=ContentManifest&version=1", "manifest"],
       ["Open partition 1 of those shown", "content-partitions", "", "one"],
       ["Open partition 2 of those shown", "content-partitions", "", "two"],
       ["Open the content of its commit", "commits", "content", "group"],
+      ["Open the receipt of its commit", "commits", "", "group"],
     ],
   ); // prettier-ignore
+});
+
+test("a byte order mark at the start of a page is shown, not dropped", () => {
+  const bytes = Buffer.from("\uFEFF{}");
+  assert.equal(text(bytes.toString("base64")), "\uFEFF{}");
+});
+
+test("the bytes are those of the exact version, whatever it is called", () => {
+  const { opens } = found(
+    "PartitionContent",
+    { next_cursor: "1.0.c" },
+    [link("e201_artifact_content", "p")],
+    "2 & 3",
+  );
+  assert.deepEqual(
+    opens.map((o) => o.part),
+    [
+      "content-pages?kind=PartitionContent&version=2%20%26%203&cursor=1.0.c",
+      "content-pages?kind=PartitionContent&version=2%20%26%203",
+    ],
+  );
 });
 
 test("the partitions that follow are of the same commit", () => {
