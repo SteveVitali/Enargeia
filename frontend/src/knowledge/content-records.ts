@@ -21,11 +21,11 @@ export function text(chunk: string): string {
   return new TextDecoder("utf-8", { ignoreBOM: true }).decode(bytes);
 }
 
-// The reads of the commit itself, which another owner serves.
+// The reads of the commit itself; another owner serves its receipt. Its history is
+// a list, which this view does not show.
 const OF_COMMIT: Readonly<Record<string, readonly [string, string]>> = {
   e201_commit_content: ["Open the content of its commit", CONTENT],
   arch_c03_2: ["Open the receipt of its commit", ""],
-  arch_c03_3: ["Open the history of its commit", "history"],
 };
 
 /** What each link of a record opens, in the words of its button; `exact`: where
@@ -72,7 +72,7 @@ export const ACCEPTED_CONTENT: RecordConfig = {
     "Accepted content is unavailable: the content owner is not connected.",
   service: "the accepted content service",
   families: {
-    [COMMITS]: [CONTENT, "", "history"],
+    [COMMITS]: [CONTENT, ""],
     [PARTITIONS]: [""],
     [ARTIFACTS]: KINDS.map((kind) => pages(kind)),
   },

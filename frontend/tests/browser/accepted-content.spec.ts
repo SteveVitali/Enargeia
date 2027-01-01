@@ -179,6 +179,23 @@ test("the bytes of an artifact are found by its kind, its identifier and its ver
   await expect(record(page)).toContainText("partition_id");
 });
 
+test("the receipt of a commit is another owner's, and is asked for by its own read", async ({
+  owner,
+  server,
+}) => {
+  const { page } = owner;
+  await opened(server, owner, "two");
+  const asked = page.waitForResponse((r) =>
+    r.url().endsWith("/v1/engine/commits/two"),
+  );
+  await press(page, "Open the receipt of its commit");
+  expect((await asked).status()).toBe(403); // another grant than this one
+  await expect(record(page)).toHaveCount(0);
+  await expect(panel(page).getByRole("alert").first()).toContainText(
+    "does not permit this operation",
+  );
+});
+
 test("what is gone, changed, withheld or never was has words of its own", async ({
   owner,
   server,

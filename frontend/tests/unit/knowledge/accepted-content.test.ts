@@ -69,7 +69,6 @@ test("the last page offers none, and each link opens its own record", () => {
       ["Open partition 2 of those shown", "content-partitions", "", "two"],
       ["Open the content of its commit", "commits", "content", "group"],
       ["Open the receipt of its commit", "commits", "", "group"],
-      ["Open the history of its commit", "commits", "history", "group"],
     ],
   ); // prettier-ignore
 });

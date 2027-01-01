@@ -54,7 +54,7 @@ The ticket wants "full body metadata/evidence/current restrictions retained". E2
 | what | now |
 |---|---|
 | a publication of the commit that is still owed | omission `publication_owed`, the word of the commit's own inspection |
-| effect receipts and history of the commit | links to `arch_c03_2` and `arch_c03_3`, which judge for themselves |
+| effect receipts and history of the commit | links to `arch_c03_2` and `arch_c03_3`, which judge for themselves; the view opens the receipt |
 | a group of several members: 10 line 147, "no single KnowledgeCut stands in for a group" | `accepted_commit` has one; omission `accepted_commit_names_one_of_several_members` |
 | a record that no path can name, the manifest included | no link; one omission |
 | the current restrictions: uses, their ends, their projections | **not served**: D-DATA02E-7 |

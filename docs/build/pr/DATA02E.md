@@ -38,20 +38,23 @@ answers are the 404 of a commit that never was.
 ## Acceptance layers
 
 - AC1 engineered: met. AC2 fixture-verified: D202 schema examples 10, 11, 15 and 16 are served through the routes and compared member by member; that their meaning is right is schema only here.
-- AC3 staging: met-engineered(D-DATA02E-5, D-DATA02E-6). AC4 staging: met-engineered(D-DATA02E-5). AC5: met.
+- AC3 staging: met-engineered(D-DATA02E-5, D-DATA02E-6). AC4 staging: met-engineered(D-DATA02E-5). AC5: met for what is served; the current restrictions and the stored row's metadata are not (D-DATA02E-7).
 - Contributor only. Consumed: REQ-P2-ARCH-0001, REQ-P2-RES-0001, REQ-P2-RES-0005, REQ-P2-RES-0010.
 
 ## Evidence
 
-- `make lint`: passed whole (exit 0).
-- Offline, by the shared runner: own suites with the whole-tree scans (architecture, egress boundary, disabled kernel) 522 passed; neighbouring suites 2,333 passed and 1 skipped; all workbench suites with causal lineage 2,406 passed.
-- Frontend unit tests: 250 passed. Chromium: the new view and the layout budget 23 passed; with three neighbouring views, before the last change of a test, 37 passed.
-- Removal mutants without a database: 67 of 67 killed. In the first run 15 survived; each has a test now and was run again.
-- **PostgreSQL: not run here.** All six guarded tries were refused for memory (exit 75). The ten database cases, the landed cases over the changed helpers and 12 mutants of the SQL wait for hosted CI and a guarded run (D-DATA02E-5). The statements were only read against the DDL.
+First run (f830aa3f):
+
+- Hosted CI 53088197112: 17,771 passed, 3 skipped, 2 failed. Nine of the ten database cases of this ticket passed. Both failures were faults of tests and are corrected: one used a change whose own use had ended, the other (a landed SEM03 test) met `0010` in a
+  random identifier. CI stopped before the review checker, Chromium and the validator.
+
+Repair round 1:
+
+@@EVIDENCE@@
 - ci: pending (coordinator records at push)
 
 ## Deferrals
 
-Opened D-DATA02E-1 to -6. Closed D-DATA02C-3. D-DATA02A-5 is PARTIAL. Notes on 9 other rows.
+Opened D-DATA02E-1 to -7. Closed D-DATA02C-3. D-DATA02A-5 is PARTIAL. Notes on other rows, with corrections to D-DATA02E-1 and -2.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
