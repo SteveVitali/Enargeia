@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES04B             # 158 (first run merged; CI and review next); inFlight: RES04A #102 CI on its ready head (B74 O1)
+nextTicket:      RES04B             # 158 (repair round 1 merged; CI and focused re-review next); then DATA02E 159
 lastCompleted:   RES04A              # ready #102, engineered/fixture layers (D-RES04A-1..7 owed: index, wire, domains, readings, mutants, connection)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-31T22:38:09Z
+updatedAt:       2027-01-01T00:23:15Z
 ```
 
 ## OPEN FINDINGS
@@ -1635,3 +1635,5 @@ updatedAt:       2026-12-31T22:38:09Z
 - 2026-12-31T22:38:09Z — coordinator — RES04B # 158: first run (ADR-301 to ADR-304) merged, with RES04A's round 2 and ready records brought forward. The coordinator read the writer, every statement and the changed readers against the DDL and found no defect, ran the affected offline suites (4976 passed) and the validator in both modes (clean). The dispatch note was wrong that no table of state pairs exists: it is `D202-contracts.json#/x_repair_transitions`, and ADR-301 follows it. None of this ticket's code has run on a database: the guarded try was refused (exit 75, 32% of memory free). RES04A # 157: hosted CI 53033088486 on 599be132 passed; its ready head cc81de38 is in CI. Hosted CI, an independent review and an adversarial audit of RES04B follow. · **Deferrals:** none by the coordinator · harness: claude-code/claude-opus-5-6/coordinator · ci: pending (coordinator records at push)
 
 - 2026-12-31T23:43:52Z — repair — RES04B # 158 repair round 1 (same worker, compacted; res04b-fix1 7903e34f..HEAD; ADR-305) · review 2 major and 9 minor, audit 1 high, 8 medium and 12 low: all answered. A repair ends only with its impact proven at the last commits, control-only ones too, so none can end today; an accepted change belongs to one run; an heir is another job's and drops nothing; rows that disagree raise; an ended effect has its outcome row; a swallowed database error is never told as done. The writer's cases now run over committed in-memory rows as well as on PostgreSQL. **Verify:** ruff, format, mypy and review checker clean; offline 5,074 passed and 2 failed in one run; both failures were one import of an internal module, fixed (`DependencyGraph.impact_now`), and the suites it touches passed again (690 and 587); own suite 285 passed on the final code; 130 of 166 offline removal mutants killed, 33 not run and 3 survivors with new tests not run again (host memory, exit 75); validator clean in both modes (range from cc81de38). CI 53049790802 on 7903e34f: 17379 passed, 8 failed by one idle connection of a test fixture, fixed. Guarded PG NOT RUN (two tries, exit 75), so the cases on two connections, every changed statement and 10 mutants wait for hosted CI · **Deferrals:** D-RES04B-10 to -12 opened; notes on D-RES04B-1, -4, -5 (both readings of the guard, for the operator), -8, -9, D-RES04A-3 and D-OPS03-3; none closed · **Deviations:** none · chainTip → unchanged (coordinator) · next → focused re-review and CI · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2027-01-01T00:23:15Z — coordinator — RES04B # 158: repair round 1 (ADR-305) merged. Before it, hosted CI 53049790802 on 7903e34f: 17,379 passed, 3 skipped, 8 failed, all in `test_open_repairs_pg.py` and all from one test setup fault (the fixture handed over a connection without an open transaction; the writer rightly refused); the lifecycle cases and the changed readers passed on PostgreSQL. The coordinator read the repaired writer and every new statement against the DDL and found no defect, and ran ruff, format, mypy and the review checker on the merge (clean). Its own run of the affected offline suites was stopped for memory and is no result (exit 75), so the worker's run and hosted CI stand alone for this head. This round's statements have not run on a database: the guarded tries were refused for memory (exit 75). Mutants 59 to 91, 141, 142 and 154 are owed offline. RES04A # 157, PR #102: hosted CI 53043642143 on cc81de38 passed (17,234 passed, 3 skipped; checker 356; Chromium 185; validator clean in both modes), marked ready. A focused re-review of RES04B follows. · **Deferrals:** closed D-DATA02D-10; notes on D-RES04A-5 and D-RES04B-8 · harness: claude-code/claude-opus-5-6/coordinator · ci: pending (coordinator records at push)
