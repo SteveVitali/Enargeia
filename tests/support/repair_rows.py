@@ -20,7 +20,7 @@ import contextlib
 import copy
 import json
 import re
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -29,6 +29,7 @@ from typing import Any
 
 import psycopg
 
+from engine.causal_lineage import Node
 from engine.codec import VersionRef, encode
 from engine.execution import EffectAuthority, ExecutionRefusal
 from engine.repair_runs import plans, rows, seal, writer
@@ -40,9 +41,11 @@ Row = dict[str, Any]
 Listed = list[tuple[Any, ...]]
 _TABLES = ("repair_run", "repair_transition", "repair_action", "repair_outbox", "outbox",
            "operation_effect", "operation_effect_outcome", "artifact_version",
-           "commit_group")  # fmt: skip
+           "commit_group", "group_node")  # fmt: skip
 _JSON = {"evidence_refs", "outcome_ref", "body", *rows._JSON}
 _OVER = ("completed", "cancelled")
+OWN: Node = ("AssertionVersion", "accepted-by-the-group", "1")
+KERNEL = "the kernel's locks"  # in the log of statements, where the kernel would take them
 
 
 def _json(text: str) -> Any:
@@ -74,6 +77,7 @@ class RowsConnection:
         self.roots = {ROOT: "job-A"}
         self.now = datetime(2026, 11, 12, 12, tzinfo=UTC)
         self.info = SimpleNamespace(transaction_status=psycopg.pq.TransactionStatus.INTRANS)
+        self.epoch = 3
         self.closed = self.broken = False
         self.log: list[str] = []
 
@@ -279,6 +283,10 @@ def _group(conn: RowsConnection, _text: str, params: list[Any]) -> Listed:
     return [] if found is None else [(found["view"].group_id, found["fingerprint"])]
 
 
+def _group_nodes(conn: RowsConnection, _text: str, params: list[Any]) -> Listed:
+    return [node for group, node in conn.tables["group_node"] if group == params[1]]
+
+
 def _artifact(*columns: str) -> Callable[[RowsConnection, str, list[Any]], Listed]:
     def read(conn: RowsConnection, _text: str, params: list[Any]) -> Listed:
         found = conn.tables["artifact_version"].get(tuple(params))
@@ -372,7 +380,9 @@ _STATEMENTS: tuple[tuple[str, Callable[[RowsConnection, str, list[Any]], Listed 
     ("SELECT b.root_job_id", _root_job),
     ("SELECT root_ledger_id FROM j1_contract.job", _job_root),
     ("SELECT c.scope_id FROM g2_contract.control_scope", lambda conn, _text, _params: []),
-    ("SELECT policy_epoch FROM g2_contract.control_scope", lambda conn, _text, _params: [(3,)]),
+    ("SELECT policy_epoch FROM g2_contract.control_scope",
+     lambda conn, _text, _params: [(conn.epoch,)]),
+    ("SELECT %s::text, v.assertion_id", _group_nodes),
 )  # fmt: skip
 
 
@@ -431,8 +441,14 @@ class RowsCommits:
 class RowsWorld(RepairWorld):
     """``RepairWorld`` over the rows in memory."""
 
-    def accept(self, change: VersionRef | None = None, name: str = "group-1") -> tuple[Any, Any]:
-        """A made-up accepted group of two scopes for ``change``, with its outboxes pending."""
+    def accept(
+        self,
+        change: VersionRef | None = None,
+        name: str = "group-1",
+        nodes: Sequence[Node] = (OWN,),
+    ) -> tuple[Any, Any]:
+        """A made-up accepted group of two scopes for ``change``, with its outboxes pending, and
+        the ``nodes`` that it is said to have accepted."""
         change = change or the_change()
         boxes = [f"{name}:outbox:{scope}" for scope in "AB"]
         members = [{"commit": {"scope_id": s, "sequence": 2}, "outbox_id": o}
@@ -448,6 +464,8 @@ class RowsWorld(RepairWorld):
         )  # fmt: skip
         self.conn.insert("commit_group", (ROOT, "canonical_change", change.id),
                          {"view": view, "fingerprint": change.digest})  # fmt: skip
+        for node in nodes:
+            self.conn.insert("group_node", (name, node), {})
         for box in boxes:
             self.conn.insert("outbox", box, {"state": "pending"})
         return change, view
@@ -458,6 +476,7 @@ def rows_world(monkeypatch: Any) -> RowsWorld:
     commits = RowsCommits()
 
     def authority(conn: Any, job_id: str, fence: int, context: Any) -> EffectAuthority:
+        conn.log.append(KERNEL)
         if conn.jobs[job_id][1:] != (context.tenant_id, context.scope_id):
             raise ExecutionRefusal("job_missing", job_id)
         if commits.claims[job_id].fence != fence:
@@ -482,4 +501,4 @@ def rows_world(monkeypatch: Any) -> RowsWorld:
     return RowsWorld(commits)  # type: ignore[arg-type]
 
 
-__all__ = ["RowsWorld", "rows_world"]
+__all__ = ["KERNEL", "OWN", "RowsWorld", "rows_world"]

@@ -470,6 +470,33 @@ def test_the_impact_is_read_again_at_the_plans_own_base(world: RepairWorld) -> N
     assert {(n, scopes[n[1]]) for n in (status, relation)} <= now.reached
 
 
+def test_what_a_group_accepted_under_an_unversioned_root_is_read_from_its_own_rows(
+    world: RepairWorld,
+) -> None:
+    """A correction stands under the same identity as what it corrects, so its impact reaches it."""
+    status, relation = (("AssertionVersion", i.assertion_id, i.version)
+                        for i in (STATUS_ID, RELATION_ID))  # fmt: skip
+    row = world.conn.execute("SELECT group_id FROM engine_p2.commit_group WHERE effect_key = %s",
+                             (the_change().id,)).fetchone()  # fmt: skip
+    own = stored.group_nodes(world.conn, row[0])
+    assert {status, relation} <= own
+    artifacts = world.conn.execute(
+        "SELECT kind, artifact_id, version FROM engine_p2.accepted_artifact a"
+        " JOIN engine_p2.commit_group_member m ON (m.scope_id, m.knowledge_sequence)"
+        " = (a.scope_id, a.knowledge_sequence) WHERE m.group_id = %s", row).fetchall()  # fmt: skip
+    assert own == {status, relation} | set(artifacts)
+    assert stored.group_nodes(world.conn, "another") == frozenset()
+    graph = DependencyGraph(StoredLineage(), domains=every_domain())
+    edges = graph.graph(world.conn, TENANT, []).edges
+    root = min(e.parent for e in edges if e.child == status and not e.parent[2])
+    plan = node_plan("identity_change", held=(root,), known=(root,))
+    record = containment_record(plan, [root], detected_at=DETECTED)
+    now = GraphImpacts(graph).now(world.conn, TENANT, installed({"artifact": {}} | record))
+    assert now is not None
+    reached = {node for node, _ in now.reached if node[0] == "AssertionVersion"}
+    assert status in reached and reached <= own
+
+
 def test_a_change_that_the_journey_accepted_is_no_repairs(world: RepairWorld) -> None:
     """The rows are those of the kernel's own acceptance here, not of a stand-in."""
     plan = new_plan(node_plan("source_correction", complete=True), name="late")

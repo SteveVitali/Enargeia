@@ -82,11 +82,11 @@ def node_plan(
 
 def new_plan(
     containment: ContainmentPlan | None = None, *, version: str = "1", name: str = "policy-plan",
-    change: Callable[[dict[str, Any]], None] | None = None,
+    change: Callable[[dict[str, Any]], None] | None = None, roots: Sequence[Node] = (ROOT_NODE,),
 ) -> NewPlan:  # fmt: skip
     """A whole plan over ``containment``: one pending action for each layer."""
     held = containment or node_plan()
-    record = seal(containment_record(held, [ROOT_NODE], detected_at=DETECTED), CONTAINMENT_KIND,
+    record = seal(containment_record(held, roots, detected_at=DETECTED), CONTAINMENT_KIND,
                   f"{name}:containment", version)  # fmt: skip
     body = copy.deepcopy(_e201()["records"][174]["body"])
     body["affected_scope_ref"] = dict(record["artifact"])

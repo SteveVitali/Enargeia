@@ -89,7 +89,7 @@ def test_what_each_kind_of_pair_needs() -> None:
 
     assert needs("requested", "contained") == {"containment"}
     assert needs("ready", "committed") == {"accepted_group"}
-    assert needs("ready", "propagating") == {"receipt"}
+    assert needs("ready", "propagating") == {"receipt", "impact"}
     assert needs("propagating", "completed") == {"containment", "impact", "settled"}
     assert needs("stale", "contained") == {"containment", "new_plan"}
     for (_, after), pair in PAIRS.items():

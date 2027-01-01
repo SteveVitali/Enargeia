@@ -11,7 +11,7 @@ schema, and the last transition with its own sealed artifact. Rows that disagree
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import replace
 from datetime import datetime
 from types import MappingProxyType
@@ -20,6 +20,7 @@ from typing import Any, Final
 import psycopg
 
 from engine.canonical_commits import GroupView, read_group
+from engine.causal_lineage import ASSERTION, Node
 from engine.codec import VersionRef, encode
 from engine.execution import CurrentContext
 
@@ -266,16 +267,18 @@ def _view(conn: Connection, row: tuple[Any, ...]) -> RunView:
     if not same:
         raise _differ("last transition")
     view = RunView(body, held["plan_scope"], held["job_id"], held["commit_group_id"], last)
+    stated = held["control_receipt_ref"]
+    first = None
     if body["commit_group_receipt_ref"] is not None:
-        return replace(view, decided="semantic_commit", receipt=body["commit_group_receipt_ref"])
-    if body["state"] in NORMAL and body["state"] not in ("propagating", "completed"):
-        return view
-    first = _one(conn, _TRANSITION + _DECIDING, run_id)
-    if first is None:
+        view = replace(view, decided="semantic_commit", receipt=body["commit_group_receipt_ref"])
+    elif body["state"] not in NORMAL or body["state"] in ("propagating", "completed"):
+        first = _one(conn, _TRANSITION + _DECIDING, run_id)
+    if first is None:  # accepted, or not decided: there is no such receipt
+        if stated is not None:
+            raise _differ("receipt")
         return view
     receipt = _transition(run_id, first).evidence[0]
     decided = RECEIPT_KINDS.get(str(receipt.get("kind")))
-    stated = held["control_receipt_ref"]
     if decided is None or stated != (receipt if decided == "control_only" else None):
         raise _differ("receipt")
     if body["completion_kind"] not in (None, decided):
@@ -419,16 +422,41 @@ def group_content(conn: Connection, root_id: str, group_id: str) -> tuple[str, s
     return None if row is None else (str(row[0]), str(row[1]))
 
 
-def hold_scopes(conn: Connection, tenant_id: str) -> None:
-    """Keep the scopes in which the tenant has an accepted group as they are until the caller's
-    transaction ends: an acceptance moves its scopes' rows. In the one ascending order in which
-    every owner takes them."""
+def group_nodes(conn: Connection, group_id: str) -> frozenset[Node]:
+    """What exactly this group accepted: its assertions and its artifacts, as the dependency graph
+    names them."""
+    rows = _rows(
+        conn,
+        "SELECT %s::text, v.assertion_id, v.version FROM engine_p2.commit_group_member m"
+        " JOIN engine_p2.assertion_version v ON v.scope_id = m.scope_id"
+        " AND v.known_from = m.knowledge_sequence WHERE m.group_id = %s"
+        " UNION ALL SELECT t.kind, t.artifact_id, t.version FROM engine_p2.commit_group_member m"
+        " JOIN engine_p2.accepted_artifact t ON t.scope_id = m.scope_id"
+        " AND t.knowledge_sequence = m.knowledge_sequence WHERE m.group_id = %s",
+        ASSERTION, group_id, group_id,
+    )  # fmt: skip
+    return frozenset((str(kind), str(name), str(version)) for kind, name, version in rows)
+
+
+def hold_scopes(conn: Connection, context: CurrentContext) -> None:
+    """Keep the acting scope, and every scope in which the tenant has an accepted group, as they
+    are until the caller's transaction ends: an acceptance moves its scopes' rows. In the one
+    ascending order in which every owner takes them."""
     conn.execute(
-        b"SELECT c.scope_id FROM g2_contract.control_scope c WHERE c.scope_id IN"
-        b" (SELECT m.scope_id FROM engine_p2.commit_group_member m"
+        b"SELECT c.scope_id FROM g2_contract.control_scope c WHERE c.scope_id = %s"
+        b" OR c.scope_id IN (SELECT m.scope_id FROM engine_p2.commit_group_member m"
         b" JOIN j1_contract.job j ON j.job_id = m.job_id WHERE j.tenant_id = %s)"
         b' ORDER BY c.scope_id COLLATE "C" FOR SHARE OF c',
-        (tenant_id,),
+        (context.scope_id, context.tenant_id),
+    ).fetchall()
+
+
+def take_scopes(conn: Connection, scopes: Collection[str]) -> None:
+    """Take the scopes that an acceptance is about to move, in the same order."""
+    conn.execute(
+        b"SELECT c.scope_id FROM g2_contract.control_scope c WHERE c.scope_id = ANY(%s)"
+        b' ORDER BY c.scope_id COLLATE "C" FOR UPDATE OF c',
+        (sorted(scopes),),
     ).fetchall()
 
 
@@ -586,6 +614,7 @@ __all__ = [
     "end_effect",
     "find_run",
     "group_content",
+    "group_nodes",
     "hold_scopes",
     "insert_run",
     "job_root",
@@ -602,6 +631,7 @@ __all__ = [
     "reserve_effect",
     "reserved_effect",
     "root_job",
+    "take_scopes",
     "touch_run",
     "unique",
     "update_run",

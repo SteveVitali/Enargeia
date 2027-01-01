@@ -127,3 +127,27 @@ Evidence:
 - ci: pending (coordinator records at push)
 
 Deviations: none from the decisions. Three things could not be done as a repair would want them, and are rows: D-RES04B-10, -11 and -12. DEFERRALS and LEDGER were read in part, as in the first run.
+
+## Repair round 2 (2027-01-01T01:05:06Z; ADR-306)
+
+Branch `res04b-fix2` from b91af0a4, same worker. Input: the re-review (3 major, 4 minor, nits) and the coordinator's decisions. All are answered in ADR-306.
+
+Corrections of what stands above: "until the nine domains answer" was not the whole truth of why no repair ends (a run could take a receipt under a plan that never lets it end), and D-RES04B-11 was not the only dead end.
+
+| Concern | Tests | Ran |
+|---|---|---|
+| Roots and base of a new plan and of an heir, the end after each; who requested | `test_repair_handover.py` | in memory; not on PostgreSQL |
+| No receipt without an end; the group's own nodes; order of locks; withdrawn receipts; stray receipt; policy epoch | `test_repair_completion.py` | in memory; not on PostgreSQL |
+| A clear node that the graph did not read | `test_release_holds.py` | yes |
+| The rows of a group against the DDL and the real graph, under an unversioned root | `test_open_repairs_pg.py` | **no** |
+
+Evidence:
+
+- ruff check and format, strict mypy (720 files), the review checker: clean. `make lint` as a whole was not run (no npm).
+- Offline: own suite, kept runs, the causal lineage with its routes, and architecture: 1,040 passed.
+- Removal mutants of what changed, and number 90 of the last round: 23 of 23 killed (51, 52, 82, 90, 94, 101, 122, 161 and 166 to 180). Two more need a database.
+- **PostgreSQL: not run.** One guarded try each for `test_open_repairs_pg.py` and `test_repair_completion.py`, both refused (exit 75: 25% free, 35 needed).
+- Validator: clean in both modes (range from cc81de38).
+- ci: pending (coordinator records at push)
+
+Deviations: two small things beyond the letter of the list, both part of judging an older base and the accepted change: `GraphImpacts.complete` refuses a clear node that was not read at the base, and a run that named a change is planned again only with a complete impact.

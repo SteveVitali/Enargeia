@@ -153,16 +153,15 @@ class DependencyGraph:
         self, conn: Connection, tenant_id: str, roots: Iterable[Node], cut: Cut | None = None
     ) -> Impact:
         """What rests on ``roots`` at the base, and what must be held beside it."""
-        asked = asked_roots(roots)
-        return impact(self.graph(conn, tenant_id, asked, cut), asked)
+        return self.impact_and_graph(conn, tenant_id, roots, cut)[0]
 
-    def impact_now(
-        self, conn: Connection, tenant_id: str, roots: Iterable[Node]
-    ) -> tuple[Impact, Mapping[Node, str]]:
-        """The impact at the last commit of every scope, and the scope of each node that has one."""
+    def impact_and_graph(
+        self, conn: Connection, tenant_id: str, roots: Iterable[Node], cut: Cut | None = None
+    ) -> tuple[Impact, Graph]:
+        """``impact``, and the graph it was read from: every node read, and the scope of each."""
         asked = asked_roots(roots)
-        found = self.graph(conn, tenant_id, asked)
-        return impact(found, asked), found.scope_of
+        found = self.graph(conn, tenant_id, asked, cut)
+        return impact(found, asked), found
 
     def graph(
         self, conn: Connection, tenant_id: str, roots: Iterable[Node], cut: Cut | None = None
