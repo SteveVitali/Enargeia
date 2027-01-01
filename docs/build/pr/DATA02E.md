@@ -18,7 +18,7 @@ answers are the 404 of a commit that never was.
 ## What to review
 
 - `engine/content_inspection/reads.py`: who may be told, the second judgement before release, and how a body is compared with the rows that were judged.
-- `engine/content_inspection/stored.py`: the SQL. Hosted CI ran its first form; it has changed since and has only been read against the DDL.
+- `engine/content_inspection/stored.py`: the SQL. It has worked on PostgreSQL in hosted CI only; each guarded local run was refused for lack of memory.
 - `engine/repair_runs/{containment,holds}.py` and `engine/normalization/current_use.py`: the second question to an open repair, `names`, beside `blocks`.
 - `engine/canonical_content/union.py`: `verify_partition` and `kept_partitions`, which share the checks of `assemble`.
 - `engine/workbench/content_inspection/`: names, cursors, omissions and refusals.
@@ -67,7 +67,8 @@ Repair round 2 (after the focused re-review):
 - `make lint` whole: exit 0. Offline, by the shared runner: content inspection, the release holds and the content routes 200 passed; `tests/architecture` 363 passed. The other suites of round 1 were not run again.
 - Mutants: 7 new ones at the end of the list (128 to 134) and number 3, whose line changed: 8 of 8 killed. Numbers 45 to 127 are run by the coordinator on eae82f49; this worker has no result of them.
 - PostgreSQL not run. No SQL changed in this round; `test_stored_content_pg.py` changed in one line, for the fixture's new argument. No browser run: nothing of the frontend changed.
-- ci: pending (coordinator records at push)
+- **Hosted CI 53108895815 on eae82f49 (repair round 1): 17,851 passed, 3 skipped**; review checker, Chromium and validator passed. It was the first run of this round's SQL on a database. Of the offline mutants 45 to 127, those to 57 have run on eae82f49 and are killed; 58 to 127 are owed for lack of memory (D-DATA02E-5).
+- CI on the closing head is a condition of leaving draft.
 
 ## Deferrals
 

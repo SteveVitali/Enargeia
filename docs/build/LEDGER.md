@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA02E            # 159 (worker running); inFlight: RES04B #103 ready (B74 O1)
-lastCompleted:   RES04B              # ready #103, engineered/fixture layers (D-RES04B-1..12 owed: release paths, receipts, reserve, mutants, connection)
+nextTicket:      RES01D             # 160 (dispatched from the DATA02E #104 closing head, which leaves draft when CI passes on it)
+lastCompleted:   DATA02E             # ready #104, engineered/fixture layers (D-DATA02E-1..7 owed: contract gaps, hidden content, pg mutants, connection)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-res04b  # PR #103 ready → …res04a #102 → …res01c #101; #103–#74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-data02e  # PR #104 ready → …res04b #103 → …res04a #102; #103–#74 ready; #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-01T03:10:35Z
+updatedAt:       2027-01-01T08:51:42Z
 ```
 
 ## OPEN FINDINGS
@@ -1654,3 +1654,5 @@ updatedAt:       2027-01-01T03:10:35Z
 - 2027-01-01T07:45:49Z — repair — DATA02E # 159 repair round 1 (same worker, compacted; data02e-work f830aa3f..HEAD; ADR-310) · review 2 major, 8 minor, nits; audit 4 medium, 7 low; two CI failures: all answered. An artifact's bytes are asked for by ID, kind and version, as E201 has it. Uses are counted once each. A repair that names the manifest, a partition or the receipt holds the change (`HeldNow.names`). A denied use wins over a bound. The view can go back to the start. **Verify:** `make lint` 0; offline 1,082, 1,187, 2,126 and 449 passed; frontend unit 252; Chromium 27; validator clean in both modes. Mutants: 45 of 128 offline run and killed; 83 NOT RUN (memory, exit 75), 49 of them new. Guarded PG NOT RUN (two tries, 75): 22 cases, 12 mutants and the changed SQL of `stored.py` wait for hosted CI. CI 53088197112 on f830aa3f passed nine of the ten cases of the SQL before this round · **Deferrals:** D-DATA02E-7 opened; notes with corrections on D-DATA02E-1, -2, -4, -5, -6 and D-RES04B-1 · **Deviations:** `names` also says yes where a repair holds the whole scope; a landed SEM03 test that met a random ID was changed · chainTip → unchanged (coordinator) · next → focused re-review and CI · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
 
 - 2027-01-01T08:26:46Z — repair — DATA02E # 159 repair round 2 (same worker; data02e-work eae82f49..HEAD; no ADR) · the minors of the re-review (READY WITH MINORS): open repairs are asked about each record once in a pass, with no verdict changed, and four guards have a case that fails without them. **Verify:** `make lint` 0; offline 200 passed (near suites) and 363 (architecture); 8 of 8 new or changed mutants killed; validator clean in both modes. Not run: PostgreSQL (no SQL changed), the other suites, the browser · **Deferrals:** none opened or closed; notes on D-DATA02E-1 and -6 · **Deviations:** none · chainTip → unchanged (coordinator) · next → CI and the ready entry · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2027-01-01T08:51:42Z — ready — DATA02E # 159 ready for the operator (engineered and fixture layers; nothing is connected in production). First run (ADR-308, ADR-309), independent review and adversarial audit, repair round 1 (ADR-310), a focused re-review with READY WITH MINORS, and round 2 for the minors. Hosted CI 53108895815 on eae82f49 (repair round 1): 17,851 passed, 3 skipped, with the review checker, Chromium and the validator. Round 2 changed one function of engine code (each record is asked about once) and tests, so the PR leaves draft only once CI has passed on this head. Of the offline mutants 45 to 127, those to 57 have run on eae82f49 and are killed; 58 to 127 are owed for lack of memory (D-DATA02E-5). The operator is asked, before 198, whether a commit whose content may not all be told is hidden whole (D-DATA02E-2, with D-RES04A-4 and D-RES01C-5) · **Deferrals:** D-DATA02E-1 to -7 open (-5 PARTIAL); D-DATA02C-3 closed on this branch · harness: claude-code/claude-opus-5-6/coordinator
