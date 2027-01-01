@@ -3,7 +3,7 @@
 Harness: claude-code/claude-opus-5-6/subagent
 Skills: implement-spec, self-review, build-memory (validator pinned per briefs/durable-tools)
 Started: 2027-01-01T03:19Z (dispatch 2027-01-01T03:10:35Z)
-Closed: @CLOSED@ (provisional; the coordinator confirms after independent review and CI)
+Closed: 2027-01-01T04:21:37Z (provisional; the coordinator confirms after independent review and CI)
 
 ## Spec / Base / Branch / Config
 
@@ -62,7 +62,7 @@ Contributor only. Consumed, not owned: REQ-P2-ARCH-0001, REQ-P2-RES-0001, REQ-P2
 
 ## Deviations and incidents
 
-- **No PostgreSQL test has run.** Every guarded try was refused with 75 (@PG@).
+- **No PostgreSQL test has run.** Every guarded try was refused with 75 (five tries, 23 to 26% of memory free, 35 needed).
 - **DEFERRALS.md and LEDGER.md were not read in full**, as the task asked: they are too large for one context. The named rows with their notes and the ledger's end were read.
 - **The commit route takes a `cursor` that E201 does not list**, because its own answer gives one (ADR-309 §5, D-DATA02E-1).
 - **Two landed tables of names changed**: the disabled-kernel test lets `engine.content_inspection` import the name `ASSERTION` from `engine.semantic_acceptance`; the dependency rules have the new layer.
@@ -75,7 +75,20 @@ Contributor only. Consumed, not owned: REQ-P2-ARCH-0001, REQ-P2-RES-0001, REQ-P2
 
 ## Evidence log
 
-@EVIDENCE@
+- `make setup` exit 0. `make lint` on the final code: exit 0, the review checker's inventory, map and live among it.
+- Offline, own suites (library, routes, single partitions) with the whole-tree scans (`tests/architecture`, the egress boundary, the disabled kernel), final code: 522 passed, 10 deselected (the database cases).
+- Offline, neighbours (canonical content and commits, semantic acceptance, reconciliation, normalization, repair runs, own library, the scans, `tests/support`, `tests/harness`): 2,333 passed, 1 skipped (Linux only), 636 deselected.
+  All workbench suites with causal lineage: 2,406 passed, 453 deselected. After these two runs only tests of this ticket were added.
+- In an earlier run of the scans two codec ownership tests failed (a digest and a parser in one module). `path_names.py` and the codec's own digest fixed them.
+- Frontend unit tests: 250 passed. Chromium: `accepted-content` and `layout-accessibility` 23 passed on the final frontend code; before it, `accepted-content` with layout, common inspection, reconciliation and lineage: 37 passed.
+- Removal mutants without a database: 67 written, all killed (`docs/build/reports/DATA02E-proof/mutants.py`). In the first run 15 survived; each has a test now and was run again (one needed a second test). The other 52 were run before those tests
+  were added, on the same engine code but for one unreachable line that was removed from the routes' owner.
+- **PostgreSQL: not run.** All five guarded tries were refused with 75 (23 to 26% of memory free, 35 needed). Never run: the ten cases of `test_stored_content_pg.py`, the landed database cases over `union.py`, `UsesNow` and
+  `support_attachments.py`, and the 12 mutants marked `pg`. Reading the cases against the DDL found two that would have failed: a wrong column name, and a setting that needs a superuser. Both are corrected. That proves no behaviour.
+- Time added: about 17 s of offline tests and 37 s in Chromium. The database cases share one copy of the accepted state that other suites use, not measured.
+- Validator (CI-pinned) against d0ff5a94: 0 violations in tree mode (19 warnings, none about this ticket) and in range mode.
+- Transfer: the mounted shell is at most 153,384 of 153,600 compressed bytes, about 89 more than before; `record-views.js` is 3,934 of 8,192.
+- ci: pending (coordinator records at push)
 
 ## Gap table
 

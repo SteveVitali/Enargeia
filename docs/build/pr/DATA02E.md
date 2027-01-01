@@ -39,7 +39,12 @@ of them. So every record is asked about: the use of the change, the use of each 
 
 ## Evidence
 
-@EVIDENCE@
+- `make lint`: passed whole (exit 0).
+- Offline, by the shared runner: own suites with the whole-tree scans (architecture, egress boundary, disabled kernel) 522 passed; neighbouring suites 2,333 passed and 1 skipped; all workbench suites with causal lineage 2,406 passed.
+- Frontend unit tests: 250 passed. Chromium: the new view and the layout budget 23 passed; with three neighbouring views, before the last change of a test, 37 passed.
+- Removal mutants without a database: 67 of 67 killed. In the first run 15 survived; each has a test now and was run again.
+- **PostgreSQL: not run here.** All five guarded tries were refused for memory (exit 75). The ten database cases, the landed cases over the changed helpers and 12 mutants of the SQL wait for hosted CI and a guarded run (D-DATA02E-5). The statements were only read against the DDL.
+- ci: pending (coordinator records at push)
 
 ## Deferrals
 
