@@ -3474,3 +3474,15 @@ Read the two RES04A notes above with these changes (kept as written).
 - **Only the owner of a layer settles an action** (`LayerOwner`), and only a real receipt completes a run. No landed owner makes a control or comparison receipt (D-RES04B-4).
 - **The repair tables and `j1_contract.job` have no row security** (D-RES04B-3): each statement joins the run's job by tenant and scope. Keep that join in every new statement.
 - **Tests**: `tests/engine/repair_runs/`; `tests/support/repair_runs.py` (`RepairWorld`, `node_plan`, `new_plan`). Removal mutants: `docs/build/reports/RES04B-proof/mutants.py`.
+
+## 2026-12-31T23:27:03Z — RES04B repair round 1 (ADR-305)
+
+Read the RES04B note above with these changes (kept as written).
+
+- **The end of a repair**: every containment that holds something needs `Impacts.now` at the last commits; what the plan does not hold is `impact_grew`. No kind of repair can be completed today (D-RES04A-3).
+- **A change belongs to one run** under its root, for ever: `change_already_accepted`, `change_is_anothers`, `group_is_anothers`. "Accepted" is key and fingerprint. Whoever takes over names a new key.
+- **An heir** is another run of another job (the root may be the same) with the same trigger, every declared action and the evidence of each failure.
+- **`PropagationLayers` never answers an action without targets** (D-RES04B-12): a plan that F6 is to settle names them. A control receipt is of kind `ControlReceipt` and names the exact barrier; a comparison is of kind `ComparisonReceipt`.
+- **`StoredHolds`** raises when the row and the body of a run, or its plan and its reference, disagree. Test damage has to keep them equal or expect that.
+- `transact` refuses work that ended or broke its transaction (`transaction_left`). `operation_effect_outcome` gets one row when a repair effect ends (`rows.end_effect`).
+- **Tests**: the fixture `repairs` runs each case over rows in memory (`tests/support/repair_rows.py`) and on PostgreSQL (mark `pg`). The first judges the writer's rules only. A new statement in `rows.py` or `holds.py` needs an answer there and a PostgreSQL case. `tests/engine/repair_runs/support.py` has `refused`.

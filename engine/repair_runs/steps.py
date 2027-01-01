@@ -8,21 +8,39 @@ from typing import Any, Final, Literal
 
 from engine.causal_lineage import TRIGGERS
 from engine.codec import CodecError, NativeRef, VersionRef
+from engine.use_policy import body_sha256
 
 from .plans import NewPlan
-from .records import EVIDENCE_MAX, ID_MAX, Doc, RunView, identifier, reference, refuse, require
+from .records import (
+    EVIDENCE_MAX,
+    HISTORY_MAX,
+    ID_MAX,
+    Doc,
+    RunView,
+    identifier,
+    reference,
+    refuse,
+    require,
+)
+from .rows import RECEIPT_KINDS
 from .transitions import INTERRUPTED, STATES
 
 # How a run names its canonical change: the change's own effect key and fingerprint, which are
 # known before it is accepted. The artifact ``CanonicalChangeEffect`` is sealed only then.
 CHANGE_KIND: Final = "CanonicalChangeReservation"
-STATED_MAX: Final = EVIDENCE_MAX - 3  # what a step rests on by its kind is at most three more
+# How a run names the request that made it: what the caller said of who acts and what comes next,
+# which its first transition has no member for. Nothing is stored under the name.
+REQUEST_KIND: Final = "RepairRequest"
+STATED_MAX: Final = EVIDENCE_MAX - 4  # what a step rests on by its kind is at most four more
 NOTE_MAX: Final = 2000  # characters of a next action
 # What a current control receipt alone may settle: permission or a body, never what a source or
-# our own reading said (D202 scenario R30, "policy-only repair").
+# our own reading said (D202 scenario R30, "policy-only repair"). A restored permission is of no
+# barrier, and a control-only completion has to name one.
+RESTORATION: Final = "permission_restoration"
 CONTROL_CAUSES: Final = frozenset(
-    t.cause for t in TRIGGERS.values() if t.origin in ("policy", "body") and t.cause is not None
-)
+    t.cause for t in TRIGGERS.values()
+    if t.origin in ("policy", "body") and t.cause not in (None, RESTORATION)
+)  # fmt: skip
 
 
 def change_ref(effect_key: str, fingerprint: str) -> VersionRef:
@@ -65,7 +83,8 @@ class Step:
     knows of it. What the step rests on by its kind has a member of its own, and stands first in
     the recorded evidence: ``barrier`` (a containment), ``change`` (what a semantic repair names
     when it is ready, and what was accepted), ``receipt`` (a repair without one), ``replacement``
-    (the run that takes over from a cancelled one). ``frontier``: a checkpoint of the caller's."""
+    (the run that takes over from a cancelled one), ``frontier`` (a checkpoint of the caller's; a
+    step that names none keeps the one before, but for a new plan, which starts without)."""
 
     run_id: str
     expected: int
@@ -127,10 +146,12 @@ def require_step(step: Step) -> None:
     for ref in (step.frontier, step.barrier, step.change):
         require(ref is None or type(ref) is VersionRef, "reference_malformed", "invalid")
     require(step.change is None or step.change.kind == CHANGE_KIND, "change_malformed", "invalid")
+    for ref in (step.frontier, step.barrier):
+        require(ref is None or ref.kind != CHANGE_KIND, "reference_malformed", "invalid")
     if step.receipt is not None:
         sound = type(step.receipt) is Receipt and type(step.receipt.ref) is VersionRef
-        require(sound and step.receipt.kind in ("control_only", "no_change"), "receipt_malformed",
-                "invalid")  # fmt: skip
+        require(sound and RECEIPT_KINDS.get(step.receipt.ref.kind) == step.receipt.kind,
+                "receipt_malformed", "invalid")  # fmt: skip
     require(note(step.next_action) is not None or step.to_state not in INTERRUPTED,
             "next_action_missing", "invalid", step.to_state)  # fmt: skip
     # Each member belongs to the steps it means something for: a caller who names one elsewhere
@@ -152,12 +173,25 @@ def transition_id(run_id: str, revision: int) -> str:
     return f"{run_id}/transition/{revision}"
 
 
+def require_run_id(run_id: str) -> None:
+    """A run ID that leaves room for the name of every transition the run may ever have."""
+    identifier("run_id", run_id)
+    identifier("run_id", transition_id(run_id, HISTORY_MAX - 1))
+
+
+def request_ref(asked: Request) -> dict[str, Any]:
+    """The exact name of what the caller said beside the plan, the effect and the evidence."""
+    said = {"owner": asked.owner, "next_action": asked.next_action}
+    return VersionRef(REQUEST_KIND, asked.run_id, "1", body_sha256(said)).to_json()
+
+
 def rested_on(step: Step) -> list[dict[str, Any]]:
     """What a step rests on by its kind, in the order in which it is recorded. A replacement run
     is known only once it is read."""
     receipt = None if step.receipt is None else step.receipt.ref
     plan = None if step.replan is None else reference(step.replan.plan.plan.get("artifact"))
-    return [r.to_json() for r in (step.change, receipt, step.barrier, plan) if r is not None]
+    named = (step.change, receipt, step.barrier, plan, step.frontier)
+    return [r.to_json() for r in named if r is not None]
 
 
 def is_replay(run: RunView, step: Step, evidence: list[dict[str, Any]], actor_ref: str) -> bool:
@@ -171,22 +205,20 @@ def is_replay(run: RunView, step: Step, evidence: list[dict[str, Any]], actor_re
         own = recorded[:1]
     if step.to_state == "completed" and run.receipt is not None:
         own = [dict(run.receipt), *own]  # the writer states it itself
-    kind = None if step.receipt is None else step.receipt.kind
-    frontier = None if step.frontier is None else step.frontier.to_json()
     return (
         run.revision == step.expected + 1
-        and (kind is None or kind == run.decided)
         and (step.replan is None or step.replan.effect_key == run.effect_key)
         and recorded == [*own, *evidence]
         and (last.to_state, last.body["actor_ref"]) == (step.to_state, actor_ref)
-        and (body["owner"], body["next_action"], body["frontier_ref"])
-        == (step.owner, step.next_action, frontier)
+        and (body["owner"], body["next_action"]) == (step.owner, step.next_action)
+        and (step.frontier is None or body["frontier_ref"] == step.frontier.to_json())
     )
 
 
 __all__ = [
     "CHANGE_KIND",
     "CONTROL_CAUSES",
+    "RESTORATION",
     "ActionUpdate",
     "Receipt",
     "Replan",
@@ -196,6 +228,8 @@ __all__ = [
     "evidence_of",
     "is_replay",
     "note",
+    "request_ref",
+    "require_run_id",
     "require_step",
     "rested_on",
     "transition_id",

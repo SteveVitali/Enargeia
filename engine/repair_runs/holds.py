@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Final
+from typing import Any, Final
 
 from engine.causal_lineage import Node
 
@@ -33,9 +33,10 @@ class Held:
         return self.whole or any(plan.blocks(node, domain) for plan in self.plans)
 
 
-def _stored(conn: Connection, tenant_id: str) -> Sequence[tuple[object, ...]]:
+def _stored(conn: Connection, tenant_id: str) -> Sequence[tuple[Any, ...]]:
     return conn.execute(
-        b"SELECT c.body, c.digest, p.body -> 'affected_scope_ref' ->> 'digest'"
+        b"SELECT r.state, r.body ->> 'state', r.body -> 'plan_ref', r.plan_kind, r.plan_id,"
+        b" r.plan_version, p.body, p.digest, c.body, c.digest"
         b" FROM engine_p2.repair_run r"
         b" JOIN j1_contract.job j ON j.job_id = r.job_id AND j.root_ledger_id = r.root_ledger_id"
         b" LEFT JOIN engine_p2.artifact_version p ON p.scope_id = r.plan_scope"
@@ -44,9 +45,28 @@ def _stored(conn: Connection, tenant_id: str) -> Sequence[tuple[object, ...]]:
         b" AND c.kind = p.body -> 'affected_scope_ref' ->> 'kind'"
         b" AND c.artifact_id = p.body -> 'affected_scope_ref' ->> 'id'"
         b" AND c.version = p.body -> 'affected_scope_ref' ->> 'version'"
-        b" WHERE j.tenant_id = %s AND r.state NOT IN ('completed', 'cancelled') LIMIT %s",
+        b" WHERE j.tenant_id = %s AND (r.state NOT IN ('completed', 'cancelled')"
+        b" OR r.body ->> 'state' IS DISTINCT FROM r.state) LIMIT %s",
         (tenant_id, HOLDS_MAX + 1),
     ).fetchall()
+
+
+def _containment(
+    state: str, stated: object, ref: object, kind: str, name: str, version: str, plan: Any,
+    plan_digest: object, record: Any, digest: object,
+) -> Installed:  # fmt: skip
+    """The containment of one open run, once its row, its plan and its record agree."""
+    if state != stated:
+        raise ValueError("the state of a run differs from its body")
+    try:
+        exact = {"kind": kind, "id": name, "version": version, "digest": plan_digest}
+        sound = ref == exact == plan["artifact"] and plan_digest == digest_of(plan)
+        sound = sound and digest == plan["affected_scope_ref"]["digest"] == digest_of(record)
+    except (KeyError, TypeError):
+        sound = False
+    if not sound:
+        raise ValueError("a containment record differs from its reference")
+    return installed(record)
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,16 +75,13 @@ class StoredHolds:
     runs."""
 
     def held(self, conn: Connection, tenant_id: str) -> Held:
-        """The tenant's containments at the caller's snapshot. A record that cannot be read
-        raises: nobody can say then what it holds."""
+        """The tenant's containments at the caller's snapshot. A run counts as over only when its
+        row and its body both say so. A row, plan or record that differs from what names it
+        raises: nobody can say then what is held."""
         found = _stored(conn, tenant_id)
         if len(found) > HOLDS_MAX:
             return Held((), whole=True)
-        plans = []
-        for body, digest, named in found:
-            if not isinstance(body, dict) or not digest == named == digest_of(body):
-                raise ValueError("a containment record differs from its reference")
-            plans.append(installed(body))
+        plans = [_containment(*row) for row in found]
         return Held(tuple(p for p in plans if p.effective))
 
 

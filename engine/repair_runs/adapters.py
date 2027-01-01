@@ -22,17 +22,19 @@ from engine.provenance import (
     LAYER_IDS,
     BarrierBook,
     PropagationRuns,
+    Run,
     artifact_key,
 )
 from engine.use_policy import body_sha256
 
 from .containment import Installed
 from .obligations import CONTROLLED, RECIPIENTS
-from .ports import CurrentBarrier, LayerAnswer
+from .ports import CurrentBarrier, CurrentImpact, LayerAnswer
 from .records import Connection, Doc
 
 BARRIER_KIND: Final = "ServingBarrier"
 PROPAGATION_KIND: Final = "PropagationRun"
+IMPACT_COMPLETE: Final = "complete_for_declared_scope"
 _LAYER: Final = {layer[:3]: layer for layer in LAYER_IDS}
 
 
@@ -78,26 +80,42 @@ class ServingBarriers:
 @dataclass(frozen=True, slots=True)
 class PropagationLayers:
     """``LayerOwner`` over the F6 propagation runs. The action names the run by exact reference in
-    its evidence."""
+    its evidence; of the revisions it names, only the current one speaks.
+
+    F6 shows which artifacts a layer worked on, and nothing about the scope of an action: its
+    ``impact_scope`` is its barrier's. So an action that names no target is answered by no F6 run,
+    and neither is one of a run whose own impact is not complete."""
 
     runs: PropagationRuns
 
     def answer(
         self, conn: Connection, tenant_id: str, action: Doc, barrier: VersionRef | None
     ) -> LayerAnswer | None:
-        for named in action["evidence_refs"]:
-            if named["kind"] == PROPAGATION_KIND and "version" in named:
-                break
-        else:
+        if barrier is None or not action["target_refs"]:
+            return None
+        found = {
+            self._of(run, tenant_id, action, barrier)
+            for named in action["evidence_refs"]
+            if (run := self._current(named)) is not None
+        } - {None}
+        return found.pop() if len(found) == 1 else None  # two that differ settle nothing
+
+    def _current(self, named: Doc) -> Run | None:
+        """The run that ``named`` refers to, at exactly the revision it is at now."""
+        if named["kind"] != PROPAGATION_KIND or "version" not in named:
             return None
         run = self.runs.current(named["id"])
-        if run is None or barrier is None:
+        if run is None:
             return None
         stands = exact_ref(PROPAGATION_KIND, run.run_id, str(run.revision), run.record)
-        fronted = run.record["barrier_ref"]["id"] == barrier.id
-        if stands.to_json() != dict(named) or not fronted:
+        return run if stands.to_json() == dict(named) else None
+
+    def _of(self, run: Run, tenant_id: str, action: Doc, barrier: VersionRef) -> LayerAnswer | None:
+        if run.record["barrier_ref"]["id"] != barrier.id:
             return None
         if run.record["impact_scope"]["tenant_id"] != tenant_id:
+            return None
+        if run.record["impact_state"] != IMPACT_COMPLETE:
             return None
         outcome = run.outcome(_LAYER[action["layer"]])
         worked = {artifact_key(a) for a in outcome["affected_refs"]}
@@ -108,16 +126,15 @@ class PropagationLayers:
         kept = state in ("restricted_retained", "uncontrolled") and action["layer"] in CONTROLLED
         if kept and "delete" in run.record["directive"]["actions"]:
             return LayerAnswer("requires_decision")  # F6 leaves such a run undecided itself
-        told = action["layer"] == RECIPIENTS and any(
-            r["obligation_state"] == "fulfilled_to_defined_extent"
-            for r in run.record["recipient_repairs"]
-        )  # fmt: skip
+        # F6 does not say which duty is of which target, so every duty of the run counts.
+        duties = [r["obligation_state"] for r in run.record["recipient_repairs"]]
+        told = action["layer"] == RECIPIENTS and set(duties) == {"fulfilled_to_defined_extent"}
         return LayerAnswer(state, "notice" if told else "disposition")
 
 
 @dataclass(frozen=True, slots=True)
 class GraphImpacts:
-    """``Impacts`` over the dependency graph, read again at the plan's own base."""
+    """``Impacts`` over the dependency graph: at the plan's own base, and at the last commits."""
 
     graph: DependencyGraph
 
@@ -126,6 +143,13 @@ class GraphImpacts:
             return None
         found = self.graph.impact(conn, tenant_id, held.roots, dict(held.base))
         return found.complete and not (found.held & held.clear)
+
+    def now(self, conn: Connection, tenant_id: str, held: Installed) -> CurrentImpact | None:
+        if not held.roots:
+            return None
+        found, scope_of = self.graph.impact_now(conn, tenant_id, held.roots)
+        reached = frozenset((node, scope_of.get(node)) for node in found.held)
+        return CurrentImpact(found.complete, reached)
 
 
 __all__ = [

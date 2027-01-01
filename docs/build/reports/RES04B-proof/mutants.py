@@ -5,14 +5,15 @@
 
 Works on a throwaway copy only (``git archive``), never on a checkout. The runner is the shared
 test runner's command line up to the test paths. A refused run (75, 76, 99) stops the script: it
-is no result. The unchanged code must pass first.
+is no result. The unchanged code must pass first. The offline cases run the writer over rows in
+memory (``tests/support/repair_rows.py``), so only what SQL itself decides is left for ``pg``.
 ``:12`` starts at the mutant of that number, to go on after a refusal; ``:3,12,`` runs only those."""
 
 import pathlib
 import subprocess
 import sys
 
-TESTS = "tests/engine/repair_runs"
+TESTS = ("tests/engine/repair_runs", "tests/engine/normalization/test_kept_runs.py")
 ADAPT, HOLD, HELD, OBL, PLANS, PORTS, READS, ROWS, RUNNER, STEPS, PAIRS, WRITER = (
     f"engine/repair_runs/{n}.py"
     for n in ("adapters", "containment", "holds", "obligations", "plans", "ports", "reads",
@@ -20,6 +21,8 @@ ADAPT, HOLD, HELD, OBL, PLANS, PORTS, READS, ROWS, RUNNER, STEPS, PAIRS, WRITER 
 )  # fmt: skip
 USES = "engine/normalization/current_use.py"
 QUESTIONS = "engine/reconciliation/reads.py"
+KEPT = "engine/normalization/kept.py"
+LINEAGE = "engine/causal_lineage/reads.py"
 OFFLINE = [
     # the table
     ("pair: a stale run needs a new plan", PAIRS, '*(("new_plan",) if stale else ())', "*()"),
@@ -74,9 +77,9 @@ OFFLINE = [
     ("f6: exactly this barrier", ADAPT, "stands != ref or ", ""),
     ("f6: at serve", ADAPT, ' or FRONTING_GATE not in found.record["enforcement_gates"]', ""),
     ("f6: every node named", ADAPT, "return CurrentBarrier(ref) if nodes <= named else None", "return CurrentBarrier(ref)"),
-    ("f6: a part for the whole", ADAPT, ' or held.whole or held.scopes', ""),
-    ("f6: exactly this run", ADAPT, "stands.to_json() != dict(named) or ", ""),
-    ("f6: behind this barrier", ADAPT, " or not fronted", ""),
+    ("f6: a part for the whole", ADAPT, " or held.whole or held.scopes", ""),
+    ("f6: exactly this run", ADAPT, "return run if stands.to_json() == dict(named) else None", "return run"),
+    ("f6: behind this barrier", ADAPT, 'if run.record["barrier_ref"]["id"] != barrier.id:', "if False:"),
     ("f6: the targets worked on", ADAPT, "        if not asked <= worked:\n            return None\n", ""),
     ("f6: kept though to be deleted", ADAPT, '        if kept and "delete" in run.record["directive"]["actions"]:\n', "        if False:\n"),
     ("graph: what is clear", ADAPT, "found.complete and not (found.held & held.clear)", "found.complete"),
@@ -86,8 +89,7 @@ OFFLINE = [
     ("use: an owner that does not say", USES, "blocked = None if held is None else held.blocks(node)", "blocked = False if held is None else held.blocks(node)"),
     ("use: a truth value", USES, "return not blocked if type(blocked) is bool else None", "return not blocked"),
     ("questions: the node", QUESTIONS, "node = (ASSERTION, row.identity.assertion_id, row.identity.version)", 'node = ("Question", row.identity.assertion_id, row.identity.version)'),
-]
-PG = [
+    # the writer, over rows in memory
     ("w: current authority", WRITER, "            authority = _authority(conn, actor)\n            run = _locked(conn, actor, step.run_id)\n", "            authority = EffectAuthority(actor.job_id, actor.fence, '', '', 3)\n            run = _locked(conn, actor, step.run_id)\n"),
     ("w: the revision", WRITER, 'require(run.revision == step.expected, "repair_revision_stale", "stale",\n                    f"the run is at revision {run.revision}")  # fmt: skip\n            coming', "coming"),
     ("w: the root", WRITER, 'require(own, "repair_root_differs", "forbidden", "the job is of another budget root")', "pass"),
@@ -97,7 +99,6 @@ PG = [
     ("w: the change was named", WRITER, 'require(step.change.to_json() in named, "change_not_named", "conflict",\n                    "the run was never ready with it")  # fmt: skip', "pass"),
     ("w: a control receipt settles no meaning", WRITER, 'plan.held.trigger is not None and plan.body["cause"] in CONTROL_CAUSES', "plan.held.trigger is not None"),
     ("w: nor a change nobody could tell", WRITER, 'plan.held.trigger is not None and plan.body["cause"] in CONTROL_CAUSES', 'plan.body["cause"] in CONTROL_CAUSES'),
-    ("w: this repair's control receipt", WRITER, 'require(of == (ref, run.effect_key, barrier["kind"], barrier["id"]),\n                    "receipt_is_anothers", "conflict", ref.id)  # fmt: skip', "pass"),
     ("w: this repair's comparison", WRITER, 'require((same.ref, same.effect_key, same.plan) == (ref, run.effect_key, run.plan_ref),\n                "receipt_is_anothers", "conflict", ref.id)  # fmt: skip', "pass"),
     ("w: an equal comparison", WRITER, 'require(same.equal is True, "comparison_differs", "conflict", "something would change")', "pass"),
     ("w: a barrier", WRITER, 'raise refuse("barrier_missing", "conflict", "containment comes before planning")', "return"),
@@ -118,22 +119,105 @@ PG = [
     ("w: ready to be accepted", WRITER, 'require(ready, "repair_not_ready", "stale", f"{run.state} at revision {run.revision}")', "pass"),
     ("w: a dead action", WRITER, 'require(held["state"] == update.was, "action_state_stale", "stale", held["state"])', "pass"),
     ("w: settled by its owner", WRITER, '            if new["state"] in SETTLED:\n', "            if False:\n"),
-    ("rows: the tenant and the scope", ROWS, " WHERE j.tenant_id = %s AND j.scope_id = %s AND r.plan_scope = %s", " WHERE (j.tenant_id, j.scope_id, r.plan_scope) IS DISTINCT FROM (%s::text, %s::text, %s::text)"),
     ("rows: columns and body agree", ROWS, "stated != held or ", ""),
     ("rows: a transition and its artifact", ROWS, "body == kept and ", ""),
-    ("rows: by bytes", ROWS, " ORDER BY r.run_id COLLATE \"C\"'", " ORDER BY r.run_id'"),
     ("rows: the group is this change's", ROWS, 'require(row[1] == change.digest, "change_is_another", "conflict", change.id)', "pass"),
-    ("holds: an open run", HELD, " AND r.state NOT IN ('completed', 'cancelled')", ""),
-    ("holds: the tenant", HELD, "WHERE j.tenant_id = %s", "WHERE %s::text IS NOT NULL"),
     ("holds: too many", HELD, "            return Held((), whole=True)\n", "            found = found[:HOLDS_MAX]\n"),
-    ("holds: a record that cannot be believed", HELD, '                raise ValueError("a containment record differs from its reference")\n', "                continue\n"),
     ("reads: the policy epoch", READS, 'require(epoch == context.policy_epoch, "policy_epoch_changed", "stale", context.scope_id)', "pass"),
+    ("w: this repair's control receipt", WRITER, 'require(of == (ref, run.effect_key, barrier), "receipt_is_anothers", "conflict", ref.id)', "pass"),
+    ("w: a control receipt of exactly this barrier", WRITER, "of = (found.ref, found.effect_key, found.barrier.to_json())", 'of = (found.ref, found.effect_key, {**barrier, "id": found.barrier.id})'),
+    ("holds: a record that cannot be believed", HELD, '        raise ValueError("a containment record differs from its reference")\n', "        pass\n"),
+    # repair round 1: the guards of its items, and of the mutants that survived the first round
+    ("end: the impact now", WRITER, "                self._require_nothing_new(conn, actor, plan, always=meaning)\n", "                pass\n"),
+    ("end: only a containment that holds nothing", WRITER, "        if not plan.held.effective and not always:\n            return\n", "        if (not plan.held.effective or plan.held.whole) and not always:\n            return\n"),
+    ("end: no_change rests on its impact", WRITER, 'decided in ("semantic_commit", "no_change")', 'decided in ("semantic_commit",)'),
+    ("end: the plan's own word", WRITER, 'require(plan.body["impact_complete"] is True, "impact_incomplete", "conflict",\n                "the plan itself does not say what it reaches")  # fmt: skip', "pass"),
+    ("end: its owner's word", WRITER, 'require(found.complete, "impact_incomplete", "conflict", "its owner says so now")', "pass"),
+    ("end: nothing new", WRITER, 'require(not new, "impact_grew", "conflict", f"{len(new)} that the plan does not hold")', "pass"),
+    ("end: held by scope", WRITER, "if n not in named and scope not in held.scopes]", "if n not in named]"),
+    ("end: the scopes stay as they are", WRITER, "                rows.hold_scopes(conn, actor.context.tenant_id)\n", "                pass\n"),
+    ("impact: everything held and a meaning changed", WRITER, "if plan.held.whole and not always:", "if plan.held.whole:"),
+    ("change: accepted before", WRITER, 'require(not accepted, "change_already_accepted", "conflict", change.id)', "pass"),
+    ("change: of another run", WRITER, 'require(not theirs, "change_is_anothers", "conflict", "another run named it")', "pass"),
+    ("change: a group of another run", WRITER, 'require(not theirs, "group_is_anothers", "conflict", "another run has recorded it")', "pass"),
+    ("change: the one that was recorded", WRITER, ' and (one["id"], one["digest"]) == content', ""),
+    ("change: outstanding", WRITER, 'require(not outstanding, "change_outstanding", "conflict", "the run is ready with a change")', "pass"),
+    ("change: ready to be accepted with exactly it", WRITER, 'run.state == "ready" and run.last.evidence[0] == change.to_json()', 'run.state == "ready"'),
+    ("group: the same as recorded", WRITER, "require(same and owned and kept.group_id == run.group_id,", "require(True,"),
+    ("restoration: no control receipt", WRITER, 'require(plan.body["cause"] != RESTORATION, "restoration_names_no_barrier", "conflict",\n                    "a control-only completion is of a barrier")  # fmt: skip', "pass"),
+    ("replan: a closed domain let go", WRITER, "            or bool(old.held.closed_domains - new.held.closed_domains)\n", ""),
+    ("replan: the checkpoint of another plan", WRITER, 'None if new is not None else body["frontier_ref"]', 'body["frontier_ref"]'),
+    ("step: the checkpoint stays", WRITER, 'None if new is not None else body["frontier_ref"]', "None"),
+    ("step: one attempt more", WRITER, 'body["attempt"] = 1 if new is not None else body["attempt"] + 1', "pass"),
+    ("step: an end has room", WRITER, 'require(has_room(run.revision + 1, step.to_state), "repair_history_full", "conflict",\n                run.run_id)  # fmt: skip', "pass"),
+    ("step: a decided run has room", PAIRS, "        (s for s in INTERRUPTED if s not in TERMINAL), 2)", "        (s for s in INTERRUPTED if s not in TERMINAL), 1)"),
+    ("step: room behind any other state", PAIRS, "_STILL.get(to_state, 3)", "_STILL.get(to_state, 1)"),
+    ("heir: a closed domain let go", WRITER, "            and plan.held.closed_domains <= theirs.held.closed_domains\n", ""),
+    ("heir: contained", WRITER, 'other.state not in TERMINAL and other.body["containment"] != "pending"', "other.state not in TERMINAL"),
+    ("heir: not over", WRITER, 'other.state not in TERMINAL and other.body["containment"] != "pending"', 'other.body["containment"] != "pending"'),
+    ("heir: the same trigger", WRITER, "theirs.held.trigger == plan.held.trigger and all(", "all("),
+    ("heir: another job", WRITER, 'require(other.job_id != run.job_id, "replacement_unfit", "conflict", "the same job")', "pass"),
+    ("heir: every action", WRITER, 'require(lacks is None, "replacement_unfit", "conflict", str(lacks))', "pass"),
+    ("heir: an owed action stays owed", OBL, '            return "it calls an owed action not applicable"\n', "            continue\n"),
+    ("heir: the evidence of a failure", OBL, '            return "it drops the evidence of an owed action"\n', "            continue\n"),
+    ("effect: what became of the superseded one", WRITER, '            rows.end_effect(conn, root, run.effect_key, "superseded", shown, now)\n', "            pass\n"),
+    ("effect: what became of the last one", WRITER, '            rows.end_effect(conn, root, body["effect_key"], body["state"], of, now)\n', "            pass\n"),
+    ("effect: a completion's own receipt", WRITER, 'of = body["completion_receipt_ref"] if body["state"] == "completed" else shown', "of = shown"),
+    ("request: room for its last transition", STEPS, '    identifier("run_id", transition_id(run_id, HISTORY_MAX - 1))\n', ""),
+    ("request: its owner and next action", STEPS, 'said = {"owner": asked.owner, "next_action": asked.next_action}', "said = {}"),
+    ("step: a change is under its own member", STEPS, '        require(ref is None or ref.kind != CHANGE_KIND, "reference_malformed", "invalid")\n', "        pass\n"),
+    ("replay: the actor", STEPS, '(last.to_state, last.body["actor_ref"]) == (step.to_state, actor_ref)', "last.to_state == step.to_state"),
+    ("replay: the replan's key", STEPS, "        and (step.replan is None or step.replan.effect_key == run.effect_key)\n", ""),
+    ("replay: what it rested on", STEPS, "        and recorded == [*own, *evidence]\n", ""),
+    ("rows: a gap in the history", ROWS, "if one.revision != n or stated != prior:", "if False:"),
+    ("rows: the receipt and its column", ROWS, 'if decided is None or stated != (receipt if decided == "control_only" else None):', "if decided is None:"),
+    ("rows: how it was completed", ROWS, 'if body["completion_kind"] not in (None, decided):', "if False:"),
+    ("rows: the actions are the plan's", WRITER, 'require(declared, "repair_rows_differ", "unavailable", "actions and plan")', "pass"),
+    ("holds: the row and the body of a run", HELD, "    if state != stated:\n", "    if False:\n"),
+    ("holds: the plan of the run", HELD, 'ref == exact == plan["artifact"] and ', ""),
+    ("holds: the digest of the plan", HELD, " and plan_digest == digest_of(plan)", ""),
+    ("holds: more than can be read", HELD, "return self.whole or any(", "return any("),
+    ("plan: bounded before it is copied", PLANS, "    _bounded(new)\n", ""),
+    ("plan: bounded before it is judged", PLANS, '        require(fits, "repair_record_too_large", "invalid", kind)\n', "        pass\n"),
+    ("hold: a base names a scope once", HOLD, '            and len(base) == len(body["base"])\n', ""),
+    ("hold: a node of a held scope is not clear", HOLD, "if not plan.blocks(n)]", "if n not in plan.held]"),
+    ("run: a transaction that is still its own", RUNNER, 'require(not left, "transaction_left", "invalid", "the work ended or aborted it")', "pass"),
+    ("ports: exactly the asked type", PORTS, "if type(found) is not kind:", "if found is None:"),
+    ("ports: every member", PORTS, 'raise refuse(code, "unavailable", "its owner\'s answer is not whole")', "pass"),
+    ("ports: a lost transaction is no answer", PORTS, "    except RETRIED:\n        raise\n", ""),
+    ("pair: a resume asks for the barrier again", PAIRS, '"resume_targets", "decided", ("containment",),', '"resume_targets", "decided", (),'),
+    ("pair: stale is no word of a decided run", PAIRS, '("blocked_authority", "blocked_evidence", "deferred_budget", "failed"):', '("blocked_authority", "blocked_evidence", "deferred_budget", "failed", "stale"):'),
+    ("f6: an effective barrier", ADAPT, "not found.effective or ", ""),
+    ("f6: the roots are covered too", ADAPT, "(*held.held, *held.roots)", "(*held.held,)"),
+    ("f6: the run's tenant", ADAPT, 'if run.record["impact_scope"]["tenant_id"] != tenant_id:', "if False:"),
+    ("f6: the run's own impact", ADAPT, 'if run.record["impact_state"] != IMPACT_COMPLETE:', "if False:"),
+    ("f6: an action without a target", ADAPT, ' or not action["target_refs"]', ""),
+    ("f6: two runs that differ", ADAPT, "return found.pop() if len(found) == 1 else None", "return found.pop() if found else None"),
+    ("f6: every recipient duty", ADAPT, 'set(duties) == {"fulfilled_to_defined_extent"}', '"fulfilled_to_defined_extent" in duties'),
+    ("graph: a base and its roots", ADAPT, "if not held.base or not held.roots:", "if not held.roots:"),
+    ("graph: now is not the base", ADAPT, "found, scope_of = self.graph.impact_now(conn, tenant_id, held.roots)", "found, scope_of = self.graph.impact(conn, tenant_id, held.roots, dict(held.base)), {}"),
+    ("graph: complete now", ADAPT, "return CurrentImpact(found.complete, reached)", "return CurrentImpact(True, reached)"),
+    ("lineage: its own node", LINEAGE, "row.use, [row.scope_id], node_of(row.identity)", 'row.use, [row.scope_id], ("Assertion", row.identity.assertion_id, row.identity.version)'),
+    ("questions: an attachment's own node", QUESTIONS, "node = (attached.ref.kind, attached.ref.id, attached.ref.version)", "node = (ASSERTION, attached.assertion.assertion_id, attached.assertion.version)"),
+    ("kept: a node that no graph has", KEPT, 'node = (RUN_NODE, record.result_digest, "1")', 'node = ("AssertionVersion", record.result_digest, "1")'),
+]
+PG = [
+    ("act: the run's row is written too", WRITER, "            rows.touch_run(conn, run.run_id, run.revision)\n", ""),
+    ("holds: a run is over by its row and its body", HELD, " OR r.body ->> 'state' IS DISTINCT FROM r.state) LIMIT", ") LIMIT"),
+    ("change: accepted with this content", ROWS, '        " AND g.fingerprint = n.fingerprint WHERE', '        " WHERE'),
+    ("rows: the tenant and the scope", ROWS, " WHERE j.tenant_id = %s AND j.scope_id = %s AND r.plan_scope = %s", " WHERE (j.tenant_id, j.scope_id, r.plan_scope) IS DISTINCT FROM (%s::text, %s::text, %s::text)"),
+    ("rows: by bytes", ROWS, ' ORDER BY r.run_id COLLATE "C"\'', " ORDER BY r.run_id'"),
+    ("holds: the tenant", HELD, "WHERE j.tenant_id = %s", "WHERE %s::text IS NOT NULL"),
+    ("rows: a change named by another run", ROWS, " AND t.evidence_refs -> 0 ->> 'id' = %s\"", " AND t.evidence_refs -> 0 ->> 'id' <> %s\""),
+    ("rows: the scopes of a completion are kept", ROWS, " FOR SHARE OF c'", "'"),
+    ("act: a completion waits for it", WRITER, "            rows.touch_run(conn, run.run_id, run.revision)\n", ""),
+    ("run: a swallowed error", RUNNER, 'require(not left, "transaction_left", "invalid", "the work ended or aborted it")', "pass"),
 ]
 
 
 def run(command: list[str], copy: pathlib.Path, layer: str) -> int:
     marked = ["-m", "not pg"] if layer == "offline" else ["-m", "pg"]
-    return subprocess.run([*command, "-x", *marked, TESTS], cwd=copy).returncode
+    return subprocess.run([*command, "-x", *marked, *TESTS], cwd=copy).returncode
 
 
 def main() -> int:

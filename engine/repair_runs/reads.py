@@ -14,7 +14,7 @@ from engine.control import serves
 from engine.execution import CurrentContext, ExecutionRefusal, stored_policy_epoch
 
 from . import rows
-from .obligations import SETTLED, Key
+from .obligations import SETTLED, Key, as_declared
 from .plans import Plan
 from .records import (
     PAGE_MAX,
@@ -52,7 +52,7 @@ def read_repair(conn: Connection, context: CurrentContext, run_id: str) -> RunDe
     actions = rows.read_actions(conn, run.run_id)
     outboxes = rows.read_outboxes(conn, run.run_id)
     owned = set(outboxes) == {o["id"] for o in run.body["outbox_refs"]}
-    require(owned and set(plan.actions) <= set(actions), "repair_rows_differ", "unavailable",
+    require(owned and as_declared(plan.actions, actions), "repair_rows_differ", "unavailable",
             "actions or outboxes")  # fmt: skip
     return RunDetail(run, plan, actions, outboxes)
 

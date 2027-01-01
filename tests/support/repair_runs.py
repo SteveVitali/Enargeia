@@ -25,6 +25,7 @@ from engine.repair_runs import (
     ComparisonReceipt,
     ControlReceipt,
     CurrentBarrier,
+    CurrentImpact,
     LayerAnswer,
     NewPlan,
     Owners,
@@ -110,6 +111,7 @@ class FixtureOwners:
     control: Any = field(default_factory=lambda: ControlReceipt(CONTROL, EFFECT, BARRIER))
     same: Any = None
     impact: Any = True
+    reached: Any = field(default_factory=lambda: CurrentImpact(True, frozenset()))
     layer: Any = None  # ``None``: whatever the action says, by a notice where one is needed
     asked: list[str] = field(default_factory=list)
 
@@ -124,6 +126,9 @@ class FixtureOwners:
 
     def complete(self, conn: Any, tenant: str, plan: Any, held: Any) -> Any:
         return self._said("impact", self.impact)
+
+    def now(self, conn: Any, tenant: str, held: Any) -> Any:
+        return self._said("impact now", self.reached)
 
     def control_receipt(self, conn: Any, tenant: str, scope: str, ref: Any) -> Any:
         return self._said("control", self.control)
@@ -196,7 +201,24 @@ class RepairWorld:
         return self.go(run or self.request(), *path, **last)
 
     def propagating(self) -> RunView:
-        return self.go(self.ready(), "propagating", receipt=Receipt("control_only", CONTROL))
+        """A repair by control that holds everything and says that it knows what is reached."""
+        run = self.ready(self.request(new_plan(node_plan(complete=True))))
+        return self.go(run, "propagating", receipt=Receipt("control_only", CONTROL))
+
+    def another_job(self, job: str = "job-A2") -> Actor:
+        """A claimed job of the same scope under the same root."""
+        self.commits.child(job)
+        self.commits.claim(job, scope="A")
+        return self.actor(job)
+
+    def outcomes(self) -> dict[str, tuple[str, Any]]:
+        """What became of each repair effect that ended."""
+        rows = self.conn.execute(
+            b"SELECT effect_key, outcome_id, outcome_ref FROM engine_p2.operation_effect_outcome"
+            b" WHERE operation_kind = 'repair'"
+        ).fetchall()
+        assert len({key for key, _, _ in rows}) == len(rows)
+        return {key: (outcome, ref) for key, outcome, ref in rows}
 
     def settle(self, run: RunView, but: Sequence[str] = ()) -> None:
         for layer, _name, body in self.commits.conn.execute(
@@ -208,7 +230,7 @@ class RepairWorld:
 
     def act(self, run: RunView, was: Mapping[str, Any], new: Mapping[str, Any]) -> dict[str, Any]:
         update = ActionUpdate(run.run_id, run.revision, was["state"], new)
-        return self.runs.record_action(self.conn, self.actor(), update)
+        return self.runs.record_action(self.conn, self.actor(run.job_id), update)
 
     def actions(self, run: str = RUN) -> dict[str, dict[str, Any]]:
         rows = self.conn.execute(
@@ -226,7 +248,7 @@ class RepairWorld:
     def written(self) -> dict[str, int]:
         return {t: self.commits.count(f"engine_p2.{t}") for t in (
             "repair_run", "repair_transition", "repair_action", "repair_outbox",
-            "operation_effect", "artifact_version")}  # fmt: skip
+            "operation_effect", "operation_effect_outcome", "artifact_version")}  # fmt: skip
 
 
 def the_change() -> VersionRef:

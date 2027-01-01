@@ -20,25 +20,34 @@ from typing import Any, Final
 
 import psycopg
 
-from engine.canonical_commits import CommitRefusal, GroupView, require_schema_revision
+from engine.canonical_commits import GroupView, require_schema_revision
 from engine.codec import CodecError, VersionRef, owner_digest
 from engine.execution import EffectAuthority, ExecutionRefusal, require_effect_authority
 from engine.schemas import D201, D202
 from engine.use_policy import format_time, thaw
 
 from . import rows
-from .obligations import RECIPIENTS, SETTLED, Key, carried, changed, key_of
+from .obligations import (
+    RECIPIENTS,
+    SETTLED,
+    Key,
+    as_declared,
+    carried,
+    changed,
+    key_of,
+    taken_over,
+)
 from .plans import TRANSITION_KIND, Plan, checked_plan, seal, store_record
 from .ports import (
     ComparisonReceipt,
     ControlReceipt,
     CurrentBarrier,
+    CurrentImpact,
     LayerAnswer,
     Owners,
     answered,
 )
 from .records import (
-    HISTORY_MAX,
     OUTBOXES_MAX,
     Actor,
     Completion,
@@ -55,6 +64,7 @@ from .records import (
 from .steps import (
     CHANGE_KIND,
     CONTROL_CAUSES,
+    RESTORATION,
     ActionUpdate,
     Receipt,
     Replan,
@@ -63,11 +73,13 @@ from .steps import (
     evidence_of,
     is_replay,
     note,
+    request_ref,
+    require_run_id,
     require_step,
     rested_on,
     transition_id,
 )
-from .transitions import INITIAL, TERMINAL, pair_of, refusal
+from .transitions import INITIAL, TERMINAL, has_room, pair_of, refusal
 
 OUTBOX_KIND: Final = "Outbox"
 _SETTLED_OUTBOX: Final = "done"
@@ -98,10 +110,12 @@ class RepairRuns:
 
     def request(self, conn: Connection, actor: Actor, asked: Request) -> RunView:
         """Record a new run at revision 0, its effect reserved under the acting job's root."""
-        for name in ("run_id", "effect_key", "owner"):
+        require_run_id(asked.run_id)
+        for name in ("effect_key", "owner"):
             identifier(name, getattr(asked, name))
         note(asked.next_action)
-        evidence, plan = evidence_of(asked.evidence), checked_plan(asked.plan)
+        evidence = [request_ref(asked), *evidence_of(asked.evidence)]
+        plan = checked_plan(asked.plan)
         with _writing(conn):
             authority = _authority(conn, actor)
             context, now = actor.context, rows.clock(conn)
@@ -127,11 +141,16 @@ class RepairRuns:
             return self._record(conn, actor, authority, None, coming, now)
 
     def advance(self, conn: Connection, actor: Actor, step: Step) -> RunView:
-        """Record one transition, or answer the one that was recorded for exactly this step."""
+        """Record one transition, or answer the one that was recorded for exactly this step.
+
+        A completion first keeps every scope of the tenant as it is, so that what is read of the
+        impact is still so when it commits."""
         require_step(step)
         evidence = evidence_of(step.evidence)
         new = None if step.replan is None else checked_plan(step.replan.plan)
         with _writing(conn):
+            if step.to_state == "completed":  # before the kernel's locks: scopes come first
+                rows.hold_scopes(conn, actor.context.tenant_id)
             authority = _authority(conn, actor)
             run = _locked(conn, actor, step.run_id)
             now = rows.clock(conn)
@@ -168,6 +187,7 @@ class RepairRuns:
             require(held["state"] == update.was, "action_state_stale", "stale", held["state"])
             if new["state"] in SETTLED:
                 self._confirm(conn, actor, run.body["barrier_ref"], new)
+            rows.touch_run(conn, run.run_id, run.revision)
             rows.write_action(conn, run.run_id, new)
             return new
 
@@ -195,7 +215,6 @@ class RepairRuns:
         other = None
         if step is not None and step.replacement is not None:
             named = identifier("replacement", step.replacement)
-            require(named != run.run_id, "replacement_unfit", "invalid", "the run itself")
             other = rows.read_run(conn, actor.context, named, lock=rows.SHARED)
             if other is None:
                 raise refuse("replacement_absent", "absent", named)
@@ -214,8 +233,8 @@ class RepairRuns:
         if pair is None:
             raise refuse(refusal(run.state, step.to_state), "conflict",
                          f"{run.state} to {step.to_state}")  # fmt: skip
-        last = HISTORY_MAX if step.to_state in TERMINAL else HISTORY_MAX - 1
-        require(run.revision + 1 < last, "repair_history_full", "conflict", run.run_id)
+        require(has_room(run.revision + 1, step.to_state), "repair_history_full", "conflict",
+                run.run_id)  # fmt: skip
         root = rows.job_root(conn, actor.job_id, actor.context)
         coming = _Next(
             dict(run.body), rested_on(step), actor.job_id if root == run.root_id else run.job_id,
@@ -224,8 +243,8 @@ class RepairRuns:
         )  # fmt: skip
         coming.actions = rows.read_actions(conn, run.run_id)
         plan = rows.read_plan(conn, run.scope_id, run.plan_ref)
-        if set(plan.actions) - set(coming.actions):
-            raise refuse("repair_rows_differ", "unavailable", "a declared action is missing")
+        declared = as_declared(plan.actions, coming.actions)
+        require(declared, "repair_rows_differ", "unavailable", "actions and plan")
         decided = run.decided
         if decided is None:
             decided = self._decide(conn, actor, run, step, plan, coming)
@@ -242,17 +261,25 @@ class RepairRuns:
             plan = new
         if "containment" in pair.needs:
             self._contain(conn, actor, run, step, plan, coming)
-        if "impact" in pair.needs:
-            semantic = step.change is not None or decided in ("semantic_commit", "no_change")
-            self._require_impact(conn, actor, plan, always=semantic)
+        if step.to_state == "ready" and step.change is not None:
+            self._require_free(conn, run, step.change)
         if "settled" in pair.needs:
             self._require_settled(conn, actor, run, plan, coming)
+        if "impact" in pair.needs:
+            meaning = step.change is not None or decided in ("semantic_commit", "no_change")
+            if step.to_state == "completed":
+                self._require_nothing_new(conn, actor, plan, always=meaning)
+            else:
+                self._require_impact(conn, actor, plan, always=meaning)
         if "nothing_lost" in pair.needs:
             self._require_nothing_lost(conn, actor, run, plan, coming, other)
         body = coming.body
         if step.to_state in ("contained", "propagating") and pair.source == "resume_targets":
             body["attempt"] = 1 if new is not None else body["attempt"] + 1
-        frontier = None if step.frontier is None else step.frontier.to_json()
+        # A checkpoint stays until another is given; one of another plan leads nowhere.
+        frontier = None if new is not None else body["frontier_ref"]
+        if step.frontier is not None:
+            frontier = step.frontier.to_json()
         body |= {"state": step.to_state, "owner": step.owner, "next_action": step.next_action,
                  "frontier_ref": frontier}  # fmt: skip
         return coming
@@ -261,11 +288,10 @@ class RepairRuns:
         self, conn: Connection, actor: Actor, run: RunView, step: Step, plan: Plan, coming: _Next
     ) -> Completion | None:
         """What an undecided run is decided by in this step. A change that it named and that was
-        accepted, however that came about, leaves one way only: to record it."""
+        accepted, however that came about, leaves one way only: to record it. One whose key was
+        accepted with another content was never accepted, and never can be."""
         named = [e for e in rows.named_changes(conn, run.run_id) if e.get("kind") == CHANGE_KIND]
-        accepted = bool(named) and rows.accepted_changes(
-            conn, run.root_id, [str(e["id"]) for e in named]
-        )
+        accepted = bool(named) and rows.accepted_changes(conn, run.root_id, named)
         if step.to_state in ("committed", "propagating") and step.change is not None:
             require(step.change.to_json() in named, "change_not_named", "conflict",
                     "the run was never ready with it")  # fmt: skip
@@ -274,6 +300,8 @@ class RepairRuns:
             group = rows.accepted_group(conn, actor.context.tenant_id, run.root_id, step.change)
             if group is None:
                 raise refuse("change_not_accepted", "conflict", step.change.id)
+            theirs = rows.recorded_elsewhere(conn, run.run_id, group.group_id)
+            require(not theirs, "group_is_anothers", "conflict", "another run has recorded it")
             _record_group(coming, group)
             return "semantic_commit"
         require(not accepted, "change_was_accepted", "conflict",
@@ -288,6 +316,14 @@ class RepairRuns:
             coming.control = step.receipt.ref.to_json()
         return step.receipt.kind
 
+    def _require_free(self, conn: Connection, run: RunView, change: VersionRef) -> None:
+        """The change is this repair's own: nothing accepted before it was ready, and nothing that
+        another run ever named."""
+        accepted = rows.key_accepted(conn, run.root_id, change.id)
+        require(not accepted, "change_already_accepted", "conflict", change.id)
+        theirs = rows.named_elsewhere(conn, run.root_id, run.run_id, change)
+        require(not theirs, "change_is_anothers", "conflict", "another run named it")
+
     def _ask_receipt(
         self, conn: Connection, actor: Actor, run: RunView, plan: Plan, receipt: Receipt,
         barrier: Doc | None,
@@ -295,6 +331,8 @@ class RepairRuns:
         """The receipt's own owner says now that it is this repair's."""
         tenant, scope, ref = actor.context.tenant_id, run.scope_id, receipt.ref
         if receipt.kind == "control_only":
+            require(plan.body["cause"] != RESTORATION, "restoration_names_no_barrier", "conflict",
+                    "a control-only completion is of a barrier")  # fmt: skip
             # A cause that nobody could tell from the evidence may be one of meaning.
             settles = plan.held.trigger is not None and plan.body["cause"] in CONTROL_CAUSES
             require(settles, "control_cannot_settle", "conflict", str(plan.body["cause"]))
@@ -305,9 +343,8 @@ class RepairRuns:
                 None if owner is None else lambda: owner.control_receipt(conn, tenant, scope, ref),
                 ControlReceipt, "control_receipt_unavailable",
             )  # fmt: skip
-            of = (found.ref, found.effect_key, found.barrier.kind, found.barrier.id)
-            require(of == (ref, run.effect_key, barrier["kind"], barrier["id"]),
-                    "receipt_is_anothers", "conflict", ref.id)  # fmt: skip
+            of = (found.ref, found.effect_key, found.barrier.to_json())
+            require(of == (ref, run.effect_key, barrier), "receipt_is_anothers", "conflict", ref.id)
             return
         comparing = self.owners.comparisons
         same = answered(
@@ -341,8 +378,8 @@ class RepairRuns:
         body |= {"containment": "installed", "barrier_ref": ref.to_json()}
 
     def _require_impact(self, conn: Connection, actor: Actor, plan: Plan, *, always: bool) -> None:
-        """The impact is shown to be complete. Only a repair that holds everything back and
-        changes no meaning rests on no impact."""
+        """The impact is shown to be complete at the plan's base. Only a repair that holds
+        everything back and changes no meaning goes on without one, and never to its end."""
         if plan.held.whole and not always:
             return
         require(plan.body["impact_complete"] is True, "impact_incomplete", "conflict",
@@ -356,6 +393,25 @@ class RepairRuns:
             bool, "impact_unproven",
         )  # fmt: skip
         require(complete is True, "impact_incomplete", "conflict", "its owner says so")
+
+    def _require_nothing_new(
+        self, conn: Connection, actor: Actor, plan: Plan, *, always: bool
+    ) -> None:  # fmt: skip
+        """What the change reaches now is what the plan holds by name or by scope. Whatever is
+        held, however much, is let go only then: a completed run holds nothing."""
+        if not plan.held.effective and not always:
+            return
+        require(plan.body["impact_complete"] is True, "impact_incomplete", "conflict",
+                "the plan itself does not say what it reaches")  # fmt: skip
+        owner, tenant, held = self.owners.impacts, actor.context.tenant_id, plan.held
+        found = answered(
+            None if owner is None else lambda: owner.now(conn, tenant, held), CurrentImpact,
+            "impact_unproven",
+        )  # fmt: skip
+        require(found.complete, "impact_incomplete", "conflict", "its owner says so now")
+        named = held.held | frozenset(held.roots)
+        new = [n for n, scope in found.reached if n not in named and scope not in held.scopes]
+        require(not new, "impact_grew", "conflict", f"{len(new)} that the plan does not hold")
 
     def _confirm(self, conn: Connection, actor: Actor, stands: Doc | None, action: Doc) -> None:
         """The owner of the action's layer says now what the action says, behind the barrier that
@@ -394,15 +450,14 @@ class RepairRuns:
 
     def _require_group(self, conn: Connection, actor: Actor, run: RunView) -> None:
         """The accepted group is whole as it was recorded, and each member's outbox is done."""
-        for one in rows.named_changes(conn, run.run_id):
-            if one.get("kind") != CHANGE_KIND:
-                continue
-            group = rows.accepted_group(
-                conn, actor.context.tenant_id, run.root_id, reference(one)
-            )  # fmt: skip
-            if group is not None:
-                break
-        else:
+        content = rows.group_content(conn, run.root_id, str(run.group_id))
+        change = next((reference(one) for one in rows.named_changes(conn, run.run_id)
+                       if one.get("kind") == CHANGE_KIND and (one["id"], one["digest"]) == content),
+                      None)  # fmt: skip
+        group = None if change is None else rows.accepted_group(
+            conn, actor.context.tenant_id, run.root_id, change
+        )  # fmt: skip
+        if group is None:
             raise refuse("change_not_accepted", "unavailable", "its group is gone")
         kept = _Next({}, [], run.job_id)
         _record_group(kept, group)
@@ -447,24 +502,26 @@ class RepairRuns:
         self, conn: Connection, actor: Actor, run: RunView, plan: Plan, coming: _Next,
         other: RunView | None,
     ) -> None:  # fmt: skip
-        """A cancellation drops no owed action and lets nothing go that is held."""
-        owed = {k: a for k, a in coming.actions.items() if a["state"] not in SETTLED}
+        """A cancellation drops no owed action and lets nothing go that is held. The run that takes
+        over is another job's, repairs the same change as it was classified, and holds as much."""
         if other is None:
+            owed = any(a["state"] not in SETTLED for a in coming.actions.values())
             require(not owed and not plan.held.effective, "repair_still_owed", "conflict",
                     "name the run that takes over")  # fmt: skip
             return
         theirs = rows.read_plan(conn, other.scope_id, other.plan_ref)
         took = rows.read_actions(conn, other.run_id)
         stands = other.state not in TERMINAL and other.body["containment"] != "pending"
-        same = all(theirs.body[m] == plan.body[m] for m in ("trigger_ref", "cause"))
+        same = theirs.held.trigger == plan.held.trigger and all(
+            theirs.body[m] == plan.body[m] for m in ("trigger_ref", "cause")
+        )
         holds = not plan.held.effective or (
             other.body["containment"] == "installed" and theirs.held.clear <= plan.held.clear
             and plan.held.closed_domains <= theirs.held.closed_domains
         )  # fmt: skip
-        try:
-            carried(owed, took)
-        except CommitRefusal:
-            raise refuse("replacement_unfit", "conflict", "it leaves an owed action out") from None
+        lacks = taken_over(coming.actions, took)
+        require(lacks is None, "replacement_unfit", "conflict", str(lacks))
+        require(other.job_id != run.job_id, "replacement_unfit", "conflict", "the same job")
         require(stands and same and holds, "replacement_unfit", "conflict", other.run_id)
         coming.evidence.insert(0, dict(other.last.body["artifact"]))
 
@@ -519,6 +576,13 @@ class RepairRuns:
         if coming.new_plan is not None:
             for action in coming.actions.values():
                 rows.write_action(conn, body["run_id"], action)
+        # What became of an effect: a replan ends the one before, and the end of the run its own.
+        shown, root = body["last_transition_ref"], body["root_budget_id"]
+        if run is not None and body["effect_key"] != run.effect_key:
+            rows.end_effect(conn, root, run.effect_key, "superseded", shown, now)
+        if body["state"] in TERMINAL:
+            of = body["completion_receipt_ref"] if body["state"] == "completed" else shown
+            rows.end_effect(conn, root, body["effect_key"], body["state"], of, now)
         if coming.group is not None:
             rows.write_outboxes(conn, body["run_id"], [o for o, _ in coming.group.outboxes])
         written = rows.read_run(conn, actor.context, body["run_id"])

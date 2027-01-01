@@ -1,0 +1,95 @@
+"""What the stored runs of a tenant hold, and that rows which disagree are no answer."""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+import pytest
+
+from engine.codec import encode
+from engine.repair_runs import StoredHolds, checked_plan, holds, seal
+from tests.support.canonical_commits import TENANT
+from tests.support.repair_runs import (
+    FREE,
+    ROOT_NODE,
+    RUN,
+    RepairWorld,
+    new_plan,
+    node_plan,
+)
+
+
+def held(world: RepairWorld) -> Any:
+    return StoredHolds().held(world.conn, TENANT)
+
+
+def test_a_run_holds_from_its_request_to_its_end(repairs: RepairWorld) -> None:
+    run = repairs.request(new_plan(node_plan(known=(ROOT_NODE, FREE), complete=True)))
+    assert held(repairs).blocks(ROOT_NODE) and not held(repairs).blocks(FREE)
+    run = repairs.go(run, "contained", "failed")
+    assert held(repairs).blocks(ROOT_NODE)
+    assert StoredHolds().held(repairs.conn, "t2").plans == ()
+    other = repairs.another_job()
+    taking = repairs.request(new_plan(name="next"), run="next", effect="next-1", actor=other)
+    repairs.go(taking, "contained", actor=other)
+    repairs.go(run, "cancelled", replacement="next")
+    assert len(held(repairs).plans) == 1 and held(repairs).blocks(FREE)
+
+
+def test_a_completed_run_holds_nothing_and_its_row_and_body_say_so(repairs: RepairWorld) -> None:
+    run = repairs.propagating()
+    repairs.settle(run)
+    repairs.go(run, "completed")
+    assert held(repairs).plans == ()
+    repairs.commits.x('UPDATE engine_p2.repair_run SET body = body || \'{"state": "failed"}\'')
+    with pytest.raises(ValueError, match="differs from its body"):
+        held(repairs)
+
+
+def another_containment(repairs: RepairWorld) -> str:
+    """The stored plan, sealed again over the containment of another run, which holds nothing."""
+    repairs.request(new_plan(node_plan("historical_addition"), name="add"), run="add", effect="add")
+    other = checked_plan(new_plan(node_plan("historical_addition"), name="add")).body
+    body = dict(new_plan().plan) | {"affected_scope_ref": other["affected_scope_ref"]}
+    return encode(seal(body, "RepairPlan", "policy-plan")).decode()
+
+
+def test_more_open_repairs_than_are_read_hold_everything(
+    repairs: RepairWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repairs.request(new_plan(node_plan(known=(ROOT_NODE, FREE), complete=True)))
+    monkeypatch.setattr(holds, "HOLDS_MAX", 0)
+    assert held(repairs).whole and held(repairs).blocks(FREE)
+
+
+@pytest.mark.parametrize("sealed", [None, False, True])
+def test_a_plan_that_points_to_another_containment_is_no_answer(
+    repairs: RepairWorld, sealed: bool | None
+) -> None:
+    """Its bytes give it away where it kept its name, or its own name or the run's reference."""
+    run = repairs.go(repairs.request(), "contained")
+    changed = another_containment(repairs)
+    if sealed is None:
+        changed = json.dumps(json.loads(changed) | {"artifact": dict(run.body["plan_ref"])})
+    where = " WHERE artifact_id = 'policy-plan'"
+    repairs.commits.x(f"UPDATE engine_p2.artifact_version SET body = '{changed}'{where}")
+    if sealed:
+        digest = json.loads(changed)["artifact"]["digest"]
+        repairs.commits.x(f"UPDATE engine_p2.artifact_version SET digest = '{digest}'{where}")
+    with pytest.raises(ValueError, match="differs from its reference"):
+        held(repairs)
+
+
+@pytest.mark.parametrize("state", ["completed", "cancelled", "failed"])
+def test_a_state_that_only_the_column_has_is_no_answer(repairs: RepairWorld, state: str) -> None:
+    repairs.go(repairs.request(), "contained")
+    check = "" if state != "completed" else (
+        ", completion_kind = 'no_change', completion_receipt_ref = '{}'"
+    )  # fmt: skip
+    if check:  # what the DDL asks of the state
+        for part in ("completion_kind = 'no_change'", "completion_receipt_ref = '{}'"):
+            repairs.commits.x(f"UPDATE engine_p2.repair_run SET {part} WHERE run_id = '{RUN}'")
+    repairs.commits.x(f"UPDATE engine_p2.repair_run SET state = '{state}' WHERE run_id = '{RUN}'")
+    with pytest.raises(ValueError, match="differs from its body"):
+        held(repairs)

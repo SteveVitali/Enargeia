@@ -156,6 +156,14 @@ class DependencyGraph:
         asked = asked_roots(roots)
         return impact(self.graph(conn, tenant_id, asked, cut), asked)
 
+    def impact_now(
+        self, conn: Connection, tenant_id: str, roots: Iterable[Node]
+    ) -> tuple[Impact, Mapping[Node, str]]:
+        """The impact at the last commit of every scope, and the scope of each node that has one."""
+        asked = asked_roots(roots)
+        found = self.graph(conn, tenant_id, asked)
+        return impact(found, asked), found.scope_of
+
     def graph(
         self, conn: Connection, tenant_id: str, roots: Iterable[Node], cut: Cut | None = None
     ) -> Graph:

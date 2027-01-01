@@ -51,4 +51,21 @@ It is a library. There is no route, worker, grant or migration, and nothing cons
 
 Opened D-RES04B-1 to -9. Closed none. D-DATA02A-7 is PARTIAL. Notes on 18 other rows.
 
+## Repair round 1 (ADR-305)
+
+Answers the independent review and the audit. Where this differs from the text above, this is right.
+
+- **A repair ends only with its impact read again at the last commits**, control-only ones too. What the plan does not hold stops it (`impact_grew`). No repair of any kind can be completed today.
+- **An accepted change belongs to one run**: it cannot have been accepted before, named by another run or recorded by one.
+- **An open repair withholds what its plan does not call clear.** That is every accepted record only if its impact is unproven or its containment is whole. `closed_domains` blocks nothing in a reader yet.
+- **More paths do not ask the holds**: the native handle read, the native batch inspection, and the act and replay of a normalization (D-RES04B-1).
+- **Rows that disagree are no answer**: the state of a run with its body, its plan with its reference, its receipt with its columns, its actions with its plan.
+- **What became of an effect** is appended to `operation_effect_outcome`.
+- **Work that swallowed a database error** is no longer told as done.
+
+Worth a second look: `rows.hold_scopes` (a completion makes the acceptances of its tenant wait), `StoredHolds` (it digests each open plan in every pass), and the three new rows. D-RES04B-10: how a restored permission ends. D-RES04B-11: a decided run whose
+impact grew has no way on. D-RES04B-12: F6 never settles an action without targets. **The operator is asked about D-RES04B-5**, with both readings of the guard and a recommendation.
+
+Evidence: own suite and kept runs 285 passed; every suite that the brief names 5,074 passed and 2 failed in one run; both failures were one import of an internal module, fixed (`DependencyGraph.impact_now`), and the suites it touches passed again (690 and 587); removal mutants 130 of 166 offline ones killed, three of them only after tests were added; 33 never ran and 3 survivors got tests but were not run again (host memory), 10 wait for a database. **PostgreSQL**: hosted CI 53049790802 on the first run's head passed the lifecycle, the race and the holds, and failed 8 cases by one fault of a test fixture, now fixed. This round's code has not run on a database. Validator: clean in both modes (range from cc81de38).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
