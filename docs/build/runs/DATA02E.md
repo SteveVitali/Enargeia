@@ -166,3 +166,22 @@ Evidence:
 - Validator against d0ff5a94: 0 violations in tree mode and in range mode.
 - Time added offline: about 10 s; in Chromium about 15 s.
 - ci: pending (coordinator records at push)
+
+## Repair round 2 (2027-01-01T08:26:46Z)
+
+Branch `data02e-work` from eae82f49, same worker. Input: the focused re-review (READY WITH MINORS: 1 minor about tests, 2 nits). No ADR: no decision changes.
+
+| finding | what was done |
+|---|---|
+| R1 (a) | `FixtureHolds.named` gets the scope; a repair that holds a whole scope hides a change without records there, and the receipt is asked about in each member's scope (`test_who_may_be_told.py`) |
+| R1 (b), (c), (d) | one use stated in two scopes; the content and the receipt of a change that could only be half read; an owed publication, both values (`test_reading_of_rows.py`) |
+| R2 | `reads.told` asks the open repairs once about each record in a pass. Every use is still judged, and one answer counts for the whole. A test counts the questions |
+| R3 | said in D-DATA02E-1 and the PR body; no code |
+
+Evidence:
+
+- `make lint` whole: exit 0. Offline, by the shared runner: content inspection, the release holds and the content routes 200 passed; `tests/architecture` 363 passed. The other suites of round 1 were not run again.
+- Mutants: 7 new ones at the end of the list (128 to 134) and number 3, whose line changed: 8 of 8 killed. Numbers 45 to 127 are run by the coordinator on eae82f49; this worker has no result of them.
+- PostgreSQL not run. No SQL changed in this round; `test_stored_content_pg.py` changed in one line, for the fixture's new argument. No browser run: nothing of the frontend changed.
+- Validator against d0ff5a94: 0 violations in tree mode and in range mode.
+- ci: pending (coordinator records at push)
