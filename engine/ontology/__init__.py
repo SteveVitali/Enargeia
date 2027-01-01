@@ -47,6 +47,7 @@ from .conformance import (
     StructureCheck,
     check_batch,
     check_proposal,
+    endpoint_admits,
 )
 from .profiles import (
     CodeMeaning,
@@ -163,6 +164,7 @@ __all__ = [
     "classify",
     "declaration_problem",
     "decode_module_version",
+    "endpoint_admits",
     "frame_count",
     "impact",
     "resolve_frame",

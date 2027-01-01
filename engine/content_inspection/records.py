@@ -18,6 +18,7 @@ Connection = psycopg.Connection[Any]
 Doc = Mapping[str, Any]
 Node = tuple[str, str, str]  # kind, ID, version
 ATTACHMENT: Final = "SupportAttachment"
+PLAN: Final = "RelationPlan"
 RECORDS_MAX: Final = 100_000  # of one change: what its validator admits at most (ContentLimits)
 USES_MAX: Final = 1_000  # different uses, each in one scope, that the content of a change rests on
 ARTIFACTS_MAX: Final = 4_096  # accepted by one change, its attachments apart
@@ -86,6 +87,11 @@ class Change:
         return self.members[self.manifest_scope]
 
     @property
+    def plans(self) -> tuple[Node, ...]:
+        """The relation plans it accepted, among its ``artifacts``."""
+        return tuple(node for node in self.artifacts if node[0] == PLAN)
+
+    @property
     def content(self) -> tuple[tuple[str, Node], ...]:
         """All of it that is no record, each in its scope; the receipt is every member's."""
         return content_of(self.artifacts, self.receipt, self.members)
@@ -131,6 +137,7 @@ class ContentRecords(Protocol):
 __all__ = [
     "ARTIFACTS_MAX",
     "ATTACHMENT",
+    "PLAN",
     "RECORDS_MAX",
     "USES_MAX",
     "Attached",

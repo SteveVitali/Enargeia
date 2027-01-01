@@ -15,6 +15,7 @@ import {
 import { ACCEPTED_CONTENT } from "../knowledge/content-records.ts";
 import { ARTIFACT_LINEAGE } from "../knowledge/lineage-records.ts";
 import { ASSERTION_RECONCILIATION } from "../knowledge/reconciliation-records.ts";
+import { RELATION_PLANS } from "../knowledge/relation-plan-records.ts";
 import { SOURCE_RECORDS } from "../knowledge/source-records.ts";
 import { BARRIER_IMPACT } from "../operations/barrier-impact-records.ts";
 import { COMMITS } from "../operations/commit-records.ts";
@@ -28,6 +29,7 @@ const VIEWS: Readonly<Record<string, RecordConfig>> = {
   "knowledge/normalization": NORMALIZATION_PREVIEW,
   "knowledge/reconciliation": ASSERTION_RECONCILIATION,
   "knowledge/lineage": ARTIFACT_LINEAGE,
+  "knowledge/relations": RELATION_PLANS,
   "knowledge/content": ACCEPTED_CONTENT,
   "knowledge/nativeHandles": SOURCE_RECORDS,
   "operations/operations": BARRIER_IMPACT,

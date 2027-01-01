@@ -401,6 +401,15 @@ CAUSAL_LINEAGE_ROUTES = (
     ("/v1/engine/artifacts/{id}/lineage", "POST", "res_c10_5"),
 )
 
+# The RES-C07 relation plan reads and commands (ADR-313).
+RELATION_PLANNING_ROUTES = (
+    ("/v1/engine/relation-plans", "GET", "res_c07_1"),
+    ("/v1/engine/relation-plans", "POST", "res_c07_4"),
+    ("/v1/engine/relation-plans/{id}", "GET", "res_c07_2"),
+    ("/v1/engine/relation-plans/{id}/history", "GET", "res_c07_3"),
+    ("/v1/engine/relation-plans/{id}/apply", "POST", "res_c07_5"),
+)
+
 # The stored content reads of ARCH-C03 and RES-C09 (ADR-309).
 CONTENT_ROUTES = (
     ("/v1/engine/artifacts/{id}/content-pages", "GET", "e201_artifact_content"),
@@ -559,6 +568,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *NORMALIZATION_ROUTES,
         *RECONCILIATION_ROUTES,
         *CAUSAL_LINEAGE_ROUTES,
+        *RELATION_PLANNING_ROUTES,
         *CONTENT_ROUTES,
         *ECONOMICS_ROUTES,
         *EVALUATION_DESIGN_ROUTES,

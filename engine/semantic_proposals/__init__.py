@@ -18,6 +18,7 @@ In process (D-SEM01C-1). No mapping or join is executed, no source contacted, no
 activated (ADR-188).
 """
 
+from .book import VersionBook
 from .checks import (
     PROFILE_LISTING_MEMBERS,
     Resolver,
@@ -103,6 +104,7 @@ __all__ = [
     "RefusalKind",
     "Resolver",
     "Version",
+    "VersionBook",
     "adjudication",
     "decode",
     "decode_extension",
