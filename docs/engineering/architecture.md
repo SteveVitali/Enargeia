@@ -1278,3 +1278,6 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > The owner of the three routes is `engine/workbench/content_inspection/` (`Runtime.content_inspection` is `None` in the shipped runtime). New `engine/workbench/path_names.py`: an artifact's kind, ID and version in one path
 > segment, shared with the lineage routes. The view is `frontend/src/knowledge/content-records.ts`, in the asset loaded on demand. Tests `tests/engine/content_inspection/`, `tests/engine/workbench/content_inspection/`; support
 > `tests/support/{content_inspection,content_routes}.py`.
+>
+> **Update (DATA02E repair 1, ADR-310; 2027-01-01):** `HeldNow.names` beside `blocks` (`engine/repair_runs/{containment,holds}.py`, asked through `UsesNow.unnamed`): what no causal graph reads is held when an open repair
+> names it. `CHANGE_USES` in `engine/normalization/current_use.py` is the one path to the uses of a change, for `reconciliation` and `content_inspection`. An artifact's bytes are named by ID, kind and version; `path_names` names partitions and lineage artifacts.

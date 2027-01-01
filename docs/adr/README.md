@@ -296,3 +296,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-307](ADR-307-root-named-by-mistake-and-what-a-new-plan-lets-go.md) | A root that nothing ever had the name of may be left out, and a new plan lets nothing go that is reached now | RES04B (158), repair round 3, branch `res04b-fix3` from 9eaa3ffe | Accepted |
 | [ADR-308](ADR-308-accepted-content-is-told-whole-or-not-at-all.md) | Accepted content is told whole or not at all, and only as the exact body that was accepted | DATA02E | Accepted |
 | [ADR-309](ADR-309-three-reads-of-accepted-content-and-what-e201-has-no-member-for.md) | Three reads of accepted content, their names, pages and view, and what E201 has no member for | DATA02E | Accepted |
+| [ADR-310](ADR-310-an-artifact-is-read-by-kind-id-and-version-and-a-repair-that-names-content-holds-it.md) | An artifact is read by kind, ID and version, and a repair that names content holds it | DATA02E (repair round 1) | Accepted |

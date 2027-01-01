@@ -3520,3 +3520,13 @@ Read the three RES04B notes above with these changes (kept as written).
 - **View**: `frontend/src/knowledge/content-records.ts`. `RecordConfig.shown` lets a record view choose what is shown and what each link opens. `record-views.js` has a budget of 8,192 compressed bytes; the shell has about 216 left.
 - **Tests**: `tests/support/content_inspection.py` (`ContentWorld`, records in memory) and `content_routes.py`; the browser server adds `connect_content` and `spoil_content` (mirrored in `ServerCommand`). Removal mutants:
   `docs/build/reports/DATA02E-proof/mutants.py`.
+
+## 2027-01-01T05:30:32Z — DATA02E repair round 1 (ADR-310)
+
+Read the DATA02E note above with these changes (kept as written).
+
+- **The bytes of an artifact are named as E201 has it**: its ID in the path, `kind` and `version` beside it; without `version` 422 `artifact_version_required`. Only the partition route still takes `path_name(...)`; a text that is no such name is 400 there. `{id}` of any route takes only letters, digits, `_` and `-`: check `routes.addressable` before you link.
+- **`HeldNow` has two questions.** `blocks(node)` is for a record that the causal graph reads. `names(node, scope_id)` is for what no graph reads (a manifest, a partition, a receipt): whether an open repair names it, holds its scope whole, or holds everything. `UsesNow` has `current`, `free` and `unnamed` for a reader with many records under one use; `all_stand` is gone.
+- **Who may be told** is `engine.content_inspection.reads.told`. What a change could only half read comes as `Partly`: it can say no and never yes. Bounds: `USES_MAX` different uses, `RECORDS_MAX`, `ARTIFACTS_MAX`. `CHANGE_USES` (`engine.normalization`) is the one path to the uses of a change.
+- **View**: the shared record panel drops the place of a page with the identifier and has "Show from the start".
+- **Tests**: the first change of `observed_again` was accepted under uses that ended on 2026-11-13. A positive case over it needs a change whose participants' bindings reach `UNTIL` (`two_scopes` in `test_stored_content_pg.py`). `FixtureHolds(rule, named=...)` answers both questions. Never look for a short text in `str(...)` of records with random identifiers.

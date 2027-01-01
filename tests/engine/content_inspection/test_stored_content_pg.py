@@ -150,6 +150,12 @@ def change_of(conn: Any, group: str) -> Change:
     return found
 
 
+def told_of(found: Change) -> Any:
+    """What a change is made of: its uses come in no order of their own."""
+    uses = sorted((one.scope_id, one.use["f1_evaluation"]["id"], one.nodes) for one in found.under)
+    return uses, found.artifacts, found.effects, found.attachments
+
+
 def accept_row(conn: Any, kind: str, name: str, scope: str, sequence: int) -> None:
     """One more artifact among what the change at ``sequence`` accepted."""
     world = CommitWorld(conn)
@@ -307,7 +313,7 @@ def test_attachments_are_counted_as_records_and_their_uses_once(
     assert len(found.under) == 3
     monkeypatch.setattr(content_rows, "USES_MAX", 3)
     monkeypatch.setattr(content_rows, "RECORDS_MAX", 4)
-    assert change_of(conn, group) == found
+    assert told_of(change_of(conn, group)) == told_of(found)
 
 
 @pytest.mark.parametrize("bound", ["RECORDS_MAX", "USES_MAX", "ARTIFACTS_MAX"])
@@ -322,7 +328,7 @@ def test_each_bound_lets_as_many_through_and_no_more(
         "USES_MAX": len(found.under), "ARTIFACTS_MAX": len(found.artifacts),
     }[bound]  # fmt: skip
     monkeypatch.setattr(content_rows, bound, many)
-    assert reading(conn).commit(group).change == found
+    assert told_of(reading(conn).commit(group).change) == told_of(found)
     monkeypatch.setattr(content_rows, bound, many - 1)
     assert refusal(lambda: reading(conn).commit(group)) == UNAVAILABLE
     for one in found.under:  # what was read can still say no
