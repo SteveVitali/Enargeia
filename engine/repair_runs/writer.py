@@ -215,7 +215,6 @@ class RepairRuns:
         other = None
         if step is not None and step.replacement is not None:
             named = identifier("replacement", step.replacement)
-            require(named != run.run_id, "replacement_unfit", "invalid", "the run itself")
             other = rows.read_run(conn, actor.context, named, lock=rows.SHARED)
             if other is None:
                 raise refuse("replacement_absent", "absent", named)

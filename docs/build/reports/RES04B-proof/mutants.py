@@ -160,8 +160,6 @@ OFFLINE = [
     ("heir: every action", WRITER, 'require(lacks is None, "replacement_unfit", "conflict", str(lacks))', "pass"),
     ("heir: an owed action stays owed", OBL, '            return "it calls an owed action not applicable"\n', "            continue\n"),
     ("heir: the evidence of a failure", OBL, '            return "it drops the evidence of an owed action"\n', "            continue\n"),
-    ("heir: not the run itself", WRITER, 'require(named != run.run_id, "replacement_unfit", "invalid", "the run itself")', "pass"),
-    ("act: the run's row is written too", WRITER, "            rows.touch_run(conn, run.run_id, run.revision)\n", ""),
     ("effect: what became of the superseded one", WRITER, '            rows.end_effect(conn, root, run.effect_key, "superseded", shown, now)\n', "            pass\n"),
     ("effect: what became of the last one", WRITER, '            rows.end_effect(conn, root, body["effect_key"], body["state"], of, now)\n', "            pass\n"),
     ("effect: a completion's own receipt", WRITER, 'of = body["completion_receipt_ref"] if body["state"] == "completed" else shown', "of = shown"),
@@ -204,6 +202,7 @@ OFFLINE = [
     ("kept: a node that no graph has", KEPT, 'node = (RUN_NODE, record.result_digest, "1")', 'node = ("AssertionVersion", record.result_digest, "1")'),
 ]
 PG = [
+    ("act: the run's row is written too", WRITER, "            rows.touch_run(conn, run.run_id, run.revision)\n", ""),
     ("holds: a run is over by its row and its body", HELD, " OR r.body ->> 'state' IS DISTINCT FROM r.state) LIMIT", ") LIMIT"),
     ("change: accepted with this content", ROWS, '        " AND g.fingerprint = n.fingerprint WHERE', '        " WHERE'),
     ("rows: the tenant and the scope", ROWS, " WHERE j.tenant_id = %s AND j.scope_id = %s AND r.plan_scope = %s", " WHERE (j.tenant_id, j.scope_id, r.plan_scope) IS DISTINCT FROM (%s::text, %s::text, %s::text)"),

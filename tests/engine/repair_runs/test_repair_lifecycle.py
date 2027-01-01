@@ -466,3 +466,4 @@ def test_rows_that_disagree_are_no_answer(repairs: RepairWorld, change: str, cod
     with pytest.raises(CommitRefusal) as caught:
         read_repair(repairs.conn, context("A"), run.run_id)
     assert caught.value.code == code
+    assert refused(lambda: repairs.go(run, "failed"), repairs) == code
