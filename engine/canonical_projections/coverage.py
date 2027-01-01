@@ -3,7 +3,7 @@
 Every eligible body is counted once: ``held``, ``native_only``, ``unavailable`` or
 ``not_projected``. A query may rest on the index for one predicate and one operator only where
 every one of its bodies is held under a receipt that states that operator. What could not be read
-is unknown, and unknown is never complete (11.3: "unknown coverage is never complete").
+is unknown, and unknown is never complete (08 §7.2: "never a misleading complete population").
 """
 
 from __future__ import annotations

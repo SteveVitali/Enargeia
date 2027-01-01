@@ -1,4 +1,4 @@
-"""The exact content of the four components (11.2, ADR-318)."""
+"""The exact content of the four components (ADR-318)."""
 
 from __future__ import annotations
 

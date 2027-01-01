@@ -231,8 +231,8 @@ def extent_reason(extent: Mapping[str, Any]) -> str:
 
 def extent_columns(extent: Mapping[str, Any]) -> dict[str, Any] | None:
     """``engine_p2.temporal_extent``'s columns for an extent that states neither end, or ``None``:
-    no rule reads an end's literal into a typed one (D-RES01B-4). An end may be stated under the
-    state ``unknown`` too, and then the row would lose it."""
+    no rule reads an end's literal into a typed one (D-RES01B-4). An end that is stated under the
+    state ``unknown`` breaks D201 rule 5, and the row would lose it."""
     known = "known" in (extent["lower_state"], extent["upper_state"])
     if extent["lower"] is not None or extent["upper"] is not None:
         return None

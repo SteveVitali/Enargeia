@@ -1,4 +1,4 @@
-"""One generation: every component that its capabilities need, from one accepted vector (11.2
+"""One generation: every component that its capabilities need, from one accepted vector (08 §5,
 "Materialize"; ADR-318).
 
 ``build`` runs in the caller's transaction. It writes again the index rows that are missing, of an
