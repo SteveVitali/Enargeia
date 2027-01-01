@@ -174,3 +174,11 @@ Evidence:
 - ci: pending (coordinator records at push)
 
 Deviations: none.
+
+## 2027-01-01T01:50:54Z — coordinator: two small points of the re-check of round 3
+
+- The re-checker found round 3 READY WITH MINORS: one minor (R5) and one nit, both fixed by the coordinator on the ticket branch, with ADR-307 corrected before its first push.
+- R5: `GraphImpacts.never_accepted` gives no answer while a consumer domain is silent or the index left a kind out, because something there may rest on the name. Test: a copy in `exports` rests on the mistaken name, by a new plan and by an heir.
+- Nit: a new plan that calls nothing clear lets nothing go, so it needs no proof for a closed domain that it no longer lists.
+- Each old line was put back once: 4 and 1 cases fail. The repair suite: 280 passed offline. Before these two lines, the affected offline suites on the merge of round 3 passed: 1,709, 996 and 2,048.
+- Not run on PostgreSQL.

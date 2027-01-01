@@ -84,7 +84,7 @@ Evidence: own suite, kept runs, causal lineage and architecture 1,040 passed off
 
 Answers the re-check. Where this differs from the text above, this is right.
 
-- **A root that nothing ever had the name of can be left out** by a new plan or an heir, if the impact's owner shows it over one reading of the graph. Before, a mistyped root held back its tenant for ever. Any other root stays, and the refusal does not say why. A root that cannot be a node is refused at the request.
+- **A root that nothing ever had the name of can be left out** by a new plan or an heir, if the impact's owner shows it over one reading of the graph in which everything was read and every consumer domain answered (none does today). Before, a mistyped root held back its tenant for ever. Any other root stays, and the refusal does not say why. A root that cannot be a node is refused at the request.
 - **A new plan that holds less is also asked what is reached now.** Bases are compared by the plans, because the record of a whole scope may have none.
 - **`require_acceptable`** takes the acting scope too, and refuses one text in place of a collection.
 

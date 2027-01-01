@@ -9,10 +9,19 @@ from typing import Any
 
 import pytest
 
-from engine.causal_lineage import TRIGGERS, Classified, Graph, Node, contain, impact
+from engine.causal_lineage import (
+    TRIGGERS,
+    Classified,
+    DependencyGraph,
+    Edge,
+    Graph,
+    Node,
+    contain,
+    impact,
+)
 from engine.repair_runs import GraphImpacts, NewPlan, Replan, RunView, StoredHolds, rows
 from tests.support.canonical_commits import TENANT
-from tests.support.causal_lineage import manifest_edge
+from tests.support.causal_lineage import every_domain, manifest_edge
 from tests.support.repair_rows import RowsWorld
 from tests.support.repair_runs import (
     FREE,
@@ -174,8 +183,8 @@ SUPPORT: Node = ("SupportAttachment", "seen", "1")
     ("members", "shown"),
     [
         ({}, {MISTAKE, SUPPORT}),
-        ({"uncovered": ("exports",)}, {MISTAKE, SUPPORT}),  # it accepts nothing
-        ({"uncovered": ("SupportAttachment",)}, {MISTAKE}),  # the index has no support
+        ({"uncovered": ("exports",)}, None),  # what rests on a name may be there
+        ({"uncovered": ("SupportAttachment",)}, None),  # as on the index
         ({"read": frozenset({MISTAKE})}, {SUPPORT}),
         ({"accepted_in": {SUPPORT: "group-1"}}, {MISTAKE}),
         ({"scopes": frozenset({"B"})}, None),
@@ -206,7 +215,57 @@ def test_a_root_that_no_record_can_have_the_name_of_is_refused(
     assert refused(lambda: in_memory.request(plan), in_memory) == code
 
 
+COPY: Node = ("Export", "copy", "1")
+
+
+class Silent:
+    """A consumer domain that gives no answer."""
+
+    def dependents(self, *_asked: Any) -> None:
+        return None
+
+
+@pytest.mark.parametrize("handed", [False, True])
+def test_no_root_is_left_out_while_a_domain_does_not_answer(
+    in_memory: RowsWorld, monkeypatch: pytest.MonkeyPatch, handed: bool
+) -> None:
+    """A copy rests on the mistaken name, and only its own domain could say so."""
+    over = GraphWorld(in_memory, monkeypatch)
+    one = over.accept("one")
+    domains = every_domain(exports=[Edge(COPY, MISTAKE, "membership", "projection", "/x")])
+    over.graph = DependencyGraph(over.records, domains=domains)
+    run = in_memory.go(in_memory.request(over.plan(one, MISTAKE)), "contained")
+    name = {"name": "next"} if handed else {"version": "2"}
+    plan = naming(over, [one], one, MISTAKE, **name)
+    if handed:
+        other = in_memory.another_job()
+        heir = in_memory.request(plan, run="next", effect="next-1", actor=other)
+        in_memory.go(heir, "contained", actor=other)
+    else:
+        run = in_memory.go(run, "stale")
+    again = Replan("effect-2", plan)
+    for exports in (domains["exports"], Silent()):
+        over.graph = DependencyGraph(over.records, domains=domains | {"exports": exports})
+        if handed:
+            code = refused(lambda: in_memory.go(run, "cancelled", replacement="next"), in_memory)
+            assert code == "replacement_unfit"
+        else:
+            code = refused(lambda: in_memory.go(run, "contained", replan=again), in_memory)
+            assert code == "plan_drops_roots"
+    assert held(in_memory).blocks(COPY)
+
+
 # --- what a plan lets go -------------------------------------------------------------------------
+
+
+def test_a_plan_that_holds_everything_lets_no_closed_domain_go(in_memory: RowsWorld) -> None:
+    """Whatever it says of a domain, it calls nothing clear, so nothing has to be proven."""
+    closed = node_plan("source_correction", known=(), domains=["exports"])
+    run = in_memory.go(in_memory.request(new_plan(closed)), "contained", "stale")
+    everything = new_plan(node_plan("source_correction", known=()), version="2")
+    assert everything.plan["impact_complete"] is False
+    run = in_memory.go(run, "contained", replan=Replan("effect-2", everything))
+    assert run.state == "contained" and held(in_memory).blocks(("Export", "any", "1"), "exports")
 
 
 def described(over: GraphWorld) -> tuple[Node, Node]:

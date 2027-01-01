@@ -156,17 +156,15 @@ class GraphImpacts:
         self, conn: Connection, tenant_id: str, roots: frozenset[Node]
     ) -> frozenset[Node] | None:
         """Only of an assertion or support, of which the graph has every one (``unread_roots``),
-        and only where it has read all that was accepted. Of any other kind it knows what it came
-        to, and not what there is."""
+        and only where it has read all that was accepted and every consumer domain answered: what
+        rests on the name may be in the rest. Of any other kind it knows what it came to, and not
+        what there is."""
         found, graph = self.graph.impact_and_graph(conn, tenant_id, roots)
-        if graph.unread or graph.scopes or graph.stopped:
+        if graph.unread or graph.scopes or graph.stopped or graph.uncovered:
             return None
         named = {node for edge in graph.edges for node in (edge.child, edge.parent)}
         named |= graph.accepted_in.keys()
-        return frozenset(
-            root for root in found.unread_roots
-            if root not in named and root[0] not in graph.uncovered
-        )  # fmt: skip
+        return frozenset(root for root in found.unread_roots if root not in named)
 
 
 __all__ = [

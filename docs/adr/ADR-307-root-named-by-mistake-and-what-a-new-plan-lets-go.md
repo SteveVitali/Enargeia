@@ -21,10 +21,9 @@ ADR-306 says: "A root that was named by mistake is repaired with the rest." That
 
 | condition | why |
 |---|---|
-| the graph has no unread record, no scope held whole, and met no bound | else the root may be in what was not read |
+| the graph has no unread record, no scope held whole, met no bound, and every consumer domain answered | else the root, or what rests on it, may be in what was not read |
 | the root is an assertion or support, and was not read | only of these has the graph every one |
 | no accepted group lists it, and no edge names it | something that rests on it would be let go with it |
-| the index did not leave its kind out | the index has no support |
 
 In every other case the root stays, also without an owner or an answer. The refusal is the one that was there before (`plan_drops_roots`, `replacement_unfit`) and does not say which case it was.
 
@@ -34,7 +33,7 @@ In every other case the root stays, also without an owner or an answer. The refu
 
 ### 2. What a new plan lets go
 
-A new plan that holds less than the one before it was proven at its own base only. Now it is also asked what the roots reach at the last commits, by the same rule as at the end: everything reached is held by name or by scope, or it is `impact_grew`. This covers a plan read at the **same** base, before another change described an artifact again.
+A new plan that holds less than the one before it was proven at its own base only. Now it is also asked what the roots reach at the last commits, by the same rule as at the end: everything reached is held by name or by scope, or it is `impact_grew`. A plan that calls nothing clear lets nothing go, whatever domains it lists. This covers a plan read at the **same** base, before another change described an artifact again.
 
 The base of a plan is its `base_snapshot`. `checked_plan` lets the containment record of a whole scope have no base, and ADR-306 compared the records, so a plan with an older base could follow such a plan. Now the plans are compared, for an heir too.
 
@@ -60,7 +59,8 @@ What is left, beside ADR-306 §5: two runs under different roots that are each c
 
 ## Consequences
 
-- A repair with a mistaken root can be corrected once the tenant's accepted records can all be read. Until then it stays open and holds.
+- A repair with a mistaken root can be corrected once the tenant's accepted records can all be read and every consumer domain answers. Until then it stays open and holds. No domain is connected today, so no root can be left out today. That costs nothing more: no repair can end before every domain answers.
+- On a proved index no root can be left out yet either: the index leaves out support and dependency manifests, so it cannot show what rests on a name.
 - An heir is unfit as soon as anything unrelated was accepted after the first plan, if it was planned at the last commits: its plan then calls more clear than the run before it. An honest caller plans the heir **at exactly the base of the plan before it**, or holds everything. After the handover, the heir's own next plan may let go what it can prove.
 - A record with a malformed root that was stored before this is no answer when it is read. None exists outside tests.
 

@@ -3501,7 +3501,7 @@ Read the two RES04B notes above with these changes (kept as written).
 
 Read the three RES04B notes above with these changes (kept as written).
 
-- **A root may be left out only if nothing accepted ever had its name** in this tenant: `Impacts.never_accepted` (assertions and support only; `GraphImpacts` needs everything read). Otherwise `plan_drops_roots` or `replacement_unfit`, never saying why. `checked_plan` refuses a root that `engine.causal_lineage.root_problem` refuses.
+- **A root may be left out only if nothing accepted ever had its name** in this tenant: `Impacts.never_accepted` (assertions and support only; `GraphImpacts` needs everything read and every consumer domain to answer, so none may be left out today). Otherwise `plan_drops_roots` or `replacement_unfit`, never saying why. `checked_plan` refuses a root that `engine.causal_lineage.root_problem` refuses.
 - **A new plan that holds less is also asked what is reached now** (`impact_grew`). Bases are compared by the plans' `base_snapshot` (`Plan.reads_as_late_as`).
 - **`require_acceptable`** takes the acting scope with the `owning_scopes`, which must be a collection of names and never one text.
 - **An heir** is planned at exactly the base of the plan before it, or holds everything; at later commits it calls more clear and is unfit.

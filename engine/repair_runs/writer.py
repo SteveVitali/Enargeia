@@ -503,7 +503,7 @@ class RepairRuns:
         # Whatever the old plan held and the new one lets go needs more than a planner's word.
         looser = old.held.effective and (
             not new.held.effective or bool(new.held.clear - old.held.clear)
-            or bool(old.held.closed_domains - new.held.closed_domains)
+            or (not new.held.whole and bool(old.held.closed_domains - new.held.closed_domains))
         )  # fmt: skip
         if looser:  # shown at its own base, and not reached by what was accepted since
             self._impact_proven(conn, actor, new)
