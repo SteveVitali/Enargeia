@@ -3543,3 +3543,14 @@ Read the DATA02E note above with these changes (kept as written).
 - **Accepted plans**: install `RelationHandler` and `RelationRows` beside the act's other handlers. `engine.content_inspection` tells them with their change; membership plans, closures and publication obligations are still refused.
 - **Routes**: owner `engine.workbench.relation_planning` (purpose "relation planning"; `routes.RELATION_PLANNING_ROUTES`; each a typed 503 in the shipped runtime). Apply requests are decoded by `engine.workbench.commands.decode_apply_input`. View: `frontend/src/knowledge/relation-plan-records.ts`.
 - **Tests**: `tests/support/relation_planning.py` (`PlanWorld`), `relation_plan_changes.py` (`ApplyWorld`, plans over the journey's assertions), `relation_plan_routes.py` (`MountedPlans`); the browser server adds `connect_relations` (mirrored in `ServerCommand`). Removal mutants: `docs/build/reports/RES01D-proof/mutants.py`.
+
+## 2027-01-01T13:00:04Z — RES01D repair round 1: one accepted change per question (ADR-314)
+
+Read the RES01D note above with these changes (kept as written).
+
+- **State is kept by question** (`engine.relation_planning.questions`): contract, predicate, both subjects by kind and ID, and the bounds of the valid time; its words do not count. While one plan is applied or its outcome is unknown, no other plan of the question is superseding it or sent (409 `relation_unsettled`); once a relation is accepted, every other apply is 409 `relation_already_accepted`. `RelationHandler` enforces the same inside the transaction, also from the stored rows. It is built with a `PlanRelease` (not `RelationPlans`).
+- **An unknown COMMIT** is settled only by finding the group, or by a refusal with `CommitRefusal.effect_absent`, which only the kernel sets after its own lookup under locks. Never settle on another refusal. The settling read runs before telling is judged.
+- **`PairFacts.extent`** is what the contract's rule gives for exactly this pair (`None`: nobody can say, and the plan abstains). The registered cardinality `one` and the contract's evidence selectors are judged; `contrary` evidence abstains.
+- **`RelationPlans.require_current(..., may_use)`** asks the uses of the facts it just read. Inside a transaction use `PlanRelease.standing`.
+- **The list** judges the latest 1,000 plans and tells at most 200. `PlanApplication.blocked` is the one statement of why an apply could only be refused.
+- **Tests**: `plan_world(mode=, cardinality=)`, `PlanWorld.rule`, `plan_release`, `looked_up`; `connect_relations` returns a plan of each state.

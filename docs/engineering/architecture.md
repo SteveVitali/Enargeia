@@ -1288,3 +1288,6 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > (`Runtime.relation_planning` is `None` in the shipped runtime). `engine.content_inspection` tells relation plans with their change. New exports: `endpoint_admits` (`ontology`), `subject_key`, `change_content` (`semantic_acceptance`),
 > `VersionBook` (`semantic_proposals`), `decode_apply_input` (`workbench.commands`). The view is `frontend/src/knowledge/relation-plan-records.ts`, in the asset loaded on demand. Tests `tests/engine/relation_planning/`,
 > `tests/engine/workbench/relation_planning/`; support `tests/support/relation_plan{ning,_changes,_routes}.py`.
+
+> **Update (RES01D repair round 1, ADR-314; 2027-01-01):** new module `engine/relation_planning/questions.py`: what is open or accepted of one question, kept by question and not by plan. The layer's dependencies did not change.
+> `CommitRefusal` (`engine.canonical_commits`) has the attribute `effect_absent`, which the kernel alone sets.
