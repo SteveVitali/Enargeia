@@ -1272,3 +1272,9 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > **Update (RES04B repair round 2, ADR-306; 2027-01-01):** no new module or edge. `DependencyGraph.impact_and_graph` replaces `impact_now`; `engine.repair_runs` also reads what a recorded group accepted (`assertion_version`, `accepted_artifact`).
 
 > **Update (RES04B repair round 3, ADR-307; 2027-01-01):** no new module or edge. `Impacts` has one more question, `never_accepted`; `engine.causal_lineage` exports `root_problem`. Tests `tests/engine/repair_runs/test_replaced_plans.py`.
+
+> **Update (DATA02E, ADR-308, ADR-309; 2027-01-01):** a new library package `engine/content_inspection/` (Django-free; no worker, writer or grant), the one reader of accepted content: `reads.py` judges who may be told and
+> compares the bodies, `stored.py` has every SQL statement. Layer `content_inspection -> semantic_acceptance` (only its name `ASSERTION`), `normalization`, `semantic_eligibility`, `canonical_content`, `canonical_commits`, `schemas`, `codec`.
+> The owner of the three routes is `engine/workbench/content_inspection/` (`Runtime.content_inspection` is `None` in the shipped runtime). New `engine/workbench/path_names.py`: an artifact's kind, ID and version in one path
+> segment, shared with the lineage routes. The view is `frontend/src/knowledge/content-records.ts`, in the asset loaded on demand. Tests `tests/engine/content_inspection/`, `tests/engine/workbench/content_inspection/`; support
+> `tests/support/{content_inspection,content_routes}.py`.

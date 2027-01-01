@@ -35,7 +35,13 @@ from .canonical_commits import (
     refingerprint,
     single_owner_proposal,
 )
-from .canonical_content import content_validator, sealed, staged_manifest
+from .canonical_content import (
+    content_validator,
+    partition_of,
+    partitioned_of,
+    sealed,
+    staged_manifest,
+)
 from .change_cases import Staging
 from .native_handles import NativeWorld, journey
 from .semantic_acceptance import PERMIT, UNTIL
@@ -145,12 +151,30 @@ def later_status(
     return later_change(conn, assertions, "assertion_effects", lambda _: [body], base, name)
 
 
+def _inline(world: Any, body: Doc, artifact_id: str) -> Doc:
+    record = sealed("ContentManifest", artifact_id, body)
+    world.stage(record, "A", D202_SCHEMA_ID)
+    return record
+
+
+def in_partitions(world: Any, body: Doc, artifact_id: str) -> Doc:
+    """``body`` staged as one partition, ``<artifact_id>-<n>``, for each of its assertions."""
+    effects = sorted(body["assertion_effects"], key=lambda e: str(e["effect_id"]))
+    parts = [partition_of(body, e, str(n), f"{artifact_id}-{n}") for n, e in enumerate(effects)]
+    record = partitioned_of(body, parts, artifact_id)
+    for one in (*parts, record):
+        world.stage(one, "A", D202_SCHEMA_ID)
+    return record
+
+
 def later_change(
     conn: Any, assertions: AssertionWorld, category: str,
     items: Callable[[Doc], Sequence[Doc]], base: int, name: str, lineage: Doc | None = None,
+    staged: Callable[[Any, Doc, str], Doc] | None = None,
 ) -> ChangeProposal:  # fmt: skip
     """A change that owns scope A and reads B, at A:``base`` and all it requires, that holds
-    ``items`` of one content category. ``conn`` may be a world that only stages."""
+    ``items`` of one content category. ``conn`` may be a world that only stages. ``staged`` stages
+    the manifest of the content otherwise than as one inline body."""
     world: Any = conn if isinstance(conn, Staging) else CommitWorld(conn)
     body = {k: v for k, v in staged_manifest(world).items() if k != "artifact"}
     vector = [{"scope_id": s, "sequence": n} for s, n in (("A", base), BESIDE)]
@@ -161,8 +185,7 @@ def later_change(
             "DependencyManifest", f"lineage-{name}", stated
         )
     body[category] = list(items(body["dependency_manifest_ref"]))
-    record = sealed("ContentManifest", f"content-{name}", copy.deepcopy(body))
-    world.stage(record, "A", D202_SCHEMA_ID)
+    record = (staged or _inline)(world, copy.deepcopy(body), f"content-{name}")
     keys = sorted(effect_key(category, item) for item in body[category])
     allocation = {
         "form": "inline", "complete": True,

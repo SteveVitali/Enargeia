@@ -1,0 +1,86 @@
+// The accepted content view: ARCH-C03 and RES-C09 in the knowledge module. A
+// commit's content is found by the ID of its group; its partitions and the bytes
+// of its artifacts are opened from there, one page at a time and only when asked
+// for. It has no command: nothing is accepted, changed or staged here.
+import type { RecordConfig } from "../catalog/record-panel.tsx";
+
+type Opens = ReturnType<NonNullable<RecordConfig["shown"]>>["opens"][number];
+const COMMITS = "commits";
+const CONTENT = "content";
+const PARTITIONS = "content-partitions";
+const ARTIFACTS = "artifacts";
+const pages = (kind: string) => `content-pages?kind=${kind}`;
+const KINDS = ["ContentManifest", "PartitionContent", "SupportAttachment"];
+
+/** The bytes of one page as text. A character that the end of a page cuts shows
+ * as a replacement mark in both pages; the bytes themselves are whole. */
+export function text(chunk: string): string {
+  const bytes = Uint8Array.from(atob(chunk), (c) => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+/** What each link of a record of `kind` opens, in the words of its button. */
+function linked(
+  links: readonly { operation_id: string; resource_id: string }[],
+  kind: string,
+): Opens[] {
+  let partitions = 0;
+  return links.map(({ operation_id, resource_id: id }) => {
+    if (operation_id === "e201_content_partition") {
+      partitions += 1;
+      const label = `Open partition ${partitions} of those shown`;
+      return { label, family: PARTITIONS, part: "", id };
+    }
+    if (operation_id === "e201_artifact_content")
+      return {
+        label: `Read the exact bytes of this ${kind}`,
+        family: ARTIFACTS,
+        part: pages(kind),
+        id,
+      };
+    const label = "Open the content of its commit";
+    return { label, family: COMMITS, part: CONTENT, id };
+  });
+}
+
+/** The page that follows, of the same record. */
+function following(cursor: unknown, label: string, part: string): Opens[] {
+  const join = part.includes("?") ? "&" : "?";
+  return typeof cursor === "string"
+    ? [{ label, part: `${part}${join}cursor=${cursor}` }]
+    : [];
+}
+
+export const ACCEPTED_CONTENT: RecordConfig = {
+  title: "Accepted content",
+  intro:
+    "Exactly what one commit accepted, as it is stored: its manifest, its partitions and their bytes. A content is shown whole or not at all: when one record of a commit may not be told to you, nothing of its content is, and the answer is the same as for a commit that never was. Accepted means that a source states it, not that it is true. Find a commit by the ID of its group.",
+  unavailable:
+    "Accepted content is unavailable: the content owner is not connected.",
+  service: "the accepted content service",
+  families: {
+    [COMMITS]: [CONTENT],
+    [PARTITIONS]: [""],
+    [ARTIFACTS]: KINDS.map(pages),
+  },
+  commands: {},
+  listed: false,
+  shown: ({ state, document }) => {
+    const { chunk, next_cursor, next_partition_cursor, ...rest } = document;
+    const { kind } = state.ref;
+    return {
+      document:
+        typeof chunk === "string" ? { ...rest, text: text(chunk) } : rest,
+      opens: [
+        ...following(
+          next_partition_cursor,
+          "Show the partitions that follow",
+          CONTENT,
+        ),
+        ...following(next_cursor, "Show the bytes that follow", pages(kind)),
+        ...linked(state.links, kind),
+      ],
+    };
+  },
+  template: () => ({}),
+};

@@ -26,6 +26,7 @@ from . import (
     commands,
     commits,
     containment,
+    content_inspection,
     discovery,
     economics,
     evaluation_design,
@@ -125,6 +126,8 @@ def route_view(route: str) -> View:
             return reconciliation.serve(request, runtime(), route)
         if route in causal_lineage.ROUTES:
             return causal_lineage.serve(request, runtime(), route)
+        if route in content_inspection.ROUTES:
+            return content_inspection.serve(request, runtime(), route)
         if route in evaluation_design.ROUTES:
             return evaluation_design.serve(request, runtime(), route)
         if route in semantic_rules.ROUTES:

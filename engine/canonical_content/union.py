@@ -34,7 +34,7 @@ ownership, authority or meaning; the registered category handlers judge those
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any, Final
@@ -186,10 +186,7 @@ def _oversize(detail: str) -> CommitRefusal:
     return refuse("content_deferred_oversize", detail, "unavailable")
 
 
-def _partitioned(
-    body: Mapping[str, Any], resolve: Resolve, limits: ContentLimits
-) -> tuple[list[ContentItem], list[PartitionView]]:
-    entries = body["partitions"]
+def _require_bounded(entries: Sequence[Mapping[str, Any]], limits: ContentLimits) -> None:
     if len(entries) > limits.max_partitions:
         raise _oversize("more partitions than the admitted bound")
     declared = sum(int(e["byte_count"]) for e in entries)
@@ -197,16 +194,28 @@ def _partitioned(
         raise _oversize("declared partition bytes exceed the admitted bound")
     if sum(sum(e["counts"].values()) for e in entries) > limits.max_items:
         raise _oversize("declared content items exceed the admitted bound")
+
+
+def _entry_ref(entry: Mapping[str, Any], index: int) -> VersionRef:
+    if entry["ordinal"] != index:
+        raise refuse("partition_order", f"partition {index} is not ordinal {index}")
+    ref = VersionRef.from_json(entry["partition_ref"])
+    if ref.kind != PARTITION_KIND:
+        raise refuse("partition_shape", f"partition {index} is not a PartitionContent")
+    return ref
+
+
+def _partitioned(
+    body: Mapping[str, Any], resolve: Resolve, limits: ContentLimits
+) -> tuple[list[ContentItem], list[PartitionView]]:
+    entries = body["partitions"]
+    _require_bounded(entries, limits)
     items: list[ContentItem] = []
     views: list[PartitionView] = []
     seen: set[tuple[str, str, str]] = set()
     previous_last: bytes | None = None
     for index, entry in enumerate(entries):
-        if entry["ordinal"] != index:
-            raise refuse("partition_order", f"partition {index} is not ordinal {index}")
-        ref = VersionRef.from_json(entry["partition_ref"])
-        if ref.kind != PARTITION_KIND:
-            raise refuse("partition_shape", f"partition {index} is not a PartitionContent")
+        ref = _entry_ref(entry, index)
         if (ref.kind, ref.id, ref.version) in seen:
             raise refuse("partition_repeated", f"partition {index} is pinned twice")
         seen.add((ref.kind, ref.id, ref.version))
@@ -223,6 +232,47 @@ def _partitioned(
         items += held
         views.append(view)
     return items, views
+
+
+def verify_partition(
+    manifest: object, ref: VersionRef, resolve: Resolve, limits: ContentLimits
+) -> PartitionView:
+    """The one partition ``ref`` of ``manifest``, compared with its entry as ``assemble`` compares
+    each. It says nothing of the other partitions, nor of the order and ranges between them."""
+    body = decode_manifest(manifest)
+    entries = body["partitions"] if body["storage_form"] == "partitioned" else []
+    named = [i for i, e in enumerate(entries) if e["partition_ref"] == ref.to_json()]
+    if len(named) != 1 or entries[named[0]]["ordinal"] != named[0]:
+        raise refuse("partition_unpinned", "the manifest does not pin it once at its ordinal")
+    found = _found(entries[named[0]], named[0], ref, body, resolve, limits)
+    if found is None:
+        raise refuse("partition_unavailable", f"partition {named[0]}", "unavailable")
+    return found
+
+
+def kept_partitions(manifest: object, resolve: Resolve, limits: ContentLimits) -> tuple[bool, ...]:
+    """Of each partition of ``manifest``, in its order, whether its exact body is there. One that is
+    there is compared as ``verify_partition`` compares it, and refused if it differs."""
+    body = decode_manifest(manifest)
+    entries = body["partitions"] if body["storage_form"] == "partitioned" else []
+    _require_bounded(entries, limits)
+    refs = [_entry_ref(entry, index) for index, entry in enumerate(entries)]
+    return tuple(
+        _found(entry, index, ref, body, resolve, limits) is not None
+        for index, (entry, ref) in enumerate(zip(entries, refs, strict=True))
+    )
+
+
+def _found(
+    entry: Mapping[str, Any], index: int, ref: VersionRef, manifest: Mapping[str, Any],
+    resolve: Resolve, limits: ContentLimits,
+) -> PartitionView | None:  # fmt: skip
+    if entry["byte_count"] > limits.max_partition_bytes:
+        raise _oversize(f"partition {index} exceeds the admitted partition bound")
+    found = resolve(ref)
+    if found is None or found.body is None:
+        return None
+    return _partition(entry, index, ref, found, manifest)[0]
 
 
 def _partition(

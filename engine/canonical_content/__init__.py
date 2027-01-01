@@ -23,8 +23,8 @@ Modules by responsibility:
 Library only and Django-free: it takes the caller's connection and transaction, consumes the
 canonical-commit kernel, the execution kernel's effect guard, the one codec and the one schema
 validator, and grants nothing. No validator is installed and no handler registered in the shipped
-runtime, so every content change stays refused; no route serves the inspection (DATA02E owns the
-operational content inspection).
+runtime, so every content change stays refused. ``engine.content_inspection`` tells a reader what
+of accepted content they may be told (ADR-308).
 """
 
 from .categories import CATEGORIES, COUNT_NAMES, effect_key, identity_of
@@ -48,7 +48,16 @@ from .references import (
     require_references,
 )
 from .staging import PRODUCER, stage_content
-from .union import ContentItem, ContentLimits, ContentUnion, PartitionView, Resolved, assemble
+from .union import (
+    ContentItem,
+    ContentLimits,
+    ContentUnion,
+    PartitionView,
+    Resolved,
+    assemble,
+    kept_partitions,
+    verify_partition,
+)
 from .validator import (
     HEAD_KIND,
     OPERATIONS,
@@ -98,9 +107,11 @@ __all__ = [
     "inspect_content",
     "inspect_staged",
     "install_validator",
+    "kept_partitions",
     "references",
     "require_bijection",
     "require_references",
     "resolver",
     "stage_content",
+    "verify_partition",
 ]

@@ -97,7 +97,6 @@ _UNITS: Final = {
     IMPACT: "accepted assertions told of that rested on it at the cut, others may",
     LINEAGE: "records told of at the cut, others may exist",
 }
-_ID_MAX: Final = 256
 _STATUS: Final = {
     "absent": ("absent", 404),
     "conflict": ("conflict", 409),
@@ -352,8 +351,8 @@ def _tried(reading: Reading, row: Any) -> Artifact | None:
 
 
 def _identity(identifier: str) -> AssertionIdentity:
-    found = identity_of(identifier) if 1 <= len(identifier) <= _ID_MAX else None
-    if found is None or "\x00" in found.assertion_id + found.version:
+    found = identity_of(identifier)
+    if found is None:
         raise CommandRefusal("absent", 404, "artifact_absent")  # it names no artifact at all
     return found
 

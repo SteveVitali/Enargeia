@@ -106,10 +106,17 @@ class UsesNow:
     def stands(self, use: Any, scope_ids: Sequence[str], node: Named) -> Verdict:
         """Whether ``node`` may be told: no open repair holds it, and the ``derive`` use is
         current in each of ``scope_ids``. A deadlock or a serialization failure stays itself."""
+        return self.all_stand(use, scope_ids, (node,))
+
+    def all_stand(self, use: Any, scope_ids: Sequence[str], nodes: Sequence[Named]) -> Verdict:
+        """``stands`` of every one of ``nodes``, accepted under the one ``use``: that is judged
+        once, and each of them is asked of the open repairs. Of nothing nobody can say it."""
         try:
             binding = document(lambda: use, _UNKNOWN, "/")
             verdicts = [self._in_scope(binding, scope) for scope in scope_ids]
-            return every([*verdicts, self._free(node)]) if verdicts else None
+            if not verdicts or not nodes:
+                return None
+            return every([*verdicts, *map(self._free, nodes)])
         except RETRYABLE:
             raise
         except Exception:  # whatever an owner raises, it did not say yes

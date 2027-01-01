@@ -1,0 +1,339 @@
+"""Who may be told of accepted content, and its exact bodies (ADR-308).
+
+**Who may be told.** Content is told of while every record of its change may be: each assertion by
+the use it was accepted under, each attachment by the uses of the change and with the assertion it
+supports, and the change itself by its own ``derive`` uses in every scope it wrote. An open repair
+that holds one of them holds all (``UsesNow``). It is judged twice: by the stored rows in the
+snapshot it comes from, and by ``released`` with the current witness and a fresh clock, once
+everything is read. Content that is not told, another tenant's, content that is only staged and one
+that never was are the same ``absent``. Where nobody can say, it is ``unavailable``.
+
+**What is told.** The stored body itself. Its digest is computed again and its owner compares it: a
+partition with its entry in the manifest, a whole commit as the one union. Every record that a body
+names must be one that was judged. A body that is no longer kept, or that no longer agrees, is
+refused by a code, never replaced. Only the inspection of a commit says how many partitions are
+missing, and then that the whole was not compared.
+
+Reads take no lock and change nothing; ``released`` lets the control witness lock its rows.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Any, Final
+
+import psycopg
+
+from engine.canonical_commits import CommitRefusal, UseGate, conforms, plain_copy
+from engine.canonical_content import (
+    CATEGORIES,
+    COUNT_NAMES,
+    MANIFEST_KIND,
+    PARTITION_KIND,
+    ContentInspection,
+    ContentLimits,
+    Resolved,
+    decode_manifest,
+    decode_partition,
+    effect_key,
+    kept_partitions,
+    verify_partition,
+)
+from engine.codec import CodecError, SubjectError, VersionRef, encode, owner_digest
+from engine.normalization import ReleaseHolds, UsesNow, Verdict, every, last_pass
+from engine.schemas import D202
+from engine.semantic_eligibility import ObservedControl, StoredControls
+
+from .records import (
+    ATTACHMENT,
+    Attached,
+    Change,
+    Connection,
+    ContentRecords,
+    Doc,
+    Node,
+    Stored,
+    refuse,
+    require,
+)
+
+ABSENT: Final = "content_absent"
+UNKNOWN: Final = "content_unknown"
+UNSTATED: Final = "content_use_unstated"
+# The kinds of which it is known who may be told: the change that accepted one says it.
+KINDS: Final = (MANIFEST_KIND, PARTITION_KIND, ATTACHMENT)
+_PROFILE: Final = "logical-artifact/1"
+_EFFECTS, _SUPPORT = "assertion_effects", "support_attachments"
+_ENDS: Final = ("first_effect_key", "last_effect_key")
+_MISSING: Final = "partition_unavailable"
+
+
+@dataclass(frozen=True, slots=True)
+class CommitContent:
+    """The whole content of one commit. ``kept``: of each partition, in the manifest's order,
+    whether its exact body is still there; ``whole``: the owner compared all of it again."""
+
+    change: Change
+    manifest: VersionRef
+    body: Doc = field(repr=False)
+    kept: tuple[bool, ...]
+    whole: bool
+
+
+@dataclass(frozen=True, slots=True)
+class PartitionBody:
+    change: Change
+    ref: VersionRef
+    body: Doc = field(repr=False)
+
+
+@dataclass(frozen=True, slots=True)
+class Bytes:
+    """The canonical JSON of one stored body: the bytes whose logical digest ``ref`` states."""
+
+    change: Change
+    ref: VersionRef
+    data: bytes = field(repr=False)
+
+
+@dataclass(frozen=True, slots=True)
+class AcceptedContent:
+    """The reader (module docstring)."""
+
+    records: ContentRecords
+    use: UseGate | None
+    controls: StoredControls
+    holds: ReleaseHolds | None
+
+    def reading(self, conn: Connection, tenant_id: str, now: datetime) -> Reading:
+        """One read-only pass over the store at ``now``, by the stored rows alone."""
+        return Reading(self.records, conn, tenant_id, self._uses(conn, tenant_id, now, False, {}))
+
+    def released(
+        self, conn: Connection, tenant_id: str, change: Change,
+        clock: Callable[[Connection], datetime],
+    ) -> datetime:  # fmt: skip
+        """Refuse unless all of ``change`` may be told now; the moment it was judged at. A deadlock
+        or a serialization failure stays itself: the caller judges all of it again."""
+        scopes: dict[str, ObservedControl | None] = {}
+
+        def uses() -> UsesNow:
+            return self._uses(conn, tenant_id, clock(conn), True, scopes)
+
+        last = last_pass(uses, (under.scope_id for under in change.under))
+        require_told(last, change)
+        return last.now
+
+    def _uses(
+        self, conn: Connection, tenant_id: str, now: datetime, witnessed: bool,
+        scopes: dict[str, ObservedControl | None],
+    ) -> UsesNow:  # fmt: skip
+        return UsesNow(self.use, self.controls, self.holds, conn, tenant_id, now, witnessed, scopes)
+
+
+def told(uses: UsesNow, change: Change) -> Verdict:
+    """Whether every record of ``change`` may be told. Each is asked about, whatever the others
+    say."""
+    return every([
+        None if under.use is None else uses.all_stand(under.use, [under.scope_id], under.nodes)
+        for under in change.under
+    ])  # fmt: skip
+
+
+def require_told(uses: UsesNow, change: Change) -> None:
+    verdict = told(uses, change)
+    if verdict is False:
+        raise refuse(ABSENT, "absent")
+    require(verdict is True, UNKNOWN)
+
+
+class Reading:
+    """What one snapshot holds."""
+
+    def __init__(
+        self, records: ContentRecords, conn: Connection, tenant_id: str, uses: UsesNow
+    ) -> None:
+        self.records, self.conn, self.tenant_id, self.uses = records, conn, tenant_id, uses
+        # the change once it may be told: whatever is refused after that says that it is there
+        self.judged: Change | None = None
+
+    def commit(self, group_id: str) -> CommitContent:
+        """The whole content that the group accepted."""
+        change = self._told(group_id)
+        manifest, body = self._manifest(change)
+        found = _asked(lambda: self.records.inspected(self.conn, self.tenant_id, manifest),
+                       ContentInspection)  # fmt: skip
+        state = None if found is None else found.structural
+        if found is not None and state == "verified":
+            inside = all(
+                change.members.get(p.scope_id) == p.accepted_sequence for p in found.partitions
+            )
+            require(inside, "partition_of_another_commit", manifest.id)
+            return CommitContent(change, manifest, body, (True,) * len(found.partitions), True)
+        require(state == _MISSING, state or UNKNOWN, manifest.id)
+        kept = kept_partitions(body, lambda ref: self._kept(change, ref), ContentLimits())
+        require(not all(kept), UNKNOWN, manifest.id)  # the two readings disagree
+        return CommitContent(change, manifest, body, kept, False)
+
+    def partition(self, node: Node) -> PartitionBody:
+        """One whole partition, exactly as the manifest of its commit pins it."""
+        if node[0] != PARTITION_KIND:
+            raise refuse(ABSENT, "absent")
+        return PartitionBody(*self._accepted(node))
+
+    def artifact(self, node: Node) -> Bytes:
+        """The bytes of one content artifact (``KINDS``)."""
+        if node[0] not in KINDS:
+            raise refuse(ABSENT, "absent")
+        change, ref, body = self._accepted(node)
+        return Bytes(change, ref, encode(dict(body)))
+
+    # --- who may be told ------------------------------------------------------------------------
+
+    def _told(self, group_id: str | None) -> Change:
+        change = None
+        if group_id is not None:
+            try:
+                change = _asked(
+                    lambda: self.records.change(self.conn, self.tenant_id, group_id), Change
+                )
+            except CommitRefusal:  # rows that say who may be told differ: nobody can say it
+                raise refuse(UNKNOWN, "unavailable") from None
+        if change is None:
+            raise refuse(ABSENT, "absent")
+        require_told(self.uses, change)
+        self.judged = change
+        return change
+
+    def _accepted(self, node: Node) -> tuple[Change, VersionRef, Doc]:
+        change = self._told(_asked(lambda: self.records.accepting(self.conn, node), str))
+        ref, whole = self._manifest(change)
+        if node == change.manifest:
+            return change, ref, whole
+        stored = self._stored(change, node)
+        body = exact(stored)
+        if node[0] == PARTITION_KIND:
+            verify_partition(whole, stored.ref, lambda _: Resolved("", body), ContentLimits())
+            _require_judged(change, decode_partition(body))
+        else:
+            require(conforms(dict(body), D202, ATTACHMENT), "attachment_body_differs", node[1])
+            _require_judged(change, {_SUPPORT: [body]})
+        return change, stored.ref, body
+
+    # --- the exact bodies -----------------------------------------------------------------------
+
+    def _manifest(self, change: Change) -> tuple[VersionRef, Doc]:
+        """The manifest of the change, whose records are those that were judged, no more and no
+        fewer."""
+        stored = self._stored(change, change.manifest)
+        body = decode_manifest(exact(stored))
+        counts = _counts(body)
+        judged = dict.fromkeys(COUNT_NAMES.values(), 0) | {
+            COUNT_NAMES[_EFFECTS]: len(change.effects),
+            COUNT_NAMES[_SUPPORT]: len(change.attachments),
+        }
+        for category in CATEGORIES:
+            if category not in (_EFFECTS, _SUPPORT):  # no landed owner says who may be told of it
+                require(counts[COUNT_NAMES[category]] == 0, UNSTATED, category)
+        require(counts == judged, "accepted_rows_differ", change.group_id)
+        if body["storage_form"] == "inline":
+            _require_judged(change, body)
+        else:  # an entry names the first and last record of its partition
+            named = {e[k] for e in body["partitions"] for k in _ENDS}
+            require(named <= _keys(change), "accepted_rows_differ", change.group_id)
+        return stored.ref, body
+
+    def _stored(self, change: Change, node: Node) -> Stored:
+        found = _asked(
+            lambda: self.records.artifact(self.conn, node, sorted(change.members)), Stored
+        )
+        if found is None:
+            raise refuse(UNKNOWN, "unavailable", node[1])
+        return found
+
+    def _kept(self, change: Change, ref: VersionRef) -> Resolved | None:
+        """The exact body of one partition, if it is there. One that differs is refused."""
+        node = (ref.kind, ref.id, ref.version)
+        found = _asked(
+            lambda: self.records.artifact(self.conn, node, sorted(change.members)), Stored
+        )
+        return None if found is None or found.body is None else Resolved("", exact(found))
+
+
+def exact(stored: Stored) -> Doc:
+    """The body, if it is the one its reference names and the codec can still say so. A body with
+    a fraction reads back as binary numbers, which have no exact digest (D-DATA02D-7)."""
+    require(stored.body is not None, "content_not_kept", stored.ref.id)
+    body = plain_copy(stored.body, "content_body_differs")
+    require(stored.profile == _PROFILE, "content_digest_unknown", stored.ref.id)
+    try:
+        digest = owner_digest(_PROFILE, body).hex
+    except (CodecError, SubjectError):
+        raise refuse("content_not_exact", "unavailable", stored.ref.id) from None
+    same = digest == stored.ref.digest and body.get("artifact") == stored.ref.to_json()
+    require(same, "content_body_differs", stored.ref.id)
+    return body
+
+
+def _counts(manifest: Doc) -> dict[str, int]:
+    if manifest["storage_form"] == "partitioned":
+        return dict(manifest["total_counts"])
+    return {COUNT_NAMES[category]: len(manifest[category]) for category in CATEGORIES}
+
+
+def _keys(change: Change) -> set[str]:
+    """The effect keys of the records that were judged."""
+    return {effect_key(_EFFECTS, {"effect_id": name}) for name in change.effects} | {
+        effect_key(
+            _SUPPORT,
+            {
+                "artifact": {
+                    "kind": ATTACHMENT,
+                    "id": one.attachment_id,
+                    "version": one.version,
+                }
+            },
+        )
+        for one in change.attachments
+    }
+
+
+def _require_judged(change: Change, body: Mapping[str, Any]) -> None:
+    """Refuse a body that names a record which is not among those that were judged."""
+    effects = {item["effect_id"] for item in body.get(_EFFECTS, ())}
+    support = {
+        Attached(item["artifact"]["id"], item["artifact"]["version"], item["assertion_ref"]["id"],
+                 item["assertion_ref"]["version"])
+        for item in body.get(_SUPPORT, ())
+    }  # fmt: skip
+    for category in CATEGORIES:
+        if category not in (_EFFECTS, _SUPPORT):
+            require(not body.get(category), UNSTATED, category)
+    judged = effects <= change.effects and support <= change.attachments
+    require(judged, "accepted_rows_differ", change.group_id)
+
+
+def _asked[T](ask: Callable[[], T | None], kind: type[T]) -> T | None:
+    """What the store says. Whatever else it answers or raises, it said nothing."""
+    try:
+        found = ask()
+    except (CommitRefusal, psycopg.Error):
+        raise
+    except Exception:
+        raise refuse(UNKNOWN, "unavailable") from None
+    require(found is None or type(found) is kind, UNKNOWN)
+    return found
+
+
+__all__ = [
+    "ABSENT",
+    "KINDS",
+    "UNKNOWN",
+    "AcceptedContent",
+    "Bytes",
+    "CommitContent",
+    "PartitionBody",
+    "Reading",
+]

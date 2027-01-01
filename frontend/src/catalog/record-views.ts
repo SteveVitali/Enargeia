@@ -12,6 +12,7 @@ import {
   NORMALIZATION_PREVIEW,
   SEMANTIC_EXECUTION,
 } from "../knowledge/normalization-records.ts";
+import { ACCEPTED_CONTENT } from "../knowledge/content-records.ts";
 import { ARTIFACT_LINEAGE } from "../knowledge/lineage-records.ts";
 import { ASSERTION_RECONCILIATION } from "../knowledge/reconciliation-records.ts";
 import { SOURCE_RECORDS } from "../knowledge/source-records.ts";
@@ -27,6 +28,7 @@ const VIEWS: Readonly<Record<string, RecordConfig>> = {
   "knowledge/normalization": NORMALIZATION_PREVIEW,
   "knowledge/reconciliation": ASSERTION_RECONCILIATION,
   "knowledge/lineage": ARTIFACT_LINEAGE,
+  "knowledge/content": ACCEPTED_CONTENT,
   "knowledge/nativeHandles": SOURCE_RECORDS,
   "operations/operations": BARRIER_IMPACT,
   "operations/commits": COMMITS,

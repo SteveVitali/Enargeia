@@ -78,6 +78,8 @@ export type ServerCommand =
   | { op: "connect_lineage"; mailbox: string; password: string; empty: boolean }
   | { op: "lose_lineage_answer" }
   | { op: "contain_scope"; scope: string }
+  | { op: "connect_content"; mailbox: string; password: string }
+  | { op: "spoil_content"; partition: string; how: string }
   | { op: "stale_commit_head" }
   | { op: "connect_native_handles"; mailbox: string; password: string }
   | { op: "connect_native_acceptance"; mailbox: string; password: string }
@@ -177,6 +179,8 @@ type Replies = {
   connect_lineage: { base: string; middle: string; last: string };
   lose_lineage_answer: { ok: true };
   contain_scope: { ok: true };
+  connect_content: { ok: true };
+  spoil_content: { ok: true };
   stale_commit_head: { ok: true };
   connect_native_handles: { ok: true; handles: string[] };
   connect_native_acceptance: {

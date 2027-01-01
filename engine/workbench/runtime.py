@@ -40,6 +40,8 @@ from .commits import READS as COMMIT_READS
 from .containment import COMMANDS as CONTAINMENT_COMMANDS
 from .containment import CONTAINMENT_PURPOSE, ContainmentOwner
 from .containment import READS as CONTAINMENT_READS
+from .content_inspection import READS as CONTENT_READS
+from .content_inspection import ContentInspectionOwner
 from .discovery import COMMANDS as DISCOVERY_COMMANDS
 from .discovery import DISCOVERY_PURPOSE, DiscoveryOwner
 from .discovery import READS as DISCOVERY_READS
@@ -248,6 +250,9 @@ class Runtime:
     # The artifact lineage reads and questions (ADR-296): ``None`` in the shipped runtime (typed
     # 503). No consumer domain and no index generation is connected there either.
     causal_lineage: LineageOwner | None = None
+    # The stored content reads (ADR-309): ``None`` in the shipped runtime (typed 503). Nobody is
+    # connected there who says which records an open repair holds.
+    content_inspection: ContentInspectionOwner | None = None
     economics: EconomicsOwner | None = None
     # The E201-EVAL frame, label and policy owner (ADR-225): ``None`` in the shipped runtime
     # (typed 503); its reviewer-appointment and evidence-access seams are fixtures only.
@@ -401,6 +406,7 @@ class Runtime:
         connected |= dict.fromkeys(NORMALIZATION_READS, self.normalization is not None)
         connected |= dict.fromkeys(RECONCILIATION_READS, self.reconciliation is not None)
         connected |= dict.fromkeys(LINEAGE_READS, self.causal_lineage is not None)
+        connected |= dict.fromkeys(CONTENT_READS, self.content_inspection is not None)
         connected |= dict.fromkeys(ECONOMICS_READS, self.economics is not None)
         connected |= dict.fromkeys(EVALUATION_DESIGN_READS, self.evaluation_design is not None)
         connected |= dict.fromkeys(SEMANTIC_RULES_READS, self.semantic_rules is not None)

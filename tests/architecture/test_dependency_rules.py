@@ -157,6 +157,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.reconciliation": "reconciliation",
         # what rests on what, what a change reaches and what must be held (ADR-294)
         "engine.causal_lineage": "causal_lineage",
+        # what may be told of accepted content, and its exact stored bodies (ADR-308)
+        "engine.content_inspection": "content_inspection",
         # the durable record of a repair, and what no release may tell of meanwhile (ADR-301)
         "engine.repair_runs": "repair_runs",
         # importable test support (ADR-069 §2: tests may import every engine package)
@@ -173,7 +175,7 @@ PRODUCTION_LAYERS = frozenset(
      "interpreter", "semantic_programs", "release", "evaluation_design", "workload_profiles",
      "semantic_tasks", "evaluation_runs", "economics", "method_comparison",
      "semantic_eligibility", "normalization", "semantic_acceptance", "reconciliation",
-     "causal_lineage", "repair_runs"}
+     "causal_lineage", "content_inspection", "repair_runs"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -238,6 +240,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "normalization",
                 "reconciliation",
                 "causal_lineage",
+                "content_inspection",
             }
         ),
         "execution": frozenset({"control", "codec"}),
@@ -406,6 +409,17 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "provenance",
                 "canonical_commits",
                 "use_policy",
+                "schemas",
+                "codec",
+            }
+        ),
+        "content_inspection": frozenset(
+            {
+                "semantic_acceptance",
+                "normalization",
+                "semantic_eligibility",
+                "canonical_content",
+                "canonical_commits",
                 "schemas",
                 "codec",
             }
