@@ -231,6 +231,15 @@ def test_a_database_that_fails_is_503(routes) -> None:
         assert routes.problem(path) == (503, "dependency_unavailable")
 
 
+def test_a_clock_that_fails_is_503(routes) -> None:
+    def broken(conn):
+        raise RuntimeError("synthetic")
+
+    routes.owner.store.clock = broken
+    for path in routes.paths().values():
+        assert routes.problem(path) == (503, "dependency_unavailable")
+
+
 def test_a_use_that_ends_while_the_content_is_read_ends_the_answer(routes) -> None:
     """Judged again in the second transaction, which begins after the content was found."""
     _own_uses(routes)
@@ -292,6 +301,18 @@ def test_partitions_come_200_at_a_time(routes, bound) -> None:
         routes.records.keep(None, node_of(parts[0]))  # the content changed between the pages
         assert routes.problem(commit_path("many", cursor=cursor)) == (410, "expired")
     assert shown == manifest["partitions"]
+
+
+def test_a_partition_missing_from_the_first_page_takes_none_from_the_second(routes) -> None:
+    parts = _parts(201, "r")
+    manifest = pinning("m-gap", parts)
+    routes.mounted.accept("gap", manifest, *parts)
+    routes.records.keep(None, node_of(parts[0]))
+    first = routes.json(commit_path("gap"))["document"]
+    assert first["available_partition_refs"] == manifest["partitions"][1:200]
+    second = routes.json(commit_path("gap", cursor=first["next_partition_cursor"]))["document"]
+    assert second["available_partition_refs"] == manifest["partitions"][200:]
+    assert (first["missing_partition_count"], second["missing_partition_count"]) == (1, 1)
 
 
 def test_a_manifest_no_answer_can_hold_is_read_in_pages(routes) -> None:
@@ -394,6 +415,23 @@ def test_a_cursor_is_of_one_caller_one_artifact_and_one_epoch(routes) -> None:
     assert routes.get(pages_path(body, cursor=cursor)).status_code == 200
     routes.provider.epoch = "6"
     assert routes.problem(pages_path(body, cursor=cursor)) == (410, "expired")
+
+
+def test_the_next_page_of_another_body_under_the_same_name_is_expired(routes) -> None:
+    """Pages of two bodies are never put together."""
+    body, cursor = _large(routes)
+    changed = content("PartitionContent", "large", body["assertion_effects"][1:],
+                      partition_id="large")  # fmt: skip
+    routes.mounted.accept("large", pinning("m-large", [changed]), changed)
+    assert routes.get(pages_path(changed)).status_code == 200
+    assert routes.problem(pages_path(changed, cursor=cursor)) == (410, "expired")
+
+
+def test_a_wrong_cursor_says_nothing_of_what_is_there(routes) -> None:
+    """It is refused before anything is read, whether there is such a commit or not."""
+    for group in ("parts", "never"):
+        found = routes.problem(commit_path(group, cursor="never-given"))
+        assert found == (400, "invalid_request")
 
 
 def test_every_page_asks_again_whether_it_may_be_told(routes) -> None:
