@@ -47,7 +47,7 @@ Mounts six operations over a new library, `engine.canonical_projections`, with o
 - Owed, with a database: `test_generations_pg.py`, `test_operations_pg.py` (`tests/engine/canonical_projections/`), `tests/engine/workbench/indexes/test_stored_indexes_pg.py`, the changed `test_rows_pg.py` and `test_acceptance_pg.py` of `tests/engine/semantic_acceptance/`, and every landed case over the act's index rows.
 - Owed, in Chromium: `indexes.spec.ts` (5), `layout-accessibility`, `common-inspection`.
 - Owed, mutants: all 76 offline and all 23 marked `pg` in `docs/build/reports/DATA03A-proof/mutants.py`. Each anchor was checked to occur exactly once, and each mutant to be valid Python.
-- VALIDATOR
+- Validator (CI-pinned) against 594f2b56: 0 violations in tree mode (only warnings about older tickets) and in range mode.
 
 ## Deferrals
 

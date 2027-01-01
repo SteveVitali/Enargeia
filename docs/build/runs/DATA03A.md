@@ -81,7 +81,7 @@ Contributor only.
 - Owed, in Chromium: `indexes.spec.ts` (5), `layout-accessibility`, `common-inspection`.
 - Owed, mutants: all 76 offline and all 23 marked `pg` in `docs/build/reports/DATA03A-proof/mutants.py`. Each anchor was checked to occur exactly once, and each mutant to be valid Python.
 - Time added, estimated and not measured: about 10 s offline, 30 to 40 s with a database (about 45 cases over four copies of a state that other suites share), 20 s in Chromium.
-- VALIDATOR
+- Validator (CI-pinned) against 594f2b56: 0 violations in tree mode (only warnings about older tickets) and in range mode.
 
 ## Gap table
 
