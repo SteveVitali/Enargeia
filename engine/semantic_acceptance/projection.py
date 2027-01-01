@@ -158,11 +158,10 @@ def _identifier(literal: Mapping[str, Any]) -> Projection:
 
 
 def _temporal(literal: Mapping[str, Any]) -> Projection:
-    """A temporal value that knows neither end. No registered rule reads a known end's literal
-    into a typed one (D-RES01B-4)."""
+    """A temporal value that states neither end (``extent_columns``)."""
     extent = literal["value"]
     row = extent_columns(extent)
-    if row is None or extent["lower"] is not None or extent["upper"] is not None:
+    if row is None:
         return _not_held("present", f"the temporal value: {extent_reason(extent)}")
     return Projection("lossless", "present", None, {}, EXTENT_TABLE, row)
 
@@ -231,9 +230,12 @@ def extent_reason(extent: Mapping[str, Any]) -> str:
 
 
 def extent_columns(extent: Mapping[str, Any]) -> dict[str, Any] | None:
-    """``engine_p2.temporal_extent``'s columns for an extent that knows neither bound, or ``None``:
-    no rule reads a known bound's literal into a typed one (D-RES01B-4)."""
+    """``engine_p2.temporal_extent``'s columns for an extent that states neither end, or ``None``:
+    no rule reads an end's literal into a typed one (D-RES01B-4). An end may be stated under the
+    state ``unknown`` too, and then the row would lose it."""
     known = "known" in (extent["lower_state"], extent["upper_state"])
+    if extent["lower"] is not None or extent["upper"] is not None:
+        return None
     if known or extent["shape"] == "point" or extent["bounds"] == "closed_point":
         return None
     if extent["shape"] == "unknown" and extent["uncertainty_reason"] is None:

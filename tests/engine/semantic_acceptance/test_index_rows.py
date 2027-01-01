@@ -200,6 +200,21 @@ def test_the_receipt_is_of_everything_the_row_says(
     assert state(row | changes, body) == NOT_PROJECTED
 
 
+def test_the_receipt_states_what_is_held_and_what_may_be_asked(
+    assertions: AssertionWorld,
+) -> None:
+    text = proposal(assertions, "text", literal("text", value="Issued"))
+    extent = index_rows.extent_columns(text["valid_extent"])
+    receipt = index_rows.receipt_of("a" * 64, "text", index_rows.stated(text), extent)
+    assert receipt["columns"] == {"text_value": "Issued"} and receipt["valid_extent"] == extent
+    assert receipt["operators"] == ["eq", "in", "missing", "ne", "valid_time"]
+    found = index_rows.stated(proposal(assertions, "source_link", link()), "source_link")
+    receipt = index_rows.receipt_of("a" * 64, "source_link", found, None)
+    assert (receipt["table"], receipt["columns"]) == ("source_link_index", {})
+    assert receipt["held"] == {"target_record_id": LICENCE}
+    assert receipt["operators"] == ["missing", "traverse"]
+
+
 @pytest.mark.parametrize("column", ["identifier_literal", "identifier_issuer",
                                     "identifier_program", "identifier_unknown_reason"])  # fmt: skip
 def test_every_member_of_an_identifier_is_compared(assertions: AssertionWorld, column: str) -> None:

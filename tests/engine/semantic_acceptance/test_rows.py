@@ -152,6 +152,7 @@ def test_an_extent_the_index_does_not_hold_has_a_true_reason(
     value = literal("text", value="Issued")
     for extent, reason in (
         (silent, "the index does not hold a valid extent stated this way"),
+        (unknown | {"lower": day}, "the index does not hold a valid extent stated this way"),
         (known, "a known valid extent is not read into the index"),
     ):
         assert extent_columns(extent) is None

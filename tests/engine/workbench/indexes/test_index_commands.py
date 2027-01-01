@@ -97,7 +97,7 @@ def test_what_the_command_has_no_use_for_is_refused(routes, case: str) -> None:
 def test_an_index_that_nobody_can_build_says_who_is_to(routes) -> None:
     for operation in (REBUILD, VALIDATE):
         response, _, _ = routes.send(operation, "vector")
-        assert routes.problem(response) == (409, "conflict")
+        assert routes.problem(response) == (503, "dependency_unavailable")
         assert "owner" in json.loads(response.content)["detail"]
     assert routes.records.asked == []
     assert routes.problem(routes.admission(REBUILD, "parquet")) == (404, "absent")
