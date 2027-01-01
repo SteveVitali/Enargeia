@@ -45,6 +45,29 @@ def test_the_same_key_records_one_plan(routes) -> None:
     assert routes.problem(other) == (409, "conflict")
 
 
+def test_a_creation_whose_answer_was_lost_is_never_made_twice(routes, monkeypatch) -> None:
+    """The plan was recorded and its answer lost: the key keeps saying that nobody knows, and the
+    list shows the one plan. A new command about the same question takes its place."""
+    create = routes.owner.plans.create
+
+    def lost(*args: Any, **named: Any) -> None:
+        create(*args, **named)
+        raise RuntimeError("synthetic")
+
+    monkeypatch.setattr(routes.owner.plans, "create", lost)
+    first, if_match, key = routes.send(CREATE, routes.body())
+    again, _, _ = routes.send(CREATE, routes.body(), key=key, if_match=if_match)
+    assert [routes.problem(r) for r in (first, again)] == [(503, "outcome_unknown")] * 2
+    (kept,) = routes.json()["items"]
+    monkeypatch.setattr(routes.owner.plans, "create", create)
+    later = routes.created()
+    standing = {i["artifact"]["id"]: routes.json(f"{PLANS}/{i['artifact']['id']}")["state"]
+                for i in routes.json()["items"]}  # fmt: skip
+    assert {name: state["lifecycle"] for name, state in standing.items()} == {
+        kept["artifact"]["id"]: "superseded", later: "supported"
+    }  # fmt: skip
+
+
 CASES = {
     "another predicate": ({"predicate": {"id": "sites/states_site", "version": "1"}},
                           "/input/predicate"),

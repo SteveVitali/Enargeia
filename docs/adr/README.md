@@ -297,3 +297,6 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-308](ADR-308-accepted-content-is-told-whole-or-not-at-all.md) | Accepted content is told whole or not at all, and only as the exact body that was accepted | DATA02E | Accepted |
 | [ADR-309](ADR-309-three-reads-of-accepted-content-and-what-e201-has-no-member-for.md) | Three reads of accepted content, their names, pages and view, and what E201 has no member for | DATA02E | Accepted |
 | [ADR-310](ADR-310-an-artifact-is-read-by-kind-id-and-version-and-a-repair-that-names-content-holds-it.md) | An artifact is read by kind, ID and version, and a repair that names content holds it | DATA02E (repair round 1) | Accepted |
+| [ADR-311](ADR-311-a-relation-plan-is-decided-by-its-checks-and-never-by-who-states-it.md) | A relation plan is decided by its checks, and never by who states it | RES01D | Accepted |
+| [ADR-312](ADR-312-applying-a-plan-hands-one-prepared-change-to-the-one-acceptance-act.md) | Applying a relation plan hands one prepared change to the one acceptance act | RES01D | Accepted |
+| [ADR-313](ADR-313-who-may-be-told-of-a-relation-plan-and-what-its-five-operations-say.md) | Who may be told of a relation plan, and what its five operations say | RES01D | Accepted |
