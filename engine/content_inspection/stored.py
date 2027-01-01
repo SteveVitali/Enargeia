@@ -37,9 +37,10 @@ from .records import (
     content_of,
 )
 
+# Its keys make each a manifest that the group itself accepted, in the scope of one of its members.
 _MANIFEST: Final = (
-    b"SELECT DISTINCT manifest_scope, manifest_kind, manifest_id, manifest_version,"
-    b" manifest_knowledge_sequence FROM engine_p2.change_set WHERE group_id = %s"
+    b"SELECT DISTINCT manifest_scope, manifest_kind, manifest_id, manifest_version"
+    b" FROM engine_p2.change_set WHERE group_id = %s"
 )
 # The ``derive`` uses that each member of the group was accepted under; NULL: it states none.
 _CHANGE_USES: Final = (
@@ -122,11 +123,11 @@ class StoredContent:
         }
         records = sum(len(u.nodes) for u in assertions) + len(attached)
         if (
-            len(named) != 1 or members.get(named[0][0]) != named[0][4] or records > RECORDS_MAX
-            or len(under) > USES_MAX or len(artifacts) > ARTIFACTS_MAX
+            len(named) != 1 or records > RECORDS_MAX or len(under) > USES_MAX
+            or len(artifacts) > ARTIFACTS_MAX
         ):  # fmt: skip
             return Partly(under, content_of(artifacts, view.receipt_ref, members))
-        scope, kind, name, version, _ = named[0]
+        scope, kind, name, version = named[0]
         return Change(
             group_id, view.accepted_at, members, view.receipt_ref,
             (str(kind), str(name), str(version)), str(scope), under, artifacts, effects, attached,
