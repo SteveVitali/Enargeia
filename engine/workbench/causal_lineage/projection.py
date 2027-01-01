@@ -4,14 +4,12 @@ E201 has no member for the role a parent plays, for the stated digest's absence 
 of an impact (D-RES04A-2): a document names what the assertion rests on, its evidence apart from
 the rest, and a question's receipt names what it reached.
 
-The path identifier of an artifact is its kind, ID and version in one path segment: E201 paths
-carry one ``{id}``, and an ID without its version would name a history, not an artifact.
+The path identifier of an artifact is its kind, ID and version in one path segment
+(``path_name``).
 """
 
 from __future__ import annotations
 
-import base64
-import binascii
 from datetime import datetime
 from typing import Any, Final
 
@@ -24,13 +22,12 @@ from engine.causal_lineage import (
     Named,
     Node,
 )
-from engine.codec import CodecError, encode, parse
 from engine.schemas import C201, C202, D201, D202, schema_registry
 
 from ..capability_catalog import Catalog
 from ..commands import CommandRefusal, Ref
 from ..registration import GrantScope
-from ..resources import action, digest_of, wire_time
+from ..resources import action, digest_of, named_by, path_name, wire_time
 
 LIST: Final = "res_c10_1"
 INSPECT: Final = "res_c10_2"
@@ -59,25 +56,14 @@ _FAMILIES: Final = ("F1", "F2", "F3", "F6")
 
 
 def artifact_id(node: Node) -> str:
-    """The path identifier of ``node``: base64url of its canonical JSON, one path segment."""
-    name = base64.urlsafe_b64encode(encode(list(node))).decode().rstrip("=")
-    if len(name) > _ID_MAX:  # no path could carry it, and it is never cut to fit
-        raise unservable("identifier_too_long")
-    return name
+    """The path identifier of ``node`` (``path_name``)."""
+    return path_name(node)
 
 
 def identity_of(identifier: str) -> AssertionIdentity | None:
     """The accepted assertion that a path identifier names, exactly as ``artifact_id`` writes it."""
-    try:
-        padded = identifier + "=" * (-len(identifier) % 4)
-        node = parse(base64.b64decode(padded, altchars=b"-_", validate=True))
-    except (binascii.Error, CodecError, ValueError):
-        return None
-    if not isinstance(node, list) or len(node) != 3 or not all(type(n) is str for n in node):
-        return None
-    kind, name, version = map(str, node)
-    exact = kind == ASSERTION and artifact_id((kind, name, version)) == identifier
-    return AssertionIdentity(name, version) if exact else None
+    node = named_by(identifier)
+    return AssertionIdentity(*node[1:]) if node is not None and node[0] == ASSERTION else None
 
 
 def ref_of(node: Node, digest: str | None) -> Ref:

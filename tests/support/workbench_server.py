@@ -33,6 +33,7 @@ from django.template.loader import render_to_string
 
 from engine.admission import CandidateAdmission
 from engine.causal_lineage import whole_scope
+from engine.content_inspection import Node
 from engine.discovery import RANKING_POLICY_REF, DiscoveryCampaigns
 from engine.review_decisions import ReviewDecisionBook
 from engine.security import SecurityContext
@@ -87,6 +88,8 @@ from .canonical_commits import accepted_proposal
 from .causal_lineage import assertion
 from .commit_routes import CommitsProvider, LosingStore, mount_commits
 from .containment import ContainmentProvider, seed_world
+from .content_inspection import content, effect, pinning
+from .content_routes import ContentProvider, MountedContent
 from .database.contract_rows import CoreContractRows
 from .discovery import DiscoveryProvider, FixtureSource, cell, metadata_admission, site
 from .extraction import PDF as EXTRACTION_PDF
@@ -532,6 +535,8 @@ class Op(StrEnum):
     CONNECT_LINEAGE = "connect_lineage"
     LOSE_LINEAGE_ANSWER = "lose_lineage_answer"
     CONTAIN_SCOPE = "contain_scope"
+    CONNECT_CONTENT = "connect_content"
+    SPOIL_CONTENT = "spoil_content"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -599,6 +604,8 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.CONNECT_LINEAGE: frozenset({"mailbox", "password", "empty"}),
     Op.LOSE_LINEAGE_ANSWER: frozenset(),
     Op.CONTAIN_SCOPE: frozenset({"scope"}),
+    Op.CONNECT_CONTENT: frozenset({"mailbox", "password"}),
+    Op.SPOIL_CONTENT: frozenset({"partition", "how"}),
 }
 
 # Statuses whose response has no body, so it declares no length (RFC 9110 §8.6).
@@ -712,7 +719,7 @@ def main() -> None:
         acceptance_mounts: list[AcceptanceMount] = []  # the connected native acceptance owner
         normalizations: list[MountedNormalization] = []
         # the owner over accepted assertions in memory that was connected last
-        accepted: list[MountedReconciliation | MountedLineage] = []
+        accepted: list[MountedReconciliation | MountedLineage | MountedContent] = []
         try:
             for line in sys.stdin:
                 req = json.loads(line)
@@ -1408,6 +1415,40 @@ def main() -> None:
                     judged, used = accepted[0].world.use, f"use-{req['assertion']}"
                     judged.denied = {used} if req["answer"] == "denied" else set()
                     judged.unknown = {used} if req["answer"] == "unknown" else set()
+                    reply = {"ok": True}
+                elif op is Op.CONNECT_CONTENT:
+                    # Connects the content owner for the signed-in owner's tenant over accepted
+                    # content in memory: the commit ``two`` in the partitions ``p-0`` (assertion
+                    # ``first``) and ``p-1`` (``second``), and ``many`` in 201 partitions. It also
+                    # passes the registration read.
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    tenant = str(ctx.metadata["tenant_id"])
+                    assert isinstance(rt.provider, Provider)
+                    rt.provider.also.add((str(ctx.metadata["principal_id"]), tenant))
+                    rt.identity.control = Control()
+                    stored = MountedContent(tenant=tenant)
+                    accepted[:] = [stored]
+                    for commit, prefix, names in (
+                        ("two", "p", ("first", "second")),
+                        ("many", "q", tuple(f"one-{n:03}" for n in range(201))),
+                    ):
+                        pieces = [
+                            content("PartitionContent", f"{prefix}-{n}", [effect(name)],
+                                    partition_id=str(n))
+                            for n, name in enumerate(names)
+                        ]  # fmt: skip
+                        stored.accept(commit, pinning(f"manifest-{commit}", pieces), *pieces)
+                    rt.command_provider = ContentProvider(None)
+                    rt.content_inspection = stored.owner
+                    reply = {"ok": True}
+                elif op is Op.SPOIL_CONTENT:
+                    # The stored body of one partition is gone, or is not what was accepted.
+                    spoiled: Node = ("PartitionContent", str(req["partition"]), "1")
+                    assert isinstance(accepted[0], MountedContent)
+                    bodies = accepted[0].world.records
+                    changed = dict(bodies.artifacts[spoiled].body or {}) | {"partition_id": "x"}
+                    bodies.keep(None if req["how"] == "gone" else changed, spoiled)
                     reply = {"ok": True}
                 elif op is Op.CONNECT_LINEAGE:
                     # Connects the lineage owner for the signed-in owner's tenant over accepted

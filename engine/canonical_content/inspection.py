@@ -13,8 +13,8 @@ Inspection never judges meaning: ``schema_valid`` and ``structural`` describe on
 registered category handlers inside the canonical transaction judge meaning). A body no longer
 retained, or one that fails re-verification, is reported by its refusal code, never replaced by a
 later or guessed body. Reads take no lock and change nothing; run them in one ``REPEATABLE READ,
-READ ONLY`` transaction. This is the internal foundation: no route serves it, and the operational
-content inspection is DATA02E's (D-DATA02C-3).
+READ ONLY`` transaction. Whom it may be told is not judged here: ``engine.content_inspection``
+judges that and serves the routes (ADR-308).
 """
 
 from __future__ import annotations

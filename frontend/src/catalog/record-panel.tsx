@@ -30,6 +30,12 @@ import {
 
 const BASE = "/v1/engine/";
 
+type RecordPlace = {
+  readonly family: string;
+  readonly part: string;
+  readonly id: string;
+};
+
 export type RecordConfig = {
   readonly title: string;
   readonly intro: string;
@@ -52,7 +58,16 @@ export type RecordConfig = {
   // then one of the first collection, under the identifier its state gives.
   readonly leads?: (
     document: Readonly<Record<string, unknown>>,
-  ) => { family: string; part: string; id: string } | null;
+  ) => RecordPlace | null;
+  // How a found record is shown when its document is not shown as it is, and what
+  // it opens: a page that follows (of the same record), or another record.
+  readonly shown?: (record: AcquisitionInspection) => {
+    readonly document: Record<string, unknown>;
+    readonly opens: readonly (Partial<RecordPlace> & {
+      readonly part: string;
+      readonly label: string;
+    })[];
+  };
   // The input a command starts from, given the selected record and what the
   // collection lists.
   readonly template: (
@@ -176,7 +191,8 @@ export function RecordPanel({
   const route = config.commands[operation] ?? "";
   const body = parsed(input);
   const refs = cited(authority);
-  const open = (to: { family: string; part: string; id: string }) => {
+  const shown = current && config.shown?.(current);
+  const open = (to: RecordPlace) => {
     setFamily(to.family);
     setSub(to.part);
     setSelected(to.id);
@@ -271,7 +287,11 @@ export function RecordPanel({
       {selected && (
         <label>
           Part
-          <select value={sub} onChange={(e) => setSub(e.target.value)}>
+          <select
+            // the place of a page is not a part of its own
+            value={sub.split(/.cursor=/)[0]}
+            onChange={(e) => setSub(e.target.value)}
+          >
             {(config.families[family] ?? []).map((s) => (
               <option key={s} value={s}>
                 {s || "record"}
@@ -304,7 +324,16 @@ export function RecordPanel({
               ))}
             </ul>
           )}
-          <Members value={current.document} />
+          <Members value={shown?.document ?? current.document} />
+          {shown?.opens.map((to) => (
+            <button
+              key={to.label}
+              type="button"
+              onClick={() => open({ family, id: selected, ...to })}
+            >
+              {to.label}
+            </button>
+          ))}
           {config.leads && itself !== selected && (
             <button
               type="button"

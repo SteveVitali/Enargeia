@@ -15,6 +15,7 @@ from ..capability_catalog import catalog
 from ..causal_lineage import LINEAGE_PURPOSE
 from ..commits import COMMITS_PURPOSE
 from ..containment import CONTAINMENT_PURPOSE
+from ..content_inspection import CONTENT_PURPOSE
 from ..discovery import DISCOVERY_PURPOSE
 from ..extraction import EXTRACTION_PURPOSE
 from ..jobs import JOBS_PURPOSE
@@ -140,6 +141,8 @@ def _module_page(
             "reconciliation_purpose": RECONCILIATION_PURPOSE if rt.reconciliation else "",
             # The artifact lineage purpose (empty while no lineage owner is connected).
             "lineage_purpose": LINEAGE_PURPOSE if rt.causal_lineage else "",
+            # The stored content purpose (empty while no content owner is connected).
+            "content_purpose": CONTENT_PURPOSE if rt.content_inspection else "",
             # The semantic intake purpose (empty while no semantic intake owner is connected).
             "semantic_intake_purpose": SEMANTIC_INTAKE_PURPOSE if rt.semantic_intake else "",
             # The ontology registry's purpose (empty while no registry owner is connected) and its

@@ -80,6 +80,7 @@
   "engine.semantic_acceptance": "semantic_acceptance",
   "engine.reconciliation": "reconciliation",
   "engine.causal_lineage": "causal_lineage",
+  "engine.content_inspection": "content_inspection",
   "engine.repair_runs": "repair_runs"
  },
  "allowed": {
@@ -152,7 +153,8 @@
    "method_comparison",
    "normalization",
    "reconciliation",
-   "causal_lineage"
+   "causal_lineage",
+   "content_inspection"
   ],
   "execution": [
    "control",
@@ -350,6 +352,7 @@
    "semantic_acceptance",
    "reconciliation",
    "causal_lineage",
+   "content_inspection",
    "repair_runs"
   ],
   "release": [
@@ -452,6 +455,15 @@
    "provenance",
    "canonical_commits",
    "use_policy",
+   "schemas",
+   "codec"
+  ],
+  "content_inspection": [
+   "semantic_acceptance",
+   "normalization",
+   "semantic_eligibility",
+   "canonical_content",
+   "canonical_commits",
    "schemas",
    "codec"
   ],

@@ -225,6 +225,25 @@ def _partitioned(
     return items, views
 
 
+def verify_partition(
+    manifest: object, ref: VersionRef, resolve: Resolve, limits: ContentLimits
+) -> PartitionView:
+    """The one partition ``ref`` of ``manifest``, compared with its entry as ``assemble`` compares
+    each. It says nothing of the other partitions, nor of the order and ranges between them."""
+    body = decode_manifest(manifest)
+    entries = body["partitions"] if body["storage_form"] == "partitioned" else []
+    named = [i for i, e in enumerate(entries) if e["partition_ref"] == ref.to_json()]
+    if len(named) != 1 or entries[named[0]]["ordinal"] != named[0]:
+        raise refuse("partition_unpinned", "the manifest does not pin it once at its ordinal")
+    index = named[0]
+    if entries[index]["byte_count"] > limits.max_partition_bytes:
+        raise _oversize(f"partition {index} exceeds the admitted partition bound")
+    found = resolve(ref)
+    if found is None or found.body is None:
+        raise refuse("partition_unavailable", f"partition {index}", "unavailable")
+    return _partition(entries[index], index, ref, found, body)[0]
+
+
 def _partition(
     entry: Mapping[str, Any],
     index: int,
