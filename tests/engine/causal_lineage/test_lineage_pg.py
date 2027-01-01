@@ -41,8 +41,7 @@ from tests.support.causal_lineage import every_domain, receipt_of
 from tests.support.postgres import PgCluster, RowSecurityDb
 from tests.support.release_holds import NO_HOLDS
 from tests.support.semantic_acceptance import RELATION_ID, STATUS_ID, connections, standing_world
-from tests.support.semantic_eligibility import AssertionWorld
-from tests.support.support_attachments import attach, later_status, support_act
+from tests.support.support_attachments import accept_later, attach, support_act
 
 pytestmark = pytest.mark.pg
 ACTIVATION: Node = ("ActivationBinding", "activation-1", "1")
@@ -64,13 +63,6 @@ def lineage_copy(pg_cluster: PgCluster, observed_again: RowSecurityDb) -> str:
     for connect in connections(pg_cluster, name, owner):
         accept_later(connect(), standing_world())
     return name
-
-
-def accept_later(conn: Any, assertions: AssertionWorld) -> None:
-    proposal = later_status(conn, assertions, "later", 2)
-    support_act(assertions).commit(
-        conn, proposal, {"effect-later": AssertionIdentity("later", "1")}, tenant_id=TENANT
-    )
 
 
 @pytest.fixture(scope="module")

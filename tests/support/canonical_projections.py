@@ -31,6 +31,7 @@ from engine.semantic_acceptance import ASSERTION, AssertionIdentity, RegistryEnt
 from engine.semantic_acceptance.accepted_rows import Provenance, write_assertion
 
 from .accepted_group import written_row
+from .canonical_commits import CommitWorld
 from .change_cases import decimal, link, literal, proposal
 from .paths import REPO_ROOT
 from .scripted_registry import ScriptedRegistry
@@ -40,6 +41,24 @@ Doc = dict[str, Any]
 AT = datetime(2026, 1, 1, tzinfo=UTC)
 TENANT = "t1"
 BUILDER = Builder("A", VersionRef("CanonicalProjector", "projector", "1", "a" * 64), "keep")
+
+
+def fresh_root(conn: Any) -> str:
+    """A budget root of scope A of this moment, committed, and its ledger's ID. A root pays for the
+    wall time since it was opened: one in the shared state is as old as the session, so whether it
+    still pays is a matter of what ran before (ADR-321 §10)."""
+    CommitWorld(conn).root("job-index", "A", "cancel-index", ledger="ledger-index")
+    conn.commit()
+    return "ledger-index"
+
+
+def like_job(world: CommitWorld, job_id: str, **changes: str) -> None:
+    """A job ``job_id`` with the rows of ``job-A`` but for ``changes``: a member of another scope or
+    tenant, where only whose it is matters."""
+    for table in ("g2_contract.worker_lease", "j1_contract.job"):
+        own = {"job_id": job_id} | {k: v for k, v in changes.items() if table.endswith("job")}
+        world.x(f"INSERT INTO {table} SELECT (jsonb_populate_record(r, %s::jsonb)).*"
+                f" FROM {table} r WHERE r.job_id = 'job-A'", json.dumps(own))  # fmt: skip
 
 
 @cache
