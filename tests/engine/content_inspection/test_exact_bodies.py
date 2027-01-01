@@ -15,6 +15,7 @@ from engine.content_inspection import KINDS, Reading
 from tests.support.canonical_content import d202_example
 from tests.support.content_inspection import (
     INLINE,
+    PARTITIONED,
     PARTITIONS,
     ContentWorld,
     content,
@@ -64,7 +65,7 @@ def refused(world: ContentWorld, name: str = "p-1") -> dict[str, str]:
 
 
 def test_the_oracles_bodies_are_told_member_by_member() -> None:
-    """D202-fixtures.json, schema examples 10, 15 and 16."""
+    """D202-fixtures.json, schema examples 10, 11, 15 and 16."""
     world = ContentWorld()
     world.accept_example()
     inline = d202_example(INLINE)["instance"]
@@ -74,6 +75,7 @@ def test_the_oracles_bodies_are_told_member_by_member() -> None:
     told = reading(world).artifact(node_of(inline))
     assert (told.data, told.ref.digest) == (encode(inline), inline["artifact"]["digest"])
     pinned = reading(world).commit("parts")
+    assert pinned.body == d202_example(PARTITIONED)["instance"]
     assert (pinned.kept, pinned.whole) == ((True, True), True)
     for index in PARTITIONS:
         body = d202_example(index)["instance"]

@@ -37,6 +37,7 @@ from engine.canonical_content import (
     Resolved,
     decode_manifest,
     decode_partition,
+    kept_partitions,
     verify_partition,
 )
 from engine.codec import CodecError, SubjectError, VersionRef, encode, owner_digest
@@ -168,8 +169,7 @@ class Reading:
             require(inside, "partition_of_another_commit", manifest.id)
             return CommitContent(change, manifest, body, (True,) * len(found.partitions), True)
         require(state == _MISSING, state or UNKNOWN, manifest.id)
-        entries = (VersionRef.from_json(e["partition_ref"]) for e in body["partitions"])
-        kept = tuple(self._is_kept(change, body, ref) for ref in entries)
+        kept = kept_partitions(body, lambda ref: self._kept(change, ref), ContentLimits())
         require(not all(kept), UNKNOWN, manifest.id)  # the two readings disagree
         return CommitContent(change, manifest, body, kept, False)
 
@@ -242,19 +242,13 @@ class Reading:
             raise refuse(UNKNOWN, "unavailable", node[1])
         return found
 
-    def _is_kept(self, change: Change, manifest: Doc, ref: VersionRef) -> bool:
-        """Whether the partition is there. One that is there and differs is refused."""
+    def _kept(self, change: Change, ref: VersionRef) -> Resolved | None:
+        """The exact body of one partition, if it is there. One that differs is refused."""
+        node = (ref.kind, ref.id, ref.version)
         found = _asked(
-            lambda: self.records.artifact(
-                self.conn, (ref.kind, ref.id, ref.version), sorted(change.members)
-            ),
-            Stored,
+            lambda: self.records.artifact(self.conn, node, sorted(change.members)), Stored
         )
-        if found is None or found.body is None:
-            return False
-        body = exact(found)
-        verify_partition(manifest, ref, lambda _: Resolved("", body), ContentLimits())
-        return True
+        return None if found is None or found.body is None else Resolved("", exact(found))
 
 
 def exact(stored: Stored) -> Doc:

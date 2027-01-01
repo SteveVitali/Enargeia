@@ -22,7 +22,7 @@ from tests.engine.workbench.commands.support import Session
 from tests.engine.workbench.ontology_registry.support import _second_session
 from tests.engine.workbench.support import ORIGIN, T0, ControlWitness, Fields, active
 from tests.support.canonical_content import d202_example
-from tests.support.content_inspection import INLINE, PARTITIONS, pinning
+from tests.support.content_inspection import INLINE, PARTITIONED, PARTITIONS
 from tests.support.content_routes import (
     ContentProvider,
     MountedContent,
@@ -49,9 +49,8 @@ class ContentRouteWorld:
         self.owner = mount.content_inspection = self.mounted.owner
         self.provider = mount.command_provider = ContentProvider(None)
         self.inline = d202_example(INLINE)["instance"]
-        # in the order of their effect keys, which is the order that a manifest pins
-        self.parts = [d202_example(index)["instance"] for index in reversed(PARTITIONS)]
-        self.pinned = pinning("partitioned", self.parts)
+        self.parts = [d202_example(index)["instance"] for index in PARTITIONS]
+        self.pinned = d202_example(PARTITIONED)["instance"]
         self.mounted.accept("inline", self.inline)
         self.mounted.accept("parts", self.pinned, *self.parts)
 

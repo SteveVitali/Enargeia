@@ -21,6 +21,9 @@ const panel = (page: Page) =>
 const record = (page: Page) =>
   panel(page).getByRole("region", { name: "Selected record" });
 
+const part = (page: Page) =>
+  panel(page).getByRole("combobox", { name: /^Part/ });
+
 async function axeViolations(page: Page) {
   await page.evaluate(axe.source);
   return page.evaluate(async () =>
@@ -67,7 +70,6 @@ test("a commit, its partition and its exact bytes are opened by keyboard", async
 }) => {
   const { page } = owner;
   await opened(server, owner, "two");
-  const view = panel(page);
   await expect(record(page)).toContainText("accepted (available)");
   await expect(record(page)).toContainText("receipt:two");
   expect(await axeViolations(page)).toEqual([]);
@@ -78,9 +80,7 @@ test("a commit, its partition and its exact bytes are opened by keyboard", async
   await press(page, "Read the exact bytes of this PartitionContent");
   await expect(record(page)).toContainText("exact_registered_body");
   await expect(record(page)).toContainText("partition_id");
-  await expect(view.getByLabel("Part", { exact: true })).toHaveValue(
-    "content-pages?kind=PartitionContent",
-  );
+  await expect(part(page)).toHaveValue("content-pages?kind=PartitionContent");
   expect(await axeViolations(page)).toEqual([]);
   await press(page, "Open the content of its commit");
   await expect(record(page)).toContainText("receipt:two");
@@ -109,9 +109,7 @@ test("partitions and bytes that follow are read only when asked for", async ({
   await press(page, "Read the exact bytes of this ContentManifest");
   await press(page, "Show the bytes that follow");
   await expect(record(page)).toContainText("65536");
-  await expect(panel(page).getByLabel("Part", { exact: true })).toHaveValue(
-    "content-pages?kind=ContentManifest",
-  );
+  await expect(part(page)).toHaveValue("content-pages?kind=ContentManifest");
   expect(asked).toHaveLength(2);
 });
 

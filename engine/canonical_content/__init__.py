@@ -55,6 +55,7 @@ from .union import (
     PartitionView,
     Resolved,
     assemble,
+    kept_partitions,
     verify_partition,
 )
 from .validator import (
@@ -106,6 +107,7 @@ __all__ = [
     "inspect_content",
     "inspect_staged",
     "install_validator",
+    "kept_partitions",
     "references",
     "require_bijection",
     "require_references",

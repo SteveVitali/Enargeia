@@ -36,7 +36,9 @@ from .release_holds import NO_HOLDS
 from .semantic_eligibility import TENANT, FakeConnection
 
 Doc = dict[str, Any]
-INLINE, PARTITIONS = 10, (15, 16)  # the schema examples of D202-fixtures.json that are an oracle
+# The schema examples of D202-fixtures.json that are an oracle: an inline content, and the same in
+# partitions, in the order that their manifest pins them.
+INLINE, PARTITIONED, PARTITIONS = 10, 11, (16, 15)
 SCOPE: Final = "A"
 LINEAGE: Final = d202_example(INLINE)["instance"]["dependency_manifest_ref"]
 _PROFILE: Final = "logical-artifact/1"
@@ -231,16 +233,16 @@ class ContentWorld:
         return AcceptedContent(self.records, self.use, controls, self.holds)
 
     def accept_example(self, tenant: str = TENANT) -> None:
-        """The oracle's inline manifest, and its two partitions under a manifest that pins them."""
+        """The oracle's inline manifest, and its partitioned one with the two that it pins."""
         self.records.accept("inline", d202_example(INLINE)["instance"], tenant=tenant)
-        first, second = (d202_example(i)["instance"] for i in reversed(PARTITIONS))
-        pinned = pinning("partitioned", [first, second])
-        self.records.accept("parts", pinned, first, second, tenant=tenant)
+        parts = [d202_example(i)["instance"] for i in PARTITIONS]
+        self.records.accept("parts", d202_example(PARTITIONED)["instance"], *parts, tenant=tenant)
 
 
 __all__ = [
     "INLINE",
     "LINEAGE",
+    "PARTITIONED",
     "PARTITIONS",
     "SCOPE",
     "ContentWorld",
