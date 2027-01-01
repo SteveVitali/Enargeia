@@ -31,10 +31,12 @@ class Unbuilt:
     owner: str
 
 
-_NO_OWNER: Final = "D-DATA03A-1"
+# The tickets of the first two are DATA06C and DATA06A. No ticket builds the other three
+# (D-DATA03A-1).
+_NO_OWNER: Final = "nobody yet"
 UNBUILT: Final[Mapping[str, Unbuilt]] = MappingProxyType({
-    "iceberg_table": Unbuilt("the growth table writer is not built", "DATA06C"),
-    "parquet_analytics": Unbuilt("the analytical file writer is not built", "DATA06C"),
+    "iceberg_table": Unbuilt("the growth table writer is not built", "the growth migration"),
+    "parquet_analytics": Unbuilt("the analytical file writer is not built", "the sealed segments"),
     "spatial": Unbuilt("no registered transform makes an index geometry", _NO_OWNER),
     "text": Unbuilt("no text configuration is registered", _NO_OWNER),
     "vector": Unbuilt("no embedding model is registered", _NO_OWNER),

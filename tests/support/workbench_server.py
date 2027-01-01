@@ -101,6 +101,7 @@ from .extraction import (
     ten_page_output,
 )
 from .extraction import e201_ref as extraction_ref
+from .index_routes import IndexesProvider, MountedIndexes
 from .jobs import (
     BUDGET_OWNER,
     FixtureEvidence,
@@ -540,6 +541,9 @@ class Op(StrEnum):
     CONNECT_CONTENT = "connect_content"
     SPOIL_CONTENT = "spoil_content"
     CONNECT_RELATIONS = "connect_relations"
+    CONNECT_INDEXES = "connect_indexes"
+    END_INDEX_OPERATION = "end_index_operation"
+    LOSE_INDEXES_ANSWER = "lose_indexes_answer"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -610,6 +614,9 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.CONNECT_CONTENT: frozenset({"mailbox", "password"}),
     Op.SPOIL_CONTENT: frozenset({"partition", "how"}),
     Op.CONNECT_RELATIONS: frozenset({"mailbox", "password"}),
+    Op.CONNECT_INDEXES: frozenset({"mailbox", "password"}),
+    Op.END_INDEX_OPERATION: frozenset({"code"}),
+    Op.LOSE_INDEXES_ANSWER: frozenset(),
 }
 
 # Statuses whose response has no body, so it declares no length (RFC 9110 §8.6).
@@ -723,6 +730,7 @@ def main() -> None:
         acceptance_mounts: list[AcceptanceMount] = []  # the connected native acceptance owner
         normalizations: list[MountedNormalization] = []
         # the owner over accepted assertions in memory that was connected last
+        indexes: list[MountedIndexes] = []
         accepted: list[MountedReconciliation | MountedLineage | MountedContent] = []
         try:
             for line in sys.stdin:
@@ -1492,6 +1500,26 @@ def main() -> None:
                     rt.command_registry = relations.owner.install(CommandRegistry(catalog()))
                     rt.relation_planning = relations.owner
                     reply = {name: plan.plan_id for name, plan in made.items()}
+                elif op is Op.CONNECT_INDEXES:
+                    # Connects the index owner for the signed-in owner's tenant, which accepted
+                    # something and built nothing, over records in memory.
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    rt.identity.control = Control()
+                    indexed = MountedIndexes(tenant=str(ctx.metadata["tenant_id"]), clock=rt.now)
+                    indexes[:] = [indexed]
+                    rt.command_provider = IndexesProvider(None, indexes=indexed.owner)
+                    rt.command_registry = indexed.owner.install(CommandRegistry(catalog()))
+                    rt.indexes = indexed.owner
+                    reply = {"ok": True}
+                elif op is Op.END_INDEX_OPERATION:
+                    # The job of the last index operation ends: done, or failed with ``code``.
+                    indexes[0].records.finish(req["code"] or None)
+                    reply = {"ok": True}
+                elif op is Op.LOSE_INDEXES_ANSWER:
+                    # The next index command is recorded and its commit does not answer.
+                    indexes[0].commits.append((True, False))
+                    reply = {"ok": True}
                 elif op is Op.CONNECT_LINEAGE:
                     # Connects the lineage owner for the signed-in owner's tenant over accepted
                     # assertions in memory: ``base``, ``middle`` that rests on it, and ``last`` that
