@@ -114,7 +114,7 @@ test("a rebuild is a job, and the index is valid only when it is done", async ({
   await press(page, "Show the components of its generation");
   const listed = view.getByRole("region", { name: "Listed records" });
   await expect(listed).toContainText("canonical_manifest");
-  await expect(listed).toContainText("nobody yet");
+  await expect(listed).toContainText("nobody, for it is optional");
   expect(await axeViolations(page)).toEqual([]);
 });
 
@@ -155,7 +155,9 @@ test("a rebuild whose answer was lost is unknown, and its history shows it", asy
   });
   await press(page, "lineage");
   await expect(record(page)).toContainText("failed (available)");
-  await expect(record(page)).toContainText("projection incomplete");
+  // Why it failed can tell of the accepted assertions: the job's reader is told.
+  await expect(panel(page)).toContainText("rebuild failed: refused");
+  await expect(panel(page)).not.toContainText(/projection.incomplete/);
   expect(await axeViolations(page)).toEqual([]);
 });
 
