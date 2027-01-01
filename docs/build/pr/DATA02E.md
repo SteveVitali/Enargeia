@@ -30,6 +30,7 @@ answers are the 404 of a commit that never was.
 - **Two answers together still show that something is withheld**: the commit receipt route names a group whose content is 404 here. That route does not ask open repairs yet either (D-RES04B-1, RES04E).
 - **An artifact's bytes are asked for by ID, `kind` and `version`**, as E201 says ("exact registered native kind/id/version"). Without `version` it is 422. Only the partition route, which has `{id}` alone, takes a packed name of ours
   (D-DATA02E-1). The route table's `{id}` allows letters, digits, `_` and `-` only: an artifact with another character in its ID has no route to its bytes, and the answer says that it has no link.
+- **The view's Part list offers version 1** of each kind of artifact. Another version is reached by a link.
 - **What the answers do not show**: the current restrictions, the schema and retention of the stored row, the budget root and other obligations. No member and no owner exists for them (D-DATA02E-7).
 - **A page costs the whole body again**, because each page asks everything again. Listing the assertions of one commit has no index (D-DATA02E-6).
 - **Damaged content is refused, and nothing contains it** (D-DATA02E-4).
@@ -60,6 +61,12 @@ Repair round 1:
 - The probes of both reports, adapted to ADR-310 §1, **have not run again** (75, 900 refusals). Each defect that they showed has a landed test, named in the table above.
 - **PostgreSQL: not run on this round's code.** Two guarded tries were refused (75: 22% and 18% of memory free, 35 needed). Not run: the 22 cases of `test_stored_content_pg.py`, the changed landed cases over `CHANGE_USES`, and the 12 `pg` mutants. Each changed statement was read against the DDL again.
 - Validator against d0ff5a94: 0 violations in tree mode and in range mode.
+
+Repair round 2 (after the focused re-review):
+
+- `make lint` whole: exit 0. Offline, by the shared runner: content inspection, the release holds and the content routes 200 passed; `tests/architecture` 363 passed. The other suites of round 1 were not run again.
+- Mutants: 7 new ones at the end of the list (128 to 134) and number 3, whose line changed: 8 of 8 killed. Numbers 45 to 127 are run by the coordinator on eae82f49; this worker has no result of them.
+- PostgreSQL not run. No SQL changed in this round; `test_stored_content_pg.py` changed in one line, for the fixture's new argument. No browser run: nothing of the frontend changed.
 - ci: pending (coordinator records at push)
 
 ## Deferrals

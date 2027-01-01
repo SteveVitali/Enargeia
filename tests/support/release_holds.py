@@ -12,10 +12,10 @@ Named = tuple[str, str, str]
 @dataclass(frozen=True)
 class FixtureHolds:
     """``rule`` says of a thing whether it is held, as ``Held.blocks`` does; ``named`` whether a
-    repair names it, as ``Held.names`` does."""
+    repair names it in a scope, as ``Held.names`` does."""
 
     rule: Callable[[Named], Any]
-    named: Callable[[Named], Any] = lambda node: False
+    named: Callable[[Named, str], Any] = lambda node, scope_id: False
 
     def held(self, conn: Any, tenant_id: str) -> FixtureHolds:
         return self
@@ -24,7 +24,7 @@ class FixtureHolds:
         return self.rule(node)
 
     def names(self, node: Named, scope_id: str) -> Any:
-        return self.named(node)
+        return self.named(node, scope_id)
 
 
 NO_HOLDS = FixtureHolds(lambda node: False)

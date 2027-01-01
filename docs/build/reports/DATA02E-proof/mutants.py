@@ -39,7 +39,7 @@ OFFLINE = [
     ("told: a withheld change", READS, '    if verdict is False:\n        raise refuse(ABSENT, "absent")\n', ""),
     ("told: a change nobody can judge", READS, "    require(verdict is True, UNKNOWN)\n", ""),
     ("told: a use that is not stated", READS, "None if one.use is None else uses", "True if one.use is None else uses"),
-    ("told: every record", READS, "verdicts += map(uses.free, one.nodes)", "verdicts += map(uses.free, one.nodes[:1])"),
+    ("told: every record", READS, "verdicts += map(uses.free, records)", "verdicts += map(uses.free, [*records][:1])"),
     ("told: every use", READS, "    for one in under:\n", "    for one in under[:1]:\n"),
     ("told: under no use at all", READS, "[] if under else [None]", "[]"),
     ("told: what names the content", READS, "*(uses.unnamed(node, scope) for scope, node in content)", ""),
@@ -169,6 +169,14 @@ OFFLINE = [
     ("rows: what an attachment supports", STORED, "                nodes[ASSERTION, str(assertion), str(its_version)] = None\n", ""),
     ("rows: the scope of what it supports", STORED, "Under(str(its_scope or columns[0][0]), use", "Under(str(columns[0][0]), use"),
     ("rows: the change's own attachments", STORED, "tuple(kept.get(str(scope), ()))", "()"),
+    # repair round 2, at the end: the numbers above stay
+    ("told: the scope of what a repair names", READS, "uses.unnamed(node, scope) for", 'uses.unnamed(node, "") for'),
+    ("told: each record once", READS, "    records = dict[Node, None]()\n    for one in under:\n        verdicts.append(None if one.use is None else uses.current(one.use, one.scope_id))\n        records.update(dict.fromkeys(one.nodes))\n", "    records = list[Node]()\n    for one in under:\n        verdicts.append(None if one.use is None else uses.current(one.use, one.scope_id))\n        records += one.nodes\n"),
+    ("content: the receipt in each member's scope", RECORDS, "for scope in members))", "for scope in list(members)[:1]))"),
+    ("rows: a use in each of its scopes", STORED, "key = one.scope_id, repr(one.use)", 'key = "", repr(one.use)'),
+    ("rows: the content of what is half read", STORED, "Partly(under, content_of(artifacts, view.receipt_ref, members))", "Partly(under, ())"),
+    ("rows: what is still owed", STORED, 'any(state != "done" for _, state in view.outboxes)', "False"),
+    ("rows: what is no longer owed", STORED, 'any(state != "done" for _, state in view.outboxes)', "bool(view.outboxes)"),
 ]  # fmt: skip
 # What only PostgreSQL can show: the SQL text and the reading of its rows.
 PG = [

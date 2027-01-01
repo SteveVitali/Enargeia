@@ -142,12 +142,15 @@ class AcceptedContent:
 def told(
     uses: UsesNow, under: Sequence[Under], content: Iterable[tuple[str, Node]]
 ) -> Verdict:  # fmt: skip
-    """Whether all that rests on ``under``, and the ``content`` that holds it, may be told. Each is
-    asked about, whatever the others say. Under no use at all nobody can say it."""
+    """Whether all that rests on ``under``, and the ``content`` that holds it, may be told. Each use
+    is judged, and each record is asked about once, however many uses let it out, whatever the
+    others say. Under no use at all nobody can say it."""
     verdicts: list[Verdict] = [] if under else [None]
+    records = dict[Node, None]()
     for one in under:
         verdicts.append(None if one.use is None else uses.current(one.use, one.scope_id))
-        verdicts += map(uses.free, one.nodes)
+        records.update(dict.fromkeys(one.nodes))
+    verdicts += map(uses.free, records)
     return every([*verdicts, *(uses.unnamed(node, scope) for scope, node in content)])
 
 
