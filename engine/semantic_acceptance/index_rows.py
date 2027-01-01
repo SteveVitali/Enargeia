@@ -9,7 +9,7 @@ row is also compared with the body.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Set
 from dataclasses import dataclass, replace
 from types import MappingProxyType
 from typing import Any, Final
@@ -23,6 +23,8 @@ from .projection import (
     EXTENT_TABLE,
     FIRST_VERSION,
     IDENTIFIER_TABLE,
+    LINK_HELD,
+    LINK_RANGE_REASON,
     LINK_TABLE,
     POINTERS,
     VALUE_COLUMNS,
@@ -31,11 +33,14 @@ from .projection import (
     Predicate,
     Projection,
     extent_columns,
+    link_kept_out,
+    link_type_reason,
     project,
     stated,
     without_extent,
 )
 from .records import AssertionIdentity, Connection, refuse, require
+from .registry_entries import ABSENT, RECORD, RegistryEntry
 
 SEMANTIC_PROFILE: Final = "accepted-assertion-semantic/1"
 ENVELOPE: Final = "AcceptedAssertionEnvelope"
@@ -143,7 +148,7 @@ def receipt_of(
             "projection_status": found.status, "value_state": found.value_state,
             "reason": found.reason,
             "columns": {c: v for c, v in found.columns.items() if v is not None},
-            "table": found.table, "held": dict(found.held),
+            "table": found.table, "held": dict(found.held), "not_held": list(found.omits),
             "valid_extent": None if extent is None else dict(extent),
             "operators": list(operators_of(value_kind, found, extent_held=extent is not None)),
         },
@@ -168,27 +173,53 @@ class Resolved:
     extent: Mapping[str, Any] | None
 
 
-def resolve_body(conn: Connection, body: Mapping[str, Any]) -> Resolved:
+def resolve_body(
+    conn: Connection, body: Mapping[str, Any], *, accepted: bool = False,
+    absent: Set[RegistryEntry] = frozenset(),
+) -> Resolved:  # fmt: skip
     """``body`` against the registered predicate, types and targets it names. It writes nothing,
-    and every refusal is made here, before a row is written."""
+    and every refusal is made here, before a row is written. ``accepted`` and ``absent`` are
+    ``project``'s: a link that an accepted body states is then kept out of the index, not
+    refused."""
     predicate = body["predicate"]
     registered = _predicate(conn, predicate)
     subject_type = _subject_type(conn, body["subject"], predicate)
     if body["object"] is not None:
         kind = _entity_type(conn, body["object"], "object")
         _require_endpoint(conn, b"engine_p2.predicate_range", predicate, kind, "/object")
-    found = project(conn, body, registered)
+    found = project(conn, body, registered, accepted=accepted, absent=absent)
     if found.table == LINK_TABLE:
-        target = found.held["target_record_id"]
-        kind = _record_type(conn, target, "source_link_target_unregistered")
-        _require_endpoint(conn, b"engine_p2.predicate_range", predicate, kind,
-                          "/value/value/target")  # fmt: skip
-        held = {**found.held, "target_type": kind[0], "target_type_version": kind[1]}
-        found = replace(found, held=held)
+        found = _linked(conn, body, found, accepted=accepted, absent=absent)
     extent = extent_columns(body["valid_extent"])
     if extent is None:
         found = without_extent(found, body["valid_extent"])
     return Resolved(registered, subject_type, found, extent)
+
+
+def _linked(
+    conn: Connection, body: Mapping[str, Any], found: Projection, *, accepted: bool,
+    absent: Set[RegistryEntry],
+) -> Projection:  # fmt: skip
+    """The link at its target's registered type, which must be in the predicate's range. One that
+    states another type is kept out of the index, with that reason: neither type stands for the
+    other."""
+    target = found.held["target_record_id"]
+    if RegistryEntry(RECORD, target) in absent:
+        return link_kept_out(ABSENT[RECORD])
+    try:
+        kind = _record_type(conn, target, "source_link_target_unregistered")
+        _require_endpoint(conn, b"engine_p2.predicate_range", body["predicate"], kind,
+                          "/value/value/target")  # fmt: skip
+    except CommitRefusal as refusal:
+        if not accepted:
+            raise
+        missing = refusal.code == "source_link_target_unregistered"
+        return link_kept_out(ABSENT[RECORD] if missing else LINK_RANGE_REASON)
+    reason = link_type_reason(body["value"]["value"], kind[0])
+    if reason is not None:
+        return link_kept_out(reason)
+    held = {**found.held, "target_type": kind[0], "target_type_version": kind[1]}
+    return replace(found, held=held)
 
 
 def write_rows(
@@ -336,14 +367,15 @@ def indexed(row: Mapping[str, Any], body: Mapping[str, Any], digest: str) -> boo
         return False
     most, status = stated(body, row["value_kind"], version), row["projection_status"]
     extent = extent_columns(body["valid_extent"])
-    linked = most.table == LINK_TABLE and extent is not None
+    # only the reason says that a link is in its index, so a link row that is gone is missed there
+    linked = most.table == LINK_TABLE and row["unknown_reason"] == LINK_HELD
     found = _as_read(row, most, linked=linked)
     pointer = POINTERS.get(found.table or "")
     wanted = dict(found.columns) | ({pointer[0]: f"{pointer[1]}:{digest}"} if pointer else {})
     extent_id = None if extent is None else extent_id_of(digest)
     return (
         status in (most.status, "native_only")
-        and (status != "lossless" or extent is not None)
+        and ((status != "lossless" and not linked) or extent is not None)
         and row["value_state"] == most.value_state
         and all(row[c] == wanted.get(c) for c in VALUE_COLUMNS)
         and _same(row, "temporal_", _EXTENT, found.held if found.table == EXTENT_TABLE else {})
@@ -362,10 +394,10 @@ def indexed(row: Mapping[str, Any], body: Mapping[str, Any], digest: str) -> boo
 def _as_read(row: Mapping[str, Any], most: Projection, *, linked: bool) -> Projection:
     """The projection the row claims to be: what the body states, where the row says it is held."""
     status, reason = row["projection_status"], row["unknown_reason"]
-    if linked:
+    if linked:  # the type is the body's own, or the registered one where the body states none
         held = {"target_type": row["target_type"],
-                "target_type_version": row["target_type_version"]}  # fmt: skip
-        return Projection(status, most.value_state, reason, {}, LINK_TABLE, {**most.held, **held})
+                "target_type_version": row["target_type_version"]} | dict(most.held)  # fmt: skip
+        return Projection(status, most.value_state, reason, {}, LINK_TABLE, held, most.omits)
     if status != "lossless":
         return Projection(status, most.value_state, reason)
     return Projection(status, most.value_state, reason, most.columns, most.table, most.held)
@@ -407,13 +439,17 @@ def index_row_operators(row: Mapping[str, Any], body: Mapping[str, Any]) -> tupl
     return operators_of(row["value_kind"], found, extent_held=held)
 
 
-def project_again(conn: Connection, at: IndexedAssertion, body: Mapping[str, Any]) -> str | None:
+def project_again(
+    conn: Connection, at: IndexedAssertion, body: Mapping[str, Any],
+    absent: Set[RegistryEntry] = frozenset(),
+) -> str | None:  # fmt: skip
     """Write the index rows of one stored version anew, from its exact body. ``None``, or the code
-    of what refused it: then its rows are as they were. The accepted version is not touched."""
+    of what refused it: then its rows are as they were. The accepted version is not touched.
+    ``absent``: entries that the registry is taken not to have (``registry_entries``)."""
     try:
         with conn.transaction():  # a savepoint: the caller holds the transaction
             digest = semantic_digest(at.identity, body)
-            resolved = resolve_body(conn, body)
+            resolved = resolve_body(conn, body, accepted=True, absent=absent)
             erase_rows(conn, at.identity, digest)
             write_rows(conn, at, body, digest, resolved)
     except CommitRefusal as refusal:

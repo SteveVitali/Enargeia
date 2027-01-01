@@ -17,7 +17,7 @@ from engine.codec import encode, selected_bytes_digest
 from engine.semantic_acceptance import HELD
 
 from .kinds import CANONICAL, KEYS, LINEAGE, SERVING
-from .stored import Row
+from .stored import Beat, Row
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,15 +28,20 @@ class Content:
     rows: int
 
 
-def contents(rows: Sequence[Row], edges: Sequence[Edge]) -> dict[str, Content]:
+def contents(
+    rows: Sequence[Row], edges: Sequence[Edge], beat: Beat = lambda: None
+) -> dict[str, Content]:
     """Every built component of the snapshot that ``rows`` and their ``edges`` are."""
-    return {
-        CANONICAL: _content(_canonical(row) for row in rows),
-        KEYS: _content(line for row in rows for line in _keys(row)),
-        # the digest that ``IndexCoverage`` proves a reverse index with (09 §7.1)
-        LINEAGE: Content(edges_checksum(edges), len(edges)),
-        SERVING: _content(_serving(row) for row in rows),
-    }
+    found = {CANONICAL: _content(_canonical(row) for row in rows)}
+    beat()
+    found[KEYS] = _content(line for row in rows for line in _keys(row))
+    beat()
+    # the digest that ``IndexCoverage`` proves a reverse index with (09 §7.1)
+    found[LINEAGE] = Content(edges_checksum(edges), len(edges))
+    beat()
+    found[SERVING] = _content(_serving(row) for row in rows)
+    beat()
+    return found
 
 
 def _content(lines: Iterable[list[Any]]) -> Content:

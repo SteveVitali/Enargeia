@@ -55,7 +55,9 @@ def read_row(name: str, found: Doc, *, sequence: int = 1, **changes: Any) -> Row
     own = {"assertion_id": name, "version": "1", "scope_id": "A", "known_from": sequence,
            "semantic_digest": registry.inserted["assertion_version"]["semantic_digest"],
            "proposal_body": copy.deepcopy(found), "group_id": f"group-{name}", "known_to": None,
-           "cause": None, "lineage_id": "l"}  # fmt: skip
+           "cause": None, "lineage_id": "l",
+           "index_lineage": registry.inserted["assertion_index"]["lineage_ref"],
+           "registered_kind": registry.predicates[found["predicate"]["id"]][0]}  # fmt: skip
     return _row(written_row(registry.inserted, found) | own | changes)
 
 
