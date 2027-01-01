@@ -33,7 +33,7 @@ answers are the 404 of a commit that never was.
 - **What the answers do not show**: the current restrictions, the schema and retention of the stored row, the budget root and other obligations. No member and no owner exists for them (D-DATA02E-7).
 - **A page costs the whole body again**, because each page asks everything again. Listing the assertions of one commit has no index (D-DATA02E-6).
 - **Damaged content is refused, and nothing contains it** (D-DATA02E-4).
-- **The mounted shell has about 166 compressed bytes left** of its 153,600, by the largest of the measured pages. The on-demand asset is 4,086 bytes, with a tested budget of 8,192.
+- **The mounted shell has about 160 compressed bytes left** of its 153,600, by the largest of the measured pages. The on-demand asset is 4,070 bytes, with a tested budget of 8,192.
 
 ## Acceptance layers
 
@@ -50,7 +50,16 @@ First run (f830aa3f):
 
 Repair round 1:
 
-@@EVIDENCE@@
+- `make lint` whole: exit 0 (ruff, format, mypy, prettier, TypeScript, ESLint, the review checker's inventory, map and live). After it only a part of the view, its tests and records changed; their own lint ran again.
+- Offline, by the shared runner, on this round's engine code: content inspection, canonical content, repair runs, reconciliation and causal lineage 1,082 passed; normalization, the changed extraction file, `tests/architecture`, the egress boundary and the disabled
+  kernel 1,187 passed; all workbench suites 2,126 passed; canonical commits, semantic acceptance, `tests/support` and `tests/harness` 449 passed, 1 skipped (Linux only).
+- Frontend unit tests 252 passed. Chromium, on the final frontend code: `accepted-content` and `layout-accessibility` 27 passed. The reviewer's `stuck-cursor.spec.ts` is one of the cases.
+- Budgets: the mounted shell is at most 153,437 of 153,600 compressed bytes, 163 left; `record-views.js` is 4,070 of 8,192.
+- Removal mutants: the list has 128 without a database and 12 with one. **45 of the 128 have run on this round's code (numbers 0 to 44: who may be told, what open repairs name, exact bodies, records) and are killed.** Two more survived and showed a dead path (`all_stand`, removed), and one survived until it got a test and was run again.
+  **Numbers 45 to 127 have not run**: the host had 18 to 21% of memory free for over an hour, 22 are needed (exit 75). 34 of them are mutants that were killed on f830aa3f; 49 are new (the checks without a body, the version parameter, names, notes, links, the bounds). The tests for them pass on the unchanged code.
+- The probes of both reports, adapted to ADR-310 §1, **have not run again** (75, 900 refusals). Each defect that they showed has a landed test, named in the table above.
+- **PostgreSQL: not run on this round's code.** Two guarded tries were refused (75: 22% and 18% of memory free, 35 needed). Not run: the 22 cases of `test_stored_content_pg.py`, the changed landed cases over `CHANGE_USES`, and the 12 `pg` mutants. Each changed statement was read against the DDL again.
+- Validator against d0ff5a94: 0 violations in tree mode and in range mode.
 - ci: pending (coordinator records at push)
 
 ## Deferrals
