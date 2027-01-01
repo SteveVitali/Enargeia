@@ -127,8 +127,10 @@ def journey_plans(assertions: AssertionWorld) -> RelationPlans:
     return RelationPlans(contracts, registry, pairs, assertions)  # type: ignore[arg-type]
 
 
-def journey_plan(plans: RelationPlans, assertions: AssertionWorld, name: str, until: str) -> Plan:
-    """A supported plan of the journey's relation, its effect ``effect-<name>``."""
+def journey_plan(
+    plans: RelationPlans, assertions: AssertionWorld, name: str, until: str, *, bare: bool = False
+) -> Plan:  # fmt: skip
+    """A supported plan of the journey's relation, its effect ``effect-<name>``; ``bare``: none."""
     effect = assertions.standing_assertion(RELATION, until)
     target = plans.observations.pairs  # type: ignore[union-attr]
     ((_, facts),) = target.items()
@@ -145,7 +147,8 @@ def journey_plan(plans: RelationPlans, assertions: AssertionWorld, name: str, un
         "left": effect["subject"], "right": dict(facts.right.subject),
         "valid_extent": effect["valid_extent"],
         "cardinality": assertions.chain.records[JOIN]["cardinality"], "evidence_refs": named,
-        "checks": [claimed], "effect": effect, "decision": "supported", "identity_claim": False,
+        "checks": [claimed], "effect": None if bare else effect,
+        "decision": "supported", "identity_claim": False,
     }  # fmt: skip
     return plans.create(
         assertions.chain.realm, unshared(body), tenant_id=assertions.chain.tenant,

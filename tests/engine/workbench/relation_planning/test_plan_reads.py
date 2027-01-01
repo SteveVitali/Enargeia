@@ -179,6 +179,20 @@ def test_a_use_that_ends_between_the_two_judgements_is_not_told(routes) -> None:
             assert routes.problem(response) == expected
 
 
+def test_a_list_that_loses_an_answer_before_it_is_told_says_so(routes) -> None:
+    routes.created()
+
+    def nobody_knows(transaction: int) -> None:
+        if transaction == 2:
+            routes.use.unknown.add(use_of(routes))
+
+    routes.mounted.begun.clear()
+    routes.mounted.at_begin = nobody_knows
+    page = routes.json()
+    assert (page["items"], page["completeness"]) == ([], "unknown")
+    assert "relation_plan_unknown" in page["omission_codes"]
+
+
 def test_a_policy_epoch_that_moves_during_a_read_releases_nothing(routes) -> None:
     routes.created()
     routes.provider.moves_after = routes.provider.asked + 1

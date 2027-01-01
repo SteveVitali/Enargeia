@@ -78,6 +78,13 @@ def test_a_plan_that_nobody_recorded_is_refused(content: Content) -> None:
         assert content.outcome([content.effect], other) == ("invalid", "plan_unrecorded")
 
 
+def test_a_plan_without_an_effect_is_no_accepted_content(content: Content) -> None:
+    bare = journey_plan(content.plans, content.assertions, "bare", UNTIL, bare=True)
+    assert bare.state.lifecycle == "supported"
+    found = content.outcome([content.effect], bare.body())
+    assert found == ("invalid", "plan_without_effect")
+
+
 def test_the_effect_of_a_plan_is_exactly_one_assertion_of_the_change(content: Content) -> None:
     other = content.effect | {"output_grain": "another"}
     assert content.outcome([other], content.body) == ("invalid", "plan_effect_differs")

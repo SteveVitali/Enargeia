@@ -70,7 +70,7 @@ class RelationHandler:
         self, conn: Connection, context: ContentContext, items: tuple[ContentItem, ...]
     ) -> Judgement:
         effects = {i.body["effect_id"]: plain(i.body) for i in context.union.of(ASSERTIONS)}
-        owners, taken = dict[str, str](), set[str]()
+        owners = dict[str, str]()
         for item in items:
             body = plain(item.body)
             name, effect = str(body["artifact"]["id"]), body["effect"]
@@ -78,8 +78,6 @@ class RelationHandler:
             _require(effect is not None, "plan_without_effect", "invalid", name)
             effect_id = effect["effect_id"]
             _require(effects.get(effect_id) == effect, "plan_effect_differs", "invalid", name)
-            _require(effect_id not in taken, "plan_effect_repeated", "invalid", name)
-            taken.add(effect_id)
             owner = self.predicates.owner(body["predicate"])
             if owner is None:
                 raise CommitRefusal("predicate_owner_unregistered", "unavailable", name)

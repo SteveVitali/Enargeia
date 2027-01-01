@@ -106,7 +106,6 @@ OFFLINE = [
     ("content: a plan that was never recorded", CONTENT, "            self._require_recorded(context, body)\n", ""),
     ("content: an effect", CONTENT, '            _require(effect is not None, "plan_without_effect", "invalid", name)\n', ""),
     ("content: the effect of the change", CONTENT, '            _require(effects.get(effect_id) == effect, "plan_effect_differs", "invalid", name)\n', ""),
-    ("content: one plan for an effect", CONTENT, '            _require(effect_id not in taken, "plan_effect_repeated", "invalid", name)\n', ""),
     ("content: the owner of the predicate", CONTENT, "            if owner is None:\n", "            if False:\n"),
     # the routes
     ("route: the tenant", OWNER, "    if tenant_id is None:\n", "    if False:\n"),

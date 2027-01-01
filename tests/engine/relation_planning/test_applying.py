@@ -104,6 +104,12 @@ def test_only_the_change_of_this_plan_and_nothing_else_is_sent(world: ApplyWorld
         assert refused(world, plan, expected_heads=heads) == ("unavailable", "change_is_another")
 
 
+def test_a_plan_without_an_effect_has_nothing_to_apply(world: ApplyWorld) -> None:
+    plan = world.planned()
+    bare = journey_plan(world.plans, world.assertions, "bare", UNTIL, bare=True)
+    assert refused(world, plan, plan=dict(bare.ref)) == ("invalid", "plan_without_effect")
+
+
 def test_another_head_or_activation_than_the_change_has_is_refused(world: ApplyWorld) -> None:
     plan = world.planned()
     (head,) = world.request(plan).expected_heads

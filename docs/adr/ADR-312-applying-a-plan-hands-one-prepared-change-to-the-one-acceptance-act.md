@@ -39,7 +39,7 @@ After an unknown COMMIT the same change is kept beside the plan, which says `out
 
 `relation_plans` is a category of accepted content that no owner judged.
 
-- `RelationHandler` (a `ContentHandler`): the plan is a recorded one, byte for byte, and supported again at the moment of the transaction; its effect is exactly one assertion of the same change; no two plans share one; the scope is that of the predicate's owner. A candidate, an abstention, a contradiction and a plan without an effect are refused.
+- `RelationHandler` (a `ContentHandler`): the plan is a recorded one, byte for byte, and supported again at the moment of the transaction; its effect is exactly one assertion of the same change; the scope is that of the predicate's owner. A candidate, an abstention, a contradiction and a plan without an effect are refused. Two plans never share an assertion: an effect fixes the question of its plan, and of two plans about one question only the later stands.
 - `RelationRows` (a `ContentRows`): no table holds a plan. Canonical §11.3 has `accepted_artifact` bind plans to commits, so each is one artifact row bound to its commit, and is read back before COMMIT.
 
 ### 5. Who may be told of them
