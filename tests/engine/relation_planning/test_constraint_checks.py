@@ -363,7 +363,7 @@ def test_an_unregistered_type_is_not_believed_where_the_predicate_names_none(
     planning: PlanWorld,
 ) -> None:
     """``states_site`` has no object type, so only the contract's word would stand."""
-    contract = record_contract(planning.proposals, "states_site", "Permit", "Site")
+    contract = record_contract(planning.proposals, "sites/states_site", "Permit", "Site")
     record = {"kind": "source_record", "id": "record-of-Z"}
     facts = planning.facts(contract, PERMIT, record)
     predicate = {"id": "sites/states_site", "version": "1"}

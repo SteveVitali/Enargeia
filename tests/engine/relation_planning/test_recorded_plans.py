@@ -17,6 +17,7 @@ from engine.relation_planning import FRAME_MAX, Key, PairFacts, Plan, Use
 from engine.semantic_proposals import ProposalRefusal
 from tests.support.relation_planning import LICENCE, UNKNOWN_EXTENT, PlanWorld, derive_use, entity
 from tests.support.semantic_knowledge import OTHER, REALM, TENANT
+from tests.support.semantic_proposals import unshared
 
 NOW = datetime(2026, 11, 20, tzinfo=UTC)
 
@@ -242,9 +243,12 @@ def test_two_creations_at_once_leave_one_plan_standing(planning: PlanWorld) -> N
     body, count = planning.with_effect(planning.body(contract)), 6
     start = threading.Barrier(count)
 
-    def create(_: int) -> Plan:
+    def create(number: int) -> Plan:
         start.wait(timeout=30)
-        return planning.create(body)
+        return planning.plans.create(
+            REALM, unshared(body), tenant_id=TENANT, actor="author", command_id=f"at-once-{number}",
+            now=NOW, may_use=lambda uses, nodes: True,
+        )  # fmt: skip
 
     with ThreadPoolExecutor(count) as pool:
         made = list(pool.map(create, range(count)))

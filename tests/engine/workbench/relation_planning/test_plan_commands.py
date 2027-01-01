@@ -241,6 +241,7 @@ def test_a_lost_commit_is_an_unknown_outcome_and_its_key_is_kept(routes, monkeyp
     plan = routes.created()
     monkeypatch.setattr(type(routes.application), "apply", PlanApplication.apply)
     monkeypatch.setattr(routes.application, "act", DiesAtCommit())
+    monkeypatch.setattr(routes.application, "clock", routes.mounted.now)
     nothing: Any = object()
     made = Prepared(nothing, {})
     monkeypatch.setattr(routes.application, "_prepared", lambda *_: made)
