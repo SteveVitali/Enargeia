@@ -3554,3 +3554,11 @@ Read the RES01D note above with these changes (kept as written).
 - **`RelationPlans.require_current(..., may_use)`** asks the uses of the facts it just read. Inside a transaction use `PlanRelease.standing`.
 - **The list** judges the latest 1,000 plans and tells at most 200. `PlanApplication.blocked` is the one statement of why an apply could only be refused.
 - **Tests**: `plan_world(mode=, cardinality=)`, `PlanWorld.rule`, `plan_release`, `looked_up`; `connect_relations` returns a plan of each state.
+
+## 2027-01-01T18:01:03Z — DATA03A engine.canonical_projections and the ARCH-C10 owner (ADR-316 to ADR-320)
+
+- **`engine.semantic_acceptance.index_rows`** owns what the index rows of an accepted assertion are: `write_rows` (the act), `indexed` (each reading), `project_again` (a rebuild). `projection.py` alone decides what can be held. The version is `assertion-index/2`; a changed rule needs a new one. Each row names a computed receipt (`receipt_of`); none is stored. Rows of `/1` are read and cover nothing.
+- **`engine.canonical_projections`** (Django-free; grants nothing): `coverage_at` counts every accepted assertion at a vector (`complete_for(predicate, operator)` is `None` where nobody can say); `build` / `compare` / `read_generation` are the interface for DATA03B, which alone validates or publishes a generation. The required components come from `CAPABILITIES`. A component that nobody can build is in `UNBUILT` with its reason and owner: whoever builds one moves it to `BUILT`.
+- **Rebuild and validate** are one kernel job each (`admit`, `IndexOperationHandler`, payload `index-operation:<id>`, kind `publish`). One is open for a tenant at a time. An unknown COMMIT is settled by `recorded`, never by running again.
+- **Routes**: owner `engine.workbench.indexes` (purpose "canonical projections"; `routes.INDEX_ROUTES`; `Runtime.indexes` is `None` in the shipped runtime, so each is a typed 503). Never tell a coverage count over HTTP. View: `frontend/src/operations/index-records.ts`.
+- **Tests**: `tests/support/canonical_projections.py` (`read_row`, `generation`, `operation`), `index_routes.py` (`MountedIndexes`, `IndexRecordsInMemory`); the browser server adds `connect_indexes`, `end_index_operation` and `lose_indexes_answer` (mirrored in `ServerCommand`). Removal mutants: `docs/build/reports/DATA03A-proof/mutants.py`.

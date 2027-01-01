@@ -50,7 +50,7 @@ INDEXES: Final[Mapping[str, str]] = MappingProxyType({
     "spatial": "spatial", "vector": "vector",
 })  # fmt: skip
 
-# A query capability and every component that its answers need (D201 rule 12). It is registered here:
+# A query capability and every component that its answers need (D201 rule 12), registered here:
 # a builder is told what is required, and never asked what it brought.
 CAPABILITIES: Final[Mapping[str, frozenset[str]]] = MappingProxyType({
     "analytical-scan/1": frozenset({CANONICAL, "parquet_analytics"}),

@@ -32,7 +32,7 @@ Unknown: a vector that nobody may read at, a body that is not its digest's, a mi
 |---|---|
 | list, inspect or history of the indexes | 3, whatever the tenant holds: the last cuts, the newest generation, the latest 200 operations. An inspection reads the clock too |
 | coverage | 3 and those of the vector's check |
-| rebuild | the same, a second reading of the rows if one was written again, about 15 for each row that is written again, a fixed number for each commit group, one for the edges, and 20 to record four components |
+| rebuild | the same, a second reading of the rows if one was written again, about 15 for each row that is written again, one whole reading of each commit group (`read_accepted`), one for the edges, and about 20 to record four components |
 
 None of the statements over `assertion_version` has an index by tenant or scope: each reads the whole table (D-RES01C-3). The list's operations are ordered over all index operations of the tenant before the latest 200 are kept.
 
