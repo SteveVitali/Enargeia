@@ -18,7 +18,7 @@ const exact = ({ kind, id, version, digest }: Body) => ({
 export const RELATION_PLANS: RecordConfig = {
   title: "Relation plans",
   intro:
-    "One association between two subjects under one approved join contract, with its checks and what they decide: supported, candidate, abstained or contradicted. Supported means that the sources state it. It is not verified, and it never says that two subjects are the same. A later plan about the same question takes the place of an earlier one that was not applied.",
+    "One association between two subjects under one approved join contract, with its checks and what they decide: supported, candidate, abstained or contradicted. Supported means that the sources state it. It is not verified, and it never says that two subjects are the same. A later plan about the same question takes the place of an earlier one that was not applied. While the outcome of an apply is unknown, and once the relation is accepted, no other plan of it can be applied.",
   unavailable:
     "Relation plans are unavailable: the relation planner is not connected.",
   service: "the relation planner",

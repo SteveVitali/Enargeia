@@ -27,8 +27,19 @@ from engine.interpreter import JoinedPair, JoinOutcome, RuntimeRefusal, join_fra
 from engine.ontology import ResolvedPredicate, TypeSignature, endpoint_admits
 from engine.semantic_proposals import KeyValue as ContractKey
 from engine.semantic_proposals import PairCandidate, ProposalRefusal, judge_pair
+from engine.semantic_rules import parse_selector, plain
 
-from .records import OBSERVATION, Checked, Decision, Doc, Operand, PairFacts, Verdict, subject_name
+from .records import (
+    OBSERVATION,
+    Checked,
+    Decision,
+    Doc,
+    Operand,
+    PairFacts,
+    Verdict,
+    extent_bounds,
+    subject_name,
+)
 
 SIGNATURE: Final = "predicate_signature"
 TYPES: Final = "endpoint_types"
@@ -44,7 +55,9 @@ CODES: Final = (SIGNATURE, TYPES, GRAIN, AUTHORITY, EQUALITY, CONDITIONS, FRAME,
                 EVIDENCE, TIME)  # fmt: skip
 # A failure of one of these is an observed fact that speaks against the relation.
 AGAINST: Final = frozenset({EQUALITY, CONDITIONS, TIME})
-NO_EXTENT: Final = "unknown"  # the mode of a valid-extent rule that asserts none
+ONE: Final = "one"  # the registered cardinality of at most one value for a subject
+POINT: Final = "point"
+SPANS: Final = ("state_interval", "change_window")
 _UNREAD: Final = "pair_facts_unknown"
 Said = tuple[Verdict, str]
 Types = Callable[[str, str], TypeSignature | None]  # the active registered types
@@ -52,10 +65,10 @@ Types = Callable[[str, str], TypeSignature | None]  # the active registered type
 
 def judge(
     plan: Doc, contract: Doc, policies: Mapping[str, Doc], predicate: ResolvedPredicate | None,
-    types: Types, facts: PairFacts,
+    types: Types, facts: PairFacts, selectors: Sequence[Doc] = (),
 ) -> Checked:  # fmt: skip
     """The checks of ``plan``, in the order of ``CODES``. ``policies``: the bodies of the null,
-    ambiguity and valid-extent rules of the ``contract``."""
+    ambiguity and valid-extent rules of the ``contract``; ``selectors``: of its evidence rules."""
     _require_exact(plan, contract, facts)
     outcome = _frame(contract, policies, facts)
     pair = _held(outcome, facts)
@@ -71,9 +84,9 @@ def judge(
                             "nobody can say whether the contract's conditions hold"),
         FRAME: _stated(facts.complete or None, "the whole frame was seen", "",
                        "the frame may lack records, so another match may be missing"),
-        CARDINALITY: _cardinality(outcome, pair),
-        EVIDENCE: _evidence(plan, facts),
-        TIME: _time(plan, policies, predicate, refused),
+        CARDINALITY: _cardinality(outcome, pair, predicate),
+        EVIDENCE: _evidence(plan, contract, facts, selectors),
+        TIME: _time(plan, policies["extent"], predicate, refused, facts),
     }  # fmt: skip
     cited = _cited(plan, contract)
     checks = tuple(
@@ -106,19 +119,27 @@ def _cited(plan: Doc, contract: Doc) -> dict[str, list[dict[str, Any]]]:
 
 
 def _require_exact(plan: Doc, contract: Doc, facts: PairFacts) -> None:
-    """Facts about another pair, or with another number of keys, say nothing about this one."""
+    """Facts about another pair, or with another number of keys, say nothing about this one. Nor
+    does an owner who states one type of a subject and another of the same subject's record."""
     for side, operand, frame in (("left", facts.left, facts.lefts),
                                  ("right", facts.right, facts.rights)):  # fmt: skip
         name = subject_name(plan[side])
         keys = tuple(key.value for key in operand.keys)
         exact = (
             subject_name(operand.subject) == name
+            and _typed(operand)
             and len(keys) == len(contract["key_pairs"])
             and any((record.subject, record.key) == (name, keys) for record in frame)
             and all(len(record.key) == len(keys) for record in frame)
         )
         if not exact:
             raise ProposalRefusal("unavailable", _UNREAD, f"/{side}")
+
+
+def _typed(operand: Operand) -> bool:
+    stated = operand.subject.get("type")
+    own = {"id": operand.type_id, "version": operand.type_version}
+    return stated is None or plain(stated) == own
 
 
 def _frame(contract: Doc, policies: Mapping[str, Doc], facts: PairFacts) -> JoinOutcome:
@@ -190,6 +211,9 @@ def _types(
         return "fail", "the left subject is not of the predicate's subject type"
     target = signature.object_type_ref
     if target is None:
+        named = (right.type_id, right.type_version)
+        if types(*named) is None and named not in predicate.pinned_types:
+            return "fail", "the type of the right subject is not registered"
         if plan["right"]["kind"] != "source_record":
             return "fail", "the predicate relates no entity"
         return "pass", "the contract allows both types, and the registry states the subject's"
@@ -231,7 +255,15 @@ def _equality(facts: PairFacts, refused: frozenset[str]) -> Said:
     return "pass", "every part of the key is equal on both sides"
 
 
-def _cardinality(outcome: JoinOutcome, pair: JoinedPair | None) -> Said:
+def _cardinality(
+    outcome: JoinOutcome, pair: JoinedPair | None, predicate: ResolvedPredicate | None
+) -> Said:
+    """The contract's cardinality is the join's. The registered ``one`` is the ontology owner's
+    (``check_batch``): "under a ``one`` predicate, one extraction never asserts two different
+    values for one subject". Here it is one frame that matches the left subject twice."""
+    one = predicate is not None and predicate.predicate.cardinality == ONE
+    if one and pair is not None and pair.rights_for_left > 1:
+        return "fail", "the predicate takes one value for a subject, and the frame gives it more"
     if outcome.abstained:
         return "unknown", "a record of the frame has no whole key, and the null rule abstains"
     if pair in outcome.supported:
@@ -241,29 +273,57 @@ def _cardinality(outcome: JoinOutcome, pair: JoinedPair | None) -> Said:
     return "unknown", "the frame does not hold this pair, or its ambiguity rule abstains"
 
 
-def _evidence(plan: Doc, facts: PairFacts) -> Said:
+def _evidence(
+    plan: Doc, contract: Doc, facts: PairFacts, selectors: Sequence[Doc]
+) -> Said:  # fmt: skip
     named = {ref["id"] for ref in plan["evidence_refs"] if ref["kind"] == OBSERVATION}
-    if not named <= facts.left.evidence | facts.right.evidence:
+    left, right = facts.left.evidence, facts.right.evidence
+    if not named <= left | right:
         return "fail", "an observation that the plan names does not state a key of this pair"
-    both = named & facts.left.evidence and named & facts.right.evidence
-    return _stated(bool(both), "the key of each subject is stated by an observation of the plan",
-                   "the plan names no observation that states one subject's key", "")  # fmt: skip
+    if not (named & left and named & right):
+        return "fail", "the plan names no observation that states one subject's key"
+    effect = plan["effect"]
+    if effect is not None and effect["contrary"]:
+        return "unknown", "the effect cites evidence against the relation, and that is no support"
+    sides = {contract["left_alias"]: left, contract["right_alias"]: right}
+    if effect is not None and not all(_located(effect, rule, sides) for rule in selectors):
+        return "fail", "the effect locates no cell that an evidence rule of the contract names"
+    return "pass", "the key of each subject is stated by an observation of the plan"
+
+
+def _located(effect: Doc, rule: Doc, sides: Mapping[str, frozenset[str]]) -> bool:
+    """Whether the support locates each cell of an evidence rule in an observation of its side."""
+    stating = sides.get(rule["observation_alias"], frozenset())
+    held = {s["selector"] for s in effect["support"] if s["observation_ref"]["id"] in stating}
+    return {parse_selector(c, "/").target for c in rule["cell_or_region_selectors"]} <= held
 
 
 def _time(
-    plan: Doc, policies: Mapping[str, Doc], predicate: ResolvedPredicate | None,
-    refused: frozenset[str],
+    plan: Doc, rule: Doc, predicate: ResolvedPredicate | None, refused: frozenset[str],
+    facts: PairFacts,
 ) -> Said:  # fmt: skip
     if "time_not_compatible" in refused:
         return "fail", "the two records are known to share no time"
+    if facts.extent is None:
+        return "unknown", "nobody can say which valid time the contract's rule gives this pair"
+    if extent_bounds(facts.extent) != extent_bounds(plan["valid_extent"]):
+        return "fail", "the contract's rule gives this pair another valid time than the plan states"
     shape = plan["valid_extent"]["shape"]
-    if policies["extent"]["mode"] == NO_EXTENT and shape != NO_EXTENT:
-        return "unknown", "the contract's rule asserts no valid time, so this one was not reviewed"
+    if not _reviewed(rule, shape):
+        return "unknown", "the contract's rule gives no valid time of this shape"
     if predicate is None or shape != predicate.predicate.temporal_mode:
         return "unknown", "the predicate is not registered for a valid time of this shape"
     if "time_unknown" in refused:
         return "unknown", "nobody can say whether the two records share a time"
-    return "pass", "the two records share a time, and the predicate allows this shape"
+    return "pass", "the contract's rule gives exactly this time, and the predicate allows its shape"
+
+
+def _reviewed(rule: Doc, shape: str) -> bool:
+    """Whether the contract's extent rule gives a time of this shape: the kind it states itself
+    (the member that the kernel reads), where one field can only give a point, and two a span."""
+    kind = rule["extent"]["kind"]
+    fields = sum(rule[end] is not None for end in ("start_selector", "end_selector"))
+    return shape == kind and (not fields or kind in ((POINT,) if fields == 1 else SPANS))
 
 
 __all__ = ["AGAINST", "CODES", "decide", "judge"]

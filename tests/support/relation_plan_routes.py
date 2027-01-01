@@ -10,6 +10,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
+import psycopg
+
 from engine.relation_planning import PlanApplication, PlanRelease
 from engine.semantic_eligibility import StoredControls
 from engine.workbench.capability_catalog import catalog
@@ -49,7 +51,8 @@ class PlansProvider(NormalizationProvider):
 
 
 class PlanConnection(ReadConnection):
-    """A connection whose commands begin with a setting and a commit of their own."""
+    """A connection whose commands begin with a setting and a commit of their own. A ``broken``
+    one answers the end of its transaction as psycopg does: its server is gone."""
 
     def execute(self, query: bytes, params: Any = ()) -> Any:
         if query.startswith(b"SET lock_timeout"):
@@ -59,6 +62,11 @@ class PlanConnection(ReadConnection):
 
     def commit(self) -> None:
         self.ended.append("commit")
+
+    def rollback(self) -> None:
+        super().rollback()
+        if self.broken:
+            raise psycopg.OperationalError("the connection is lost")
 
 
 @dataclass

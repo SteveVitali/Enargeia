@@ -4,8 +4,10 @@
 A plan is told only while it may be (``PlanRelease``): one that may not be, another tenant's and one
 that never was are the same 404. What is found is judged once more before the answer is built, the
 grant is judged again after it, and one whose policy epoch moved meanwhile is 412 and releases
-nothing. The list covers the latest ``READ_MAX`` plans and says so whatever it holds (``COVERS``);
-``filter_ref`` takes the ID of a plan, a subject, a predicate or a contract.
+nothing. The list judges the latest ``JUDGE_MAX`` plans of the tenant and then takes the first
+``READ_MAX`` that may be told, and says so whatever it holds (``COVERS``), so that a withheld plan
+takes no place of another; ``filter_ref`` takes the ID of a plan, a subject, a predicate or a
+contract.
 
 * ``res_c07_4`` records a plan. Its checks and its decision are the server's: a receipt that says
   ``succeeded`` says that a plan was recorded, whatever it decided. A record that is withheld and
@@ -27,8 +29,8 @@ from typing import Any, Final
 import psycopg
 
 from engine.canonical_commits import CommitRefusal
-from engine.relation_planning import ApplyRequest, Plan, PlanApplication, PlanRelease
-from engine.schemas import D201
+from engine.relation_planning import SUPERSEDED, ApplyRequest, Plan, PlanApplication, PlanRelease
+from engine.schemas import C202, D201, D202
 from engine.security import DigestKey, SecurityContext
 from engine.semantic_proposals import ProposalRefusal
 
@@ -57,6 +59,7 @@ from .projection import (
     CREATE,
     HISTORY,
     INSPECT,
+    JUDGE_MAX,
     LATER,
     LIST,
     READ_MAX,
@@ -166,7 +169,7 @@ class RelationPlansOwner:
             if refusal.status == 404:
                 return None
             raise
-        unsettled = self.application.outcome_unknown(plan)
+        unsettled = self.application.outcome_unknown(scope.realm, plan)
         return TargetHead(etag(plan, unsettled), (plan_ref(plan),))
 
     # --- commands -------------------------------------------------------------------------------
@@ -197,10 +200,15 @@ class RelationPlansOwner:
         tenant = _tenant(invocation.tenant_id)
         asked = decode_apply_input(invocation.input)
         identifier = {p.name: p.value for p in invocation.path_parameters}.get("id", "")
-        if asked.plan_ref.id != identifier:
-            raise CommandRefusal("invalid_semantics", 422, "plan_ref_is_another", field_errors=[
-                FieldError("/input/plan_ref", "plan_ref_is_another")
-            ])  # fmt: skip
+        plan_schema = (asked.plan_ref.schema_uri, asked.plan_ref.id)
+        for holds, member, code in (
+            (plan_schema == (D202.uri, identifier), "plan_ref", "plan_ref_is_another"),
+            (asked.activation_binding_ref.schema_uri == C202.uri, "activation_binding_ref",
+             "activation_schema_is_another"),
+        ):  # fmt: skip
+            if not holds:
+                errors = [FieldError(f"/input/{member}", code)]
+                raise CommandRefusal("invalid_semantics", 422, code, field_errors=errors)
         request = ApplyRequest(
             _plain(asked.plan_ref), _plain(asked.validation_ref),
             tuple(map(_plain, asked.review_refs)), tuple(map(_plain, asked.evaluation_refs)),
@@ -232,9 +240,9 @@ class RelationPlansOwner:
         if operation_id == HISTORY:
             return self._history(tenant, grant, identifier, query)
         plan, now = self._told(grant.realm, tenant, identifier)
-        unsettled = self.application.outcome_unknown(plan)
-        connected = self.application.connected
-        shown = state(plan, unsettled, connected, grant, now, self.catalog)
+        unsettled = self.application.outcome_unknown(grant.realm, plan)
+        blocked = self.application.blocked(grant.realm, plan)
+        shown = state(plan, unsettled, blocked, grant, now, self.catalog)
         return {"state": shown, "document": plan.body()}
 
     def _told(self, realm: str, tenant: str, identifier: str) -> tuple[Plan, datetime]:
@@ -255,6 +263,13 @@ class RelationPlansOwner:
 
         return store.read(tenant, find, release)
 
+    def _may_tell(self, realm: str, tenant: str, identifier: str) -> bool:
+        try:
+            self._told(realm, tenant, identifier)
+        except CommandRefusal:
+            return False
+        return True
+
     def _list(self, tenant: str, grant: GrantScope, query: Mapping[str, str]) -> dict[str, Any]:
         cursor, limit, only = query_parameters(query)
         asked = ListQuery(LIST, grant, "", only, cursor, limit)
@@ -262,10 +277,10 @@ class RelationPlansOwner:
         store, realm = self.store, grant.realm
 
         def find(conn: Connection) -> tuple[Frame, list[Plan], bool]:
-            latest = self.plans.plans(realm, tenant_id=tenant)[:READ_MAX]
+            latest = self.plans.plans(realm, tenant_id=tenant)[:JUDGE_MAX]
             said = store.release.seen(conn, realm, tenant, latest, store.now(conn))
-            told = {p.plan_id: p for p in latest
-                    if said[p.plan_id] and (only is None or only in names(p))}  # fmt: skip
+            found = [p for p in latest if said[p.plan_id] and (only is None or only in names(p))]
+            told = {p.plan_id: p for p in found[:READ_MAX]}
             frame = self.cursors.frame(asked, list(told))
             return frame, [told[name] for name in frame.window], None in said.values()
 
@@ -291,7 +306,10 @@ class RelationPlansOwner:
         self.cursors.verify(asked)
         plan, _ = self._told(grant.realm, tenant, identifier)
         entries = {}
-        for entry in history(plan, grant, self.pseudonyms):
+        later = all(self._may_tell(grant.realm, tenant, str(event.after["id"]))
+                    for event in plan.state.events
+                    if event.action == SUPERSEDED and event.after is not None)  # fmt: skip
+        for entry in history(plan, grant, self.pseudonyms, later=later):
             refs = [entry["before_ref"], entry["after_ref"], *entry["evidence_refs"]]
             if only is None or only in {r["id"] for r in refs if r is not None}:
                 entries[str(entry["sequence"])] = entry
@@ -329,7 +347,14 @@ def _result(invocation: Invocation, plan: Plan, unit: str, *results: Ref) -> Own
 
 
 def _plain(ref: Ref) -> dict[str, Any]:
-    return {"kind": ref.kind, "id": ref.id, "version": ref.version, "digest": ref.digest}
+    """With the schema it was stated under: its owner compares that."""
+    return {
+        "schema_uri": ref.schema_uri,
+        "kind": ref.kind,
+        "id": ref.id,
+        "version": ref.version,
+        "digest": ref.digest,
+    }
 
 
 def read_relation_plans(

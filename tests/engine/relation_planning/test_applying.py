@@ -9,18 +9,22 @@ from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any
 
+import psycopg
 import pytest
 
 from engine.canonical_commits import CommitOutcomeUnknown, CommitRefusal
 from engine.relation_planning import MEMBERS, Prepared, applying
+from engine.semantic_acceptance.act import NOT_LOOKED_UP
 from engine.semantic_proposals import ProposalRefusal
 from tests.support.canonical_commits import TENANT
 from tests.support.relation_plan_changes import (
     ApplyWorld,
     journey_plan,
+    looked_up,
     member_ref,
     receipt,
 )
+from tests.support.relation_planning import AUTHOR
 from tests.support.semantic_acceptance import UNTIL
 from tests.support.semantic_eligibility import AssertionWorld
 
@@ -50,7 +54,7 @@ def test_a_plan_is_applied_once_everybody_was_asked(world: ApplyWorld) -> None:
                            for member in MEMBERS]  # also where the list is empty # fmt: skip
     assert applied.state.lifecycle == "applied"
     assert [e.action for e in applied.state.events] == ["created", "applied"]
-    assert not world.application.outcome_unknown(applied)
+    assert not world.unknown(applied)
     assert refused(world, plan) == ("conflict", "plan_applied")
 
 
@@ -89,6 +93,14 @@ def test_a_stager_that_answers_no_change_staged_none(world: ApplyWorld, answer: 
     plan = world.planned()
     world.stages = answer
     assert refused(world, plan) == ("unavailable", "change_not_staged")
+
+
+@pytest.mark.parametrize("names", [None, 7, [1], "ab", {"effect-edge": "edge"}, {1: 2}])
+def test_a_change_without_exact_identities_is_not_staged(world: ApplyWorld, names: Any) -> None:
+    plan = world.planned()
+    world.stages = Prepared(world.change[plan.plan_id].proposal, names)
+    assert refused(world, plan) == ("unavailable", "change_not_staged")
+    assert not world.unknown(plan)
 
 
 def test_only_the_change_of_this_plan_and_nothing_else_is_sent(world: ApplyWorld) -> None:
@@ -148,6 +160,7 @@ def test_a_plan_must_still_be_supported_and_stand(world: ApplyWorld) -> None:
     assert refused(world, plan) == ("stale", "plan_no_longer_supported")
     pairs.answers = lambda: None
     assert refused(world, plan) == ("unavailable", "pair_facts_unknown")
+    assert not world.unknown(plan)
     pairs.answers = None
     pairs.pairs[key] = facts
     journey_plan(world.plans, world.assertions, "later", UNTIL)
@@ -163,7 +176,7 @@ def lost(world: ApplyWorld) -> Any:
     world.act.script.append(CommitOutcomeUnknown("synthetic"))
     with pytest.raises(CommitOutcomeUnknown):
         world.apply(plan)
-    assert world.application.outcome_unknown(world.read(plan))
+    assert world.unknown(world.read(plan))
     return plan
 
 
@@ -184,7 +197,7 @@ def test_a_change_that_was_accepted_after_all_is_not_sent_again(
     applied, named = world.apply(plan)
     assert len(world.act.sent) == 1 and named == told.to_json()
     assert [e.action for e in applied.state.events] == ["created", applying.SENT, "applied"]
-    assert not world.application.outcome_unknown(applied)
+    assert not world.unknown(applied)
 
 
 def test_a_change_nobody_finds_is_sent_again_exactly(
@@ -195,7 +208,7 @@ def test_a_change_nobody_finds_is_sent_again_exactly(
     world.stages = RuntimeError("a second change must not be staged")
     world.says["validation_ref"] = False
     assert refused(world, plan) == ("stale", "validation_ref_does_not_hold")
-    assert world.application.outcome_unknown(world.read(plan))
+    assert world.unknown(world.read(plan))
     world.says.clear()
     world.apply(plan)
     first, second = world.act.sent
@@ -205,13 +218,16 @@ def test_a_change_nobody_finds_is_sent_again_exactly(
 @pytest.mark.parametrize(
     ("error", "unsettled"),
     [
-        (CommitRefusal("stale_head", "stale"), False),
+        (looked_up("stale_head"), False),
+        (looked_up("current_use_unknown", "unavailable"), False),
+        (CommitRefusal("stale_head", "stale"), True),
+        (CommitRefusal("use_denied", "forbidden", NOT_LOOKED_UP), True),
         (CommitRefusal("current_use_unknown", "unavailable"), True),
         (RuntimeError("synthetic"), True),
         (CommitOutcomeUnknown("synthetic"), True),
     ],
 )
-def test_only_the_acts_own_refusal_settles_what_was_sent_before(
+def test_only_a_refusal_after_the_lookup_settles_what_was_sent_before(
     world: ApplyWorld, monkeypatch: pytest.MonkeyPatch, error: Exception, unsettled: bool
 ) -> None:
     plan = lost(world)
@@ -219,7 +235,7 @@ def test_only_the_acts_own_refusal_settles_what_was_sent_before(
     world.act.script.append(error)
     with pytest.raises(type(error)):
         world.apply(plan)
-    assert world.application.outcome_unknown(world.read(plan)) is unsettled
+    assert world.unknown(world.read(plan)) is unsettled
 
 
 @pytest.mark.parametrize(
@@ -233,7 +249,7 @@ def test_a_first_sending_that_was_refused_leaves_nothing_open(
     with pytest.raises(type(error)):
         world.apply(plan)
     found = world.read(plan)
-    assert not world.application.outcome_unknown(found) and found.state.lifecycle == "supported"
+    assert not world.unknown(found) and found.state.lifecycle == "supported"
     assert [e.action for e in found.state.events] == ["created"]
     world.apply(plan)
 
@@ -268,3 +284,172 @@ def test_what_an_owner_is_handed_is_its_own_copy(world: ApplyWorld) -> None:
     applied, _ = world.apply(plan)
     assert applied.body() == before
     assert isinstance(world.change[plan.plan_id], Prepared)
+
+
+# --- the connection, the question and who is told -----------------------------------------------
+
+
+def test_a_connection_that_dies_at_the_commit_leaves_the_outcome_unknown(
+    world: ApplyWorld,
+) -> None:
+    """Ending the transaction raises too, and that is not what went wrong."""
+    world.act.loses = True
+    plan = lost(world)
+    assert world.conn.lost and world.conn.ended > 0
+    with pytest.raises(psycopg.OperationalError):
+        world.conn.rollback()
+    assert [e.action for e in world.read(plan).state.events] == ["created", applying.SENT]
+    assert refused(world, plan) == ("unavailable", "plan_unknown")  # nobody says over a lost one
+    assert world.unknown(plan)
+
+
+def test_an_earlier_outcome_that_cannot_be_read_stays_unknown(
+    world: ApplyWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plan = lost(world)
+
+    def broken(*_: Any) -> None:
+        raise ConnectionError("synthetic")
+
+    monkeypatch.setattr(applying, "read_accepted", broken)
+    assert refused(world, plan) == ("unavailable", "earlier_outcome_unread")
+    assert world.unknown(plan)
+
+
+def test_no_other_plan_of_the_question_is_sent_while_an_outcome_is_unknown(
+    world: ApplyWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first = lost(world)
+    later = world.planned("later")
+    accepted(monkeypatch, None)
+    assert world.read(first).state.lifecycle == "supported"
+    assert refused(world, later) == ("conflict", "relation_unsettled")
+    assert world.application.blocked(world.assertions.chain.realm, later) == "relation_unsettled"
+    assert world.application.blocked(world.assertions.chain.realm, first) is None
+    world.act.script.append(looked_up("stale_head"))  # the act did not find it, and refused it
+    with pytest.raises(CommitRefusal):
+        world.apply(first)
+    assert world.read(first).state.lifecycle == "superseded" and not world.unknown(first)
+    applied, _ = world.apply(later)
+    assert applied.state.lifecycle == "applied"
+
+
+def test_another_plan_settles_what_was_sent_and_is_then_refused(
+    world: ApplyWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    first, later = lost(world), world.planned("later")
+    accepted(monkeypatch, receipt(world.act.sent[0][0]))
+    assert refused(world, later) == ("conflict", "relation_already_accepted")
+    found = world.read(first)
+    assert found.state.lifecycle == "applied" and not world.unknown(first)
+    assert found.state.events[-1].actor_id == AUTHOR
+    assert world.read(later).state.lifecycle == "supported"
+
+
+def test_an_accepted_relation_is_not_accepted_twice(world: ApplyWorld) -> None:
+    first = world.planned()
+    world.apply(first)
+    later = world.planned("later")
+    assert refused(world, later) == ("conflict", "relation_already_accepted")
+    assert len(world.act.sent) == 1
+
+
+def test_a_plan_made_during_an_apply_neither_supersedes_nor_overtakes_it(
+    world: ApplyWorld,
+) -> None:
+    plan = world.planned()
+    later: list[Any] = []
+    holds = world.holds
+
+    def meanwhile(member: str, *rest: Any) -> Any:
+        if member == "impact_ref" and not later:
+            conn = world.conn
+            later.append(world.planned("later"))
+            assert world.read(plan).state.lifecycle == "supported"
+            assert refused(world, later[0]) == ("conflict", "relation_unsettled")
+            world.conn = conn
+        return holds(member, *rest)
+
+    world.holds = meanwhile  # type: ignore[method-assign]
+    applied, _ = world.apply(plan)
+    assert applied.state.lifecycle == "applied" and len(world.act.sent) == 1
+    assert refused(world, later[0]) == ("conflict", "relation_already_accepted")
+
+
+def test_a_refused_apply_makes_way_for_the_plan_that_came_meanwhile(world: ApplyWorld) -> None:
+    plan = world.planned()
+
+    def meanwhile(*_: Any) -> Any:
+        journey_plan(world.plans, world.assertions, "later", UNTIL)
+        return False
+
+    world.holds = meanwhile  # type: ignore[method-assign]
+    assert refused(world, plan) == ("stale", "validation_ref_does_not_hold")
+    assert world.read(plan).state.lifecycle == "superseded"
+
+
+def test_a_sending_is_settled_for_who_may_no_longer_be_told(
+    world: ApplyWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The record is kept, and the caller learns no more than that there is nothing."""
+    plan = lost(world)
+    accepted(monkeypatch, receipt(world.act.sent[0][0]))
+    world.use.denied.add(plan.uses[0].binding["f1_evaluation"]["id"])
+    assert refused(world, plan) == ("absent", "plan_absent")
+    assert world.read(plan).state.lifecycle == "applied" and not world.unknown(plan)
+
+
+def test_an_untold_caller_learns_nothing_of_the_question(
+    world: ApplyWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    lost(world)
+    later = world.planned("later")
+
+    def broken(*_: Any) -> None:
+        raise ConnectionError("synthetic")
+
+    world.use.denied.add(later.uses[0].binding["f1_evaluation"]["id"])
+    for read in (broken, lambda *_: None):
+        monkeypatch.setattr(applying, "read_accepted", read)
+        assert refused(world, later) == ("absent", "plan_absent")
+
+
+def test_a_second_sending_needs_the_heads_of_the_first_and_says_so(
+    world: ApplyWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plan = lost(world)
+    accepted(monkeypatch, None)
+    (head,) = world.request(plan).expected_heads
+    moved = ({**head, "revision": head["revision"] + 1},)
+    assert refused(world, plan, expected_heads=moved) == (
+        "stale", "expected_heads_not_as_first_sent"
+    )  # fmt: skip
+    assert world.unknown(plan)
+
+
+def test_a_replayed_acceptance_is_the_act_of_who_sent_it_first(
+    world: ApplyWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plan = lost(world)
+    accepted(monkeypatch, None)
+    world.act.replays = True
+    applied, _ = world.application.apply(
+        world.conn, world.assertions.chain.realm, world.request(plan),  # type: ignore[arg-type]
+        tenant_id=TENANT, actor="somebody-else",
+    )  # fmt: skip
+    assert applied.state.events[-1].actor_id == AUTHOR
+
+
+def test_the_uses_of_freshly_read_facts_are_asked(world: ApplyWorld) -> None:
+    """The facts were read again under a use that the plan did not know."""
+    plan = world.planned()
+    pairs: Any = world.plans.observations
+    ((key, facts),) = pairs.pairs.items()
+    (known,) = facts.uses
+    fresh = copy.deepcopy(dict(known.binding))
+    fresh["f1_evaluation"]["id"] = "use-of-the-fresh-facts"
+    pairs.pairs[key] = replace(facts, uses=(replace(known, binding=fresh),))
+    world.use.denied.add("use-of-the-fresh-facts")
+    assert refused(world, plan) == ("unavailable", "pair_facts_unknown")
+    world.use.denied.clear()
+    world.apply(plan)

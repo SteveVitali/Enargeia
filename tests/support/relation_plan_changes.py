@@ -14,7 +14,14 @@ from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import Any, Final
 
-from engine.canonical_commits import ChangeProposal
+import psycopg
+
+from engine.canonical_commits import (
+    ChangeProposal,
+    CommitOutcomeUnknown,
+    CommitRefusal,
+    Disposition,
+)
 from engine.canonical_content import ContentHandlers
 from engine.codec import VersionRef
 from engine.ontology import OntologyRegistry
@@ -171,9 +178,19 @@ def plan_change(
                         beside={"relation_plans": held})  # fmt: skip
 
 
-def plan_validator(assertions: AssertionWorld, plans: RelationPlans, owners: Any = OWNERS) -> Any:
-    """The content validator with the handlers of assertions and of relation plans."""
-    own = RelationHandler(HANDLER, plans, assertions.chain.realm, owners)
+def plan_release(plans: RelationPlans, use: Any = None, holds: Any = NO_HOLDS) -> PlanRelease:
+    """The judge whose scopes are open; without ``use`` every use is permitted."""
+    controls = StoredControls(available_witness, None)  # type: ignore[arg-type]
+    return PlanRelease(plans, use or FixtureUse(), controls, holds)
+
+
+def plan_validator(
+    assertions: AssertionWorld, plans: RelationPlans, owners: Any = OWNERS, **judge: Any
+) -> Any:
+    """The content validator with the handlers of assertions and of relation plans. ``judge``: of
+    ``plan_release``."""
+    release = plan_release(plans, **judge)
+    own = RelationHandler(HANDLER, release, assertions.chain.realm, owners)
     handlers = ContentHandlers().with_handler(assertions.handler(predicates=OWNERS))
     return content_validator(
         handlers.with_handler(own),
@@ -183,28 +200,50 @@ def plan_validator(assertions: AssertionWorld, plans: RelationPlans, owners: Any
 
 
 class ApplyConnection(FirstChange):
-    """The connection of an apply: what was staged, and how often its transaction ended."""
+    """The connection of an apply: what was staged, and how often its transaction ended. Once
+    ``lost``, it answers as psycopg does of a connection whose server is gone."""
 
     ended = 0
+    lost = False
+
+    def execute(self, query: bytes, params: Sequence[Any] = ()) -> Any:
+        if self.lost:
+            raise psycopg.OperationalError("the connection is lost")
+        return super().execute(query, params)
 
     def rollback(self) -> None:
         self.ended += 1
+        if self.lost:
+            raise psycopg.OperationalError("the connection is lost")
 
 
 @dataclass
 class FixtureAct:
     """Answers each ``commit`` by the next of ``script``: an exception to raise, or ``None`` for
-    an acceptance. Without a script it accepts."""
+    an acceptance. Without a script it accepts. ``replays``: it says that it had accepted before.
+    ``loses``: an unknown outcome is a connection that is lost at its COMMIT."""
 
     script: list[BaseException | None] = field(default_factory=list)
     sent: list[tuple[ChangeProposal, Mapping[str, Any], str]] = field(default_factory=list)
+    replays: bool = False
+    loses: bool = False
 
     def commit(self, conn: Any, proposal: Any, identities: Any, *, tenant_id: str) -> Any:
         self.sent.append((proposal, identities, tenant_id))
         error = self.script.pop(0) if self.script else None
+        if self.loses and isinstance(error, CommitOutcomeUnknown):
+            conn.lost = True
         if error is not None:
             raise error
-        return SimpleNamespace(acceptance=SimpleNamespace(receipt_ref=receipt(proposal)))
+        accepted = SimpleNamespace(receipt_ref=receipt(proposal), replayed=self.replays)
+        return SimpleNamespace(acceptance=accepted)
+
+
+def looked_up(code: str, disposition: Disposition = "stale") -> CommitRefusal:
+    """A refusal after the kernel had looked the effect up and had not found it."""
+    refusal = CommitRefusal(code, disposition)
+    refusal.effect_absent = True
+    return refusal
 
 
 def receipt(proposal: ChangeProposal) -> VersionRef:
@@ -232,12 +271,14 @@ class ApplyWorld:
         self.plans = journey_plans(self.assertions)
         self.staging = Later()
         self.change: dict[str, Prepared] = {}
-        controls = StoredControls(available_witness, None)  # type: ignore[arg-type]
-        release = PlanRelease(self.plans, self.use, controls, NO_HOLDS)
+        release = plan_release(self.plans, self.use)
         members: dict[str, Any] = {"act": self.act, "stager": self, "evidence": self}
         self.application = PlanApplication(
             self.plans, release, lambda conn: NOW, **(members | self.options)
         )
+        self.reconnect()
+
+    def reconnect(self) -> None:
         self.conn = ApplyConnection(self.staging.staged, {})
 
     # --- the owners an apply asks ---------------------------------------------------------------
@@ -257,7 +298,7 @@ class ApplyWorld:
     # --- a plan, its change and its request -----------------------------------------------------
 
     def planned(self, name: str = "edge") -> Plan:
-        """A recorded plan whose change is staged."""
+        """A recorded plan whose change is staged. Every one is about the same question."""
         plan = journey_plan(self.plans, self.assertions, name, UNTIL)
         self.stage(plan, name, [plan.body()["effect"]], plan.body())
         return plan
@@ -265,7 +306,7 @@ class ApplyWorld:
     def stage(self, plan: Plan, name: str, effects: Sequence[Doc], *plans: Doc) -> Prepared:
         proposal = plan_change(self.staging, self.assertions, name, effects, *plans)
         self.change[plan.plan_id] = Prepared(proposal, plan_names(plan))
-        self.conn = ApplyConnection(self.staging.staged, {})
+        self.reconnect()
         return self.change[plan.plan_id]
 
     def request(self, plan: Plan, /, **changes: Any) -> ApplyRequest:
@@ -281,6 +322,9 @@ class ApplyWorld:
             self.conn, self.assertions.chain.realm, self.request(plan, **changes),  # type: ignore[arg-type]
             tenant_id=COMMIT_TENANT, actor=AUTHOR,
         )  # fmt: skip
+
+    def unknown(self, plan: Plan) -> bool:
+        return self.application.outcome_unknown(self.assertions.chain.realm, plan)
 
     def read(self, plan: Plan) -> Plan:
         found = self.plans.plan(self.assertions.chain.realm, plan.plan_id, tenant_id=COMMIT_TENANT)

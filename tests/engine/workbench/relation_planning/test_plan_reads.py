@@ -83,10 +83,22 @@ def test_the_filter_finds_a_plan_by_what_it_names(routes) -> None:
 
 
 def test_the_list_covers_the_latest_only_and_never_looks_further(routes, monkeypatch) -> None:
-    monkeypatch.setattr(plans_owner, "READ_MAX", 1)
     first, second = routes.created(), routes.created()
+    monkeypatch.setattr(plans_owner, "READ_MAX", 1)
+    assert ids(routes.json()) == [second]
+    monkeypatch.setattr(plans_owner, "READ_MAX", 200)
+    monkeypatch.setattr(plans_owner, "JUDGE_MAX", 1)
     assert ids(routes.json()) == [second]
     assert ids(routes.json(f"{PLANS}?filter_ref={first}")) == []
+
+
+def test_a_withheld_plan_takes_no_place_in_the_list(routes, monkeypatch) -> None:
+    """The latest plan may not be told: the one before it is told in its place."""
+    monkeypatch.setattr(plans_owner, "READ_MAX", 1)
+    told = routes.created()
+    before = routes.json()
+    withheld_licence(routes)
+    assert ids(before) == [told] and routes.json() == before
 
 
 def test_the_history_says_what_became_of_the_plan(routes) -> None:
@@ -130,14 +142,36 @@ def test_withheld_another_tenants_and_unknown_are_one_404(routes) -> None:
 def test_the_list_without_a_withheld_plan_equals_the_one_that_never_had_it(routes) -> None:
     routes.created()
     before = routes.json()
-    contract = routes.world.contract("License")
-    facts = routes.world.facts(contract, LICENCE)
+    withheld_licence(routes)
+    assert routes.json() == before
+
+
+def under_another_use(routes: Any, facts: Any, use: str) -> None:
     binding = json.loads(json.dumps(routes.facts.uses[0].binding))
-    binding["f1_evaluation"]["id"] = "use-of-the-licence"
+    binding["f1_evaluation"]["id"] = use
     routes.world.pairs.add(replace(facts, uses=(replace(facts.uses[0], binding=binding),)))
+
+
+def withheld_licence(routes: Any) -> None:
+    """A recorded plan about another subject, whose use ends."""
+    contract = routes.world.contract("License")
+    under_another_use(routes, routes.world.facts(contract, LICENCE), "use-of-the-licence")
     routes.created(routes.world.body(contract, LICENCE))
     routes.use.denied.add("use-of-the-licence")
-    assert routes.json() == before
+
+
+def test_the_history_tells_nothing_of_a_later_plan_that_is_withheld(routes) -> None:
+    """Neither who made it nor when; that something took the place is the plan's own state."""
+    first = routes.created()
+    alone = routes.json(f"{PLANS}/{first}/history")
+    under_another_use(routes, routes.facts, "use-of-the-later")
+    routes.created()
+    routes.use.denied.add("use-of-the-later")
+    page = routes.json(f"{PLANS}/{first}/history")
+    assert page["items"] == alone["items"] and page["omission_codes"] == alone["omission_codes"]
+    routes.use.denied.clear()
+    page = routes.json(f"{PLANS}/{first}/history")
+    assert [e["action"] for e in page["items"]] == ["created", "superseded"]
 
 
 def test_what_nobody_can_judge_is_unknown_and_not_absent(routes) -> None:

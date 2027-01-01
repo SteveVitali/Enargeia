@@ -182,7 +182,15 @@ type Replies = {
   contain_scope: { ok: true };
   connect_content: { ok: true };
   spoil_content: { ok: true };
-  connect_relations: { supported: string; abstained: string };
+  connect_relations: Record<
+    | "supported"
+    | "abstained"
+    | "candidate"
+    | "contradicted"
+    | "unknown"
+    | "applied",
+    string
+  >;
   stale_commit_head: { ok: true };
   connect_native_handles: { ok: true; handles: string[] };
   connect_native_acceptance: {

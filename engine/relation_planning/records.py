@@ -12,6 +12,7 @@ import psycopg
 
 from engine.interpreter import JoinRecord
 from engine.semantic_proposals import TEMPORAL_COMPATIBLE, UNKNOWN_TIME
+from engine.semantic_rules import plain
 
 Connection = psycopg.Connection[Any]
 Doc = Mapping[str, Any]
@@ -74,7 +75,9 @@ class Use:
 class PairFacts:
     """What was observed of one pair and of the whole frame it was found in. ``complete`` (the
     frame is whole) and ``conditions`` (every condition of the contract holds of the pair) are
-    ``None`` where nobody can say. ``temporal``: one of ``TEMPORAL``."""
+    ``None`` where nobody can say. ``temporal``: one of ``TEMPORAL``. ``extent``: the valid time
+    that the contract's own rule gives for exactly this pair, a D201 ``Extent``; ``None``: nobody
+    can say."""
 
     left: Operand
     right: Operand
@@ -83,6 +86,7 @@ class PairFacts:
     complete: bool | None
     conditions: bool | None
     temporal: str
+    extent: Doc | None
     uses: tuple[Use, ...] = field(repr=False)
 
 
@@ -94,7 +98,12 @@ class PairObservations(Protocol):
         self, realm: str, tenant_id: str, contract: Doc, left: Doc, right: Doc, extent: Doc,
         now: datetime,
     ) -> PairFacts | None:  # fmt: skip
-        """What is known of the pair under the exact ``contract``; ``None``: nothing."""
+        """What is known of the pair under the exact ``contract``; ``None``: nothing.
+
+        It is the owner's duty to judge the valid time: ``PairFacts.extent`` is what the
+        contract's ``valid_extent_rule_ref`` gives for these two records, read from them and never
+        from ``extent``, which is only what the plan states. The frame is the one after the
+        contract's ``multiplicity_rule_ref``: each record once."""
         ...
 
 
@@ -104,6 +113,11 @@ class Checked:
 
     checks: tuple[Doc, ...]
     decision: Decision
+
+
+def extent_bounds(extent: Doc) -> Doc:
+    """An extent without its words: two that differ only in those are one time."""
+    return {k: v for k, v in plain(extent).items() if k != "uncertainty_reason"}
 
 
 def subject_name(subject: Doc) -> str:
@@ -133,5 +147,6 @@ __all__ = [
     "PairObservations",
     "Use",
     "Verdict",
+    "extent_bounds",
     "subject_name",
 ]

@@ -14,7 +14,7 @@ from typing import Any
 from engine.canonical_commits import CommitOutcomeUnknown
 from engine.evaluation_design import E201
 from engine.relation_planning import PLAN, Plan, PlanApplication, PlanRelease, RelationPlans
-from engine.schemas import D202, SchemaDocument, SchemaValidator, Selection, schema_registry
+from engine.schemas import C202, D202, SchemaDocument, SchemaValidator, Selection, schema_registry
 from engine.semantic_proposals import ProposalRefusal
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.commands import CommandRegistry
@@ -56,11 +56,13 @@ class ScriptedApplication(PlanApplication):
             raise ProposalRefusal("absent", "plan_absent")
         error = self.script.pop(0) if self.script else None
         if isinstance(error, CommitOutcomeUnknown):
-            sent: Any = object()
-            self._sent[plan.plan_id] = sent
+            self.plans.sending(plan, object())
         if error is not None:
             raise error
-        return self._applied(realm, plan, RECEIPT, actor, plan.state.head.recorded_at)
+        self.plans.mark_applied(realm, plan, RECEIPT, actor, plan.state.head.recorded_at)
+        found = self.plans.plan(realm, plan.plan_id, tenant_id=tenant_id)
+        assert found is not None
+        return found, RECEIPT
 
 
 class PlanRouteWorld:
@@ -150,7 +152,7 @@ class PlanRouteWorld:
             "plan_ref": self.json(f"{PLANS}/{plan}")["state"]["ref"],
             "validation_ref": other("validation"), "review_refs": [], "evaluation_refs": [],
             "impact_ref": other("impact"), "expected_heads": [head],
-            "activation_binding_ref": other("activation"), **changes,
+            "activation_binding_ref": other("activation") | {"schema_uri": C202.uri}, **changes,
         }  # fmt: skip
 
     def without_effect(self) -> dict[str, Any]:

@@ -58,8 +58,9 @@ UNKNOWN_EXTENT: Final[Doc] = {
 }  # fmt: skip
 
 
-def sites() -> Doc:
-    """``Permit`` and ``License`` are credentials at one grain; ``Address`` is of none of them."""
+def sites(mode: str = "unknown", cardinality: str = "many") -> Doc:
+    """``Permit`` and ``License`` are credentials at one grain; ``Address`` is of none of them.
+    ``at_site`` is registered for valid times of ``mode`` and with this ``cardinality``."""
     credential = type_ref("sites", "Credential")
     return module_document(
         "sites", "1", ("H3",),
@@ -67,7 +68,7 @@ def sites() -> Doc:
          type_row("License", "credential", (credential,)), type_row("Site", "site"),
          type_row("Address", "address")],
         [predicate_row("at_site", credential, object_type=type_ref("sites", "Site"),
-                       mode="unknown"),
+                       mode=mode, cardinality=cardinality),
          predicate_row("states_site", credential, literal="text", mode="unknown")],
     )  # fmt: skip
 
@@ -124,13 +125,13 @@ def derive_use() -> Use:
 
 
 def pair_facts(left: Operand, right: Operand, **changes: Any) -> PairFacts:
-    """A whole frame of exactly this pair."""
+    """A whole frame of exactly this pair, whose time the contract's rule leaves unknown."""
 
     def frame(side: Operand) -> tuple[JoinRecord, ...]:
         return (JoinRecord(subject_name(side.subject), tuple(k.value for k in side.keys)),)
 
     facts = PairFacts(left, right, frame(left), frame(right), True, True,
-                      "same_snapshot", (derive_use(),))  # fmt: skip
+                      "same_snapshot", UNKNOWN_EXTENT, (derive_use(),))  # fmt: skip
     return replace(facts, **changes)
 
 
@@ -169,6 +170,8 @@ def record_contract(
     review = world.review(proposal).document["artifact"]
     members = {"cardinality": proposal.head.document()["cardinality"]}
     members |= {n: join[n] for n in ("null_rule_ref", "ambiguity_rule_ref") if n in join}
+    if "temporal_rule_ref" in join:  # the same rule, under the contract's word for it
+        members["valid_extent_rule_ref"] = join["temporal_rule_ref"]
     body = world.contract_body(proposal, review, relation_predicate_ref=relation,
                                allowed_subject_types=[subject], allowed_target_types=[target],
                                **members)  # fmt: skip
@@ -182,14 +185,15 @@ def record_contract(
 def edge_effect(body: Mapping[str, Any], **changes: Any) -> Doc:
     """The one assertion of exactly the plan ``body``, otherwise as the journey's relation."""
     effect = copy.deepcopy(RELATION)
-    located = effect["support"][0]
+    key, link = effect["support"]  # where the one side states its key, and the other names it
     clock = effect["observation_clocks"][0]
     named = body["evidence_refs"]
     effect |= {
         "effect_id": f"edge-{body['left']['id']}-{body['right']['id']}",
         "subject": body["left"], "predicate": body["predicate"],
         "valid_extent": body["valid_extent"], "approved_join_ref": body["join_contract_ref"],
-        "support": [located | {"observation_ref": ref} for ref in named],
+        "support": [(key if ref["id"] == "E1" else link) | {"observation_ref": ref}
+                    for ref in named],
         "observation_clocks": [clock | {"observation_ref": ref} for ref in named],
         "output_grain": "credential", "value": None, "object": body["right"],
     }  # fmt: skip
@@ -207,6 +211,21 @@ class PlanWorld:
 
     def contract(self, subject: str = "Permit", target: str = "Site", **join: Any) -> RecordState:
         return record_contract(self.proposals, AT_SITE["id"], subject, target, **join)
+
+    def rule(self, member: str, name: str, **changes: Any) -> dict[str, Doc]:
+        """``member`` of a join proposal: its usual rule, recorded anew with ``changes``."""
+        world = self.proposals
+        ref = world.join_body()[member]
+        held = world.resolver.rules.resolve(REALM, ref, tenant_id=world.tenant)
+        assert held is not None
+        body = held.document()
+        body["artifact"] |= {"id": name}
+        body["body"] |= changes
+        made = world.resolver.rules.create(
+            REALM, ref["kind"], body, tenant_id=world.tenant, actor="rule-author", command_id=name,
+            operation_id="fixture", now=world.tick(),
+        )  # fmt: skip
+        return {member: dict(made.ref)}
 
     def body(
         self, contract: RecordState, left: Doc = PERMIT, right: Doc = SITE,
@@ -249,6 +268,9 @@ class PlanWorld:
             may_use=lambda uses, nodes: self.may_use,
         )  # fmt: skip
 
+    def require_current(self, plan: Plan, now: datetime) -> Any:
+        return self.plans.require_current(REALM, plan, now, lambda uses, nodes: self.may_use)
+
     def planned(self, **changes: Any) -> Plan:
         """R05's first edge, its facts ``changes``d, with its effect."""
         contract = self.contract()
@@ -258,10 +280,11 @@ class PlanWorld:
 
 def plan_world(
     tenant: str = TENANT, start: datetime | None = None,
-    clock: Callable[[], datetime] | None = None,
+    clock: Callable[[], datetime] | None = None, **registered: str,
 ) -> PlanWorld:  # fmt: skip
+    """``registered``: how ``at_site`` is registered (``sites``)."""
     world = proposals_world(start, tenant=tenant, clock=clock)
-    activate_module(world.knowledge.ontology, sites(), world.tick())
+    activate_module(world.knowledge.ontology, sites(**registered), world.tick())
     pairs = FixturePairs()
     return PlanWorld(world, pairs, RelationPlans(world.contracts, world.knowledge.ontology, pairs))
 

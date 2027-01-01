@@ -152,7 +152,7 @@ from .postgres import (
 from .provenance import authority as provenance_authority
 from .reconciliation_routes import MountedReconciliation, ReconciliationProvider
 from .relation_plan_routes import MountedPlans, PlansProvider
-from .relation_planning import LICENCE
+from .relation_planning import LICENCE, entity
 from .source_catalog import BUDGET_ROOT as CATALOG_ROOT
 from .source_catalog import (
     FIXTURE_KIND,
@@ -1455,9 +1455,10 @@ def main() -> None:
                     bodies.keep(None if req["how"] == "gone" else changed, spoiled)
                     reply = {"ok": True}
                 elif op is Op.CONNECT_RELATIONS:
-                    # Connects the relation plan owner for the signed-in owner's tenant with two
-                    # recorded plans: a permit at a site, supported with its effect, and a licence
-                    # at it, whose frame nobody knows to be complete. Nobody can apply one.
+                    # Connects the relation plan owner for the signed-in owner's tenant with a
+                    # recorded plan of each state: a permit at a site, supported with its effect; a
+                    # licence at it, whose frame nobody knows to be complete; and other permits.
+                    # Nobody can apply one: that two were sent is the fixture's word.
                     ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
                     rt.identity.logout(ctx.secret, rt.now())
                     rt.identity.control = Control()
@@ -1470,10 +1471,27 @@ def main() -> None:
                     planning.facts(unsure, LICENCE, complete=None)
                     abstained = planning.create(planning.body(unsure, LICENCE))
                     supported = planning.planned()
+                    made = {"supported": supported, "abstained": abstained}
+                    at_sites = planning.contract()
+                    for name in ("candidate", "contradicted", "unknown", "applied"):
+                        permit = entity(f"P-{name}", "Permit")
+                        said = planning.facts(at_sites, permit, conditions=name != "contradicted")
+                        if name == "candidate":  # it is stated of another thing than one permit
+                            left = replace(said.left, grain="one building")
+                            planning.pairs.add(replace(said, left=left))
+                        made[name] = planning.create(
+                            planning.with_effect(planning.body(at_sites, permit))
+                        )
+                    planning.plans.sending(made["unknown"], object())
+                    receipt = {"kind": "CommitGroupReceipt", "id": "receipt", "version": "1",
+                               "digest": "e" * 64}  # fmt: skip
+                    planning.plans.mark_applied(
+                        CONTRACT_REALM, made["applied"], receipt, "fixture", rt.now()
+                    )
                     rt.command_provider = PlansProvider(None, relation_plans=relations.owner)
                     rt.command_registry = relations.owner.install(CommandRegistry(catalog()))
                     rt.relation_planning = relations.owner
-                    reply = {"supported": supported.plan_id, "abstained": abstained.plan_id}
+                    reply = {name: plan.plan_id for name, plan in made.items()}
                 elif op is Op.CONNECT_LINEAGE:
                     # Connects the lineage owner for the signed-in owner's tenant over accepted
                     # assertions in memory: ``base``, ``middle`` that rests on it, and ``last`` that

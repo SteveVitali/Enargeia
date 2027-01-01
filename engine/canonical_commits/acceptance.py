@@ -101,6 +101,7 @@ from __future__ import annotations
 
 import copy
 from collections.abc import Callable, Mapping, Sequence
+from contextlib import nullcontext
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from types import MappingProxyType
@@ -129,7 +130,7 @@ from engine.schemas import InstanceError, schema_validator
 
 from . import allocations, artifacts, frontier, phase_guard
 from .proposal import FINGERPRINT_PROFILE, ChangeProposal, Participant, decode_proposal, redecode
-from .refusals import CommitRefusal, Disposition
+from .refusals import CommitRefusal, Disposition, finding_no_effect
 from .subtypes import (
     Allocation,
     Dispatched,
@@ -574,7 +575,8 @@ def accept_change[T](
                     if then is not None:
                         if accepted.replayed:  # the original commits exist; none assigned here
                             guard.replaying()
-                        with guard.phase(conn):  # an escape is judged below, first
+                        found = nullcontext() if accepted.replayed else finding_no_effect()
+                        with found, guard.phase(conn):  # an escape is judged below, first
                             result = then(conn, accepted)
                 except BaseException:
                     escaped = _ended(conn, xid, savepoint, guard.assigned())
@@ -669,13 +671,15 @@ def _accept_change(
     )
     if reserved is not None and reserved[0] != proposal.fingerprint:
         raise CommitRefusal("effect_conflict", "conflict", "same effect key, changed effect")
-    _current_gates(conn, proposal, tenant_id, gates, validator, epochs, now)
-    _require_group_free(conn, proposal, tenant_id)
-    if reserved is not None:
-        body, group = _receipt_of(conn, proposal.root_budget_id, proposal.effect_key)
-        members = tuple((m["commit"]["scope_id"], m["commit"]["sequence"]) for m in body["members"])
-        return Acceptance(body, artifacts.ref_of(body), group, members, replayed=True)
-    return _accept(conn, proposal, tenant_id, validator, retention_ref, str(root[0]), now, guard)
+    with finding_no_effect() if reserved is None else nullcontext():
+        _current_gates(conn, proposal, tenant_id, gates, validator, epochs, now)
+        _require_group_free(conn, proposal, tenant_id)
+        if reserved is None:
+            return _accept(conn, proposal, tenant_id, validator, retention_ref, str(root[0]), now,
+                           guard)  # fmt: skip
+    body, group = _receipt_of(conn, proposal.root_budget_id, proposal.effect_key)
+    members = tuple((m["commit"]["scope_id"], m["commit"]["sequence"]) for m in body["members"])
+    return Acceptance(body, artifacts.ref_of(body), group, members, replayed=True)
 
 
 def _accept(

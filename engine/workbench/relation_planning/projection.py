@@ -27,7 +27,8 @@ HISTORY: Final = "res_c07_3"
 CREATE: Final = "res_c07_4"
 APPLY: Final = "res_c07_5"
 CONTRACT: Final = "e201_semantic_joins_get"
-READ_MAX: Final = 200  # the plans that one list reads
+READ_MAX: Final = 200  # the plans that one list tells
+JUDGE_MAX: Final = 1000  # the latest plans that one list judges for it
 UNSETTLED: Final = "outcome_unknown"
 OWNER_ROLE: Final = "the relation planner"
 # What every answer says whatever it holds, so that saying it tells nothing.
@@ -35,8 +36,8 @@ ALWAYS: Final = (
     "only_what_this_reader_may_be_told",
     "a_supported_association_is_not_verified_and_is_no_identity",
 )
-LATER: Final = "the_plan_that_took_its_place_is_not_named"
-COVERS: Final = f"latest_{READ_MAX}_relation_plans"
+LATER: Final = "a_later_plan_is_not_named_and_shows_only_if_it_may_be_told"
+COVERS: Final = f"at_most_{READ_MAX}_from_the_latest_{JUDGE_MAX}_relation_plans"
 _OPERATION: Final = {"created": CREATE, SUPERSEDED: CREATE}
 
 
@@ -59,9 +60,11 @@ def etag(plan: Plan, unsettled: bool) -> str:
 
 
 def state(
-    plan: Plan, unsettled: bool, connected: bool, grant: GrantScope, now: datetime,
+    plan: Plan, unsettled: bool, blocked: str | None, grant: GrantScope, now: datetime,
     catalog: Catalog,
 ) -> dict[str, Any]:  # fmt: skip
+    """``blocked``: why an apply could only be refused (``PlanApplication.blocked``). It may say
+    that the same relation is open or accepted, and never by which plan."""
     return {
         "ref": plan_ref(plan).wire(),
         "etag": etag(plan, unsettled),
@@ -71,7 +74,7 @@ def state(
         "availability": "available",
         "omissions": list(ALWAYS),
         "actions": [
-            action(catalog, grant, APPLY, _blocked(plan, unsettled, connected), OWNER_ROLE),
+            action(catalog, grant, APPLY, blocked, OWNER_ROLE),
             action(catalog, grant, CREATE, None, OWNER_ROLE),  # a later plan, stated from this one
         ],
         "links": [
@@ -82,21 +85,17 @@ def state(
     }  # fmt: skip
 
 
-def _blocked(plan: Plan, unsettled: bool, connected: bool) -> str | None:
-    """Why the plan cannot be applied now, as far as the plan itself says."""
-    if plan.state.lifecycle != "supported" and not unsettled:
-        return f"plan_{plan.state.lifecycle}"
-    if plan.body()["effect"] is None:
-        return "plan_without_effect"
-    return None if connected else "apply_not_connected"
-
-
-def history(plan: Plan, grant: GrantScope, key: DigestKey) -> list[dict[str, Any]]:
+def history(
+    plan: Plan, grant: GrantScope, key: DigestKey, *, later: bool
+) -> list[dict[str, Any]]:  # fmt: skip
     """What became of the plan, in order. The plan that took its place is another record, which
-    its own reading judges: it is not named here (``LATER``)."""
+    its own reading judges: it is not named here, and who made it and when is said only where that
+    ``later`` plan may be told (``LATER``)."""
     own = plan_ref(plan).wire()
     entries = []
     for event in plan.state.events:
+        if event.action == SUPERSEDED and not later:
+            continue
         before = None if event.before is None else own
         after: dict[str, Any] | None = own
         if event.action == APPLIED and event.after is not None:
@@ -128,6 +127,7 @@ __all__ = [
     "CREATE",
     "HISTORY",
     "INSPECT",
+    "JUDGE_MAX",
     "LATER",
     "LIST",
     "READ_MAX",
