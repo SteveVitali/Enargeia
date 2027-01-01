@@ -3506,3 +3506,17 @@ Read the three RES04B notes above with these changes (kept as written).
 - **`require_acceptable`** takes the acting scope with the `owning_scopes`, which must be a collection of names and never one text.
 - **An heir** is planned at exactly the base of the plan before it, or holds everything; at later commits it calls more clear and is unfit.
 - **Tests**: `tests/engine/repair_runs/test_replaced_plans.py`; `FixtureOwners.never` is what the fixture owner answers.
+
+## 2027-01-01T03:50:22Z — DATA02E engine.content_inspection and the reads of accepted content (ADR-308, ADR-309)
+
+- **`engine.content_inspection`** is the one reader of accepted content: `AcceptedContent.reading(conn, tenant, now)` gives `commit`, `partition` and `artifact`; `released` judges again with the witness before anything is told,
+  a refusal about a stored body included. It writes nothing.
+- **A change is told whole or not at all.** Its own uses, each assertion's use and every open repair are asked about every record. Content of a category without an owner (membership and relation plans, closures, publication
+  obligations) is refused: whoever lands one adds its question here.
+- **A body is told only as the exact one that was accepted**; never serve a part of it, or a changed one, under its digest. One partition is compared with `engine.canonical_content.verify_partition`, never by a second comparison.
+- **`UsesNow.all_stand(use, scopes, nodes)`** asks about many records under one use; `stands` is the same for one.
+- **Routes**: owner `engine.workbench.content_inspection` (purpose "content inspection"; `routes.CONTENT_ROUTES`; nothing connected in the shipped runtime, so each is a typed 503). `{id}` of an artifact is
+  `engine.workbench.path_names.path_name((kind, id, version))`, read back by `named_by`.
+- **View**: `frontend/src/knowledge/content-records.ts`. `RecordConfig.shown` lets a record view choose what is shown and what each link opens. `record-views.js` has a budget of 8,192 compressed bytes; the shell has about 216 left.
+- **Tests**: `tests/support/content_inspection.py` (`ContentWorld`, records in memory) and `content_routes.py`; the browser server adds `connect_content` and `spoil_content` (mirrored in `ServerCommand`). Removal mutants:
+  `docs/build/reports/DATA02E-proof/mutants.py`.

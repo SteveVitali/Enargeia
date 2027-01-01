@@ -126,6 +126,23 @@ def test_of_a_change_without_any_use_nothing_is_told(world: ContentWorld) -> Non
     assert refusals(world) == {("unavailable", UNKNOWN)}
 
 
+def test_records_without_a_name_cannot_be_asked_about(world: ContentWorld) -> None:
+    change = world.records.changes[TENANT, "g"]
+    world.records.changes[TENANT, "g"] = type(change)(
+        **{f: getattr(change, f) for f in change.__slots__}
+        | {"under": (Under("A", change.under[0].use, ()), *change.under)}
+    )
+    assert refusals(world) == {("unavailable", UNKNOWN)}
+
+
+def test_the_last_judgement_has_the_current_witness_and_not_only_the_stored_rows(
+    world: ContentWorld,
+) -> None:
+    world.witness = lambda conn, scope_id: None
+    assert refusals(world) == {("told", "")}
+    assert released(world) == "unavailable"
+
+
 def test_another_tenants_content_and_what_was_never_accepted_are_one_answer(
     world: ContentWorld,
 ) -> None:

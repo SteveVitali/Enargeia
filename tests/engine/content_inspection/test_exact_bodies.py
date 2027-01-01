@@ -125,6 +125,7 @@ def test_a_gone_partition_hides_no_changed_one(world: ContentWorld) -> None:
     [
         (lambda b: b.update(partition_id="other"), "content_body_differs"),
         (lambda b: b["artifact"].update(id="another"), "content_body_differs"),
+        (lambda b: b["artifact"].update(digest="0" * 64), "content_body_differs"),
         (lambda b: b["assertion_effects"].clear(), "content_body_differs"),
         (lambda b: b["assertion_effects"][0].update(effect_id=0.5), "content_not_exact"),
     ],
@@ -185,6 +186,14 @@ def test_an_entry_that_names_a_record_nobody_judged_is_not_told(world: ContentWo
     other = type(change)(**fields | {"effects": frozenset({"e-0", "other"})})
     world.records.changes[TENANT, "g"] = other
     assert set(refused(world, "p-0").values()) == {"accepted_rows_differ"}
+
+
+def test_an_accepted_row_that_no_body_names_is_no_answer(world: ContentWorld) -> None:
+    change = world.records.changes[TENANT, "g"]
+    fields = {f: getattr(change, f) for f in change.__slots__}
+    more = type(change)(**fields | {"effects": change.effects | {"another"}})
+    world.records.changes[TENANT, "g"] = more
+    assert set(refused(world).values()) == {"accepted_rows_differ"}
 
 
 def test_a_category_that_nobody_owns_is_not_told() -> None:

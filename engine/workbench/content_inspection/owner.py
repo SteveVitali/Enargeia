@@ -77,7 +77,6 @@ NOT_EXACT: Final = (
 _DETAIL: Final = {
     "content_not_kept": GONE,
     "content_deferred_oversize": BEYOND,
-    "content_exceeds_read_bound": BEYOND,
 }
 
 

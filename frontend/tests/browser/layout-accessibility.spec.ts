@@ -86,6 +86,19 @@ for (const { journey, credential, start } of JOURNEY_OWNERS) {
       expect(sizes.reduce((n, b) => n + b[1]!, 0)).toBeLessThanOrEqual(153600);
     });
 
+    test("the record views loaded on demand stay within their own budget", async ({
+      owner,
+      server,
+    }) => {
+      const asset = await owner.context.request.get(
+        server.origin + "/workbench/assets/record-views.js",
+      );
+      expect(asset.status()).toBe(200);
+      const size = gzipSync(await asset.body()).length;
+      console.info("Record views [gzip]", size);
+      expect(size).toBeLessThanOrEqual(8192);
+    });
+
     test("the shell reflows at 200% text in a 720 px viewport", async ({
       owner,
     }) => {
