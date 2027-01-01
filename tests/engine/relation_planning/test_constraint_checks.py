@@ -182,6 +182,15 @@ def test_an_observation_of_neither_subject_is_not_evidence_of_the_pair(
     assert verdicts(plan)["required_evidence"] == "fail"
 
 
+def test_evidence_of_one_side_says_nothing_of_the_other(planning: PlanWorld) -> None:
+    contract = planning.contract()
+    planning.facts(contract)
+    for side in ("E1", "E0"):
+        plan = planning.create(planning.body(contract, PERMIT, SITE, side))
+        assert verdicts(plan)["required_evidence"] == "fail"
+        assert plan.body()["decision"] == "candidate"
+
+
 def test_a_direction_that_the_predicate_does_not_register_is_a_candidate(
     planning: PlanWorld,
 ) -> None:
@@ -214,11 +223,31 @@ def test_a_module_that_is_no_longer_active_registers_no_relation(planning: PlanW
         assert plan.body()["decision"] == "candidate"
 
 
-def test_a_valid_time_that_the_contract_never_reviewed_is_unknown(planning: PlanWorld) -> None:
+@pytest.mark.parametrize(
+    ("registered", "stated"), [("unknown", "point"), ("point", "point"), ("point", "unknown")]
+)
+def test_a_valid_time_needs_the_contract_and_the_predicate(
+    planning: PlanWorld, registered: str, stated: str
+) -> None:
+    """The contract's rule asserts no valid time: a stated one is unknown even where the predicate
+    is registered for it, and so is none where the predicate needs one."""
     contract = planning.contract()
     planning.facts(contract)
+    registry = planning.plans.registry
+    found = registry.resolve_predicate(REALM, AT_SITE["id"], "1")
+    assert found is not None
+    policy = replace(found.predicate.temporal_policy_ref, id=registered)
+    timed = replace(found, predicate=replace(found.predicate, temporal_policy_ref=policy))
+
+    class Registry:
+        resolve_type = staticmethod(registry.resolve_type)
+
+        def resolve_predicate(self, *_: Any) -> Any:
+            return timed
+
+    planning.plans.registry = Registry()  # type: ignore[assignment]
     body = planning.body(contract)
-    body["valid_extent"] |= {"shape": "point"}
+    body["valid_extent"] |= {"shape": stated}
     plan = planning.create(body)
     assert (verdicts(plan)["valid_time"], plan.body()["decision"]) == ("unknown", "abstained")
 
