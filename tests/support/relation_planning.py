@@ -38,6 +38,7 @@ from engine.semantic_proposals import RecordState
 from engine.semantic_rules import plain
 
 from .ontology import module_document, predicate_row, type_ref, type_row
+from .semantic_acceptance import UNTIL
 from .semantic_eligibility import RELATION
 from .semantic_knowledge import REALM, TENANT
 from .semantic_proposals import (
@@ -115,7 +116,11 @@ def operand(subject: Doc, grain: str, value: str | None, *evidence: str, **key: 
 
 
 def derive_use() -> Use:
-    return Use("A", copy.deepcopy(RELATION["current_policy_binding"]))
+    """The journey's, under a use evaluation that is valid until ``UNTIL``."""
+    binding = copy.deepcopy(RELATION["current_policy_binding"])
+    evaluation = binding["f1_evaluation"]
+    evaluation["valid_until"] = evaluation["request_scope"]["valid_until"] = UNTIL
+    return Use("A", binding)
 
 
 def pair_facts(left: Operand, right: Operand, **changes: Any) -> PairFacts:
@@ -250,8 +255,11 @@ class PlanWorld:
         return self.create(self.with_effect(self.body(contract)))
 
 
-def plan_world(tenant: str = TENANT) -> PlanWorld:
-    world = proposals_world(tenant=tenant)
+def plan_world(
+    tenant: str = TENANT, start: datetime | None = None,
+    clock: Callable[[], datetime] | None = None,
+) -> PlanWorld:  # fmt: skip
+    world = proposals_world(start, tenant=tenant, clock=clock)
     activate_module(world.knowledge.ontology, sites(), world.tick())
     pairs = FixturePairs()
     return PlanWorld(world, pairs, RelationPlans(world.contracts, world.knowledge.ontology, pairs))

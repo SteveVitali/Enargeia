@@ -34,6 +34,7 @@ from .canonical_content import d202_example, sealed
 from .normalization import AT, Asked
 from .release_holds import NO_HOLDS
 from .semantic_eligibility import TENANT, FakeConnection
+from .semantic_proposals import unshared
 
 Doc = dict[str, Any]
 # The schema examples of D202-fixtures.json that are an oracle: an inline content, and the same in
@@ -75,6 +76,20 @@ def support(name: str, assertion: str) -> Doc:
     })  # fmt: skip
 
 
+def plan(name: str, edge: Doc) -> Doc:
+    """A supported relation plan whose effect is ``edge``, in D202's shape. What it relates is not
+    judged here."""
+    seen = {"kind": "C201.NativeObservationV2", "id": f"observation-{name}"}
+    check = {"code": "key_equality", "verdict": "pass", "evidence_refs": [seen], "reason": "same"}
+    return sealed("RelationPlan", name, unshared({
+        "contract_type": "RelationPlan", "join_contract_ref": edge["activation_ref"],
+        "predicate": edge["predicate"], "left": edge["subject"],
+        "right": {"kind": "source_record", "id": f"record-{name}"},
+        "valid_extent": edge["valid_extent"], "cardinality": "one_one", "evidence_refs": [seen],
+        "checks": [check], "effect": edge, "decision": "supported", "identity_claim": False,
+    }))  # fmt: skip
+
+
 def content(
     kind: str,
     name: str,
@@ -94,9 +109,11 @@ def pinning(name: str, partitions: Sequence[Doc]) -> Doc:
     entries, total = [], dict.fromkeys(_COUNTS, 0)
     for ordinal, body in enumerate(partitions):
         held = {"assertions": len(body["assertion_effects"]),
+                "relations": len(body["relation_plans"]),
                 "support_attachments": len(body["support_attachments"])}  # fmt: skip
         keys = sorted(
-            (effect_key(c, item) for c in ("assertion_effects", "support_attachments")
+            (effect_key(c, item)
+             for c in ("assertion_effects", "relation_plans", "support_attachments")
              for item in body[c]),
             key=str.encode,
         )  # fmt: skip
@@ -134,7 +151,8 @@ class Contents(Asked):
         bodies = [manifest, *partitions]
         effects = [e for b in bodies for e in b.get("assertion_effects", ())]
         attachments = [a for b in bodies for a in b.get("support_attachments", ())]
-        for body in (*bodies, *attachments):
+        plans = [p for b in bodies for p in b.get("relation_plans", ())]
+        for body in (*bodies, *attachments, *plans):
             self.keep(body)
             self.groups[node_of(body)] = group
         assertions = [
@@ -158,7 +176,7 @@ class Contents(Asked):
             group, AT, {SCOPE: sequence}, VersionRef("CommitGroupReceipt", f"receipt:{group}", "1",
                                                      "c" * 64),
             node_of(manifest), SCOPE, under,
-            {node_of(body): (SCOPE, sequence) for body in bodies},
+            {node_of(body): (SCOPE, sequence) for body in (*bodies, *plans)},
             frozenset(e["effect_id"] for e in effects), pairs,
         )  # fmt: skip
 
@@ -256,6 +274,7 @@ __all__ = [
     "effect",
     "node_of",
     "pinning",
+    "plan",
     "support",
     "use",
 ]
