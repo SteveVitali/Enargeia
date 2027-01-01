@@ -24,9 +24,11 @@ from engine.semantic_acceptance.index_rows import (
     semantic_digest,
 )
 from engine.semantic_acceptance.projection import IDENTIFIER_OCTETS
+from engine.semantic_acceptance.registry_entries import UNIT, RegistryEntry, registered
 from tests.support.canonical_commits import TENANT, CommitWorld
 from tests.support.change_cases import (
     VALUES,
+    decimal,
     identifier,
     link,
     literal,
@@ -295,6 +297,28 @@ def test_a_link_to_an_unregistered_record_or_type_is_refused(
     with pytest.raises(CommitRefusal, match=expected):
         write_assertion(acceptance_world.conn, ONE, body, ("A", 1), PROVENANCE)
     assert acceptance_world.count("engine_p2.assertion_version") == 0
+
+
+def test_a_later_registration_changes_no_row_that_is_written_as_it_was(
+    acceptance_world: CommitWorld, assertions: AssertionWorld
+) -> None:
+    """The unit is registered after the assertion was accepted (ADR-321 §2)."""
+    world = acceptance_world
+    body = proposal(assertions, "decimal", decimal("7", unit="km"))
+    write_assertion(world.conn, ONE, body, ("A", 1), PROVENANCE)
+    first, unit = rows_of(world, "assertion_index"), RegistryEntry(UNIT, "km")
+    assert (first[0]["projection_status"], first[0]["unknown_reason"]) == (
+        "native_only", "the unit is not registered",
+    )  # fmt: skip
+    assert registered(world.conn, [unit]) == {}
+    world.x("INSERT INTO engine_p2.unit_definition VALUES ('km', 'length', repeat('7', 64))")
+    assert registered(world.conn, [unit]) == {unit: "7" * 64}
+    at = IndexedAssertion(ONE, "A", 1, PROVENANCE.lineage_id)
+    assert project_again(world.conn, at, body, frozenset({unit})) is None
+    assert rows_of(world, "assertion_index") == first
+    assert project_again(world.conn, at, body) is None
+    held = rows_of(world, "assertion_index")[0]
+    assert (held["projection_status"], held["unit_id"]) == ("lossless", "km")
 
 
 def test_the_longest_identifier_the_index_holds_fits_its_btree(

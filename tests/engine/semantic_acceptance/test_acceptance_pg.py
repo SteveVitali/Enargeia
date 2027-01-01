@@ -153,7 +153,8 @@ NOT_WHOLE = [
     (("UPDATE engine_p2.temporal_extent SET bounds = '[)'",), "accepted_index_differs"),
     # the relation's link, its receipt and the version that decides how both are read
     (("DELETE FROM engine_p2.source_link_index",), "accepted_index_differs"),
-    (("UPDATE engine_p2.source_link_index SET target_record_id = source_record_id",),
+    (("UPDATE engine_p2.source_link_index SET target_record_id = source_record_id,"
+      " target_type = subject_type",),
      "accepted_index_differs"),
     (("UPDATE engine_p2.source_link_index SET projection_receipt_ref = 'other'",),
      "accepted_index_differs"),

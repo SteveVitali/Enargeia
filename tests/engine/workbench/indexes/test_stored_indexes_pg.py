@@ -1,5 +1,6 @@
 """The owner over the stored records on PostgreSQL: a command, its job's outcome, and each read.
-Synthetic fixture state only."""
+The copy has a budget root of its own: whatever ran before, it still pays. Synthetic fixture state
+only."""
 
 from __future__ import annotations
 
@@ -18,8 +19,9 @@ from engine.workbench.capability_catalog import catalog
 from engine.workbench.commands import CommandRefusal
 from engine.workbench.indexes import IndexesOwner, StoredIndexes
 from engine.workbench.jobs import JobStore
-from tests.support.canonical_commits import ROOT, TENANT, available_witness, context
-from tests.support.canonical_projections import AT, BUILDER
+from engine.workbench.routes import addressable
+from tests.support.canonical_commits import TENANT, available_witness, context
+from tests.support.canonical_projections import AT, BUILDER, fresh_root
 from tests.support.execution import AUTHORITY
 from tests.support.index_routes import IndexesProvider
 from tests.support.postgres import PgCluster, RowSecurityDb
@@ -35,7 +37,9 @@ Connect = Callable[[], psycopg.Connection[Any]]
 def connect(pg_cluster: PgCluster, observed_again: RowSecurityDb) -> Iterator[Connect]:
     owner = observed_again.migrator
     name = pg_cluster.database("index_owner", owner=owner, copy_of=observed_again.name)
-    yield from connections(pg_cluster, name, owner)
+    for opened in connections(pg_cluster, name, owner):
+        fresh_root(opened())
+        yield opened
 
 
 def test_a_rebuild_over_the_mounted_owner_is_told_by_every_read(connect: Connect) -> None:
@@ -59,7 +63,7 @@ def test_a_rebuild_over_the_mounted_owner_is_told_by_every_read(connect: Connect
     assert read("arch_c10_2", "key")["document"]["state"] == "stale"
     with pytest.raises(CommandRefusal, match="budget_root_differs"):
         asked("another")
-    operation = asked(ROOT)
+    operation = asked("ledger-index")
     assert read("arch_c10_2", "lineage")["document"]["state"] == "staging"
 
     conn = connect()
@@ -81,7 +85,9 @@ def test_a_rebuild_over_the_mounted_owner_is_told_by_every_read(connect: Connect
     assert [e["action"] for e in read("arch_c10_3", "key")["items"]] == [
         "rebuild asked for the key index", "rebuild completed"
     ]  # fmt: skip
-    components = read("arch_c04_7", shown["generation_ref"]["id"])["items"]
+    name = shown["generation_ref"]["id"]
+    assert addressable("/v1/engine/generations/{id}/components", name)
+    components = read("arch_c04_7", name)["items"]
     assert [c["kind"] for c in components] == list(BUILT)
 
 

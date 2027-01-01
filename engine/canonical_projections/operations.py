@@ -2,28 +2,36 @@
 (ADR-319).
 
 ``admit`` records the sealed plan, a job of the kernel and the ``maintenance_operation`` row that
-joins them, in one transaction. The vector is fixed there. The job is a child of the job that owns
-the budget root which the command names, and is charged to it. A tenant has one open operation at a
-time. Asked again under the same command, ``admit`` answers what it recorded.
+joins them, in one transaction. The vector is fixed there, by the one statement that finds every
+scope the tenant has. The job is a child of the job that owns the budget root which the command
+names, and is charged to it. A tenant has one open operation at a time. Asked again under the same
+command, ``admit`` answers what it recorded.
+
+The one order of the locks is: the tenant's (``lock_tenant``), then the kernel's. ``admit`` does not
+wait for the tenant's: whoever holds it is working on the indexes, so the command is refused as one
+too many. The handler and ``recorded`` wait for it a bounded time, and hold nothing meanwhile.
 
 ``IndexOperationHandler`` runs the job. What it finds is recorded in the same transaction as what
 it built, after the kernel said again that the job may still act. A build that is refused is undone
 whole, and then its refusal is recorded: the operation has failed, and the accepted assertions, the
-index rows and the generations are as they were. An operation whose commit did not answer is settled
-by ``recorded``, which waits for that transaction to end.
+index rows and the generations are as they were. Whatever is raised before the commit had no effect.
+An operation whose commit did not answer is settled by ``recorded``, which waits for that
+transaction to end.
+
+Why an operation failed can tell of the accepted assertions. The exact code is in the sealed
+outcome and in the attempt's result, which the job's reader is told; the readers of the indexes get
+a general one (``engine.workbench.indexes``).
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Any, Final, Literal
 
-import psycopg
-
 from engine.canonical_commits import CommitRefusal
-from engine.codec import CodecError, VersionRef, owner_digest, selected_bytes_digest
+from engine.codec import VersionRef, selected_bytes_digest
 from engine.control import CurrentControl
 from engine.execution import (
     AttemptOutcome,
@@ -45,16 +53,18 @@ from engine.schemas import D201
 from engine.semantic_acceptance import PROJECTION_VERSION as VERSION
 
 from .generations import (
-    Builder,
     Generation,
     build,
     compare,
+    current_generation,
     generation_id_of,
     lock_tenant,
     read_generation,
-    store_record,
+    try_lock_tenant,
+    work_of,
 )
 from .kinds import INDEXES, ROW_QUERY, UNBUILT, require_buildable
+from .record_store import Builder, is_sealed, store_record
 from .stored import Bounds, Connection, Doc, Vector, latest_vector, require_vector
 
 PLAN_KIND: Final = "IndexOperationPlan"
@@ -64,6 +74,7 @@ OUTCOME_KIND: Final = "IndexOperationOutcome"
 JOB_KIND: Final = "publish"
 PAYLOAD_PREFIX: Final = "index-operation:"
 WINDOW: Final = timedelta(hours=6)
+LOCK_WAIT: Final = "5s"  # how long an attempt and ``recorded`` wait for any lock
 Action = Literal["rebuild", "validate"]
 KINDS: Final[Mapping[Action, str]] = {"rebuild": "index_rebuild", "validate": "verify"}
 OPEN: Final = ("planned", "approved", "running")
@@ -88,7 +99,8 @@ class Request:
 @dataclass(frozen=True, slots=True)
 class Operation:
     """One maintenance operation as its rows and sealed records state it. ``position``: its place
-    among the tenant's index operations, the oldest first."""
+    among the tenant's index operations, the oldest first. ``ended_at``: when its outcome was
+    recorded, or, where its job ended without one, when the kernel last wrote of the job."""
 
     position: int
     operation_id: str
@@ -108,17 +120,23 @@ class Operation:
         return self.state in OPEN and self.job_state in ALIVE
 
     @property
+    def unanswered(self) -> bool:
+        """Whether its job ended and no outcome was recorded."""
+        return self.state in OPEN and self.job_state not in ALIVE
+
+    @property
     def failure(self) -> str | None:
         """Why it failed. An operation whose job ended and recorded nothing failed too, unless
         somebody cancelled it."""
         if self.outcome is not None:
             return str(self.outcome["code"]) if self.state == "failed" else None
-        dead = not self.open and self.job_state != "cancelled"
+        dead = self.unanswered and self.job_state != "cancelled"
         return f"job_{self.job_state}" if dead else None
 
 
 def operation_id_of(tenant_id: str, command_id: str) -> str:
-    return scoped_ref("index-operation", tenant_id, command_id)
+    """It is the ID of the job too, so one segment of a route can carry it (``arch_c11_2``)."""
+    return scoped_ref("index-operation", tenant_id, command_id).replace(":", "-")
 
 
 def require_index(index: str) -> None:
@@ -137,7 +155,7 @@ def admit(
     """Record one operation and its job in the caller's transaction (module docstring)."""
     tenant, bounds = context.tenant_id, bounds or Bounds()
     require_index(request.index)
-    lock_tenant(conn, tenant)
+    free = try_lock_tenant(conn, tenant)
     name = operation_id_of(tenant, request.command_id)
     plan: dict[str, Any] = {
         "operation_id": name, "tenant_id": tenant, "action": request.action,
@@ -153,17 +171,17 @@ def admit(
         if not same:
             raise CommitRefusal("index_operation_differs", "conflict", name)
         return held
-    if any(one.open for one in read_operations(conn, tenant, 1)):
+    if not free or has_open_operation(conn, tenant):
         raise CommitRefusal("index_operation_open", "conflict")
-    current = read_generation(conn, tenant, None)
+    vector = latest_vector(conn, tenant)
+    current = current_generation(conn, tenant, vector)
     if (None if current is None else current.ref) != request.expected:
         raise CommitRefusal("generation_changed", "stale")
     if request.action == "validate" and current is None:
         raise CommitRefusal("generation_absent", "invalid", request.index)
-    vector = latest_vector(conn, tenant)
     if current is not None and request.action == "validate":
         vector = current.vector
-    require_vector(conn, tenant, vector, bounds)
+    require_vector(conn, vector, bounds)
     plan["vector"], now = [list(cut) for cut in vector], _now(conn)
     job_id = _register(conn, request, name, context, authority, now)
     ref = store_record(conn, builder, plan, PLAN_KIND, name, now)
@@ -196,7 +214,7 @@ def _register(
     if ledger is not None:
         root = read_job(conn, ledger.ledger.root_job_id, scopes, context.tenant_id)
     if ledger is None or root is None:
-        raise CommitRefusal("budget_root_absent", "invalid", request.root_id)
+        raise CommitRefusal("budget_root_differs", "conflict", request.root_id)
     limits, payload = ledger.ledger.limits, PAYLOAD_PREFIX + name
     digest = selected_bytes_digest([payload.encode()]).hex
     plan = JobPlan(
@@ -216,8 +234,10 @@ _OPERATIONS: Final = (
     b'SELECT row_number() OVER (ORDER BY p.recorded_at, m.operation_id COLLATE "C"),'
     b" m.operation_id, m.job_id, j.state, m.state, m.result_generation, m.plan_digest,"
     b" m.kind, m.expected_generation, p.recorded_at, p.digest, p.body, o.body, o.digest,"
-    b" o.recorded_at FROM engine_p2.maintenance_operation m"
+    b" o.recorded_at, d.created_at FROM engine_p2.maintenance_operation m"
     b" JOIN j1_contract.job j ON j.job_id = m.job_id"
+    b" JOIN j1_contract.cancellation_scope s ON s.cancellation_scope_id = j.cancellation_scope_id"
+    b" LEFT JOIN j1_contract.document d ON d.document_id = s.authority_id"
     b" JOIN engine_p2.artifact_version p ON p.kind = 'IndexOperationPlan'"
     b" AND p.artifact_id = m.operation_id AND p.version = '1'"
     b" LEFT JOIN engine_p2.artifact_version o ON o.kind = 'IndexOperationOutcome'"
@@ -227,8 +247,19 @@ _OPERATIONS: Final = (
 # The place of an operation is found among all of them, and only then one is chosen.
 _CHOSEN: Final = (
     b"SELECT * FROM (" + _OPERATIONS + b") AS one (place, name, job_id, job_state, state, result,"
-    b" plan_digest, kind, expected, at, sealed, plan, outcome, outcome_digest, ended)"
+    b" plan_digest, kind, expected, at, sealed, plan, outcome, outcome_digest, ended,"
+    b" stopped)"
     b" WHERE %s::text IS NULL OR one.name = %s ORDER BY one.place DESC LIMIT %s"
+)
+_OPEN: Final = (
+    b"SELECT EXISTS (SELECT 1 FROM engine_p2.maintenance_operation m JOIN j1_contract.job j"
+    b" ON j.job_id = m.job_id WHERE j.tenant_id = %s AND m.kind IN ('index_rebuild', 'verify')"
+    b" AND m.state = ANY(%s::text[]) AND j.state = ANY(%s::text[]))"
+)
+_ATTEMPTED: Final = (
+    b"SELECT d.body->>'job_id', max(d.created_at) FROM j1_contract.document d"
+    b" WHERE d.record_type = 'G4.Attempt' AND d.tenant_id = %s"
+    b" AND d.body->>'job_id' = ANY(%s::text[]) GROUP BY 1"
 )
 
 
@@ -237,18 +268,27 @@ def read_operations(
 ) -> tuple[Operation, ...]:
     """The tenant's latest index operations, the newest first."""
     rows = conn.execute(_CHOSEN, (tenant_id, name, name, most)).fetchall()
-    return tuple(_operation(tenant_id, row) for row in rows)
+    found = [_operation(tenant_id, row[:-1]) for row in rows]
+    dead = [one.job_id for one in found if one.unanswered]
+    if not dead:
+        return tuple(found)
+    tried = dict(conn.execute(_ATTEMPTED, (tenant_id, dead)).fetchall())
+    for at, one in enumerate(found):
+        if one.unanswered:
+            said = [one.recorded_at, tried.get(one.job_id)]
+            said += [rows[at][-1]] if one.job_state == "cancelled" else []
+            found[at] = replace(one, ended_at=max(t for t in said if t is not None))
+    return tuple(found)
+
+
+def has_open_operation(conn: Connection, tenant_id: str) -> bool:
+    """Asked of every operation: the newest by its time need not be the one that is open."""
+    row = conn.execute(_OPEN, (tenant_id, list(OPEN), list(ALIVE))).fetchone()
+    return row is not None and row[0] is True
 
 
 def read_operation(conn: Connection, tenant_id: str, name: str) -> Operation | None:
     return next(iter(read_operations(conn, tenant_id, 1, name)), None)
-
-
-def _sealed(body: Doc, digest: str) -> bool:
-    try:
-        return owner_digest("logical-artifact/1", dict(body)).hex == digest
-    except CodecError:
-        return False
 
 
 def _operation(tenant_id: str, row: tuple[Any, ...]) -> Operation:
@@ -259,8 +299,8 @@ def _operation(tenant_id: str, row: tuple[Any, ...]) -> Operation:
     told = None if outcome is None else VersionRef(OUTCOME_KIND, name, "1", outcome_digest)
     if (
         sealed != digest
-        or not _sealed(plan, digest)
-        or (outcome is not None and not _sealed(outcome, outcome_digest))
+        or not is_sealed(plan, digest)
+        or (outcome is not None and not is_sealed(outcome, outcome_digest))
         or (plan["operation_id"], plan["tenant_id"]) != (name, tenant_id)
         or (KINDS.get(plan["action"]), wanted) != (kind, expected)
         or (outcome is None) != (state in OPEN)
@@ -291,42 +331,54 @@ class IndexOperationHandler:
 
     def run(self, job: JobView, claim: Claim, heartbeat: Callable[[], datetime]) -> AttemptOutcome:
         """The attempt's effect is the recorded outcome, and that is committed or it is not. What
-        the outcome says of the index is the operation's state."""
+        the outcome says of the index is the operation's state. The result of the attempt is the
+        operation, with the exact code of its failure."""
         used, tenant = Usage.of(attempts=1), job.tenant_id
         name = str(job.spec["payload_ref"]).removeprefix(PAYLOAD_PREFIX)
         if tenant is None or name != job.job_id:
             return AttemptOutcome(claim.attempt_id, "known_no_effect", "payload", used)
-        conn = self._open(tenant)
+        conn: Connection | None = None
         try:
-            lock_tenant(conn, tenant)
+            conn = self._open(tenant)
+            self._lock(conn, tenant)
             held = read_operation(conn, tenant, name)
             if held is None:
                 return AttemptOutcome(claim.attempt_id, "known_no_effect", "payload", used)
+            code = held.failure
             if held.outcome is None:
                 outcome = self._worked(conn, tenant, held, heartbeat)
                 self._record(conn, tenant, held, outcome, claim.fence)
+                code = outcome["code"]
         except ExecutionRefusal as refusal:  # nothing was committed
             failure: _Failure = _FAILURES.get(refusal.code, "transient")
             return AttemptOutcome(claim.attempt_id, "known_no_effect", failure, used)
-        except psycopg.Error:
+        except CommitRefusal:  # the operation's own records disagree: no later attempt can do more
+            return AttemptOutcome(claim.attempt_id, "known_no_effect", "payload", used)
+        except Exception:  # nor was anything committed by what anybody else raised
             return AttemptOutcome(claim.attempt_id, "known_no_effect", "transient", used)
         else:
             conn.commit()  # what this raises is an unknown effect, which ``recorded`` settles
         finally:
-            conn.close()
-        return AttemptOutcome(claim.attempt_id, "committed", None, used, result_ref=name)
+            if conn is not None:
+                conn.close()
+        result = name if code is None else f"{name}:{code}"
+        return AttemptOutcome(claim.attempt_id, "committed", None, used, result_ref=result)
 
     def recorded(self, job: JobView) -> Finding:
         """Whether the operation's outcome was recorded, for a job whose attempt did not say. The
-        tenant's lock is free only when the transaction that may have recorded it has ended."""
+        tenant's lock is free only when the transaction that may have recorded it has ended. What
+        cannot be read, or not in time, is unknown, and the next lookup asks again."""
         if job.tenant_id is None:
             return "unknown"
-        conn = self._open(job.tenant_id)
         try:
-            lock_tenant(conn, job.tenant_id)
-            held = read_operation(conn, job.tenant_id, job.job_id)
-        finally:
-            conn.close()
+            conn = self._open(job.tenant_id)
+            try:
+                self._lock(conn, job.tenant_id)
+                held = read_operation(conn, job.tenant_id, job.job_id)
+            finally:
+                conn.close()
+        except Exception:
+            return "unknown"
         if held is None:
             return "unknown"
         return "absent" if held.outcome is None else "completed"
@@ -337,6 +389,11 @@ class IndexOperationHandler:
         conn.commit()
         return conn
 
+    def _lock(self, conn: Connection, tenant_id: str) -> None:
+        """The tenant's lock, first of all and for a bounded time, until the transaction ends."""
+        conn.execute(b"SELECT set_config('lock_timeout', %s, true)", (LOCK_WAIT,))
+        lock_tenant(conn, tenant_id)
+
     def _worked(
         self, conn: Connection, tenant: str, held: Operation, beat: Callable[[], datetime]
     ) -> dict[str, Any]:
@@ -345,7 +402,7 @@ class IndexOperationHandler:
             return self._work(conn, tenant, held, beat)
         except CommitRefusal as refusal:
             conn.rollback()
-            lock_tenant(conn, tenant)  # it ended with the transaction
+            self._lock(conn, tenant)  # it ended with the transaction
             return {"state": "failed", "code": refusal.code, "generation_id": None,
                     "generation_ref": None}  # fmt: skip
 
@@ -355,9 +412,12 @@ class IndexOperationHandler:
         """What the operation did, in the open transaction."""
         plan, now = held.plan, _now(conn)
         vector: Vector = tuple((str(s), int(n)) for s, n in plan["vector"])
-        current = read_generation(conn, tenant, None)
-        _require_unchanged(tenant, plan, vector, current)
-        if plan["action"] == "validate" and current is not None:
+        if plan["projection_version"] != VERSION:
+            raise CommitRefusal("projection_version_changed", "stale")
+        if plan["action"] == "validate":
+            current = read_generation(conn, tenant, plan["expected_ref"]["id"])
+            if current is None or current.ref.to_json() != plan["expected_ref"]:
+                raise CommitRefusal("generation_changed", "stale")
             found = compare(conn, tenant, current, self.bounds, beat)
             return {
                 "state": "failed" if found.differing else "completed",
@@ -366,6 +426,7 @@ class IndexOperationHandler:
                 "differing": list(found.differing),
                 "counts": found.coverage.counts, "resumed": True, "rewritten": 0,
             }  # fmt: skip
+        _require_unchanged(tenant, plan, vector, current_generation(conn, tenant, vector))
         built = build(
             conn, tenant, vector, self.builder, capabilities=plan["capabilities"], now=now,
             bounds=self.bounds, beat=beat,
@@ -407,12 +468,13 @@ _FAILURES: Final[Mapping[str, _Failure]] = {
 
 
 def _require_unchanged(tenant: str, plan: Doc, vector: Vector, current: Generation | None) -> None:
-    """The newest generation is the one the command was given for, or already its own result."""
-    if plan["projection_version"] != VERSION:
-        raise CommitRefusal("projection_version_changed", "stale")
+    """The indexes at the plan's vector have the generation that the command was given for, or one
+    of the same work."""
     mine = generation_id_of(tenant, vector, require_buildable(plan["capabilities"]))
-    newest = None if current is None else current.ref.to_json()
-    if newest != plan["expected_ref"] and (newest is None or newest["id"] != mine):
+    found = None if current is None else current.ref.to_json()
+    if found == plan["expected_ref"]:
+        return
+    if current is None or work_of(current.generation_id) != mine:
         raise CommitRefusal("generation_changed", "stale")
 
 
@@ -435,6 +497,7 @@ __all__ = [
     "Operation",
     "Request",
     "admit",
+    "has_open_operation",
     "operation_id_of",
     "read_operation",
     "read_operations",

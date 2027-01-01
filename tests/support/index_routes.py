@@ -12,7 +12,14 @@ from typing import Any
 
 import psycopg
 
-from engine.canonical_projections import BUILT, Generation, Operation, Request, Standing
+from engine.canonical_projections import (
+    BUILT,
+    OPERATIONS_MAX,
+    Generation,
+    Operation,
+    Request,
+    Standing,
+)
 from engine.codec import VersionRef
 from engine.execution import CurrentContext
 from engine.workbench.capability_catalog import catalog
@@ -66,7 +73,8 @@ class IndexRecordsInMemory:
         if tenant_id != self.tenant:
             return Standing((), None, ())
         newest = self.generations[-1] if self.generations else None
-        return Standing(self.vector, newest, tuple(reversed(self.operations)))
+        last = tuple(reversed(self.operations))[:OPERATIONS_MAX]
+        return Standing(self.vector, newest, last, any(one.open for one in self.operations))
 
     def generation(self, conn: Any, tenant_id: str, name: str) -> Generation | None:
         if self.unreadable is not None:
@@ -85,7 +93,7 @@ class IndexRecordsInMemory:
         place = len(self.operations) + 1
         held = self.generations[-1] if self.generations else None
         found = operation(
-            action, "planned", job="ready", name=f"index-operation:{place}", held=held,
+            action, "planned", job="ready", name=f"index-operation-{place}", held=held,
             place=place, index=index, actor=actor,
         )  # fmt: skip
         return replace(found, recorded_at=self.now())
@@ -108,7 +116,7 @@ class IndexRecordsInMemory:
         return ended
 
     def build(self) -> Generation:
-        name = f"generation:{len(self.generations) + 1}"
+        name = f"generation-{len(self.generations) + 1}"
         digests = {kind: f"{n}" * 64 for n, kind in enumerate(BUILT, 1)}
         made = generation(digests, self.vector, name=name, at=self.now())
         self.generations.append(replace(made, digest=f"{len(self.generations) + 1:064x}"))

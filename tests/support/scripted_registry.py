@@ -11,6 +11,7 @@ from .accepted_group import Answer
 
 Row = dict[str, Any]
 TYPE = ("Permit", "1")
+RECORDS = {"source-record-licence-L001": ("License", "1")}  # any other record is of ``TYPE``
 
 
 class ScriptedRegistry:
@@ -27,7 +28,9 @@ class ScriptedRegistry:
         self.predicates["predicate.price"] = ("decimal", "explicit_currency", None, "x")
         self.entities: dict[str, tuple[str, str, str]] = {"e": (*TYPE, "s")}
         self.units, self.concepts = {"m2": "area", "kg": "mass"}, {("active", "1")}
-        self.endpoints = {"predicate_domain": {TYPE}, "predicate_range": {TYPE}}
+        ends = {TYPE, *RECORDS.values()}
+        self.endpoints = {"predicate_domain": set(ends), "predicate_range": set(ends)}
+        self.records: dict[str, tuple[str, str] | None] = dict(RECORDS)
         self.held: set[str] = set()
         self.inserted: dict[str, Row] = {}
         self.erased: list[str] = []
@@ -57,7 +60,7 @@ class ScriptedRegistry:
         if "engine_p2.predicate_revision" in text:
             return self.predicates.get(first)
         if "engine_p2.source_subject" in text:
-            return TYPE
+            return self.records.get(first, TYPE)
         if "engine_p2.entity_anchor" in text:
             return self.entities.get(first)
         if "engine_p2.concept_revision" in text:
@@ -72,4 +75,4 @@ class ScriptedRegistry:
         raise AssertionError(text)
 
 
-__all__ = ["ScriptedRegistry"]
+__all__ = ["RECORDS", "TYPE", "ScriptedRegistry"]

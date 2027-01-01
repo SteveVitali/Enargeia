@@ -9,7 +9,13 @@ from typing import Any
 import pytest
 
 from engine.canonical_commits import CommitRefusal
-from engine.semantic_acceptance import AssertionIdentity, index_rows
+from engine.semantic_acceptance import (
+    AssertionIdentity,
+    RegistryEntry,
+    asked_entry,
+    found_absent,
+    index_rows,
+)
 from engine.semantic_acceptance.accepted_rows import Provenance, write_assertion
 from engine.semantic_acceptance.index_rows import (
     HELD,
@@ -31,7 +37,7 @@ from tests.support.change_cases import (
     literal,
     proposal,
 )
-from tests.support.scripted_registry import TYPE, ScriptedRegistry
+from tests.support.scripted_registry import ScriptedRegistry
 from tests.support.semantic_eligibility import STATUS, AssertionWorld
 
 ONE = AssertionIdentity("assertion-1", "1")
@@ -65,7 +71,7 @@ def test_a_native_link_is_held_in_its_own_index_and_never_as_an_entity(
     body, registry = proposal(assertions, "source_link", link()), ScriptedRegistry()
     row = row_of(body, registry)
     stored, index = registry.inserted["source_link_index"], registry.inserted["assertion_index"]
-    assert (stored["target_record_id"], stored["target_type"]) == (LICENCE, TYPE[0])
+    assert (stored["target_record_id"], stored["target_type"]) == (LICENCE, "License")
     assert stored["projection_receipt_ref"] == index["projection_receipt_ref"]
     assert (index["projection_status"], index["unknown_reason"]) == (
         "native_only", "held in source_link_index",
@@ -98,11 +104,53 @@ def test_a_link_takes_a_registered_target_of_the_predicates_range(
     registry.endpoints["predicate_range"] = {("Another", "1")}
     assert refused(body, registry) == "predicate_endpoint_differs"
     registry = ScriptedRegistry()
-    answer = registry.answer
-    registry.answer = lambda text, params: (  # type: ignore[method-assign]
-        None if "source_subject" in text and params[0] == LICENCE else answer(text, params)
-    )
+    registry.records[LICENCE] = None
     assert refused(body, registry) == "source_link_target_unregistered"
+
+
+@pytest.mark.parametrize("cell", ["explicit_null", "source_omitted", "not_in_schema"])
+def test_a_cell_that_states_nothing_under_a_link_predicate_keeps_its_state(
+    assertions: AssertionWorld, cell: str
+) -> None:
+    """It has no target that could be represented wrongly (ADR-321 §4)."""
+    body, registry = missing(proposal(assertions, "source_link", None), cell), ScriptedRegistry()
+    row = row_of(body, registry)
+    assert (state(row, body), row["value_state"]) == ("native_only", cell)
+    assert "source_link_index" not in registry.inserted
+
+
+ANOTHER_TYPE = "the link states another target type than the registered one"
+
+
+def test_a_link_that_states_another_type_than_the_registered_one_is_not_held(
+    assertions: AssertionWorld,
+) -> None:
+    """Neither type stands for the other, and the row says why (ADR-321 §5)."""
+    for stated_type, extent in (("Permit", {}), ("Permit", {"valid_extent": KNOWN_EXTENT})):
+        body = proposal(assertions, "source_link", link(target_type=stated_type), **extent)
+        registry = ScriptedRegistry()
+        row = row_of(body, registry)
+        assert state(row, body) == "native_only" and "traverse" not in index_row_operators(
+            row, body
+        )
+        assert row["unknown_reason"].startswith(ANOTHER_TYPE)
+        assert "source_link_index" not in registry.inserted
+        beside = {"linked": True, "target_record_id": LICENCE, "target_type": "License",
+                  "target_type_version": "1"}  # fmt: skip
+        assert state(row | beside, body) == NOT_PROJECTED
+
+
+def test_a_link_under_the_envelope_is_held_at_the_registered_type(
+    assertions: AssertionWorld,
+) -> None:
+    """D203 §3: ``SourceRecordHandle`` "is the transport envelope, not a type erasure"."""
+    body = proposal(assertions, "source_link", link(target_type="SourceRecordHandle"))
+    registry = ScriptedRegistry()
+    row = row_of(body, registry)
+    assert state(row, body) == HELD
+    assert registry.inserted["source_link_index"]["target_type"] == "License"
+    assert index_rows.stated(body, "source_link").omits == ("relation_scope", "target_type")
+    assert state(row | {"target_type": "Permit"}, body) == NOT_PROJECTED
 
 
 def test_a_link_under_another_kind_of_predicate_stays_a_native_value(
@@ -145,11 +193,9 @@ def quantity(body: Any) -> Any:
     return body
 
 
-def missing(body: Any) -> Any:
+def missing(body: Any, state: str = "source_omitted") -> Any:
     body["value"] = copy.deepcopy(STATUS["value"])
-    body["value"]["value"]["cell"].update(
-        state="source_omitted", native_value=None, representation_value=None
-    )
+    body["value"]["value"]["cell"].update(state=state, native_value=None, representation_value=None)
     return body
 
 
@@ -208,10 +254,12 @@ def test_the_receipt_states_what_is_held_and_what_may_be_asked(
     receipt = index_rows.receipt_of("a" * 64, "text", index_rows.stated(text), extent)
     assert receipt["columns"] == {"text_value": "Issued"} and receipt["valid_extent"] == extent
     assert receipt["operators"] == ["eq", "in", "missing", "ne", "valid_time"]
+    assert receipt["not_held"] == []
     found = index_rows.stated(proposal(assertions, "source_link", link()), "source_link")
     receipt = index_rows.receipt_of("a" * 64, "source_link", found, None)
     assert (receipt["table"], receipt["columns"]) == ("source_link_index", {})
-    assert receipt["held"] == {"target_record_id": LICENCE}
+    assert receipt["held"] == {"target_record_id": LICENCE, "target_type": "License"}
+    assert receipt["not_held"] == ["relation_scope"]  # no query can ask for it (D201 traverse)
     assert receipt["operators"] == ["missing", "traverse"]
 
 
@@ -273,7 +321,89 @@ def test_a_body_is_projected_again_as_it_was_accepted(assertions: AssertionWorld
 
 def test_what_refuses_a_projection_leaves_its_rows_alone(assertions: AssertionWorld) -> None:
     body, registry = proposal(assertions, "source_link", link()), ScriptedRegistry()
-    registry.endpoints["predicate_range"] = set()
+    registry.endpoints["predicate_domain"] = set()
     connection: Any = registry
     assert project_again(connection, AT, body) == "predicate_endpoint_differs"
     assert not registry.erased and not registry.inserted
+
+
+def again(body: Any, registry: ScriptedRegistry, *absent: RegistryEntry) -> dict[str, Any]:
+    """The rows that a rebuild leaves for an accepted body."""
+    connection: Any = registry
+    assert project_again(connection, AT, body, frozenset(absent)) is None
+    digest = semantic_digest(ONE, body)
+    registry.inserted["assertion_version"] = {"semantic_digest": digest}
+    return written_row(registry.inserted, body)
+
+
+def unregistered_target(registry: ScriptedRegistry) -> None:
+    registry.records[LICENCE] = None
+
+
+def target_out_of_range(registry: ScriptedRegistry) -> None:
+    registry.endpoints["predicate_range"] = {("Another", "1")}
+
+
+@pytest.mark.parametrize(
+    ("value", "change", "reason"),
+    [
+        (STATUS["value"], None, "literal only; no canonical meaning asserted"),
+        (link(RESOURCE), None, "EntityLinkValue: exact body only"),
+        (link(), unregistered_target, "the link's target record is not registered"),
+        (
+            link(),
+            target_out_of_range,
+            "the link's target is of a type outside the predicate's range",
+        ),
+    ],
+)
+def test_a_body_of_the_first_version_never_stops_a_rebuild(
+    assertions: AssertionWorld, value: Any, change: Any, reason: str
+) -> None:
+    """The first version took every native value under a link predicate. The act refuses these now,
+    and what was accepted stays (ADR-321 §4)."""
+    body, registry = proposal(assertions, "source_link", value), ScriptedRegistry()
+    if change is not None:
+        change(registry)
+    row = again(body, registry)
+    assert (state(row, body), row["unknown_reason"]) == ("native_only", reason)
+    assert "source_link_index" not in registry.inserted
+
+
+CONCEPT = literal("concept", id="active", version="1")
+ENTRIES = [
+    ("concept", CONCEPT, RegistryEntry("concept_revision", "active", "1")),
+    ("decimal", decimal("7", unit="m2"), RegistryEntry("unit_definition", "m2")),
+    ("source_link", link(), RegistryEntry("source_subject", LICENCE)),
+]
+
+
+@pytest.mark.parametrize("extent", [{}, {"valid_extent": KNOWN_EXTENT}])
+@pytest.mark.parametrize(("kind", "value", "entry"), ENTRIES)
+def test_what_the_registry_had_is_an_input_of_the_row(
+    assertions: AssertionWorld, kind: str, value: Any, entry: RegistryEntry, extent: Any
+) -> None:
+    """The same body with the same answers gives the same row, whatever was registered since, and
+    the row tells which answer it had (ADR-321 §2)."""
+    body = proposal(assertions, kind, value, **extent)
+    assert asked_entry(body, kind) == entry
+    before = ScriptedRegistry()
+    before.concepts, before.units, before.records = set(), {}, {LICENCE: None}
+    old, pinned = again(body, before), again(body, ScriptedRegistry(), entry)
+    new = again(body, ScriptedRegistry())
+    assert old == pinned and old["projection_receipt_ref"] != new["projection_receipt_ref"]
+    assert found_absent(entry, old["unknown_reason"]) is True
+    assert found_absent(entry, new["unknown_reason"]) is False
+
+
+def test_a_value_that_is_refused_before_the_registry_is_asked_says_nothing_of_it(
+    assertions: AssertionWorld,
+) -> None:
+    body = proposal(assertions, "price", decimal("7", unit="m2"))  # it states no currency
+    entry = asked_entry(body, "decimal")
+    assert entry is not None and found_absent(entry, row_of(body)["unknown_reason"]) is None
+    for kind, value in (
+        ("text", literal("text", value="x")),
+        ("decimal", decimal("-0", unit="m2")),
+    ):
+        assert asked_entry(proposal(assertions, kind, value), kind) is None

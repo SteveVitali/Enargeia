@@ -7,7 +7,7 @@ bounded before a body is sent, and a reading that would take more is refused who
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Final
 
@@ -21,6 +21,9 @@ from engine.semantic_acceptance import (
     NOT_PROJECTED,
     AssertionIdentity,
     IndexedAssertion,
+    RegistryEntry,
+    asked_entry,
+    found_absent,
     index_row_operators,
     index_row_state,
     semantic_digest,
@@ -29,6 +32,8 @@ from engine.semantic_acceptance import (
 Connection = psycopg.Connection[Any]
 Doc = Mapping[str, Any]
 Vector = tuple[tuple[str, int], ...]
+Beat = Callable[[], object]  # raises once the caller may no longer go on
+BEAT_ROWS: Final = 250  # a reading of many rows beats after each so many
 
 _FROM: Final = (
     " FROM engine_p2.assertion_version v JOIN engine_p2.commit_group_member k"
@@ -54,6 +59,10 @@ _OWN: Final[Mapping[str, str]] = {
     "lineage_id": "(SELECT min(s.proposal_body#>>'{effect,lineage_manifest,id}')"
                   " FROM engine_p2.change_set s WHERE s.group_id = g.group_id"
                   " AND s.scope_id = v.scope_id)",
+    # the one column of the index row that no key, trigger or receipt binds
+    "index_lineage": "i.lineage_ref",
+    "registered_kind": "(SELECT p.value_kind FROM engine_p2.predicate_revision p WHERE"
+                       " p.predicate_id = v.predicate_id AND p.version = v.predicate_version)",
 }  # fmt: skip
 _COLUMNS: Final = {**_OWN, **INDEX_COLUMNS}
 _ROWS: Final = (
@@ -93,7 +102,9 @@ class Bounds:
 @dataclass(frozen=True, slots=True)
 class Row:
     """One accepted assertion with what the index tables hold of it. ``state``: how far the
-    current projection covers it (``index_row_state``)."""
+    current projection covers it (``index_row_state``). ``asked``: the entry of the registry that
+    its projection asks for, and ``absent``: whether the stored row was made without it (``None``:
+    the row does not say)."""
 
     accepted: IndexedAssertion
     body: Doc = field(repr=False)
@@ -104,6 +115,8 @@ class Row:
     state: str
     operators: tuple[str, ...]
     columns: Doc = field(repr=False)
+    asked: RegistryEntry | None = None
+    absent: bool | None = None
 
     @property
     def predicate(self) -> tuple[str, str]:
@@ -113,20 +126,30 @@ class Row:
 
 def latest_vector(conn: Connection, tenant_id: str) -> Vector:
     """The last commit of every scope in which the tenant has an accepted group, and whatever
-    cut those commits stand on elsewhere: without it nobody may read at the vector."""
+    cut those commits stand on elsewhere: without it nobody may read at the vector. It is one
+    statement, so no scope of its snapshot is missing."""
     rows = conn.execute(_SCOPES, {"tenant": tenant_id}).fetchall()
     return tuple((str(scope), int(last)) for scope, last in rows)
 
 
-def require_vector(conn: Connection, tenant_id: str, vector: Vector, bounds: Bounds) -> None:
-    """Refuse a cut that nobody may read at (D201 ``KnowledgeVectorValidation``), and one that
-    names no cut for a scope in which the tenant has accepted groups: its bodies would be left
-    out and nothing would say so."""
-    if not 0 < len(vector) <= bounds.scopes:
-        raise CommitRefusal("vector_unbuildable", "invalid", f"{len(vector)} scopes")
+def require_every_scope(conn: Connection, tenant_id: str, vector: Vector) -> None:
+    """Refuse a vector that names no cut for a scope in which the tenant has accepted groups now.
+    Whoever chooses a vector in another way than ``latest_vector`` asks this, in the snapshot in
+    which the vector is chosen. It is never asked of a recorded vector: a scope that was first
+    used later is no fault of it (ADR-321 §1)."""
     owned = {str(scope) for (scope,) in conn.execute(_OWNED, {"tenant": tenant_id}).fetchall()}
     if owned - {scope for scope, _ in vector}:
         raise CommitRefusal("vector_scope_missing", "invalid")
+
+
+def require_vector(conn: Connection, vector: Vector, bounds: Bounds) -> None:
+    """Refuse a cut that nobody may read at (D201 ``KnowledgeVectorValidation``). A scope that it
+    does not name is at the cut before its first commit: nothing of it is read, and this does not
+    say that there is nothing."""
+    if not vector:
+        raise CommitRefusal("vector_unbuildable", "invalid", "no scope")
+    if len(vector) > bounds.scopes:
+        raise CommitRefusal("vector_too_wide", "invalid", f"{len(vector)} scopes")
     result = validate_vector(conn, vector).result
     if result == "unavailable":
         raise CommitRefusal("knowledge_vector_unavailable", "unavailable")
@@ -145,13 +168,18 @@ def require_bounded(conn: Connection, tenant_id: str, vector: Vector, bounds: Bo
     return count
 
 
-def read_rows(conn: Connection, tenant_id: str, vector: Vector, bounds: Bounds) -> tuple[Row, ...]:
+def read_rows(
+    conn: Connection, tenant_id: str, vector: Vector, bounds: Bounds, beat: Beat = lambda: None
+) -> tuple[Row, ...]:
     """Every accepted assertion by the cut, by ID. Refused: more than the bounds, and a version
     whose body is not the one its digest names."""
+    beat()
     count = require_bounded(conn, tenant_id, vector, bounds)
     values = {"tenant": tenant_id, "cut": _json(vector)}
-    found = []
+    found: list[Row] = []
     for got in conn.execute(_ROWS, values).fetchall():
+        if len(found) % BEAT_ROWS == 0:
+            beat()
         found.append(_row(dict(zip(_COLUMNS, got, strict=True))))
     if len(found) != count:  # READ COMMITTED: something below a fixed cut was added or removed
         raise CommitRefusal("accepted_rows_moved", "unavailable")
@@ -166,12 +194,16 @@ def _row(got: Doc) -> Row:
     if got["lineage_id"] is None:
         raise CommitRefusal("accepted_change_missing", "unavailable", identity.assertion_id)
     state = index_row_state(got, body, digest)
+    if got["index_lineage"] != got["lineage_id"]:  # the row names another change than its own
+        state = NOT_PROJECTED
     missing = state == NOT_PROJECTED
+    asked = asked_entry(body, got["registered_kind"])
+    absent = None if missing or asked is None else found_absent(asked, got["unknown_reason"])
     at = (str(got["scope_id"]), int(got["known_from"]), str(got["lineage_id"]))
     return Row(
         IndexedAssertion(identity, *at), body, digest, str(got["group_id"]),
         None if got["known_to"] is None else int(got["known_to"]), got["cause"], state,
-        () if missing else index_row_operators(got, body), got,
+        () if missing else index_row_operators(got, body), got, asked, absent,
     )  # fmt: skip
 
 
@@ -184,6 +216,7 @@ def _json(vector: Vector) -> str:
 
 
 __all__ = [
+    "Beat",
     "Bounds",
     "Connection",
     "Doc",
@@ -192,5 +225,6 @@ __all__ = [
     "groups_of",
     "latest_vector",
     "read_rows",
+    "require_every_scope",
     "require_vector",
 ]

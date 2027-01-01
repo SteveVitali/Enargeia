@@ -61,6 +61,8 @@ STATUS_ID, RELATION_ID = (
 IDENTITIES: Final = {"expected-status": STATUS_ID, "expected-scoped-relation": RELATION_ID}
 ROLE: Final = "source_effective"
 MODULE, TYPE = "fixture-module", "Permit"
+# The journey's link states the type of its target, so the licence is registered as what it is.
+TYPES: Final = {PERMIT: TYPE, LICENCE: "License"}
 KINDS: Final = (
     "text",
     "decimal",
@@ -131,9 +133,11 @@ def register(world: CommitWorld, assertions: AssertionWorld) -> None:
     )  # fmt: skip
     x("INSERT INTO engine_p2.module_revision VALUES (%s, '1', 'kernel', %s, '1', %s)",
       MODULE, C202.uri, "1" * 64)  # fmt: skip
-    x("INSERT INTO engine_p2.entity_type VALUES (%s, %s, 'source_record', 'source_occurrence')",
-      TYPE, MODULE)  # fmt: skip
-    x("INSERT INTO engine_p2.type_revision VALUES (%s, '1', %s, '1', %s)", TYPE, MODULE, "2" * 64)
+    for kind in TYPES.values():
+        x("INSERT INTO engine_p2.entity_type VALUES (%s, %s, 'source_record', 'source_occurrence')",
+          kind, MODULE)  # fmt: skip
+        x("INSERT INTO engine_p2.type_revision VALUES (%s, '1', %s, '1', %s)",
+          kind, MODULE, "2" * 64)  # fmt: skip
     x("INSERT INTO engine_p2.concept_revision VALUES ('active', '1', %s, '1', 'status', %s)",
       MODULE, "3" * 64)  # fmt: skip
     x("INSERT INTO engine_p2.unit_definition VALUES ('m2', 'area', %s)", "4" * 64)
@@ -145,15 +149,15 @@ def register(world: CommitWorld, assertions: AssertionWorld) -> None:
     predicate(world, "predicate.area", "decimal", unit_rule="explicit_unit", dimension="area")
     predicate(world, "predicate.price", "decimal", unit_rule="explicit_currency")
     rows = CoreContractRows(world.conn, integrated=True, seed=False)
-    for record in (PERMIT, LICENCE):
+    for record, kind in TYPES.items():
         rows.validated_record(f"storage-{record}", "F3.SourceRecordHandle", body={"id": record},
                               object_id=record, tenant_id=None, scope_id="A")  # fmt: skip
         x(
             "INSERT INTO g2_contract.native_occurrence VALUES (%s, %s, 'r', '1', 'n', %s,"
             " '{id}', ARRAY[%s], 'row', 'source_scoped')",
-            record, f"storage-{record}", TYPE, record,
+            record, f"storage-{record}", kind, record,
         )  # fmt: skip
-        x("INSERT INTO engine_p2.source_subject VALUES (%s, %s, '1', 'fixture')", record, TYPE)
+        x("INSERT INTO engine_p2.source_subject VALUES (%s, %s, '1', 'fixture')", record, kind)
     world.stage_sealed("retention_policy", "scenario-retention", {"keep": "fixture"})
     for name in (PROGRAM, MANIFEST, ACTIVATION):
         stage_c202(world, assertions.chain.held(name).body)
@@ -169,9 +173,12 @@ def predicate(
         " %s, %s, %s)",
         name, MODULE, kind, semantics, unit_rule, dimension, ROLE, "6" * 64,
     )  # fmt: skip
-    world.x("INSERT INTO engine_p2.predicate_domain VALUES (%s, '1', %s, '1')", name, TYPE)
-    if kind == "source_link":
-        world.x("INSERT INTO engine_p2.predicate_range VALUES (%s, '1', %s, '1')", name, TYPE)
+    for record_type in TYPES.values():
+        world.x("INSERT INTO engine_p2.predicate_domain VALUES (%s, '1', %s, '1')",
+                name, record_type)  # fmt: skip
+        if kind == "source_link":
+            world.x("INSERT INTO engine_p2.predicate_range VALUES (%s, '1', %s, '1')",
+                    name, record_type)  # fmt: skip
 
 
 def stage_c202(world: CommitWorld, body: Mapping[str, Any], scope: str = "A") -> None:

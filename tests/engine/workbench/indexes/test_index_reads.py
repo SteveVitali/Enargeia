@@ -5,17 +5,26 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
+from datetime import timedelta
 from typing import Any
 
 import pytest
 
 from engine.canonical_commits import CommitRefusal
-from engine.canonical_projections import BUILT, INDEXES, UNBUILT
+from engine.canonical_projections import (
+    BUILT,
+    INDEXES,
+    OPERATIONS_MAX,
+    UNBUILT,
+    operation_id_of,
+)
+from engine.canonical_projections.generations import generation_id_of, revision_id
 from engine.workbench.commands import CommandRefusal
 from engine.workbench.indexes import READS
-from engine.workbench.indexes import owner as indexes_owner
 from engine.workbench.indexes.projection import ALWAYS, unbuilt
+from engine.workbench.routes import addressable
 from engine.workbench.runtime import Runtime
+from tests.support.canonical_projections import AT, operation
 from tests.support.index_routes import GENERATIONS
 from tests.support.index_routes import INDEXES as PATH
 
@@ -61,12 +70,12 @@ def test_a_built_index_names_its_generation_receipt_and_rebuild(routes) -> None:
     assert shown["generation_ref"]["digest"] == held.digest
     assert component["kind"] == INDEXES["key"]
     assert [r["id"] for r in shown["validation_refs"]] == [component["validation_receipt"]["id"]]
-    assert shown["rebuild_operation_ref"]["id"] == "index-operation:1"
+    assert shown["rebuild_operation_ref"]["id"] == "index-operation-1"
     assert found["state"]["ref"]["version"] == held.generation_id
     assert {link["rel"] for link in found["state"]["links"]} == {"history", "components", "job"}
     routes.operated(VALIDATE)
     checked = routes.index()["document"]["validation_refs"]
-    assert [r["id"] for r in checked][1:] == ["index-operation:2"]
+    assert [r["id"] for r in checked][1:] == ["index-operation-2"]
 
 
 def test_an_index_behind_the_last_commit_is_stale_and_a_failed_one_says_why(routes) -> None:
@@ -119,11 +128,11 @@ def test_the_history_says_who_asked_and_what_became_of_it(routes) -> None:
     ]  # fmt: skip
     asked, built = page["items"][:2]
     assert (asked["actor_display"], asked["before_ref"]) == ("you", None)
-    assert built["before_ref"] is None and built["after_ref"]["version"] == "generation:1"
-    assert page["items"][4]["before_ref"]["version"] == "generation:1"
+    assert built["before_ref"] is None and built["after_ref"]["version"] == "generation-1"
+    assert page["items"][4]["before_ref"]["version"] == "generation-1"
     lineage = routes.json(f"{PATH}/lineage/history")["items"]  # one operation builds them all
     assert [e["sequence"] for e in lineage] == [1, 2, 3, 4, 5]
-    only = routes.json(f"{PATH}/key/history?filter_ref=index-operation:2")["items"]
+    only = routes.json(f"{PATH}/key/history?filter_ref=index-operation-2")["items"]
     assert [e["sequence"] for e in only] == [3, 4]
 
 
@@ -135,39 +144,72 @@ def test_another_principal_in_a_history_is_a_pseudonym(routes) -> None:
     assert "somebody" not in json.dumps(entry)
 
 
-def test_a_history_that_is_cut_off_is_partial(routes, monkeypatch) -> None:
-    routes.operated()
-    assert routes.json(f"{PATH}/key/history")["completeness"] == "complete_in_frame"
-    monkeypatch.setattr(indexes_owner, "OPERATIONS_MAX", 1)
-    assert routes.json(f"{PATH}/key/history")["completeness"] == "partial"
+def test_an_operation_whose_job_ended_without_an_outcome_ended(routes) -> None:
+    """Otherwise its history says "asked" for ever (ADR-321 §7)."""
+    ended = replace(
+        operation(state="planned", job="dead_letter"), ended_at=AT + timedelta(minutes=9)
+    )
+    routes.records.operations.append(ended)
+    asked, last = routes.json(f"{PATH}/key/history")["items"]
+    assert last["action"] == "rebuild ended without an outcome: job_dead_letter"
+    assert last["at"] == "2026-01-01T00:09:00Z" and asked["sequence"] == 1
+    assert [r["kind"] for r in last["evidence_refs"]] == ["IndexOperationPlan"]
+    assert routes.index()["state"]["omissions"][0] == "job_dead_letter"
+
+
+def many(routes: Any, count: int) -> None:
+    routes.records.operations[:] = [operation(place=n, name=f"index-operation-{n}")
+                                    for n in range(1, count + 1)]  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("count", "completeness", "first"),
+    [(OPERATIONS_MAX, "complete_in_frame", 1), (OPERATIONS_MAX + 1, "partial", 201)],
+)
+def test_a_history_says_whether_it_is_whole(
+    routes, count: int, completeness: str, first: int
+) -> None:
+    """Two entries for each operation. Exactly as many as are kept are all of them."""
+    many(routes, count)
+    page = routes.json(f"{PATH}/key/history")
+    assert (page["completeness"], page["items"][0]["sequence"]) == (completeness, first)
+    assert f"at_most_the_latest_{OPERATIONS_MAX}_operations" in page["omission_codes"]
+
+
+@pytest.mark.parametrize(("before", "left"), [(3, 2), (OPERATIONS_MAX + 1, 198)])
+def test_a_new_operation_does_not_stop_a_reader_between_two_pages(
+    routes, before: int, left: int
+) -> None:
+    """The first entry stays for a hundred operations. After those the reader starts again."""
+    many(routes, before)
+    path = f"{PATH}/key/history?limit=4"
+    cursor = routes.json(path)["next_cursor"]
+    many(routes, before + 1)
+    assert routes.json(f"{path}&cursor={cursor}")["items"]
+    rest = routes.json(f"{PATH}/key/history?limit=200&cursor={cursor}")["items"]
+    assert len(rest) == left  # of the pages that the cursor was made for
+    many(routes, 2 * OPERATIONS_MAX + 1)
+    stopped = routes.get(f"{path}&cursor={cursor}")
+    assert routes.problem(stopped) == (410, "expired")
+
+
+def test_every_name_that_is_given_can_be_asked_for() -> None:
+    """A route takes one segment, and a colon is none."""
+    work = generation_id_of("t1", (("A", 1),), BUILT)
+    for name in (work, revision_id(work, 2)):
+        assert addressable("/v1/engine/generations/{id}/components", name)
+    assert addressable("/v1/engine/jobs/{id}", operation_id_of("t1", "command"))
 
 
 def test_the_components_name_every_kind_that_is_missing(routes) -> None:
     routes.operated()
-    page = routes.json(f"{GENERATIONS}/generation:1/components")
+    page = routes.json(f"{GENERATIONS}/generation-1/components")
     assert wire_valid(page, "Wire_arch_c04_7") == []
     assert [c["kind"] for c in page["items"]] == sorted(BUILT)
     assert all(c["required"] for c in page["items"])
     assert {unbuilt(kind) for kind in UNBUILT} <= set(page["omission_codes"])
-    only = routes.json(f"{GENERATIONS}/generation:1/components?filter_ref=key_index")["items"]
+    only = routes.json(f"{GENERATIONS}/generation-1/components?filter_ref=key_index")["items"]
     assert [c["component_id"] for c in only] == ["key_index"]
-
-
-def test_no_answer_tells_how_many_assertions_an_index_holds_or_misses(routes) -> None:
-    """Two tenants' worth of counts side by side: one body could not be projected in the second.
-    Nothing here judges a use either, so an assertion that was withheld since changes no answer."""
-    routes.operated()
-    (held,) = routes.records.generations
-    counts = {"held": 2, "native_only": 0, "unavailable": 0, "not_projected": 0}
-    parts = f"{GENERATIONS}/generation:1/components"
-    told = []
-    for coverage in (counts, counts | {"held": 1, "unavailable": 1}):
-        again = replace(held, _body=held.body() | {"coverage": coverage})
-        routes.records.generations[:] = [again]
-        answers = [routes.json(p) for p in (PATH, f"{PATH}/key", f"{PATH}/key/history", parts)]
-        assert "native_only" not in json.dumps(answers)
-        told.append(answers)
-    assert told[0] == told[1]
 
 
 def test_pages_continue_and_a_forged_cursor_reads_nothing(routes) -> None:
@@ -184,14 +226,14 @@ def test_pages_continue_and_a_forged_cursor_reads_nothing(routes) -> None:
 def test_the_list_is_found_by_an_index_or_by_a_generation(routes) -> None:
     routes.operated()
     kept = {only: [r["id"] for r in routes.json(f"{PATH}?filter_ref={only}")["items"]]
-            for only in ("key", "generation:1", "nothing")}  # fmt: skip
-    assert kept == {"key": ["key"], "generation:1": MADE, "nothing": []}
+            for only in ("key", "generation-1", "nothing")}  # fmt: skip
+    assert kept == {"key": ["key"], "generation-1": MADE, "nothing": []}
 
 
 def test_another_tenants_generation_and_none_are_one_answer(routes) -> None:
     routes.operated()
     answers = set()
-    for who, name in (("other", "generation:1"), ("author", "never"), ("other", "never")):
+    for who, name in (("other", "generation-1"), ("author", "never"), ("other", "never")):
         response = routes.get(f"{GENERATIONS}/{name}/components", who)
         assert routes.problem(response) == (404, "absent")
         body = json.loads(response.content)
@@ -212,9 +254,9 @@ def test_a_wrong_query_and_a_tenantless_grant_are_refused(routes) -> None:
         assert routes.problem(routes.get(path)) == (404, "absent")
     context = routes.sessions["author"][1]
     grant = routes.provider.current(context, "synthetic", "reading", routes.mount.now())
-    for operation in READS:
+    for asked in READS:
         with pytest.raises(CommandRefusal) as told:
-            routes.owner.read(operation, replace(grant, tenant_id=None), "key", {})
+            routes.owner.read(asked, replace(grant, tenant_id=None), "key", {})
         assert (told.value.status, told.value.guard) == (403, "platform_scope_required")
 
 

@@ -1,4 +1,4 @@
-"""The state of an index, from what is recorded (ADR-318 §4)."""
+"""The state of an index, from what is recorded (ADR-318 §4, ADR-321 §§7-8)."""
 
 from __future__ import annotations
 
@@ -7,13 +7,16 @@ from typing import Any
 
 import pytest
 
+from engine.canonical_commits import CommitRefusal
 from engine.canonical_projections import (
     BUILT,
     INDEXES,
+    OPERATIONS_MAX,
     STATES,
     UNBUILT,
     GenerationCoverage,
     Standing,
+    coverage_at,
     index_state,
     inspection,
 )
@@ -66,8 +69,27 @@ BEHIND = "behind_the_last_commit"
 def test_a_built_index_says_what_its_records_say(
     held: Any, done: Any, state: str, reason: str | None
 ) -> None:
-    found = index_state("key", Standing(NOW, held, done))
+    found = index_state("key", Standing(NOW, held, done, any(one.open for one in done)))
     assert (found.state, found.reason) == (state, reason)
+
+
+def test_an_open_operation_counts_wherever_it_stands() -> None:
+    """A clock that went back put one that ended before it (ADR-321 §7)."""
+    done = (operation(name="second"), operation(state="planned", job="ready", name="first"))
+    assert index_state("key", Standing(NOW, HELD, done, True)).state == "staging"
+    assert index_state("key", Standing(NOW, HELD, done[:1], True)).state == "staging"
+
+
+@pytest.mark.parametrize(
+    ("last", "first"),
+    [(0, None), (1, 1), (199, 1), (200, 1), (201, 101), (202, 101), (300, 101), (301, 201)],
+)
+def test_a_history_moves_on_only_once_in_a_hundred_operations(last: int, first: int | None) -> None:
+    """Exactly 200 are all of them, and another one leaves an open cursor its first entry."""
+    places = range(last, max(0, last - OPERATIONS_MAX), -1)
+    at = Standing(NOW, HELD, tuple(operation(place=place) for place in places))
+    shown = [one.position for one in at.history]
+    assert shown == ([] if first is None else list(range(last, first - 1, -1)))
 
 
 def test_the_last_rebuild_is_named_and_no_validation() -> None:
@@ -82,7 +104,11 @@ def test_the_lineage_component_is_the_coverage_of_the_reverse_index(
 ) -> None:
     """D-RES04A-1: nothing is covered where no generation or none with the component is."""
     kept: list[Any] = [HELD]
-    monkeypatch.setattr(inspection, "read_generation", lambda conn, tenant, name: kept[0])
+    monkeypatch.setattr(inspection, "latest_vector", lambda conn, tenant: NOW)
+    monkeypatch.setattr(
+        inspection, "current_generation",
+        lambda conn, tenant, vector: kept[0] if vector == NOW else None,
+    )  # fmt: skip
     conn: Any = SimpleNamespace()
     found = GenerationCoverage().current(conn, TENANT)
     assert found is not None and found.checksum == DIGESTS["lineage_index"]
@@ -95,3 +121,21 @@ def test_the_lineage_component_is_the_coverage_of_the_reverse_index(
     assert GenerationCoverage().current(conn, TENANT) is None
     kept[0] = None
     assert GenerationCoverage().current(conn, TENANT) is None
+
+
+def test_the_coverage_at_a_recorded_cut_asks_for_no_later_scope(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """It is unknown where the rows cannot be read, and says why."""
+    asked: list[Any] = []
+    monkeypatch.setattr(inspection, "require_vector", lambda *given: asked.append(given))
+    monkeypatch.setattr(inspection, "read_rows", lambda *_: ())
+    conn: Any = SimpleNamespace(execute=lambda *_: pytest.fail("no scope of the tenant is asked"))
+    assert coverage_at(conn, TENANT, NOW).unknown is None
+    assert [given[1] for given in asked] == [NOW]
+
+    def refuse(*_: Any) -> Any:
+        raise CommitRefusal("accepted_rows_moved", "unavailable")
+
+    monkeypatch.setattr(inspection, "read_rows", refuse)
+    assert coverage_at(conn, TENANT, NOW).unknown == "accepted_rows_moved"

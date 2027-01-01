@@ -7,7 +7,8 @@ caller may be told what an index holds. Another tenant's generation and one that
 same 404. The grant is judged again after the answer is built.
 
 ``arch_c10_4`` and ``arch_c10_5`` record one operation and its kernel job. The command names the
-index at the generation it has (``target_ref``); one that was given for another generation is 412.
+index at the generation it has (``target_ref``); one that was given for another generation is 412,
+and one beside an operation that is open, or that runs, is 409.
 The budget root of the command's Guard pays. A receipt says that the operation was recorded, never
 that it was done: the job does it. A commit that did not answer leaves the command's outcome
 unknown.
@@ -66,7 +67,7 @@ from ..commands import (
     decode_control_input,
 )
 from ..jobs import JobStore, ListQuery, Lookup, PageCursors, serve_page
-from ..jobs.store import Connection, refused, require_root
+from ..jobs.store import Connection, refused
 from ..registration import GrantScope
 from ..resources import E201, query_parameters
 from .projection import (
@@ -80,9 +81,9 @@ from .projection import (
     components,
     document,
     etag,
-    exact,
     history,
     index_ref,
+    named,
     state,
     unbuilt,
 )
@@ -90,7 +91,7 @@ from .projection import (
 INDEXES_PURPOSE: Final = "canonical projections"
 READS: Final = (LIST, INSPECT, HISTORY, COMPONENTS)
 COMMANDS: Final = (REBUILD, VALIDATE)
-LATEST: Final = f"the_latest_{OPERATIONS_MAX}_operations"
+LATEST: Final = f"at_most_the_latest_{OPERATIONS_MAX}_operations"
 _ACTIONS: Final[Mapping[str, Action]] = {REBUILD: "rebuild", VALIDATE: "validate"}
 _STATUS: Final = {
     "absent": ("absent", 404),
@@ -106,6 +107,7 @@ _DETAILS: Final = {
     "generation_absent": "There is no generation to validate: rebuild first.",
     "generation_changed": "The index has another generation now: read it again.",
     "index_operation_open": "Another operation on the indexes is not finished.",
+    "vector_too_wide": "More control scopes have accepted groups than one index can name.",
     "vector_unbuildable": "Nothing was accepted yet, so there is nothing to build.",
 }
 
@@ -135,7 +137,8 @@ class StoredIndexes:
         return read_generation(conn, tenant_id, name)
 
     def admit(self, conn: Connection, request: Request, context: CurrentContext) -> Operation:
-        require_root(conn, request.root_id, context)
+        """The kernel asks for current control and for the root when it registers the job. Asked
+        here before, it would hold its lock in front of the tenant's (``operations``)."""
         return admit(
             conn, request, context=context, authority=self.authority, builder=self.builder,
             bounds=self.bounds,
@@ -269,7 +272,7 @@ class IndexesOwner:
         index, only = asked.resource_id, asked.filter_ref
         if index not in INDEXES:
             raise CommandRefusal("absent", 404, "index_absent")
-        operations = self._standing(tenant).operations
+        operations = self._standing(tenant).history
         entries = {}
         for entry in history(index, operations, asked.grant, self.pseudonyms):
             refs = [entry["before_ref"], entry["after_ref"], *entry["evidence_refs"]]
@@ -279,7 +282,7 @@ class IndexesOwner:
         frame = self.cursors.frame(asked, list(entries), append_only=True)
         rows = [entries[key] for key in frame.window]
         page = serve_page(frame, rows, [*ALWAYS, LATEST], "IndexHistory")
-        whole = len(operations) < OPERATIONS_MAX
+        whole = not operations or operations[-1].position == 1
         return page | {"completeness": "complete_in_frame" if whole else "partial"}
 
     def _components(self, tenant: str, asked: ListQuery) -> dict[str, Any]:
@@ -342,7 +345,7 @@ def _result(invocation: Invocation, target: Ref, done: Operation) -> OwnerResult
     return OwnerResult(
         target_ref=target, job_id=done.job_id, producer_state=done.job_state,
         progress=Progress(0, 1, f"index {done.plan['action']} recorded", None),
-        result_refs=(exact(done.plan_ref),),
+        result_refs=(named(done.plan_ref),),
         audit_ref=Ref(E201, "AuditRecord", invocation.command_id),
     )  # fmt: skip
 

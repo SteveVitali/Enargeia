@@ -31,15 +31,13 @@ class Unbuilt:
     owner: str
 
 
-# The tickets of the first two are DATA06C and DATA06A. No ticket builds the other three
-# (D-DATA03A-1).
-_NO_OWNER: Final = "nobody yet"
+# Their tickets are in D-DATA03A-1. "Optional vector assistance" (08 §7) is chosen by nobody.
 UNBUILT: Final[Mapping[str, Unbuilt]] = MappingProxyType({
     "iceberg_table": Unbuilt("the growth table writer is not built", "the growth migration"),
     "parquet_analytics": Unbuilt("the analytical file writer is not built", "the sealed segments"),
-    "spatial": Unbuilt("no registered transform makes an index geometry", _NO_OWNER),
-    "text": Unbuilt("no text configuration is registered", _NO_OWNER),
-    "vector": Unbuilt("no embedding model is registered", _NO_OWNER),
+    "spatial": Unbuilt("no registered transform makes an index geometry", "the spatial queries"),
+    "text": Unbuilt("no text configuration is registered", "the release of generations"),
+    "vector": Unbuilt("no embedding model is registered", "nobody, for it is optional"),
 })  # fmt: skip
 COMPONENTS: Final = frozenset({*BUILT, *UNBUILT})  # D201 ``Component.kind``, entire
 

@@ -1,9 +1,12 @@
 """What an index sees of the accepted bodies at a cut, and what it cannot (ADR-317).
 
 Every eligible body is counted once: ``held``, ``native_only``, ``unavailable`` or
-``not_projected``. A query may rest on the index for one predicate and one operator only where
-every one of its bodies is held under a receipt that states that operator. What could not be read
-is unknown, and unknown is never complete (08 §7.2: "never a misleading complete population").
+``not_projected``. Eligible is what was accepted by the cut and not closed by it (08 §7.2: "no
+`assertion_closure` for that exact ID/version with `known_to <= cut[scope]`"), so a question about
+an earlier time is asked at an earlier cut. A query may rest on the index for one predicate and one
+operator only where every one of its bodies is held under a receipt that states that operator. What
+could not be read is unknown, and unknown is never complete (08 §7.2: "never a misleading complete
+population").
 """
 
 from __future__ import annotations
@@ -68,9 +71,13 @@ class Coverage:
 
 
 def coverage_of(vector: Vector, rows: Iterable[Row]) -> Coverage:
+    """Of the rows at the cut, those that are open at it. The components of a generation hold the
+    closed ones too: a repair needs them, and an answer does not."""
     counts: dict[Predicate, Counter[str]] = {}
     operators: dict[Predicate, frozenset[str]] = {}
     for row in rows:
+        if row.known_to is not None:
+            continue
         name = row.predicate
         counts.setdefault(name, Counter())[row.state] += 1
         mine = frozenset(row.operators)

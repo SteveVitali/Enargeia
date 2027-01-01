@@ -9,19 +9,26 @@ rebuild. ``stated`` decides by the body alone, under the projection version the 
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Set
 from dataclasses import dataclass, field
 from typing import Any, Final
 
 from engine.semantic_rules import plain
 
 from .records import Connection, require, storable_id
+from .registry_entries import ABSENT, CONCEPT, RECORD, UNIT, RegistryEntry, entry_asked
 
 FIRST_VERSION: Final = "assertion-index/1"  # its rows have no receipt (ADR-316 §3)
 VERSION: Final = "assertion-index/2"
 VERSIONS: Final = (FIRST_VERSION, VERSION)
 SOURCE_LINK: Final = "source_link"  # the predicate value kind
 LINK_TABLE: Final = "source_link_index"
+LINK_HELD: Final = f"held in {LINK_TABLE}"
+LINK_TYPE_REASON: Final = "the link states another target type than the registered one"
+LINK_RANGE_REASON: Final = "the link's target is of a type outside the predicate's range"
+# The stated target type of a link to a record whose type the inherited enum cannot name: "the
+# transport envelope, not a type erasure" (D203 §3). It is no type, so it differs from none.
+ENVELOPE_TYPE: Final = "SourceRecordHandle"
 IDENTIFIER_TABLE: Final = "identifier_value"
 EXTENT_TABLE: Final = "temporal_extent"
 # Where a value has its own row: the assertion_index column naming it, and the row's ID prefix.
@@ -57,7 +64,8 @@ class Predicate:
 @dataclass(frozen=True, slots=True)
 class Projection:
     """``columns``: what ``assertion_index`` holds. ``table`` and ``held``: the table that holds
-    the value in a row of its own, and that row without its identity."""
+    the value in a row of its own, and that row without its identity. ``omits``: the members of a
+    held value that no column holds."""
 
     status: str
     value_state: str
@@ -65,6 +73,7 @@ class Projection:
     columns: Mapping[str, Any] = field(default_factory=dict)
     table: str | None = None
     held: Mapping[str, Any] = field(default_factory=dict)
+    omits: tuple[str, ...] = ()
 
 
 def _not_held(state: str, reason: str) -> Projection:
@@ -88,8 +97,7 @@ def stated(
         native = value["value"]
         if value_kind == SOURCE_LINK and version != FIRST_VERSION and links_record(native):
             # assertion_index has no column for it, and calls no row without one lossless
-            return Projection("native_only", "present", f"held in {LINK_TABLE}", {}, LINK_TABLE,
-                              {"target_record_id": native["target"]["id"]})  # fmt: skip
+            return _linked(native)
         return _native(native)
     if value["kind"] == "geometry":
         if version == FIRST_VERSION:
@@ -101,28 +109,76 @@ def stated(
     return _literal(literal)
 
 
+def _linked(native: Mapping[str, Any]) -> Projection:
+    """A link as ``source_link_index`` holds it. It has no column for the relation that the source
+    declares, nor for an envelope in the place of the target's type."""
+    held = {"target_record_id": native["target"]["id"]}
+    if native["target_type"] == ENVELOPE_TYPE:
+        omits: tuple[str, ...] = ("relation_scope", "target_type")
+    else:
+        omits, held["target_type"] = ("relation_scope",), native["target_type"]
+    return Projection("native_only", "present", LINK_HELD, {}, LINK_TABLE, held, omits)
+
+
 def links_record(native: Mapping[str, Any]) -> bool:
     """The one branch ``source_link_index`` is for: a native link to a source record (08 §4.3)."""
     return bool(native["kind"] == "EntityLinkValue" and native["target"]["kind"] == "source_record")
 
 
-def project(conn: Connection, body: Mapping[str, Any], predicate: Predicate) -> Projection:
+def project(
+    conn: Connection, body: Mapping[str, Any], predicate: Predicate, *, accepted: bool = False,
+    absent: Set[RegistryEntry] = frozenset(),
+) -> Projection:  # fmt: skip
     """What the index holds of ``body`` under its registered predicate. A native value keeps its
     source's own kind, which no contract relates to a predicate's, so it is not compared. Only a
-    ``source_link`` predicate takes one branch, and "an unsupported target representation rejects
-    the effect" (08 §4.3): it is never made an entity."""
+    ``source_link`` predicate takes one branch, and "unsupported target representation rejects the
+    effect rather than creating a fake entity" (08 §4.3). A cell that states nothing has no target
+    to represent, so it keeps its state. ``accepted``: the body was accepted before, maybe under an
+    older projection version, and is never refused for its value. ``absent``: entries that the
+    registry is taken not to have, whatever it has now."""
     value = body["value"]
     if body["object"] is not None:
         require(predicate.value_kind == "object", "value_kind_differs", "invalid", "/object")
     elif value["kind"] != "inherited_native":
         kind = value["literal"]["kind"] if value["kind"] == "literal" else value["kind"]
         require(predicate.value_kind == kind, "value_kind_differs", "invalid", "/value")
-    elif predicate.value_kind == SOURCE_LINK:
-        require(links_record(value["value"]), "source_link_target_unsupported", "invalid",
-                "/value/value/target")  # fmt: skip
+    elif predicate.value_kind == SOURCE_LINK and not accepted:
+        native = value["value"]
+        require(links_record(native) or _states_nothing(native), "source_link_target_unsupported",
+                "invalid", "/value/value/target")  # fmt: skip
     found = stated(body, predicate.value_kind)
-    reason = None if found.status != "lossless" else _unregistered(conn, found.columns, predicate)
+    reason = None
+    if found.status == "lossless":
+        reason = _unregistered(conn, found.columns, predicate, absent)
     return found if reason is None else _not_held("present", reason)
+
+
+def link_type_reason(native: Mapping[str, Any], registered_type: str) -> str | None:
+    """Why a link is not held under its target's registered type: it states another one."""
+    return None if native["target_type"] in (registered_type, ENVELOPE_TYPE) else LINK_TYPE_REASON
+
+
+def link_kept_out(reason: str) -> Projection:
+    return _not_held("present", reason)
+
+
+def _states_nothing(native: Mapping[str, Any]) -> bool:
+    return bool(native["kind"] == "NativeValue" and native["cell"]["state"] != "present")
+
+
+def asked_entry(body: Mapping[str, Any], value_kind: str | None) -> RegistryEntry | None:
+    """The entry of the registry that the projection of ``body`` may ask for."""
+    most = stated(body, value_kind)
+    if most.table == LINK_TABLE:
+        return RegistryEntry(RECORD, most.held["target_record_id"])
+    return entry_asked(most.columns)
+
+
+def found_absent(entry: RegistryEntry, reason: str | None) -> bool | None:
+    """Whether the projection that gave ``reason`` was told that ``entry`` is not registered.
+    ``None``: it refused the value before it asked."""
+    first = (reason or "").partition("; ")[0]
+    return None if first.startswith(_NEEDS) else first == ABSENT[entry.table]
 
 
 def without_extent(found: Projection, extent: Mapping[str, Any]) -> Projection:
@@ -196,27 +252,37 @@ def _literal(literal: Mapping[str, Any]) -> Projection:
     return Projection("lossless", "present", None, columns)
 
 
-def _unregistered(conn: Connection, columns: Mapping[str, Any], predicate: Predicate) -> str | None:
+_NEEDS: Final = "the predicate needs "
+
+
+def _unregistered(
+    conn: Connection, columns: Mapping[str, Any], predicate: Predicate, absent: Set[RegistryEntry]
+) -> str | None:
     """Why the registry does not let the index hold ``columns``, or ``None``."""
+    entry = entry_asked(columns)
     if "concept_id" in columns:
-        found = conn.execute(
-            b"SELECT 1 FROM engine_p2.concept_revision WHERE concept_id = %s AND version = %s",
-            (columns["concept_id"], columns["concept_version"]),
-        ).fetchone()
-        return "the concept revision is not registered" if found is None else None
+        found = None
+        if entry not in absent:
+            found = conn.execute(
+                b"SELECT 1 FROM engine_p2.concept_revision WHERE concept_id = %s AND version = %s",
+                (columns["concept_id"], columns["concept_version"]),
+            ).fetchone()
+        return ABSENT[CONCEPT] if found is None else None
     if "decimal_value" not in columns:
         return None
     unit = columns["unit_id"]
     needed = {"explicit_unit": unit, "explicit_currency": columns["currency_code"],
               "source_quantity_scope": columns["quantity_scope"], "none": ""}  # fmt: skip
     if needed[predicate.unit_rule] is None:
-        return f"the predicate needs {predicate.unit_rule} and the value states none"
+        return f"{_NEEDS}{predicate.unit_rule} and the value states none"
     if unit is not None:
-        row = conn.execute(
-            b"SELECT dimension FROM engine_p2.unit_definition WHERE unit_id = %s", (unit,)
-        ).fetchone()
+        row = None
+        if entry not in absent:
+            row = conn.execute(
+                b"SELECT dimension FROM engine_p2.unit_definition WHERE unit_id = %s", (unit,)
+            ).fetchone()
         if row is None:
-            return "the unit is not registered"
+            return ABSENT[UNIT]
         if predicate.unit_dimension not in (None, row[0]):
             return "the unit is of another dimension"
     return None

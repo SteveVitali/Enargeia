@@ -1,4 +1,4 @@
-"""Typed canonical projections (DATA03A; canonical §10.2, §11.1-§11.3; ADR-316 to ADR-319): what
+"""Typed canonical projections (DATA03A; canonical §10.2, §11.1-§11.3; ADR-316 to ADR-321): what
 the indexes hold of the accepted assertions, and the components of one generation.
 
 * ``kinds``: the kinds of index and component, which of them nobody can build, and the components
@@ -7,6 +7,8 @@ the indexes hold of the accepted assertions, and the components of one generatio
 * ``coverage``: what an index sees of them, per predicate and operator, and what it cannot;
 * ``components``, ``generations``: the exact content of each component, and the one generation that
   the same work gives;
+* ``accounts``: what that generation rests on in the registry, and its numbers;
+* ``record_store``: how this package stores its records;
 * ``operations``: rebuild and validate as a maintenance operation run by one job of the kernel;
 * ``inspection``: the state of each index, and the lineage index as a proved reverse index.
 
@@ -19,13 +21,14 @@ truth to them.
 from .coverage import STATES as COVERAGE_STATES
 from .coverage import Coverage, PredicateCoverage
 from .generations import (
-    Builder,
     Built,
     Comparison,
     Generation,
     build,
     compare,
+    current_generation,
     read_generation,
+    restore,
 )
 from .inspection import (
     OPERATIONS_MAX,
@@ -61,7 +64,8 @@ from .operations import (
     read_operations,
     require_index,
 )
-from .stored import Bounds, Vector, latest_vector
+from .record_store import Builder
+from .stored import Bounds, Vector, latest_vector, require_every_scope
 
 __all__ = [
     "BUILT",
@@ -96,6 +100,7 @@ __all__ = [
     "build",
     "compare",
     "coverage_at",
+    "current_generation",
     "index_state",
     "latest_vector",
     "operation_id_of",
@@ -103,6 +108,8 @@ __all__ = [
     "read_operation",
     "read_operations",
     "require_buildable",
+    "require_every_scope",
     "require_index",
+    "restore",
     "standing",
 ]

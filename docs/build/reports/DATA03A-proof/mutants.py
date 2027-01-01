@@ -19,6 +19,9 @@ SAID = "engine/semantic_acceptance/projection.py"
 KINDS = "engine/canonical_projections/kinds.py"
 COVER = "engine/canonical_projections/coverage.py"
 PARTS = "engine/canonical_projections/components.py"
+ENTRIES = "engine/semantic_acceptance/registry_entries.py"
+PAID = "engine/canonical_projections/accounts.py"
+KEPT = "engine/canonical_projections/record_store.py"
 STORED = "engine/canonical_projections/stored.py"
 MADE = "engine/canonical_projections/generations.py"
 RUNS = "engine/canonical_projections/operations.py"
@@ -49,8 +52,8 @@ OFFLINE = [
     ("receipt: what it was made of", ROWS, '            "columns": {c: v for c, v in found.columns.items() if v is not None},\n', ""),
     ("operators: a value that is not held", ROWS, '    if found.status == "lossless" or found.table == LINK_TABLE:\n', "    if True:\n"),
     ("operators: a sum without its scope", ROWS, '        if found.columns.get("quantity_scope") is not None:\n', "        if True:\n"),
-    ("link: a target of the range", ROWS, '        _require_endpoint(conn, b"engine_p2.predicate_range", predicate, kind,\n                          "/value/value/target")  # fmt: skip\n', ""),
-    ("link: another representation", SAID, '        require(links_record(value["value"]), "source_link_target_unsupported", "invalid",\n                "/value/value/target")  # fmt: skip\n', "        pass\n"),
+    ("link: a target of the range", ROWS, '        _require_endpoint(conn, b"engine_p2.predicate_range", body["predicate"], kind,\n                          "/value/value/target")  # fmt: skip\n', ""),
+    ("link: another representation", SAID, "        require(links_record(native) or _states_nothing(native), ", "        require(True, "),
     ("link: only under its own kind", SAID, "if value_kind == SOURCE_LINK and version", "if version"),
     ("identifier: no issuer", SAID, 'if row["issuer"] is None or row["namespace"] is None:', "if False:"),
     ("identifier: too long for the index", SAID, "> IDENTIFIER_OCTETS or not all(", "> IDENTIFIER_OCTETS * 9 or not all("),
@@ -84,7 +87,7 @@ OFFLINE = [
     ("compare: beyond the bounds is no finding", MADE, '        if refusal.code == "projection_exceeds_bound":\n            raise\n', ""),
     # the state of an index
     ("state: nobody can build it", STATE, "    if kind in UNBUILT:\n", "    if False:\n"),
-    ("state: an open operation", STATE, "    if any(one.open for one in at.operations):\n", "    if False:\n"),
+    ("state: an open operation", STATE, "    if at.open:\n", "    if False:\n"),
     ("state: a failure", STATE, "if last is not None and last.failure is not None and _after(last, at.generation):", "if False:"),
     ("state: a failure that was answered", STATE, "last.failure is not None and _after(last, at.generation)", "last.failure is not None"),
     ("state: behind the last commit", STATE, "            and found.vector == self.vector\n", ""),
@@ -96,7 +99,7 @@ OFFLINE = [
     # one attempt
     ("run: a payload of another owner", RUNS, "        if tenant is None or name != job.job_id:\n", "        if tenant is None:\n"),
     ("run: not a second time", RUNS, "            if held.outcome is None:\n                outcome", "            if True:\n                outcome"),
-    ("run: a refused build is undone", RUNS, "            conn.rollback()\n            lock_tenant", "            lock_tenant"),
+    ("run: a refused build is undone", RUNS, "            conn.rollback()\n            self._lock", "            self._lock"),
     ("run: a lost commit is unknown", RUNS, "            conn.commit()  # what this raises", "            pass  # what this raises"),
     ("run: what a refusal means", RUNS, '"stale_fence": "stale_fence", "lease_expired": "stale_fence"', '"stale_fence": "stale_fence"'),
     # the routes
@@ -118,6 +121,50 @@ OFFLINE = [
     ("shape: the last operation moves the tag", SHAPES, "None if last is None else [last.operation_id, last.state, last.open]", "None"),
     ("shape: the constant words", SHAPES, '"omissions": [*reasons, *ALWAYS]', '"omissions": reasons'),
     ("shape: a validation is evidence", SHAPES, "for ref in (*receipts, *checked[:1])", "for ref in receipts"),
+    # --- repair round 1 (ADR-321) ---
+    ("vector: no scope", STORED, "    if not vector:\n", "    if False:\n"),
+    ("vector: too wide", STORED, "    if len(vector) > bounds.scopes:\n", "    if False:\n"),
+    ("rows: moved while they were read", STORED, "    if len(found) != count:", "    if False:"),
+    ("rows: the change an index row names", STORED, '    if got["index_lineage"] != got["lineage_id"]:', "    if False:"),
+    ("rows: a long reading beats", STORED, "        if len(found) % BEAT_ROWS == 0:\n            beat()\n", ""),
+    ("coverage: a closed assertion answers nothing", COVER, "        if row.known_to is not None:\n            continue\n", ""),
+    ("registry: what was absent", ROWS, '    if RegistryEntry(RECORD, target) in absent:\n        return link_kept_out(ABSENT[RECORD])\n', ""),
+    ("registry: a concept that was absent", SAID, "        found = None\n        if entry not in absent:\n", "        found = None\n        if True:\n"),
+    ("registry: a unit that was absent", SAID, "        row = None\n        if entry not in absent:\n", "        row = None\n        if True:\n"),
+    ("registry: a refusal before it was asked", SAID, "return None if first.startswith(_NEEDS) else first == ABSENT[entry.table]", "return first == ABSENT[entry.table]"),
+    ("registry: a row made with another answer", MADE, "    return row.absent is not None and row.absent is not (row.asked in pinned_absent(registry))\n", "    return False\n"),
+    ("registry: pinned beside the generation", MADE, "if held_registry(conn, one.ref) == registry), None)", "if True), None)"),
+    ("registry: what a restore is given", MADE, "    pinned = None if wanted is None else held_registry(conn, wanted.ref)\n", "    pinned = None\n"),
+    ("account: its digest", PAID, "    if not is_sealed(body, digest) or body.get", "    if body.get"),
+    ("account: whose it is", PAID, ' or body.get("generation_ref") != generation.to_json():', ":"),
+    ("account: a predicate's definition", PAID, "    asked = {RegistryEntry(PREDICATE, *row.predicate) for row in rows}\n", "    asked: set[RegistryEntry] = set()\n"),
+    ("revision: each has its own name", MADE, 'return work if revision == 1 else f"{work}-{revision}"', "return work"),
+    ("revision: only one that stands", MADE, "        if found is not None and found.state in LIVE:\n            yield found", "        if found is not None:\n            yield found"),
+    ("receipt: its own digest", MADE, "        and all(is_sealed(row[-1], row[-2]) for row in rows[3])\n", ""),
+    ("manifest: the vector's digest", MADE, '        and _vector_digest(found.vector) == body["semantic_vector_digest"]\n', ""),
+    ("record: larger than the database takes", KEPT, "        if record_octets(sealed) > RECORD_OCTETS:", "        if False:"),
+    ("record: no artifact at all", KEPT, "    except ValueError:  # the codec's refusals\n", "    except KeyError:\n"),
+    ("link: another type than the registered one", ROWS, "    if reason is not None:\n        return link_kept_out(reason)\n", ""),
+    ("link: what its table does not hold", SAID, 'omits, held["target_type"] = ("relation_scope",), native["target_type"]', 'omits, held["target_type"] = (), native["target_type"]'),
+    ("link: a cell that states nothing", SAID, "links_record(native) or _states_nothing(native)", "links_record(native)"),
+    ("link: a body accepted before", SAID, "    elif predicate.value_kind == SOURCE_LINK and not accepted:\n", "    elif predicate.value_kind == SOURCE_LINK:\n"),
+    ("admit: the tenant's lock is taken", RUNS, "    if not free or has_open_operation(conn, tenant):\n", "    if has_open_operation(conn, tenant):\n"),
+    ("admit: a validation is of the generation's own vector", RUNS, "        vector = current.vector\n", "        pass\n"),
+    ("admit: a job ends before its root", RUNS, "deadline_at=min(limits.expires_at, now + WINDOW)", "deadline_at=now + WINDOW"),
+    ("run: a plan of an older projection", RUNS, '        if plan["projection_version"] != VERSION:\n', "        if False:\n"),
+    ("operation: its row beside its plan", RUNS, '        or (KINDS.get(plan["action"]), wanted) != (kind, expected)\n', ""),
+    ("operation: its plan's digest", RUNS, "        or not is_sealed(plan, digest)\n", ""),
+    ("operation: its outcome's digest", RUNS, "        or (outcome is not None and not is_sealed(outcome, outcome_digest))\n", ""),
+    ("run: what an attempt cannot read", RUNS, '            return AttemptOutcome(claim.attempt_id, "known_no_effect", "transient", used)\n        else:', "            raise\n        else:"),
+    ("recorded: what cannot be read is unknown", RUNS, '        except Exception:\n            return "unknown"\n', "        except ZeroDivisionError:\n            return \"unknown\"\n"),
+    ("run: the exact code is the attempt's result", RUNS, 'result = name if code is None else f"{name}:{code}"', "result = name"),
+    ("name: an operation fits a route", RUNS, 'command_id).replace(":", "-")', "command_id)"),
+    ("name: a generation fits a route", MADE, 'return f"generation-{', 'return f"generation:{'),
+    ("history: a page outlives one operation", STATE, "first = 1 + HISTORY_STEP * -(-over // HISTORY_STEP) if over > 0 else 1", "first = 1 + over if over > 0 else 1"),
+    ("history: a job that ended without an outcome", SHAPES, "        if one.ended_at is None:\n", "        if one.outcome is None:\n"),
+    ("told: a failure that depends on the assertions", SHAPES, "return code if code is None or code in OPEN_CODES else REFUSED", "return code"),
+    ("told: no digest over a number", SHAPES, "    return Ref(D201.uri, ref.kind, ref.id)\n", "    return exact(ref)\n"),
+    ("told: no number under a receipt", MADE, '             "component_digest": content.digest,\n', '             "component_digest": content.digest, "rows": content.rows,\n'),
 ]  # fmt: skip
 # What only PostgreSQL can show.
 PG = [
@@ -131,19 +178,28 @@ PG = [
     ("vector: not coherent", STORED, '    if result != "coherent":\n', "    if False:\n"),
     ("vector: the last commit itself", STORED, 'return tuple((str(scope), int(last)) for scope, last in rows)', "return tuple((str(scope), int(last) + 1) for scope, last in rows)"),
     ("rebuild: the rows again", ROWS, "            erase_rows(conn, at.identity, digest)\n", "            pass\n"),
-    ("generation: read back against its rows", MADE, "same = exact and _mirrored(found, row[5:])", "same = exact"),
-    ("generation: its manifest's digest", MADE, "same = exact and _mirrored(found, row[5:])", "same = _mirrored(found, row[5:])"),
-    ("generation: whose it is", MADE, "b\" WHERE a.body->>'tenant_id' = %s AND (", "b\" WHERE %s::text IS NOT NULL AND ("),
+    ("generation: read back against its rows", MADE, "is_sealed(row[4], found.digest) and _mirrored(found, row[5:])", "is_sealed(row[4], found.digest)"),
+    ("generation: its manifest's digest", MADE, "is_sealed(row[4], found.digest) and _mirrored(found, row[5:])", "_mirrored(found, row[5:])"),
+    ("generation: whose it is", MADE, "b\" WHERE a.body->>'tenant_id' = %s AND \"", "b\" WHERE %s::text IS NOT NULL AND \""),
     ("generation: every group read whole", MADE, "        read |= {a.identity for a in records.group(conn, tenant_id, group_id).assertions}\n", "        read |= {r.accepted.identity for r in rows if r.group_id == group_id}\n"),
     ("generation: too many predicates", MADE, "    if len(coverage.predicates) > bounds.predicates:", "    if False:"),
     ("admit: the same command again", RUNS, "        if not same:\n", "        if False:\n"),
-    ("admit: one at a time", RUNS, "    if any(one.open for one in read_operations(conn, tenant, 1)):\n", "    if False:\n"),
+    ("admit: one at a time", RUNS, "    if not free or has_open_operation(conn, tenant):\n", "    if not free:\n"),
     ("admit: the generation it was given for", RUNS, "    if (None if current is None else current.ref) != request.expected:\n", "    if False:\n"),
     ("admit: nothing to validate", RUNS, '    if request.action == "validate" and current is None:\n', "    if False:\n"),
     ("admit: the root that pays", RUNS, "    if ledger is None or root is None:\n", "    if root is None and ledger is not None:\n"),
     ("run: may it still act", RUNS, "        require_effect_authority(conn, held.job_id, fence, context)\n", ""),
-    ("run: the generation is another now", RUNS, "        _require_unchanged(tenant, plan, vector, current)\n", ""),
+    ("run: the generation is another now", RUNS, "        _require_unchanged(tenant, plan, vector, current_generation(conn, tenant, vector))\n", ""),
     ("run: a validation that differs failed", RUNS, '"state": "failed" if found.differing else "completed",', '"state": "completed",'),
+    # --- repair round 1 (ADR-321) ---
+    ("rows: a closure after the cut", STORED, '"known_to": "CASE WHEN c.known_to <= (%(cut)s::jsonb->>v.scope_id)::bigint"\n                " THEN c.known_to END",', '"known_to": "c.known_to",'),
+    ("vector: what the last commits stand on", STORED, '" AND r.knowledge_sequence = last.sequence) cuts"', '" AND false) cuts"'),
+    ("generation: the newest one", MADE, "ORDER BY g.created_at DESC,", "ORDER BY g.created_at ASC,"),
+    ("generation: the one at the last commits", MADE, "        if found is not None:\n            return found\n    return read_generation(conn, tenant_id, None)", "    return read_generation(conn, tenant_id, None)"),
+    ("generation: one tenant's builds one at a time", MADE, "    lock_tenant(conn, tenant_id)\n    require_vector(conn, vector, bounds)\n    require_schema_revision(conn)\n", "    require_vector(conn, vector, bounds)\n    require_schema_revision(conn)\n"),
+    ("generation: nobody rewrites what is compared", MADE, "    lock_tenant(conn, tenant_id)\n    require_vector(conn, vector, bounds)\n    rows = read_rows", "    require_vector(conn, vector, bounds)\n    rows = read_rows"),
+    ("generation: a recorded vector is complete for ever", MADE, "    bounds, vector = bounds or Bounds(), generation.vector\n", "    bounds, vector = bounds or Bounds(), generation.vector\n    from .stored import require_every_scope\n    require_every_scope(conn, tenant_id, vector)\n"),
+    ("operation: a job that ended is not open", RUNS, 'b" AND m.state = ANY(%s::text[]) AND j.state = ANY(%s::text[]))"', 'b" AND m.state = ANY(%s::text[]) AND %s::text[] IS NOT NULL)"'),
 ]  # fmt: skip
 
 
