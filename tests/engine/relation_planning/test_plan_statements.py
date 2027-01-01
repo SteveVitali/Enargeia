@@ -190,7 +190,13 @@ def test_a_contrary_observation_is_named_by_the_plan_too(
     body = planning.body(contract)
     effect = edge_effect(body)
     effect["contrary"] = [effect["support"].pop()]
-    assert planning.create(body | {"effect": effect}).body()["effect"]["contrary"]
+    kept = planning.create(body | {"effect": effect}).body()
+    assert kept["evidence_refs"] == body["evidence_refs"]
+    assert (kept["decision"], kept["effect"]) == ("abstained", None)  # ADR-314: no support
+    unnamed = copy.deepcopy(effect)
+    unnamed["contrary"][0]["observation_ref"]["id"] = "E9"
+    found = refusal(lambda: planning.create(body | {"effect": unnamed}))
+    assert found == ("invalid", "effect_evidence_differs", "/effect/support")
 
 
 def test_an_effect_that_the_ontology_refuses_is_refused(
