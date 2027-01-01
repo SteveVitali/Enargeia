@@ -28,7 +28,7 @@ from tests.support.canonical_commits import context
 from tests.support.canonical_projections import AT, BUILDER, TENANT, generation, operation
 from tests.support.execution import AUTHORITY, limits
 
-NAME = "index-operation:1"
+NAME = "index-operation-1"
 CUT = (("A", 1),)
 HELD = generation({kind: str(n) * 64 for n, kind in enumerate(BUILT)}, CUT)
 
@@ -252,9 +252,9 @@ def test_a_validation_is_of_exactly_the_generation_it_was_given_for(
 
 @pytest.mark.parametrize(
     ("current", "same"),
-    [(HELD, True), (None, False), (generation({}, CUT, name="generation:other"), False),
+    [(HELD, True), (None, False), (generation({}, CUT, name="generation-other"), False),
      (generation({}, CUT, name=generation_id_of(TENANT, CUT, BUILT)), True),
-     (generation({}, CUT, name=f"{generation_id_of(TENANT, CUT, BUILT)}:3"), True)],
+     (generation({}, CUT, name=f"{generation_id_of(TENANT, CUT, BUILT)}-3"), True)],
 )  # fmt: skip
 def test_a_rebuild_goes_on_only_from_what_it_was_given_for(
     monkeypatch: pytest.MonkeyPatch, current: Any, same: bool
@@ -387,7 +387,7 @@ def rows_of(stands: str = "completed", job: str = "succeeded", **changes: Any) -
     body: dict[str, Any] = {
         "state": stands,
         "code": None,
-        "generation_id": "generation:1",
+        "generation_id": "generation-1",
         "generation_ref": ref,
     }
     outcome: dict[str, Any] | None = None
@@ -396,7 +396,7 @@ def rows_of(stands: str = "completed", job: str = "succeeded", **changes: Any) -
     told = None if outcome is None else outcome["artifact"]["digest"]
     line = {
         "place": 1, "name": NAME, "job_id": NAME, "job_state": job, "state": stands,
-        "result": None if outcome is None else "generation:1",
+        "result": None if outcome is None else "generation-1",
         "plan_digest": plan["artifact"]["digest"], "kind": "index_rebuild",
         "expected": HELD.generation_id, "at": AT, "sealed": plan["artifact"]["digest"],
         "plan": plan, "outcome": outcome, "outcome_digest": told,
@@ -415,18 +415,18 @@ def reading(row: tuple[Any, ...], tried: Any = ()) -> Any:
 
 def test_an_operation_is_read_as_it_was_recorded() -> None:
     found = reading(rows_of())
-    assert (found.state, found.result, found.open) == ("completed", "generation:1", False)
+    assert (found.state, found.result, found.open) == ("completed", "generation-1", False)
     assert reading(rows_of("planned", "ready")).open
 
 
 @pytest.mark.parametrize(
     "changes",
     [
-        {"kind": "verify"}, {"expected": "generation:2"}, {"expected": None},
-        {"result": "generation:2"}, {"state": "failed"}, {"state": "planned"},
+        {"kind": "verify"}, {"expected": "generation-2"}, {"expected": None},
+        {"result": "generation-2"}, {"state": "failed"}, {"state": "planned"},
         {"plan_digest": "0" * 64}, {"outcome_digest": "0" * 64}, {"outcome": {}},
         {"plan": {"tenant_id": "t2"}}, {"plan": {"operation_id": "another"}},
-        {"plan": {"action": "another"}}, {"said": {"generation_id": "generation:3"}},
+        {"plan": {"action": "another"}}, {"said": {"generation_id": "generation-3"}},
     ],
 )  # fmt: skip
 def test_an_operation_whose_row_and_records_disagree_is_refused(changes: dict[str, Any]) -> None:

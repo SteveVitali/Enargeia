@@ -13,7 +13,16 @@ from functools import cache
 from types import SimpleNamespace
 from typing import Any
 
-from engine.canonical_projections import Builder, Generation, Operation
+import pytest
+
+from engine.canonical_projections import (
+    Builder,
+    Generation,
+    Operation,
+    accounts,
+    generations,
+    record_store,
+)
 from engine.canonical_projections.stored import Row, _row
 from engine.causal_lineage import Edge
 from engine.codec import VersionRef
@@ -76,10 +85,11 @@ def edge_of(row: Row, parent: str = "observation-1") -> Edge:
 
 
 class ProjectionRecords:
-    """A connection that keeps what a build records, and answers the questions of ``generations``
-    and ``accounts`` with it. ``artifacts``: each sealed body by its kind and ID; a test gives
-    ``keep`` to ``record_store`` in place of ``store_artifact``. What PostgreSQL makes of the
-    statements is shown only by the database tests."""
+    """A connection that keeps what builds and operations record, and answers the questions of
+    ``generations``, ``accounts`` and ``operations`` with it, for a tenant whose last commits are
+    ``vector``. ``artifacts``: each sealed body by its kind and ID; ``keep`` stands for
+    ``store_artifact``. What PostgreSQL makes of the statements is shown only by the database
+    tests."""
 
     def __init__(self) -> None:
         self.artifacts: dict[tuple[str, str], Doc] = {}
@@ -87,6 +97,8 @@ class ProjectionRecords:
         self.generations: dict[str, tuple[Any, ...]] = {}
         self.components: dict[str, list[tuple[Any, ...]]] = {}
         self.states: dict[str, str] = {}
+        self.operations: dict[str, Doc] = {}
+        self.vector: list[tuple[str, int]] = [("A", 1)]
 
     def keep(self, conn: Any, scope_id: str, sealed: Mapping[str, Any], **_: Any) -> VersionRef:
         ref = VersionRef.from_json(sealed["artifact"])
@@ -97,6 +109,11 @@ class ProjectionRecords:
 
     def transaction(self) -> AbstractContextManager[None]:
         return nullcontext()
+
+    def commit(self) -> None:
+        """Everything is kept at once, and nothing is ever undone."""
+
+    rollback = close = commit
 
     def execute(self, query: bytes, params: Sequence[Any] = ()) -> Any:
         rows = self.answer(query, params)
@@ -121,7 +138,41 @@ class ProjectionRecords:
                 live = [n for n in self.generations if self.states[n] in params[1]]
                 names = sorted(live, key=lambda n: self.generations[n][-1], reverse=True)
             return [found for n in names if (found := self._read(n, params[0])) is not None]
+        if query.startswith(b"INSERT INTO engine_p2.maintenance_operation"):
+            name, job_id, kind, expected, digest = params
+            self.operations[name] = {
+                "job_id": job_id, "kind": kind, "expected": expected, "plan": digest,
+                "state": "planned", "result": None,
+            }  # fmt: skip
+            return []
+        if query.startswith(b"UPDATE engine_p2.maintenance_operation"):
+            self.operations[params[3]] |= {"state": params[0], "result": params[1]}
+            return []
+        if query.startswith(b"SELECT EXISTS (SELECT 1 FROM engine_p2.maintenance_operation"):
+            return [(any(o["state"] == "planned" for o in self.operations.values()),)]
+        if query.startswith(b"SELECT * FROM (SELECT row_number()"):
+            tenant_id, only, _, most = params
+            rows = [self._operation(place, name, tenant_id)
+                    for place, name in enumerate(self.operations, 1)]  # fmt: skip
+            kept = [row for row in rows if row is not None and only in (None, row[1])]
+            return list(reversed(kept))[:most]
+        if query.startswith(b"WITH last AS"):
+            return [*self.vector]
+        if b"clock_timestamp" in query:
+            return [(AT,)]
         return [(True,)]
+
+    def _operation(self, place: int, name: str, tenant_id: str) -> tuple[Any, ...] | None:
+        row, plan = self.operations[name], self.artifacts["IndexOperationPlan", name]
+        outcome = self.artifacts.get(("IndexOperationOutcome", name))
+        if plan["tenant_id"] != tenant_id:
+            return None
+        return (
+            place, name, row["job_id"], "ready" if outcome is None else "succeeded", row["state"],
+            row["result"], row["plan"], row["kind"], row["expected"], AT,
+            self.digests["IndexOperationPlan", name], plan, outcome,
+            self.digests.get(("IndexOperationOutcome", name)), None if outcome is None else AT, AT,
+        )  # fmt: skip
 
     def _read(self, name: str, tenant_id: str) -> tuple[Any, ...] | None:
         _, storage, digest, compiler, vector, created = self.generations[name]
@@ -136,9 +187,49 @@ class ProjectionRecords:
         return (name, digest, self.states[name], created, body, storage, compiler, vector, parts)
 
 
+class ScriptedProjections:
+    """The library over ``ProjectionRecords`` and accepted rows in memory: change ``rows``,
+    ``edges`` or what the registry has (``missing``, ``digests``) before asking. The kernel, the
+    knowledge frontier and the registry are scripted; every record is the real one."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch, rows: Sequence[Row]) -> None:
+        self.conn: Any = ProjectionRecords()
+        self.rows, self.edges = list(rows), [edge_of(row) for row in rows]
+        self.projected: list[str] = []
+        self.refuses: str | None = None
+        self.missing: set[RegistryEntry] = set()
+        self.digests: dict[RegistryEntry, str] = {}
+        scripted: dict[Any, Doc] = {
+            generations: {
+                "lock_tenant": lambda *_: None, "require_vector": lambda *_: None,
+                "require_schema_revision": lambda *_: None,
+                "read_rows": lambda *_: tuple(self.rows), "_edges": lambda *_: tuple(self.edges),
+                "project_again": self._project,
+            },
+            accounts: {"registered": self._registered},
+            record_store: {"store_artifact": self.conn.keep},
+        }  # fmt: skip
+        for module, answers in scripted.items():
+            for name, answer in answers.items():
+                monkeypatch.setattr(module, name, answer)
+
+    def _project(
+        self, conn: Any, at: Any, found: Any, absent: Iterable[RegistryEntry]
+    ) -> str | None:
+        name = at.identity.assertion_id
+        if self.refuses is None:
+            self.projected.append(name)
+            again = read_row(name, found, absent=absent)
+            self.rows = [again if one.accepted == at else one for one in self.rows]
+        return self.refuses
+
+    def _registered(self, conn: Any, entries: Iterable[Any]) -> dict[RegistryEntry, str]:
+        return {e: self.digests.get(e, "1" * 64) for e in entries if e not in self.missing}
+
+
 def generation(
     kinds: Mapping[str, str], vector: Sequence[tuple[str, int]] = (("A", 1),), *,
-    name: str = "generation:1", at: datetime = AT, version: str = "assertion-index/2",
+    name: str = "generation-1", at: datetime = AT, version: str = "assertion-index/2",
 ) -> Generation:  # fmt: skip
     """A recorded generation whose components have these digests."""
     schema = {"kind": "Schema", "id": D201.uri, "version": D201.version, "digest": D201.sha256}
@@ -156,7 +247,7 @@ def generation(
 
 def operation(
     action: str = "rebuild", state: str = "completed", *, job: str = "succeeded",
-    after: int = 1, code: str | None = None, name: str = "index-operation:1",
+    after: int = 1, code: str | None = None, name: str = "index-operation-1",
     held: Generation | None = None, place: int = 1, index: str = "key", actor: str = "someone",
 ) -> Operation:  # fmt: skip
     """An operation that ended ``after`` minutes after ``AT``, or is ``planned``."""

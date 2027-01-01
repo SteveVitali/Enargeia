@@ -21,9 +21,10 @@ def test_a_receipt_names_the_job_and_never_says_that_it_was_done(routes) -> None
     receipt = json.loads(response.content)
     assert response.status_code == 202 and wire_valid(receipt, "Operation") == []
     assert (receipt["state"], receipt["producer_state"]) == ("waiting", "ready")
-    assert receipt["progress"]["completed"] == 0 and receipt["job_id"] == "index-operation:1"
+    assert receipt["progress"]["completed"] == 0 and receipt["job_id"] == "index-operation-1"
     assert receipt["target_ref"]["id"] == "key" and "version" not in receipt["target_ref"]
-    assert [r["kind"] for r in receipt["result_refs"]] == ["IndexOperationPlan"]
+    (plan,) = receipt["result_refs"]  # without the digest: the record holds more than is told
+    assert plan["kind"] == "IndexOperationPlan" and not {"version", "digest"} & set(plan)
     (asked,) = routes.records.asked
     assert (asked.action, asked.index, asked.expected) == ("rebuild", "key", None)
     assert asked.root_id == "fixture-root"
@@ -107,6 +108,7 @@ REFUSED = [
     (CommitRefusal("index_operation_open", "conflict", "secret"), 409, "conflict"),
     (CommitRefusal("generation_changed", "stale", "secret"), 412, "stale_version"),
     (CommitRefusal("generation_absent", "invalid", "secret"), 422, "invalid_semantics"),
+    (CommitRefusal("budget_root_differs", "conflict", "secret"), 409, "conflict"),
     (CommitRefusal("knowledge_vector_unavailable", "unavailable", "secret"), 503,
      "dependency_unavailable"),
     (ExecutionRefusal("budget_exhausted", "secret"), 429, "budget_exhausted"),
@@ -124,6 +126,21 @@ def test_each_refusal_is_its_closed_problem(
     assert routes.problem(response) == (status, code)
     assert b"secret" not in response.content
     assert routes.records.operations == []
+
+
+@pytest.mark.parametrize(
+    ("code", "said"),
+    [
+        ("vector_unbuildable", "Nothing was accepted yet"),
+        ("vector_too_wide", "More control scopes"),
+    ],
+)
+def test_too_many_scopes_and_none_are_two_answers(routes, code: str, said: str) -> None:
+    routes.records.refuses = CommitRefusal(code, "invalid", "257 scopes")
+    response, _, _ = routes.send()
+    assert routes.problem(response) == (422, "invalid_semantics")
+    detail = json.loads(response.content)["detail"]
+    assert detail.startswith(said) and "257" not in detail
 
 
 @pytest.mark.parametrize(("root", "expected"), [("exhausted", 429), ("absent", 422), (None, 503)])

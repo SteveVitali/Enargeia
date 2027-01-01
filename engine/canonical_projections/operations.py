@@ -135,7 +135,8 @@ class Operation:
 
 
 def operation_id_of(tenant_id: str, command_id: str) -> str:
-    return scoped_ref("index-operation", tenant_id, command_id)
+    """It is the ID of the job too, so one segment of a route can carry it (``arch_c11_2``)."""
+    return scoped_ref("index-operation", tenant_id, command_id).replace(":", "-")
 
 
 def require_index(index: str) -> None:

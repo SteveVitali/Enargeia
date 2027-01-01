@@ -128,22 +128,22 @@ class Comparison:
 
 def generation_id_of(tenant_id: str, vector: Vector, required: Sequence[str]) -> str:
     """The identity of the work, whoever does it and however often. It is the ID of its first
-    revision."""
+    revision. Like every one of them it is one segment of a route (``arch_c04_7``)."""
     work: dict[str, Any] = {"artifact": {"kind": "GenerationWork", "id": tenant_id, "version": "1"},
             "vector": _cuts(vector), "projection_version": VERSION, "query_compiler": COMPILER,
             "required": list(required)}  # fmt: skip
-    return f"generation:{owner_digest('logical-artifact/1', work).hex}"
+    return f"generation-{owner_digest('logical-artifact/1', work).hex}"
 
 
 def revision_id(work: str, revision: int) -> str:
     """The ID of a revision of the work. The number is told openly: a digest over what the registry
     had would only hide that there is another revision, and could be guessed."""
-    return work if revision == 1 else f"{work}:{revision}"
+    return work if revision == 1 else f"{work}-{revision}"
 
 
 def work_of(generation_id: str) -> str:
     """The work that a generation is a revision of."""
-    return ":".join(generation_id.split(":")[:2])
+    return "-".join(generation_id.split("-")[:2])
 
 
 def _cuts(vector: Vector) -> list[Any]:

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -12,7 +11,6 @@ from engine.canonical_projections import (
     BUILT,
     ROW_QUERY,
     Bounds,
-    accounts,
     build,
     compare,
     current_generation,
@@ -22,12 +20,12 @@ from engine.canonical_projections import (
     restore,
 )
 from engine.canonical_projections.generations import generation_id_of
-from engine.semantic_acceptance import RegistryEntry, asked_entry
+from engine.semantic_acceptance import asked_entry
 from tests.support.canonical_projections import (
     AT,
     BUILDER,
     TENANT,
-    ProjectionRecords,
+    ScriptedProjections,
     body,
     edge_of,
     read_row,
@@ -43,34 +41,8 @@ BEFORE = read_row("c", IN_M2, absent=[UNIT])  # its unit was not registered then
 
 
 @pytest.fixture
-def stored(monkeypatch: pytest.MonkeyPatch) -> Any:
-    """What the database has: change ``rows``, ``edges`` or what the registry has before asking.
-    The records are the real ones, kept in memory."""
-    kept = SimpleNamespace(
-        conn=ProjectionRecords(), rows=list(ROWS), edges=[edge_of(r) for r in ROWS],
-        projected=[], refuses=None, missing=set(), digests={},
-    )  # fmt: skip
-
-    def project(conn: Any, at: Any, found: Any, absent: frozenset[RegistryEntry]) -> str | None:
-        name = at.identity.assertion_id
-        if kept.refuses is None:
-            kept.projected.append(name)
-            again = read_row(name, found, absent=absent)
-            kept.rows = [again if one.accepted == at else one for one in kept.rows]
-        return None if kept.refuses is None else str(kept.refuses)
-
-    def registered(conn: Any, entries: Any) -> dict[RegistryEntry, str]:
-        return {e: kept.digests.get(e, "1" * 64) for e in entries if e not in kept.missing}
-
-    for name, answer in {
-        "lock_tenant": lambda *_: None, "require_vector": lambda *_: None,
-        "require_schema_revision": lambda *_: None, "read_rows": lambda *_: tuple(kept.rows),
-        "_edges": lambda *_: tuple(kept.edges), "project_again": project,
-    }.items():  # fmt: skip
-        monkeypatch.setattr(generations, name, answer)
-    monkeypatch.setattr(accounts, "registered", registered)
-    monkeypatch.setattr(record_store, "store_artifact", kept.conn.keep)
-    return kept
+def stored(monkeypatch: pytest.MonkeyPatch) -> ScriptedProjections:
+    return ScriptedProjections(monkeypatch, ROWS)
 
 
 def made(stored: Any, **options: Any) -> Any:
@@ -149,7 +121,7 @@ def test_a_registration_gives_another_revision_and_leaves_the_first(stored: Any)
     second = made(stored)
     assert (second.resumed, second.rewritten, stored.projected) == (False, 1, ["c"])
     assert second.coverage.counts["native_only"] == 0
-    assert second.generation.generation_id == f"{first.generation.generation_id}:2"
+    assert second.generation.generation_id == f"{first.generation.generation_id}-2"
     assert made(stored).generation == second.generation and made(stored).resumed
     assert read_generation(stored.conn, TENANT, first.generation.generation_id) == first.generation
     assert current_generation(stored.conn, TENANT, CUT) == second.generation
@@ -202,7 +174,7 @@ def test_a_generation_that_was_given_up_is_neither_found_nor_numbered_again(
     assert current_generation(stored.conn, TENANT, CUT) is None
     second = made(stored)
     assert not second.resumed
-    assert second.generation.generation_id == f"{first.generation_id}:2"
+    assert second.generation.generation_id == f"{first.generation_id}-2"
 
 
 @pytest.mark.parametrize(

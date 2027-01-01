@@ -90,7 +90,7 @@ def test_one_generation_has_the_four_components_of_one_snapshot(world: CommitWor
     assert rows_of(world, *ACCEPTED) == before
     assert read_generation(world.conn, TENANT, None) == found
     assert read_generation(world.conn, "t2", found.generation_id) is None
-    assert read_generation(world.conn, TENANT, "generation:another") is None
+    assert read_generation(world.conn, TENANT, "generation-another") is None
 
 
 def test_the_same_work_finds_the_same_generation(world: CommitWorld) -> None:
