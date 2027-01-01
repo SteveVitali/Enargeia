@@ -62,6 +62,9 @@ def no_answer(over: Any) -> None:
 
 CASES = {
     "nothing ever had the name": Left(dropped=True),
+    "only something else was accepted since": Left(
+        since=lambda over: over.accept("unrelated"), dropped=True
+    ),
     "another tenant has it, and nobody is told": Left(
         since=lambda over: over.records.accept("onne", tenant=ELSEWHERE), dropped=True
     ),
@@ -119,6 +122,7 @@ def test_a_repair_that_named_a_root_by_mistake_comes_to_its_end(
     one, free = over.accept("one"), over.accept("free")
     first = over.plan(one, MISTAKE)
     assert first.plan["impact_complete"] is False
+    assert over.plan(one, RECORD).plan["impact_complete"] is True  # so that one may well stay
     run = in_memory.go(in_memory.request(first), "contained", "stale")
     run = in_memory.go(run, "contained", replan=Replan("effect-2", over.plan(one, version="2")))
     assert held(in_memory).blocks(one) and not held(in_memory).blocks(free)

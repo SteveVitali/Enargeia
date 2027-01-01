@@ -80,4 +80,14 @@ Answers the re-review. Where this differs from the text above, this is right.
 
 Evidence: own suite, kept runs, causal lineage and architecture 1,040 passed offline; 23 of 23 removal mutants of what changed killed. **This round's code has not run on PostgreSQL**: two guarded tries were refused for host memory. Look first at `rows.group_nodes` and its case in `test_open_repairs_pg.py`.
 
+## Repair round 3 (ADR-307)
+
+Answers the re-check. Where this differs from the text above, this is right.
+
+- **A root that nothing ever had the name of can be left out** by a new plan or an heir, if the impact's owner shows it over one reading of the graph. Before, a mistyped root held back its tenant for ever. Any other root stays, and the refusal does not say why. A root that cannot be a node is refused at the request.
+- **A new plan that holds less is also asked what is reached now.** Bases are compared by the plans, because the record of a whole scope may have none.
+- **`require_acceptable`** takes the acting scope too, and refuses one text in place of a collection.
+
+Evidence: own suite, kept runs, causal lineage and architecture 1,089 passed offline; 23 of 23 removal mutants of what changed killed. **This round's code has not run on PostgreSQL**: one guarded try was refused for host memory. Look first at `GraphImpacts.never_accepted`.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
