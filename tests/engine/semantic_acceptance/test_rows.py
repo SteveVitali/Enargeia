@@ -158,7 +158,7 @@ def test_an_extent_the_index_does_not_hold_has_a_true_reason(
         assert extent_columns(extent) is None
         row = write(registry, proposal(assertions, "text", value, valid_extent=extent))
         assert (row["projection_status"], row["unknown_reason"]) == ("native_only", reason)
-        assert row["valid_extent_id"] is None and row.get("text_value") is None
+        assert row.get("valid_extent_id") is None and row.get("text_value") is None
 
 
 NATIVE = {"native_type": "number", "native_value": 12.5, "representation_value": 12.5}

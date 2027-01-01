@@ -66,8 +66,7 @@ from ..commands import (
     TargetHead,
     decode_control_input,
 )
-from ..jobs import JobStore, ListQuery, Lookup, PageCursors, serve_page
-from ..jobs.store import Connection, refused
+from ..jobs import Connection, JobStore, ListQuery, Lookup, PageCursors, refused, serve_page
 from ..registration import GrantScope
 from ..resources import E201, query_parameters
 from .projection import (

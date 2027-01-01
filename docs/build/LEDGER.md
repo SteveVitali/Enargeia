@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA03A             # 161 (merged for review; independent review, audit and CI pending); inFlight: RES01D #105 CI on its closing head
+nextTicket:      DATA03A             # 161 (repair round 1 merged; focused re-review and CI pending)
 lastCompleted:   RES01D             # ready #105, engineered/fixture layers (D-RES01D-1..6 owed: pair facts, durable store, stager and evidence, readings, mutants)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-01T18:04:21Z
+updatedAt:       2027-01-01T19:03:04Z
 ```
 
 ## OPEN FINDINGS
@@ -1688,3 +1688,5 @@ updatedAt:       2027-01-01T18:04:21Z
 - 2027-01-01T18:04:21Z — coordinator — DATA03A # 161 first run merged into the ticket branch for review (data03a-work 64fecd45, ADR-316 to ADR-320). None of its Python, database, browser or mutant cases has run: the host has 14% of its memory free and refuses them (75). Hosted CI on this head is their first run; an independent review and an adversarial audit run beside it. **Verify:** validator clean in both modes; `make lint` 0 and 257 frontend unit tests are the worker's · **Deferrals:** none opened or closed here · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2027-01-01T18:59:53Z — repair — DATA03A # 161 repair round 1 after the independent review and the audit (data03a-work 0ac97f40..HEAD; ADR-321): every finding answered, none found wrong. A recorded vector is read by its own cut; a generation pins what the registry had, and damaged rows are written again as it had them; no told digest covers a count; the tenant's lock comes first and without waiting; an index is judged by the generation at the last commits. Found besides: the names of real generations and operations had a colon, which no route takes (fixed here; other owners' jobs: D-DATA03A-7). **Verify:** `make lint` 0, 257 frontend unit tests, validator clean in both modes. **No Python test, database case, Chromium spec or mutant has run**: the host refused each try (75) · **Deferrals:** opened D-DATA03A-6 and -7; notes on D-DATA03A-1 to -5, D-DATA02D-4, D-RES01C-3 and D-RES04A-1; none closed · harness: claude-code/claude-opus-5-6/subagent
+
+- 2027-01-01T19:03:04Z — repair — DATA03A # 161 repair round 1 merged (data03a-work f660419d, ADR-321): every finding of the independent review (3 major, 12 minor) and the audit (5 medium, 11 low) is answered. Hosted CI 53177721375 on 0ac97f40, the first run of the ticket, failed: 11 failed, 18,361 passed, 3 skipped; checker, Chromium and validator not reached. The repair answers eight of them; the other three have two causes that only CI showed, fixed here by the coordinator: the index owner imported from inside `engine.workbench.jobs` (the package now exports both names), and a landed extent case read a column that an unheld extent leaves out. Also: RES01D # 160 left draft at 2027-01-01T18:35Z after CI 53172136971 passed on its closing head 77697112 (18,146 passed, checker 356, Chromium 204, validator clean). **Verify:** `make lint` 0; no local pytest (75); hosted CI on this head is the first run of the round · **Deferrals:** D-DATA03A-6 and -7 opened by the worker; notes on -5 and -7 · harness: claude-code/claude-opus-5-6/coordinator

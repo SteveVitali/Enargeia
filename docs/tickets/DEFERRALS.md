@@ -2886,3 +2886,10 @@ Notes on earlier rows:
 - D-DATA02D-4 → status unchanged (PARTIAL). Correction 2027-01-01T18:59:16Z: the first compiler is DATA04A (174). Coverage has neither unit nor currency, so it must partition before it adds (ADR-321 §9).
 - D-RES01C-3 → status unchanged (OPEN 2026-12-31T13:22:08Z). Correction 2027-01-01T18:59:16Z: the proposed owner is DATA04A (174), the first reader by subject and predicate, not RES02A. Two more statements read every tenant's rows: the last commits of each scope, and the newest generation where none is at them (ADR-321 §8).
 - D-RES04A-1 → status unchanged (PARTIAL). Note 2027-01-01T18:59:16Z: the record comes from the generation at the tenant's last commits, and only without one from the newest.
+
+## 2027-01-01T19:03:04Z — DATA03A (161) integration notes by the coordinator
+
+No row opened or closed.
+
+- D-DATA03A-5 → status unchanged (OPEN 2027-01-01T18:01:03Z). Note 2027-01-01T19:03:04Z: hosted CI 53177721375 on 0ac97f40 was the first run of these tests: 18,361 passed, 11 failed. Eight failures were faults that the reports or the worker had found; the other three tests failed for two causes that only CI showed (an import from inside `engine.workbench.jobs`, and a landed case that read a column which an unheld extent leaves out). The round's own tests, every browser case and every mutant have still not run.
+- D-DATA03A-7 → status unchanged (OPEN 2027-01-01T18:59:16Z). Note 2027-01-01T19:03:04Z: assigned to DATA08 (198) as proposed.
