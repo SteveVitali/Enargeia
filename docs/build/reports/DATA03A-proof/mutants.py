@@ -166,6 +166,7 @@ OFFLINE = [
     ("told: no digest over a number", SHAPES, "    return Ref(D201.uri, ref.kind, ref.id)\n", "    return exact(ref)\n"),
     ("told: no number under a receipt", MADE, '             "component_digest": content.digest,\n', '             "component_digest": content.digest, "rows": content.rows,\n'),
     ("run: a fault that no refusal foresaw is reported", RUNS, "                self._on_fault(fault)\n", "                pass\n"),
+    ("read: a NUL in a name that reached the owner", OWNER, "(identifier, *query.values())", "query.values()"),
 ]  # fmt: skip
 # What only PostgreSQL can show.
 PG = [

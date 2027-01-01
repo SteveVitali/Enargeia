@@ -247,14 +247,19 @@ def test_another_tenants_generation_and_none_are_one_answer(routes) -> None:
 
 
 def test_a_wrong_query_and_a_tenantless_grant_are_refused(routes) -> None:
-    for path in (f"{PATH}/key?limit=1", f"{PATH}?filter_ref=%00", f"{PATH}?other=1",
-                 f"{GENERATIONS}/%00/components"):  # fmt: skip
+    for path in (f"{PATH}/key?limit=1", f"{PATH}?filter_ref=%00", f"{PATH}?other=1"):
         assert routes.problem(routes.get(path)) == (400, "invalid_request")
+    # The route table carries no segment that holds a NUL: no owner is reached.
+    unmatched = routes.get(f"{GENERATIONS}/%00/components")
+    assert (unmatched.status_code, json.loads(unmatched.content)) == (404, {"code": "not_found"})
     for path in (f"{PATH}/keys", f"{PATH}/keys/history"):
         assert routes.problem(routes.get(path)) == (404, "absent")
     context = routes.sessions["author"][1]
     grant = routes.provider.current(context, "synthetic", "reading", routes.mount.now())
     for asked in READS:
+        with pytest.raises(CommandRefusal) as told:
+            routes.owner.read(asked, grant, "\x00", {})
+        assert (told.value.status, told.value.guard) == (400, "nul_character")
         with pytest.raises(CommandRefusal) as told:
             routes.owner.read(asked, replace(grant, tenant_id=None), "key", {})
         assert (told.value.status, told.value.guard) == (403, "platform_scope_required")
