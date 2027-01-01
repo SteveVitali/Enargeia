@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA03A             # 161 (dispatched from the RES01D #105 closing head, which leaves draft when CI passes on it)
+nextTicket:      DATA03A             # 161 (worker running); inFlight: RES01D #105 under review (B74 O1)
 lastCompleted:   RES01D             # ready #105, engineered/fixture layers (D-RES01D-1..6 owed: pair facts, durable store, stager and evidence, readings, mutants)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-01T17:18:17Z
+updatedAt:       2027-01-01T17:19:45Z
 ```
 
 ## OPEN FINDINGS
@@ -1680,3 +1680,5 @@ updatedAt:       2027-01-01T17:18:17Z
 - 2027-01-01T15:53:18Z — coordinator — RES01D # 160 hosted CI 53150956987 attempt 1 on 5f366ddb: cancelled by the 90-minute limit (F-061), not a pass. Until then 18,146 passed and 3 skipped in Python and PostgreSQL, checker 356, and 144 of 204 Chromium tests, with no failure. The run is repeated on the same head. **Deferrals:** none · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2027-01-01T17:18:17Z — ready — RES01D # 160 ready for the operator (engineered and fixture layers; nothing is connected in production). First run (ADR-311 to ADR-313), independent review and adversarial audit, repair round 1 (ADR-314), a focused re-review READY WITH MINORS by reading, and the answers to its minors. Hosted CI 53150956987, attempt 2, passed on 5f366ddb (repair round 1 and the answers to the re-review): 18,146 passed and 3 skipped in Python and PostgreSQL, checker 356, Chromium 204, validator clean in both modes. This head adds records only; the PR leaves draft once CI has passed on it. Not run anywhere, because the host refuses local runs for lack of memory: the offline removal mutants 52 to 119 and the changed ones 12, 13, 16, 38 to 42 and 46, the 6 marked `pg`, and the probes of the reviewer and the auditor. The operator is asked about the readings of D-RES01D-4, about D-RES01D-6, about the act that records an approved join contract (D-SEM01C-4) and about the join diagnostics (D-SEM01C-3) · **Deferrals:** D-RES01D-1 to -6 open (-5 PARTIAL); none closed · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2027-01-01T17:19:45Z — dispatch — DATA03A # 161 dispatched to a fresh worker on stevenvitali/enargeia-v09-data03a (forked from the RES01D head 77697112, B74 O1); ADRs from ADR-316; packet about 180 KB; contributor only · **Deferrals:** none opened at dispatch; the note names D-DATA02D-3, -4, -8, D-RES01C-3, -5, D-RES04A-1, -4, D-RES01B-4 and D-DATA02E-1 to -7 · harness: claude-code/claude-opus-5-6/coordinator
