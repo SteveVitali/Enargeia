@@ -417,6 +417,57 @@ def decode_graph_input(plain: object, pointer: str = "/input") -> dict[str, Any]
     return graph
 
 
+@dataclass(frozen=True, slots=True)
+class ApplyInput:
+    """An E201 ``ApplyPlanRequest``. ``expected_heads``: each a D201 ``ExpectedHead``."""
+
+    plan_ref: Ref
+    validation_ref: Ref
+    review_refs: tuple[Ref, ...]
+    evaluation_refs: tuple[Ref, ...]
+    impact_ref: Ref
+    expected_heads: tuple[dict[str, Any], ...]
+    activation_binding_ref: Ref
+
+
+_HEAD: Final = ("scope_id", "kind", "object_id", "version", "revision")
+
+
+def decode_apply_input(plain: object, pointer: str = "/input") -> ApplyInput:
+    """The E201 ``ApplyPlanRequest`` at ``pointer`` (400 with every field error otherwise)."""
+    reader = _Reader()
+    names = ("plan_ref", "validation_ref", "review_refs", "evaluation_refs", "impact_ref",
+             "expected_heads", "activation_binding_ref")  # fmt: skip
+    got = reader.members(plain, pointer, names)
+
+    def one(name: str) -> Ref:
+        return reader.ref(got.get(name), f"{pointer}/{name}")
+
+    heads = []
+    for index, held in enumerate(reader.items(got.get("expected_heads"),
+                                              f"{pointer}/expected_heads")):  # fmt: skip
+        here = f"{pointer}/expected_heads/{index}"
+        head = reader.members(held, here, _HEAD)
+        for name in _HEAD[:3]:
+            reader.text(head.get(name), f"{here}/{name}")
+        if head.get("version") is not None:
+            reader.text(head.get("version"), f"{here}/version")
+        revision = head.get("revision")
+        if type(revision) is not int or revision < 0:
+            reader.fail(f"{here}/revision", "minimum")
+        heads.append({name: head.get(name) for name in _HEAD})
+    if not heads:
+        reader.fail(f"{pointer}/expected_heads", "min_items")
+    found = ApplyInput(
+        one("plan_ref"), one("validation_ref"),
+        reader.refs(got.get("review_refs"), f"{pointer}/review_refs"),
+        reader.refs(got.get("evaluation_refs"), f"{pointer}/evaluation_refs"),
+        one("impact_ref"), tuple(heads), one("activation_binding_ref"),
+    )  # fmt: skip
+    reader.done("apply_input_shape")
+    return found
+
+
 def decode_review_input(plain: object, pointer: str = "/input") -> ReviewInput:
     """The E201 ``ReviewInput`` at ``pointer`` (400 with every field error otherwise)."""
     reader = _Reader()

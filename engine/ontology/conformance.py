@@ -166,6 +166,20 @@ def _descends(
     )
 
 
+def endpoint_admits(
+    resolved: ResolvedPredicate, endpoint: ContractRef, type_id: str, version: str,
+    types: TypeResolver,
+) -> bool:  # fmt: skip
+    """Whether a thing of the type ``type_id`` at ``version`` may stand at ``endpoint`` of the
+    predicate: it is the declared type or a declared descendant of the same grain."""
+    types = _through_pins(types, resolved.pinned_types)
+    expected = _endpoint_key(resolved.module, endpoint)
+    declared, own = types(*expected), types(type_id, version)
+    if declared is None or own is None or not _descends((type_id, version), expected, types):
+        return False
+    return own.grain == declared.grain
+
+
 def _entity(
     value: Json,
     pointer: str,

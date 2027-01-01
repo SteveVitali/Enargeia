@@ -81,7 +81,8 @@
   "engine.reconciliation": "reconciliation",
   "engine.causal_lineage": "causal_lineage",
   "engine.content_inspection": "content_inspection",
-  "engine.repair_runs": "repair_runs"
+  "engine.repair_runs": "repair_runs",
+  "engine.relation_planning": "relation_planning"
  },
  "allowed": {
   "root": [],
@@ -154,7 +155,8 @@
    "normalization",
    "reconciliation",
    "causal_lineage",
-   "content_inspection"
+   "content_inspection",
+   "relation_planning"
   ],
   "execution": [
    "control",
@@ -353,7 +355,8 @@
    "reconciliation",
    "causal_lineage",
    "content_inspection",
-   "repair_runs"
+   "repair_runs",
+   "relation_planning"
   ],
   "release": [
    "control",
@@ -474,6 +477,19 @@
    "execution",
    "control",
    "use_policy",
+   "schemas",
+   "codec"
+  ],
+  "relation_planning": [
+   "semantic_acceptance",
+   "semantic_eligibility",
+   "semantic_proposals",
+   "semantic_rules",
+   "interpreter",
+   "ontology",
+   "normalization",
+   "canonical_content",
+   "canonical_commits",
    "schemas",
    "codec"
   ]

@@ -27,6 +27,7 @@ from ..ontology_registry import MEANING_PURPOSE
 from ..operations import OPERATIONS_PURPOSE
 from ..reconciliation import RECONCILIATION_PURPOSE
 from ..registration import ReadFailure, read_registration
+from ..relation_planning import RELATION_PLANNING_PURPOSE
 from ..review_decisions import REVIEW_PURPOSE
 from ..routes import MODULES
 from ..runtime import Runtime
@@ -141,6 +142,8 @@ def _module_page(
             "reconciliation_purpose": RECONCILIATION_PURPOSE if rt.reconciliation else "",
             # The artifact lineage purpose (empty while no lineage owner is connected).
             "lineage_purpose": LINEAGE_PURPOSE if rt.causal_lineage else "",
+            # The relation plan purpose (empty while no relation planner is connected).
+            "relation_planning_purpose": RELATION_PLANNING_PURPOSE if rt.relation_planning else "",
             # The stored content purpose (empty while no content owner is connected).
             "content_purpose": CONTENT_PURPOSE if rt.content_inspection else "",
             # The semantic intake purpose (empty while no semantic intake owner is connected).

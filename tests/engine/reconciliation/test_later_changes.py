@@ -5,9 +5,7 @@ not first on a server."""
 
 from __future__ import annotations
 
-import copy
 import re
-from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from types import SimpleNamespace
@@ -16,8 +14,7 @@ from typing import Any
 import pytest
 
 from engine.canonical_commits import CommitRefusal
-from engine.canonical_content import ContentContext, ContentLimits, assemble, effect_key
-from engine.codec import owner_digest
+from engine.canonical_content import ContentContext, ContentLimits, effect_key
 from engine.native_handles import Attachment
 from engine.reconciliation import CATEGORY, attachment_rows, attachments
 from engine.semantic_acceptance import AssertionIdentity, owners
@@ -28,8 +25,7 @@ from engine.semantic_rules import plain
 from tests.support import support_attachments
 from tests.support.accepted_questions import QuestionWorld
 from tests.support.canonical_commits import TENANT
-from tests.support.change_cases import Staging
-from tests.support.first_change import HEAD, FirstChange, Reached, go_through
+from tests.support.first_change import FirstChange, Later, Reached, go_through
 from tests.support.paths import REPO_ROOT
 from tests.support.semantic_acceptance import LICENCE, PERMIT, UNTIL
 from tests.support.semantic_eligibility import ACTIVATION, STATUS, AssertionWorld, FakeConnection
@@ -46,32 +42,6 @@ from tests.support.support_attachments import (
 )
 
 NOW = datetime(2026, 12, 31, 9, tzinfo=UTC)
-
-
-class Later(Staging):
-    """The staging of a change on what the first one left."""
-
-    def value(self, query: str, *_: Any) -> Any:
-        return super().value() if "'ContentManifest'" in query else None
-
-    def stage_sealed(self, kind: str, name: str, body: Mapping[str, Any], *_: Any) -> Any:
-        record = copy.deepcopy(dict(body))
-        record["artifact"] = {"kind": kind, "id": name, "version": "1", "digest": "0" * 64}
-        record["artifact"]["digest"] = owner_digest("logical-artifact/1", record).hex
-        self.stage(record)
-        return dict(record["artifact"])
-
-    def head(self, scope: str) -> tuple[str, int]:
-        return HEAD
-
-    def content(self) -> Any:
-        (body,) = [s for s in self.staged if s["artifact"]["kind"] == "ContentManifest"]
-        return assemble(body, lambda _: None, ContentLimits())
-
-    def allocated(self) -> set[str]:
-        (last,) = [s for s in self.staged if s["artifact"]["id"].startswith("allocation-")
-                   and s["artifact"]["id"] != "allocation-A"]  # fmt: skip
-        return {a["effect_key"] for a in last["allocations"]}
 
 
 @pytest.mark.parametrize("members", [{}, {"value": native_status("F")}], ids=["same", "another"])

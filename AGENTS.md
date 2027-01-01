@@ -3534,3 +3534,12 @@ Read the DATA02E note above with these changes (kept as written).
 ## 2027-01-01T08:02:53Z — DATA02E repair round 2
 
 `FixtureHolds(rule, named=...)`: `named` takes the node and the scope now, as `HeldNow.names` does. `reads.told` asks `blocks` once for each record in a pass, however many uses let it out. New mutants go at the end of their list in `docs/build/reports/DATA02E-proof/mutants.py`: the run ledger names them by number.
+
+## 2027-01-01T09:36:12Z — RES01D engine.relation_planning and the RES-C07 owner (ADR-311 to ADR-313)
+
+- **`engine.relation_planning`** is the one relation planner (in process, D-RES01D-2): `RelationPlans.create` records a D202 `RelationPlan` with the server's own ten checks (`checks.CODES`) and decision; the caller's are never kept. Only a supported plan keeps an effect. A later plan about the same question supersedes one that was not applied. Relations as evidence and inferences are refused `composition_unregistered`.
+- **Never write a second join, pair judgement or signature check.** It uses `join_frame`, `judge_pair`, `endpoint_admits` and `OntologySignatures`. What was observed comes through the port `PairObservations`, which nobody answers yet (D-RES01D-1).
+- **`PlanApplication.apply`** writes nothing itself: it hands one change of a `ChangeStager` to `SemanticAcceptance.commit`, once `ApplyEvidence` has answered for the validation, reviews, evaluations and impact (empty lists too). Neither port has an owner (D-RES01D-3). After an unknown COMMIT only the same change is sent again.
+- **Accepted plans**: install `RelationHandler` and `RelationRows` beside the act's other handlers. `engine.content_inspection` tells them with their change; membership plans, closures and publication obligations are still refused.
+- **Routes**: owner `engine.workbench.relation_planning` (purpose "relation planning"; `routes.RELATION_PLANNING_ROUTES`; each a typed 503 in the shipped runtime). Apply requests are decoded by `engine.workbench.commands.decode_apply_input`. View: `frontend/src/knowledge/relation-plan-records.ts`.
+- **Tests**: `tests/support/relation_planning.py` (`PlanWorld`), `relation_plan_changes.py` (`ApplyWorld`, plans over the journey's assertions), `relation_plan_routes.py` (`MountedPlans`); the browser server adds `connect_relations` (mirrored in `ServerCommand`). Removal mutants: `docs/build/reports/RES01D-proof/mutants.py`.

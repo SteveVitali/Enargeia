@@ -151,6 +151,8 @@ from .postgres import (
 )
 from .provenance import authority as provenance_authority
 from .reconciliation_routes import MountedReconciliation, ReconciliationProvider
+from .relation_plan_routes import MountedPlans, PlansProvider
+from .relation_planning import LICENCE
 from .source_catalog import BUDGET_ROOT as CATALOG_ROOT
 from .source_catalog import (
     FIXTURE_KIND,
@@ -537,6 +539,7 @@ class Op(StrEnum):
     CONTAIN_SCOPE = "contain_scope"
     CONNECT_CONTENT = "connect_content"
     SPOIL_CONTENT = "spoil_content"
+    CONNECT_RELATIONS = "connect_relations"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -606,6 +609,7 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.CONTAIN_SCOPE: frozenset({"scope"}),
     Op.CONNECT_CONTENT: frozenset({"mailbox", "password"}),
     Op.SPOIL_CONTENT: frozenset({"partition", "how"}),
+    Op.CONNECT_RELATIONS: frozenset({"mailbox", "password"}),
 }
 
 # Statuses whose response has no body, so it declares no length (RFC 9110 §8.6).
@@ -1450,6 +1454,26 @@ def main() -> None:
                     changed = dict(bodies.artifacts[spoiled].body or {}) | {"partition_id": "x"}
                     bodies.keep(None if req["how"] == "gone" else changed, spoiled)
                     reply = {"ok": True}
+                elif op is Op.CONNECT_RELATIONS:
+                    # Connects the relation plan owner for the signed-in owner's tenant with two
+                    # recorded plans: a permit at a site, supported with its effect, and a licence
+                    # at it, whose frame nobody knows to be complete. Nobody can apply one.
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    rt.identity.control = Control()
+                    relations = MountedPlans(
+                        tenant=str(ctx.metadata["tenant_id"]),
+                        start=rt.now() - timedelta(hours=1), clock=rt.now,
+                    )  # fmt: skip
+                    planning = relations.world
+                    unsure = planning.contract("License")
+                    planning.facts(unsure, LICENCE, complete=None)
+                    abstained = planning.create(planning.body(unsure, LICENCE))
+                    supported = planning.planned()
+                    rt.command_provider = PlansProvider(None, relation_plans=relations.owner)
+                    rt.command_registry = relations.owner.install(CommandRegistry(catalog()))
+                    rt.relation_planning = relations.owner
+                    reply = {"supported": supported.plan_id, "abstained": abstained.plan_id}
                 elif op is Op.CONNECT_LINEAGE:
                     # Connects the lineage owner for the signed-in owner's tenant over accepted
                     # assertions in memory: ``base``, ``middle`` that rests on it, and ``last`` that

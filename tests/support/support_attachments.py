@@ -171,10 +171,12 @@ def later_change(
     conn: Any, assertions: AssertionWorld, category: str,
     items: Callable[[Doc], Sequence[Doc]], base: int, name: str, lineage: Doc | None = None,
     staged: Callable[[Any, Doc, str], Doc] | None = None,
+    beside: Mapping[str, Sequence[Doc]] | None = None,
 ) -> ChangeProposal:  # fmt: skip
     """A change that owns scope A and reads B, at A:``base`` and all it requires, that holds
-    ``items`` of one content category. ``conn`` may be a world that only stages. ``staged`` stages
-    the manifest of the content otherwise than as one inline body."""
+    ``items`` of one content category, and what is ``beside`` them of others. ``conn`` may be a
+    world that only stages. ``staged`` stages the manifest of the content otherwise than as one
+    inline body."""
     world: Any = conn if isinstance(conn, Staging) else CommitWorld(conn)
     body = {k: v for k, v in staged_manifest(world).items() if k != "artifact"}
     vector = [{"scope_id": s, "sequence": n} for s, n in (("A", base), BESIDE)]
@@ -184,9 +186,10 @@ def later_change(
         body["dependency_manifest_ref"] = world.stage_sealed(
             "DependencyManifest", f"lineage-{name}", stated
         )
-    body[category] = list(items(body["dependency_manifest_ref"]))
+    held = {category: list(items(body["dependency_manifest_ref"])), **(beside or {})}
+    body |= held
     record = (staged or _inline)(world, copy.deepcopy(body), f"content-{name}")
-    keys = sorted(effect_key(category, item) for item in body[category])
+    keys = sorted(effect_key(of, item) for of, its in held.items() for item in its)
     allocation = {
         "form": "inline", "complete": True,
         "allocations": [{"effect_key": k, "owning_scope_id": "A"} for k in keys],
