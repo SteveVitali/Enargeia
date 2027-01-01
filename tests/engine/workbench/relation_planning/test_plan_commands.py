@@ -10,9 +10,17 @@ from typing import Any
 import pytest
 
 from engine.canonical_commits import CommitOutcomeUnknown, CommitRefusal
+from engine.evaluation_design import E201
+from engine.relation_planning import PlanApplication, Prepared
 from engine.semantic_proposals import ProposalRefusal
-from engine.workbench.commands import CommandRefusal
-from tests.support.relation_plan_routes import PLANS
+from engine.workbench.commands import (
+    CommandRefusal,
+    PathParameter,
+    command_fingerprint,
+    read_body,
+)
+from tests.support.relation_plan_routes import PLANS, command_target, context_body
+from tests.support.semantic_knowledge import REALM
 
 from .support import APPLY, CREATE, RECEIPT, wire_valid
 
@@ -218,6 +226,84 @@ def test_an_unknown_outcome_is_said_until_an_apply_settles_it(routes) -> None:
     response, _, _ = routes.send(APPLY, body, plan)
     assert response.status_code == 202
     assert routes.json(f"{PLANS}/{plan}")["state"]["lifecycle"] == "applied"
+
+
+class DiesAtCommit:
+    """An act whose connection is lost when its COMMIT is sent."""
+
+    def commit(self, conn: Any, *_: Any, **__: Any) -> Any:
+        conn.broken = True
+        raise CommitOutcomeUnknown("synthetic")
+
+
+def test_a_lost_commit_is_an_unknown_outcome_and_its_key_is_kept(routes, monkeypatch) -> None:
+    """Through the real ``PlanApplication``, whose connection cannot even be ended."""
+    plan = routes.created()
+    monkeypatch.setattr(type(routes.application), "apply", PlanApplication.apply)
+    monkeypatch.setattr(routes.application, "act", DiesAtCommit())
+    monkeypatch.setattr(routes.application, "clock", routes.mounted.now)
+    nothing: Any = object()
+    made = Prepared(nothing, {})
+    monkeypatch.setattr(routes.application, "_prepared", lambda *_: made)
+    body = routes.request(plan)
+    first, if_match, key = routes.send(APPLY, body, plan)
+    assert routes.problem(first) == (503, "outcome_unknown")
+    assert routes.mounted.connections[-1].closed
+    assert routes.json(f"{PLANS}/{plan}")["state"]["lifecycle"] == "outcome_unknown"
+    again, _, _ = routes.send(APPLY, body, plan, key=key, if_match=if_match)
+    assert routes.problem(again) == (503, "outcome_unknown")
+
+    session, signed = routes.sessions["author"]
+    sent = {"context": context_body(signed.tenant_id), "input": body}
+    fingerprint = command_fingerprint(
+        principal_id=signed.principal_id, tenant_id=signed.tenant_id, realm=REALM, method="POST",
+        operation_id=APPLY, path_parameters=(PathParameter("id", plan),), if_match=if_match,
+        input_body=read_body(json.dumps(sent).encode()).exact,
+    )  # fmt: skip
+    found = session.lookup({
+        "target": command_target(APPLY, plan, signed.tenant_id), "idempotency_key": key,
+        "request_fingerprint": fingerprint,
+    })  # fmt: skip
+    assert found.status_code == 200, found.content
+    assert json.loads(found.content)["state"] == "unknown"
+
+
+def test_another_plan_of_an_open_or_accepted_relation_cannot_be_applied(routes) -> None:
+    """The view says so, and names no other plan."""
+    first = routes.created()
+    routes.application.script.append(CommitOutcomeUnknown("synthetic"))
+    routes.send(APPLY, routes.request(first), first)
+    later = routes.created()
+
+    def said(plan: str) -> tuple[str, str, str | None]:
+        found = routes.json(f"{PLANS}/{plan}")
+        (action, _) = found["state"]["actions"]
+        assert plan == first or first not in json.dumps(found)
+        return found["state"]["lifecycle"], action["state"], action["reason_code"]
+
+    assert said(first) == ("outcome_unknown", "available", None)
+    assert said(later) == ("supported", "blocked", "relation_unsettled")
+    routes.send(APPLY, routes.request(first), first)
+    assert said(first) == ("applied", "blocked", "plan_applied")
+    assert said(later) == ("supported", "blocked", "relation_already_accepted")
+
+
+def test_every_reference_is_read_with_its_schema(routes) -> None:
+    """The plan's and the activation's are known here; the others are handed on with theirs."""
+    plan = routes.created()
+    body = routes.request(plan)
+    for member in ("plan_ref", "activation_binding_ref"):
+        other = body | {member: body[member] | {"schema_uri": "urn:another:schema"}}
+        response, _, _ = routes.send(APPLY, other, plan)
+        assert routes.problem(response) == (422, "invalid_semantics")
+        (error,) = json.loads(response.content)["field_errors"]
+        assert error["pointer"] == f"/input/{member}"
+    assert routes.application.asked == []
+    reviewed = body | {"review_refs": [body["impact_ref"]]}
+    routes.send(APPLY, reviewed, plan)
+    (asked,) = routes.application.asked
+    handed = [ref for refs in asked.evidence().values() for ref in refs]
+    assert [ref["schema_uri"] for ref in handed] == [E201] * 3
 
 
 def test_a_plan_that_was_superseded_since_its_admission_is_a_stale_head(routes) -> None:

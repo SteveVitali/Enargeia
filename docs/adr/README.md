@@ -300,3 +300,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-311](ADR-311-a-relation-plan-is-decided-by-its-checks-and-never-by-who-states-it.md) | A relation plan is decided by its checks, and never by who states it | RES01D | Accepted |
 | [ADR-312](ADR-312-applying-a-plan-hands-one-prepared-change-to-the-one-acceptance-act.md) | Applying a relation plan hands one prepared change to the one acceptance act | RES01D | Accepted |
 | [ADR-313](ADR-313-who-may-be-told-of-a-relation-plan-and-what-its-five-operations-say.md) | Who may be told of a relation plan, and what its five operations say | RES01D | Accepted |
+| [ADR-314](ADR-314-relation-plan-one-accepted-change-per-question.md) | One relation is accepted once; a plan is judged by what was observed, at every reliance | RES01D | Accepted |

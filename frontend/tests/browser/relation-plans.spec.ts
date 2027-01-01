@@ -89,6 +89,55 @@ test("a supported plan and an abstained one say what was decided and why", async
   expect(await axeViolations(page)).toEqual([]);
 });
 
+test("each state says what it is, and no plan that can only be refused is offered", async ({
+  owner,
+  server,
+}) => {
+  const { page } = owner;
+  const plans = await opened(server, owner);
+  for (const [id, state, apply] of [
+    [plans.candidate, "candidate", "plan candidate"],
+    [plans.contradicted, "contradicted", "plan contradicted"],
+    [plans.unknown, "outcome_unknown", "apply not connected"],
+    [plans.applied, "applied", "plan applied"],
+  ] as const) {
+    await press(page, `Open by ${id}`);
+    await expect(record(page)).toContainText(`${state} (available)`);
+    await expect(
+      panel(page).getByRole("button", {
+        name: `res_c07_5 (${apply})`,
+        exact: true,
+      }),
+    ).toBeDisabled();
+    expect(await axeViolations(page)).toEqual([]);
+  }
+});
+
+test("an open plan reflows at 320 px and at 200% text", async ({
+  owner,
+  server,
+}) => {
+  const { page } = owner;
+  const { supported } = await opened(server, owner);
+  await press(page, `Open by ${supported}`);
+  await expect(record(page)).toContainText("supported (available)");
+  const fits = () =>
+    page.evaluate(
+      () =>
+        document.documentElement.scrollWidth <=
+        document.documentElement.clientWidth,
+    );
+  await page.setViewportSize({ width: 320, height: 800 });
+  expect(await fits()).toBe(true);
+  await page.setViewportSize({ width: 720, height: 800 });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  expect(await fits()).toBe(true);
+  await expect(record(page)).toContainText("key_equality");
+  expect(await axeViolations(page)).toEqual([]);
+});
+
 test("a later plan about the same question takes the place of the open one", async ({
   owner,
   server,

@@ -89,6 +89,15 @@ def test_a_plan_is_accepted_with_its_effect_and_told_with_its_change(
     replayed = act.commit(conn, proposal, plan_names(plan), tenant_id=TENANT)
     assert replayed.acceptance.replayed
 
+    # Another plan of the same question, of a planner that knows nothing of the first one: only
+    # the stored rows say that the relation is accepted.
+    elsewhere = journey_plans(assertions)
+    again = journey_plan(elsewhere, assertions, "again", UNTIL)
+    fresh = plan_change(conn, assertions, "again", [again.body()["effect"]], again.body())
+    assert _refused(conn, act_over(assertions, elsewhere), fresh, plan_names(again)) == (
+        "conflict", "relation_already_accepted"
+    )  # fmt: skip
+
     reader = AcceptedContent(StoredContent(), FixtureUse(), StoredControls(available_witness, None),
                              NO_HOLDS)  # type: ignore[arg-type]  # fmt: skip
     found = reader.reading(conn, TENANT, database_clock(conn)).commit("group-edge")
@@ -102,6 +111,7 @@ def _refused(conn: Any, act: Any, proposal: Any, named: Any) -> tuple[str, str]:
     with pytest.raises(CommitRefusal) as caught:
         act.commit(conn, proposal, named, tenant_id=TENANT)
     assert rows(conn) == before
+    assert caught.value.effect_absent  # it was looked up first, and nothing holds it
     return caught.value.disposition, caught.value.code
 
 
@@ -140,18 +150,53 @@ def test_what_is_not_exactly_a_standing_plan_is_not_accepted(
     assert _refused(conn, act, standing, named) == ("conflict", "plan_superseded")
 
 
+class DeniesAll(FixtureUse):
+    def judge(self, *_: Any) -> bool:
+        return False
+
+
+class Forgetful(RelationRows):
+    """Writes nothing."""
+
+    def write(self, *_: Any) -> None:
+        return None
+
+
+class Altering(RelationRows):
+    """Writes another plan than the change holds, sealed as itself."""
+
+    def write(self, conn: Any, item: Any, *rest: Any) -> None:
+        body = {k: v for k, v in dict(item).items() if k != "artifact"}
+        other = sealed("RelationPlan", item["artifact"]["id"], body | {"cardinality": "many_many"})
+        super().write(conn, other, *rest)
+
+
+@pytest.mark.parametrize("writer", [Forgetful, Altering])
 def test_rows_that_differ_from_the_plan_refuse_the_whole_change(
-    conn: Any, assertions: AssertionWorld
+    conn: Any, assertions: AssertionWorld, writer: type[RelationRows]
 ) -> None:
     """The act compares what was written before it commits."""
     plans = journey_plans(assertions)
     plan = journey_plan(plans, assertions, "edge", UNTIL)
     body = plan.body()
-
-    class Forgetful(RelationRows):
-        def write(self, *_: Any) -> None:
-            return None
-
-    act = act_over(assertions, plans, rows=Forgetful())
+    act = act_over(assertions, plans, rows=writer())
     proposal = plan_change(conn, assertions, "edge", [body["effect"]], body)
     assert _refused(conn, act, proposal, plan_names(plan)) == ("unavailable", "plan_rows_differ")
+
+
+def test_a_refusal_that_looked_nothing_up_does_not_say_so(
+    conn: Any, assertions: AssertionWorld
+) -> None:
+    """An effect that was accepted is found before its gates are asked, and another under its key
+    is refused; neither refusal says that the effect is absent."""
+    plans = journey_plans(assertions)
+    plan = journey_plan(plans, assertions, "edge", UNTIL)
+    body, named = plan.body(), plan_names(plan)
+    proposal = plan_change(conn, assertions, "edge", [body["effect"]], body)
+    act_over(assertions, plans).commit(conn, proposal, named, tenant_id=TENANT)
+    closed = SemanticAcceptance(
+        plan_validator(assertions, plans), gates(DeniesAll()), (RelationRows(),)
+    )
+    with pytest.raises(CommitRefusal) as caught:
+        closed.commit(conn, proposal, named, tenant_id=TENANT)
+    assert caught.value.effect_absent is False

@@ -54,6 +54,17 @@ class PlanRelease:
         """Whether a plan over these records may be recorded now."""
         return _stands(self._last(conn, tenant_id, uses, clock), uses, nodes)
 
+    def standing(
+        self, conn: Connection, tenant_id: str, uses: Sequence[Use], nodes: Sequence[Node],
+        now: datetime,
+    ) -> Verdict:  # fmt: skip
+        """The same at a moment that is already fixed, as that of a canonical transaction."""
+        scopes: dict[str, ObservedControl | None] = {}
+        last = last_pass(lambda: self._pass(conn, tenant_id, now, True, scopes),
+                         (use.scope_id for use in uses))  # fmt: skip
+        return every([*(last.current(u.binding, u.scope_id) for u in uses),
+                      *map(last.free, nodes)])  # fmt: skip
+
     def _last(self, conn: Connection, tenant_id: str, uses: Sequence[Use], clock: Clock) -> UsesNow:
         scopes: dict[str, ObservedControl | None] = {}
         return last_pass(

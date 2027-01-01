@@ -10,18 +10,21 @@ from typing import Any
 import pytest
 
 from engine.interpreter import JoinRecord
-from engine.relation_planning import APART, CODES, PairFacts, decide
+from engine.relation_planning import APART, CODES, PairFacts, decide, subject_name
 from tests.support.relation_planning import (
     AT_SITE,
     CANDIDATE,
     LICENCE,
     PERMIT,
     SITE,
+    UNKNOWN_EXTENT,
     PlanWorld,
     entity,
+    plan_world,
+    record_contract,
     verdicts,
 )
-from tests.support.semantic_knowledge import REALM
+from tests.support.semantic_knowledge import REALM, TENANT
 
 Change = Callable[[PairFacts], PairFacts]
 
@@ -102,11 +105,13 @@ CASES = [
     (_facts(complete=False), "frame_complete", "unknown", "abstained"),
     (_facts(temporal="unknown"), "valid_time", "unknown", "abstained"),
     (_facts(temporal=APART), "valid_time", "fail", "contradicted"),
+    (_facts(extent=None), "valid_time", "unknown", "abstained"),
     (_operand("left", grain="one building"), "operand_grain", "fail", "candidate"),
     (_operand("right", grain="one building"), "operand_grain", "fail", "candidate"),
-    (_operand("left", type_id="sites/License"), "endpoint_types", "fail", "candidate"),
-    (_operand("right", type_id="sites/Address"), "endpoint_types", "fail", "candidate"),
-    (_operand("right", type_version="2"), "endpoint_types", "fail", "candidate"),
+    (_operand("left", type_id="sites/License", subject=entity("P", "License")), "endpoint_types",
+     "fail", "candidate"),
+    (_operand("right", type_id="sites/Address", subject=entity("Z", "Address")), "endpoint_types",
+     "fail", "candidate"),
     (_operand("right", subject=SITE | {"identity_scope": "x"}), "endpoint_types", "fail",
      "candidate"),
     (_operand("left", evidence=frozenset()), "required_evidence", "fail", "candidate"),
@@ -151,26 +156,12 @@ def test_keys_that_differ_contradict_only_where_they_identify(planning: PlanWorl
 
 def test_many_matches_are_kept_as_candidates_and_none_is_chosen(planning: PlanWorld) -> None:
     """The contract's ambiguity rule keeps candidates: the pair fails, however it is asked for."""
-    rule = {"ambiguity_rule_ref": _retaining(planning)}
+    rule = planning.rule("ambiguity_rule_ref", "retain", multiple_matches="retain_candidates")
     contract = planning.contract(**rule)
     planning.pairs.add(_also("lefts", "K1")(planning.facts(contract)))
     plan = planning.create(planning.with_effect(planning.body(contract)))
     assert verdicts(plan)["cardinality"] == "fail"
     assert (plan.body()["decision"], plan.body()["effect"]) == ("candidate", None)
-
-
-def _retaining(planning: PlanWorld) -> dict[str, Any]:
-    world = planning.proposals
-    (ref,) = [r for n, r in world.table.items() if n == "ambiguity-abstain"]
-    rules = world.resolver.rules
-    held = rules.resolve(REALM, ref, tenant_id=world.tenant)
-    assert held is not None
-    body = held.document()
-    body["artifact"] |= {"id": "ambiguity-retain"}
-    body["body"] |= {"multiple_matches": "retain_candidates"}
-    made = rules.create(REALM, ref["kind"], body, tenant_id=world.tenant, actor="rule-author",
-                        command_id="retain", operation_id="fixture", now=world.tick())  # fmt: skip
-    return dict(made.ref)
 
 
 def test_an_observation_of_neither_subject_is_not_evidence_of_the_pair(
@@ -235,33 +226,154 @@ def test_a_module_that_is_no_longer_active_registers_no_relation(planning: PlanW
         assert plan.body()["decision"] == "candidate"
 
 
+def _instant(text: str) -> dict[str, Any]:
+    return {"domain": "date", "literal": text, "precision": "day", "timezone_basis": None}
+
+
+def point(text: str) -> dict[str, Any]:
+    return {"shape": "point", "lower": _instant(text), "upper": _instant(text),
+            "lower_state": "known", "upper_state": "known", "bounds": "closed_point",
+            "uncertainty_reason": None}  # fmt: skip
+
+
+def span(shape: str, start: str) -> dict[str, Any]:
+    return {"shape": shape, "lower": _instant(start), "upper": None, "lower_state": "known",
+            "upper_state": "unbounded", "bounds": "[)", "uncertainty_reason": None}  # fmt: skip
+
+
+START, END = {"start_selector": "/fields/issued"}, {"end_selector": "/fields/expires"}
+DAY = "2026-01-02"
+MODES = {  # the members of the contract's rule, and a time that it can give
+    "point_from_field": (START, point(DAY)),
+    "interval_from_fields": (START | END, span("state_interval", DAY)),
+    "explicit_relation_scope": ({}, span("change_window", DAY)),
+    "unknown": ({}, UNKNOWN_EXTENT),
+}
+
+
+def timed(mode: str, *, registered: str | None = None, kind: str | None = None) -> tuple[Any, Any]:
+    """A planner whose contract has an extent rule of ``mode``, and that contract."""
+    members, extent = MODES[mode]
+    planning = plan_world(mode=registered or extent["shape"])
+    if mode == "unknown":
+        return planning, planning.contract()
+    usual = planning.rule("temporal_rule_ref", "usual")["temporal_rule_ref"]
+    held = planning.proposals.resolver.rules.resolve(REALM, usual, tenant_id=TENANT)
+    assert held is not None
+    given = held.document()["body"]["extent"] | {"kind": kind or extent["shape"]}
+    rule = planning.rule("temporal_rule_ref", "timed", mode=mode, extent=given, **members)
+    return planning, planning.contract(**rule)
+
+
+def judged(planning: Any, contract: Any, stated: Any, observed: Any) -> tuple[str, str]:
+    planning.facts(contract, extent=observed, temporal="overlapping")
+    plan = planning.create(planning.with_effect(planning.body(contract, valid_extent=stated)))
+    return verdicts(plan)["valid_time"], plan.body()["decision"]
+
+
+@pytest.mark.parametrize("mode", MODES)
+def test_a_valid_time_is_what_the_contracts_rule_gives_this_pair(mode: str) -> None:
+    planning, contract = timed(mode)
+    time = MODES[mode][1]
+    assert judged(planning, contract, time, time) == ("pass", "supported")
+    assert judged(planning, contract, time, None) == ("unknown", "abstained")
+    other = UNKNOWN_EXTENT if mode != "unknown" else point(DAY)
+    assert judged(planning, contract, time, other) == ("fail", "contradicted")
+    for said in ("1900-01-01", "2999-12-31"):
+        if mode != "unknown":
+            moved = point(said) if mode == "point_from_field" else span(time["shape"], said)
+            assert judged(planning, contract, moved, time) == ("fail", "contradicted")
+
+
+def test_every_bound_of_a_time_counts_and_its_words_do_not() -> None:
+    planning, contract = timed("interval_from_fields")
+    time = MODES["interval_from_fields"][1]
+    closed = time | {"upper": _instant("2026-02-01"), "upper_state": "known"}
+    for other in (closed, time | {"upper_state": "unknown"}, time | {"bounds": "unknown"}):
+        assert judged(planning, contract, time, other)[0] == "fail"
+    worded = time | {"uncertainty_reason": "other words"}
+    assert judged(planning, contract, time, worded) == ("pass", "supported")
+
+
+@pytest.mark.parametrize(
+    ("mode", "kind"),
+    [("point_from_field", "state_interval"), ("interval_from_fields", "point"),
+     ("interval_from_fields", "unknown")],
+)  # fmt: skip
+def test_a_rule_gives_no_time_that_its_fields_cannot_state(mode: str, kind: str) -> None:
+    """One field is a point and two are a span, whatever kind the rule says beside them."""
+    time = {"state_interval": span(kind, DAY), "point": point(DAY), "unknown": UNKNOWN_EXTENT}[kind]
+    planning, contract = timed(mode, registered=kind, kind=kind)
+    assert judged(planning, contract, time, time) == ("unknown", "abstained")
+
+
 @pytest.mark.parametrize(
     ("registered", "stated"), [("unknown", "point"), ("point", "point"), ("point", "unknown")]
 )
-def test_a_valid_time_needs_the_contract_and_the_predicate(
-    planning: PlanWorld, registered: str, stated: str
-) -> None:
+def test_a_valid_time_needs_the_contract_and_the_predicate(registered: str, stated: str) -> None:
     """The contract's rule asserts no valid time: a stated one is unknown even where the predicate
     is registered for it, and so is none where the predicate needs one."""
+    planning = plan_world(mode=registered)
+    time = UNKNOWN_EXTENT if stated == "unknown" else point(DAY)
+    assert judged(planning, planning.contract(), time, time) == ("unknown", "abstained")
+
+
+def test_a_predicate_that_takes_one_value_is_not_given_two() -> None:
+    """The contract allows many; the registry does not. Neither of the two is chosen."""
+    planning = plan_world(cardinality="one")
+    contract = planning.contract(cardinality="many_many")
+    another = entity("Z2", "Site")
+    both = tuple(JoinRecord(subject_name(s), ("K1",)) for s in (SITE, another))
+    for right in (SITE, another):
+        planning.facts(contract, PERMIT, right, rights=both)
+        plan = planning.create(planning.with_effect(planning.body(contract, PERMIT, right)))
+        assert verdicts(plan)["cardinality"] == "fail"
+        assert (plan.body()["decision"], plan.body()["effect"]) == ("candidate", None)
+    planning.facts(contract)  # one site is what it takes, and two permits at it break nothing
+    planning.pairs.add(_also("lefts", "K1")(planning.facts(contract)))
+    alone = planning.create(planning.with_effect(planning.body(contract)))
+    assert alone.body()["decision"] == "supported"
+
+
+def test_contrary_evidence_abstains_and_says_why(planning: PlanWorld) -> None:
     contract = planning.contract()
     planning.facts(contract)
-    registry = planning.plans.registry
-    found = registry.resolve_predicate(REALM, AT_SITE["id"], "1")
-    assert found is not None
-    policy = replace(found.predicate.temporal_policy_ref, id=registered)
-    timed = replace(found, predicate=replace(found.predicate, temporal_policy_ref=policy))
+    body = planning.with_effect(planning.body(contract))
+    located = body["effect"]["support"]
+    for support, contrary in ((located[:1], located[1:]), (located, located[:1])):
+        body["effect"] |= {"support": support, "contrary": contrary}
+        plan = planning.create(body)
+        (said,) = [c for c in plan.body()["checks"] if c["code"] == "required_evidence"]
+        assert said["verdict"] == "unknown" and "against the relation" in said["reason"]
+        assert (plan.body()["decision"], plan.body()["effect"]) == ("abstained", None)
 
-    class Registry:
-        resolve_type = staticmethod(registry.resolve_type)
 
-        def resolve_predicate(self, *_: Any) -> Any:
-            return timed
-
-    planning.plans.registry = Registry()  # type: ignore[assignment]
-    body = planning.body(contract)
-    body["valid_extent"] |= {"shape": stated}
+def test_the_effect_locates_the_cells_that_the_contract_requires(planning: PlanWorld) -> None:
+    """The licence's own link to the permit is the contract's required cell."""
+    contract = planning.contract()
+    planning.facts(contract)
+    body = planning.with_effect(planning.body(contract))
+    body["effect"]["support"][1]["selector"] = "/fields/record_id"
     plan = planning.create(body)
-    assert (verdicts(plan)["valid_time"], plan.body()["decision"]) == ("unknown", "abstained")
+    assert verdicts(plan)["required_evidence"] == "fail"
+    assert plan.body()["decision"] == "candidate"
+
+
+def test_an_unregistered_type_is_not_believed_where_the_predicate_names_none(
+    planning: PlanWorld,
+) -> None:
+    """``states_site`` has no object type, so only the contract's word would stand."""
+    contract = record_contract(planning.proposals, "sites/states_site", "Permit", "Site")
+    record = {"kind": "source_record", "id": "record-of-Z"}
+    facts = planning.facts(contract, PERMIT, record)
+    predicate = {"id": "sites/states_site", "version": "1"}
+    said = []
+    for name, version in (("sites/Site", "1"), ("anything/Site", "1"), ("sites/Site", "9")):
+        right = replace(facts.right, type_id=name, type_version=version)
+        planning.pairs.add(replace(facts, right=right))
+        body = planning.body(contract, PERMIT, record, predicate=predicate)
+        said.append(verdicts(planning.create(body))["endpoint_types"])
+    assert said == ["pass", "fail", "fail"]
 
 
 def test_no_count_of_passes_outweighs_one_failure() -> None:

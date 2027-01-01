@@ -100,3 +100,44 @@ Contributor only. Consumed, not owned: REQ-P2-RES-0013 (DATA07), REQ-P2-RES-0016
 | Actual J01 | PROOF03B, PROOF04 and their gates |
 | Code map and conventions (B45) | followed: architecture.md has the package; names by responsibility, one import path for each symbol |
 | Operating clauses | dates from `date -u`; harness in the header and trailers; append-only records; layers stated; hosted CI is the coordinator's |
+
+## Repair round 1 (2027-01-01T13:02:34Z)
+
+After the independent review (4 major, 9 minor, 2 nits) and the audit (2 high, 6 medium, 7 low) of 32cece8d. Base ce280cc0. Decision: ADR-314. Requirements and the verdicts of the acceptance criteria are unchanged, and for this round's code they wait for the first test run.
+
+| finding | confirmed by | answer | its test |
+|---|---|---|---|
+| MAJOR-1, H1 | reading | fixed: ending the connection never replaces the error; the key is kept | `test_applying.py`, `test_plan_commands.py` (connection dead at the rollback) |
+| MAJOR-2, H2, M2 | reading | fixed: state by question; 409 `relation_unsettled`, `relation_already_accepted`; the handler refuses too, from the stored rows | `test_recorded_plans.py`, `test_applying.py`, `test_plan_content.py`, `test_accepted_plans_pg.py` |
+| MAJOR-2, M1 | reading | fixed: settle first, tell second; only `effect_absent` settles. A landed test that pinned the contrary is changed and renamed: `test_only_a_refusal_after_the_lookup_settles_what_was_sent_before` | `test_applying.py` |
+| MAJOR-3, M6 | reading | fixed: the registered `one` and the contract's evidence selectors are judged. Named, not judged: `multiplicity_rule_ref` (D-RES01D-1), `evidence_requirement_ref` (D-FUND05-7) | `test_constraint_checks.py` |
+| MAJOR-4, M3 | reading | fixed: `PairFacts.extent`; shape against the rule's own members. The kernel has no table of modes to share (ADR-314 section 5) | `test_constraint_checks.py`, one case for each mode |
+| M4 | reading | fixed: `contrary` abstains; key observations must be in `support` | `test_constraint_checks.py` |
+| M5 | reading | fixed: fresh uses judged at each reliance; uses and repairs asked inside the transaction | `test_recorded_plans.py`, `test_plan_content.py` |
+| MINOR-1, L1 | reading | fixed: judges the latest 1,000, tells 200, says both | `test_plan_reads.py` |
+| MINOR-3, MINOR-6, NIT-2 | the texts | quoted in ADR-314 section 9 and in DEFERRALS | none |
+| MINOR-4, L5 | reading | fixed: two schemas checked (422), the others handed on | `test_plan_commands.py` |
+| MINOR-5, L4 | reading | fixed: an apply that can only be refused is not offered; each state and both narrow views have a browser case | `relation-plans.spec.ts` |
+| MINOR-7 | reading | two cases: another body, another digest | `test_accepted_plans_pg.py` |
+| MINOR-8 | reading | fixed: a changed registry is `stale` (412) | `test_recorded_plans.py` |
+| MINOR-9, L6 | reading | fixed: a contradicted type is no answer, an unregistered one fails | `test_constraint_checks.py` |
+| L2, L3 | reading | fixed: typed refusals; nothing unsent stays unknown | `test_recorded_plans.py`, `test_applying.py` |
+| L7 | reading | not changed, by the brief: ADR-314 section 3, D-RES01D-6 | `test_a_command_needs_a_budget_root` |
+| NIT-1 | reading | fixed: the later plan's entry only if it may be told | `test_plan_reads.py` |
+
+No finding was wrong.
+
+What changed outside the package: `CommitRefusal.effect_absent` in `engine/canonical_commits`, set by the kernel alone.
+
+Evidence:
+
+- `make lint` whole: exit 0 on the last code of this round (ruff, format, mypy, the wire, TypeScript, ESLint, prettier, the review checker's inventory, map and live).
+- Frontend unit tests: 255 passed, 0 failed. Transfer, gzip: `workbench.js`, its styles and the account styles 151,771 of 153,600 bytes; `record-views.js` 4,511 of 8,192.
+- **No Python test, database case, browser spec, mutant or probe of this round has run.** Each try of the shared runner was refused with 75 (17 to 19% of memory free, 22 needed; 7.2 GiB of swap). So every expectation in the changed tests is unproven, and no finding was confirmed by a failing test.
+- Owed, offline: `tests/engine/relation_planning`, `tests/engine/content_inspection`, `tests/engine/reconciliation`, `tests/engine/ontology`, `tests/engine/semantic_acceptance`, `tests/engine/canonical_commits`, `tests/engine/workbench`, `tests/architecture`, `tests/engine/egress/test_library_boundary.py`, `tests/engine/execution/test_disabled_kernel.py`, `tests/engine/interpreter/test_library_boundary.py`.
+- Owed, with a database: `test_accepted_plans_pg.py` and the database cases of `tests/engine/canonical_commits`. In Chromium: `relation-plans`, `layout-accessibility`, `common-inspection`.
+- Owed, mutants: offline 52 to 119 and the changed ones 12, 13, 16, 38 to 42 and 46; `pg` 0 to 5. Each anchor was checked to occur exactly once. The probes of the reviewer and the auditor were read, not run.
+- Found by reading the tests again, after the code was committed: two creations at once shared one command ID, a route case ran on the wrong clock, and a case named a predicate without its module. Fixed in b5bbdf93.
+- ci: pending (coordinator records at push)
+
+Gap: may an apply that only settles use an exhausted root: D-RES01D-6.
