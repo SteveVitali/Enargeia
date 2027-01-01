@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES01D             # 160 (dispatched from the DATA02E #104 closing head, which leaves draft when CI passes on it)
+nextTicket:      RES01D             # 160 (worker running); inFlight: DATA02E #104 under review (B74 O1)
 lastCompleted:   DATA02E             # ready #104, engineered/fixture layers (D-DATA02E-1..7 owed: contract gaps, hidden content, pg mutants, connection)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-01T08:51:42Z
+updatedAt:       2027-01-01T08:53:31Z
 ```
 
 ## OPEN FINDINGS
@@ -1658,3 +1658,5 @@ updatedAt:       2027-01-01T08:51:42Z
 - 2027-01-01T08:51:42Z — ready — DATA02E # 159 ready for the operator (engineered and fixture layers; nothing is connected in production). First run (ADR-308, ADR-309), independent review and adversarial audit, repair round 1 (ADR-310), a focused re-review with READY WITH MINORS, and round 2 for the minors. Hosted CI 53108895815 on eae82f49 (repair round 1): 17,851 passed, 3 skipped, with the review checker, Chromium and the validator. Round 2 changed one function of engine code (each record is asked about once) and tests, so the PR leaves draft only once CI has passed on this head. Of the offline mutants 45 to 127, those to 57 have run on eae82f49 and are killed; 58 to 127 are owed for lack of memory (D-DATA02E-5). The operator is asked, before 198, whether a commit whose content may not all be told is hidden whole (D-DATA02E-2, with D-RES04A-4 and D-RES01C-5) · **Deferrals:** D-DATA02E-1 to -7 open (-5 PARTIAL); D-DATA02C-3 closed on this branch · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2027-01-01T08:52:53Z — note — DATA02E # 159 correction of the ready entry by the coordinator: of the offline mutants 45 to 57, 12 are killed and number 49 survived; the entry said that all were killed. The guard was right and had no test; the closing head adds the case. Engine code unchanged · **Deferrals:** D-DATA02E-5 stays PARTIAL with a corrected note · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2027-01-01T08:53:31Z — dispatch — RES01D # 160 dispatched to a fresh worker on stevenvitali/enargeia-v09-res01d (forked from the DATA02E head 63502105, B74 O1); ADRs from 311; packet about 158 KB; contributor only · **Deferrals:** none opened at dispatch; the note names D-SEM01C-3, -4, D-RES01B-7, D-RES01C-2, -4, -5, D-RES04A-4, D-DATA02D-1, -7, D-RES04B-1 and D-DATA02E-1 to -7 · harness: claude-code/claude-opus-5-6/coordinator

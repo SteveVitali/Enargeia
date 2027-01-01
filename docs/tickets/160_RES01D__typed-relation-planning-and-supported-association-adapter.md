@@ -113,3 +113,71 @@ RES01E (154) showed that neither fits it. RES01D is their owner now, because it 
 2. **D-SEM01C-4: a way over HTTP to record an `ApprovedJoinContract`.** `JoinContracts.record` is library-only and E201 has no create route. The five operations of this ticket have none either. Find in the packet which act may record one. If none may, say so in the ADR and put the question to the operator; never add a route silently.
 
 **Inputs beside the packet:** the rows D-SEM01C-3 and D-SEM01C-4 with every note; ADR-188, ADR-189 and ADR-190; SEM01C's packet for `sem_c04_7` and `JoinabilityProposal` (docs/build/planning/v09/packets/SEM01C/); ADR-270 §8 and ADR-281 §8. Preflight the size at dispatch: if both duties do not fit beside the ticket's own scope, deliver the ticket and route the rest by name.
+
+
+## 2027-01-01T08:53:31Z — coordinator dispatch note (DATA02E's version green in CI)
+
+PR-Identity: RES01D
+
+**Branch.** `stevenvitali/enargeia-v09-res01d` forks from the DATA02E head 63502105 (B74 O1: pipeline depth 2). The coordinator merges later DATA02E changes forward. The PR targets `stevenvitali/enargeia-v09-data02e` while that PR is open.
+
+**What this is.** The one relation planner (09 §6.1) and its five operations `res_c07_1` to `res_c07_5`: a caller states a closed D202 `RelationPlan`; the planner checks it against the registry and an approved join contract and records it as supported, candidate, abstained or contradicted; only a supported one can be applied, as an edge assertion that the one acceptance act writes. Every plan says `identity_claim: false`.
+
+**What has landed, and stays the only one of its kind:**
+
+| Part | Owner |
+|---|---|
+| Predicate signatures, direction, cardinality, validity rules | `engine.ontology` (ADR-122) |
+| Joinability proposals, `JoinContracts`, `judge_pair` | `engine.semantic_proposals` (ADR-188 to ADR-190) |
+| Running joins inside an activated program, value comparison, moments | `engine.interpreter`, `engine.normalization` (ADR-270 to ADR-273) |
+| The one act that accepts assertions, with its content handlers (`ContentRows`) | `engine.semantic_acceptance` (ADR-285 to ADR-287) |
+| What accepted assertions say together; support attachments | `engine.reconciliation` (ADR-288 to ADR-292) |
+| What a record rests on, and the impact of a change | `engine.causal_lineage` (ADR-293 on) |
+| Groups, receipts, staged content, categories and their order | `engine.canonical_commits`, `engine.canonical_content` |
+| Who may be told of accepted content | `engine.content_inspection` (ADR-308 to ADR-310) |
+| Commands, released reads, signed cursors, the views loaded on demand | `engine.workbench`, `frontend/src/knowledge/` |
+
+Never write a second one. Check each name against AGENTS.md and the code before you rely on it.
+
+**The question that decides the design: what `apply` is.** `ApplyPlanRequest` wants an exact plan, a validation, reviews, evaluations, an impact, expected heads and an activation binding, and its protocol says "owner atomic canonical commit". The act of ADR-285 already accepts semantic content under those conditions. Say which member of the request each landed owner answers, which have no owner yet, and what is refused then. An unconnected owner is a typed refusal, never a pass. If `apply` can only hand a prepared content to the one act, say so; never write an assertion, a head, a receipt or a group here.
+
+**What this ticket owns:**
+- **The plan's checks**, each as a `ConstraintCheck` with its evidence and reason: signature, direction and types of both subjects; operand grain and key namespace; key authority and issuer; completeness of the candidates; required evidence; cardinality over the whole frame; valid time. `unknown` is never a pass, and no count or score decides.
+- **The decision** follows from the checks, never from the caller's word. An approximate name or address is a candidate, never an equality. A candidate, an abstention and a contradiction have no effect; say what a supported plan without one means.
+- **No composition.** A two-hop path is two supported edges. Without a registered rule it is a typed refusal, and no inference rule is registered here.
+- **The relation plans of accepted content.** `engine.canonical_content` already orders and counts the category `relation_plans`; no landed owner judges one, and `engine.content_inspection` refuses content that holds any, because nobody says who may be told of it. Supply that rule through its seam, or route it by name.
+- **History and heads**: exact versions, the act that made each, and what a superseded plan or a changed contract does to a plan that is not applied yet.
+- **Reads** ask the use and the open repairs of every record a plan names (`UsesNow`, `ReleaseHolds`), at the snapshot and again at release.
+
+**Two duties routed here** (the note of 2026-12-31T06:53:53Z above): D-SEM01C-3, the join diagnostics job behind `sem_c04_7`, and D-SEM01C-4, a way over HTTP to record an `ApprovedJoinContract`. Do the five operations first. If a duty does not fit, or the packet names no act for it, say so in the ADR, give the row its next owner, and quote both sides; never add a route silently.
+
+**Not this ticket's.** Entity membership and identity (RES02A); inference rules; migration plans (09 §6.2); an aggregate over a join (D-RES01B-7); publication; query projections (DATA03A); a storage table or index; the actual J01 association, which is a source and human gate.
+
+**Rows to answer by name** (read them in full, with every later note): D-SEM01C-3, D-SEM01C-4, D-RES01B-7, D-RES01C-2 (the three ports without an owner), D-RES01C-4, D-RES01C-5 and D-RES04A-4 (what may be said of a withheld record), D-DATA02D-1, D-DATA02D-7, D-RES04B-1 and D-DATA02E-1 to -7.
+
+**Oracle.** `oracle_rules` and `scenarios/4` (R05) of D202-fixtures.json in full: the two supported edges P→Z and L→Z with their own evidence, the candidate U that shares only a street, no identity edge, and `actual_J01_pass: false`. Give the exact result, and a case for each way in which R05 would become false. Say of each what is behaviour and what is schema only.
+
+**What reviews of recent tickets found.** Name in the ADR how this ticket answers each:
+- **The design has a table for it.** The dispatch note of RES04B denied that one existed. Search the packet and the full contract files before you call anything a reading, and quote the place.
+- **A read is complete or refused**, in one repeatable-read snapshot, and nothing withheld is told of by a count, order, gap, cursor, digest, ETag or different refusal. Put two answers side by side.
+- **An owner that raises, answers nothing, a truthy value or another type** has said nothing.
+- **Hostile sizes** are bounded before work is done: 100,000 evidence references or checks are allowed by the schema. Say what one plan costs the database.
+- **Doubles hide what a database does.** Check each query against the DDL and give each one a PostgreSQL case. Mind setup faults: one stopped every case of a file twice. A shared state can outlive its leases and its budget, and a limits document cannot be renewed.
+- **Commands**: a lost answer, a repeated key with one member changed, a stale head, a changed epoch, and a cancelled or exhausted root.
+- **The browser protocol**: each member of `ServerCommand` is one line, and `tests/engine/workbench/test_workbench_server.py` runs whenever it changes. The mounted shell has about 160 compressed bytes left, so the view belongs in the asset that is loaded on demand, which holds 4,070 of its tested budget of 8,192.
+- **Every guard has a test that fails without it.** Write the removal mutant as you write the guard.
+- **Records and statements to the operator** quote the design at its place and never say more than the code does.
+
+**A new package** goes into the dependency-rules table, the module map, docs/engineering/architecture.md, the review checker and the disabled-kernel test in the same change.
+
+**ADR numbers.** RES01D's ADRs start at 311. Validate with the CI-pinned validator in BOTH tree and range mode. PHASE LOG entries stay under 2 KiB, use the layout's closed kinds in canonical shape (`- <time> — <kind> — <ID> …`; never `first run`, and never `done` before the BUILD_INDEX row exists), and carry a `**Deferrals:**` field. When a row closes, flip its own status cell too, not only a note. Never edit LEDGER CURRENT STATE, OPEN FINDINGS or GATE DECISIONS. Date every record from `date -u` at the moment of writing.
+
+**Testing: the host is shared and short of memory.**
+- Run offline tests (`-m "not pg"`) only through briefs/durable-tools/one_pytest.py, and PostgreSQL tests only through its `--guarded` form.
+- Exit codes 75 (too little disk or memory), 76 (paused) and 99 (the run used over 2 GiB) are never results. Hosted CI runs the PostgreSQL files: write them early, commit them, and hand back with what has not run rather than wait for memory.
+- Share one installation per file, and keep new tests cheap: hosted CI took between 57 and 82 of its 90 minutes on recent runs (F-061). State in the hand-back how many seconds your tests add.
+- Run no local full `make test`; CI is the full-suite gate.
+- Before handing back, run every test that scans all of `engine/` (`tests/architecture`, `tests/engine/egress/test_library_boundary.py`, the disabled-kernel test and the review checker).
+- Under operator decision B76, remove only the scratch copies you create yourself.
+
+**Scope and isolation.** No network, source contact, held data or metadata, paid or model call, message, deployment or production mutation. Never edit pinned fixtures, digests, byte-pinned SQL or expected values to pass a test.
