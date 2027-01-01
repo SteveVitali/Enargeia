@@ -1270,3 +1270,5 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > repair tables in memory: the cases of `tests/engine/repair_runs/` that ask for `repairs` run over it and on PostgreSQL.
 
 > **Update (RES04B repair round 2, ADR-306; 2027-01-01):** no new module or edge. `DependencyGraph.impact_and_graph` replaces `impact_now`; `engine.repair_runs` also reads what a recorded group accepted (`assertion_version`, `accepted_artifact`).
+
+> **Update (RES04B repair round 3, ADR-307; 2027-01-01):** no new module or edge. `Impacts` has one more question, `never_accepted`; `engine.causal_lineage` exports `root_problem`. Tests `tests/engine/repair_runs/test_replaced_plans.py`.

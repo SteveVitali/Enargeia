@@ -58,15 +58,6 @@ class Installed:
         impact: it does not matter what the graph did not reach."""
         return self.effective and not self.clear
 
-    def names_roots_of(self, before: Installed) -> bool:
-        """Whether what is asked of its roots is asked of every root of ``before`` too."""
-        return set(before.roots) <= set(self.roots)
-
-    def reads_as_late_as(self, before: Installed) -> bool:
-        """Whether its base has every scope of the base of ``before``, and none at an older
-        commit."""
-        return all(self.base.get(scope, -1) >= last for scope, last in before.base.items())
-
     def blocks(self, node: Node, domain: str | None = None) -> bool:
         """As ``ContainmentPlan.blocks``, from the record alone."""
         return self.effective and (

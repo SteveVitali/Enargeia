@@ -3496,3 +3496,13 @@ Read the two RES04B notes above with these changes (kept as written).
 - **`require_acceptable(..., owning_scopes)`** locks the scopes of the change first. Call it before anything that takes the root ledger.
 - **`DependencyGraph.impact_and_graph`** replaces `impact_now`: the impact at a cut, or at the last commits, with the graph it was read from.
 - **Tests**: `GraphWorld` in `tests/engine/repair_runs/support.py` runs a repair over the real graph with records in memory; `new_plan(roots=...)`.
+
+## 2027-01-01T01:25:22Z — RES04B repair round 3 (ADR-307)
+
+Read the three RES04B notes above with these changes (kept as written).
+
+- **A root may be left out only if nothing accepted ever had its name** in this tenant: `Impacts.never_accepted` (assertions and support only; `GraphImpacts` needs everything read). Otherwise `plan_drops_roots` or `replacement_unfit`, never saying why. `checked_plan` refuses a root that `engine.causal_lineage.root_problem` refuses.
+- **A new plan that holds less is also asked what is reached now** (`impact_grew`). Bases are compared by the plans' `base_snapshot` (`Plan.reads_as_late_as`).
+- **`require_acceptable`** takes the acting scope with the `owning_scopes`, which must be a collection of names and never one text.
+- **An heir** is planned at exactly the base of the plan before it, or holds everything; at later commits it calls more clear and is unfit.
+- **Tests**: `tests/engine/repair_runs/test_replaced_plans.py`; `FixtureOwners.never` is what the fixture owner answers.

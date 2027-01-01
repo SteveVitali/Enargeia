@@ -37,6 +37,7 @@ from .coverage import (
 )
 from .graph import ATTACHED_MAX, DOMAINS, NO_DOMAINS, ConsumerDomain, DependencyGraph
 from .impact import Impact, differences, full_impact, impact
+from .nodes import root_problem
 from .reads import (
     ABSENT,
     READ_MAX,
@@ -113,6 +114,7 @@ __all__ = [
     "node_of",
     "obligations",
     "proof_problems",
+    "root_problem",
     "rows_of",
     "whole_scope",
 ]

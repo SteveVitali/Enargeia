@@ -112,6 +112,7 @@ class FixtureOwners:
     same: Any = None
     impact: Any = True
     reached: Any = field(default_factory=lambda: CurrentImpact(True, frozenset()))
+    never: Any = frozenset()  # the roots that nothing accepted ever had the name of
     layer: Any = None  # ``None``: whatever the action says, by a notice where one is needed
     asked: list[str] = field(default_factory=list)
 
@@ -129,6 +130,9 @@ class FixtureOwners:
 
     def now(self, conn: Any, tenant: str, held: Any) -> Any:
         return self._said("impact now", self.reached)
+
+    def never_accepted(self, conn: Any, tenant: str, roots: Any) -> Any:
+        return self._said("never accepted", self.never)
 
     def control_receipt(self, conn: Any, tenant: str, scope: str, ref: Any) -> Any:
         return self._said("control", self.control)

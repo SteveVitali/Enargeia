@@ -14,7 +14,7 @@ from datetime import datetime
 from typing import Any, Final
 
 from engine.canonical_commits import plain_copy, producer_seal, store_artifact
-from engine.causal_lineage import TRIGGERS
+from engine.causal_lineage import TRIGGERS, root_problem
 from engine.codec import CodecError, VersionRef, encode, owner_digest
 from engine.schemas import D201, D202
 from engine.use_policy import thaw
@@ -61,6 +61,16 @@ class Plan:
     @property
     def required(self) -> int:
         return int(self.body["required_effect_count"])
+
+    @property
+    def base(self) -> Mapping[str, int]:
+        """As the plan names it: the record of a whole scope may have none (``checked_plan``)."""
+        return {c["scope_id"]: c["sequence"] for c in self.body["base_snapshot"]}
+
+    def reads_as_late_as(self, before: Plan) -> bool:
+        """Whether its base has every scope of the base of ``before``, and none at an older
+        commit."""
+        return all(self.base.get(scope, -1) >= last for scope, last in before.base.items())
 
 
 def seal(body: Mapping[str, Any], kind: str, name: str, version: str = "1") -> dict[str, Any]:
@@ -136,6 +146,9 @@ def checked_plan(new: NewPlan) -> Plan:
     plan = conforming(copy, PLAN_KIND, "plan_malformed")
     ref, held_ref = sealed_ref(plan, PLAN_KIND), sealed_ref(record, CONTAINMENT_KIND)
     held = installed(record)
+    for root in held.roots:  # the graph refuses every question about one that it cannot name
+        if (problem := root_problem(root)) is not None:
+            raise refuse(problem, "invalid", "/roots")
     require(reference(plan["affected_scope_ref"]) == held_ref, "plan_containment_differs",
             "invalid", "/affected_scope_ref")  # fmt: skip
     if held.trigger is not None:

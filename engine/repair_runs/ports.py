@@ -85,6 +85,13 @@ class Impacts(Protocol):
         """The impact of the containment's roots at the last commits, whatever its base was."""
         ...
 
+    def never_accepted(
+        self, conn: Connection, tenant_id: str, roots: frozenset[Node]
+    ) -> frozenset[Node] | None:
+        """Those of ``roots`` of which it is shown now that nothing accepted of this tenant ever
+        had the name, and that nothing of it rests on one. Whatever cannot be told is not one."""
+        ...
+
 
 class ControlReceipts(Protocol):
     def control_receipt(

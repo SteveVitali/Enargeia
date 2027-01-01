@@ -151,3 +151,26 @@ Evidence:
 - ci: pending (coordinator records at push)
 
 Deviations: two small things beyond the letter of the list, both part of judging an older base and the accepted change: `GraphImpacts.complete` refuses a clear node that was not read at the base, and a run that named a change is planned again only with a complete impact.
+
+## Repair round 3 (2027-01-01T01:28:18Z; ADR-307)
+
+Branch `res04b-fix3` from 9eaa3ffe, same worker. Input: the short re-check (1 major, 3 minor, nits) and the coordinator's decisions. All are answered in ADR-307.
+
+Correction of what stands above: ADR-306 said that a root named by mistake is repaired with the rest. Of an assertion or support that nobody ever accepted that was false, and the repair could never end.
+
+| Concern | Tests | Ran |
+|---|---|---|
+| A root left out, by a new plan and by an heir, over the real graph: ten cases; a mistaken root to the end of its repair | `test_replaced_plans.py` | in memory |
+| What the graph can tell of a name; a root that cannot be a node; what is let go; the base of a whole scope; the scopes of the guard | `test_replaced_plans.py` | in memory |
+| The owner's answer on a root | `test_replaced_plans.py` | in memory; **not on PostgreSQL** |
+
+Evidence:
+
+- ruff check and format, strict mypy (720 files), the review checker: clean. `make lint` as a whole was not run (no npm).
+- Offline, final code: own suite, kept runs, the causal lineage with its routes, and architecture: 1,089 passed.
+- Removal mutants of what changed: 23 of 23 killed (80, 167 to 169, 171, 172, 179 and the new 181 to 196).
+- **PostgreSQL: not run.** One guarded try was refused (exit 75: 20% free, 35 needed). No statement changed; `take_scopes` gets one more scope.
+- Validator: clean in both modes (range from cc81de38).
+- ci: pending (coordinator records at push)
+
+Deviations: none.
