@@ -22,8 +22,8 @@ from typing import Any, Final, Literal
 
 import psycopg
 
-from engine.canonical_commits import CommitRefusal, resolve
-from engine.codec import VersionRef, selected_bytes_digest
+from engine.canonical_commits import CommitRefusal
+from engine.codec import CodecError, VersionRef, owner_digest, selected_bytes_digest
 from engine.control import CurrentControl
 from engine.execution import (
     AttemptOutcome,
@@ -215,7 +215,7 @@ def _register(
 _OPERATIONS: Final = (
     b'SELECT row_number() OVER (ORDER BY p.recorded_at, m.operation_id COLLATE "C"),'
     b" m.operation_id, m.job_id, j.state, m.state, m.result_generation, m.plan_digest,"
-    b" m.kind, m.expected_generation, p.recorded_at, p.scope_id, p.body, o.body, o.digest,"
+    b" m.kind, m.expected_generation, p.recorded_at, p.digest, p.body, o.body, o.digest,"
     b" o.recorded_at FROM engine_p2.maintenance_operation m"
     b" JOIN j1_contract.job j ON j.job_id = m.job_id"
     b" JOIN engine_p2.artifact_version p ON p.kind = 'IndexOperationPlan'"
@@ -227,7 +227,7 @@ _OPERATIONS: Final = (
 # The place of an operation is found among all of them, and only then one is chosen.
 _CHOSEN: Final = (
     b"SELECT * FROM (" + _OPERATIONS + b") AS one (place, name, job_id, job_state, state, result,"
-    b" plan_digest, kind, expected, at, scope, plan, outcome, outcome_digest, ended)"
+    b" plan_digest, kind, expected, at, sealed, plan, outcome, outcome_digest, ended)"
     b" WHERE %s::text IS NULL OR one.name = %s ORDER BY one.place DESC LIMIT %s"
 )
 
@@ -237,22 +237,30 @@ def read_operations(
 ) -> tuple[Operation, ...]:
     """The tenant's latest index operations, the newest first."""
     rows = conn.execute(_CHOSEN, (tenant_id, name, name, most)).fetchall()
-    return tuple(_operation(conn, tenant_id, row) for row in rows)
+    return tuple(_operation(tenant_id, row) for row in rows)
 
 
 def read_operation(conn: Connection, tenant_id: str, name: str) -> Operation | None:
     return next(iter(read_operations(conn, tenant_id, 1, name)), None)
 
 
-def _operation(conn: Connection, tenant_id: str, row: tuple[Any, ...]) -> Operation:
+def _sealed(body: Doc, digest: str) -> bool:
+    try:
+        return owner_digest("logical-artifact/1", dict(body)).hex == digest
+    except CodecError:
+        return False
+
+
+def _operation(tenant_id: str, row: tuple[Any, ...]) -> Operation:
     place, name, job_id, job_state, state, result, digest, kind, expected, *rest = row
-    at, scope, plan, outcome, outcome_digest, ended_at = rest
+    at, sealed, plan, outcome, outcome_digest, ended_at = rest
     wanted = None if plan["expected_ref"] is None else plan["expected_ref"]["id"]
     ref = VersionRef(PLAN_KIND, name, "1", digest)
-    stored = resolve(conn, ref, scopes=[scope])
     told = None if outcome is None else VersionRef(OUTCOME_KIND, name, "1", outcome_digest)
     if (
-        stored is None
+        sealed != digest
+        or not _sealed(plan, digest)
+        or (outcome is not None and not _sealed(outcome, outcome_digest))
         or (plan["operation_id"], plan["tenant_id"]) != (name, tenant_id)
         or (KINDS.get(plan["action"]), wanted) != (kind, expected)
         or (outcome is None) != (state in OPEN)

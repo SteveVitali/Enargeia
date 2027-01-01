@@ -18,6 +18,7 @@ from ..containment import CONTAINMENT_PURPOSE
 from ..content_inspection import CONTENT_PURPOSE
 from ..discovery import DISCOVERY_PURPOSE
 from ..extraction import EXTRACTION_PURPOSE
+from ..indexes import INDEXES_PURPOSE
 from ..jobs import JOBS_PURPOSE
 from ..native_acceptance import NATIVE_ACCEPTANCE_PURPOSE
 from ..native_contracts import NATIVE_CONTRACTS_PURPOSE
@@ -144,6 +145,8 @@ def _module_page(
             "lineage_purpose": LINEAGE_PURPOSE if rt.causal_lineage else "",
             # The relation plan purpose (empty while no relation planner is connected).
             "relation_planning_purpose": RELATION_PLANNING_PURPOSE if rt.relation_planning else "",
+            # The index purpose (empty while no index owner is connected).
+            "indexes_purpose": INDEXES_PURPOSE if rt.indexes else "",
             # The stored content purpose (empty while no content owner is connected).
             "content_purpose": CONTENT_PURPOSE if rt.content_inspection else "",
             # The semantic intake purpose (empty while no semantic intake owner is connected).

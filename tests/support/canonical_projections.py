@@ -15,6 +15,7 @@ from engine.canonical_projections import Builder, Generation, Operation
 from engine.canonical_projections.stored import Row, _row
 from engine.causal_lineage import Edge
 from engine.codec import VersionRef
+from engine.schemas import D201
 from engine.semantic_acceptance import ASSERTION, AssertionIdentity
 from engine.semantic_acceptance.accepted_rows import Provenance, write_assertion
 
@@ -69,8 +70,14 @@ def generation(
     name: str = "generation:1", at: datetime = AT, version: str = "assertion-index/2",
 ) -> Generation:  # fmt: skip
     """A recorded generation whose components have these digests."""
-    components = [{"component_id": k, "kind": k, "required": True, "snapshot_id": "s",
-                   "digest": d} for k, d in sorted(kinds.items())]  # fmt: skip
+    schema = {"kind": "Schema", "id": D201.uri, "version": D201.version, "digest": D201.sha256}
+    components = [
+        {"component_id": k, "kind": k, "required": True, "snapshot_id": "s", "digest": d,
+         "schema_ref": schema, "safe_locator_ref": f"engine_p2:{k}",
+         "validation_receipt": {"kind": "ComponentReceipt", "id": f"{name}:{k}", "version": "1",
+                                "digest": "c" * 64}}
+        for k, d in sorted(kinds.items())
+    ]  # fmt: skip
     cuts = [{"scope_id": s, "sequence": n} for s, n in vector]
     found = {"vector": cuts, "components": components, "projection_version": version}
     return Generation(name, "d" * 64, "building", at, found)

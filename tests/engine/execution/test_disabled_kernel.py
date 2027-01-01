@@ -172,8 +172,8 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     the controller but its one command owner (``engine.workbench.operations``). The shipped
     runtime connects none of these owners (``Runtime.operations``, ``Runtime.jobs``,
     ``Runtime.discovery``, ``Runtime.acquisition``, ``Runtime.commits``,
-    ``Runtime.native_acceptance``, ``Runtime.semantic_tasks`` and ``Runtime.evaluation_runs``
-    are ``None``) and starts no
+    ``Runtime.native_acceptance``, ``Runtime.semantic_tasks``, ``Runtime.evaluation_runs`` and
+    ``Runtime.indexes`` are ``None``) and starts no
     worker, so no headless scheduler or admission exists outside tests. Intent kept from ADR-106;
     the permitted importers are flagged in ADR-110, ADR-112, ADR-125, ADR-142, ADR-152, ADR-164,
     ADR-170, ADR-183, ADR-191, ADR-242, ADR-247, ADR-270, ADR-301 and ADR-319 (the bridges
@@ -211,6 +211,7 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     assert Runtime.__dataclass_fields__["causal_lineage"].default is None
     assert Runtime.__dataclass_fields__["content_inspection"].default is None
     assert Runtime.__dataclass_fields__["relation_planning"].default is None
+    assert Runtime.__dataclass_fields__["indexes"].default is None
 
 
 def test_nothing_in_production_constructs_the_semantic_acceptance_act() -> None:
