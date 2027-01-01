@@ -361,6 +361,7 @@ __all__ = [
     "ABSENT",
     "KINDS",
     "UNKNOWN",
+    "UNSTATED",
     "AcceptedContent",
     "Bytes",
     "CommitContent",

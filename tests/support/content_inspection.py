@@ -164,7 +164,7 @@ class Contents(Asked):
 
     def alter(self, group: str, **members: Any) -> None:
         """The change that ``group`` accepted, as rows with other ``members`` would say it."""
-        key = TENANT, group
+        (key,) = (k for k in self.changes if k[1] == group)
         self.changes[key] = replace(self.changes[key], **members)
 
     def keep(self, body: Doc | None, node: Node | None = None, **changes: Any) -> None:

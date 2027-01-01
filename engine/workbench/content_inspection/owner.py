@@ -1,22 +1,23 @@
 """The stored content owner: what one commit accepted, one whole partition of it, and the exact
 bytes of one of its artifacts in pages, over ``engine.content_inspection`` (ADR-308, ADR-309).
 
-``{id}`` of a commit is its group ID, as on the other commit routes. ``{id}`` of a partition and of
-an artifact is its kind, ID and version in one path segment (``path_name``): the storage has one
-artifact of each such name over all scopes, so nothing is ambiguous. ``kind`` is asked for by E201
-beside it and ``version`` may be: either must be the one of the name. Three kinds are served, and
-any other is 422 whether there is one or not.
+``{id}`` of a commit is its group ID, as on the other commit routes. An artifact is named as E201
+has it: its ID in the path, ``kind`` and ``version`` beside it. The storage has one artifact of each
+such name over all scopes, so nothing is ambiguous. Without ``version`` it is 422 and never the
+latest one (ADR-310 §1). Three kinds are served, and any other is 422 whether there is one or not.
+E201 gives a partition ``{id}`` alone: there it is the kind, ID and version in one path segment
+(``path_name``), and a text that is no such name is 400 by its spelling.
 
 What may not be told whole, another tenant's, what is only staged and what never was are one 404.
 What was found is judged once more before the answer is built, and the grant again after it: one
 whose policy epoch moved is 412 and releases nothing.
 
-A page is one of an exact version: its cursor is bound to the caller, the policy epoch, the artifact
-with its digest and the place, and each page asks everything again. A cursor of another caller or
-another artifact is 400, one of a past epoch or of content that changed since is 410. The last page
-has no cursor, so there is no page after the end and no empty one: a stored body is an object and
-has bytes. ``cursor`` of the commit route is the one its own answers give, although E201 does not
-list it as a parameter (D-DATA02E-1).
+A page is one of an exact version: its cursor is bound to the caller, the policy epoch, the kind, ID
+and version, the digest and the place, and each page asks everything again. A cursor of another
+caller or another artifact is 400, one of a past epoch or of content that changed since is 410. The
+last page has no cursor, so there is no page after the end and no empty one: a stored body is an
+object and has bytes. ``cursor`` of the commit route is the one its own answers give, although E201
+does not list it as a parameter (D-DATA02E-1).
 
 A tenantless grant is 403 ``platform_scope_required`` (D-OPS03-10). Nothing is connected in the
 shipped runtime (``Runtime.content_inspection`` is ``None``): every route is a typed 503.
@@ -31,9 +32,9 @@ from typing import Any, Final
 from engine.canonical_commits import CommitRefusal
 from engine.codec import VersionRef
 from engine.content_inspection import (
-    ABSENT,
     KINDS,
     UNKNOWN,
+    UNSTATED,
     AcceptedContent,
     Bytes,
     Change,
@@ -74,6 +75,10 @@ BEYOND: Final = "This content is too large to be compared again, so it is not sh
 NOT_EXACT: Final = (
     "The stored content cannot be shown to be exactly what was accepted, so it is not shown."
 )
+NOBODY_SAYS: Final = (
+    "Part of this content has no owner who could say whether it may be shown, so none of it is."
+)
+STATE_VERSION: Final = "State the exact version: this read never takes the latest one."
 _DETAIL: Final = {
     "content_not_kept": GONE,
     "content_deferred_oversize": BEYOND,
@@ -84,8 +89,9 @@ def refused(refusal: CommitRefusal) -> CommandRefusal:
     """The closed Problem. Content that disagrees with itself is no fault of the asker."""
     if refusal.disposition == "absent":
         return CommandRefusal("absent", 404, refusal.code)
-    if refusal.code == UNKNOWN:
-        return CommandRefusal("current_authority_unknown", 503, refusal.code)
+    if refusal.code in (UNKNOWN, UNSTATED):
+        said = NOBODY_SAYS if refusal.code == UNSTATED else None
+        return CommandRefusal("current_authority_unknown", 503, refusal.code, detail=said)
     detail = _DETAIL.get(refusal.code, NOT_EXACT)
     return CommandRefusal("dependency_unavailable", 503, refusal.code, detail=detail)
 
@@ -171,7 +177,9 @@ class ContentInspectionOwner:
         return commit_content(found, start, more, grant, now)
 
     def _partition(self, tenant: str, grant: GrantScope, identifier: str) -> dict[str, Any]:
-        node = _named(identifier)
+        node = named_by(identifier)
+        if node is None:  # no answer of these routes gives such a text, whatever is stored
+            raise CommandRefusal("invalid_request", 400, "identifier")
         found, now = self.store.told(tenant, lambda reading: reading.partition(node))
         return partition(found, grant, now)
 
@@ -184,10 +192,14 @@ class ContentInspectionOwner:
         if kind not in KINDS:
             error = FieldError("/query/kind", "artifact_kind_not_served")
             raise CommandRefusal("invalid_semantics", 422, error.code, field_errors=[error])
-        node = _named(identifier)
-        if node[0] != kind or query.get("version", node[2]) != node[2]:
-            raise CommandRefusal("invalid_request", 400, "parameters_name_another_artifact")
-        asked = ListQuery(PAGES, grant, identifier, None, query.get("cursor"), CHUNK_BYTES)
+        version = query.get("version")
+        if version is None:
+            error = FieldError("/query/version", "artifact_version_required")
+            raise CommandRefusal(
+                "invalid_semantics", 422, error.code, field_errors=[error], detail=STATE_VERSION
+            )
+        node = (kind, identifier, version)
+        asked = ListQuery(PAGES, grant, "\x00".join(node), None, query.get("cursor"), CHUNK_BYTES)
         self.cursors.verify(asked)
         found, now = self.store.told(tenant, lambda reading: reading.artifact(node))
         start, more = self._place(asked, [_exact(found.ref)], len(found.data))
@@ -202,13 +214,6 @@ class ContentInspectionOwner:
 
 def _exact(ref: VersionRef) -> str:
     return "\x00".join((ref.kind, ref.id, ref.version, ref.digest))
-
-
-def _named(identifier: str) -> tuple[str, str, str]:
-    node = named_by(identifier)
-    if node is None:  # it names no artifact at all
-        raise CommandRefusal("absent", 404, ABSENT)
-    return node
 
 
 def read_content(
@@ -227,7 +232,7 @@ def read_content(
         raise CommandRefusal("dependency_unavailable", 503, "content_inspection_unavailable")
     body = owner.read(operation_id, grant, identifier, query)
     again = service.scope_for(context, CONTENT_PURPOSE, operation_id, service.clock())
-    if (again.policy_epoch, again.tenant_id) != (grant.policy_epoch, grant.tenant_id):
+    if again.policy_epoch != grant.policy_epoch:  # of the same tenant, as both were checked
         raise CommandRefusal("stale_version", 412, "policy_epoch_changed")
     return body
 

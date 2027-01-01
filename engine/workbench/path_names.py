@@ -18,10 +18,14 @@ def path_name(node: tuple[str, str, str]) -> str:
     An E201 path carries one ``{id}`` of one segment, a stored ID may hold any character, and an ID
     without its version would name a history, not an artifact. Refused 503 where no path could carry
     it: it is never cut to fit."""
-    name = base64.urlsafe_b64encode(encode(list(node))).decode().rstrip("=")
+    name = _spelled(node)
     if len(name) > ID_MAX:
         raise CommandRefusal("dependency_unavailable", 503, "identifier_too_long")
     return name
+
+
+def _spelled(node: tuple[str, str, str]) -> str:
+    return base64.urlsafe_b64encode(encode(list(node))).decode().rstrip("=")
 
 
 def named_by(identifier: str) -> tuple[str, str, str] | None:
@@ -36,7 +40,7 @@ def named_by(identifier: str) -> tuple[str, str, str] | None:
     if not isinstance(node, list) or len(node) != 3 or not all(type(n) is str for n in node):
         return None
     kind, name, version = map(str, node)
-    if "\x00" in kind + name + version or path_name((kind, name, version)) != identifier:
+    if "\x00" in kind + name + version or _spelled((kind, name, version)) != identifier:
         return None
     return kind, name, version
 
