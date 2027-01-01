@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import copy
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -11,8 +12,8 @@ import pytest
 from engine.canonical_commits import CommitRefusal
 from engine.canonical_content import ContentLimits
 from engine.codec import encode, owner_digest
-from engine.content_inspection import KINDS, Attached, Reading
-from tests.support.canonical_content import d202_example
+from engine.content_inspection import KINDS, UNKNOWN, Attached, Reading
+from tests.support.canonical_content import d202_example, sealed
 from tests.support.content_inspection import (
     INLINE,
     PARTITIONED,
@@ -228,6 +229,28 @@ def test_an_attachment_that_supports_another_assertion_than_was_judged_is_not_to
     judged_instead(world, attachments=frozenset({Attached("s", "1", "other", "1")}))
     with pytest.raises(CommitRefusal, match="accepted_rows_differ"):
         reading(world).artifact(("SupportAttachment", "s", "1"))
+
+
+def test_an_attachment_of_another_shape_is_not_told() -> None:
+    """Its digest is right, and nobody can read from it what it supports."""
+    world = ContentWorld()
+    manifest = content("ContentManifest", "m", [], [support("s", "b")])
+    world.records.accept("g", manifest)
+    body = {k: v for k, v in support("s", "b").items() if k != "artifact"}
+    world.records.keep(sealed("SupportAttachment", "s", body | {"more": 1}))
+    with pytest.raises(CommitRefusal, match="attachment_body_differs"):
+        reading(world).artifact(("SupportAttachment", "s", "1"))
+
+
+def test_two_readings_that_disagree_are_no_answer(world: ContentWorld) -> None:
+    """The one misses a partition, and the other finds them all."""
+    inspected = world.records.inspected
+
+    def missing(*asked: Any) -> Any:
+        return replace(inspected(*asked), structural="partition_unavailable")
+
+    world.records.inspected = missing  # type: ignore[method-assign]
+    assert refused(world) == {"commit": UNKNOWN, "partition": "told", "bytes": "told"}
 
 
 def test_a_category_that_nobody_owns_is_not_told() -> None:
