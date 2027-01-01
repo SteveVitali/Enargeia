@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 from collections.abc import Callable
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -218,6 +219,17 @@ def test_a_change_without_records_is_told_and_held_by_name_alone() -> None:
     empty.use.denied.add("change-g")
     with pytest.raises(CommitRefusal, match="absent"):
         reading(empty).commit("g")
+
+
+def test_without_an_owner_of_repairs_nobody_knows_whether_one_names_it() -> None:
+    """A change without records is asked nothing else about repairs."""
+    world = ContentWorld()
+    world.records.accept("g", content("ContentManifest", "m"))
+    for holds in (None, SimpleNamespace(held=lambda *_: None)):
+        world.holds = holds
+        with pytest.raises(CommitRefusal) as refused:
+            reading(world).commit("g")
+        assert (refused.value.disposition, refused.value.code) == ("unavailable", UNKNOWN)
 
 
 def test_an_owner_that_does_not_say_whether_it_names_it_said_nothing(world: ContentWorld) -> None:
