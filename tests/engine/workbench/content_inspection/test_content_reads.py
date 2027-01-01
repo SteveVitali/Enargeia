@@ -353,6 +353,11 @@ def test_a_partition_whose_name_no_path_can_carry_is_named_without_a_link(routes
     assert len(answer["document"]["available_partition_refs"]) == 1
 
 
+def test_a_name_longer_than_the_contract_allows_is_refused_and_never_cut(routes) -> None:
+    routes.mounted.accept("long", content("ContentManifest", "m" * 257, [effect("a")]))
+    assert routes.problem(commit_path("long")) == (503, "dependency_unavailable")
+
+
 def test_only_content_and_its_attachments_have_pages(routes) -> None:
     """A lineage manifest names parents that may be withheld (ADR-298 §10)."""
     for name in (LINEAGE["id"], "never"):
