@@ -2,11 +2,11 @@
 
 A question is one contract, predicate, pair of subjects and valid time (``question_of``): a subject
 is identified by its kind and identifier whatever type it names, and a time by its bounds whatever
-words explain it. Any number of plans may be
-recorded about it, and at most one relation is accepted from it: two plans of one question are two
-ways to state the same edge. So one plan at a time is applied, a change whose outcome is unknown
-holds the question until it is settled, and an accepted one holds it for good, since no landed owner
-retracts or supersedes an accepted assertion (``closure_unowned``).
+words explain it. Any number of plans may be recorded about it, and at most one relation is accepted
+from it: two plans of one question are two ways to state the same edge. So one plan at a time is
+applied, a change whose outcome is unknown holds the question until it is settled, and an accepted
+one holds it for good, since no landed owner retracts or supersedes an accepted assertion
+(``closure_unowned``).
 
 ``Question`` holds no lock: ``RelationPlans`` reads and changes it under its one lock.
 """
