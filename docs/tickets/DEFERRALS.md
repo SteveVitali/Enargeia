@@ -2809,3 +2809,10 @@ Notes on earlier rows:
 - D-DATA02E-1, -3, -4, -6, -7 → status unchanged. Note 2027-01-01T09:36:38Z: nothing of them is changed here. An accepted plan is told with its change (ADR-312 §5) and has no page of its own among the artifacts (D-DATA02E-3).
 - D-DATA02E-5 → status unchanged (PARTIAL). Note 2027-01-01T09:36:38Z: `engine/content_inspection/reads.py` changed: relation plans are judged and compared too. Its SQL did not.
 
+## 2027-01-01T11:27:49Z — RES01D (160) integration notes by the coordinator
+
+No row opened or closed.
+
+- D-DATA02E-5 → status unchanged (PARTIAL). Note 2027-01-01T11:27:49Z: hosted CI 53115732389 passed on the closing head 63502105 (17,862 passed, 3 skipped; checker 356; Chromium 199). Of the offline mutants 45 to 102, run on a copy of eae82f49, 56 are killed and two survived: 49, which the closing head answers, and **67, the check of an identifier's length** (`engine/workbench/content_inspection/owner.py`). The check was right and had no test of its own: the partition read refuses such a text anyway. `test_an_identifier_no_record_can_have_is_400_before_anything_is_read` is added on this branch for the other two reads; it has not run yet, for lack of memory, so hosted CI is its first run, and the mutant has not been run against it. Still owed: 103 to 127, the 12 marked `pg`, the reviewer's 8, and the probes that need a database.
+- D-SEM01C-3 → status unchanged (OPEN 2026-12-25). Note 2027-01-01T11:27:49Z: the owner is SEM04A (168), provisionally, with REC.2 for the body of the counters. This is the third deferral, so the operator is asked whether to keep it with that owner, amend the specification, or waive it. Nothing is waived until they answer.
+- D-SEM01C-4 → status unchanged (PARTIAL 2026-12-30T14:17:51Z). Note 2027-01-01T11:27:49Z: the owner is REC.2, after the operator says which act records an approved join contract.

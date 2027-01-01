@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES01D             # 160 (worker running); inFlight: DATA02E #104 under review (B74 O1)
+nextTicket:      RES01D             # 160 (merged for review; independent review, audit and CI pending)
 lastCompleted:   DATA02E             # ready #104, engineered/fixture layers (D-DATA02E-1..7 owed: contract gaps, hidden content, pg mutants, connection)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-01T08:53:31Z
+updatedAt:       2027-01-01T11:27:49Z
 ```
 
 ## OPEN FINDINGS
@@ -1662,3 +1662,5 @@ updatedAt:       2027-01-01T08:53:31Z
 - 2027-01-01T08:53:31Z — dispatch — RES01D # 160 dispatched to a fresh worker on stevenvitali/enargeia-v09-res01d (forked from the DATA02E head 63502105, B74 O1); ADRs from 311; packet about 158 KB; contributor only · **Deferrals:** none opened at dispatch; the note names D-SEM01C-3, -4, D-RES01B-7, D-RES01C-2, -4, -5, D-RES04A-4, D-DATA02D-1, -7, D-RES04B-1 and D-DATA02E-1 to -7 · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2027-01-01T11:20:19Z — worker-close — RES01D # 160 implementation ready for independent review: the one relation planner and its five operations, with a view that is loaded on demand (res01d-work a48580a5..HEAD; ADR-311 to ADR-313). The server makes ten checks of a stated plan and decides; the caller's are never kept. An apply hands one staged change to the one acceptance act and writes nothing itself. Accepted plans are judged, kept and told with their change. Nothing is connected in the shipped runtime, and no landed owner gives a pair's facts, a staged change or the evidence of an apply. Neither routed duty is delivered (ADR-311). **Verify:** `make lint` 0; offline 214 passed (own suites), 1,554 (neighbours and whole-tree scans); frontend unit 255; Chromium 29; validator clean in both modes. NOT RUN for lack of memory (75): PostgreSQL, 33 of 85 offline mutants, and the last three cases with the removal of one unreachable guard (D-RES01D-5) · **Deferrals:** D-RES01D-1 to -5 opened; none closed; notes on 18 others · **Deviations:** D-SEM01C-3 and -4 stay open, each with a proposed owner · chainTip → unchanged (coordinator) · next → independent review and CI · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2027-01-01T11:27:49Z — coordinator — RES01D # 160 merged into the ticket branch for review (res01d-work 5249121a); also DATA02E # 159: hosted CI 53115732389 passed on 63502105, and #104 left draft at 2027-01-01T10:17:52Z. Added here: one test for DATA02E's surviving offline mutant 67 (an identifier's length); engine code of DATA02E unchanged. **Verify:** ruff and format clean on the changed test; the new test and the worker's last three cases NOT RUN locally (memory, exit 75), hosted CI decides · **Deferrals:** none opened or closed; notes on D-DATA02E-5, D-SEM01C-3 and -4 · harness: claude-code/claude-opus-5-6/coordinator
