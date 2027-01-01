@@ -10,20 +10,20 @@ validator ran inside that commit.
 from __future__ import annotations
 
 import base64
-import hashlib
 import json
 from collections.abc import Mapping, Sequence
 from datetime import datetime
 from typing import Any, Final
 
-from engine.codec import VersionRef
+from engine.codec import VersionRef, selected_bytes_digest
 from engine.content_inspection import Bytes, CommitContent, PartitionBody
 from engine.schemas import D201, D202
 
 from ..commands import CommandRefusal, Ref
 from ..jobs import ENVELOPE_BYTES, RESPONSE_BYTES
+from ..path_names import ID_MAX, path_name
 from ..registration import GrantScope
-from ..resources import ID_MAX, digest_of, path_name, wire_time
+from ..resources import digest_of, wire_time
 
 COMMIT: Final = "e201_commit_content"
 PARTITION: Final = "e201_content_partition"
@@ -89,7 +89,7 @@ def content_page(
     """The bytes from ``start`` on. They are always those of the whole stored body: a reader who
     may not be told all of it is told nothing, so there is no other projection."""
     chunk = found.data[start : start + CHUNK_BYTES]
-    ref, sha256 = _ref(D202.uri, found.ref), hashlib.sha256(found.data).hexdigest()
+    ref, sha256 = _ref(D202.uri, found.ref), selected_bytes_digest([found.data]).hex
     document = {
         "artifact_ref": ref,
         "projection_ref": ref,

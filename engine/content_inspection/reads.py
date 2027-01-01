@@ -37,6 +37,7 @@ from engine.canonical_content import (
     Resolved,
     decode_manifest,
     decode_partition,
+    effect_key,
     kept_partitions,
     verify_partition,
 )
@@ -65,6 +66,7 @@ UNSTATED: Final = "content_use_unstated"
 KINDS: Final = (MANIFEST_KIND, PARTITION_KIND, ATTACHMENT)
 _PROFILE: Final = "logical-artifact/1"
 _EFFECTS, _SUPPORT = "assertion_effects", "support_attachments"
+_ENDS: Final = ("first_effect_key", "last_effect_key")
 _MISSING: Final = "partition_unavailable"
 
 
@@ -154,6 +156,8 @@ class Reading:
         self, records: ContentRecords, conn: Connection, tenant_id: str, uses: UsesNow
     ) -> None:
         self.records, self.conn, self.tenant_id, self.uses = records, conn, tenant_id, uses
+        # the change once it may be told: whatever is refused after that says that it is there
+        self.judged: Change | None = None
 
     def commit(self, group_id: str) -> CommitContent:
         """The whole content that the group accepted."""
@@ -191,12 +195,16 @@ class Reading:
     def _told(self, group_id: str | None) -> Change:
         change = None
         if group_id is not None:
-            change = _asked(
-                lambda: self.records.change(self.conn, self.tenant_id, group_id), Change
-            )
+            try:
+                change = _asked(
+                    lambda: self.records.change(self.conn, self.tenant_id, group_id), Change
+                )
+            except CommitRefusal:  # rows that say who may be told differ: nobody can say it
+                raise refuse(UNKNOWN, "unavailable") from None
         if change is None:
             raise refuse(ABSENT, "absent")
         require_told(self.uses, change)
+        self.judged = change
         return change
 
     def _accepted(self, node: Node) -> tuple[Change, VersionRef, Doc]:
@@ -232,6 +240,9 @@ class Reading:
         require(counts == judged, "accepted_rows_differ", change.group_id)
         if body["storage_form"] == "inline":
             _require_judged(change, body)
+        else:  # an entry names the first and last record of its partition
+            named = {e[k] for e in body["partitions"] for k in _ENDS}
+            require(named <= _keys(change), "accepted_rows_differ", change.group_id)
         return stored.ref, body
 
     def _stored(self, change: Change, node: Node) -> Stored:
@@ -270,6 +281,23 @@ def _counts(manifest: Doc) -> dict[str, int]:
     if manifest["storage_form"] == "partitioned":
         return dict(manifest["total_counts"])
     return {COUNT_NAMES[category]: len(manifest[category]) for category in CATEGORIES}
+
+
+def _keys(change: Change) -> set[str]:
+    """The effect keys of the records that were judged."""
+    return {effect_key(_EFFECTS, {"effect_id": name}) for name in change.effects} | {
+        effect_key(
+            _SUPPORT,
+            {
+                "artifact": {
+                    "kind": ATTACHMENT,
+                    "id": one.attachment_id,
+                    "version": one.version,
+                }
+            },
+        )
+        for one in change.attachments
+    }
 
 
 def _require_judged(change: Change, body: Mapping[str, Any]) -> None:

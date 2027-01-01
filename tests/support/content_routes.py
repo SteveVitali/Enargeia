@@ -12,7 +12,7 @@ from typing import Any
 from urllib.parse import urlencode
 
 from engine.workbench.content_inspection import READS, ContentInspectionOwner, ContentStore
-from engine.workbench.resources import path_name
+from engine.workbench.path_names import path_name
 
 from .content_inspection import ContentWorld, node_of
 from .normalization import AT

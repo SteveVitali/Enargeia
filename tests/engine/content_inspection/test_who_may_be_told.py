@@ -150,6 +150,16 @@ def test_a_store_that_raises_or_answers_another_type_said_nothing(
     assert ways == {("unavailable", UNKNOWN)}
 
 
+def test_rows_that_do_not_say_who_may_be_told_are_no_refusal_of_their_own(
+    world: ContentWorld,
+) -> None:
+    """The refusal of such rows would say that there is a change, and how large."""
+    world.records.before = lambda name: (_ for _ in ()).throw(
+        CommitRefusal("content_exceeds_read_bound", "unavailable")
+    ) if name == "change" else None  # fmt: skip
+    assert refusals(world) == {("unavailable", UNKNOWN)}
+
+
 def test_a_use_is_judged_once_for_all_its_records(world: ContentWorld) -> None:
     records, same = ContentWorld(), effect("x")["current_policy_binding"]
     effects = [effect(f"e-{n}", current_policy_binding=copy.deepcopy(same)) for n in range(3)]

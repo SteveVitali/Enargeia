@@ -36,6 +36,7 @@ from engine.content_inspection import (
     UNKNOWN,
     AcceptedContent,
     Bytes,
+    Change,
     CommitContent,
     PartitionBody,
     Reading,
@@ -44,9 +45,9 @@ from engine.security import SecurityContext
 
 from ..commands import CommandRefusal, CommandService, FieldError
 from ..jobs import ListQuery, PageCursors
+from ..path_names import ID_MAX, named_by
 from ..registration import GrantScope
 from ..released_reads import Connect, Connection, ReleasedReads
-from ..resources import ID_MAX, named_by
 from .projection import (
     CHUNK_BYTES,
     COMMIT,
@@ -106,13 +107,27 @@ class ContentStore(ReleasedReads):
     def told[Found: (CommitContent, PartitionBody, Bytes)](
         self, tenant: str, view: Callable[[Reading], Found]
     ) -> tuple[Found, datetime]:
-        """What ``view`` finds, once all of its change may still be told, and that moment."""
+        """What ``view`` finds, once all of its change may still be told, and that moment. A
+        refusal about stored content says that there is some: it is released in the same way."""
 
-        def find(conn: Connection) -> Found:
-            return view(self.reader.reading(conn, tenant, self.now(conn)))
+        def find(conn: Connection) -> tuple[Change, Found | CommitRefusal]:
+            reading = self.reader.reading(conn, tenant, self.now(conn))
+            try:
+                found = view(reading)
+            except CommitRefusal as refusal:
+                if reading.judged is None:
+                    raise
+                return reading.judged, refusal
+            return found.change, found
 
-        def release(conn: Connection, found: Found) -> tuple[Found, datetime]:
-            return found, self.reader.released(conn, tenant, found.change, self.now)
+        def release(
+            conn: Connection, one: tuple[Change, Found | CommitRefusal]
+        ) -> tuple[Found, datetime]:
+            change, found = one
+            at = self.reader.released(conn, tenant, change, self.now)
+            if isinstance(found, CommitRefusal):
+                raise found
+            return found, at
 
         return self.read(tenant, find, release)
 

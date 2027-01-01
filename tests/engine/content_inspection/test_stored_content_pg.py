@@ -192,8 +192,8 @@ def test_a_partition_whose_body_is_gone_is_counted_and_its_own_read_refused(conn
     world = CommitWorld(conn)
     world.stage_in_object("PartitionContent", "erased", "object-erased")
     world.x(
-        "UPDATE engine_p2.artifact_version SET body = NULL, object_id = 'object-erased'"
-        " WHERE artifact_id = %s", PART[1],
+        "UPDATE engine_p2.artifact_version SET body = NULL,"
+        " body_object_id = 'object-erased' WHERE artifact_id = %s", PART[1],
     )  # fmt: skip
     found = reading(conn).commit(group_of(conn, MANIFEST[1]))
     assert (found.kept, found.whole) == ((True, False), False)
@@ -209,11 +209,12 @@ def test_a_body_changed_in_the_store_is_refused(conn: Any) -> None:
     assert refusal(lambda: reading(conn).commit(group_of(conn, MANIFEST[1])))[0] == "unavailable"
 
 
-def test_a_missing_assertion_row_is_no_answer(conn: Any) -> None:
-    """The body still names it, and nobody was asked about it."""
-    world = CommitWorld(conn)
-    world.x("SET LOCAL session_replication_role = replica")
-    world.x("DELETE FROM engine_p2.assertion_version WHERE assertion_id = 'part-0'")
+def test_an_assertion_row_that_names_another_effect_is_no_answer(conn: Any) -> None:
+    """The body still names the first one, and nobody was asked about it."""
+    CommitWorld(conn).x(
+        "UPDATE engine_p2.assertion_version SET proposal_effect_id = 'another', proposal_body ="
+        " proposal_body || jsonb_build_object('effect_id', 'another') WHERE assertion_id = 'part-0'"
+    )
     assert refusal(lambda: reading(conn).partition(PART)) == ("unavailable", "accepted_rows_differ")
 
 

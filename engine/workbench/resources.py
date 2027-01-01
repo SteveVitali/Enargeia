@@ -13,15 +13,13 @@ tenants, ADR-124 §6). Django-free.
 
 from __future__ import annotations
 
-import base64
-import binascii
 import hashlib
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any, Final
 
-from engine.codec import CodecError, encode, parse
+from engine.codec import encode
 from engine.security import DigestKey
 
 from .capability_catalog import Catalog
@@ -29,7 +27,6 @@ from .commands import CommandRefusal, Ref
 from .registration import GrantScope
 
 E201: Final = "urn:enargeia:phase2:E201:contracts:1"
-ID_MAX: Final = 256  # of every E201 identifier
 LIMIT_DEFAULT: Final = 50
 LIMIT_MAX: Final = 200
 _QUERY: Final = frozenset({"cursor", "limit", "filter_ref"})
@@ -69,34 +66,6 @@ def servable(value: Any) -> Any:
 
 def digest_of(value: Any) -> str:
     return hashlib.sha256(encode(_exact(value))).hexdigest()
-
-
-def path_name(node: tuple[str, str, str]) -> str:
-    """The path identifier of the artifact ``(kind, ID, version)``: base64url of its canonical JSON.
-    An E201 path carries one ``{id}`` of one segment, a stored ID may hold any character, and an ID
-    without its version would name a history, not an artifact. Refused 503 where no path could carry
-    it: it is never cut to fit."""
-    name = base64.urlsafe_b64encode(encode(list(node))).decode().rstrip("=")
-    if len(name) > ID_MAX:
-        raise CommandRefusal("dependency_unavailable", 503, "identifier_too_long")
-    return name
-
-
-def named_by(identifier: str) -> tuple[str, str, str] | None:
-    """The artifact that ``identifier`` names, if ``path_name`` writes it exactly so."""
-    if not 1 <= len(identifier) <= ID_MAX:
-        return None
-    try:
-        padded = identifier + "=" * (-len(identifier) % 4)
-        node = parse(base64.b64decode(padded, altchars=b"-_", validate=True))
-    except (binascii.Error, CodecError, ValueError):
-        return None
-    if not isinstance(node, list) or len(node) != 3 or not all(type(n) is str for n in node):
-        return None
-    kind, name, version = map(str, node)
-    if "\x00" in kind + name + version or path_name((kind, name, version)) != identifier:
-        return None
-    return kind, name, version
 
 
 def page(

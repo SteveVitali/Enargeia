@@ -26,8 +26,9 @@ from engine.schemas import C201, C202, D201, D202, schema_registry
 
 from ..capability_catalog import Catalog
 from ..commands import CommandRefusal, Ref
+from ..path_names import named_by, path_name
 from ..registration import GrantScope
-from ..resources import action, digest_of, named_by, path_name, wire_time
+from ..resources import action, digest_of, wire_time
 
 LIST: Final = "res_c10_1"
 INSPECT: Final = "res_c10_2"

@@ -11,16 +11,18 @@ from dataclasses import replace
 import psycopg
 import pytest
 
+from engine.canonical_content import ContentLimits
 from engine.codec import encode, owner_digest
 from engine.workbench.commands import CommandRefusal
 from engine.workbench.content_inspection import CONTENT_PURPOSE, READS
+from engine.workbench.content_inspection.owner import BEYOND, GONE, NOT_EXACT
 from engine.workbench.content_inspection.projection import (
     MISSING,
     NOT_COMPARED,
     TOO_LARGE,
     UNNAMED,
 )
-from engine.workbench.resources import named_by, path_name
+from engine.workbench.path_names import named_by, path_name
 from engine.workbench.runtime import Runtime
 from tests.support.content_inspection import (
     LINEAGE,
@@ -239,6 +241,36 @@ def test_a_use_that_ends_while_the_content_is_read_ends_the_answer(routes) -> No
         routes.world.use.denied.clear()
         routes.mounted.begun.clear()
         assert routes.problem(path) == (404, "absent")
+
+
+def test_a_refusal_about_stored_content_is_released_like_the_content(routes) -> None:
+    """Whose use ended meanwhile is not told that its body is gone either."""
+    _own_uses(routes)
+    routes.records.keep(None, node_of(routes.pinned))
+    for path in routes.paths().values():
+        assert routes.problem(path) == (503, "dependency_unavailable")
+    routes.mounted.at_begin = lambda n: (
+        routes.world.use.denied.add("use-expected-status") if n % 2 == 0 else None
+    )
+    for path in routes.paths().values():
+        routes.world.use.denied.clear()
+        routes.mounted.begun.clear()
+        assert routes.problem(path) == (404, "absent")
+
+
+def test_each_refusal_about_stored_content_has_its_own_words(routes) -> None:
+    path = partition_path(routes.parts[0])
+
+    def said() -> str:
+        return json.loads(routes.get(path).content)["detail"]
+
+    routes.records.keep(None, node_of(routes.parts[0]))
+    gone = said()
+    routes.records.keep(routes.parts[0] | {"partition_id": "x"}, node_of(routes.parts[0]))
+    assert [gone, said()] == [GONE, NOT_EXACT]
+    routes.records.limits = ContentLimits(max_partitions=1)
+    path = commit_path("parts")
+    assert said() == BEYOND
 
 
 @pytest.mark.parametrize("bound", [1, 200, 201])

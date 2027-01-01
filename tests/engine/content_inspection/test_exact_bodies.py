@@ -178,6 +178,15 @@ def test_records_that_nobody_judged_are_never_told(world: ContentWorld) -> None:
     assert refused(world)["partition"] == "accepted_rows_differ"
 
 
+def test_an_entry_that_names_a_record_nobody_judged_is_not_told(world: ContentWorld) -> None:
+    """As many rows as records, and one of them is another."""
+    change = world.records.changes[TENANT, "g"]
+    fields = {f: getattr(change, f) for f in change.__slots__}
+    other = type(change)(**fields | {"effects": frozenset({"e-0", "other"})})
+    world.records.changes[TENANT, "g"] = other
+    assert set(refused(world, "p-0").values()) == {"accepted_rows_differ"}
+
+
 def test_a_category_that_nobody_owns_is_not_told() -> None:
     world = ContentWorld()
     reset = [{"kind": "ReleaseManifest", "id": "released", "version": "1", "digest": "a" * 64}]
