@@ -2907,3 +2907,9 @@ No row opened or closed.
 No row opened or closed.
 
 - D-DATA03A-5 → status unchanged (OPEN 2027-01-01T18:01:03Z). Note 2027-01-01T20:17:08Z: hosted CI 53186440090 on 01e4ae22: 18,503 passed, 3 skipped, 1 failed. Both cases of `test_stored_indexes_pg.py` and every other database case of the ticket passed. The failure, `test_a_wrong_query_and_a_tenantless_grant_are_refused`, was in the first run too, and the note of 2027-01-01T19:03:04Z was wrong to count it among those that the repairs answered. The test expected 400 for a NUL in a path. The shared route table carries no such segment and answers 404 `not_found` before any owner is reached, as `test_commit_routes_pg.py` states. The test now says so, and asks the owner itself for its own refusal. The checker, the Chromium specs and the validator have not run in CI yet.
+
+## 2027-01-01T21:23:31Z — DATA03A (161), the third CI run
+
+No row opened or closed.
+
+- D-DATA03A-5 → status unchanged (OPEN 2027-01-01T18:01:03Z). Note 2027-01-01T21:23:31Z: hosted CI 53193858909 on 56780c68: 18,504 passed and 3 skipped in Python and PostgreSQL, checker 356 passed, Chromium 208 passed and 1 failed; the validator was not reached. Four of the five cases of `indexes.spec.ts`, which ran for the first time, passed. The fifth found a fault of the page: the components of a generation come with the kinds that nobody can build and who is to, and the shared record view showed such codes only for a page that is not whole. An opened part that is whole now lists them under "Omissions", as an opened record does. This holds for every view that uses `RecordPanel`, so their parts say more than before. The collection lists of these views and the other panels are as they were. The spec is unchanged, and its result on this head is owed.

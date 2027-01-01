@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-01T20:17:08Z
+updatedAt:       2027-01-01T21:23:31Z
 ```
 
 ## OPEN FINDINGS
@@ -1694,3 +1694,5 @@ updatedAt:       2027-01-01T20:17:08Z
 - 2027-01-01T19:14:50Z — review — DATA03A # 161 focused re-review of repair round 1 at 851371ca, by reading: CHANGES REQUIRED for one line of one database test, otherwise READY WITH MINORS (4 minors, 5 nits), and no further review round is asked for. Every earlier finding is closed or stated. Answered here by the coordinator: the test expects the library's refusal (the route's 409 was right); `IndexOperationHandler` reports what no refusal foresaw through `on_fault`, as `JobWorker` does, and its outcomes are unchanged; one test shows the bound on predicates again; two references, the PR body and three notes for DATA03B. The CI run on 851371ca would fail on that line, so it is replaced by the run on this head. The reviewer asks that the repaired test's own result is read, not only the colour of the run. **Verify:** `make lint` 0; no local pytest (75) · **Deferrals:** notes on D-DATA03A-2, -3 and -6 · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2027-01-01T20:17:08Z — repair — DATA03A # 161 hosted CI 53186440090 on 01e4ae22: 1 failed, 18,503 passed, 3 skipped (checker, Chromium and validator not reached). Every database case of the ticket passed, `test_stored_indexes_pg.py` among them, which the re-reviewer asked to see by itself. The failure is a wrong expectation: a NUL in a path is refused by the shared route table (404), not by the owner (400). It had failed in the first run already, and the note on that run wrongly counted it as answered. Test corrected, one mutant added, no production change. **Verify:** ruff on the changed file only (quiet period on the host until 20:45Z) · **Deferrals:** note on D-DATA03A-5 · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2027-01-01T21:23:31Z — repair — DATA03A # 161 hosted CI 53193858909 on 56780c68: Python and PostgreSQL 18,504 passed and 3 skipped, checker 356, Chromium 208 passed and 1 failed; validator not reached. The failing case of `indexes.spec.ts` ran for the first time and found a fault of the page, not of the test: the shared record view (`frontend/src/catalog/record-panel.tsx`) hid what a whole page says it leaves out, here the kinds that nobody can build and who is to. It lists them now under "Omissions", in every view that uses it. The spec is unchanged. **Verify:** prettier, tsc and ESLint on the changed file clean; `record-views.js` 4,809 of 8,192 bytes compressed; no browser run on the host, so CI on this head is the proof · **Deferrals:** note on D-DATA03A-5 · harness: claude-code/claude-opus-5-6/coordinator
