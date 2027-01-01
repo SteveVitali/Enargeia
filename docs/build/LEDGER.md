@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA02E             # 159 (prepared; dispatched when CI passes on RES04B #103 ready head, which then leaves draft)
+nextTicket:      DATA02E            # 159 (worker running); inFlight: RES04B #103 ready (B74 O1)
 lastCompleted:   RES04B              # ready #103, engineered/fixture layers (D-RES04B-1..12 owed: release paths, receipts, reserve, mutants, connection)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-01T02:09:20Z
+updatedAt:       2027-01-01T03:10:35Z
 ```
 
 ## OPEN FINDINGS
@@ -1645,3 +1645,6 @@ updatedAt:       2027-01-01T02:09:20Z
 - 2027-01-01T01:28:18Z — repair — RES04B # 158 repair round 3 (same worker; res04b-fix3 9eaa3ffe..HEAD; ADR-307) · re-check 1 major, 3 minor and nits: all answered. A root that nothing accepted ever had the name of may be left out of a new plan or an heir's, if the graph shows it (assertions and support only); a root that cannot be a node is refused; a plan that holds less is also asked what is reached now, and bases are compared by the plans; the guard of an acceptance takes the acting scope too and refuses a plain text. **Verify:** ruff, format, mypy and review checker clean; offline 1,089 passed (own suite, kept runs, causal lineage, architecture); 23 of 23 removal mutants of what changed killed; validator clean in both modes. Guarded PG NOT RUN (one try, exit 75); no statement changed · **Deferrals:** notes on D-RES04B-3, -9 (corrects that of 2027-01-01T01:04:43Z) and -11; none opened or closed · **Deviations:** none · chainTip → unchanged (coordinator) · next → focused re-review and CI · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
 
 - 2027-01-01T02:09:20Z — ready — RES04B # 158 ready for the operator (engineered and fixture layers; nothing is connected in production, and no real repair can end yet). First run (ADR-301 to ADR-304), independent review and adversarial audit, repair round 1 (ADR-305), a re-review with 3 major findings, round 2 (ADR-306), a re-check with 1, round 3 (ADR-307), READY WITH MINORS, and the two minor points fixed by the coordinator. Hosted CI 53067854220 on 9eaa3ffe (repair round 2): Python 17,577 passed, 3 skipped and 1 failed; the 1 was a test whose shared state had outlived its budget, now on a fresh state. The affected offline suites passed on the merge of round 3 (4,753). Round 3 changed engine code, so the PR leaves draft only once CI has passed on this head. The operator is asked about a repair that has its receipt and cannot end (D-RES04B-5, -11) and for a corrective reserve (D-RES04B-6), before 198 · **Deferrals:** D-RES04B-1 to -12 open (-8 PARTIAL); D-DATA02D-10 closed earlier on this branch · harness: claude-code/claude-opus-5-6/coordinator
+- 2027-01-01T03:10:35Z — coordinator — RES04B # 158: hosted CI 53073888838 passed on the ready head 4ed11474 of PR #103 (17,631 passed, 3 skipped; review checker 356; Chromium 185; validator clean in both modes), and the PR left draft. Repair round 3 and the case moved to a fresh state have now run on PostgreSQL. The removal mutants marked `pg` and the reviewers' database probes are still owed · **Deferrals:** D-RES04B-8 stays PARTIAL with a note · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2027-01-01T03:10:35Z — dispatch — DATA02E # 159 dispatched to a fresh worker on stevenvitali/enargeia-v09-data02e (forked from the RES04B head 4ed11474, B74 O1); ADRs from 308; packet about 169 KB; contributor only · **Deferrals:** none opened at dispatch; the note names D-DATA02C-3, D-DATA02A-5, -11, D-ADMIN01A2-2, D-DATA02D-7, D-RES01C-1, -5, D-RES01E-3, D-RES04A-2, -4 and D-RES04B-1 · harness: claude-code/claude-opus-5-6/coordinator
