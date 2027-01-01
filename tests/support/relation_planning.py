@@ -241,9 +241,10 @@ class PlanWorld:
                  operand(right, held["right_grain"], "K1", "E0"))  # fmt: skip
         return self.pairs.add(pair_facts(*sides, **changes))
 
-    def create(self, body: Doc, *, tenant: str = TENANT, actor: str = AUTHOR) -> Plan:
+    def create(self, body: Doc, *, tenant: str | None = None, actor: str = AUTHOR) -> Plan:
+        """Recorded for ``tenant``, or for the world's own."""
         return self.plans.create(
-            REALM, unshared(body), tenant_id=tenant, actor=actor,
+            REALM, unshared(body), tenant_id=tenant or self.proposals.tenant, actor=actor,
             command_id=self.proposals.command(), now=self.proposals.tick(),
             may_use=lambda uses, nodes: self.may_use,
         )  # fmt: skip

@@ -117,7 +117,7 @@ def test_an_applied_plan_names_the_accepted_group(routes) -> None:
     assert asked.plan["id"] == plan and asked.reviews == () and len(asked.expected_heads) == 1
     found = routes.json(f"{PLANS}/{plan}")
     assert found["state"]["lifecycle"] == "applied"
-    (action,) = found["state"]["actions"]
+    (action, _) = found["state"]["actions"]
     assert action["reason_code"] == "plan_applied"
     history = routes.json(f"{PLANS}/{plan}/history")
     assert wire_valid(history, "Wire_res_c07_3") == []
@@ -191,7 +191,7 @@ def test_an_unknown_outcome_is_said_until_an_apply_settles_it(routes) -> None:
     assert response.status_code == 503
     found = routes.json(f"{PLANS}/{plan}")["state"]
     assert found["lifecycle"] == "outcome_unknown"
-    assert [a["state"] for a in found["actions"]] == ["available"]
+    assert [a["state"] for a in found["actions"]] == ["available"] * 2
     response, _, _ = routes.send(APPLY, body, plan)
     assert response.status_code == 202
     assert routes.json(f"{PLANS}/{plan}")["state"]["lifecycle"] == "applied"

@@ -71,7 +71,8 @@ def state(
         "availability": "available",
         "omissions": list(ALWAYS),
         "actions": [
-            action(catalog, grant, APPLY, _blocked(plan, unsettled, connected), OWNER_ROLE)
+            action(catalog, grant, APPLY, _blocked(plan, unsettled, connected), OWNER_ROLE),
+            action(catalog, grant, CREATE, None, OWNER_ROLE),  # a later plan, stated from this one
         ],
         "links": [
             {"rel": "history", "operation_id": HISTORY, "resource_id": plan.plan_id},

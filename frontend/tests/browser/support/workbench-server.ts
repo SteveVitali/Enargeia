@@ -80,6 +80,7 @@ export type ServerCommand =
   | { op: "contain_scope"; scope: string }
   | { op: "connect_content"; mailbox: string; password: string }
   | { op: "spoil_content"; partition: string; how: string }
+  | { op: "connect_relations"; mailbox: string; password: string }
   | { op: "stale_commit_head" }
   | { op: "connect_native_handles"; mailbox: string; password: string }
   | { op: "connect_native_acceptance"; mailbox: string; password: string }
@@ -181,6 +182,7 @@ type Replies = {
   contain_scope: { ok: true };
   connect_content: { ok: true };
   spoil_content: { ok: true };
+  connect_relations: { supported: string; abstained: string };
   stale_commit_head: { ok: true };
   connect_native_handles: { ok: true; handles: string[] };
   connect_native_acceptance: {

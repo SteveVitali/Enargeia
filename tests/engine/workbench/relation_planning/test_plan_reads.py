@@ -17,7 +17,7 @@ from tests.support.relation_plan_routes import PLANS
 from tests.support.relation_planning import LICENCE
 from tests.support.release_holds import FixtureHolds
 
-from .support import APPLY, wire_valid
+from .support import APPLY, CREATE, wire_valid
 
 
 def ids(page: Any) -> list[str]:
@@ -37,7 +37,9 @@ def test_an_inspection_is_the_plan_as_it_was_recorded(routes) -> None:
     assert shown == held.body() and state["ref"]["id"] == plan
     assert (shown["decision"], shown["identity_claim"]) == ("supported", False)
     assert state["lifecycle"] == "supported" and state["omissions"] == list(projection.ALWAYS)
-    assert [(a["operation_id"], a["state"]) for a in state["actions"]] == [(APPLY, "available")]
+    assert [(a["operation_id"], a["state"]) for a in state["actions"]] == [
+        (APPLY, "available"), (CREATE, "available")
+    ]  # fmt: skip
     assert [link["rel"] for link in state["links"]] == ["history", "join_contract"]
 
 
@@ -46,7 +48,7 @@ def test_a_candidate_is_told_as_one_and_cannot_be_applied(routes) -> None:
     found = routes.json(f"{PLANS}/{routes.created()}")
     assert wire_valid(found, "Wire_res_c07_2") == []
     assert (found["document"]["decision"], found["document"]["effect"]) == ("abstained", None)
-    (action,) = found["state"]["actions"]
+    (action, _) = found["state"]["actions"]
     assert (action["state"], action["reason_code"]) == ("blocked", "plan_abstained")
 
 
@@ -188,10 +190,10 @@ def test_a_wrong_query_and_a_tenantless_grant_are_refused(routes) -> None:
 def test_who_cannot_apply_sees_why(routes) -> None:
     plan = routes.created()
     routes.application.evidence = None
-    (action,) = routes.json(f"{PLANS}/{plan}")["state"]["actions"]
+    (action, _) = routes.json(f"{PLANS}/{plan}")["state"]["actions"]
     assert (action["state"], action["reason_code"]) == ("blocked", "apply_not_connected")
     bare = routes.created(routes.without_effect())
-    (action,) = routes.json(f"{PLANS}/{bare}")["state"]["actions"]
+    (action, _) = routes.json(f"{PLANS}/{bare}")["state"]["actions"]
     assert action["reason_code"] == "plan_without_effect"
 
 
