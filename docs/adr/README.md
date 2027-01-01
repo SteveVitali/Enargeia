@@ -306,3 +306,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-318](ADR-318-a-generation-pins-four-components-of-one-vector-and-stays-building.md) | A generation pins the components of one vector, and stays building | DATA03A | Accepted |
 | [ADR-319](ADR-319-a-rebuild-or-validation-is-one-job-of-the-kernel.md) | A rebuild or validation is one job of the kernel | DATA03A | Accepted |
 | [ADR-320](ADR-320-what-the-six-index-operations-say-and-refuse.md) | What the six index operations say and refuse | DATA03A | Accepted |
+| [ADR-321](ADR-321-a-recorded-generation-keeps-its-cut-its-registry-and-its-numbers-to-itself.md) | A recorded generation keeps its cut and its registry, and no told digest gives a number away | DATA03A (repair round 1) | Accepted |

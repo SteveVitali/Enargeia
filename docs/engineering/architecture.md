@@ -1297,3 +1297,6 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > each names its computed projection receipt. A new library package `engine/canonical_projections/` (Django-free; no worker started, no route or grant). Layer `canonical_projections -> causal_lineage`, `semantic_acceptance`, `canonical_commits`, `execution`,
 > `control`, `schemas`, `codec`. The owner of `arch_c10_1` to `arch_c10_5` and `arch_c04_7` is `engine/workbench/indexes/` (`Runtime.indexes` is `None` in the shipped runtime). The view is `frontend/src/operations/index-records.ts`, in the asset loaded on demand.
 > Tests `tests/engine/canonical_projections/`, `tests/engine/workbench/indexes/`; support `tests/support/canonical_projections.py`, `tests/support/index_routes.py`.
+
+> **Update (DATA03A repair round 1, ADR-321; 2027-01-01):** new modules `engine/canonical_projections/accounts.py` (what a generation rests on, and its numbers, never told), `record_store.py` (the one way in which the package stores a record) and
+> `engine/semantic_acceptance/registry_entries.py` (what a projection asks of the registry). New exports: `restore`, `current_generation`, `require_every_scope`. `engine/workbench/indexes/owner.py` takes five value names of `engine.execution`. The layer's dependencies did not change.

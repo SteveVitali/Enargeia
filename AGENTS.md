@@ -3562,3 +3562,17 @@ Read the RES01D note above with these changes (kept as written).
 - **Rebuild and validate** are one kernel job each (`admit`, `IndexOperationHandler`, payload `index-operation:<id>`, kind `publish`). One is open for a tenant at a time. An unknown COMMIT is settled by `recorded`, never by running again.
 - **Routes**: owner `engine.workbench.indexes` (purpose "canonical projections"; `routes.INDEX_ROUTES`; `Runtime.indexes` is `None` in the shipped runtime, so each is a typed 503). Never tell a coverage count over HTTP. View: `frontend/src/operations/index-records.ts`.
 - **Tests**: `tests/support/canonical_projections.py` (`read_row`, `generation`, `operation`), `index_routes.py` (`MountedIndexes`, `IndexRecordsInMemory`); the browser server adds `connect_indexes`, `end_index_operation` and `lose_indexes_answer` (mirrored in `ServerCommand`). Removal mutants: `docs/build/reports/DATA03A-proof/mutants.py`.
+
+## 2027-01-01T18:59:16Z — DATA03A repair round 1 (ADR-321)
+
+Read the DATA03A note above with these changes (kept as written).
+
+- **Vectors**: whoever chooses one uses `latest_vector`, or asks `require_every_scope` in the same snapshot. A recorded vector is read by its own cut and never asked for later scopes.
+- **The registry is an input.** A generation pins it in its account (`accounts.py`). The same work after a registration is another revision (`generation-<hex>-2`). `restore(conn, tenant, generation, builder, now=)` writes damaged rows again as that generation had them. `build` takes what the registry has now.
+- **`current_generation(conn, tenant, vector)`** is what an index is judged by: the last live revision at the vector, else the newest. The states are the DDL's four; there is no `published`.
+- **Never put a count under a digest that is told.** Counts go in the account. Plans and outcomes are told without version or digest (`projection.named`), and failure codes only through `told` (`OPEN_CODES`).
+- **Locks**: the tenant's (`try_lock_tenant` in a command, `lock_tenant` in a job), then the kernel's.
+- **A name that a route carries has no colon**: `scoped_ref(...)` has one. Check it with `routes.addressable`.
+- **Links**: a stated target type that is not the registered one is `native_only`; `relation_scope` is named as not held. Coverage leaves out what is closed by the cut, and has neither unit nor currency.
+- **The query compiler is DATA04A (174).** Text is DATA03B's, spatial provisionally DATA04B's, vector nobody's.
+- **Tests**: a database case that registers a job pays from `fresh_root(conn)`, never from the root of a shared state. `damage(...)` in `test_generations_pg.py` asserts how many rows it changed. `accept_later` is in `tests/support/support_attachments.py`.
