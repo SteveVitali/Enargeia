@@ -162,7 +162,9 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     pins its names, ADR-301), the index operation bridge
     (``engine/canonical_projections/operations.py``: each rebuild or validation admitted as a
     child job of the root that pays for it and its ``JobHandler``, which
-    ``test_the_index_operations_take_these_kernel_names`` pins, ADR-319), and
+    ``test_the_index_operations_take_these_kernel_names`` pins, ADR-319), the owner of its routes
+    (``engine/workbench/indexes/owner.py``: kernel values only, which
+    ``test_the_index_owner_takes_kernel_values_only`` pins, ADR-321), and
     one vocabulary reader
     (``engine/task_configuration/budget.py``: a task policy's budget read as the kernel's own
     ``BUDGET_DIMENSIONS``, ``DECISION_CURRENCIES``, ``Usage`` and ``Limits``, so no second
@@ -176,8 +178,8 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     ``Runtime.indexes`` are ``None``) and starts no
     worker, so no headless scheduler or admission exists outside tests. Intent kept from ADR-106;
     the permitted importers are flagged in ADR-110, ADR-112, ADR-125, ADR-142, ADR-152, ADR-164,
-    ADR-170, ADR-183, ADR-191, ADR-242, ADR-247, ADR-270, ADR-301 and ADR-319 (the bridges
-    named by file: D-DISC02-8 (e))."""
+    ADR-170, ADR-183, ADR-191, ADR-242, ADR-247, ADR-270, ADR-301, ADR-319 and ADR-321 (the
+    bridges named by file: D-DISC02-8 (e))."""
     controller = REPO_ROOT / "engine" / "current_control"
     operations = REPO_ROOT / "engine" / "workbench" / "operations"
     scheduler = REPO_ROOT / "engine" / "scheduling"
@@ -192,7 +194,7 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     evaluation_runs = REPO_ROOT / "engine" / "evaluation_runs" / "stepping.py"
     allowed = (PACKAGE, controller, scheduler, jobs, discovery, acquisition, commits, accepting,
                accepted, staging, semantic_tasks, evaluation_runs, NORMALIZATION,
-               REPAIR_RUNS, INDEX_OPERATIONS, TASK_BUDGET)  # fmt: skip
+               REPAIR_RUNS, INDEX_OPERATIONS, INDEX_OWNER, TASK_BUDGET)  # fmt: skip
     assert _importers("engine.execution", allowed) == []
     assert _importers("engine.current_control", (controller, operations)) == []
     assert _importers("engine.scheduling", (scheduler,)) == []
@@ -269,9 +271,10 @@ ACCEPTANCE_NAMES = {
         "key_of", "read_accepted", "stated_retention", "subject_key",
     },
     "canonical_projections": {
-        "HELD", "INDEX_COLUMNS", "INDEX_JOINS", "NOT_PROJECTED", "PROJECTION_VERSION",
-        "AssertionIdentity", "IndexedAssertion", "index_row_operators", "index_row_state",
-        "project_again", "semantic_digest",
+        "HELD", "INDEX_COLUMNS", "INDEX_JOINS", "NOT_PROJECTED", "PREDICATE",
+        "PROJECTION_VERSION", "RECORD", "AssertionIdentity", "IndexedAssertion", "RegistryEntry",
+        "asked_entry", "found_absent", "index_row_operators", "index_row_state", "project_again",
+        "registered", "semantic_digest",
     },
 }  # fmt: skip
 NORMALIZATION = REPO_ROOT / "engine" / "normalization"
@@ -331,6 +334,18 @@ def test_the_index_operations_take_these_kernel_names() -> None:
     the effect guard. It never claims, renews, finishes, cancels or schedules one (ADR-319)."""
     names, rest = _named(INDEX_OPERATIONS.read_text(encoding="utf-8"), "engine.execution")
     assert names == INDEX_OPERATION_NAMES and reaching(rest, "engine.execution") == []
+
+
+INDEX_OWNER = REPO_ROOT / "engine" / "workbench" / "indexes" / "owner.py"
+INDEX_OWNER_NAMES = {"CurrentContext", "ExecutionRefusal", "JobView", "RecordAuthority", "Usage"}
+
+
+def test_the_index_owner_takes_kernel_values_only() -> None:
+    """The mounted owner passes on the caller's context and the record authority, tells a refusal
+    and says what a settled attempt used. It calls no act of the kernel, and the rest of its package
+    takes nothing of it (ADR-321 §4)."""
+    names, rest = _named(INDEX_OWNER.read_text(encoding="utf-8"), "engine.execution")
+    assert names == INDEX_OWNER_NAMES and reaching(rest, "engine.execution") == []
 
 
 TASK_BUDGET = REPO_ROOT / "engine" / "task_configuration" / "budget.py"
