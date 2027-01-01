@@ -3,7 +3,6 @@ they were and told with their change. Synthetic fixture state only."""
 
 from __future__ import annotations
 
-import copy
 from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
@@ -12,17 +11,11 @@ import psycopg
 import pytest
 
 from engine.canonical_commits import CommitRefusal
-from engine.canonical_content import ContentHandlers
-from engine.codec import VersionRef
 from engine.content_inspection import AcceptedContent, StoredContent
 from engine.normalization import database_clock
-from engine.reconciliation import SupportReferences
-from engine.relation_planning import Plan, RelationHandler, RelationPlans, RelationRows
+from engine.relation_planning import RelationPlans, RelationRows
 from engine.semantic_acceptance import (
-    AssertionIdentity,
     SemanticAcceptance,
-    StoredAssertions,
-    StoredHandles,
 )
 from engine.semantic_eligibility import PredicateOwners, StoredControls
 from tests.support.canonical_commits import (
@@ -32,47 +25,36 @@ from tests.support.canonical_commits import (
     available_witness,
     gates,
 )
-from tests.support.canonical_content import content_validator, sealed
-from tests.support.relation_planning import journey_plan, journey_plans
+from tests.support.canonical_content import sealed
+from tests.support.relation_plan_changes import (
+    OWNERS,
+    journey_plan,
+    journey_plans,
+    plan_change,
+    plan_names,
+    plan_validator,
+)
 from tests.support.release_holds import NO_HOLDS
 from tests.support.semantic_acceptance import UNTIL
-from tests.support.semantic_eligibility import RELATION, AssertionWorld
-from tests.support.support_attachments import RESOLVER, later_change
+from tests.support.semantic_eligibility import AssertionWorld
 
 pytestmark = pytest.mark.pg
 Connect = Callable[[], psycopg.Connection]
-HANDLER = VersionRef("ContentHandler", "relation-plans", "1", "d" * 64)
 ROWS = ("assertion_version", "accepted_artifact", "commit_group")
-OWNERS = PredicateOwners(AssertionWorld.owners() | {(RELATION["predicate"]["id"], "1"): "A"})
 
 
 def act_over(
-    assertions: AssertionWorld, plans: RelationPlans, **changes: Any
+    assertions: AssertionWorld, plans: RelationPlans, rows: Any = None, owners: Any = OWNERS
 ) -> SemanticAcceptance:
     """The one act with the plans' handler and rows installed."""
-    own = RelationHandler(HANDLER, plans, assertions.chain.realm, changes.get("owners", OWNERS))
-    handlers = ContentHandlers().with_handler(assertions.handler(predicates=OWNERS))
-    validator = content_validator(
-        handlers.with_handler(own),
-        native_references=SupportReferences(RESOLVER, StoredHandles(RESOLVER)),
-        record_references=StoredAssertions(),
-    )
-    return SemanticAcceptance(validator, gates(), changes.get("rows", (RelationRows(),)))
-
-
-def holding(conn: Any, assertions: AssertionWorld, name: str, effects: Any, *plans: Any) -> Any:
-    return later_change(conn, assertions, "assertion_effects", lambda _: effects, 2, name,
-                        beside={"relation_plans": [copy.deepcopy(p) for p in plans]})  # fmt: skip
+    validator = plan_validator(assertions, plans, owners)
+    return SemanticAcceptance(validator, gates(), (rows or RelationRows(),))
 
 
 def rows(conn: Any) -> dict[str, int]:
     found = {t: CommitWorld(conn).count(f"engine_p2.{t}") for t in ROWS}
     conn.rollback()
     return found
-
-
-def names(plan: Plan) -> dict[str, AssertionIdentity]:
-    return {plan.body()["effect"]["effect_id"]: AssertionIdentity(f"edge-{plan.plan_id}", "1")}
 
 
 @pytest.fixture
@@ -87,8 +69,8 @@ def test_a_plan_is_accepted_with_its_effect_and_told_with_its_change(
     plan = journey_plan(plans, assertions, "edge", UNTIL)
     body, before = plan.body(), rows(conn)
     act = act_over(assertions, plans)
-    proposal = holding(conn, assertions, "edge", [body["effect"]], body)
-    accepted = act.commit(conn, proposal, names(plan), tenant_id=TENANT)
+    proposal = plan_change(conn, assertions, "edge", [body["effect"]], body)
+    accepted = act.commit(conn, proposal, plan_names(plan), tenant_id=TENANT)
     (edge,) = accepted.assertions
     assert edge.envelope()["proposal"]["approved_join_ref"] == body["join_contract_ref"]
     assert rows(conn) == before | {
@@ -104,7 +86,7 @@ def test_a_plan_is_accepted_with_its_effect_and_told_with_its_change(
     ).fetchall()
     conn.rollback()
     assert stored == [(body, "engine.relation_planning", "A", 3)]
-    replayed = act.commit(conn, proposal, names(plan), tenant_id=TENANT)
+    replayed = act.commit(conn, proposal, plan_names(plan), tenant_id=TENANT)
     assert replayed.acceptance.replayed
 
     reader = AcceptedContent(StoredContent(), FixtureUse(), StoredControls(available_witness, None),
@@ -128,11 +110,11 @@ def test_what_is_not_exactly_a_standing_plan_is_not_accepted(
 ) -> None:
     plans = journey_plans(assertions)
     plan = journey_plan(plans, assertions, "edge", UNTIL)
-    body, named, act = plan.body(), names(plan), act_over(assertions, plans)
+    body, named, act = plan.body(), plan_names(plan), act_over(assertions, plans)
     effect = body["effect"]
 
     def said(name: str, effects: Any, *held: Any) -> tuple[str, str]:
-        return _refused(conn, act, holding(conn, assertions, name, effects, *held), named)
+        return _refused(conn, act, plan_change(conn, assertions, name, effects, *held), named)
 
     invented = sealed("RelationPlan", "invented",
                       {k: v for k, v in body.items() if k != "artifact"})  # fmt: skip
@@ -142,7 +124,7 @@ def test_what_is_not_exactly_a_standing_plan_is_not_accepted(
 
     contracts: Any = plans.contracts
     pairs: Any = plans.observations
-    standing = holding(conn, assertions, "standing", [effect], body)
+    standing = plan_change(conn, assertions, "standing", [effect], body)
     ((key, facts),) = pairs.pairs.items()
     pairs.pairs[key] = replace(facts, complete=None)
     assert _refused(conn, act, standing, named) == ("stale", "plan_no_longer_supported")
@@ -170,6 +152,6 @@ def test_rows_that_differ_from_the_plan_refuse_the_whole_change(
         def write(self, *_: Any) -> None:
             return None
 
-    act = act_over(assertions, plans, rows=(Forgetful(),))
-    proposal = holding(conn, assertions, "edge", [body["effect"]], body)
-    assert _refused(conn, act, proposal, names(plan)) == ("unavailable", "plan_rows_differ")
+    act = act_over(assertions, plans, rows=Forgetful())
+    proposal = plan_change(conn, assertions, "edge", [body["effect"]], body)
+    assert _refused(conn, act, proposal, plan_names(plan)) == ("unavailable", "plan_rows_differ")

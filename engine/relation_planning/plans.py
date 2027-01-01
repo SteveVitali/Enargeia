@@ -30,6 +30,7 @@ from engine.codec import encode
 from engine.interpreter import JoinRecord
 from engine.ontology import OntologyRegistry
 from engine.semantic_acceptance import OntologySignatures, key_of, subject_key
+from engine.semantic_eligibility import PredicateSignatures
 from engine.semantic_proposals import (
     Event,
     JoinContracts,
@@ -97,8 +98,10 @@ class RelationPlans:
     def __init__(
         self, contracts: JoinContracts, registry: OntologyRegistry,
         observations: PairObservations | None = None,
+        signatures: PredicateSignatures | None = None,
     ) -> None:  # fmt: skip
         self.contracts, self.registry, self.observations = contracts, registry, observations
+        self.signatures = signatures or OntologySignatures(registry)
         self._book = VersionBook(PLAN)
         self._uses: dict[str, tuple[Use, ...]] = {}
         # the plan that stands for each question; the look and the change are one step
@@ -275,8 +278,7 @@ class RelationPlans:
         effect = body["effect"]
         if effect is None:
             return
-        signatures = OntologySignatures(self.registry)
-        if signatures.conforms(realm, effect, contract["scope"]) is not True:
+        if self.signatures.conforms(realm, effect, contract["scope"]) is not True:
             raise ProposalRefusal("invalid", "effect_signature_mismatch", "/effect")
 
 

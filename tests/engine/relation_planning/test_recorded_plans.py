@@ -168,7 +168,7 @@ def test_a_later_plan_about_the_same_question_takes_the_place_of_the_earlier(
     assert (now(first).state.lifecycle, second.state.lifecycle) == ("superseded", "abstained")
     assert now(beside).state.lifecycle == "supported"
     assert now(first).body() == first.body()  # what it said is kept
-    (event,) = now(first).state.events
+    (_, event) = now(first).state.events
     assert (event.action, event.before, event.after) == ("superseded", first.ref, second.ref)
     assert refused(lambda: planning.plans.require_current(REALM, now(first), NOW)) == (
         "conflict", "plan_superseded"

@@ -12,8 +12,7 @@ from __future__ import annotations
 import copy
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
-from datetime import UTC, datetime
-from types import SimpleNamespace
+from datetime import datetime
 from typing import Any, Final
 
 from engine.interpreter import JoinRecord
@@ -39,7 +38,7 @@ from engine.semantic_proposals import RecordState
 from engine.semantic_rules import plain
 
 from .ontology import module_document, predicate_row, type_ref, type_row
-from .semantic_eligibility import JOIN, RELATION, AssertionWorld
+from .semantic_eligibility import RELATION
 from .semantic_knowledge import REALM, TENANT
 from .semantic_proposals import (
     ProposalsWorld,
@@ -260,96 +259,3 @@ def plan_world(tenant: str = TENANT) -> PlanWorld:
 
 def verdicts(plan: Plan) -> dict[str, str]:
     return {check["code"]: check["verdict"] for check in plan.body()["checks"]}
-
-
-# --- the pinned journey's relation, over its own approved contract ------------------------------
-
-
-@dataclass
-class JourneyContract:
-    """``JoinContracts`` as far as the planner asks it: the journey's contract and its rules, under
-    their own identities, for a database whose activation names exactly these. ``current``: what is
-    raised instead of saying that the contract is current."""
-
-    chain: Any
-    current: Exception | None = None
-
-    @property
-    def proposals(self) -> Any:
-        return SimpleNamespace(resolver=SimpleNamespace(rules=self))
-
-    def contract(self, realm: str, contract_id: str, *, tenant_id: str) -> Any:
-        if contract_id != JOIN or tenant_id != self.chain.tenant:
-            return None
-        return _held(self.chain.records[JOIN])
-
-    def current_use(self, realm: str, tenant_id: str, state: Any, now: datetime) -> None:
-        if self.current is not None:
-            raise self.current
-
-    def resolve(self, realm: str, ref: Any, *, tenant_id: str) -> Any:
-        return _held(self.chain.records[ref["id"]]).head
-
-
-def _held(body: Doc) -> Any:
-    head = SimpleNamespace(ref=body["artifact"], document=lambda: copy.deepcopy(body))
-    return SimpleNamespace(head=head)
-
-
-class JourneyPredicate:
-    """The journey's predicate is no registered one: it is read as ``sites/states_site``, whose
-    value is the native link of two source records."""
-
-    def __init__(self) -> None:
-        self.registry = OntologyRegistry()
-        activate_module(self.registry, sites(), datetime(2026, 11, 12, tzinfo=UTC))
-
-    def resolve_predicate(self, realm: str, name: str, version: str) -> Any:
-        known = name == RELATION["predicate"]["id"]
-        return self.registry.resolve_predicate(REALM, "sites/states_site", "1") if known else None
-
-    def resolve_type(self, realm: str, name: str, version: str) -> Any:
-        return self.registry.resolve_type(REALM, name, version)
-
-
-WITNESSES: Final = ("native-v2-1", "other-epoch")  # of the permit, and of the licence
-
-
-def journey_plans(assertions: AssertionWorld) -> RelationPlans:
-    """The planner over the journey's contract. Its pair shares one whole key."""
-    contract = assertions.chain.records[JOIN]
-    permit = operand(RELATION["subject"], contract["left_grain"], "0007", WITNESSES[0])
-    target = {"kind": "source_record", "id": RELATION["value"]["value"]["target"]["id"]}
-    licence = operand(target, contract["right_grain"], "0007", WITNESSES[1])
-    pairs = FixturePairs()
-    pairs.add(pair_facts(permit, replace(licence, type_id="sites/License")))
-    clock = next(iter(assertions.clocks.values()))
-    assertions.clocks[(OBSERVATION, WITNESSES[1])] = clock
-    return RelationPlans(JourneyContract(assertions.chain), JourneyPredicate(), pairs)  # type: ignore[arg-type]
-
-
-def journey_plan(plans: RelationPlans, assertions: AssertionWorld, name: str, until: str) -> Plan:
-    """A supported plan of the journey's relation, its effect ``effect-<name>``."""
-    effect = assertions.standing_assertion(RELATION, until)
-    target = plans.observations.pairs  # type: ignore[union-attr]
-    ((_, facts),) = target.items()
-    named = [observation(n) for n in WITNESSES]
-    support = [s | {"observation_ref": r} for s, r in zip(effect["support"], named, strict=True)]
-    clocks = [c | {"observation_ref": r}
-              for c, r in zip(effect["observation_clocks"], named, strict=True)]  # fmt: skip
-    effect |= {"effect_id": f"effect-{name}", "support": support, "observation_clocks": clocks}
-    claimed = {"code": "anything", "verdict": "pass", "reason": "said", "evidence_refs": named}
-    body: Doc = {
-        "contract_type": PLAN,
-        "artifact": {"kind": PLAN, "id": "mine", "version": "1", "digest": "0" * 64},
-        "join_contract_ref": assertions.chain.ref(JOIN), "predicate": effect["predicate"],
-        "left": effect["subject"], "right": dict(facts.right.subject),
-        "valid_extent": effect["valid_extent"],
-        "cardinality": assertions.chain.records[JOIN]["cardinality"], "evidence_refs": named,
-        "checks": [claimed], "effect": effect, "decision": "supported", "identity_claim": False,
-    }  # fmt: skip
-    return plans.create(
-        assertions.chain.realm, copy.deepcopy(body), tenant_id=assertions.chain.tenant,
-        actor=AUTHOR, command_id=f"plan-{name}", now=datetime.now(UTC),
-        may_use=lambda uses, nodes: True,
-    )  # fmt: skip

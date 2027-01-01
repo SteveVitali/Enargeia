@@ -161,6 +161,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.content_inspection": "content_inspection",
         # the durable record of a repair, and what no release may tell of meanwhile (ADR-301)
         "engine.repair_runs": "repair_runs",
+        # associating two records under an approved join contract, and applying it (ADR-311)
+        "engine.relation_planning": "relation_planning",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
@@ -175,7 +177,7 @@ PRODUCTION_LAYERS = frozenset(
      "interpreter", "semantic_programs", "release", "evaluation_design", "workload_profiles",
      "semantic_tasks", "evaluation_runs", "economics", "method_comparison",
      "semantic_eligibility", "normalization", "semantic_acceptance", "reconciliation",
-     "causal_lineage", "content_inspection", "repair_runs"}
+     "causal_lineage", "content_inspection", "repair_runs", "relation_planning"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -241,6 +243,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "reconciliation",
                 "causal_lineage",
                 "content_inspection",
+                "relation_planning",
             }
         ),
         "execution": frozenset({"control", "codec"}),
@@ -432,6 +435,21 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "execution",
                 "control",
                 "use_policy",
+                "schemas",
+                "codec",
+            }
+        ),
+        "relation_planning": frozenset(
+            {
+                "semantic_acceptance",
+                "semantic_eligibility",
+                "semantic_proposals",
+                "semantic_rules",
+                "interpreter",
+                "ontology",
+                "normalization",
+                "canonical_content",
+                "canonical_commits",
                 "schemas",
                 "codec",
             }
