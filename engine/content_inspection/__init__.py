@@ -25,6 +25,7 @@ from .reads import (
     Reading,
 )
 from .records import (
+    ARTIFACTS_MAX,
     ATTACHMENT,
     RECORDS_MAX,
     USES_MAX,
@@ -32,6 +33,7 @@ from .records import (
     Change,
     ContentRecords,
     Node,
+    Partly,
     Stored,
     Under,
 )
@@ -39,6 +41,7 @@ from .stored import StoredContent
 
 __all__ = [
     "ABSENT",
+    "ARTIFACTS_MAX",
     "ATTACHMENT",
     "KINDS",
     "RECORDS_MAX",
@@ -52,6 +55,7 @@ __all__ = [
     "ContentRecords",
     "Node",
     "PartitionBody",
+    "Partly",
     "Reading",
     "Stored",
     "StoredContent",

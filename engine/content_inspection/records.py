@@ -3,7 +3,7 @@ store that holds them."""
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Final, Protocol
@@ -19,7 +19,8 @@ Doc = Mapping[str, Any]
 Node = tuple[str, str, str]  # kind, ID, version
 ATTACHMENT: Final = "SupportAttachment"
 RECORDS_MAX: Final = 100_000  # of one change: what its validator admits at most (ContentLimits)
-USES_MAX: Final = 1_000  # different uses under which the records of one change were accepted
+USES_MAX: Final = 1_000  # different uses, each in one scope, that the content of a change rests on
+ARTIFACTS_MAX: Final = 4_096  # accepted by one change, its attachments apart
 
 
 def refuse(code: str, disposition: Disposition, detail: str = "") -> CommitRefusal:
@@ -33,8 +34,9 @@ def require(holds: bool, code: str, detail: str = "") -> None:
 
 @dataclass(frozen=True, slots=True)
 class Under:
-    """The records that one ``derive`` use lets out in one scope. ``use`` is ``None`` where the
-    change states none: then nobody can say whether they may be told."""
+    """The records that one ``derive`` use lets out in one scope. ``use`` is ``None`` where none is
+    stated: then nobody can say whether they may be told. Without ``nodes`` it is a use of the
+    change itself in a scope where it attached nothing."""
 
     scope_id: str
     use: Doc | None = field(repr=False)
@@ -52,10 +54,20 @@ class Attached:
 
 
 @dataclass(frozen=True, slots=True)
+class Partly:
+    """A change of the tenant of which not everything that says who may be told could be read, or
+    whose rows disagree. What was read can still say no; it can never say yes."""
+
+    under: tuple[Under, ...] = field(repr=False)
+    artifacts: tuple[tuple[str, Node], ...] = field(repr=False)
+
+
+@dataclass(frozen=True, slots=True)
 class Change:
     """One accepted group of the tenant with content. ``under``: every use that its content rests
-    on, the change's own among them, each with its records. ``effects`` and ``attachments``: the
-    records themselves, as its rows have them."""
+    on, the change's own among them, each once with its records. ``artifacts``: what else it
+    accepted, with the scope and its sequence. ``effects`` and ``attachments``: the records
+    themselves, as its rows have them. ``owed``: whether a publication of it is still owed."""
 
     group_id: str
     accepted_at: datetime
@@ -64,12 +76,27 @@ class Change:
     manifest: Node
     manifest_scope: str
     under: tuple[Under, ...] = field(repr=False)
+    artifacts: Mapping[Node, tuple[str, int]] = field(repr=False)
     effects: frozenset[str] = field(repr=False)
     attachments: frozenset[Attached] = field(repr=False)
+    owed: bool = False
 
     @property
     def manifest_sequence(self) -> int:
         return self.members[self.manifest_scope]
+
+    @property
+    def content(self) -> tuple[tuple[str, Node], ...]:
+        """All of it that is no record, each in its scope; the receipt is every member's."""
+        return content_of(self.artifacts, self.receipt, self.members)
+
+
+def content_of(
+    artifacts: Mapping[Node, tuple[str, int]], receipt: VersionRef, members: Iterable[str]
+) -> tuple[tuple[str, Node], ...]:
+    signed = (receipt.kind, receipt.id, receipt.version)
+    return (*((scope, node) for node, (scope, _) in artifacts.items()),
+            *((scope, signed) for scope in members))  # fmt: skip
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,7 +111,7 @@ class Stored:
 class ContentRecords(Protocol):
     """What the reader asks of the store. Each answer is one snapshot's."""
 
-    def change(self, conn: Connection, tenant_id: str, group_id: str) -> Change | None:
+    def change(self, conn: Connection, tenant_id: str, group_id: str) -> Change | Partly | None:
         """The tenant's group, if it accepted a content manifest."""
         ...
 
@@ -102,6 +129,7 @@ class ContentRecords(Protocol):
 
 
 __all__ = [
+    "ARTIFACTS_MAX",
     "ATTACHMENT",
     "RECORDS_MAX",
     "USES_MAX",
@@ -111,8 +139,10 @@ __all__ = [
     "ContentRecords",
     "Doc",
     "Node",
+    "Partly",
     "Stored",
     "Under",
+    "content_of",
     "refuse",
     "require",
 ]

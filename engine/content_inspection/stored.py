@@ -7,7 +7,8 @@ bodies of assertions are never sent: the database gives their names and, once ea
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Mapping, Sequence
+from dataclasses import replace
 from typing import Any, Final
 
 from engine.canonical_commits import read_group
@@ -18,9 +19,11 @@ from engine.canonical_content import (
     inspect_content,
 )
 from engine.codec import VersionRef
+from engine.normalization import CHANGE_USES
 from engine.semantic_acceptance import ASSERTION
 
 from .records import (
+    ARTIFACTS_MAX,
     ATTACHMENT,
     RECORDS_MAX,
     USES_MAX,
@@ -28,9 +31,10 @@ from .records import (
     Change,
     Connection,
     Node,
+    Partly,
     Stored,
     Under,
-    require,
+    content_of,
 )
 
 _MANIFEST: Final = (
@@ -41,33 +45,45 @@ _MANIFEST: Final = (
 _CHANGE_USES: Final = (
     b"SELECT DISTINCT m.scope_id, u.use FROM engine_p2.commit_group_member m"
     b" LEFT JOIN engine_p2.change_set c ON c.group_id = m.group_id AND c.scope_id = m.scope_id"
-    b" LEFT JOIN LATERAL jsonb_path_query(c.proposal_body, '$.attempt.participants[*]"
-    b' ? (@.scope_id == $scope).current_policy_bindings[*] ? (@.gate_act == "derive")\','
+    b" LEFT JOIN LATERAL jsonb_path_query(c.proposal_body, '" + CHANGE_USES + b"',"
     b" jsonb_build_object('scope', c.scope_id)) AS u (use) ON true"
     b" WHERE m.group_id = %s LIMIT %s"
 )
-_OF_GROUP: Final = (
-    b" FROM engine_p2.commit_group_member m JOIN engine_p2.assertion_version v"
-    b" ON v.scope_id = m.scope_id AND v.known_from = m.knowledge_sequence WHERE m.group_id = %s"
-)
-_MANY: Final = b"SELECT count(*) FROM (SELECT 1" + _OF_GROUP + b" LIMIT %s) n"
 _ASSERTIONS: Final = (
-    b"SELECT v.scope_id, v.proposal_body->'current_policy_binding', array_agg(v.assertion_id::text"
-    b' ORDER BY v.assertion_id COLLATE "C", v.version COLLATE "C"), array_agg(v.version::text'
-    b' ORDER BY v.assertion_id COLLATE "C", v.version COLLATE "C"),'
-    b" array_agg(v.proposal_effect_id::text)" + _OF_GROUP + b" GROUP BY 1, 2 LIMIT %s"
+    b'SELECT r.scope_id, r.use, array_agg(r.id ORDER BY r.id COLLATE "C", r.version COLLATE "C"),'
+    b' array_agg(r.version ORDER BY r.id COLLATE "C", r.version COLLATE "C"), array_agg(r.effect)'
+    b" FROM (SELECT v.scope_id::text AS scope_id, v.proposal_body->'current_policy_binding' AS use,"
+    b" v.assertion_id::text AS id, v.version::text AS version,"
+    b" v.proposal_effect_id::text AS effect FROM engine_p2.commit_group_member m"
+    b" JOIN engine_p2.assertion_version v ON v.scope_id = m.scope_id"
+    b" AND v.known_from = m.knowledge_sequence WHERE m.group_id = %s LIMIT %s) r"
+    b" GROUP BY 1, 2 LIMIT %s"
 )
-# The attachments of the group, each with the assertion that its row names and that one's own use.
+# The attachments of the group by the use of the assertion that each supports, which another change
+# accepted; no use where a row of either is missing.
 _ATTACHMENTS: Final = (
-    b"SELECT c.scope_id, c.artifact_id, c.version, s.assertion_id, s.assertion_version,"
-    b" v.scope_id, v.proposal_body->'current_policy_binding'"
+    b"SELECT r.its_scope, r.use, "
+    + b", ".join(
+        b"array_agg(r." + column + b' ORDER BY r.id COLLATE "C", r.version COLLATE "C")'
+        for column in (b"scope_id", b"id", b"version", b"assertion", b"its_version")
+    )
+    + b" FROM (SELECT c.scope_id::text AS scope_id, c.artifact_id::text AS id,"
+    b" c.version::text AS version, s.assertion_id::text AS assertion,"
+    b" s.assertion_version::text AS its_version, v.scope_id::text AS its_scope,"
+    b" v.proposal_body->'current_policy_binding' AS use"
     b" FROM engine_p2.commit_group_member m JOIN engine_p2.accepted_artifact c"
     b" ON c.scope_id = m.scope_id AND c.knowledge_sequence = m.knowledge_sequence"
     b" AND c.kind = 'SupportAttachment' LEFT JOIN engine_p2.support_attachment s"
     b" ON s.scope_id = c.scope_id AND s.attachment_id = c.artifact_id AND s.version = c.version"
     b" LEFT JOIN engine_p2.assertion_version v"
     b" ON v.assertion_id = s.assertion_id AND v.version = s.assertion_version"
-    b" WHERE m.group_id = %s LIMIT %s"
+    b" WHERE m.group_id = %s LIMIT %s) r GROUP BY 1, 2 LIMIT %s"
+)
+_ACCEPTED: Final = (
+    b"SELECT c.scope_id, c.kind, c.artifact_id, c.version, c.knowledge_sequence"
+    b" FROM engine_p2.commit_group_member m JOIN engine_p2.accepted_artifact c"
+    b" ON c.scope_id = m.scope_id AND c.knowledge_sequence = m.knowledge_sequence"
+    b" WHERE m.group_id = %s AND c.kind <> 'SupportAttachment' LIMIT %s"
 )
 _ACCEPTING: Final = (
     b"SELECT m.group_id FROM engine_p2.accepted_artifact c JOIN engine_p2.commit_group_member m"
@@ -87,34 +103,42 @@ class StoredContent:
     def __init__(self, limits: ContentLimits | None = None) -> None:
         self.limits = limits or ContentLimits()
 
-    def change(self, conn: Connection, tenant_id: str, group_id: str) -> Change | None:
+    def change(self, conn: Connection, tenant_id: str, group_id: str) -> Change | Partly | None:
         view = read_group(conn, tenant_id, group_id)
         if view is None:
             return None
         named = conn.execute(_MANIFEST, (group_id,)).fetchall()
-        require(len(named) == 1, "accepted_rows_differ", group_id)
-        scope, kind, name, version, sequence = named[0]
-        if kind != MANIFEST_KIND:
+        if len(named) == 1 and named[0][1] != MANIFEST_KIND:
             return None  # a registration of native handles has no content
         members = dict(view.members)
-        require(members.get(scope) == sequence, "accepted_rows_differ", group_id)
-        manifest = (str(kind), str(name), str(version))
         assertions, effects = self._assertions(conn, group_id)
-        attached, beside = self._attachments(conn, group_id)
-        own = self._own(conn, group_id, manifest, assertions, beside)
-        under = (*own, *assertions, *(u for _, u in beside))
-        require(len(under) <= USES_MAX, "content_exceeds_read_bound", group_id)
-        return Change(group_id, view.accepted_at, members, view.receipt_ref, manifest, str(scope),
-                      under, effects, attached)  # fmt: skip
+        supported, attached, kept = self._attachments(conn, group_id)
+        under = _once((*self._own(conn, group_id, kept), *assertions, *supported))
+        artifacts = {
+            (str(kind), str(name), str(version)): (str(scope), int(sequence))
+            for scope, kind, name, version, sequence in conn.execute(
+                _ACCEPTED, (group_id, ARTIFACTS_MAX + 1)
+            ).fetchall()
+        }
+        records = sum(len(u.nodes) for u in assertions) + len(attached)
+        if (
+            len(named) != 1 or members.get(named[0][0]) != named[0][4] or records > RECORDS_MAX
+            or len(under) > USES_MAX or len(artifacts) > ARTIFACTS_MAX
+        ):  # fmt: skip
+            return Partly(under, content_of(artifacts, view.receipt_ref, members))
+        scope, kind, name, version, _ = named[0]
+        return Change(
+            group_id, view.accepted_at, members, view.receipt_ref,
+            (str(kind), str(name), str(version)), str(scope), under, artifacts, effects, attached,
+            owed=any(state != "done" for _, state in view.outboxes),
+        )  # fmt: skip
 
     def _assertions(
         self, conn: Connection, group_id: str
     ) -> tuple[tuple[Under, ...], frozenset[str]]:
-        (many,) = conn.execute(_MANY, (group_id, RECORDS_MAX + 1)).fetchone() or (0,)
-        require(many <= RECORDS_MAX, "content_exceeds_read_bound", group_id)
         under, effects = list[Under](), set[str]()
         for scope, use, names, versions, stated in conn.execute(
-            _ASSERTIONS, (group_id, USES_MAX + 1)
+            _ASSERTIONS, (group_id, RECORDS_MAX + 1, USES_MAX + 1)
         ).fetchall():
             nodes = tuple((ASSERTION, n, v) for n, v in zip(names, versions, strict=True))
             under.append(Under(str(scope), use, nodes))
@@ -123,34 +147,29 @@ class StoredContent:
 
     def _attachments(
         self, conn: Connection, group_id: str
-    ) -> tuple[frozenset[Attached], list[tuple[tuple[str, Node], Under]]]:
-        """Each attachment, and beside it (with its scope) the assertion that it names."""
-        rows = conn.execute(_ATTACHMENTS, (group_id, USES_MAX + 1)).fetchall()
-        attached, beside = set[Attached](), []
-        for scope, name, version, assertion, its_version, its_scope, use in rows:
-            attached.add(Attached(str(name), str(version), str(assertion), str(its_version)))
-            one = ((ASSERTION, str(assertion), str(its_version)),)
-            # an attachment without its row names nobody knows what: no use is stated for it
-            named = Under(str(its_scope or scope), use, one)
-            beside.append(((str(scope), (ATTACHMENT, str(name), str(version))), named))
-        return frozenset(attached), beside
+    ) -> tuple[list[Under], frozenset[Attached], dict[str, list[Node]]]:
+        """The assertions that the change supports by their use, its attachments, and those of each
+        scope."""
+        supported, attached, kept = list[Under](), set[Attached](), dict[str, list[Node]]()
+        for its_scope, use, *columns in conn.execute(
+            _ATTACHMENTS, (group_id, RECORDS_MAX + 1, USES_MAX + 1)
+        ).fetchall():
+            nodes = dict[Node, None]()
+            for scope, name, version, assertion, its_version in zip(*columns, strict=True):
+                attached.add(Attached(name, version, str(assertion), str(its_version)))
+                kept.setdefault(scope, []).append((ATTACHMENT, name, version))
+                nodes[ASSERTION, str(assertion), str(its_version)] = None
+            supported.append(Under(str(its_scope or columns[0][0]), use, tuple(nodes)))
+        return supported, frozenset(attached), kept
 
     def _own(
-        self, conn: Connection, group_id: str, manifest: Node, assertions: Sequence[Under],
-        beside: Sequence[tuple[tuple[str, Node], Under]],
-    ) -> tuple[Under, ...]:  # fmt: skip
-        """The uses of the change itself, in every scope it wrote. The attachments rest on them. A
-        scope without one is asked about a record of another: every record is asked about anyway,
-        and only a change without records is asked about by its manifest."""
-        kept: dict[str, list[Node]] = {}
-        for (scope, node), _ in beside:
-            kept.setdefault(scope, []).append(node)
-        records = [*(u.nodes for u in assertions), *(tuple(n) for n in kept.values())]
-        some = records[0][:1] if records else (manifest,)
-        return tuple(
-            Under(str(scope), use, tuple(kept.get(str(scope), some)))
+        self, conn: Connection, group_id: str, kept: Mapping[str, Sequence[Node]]
+    ) -> list[Under]:
+        """The uses of the change itself, in every scope it wrote. Its attachments rest on them."""
+        return [
+            Under(str(scope), use, tuple(kept.get(str(scope), ())))
             for scope, use in conn.execute(_CHANGE_USES, (group_id, USES_MAX + 1)).fetchall()
-        )
+        ]
 
     def accepting(self, conn: Connection, node: Node) -> str | None:
         row = conn.execute(_ACCEPTING, node).fetchone()
@@ -167,6 +186,17 @@ class StoredContent:
         self, conn: Connection, tenant_id: str, manifest: VersionRef
     ) -> ContentInspection | None:
         return inspect_content(conn, manifest, tenant_id=tenant_id, limits=self.limits)
+
+
+def _once(found: Iterable[Under]) -> tuple[Under, ...]:
+    """Each use of a scope once, with all that rests on it. The database keeps the members of an
+    object in one order, so equal uses read alike."""
+    under = dict[tuple[str, str], Under]()
+    for one in found:
+        key = one.scope_id, repr(one.use)
+        before = under[key].nodes if key in under else ()
+        under[key] = replace(one, nodes=tuple(dict.fromkeys((*before, *one.nodes))))
+    return tuple(under.values())
 
 
 __all__ = ["StoredContent"]

@@ -9,7 +9,7 @@ from typing import Any
 import pytest
 
 from engine.canonical_commits import CommitRefusal
-from engine.content_inspection import ABSENT, UNKNOWN, Change, Reading, Under
+from engine.content_inspection import ABSENT, UNKNOWN, Change, Partly, Reading, Under
 from tests.support.content_inspection import ContentWorld, content, effect, pinning, support
 from tests.support.normalization import AT
 from tests.support.release_holds import FixtureHolds
@@ -110,28 +110,13 @@ def test_what_may_not_be_told_wins_over_what_nobody_can_say(world: ContentWorld)
 
 
 def test_a_scope_whose_change_states_no_use_is_unavailable(world: ContentWorld) -> None:
-    change = world.records.changes[TENANT, "g"]
-    under = (Under("A", None, change.under[0].nodes), *change.under[1:])
-    world.records.changes[TENANT, "g"] = type(change)(
-        **{f: getattr(change, f) for f in change.__slots__} | {"under": under}
-    )
+    under = world.records.changes[TENANT, "g"].under
+    world.records.alter("g", under=(Under("A", None, under[0].nodes), *under[1:]))
     assert refusals(world) == {("unavailable", UNKNOWN)}
 
 
 def test_of_a_change_without_any_use_nothing_is_told(world: ContentWorld) -> None:
-    change = world.records.changes[TENANT, "g"]
-    world.records.changes[TENANT, "g"] = type(change)(
-        **{f: getattr(change, f) for f in change.__slots__} | {"under": ()}
-    )
-    assert refusals(world) == {("unavailable", UNKNOWN)}
-
-
-def test_records_without_a_name_cannot_be_asked_about(world: ContentWorld) -> None:
-    change = world.records.changes[TENANT, "g"]
-    world.records.changes[TENANT, "g"] = type(change)(
-        **{f: getattr(change, f) for f in change.__slots__}
-        | {"under": (Under("A", change.under[0].use, ()), *change.under)}
-    )
+    world.records.alter("g", under=())
     assert refusals(world) == {("unavailable", UNKNOWN)}
 
 
@@ -181,14 +166,102 @@ def test_a_use_is_judged_once_for_all_its_records(world: ContentWorld) -> None:
     records, same = ContentWorld(), effect("x")["current_policy_binding"]
     effects = [effect(f"e-{n}", current_policy_binding=copy.deepcopy(same)) for n in range(3)]
     records.records.accept("g", content("ContentManifest", "m", effects))
-    change = records.records.changes[TENANT, "g"]
-    nodes = tuple(n for u in change.under[1:] for n in u.nodes)
-    under = (change.under[0], Under("A", same, nodes))
-    records.records.changes[TENANT, "g"] = type(change)(
-        **{f: getattr(change, f) for f in change.__slots__} | {"under": under}
-    )
+    under = records.records.changes[TENANT, "g"].under
+    nodes = tuple(n for u in under[1:] for n in u.nodes)
+    records.records.alter("g", under=(under[0], Under("A", same, nodes)))
     held = list[Any]()
     records.holds = FixtureHolds(lambda node: held.append(node) or False)
     reading(records).commit("g")
     assert [one for one, _ in records.use.judged].count("use-x") == 1
     assert set(nodes) <= set(held)
+
+
+@pytest.mark.parametrize(
+    "named", [MANIFEST, PART, ("PartitionContent", "p-0", "1"), ("CommitGroupReceipt",
+                                                                  "receipt:g", "1")],
+)  # fmt: skip
+def test_an_open_repair_that_names_the_content_itself_holds_all_of_it(
+    world: ContentWorld, named: Any
+) -> None:
+    """By whichever way it is asked for, and in the last judgement too."""
+    world.holds = FixtureHolds(lambda node: False, lambda node: node == named)
+    assert refusals(world) == {("absent", ABSENT)}
+    assert released(world) == "absent"
+
+
+def test_an_open_repair_that_only_never_heard_of_the_content_hides_nothing(
+    world: ContentWorld,
+) -> None:
+    """``blocks`` holds whatever the graph never read, and it reads no manifest and no receipt."""
+    unread = {"ContentManifest", "PartitionContent", "CommitGroupReceipt"}
+    world.holds = FixtureHolds(lambda node: node[0] in unread)
+    assert refusals(world) == {("told", "")}
+    assert released(world) == "told"
+
+
+def test_a_change_without_records_is_told_and_held_by_name_alone() -> None:
+    empty = ContentWorld()
+    empty.records.accept("g", content("ContentManifest", "m"))
+    for holds, said in (
+        (FixtureHolds(lambda node: True), "told"),  # nothing in it is a record to ask about
+        (FixtureHolds(lambda node: True, lambda node: node == MANIFEST), "absent"),
+        (FixtureHolds(lambda node: False, lambda node: None), "unavailable"),
+    ):
+        empty.holds = holds
+        try:
+            reading(empty).commit("g")
+            found = "told"
+        except CommitRefusal as refusal:
+            found = refusal.disposition
+        assert (found, released(empty)) == (said, said)
+    empty.holds = FixtureHolds(lambda node: False)
+    empty.use.denied.add("change-g")
+    with pytest.raises(CommitRefusal, match="absent"):
+        reading(empty).commit("g")
+
+
+def test_an_owner_that_does_not_say_whether_it_names_it_said_nothing(world: ContentWorld) -> None:
+    class Blocks:
+        """One that answers the older question alone."""
+
+        def held(self, conn: Any, tenant: str) -> Blocks:
+            return self
+
+        def blocks(self, node: Any, domain: str | None = None) -> bool:
+            return False
+
+    for holds in (Blocks(), FixtureHolds(lambda node: False, lambda node: 0)):
+        world.holds = holds
+        assert refusals(world) == {("unavailable", UNKNOWN)}
+        assert released(world) == "unavailable"
+
+
+def test_an_ended_use_wins_over_what_could_not_be_read(world: ContentWorld) -> None:
+    """Beyond a bound, or where rows disagree: as far as the uses were read."""
+    change = world.records.changes[TENANT, "g"]
+    partly: Any = Partly(change.under, change.content)
+    world.records.changes[TENANT, "g"] = partly
+    assert refusals(world) == {("unavailable", UNKNOWN)}
+    world.holds = FixtureHolds(lambda node: False, lambda node: node == MANIFEST)
+    assert refusals(world) == {("absent", ABSENT)}
+    world.holds = FixtureHolds(lambda node: node == LATER)
+    assert refusals(world) == {("absent", ABSENT)}
+    world.holds = None  # and over repairs that nobody can name
+    world.use.denied.add("use-b")
+    assert refusals(world) == {("absent", ABSENT)}
+
+
+def test_every_scope_is_observed_first_in_ascending_order(world: ContentWorld) -> None:
+    """In which all owners take the scopes' rows: the last judgement waits for no one in a ring."""
+    under = world.records.changes[TENANT, "g"].under
+    moved = (Under("C", under[0].use, under[0].nodes), Under("B", *_rest(under[1])), *under[2:])
+    world.records.alter("g", under=moved, members={"A": 1, "B": 1, "C": 1})
+    seen = list[str]()
+    witness = world.witness
+    world.witness = lambda conn, scope_id: (seen.append(scope_id), witness(conn, scope_id))[1]
+    assert released(world) in ("told", "unavailable")
+    assert seen == ["A", "B", "C"]
+
+
+def _rest(under: Under) -> tuple[Any, Any]:
+    return under.use, under.nodes

@@ -3,10 +3,13 @@
 **Who may be told.** Content is told of while every record of its change may be: each assertion by
 the use it was accepted under, each attachment by the uses of the change and with the assertion it
 supports, and the change itself by its own ``derive`` uses in every scope it wrote. An open repair
-that holds one of them holds all (``UsesNow``). It is judged twice: by the stored rows in the
-snapshot it comes from, and by ``released`` with the current witness and a fresh clock, once
-everything is read. Content that is not told, another tenant's, content that is only staged and one
-that never was are the same ``absent``. Where nobody can say, it is ``unavailable``.
+that holds one of the records holds all, and so does one that names the manifest, a partition,
+another artifact that the change accepted or its receipt (``UsesNow``, ADR-310 §2). It is judged
+twice: by the stored rows in the snapshot it comes from, and by ``released`` with the current
+witness and a fresh clock, once everything is read. Content that is not told, another tenant's,
+content that is only staged and one that never was are the same ``absent``. Where nobody can say, it
+is ``unavailable``; but one use that was read and has ended says no, whatever else could not be
+read.
 
 **What is told.** The stored body itself. Its digest is computed again and its owner compares it: a
 partition with its entry in the manifest, a whole commit as the one union. Every record that a body
@@ -19,7 +22,7 @@ Reads take no lock and change nothing; ``released`` lets the control witness loc
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Final
@@ -54,7 +57,9 @@ from .records import (
     ContentRecords,
     Doc,
     Node,
+    Partly,
     Stored,
+    Under,
     refuse,
     require,
 )
@@ -68,6 +73,7 @@ _PROFILE: Final = "logical-artifact/1"
 _EFFECTS, _SUPPORT = "assertion_effects", "support_attachments"
 _ENDS: Final = ("first_effect_key", "last_effect_key")
 _MISSING: Final = "partition_unavailable"
+_CHANGES: Final[tuple[type[Change | Partly], ...]] = (Change, Partly)
 
 
 @dataclass(frozen=True, slots=True)
@@ -123,7 +129,7 @@ class AcceptedContent:
             return self._uses(conn, tenant_id, clock(conn), True, scopes)
 
         last = last_pass(uses, (under.scope_id for under in change.under))
-        require_told(last, change)
+        require_told(last, change.under, change.content)
         return last.now
 
     def _uses(
@@ -133,17 +139,22 @@ class AcceptedContent:
         return UsesNow(self.use, self.controls, self.holds, conn, tenant_id, now, witnessed, scopes)
 
 
-def told(uses: UsesNow, change: Change) -> Verdict:
-    """Whether every record of ``change`` may be told. Each is asked about, whatever the others
-    say."""
-    return every([
-        None if under.use is None else uses.all_stand(under.use, [under.scope_id], under.nodes)
-        for under in change.under
-    ])  # fmt: skip
+def told(
+    uses: UsesNow, under: Sequence[Under], content: Iterable[tuple[str, Node]]
+) -> Verdict:  # fmt: skip
+    """Whether all that rests on ``under``, and the ``content`` that holds it, may be told. Each is
+    asked about, whatever the others say. Under no use at all nobody can say it."""
+    verdicts: list[Verdict] = [] if under else [None]
+    for one in under:
+        verdicts.append(None if one.use is None else uses.current(one.use, one.scope_id))
+        verdicts += map(uses.free, one.nodes)
+    return every([*verdicts, *(uses.unnamed(node, scope) for scope, node in content)])
 
 
-def require_told(uses: UsesNow, change: Change) -> None:
-    verdict = told(uses, change)
+def require_told(
+    uses: UsesNow, under: Sequence[Under], content: Iterable[tuple[str, Node]]
+) -> None:  # fmt: skip
+    verdict = told(uses, under, content)
     if verdict is False:
         raise refuse(ABSENT, "absent")
     require(verdict is True, UNKNOWN)
@@ -165,14 +176,20 @@ class Reading:
         manifest, body = self._manifest(change)
         found = _asked(lambda: self.records.inspected(self.conn, self.tenant_id, manifest),
                        ContentInspection)  # fmt: skip
-        state = None if found is None else found.structural
-        if found is not None and state == "verified":
-            inside = all(
-                change.members.get(p.scope_id) == p.accepted_sequence for p in found.partitions
+        if found is None or found.manifest != manifest:
+            raise refuse(UNKNOWN, "unavailable", manifest.id)
+        if found.structural == "verified":
+            entries = _entries(body)
+            parts = {
+                (p.ref.kind, p.ref.id, p.ref.version): (p.scope_id, p.accepted_sequence)
+                for p in found.partitions
+            }
+            same = len(found.partitions) == len(entries) and all(
+                parts.get(node) == change.artifacts[node] for node in entries
             )
-            require(inside, "partition_of_another_commit", manifest.id)
-            return CommitContent(change, manifest, body, (True,) * len(found.partitions), True)
-        require(state == _MISSING, state or UNKNOWN, manifest.id)
+            require(same, UNKNOWN, manifest.id)  # another answer than what was asked for
+            return CommitContent(change, manifest, body, (True,) * len(entries), True)
+        require(found.structural == _MISSING, found.structural, manifest.id)
         kept = kept_partitions(body, lambda ref: self._kept(change, ref), ContentLimits())
         require(not all(kept), UNKNOWN, manifest.id)  # the two readings disagree
         return CommitContent(change, manifest, body, kept, False)
@@ -193,17 +210,20 @@ class Reading:
     # --- who may be told ------------------------------------------------------------------------
 
     def _told(self, group_id: str | None) -> Change:
-        change = None
+        change: Change | Partly | None = None
         if group_id is not None:
             try:
                 change = _asked(
-                    lambda: self.records.change(self.conn, self.tenant_id, group_id), Change
+                    lambda: self.records.change(self.conn, self.tenant_id, group_id), *_CHANGES
                 )
             except CommitRefusal:  # rows that say who may be told differ: nobody can say it
                 raise refuse(UNKNOWN, "unavailable") from None
         if change is None:
             raise refuse(ABSENT, "absent")
-        require_told(self.uses, change)
+        if isinstance(change, Partly):
+            no = told(self.uses, change.under, change.artifacts) is False
+            raise refuse(ABSENT, "absent") if no else refuse(UNKNOWN, "unavailable")
+        require_told(self.uses, change.under, change.content)
         self.judged = change
         return change
 
@@ -243,6 +263,8 @@ class Reading:
         else:  # an entry names the first and last record of its partition
             named = {e[k] for e in body["partitions"] for k in _ENDS}
             require(named <= _keys(change), "accepted_rows_differ", change.group_id)
+            own = all(node in change.artifacts for node in _entries(body))
+            require(own, "partition_of_another_commit", change.group_id)
         return stored.ref, body
 
     def _stored(self, change: Change, node: Node) -> Stored:
@@ -315,7 +337,15 @@ def _require_judged(change: Change, body: Mapping[str, Any]) -> None:
     require(judged, "accepted_rows_differ", change.group_id)
 
 
-def _asked[T](ask: Callable[[], T | None], kind: type[T]) -> T | None:
+def _entries(manifest: Doc) -> list[Node]:
+    """The partitions that the manifest pins, in its order."""
+    if manifest["storage_form"] != "partitioned":
+        return []
+    refs = (entry["partition_ref"] for entry in manifest["partitions"])
+    return [(ref["kind"], ref["id"], ref["version"]) for ref in refs]
+
+
+def _asked[T](ask: Callable[[], T | None], *kinds: type[T]) -> T | None:
     """What the store says. Whatever else it answers or raises, it said nothing."""
     try:
         found = ask()
@@ -323,7 +353,7 @@ def _asked[T](ask: Callable[[], T | None], kind: type[T]) -> T | None:
         raise
     except Exception:
         raise refuse(UNKNOWN, "unavailable") from None
-    require(found is None or type(found) is kind, UNKNOWN)
+    require(found is None or type(found) in kinds, UNKNOWN)
     return found
 
 

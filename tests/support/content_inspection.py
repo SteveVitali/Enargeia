@@ -144,9 +144,7 @@ class Contents(Asked):
         ]  # fmt: skip
         supported = [a["assertion_ref"]["id"] for a in attachments]
         beside = [Under(SCOPE, use(a), (("AssertionVersion", a, "1"),)) for a in supported]
-        own = tuple(node_of(a) for a in attachments) or (
-            assertions[0].nodes if assertions else (node_of(manifest),)
-        )
+        own = tuple(node_of(a) for a in attachments)
         under = (
             Under(SCOPE, _change_use(group), own),
             *assertions,
@@ -159,8 +157,15 @@ class Contents(Asked):
         self.changes[tenant, group] = Change(
             group, AT, {SCOPE: sequence}, VersionRef("CommitGroupReceipt", f"receipt:{group}", "1",
                                                      "c" * 64),
-            node_of(manifest), SCOPE, under, frozenset(e["effect_id"] for e in effects), pairs,
+            node_of(manifest), SCOPE, under,
+            {node_of(body): (SCOPE, sequence) for body in bodies},
+            frozenset(e["effect_id"] for e in effects), pairs,
         )  # fmt: skip
+
+    def alter(self, group: str, **members: Any) -> None:
+        """The change that ``group`` accepted, as rows with other ``members`` would say it."""
+        key = TENANT, group
+        self.changes[key] = replace(self.changes[key], **members)
 
     def keep(self, body: Doc | None, node: Node | None = None, **changes: Any) -> None:
         """Keep ``body`` under its own reference, or ``node``'s as it is now."""
@@ -179,7 +184,7 @@ class Contents(Asked):
         return self.ask("accepting", lambda: self.groups.get(node))
 
     def artifact(self, conn: Any, node: Node, scopes: Sequence[str]) -> Any:
-        return self.ask("artifact", lambda: self.artifacts.get(node))
+        return self.ask("artifact", lambda: self.artifacts.get(node) if SCOPE in scopes else None)
 
     def inspected(self, conn: Any, tenant_id: str, manifest: VersionRef) -> Any:
         return self.ask("inspected", lambda: self._inspected(tenant_id, manifest))
