@@ -9,7 +9,7 @@ from datetime import datetime
 from typing import Any, Final
 
 from engine.canonical_commits import CommitRefusal, producer_seal, seal_artifact, store_artifact
-from engine.codec import VersionRef
+from engine.codec import VersionRef, owner_digest
 
 from .stored import Connection
 
@@ -31,6 +31,15 @@ def record_octets(body: Mapping[str, Any]) -> int:
     """What PostgreSQL counts for ``body``: jsonb is written out with one blank after each comma
     and colon, and with every character beyond the control characters as it is."""
     return len(json.dumps(body, ensure_ascii=False).encode("utf-8", "surrogatepass"))
+
+
+def is_sealed(body: Any, digest: str) -> bool:
+    """Whether ``body`` is the logical artifact that ``digest`` names. One that is no artifact at
+    all is not."""
+    try:
+        return owner_digest("logical-artifact/1", body).hex == digest
+    except ValueError:  # the codec's refusals
+        return False
 
 
 def _record_writer() -> Callable[..., VersionRef]:
@@ -56,4 +65,11 @@ def _record_writer() -> Callable[..., VersionRef]:
 store_record: Final = _record_writer()
 
 
-__all__ = ["PRODUCER", "RECORD_OCTETS", "Builder", "record_octets", "store_record"]
+__all__ = [
+    "PRODUCER",
+    "RECORD_OCTETS",
+    "Builder",
+    "is_sealed",
+    "record_octets",
+    "store_record",
+]

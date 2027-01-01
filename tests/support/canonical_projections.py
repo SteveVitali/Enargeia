@@ -6,9 +6,11 @@ from __future__ import annotations
 
 import copy
 import json
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
+from contextlib import AbstractContextManager, nullcontext
 from datetime import UTC, datetime, timedelta
 from functools import cache
+from types import SimpleNamespace
 from typing import Any
 
 from engine.canonical_projections import Builder, Generation, Operation
@@ -16,7 +18,7 @@ from engine.canonical_projections.stored import Row, _row
 from engine.causal_lineage import Edge
 from engine.codec import VersionRef
 from engine.schemas import D201
-from engine.semantic_acceptance import ASSERTION, AssertionIdentity
+from engine.semantic_acceptance import ASSERTION, AssertionIdentity, RegistryEntry
 from engine.semantic_acceptance.accepted_rows import Provenance, write_assertion
 
 from .accepted_group import written_row
@@ -46,10 +48,16 @@ def body(kind: str = "text", value: Any = None, **changes: Any) -> Doc:
     return proposal(standing_world(), kind, given, **changes)
 
 
-def read_row(name: str, found: Doc, *, sequence: int = 1, **changes: Any) -> Row:
-    """What a reading at the cut gives of ``found``, accepted as ``name``, after ``changes`` to the
-    stored row."""
+def read_row(
+    name: str, found: Doc, *, sequence: int = 1, absent: Iterable[RegistryEntry] = (),
+    **changes: Any,
+) -> Row:  # fmt: skip
+    """What a reading at the cut gives of ``found``, accepted as ``name`` while the units and
+    concepts ``absent`` were not registered, after ``changes`` to the stored row."""
     registry, identity = ScriptedRegistry(), AssertionIdentity(name, "1")
+    for entry in absent:
+        registry.units.pop(entry.entry_id, None)
+        registry.concepts.discard((entry.entry_id, entry.version))
     connection: Any = registry
     write_assertion(connection, identity, found, ("A", sequence), Provenance("a" * 64, "keep", "l"))
     own = {"assertion_id": name, "version": "1", "scope_id": "A", "known_from": sequence,
@@ -65,6 +73,67 @@ def edge_of(row: Row, parent: str = "observation-1") -> Edge:
     one = row.accepted.identity
     return Edge((ASSERTION, one.assertion_id, one.version), ("Observation", parent, "1"),
                 "value", "observed", "/value")  # fmt: skip
+
+
+class ProjectionRecords:
+    """A connection that keeps what a build records, and answers the questions of ``generations``
+    and ``accounts`` with it. ``artifacts``: each sealed body by its kind and ID; a test gives
+    ``keep`` to ``record_store`` in place of ``store_artifact``. What PostgreSQL makes of the
+    statements is shown only by the database tests."""
+
+    def __init__(self) -> None:
+        self.artifacts: dict[tuple[str, str], Doc] = {}
+        self.digests: dict[tuple[str, str], str] = {}  # of each, as it was stored
+        self.generations: dict[str, tuple[Any, ...]] = {}
+        self.components: dict[str, list[tuple[Any, ...]]] = {}
+        self.states: dict[str, str] = {}
+
+    def keep(self, conn: Any, scope_id: str, sealed: Mapping[str, Any], **_: Any) -> VersionRef:
+        ref = VersionRef.from_json(sealed["artifact"])
+        assert (ref.kind, ref.id) not in self.artifacts
+        self.artifacts[ref.kind, ref.id] = copy.deepcopy(dict(sealed))
+        self.digests[ref.kind, ref.id] = ref.digest
+        return ref
+
+    def transaction(self) -> AbstractContextManager[None]:
+        return nullcontext()
+
+    def execute(self, query: bytes, params: Sequence[Any] = ()) -> Any:
+        rows = self.answer(query, params)
+        return SimpleNamespace(fetchone=lambda: next(iter(rows), None), fetchall=lambda: rows)
+
+    def answer(self, query: bytes, params: Sequence[Any]) -> list[tuple[Any, ...]]:
+        if query.startswith(b"INSERT INTO engine_p2.generation ("):
+            self.generations[params[0]], self.states[params[0]] = tuple(params), "building"
+            return []
+        if query.startswith(b"INSERT INTO engine_p2.generation_component"):
+            self.components.setdefault(params[0], []).append(tuple(params[1:]))
+            return []
+        if b"kind = 'GenerationAccount'" in query:
+            name = ("GenerationAccount", params[0])
+            return [(self.digests[name], self.artifacts[name])] if name in self.artifacts else []
+        if query.startswith(b"SELECT count(*) FROM engine_p2.generation "):
+            return [(len(set(params[0]) & set(self.generations)),)]
+        if query.startswith(b"SELECT g.generation_id"):
+            if b"g.generation_id = %s" in query:
+                names = [params[1]] if params[1] in self.generations else []
+            else:
+                live = [n for n in self.generations if self.states[n] in params[1]]
+                names = sorted(live, key=lambda n: self.generations[n][-1], reverse=True)
+            return [found for n in names if (found := self._read(n, params[0])) is not None]
+        return [(True,)]
+
+    def _read(self, name: str, tenant_id: str) -> tuple[Any, ...] | None:
+        _, storage, digest, compiler, vector, created = self.generations[name]
+        body = self.artifacts["GenerationManifest", name]
+        if body["tenant_id"] != tenant_id:
+            return None
+        parts = []
+        for row in self.components[name]:
+            receipt = self.artifacts.get(("ValidationReceipt", row[-1]))
+            sealed = None if receipt is None else self.digests["ValidationReceipt", row[-1]]
+            parts.append([*row, sealed, receipt])
+        return (name, digest, self.states[name], created, body, storage, compiler, vector, parts)
 
 
 def generation(

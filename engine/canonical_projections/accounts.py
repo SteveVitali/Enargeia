@@ -12,11 +12,12 @@ from collections.abc import Iterable, Mapping
 from typing import Any, Final
 
 from engine.canonical_commits import CommitRefusal
-from engine.codec import CodecError, VersionRef, owner_digest
+from engine.codec import VersionRef
 from engine.semantic_acceptance import PREDICATE, RECORD, RegistryEntry, registered
 
 from .components import Content
 from .coverage import Coverage
+from .record_store import is_sealed
 from .stored import Connection, Row
 
 ACCOUNT_KIND: Final = "GenerationAccount"
@@ -61,16 +62,9 @@ def held_registry(conn: Connection, generation: VersionRef) -> Registry:
     row = conn.execute(_ACCOUNT, (generation.id,)).fetchone()
     digest: str = "" if row is None else row[0]
     body: Any = {} if row is None else row[1]
-    try:
-        same = owner_digest("logical-artifact/1", body).hex == digest
-        if same and body["generation_ref"] == generation.to_json():
-            return {
-                RegistryEntry(e["table"], e["id"], e["version"]): e["digest"]
-                for e in body["registry"]
-            }
-    except (CodecError, KeyError, TypeError):
-        pass
-    raise CommitRefusal("generation_records_differ", "unavailable", generation.id)
+    if not is_sealed(body, digest) or body.get("generation_ref") != generation.to_json():
+        raise CommitRefusal("generation_records_differ", "unavailable", generation.id)
+    return {RegistryEntry(e["table"], e["id"], e["version"]): e["digest"] for e in body["registry"]}
 
 
 __all__ = [

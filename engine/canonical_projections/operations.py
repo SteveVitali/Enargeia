@@ -31,7 +31,7 @@ from datetime import datetime, timedelta
 from typing import Any, Final, Literal
 
 from engine.canonical_commits import CommitRefusal
-from engine.codec import CodecError, VersionRef, owner_digest, selected_bytes_digest
+from engine.codec import VersionRef, selected_bytes_digest
 from engine.control import CurrentControl
 from engine.execution import (
     AttemptOutcome,
@@ -64,7 +64,7 @@ from .generations import (
     work_of,
 )
 from .kinds import INDEXES, ROW_QUERY, UNBUILT, require_buildable
-from .record_store import Builder, store_record
+from .record_store import Builder, is_sealed, store_record
 from .stored import Bounds, Connection, Doc, Vector, latest_vector, require_vector
 
 PLAN_KIND: Final = "IndexOperationPlan"
@@ -290,13 +290,6 @@ def read_operation(conn: Connection, tenant_id: str, name: str) -> Operation | N
     return next(iter(read_operations(conn, tenant_id, 1, name)), None)
 
 
-def _sealed(body: Doc, digest: str) -> bool:
-    try:
-        return owner_digest("logical-artifact/1", dict(body)).hex == digest
-    except CodecError:
-        return False
-
-
 def _operation(tenant_id: str, row: tuple[Any, ...]) -> Operation:
     place, name, job_id, job_state, state, result, digest, kind, expected, *rest = row
     at, sealed, plan, outcome, outcome_digest, ended_at = rest
@@ -305,8 +298,8 @@ def _operation(tenant_id: str, row: tuple[Any, ...]) -> Operation:
     told = None if outcome is None else VersionRef(OUTCOME_KIND, name, "1", outcome_digest)
     if (
         sealed != digest
-        or not _sealed(plan, digest)
-        or (outcome is not None and not _sealed(outcome, outcome_digest))
+        or not is_sealed(plan, digest)
+        or (outcome is not None and not is_sealed(outcome, outcome_digest))
         or (plan["operation_id"], plan["tenant_id"]) != (name, tenant_id)
         or (KINDS.get(plan["action"]), wanted) != (kind, expected)
         or (outcome is None) != (state in OPEN)

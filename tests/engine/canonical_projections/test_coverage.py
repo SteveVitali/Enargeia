@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 
+from engine.canonical_projections.components import contents
 from engine.canonical_projections.coverage import STATES, coverage_of, unknown_coverage
 from tests.support.canonical_projections import body, read_row
 from tests.support.change_cases import KNOWN_EXTENT, decimal
@@ -80,3 +81,24 @@ def test_what_nobody_could_read_is_unknown_and_never_complete() -> None:
     found = unknown_coverage(CUT, "accepted_digest_differs")
     assert found.complete_for(TEXT, "eq") is None and not found.projected
     assert coverage_of(CUT, []).complete_for(TEXT, "eq") is True  # covered: there is no body
+
+
+def test_an_assertion_closed_by_the_cut_is_eligible_no_more() -> None:
+    """08 §7.2: "no `assertion_closure` for that exact ID/version with `known_to <= cut[scope]`".
+    A version that replaced one the index could not hold gives its operators back."""
+    closed = read_row("a", body(valid_extent=KNOWN_EXTENT), known_to=2, cause="superseded")
+    cut = (("A", 2),)
+    rows = [closed, read_row("b", body())]
+    found = coverage_of(cut, rows)
+    assert (found.counts["held"], found.counts["native_only"]) == (1, 0)
+    assert found.complete_for(TEXT, "eq") is True
+    still = coverage_of(cut, [read_row("a", body(valid_extent=KNOWN_EXTENT)), rows[1]])
+    assert still.complete_for(TEXT, "eq") is False
+    assert contents(rows, [])["canonical_manifest"].rows == 2  # a repair needs the closed one too
+
+
+def test_coverage_speaks_of_no_unit_and_no_currency() -> None:
+    """Whoever orders or sums over the predicate has to part its bodies by both (ADR-321 §9)."""
+    rows = [read_row("a", body("decimal", decimal("7", unit="m2"))),
+            read_row("b", body("decimal", decimal("7", currency="CAD")))]  # fmt: skip
+    assert coverage_of(CUT, rows).complete_for(DECIMAL, "min") is True

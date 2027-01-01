@@ -26,7 +26,7 @@ from typing import Any, Final
 
 from engine.canonical_commits import CommitRefusal, conforms, require_schema_revision
 from engine.causal_lineage import Edge, StoredLineage
-from engine.codec import CodecError, VersionRef, encode, owner_digest
+from engine.codec import VersionRef, encode, owner_digest
 from engine.schemas import D201
 from engine.semantic_acceptance import NOT_PROJECTED, project_again
 from engine.semantic_acceptance import PROJECTION_VERSION as VERSION
@@ -42,7 +42,7 @@ from .accounts import (
 from .components import Content, contents
 from .coverage import Coverage, coverage_of
 from .kinds import COMPILER, ROW_QUERY, require_buildable
-from .record_store import Builder, store_record
+from .record_store import Builder, is_sealed, store_record
 from .stored import (
     Beat,
     Bounds,
@@ -393,9 +393,8 @@ def read_generation(conn: Connection, tenant_id: str, name: str | None) -> Gener
         return None
     found = Generation(str(row[0]), str(row[1]), str(row[2]), row[3], row[4])
     try:
-        exact = owner_digest("logical-artifact/1", row[4]).hex == found.digest
-        same = exact and _mirrored(found, row[5:])
-    except (CodecError, KeyError, TypeError):
+        same = is_sealed(row[4], found.digest) and _mirrored(found, row[5:])
+    except (KeyError, TypeError):
         same = False
     if not same:
         raise CommitRefusal("generation_records_differ", "unavailable", found.generation_id)
@@ -445,10 +444,7 @@ def _mirrored(found: Generation, rows: Sequence[Any]) -> bool:
     return (
         list(rows[:3]) == told
         and encode([row[:-1] for row in rows[3]]) == encode(wanted)
-        and all(
-            type(row[-1]) is dict and owner_digest("logical-artifact/1", row[-1]).hex == row[-2]
-            for row in rows[3]
-        )
+        and all(is_sealed(row[-1], row[-2]) for row in rows[3])
         and _vector_digest(found.vector) == body["semantic_vector_digest"]
         and all(conforms(dict(c), D201, "Component") for c in found.components)
     )
