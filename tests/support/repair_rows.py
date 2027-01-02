@@ -413,8 +413,8 @@ def _planned_containment(conn: RowsConnection, _text: str, params: list[Any]) ->
 
 def _open_triggers(conn: RowsConnection, _text: str, params: list[Any]) -> Listed:
     found: Listed = []
-    for r in conn.tables["repair_run"].values():
-        mine = conn.jobs[r["job_id"]][1] == params[0] and r["run_id"] != params[1]
+    for name, r in conn.tables["repair_run"].items():
+        mine = conn.jobs[r["job_id"]][1] == params[0] and name != params[1]
         if mine and r["state"] not in _OVER:
             named = {"kind": r["plan_kind"], "id": r["plan_id"], "version": r["plan_version"]}
             plan = conn.artifact(r["plan_scope"], named)

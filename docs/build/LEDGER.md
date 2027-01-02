@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-02T13:12:52Z
+updatedAt:       2027-01-02T13:58:11Z
 ```
 
 ## OPEN FINDINGS
@@ -1768,3 +1768,5 @@ updatedAt:       2027-01-02T13:12:52Z
 - 2027-01-02T13:12:06Z — repair — RES04E # 165 repair round 2, the CI of 56f9d6c5 (run 53297451736: 19,561 Python and 227 browser cases passed, 13 and 1 failed; every database case of the repairs passed): one fault of the product, a code with a colon lost its words in every record view (now only the identifier of a listed item is left as it is, with a unit test); the other 13 were the tests' (ADR-360 §8, §9; run ledger). **Verify:** validator in both modes; Ruff; Prettier; mutants `check` 98 offline and 9 `pg`, 0 lost; **no test, type check or browser case ran on the host** (13% of memory free) · ci: pending (coordinator records) · **Deferrals:** none opened or closed; notes on D-RES04E-1 and D-SEM01B-8 · harness: claude-code/claude-opus-5-6/subagent
 
 - 2027-01-02T13:12:52Z — coordinator — RES04E # 165: the focused re-review of 56f9d6c5 says READY WITH MINORS; repair round 2 (ADR-360) answers its six small findings and the failures of CI, read by the coordinator. The limits of 32 open repairs and of a plan's size are asked of people only: a worker's repair is always recorded, and above 32 everything of the tenant is withheld. No further review follows. **Verify:** hosted CI 53297451736 on 56f9d6c5 failed: 13 Python tests and 1 Chromium test (19,561 and 227 passed; every database case of the repairs passed) and one type in a double. Hosted CI on this head is the first run of round 2 · **Deferrals:** none opened or closed; notes on D-RES04E-7, D-ADMIN01B-2 and D-SEM01B-8 · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2027-01-02T13:58:11Z — coordinator — RES04E # 165: hosted CI 53302266972 on 2d44bd75 failed in nine Python cases with one cause. The double of the rows in memory read `run_id` from the row of a repair, which has it as its key, so each request for a new repair by a person ended there. The double is corrected (`tests/support/repair_rows.py`, by the coordinator); no production code changed. **Verify:** in that run 19,577 Python cases passed and 3 were skipped, the same rule passed on PostgreSQL, Chromium passed (228), and lint, unit tests, the checker and the validator passed. Not run: the corrected cases, until hosted CI on this head · **Deferrals:** none · harness: claude-code/claude-opus-5-6/coordinator
