@@ -46,6 +46,7 @@ OFFLINE = [
     ("file: no schema of the writer", FILES, "store_schema=False", "store_schema=True"),
     ("file: no null", FILES, "types[c.type], nullable=False,", "types[c.type], nullable=True,"),
     ("file: unreadable octets", FILES, "        problem = _footer_problem(layout, reader, records, decoded_max)\n    except _unreadable() as error:\n", "        problem = _footer_problem(layout, reader, records, decoded_max)\n    except ZeroDivisionError as error:\n"),
+    ("file: a page that cannot be decoded", FILES, "            columns = [column.to_pylist() for column in table.columns]\n        except _unreadable() as error:\n", "            columns = [column.to_pylist() for column in table.columns]\n        except ZeroDivisionError as error:\n"),
     ("file: other columns", FILES, "    if found != expected:\n", "    if False:\n"),
     ("file: field IDs", FILES, "str(c.field_id).encode()) for c in layout.columns\n", "found[c.field_id - 1][5]) for c in layout.columns\n"),
     ("file: another number of rows", FILES, "    if footer.num_rows != records:\n", "    if False:\n"),

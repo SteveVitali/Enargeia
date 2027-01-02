@@ -129,26 +129,32 @@ def test_a_file_has_no_statistics_of_values_and_no_schema_of_the_writer() -> Non
 # --- bytes that are not the file --------------------------------------------------------------
 
 
-def _flipped(data: bytes) -> bytes:
-    return data[:30] + bytes([data[30] ^ 255]) + data[31:]
-
-
 @pytest.mark.parametrize(
     "change",
     [lambda d: b"", lambda d: d[:-1], lambda d: d[: len(d) // 2], lambda d: b"PAR1",
-     lambda d: d + b"x", _flipped],
-    ids=["empty", "one octet short", "half", "magic only", "one octet more", "flipped"],
+     lambda d: d + b"x"],
+    ids=["empty", "one octet short", "half", "magic only", "one octet more"],
 )  # fmt: skip
-def test_bytes_that_are_not_the_file_are_damaged_and_nothing_else(
-    change: Callable[[bytes], bytes],
-) -> None:
-    data = change(write_file(ENTITY, ENTITIES, compression="none"))
-    try:
-        found = open_file(ENTITY, data, records=5).rows()
-    except SegmentDamaged as refused:
-        assert (refused.code, refused.disposition) == ("segment_bytes_differ", "unavailable")
-    else:  # a changed value reads well, and only the recorded digest finds it
-        assert change is _flipped and found != ENTITIES
+def test_octets_that_are_no_file_are_refused(change: Callable[[bytes], bytes]) -> None:
+    with pytest.raises(SegmentDamaged) as caught:
+        open_file(ENTITY, change(write_file(ENTITY, ENTITIES)), records=5)
+    assert (caught.value.code, caught.value.disposition) == ("segment_bytes_differ", "unavailable")
+
+
+def test_a_page_that_cannot_be_decoded_is_damage() -> None:
+    data = write_file(ENTITY, ENTITIES)
+    frame = data.index(b"\x28\xb5\x2f\xfd")  # where the first Zstandard frame begins
+    found = open_file(ENTITY, data[:frame] + b"\0" + data[frame + 1 :], records=5)
+    with pytest.raises(SegmentDamaged):
+        found.rows()
+
+
+def test_a_changed_value_reads_well_so_the_digest_is_compared_first() -> None:
+    data = write_file(ENTITY, ENTITIES, compression="none")
+    changed = data.replace(b"entity-0", b"entity-9", 1)
+    found = open_file(ENTITY, changed, records=5).rows()
+    assert found[0][0] == "entity-9" and found[1:] == ENTITIES[1:]
+    assert semantic_digest(ENTITY, found) != semantic_digest(ENTITY, ENTITIES)
 
 
 def _other(edit: Callable[[Any], Any], compression: str = "zstd") -> bytes:
