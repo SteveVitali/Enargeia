@@ -12,7 +12,8 @@ collation, NULLs); any other key, CHECK, domain, grant or row security; locks, i
 snapshots, races and COMMIT; the execution kernel's authority (a job here has a fence, a scope, a
 tenant and a root, and no lease, cancellation, control, budget or clock; a command's own job is only
 there or over); the acceptance of a change and the reading of its group (one made-up group of the
-right shape); the installed schema revisions; and the insert of an artifact (its seal, schema row and size)."""
+right shape); the installed schema revisions; and the insert of an artifact (its seal, schema row
+and size)."""
 
 from __future__ import annotations
 
@@ -72,9 +73,10 @@ class _Answer:
 class RowsConnection:
     """The statements of ``engine.repair_runs`` over dictionaries."""
 
-    def __init__(self) -> None:
+    def __init__(self, tenant: str = TENANT) -> None:
+        self.tenant = tenant
         self.tables: dict[str, dict[Any, Row]] = {name: {} for name in _TABLES}
-        self.jobs = {"job-A": (ROOT, TENANT, "A"), "job-B": (ROOT, TENANT, "B")}
+        self.jobs = {"job-A": (ROOT, tenant, "A"), "job-B": (ROOT, tenant, "B")}
         self.roots = {ROOT: "job-A"}
         self.ended: dict[str, str] = {}  # the state of each job that is over
         self.now = datetime(2026, 11, 12, 12, tzinfo=UTC)
@@ -436,16 +438,16 @@ class _Claimed:
 class RowsCommits:
     """What ``RepairWorld`` uses of ``CommitWorld``: jobs with fences, and changes by hand."""
 
-    def __init__(self) -> None:
-        self.conn = RowsConnection()
+    def __init__(self, tenant: str = TENANT) -> None:
+        self.conn = RowsConnection(tenant)
         self.claims = {job: _Claimed(1) for job in self.conn.jobs}
 
     def root(self, job_id: str, scope: str, _cancellation: str, ledger: str = ROOT) -> None:
-        self.conn.jobs[job_id] = (ledger, TENANT, scope)
+        self.conn.jobs[job_id] = (ledger, self.conn.tenant, scope)
         self.conn.roots.setdefault(ledger, job_id)
 
     def child(self, job_id: str) -> None:
-        self.conn.jobs[job_id] = (ROOT, TENANT, "A")
+        self.conn.jobs[job_id] = (ROOT, self.conn.tenant, "A")
 
     def claim(self, job_id: str, **_: Any) -> _Claimed:
         return self.claims.setdefault(job_id, _Claimed(1))
@@ -550,9 +552,10 @@ def _command_jobs(monkeypatch: Any, commits: RowsCommits) -> None:
         monkeypatch.setattr(acting, name, act)
 
 
-def rows_world(monkeypatch: Any) -> RowsWorld:
-    """A world whose kernel, group reading and artifact insert are stood in for (see above)."""
-    commits = RowsCommits()
+def rows_world(monkeypatch: Any, tenant: str = TENANT) -> RowsWorld:
+    """A world of ``tenant`` whose kernel, group reading and artifact insert are stood in for (see
+    above)."""
+    commits = RowsCommits(tenant)
     _command_jobs(monkeypatch, commits)
 
     def authority(conn: Any, job_id: str, fence: int, context: Any) -> EffectAuthority:
@@ -578,7 +581,7 @@ def rows_world(monkeypatch: Any) -> RowsWorld:
     monkeypatch.setattr(writer, "require_schema_revision", lambda *_: None)
     monkeypatch.setattr(rows, "read_group", read_group)
     monkeypatch.setattr(plans, "store_artifact", store_artifact)
-    return RowsWorld(commits)  # type: ignore[arg-type]
+    return RowsWorld(commits, tenant=tenant)  # type: ignore[arg-type]
 
 
 __all__ = ["KERNEL", "OWN", "RowsWorld", "rows_world"]

@@ -59,7 +59,7 @@ def _act(
     def work(actor: Any) -> tuple[RunView, str]:
         step = world.step(run, to, **({"barrier": BARRIER} | members))
         done = world.runs.advance(world.conn, actor, step)
-        return done, done.last.artifact.id
+        return done, done.last.body["artifact"]["id"]
 
     with world.conn.transaction():
         return act_as_job(world.conn, context("A"), _standing(world), command, work)

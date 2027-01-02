@@ -158,8 +158,11 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     the caller's transaction; it registers, claims or schedules nothing, and
     ``test_the_normalization_kernel_takes_reads_and_the_effect_guard_only`` pins its names,
     ADR-270), the repair writer (``engine/repair_runs``: the effect guard inside the caller's
-    transaction and the caller's context; ``test_the_repair_writer_takes_the_effect_guard_only``
-    pins its names, ADR-301), the index operation bridge
+    transaction and the caller's context, and one module that acts as a command's own job;
+    ``test_the_repair_writer_takes_the_effect_guard_and_one_module_acts_as_a_job`` pins its names,
+    ADR-301, ADR-353) and the owner of its routes (``engine/workbench/repairs``: kernel values and
+    two reads, which ``test_the_repair_owner_takes_kernel_values_and_two_reads`` pins, ADR-355),
+    the index operation bridge
     (``engine/canonical_projections/operations.py``: each rebuild or validation admitted as a
     child job of the root that pays for it and its ``JobHandler``, which
     ``test_the_index_operations_take_these_kernel_names`` pins, ADR-319), the owner of its routes
@@ -183,12 +186,12 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     runtime connects none of these owners (``Runtime.operations``, ``Runtime.jobs``,
     ``Runtime.discovery``, ``Runtime.acquisition``, ``Runtime.commits``,
     ``Runtime.native_acceptance``, ``Runtime.semantic_tasks``, ``Runtime.evaluation_runs``,
-    ``Runtime.indexes``, ``Runtime.generation_releases`` and ``Runtime.resolution_candidates``
-    are ``None``) and starts no worker, so no headless scheduler or admission exists outside tests.
+    ``Runtime.indexes``, ``Runtime.generation_releases``, ``Runtime.resolution_candidates`` and
+    ``Runtime.repairs`` are ``None``) and starts no worker, so no headless scheduler or admission exists outside tests.
     Intent kept from ADR-106; the permitted importers are flagged in ADR-110, ADR-112, ADR-125,
     ADR-142, ADR-152, ADR-164, ADR-170, ADR-183, ADR-191, ADR-242, ADR-247, ADR-270, ADR-301,
-    ADR-319, ADR-321, ADR-326, ADR-328, ADR-335, ADR-346 and ADR-348 (the bridges named by file:
-    D-DISC02-8 (e))."""
+    ADR-319, ADR-321, ADR-326, ADR-328, ADR-335, ADR-346, ADR-348, ADR-353 and ADR-355
+    (the bridges named by file: D-DISC02-8 (e))."""
     controller = REPO_ROOT / "engine" / "current_control"
     operations = REPO_ROOT / "engine" / "workbench" / "operations"
     scheduler = REPO_ROOT / "engine" / "scheduling"
@@ -204,7 +207,7 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     allowed = (PACKAGE, controller, scheduler, jobs, discovery, acquisition, commits, accepting,
                accepted, staging, semantic_tasks, evaluation_runs, NORMALIZATION,
                REPAIR_RUNS, INDEX_OPERATIONS, INDEX_OWNER, RELEASES, RELEASE_ROUTES,
-               SEGMENTS, CANDIDATES, CANDIDATE_ROUTES, TASK_BUDGET)  # fmt: skip
+               SEGMENTS, CANDIDATES, CANDIDATE_ROUTES, REPAIR_ROUTES, TASK_BUDGET)  # fmt: skip
     assert _importers("engine.execution", allowed) == []
     assert _importers("engine.current_control", (controller, operations)) == []
     assert _importers("engine.scheduling", (scheduler,)) == []
@@ -226,6 +229,7 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     assert Runtime.__dataclass_fields__["indexes"].default is None
     assert Runtime.__dataclass_fields__["generation_releases"].default is None
     assert Runtime.__dataclass_fields__["resolution_candidates"].default is None
+    assert Runtime.__dataclass_fields__["repairs"].default is None
 
 
 def test_nothing_in_production_constructs_the_semantic_acceptance_act() -> None:
@@ -346,6 +350,23 @@ def test_the_repair_writer_takes_the_effect_guard_and_one_module_acts_as_a_job()
         assert reaching(rest, "engine.execution") == [], path.name
     assert taken.pop("acting.py") == ACTING_NAMES
     assert set().union(*taken.values()) == REPAIR_NAMES
+
+
+REPAIR_ROUTES = REPO_ROOT / "engine" / "workbench" / "repairs"
+REPAIR_OWNER_NAMES = {"CurrentContext", "TERMINAL_STATES", "is_member", "read_job", "scoped_ref"}
+
+
+def test_the_repair_owner_takes_kernel_values_and_two_reads() -> None:
+    """The mounted owner reads the state of a repair's root job and who is a member of a tenant.
+    Its commands act through the package of repairs alone, which nothing else in production
+    imports (ADR-355)."""
+    taken = set[str]()
+    for path in sorted(REPAIR_ROUTES.rglob("*.py")):
+        names, rest = _named(path.read_text(encoding="utf-8"), "engine.execution")
+        taken |= names
+        assert reaching(rest, "engine.execution") == [], path.name
+    assert taken == REPAIR_OWNER_NAMES
+    assert _importers("engine.repair_runs", (REPAIR_RUNS, REPAIR_ROUTES)) == []
 
 
 INDEX_OPERATIONS = REPO_ROOT / "engine" / "canonical_projections" / "operations.py"

@@ -23,12 +23,12 @@ recomputes nothing and accepts no canonical change.
 
 from __future__ import annotations
 
-from .acting import CommandStanding, RepairCommand, act_as_job
-from .adapters import GraphImpacts, PropagationLayers, ServingBarriers, exact_ref
+from .acting import COMMAND_KIND, CommandStanding, RepairCommand, act_as_job
+from .adapters import BARRIER_KIND, GraphImpacts, PropagationLayers, ServingBarriers, exact_ref
 from .containment import CONTAINMENT_KIND, Installed, containment_record, installed
 from .holds import HOLDS_MAX, Held, StoredHolds
 from .obligations import LAYERS, PLANNED, SETTLED, planned_actions
-from .plans import PLAN_KIND, NewPlan, Plan, checked_plan, seal
+from .plans import PLAN_KIND, TRANSITION_KIND, NewPlan, Plan, checked_plan, seal
 from .ports import (
     Barriers,
     ComparisonReceipt,
@@ -43,6 +43,7 @@ from .ports import (
     Owners,
 )
 from .reads import (
+    LISTED_MAX,
     Listed,
     RunDetail,
     action_names,
@@ -51,23 +52,28 @@ from .reads import (
     planned_containment,
     read_named_actions,
     read_repair,
+    read_run,
     repair_history,
     repair_names,
     require_current,
 )
 from .records import Actor, RepairOutcomeUnknown, RunView, Transition
+from .rows import Action
 from .runner import transact
 from .steps import CHANGE_KIND, ActionUpdate, Receipt, Replan, Request, Step, change_ref
 from .transitions import INITIAL, INTERRUPTED, NORMAL, PAIRS, STATES, TERMINAL, Pair, refusal
 from .writer import RepairRuns
 
 __all__ = [
+    "BARRIER_KIND",
     "CHANGE_KIND",
+    "COMMAND_KIND",
     "CONTAINMENT_KIND",
     "HOLDS_MAX",
     "INITIAL",
     "INTERRUPTED",
     "LAYERS",
+    "LISTED_MAX",
     "NORMAL",
     "PAIRS",
     "PLANNED",
@@ -75,6 +81,8 @@ __all__ = [
     "SETTLED",
     "STATES",
     "TERMINAL",
+    "TRANSITION_KIND",
+    "Action",
     "ActionUpdate",
     "Actor",
     "Barriers",
@@ -122,6 +130,7 @@ __all__ = [
     "planned_containment",
     "read_named_actions",
     "read_repair",
+    "read_run",
     "refusal",
     "repair_history",
     "repair_names",

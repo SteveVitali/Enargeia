@@ -68,6 +68,15 @@ def read_repair(
     return RunDetail(run, plan, actions, outboxes)
 
 
+def read_run(conn: Connection, context: CurrentContext, run_id: str) -> RunView:
+    """The run alone, without its plan and actions. As ``repair_names``."""
+    _current(conn, context, witnessed=False)
+    run = rows.read_run(conn, context, identifier("run_id", run_id))
+    if run is None:
+        raise refuse("repair_absent", "absent", "no such run of the scope")
+    return run
+
+
 def find_repair(
     conn: Connection, context: CurrentContext, root_id: str, effect_key: str, *,
     witnessed: bool = True,
@@ -182,6 +191,7 @@ __all__ = [
     "planned_containment",
     "read_named_actions",
     "read_repair",
+    "read_run",
     "repair_history",
     "repair_names",
     "require_current",
