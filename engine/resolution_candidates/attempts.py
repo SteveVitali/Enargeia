@@ -25,7 +25,7 @@ import json
 import time
 from collections.abc import Callable, Sequence
 from datetime import datetime
-from typing import Final, Literal
+from typing import Any, Final, Literal
 
 from engine.canonical_commits import CommitRefusal
 from engine.canonical_projections import Builder
