@@ -22,6 +22,13 @@ dependent's predicates (``ResolvedPredicate.pinned_types``), never on their own.
 final. Each refusal is a ``RegistryRefusal`` made before any change; nothing here activates a
 source, profile, schedule or entitlement.
 
+Module-family checks (ADR-235 §4): ``register_family_check(family, module_ids, check)`` lets the
+owner of a module family (e.g. ``engine.workload_profiles`` for the NYC type modules) add its
+exact conformance check for those module ids. ``create`` and ``revise`` then run it, after the
+signature checks pass, on every version of those modules, whichever caller or route submits it
+(the library and the ONT-REG routes share the one path). The registry owns the seam and never
+depends on a family owner; a check registers once, before any version of its modules exists.
+
 Process-local: the registry is held in memory under one lock. A restart-safe store behind the
 same interface is owed (D-FUND05-1).
 """
@@ -29,7 +36,7 @@ same interface is owed (D-FUND05-1).
 from __future__ import annotations
 
 import hashlib
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from threading import Lock
@@ -51,6 +58,7 @@ from .compatibility import (
 from .conformance import ResolvedPredicate
 from .signatures import (
     ContractRef,
+    DependencyTypes,
     ModuleVersion,
     OntologyError,
     Problem,
@@ -94,6 +102,10 @@ ACTIONS: Final = ("activate", "suspend", "retire")
 # The review decisions that evaluate a version (E201 x-semantic-guards: independent author,
 # evaluator and approver): none of their reviewers may activate it (ADR-124 §2).
 EVALUATING_DECISIONS: Final = ("approve", "reject", "request_changes")
+
+# A module family's conformance check: every problem of a version of one of its modules, given
+# the registry's resolver of exact dependency versions (ADR-235 §4).
+ModuleFamilyCheck = Callable[[ModuleVersion, DependencyTypes], list[Problem]]
 
 
 class RegistryRefusal(OntologyError):
@@ -349,6 +361,39 @@ class OntologyRegistry:
     def __init__(self) -> None:
         self._lock = Lock()
         self._realms: dict[str, dict[str, _Module]] = {}
+        self._family_checks: dict[str, tuple[str, ModuleFamilyCheck]] = {}
+
+    # --- module-family checks ---------------------------------------------------------------
+
+    def register_family_check(
+        self, family: str, module_ids: Iterable[str], check: ModuleFamilyCheck
+    ) -> None:
+        """Run ``check`` on every version of ``module_ids`` that ``create`` or ``revise`` is
+        given (module docstring). Refused when a module id is already checked or already holds a
+        version in any realm (a check never applies to versions registered before it)."""
+        ids = tuple(module_ids)
+        if (
+            type(family) is not str
+            or not family
+            or not ids
+            or any(type(i) is not str or not i for i in ids)
+            or len(set(ids)) != len(ids)
+            or not callable(check)
+        ):
+            raise RegistryRefusal("invalid", "family_check_form")
+        with self._lock:
+            if any(i in self._family_checks for i in ids):
+                raise RegistryRefusal("conflict", "family_check_registered")
+            if any(i in modules for modules in self._realms.values() for i in ids):
+                raise RegistryRefusal("conflict", "family_module_registered")
+            for i in ids:
+                self._family_checks[i] = (family, check)
+
+    def family_of(self, module_id: str) -> str | None:
+        """The module family whose check covers ``module_id`` (``None``: none)."""
+        with self._lock:
+            found = self._family_checks.get(module_id)
+            return None if found is None else found[0]
 
     # --- reads ----------------------------------------------------------------------------
 
@@ -732,7 +777,13 @@ class OntologyRegistry:
         return record.version
 
     def _check(self, realm: str, base: ModuleVersion | None, version: ModuleVersion) -> None:
-        problems = signature_problems(version, lambda ref: self._resolve_locked(realm, ref))
+        def resolve(ref: ContractRef) -> ModuleVersion | None:
+            return self._resolve_locked(realm, ref)
+
+        problems = signature_problems(version, resolve)
+        family = self._family_checks.get(version.module_id)
+        if family is not None and not problems:
+            problems += family[1](version, resolve)
         declared = declaration_problem(classify(base, version), version)
         if declared is not None:
             problems.append(declared)

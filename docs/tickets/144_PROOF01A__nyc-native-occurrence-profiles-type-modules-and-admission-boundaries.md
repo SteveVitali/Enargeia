@@ -81,3 +81,42 @@ Read landing-boundary.md in full. Its exact earlier/later acceptance ownership a
 - Sole operation handlers: none; prerequisite or integrated verification contribution. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/PROOF01A.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+## 2026-12-29T07:44:37Z — coordinator dispatch note (while EVAL01B is in re-review)
+
+PR-Identity: PROOF01A
+
+**Branch.** `stevenvitali/enargeia-v09-proof01a` forks from the EVAL01B tip (PR #88, 57617184), whose repair round 1 is in hosted CI and a focused re-review (B74 O1: pipeline depth 2; EVAL01A #87 is ready). The coordinator merges later EVAL01B changes forward. The PR targets `stevenvitali/enargeia-v09-eval01b` while #88 is open.
+
+**What this is.** A profile contribution. NYC occurrence and source profiles and the typed native identity, code, time and `SourceRecordHandle` contracts are registered through the existing registries, with their full original native meanings kept. Registration never admits a source. There is no source acquisition, no network, no NYC data and no held data or metadata: fixtures only. Population query, history and correction proof belong to PROOF01B; composed D203/J01 orchestration belongs to PROOF04.
+
+**Paths and owners.** Name code by responsibility (docs/engineering/architecture.md, conventions.md); never by ticket and never under `engine/foundation`, `engine/data`, `engine/semantics` or `engine/admin`. Register through the existing sole owners, never a second registry, validator or decoder:
+- `engine.ontology` (FUND05: type modules, `OntologyRegistry`, `ProfileBindings`, `check_proposal`);
+- `engine.source_catalog` (catalog objects, `C201Reader`);
+- `engine.native_contracts` (DISC03A: stream contracts and native schemas, preserved meanings);
+- `engine.admission` (admission stays its own act);
+- the SEM01C and SEM02B owners named in their AGENTS notes;
+- `engine.schemas` (the one validator) and `engine.codec`.
+
+A new module goes into the dependency-rules table, the module map and the review checker in the same change, and every exact guard table it touches is updated too.
+
+**ADR numbers.** ADR-218 is reserved for ADMIN02 and ADR-232 and ADR-233 for EVAL01B's later rounds; PROOF01A's ADRs start at ADR-234. Validate with the CI-pinned validator (ADR-173). PHASE LOG entries stay under 2 KiB and use the layout's closed kinds.
+
+**Never inferred.** No source truth, native meaning, code, appointment, budget, threshold or label is invented or defaulted. An unknown native meaning stays recorded as unknown.
+
+**Owed legs.** Read every DEFERRALS row naming PROOF01A or PROOF01. Close only what this ticket truly delivers. AC3 (staging) and the human legs stay their own gated deferrals: record `met-engineered(D-id)`.
+
+**Grants.** No operator decision on F-018 is recorded: no runtime grant ships.
+
+**AC-UI and the bundle.** The shell bundle has about 6 bytes of compressed headroom (F-054). If a mounted panel can't fit, prove the HTTP leg directly and record the mounted leg as a deferral; never raise the budget yourself.
+
+**Size.** The packet is about 164 KB. Plan for continuations: commit at coherent points and hand back with what remains rather than overflow.
+
+**Testing: the host is shared.**
+- Run offline tests (`-m "not pg"`) one pytest process at a time.
+- Run EVERY PostgreSQL test only through the guarded runner, one at a time, none below 16 GiB free.
+- Run no local full `make test`; CI is the full-suite gate.
+- Stop at once on PAUSE.
+- Under operator decision B76, remove only the scratch copies you create yourself.
+
+**Scope and isolation.** No network, source contact, held data or metadata, paid or model call, message, deployment or production mutation. Never edit pinned fixtures, digests or expected values to pass a test.

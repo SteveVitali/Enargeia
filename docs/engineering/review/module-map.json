@@ -69,6 +69,7 @@
   "engine.semantic_programs": "semantic_programs",
   "engine.release": "release",
   "engine.evaluation_design": "evaluation_design",
+  "engine.workload_profiles": "workload_profiles",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -315,7 +316,8 @@
    "interpreter",
    "semantic_programs",
    "release",
-   "evaluation_design"
+   "evaluation_design",
+   "workload_profiles"
   ],
   "release": [
    "control",
@@ -323,6 +325,12 @@
   ],
   "evaluation_design": [
    "codec"
+  ],
+  "workload_profiles": [
+   "ontology",
+   "schemas",
+   "codec",
+   "checkout"
   ]
  },
  "removed_edges": [

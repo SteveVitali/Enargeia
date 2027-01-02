@@ -535,6 +535,25 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > SP-AUTHOR body rules, the exact binomial `tail_probability`, `protocol_blockers`) and
 > `study_frame` (the join with the frozen frame). The workbench owner installs the kind on the
 > generic authoring routes. No panel (F-054, D-EVAL01B-1).
+>
+> **Update (PROOF01A, ADR-234; 2026-12-29):** a new library package `engine/workload_profiles/`
+> (layer `workload_profiles -> ontology, codec, checkout`; Django-free, in process, no writer):
+> the first-workload contribution of the pinned D203 NYC native occurrence profiles through the
+> existing ontology registry. Modules `vocabulary`, `source` (the pinned `D203-contracts.json`
+> members), `registry_rows` (type/predicate rows), `profiles` (plans, occurrence identity),
+> `admission` (the guard order over owner receipts), `source_links` (the `SourceRecordHandle`
+> envelope), `modules` (H2/H3 template conformance and authoring) and `codebook` (PLUTO LandUse).
+> `engine.ontology.LITERAL_TYPES` gains `geometry` and `native`. No new workbench owner, route or
+> panel (F-054, D-PROOF01A-1); the authored modules use the ONT-REG routes. Tests
+> `tests/engine/workload_profiles/`, `tests/engine/workbench/ontology_registry/test_nyc_type_modules.py`;
+> support `tests/support/workload_profiles.py`.
+>
+> **Update (PROOF01A repair round 1, ADR-235; 2026-12-29):** the layer is now `workload_profiles ->
+> ontology, schemas, codec, checkout` (the source-link envelope is validated by the one validator).
+> `engine.ontology.OntologyRegistry` gains the module-family check seam
+> (`register_family_check`): a family owner registers its conformance check for its module ids and
+> `create`/`revise` run it on every write path; `engine.workload_profiles.register_workload_checks`
+> registers the NYC one. The registry depends on no family owner.
 
 ## What the engine is
 
@@ -678,6 +697,9 @@ engine/
   evaluation_design/   evaluation frames, splits, rubrics, metric policies and labels (library):
                        vocabulary, documents (closed E201 decoders), records (refusal, seams),
                        freezing (split derivation, frozen frame), registry (EvaluationDesigns)
+  workload_profiles/   first-workload native occurrence profiles and type modules (library):
+                       vocabulary, source (pinned D203 members), registry_rows, profiles,
+                       admission (guard order), source_links, modules (authoring), codebook
   release/             runtime qualification and release control (library): evidence, compatibility
                        (the sole matrix), records (closed G4 records), guard (check_release), repair
                        (RepairLedger), operational (OperationalBook), licenses (LicenseInventory)

@@ -144,10 +144,12 @@ def module_state(
                 "resource_id": active.version.version,
             }
         )
-    served = state.serving
+    # The version consumers are served (named apart from the ``served`` predicate the omissions
+    # use: ADR-234 §8 repairs the shadowing that made a head with dependencies unreadable).
+    serving = state.serving
     links.append(_link("impact_classification", compatibility.classification))
-    if served is not None and served.ref != head.ref:
-        links.append(_link("impact_base", served.version.version))
+    if serving is not None and serving.ref != head.ref:
+        links.append(_link("impact_base", serving.version.version))
     links += [_link("impact_change", f"{c.subject} {c.change}") for c in compatibility.changes]
     links += [_link("dependent", module_id, "ont_reg_2") for module_id in dependents]
     missing = omissions(state, served)
