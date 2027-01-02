@@ -10,9 +10,9 @@ savepoints; numbers come back as ``jsonb`` gives them.
 **Not judged here**, so a case that passes says nothing of it: the SQL itself (joins, casts, order,
 collation, NULLs); any other key, CHECK, domain, grant or row security; locks, isolation,
 snapshots, races and COMMIT; the execution kernel's authority (a job here has a fence, a scope, a
-tenant and a root, and no lease, cancellation, control, budget or clock); the acceptance of a
-change and the reading of its group (one made-up group of the right shape); the installed schema
-revisions; and the insert of an artifact (its seal, schema row and size)."""
+tenant and a root, and no lease, cancellation, control, budget or clock; a command's own job is only
+there or over); the acceptance of a change and the reading of its group (one made-up group of the
+right shape); the installed schema revisions; and the insert of an artifact (its seal, schema row and size)."""
 
 from __future__ import annotations
 
@@ -32,9 +32,10 @@ import psycopg
 from engine.causal_lineage import Node
 from engine.codec import VersionRef, encode
 from engine.execution import EffectAuthority, ExecutionRefusal
-from engine.repair_runs import plans, rows, seal, writer
+from engine.repair_runs import acting, plans, rows, seal, writer
 
 from .canonical_commits import ROOT, TENANT
+from .execution import limits
 from .repair_runs import RepairWorld, the_change
 
 Row = dict[str, Any]
@@ -75,6 +76,7 @@ class RowsConnection:
         self.tables: dict[str, dict[Any, Row]] = {name: {} for name in _TABLES}
         self.jobs = {"job-A": (ROOT, TENANT, "A"), "job-B": (ROOT, TENANT, "B")}
         self.roots = {ROOT: "job-A"}
+        self.ended: dict[str, str] = {}  # the state of each job that is over
         self.now = datetime(2026, 11, 12, 12, tzinfo=UTC)
         self.info = SimpleNamespace(transaction_status=psycopg.pq.TransactionStatus.INTRANS)
         self.epoch = 3
@@ -83,11 +85,11 @@ class RowsConnection:
 
     @contextlib.contextmanager
     def transaction(self) -> Iterator[None]:
-        kept = copy.deepcopy(self.tables)
+        kept, jobs, ended = copy.deepcopy(self.tables), dict(self.jobs), dict(self.ended)
         try:
             yield
         except BaseException:
-            self.tables = kept
+            self.tables, self.jobs, self.ended = kept, jobs, ended
             raise
 
     def execute(self, query: bytes | str, params: Any = ()) -> _Answer:
@@ -346,6 +348,42 @@ def _job_root(conn: RowsConnection, _text: str, params: list[Any]) -> Listed:
     return [(job[0],)] if job is not None and job[1:] == tuple(params[1:]) else []
 
 
+def _run_names(conn: RowsConnection, _text: str, params: list[Any]) -> Listed:
+    *_, only, _again, most = params
+    return [
+        (name,) for name, r in sorted(conn.mine(params).items())
+        if only is None or only in (name, r["state"], r["plan_id"], r["effect_key"])
+    ][:most]  # fmt: skip
+
+
+def _action_names(conn: RowsConnection, _text: str, params: list[Any]) -> Listed:
+    _tenant, _scope, _plan_scope, run_id, _, only, _, most = params
+    mine, held = conn.mine(params), sorted(conn.tables["repair_action"].items())
+    return [
+        key for key, row in held
+        if key[0] in mine and run_id in (None, key[0]) and only in (None, *key[:2], row["state"])
+    ][:most]  # fmt: skip
+
+
+def _named_actions(conn: RowsConnection, _text: str, params: list[Any]) -> Listed:
+    mine, found = conn.mine(params[3:]), conn.tables["repair_action"]
+    asked = [key for key in zip(*params[:3], strict=True) if key in found and key[0] in mine]
+    return [(*key, found[key]["state"], found[key]["body"]) for key in asked]
+
+
+def _planned_containment(conn: RowsConnection, _text: str, params: list[Any]) -> Listed:
+    kind, name, version, digest = params[3:]
+    record = conn.artifact(params[1], {"kind": kind, "id": name, "version": version})
+    for run in conn.mine(params).values():
+        named = {"kind": run["plan_kind"], "id": run["plan_id"], "version": run["plan_version"]}
+        plan = conn.artifact(run["plan_scope"], named)
+        scope = plan["body"]["affected_scope_ref"] if plan is not None else {}
+        named_so = [scope.get(m) for m in ("kind", "id", "version")] == [kind, name, version]
+        if named_so and record is not None and record["digest"] == digest:
+            return [(record["body"],)]
+    return []
+
+
 _P2 = "engine_p2."
 _EFFECT = ("root_ledger_id", "operation_kind", "effect_key")
 _STATEMENTS: tuple[tuple[str, Callable[[RowsConnection, str, list[Any]], Listed | int]], ...] = (
@@ -359,6 +397,10 @@ _STATEMENTS: tuple[tuple[str, Callable[[RowsConnection, str, list[Any]], Listed 
     (f"INSERT INTO {_P2}repair_action ", _insert_action),
     (f"INSERT INTO {_P2}repair_outbox ", _insert_outboxes),
     ("SELECT r.run_id, r.body", _runs),
+    ("SELECT r.run_id FROM", _run_names),
+    ("SELECT a.run_id, a.layer, a.action_id FROM", _action_names),
+    ("SELECT a.run_id, a.layer, a.action_id, a.state", _named_actions),
+    (f"SELECT c.body FROM {_P2}repair_run", _planned_containment),
     ("SELECT t.revision, t.root_ledger_id", _transitions),
     ("SELECT t.run_id, min(t.revision)", _effect_run),
     ("SELECT t.evidence_refs -> 0", _named),
@@ -471,9 +513,47 @@ class RowsWorld(RepairWorld):
         return change, view
 
 
+def _command_jobs(monkeypatch: Any, commits: RowsCommits) -> None:
+    """The acts of the kernel that a command's own job needs: it is registered once, under a root
+    whose job goes on, and it is over when it is finished."""
+
+    def read_job(conn: Any, job_id: str, _scopes: Any, tenant: str) -> Any:
+        if job_id not in conn.jobs or conn.jobs[job_id][1] != tenant:
+            return None
+        return SimpleNamespace(
+            job_id=job_id, state=conn.ended.get(job_id, "running"), root_ledger_id=ROOT,
+            deadline=conn.now + timedelta(hours=1), cancellation_scope_id="cancel-A",
+            cancellation=SimpleNamespace(cancelled=conn.ended.get(job_id) == "cancelled"),
+        )  # fmt: skip
+
+    def read_ledger(conn: Any, ledger_id: str, scopes: Any, tenant: str) -> Any:
+        job = conn.roots.get(ledger_id)
+        if job is None or conn.jobs[job][1] != tenant or conn.jobs[job][2] not in scopes:
+            return None
+        approved = limits(expires_at=conn.now + timedelta(hours=2))
+        return SimpleNamespace(ledger=SimpleNamespace(root_job_id=job, limits=approved))
+
+    def register_job(conn: Any, plan: Any, _authority: Any, _context: Any) -> Any:
+        created = plan.job_id not in conn.jobs
+        if created:
+            conn.jobs[plan.job_id] = (plan.budget_ledger_id, plan.tenant_id, plan.scope_id)
+        return SimpleNamespace(created=created)
+
+    def finish(conn: Any, job_id: str, _fence: int, outcome: Any, _context: Any) -> str:
+        assert outcome.classification == "committed" and outcome.result_ref
+        conn.ended[job_id] = "succeeded"
+        return "succeeded"
+
+    acts = {"read_job": read_job, "read_ledger": read_ledger, "register_job": register_job,
+            "claim": lambda conn, job_id, *_: commits.claim(job_id), "finish": finish}  # fmt: skip
+    for name, act in acts.items():
+        monkeypatch.setattr(acting, name, act)
+
+
 def rows_world(monkeypatch: Any) -> RowsWorld:
     """A world whose kernel, group reading and artifact insert are stood in for (see above)."""
     commits = RowsCommits()
+    _command_jobs(monkeypatch, commits)
 
     def authority(conn: Any, job_id: str, fence: int, context: Any) -> EffectAuthority:
         conn.log.append(KERNEL)

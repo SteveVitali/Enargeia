@@ -19,11 +19,12 @@ from typing import Any, Final
 
 import psycopg
 
-from engine.canonical_commits import GroupView, read_group
+from engine.canonical_commits import CommitRefusal, GroupView, read_group
 from engine.causal_lineage import ASSERTION, Node
 from engine.codec import VersionRef, encode
 from engine.execution import CurrentContext
 
+from .containment import CONTAINMENT_KIND
 from .obligations import Key, key_of, require_action
 from .plans import PLAN_KIND, TRANSITION_KIND, NewPlan, Plan, checked_plan, digest_of
 from .records import (
@@ -41,6 +42,7 @@ from .records import (
 )
 from .transitions import NORMAL
 
+Action = tuple[str, str, str]  # the run, layer and ID of a declared action
 OPERATION: Final = "repair"
 CHANGE_OPERATION: Final = "canonical_change"
 # The one kind of receipt that each way without an accepted group rests on.
@@ -330,6 +332,17 @@ def list_runs(
     return [_view(conn, row) for row in rows[:limit]], len(rows) > limit
 
 
+def run_names(conn: Connection, context: CurrentContext, only: str | None, most: int) -> list[str]:
+    scope = context.scope_id
+    rows = _rows(
+        conn,
+        "SELECT r.run_id FROM engine_p2.repair_run r" + _MINE + " AND (%s::text IS NULL OR %s IN"
+        ' (r.run_id, r.state, r.plan_id, r.effect_key)) ORDER BY r.run_id COLLATE "C" LIMIT %s',
+        context.tenant_id, scope, scope, only, only, most,
+    )  # fmt: skip
+    return [str(row[0]) for row in rows]
+
+
 def read_transitions(
     conn: Connection, run: RunView, after: int, limit: int
 ) -> tuple[tuple[Transition, ...], bool]:
@@ -503,6 +516,63 @@ def read_actions(conn: Connection, run_id: str) -> dict[Key, dict[str, Any]]:
             raise _differ(f"action {layer} {action_id}")
         found[layer, action_id] = action
     return found
+
+
+def action_names(
+    conn: Connection, context: CurrentContext, only: str | None, run_id: str | None, most: int
+) -> list[Action]:
+    scope = context.scope_id
+    rows = _rows(
+        conn,
+        "SELECT a.run_id, a.layer, a.action_id FROM engine_p2.repair_action a"
+        " JOIN engine_p2.repair_run r ON r.run_id = a.run_id" + _MINE
+        + " AND (%s::text IS NULL OR r.run_id = %s)"
+        " AND (%s::text IS NULL OR %s IN (a.run_id, a.layer, a.state))"
+        ' ORDER BY a.run_id COLLATE "C", a.layer COLLATE "C", a.action_id COLLATE "C" LIMIT %s',
+        context.tenant_id, scope, scope, run_id, run_id, only, only, most,
+    )  # fmt: skip
+    return [(str(run), str(layer), str(name)) for run, layer, name in rows]
+
+
+def read_named_actions(
+    conn: Connection, context: CurrentContext, names: Sequence[Action]
+) -> dict[Action, Doc | None]:
+    """The rows that are there, each judged alone: one that contradicts itself is ``None``."""
+    scope = context.scope_id
+    rows = _rows(
+        conn,
+        "SELECT a.run_id, a.layer, a.action_id, a.state, a.body FROM engine_p2.repair_action a"
+        " JOIN unnest(%s::text[], %s::text[], %s::text[]) AS n (run_id, layer, action_id)"
+        " ON n.run_id = a.run_id AND n.layer = a.layer AND n.action_id = a.action_id"
+        " JOIN engine_p2.repair_run r ON r.run_id = a.run_id" + _MINE,
+        *([name[n] for name in names] for n in range(3)), context.tenant_id, scope, scope,
+    )  # fmt: skip
+    found: dict[Action, Doc | None] = {}
+    for run_id, layer, action_id, state, body in rows:
+        try:
+            action = require_action(body)
+            sound = (*key_of(action), action["state"]) == (layer, action_id, state)
+        except CommitRefusal:
+            sound = False
+        found[str(run_id), str(layer), str(action_id)] = action if sound else None
+    return found
+
+
+def planned_containment(conn: Connection, context: CurrentContext, ref: VersionRef) -> Doc | None:
+    """The containment record ``ref``, if a run of the caller's is planned with it now."""
+    scope = context.scope_id
+    row = _one(
+        conn,
+        "SELECT c.body FROM engine_p2.repair_run r JOIN engine_p2.artifact_version p"
+        " ON p.scope_id = r.plan_scope AND p.kind = r.plan_kind AND p.artifact_id = r.plan_id"
+        " AND p.version = r.plan_version JOIN engine_p2.artifact_version c"
+        " ON c.scope_id = r.plan_scope AND c.kind = p.body -> 'affected_scope_ref' ->> 'kind'"
+        " AND c.artifact_id = p.body -> 'affected_scope_ref' ->> 'id'"
+        " AND c.version = p.body -> 'affected_scope_ref' ->> 'version'" + _MINE
+        + " AND c.kind = %s AND c.artifact_id = %s AND c.version = %s AND c.digest = %s LIMIT 1",
+        context.tenant_id, scope, scope, CONTAINMENT_KIND, ref.id, ref.version, ref.digest,
+    )  # fmt: skip
+    return None if row is None or not isinstance(row[0], dict) else row[0]
 
 
 def write_action(conn: Connection, run_id: str, action: Doc) -> None:

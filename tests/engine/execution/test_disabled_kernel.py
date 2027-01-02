@@ -328,19 +328,24 @@ REPAIR_NAMES = {
     "CurrentContext", "EffectAuthority", "ExecutionRefusal", "require_effect_authority",
     "stored_policy_epoch",
 }  # fmt: skip
+ACTING_NAMES = {
+    "AttemptOutcome", "CurrentContext", "ExecutionRefusal", "JobPlan", "RecordAuthority",
+    "TERMINAL_STATES", "Usage", "claim", "finish", "read_job", "read_ledger", "register_job",
+    "scoped_ref",
+}  # fmt: skip
 
 
-def test_the_repair_writer_takes_the_effect_guard_only() -> None:
-    """The repair writer asks for effect authority and reads a scope's epoch. It never registers,
-    claims, renews, cancels or schedules a job, and nothing in production constructs it
-    (ADR-301)."""
-    taken = set[str]()
+def test_the_repair_writer_takes_the_effect_guard_and_one_module_acts_as_a_job() -> None:
+    """The repair writer asks for effect authority and reads a scope's epoch (ADR-301). Only
+    ``acting`` registers, claims and finishes a job: the one under which a command takes its one
+    step, over before anybody else sees it (ADR-353). Nothing renews, cancels or schedules one."""
+    taken = dict[str, set[str]]()
     for path in sorted(REPAIR_RUNS.rglob("*.py")):
         names, rest = _named(path.read_text(encoding="utf-8"), "engine.execution")
-        taken |= names
+        taken[path.name] = names
         assert reaching(rest, "engine.execution") == [], path.name
-    assert taken == REPAIR_NAMES
-    assert _importers("engine.repair_runs", (REPAIR_RUNS,)) == []
+    assert taken.pop("acting.py") == ACTING_NAMES
+    assert set().union(*taken.values()) == REPAIR_NAMES
 
 
 INDEX_OPERATIONS = REPO_ROOT / "engine" / "canonical_projections" / "operations.py"

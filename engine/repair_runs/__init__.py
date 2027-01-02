@@ -14,7 +14,8 @@ This package is the only writer of ``repair_run``, ``repair_transition``, ``repa
 * ``reads``: what a caller may read of its own scope;
 * ``holds``: what no release may tell of while a repair is open;
 * ``ports`` and ``adapters``: what other owners are asked, and the landed ones that answer;
-* ``runner``: one step in a transaction of its own.
+* ``runner``: one step in a transaction of its own;
+* ``acting``: the job of its own under which one command takes a step (ADR-353).
 
 An internal library: no route, worker, grant or shipped construction. It decides no truth,
 recomputes nothing and accepts no canonical change.
@@ -22,6 +23,7 @@ recomputes nothing and accepts no canonical change.
 
 from __future__ import annotations
 
+from .acting import CommandStanding, RepairCommand, act_as_job
 from .adapters import GraphImpacts, PropagationLayers, ServingBarriers, exact_ref
 from .containment import CONTAINMENT_KIND, Installed, containment_record, installed
 from .holds import HOLDS_MAX, Held, StoredHolds
@@ -40,7 +42,19 @@ from .ports import (
     LayerOwner,
     Owners,
 )
-from .reads import RunDetail, find_repair, list_repairs, read_repair, repair_history
+from .reads import (
+    Listed,
+    RunDetail,
+    action_names,
+    find_repair,
+    list_repairs,
+    planned_containment,
+    read_named_actions,
+    read_repair,
+    repair_history,
+    repair_names,
+    require_current,
+)
 from .records import Actor, RepairOutcomeUnknown, RunView, Transition
 from .runner import transact
 from .steps import CHANGE_KIND, ActionUpdate, Receipt, Replan, Request, Step, change_ref
@@ -64,6 +78,7 @@ __all__ = [
     "ActionUpdate",
     "Actor",
     "Barriers",
+    "CommandStanding",
     "ComparisonReceipt",
     "Comparisons",
     "ControlReceipt",
@@ -76,12 +91,14 @@ __all__ = [
     "Installed",
     "LayerAnswer",
     "LayerOwner",
+    "Listed",
     "NewPlan",
     "Owners",
     "Pair",
     "Plan",
     "PropagationLayers",
     "Receipt",
+    "RepairCommand",
     "RepairOutcomeUnknown",
     "RepairRuns",
     "Replan",
@@ -92,6 +109,8 @@ __all__ = [
     "Step",
     "StoredHolds",
     "Transition",
+    "act_as_job",
+    "action_names",
     "change_ref",
     "checked_plan",
     "containment_record",
@@ -100,9 +119,13 @@ __all__ = [
     "installed",
     "list_repairs",
     "planned_actions",
+    "planned_containment",
+    "read_named_actions",
     "read_repair",
     "refusal",
     "repair_history",
+    "repair_names",
+    "require_current",
     "seal",
     "transact",
 ]
