@@ -26,6 +26,7 @@ CONSUMERS, HEAD_OF = LIB + "consumers.py", LIB + "heads.py"
 COMPARISONS = LIB + "comparison.py"
 CORPUS = "engine/synthetic/corpus/generation_inputs.py"
 BUILDS = "engine/canonical_projections/generations.py"
+ACCOUNTS = "engine/canonical_projections/accounts.py"
 INDEX_RUNS = "engine/canonical_projections/operations.py"
 SEALS = "engine/canonical_commits/artifacts.py"
 OWNER = "engine/workbench/generation_releases/owner.py"
@@ -158,6 +159,9 @@ OFFLINE = [
     ("route: a list that is not whole", OWNER, "_completeness(count <= MARKS_MAX)", "_completeness(True)"),
     ("route: comparisons that are left out", OWNER, "                     and len(compared) <= COMPARISONS_MAX)", "                     )"),
     ("inputs: the pinned sources", CORPUS, "        return committed_documents()\n    except CorpusSourceError as exc:\n", "        return committed_documents()\n    except ZeroDivisionError as exc:\n"),
+    # repair round 2 (ADR-331)
+    ("build: a generation that states no epochs", ACCOUNTS, ' and isinstance(found.get("policy_epochs"), Mapping)\n', "\n"),
+    ("build: another registry, another revision", ACCOUNTS, "_pinned(found) == registry and ", ""),
 ]  # fmt: skip
 # What only PostgreSQL can show.
 PG = [

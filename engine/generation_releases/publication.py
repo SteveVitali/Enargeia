@@ -70,10 +70,12 @@ def publish(
     authorize: Callable[[int], Mapping[str, Any]], deadline: datetime, bounds: Bounds,
     beat: Any = lambda: None,
 ) -> Published:  # fmt: skip
-    """Publish the candidate of ``validation``, which the caller found to be the last one of
-    ``held``, into the scope of ``publisher`` (module docstring). ``authorize``: the kernel's word
-    that the job may still act, at the scope's stored epoch, which gives the participant that it
-    speaks for. It is asked last."""
+    """Publish the candidate of ``validation`` into the scope of ``publisher`` (module docstring).
+    Three things are the caller's to have made sure of in this transaction, and nothing here asks
+    for them again: it holds the tenant's lock, ``validation`` is the last one of ``held``, and the
+    budget root of its candidate is the one that pays (``operations``). ``authorize``: the kernel's
+    word that the job may still act, at the scope's stored epoch, which gives the participant that
+    it speaks for. It is asked last."""
     candidate, home, vector = validation.candidate, publisher.scope_id, held.vector
     rows = _require_whole(conn, tenant_id, held, candidate, bounds, beat)
     epochs = scope_epochs(conn, gates, tenant_id, scopes_of(home, vector), owned=home)

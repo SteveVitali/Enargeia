@@ -85,13 +85,25 @@ def _account(conn: Connection, generation: VersionRef) -> dict[str, Any]:
 
 def held_registry(conn: Connection, generation: VersionRef) -> Registry:
     """What the generation pins."""
-    entries = _account(conn, generation)["registry"]
+    return _pinned(_account(conn, generation))
+
+
+def _pinned(account: Mapping[str, Any]) -> Registry:
+    entries = account["registry"]
     return {RegistryEntry(e["table"], e["id"], e["version"]): e["digest"] for e in entries}
+
+
+def rests_on(conn: Connection, generation: VersionRef, registry: Registry) -> bool:
+    """Whether a build that finds ``registry`` may find this generation again: it pins just that,
+    and it states the epochs of its build. One that does not state them stays as it is, and the same
+    work gives another revision that does."""
+    found = _account(conn, generation)
+    return _pinned(found) == registry and isinstance(found.get("policy_epochs"), Mapping)
 
 
 def epochs_at_build(conn: Connection, generation: VersionRef) -> dict[str, int]:
     """The policy epoch of each scope of the vector when the build of the generation began.
-    Refused: one that was built before this was kept."""
+    Refused: one that was built before this was kept. It is built again at the same commits."""
     found = _account(conn, generation).get("policy_epochs")
     if not isinstance(found, Mapping):
         raise CommitRefusal("build_epoch_unstated", "unavailable", generation.id)
@@ -106,5 +118,6 @@ __all__ = [
     "held_registry",
     "pinned_absent",
     "registry_of",
+    "rests_on",
     "stored_epochs",
 ]

@@ -146,11 +146,12 @@ def test_a_release_that_is_named_gives_way_and_no_other(stored: Any) -> None:
     with_unit(stored, registered=False)
     held = made(stored).generation.generation_id
     stored.conn.heads |= {"release-1": held, "release-2": held}
-    stored.missing = set()
     for named in (head_ref("release-1"), head_ref("release-2", "0" * 64)):
+        with_unit(stored, registered=False)  # what PostgreSQL gives back with the transaction
+        stored.missing = set()
         with pytest.raises(CommitRefusal, match="release_rests_on_rows"):
             made(stored, yielding=[named])
-    with_unit(stored, registered=False)  # what PostgreSQL gives back with the transaction
+    with_unit(stored, registered=False)
     stored.missing, stored.conn.heads = set(), {"release-1": held}
     assert made(stored, yielding=[head_ref("release-1")]).rewritten == 1
 
@@ -260,6 +261,12 @@ def test_the_epoch_of_each_scope_is_kept_as_the_build_found_it(stored: Any) -> N
     sealed_again(stored, "GenerationAccount", held.generation_id, policy_epochs=None)
     with pytest.raises(CommitRefusal, match="build_epoch_unstated"):
         epochs_at_build(stored.conn, held.ref)
+    again = made(stored)  # the same work at the same commits, and its account says it
+    assert (again.resumed, again.rewritten) == (False, 0)
+    assert again.generation.generation_id == f"{held.generation_id}-2"
+    assert epochs_at_build(stored.conn, again.generation.ref) == {"A": 5}
+    assert made(stored).generation == again.generation
+    assert read_generation(stored.conn, TENANT, held.generation_id) == held
 
 
 def test_an_account_of_another_generation_stands_for_none(stored: Any) -> None:

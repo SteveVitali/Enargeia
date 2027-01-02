@@ -70,4 +70,15 @@ Answers every finding of the independent review and of the adversarial audit, an
 
 **None of this round has run locally**: no pytest, lint, type check or frontend test. Hosted CI is its first run. The mutants are 107 offline and 37 `pg`; none has run.
 
+## Repair round 2 (ADR-331)
+
+After a focused re-review, which closed every major finding of the first review and the audit.
+
+- A generation that states no build epochs is built again at the same commits, as another revision.
+- The operator is also asked whether the job of an operation may tell its exact code (`arch_c11_2`, D-DATA03B-4).
+- One test started its second turn from rows that the first had changed; corrected.
+- The reads by tenant have no index (D-DATA03B-9, opened).
+
+2027-01-02T04:25:20Z: `make lint` whole has run since repair round 1, exit 0. Tests, browser specs and mutants of both rounds have not run locally; hosted CI is their first run.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

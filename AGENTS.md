@@ -3615,3 +3615,10 @@ Read the DATA03B note above with these changes (kept as written).
 - **The build keeps each scope's policy epoch** in its account (`epochs_at_build`); a generation from before is `build_epoch_unstated`.
 - **References on the wire** have three members or all five: never send a null version or digest. A container must stand in one place of a document only: copy what is named twice.
 - **Tests**: `tests/support/schemas.reaching_by_name` lets an oracle follow E201's references to C201. `action(...)` gives `blocked` for an owner's reason and `disabled` only for a missing permission.
+
+## 2027-01-02T04:25:20Z — DATA03B repair round 2 (ADR-331)
+
+A build finds a generation again only through `accounts.rests_on`: the same registry, and the policy epochs of its
+build stated. Otherwise the same work is another revision. Whoever calls `publish` holds the tenant's lock and has asked
+for the last validation and its root in the same transaction. Scripted rows are not undone by a refusal as PostgreSQL's
+are: a loop over refused builds resets them in each turn.
