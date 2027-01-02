@@ -47,7 +47,7 @@ class Authority:
 def _require_read_committed(conn: Connection) -> None:
     row = conn.execute(b"SHOW transaction_isolation").fetchone()
     if row is None or row[0] != "read committed":
-        raise CommitRefusal("read_committed_required", "invalid", "what is asked now is asked twice")
+        raise CommitRefusal("read_committed_required", "invalid")
 
 
 def lock_scope(conn: Connection, scope_id: str) -> None:
