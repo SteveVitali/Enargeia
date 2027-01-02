@@ -41,6 +41,7 @@ from .accounts import (
     held_registry,
     pinned_absent,
     registry_of,
+    rests_on,
     stored_epochs,
 )
 from .components import Content, contents
@@ -302,7 +303,7 @@ def _build(
     if held is None:
         last = _last_revision(conn, work)
         held = next((one for one in _live(conn, tenant_id, work, last)
-                     if held_registry(conn, one.ref) == registry), None)  # fmt: skip
+                     if rests_on(conn, one.ref, registry)), None)  # fmt: skip
     if held is None:
         name = revision_id(work, last + 1)
         held = _record(conn, tenant_id, vector, builder, found, name, now)

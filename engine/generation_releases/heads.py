@@ -3,8 +3,9 @@
 A head only moves forward. A generation that lacks a scope of the served release, or has an earlier
 commit of one, holds less of what was accepted than what is served, and never takes its place:
 "Never overwrite newer release" (08 §5), "never restore old heads" (08 §9). A generation at the
-same commits may. It has the same content: it is of the same projection version, and index rows are
-compared before they are published.
+same commits may, and it need not have the same rows: a registration in between can change one. Rows
+are in place, so they are those of one of the two. They are compared before they are published, and
+the other one is refused ``components_differ`` (ADR-330 §1).
 """
 
 from __future__ import annotations

@@ -154,3 +154,20 @@ Checks of this round: `ast.parse` of every changed Python file; mutants `check`:
 Time added, estimated and not measured: 10 to 15 s with a database (two more cases, three more operations in others), 2 s offline, none in Chromium.
 
 Owed beside the list above: everything in this section.
+
+## Repair round 2 (2027-01-02T04:25:20Z)
+
+Order: briefs/data03b-fix2.md, after the focused re-review (one major finding in a test, five minor, one nit). Base 7ae81da9. Decisions: ADR-331.
+
+| finding | answer |
+|---|---|
+| M1: `test_a_release_that_is_named_gives_way_and_no_other` does not raise in its second turn | each turn starts from the rows that PostgreSQL would have given back. The other loops of the new and changed tests were read for the same mistake: none has it, since they reset what they change, change nothing, or run on PostgreSQL |
+| m1: an unstated build epoch | a build does not find such a generation again, and gives another revision (`accounts.rests_on`); `test_the_epoch_of_each_scope_is_kept_as_the_build_found_it` shows it; two mutants |
+| m2: a channel that was not named | ADR-331 §2, D-DATA03B-4 |
+| m3, m4: two docstrings | corrected |
+| m5: the scan by tenant | D-DATA03B-9 |
+| n1: the order of judging | ADR-331 §3 |
+
+**What has run since repair round 1**: `ruff format` changed five files (7ae81da9, the coordinator). `make lint` whole: exit 0 on the code of this round (2027-01-02T04:25:20Z): ruff, format (1,707 files), mypy (786 files), the wire, tsc, ESLint, Prettier, and the checker's inventory, map and live. So the sentence of round 1 that no lint or type check had run holds only for that round.
+
+**Not run**: pytest, database cases, frontend unit tests, browser specs and mutants (109 offline, 37 `pg`; `check`: 0 lost). Hosted CI on a3986991 had not reported to this worker when this was written.
