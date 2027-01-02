@@ -16,7 +16,8 @@ from engine.synthetic.native_starting_state import (
     selection_problems,
 )
 from engine.synthetic.native_starting_state.owners import intake_problems
-from tests.engine.synthetic.native_starting_state.support import put, reported, resealed
+from tests.engine.synthetic.mutations import put, reported
+from tests.engine.synthetic.native_starting_state.support import resealed
 
 INTAKE = "owner:semantic_intake"
 

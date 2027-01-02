@@ -11,12 +11,15 @@ import pytest
 
 from engine.codec import JsonNumber, parse
 from engine.schemas import SchemaValidator, schema_registry
+from engine.synthetic.execution_journey import JourneyProblem
 from engine.synthetic.native_starting_state import (
     D203_JOURNEY_PATH,
     OWNED_SELECTORS,
+    SOURCE_CONFLICTS,
     NativeStartingState,
     StartingStateSourceError,
     build_native_starting_state,
+    factory,
 )
 from tests.support.paths import REPO_ROOT
 
@@ -86,12 +89,12 @@ def test_a_missing_checkout_file_is_refused(tmp_path: Any) -> None:
 def _views_with(change: Any) -> Any:
     """The pinned journey's two views with ``change`` applied to a copy of the stdlib view (the
     build's private selection seam ``factory._select`` is called on them directly)."""
-    from engine.synthetic.native_starting_state import source
+    from engine.synthetic import execution_journey
 
-    views = source.load_journey_views(_bytes())
+    views = execution_journey.load_journey_views(_bytes())
     plain = copy.deepcopy(views.plain)
     plain = change(plain) or plain
-    return source.JourneyViews(views.exact, plain)
+    return execution_journey.JourneyViews(views.exact, plain)
 
 
 def test_views_that_disagree_are_an_inventory_problem() -> None:
@@ -242,8 +245,6 @@ def test_problems_cleared_after_the_build_never_pass(tmp_path: Any) -> None:
 def test_a_sealed_state_of_other_selectors_never_passes(native_state: NativeStartingState) -> None:
     """Even a state sealed by the factory's own seal passes only with exactly the owned
     selectors (here one member short and nothing else wrong)."""
-    from engine.synthetic.native_starting_state import factory
-
     short = NativeStartingState(
         OWNED_SELECTORS[:-1],
         (),
@@ -251,7 +252,7 @@ def test_a_sealed_state_of_other_selectors_never_passes(native_state: NativeStar
         MappingProxyType({s: native_state.selection(s) for s in OWNED_SELECTORS[:-1]}),
         source_conflicts=native_state.source_conflicts,
     )
-    factory._SEALED[short] = factory._seal(short)
+    short._seal_build()
     assert short.passed is False
 
 
@@ -268,8 +269,6 @@ def test_a_sealed_state_without_the_pinned_conflicts_never_passes(
 ) -> None:
     """Even a state sealed by the factory's own seal passes only while it carries exactly the
     pinned source conflicts (here none, and nothing else wrong): a conflict is never dropped."""
-    from engine.synthetic.native_starting_state import factory
-
     cleared = NativeStartingState(
         native_state.selectors,
         (),
@@ -277,7 +276,26 @@ def test_a_sealed_state_without_the_pinned_conflicts_never_passes(
         MappingProxyType({s: native_state.selection(s) for s in OWNED_SELECTORS}),
         source_conflicts=(),
     )
-    factory._SEALED[cleared] = factory._seal(cleared)
+    cleared._seal_build()
     assert cleared.passed is False
     object.__setattr__(cleared, "source_conflicts", native_state.source_conflicts)
     assert cleared.passed is False  # the seal binds the conflicts it was built with
+
+
+@pytest.mark.parametrize(
+    "reported",
+    [
+        pytest.param((*SOURCE_CONFLICTS, SOURCE_CONFLICTS[0]), id="twice"),
+        pytest.param(SOURCE_CONFLICTS[::-1], id="reordered"),
+    ],
+)
+def test_a_refusal_reported_twice_or_out_of_order_never_passes(
+    monkeypatch: pytest.MonkeyPatch, reported: tuple[JourneyProblem, ...]
+) -> None:
+    """The state carries what the owner refused as it was refused, so the pinned list is exact."""
+    assert len(SOURCE_CONFLICTS) > 1
+    monkeypatch.setattr(factory, "intake_problems", lambda *members: list(reported))
+    state = build_native_starting_state()
+    assert state.problems == ()
+    assert state.source_conflicts == reported
+    assert state.passed is False

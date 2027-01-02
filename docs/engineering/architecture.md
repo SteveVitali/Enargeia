@@ -490,6 +490,18 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > also depends on `native_handles`, `canonical_commits` (its `CommitRefusal`) and
 > `semantic_intake`. `engine.native_handles` exports `SEED_MEMBERS` and `subject_binding`.
 > Production still never imports `engine.synthetic`. Tests `tests/engine/synthetic/native_starting_state/`.
+> **Update (DATA00J1, ADR-275, ADR-276; 2026-12-30):** two packages join `engine/synthetic/`.
+> `execution_journey/` holds what the journey's three fixture factories share, moved out of
+> `native_starting_state/`: the pinned bytes, exact selection, bounds, the sealed `JourneySlice`,
+> the check runner, pinned findings and the workload-file reader. `semantic_artifacts/`
+> (`build_semantic_artifacts`) checks the 59 semantic bodies and 22 imports of the pinned
+> `D203-execution-journey.json` through the one validator, the static rules of their owners and
+> the relations of the review, evaluation, promotion and activation chain. `synthetic` also depends
+> on `semantic_rules`, `semantic_knowledge`, `semantic_proposals`, `semantic_programs`,
+> `task_configuration` and `ontology`. Tests `tests/engine/synthetic/semantic_artifacts/`.
+> Repair round 1 (ADR-277): `semantic_artifacts/other_producers.py` pins what the native starting
+> state and the execution oracle's members state of the same things; a slice's seal is no public name
+> (`tests/architecture/test_journey_seal.py`).
 
 > **Update (ADMIN02, ADR-212, ADR-213; 2026-12-26):** no new layer or edge. `engine/security/grants.py`
 > (`AuthorityGrants`, the scoped-grant book; Django-free) joins `security`. Three workbench owners join
@@ -661,6 +673,9 @@ engine/
     review_journey/      the populated C202 review journey: loader, records, integrity
     contract_cases/      C202 example cases checked against their schemas
     corpus/              shared fixture corpus, reference resolution, generation inputs (A3)
+    execution_journey/   the pinned D203 journey: selection, bounds, seal, shared by its factories
+    native_starting_state/ the journey's native members, checked
+    semantic_artifacts/  the journey's semantic bodies and imports, checked
   execution/           durable execution and original-root budgets (disabled kernel): vocabulary,
                        budget (root ledger), dependencies, leases (fences, cancellation scopes),
                        effects (effect identity), retry, plans, context (current-control gate),
@@ -802,7 +817,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.security` | permissions, security context, release checks, identity authority, browser transport policy | `IdentityAuthority`, `SecurityContext`, `evaluate`, `RouteTable`; the public framework modules (Django-loading, never imported by the root): `engine.security.middleware` (`BrowserSecurityMiddleware`, `DJANGO_SECURITY_SETTINGS`) and `engine.security.passwords` (the password policy and its `MIN_LENGTH`/`MAX_LENGTH`) | wheel-owned |
 | `engine.use_policy` | F1/F2/F3 use evaluation, gate, registry | `evaluate_use`, `gate`, `PolicyRegistry` | wheel-owned (JSON via `importlib.resources`) |
 | `engine.schemas` | pinned schema documents, the registry, the validator | `schema_registry()`, `schema_validator()`, `json_instance` | checkout-only (reads `docs/design`) |
-| `engine.synthetic` | synthetic-fixture realm loaders and conformance | `review_journey.load_journey`, `contract_cases.check_contract_cases`, `corpus.build_corpus`, `corpus.prepare_generation_inputs`, `native_starting_state.build_native_starting_state` | checkout-only |
+| `engine.synthetic` | synthetic-fixture realm loaders and conformance | `review_journey.load_journey`, `contract_cases.check_contract_cases`, `corpus.build_corpus`, `corpus.prepare_generation_inputs`, `native_starting_state.build_native_starting_state`, `semantic_artifacts.build_semantic_artifacts` | checkout-only |
 | `engine.workbench` | the workbench Django app | `python -m engine.workbench`, `engine.workbench.settings`, `engine.workbench.urls`; the Django-free package root: `catalog`, `Catalog`, `read_registration`, `RegistrationRead`, `ReadFailure`, `DiscoveryProvider`, `GrantScope`, `Subject`, `Evidence` | checkout-only (`docs/` contracts, `frontend/dist`) |
 | `engine.scheduling` | the one job scheduler over the kernel: one scope's and tenant's ticks (reclaim, adopted dispatch, heartbeat, outcome) and the run loop | `JobWorker`, `JobHandler`, `Tick`, `Dispatch` (all from `engine.scheduling`) | wheel-owned by construction (library only; no entry point in the shipped runtime) |
 | `engine.ontology` | the operational ontology and type registry: the eight families and the separate application map, closed module versions and their identity, the guarded lifecycle, compatibility and consumer incompatibility, count frames, proposal conformance and codebook intervals (in-process store) | `OntologyRegistry`, `decode_module_version`, `check_proposal`, `check_consumer`, `frame_count`, `ProfileBindings` (all from `engine.ontology`) | wheel-owned by construction (reads no checkout file; library only) |
@@ -852,7 +867,9 @@ codec      control     checkout          (depend on no engine package)
    |  use_policy -> control, codec   |
    +-- schemas -> codec, checkout    |
         ^                            |
-   synthetic -> native_handles, canonical_commits, semantic_intake, schemas, codec, checkout
+   synthetic -> native_handles, canonical_commits, semantic_intake, semantic_rules,
+                semantic_knowledge, semantic_proposals, semantic_programs, task_configuration,
+                ontology, schemas, codec, checkout
    workbench -> security, schemas, control, codec, checkout, current_control, ontology, execution,
                 provenance, source_catalog, review_decisions, admission, discovery,
                 native_contracts, acquisition, extraction, canonical_commits,
@@ -903,7 +920,7 @@ codec      control     checkout          (depend on no engine package)
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
   `use_policy → control, codec`; `schemas → codec, checkout`;
-  `synthetic → native_handles, canonical_commits, semantic_intake, schemas, codec, checkout` (ADR-209); `workbench → security, schemas, control, codec, checkout, current_control, ontology, execution` (ADR-125: the job
+  `synthetic → native_handles, canonical_commits, semantic_intake, semantic_rules, semantic_knowledge, semantic_proposals, semantic_programs, task_configuration, ontology, schemas, codec, checkout` (ADR-209, ADR-276); `workbench → security, schemas, control, codec, checkout, current_control, ontology, execution` (ADR-125: the job
   owner `engine.workbench.jobs` mounts the kernel; ADR-112: the
   recovery and barrier owner `engine.workbench.operations` drives the controller; ADR-123: the
   ONT-REG owner `engine.workbench.ontology_registry` drives the registry);
@@ -1071,7 +1088,7 @@ codec      control     checkout          (depend on no engine package)
 | `engine/use_policy/` (CODEORG08) | source-use authority: `evaluation`, `gate` (sealed outcomes, the one seal, the gate), `registry`, `registry_records`, `records`, `vocabulary`, `scope_rules`, `entitlement`, `record_schemas` (closed policy-record validator; packaged `record_schemas.json`, pinned, lazy); tests `tests/engine/use_policy/`, builders `tests/support/use_policy.py` | unchanged |
 | `engine/schemas/` (CODEORG09) | JSON Schema: `documents`, `selections` (`SELECTIONS`, `SELECTION_INVENTORY`), `registry` (`schema_registry()`, `register`, `inventory_diff`, the oracles), `shape`, `validator` (`schema_validator()`), `singleton` (`BuiltOnce`); checkout-only; tests `tests/engine/schemas/`, provenance slices `tests/support/schemas.py`, grouped by invariant with `support.py` (CODEORG11A) | unchanged |
 | `engine/checkout.py` (CODEORG09) | `repository_root()`: the directory holding `engine/` whose `pyproject.toml` declares `enargeia-engine`; the only checkout locator, used by `engine.schemas`, `engine.synthetic` (CODEORG10A, CODEORG10B) and `engine.workbench` (CODEORG12A) | unchanged |
-| `engine/synthetic/` (CODEORG10A, CODEORG10B) | synthetic-fixture realm: `REALM`; `review_journey/` (`source`, `records`, `integrity`; `load_journey`), `contract_cases/` (`conformance`, `assignments`, `member_order`; `check_contract_cases`), `corpus/` (`specs`, `factory`, `references`, `sources`, `generation_inputs`; `build_corpus`, `prepare_generation_inputs`); checkout-only; tests `tests/engine/synthetic/` | unchanged; tests regrouped CODEORG11B |
+| `engine/synthetic/` (CODEORG10A, CODEORG10B) | synthetic-fixture realm: `REALM`; `review_journey/` (`source`, `records`, `integrity`; `load_journey`), `contract_cases/` (`conformance`, `assignments`, `member_order`; `check_contract_cases`), `corpus/` (`specs`, `factory`, `references`, `sources`, `generation_inputs`; `build_corpus`, `prepare_generation_inputs`), `execution_journey/` (`source`, `problems`, `slices`, `workload_files`), `native_starting_state/`, `semantic_artifacts/` (`source`, `imports`, `bodies`, `answers`, `owners`, `other_producers`, `checks`, `findings`, `factory`; `build_semantic_artifacts`, given the loaded review journey); checkout-only; tests `tests/engine/synthetic/` | unchanged; tests regrouped CODEORG11B |
 | `engine/ontology/` (FUND05) | the ontology and type registry: `vocabulary`, `signatures`, `compatibility`, `registry`, `conformance`, `profiles`; tests `tests/engine/ontology/` | unchanged |
 | `engine/source_catalog/` (DISC01A) | the source catalog: `vocabulary`, `documents`, `identity`, `registry`; tests `tests/engine/source_catalog/` | unchanged |
 | `engine/review_decisions/` (DISC01A) | the shared review decisions: `targets`, `decisions`; tests `tests/engine/review_decisions/` | unchanged |

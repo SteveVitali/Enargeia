@@ -24,6 +24,17 @@ checkout-only capability (the journey is read through ``engine.checkout``).
 
 from __future__ import annotations
 
+from engine.synthetic.execution_journey import (
+    D203_JOURNEY_PATH,
+    D203_JOURNEY_SHA256,
+    MAX_MEMBER_DEPTH,
+    MAX_MEMBER_VALUES,
+    MAX_WORKLOAD_BYTES,
+    SHARED_SELECTORS,
+    SchemaOutcome,
+    read_checkout_file,
+)
+
 from .assignments import (
     OTHER_PRODUCER_OBSERVATIONS,
     SCHEMA_ASSIGNMENTS,
@@ -34,25 +45,13 @@ from .assignments import (
 )
 from .checks import CHECKS
 from .factory import (
-    MAX_MEMBER_DEPTH,
-    MAX_MEMBER_VALUES,
-    MAX_WORKLOAD_BYTES,
     STARTING_STATE_QUALIFICATION,
     NativeStartingState,
-    SchemaOutcome,
     build_native_starting_state,
-    read_checkout_file,
     selection_problems,
 )
 from .problems import StartingStateProblem
-from .source import (
-    D203_JOURNEY_PATH,
-    D203_JOURNEY_SHA256,
-    OTHER_PRODUCER_SELECTORS,
-    OWNED_SELECTORS,
-    SHARED_SELECTORS,
-    StartingStateSourceError,
-)
+from .source import OTHER_PRODUCER_SELECTORS, OWNED_SELECTORS, StartingStateSourceError
 
 __all__ = [
     "CHECKS",

@@ -104,6 +104,12 @@
    "native_handles",
    "canonical_commits",
    "semantic_intake",
+   "semantic_rules",
+   "semantic_knowledge",
+   "semantic_proposals",
+   "semantic_programs",
+   "task_configuration",
+   "ontology",
    "schemas",
    "codec",
    "checkout"

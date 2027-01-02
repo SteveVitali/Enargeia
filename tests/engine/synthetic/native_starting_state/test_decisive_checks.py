@@ -8,14 +8,8 @@ from typing import Any
 import pytest
 
 from engine.synthetic.native_starting_state import CHECKS, selection_problems
-from tests.engine.synthetic.native_starting_state.support import (
-    Mutation,
-    checks_of,
-    combined,
-    put,
-    resealed,
-    swap,
-)
+from tests.engine.synthetic.mutations import Mutation, checks_of, combined, put, swap
+from tests.engine.synthetic.native_starting_state.support import resealed
 
 # One mutation per check whose only reported problem is that check's (the decisive case: with
 # the check removed, nothing reports the mutation).

@@ -3224,3 +3224,34 @@ Read the RES01B notes above with these changes (kept as written).
 - A trace of a join names cells of its own records only: the missing key cells for a missing key, else the whole key of each
   side it names. Add one through `Joined.note(code, reason, lefts, rights)`, never with a selector picked by hand.
 - An edge's condition sees one record. Put a condition over both records in the approved join contract (D-RES01B-12).
+
+## 2026-12-30T21:14:34Z — DATA00J1 the D203 semantic bodies and the shared journey package (ADR-275, ADR-276)
+
+- **`engine.synthetic.execution_journey`** holds what every slice of the D203 journey needs: the pinned bytes, the problem
+  record, `run_checks`, `split_conflicts`, the bounds, `validate_body`, and `JourneySlice` with `seal_slice`. A new factory
+  subclasses `JourneySlice` and states `OWNED`, `CONFLICTS` and `NAME`. Never copy the seal or the oracle.
+- **`engine.synthetic.semantic_artifacts`**: `build_semantic_artifacts(contracts)` takes the review journey its caller
+  loaded (`review_journey.load_journey(realm=REALM)`). No engine module imports `review_journey`, this one included.
+- `passed` means static conformance with exactly the pinned findings. It never means that a review, promotion or
+  activation in these bodies is current.
+- **`SOURCE_CONFLICTS`** are what the committed bodies contradict, and **`UNRESOLVED_IN_SOURCE`** what they name without a
+  body. Never edit a pin to pass a test: a changed finding is a decision, made by ADR (D-DATA00J1-3).
+- A new check gets a case in `test_relation_conditions.py` or `test_owner_refusals.py`. A member moves out of
+  `ORACLE_ONLY` when a check reads it; `tests/engine/synthetic/semantic_artifacts/member_coverage.py` lists the rest.
+- Generic mutations for journey tests: `tests/engine/synthetic/mutations.py`.
+
+## 2026-12-30T22:10:22Z — DATA00J1 repair round 1: a private seal, whole conflict lists, honest member coverage (ADR-277)
+
+- `seal_slice` is gone from the note above. A factory's last act is `built._seal_build()`; name a new caller in
+  `tests/architecture/test_journey_seal.py`. Never export it.
+- `SOURCE_CONFLICTS` are 22 and `UNRESOLVED_IN_SOURCE` 25. A repair of a pinned conflict must pass every check and owner:
+  add it to `REPAIRS` in `tests/engine/synthetic/semantic_artifacts/test_source_findings.py`.
+- What the native starting state or the execution members state of the same thing is pinned in
+  `semantic_artifacts/other_producers.py` and compared with the committed members by `test_other_producers.py`.
+- Ask an owner only through `owners._ask` (or `_Asked` for the manifest), as a generator: a refusal or a failure is then a
+  problem of that body and the leg goes on.
+- `member_coverage.py` says what holds each member: an owner, agreement, a typed value, the schema, a pin of the same text,
+  or only the file's hash (`ORACLE_ONLY`). The test tries every other value of `member_changes.py`; a finding counts only
+  when it is about that member.
+- Never name a module constant `_ACTIVATION`: `tests/engine/egress/test_library_boundary.py` refuses the name in all of
+  `engine/`. A new engine module needs every test that scans `engine/`, not only `tests/architecture`.
