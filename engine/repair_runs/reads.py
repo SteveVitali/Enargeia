@@ -34,6 +34,8 @@ from .records import (
     require,
 )
 from .rows import Action
+from .steps import CHANGE_KIND
+from .transitions import TERMINAL
 
 LISTED_MAX: Final = 10_000  # names of one list; its rows are read for one page only
 
@@ -150,6 +152,15 @@ def read_named_actions(
     return rows.read_named_actions(conn, context, names)
 
 
+def change_accepted(conn: Connection, run: RunView) -> bool:
+    """Whether a change that the undecided ``run`` was ready with was accepted since. Nothing but
+    the record of that acceptance is a step of it then."""
+    if run.decided is not None or run.state in TERMINAL:
+        return False
+    named = [one for one in rows.named_changes(conn, run.run_id) if one.get("kind") == CHANGE_KIND]
+    return bool(named) and rows.accepted_changes(conn, run.root_id, named)
+
+
 def planned_containment(conn: Connection, context: CurrentContext, ref: VersionRef) -> Doc | None:
     """The exact containment record that a run of the scope is planned with now. A run that takes
     over, or asks again for the same change, names the same one."""
@@ -186,6 +197,7 @@ __all__ = [
     "Listed",
     "RunDetail",
     "action_names",
+    "change_accepted",
     "find_repair",
     "list_repairs",
     "planned_containment",

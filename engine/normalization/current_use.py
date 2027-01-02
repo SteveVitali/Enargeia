@@ -45,6 +45,11 @@ Named = tuple[str, str, str]  # kind, ID and version of what a reader would tell
 
 
 class HeldNow(Protocol):
+    @property
+    def nothing(self) -> bool:
+        """Whether no open repair holds anything, so that nothing needs to be asked about."""
+        ...
+
     def blocks(self, node: Named, domain: str | None = None) -> bool: ...
 
     def names(self, node: Named, scope_id: str) -> bool:

@@ -30,6 +30,10 @@ class Held:
     plans: tuple[Installed, ...] = field(repr=False)
     whole: bool = False
 
+    @property
+    def nothing(self) -> bool:
+        return not self.whole and not any(plan.effective for plan in self.plans)
+
     def blocks(self, node: Node, domain: str | None = None) -> bool:
         return self.whole or any(plan.blocks(node, domain) for plan in self.plans)
 

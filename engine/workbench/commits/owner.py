@@ -23,7 +23,9 @@ original receipt after the current gates.
 
 A group that an open repair names, by its receipt, its effect or anything it accepted, is absent in
 every read and is no cursor (``held_records``; ADR-356). Lineage that such a repair names is an
-unknown page. What a list leaves out it does not say.
+unknown page. What a list leaves out it does not say. A list page that had to look at too much of
+what is withheld ends early, with a cursor of this process that goes on behind it and names nothing
+(``_Places``; ADR-358).
 
 Every record is the caller's tenant's: a grant with no tenant would read or act platform-wide,
 which no grant may (403 ``platform_scope_required``, D-OPS03-10). Nothing is connected in the
@@ -32,8 +34,12 @@ shipped runtime (``Runtime.commits`` is ``None``): every ARCH-C03 route is a typ
 
 from __future__ import annotations
 
+import re
+from collections import OrderedDict
 from collections.abc import Mapping
 from datetime import datetime
+from secrets import token_hex
+from threading import Lock
 from typing import Any, Final
 
 from engine.canonical_commits import (
@@ -71,7 +77,12 @@ READS: Final = ("arch_c03_1", "arch_c03_2", "arch_c03_3", "arch_c03_4")
 OUTBOX_SCHEMA: Final = "urn:enargeia:schema:G2:outbox"
 WRITER_DISPLAY: Final = "the canonical transaction"
 _E201_ID_MAX: Final = 256
+_PLACE: Final = "list-place-"
+_PLACE_NAME: Final = re.compile(_PLACE + "[0-9a-f]{64}")
+CURSOR_RESET: Final = "This list cannot be continued here any more: read it again from the start."
 LOOKED_MAX: Final = 1000  # groups that one page looks at, when open repairs hold most of them
+WEIGHED_MAX: Final = 20_000  # records of these groups that it asks about: a receipt may have 5,000
+PLACES_MAX: Final = 1000  # unfinished lists that one process remembers
 _STATUS: Final = {
     "invalid": ("invalid_semantics", 422),
     "conflict": ("conflict", 409),
@@ -135,6 +146,7 @@ class CommitsOwner:
     def __init__(self, store: CommitStore, operations: Catalog) -> None:
         self.store = store
         self.operations = operations
+        self.places = _Places()
 
     def provides(self, operation_id: str) -> bool:
         """Whether this runtime serves ``operation_id``: the reads always, the commit only with an
@@ -221,17 +233,28 @@ class CommitsOwner:
     ) -> dict[str, Any]:
         tenant = _tenant(grant.tenant_id)
         held = held_records(self.store.holds, conn, tenant)
-        if cursor is not None and _told(conn, held, tenant, cursor) is None:
-            raise CommandRefusal("invalid_request", 400, "cursor_parameter")
-        told, after, looked, more = list[GroupView](), cursor, 0, True
-        while more and len(told) <= limit:  # one more than the page: a cursor is a told group
-            if looked > LOOKED_MAX:
-                raise CommandRefusal("dependency_unavailable", 503, "commit_list_too_long")
+        after = self.places.behind(grant, only, cursor) if cursor is not None else None
+        if after is None and cursor is not None:
+            if _told(conn, held, tenant, cursor) is None:
+                raise CommandRefusal("invalid_request", 400, "cursor_parameter")
+            after = cursor
+        told, looked, weighed = list[GroupView](), 0, 0
+        more, enough = True, False
+        while more and not enough and len(told) <= limit:  # one more: a cursor is a told group
             groups, more = list_groups(conn, tenant, scope_id=only, after=after, limit=limit + 1)
-            told += [g for g in groups if not held.group(g)]
-            looked += len(groups)
-            after = groups[-1].group_id if groups else after
-        following = told[limit - 1].group_id if len(told) > limit else None
+            for group in groups:
+                enough = looked >= LOOKED_MAX or weighed >= WEIGHED_MAX
+                if enough or len(told) > limit:
+                    break
+                is_held, weight = held.weighed(group)
+                looked, weighed, after = looked + 1, weighed + weight, group.group_id
+                told += [] if is_held else [group]
+        following = None
+        if len(told) > limit:
+            following = told[limit - 1].group_id
+        elif enough and after is not None:
+            at_told = bool(told) and told[-1].group_id == after
+            following = after if at_told else self.places.keep(grant, only, after)
         items = [dict(g.receipt) for g in told[:limit]]
         return page(items, following, [], grant, "CommitGroupPage")
 
@@ -251,6 +274,41 @@ class CommitsOwner:
                 {"rel": "dependencies", "operation_id": "arch_c03_4", "resource_id": view.group_id},
             ],
         }
+
+
+class _Places:
+    """Where a list goes on that ended behind a withheld group: its cursor is a random name of the
+    place, good for this process, this caller and this filter, so that it tells of no group. One
+    that is remembered no more is the explicit reset: the list is read again from the start."""
+
+    def __init__(self) -> None:
+        self._at: OrderedDict[str, tuple[tuple[Any, ...], str]] = OrderedDict()
+        self._lock = Lock()
+
+    def keep(self, grant: GrantScope, only: str | None, after: str) -> str:
+        name = f"{_PLACE}{token_hex(32)}"
+        with self._lock:
+            self._at[name] = (_caller(grant, only), after)
+            while len(self._at) > PLACES_MAX:
+                self._at.popitem(last=False)
+        return name
+
+    def behind(self, grant: GrantScope, only: str | None, cursor: str) -> str | None:
+        """The place that ``cursor`` names. ``None``: it is not the name of one."""
+        if not _PLACE_NAME.fullmatch(cursor):
+            return None
+        with self._lock:
+            caller, after = self._at.get(cursor, (None, ""))
+        if caller is None:
+            raise CommandRefusal("expired", 410, "cursor_reset", detail=CURSOR_RESET,
+                                 next_operation_ids=("arch_c03_1",))  # fmt: skip
+        if caller != _caller(grant, only):
+            raise CommandRefusal("invalid_request", 400, "cursor_parameter")
+        return after
+
+
+def _caller(grant: GrantScope, only: str | None) -> tuple[Any, ...]:
+    return grant.principal_id, grant.tenant_id, grant.realm, only
 
 
 def _told(conn: Any, held: HeldRecords, tenant_id: str, group_id: str) -> GroupView | None:

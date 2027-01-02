@@ -15,9 +15,20 @@ from collections.abc import Mapping, Sequence
 from types import MappingProxyType
 from typing import Any, Final
 
+from engine.codec import escape
 from engine.provenance import CONTROLLED_LAYERS, LAYER_IDS
 
-from .records import ACTIONS_MAX, EVIDENCE_MAX, Doc, conforming, identifier, refuse, require
+from .records import (
+    ACTION_OCTETS,
+    ACTIONS_MAX,
+    EVIDENCE_MAX,
+    Doc,
+    conforming,
+    identifier,
+    refuse,
+    require,
+    told_octets,
+)
 
 LAYERS: Final = tuple(layer[:3] for layer in LAYER_IDS)
 CONTROLLED: Final = frozenset(layer[:3] for layer in CONTROLLED_LAYERS)
@@ -26,6 +37,11 @@ SETTLED: Final = frozenset({"completed", "restricted_retained", "uncontrolled", 
 # What a plan may say of an action before anybody worked on it.
 PLANNED: Final = frozenset({"pending", "requires_decision", "unavailable", "not_applicable"})
 Key = tuple[str, str]  # layer, action_id
+# Evidence is never dropped, so an open action keeps room for what will settle it: this many
+# references, and as many octets as they may take (ADR-358).
+SETTLING_ROOM: Final = 16
+SETTLING_OCTETS: Final = 1 << 15
+LACKS_MAX: Final = 20  # places that one refusal names
 
 # What each state needs beside the shape: its evidence, its next action, its basis, its end.
 _EVIDENCE: Final = SETTLED | {"failed"}
@@ -85,6 +101,8 @@ def planned_actions(plan: Doc) -> dict[Key, dict[str, Any]]:
     require(not missing, "layer_without_action", "invalid", ", ".join(missing))
     claimed = sorted(k for k, a in actions.items() if a["state"] not in PLANNED)
     require(not claimed, "plan_claims_work", "invalid", str(claimed[:3]))
+    full = sorted(k for k, a in actions.items() if not _has_room(a))
+    require(not full, "action_evidence_full", "invalid", str(full[:3]))
     return actions
 
 
@@ -97,7 +115,18 @@ def changed(held: Doc, body: Any) -> dict[str, Any]:
     require(same, "action_is_another", "conflict", "its targets and scope are the plan's")
     require(_within(held["evidence_refs"], action["evidence_refs"]), "action_evidence_dropped",
             "conflict", action["action_id"])  # fmt: skip
+    more = action["evidence_refs"] != held["evidence_refs"]
+    require(not more or _has_room(action), "action_evidence_full", "invalid",
+            f"{action['layer']} {action['action_id']}")  # fmt: skip
     return action
+
+
+def _has_room(action: Doc) -> bool:
+    """Whether the action can be told, and one that is open leaves room for what settles it."""
+    open_still = action["state"] not in SETTLED
+    most = EVIDENCE_MAX - (SETTLING_ROOM if open_still else 0)
+    octets = ACTION_OCTETS - (SETTLING_OCTETS if open_still else 0)
+    return len(action["evidence_refs"]) <= most and told_octets(dict(action)) <= octets
 
 
 def carried(held: Mapping[Key, Doc], planned: Mapping[Key, Doc]) -> dict[Key, dict[str, Any]]:
@@ -126,22 +155,31 @@ def carried(held: Mapping[Key, Doc], planned: Mapping[Key, Doc]) -> dict[Key, di
     return found
 
 
-def taken_over(owed: Mapping[Key, Doc], took: Mapping[Key, Doc]) -> str | None:
-    """What a run lacks that is to take over from one with the actions ``owed``. Every action that
+def taken_over(owed: Mapping[Key, Doc], took: Mapping[Key, Doc]) -> tuple[str, ...]:
+    """What a run lacks that is to take over from one with the actions ``owed``: the places in it,
+    as JSON pointers, the first ``LACKS_MAX`` of them. Nothing: it has it all. Every action that
     the old run declared is declared again, whatever became of it, over at least its targets. One
     that was still owed is owed again with the evidence it had (a failure stays known), so it may
     not be called ``not_applicable``: only a planner would have said so."""
+    lacks: list[str] = []
     for key, old in owed.items():
-        new = took.get(key)
-        if new is None or not _within(old["target_refs"], new["target_refs"]):
-            return "it leaves an action out"
+        new, at = took.get(key), "/obligations/" + "/".join(map(escape, key))
+        if new is None:
+            lacks.append(at)
+            continue
+        lacks += _missing(old, new, "target_refs", at)
         if old["state"] in SETTLED:
             continue
         if new["state"] == "not_applicable":
-            return "it calls an owed action not applicable"
-        if not _within(old["evidence_refs"], new["evidence_refs"]):
-            return "it drops the evidence of an owed action"
-    return None
+            lacks.append(f"{at}/state")
+        lacks += _missing(old, new, "evidence_refs", at)
+    return tuple(lacks[:LACKS_MAX])
+
+
+def _missing(old: Doc, new: Doc, member: str, at: str) -> list[str]:
+    """The place of each reference of ``old`` that ``new`` has not, by its kind and ID."""
+    lost = [one for one in old[member] if not _within([one], new[member])]
+    return [f"{at}/{member}/{escape(one['kind'])}/{escape(one['id'])}" for one in lost]
 
 
 def as_declared(planned: Mapping[Key, Doc], stored: Mapping[Key, Doc]) -> bool:
@@ -164,6 +202,7 @@ __all__ = [
     "PLANNED",
     "RECIPIENTS",
     "SETTLED",
+    "SETTLING_ROOM",
     "Key",
     "as_declared",
     "carried",

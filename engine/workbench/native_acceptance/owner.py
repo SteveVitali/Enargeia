@@ -65,7 +65,7 @@ from ..commands import (
     Ref,
     TargetHead,
 )
-from ..held_records import BATCH, OBSERVATION, held_records
+from ..held_records import held_records
 from ..native_handles import NativeHandleStore
 from ..registration import GrantScope
 from ..resources import E201, history_page, page, query_parameters
@@ -410,11 +410,7 @@ class NativeAcceptanceOwner:
         """The batch, unless an open repair names it or one of its observations."""
         held = held_records(self.holds, conn, tenant)
         found = read_native_batch(conn, tenant, identifier)
-        if found is None:
-            return None
-        members = found.document["batch"]["observation_refs"]
-        nodes = [(BATCH, identifier, ""), *((OBSERVATION, str(m), "") for m in members)]
-        return None if held.any_of(nodes, [found.scope_id]) else found
+        return None if found is None or held.batch(found.document, found.scope_id) else found
 
     def _inspect(
         self, grant: GrantScope, tenant: str, identifier: str, now: datetime

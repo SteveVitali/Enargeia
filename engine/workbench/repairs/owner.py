@@ -14,6 +14,9 @@ this owner reads what was asked, finds what it names, and states the step.
 * ``res_c09_8`` goes on with the plan version that the command names, which the planner has.
 * ``res_c14_5`` states what became of one obligation. It never ends a repair.
 
+A command that is sent again is told what it did, as its own job recorded it. Its target and the
+progress are always as they are now (ADR-358).
+
 A tenantless grant is 403 ``platform_scope_required`` (D-OPS03-10). Nothing is connected in the
 shipped runtime (``Runtime.repairs`` is ``None``): every route is a typed 503.
 """
@@ -32,27 +35,32 @@ from engine.repair_runs import (
     INTERRUPTED,
     PLAN_KIND,
     SETTLED,
-    Action,
     ActionUpdate,
     Actor,
+    CommandDone,
     CommandStanding,
     NewPlan,
     RepairCommand,
     RepairRuns,
     Replan,
     Request,
+    RootStanding,
     RunDetail,
     RunView,
     Step,
     act_as_job,
     action_names,
+    answered,
+    change_accepted,
     planned_containment,
     read_named_actions,
     read_repair,
     read_run,
     repair_history,
     repair_names,
+    root_standing,
 )
+from engine.schemas import D202
 from engine.security import SecurityContext
 
 from ..capability_catalog import Catalog
@@ -71,6 +79,7 @@ from ..commands import (
     decode_control_input,
 )
 from ..jobs import (
+    ITEM_WITHHELD,
     Connection,
     ListQuery,
     PageCursors,
@@ -84,12 +93,12 @@ from .projection import (
     CANCEL,
     CUT,
     DISPOSE,
+    ITEMS_NAMED,
     NO_PAUSE,
     OBLIGATION,
     OBLIGATION_HISTORY,
     OBLIGATION_UNREAD,
     OBLIGATIONS,
-    OPENED_FROM_RUN,
     OWED_BY_RUN,
     PAUSE,
     PRESENT_ONLY,
@@ -101,7 +110,9 @@ from .projection import (
     RUNS,
     TRANSITIONS,
     exact,
+    fits,
     inspection,
+    items_named,
     obligation_etag,
     obligation_history,
     obligation_id,
@@ -109,12 +120,13 @@ from .projection import (
     obligation_ref,
     obligation_state,
     person,
-    require_fits,
     run_etag,
     run_of,
     run_ref,
     run_state,
+    too_large,
 )
+from .refusals import problem, refused
 from .store import RepairStore
 
 REPAIRS_PURPOSE: Final = "repairs"
@@ -122,45 +134,19 @@ READS: Final = (RUNS, RUN, TRANSITIONS, OBLIGATIONS, OBLIGATION, OBLIGATION_HIST
 COMMANDS: Final = (REQUEST, PAUSE, RESUME, CANCEL, REPLAN, DISPOSE)
 WORKS_ON_IT: Final = "repair orchestration"  # who has the next step of a repair
 _PAGE: Final = 100  # transitions of one read
-_STATUS: Final[Mapping[str, tuple[str, int]]] = {
-    "absent": ("absent", 404),
-    "conflict": ("conflict", 409),
-    "forbidden": ("forbidden", 403),
-    "invalid": ("invalid_semantics", 422),
-    "stale": ("stale_version", 412),
-    "unavailable": ("dependency_unavailable", 503),
-}
-_CODES: Final[Mapping[str, tuple[str, int]]] = {
-    "budget_exhausted": ("budget_exhausted", 429),
-    "budget_expired": ("budget_exhausted", 429),
-    "control_unavailable": ("current_authority_unknown", 503),
-    # Each is of something else that the caller named than the target of the path.
-    "repair_root_absent": ("conflict", 409),
-    "repair_root_differs": ("conflict", 409),
-    "replacement_absent": ("invalid_semantics", 422),
-    "lease_held": ("conflict", 409),
-    "cancelled": ("conflict", 409),
-    "deadline": ("conflict", 409),
-}
-_DETAILS: Final[Mapping[str, str]] = {
-    "repair_planner_unavailable": "Nothing that makes repair plans is connected.",
-    "containment_unresolved": "Nobody here has the containment record that the plan names.",
-    "plan_unresolved": "The planner does not have this exact plan version.",
-    "barrier_missing": "The repair has to stand behind a serving barrier: name the current one.",
-    "stale_plan_needs_new_version": "The plan is stale: replan the repair.",
-    "serialization_exhausted": "Others changed the same records at this moment: send it again.",
-    "action_kept": "What is settled is not opened again by a disposition.",
-}
+_OBLIGATION: Final = "repair-obligation"  # how the job of a disposition names its result
 
 
 class PlannedRepairs(Protocol):
     """The planner of repairs (RES04C). It gives back only what it made and sealed itself."""
 
     def containment(self, conn: Connection, tenant_id: str, ref: VersionRef) -> Any | None:
-        """The exact containment record, or ``None``."""
+        """The exact containment record, a plain object. Anything else says nothing."""
         ...
 
-    def plan(self, conn: Connection, tenant_id: str, ref: VersionRef) -> NewPlan | None: ...
+    def plan(self, conn: Connection, tenant_id: str, ref: VersionRef) -> NewPlan | None:
+        """The exact plan with its containment record. Anything else says nothing."""
+        ...
 
 
 class RepairsOwner:
@@ -185,10 +171,12 @@ class RepairsOwner:
     def target_head(
         self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope
     ) -> TargetHead | None:
-        """The present head of the run or obligation of the path, as its inspection gives it."""
+        """The present head of the run or obligation of the path, as its inspection gives it. A
+        pause is refused here already, so that nobody is admitted to one, alone or in bulk."""
         if operation_id not in COMMANDS or operation_id == REQUEST:
             return None
         tenant, identifier = _tenant(scope.tenant_id), _identifier(path_parameters)
+        _require_text(identifier)
 
         def view(conn: Connection, context: CurrentContext) -> TargetHead:
             if operation_id == DISPOSE:
@@ -196,11 +184,14 @@ class RepairsOwner:
                 ref = obligation_ref(identifier, detail.run, detail.actions[key])
                 return TargetHead(obligation_etag(ref, detail.run), (ref,))
             detail = read_repair(conn, context, identifier, witnessed=False)
-            shown = inspection(detail, self._root_state(conn, tenant, detail.run))
+            shown = inspection(detail, _root(conn, context, detail.run).job.state)
             return TargetHead(run_etag(shown), (run_ref(detail.run),))
 
         try:
-            return self._read(tenant, view)
+            head = self._read(tenant, view)
+            if operation_id == PAUSE:
+                raise refused("invalid_semantics", 422, NO_PAUSE)
+            return head
         except CommandRefusal as refusal:
             if refusal.status == 404:
                 return None
@@ -209,8 +200,9 @@ class RepairsOwner:
     # --- commands -------------------------------------------------------------------------------
 
     def request(self, invocation: Invocation) -> OwnerResult:
-        """``res_c09_4``. The run and its effect are named by the plan and the root, so that the
-        same plan under the same root is one repair, whoever asks and however often."""
+        """``res_c09_4``. The run and its effect are named by the sealed plan, which names its
+        root, so that the same plan is one repair. Whoever asks for it by another command is
+        refused and told which it is."""
         tenant, plan = _tenant(invocation.tenant_id), invocation.input
         if not isinstance(plan, Mapping):
             raise CommandRefusal("invalid_request", 400, "plan_shape")
@@ -221,40 +213,32 @@ class RepairsOwner:
         limits = plan.get("limits")
         bound = limits.get("binding_ref") if isinstance(limits, Mapping) else None
         if not isinstance(bound, Mapping) or bound.get("id") != root:
-            raise CommandRefusal(
-                "conflict", 409, "budget_root_differs",
-                field_errors=[FieldError("/input/limits/binding_ref", "budget_root_differs")],
-            )  # fmt: skip
-        name = digest_of({"tenant_id": tenant, "root": root, "plan": ref.to_json()})
+            raise refused("conflict", 409, "budget_root_differs", "/input/limits/binding_ref")
+        name = digest_of({"tenant_id": tenant, "plan": ref.to_json()})
 
         def step(conn: Connection, actor: Actor, evidence: list[Any]) -> RunView:
             held = planned_containment(conn, actor.context, scope)
-            if held is None and self.planner is not None:
-                held = self.planner.containment(conn, tenant, scope)
             if held is None:
-                raise CommandRefusal(
-                    "invalid_semantics", 422, "containment_unresolved",
-                    field_errors=[FieldError("/input/affected_scope_ref", "unresolved")],
-                    detail=_DETAILS["containment_unresolved"],
-                )  # fmt: skip
+                held = self._planned(
+                    dict, lambda planner: planner.containment(conn, tenant, scope), scope
+                )
             asked = Request(f"repair-{name}", f"repair-effect-{name}", NewPlan(plan, held),
                             [*evidence, seen.to_json()], WORKS_ON_IT,
                             "install the containment that the plan asks for")  # fmt: skip
             return self.runs.request(conn, actor, asked)
 
-        return self._act(invocation, f"repair-{name}", {"plan": ref.to_json()}, (), step)
+        said = {"plan": ref.to_json(), "content": digest_of(plan)}
+        try:
+            return self._on_run(invocation, f"repair-{name}", said, (), step)
+        except CommandRefusal as refusal:
+            if refusal.guard == "effect_conflict":
+                refusal.field_errors = (FieldError(f"/repair-runs/repair-{name}", "is_there"),)
+                refusal.next_operation_ids = (RUN,)
+            raise
 
     def pause(self, invocation: Invocation) -> OwnerResult:
-        """``res_c09_5``: the command is refused once its target was found, whatever its state."""
-        tenant, asked = _tenant(invocation.tenant_id), decode_control_input(invocation.input)
-        run_id = _identifier(invocation.path_parameters)
-
-        def view(conn: Connection, context: CurrentContext) -> None:
-            _require_target(asked.target_ref, run_ref(read_run(conn, context, run_id)))
-
-        self._read(tenant, view)
-        raise CommandRefusal("invalid_semantics", 422, NO_PAUSE,
-                             detail="No transition of a repair is a pause.")  # fmt: skip
+        """``res_c09_5``: refused. Nobody is admitted to one either (``target_head``)."""
+        raise refused("invalid_semantics", 422, NO_PAUSE)
 
     def resume(self, invocation: Invocation) -> OwnerResult:
         """``res_c09_6``."""
@@ -264,7 +248,7 @@ class RepairsOwner:
 
         def step(conn: Connection, actor: Actor, run: RunView, evidence: list[Any]) -> RunView:
             if run.state not in ("requested", *INTERRUPTED):
-                raise CommandRefusal("conflict", 409, "repair_not_interrupted")
+                raise refused("conflict", 409, "repair_not_interrupted")
             to = "contained" if run.decided is None else "propagating"
             then = "plan the repair" if run.decided is None else "go on with what is owed"
             return self.runs.advance(conn, actor, Step(
@@ -286,7 +270,7 @@ class RepairsOwner:
                     "replacement_absent", lambda: read_run(conn, actor.context, named.id)
                 )
                 if exact(named) != run_ref(other):
-                    raise CommandRefusal("stale_version", 412, "replacement_head_differs")
+                    raise refused("stale_version", 412, "replacement_head_differs")
                 then = f"follow {named.id}"
             return self.runs.advance(conn, actor, Step(
                 run.run_id, run.revision, "cancelled", evidence, WORKS_ON_IT, then,
@@ -303,19 +287,11 @@ class RepairsOwner:
         barrier, rest = _taken(asked, BARRIER_KIND)
         wanted, basis = _taken(ControlInput(asked.target_ref, None, rest), PLAN_KIND)
         if wanted is None:
-            raise CommandRefusal("invalid_semantics", 422, "plan_missing",
-                                 field_errors=[FieldError("/input/basis_refs", "plan")]
-                                 )  # fmt: skip
+            raise refused("invalid_semantics", 422, "plan_missing", "/input/basis_refs")
 
         def step(conn: Connection, actor: Actor, run: RunView, evidence: list[Any]) -> RunView:
-            if self.planner is None:
-                raise _unconnected("repair_planner_unavailable")
-            new = self.planner.plan(conn, actor.context.tenant_id, wanted)
-            if new is None:
-                raise CommandRefusal("invalid_semantics", 422, "plan_unresolved",
-                                     detail=_DETAILS["plan_unresolved"])  # fmt: skip
-            if new.plan.get("artifact") != wanted.to_json():
-                raise _unconnected("repair_planner_unavailable")
+            tenant = actor.context.tenant_id
+            new = self._planned(NewPlan, lambda planner: planner.plan(conn, tenant, wanted), wanted)
             if run.state not in INTERRUPTED and run.state != "requested":
                 run = self.runs.advance(conn, actor, Step(
                     run.run_id, run.revision, "stale", evidence, WORKS_ON_IT,
@@ -337,32 +313,38 @@ class RepairsOwner:
         if run_id is None:
             raise CommandRefusal("absent", 404, "obligation_absent")
         if asked.remaining_children:
-            raise CommandRefusal("invalid_semantics", 422, "obligation_has_no_children")
+            raise refused("invalid_semantics", 422, "obligation_has_no_children",
+                          "/input/remaining_children")  # fmt: skip
         if asked.disposition == "completed_with_evidence" and not asked.effect_receipt_refs:
-            raise CommandRefusal("invalid_semantics", 422, "completion_without_receipt")
+            raise refused("invalid_semantics", 422, "completion_without_receipt",
+                          "/input/effect_receipt_refs")  # fmt: skip
         if asked.next_due_at <= invocation.now:
-            raise CommandRefusal("invalid_semantics", 422, "next_due_at_past")
+            raise refused("invalid_semantics", 422, "next_due_at_past", "/input/next_due_at")
 
-        def step(conn: Connection, actor: Actor, evidence: list[Any]) -> RunView:
+        def step(conn: Connection, actor: Actor, evidence: list[Any]) -> tuple[None, str]:
             detail, key = _obligation(conn, actor.context, identifier)
             held = detail.actions[key]
             _require_target(asked.obligation_ref, obligation_ref(identifier, detail.run, held))
             if held["state"] in SETTLED:
-                raise CommandRefusal("conflict", 409, "action_kept", detail=_DETAILS["action_kept"])
+                raise refused("conflict", 409, "action_kept")
             if not self.store.is_member(conn, asked.owner_id, tenant):
-                raise CommandRefusal("invalid_semantics", 422, "obligation_owner_ineligible")
+                raise refused("invalid_semantics", 422, "obligation_owner_ineligible",
+                              "/input/owner_id")  # fmt: skip
             new = _disposed(held, asked, person(tenant, asked.owner_id), evidence, invocation.now)
             update = ActionUpdate(run_id, detail.run.revision, held["state"], new)
-            self.runs.record_action(conn, actor, update)
-            return read_run(conn, actor.context, run_id)
+            new = self.runs.record_action(conn, actor, update)
+            stands = obligation_ref(identifier, detail.run, new)
+            return None, f"{_OBLIGATION}/{stands.version}/{stands.digest}"
 
-        def target(conn: Connection, context: CurrentContext, run: RunView) -> Ref:
+        def told(conn: Connection, context: CurrentContext, done: CommandDone[None]) -> _Told:
             detail, key = _obligation(conn, context, identifier)
-            return obligation_ref(identifier, detail.run, detail.actions[key])
+            _, version, digest = done.result_ref.split("/")
+            result = Ref(D202.uri, "RepairObligation", identifier, version, digest)
+            return detail.run, obligation_ref(identifier, detail.run, detail.actions[key]), result
 
-        return self._act(
-            invocation, run_id, invocation.input, asked.effect_receipt_refs, step, target
-        )
+        # Who asked is no evidence of the obligation: its job has the words of the command.
+        return self._act(invocation, run_id, invocation.input, asked.effect_receipt_refs, step,
+                         told)  # fmt: skip
 
     def _control(
         self, invocation: Invocation, asked: ControlInput, basis: Sequence[Ref],
@@ -376,39 +358,59 @@ class RepairsOwner:
             _require_target(asked.target_ref, run_ref(run))
             return step(conn, actor, run, evidence)
 
-        return self._act(invocation, run_id, invocation.input, basis, on_target)
+        return self._on_run(invocation, run_id, invocation.input, basis, on_target)
 
-    def _act(
+    def _on_run(
         self, invocation: Invocation, run_id: str, said: Any, refs: Sequence[Ref],
         step: Callable[[Connection, Actor, list[Any]], RunView],
-        target: Callable[[Connection, CurrentContext, RunView], Ref] | None = None,
     ) -> OwnerResult:  # fmt: skip
-        """``step`` as the job of this command. One that was done before is answered with its
-        target as it is now: the run, or what ``target`` finds."""
-        tenant, context = _tenant(invocation.tenant_id), invocation.context
-        command = RepairCommand(
-            tenant, run_id, person(tenant, invocation.principal_id), context.guard.budget_root_id,
-            {"operation": invocation.operation_id, "reason": context.reason, "input": said,
-             "evidence": [ref.wire() for ref in context.evidence_refs],
-             "authority": [ref.wire() for ref in context.guard.authority_refs]},
-        )  # fmt: skip
-        stated = dict.fromkeys(_exact(ref) for ref in (*refs, *context.evidence_refs))
-        evidence = [command.ref.to_json(), *(ref.to_json() for ref in stated)]
+        """``step`` appends a transition: that is the result, and who asked is evidence of it."""
+
+        def taken(conn: Connection, actor: Actor, evidence: list[Any]) -> tuple[RunView, str]:
+            run = step(conn, actor, [_command(invocation, run_id, said).ref.to_json(), *evidence])
+            return run, str(run.last.body["artifact"]["id"])
+
+        def told(conn: Connection, context: CurrentContext, done: CommandDone[RunView]) -> _Told:
+            run = done.made or read_run(conn, context, run_id)
+            return run, run_ref(run), _transition(conn, context, run, done.result_ref)
+
+        return self._act(invocation, run_id, said, refs, taken, told)
+
+    def _act[Made](
+        self, invocation: Invocation, run_id: str, said: Any, refs: Sequence[Ref],
+        step: Callable[[Connection, Actor, list[Any]], tuple[Made, str]],
+        told: Callable[[Connection, CurrentContext, CommandDone[Made]], _Told],
+    ) -> OwnerResult:  # fmt: skip
+        """``step`` as the job of this command, and ``told``: what is said of it, whether it was
+        taken just now or before."""
+        command = _command(invocation, run_id, said)
+        named = (*refs, *invocation.context.evidence_refs)
+        evidence = [ref.to_json() for ref in dict.fromkeys(map(_exact, named))]
 
         def work(conn: Connection, current: CurrentContext) -> OwnerResult:
-            def acted(actor: Actor) -> tuple[RunView, str]:
-                run = step(conn, actor, evidence)
-                return run, str(run.last.body["artifact"]["id"])
+            def acted(actor: Actor) -> tuple[Made, str]:
+                self.store.require_standing(conn, self.standing)
+                return step(conn, actor, evidence)
 
             done = act_as_job(conn, current, self.standing, command, acted)
-            run = done or read_run(conn, current, run_id)
-            named = run_ref(run) if target is None else target(conn, current, run)
-            return _result(invocation, command, run, named)
+            return _result(invocation, command, *told(conn, current, done))
 
         try:
-            return self.store.act(tenant, work)
+            return self.store.act(command.tenant_id, work)
         except CommitRefusal as refusal:
-            raise _refusal(refusal, of_plan=invocation.operation_id == REQUEST) from None
+            raise problem(refusal, of_plan=invocation.operation_id == REQUEST) from None
+
+    def _planned[Made](
+        self, kind: type[Made], ask: Callable[[PlannedRepairs], Any], ref: VersionRef
+    ) -> Made:
+        """The planner's own record ``ref``. One that raises, answers nothing, something else or
+        another record has said nothing."""
+        planner, code = self.planner, "repair_planner_unavailable"
+        found = answered(None if planner is None else lambda: ask(planner), kind, code)
+        record = found.plan if isinstance(found, NewPlan) else found
+        if not isinstance(record, Mapping) or record.get("artifact") != ref.to_json():
+            raise refused("dependency_unavailable", 503, code)
+        return found
 
     # --- reads ----------------------------------------------------------------------------------
 
@@ -418,15 +420,12 @@ class RepairsOwner:
     ) -> dict[str, Any]:  # fmt: skip
         """One of the seven reads for ``grant`` (already checked for ``operation_id``)."""
         tenant = _tenant(grant.tenant_id)
-        if any("\x00" in text for text in (identifier, *query.values())):
-            raise CommandRefusal("invalid_request", 400, "nul_character")
+        _require_text([identifier, *query.values()])
         if operation_id in (RUN, OBLIGATION):
             if query:
                 raise CommandRefusal("invalid_request", 400, "query_parameters")
             read = self._run if operation_id == RUN else self._one_obligation
-            body: dict[str, Any] = servable(read(tenant, grant, identifier, now))
-            require_fits(body)
-            return body
+            return read(tenant, grant, identifier, now)
         cursor, limit, only = query_parameters(query)
         asked = ListQuery(operation_id, grant, identifier, only, cursor, limit)
         self.cursors.verify(asked)
@@ -444,32 +443,39 @@ class RepairsOwner:
         try:
             return self.store.read(tenant, view)
         except CommitRefusal as refusal:
-            raise _refusal(refusal) from None
-
-    def _root_state(self, conn: Connection, tenant: str, run: RunView) -> str:
-        state = self.store.root_job_state(conn, tenant, str(run.body["root_job_id"]))
-        if state is None:
-            raise CommandRefusal("dependency_unavailable", 503, "repair_rows_differ")
-        return state
+            raise problem(refusal) from None
 
     def _run(self, tenant: str, grant: GrantScope, run_id: str, now: datetime) -> dict[str, Any]:
-        def view(conn: Connection, context: CurrentContext) -> tuple[RunDetail, str]:
+        def view(conn: Connection, context: CurrentContext) -> tuple[RunDetail, RootStanding, bool]:
             detail = read_repair(conn, context, run_id, witnessed=False)
-            return detail, self._root_state(conn, tenant, detail.run)
+            accepted = change_accepted(conn, detail.run)
+            return detail, _root(conn, context, detail.run), accepted
 
-        detail, job_state = self._read(tenant, view)
-        planner = self.planner is not None
-        return {"state": run_state(detail, job_state, grant, now, self.catalog, planner=planner),
-                "document": inspection(detail, job_state)}  # fmt: skip
+        detail, root, accepted = self._read(tenant, view)
+        for whole in (True, False):
+            state = run_state(
+                detail, root, grant, now, self.catalog, planner=self.planner is not None,
+                accepted=accepted, whole=whole,
+            )  # fmt: skip
+            shown = inspection(detail, root.job.state, whole=whole)
+            body: dict[str, Any] = servable({"state": state, "document": shown})
+            if fits(body):
+                return body
+        raise too_large(detail)
 
     def _one_obligation(
         self, tenant: str, grant: GrantScope, identifier: str, now: datetime
     ) -> dict[str, Any]:
-        detail, key = self._read(
-            tenant, lambda conn, context: _obligation(conn, context, identifier)
-        )
-        return {"state": obligation_state(detail, key, identifier, grant, now, self.catalog),
-                "document": detail.actions[key]}  # fmt: skip
+        def view(
+            conn: Connection, context: CurrentContext
+        ) -> tuple[RunDetail, tuple[str, str], RootStanding]:
+            detail, key = _obligation(conn, context, identifier)
+            return detail, key, _root(conn, context, detail.run)
+
+        detail, key, root = self._read(tenant, view)
+        state = obligation_state(detail, key, identifier, root, grant, now, self.catalog)
+        body: dict[str, Any] = servable({"state": state, "document": detail.actions[key]})
+        return body
 
     def _runs(
         self, conn: Connection, context: CurrentContext, asked: ListQuery
@@ -477,10 +483,11 @@ class RepairsOwner:
         """``filter_ref`` takes a run, a state, a plan or a present effect key."""
         listed = repair_names(conn, context, asked.filter_ref)
         frame = self.cursors.frame(asked, listed.names)
-        rows, said = [], {CUT} if listed.more else set[str]()
+        rows: list[dict[str, Any] | None] = []
+        said = {CUT} if listed.more else set[str]()
         for name in frame.window:
             try:
-                rows.append(read_run(conn, context, name).body)
+                rows.append(dict(read_run(conn, context, name).body))
             except CommitRefusal as refusal:
                 if refusal.disposition != "unavailable":
                     raise
@@ -525,7 +532,8 @@ class RepairsOwner:
         self, conn: Connection, context: CurrentContext, asked: ListQuery
     ) -> dict[str, Any]:
         """Of one run or of all. ``filter_ref`` takes the identifier of an obligation, a layer, a
-        state or, among all, a run."""
+        state or, among all, a run. Beside each item stands by what it is opened, and whose it
+        is."""
         only, run_id = asked.filter_ref, None
         if asked.operation_id == OWED_BY_RUN:
             run_id = read_run(conn, context, asked.resource_id).run_id
@@ -534,9 +542,7 @@ class RepairsOwner:
             listed = action_names(conn, context, only, run_id)
         else:
             listed = action_names(conn, context, None, named)
-        by_id: dict[str, Action] = {
-            obligation_id(name) or repr(name): name for name in listed.names
-        }
+        by_id = {obligation_id(name) or repr(name): name for name in listed.names}
         if named is not None:
             by_id = {
                 i: name for i, name in by_id.items() if i == only and run_id in (None, name[0])
@@ -544,12 +550,14 @@ class RepairsOwner:
         frame = self.cursors.frame(asked, list(by_id))
         window = [by_id[i] for i in frame.window]
         found = read_named_actions(conn, context, window)
-        said = {OPENED_FROM_RUN, *([CUT] if listed.more else ())}
+        said = {CUT} if listed.more else set[str]()
         if any(found.get(name) is None for name in window):
             said.add(OBLIGATION_UNREAD)
         rows = [None if (row := found.get(name)) is None else dict(row) for name in window]
-        served = serve_page(frame, rows, sorted(said), "RepairObligationPage")
-        whole = served["omission_codes"] == [OPENED_FROM_RUN]  # which is said of every page
+        served = serve_page(
+            frame, rows, sorted({ITEMS_NAMED, *said}), "RepairObligationPage", items_named(window)
+        )
+        whole = not said and ITEM_WITHHELD not in served["omission_codes"]
         return served | ({"completeness": "complete_in_frame"} if whole else {})
 
     def _obligation_history(
@@ -580,15 +588,41 @@ def _identifier(parameters: tuple[PathParameter, ...]) -> str:
     return {p.name: p.value for p in parameters}.get("id", "")
 
 
+def _require_text(said: Any) -> None:
+    """No text in ``said`` holds a NUL, which no column can keep."""
+    if isinstance(said, str) and "\x00" in said:
+        raise refused("invalid_request", 400, "nul_character")
+    if isinstance(said, Mapping):
+        said = [*said, *said.values()]
+    if isinstance(said, list | tuple):
+        for one in said:
+            _require_text(one)
+
+
+def _command(invocation: Invocation, run_id: str, said: Any) -> RepairCommand:
+    """What was asked, in the words that name its job."""
+    tenant, context = _tenant(invocation.tenant_id), invocation.context
+    words = {
+        "operation": invocation.operation_id, "reason": context.reason, "input": said,
+        "evidence": [ref.wire() for ref in context.evidence_refs],
+        "authority": [ref.wire() for ref in context.guard.authority_refs],
+    }  # fmt: skip
+    _require_text([words, invocation.input])
+    return RepairCommand(
+        tenant, run_id, person(tenant, invocation.principal_id), context.guard.budget_root_id, words
+    )
+
+
 def _exact(ref: Ref) -> VersionRef:
     """What a repair rests on is kept by its exact name."""
     if ref.version is None or ref.digest is None:
-        raise CommandRefusal("invalid_semantics", 422, "reference_not_exact")
+        raise refused("invalid_semantics", 422, "reference_not_exact")
     return VersionRef(ref.kind, ref.id, ref.version, ref.digest)
 
 
 def _member(plan: Mapping[str, Any], name: str, kind: str | None) -> VersionRef:
     """An exact reference in the plan. The rest of the plan is judged as a whole by the writer."""
+    ref: VersionRef | None
     try:
         ref = VersionRef.from_json(plan[name])
     except (KeyError, TypeError, ValueError):
@@ -604,25 +638,22 @@ def _taken(asked: ControlInput, kind: str) -> tuple[VersionRef | None, tuple[Ref
     which is evidence."""
     of_kind = [ref for ref in asked.basis_refs if ref.kind == kind]
     if len(of_kind) > 1:
-        raise CommandRefusal("invalid_semantics", 422, "basis_ambiguous",
-                             field_errors=[FieldError("/input/basis_refs", kind)])  # fmt: skip
+        raise refused("invalid_semantics", 422, "basis_ambiguous", "/input/basis_refs")
     rest = tuple(ref for ref in asked.basis_refs if ref.kind != kind)
     return (_exact(of_kind[0]) if of_kind else None), rest
 
 
 def _no_checkpoint(asked: ControlInput) -> None:
     if asked.checkpoint_ref is not None:
-        raise CommandRefusal("invalid_semantics", 422, "checkpoint_not_used",
-                             field_errors=[FieldError("/input/checkpoint_ref", "unused")]
-                             )  # fmt: skip
+        raise refused("invalid_semantics", 422, "checkpoint_not_used", "/input/checkpoint_ref")
 
 
 def _require_target(named: Ref, present: Ref) -> None:
     """The command was made for what stands now."""
     if (named.schema_uri, named.kind, named.id) != (present.schema_uri, present.kind, present.id):
-        raise CommandRefusal("invalid_semantics", 422, "target_differs")
+        raise refused("invalid_semantics", 422, "target_differs")
     if named != present:
-        raise CommandRefusal("stale_version", 412, "repair_head_differs")
+        raise refused("stale_version", 412, "repair_head_differs")
 
 
 def _obligation(
@@ -639,10 +670,28 @@ def _obligation(
     return detail, key
 
 
+def _root(conn: Connection, context: CurrentContext, run: RunView) -> RootStanding:
+    """The budget root of a run, as a command on it would meet it now."""
+    standing = root_standing(conn, context, run.root_id)
+    if standing is None:
+        raise refused("dependency_unavailable", 503, "repair_rows_differ")
+    return standing
+
+
+def _transition(conn: Connection, context: CurrentContext, run: RunView, name: str) -> Ref:
+    """The transition ``name`` of the run, which a command appended."""
+    found = run.last
+    if name != found.body["artifact"]["id"]:
+        after = int(name.rpartition("/")[2]) - 1
+        [found], _ = repair_history(conn, context, run.run_id, after, 1, witnessed=False)
+    return exact(found.body["artifact"])
+
+
 def _disposed(
     held: Mapping[str, Any], asked: WorkDisposition, owner: str, evidence: list[Any], now: datetime
 ) -> dict[str, Any]:
-    """The obligation as the disposition states it, with the evidence that it had."""
+    """The obligation as the disposition states it, with the evidence that it had. Giving it to
+    somebody, or waiting, does not stop the work that a worker said is running."""
     by = wire_time(asked.next_due_at)
     state, then = {
         "assigned": ("pending", f"do the work by {by}"),
@@ -651,6 +700,8 @@ def _disposed(
         "failed": ("failed", f"the work failed: try it again by {by}"),
         "completed_with_evidence": ("completed", None),
     }[asked.disposition]
+    if state == "pending" and held["state"] == "running":
+        state = "running"
     kept = list(held["evidence_refs"])
     return dict(held) | {
         "state": state, "owner": owner, "next_action": then,
@@ -664,30 +715,19 @@ def _absent_as[Found](code: str, read: Callable[[], Found]) -> Found:
         return read()
     except CommitRefusal as refusal:
         if refusal.disposition == "absent":
-            raise CommandRefusal("invalid_semantics", 422, code) from None
+            raise refused("invalid_semantics", 422, code) from None
         raise
 
 
 # --- what is answered ----------------------------------------------------------------------------
 
 
-def _unconnected(code: str) -> CommandRefusal:
-    return CommandRefusal("dependency_unavailable", 503, code, detail=_DETAILS.get(code))
-
-
-def _refusal(refusal: CommitRefusal, *, of_plan: bool = False) -> CommandRefusal:
-    """The closed Problem of a refusal. One of the plan that was sent names the place in it."""
-    default = _STATUS.get(refusal.disposition, _STATUS["unavailable"])
-    code, status = _CODES.get(refusal.code, default)
-    errors = []
-    if of_plan and refusal.detail.startswith("/"):
-        errors = [FieldError(f"/input{refusal.detail}", refusal.code)]
-    return CommandRefusal(code, status, refusal.code, field_errors=errors,
-                          detail=_DETAILS.get(refusal.code))  # fmt: skip
+# A run as it is now, the command's target as it is now, and what the command did.
+_Told = tuple[RunView, Ref, Ref]
 
 
 def _result(
-    invocation: Invocation, command: RepairCommand, run: RunView, target: Ref
+    invocation: Invocation, command: RepairCommand, run: RunView, target: Ref, result: Ref
 ) -> OwnerResult:
     """The step stands with its job when this is told, and the job is over."""
     done, left = run.body["processed_effect_count"], run.body["remaining_effect_count"]
@@ -695,8 +735,7 @@ def _result(
         target_ref=target, job_id=command.job_id, producer_state="succeeded",
         progress=Progress(done, None if left is None else done + left,
                           "obligation settled at this revision", exact(run.plan_ref)),
-        result_refs=(exact(run.last.body["artifact"]),),
-        audit_ref=Ref(E201, "AuditRecord", invocation.command_id),
+        result_refs=(result,), audit_ref=Ref(E201, "AuditRecord", invocation.command_id),
     )  # fmt: skip
 
 

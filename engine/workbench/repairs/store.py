@@ -15,14 +15,16 @@ from typing import Any, Final
 
 import psycopg
 
-from engine.execution import CurrentContext, is_member, read_job
-from engine.repair_runs import require_current, transact
+from engine.execution import CurrentContext, is_member
+from engine.repair_runs import CommandStanding, require_current, transact
 
 from ..commands import CommandRefusal, OwnerResult, require_owner_result
-from ..jobs import Connection, JobStore
+from ..jobs import Connection, JobStore, require_current_records
 from ..released_reads import ReleasedReads, ended
+from .refusals import refused
 
 STORE: Final = "repair_store"
+SUPERSEDED: Final = "repair_policy_superseded"
 _TENANT: Final = b"SELECT set_config('app.tenant_id', %s, false)"
 _LOCK_TIMEOUT: Final = b"SET lock_timeout = '5s'"
 
@@ -39,7 +41,7 @@ class RepairStore:
     ) -> Found:
         """What ``view`` found, once the witness has said that the caller may be told now."""
 
-        def find(conn: Connection) -> tuple[Found, str]:
+        def find(conn: Connection) -> tuple[Found, int]:
             context = self.jobs.context(conn, self.scope_id, tenant_id)
             return view(conn, context), context.policy_epoch
 
@@ -60,7 +62,7 @@ class RepairStore:
             try:
                 require_owner_result(result)
             except CommandRefusal:
-                raise CommandRefusal("invalid_semantics", 422, "receipt_unrepresentable") from None
+                raise refused("invalid_semantics", 422, "receipt_unrepresentable") from None
             return result
 
         try:
@@ -84,13 +86,19 @@ class RepairStore:
             raise self.reads.unavailable() from None
         return conn
 
-    def root_job_state(self, conn: Connection, tenant_id: str, job_id: str) -> str | None:
-        """The state of the job that owns a repair's budget root."""
-        job = read_job(conn, job_id, (self.scope_id,), tenant_id)
-        return None if job is None else job.state
-
     def is_member(self, conn: Connection, principal_id: str, tenant_id: str) -> bool:
         return is_member(conn, principal_id, tenant_id)
+
+    def require_standing(self, conn: Connection, standing: CommandStanding) -> None:
+        """The records under which every command here acts are current, as the jobs owner asks of
+        what it writes."""
+        cited = standing.authority
+        try:
+            require_current_records(
+                conn, (cited.policy_binding_id, cited.retention_disposition_id), SUPERSEDED
+            )
+        except CommandRefusal:
+            raise refused("conflict", 409, SUPERSEDED) from None
 
 
 __all__ = ["STORE", "RepairStore"]

@@ -23,7 +23,15 @@ recomputes nothing and accepts no canonical change.
 
 from __future__ import annotations
 
-from .acting import COMMAND_KIND, CommandStanding, RepairCommand, act_as_job
+from .acting import (
+    COMMAND_KIND,
+    CommandDone,
+    CommandStanding,
+    RepairCommand,
+    RootStanding,
+    act_as_job,
+    root_standing,
+)
 from .adapters import BARRIER_KIND, GraphImpacts, PropagationLayers, ServingBarriers, exact_ref
 from .containment import CONTAINMENT_KIND, Installed, containment_record, installed
 from .holds import HOLDS_MAX, Held, StoredHolds
@@ -41,12 +49,14 @@ from .ports import (
     LayerAnswer,
     LayerOwner,
     Owners,
+    answered,
 )
 from .reads import (
     LISTED_MAX,
     Listed,
     RunDetail,
     action_names,
+    change_accepted,
     find_repair,
     list_repairs,
     planned_containment,
@@ -61,7 +71,17 @@ from .records import Actor, RepairOutcomeUnknown, RunView, Transition
 from .rows import Action, accepted_by
 from .runner import transact
 from .steps import CHANGE_KIND, ActionUpdate, Receipt, Replan, Request, Step, change_ref
-from .transitions import INITIAL, INTERRUPTED, NORMAL, PAIRS, STATES, TERMINAL, Pair, refusal
+from .transitions import (
+    INITIAL,
+    INTERRUPTED,
+    NORMAL,
+    PAIRS,
+    STATES,
+    TERMINAL,
+    Pair,
+    has_room,
+    refusal,
+)
 from .writer import RepairRuns
 
 __all__ = [
@@ -86,6 +106,7 @@ __all__ = [
     "ActionUpdate",
     "Actor",
     "Barriers",
+    "CommandDone",
     "CommandStanding",
     "ComparisonReceipt",
     "Comparisons",
@@ -111,6 +132,7 @@ __all__ = [
     "RepairRuns",
     "Replan",
     "Request",
+    "RootStanding",
     "RunDetail",
     "RunView",
     "ServingBarriers",
@@ -120,11 +142,14 @@ __all__ = [
     "accepted_by",
     "act_as_job",
     "action_names",
+    "answered",
+    "change_accepted",
     "change_ref",
     "checked_plan",
     "containment_record",
     "exact_ref",
     "find_repair",
+    "has_room",
     "installed",
     "list_repairs",
     "planned_actions",
@@ -136,6 +161,7 @@ __all__ = [
     "repair_history",
     "repair_names",
     "require_current",
+    "root_standing",
     "seal",
     "transact",
 ]
