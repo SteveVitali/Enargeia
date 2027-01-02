@@ -100,6 +100,9 @@ from .registration import DiscoveryProvider
 from .relation_planning import COMMANDS as RELATION_PLANNING_COMMANDS
 from .relation_planning import READS as RELATION_PLANNING_READS
 from .relation_planning import RELATION_PLANNING_PURPOSE, RelationPlansOwner
+from .repairs import COMMANDS as REPAIR_COMMANDS
+from .repairs import READS as REPAIR_READS
+from .repairs import REPAIRS_PURPOSE, RepairsOwner
 from .resolution_candidates import COMMANDS as CANDIDATE_COMMANDS
 from .resolution_candidates import READS as CANDIDATE_READS
 from .resolution_candidates import RESOLUTION_CANDIDATES_PURPOSE, ResolutionCandidatesOwner
@@ -178,6 +181,7 @@ OWNED_PURPOSES: Final = MappingProxyType(
         **dict.fromkeys((*INDEX_READS, *INDEX_COMMANDS), INDEXES_PURPOSE),
         **dict.fromkeys((*RELEASE_READS, *RELEASE_COMMANDS), RELEASES_PURPOSE),
         **dict.fromkeys((*CANDIDATE_READS, *CANDIDATE_COMMANDS), RESOLUTION_CANDIDATES_PURPOSE),
+        **dict.fromkeys((*REPAIR_READS, *REPAIR_COMMANDS), REPAIRS_PURPOSE),
         **dict.fromkeys(
             (*EVALUATION_DESIGN_READS, *EVALUATION_DESIGN_COMMANDS), EVALUATION_DESIGN_PURPOSE
         ),
@@ -279,6 +283,9 @@ class Runtime:
     # The candidate run reads and command (ADR-348): ``None`` in the shipped runtime (typed 503).
     # Nobody says there that a resolution policy is activated, and no worker runs a search.
     resolution_candidates: ResolutionCandidatesOwner | None = None
+    # The repair run and obligation owner (ADR-355): ``None`` in the shipped runtime (typed 503).
+    # Nobody is connected there who plans a repair or says that a layer's work is done either.
+    repairs: RepairsOwner | None = None
     # The stored content reads (ADR-309): ``None`` in the shipped runtime (typed 503). Nobody is
     # connected there who says which records an open repair holds.
     content_inspection: ContentInspectionOwner | None = None
@@ -385,6 +392,8 @@ class Runtime:
             return False
         if operation_id in CANDIDATE_COMMANDS and self.resolution_candidates is None:
             return False
+        if operation_id in REPAIR_COMMANDS and self.repairs is None:
+            return False
         if operation_id in ECONOMICS_COMMANDS and self.economics is None:
             return False
         if operation_id in EVALUATION_DESIGN_COMMANDS and self.evaluation_design is None:
@@ -447,6 +456,7 @@ class Runtime:
         connected |= dict.fromkeys(INDEX_READS, self.indexes is not None)
         connected |= dict.fromkeys(RELEASE_READS, self.generation_releases is not None)
         connected |= dict.fromkeys(CANDIDATE_READS, self.resolution_candidates is not None)
+        connected |= dict.fromkeys(REPAIR_READS, self.repairs is not None)
         connected |= dict.fromkeys(CONTENT_READS, self.content_inspection is not None)
         connected |= dict.fromkeys(ECONOMICS_READS, self.economics is not None)
         connected |= dict.fromkeys(EVALUATION_DESIGN_READS, self.evaluation_design is not None)

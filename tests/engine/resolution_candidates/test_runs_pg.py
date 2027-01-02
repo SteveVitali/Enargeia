@@ -490,8 +490,21 @@ def test_a_commit_of_the_run_that_did_not_answer_is_settled_by_its_record(
 
     with pytest.raises(OSError, match="gone"):
         handler_of(unanswered).run(job, held, now)
-    handler = handler_of(connect)
-    assert handler.recorded(job) == ("completed" if kept else "absent")
+    at_close: list[Any] = []
+
+    def watched() -> Any:
+        opened = connect()
+        close = opened.close
+
+        def ended() -> None:
+            at_close.append(opened.info.transaction_status)
+            close()
+
+        opened.close = ended  # type: ignore[method-assign]
+        return opened
+
+    assert handler_of(watched).recorded(job) == ("completed" if kept else "absent")
+    assert at_close == [psycopg.pq.TransactionStatus.IDLE]  # so the effect's lock is free already
     assert blocks(conn) == (6 if kept else 5)
     assert (standing(conn, run).outcome is not None) is kept
 

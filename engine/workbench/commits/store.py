@@ -25,6 +25,7 @@ from engine.canonical_commits import (
     SubtypeValidators,
     commit_change,
 )
+from engine.normalization import ReleaseHolds
 
 from ..commands import CommandRefusal
 
@@ -45,6 +46,8 @@ class CommitStore:
         gates: CurrentGates,
         validators: SubtypeValidators,
         retention_ref: str,
+        *,
+        holds: ReleaseHolds | None,
     ) -> None:
         if not retention_ref:
             raise ValueError("a retention disposition reference is required")
@@ -52,6 +55,7 @@ class CommitStore:
         self.gates = gates
         self.validators = validators
         self.retention_ref = retention_ref
+        self.holds = holds  # the owner of open repairs; without one nothing is read
 
     def _open(self, tenant_id: str) -> Connection:
         try:

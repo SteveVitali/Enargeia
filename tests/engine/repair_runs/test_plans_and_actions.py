@@ -303,17 +303,81 @@ def test_who_takes_over_has_every_action_and_its_evidence() -> None:
     idle = settled(action("P03") | {"action_id": "y"}, "not_applicable")
     old = {key: failed, other: idle}
     knows = raw | {"evidence_refs": [CLEANED]}
-    assert rules.taken_over(old, {key: knows, other: action("P03")}) is None
-    assert rules.taken_over(old, {key: knows}) == "it leaves an action out"
-    assert rules.taken_over(old, {key: raw, other: idle}) == (
-        "it drops the evidence of an owed action"
-    )
+    lost = "/obligations/P02/x/evidence_refs/CleanupRecord/cleanup-1"
+    assert rules.taken_over(old, {key: knows, other: action("P03")}) == ()
+    assert rules.taken_over(old, {key: knows}) == ("/obligations/P03/y",)
+    assert rules.taken_over(old, {key: raw, other: idle}) == (lost,)
     dismissed = settled(raw, "not_applicable")
-    assert rules.taken_over(old, {key: dismissed, other: idle}) == (
-        "it calls an owed action not applicable"
-    )
+    assert rules.taken_over(old, {key: dismissed, other: idle}) == ("/obligations/P02/x/state",)
     wider = {key: raw | {"target_refs": [CLEANED]}}
-    assert rules.taken_over(wider, {key: raw}) == "it leaves an action out"
+    assert rules.taken_over(wider, {key: raw}) == (
+        "/obligations/P02/x/target_refs/CleanupRecord/cleanup-1",
+    )
+
+
+def test_a_refusal_names_the_first_places_only_and_writes_each_as_a_pointer() -> None:
+    key = ("P02", "a/b~c")
+    many = [CLEANED | {"id": f"c{n}"} for n in range(rules.LACKS_MAX + 5)]
+    raw = action() | {"action_id": "a/b~c"}
+    lacks = rules.taken_over({key: raw | {"evidence_refs": many}}, {key: raw})
+    assert len(lacks) == rules.LACKS_MAX
+    assert lacks[0] == "/obligations/P02/a~1b~0c/evidence_refs/CleanupRecord/c0"
+
+
+def _evidence(count: int) -> list[dict[str, str]]:
+    return [CLEANED | {"id": f"c{n}"} for n in range(count)]
+
+
+def test_an_open_action_keeps_room_for_what_settles_it(monkeypatch) -> None:
+    """Evidence is never dropped: without the room nobody could ever complete it."""
+    most = rules.EVIDENCE_MAX - rules.SETTLING_ROOM
+    full = action() | {"evidence_refs": _evidence(most)}
+    assert rules.changed(action(), full) == full
+    over = action() | {"evidence_refs": _evidence(most + 1)}
+    assert code_of(lambda: rules.changed(full, over)) == "action_evidence_full"
+    done = settled(full)
+    assert rules.changed(full, done) == done
+    held = action() | {"evidence_refs": _evidence(most + 5)}  # stored before there was this rule
+    other = held | {"next_action": "look again"}
+    assert rules.changed(held, other) == other
+    more = held | {"evidence_refs": _evidence(rules.EVIDENCE_MAX - 1)}  # no room to lose
+    assert rules.changed(held, more) == more
+    assert rules.changed(more, settled(more))["state"] == "completed"
+    assert code_of(
+        lambda: rules.changed(more, held | {"evidence_refs": _evidence(rules.EVIDENCE_MAX + 1)})
+    ) == ("action_too_large")
+    monkeypatch.setattr(rules, "ACTION_OCTETS", rules.SETTLING_OCTETS + 500)
+    assert code_of(
+        lambda: rules.changed(action(), action() | {"evidence_refs": _evidence(20)})
+    ) == ("action_evidence_full")
+
+
+def _wide(count: int, targets: int = 0) -> Any:
+    def change(body: dict[str, Any]) -> None:
+        first = body["obligations"][0]
+        first["target_refs"] = _evidence(targets)
+        body["obligations"] += [
+            first | {"action_id": f"more-{n}"} for n in range(count - len(body["obligations"]))
+        ]
+        body["required_effect_count"] = count
+
+    return checked_plan(new_plan(change=change))
+
+
+def test_a_plan_that_no_one_answer_could_hold_is_not_taken() -> None:
+    """A person's plan: it would hold what it holds while nobody can open it to work on it."""
+    plans.require_tellable(_wide(12))
+    plans.require_tellable(_wide(200))
+    for plan in (_wide(900), _wide(100, 40)):
+        assert code_of(lambda plan=plan: plans.require_tellable(plan)) == "plan_cannot_be_told"
+
+
+def test_a_plan_whose_action_has_no_room_is_read_and_is_not_taken_from_people() -> None:
+    def full(body: dict[str, Any]) -> None:
+        body["obligations"][0]["evidence_refs"] = _evidence(rules.EVIDENCE_MAX - 3)
+
+    plan = checked_plan(new_plan(change=full))
+    assert code_of(lambda: plans.require_tellable(plan)) == "action_evidence_full"
 
 
 def test_a_plan_is_only_what_newplan_says() -> None:

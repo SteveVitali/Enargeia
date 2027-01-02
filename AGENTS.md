@@ -3680,3 +3680,38 @@ Read the RES02A notes above with these changes (kept as written).
 - **Unseen** is also an entity whose identifier lacks a part that the pass takes into the key (a declared qualifier, issuer, namespace or literal that is null or empty), whatever another pass has of it. ADR-352 §2 lists every way in which a stated value ends without a key: extend it with `passes._keys`.
 - `Statement.unseen` says whether a searched partition met one; the state's word comes from it. Do not derive it from the status of the rows.
 - `record_store.store_record` refuses a name that was taken meanwhile as `candidate_record_taken` (conflict, 409).
+
+## 2027-01-02T11:28:54Z — RES04E the mounted repairs (ADR-353 to ADR-357)
+
+`engine.workbench.repairs` (`RepairsOwner`, purpose `repairs`) mounts `res_c09_1` to `_8` and `res_c14_1` to `_5` over the one writer `engine.repair_runs`; `Runtime.repairs` is `None` in the shipped runtime (typed 503).
+
+- **A command on a repair acts through `repair_runs.act_as_job` only**: a child job of the named root that is registered, claimed, used and finished in the command's one SERIALIZABLE transaction. Never queue a step for a person, and never write one without a job.
+- **A reader takes `witnessed=False` in its snapshot and then `require_current`** in a second transaction (`RepairStore.read`).
+- **Pause is refused** (`g4_transition_unapproved`). What a command rests on is in `basis_refs`, by kind: `ServingBarrier`, `RepairPlan`, `RepairRun`. An obligation's path ID is `projection.obligation_id`.
+- **A planner of repairs** implements `PlannedRepairs` and is passed as `planner=`; without one a replan is 503.
+- **A reader of stored records that no causal graph reads** (a receipt, a handle, a batch) asks `engine.workbench.held_records.held_records`. `CommitStore(holds=)`, `NativeHandlesOwner(store, holds)` and `NativeAcceptanceOwner(holds=)` take who answers; `None` refuses every such read. A new path that tells of a record asks the same.
+- A record view whose collection has the part `history` shows its history there and not as the common table (`record-panel.tsx`).
+- Tests: `tests/support/repair_routes.py` (`MountedRepairs` in memory, `StoredRepairs` on PostgreSQL); the browser server's `connect_repairs`.
+
+## 2027-01-02T12:24:50Z — RES04E repair round 1 (ADR-358, ADR-359)
+
+Read the RES04E note above with these changes (kept as written).
+
+- **`act_as_job` returns `CommandDone(result_ref, made)`**; `made` is `None` when the command was done before. A receipt tells `result_ref`, never the run's last transition. A step that appends a transition has `command.ref` in its evidence; an obligation's evidence never has it.
+- **`repair_runs.root_standing` is the one judgement of a root**, for a command and for what a reader is told. `change_accepted` says whether an undecided run waits for the record of its acceptance.
+- **A refusal is made by `repairs.refusals`** (`problem`, `refused`). A new code of the writer needs its words in `TEXTS`; a test reads the codes from the source. `detail` is fixed text; places go into `field_errors`.
+- **Bounds**: `require_tellable` (a plan that one answer could not hold), `SETTLING_ROOM` (evidence of an open action), `HOLDS_MAX` open runs of a tenant (the last place for an heir). What a page says beside an item is `serve_page(beside=)`.
+- **`held_records`**: use `weighed`, `batch` and `handle`, and ask nothing when `nothing`. `StoredBatches(store, holds)` takes who answers too. `ReleaseHolds`' `HeldNow` has `nothing`; a double needs it.
+- **A planner that raises or gives another record is 503** `repair_planner_unavailable`, for `containment` and `plan`.
+- **The assets are built by `frontend/build.ts`** (`npm run build`). A component that is loaded on demand takes React and the shared parts from `src/shell/shared.ts` only, gets an entry with the plugin `fromShell` and a route in `engine.workbench.routes`, and has a limit in `layout-accessibility.spec.ts`. `record-panel.tsx` is the first.
+
+## 2027-01-02T12:41:18Z — RES04E repair round 2 (ADR-360)
+
+Read the two RES04E notes above with these changes (kept as written).
+
+- **The limits are asked of people only.** `RepairRuns.request` and `advance` record a worker's repair whatever the number of open ones (above `HOLDS_MAX` everything of the tenant is withheld) and whatever the size of its plan. Whoever acts for a person calls `repair_runs.require_within_limits(conn, context, run, added=)` after the step, in the same transaction. Never put such a limit into the writer.
+- **What time or others can change is judged of a new command only**: in `work`, or in `act_as_job(..., first=)`, which is asked before the job is registered.
+- The room of an open action (`leaves_room`) is asked of what is added, never of what is stored.
+- A place of the commit list is its caller's (`PLACES_EACH`, `CALLERS_MAX`); another caller's is 410.
+- A double of the kernel gives `JobState` values only.
+- A code in a record view is worded by `frontend/src/catalog/omission.ts` only; the one code left as it is names an item of a page.

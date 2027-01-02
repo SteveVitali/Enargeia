@@ -163,7 +163,8 @@
    "relation_planning",
    "canonical_projections",
    "generation_releases",
-   "resolution_candidates"
+   "resolution_candidates",
+   "repair_runs"
   ],
   "execution": [
    "control",

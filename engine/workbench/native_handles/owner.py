@@ -9,6 +9,8 @@ registration group is (``engine.native_handles.read_handle``); any other identif
 body digest no longer verifies is 503 ``handle_body_unverified``, never a
 substitute. A grant with no tenant is 403 ``platform_scope_required`` (D-OPS03-10). The handle is
 immutable, so the state names no action; it links to the registration's commit group receipt.
+One that an open repair names, itself or by an observation or batch that it names, is absent too,
+and never says why (``held_records``; ADR-356, ADR-358).
 Nothing is connected in the shipped runtime (``Runtime.native_handles`` is ``None``): typed 503.
 """
 
@@ -22,9 +24,11 @@ import psycopg
 
 from engine.codec import D201_SCHEMA_ID
 from engine.native_handles import HANDLE_KIND, HandleView, read_handle
+from engine.normalization import ReleaseHolds
 from engine.security import SecurityContext
 
 from ..commands import CommandRefusal, CommandService, Ref
+from ..held_records import held_records
 from ..registration import GrantScope
 from ..resources import wire_time
 
@@ -64,8 +68,9 @@ class NativeHandleStore:
 class NativeHandlesOwner:
     """The owner of the native handle read (module docstring)."""
 
-    def __init__(self, store: NativeHandleStore) -> None:
+    def __init__(self, store: NativeHandleStore, holds: ReleaseHolds | None) -> None:
         self.store = store
+        self.holds = holds
 
     def provides(self, operation_id: str) -> bool:
         return operation_id in READS
@@ -76,7 +81,16 @@ class NativeHandlesOwner:
         if not identifier or len(identifier) > _ID_MAX or "\x00" in identifier:
             raise CommandRefusal("invalid_request", 400, "identifier")
         tenant = grant.tenant_id
-        view = self.store.read(tenant, lambda conn: read_handle(conn, tenant, identifier))
+
+        def told(conn: Any) -> HandleView | None:
+            held = held_records(self.holds, conn, tenant)
+            found = read_handle(conn, tenant, identifier)
+            if found is None:
+                return None
+            names = found.body() if found.verified else {}  # a damaged body names nothing
+            return None if held.handle(identifier, names, found.scope_id) else found
+
+        view = self.store.read(tenant, told)
         if view is None:
             raise CommandRefusal("absent", 404, "source_record_absent")
         if not view.verified:

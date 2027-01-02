@@ -32,6 +32,7 @@ from datetime import UTC, datetime
 from typing import Any, Final
 
 from engine.native_acceptance import AcceptanceRefusal, read_native_batch
+from engine.normalization import ReleaseHolds
 from engine.security import DigestKey, SecurityContext
 from engine.semantic_intake import (
     SECTIONS,
@@ -58,6 +59,7 @@ from ..commands import (
     TargetHead,
     decode_control_input,
 )
+from ..held_records import held_records
 from ..native_handles import NativeHandleStore
 from ..registration import GrantScope
 from ..resources import E201, history_page, page, query_parameters
@@ -100,19 +102,25 @@ _MAX_BYTES: Final = 1_048_576
 
 class StoredBatches:
     """The production ``NativeBatches`` seam: one fresh read-only snapshot of a stored batch of
-    the tenant through native acceptance's own inspection (never a second batch reader)."""
+    the tenant through native acceptance's own inspection (never a second batch reader). One that
+    an open repair withholds is not there, as in native acceptance's own read."""
 
-    def __init__(self, store: NativeHandleStore) -> None:
+    def __init__(self, store: NativeHandleStore, holds: ReleaseHolds | None) -> None:
         self.store = store
+        self.holds = holds  # the owner of open repairs; without one no batch is read
 
     def inspect(self, tenant_id: str, batch_id: str) -> Mapping[str, Any] | None:
+        def told(conn: Any) -> Mapping[str, Any] | None:
+            held = held_records(self.holds, conn, tenant_id)
+            found = read_native_batch(conn, tenant_id, batch_id)
+            if found is None or held.batch(found.document, found.scope_id):
+                return None
+            return found.document
+
         try:
-            found = self.store.read(
-                tenant_id, lambda conn: read_native_batch(conn, tenant_id, batch_id)
-            )
+            return self.store.read(tenant_id, told)
         except AcceptanceRefusal as refusal:
             raise IntakeRefusal("unavailable", refusal.code) from None
-        return None if found is None else found.document
 
 
 def _refused(refusal: IntakeRefusal) -> CommandRefusal:

@@ -11,7 +11,7 @@ schema, and the last transition with its own sealed artifact. Rows that disagree
 
 from __future__ import annotations
 
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import replace
 from datetime import datetime
 from types import MappingProxyType
@@ -19,11 +19,12 @@ from typing import Any, Final
 
 import psycopg
 
-from engine.canonical_commits import GroupView, read_group
+from engine.canonical_commits import CommitRefusal, GroupView, read_group
 from engine.causal_lineage import ASSERTION, Node
 from engine.codec import VersionRef, encode
 from engine.execution import CurrentContext
 
+from .containment import CONTAINMENT_KIND
 from .obligations import Key, key_of, require_action
 from .plans import PLAN_KIND, TRANSITION_KIND, NewPlan, Plan, checked_plan, digest_of
 from .records import (
@@ -41,6 +42,7 @@ from .records import (
 )
 from .transitions import NORMAL
 
+Action = tuple[str, str, str]  # the run, layer and ID of a declared action
 OPERATION: Final = "repair"
 CHANGE_OPERATION: Final = "canonical_change"
 # The one kind of receipt that each way without an accepted group rests on.
@@ -88,6 +90,17 @@ def clock(conn: Connection) -> datetime:
 
 def _differ(what: str) -> Exception:
     return refuse("repair_rows_differ", "unavailable", what)
+
+
+def _stored[T](what: str, read: Callable[..., T], *given: Any) -> T:
+    """What ``read`` makes of stored content. What the schema or a rule of ours refuses there was
+    damaged, because nothing of the kind was ever written: it is nothing that the caller said."""
+    try:
+        return read(*given)
+    except CommitRefusal as refusal:
+        if refusal.disposition != "invalid":
+            raise
+        raise _differ(what) from None
 
 
 # --- a run and its transitions ----------------------------------------------------------------
@@ -234,7 +247,8 @@ def _transition(run_id: str, row: tuple[Any, ...]) -> Transition:
         sound = False
     if not sound:
         raise _differ(f"transition {revision}")
-    return Transition(conforming(body, TRANSITION_KIND, "repair_rows_differ"), at)
+    kept_as = _stored("transition", conforming, body, TRANSITION_KIND, "repair_rows_differ")
+    return Transition(kept_as, at)
 
 
 # The writer puts the receipt of a control-only or unchanged repair first in this one transition.
@@ -244,7 +258,7 @@ _DECIDING: Final = " AND t.from_state = 'ready' AND t.to_state = 'propagating' L
 def _view(conn: Connection, row: tuple[Any, ...]) -> RunView:
     run_id, *values = row
     held = dict(zip(_COLUMNS, values, strict=True))
-    body = conforming(held["body"], "RepairRun", "repair_rows_differ")
+    body = _stored("run", conforming, held["body"], "RepairRun", "repair_rows_differ")
     stated = columns_of(
         body,
         job_id=held["job_id"],
@@ -328,6 +342,17 @@ def list_runs(
         context.tenant_id, scope, scope, after, after, limit + 1,
     )  # fmt: skip
     return [_view(conn, row) for row in rows[:limit]], len(rows) > limit
+
+
+def run_names(conn: Connection, context: CurrentContext, only: str | None, most: int) -> list[str]:
+    scope = context.scope_id
+    rows = _rows(
+        conn,
+        "SELECT r.run_id FROM engine_p2.repair_run r" + _MINE + " AND (%s::text IS NULL OR %s IN"
+        ' (r.run_id, r.state, r.plan_id, r.effect_key)) ORDER BY r.run_id COLLATE "C" LIMIT %s',
+        context.tenant_id, scope, scope, only, only, most,
+    )  # fmt: skip
+    return [str(row[0]) for row in rows]
 
 
 def read_transitions(
@@ -438,6 +463,23 @@ def group_nodes(conn: Connection, group_id: str) -> frozenset[Node]:
     return frozenset((str(kind), str(name), str(version)) for kind, name, version in rows)
 
 
+def accepted_by(conn: Connection, group_id: str) -> frozenset[Node]:
+    """As ``group_nodes``, with the native identities and observations that the group registered."""
+    rows = _rows(
+        conn,
+        "SELECT 'D201.SourceRecordHandleV2'::text, h.source_record_id"
+        " FROM engine_p2.commit_group_member m JOIN engine_p2.native_handle_v2 h"
+        " ON h.scope_id = m.scope_id AND h.created_sequence = m.knowledge_sequence"
+        " WHERE m.group_id = %s"
+        " UNION ALL SELECT 'C201.NativeObservationV2', a.observation_id"
+        " FROM engine_p2.commit_group_member m JOIN engine_p2.native_handle_attachment a"
+        " ON a.scope_id = m.scope_id AND a.accepted_sequence = m.knowledge_sequence"
+        " WHERE m.group_id = %s",
+        group_id, group_id,
+    )  # fmt: skip
+    return group_nodes(conn, group_id) | {(str(kind), str(name), "") for kind, name in rows}
+
+
 def hold_scopes(conn: Connection, context: CurrentContext) -> None:
     """Keep the acting scope, and every scope in which the tenant has an accepted group, as they
     are until the caller's transaction ends: an acceptance moves its scopes' rows. In the one
@@ -465,6 +507,10 @@ def take_scopes(conn: Connection, scopes: Collection[str]) -> None:
 
 def read_plan(conn: Connection, scope_id: str, ref: VersionRef) -> Plan:
     """The run's plan and its containment, read whole and judged again."""
+    return _stored("plan", _plan, conn, scope_id, ref)
+
+
+def _plan(conn: Connection, scope_id: str, ref: VersionRef) -> Plan:
 
     def body(kind: str, name: str, version: str) -> Doc:
         row = _one(
@@ -498,11 +544,84 @@ def read_actions(conn: Connection, run_id: str) -> dict[Key, dict[str, Any]]:
         raise _differ("too many actions")
     found = {}
     for layer, action_id, state, body in rows:
-        action = require_action(body)
+        action = _stored(f"action {layer} {action_id}", require_action, body)
         if (*key_of(action), action["state"]) != (layer, action_id, state):
             raise _differ(f"action {layer} {action_id}")
         found[layer, action_id] = action
     return found
+
+
+def action_names(
+    conn: Connection, context: CurrentContext, only: str | None, run_id: str | None, most: int
+) -> list[Action]:
+    scope = context.scope_id
+    rows = _rows(
+        conn,
+        "SELECT a.run_id, a.layer, a.action_id FROM engine_p2.repair_action a"
+        " JOIN engine_p2.repair_run r ON r.run_id = a.run_id" + _MINE
+        + " AND (%s::text IS NULL OR r.run_id = %s)"
+        " AND (%s::text IS NULL OR %s IN (a.run_id, a.layer, a.state))"
+        ' ORDER BY a.run_id COLLATE "C", a.layer COLLATE "C", a.action_id COLLATE "C" LIMIT %s',
+        context.tenant_id, scope, scope, run_id, run_id, only, only, most,
+    )  # fmt: skip
+    return [(str(run), str(layer), str(name)) for run, layer, name in rows]
+
+
+def read_named_actions(
+    conn: Connection, context: CurrentContext, names: Sequence[Action]
+) -> dict[Action, Doc | None]:
+    """The rows that are there, each judged alone: one that contradicts itself is ``None``."""
+    scope = context.scope_id
+    rows = _rows(
+        conn,
+        "SELECT a.run_id, a.layer, a.action_id, a.state, a.body FROM engine_p2.repair_action a"
+        " JOIN unnest(%s::text[], %s::text[], %s::text[]) AS n (run_id, layer, action_id)"
+        " ON n.run_id = a.run_id AND n.layer = a.layer AND n.action_id = a.action_id"
+        " JOIN engine_p2.repair_run r ON r.run_id = a.run_id" + _MINE,
+        *([name[n] for name in names] for n in range(3)), context.tenant_id, scope, scope,
+    )  # fmt: skip
+    found: dict[Action, Doc | None] = {}
+    for run_id, layer, action_id, state, body in rows:
+        try:
+            action = require_action(body)
+            sound = (*key_of(action), action["state"]) == (layer, action_id, state)
+        except CommitRefusal:
+            sound = False
+        found[str(run_id), str(layer), str(action_id)] = action if sound else None
+    return found
+
+
+def open_triggers(conn: Connection, tenant_id: str, but: str, most: int) -> list[Any]:
+    """What each open run of the tenant but the run ``but`` repairs, in all its scopes
+    (``holds``), ``most`` at the most."""
+    rows = _rows(
+        conn,
+        "SELECT p.body -> 'trigger_ref' FROM engine_p2.repair_run r JOIN j1_contract.job j"
+        " ON j.job_id = r.job_id AND j.root_ledger_id = r.root_ledger_id"
+        " LEFT JOIN engine_p2.artifact_version p ON p.scope_id = r.plan_scope"
+        " AND p.kind = r.plan_kind AND p.artifact_id = r.plan_id AND p.version = r.plan_version"
+        " WHERE j.tenant_id = %s AND r.run_id <> %s"
+        " AND r.state NOT IN ('completed', 'cancelled') LIMIT %s",
+        tenant_id, but, most,
+    )  # fmt: skip
+    return [row[0] for row in rows]
+
+
+def planned_containment(conn: Connection, context: CurrentContext, ref: VersionRef) -> Doc | None:
+    """The containment record ``ref``, if a run of the caller's is planned with it now."""
+    scope = context.scope_id
+    row = _one(
+        conn,
+        "SELECT c.body FROM engine_p2.repair_run r JOIN engine_p2.artifact_version p"
+        " ON p.scope_id = r.plan_scope AND p.kind = r.plan_kind AND p.artifact_id = r.plan_id"
+        " AND p.version = r.plan_version JOIN engine_p2.artifact_version c"
+        " ON c.scope_id = r.plan_scope AND c.kind = p.body -> 'affected_scope_ref' ->> 'kind'"
+        " AND c.artifact_id = p.body -> 'affected_scope_ref' ->> 'id'"
+        " AND c.version = p.body -> 'affected_scope_ref' ->> 'version'" + _MINE
+        + " AND c.kind = %s AND c.artifact_id = %s AND c.version = %s AND c.digest = %s LIMIT 1",
+        context.tenant_id, scope, scope, CONTAINMENT_KIND, ref.id, ref.version, ref.digest,
+    )  # fmt: skip
+    return None if row is None or not isinstance(row[0], dict) else row[0]
 
 
 def write_action(conn: Connection, run_id: str, action: Doc) -> None:
@@ -622,6 +741,7 @@ __all__ = [
     "list_runs",
     "named_changes",
     "named_elsewhere",
+    "open_triggers",
     "read_actions",
     "read_outboxes",
     "read_plan",

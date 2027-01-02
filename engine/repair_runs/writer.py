@@ -110,7 +110,12 @@ class RepairRuns:
     # --- the public steps ---------------------------------------------------------------------
 
     def request(self, conn: Connection, actor: Actor, asked: Request) -> RunView:
-        """Record a new run at revision 0, its effect reserved under the acting job's root."""
+        """Record a new run at revision 0, its effect reserved under the acting job's root.
+
+        However many repairs are open and however large the plan is: a change that gets no run is
+        withheld by no reader, and one run more than ``holds`` reads withholds everything. So a
+        worker is never refused for either. Whoever acts for a person asks
+        ``require_within_limits`` in the same transaction."""
         require_run_id(asked.run_id)
         for name in ("effect_key", "owner"):
             identifier(name, getattr(asked, name))
@@ -145,7 +150,8 @@ class RepairRuns:
         """Record one transition, or answer the one that was recorded for exactly this step.
 
         A completion first keeps every scope of the tenant as it is, so that what is read of the
-        impact is still so when it commits."""
+        impact is still so when it commits. The size of a new plan is asked of people only, as in
+        ``request``."""
         require_step(step)
         evidence = evidence_of(step.evidence)
         new = None if step.replan is None else checked_plan(step.replan.plan)
@@ -538,7 +544,7 @@ class RepairRuns:
     ) -> None:  # fmt: skip
         """A cancellation drops no owed action and lets nothing go that is held. The run that
         takes over was requested by another job, repairs the same change as it was classified, and
-        holds and asks about as much."""
+        holds and asks about as much. A refusal names the places where it does not."""
         if other is None:
             owed = any(a["state"] not in SETTLED for a in coming.actions.values())
             require(not owed and not plan.held.effective, "repair_still_owed", "conflict",
@@ -556,11 +562,14 @@ class RepairRuns:
             and plan.held.closed_domains <= theirs.held.closed_domains
         )  # fmt: skip
         lacks = taken_over(coming.actions, took)
-        require(lacks is None, "replacement_unfit", "conflict", str(lacks))
+        require(not lacks, "replacement_unfit", "conflict", "\n".join(lacks))
         jobs = [_requested(conn, one).body["job_id"] for one in (run, other)]
-        require(jobs[0] != jobs[1], "replacement_unfit", "conflict", "the same job")
-        fit = stands and same and asks and holds
-        require(fit, "replacement_unfit", "conflict", other.run_id)
+        require(jobs[0] != jobs[1], "replacement_unfit", "conflict", "/transitions/0/job_id")
+        for fits, place in (
+            (stands, "/state"), (same, "/plan_ref/trigger_ref"), (asks, "/plan_ref/base_snapshot"),
+            (holds, "/containment"),
+        ):  # fmt: skip
+            require(fits, "replacement_unfit", "conflict", place)
         coming.evidence.insert(0, dict(other.last.body["artifact"]))
 
     # --- the write -----------------------------------------------------------------------------

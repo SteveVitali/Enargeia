@@ -20,10 +20,12 @@ from engine.schemas import D201, D202
 from engine.use_policy import thaw
 
 from .containment import CONTAINMENT_KIND, NODES_MAX, OCTETS_MAX, Installed, installed
-from .obligations import Key, planned_actions
+from .obligations import Key, leaves_room, planned_actions
 from .records import (
     ACTIONS_MAX,
     EVIDENCE_MAX,
+    STEP_OCTETS,
+    TOLD_MAX,
     Actor,
     Connection,
     Doc,
@@ -32,11 +34,15 @@ from .records import (
     reference,
     refuse,
     require,
+    told_octets,
 )
 
 PLAN_KIND: Final = "RepairPlan"
 TRANSITION_KIND: Final = "RepairTransition"
 PRODUCER: Final = "repair runs"
+ACTION_ROOM: Final = 2048  # what work adds to one action: who has it, what comes next, evidence
+RUN_ROOM: Final = 1 << 16  # the run and its last transition, as they usually are
+OUTBOX_ROOM: Final = 1 << 17  # a run with every outbox that one receipt can have
 _SCHEMAS: Final = {PLAN_KIND: D202, TRANSITION_KIND: D202, CONTAINMENT_KIND: D201}
 
 
@@ -167,6 +173,19 @@ def checked_plan(new: NewPlan) -> Plan:
     return Plan(plan, ref, held, record, actions)
 
 
+def require_tellable(plan: Plan) -> None:
+    """One answer can hold the plan with its run and its actions, and each open action leaves room
+    for what settles it. Counted: the plan, each of its actions once more with room for what
+    becomes of it, and the run. And without the actions, which are read in pages too, the plan
+    always fits beside the longest step. It is asked for people only (ADR-360)."""
+    full = sorted(k for k, a in plan.actions.items() if not leaves_room(a))
+    require(not full, "action_evidence_full", "invalid", str(full[:3]))
+    body = told_octets(plan.body)
+    actions = sum(told_octets(dict(a)) + ACTION_ROOM for a in plan.actions.values())
+    fits = body + actions + RUN_ROOM <= TOLD_MAX and body + STEP_OCTETS + OUTBOX_ROOM <= TOLD_MAX
+    require(fits, "plan_cannot_be_told", "invalid", "/obligations")
+
+
 Store = Callable[[Connection, Actor, str, Doc, datetime], VersionRef]
 
 
@@ -206,6 +225,7 @@ __all__ = [
     "Plan",
     "checked_plan",
     "digest_of",
+    "require_tellable",
     "seal",
     "sealed_ref",
     "store_record",

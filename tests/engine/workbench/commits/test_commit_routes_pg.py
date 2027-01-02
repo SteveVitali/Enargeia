@@ -10,6 +10,7 @@ import pytest
 
 from engine.canonical_commits import CurrentGates
 from engine.control import CONTROL_UNAVAILABLE
+from engine.repair_runs import StoredHolds, accepted_by
 from tests.engine.workbench.commits.support import COMMITS, CommitRouteWorld
 from tests.support.canonical_commits import (
     ACCEPTED_HEAD,
@@ -18,6 +19,7 @@ from tests.support.canonical_commits import (
     d201_registry,
     refingerprint,
 )
+from tests.support.release_holds import FixtureHolds
 
 pytestmark = pytest.mark.pg
 
@@ -351,3 +353,43 @@ def test_a_missing_requirement_points_into_the_input_vector(
     assert problem(response)["field_errors"] == [
         {"pointer": "/input/effect/input_vector/1/sequence", "code": "requires:2"}
     ]
+
+
+def test_a_group_that_an_open_repair_names_is_absent_in_every_read(
+    commit_routes: CommitRouteWorld,
+) -> None:
+    """By what it accepted, by its effect, by its receipt or by one of its scopes: nothing says
+    that there is such a group, nor that a repair is why. The receipt of the command stays."""
+    commit_routes.command(accepted_proposal())
+    receipt = commit_routes.json(f"{COMMITS}/G2")["document"]
+    world = commit_routes.world()
+    accepted = accepted_by(world.conn, "G2")
+    world.conn.close()
+    assert accepted
+    effect = receipt["effect_ref"]
+    nodes = [
+        *accepted,
+        *((r["kind"], r["id"], r["version"]) for r in (effect, receipt["artifact"])),
+    ]
+    # A Problem names its own request, which differs between two of the same reason.
+    unsaid = {"operation_id": "", "request_id": ""}
+    unknown = problem(commit_routes.get(f"{COMMITS}/never")) | unsaid
+    rules: list[Any] = [lambda node, scope, one=one: node == one for one in nodes]
+    for rule in (*rules, lambda node, scope: scope == "B"):
+        commit_routes.store.holds = FixtureHolds(lambda node: False, rule)
+        listed = commit_routes.json(COMMITS)
+        assert (listed["items"], listed["omission_codes"]) == ([], [])
+        for path in ("", "/history", "/dependencies"):
+            response = commit_routes.get(f"{COMMITS}/G2{path}")
+            assert response.status_code == 404
+            assert problem(response) | unsaid == unknown
+        assert commit_routes.get(f"{COMMITS}?cursor=G2").status_code == 400
+    edge = d201_registry(8)["edges"][0]["parent"]
+    parent = edge["kind"], edge["id"], edge.get("version") or ""
+    commit_routes.store.holds = FixtureHolds(lambda node: False, lambda node, scope: node == parent)
+    lineage = commit_routes.json(f"{COMMITS}/G2/dependencies")
+    assert (lineage["items"], lineage["omission_codes"]) == ([], ["lineage_unavailable"])
+    commit_routes.store.holds = None
+    assert commit_routes.get(COMMITS).status_code == 503
+    commit_routes.store.holds = StoredHolds()
+    assert commit_routes.json(f"{COMMITS}/G2")["document"] == receipt

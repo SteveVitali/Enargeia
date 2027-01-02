@@ -22,7 +22,14 @@ owner, so every job, budget, capacity and work route refuses with a typed 503 (A
 """
 
 from .budget_decisions import BudgetDecisionRequest, DecisionEvidence, decode_budget_request
-from .list_pages import ENVELOPE_BYTES, RESPONSE_BYTES, Frame, ListQuery, PageCursors
+from .list_pages import (
+    ENVELOPE_BYTES,
+    ITEM_WITHHELD,
+    RESPONSE_BYTES,
+    Frame,
+    ListQuery,
+    PageCursors,
+)
 from .list_pages import serve as serve_page
 from .origins import OriginRecord, OriginSource
 from .owner import (
@@ -37,11 +44,13 @@ from .owner import (
     read_jobs,
 )
 from .rate_policies import RateReferences
-from .store import Connection, JobStore, OutcomeUnknown, refused
+from .store import Connection, JobStore, OutcomeUnknown, refused, require_current_records
+from .work_assignment import WorkDisposition, decode_disposition
 
 __all__ = [
     "COMMANDS",
     "ENVELOPE_BYTES",
+    "ITEM_WITHHELD",
     "JOBS_PURPOSE",
     "ORIGIN_COMMANDS",
     "OWNED",
@@ -61,8 +70,11 @@ __all__ = [
     "PageCursors",
     "RateReferences",
     "Reconciler",
+    "WorkDisposition",
     "decode_budget_request",
+    "decode_disposition",
     "read_jobs",
     "refused",
+    "require_current_records",
     "serve_page",
 ]

@@ -10,11 +10,13 @@ from typing import Any
 import pytest
 
 from engine.native_handles import handle_digest
+from engine.repair_runs import accepted_by
 from engine.workbench.commands import CommandRefusal
 from tests.engine.workbench.native_handles.support import NativeHandleRouteWorld
 from tests.engine.workbench.support import T0
 from tests.support.native_handle_routes import SOURCE_RECORDS, native_handle_grant
 from tests.support.native_handles import native_trace
+from tests.support.release_holds import FixtureHolds
 
 pytestmark = pytest.mark.pg
 
@@ -121,3 +123,32 @@ def test_the_capability_read_names_the_read_installed_only_with_its_owner(
     assert mount.purpose_of("e201_native_handle_read") == "native handles"
     mount.native_handles = None
     assert not mount.installed("e201_native_handle_read")
+
+
+def test_a_handle_that_an_open_repair_names_is_absent(
+    native_handle_routes: NativeHandleRouteWorld,
+) -> None:
+    """And its registration accepted exactly what a repair may name of it."""
+    routes = native_handle_routes
+    handle = ("D201.SourceRecordHandleV2", PERMIT, "")
+    unknown = problem(routes.get(SOURCE_RECORDS + "no-such-record")) | {"request_id": ""}
+    with routes.cluster.role_conn(routes.db.name, routes.db.migrator) as conn:
+        scope = conn.execute(
+            b"SELECT scope_id FROM engine_p2.native_handle_v2 WHERE source_record_id = %s",
+            (PERMIT,),
+        ).fetchone()
+        accepted = accepted_by(conn, "G1")
+    assert scope is not None and handle in accepted
+    document = json.loads(routes.get(SOURCE_RECORDS + PERMIT).content)["document"]
+    of = [("C201.NativeObservationV2", one["id"], "") for one in document["observation_refs"]]
+    assert of and set(of) <= accepted
+    of += [("C201.NativeAcceptedBatchV2", one["id"], "") for one in document["accepted_batch_refs"]]
+    assert {"C201.NativeObservationV2", "C201.NativeAcceptedBatchV2"} == {k for k, _, _ in of}
+    rules: list[Any] = [lambda n, s, one=one: n == one for one in (handle, *of)]
+    for named in (*rules, lambda n, s: s == scope[0]):
+        routes.owner.holds = FixtureHolds(lambda node: False, named)
+        response = routes.get(SOURCE_RECORDS + PERMIT)
+        assert response.status_code == 404
+        assert problem(response) | {"request_id": ""} == unknown
+    routes.owner.holds = None
+    assert routes.get(SOURCE_RECORDS + PERMIT).status_code == 503

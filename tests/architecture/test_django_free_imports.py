@@ -94,6 +94,8 @@ DJANGO_FREE_MODULES = (
     "engine.canonical_segments",
     "engine.resolution_candidates",
     "engine.workbench.resolution_candidates",
+    "engine.repair_runs",
+    "engine.workbench.repairs",
 )
 
 _CHILD = """

@@ -17,6 +17,7 @@ import { CANDIDATE_RUNS } from "../knowledge/candidate-run-records.ts";
 import { ARTIFACT_LINEAGE } from "../knowledge/lineage-records.ts";
 import { ASSERTION_RECONCILIATION } from "../knowledge/reconciliation-records.ts";
 import { RELATION_PLANS } from "../knowledge/relation-plan-records.ts";
+import { REPAIRS } from "../knowledge/repair-records.ts";
 import { SOURCE_RECORDS } from "../knowledge/source-records.ts";
 import { BARRIER_IMPACT } from "../operations/barrier-impact-records.ts";
 import { COMMITS } from "../operations/commit-records.ts";
@@ -34,6 +35,7 @@ const VIEWS: Readonly<Record<string, RecordConfig>> = {
   "knowledge/lineage": ARTIFACT_LINEAGE,
   "knowledge/relations": RELATION_PLANS,
   "knowledge/candidates": CANDIDATE_RUNS,
+  "knowledge/repairs": REPAIRS,
   "knowledge/content": ACCEPTED_CONTENT,
   "knowledge/nativeHandles": SOURCE_RECORDS,
   "operations/operations": BARRIER_IMPACT,

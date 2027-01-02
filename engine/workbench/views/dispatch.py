@@ -47,6 +47,7 @@ from . import (
     qualification,
     reconciliation,
     relation_planning,
+    repairs,
     resolution_candidates,
     review_decisions,
     semantic_intake,
@@ -138,6 +139,8 @@ def route_view(route: str) -> View:
             return generation_releases.serve(request, runtime(), route)
         if route in resolution_candidates.ROUTES:
             return resolution_candidates.serve(request, runtime(), route)
+        if route in repairs.ROUTES:
+            return repairs.serve(request, runtime(), route)
         if route in content_inspection.ROUTES:
             return content_inspection.serve(request, runtime(), route)
         if route in evaluation_design.ROUTES:
