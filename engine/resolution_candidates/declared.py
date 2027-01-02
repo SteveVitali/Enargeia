@@ -251,13 +251,13 @@ def _instant(shape: _Shape, value: Any) -> datetime:
 
 __all__ = [
     "ADDRESS",
-    "SAME_TARGET",
     "FAMILIES",
     "IDENTIFIER",
     "LEXICAL",
     "NAME",
     "PAIRS_MAX",
     "RUNNABLE",
+    "SAME_TARGET",
     "SPATIAL",
     "UNAVAILABLE",
     "BlockingPass",

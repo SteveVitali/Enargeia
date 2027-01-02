@@ -53,7 +53,7 @@ AC1 engineered: met. AC2 fixture-verified: met-engineered(D-RES02A-9). AC3 stagi
 
 ## Evidence
 
-- **`make lint` has not run on the finished code**: the host had too little free memory. Ruff passed on the library and the owner only. mypy and every frontend check are owed.
+- **`make lint` has run in hosted CI only**, and stopped at one Ruff line each time; both are corrected. What the steps after it say was not known when this was written. `make lint` is now twelve targets and CI reports every one that fails (ADR-351).
 - The assets were within their limits in the hosted build of the first head. No frontend source has changed since.
 - Every statement was read against the DDL with its CHECKs and foreign keys.
 - Mutants: 129 offline and 49 `pg`, each finds its guard; none has run.

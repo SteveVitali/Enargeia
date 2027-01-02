@@ -33,12 +33,45 @@ def test_ci_runs_the_makefile_targets() -> None:
     assert "run: make setup" in part
     assert part.count("run: make ${{ matrix.targets }}") == 1
     assert "ENARGEIA_TEST_PG_DSN" in part
-    parts = [t for line in re.findall(r"^ +targets: (.+)$", part, flags=re.M) for t in line.split()]
+    named = re.findall(r"^ +targets: ([^#\n]+)", part, flags=re.M)
+    parts = [t for line in named for t in line.split() if t != "-k"]
     recipe = (REPO_ROOT / "Makefile").read_text().split("\ntest:", 1)[1].split("\n\n", 1)[0]
     lines = recipe.splitlines()[1:]
     whole = [line.removeprefix("\t$(MAKE) ") for line in lines]
     assert all(line.startswith("\t$(MAKE) ") for line in lines)
     assert sorted(parts) == sorted(["lint", *whole])
+
+
+PRETTIER = "prettier --check src tests playwright.config.ts eslint.config.js"
+# What `make lint` runs, in its order. A step that is taken away is taken away here as well.
+LINT = {
+    "lint-ruff": "uv run ruff check .",
+    "lint-format": "uv run ruff format --check .",
+    "lint-mypy": "uv run mypy",
+    "lint-wire": "uv run python tools/generate_workbench_wire.py --check",
+    "lint-frontend": "npm --prefix frontend run lint",
+    "lint-prettier": f"cd frontend && npx --no-install {PRETTIER}",
+    "lint-review-ruff": "uv run ruff check $(REVIEW)",
+    "lint-review-format": "uv run ruff format --check $(REVIEW)",
+    "lint-review-mypy": "uv run mypy --strict $(REVIEW)",
+    "lint-review-inventory": "uv run python $(REVIEW)/check_review.py inventory",
+    "lint-review-map": "uv run python $(REVIEW)/check_review.py map",
+    "lint-review-live": "uv run python $(REVIEW)/check_review.py live",
+}
+
+
+def test_lint_is_every_step_and_ci_reports_each_that_fails() -> None:
+    """Each step is a target with one command, so `make -k` goes on after one that failed and still
+    fails itself (ADR-351). A `-` before a command or a `|| true` would let it pass."""
+    makefile = (REPO_ROOT / "Makefile").read_text()
+    (steps,) = re.findall(r"^LINT_STEPS := ((?:.*\\\n)*.*)$", makefile, flags=re.M)
+    assert steps.replace("\\\n", " ").split() == list(LINT)
+    assert "\n.PHONY: $(LINT_STEPS)\n" in makefile
+    assert re.findall(r"^lint: (.*?) *(?:##.*)?$", makefile, flags=re.M) == ["$(LINT_STEPS)"]
+    found = re.findall(r"^(lint-[\w-]+):\n((?:\t.*\n)+)", makefile, flags=re.M)
+    assert dict(found) == {name: f"\t{command}\n" for name, command in LINT.items()}
+    assert "            targets: -k lint test-unit test-review  #" in _job("part")
+    assert not re.search(r"^\.(IGNORE|ONESHELL)|^MAKEFLAGS", makefile, flags=re.M)
 
 
 def test_the_two_python_parts_are_the_whole_suite() -> None:

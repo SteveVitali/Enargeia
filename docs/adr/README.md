@@ -336,3 +336,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-348](ADR-348-the-owner-of-res-c02-and-its-view.md) | The owner of RES-C02, and its view | RES02A | Accepted |
 | [ADR-349](ADR-349-what-reviews-found-and-how-candidate-runs-answer.md) | What reviews of recent tickets found, and how candidate runs answer | RES02A | Accepted |
 | [ADR-350](ADR-350-complete-is-said-only-when-every-entity-was-looked-at.md) | "Complete" is said only when every eligible entity was looked at, and nothing is unknown | RES02A (repair round 1) | Accepted |
+| [ADR-351](ADR-351-lint-reports-every-failure-in-one-run.md) | `make lint` is twelve steps, and CI reports every one that fails | RES02A (164), change to the build tooling on the coordinator's order | Accepted |

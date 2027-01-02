@@ -153,5 +153,8 @@ What a wrong account could be is in two tables of `test_accounting.py`, one for 
 - **Nothing of the code after the first head has run**: no test, database case, browser spec or mutant. All statements were printed whole and read again, with their aliases, after the finding.
 - Mutants: `mutants.py check`: 129 offline and 49 `pg`, 0 without their guard. They include the ten of the reviewer. The guard "an unknown joins" is gone, and its mutant with it.
 - Time added, estimated: about 15 s offline, 30 to 45 s with a database (13 more cases; one sleeps about 2 s).
-- Lint, assets and validator: in the last lines of this file.
+- **`make lint` has run in hosted CI only.** The script that waits for 20% free memory waited from 08:54Z to past 09:00Z at 12 to 18%, and no step ran. CI on be369f79 stopped at one Ruff line (RUF022, the order of `__all__` in `declared.py`), which is corrected. So the format check, mypy, TypeScript, ESLint, Prettier, the wire check and the review checker had not been seen for this ticket when this was written.
+- The changed files were looked through for sorting, unused names, line length, trailing commas and blank lines by a small script of this worker. It is no Ruff. It found one more place, in `tests/support/resolution_candidates.py`.
+- **The tooling changed** on the coordinator's order (ADR-351): `make lint` is twelve targets, and CI runs them with `-k`. Tried with stand-ins for `uv`, `npm` and `npx`, two of which failed: every step ran and make ended with 2. The new case of `test_harness_config.py` has not run.
+- Validator (CI-pinned), tree mode and range mode from bd1e920e: see the PHASE LOG entry of this round.
 - ci: pending (the coordinator records it at the push)

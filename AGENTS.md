@@ -3668,3 +3668,7 @@ Read the RES02A note above with these changes (kept as written).
 - **A run without an outcome** is told with what was recorded up to its own number, never as complete (`told_of`, which gives a `Statement`). Past its deadline and without a live lease it is not open.
 - **The lock** (class 164) is of the effect key, not of the tenant. Each transaction of an attempt, the last one too, asks uses, repairs, policy and generation (`CandidateRunHandler._stands`).
 - The cross-reference family is `native_cross_reference_same_target` (`SAME_TARGET`).
+
+## 2027-01-02T09:05:51Z — `make lint` is twelve targets (ADR-351)
+
+`lint` depends on `LINT_STEPS` (`lint-ruff`, `lint-format`, `lint-mypy`, `lint-wire`, `lint-frontend`, `lint-prettier`, `lint-review-*`), and each can be run alone. `make lint` stops at the first failure; `make -k lint` reports them all, and so does the CI part `records`. A new check is a target in that list and a line in `LINT` of `tests/harness/test_harness_config.py`. Never pass `-j`.
