@@ -63,6 +63,7 @@ from ..commands import (
     OwnerResult,
     PathParameter,
     Progress,
+    ReadInvocation,
     Ref,
     TargetHead,
     decode_review_input,
@@ -308,7 +309,12 @@ class CandidateAdmissionOwner:
     # --- reads ------------------------------------------------------------------------------
 
     def read_proposal(
-        self, scope: GrantScope, artifact_id: str, version: str | None, now: datetime
+        self,
+        scope: GrantScope,
+        artifact_id: str,
+        version: str | None,
+        now: datetime,
+        invocation: ReadInvocation,
     ) -> tuple[dict[str, Any], dict[str, Any]] | None:
         """The authoring read of one admission proposal (``None``: absent to the caller)."""
         versions = self.desk.proposal(scope.realm, artifact_id)

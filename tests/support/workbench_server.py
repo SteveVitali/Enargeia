@@ -321,7 +321,14 @@ class KindOwnerFixture:
             ref, None, "succeeded", Progress(1, 1, "fixture command", None), (ref,), audit
         )
 
-    def read(self, scope: GrantScope, artifact_id: str, version: str | None, now: datetime) -> None:
+    def read(
+        self,
+        scope: GrantScope,
+        artifact_id: str,
+        version: str | None,
+        now: datetime,
+        invocation: object,
+    ) -> None:
         return None
 
     def kinds(self, tenant_id: str, realm: str, artifact_id: str) -> None:

@@ -554,6 +554,16 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > (`register_family_check`): a family owner registers its conformance check for its module ids and
 > `create`/`revise` run it on every write path; `engine.workload_profiles.register_workload_checks`
 > registers the NYC one. The registry depends on no family owner.
+>
+> **Update (PROOF03A, ADR-238; 2026-12-29):** two more modules of `engine/evaluation_design/`
+> (no new layer or edge): `milestone_documents` (the closed effective O207 + O208
+> `MilestoneProtocolV1` decoder) and `milestone_rules` (the role table, the MP-AUTHOR body rules,
+> threshold binding, `MilestoneRoleInputs`). The registry adds `milestone_protocol`,
+> `milestone_pending`, `milestone_inputs` and the optional `CitedReferences` seam. A new workbench
+> module `engine/workbench/evaluation_design/milestone_phases.py` holds `MilestonePhases`, the
+> BR-PROOF guard over the trusted `Invocation.phase` (seams `RoleChain`, `CompleteReadiness`; none
+> connected). `engine.workbench.commands.proof_phases` is the one BR-PROOF phase table. No panel
+> (F-054, D-PROOF03A-1).
 
 ## What the engine is
 

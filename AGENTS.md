@@ -2646,3 +2646,51 @@ discriminator_selector, evidence={null, collision, multiplicity, reuse: ref}, pr
 type_version, tenant_id)`; shapes are `schema:<keyword>`. `CodeReading` carries `status`, `source_namespace`,
 `dictionary_version`. Test support: `bindings(template, b201, **deps)`, `fixture_clocks`, `NycModules(checked=)`.
 Owed: D-PROOF01A-7…10.
+
+## 2026-12-29T10:27:33Z — PROOF03A milestone protocols and the BR-PROOF guard (ADR-238)
+
+`MilestoneProtocolV1` (effective O207 + O208) is a closed authoring kind of `engine.evaluation_design`:
+- `decode_milestone_protocol` decodes it closed and exact;
+- `EvaluationDesigns.author` runs MP-AUTHOR (each role's exact frozen frame, the metric policy and rubric frozen with it, an exact
+  study over that frame and rubric, thresholds equal to the frozen entry, readable lineage evidence, outside references through
+  the optional `CitedReferences` seam) and records it under its O207 ref, whose digest is the SHA-256 of the body's engine-cjson
+  bytes;
+- a null threshold, a role study that is not proposed or an unchecked outside reference keeps a named draft (`derived.pending`).
+
+`milestone_inputs(realm, ref, tenant_id=, task_kind=<stored>, submitted_role=, now=)` answers a run's role inputs. The role comes
+from the stored task kind only; the role's own pending items block it, other roles' never do.
+
+The evaluation design owner installs the kind with `with_kind` and records it only when `Invocation.phase == "author"` (else 503
+`milestone_phase_untrusted`). Its read names the pending items, `MILESTONE_DUTIES` and each later operation as an
+`unsupported` action with its catalog owner.
+
+A milestone-bound operation owner calls `engine.workbench.evaluation_design.MilestonePhases.admit(invocation,
+stored_protocol_ref=, stored_task_kind=, submitted_role=)` inside its handler. The phase is only `Invocation.phase`, checked
+against `engine.workbench.commands.proof_phases`. `run` and `descriptive_lock` need the `RoleChain` seam (PROOF03D);
+`complete_claim` needs `CompleteReadiness` (PROOF03B). Each is 503 while absent. `read` names what is pending. Ordinary paths
+and records with no stored protocol keep only their own gates.
+
+Test support: `tests/support/milestone.py` (`milestone_world`, `protocol_body`, `FixtureReferences`); the oracle is
+`tests.engine.evaluation_design.support.milestone_valid`; HTTP builders are `milestone_chains` and `http_milestone`.
+
+Owed: D-PROOF03A-1…5.
+
+## 2026-12-29T11:54:16Z — PROOF03A repair round 1: current state, no demotion, trusted read phase (ADR-239)
+
+Read the PROOF03A note above with these changes (kept as written):
+- `milestone_inputs(..., principal_id=, ...)` and `milestone_pending(realm, ref, tenant_id=, principal_id=, now=)` judge the
+  protocol now: each role's cited study *version* (`study_superseded`/`study_expired`/`study_draft`), a role with no threshold
+  row (`criteria_unadopted`), null thresholds, and `CitedReferences`/`EvidenceAccess` asked again (a read names a revoked or
+  unknown answer; a run is blocked by a revoked one and 503 on an unknown one). `derived.pending` is the authoring record only.
+- The library records a milestone protocol only under `operation_id="e201_authoring_create"` (else `milestone_operation_untrusted`).
+- `MilestonePhases(designs, catalog, role_chain=)` has no readiness seam: a complete claim uses `Invocation.complete_readiness`,
+  the provider's owner the shared submission checked (`None` on every other phase), and needs the exact current protocol first.
+- With no stored association, a run or lock with a milestone task kind or a submitted role is 409 `milestone_protocol_required`
+  (a read names it); an ordinary record keeps its own gates.
+- A BR-PROOF read is a GET: `CommandRegistry.read_invocation(op, principal_id=, tenant_id=, realm=, purpose=, scope=, now=)`
+  mints a `ReadInvocation` (phase from `proof_phases`; GETs only). Every `AuthoredReader` takes a fifth argument,
+  `invocation: ReadInvocation`; the guard accepts `read` only on a `ReadInvocation`. The milestone authoring read goes through
+  `EvaluationDesignOwner.milestones` (its omissions: current pending, `role_chain_unavailable`, then `MILESTONE_DUTIES`).
+
+Test support: `milestone_world(fixture=True)` / `fixture_chains` / `fixture_milestone` (the whole O208 protocol, 21 thresholds);
+`DesignWorld.study(metrics=)` / `build(metrics=)` replace a metric policy's entries.

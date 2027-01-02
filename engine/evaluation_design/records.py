@@ -9,7 +9,12 @@ recorded is ever changed or removed. The seams are what this package reads but n
   appointments are human decisions (H103): none is connected in production and none is ever
   inferred from a role label, a model or an earlier appointment (D-EVAL01A-2);
 * ``EvidenceAccess``: whether a principal may read one cited evidence item now (the evidence
-  owner's current-use decision; none is connected in production, D-EVAL01A-2).
+  owner's current-use decision; none is connected in production, D-EVAL01A-2);
+* ``CitedReferences``: whether a reference a milestone protocol cites to a record owned outside
+  this package (a source, population manifest, task or budget policy, exposure manifest, oracle,
+  obligation, dependency or profile) names that owner's exact current version for the tenant
+  (PROOF03A, ADR-238). None is connected in production: while it is absent every such reference
+  is a named pending check and the protocol stays a draft (D-PROOF03A-3).
 
 An unknown answer from either seam refuses the act (``unavailable``): it never defaults to
 permitted.
@@ -103,4 +108,13 @@ class EvidenceAccess(Protocol):
     ) -> Access | None:
         """Whether ``principal_id`` may read the cited evidence item now; ``None`` when it
         cannot be judged."""
+        ...
+
+
+class CitedReferences(Protocol):
+    def resolves(
+        self, realm: str, tenant_id: str, pointer: str, ref: Mapping[str, Any]
+    ) -> bool | None:
+        """Whether ``ref`` (cited at ``pointer`` of a milestone protocol) names its owner's exact
+        recorded version for the tenant; ``None`` when it cannot be judged."""
         ...

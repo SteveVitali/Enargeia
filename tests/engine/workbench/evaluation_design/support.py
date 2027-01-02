@@ -19,7 +19,7 @@ import json
 from datetime import datetime, timedelta
 from typing import Any
 
-from engine.evaluation_design import EvaluationDesigns
+from engine.evaluation_design import PROTOCOL_KIND, EvaluationDesigns
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.commands import CommandRegistry
 from engine.workbench.evaluation_design import EVALUATION_DESIGN_PURPOSE, EvaluationDesignOwner
@@ -29,6 +29,7 @@ from tests.engine.workbench.commands.support import Session
 from tests.engine.workbench.ontology_registry.support import _second_session
 from tests.engine.workbench.support import ORIGIN, T0, ControlWitness, Fields, active
 from tests.support import evaluation_design as s
+from tests.support.milestone import protocol_body
 from tests.support.source_catalog import BUDGET_ROOT, REALM
 
 AUTHORING = "/v1/engine/authoring-artifacts"
@@ -310,3 +311,24 @@ class DesignRouteWorld:
     def label(self, who: str = "labeler", **changes: Any) -> Any:
         self.appoint(who, "labeler")
         return self.command("e201_evaluation_labels_create", self.label_body(**changes), who=who)[0]
+
+
+def milestone_chains(world: DesignRouteWorld) -> dict[str, dict[str, Any]]:
+    """The three role chains of a milestone protocol, built over HTTP (PROOF03A): for each role
+    a frame frozen by the appointed freezer, its metric policy and rubric, and study A's protocol
+    over it (binary-exact numbers: ``s.http_protocol``)."""
+    chains: dict[str, dict[str, Any]] = {}
+    for role in ("draft", "resolution", "business"):
+        refs: dict[str, Any] = dict(world.study())
+        refs["metric"] = world.refs["metric"]
+        refs["study"] = world.authored(PROTOCOL_KIND, s.http_protocol(refs))
+        chains[role] = refs
+    return chains
+
+
+def http_milestone(chains: dict[str, dict[str, Any]], **changes: Any) -> dict[str, Any]:
+    """The milestone body of ``chains`` that fits the shared transport's 16,384-byte body bound
+    (D-SEM01B-8): the O208 fixture protocol with one current dependency ref (of its 17)."""
+    body = protocol_body(chains, **changes)
+    body["current_dependency_refs"] = body["current_dependency_refs"][:1]
+    return body

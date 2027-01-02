@@ -318,3 +318,33 @@ def exclusion_omissions(entry: Mapping[str, Any]) -> list[str]:
     if "inclusion_rules_not_met" in entry["exclusion_reasons"]:
         named.insert(0, "inclusion_rules_not_met")
     return named
+
+
+# The milestone-bound operations a protocol's later duties go through, with the reason each is
+# not yet possible on its milestone branch (PROOF03A, ADR-238 §6): the role-chain binding of a run
+# or lock (PROOF03D) and the complete-readiness judgement of a claim (PROOF03B) are not connected.
+MILESTONE_NEXT: Final = (
+    ("sem_c07_4", "milestone_role_chain_unavailable"),
+    ("sem_c06_4", "milestone_role_chain_unavailable"),
+    ("sem_c07_6", "milestone_role_chain_unavailable"),
+    ("sem_c09_5", "complete_readiness_unavailable"),
+    ("sem_c09_4", "complete_readiness_unavailable"),
+    ("arch_c04_5", "complete_readiness_unavailable"),
+)
+
+
+def milestone_actions(catalog: Catalog, protocol_ref: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """The next owner of each later milestone duty: its operation, the catalog's handler owner
+    and the typed reason its milestone branch is unsupported now (never shown as available)."""
+    prerequisite = wire_ref(protocol_ref).wire()
+    return [
+        {
+            "operation_id": operation_id,
+            "state": "unsupported",
+            "reason_code": reason,
+            "prerequisite_refs": [prerequisite],
+            "owner_role": catalog.operation(operation_id).handler,
+            "precondition_operation_id": None,
+        }
+        for operation_id, reason in MILESTONE_NEXT
+    ]

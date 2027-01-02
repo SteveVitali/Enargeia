@@ -7,11 +7,16 @@ minimum-sample policies, confidence methods, promotion predicates), metric polic
 rubrics, frame drafts and their frozen versions, labels and adjudications, and the prospective study
 protocols (E201 ``StudyProtocolV1``, EVAL01B, ADR-230: ``study_documents`` decodes one,
 ``study_methods`` checks its weights, roles, groups, estimands, intervals, alphas, looks, stopping
-and exact power, ``study_frame`` joins it to its frozen frame). ``freezing`` holds the
+and exact power, ``study_frame`` joins it to its frozen frame) and the first-complete milestone
+protocols (O207 ``MilestoneProtocolV1`` with the O208 overlay, PROOF03A, ADR-238:
+``milestone_documents`` decodes one, ``milestone_rules`` holds the role table and MP-AUTHOR's body
+rules, the registry binds it to each role's exact frozen frame, study, metric policy and rubric
+and answers a run's or lock's role inputs, ``milestone_inputs``). ``freezing`` holds the
 pure derivations (split inspection, frozen frame); ``documents`` the closed decoders and the
 server's identities; ``records`` the refusal, versions, history and the two seams it reads but never
 owns (``ReviewerAuthorities``: actual human appointments, none connected in production;
-``EvidenceAccess``). No threshold, budget, label, appointment or truth value has a default: a null
+``EvidenceAccess``; ``CitedReferences``, the optional owner of a milestone protocol's outside
+references). No threshold, budget, label, appointment or truth value has a default: a null
 stays a draft and disables the act that depends on it. Layer ``evaluation_design -> codec``.
 """
 
@@ -41,8 +46,12 @@ from .freezing import (
     gating_thresholds_undefined,
     promotion_undefined,
 )
+from .milestone_documents import decode_milestone_protocol, milestone_ref
+from .milestone_rules import ROLES as MILESTONE_ROLE_NAMES
+from .milestone_rules import MilestoneRoleInputs, role_of_task_kind
 from .records import (
     Access,
+    CitedReferences,
     DesignRefusal,
     Event,
     EvidenceAccess,
@@ -69,7 +78,11 @@ from .vocabulary import (
     LABEL_KIND,
     MANIFEST_KIND,
     METRIC_KIND,
+    MILESTONE_KIND,
+    MILESTONE_ROLES,
     MINIMUM_SAMPLE_KIND,
+    O207,
+    O208,
     OPPORTUNITY_KIND,
     OWNED_KINDS,
     PARTITION_KIND,
@@ -96,7 +109,12 @@ __all__ = [
     "LABEL_KIND",
     "MANIFEST_KIND",
     "METRIC_KIND",
+    "MILESTONE_KIND",
+    "MILESTONE_ROLES",
+    "MILESTONE_ROLE_NAMES",
     "MINIMUM_SAMPLE_KIND",
+    "O207",
+    "O208",
     "OPPORTUNITY_KIND",
     "OWNED_DECODERS",
     "OWNED_KINDS",
@@ -110,10 +128,12 @@ __all__ = [
     "STRATA_KIND",
     "STRATUM_KIND",
     "Access",
+    "CitedReferences",
     "DesignRefusal",
     "EvaluationDesigns",
     "Event",
     "EvidenceAccess",
+    "MilestoneRoleInputs",
     "RecordState",
     "RefusalKind",
     "ReviewerAuthorities",
@@ -127,6 +147,7 @@ __all__ = [
     "decode_label",
     "decode_manifest",
     "decode_metric_policy",
+    "decode_milestone_protocol",
     "decode_minimum_sample",
     "decode_promotion",
     "decode_rubric",
@@ -139,8 +160,10 @@ __all__ = [
     "freeze_frame",
     "gating_thresholds_undefined",
     "method_problems",
+    "milestone_ref",
     "promotion_undefined",
     "protocol_blockers",
+    "role_of_task_kind",
     "same",
     "tail_probability",
 ]

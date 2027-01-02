@@ -74,6 +74,7 @@ from ..commands import (
     OwnerResult,
     PathParameter,
     Progress,
+    ReadInvocation,
     Ref,
     TargetHead,
     decode_control_input,
@@ -399,7 +400,11 @@ class SemanticProposalsOwner:
 
     def _authored_reader(self) -> AuthoredReader:
         def read(
-            scope: GrantScope, artifact_id: str, version: str | None, now: datetime
+            scope: GrantScope,
+            artifact_id: str,
+            version: str | None,
+            now: datetime,
+            invocation: ReadInvocation,
         ) -> tuple[dict[str, Any], dict[str, Any]] | None:
             """The authoring read of one extension draft version."""
             if scope.tenant_id is None:
