@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA06A             # 163 (first run merged; review, audit and hosted CI follow); DATA03B #107 ready
+nextTicket:      DATA06A             # 163 (repair round 1 merged; focused re-review and hosted CI follow); DATA03B #107 ready
 lastCompleted:   DATA03B             # ready #107, engineered/fixture layers (D-DATA03B-1..9 owed: who states a release, row checks, runtime, readings, evidence)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-02T05:58:06Z
+updatedAt:       2027-01-02T06:38:47Z
 ```
 
 ## OPEN FINDINGS
@@ -190,6 +190,7 @@ updatedAt:       2027-01-02T05:58:06Z
 - 2027-01-01T13:22:33Z · F-047 · from RES01D (coordinator) · Seen again in CI 53137282501 on ce280cc0: the same 30 s timeout, the only failure of that run. The operator approved a retry for this test on 2026-12-23 (B74, O0), and it had not been built. This one test is now retried once (`test.describe.configure` in its own block; every other browser test keeps no retry), so a pass on the second try is reported as flaky. The cause, an awaited event that is not seen, is not repaired. · OPEN
 - 2027-01-01T15:53:18Z · F-061 · from RES01D (coordinator, CI 53150956987 attempt 1 on 5f366ddb) · It happened: the 90-minute limit cancelled a run in which nothing had failed. pytest took 4256 s (2662 s and 3169 s in the two earlier full runs of this branch), the checker 181 s, and 144 of 204 Chromium tests had passed; the validator steps were not reached. The same head is run again. The choice (parallel jobs, a higher limit, or neither) stays with the operator. · OPEN
 - 2027-01-02T00:48:06Z · F-061 · from DATA03A (coordinator, CI 53201840580 attempts 1 and 2 on 3a32f647) · It happened twice more: the 90-minute limit cancelled two runs in which nothing had failed. pytest took 4185 s and 4228 s (2730 s in the run before, on the same Python code), the checker 182 s each time, and 160 and 150 of 209 Chromium tests had passed; the validator steps were not reached. The operator chose three parallel jobs (B78), built as ADR-322. · RESOLVED by decision; the first run in parts is the proof
+- 2027-01-02T06:38:47Z · F-062 · from DATA06A (coordinator; review MAJOR-1, traced by the worker; D-DATA06A-8) · TX-A judges that a participant's `store` use is there, current and permitted, and not that it names the resources and field policies of what is accepted. So an assertion derived from resource Y can be stored under a `store` permit for resource X, also when storing Y is no longer permitted; Y's `derive` use has to be current. Nothing in production calls the act, and segments ask for the records' own uses (ADR-340 §1). · OPEN; owner RES04C (166), the first production stager, which closes it before it stages anything; the shared rule is `engine.canonical_commits.require_parts_covered`
 
 ## GATE DECISIONS
 
@@ -1729,3 +1730,5 @@ updatedAt:       2027-01-02T05:58:06Z
 - 2027-01-02T05:58:06Z — coordinator — DATA06A # 163: first run merged (ADR-332 to ADR-339); independent review and adversarial audit follow, by reading. Hosted CI 53253370043 passed on the DATA03B closing head f1cc3fb0 (18,759 passed and 3 skipped in Python and PostgreSQL, checker 356, Chromium 213, validator clean in both modes), and #107 left draft. **Verify:** `make lint` exit 0 and validator in both modes (the worker); no test of this ticket has run, and hosted CI is their first run · **Deferrals:** D-DATA06A-1 to -7 opened by the worker; none closed · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2027-01-02T06:36:04Z — repair — DATA06A # 163 repair round 1 (data06a-work, f77729bd..HEAD; ADR-340): the caller's `store` uses have to name every resource and field policy of the records, at the plan, before each file and at the seal; the whole set is proved before a byte is stored; only other octets count as faults, and a plan can be set aside by a recorded decision; time limits for the store; another tenant learns nothing of a set; one unavailable object closes its set; keys of earlier sets come from the accepted rows; validations with vector, results, counts and what was left out. All findings of the review and the audit were confirmed and answered. Found beside it: TX-A does not compare a participant's `store` use with the content (D-DATA06A-8). **Verify:** `make lint` whole exit 0; mutants `check` 139 offline and 36 `pg`, 0 lost; validator in both modes. **No test, database case or mutant has run** (host reserved until 07:45Z). ci: pending (coordinator records at push) · **Deferrals:** opened D-DATA06A-8 to -10; notes on D-DATA06A-1 to -7, D-DATA02A-3, D-DATA02D-3; none closed · harness: claude-code/claude-opus-5-6/subagent
+
+- 2027-01-02T06:38:47Z — coordinator — DATA06A # 163: hosted CI 53257271965 on f77729bd, the first run ever, failed on one test (a docstring named the codec's format; reworded): 19,006 passed and 3 skipped in Python and PostgreSQL, checker 356, Chromium 213, validator clean in both modes. Independent review: CHANGES REQUIRED, one MAJOR (the `store` use was not compared with the records), 14 MINOR; adversarial audit: the same one as high, 3 medium, 10 low. Repair round 1 (ADR-340) answers each, read by the coordinator; a focused re-review by reading follows. **Verify:** `make lint` exit 0 and validator in both modes (the worker); the new tests have not run, and hosted CI on this head is their first run · **Deferrals:** D-DATA06A-8 to -10 opened by the worker; F-062 opened; none closed · harness: claude-code/claude-opus-5-6/coordinator
