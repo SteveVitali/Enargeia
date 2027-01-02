@@ -85,7 +85,8 @@
   "engine.relation_planning": "relation_planning",
   "engine.canonical_projections": "canonical_projections",
   "engine.generation_releases": "generation_releases",
-  "engine.canonical_segments": "canonical_segments"
+  "engine.canonical_segments": "canonical_segments",
+  "engine.resolution_candidates": "resolution_candidates"
  },
  "allowed": {
   "root": [],
@@ -161,7 +162,8 @@
    "content_inspection",
    "relation_planning",
    "canonical_projections",
-   "generation_releases"
+   "generation_releases",
+   "resolution_candidates"
   ],
   "execution": [
    "control",
@@ -364,7 +366,8 @@
    "relation_planning",
    "canonical_projections",
    "generation_releases",
-   "canonical_segments"
+   "canonical_segments",
+   "resolution_candidates"
   ],
   "release": [
    "control",
@@ -525,6 +528,17 @@
    "canonical_projections",
    "causal_lineage",
    "semantic_acceptance",
+   "canonical_commits",
+   "execution",
+   "control",
+   "schemas",
+   "codec"
+  ],
+  "resolution_candidates": [
+   "canonical_projections",
+   "semantic_acceptance",
+   "normalization",
+   "semantic_eligibility",
    "canonical_commits",
    "execution",
    "control",

@@ -39,7 +39,7 @@ jobs:
             targets: test-browser
             minutes: 45
           - part: records
-            targets: lint test-unit test-review
+            targets: -k lint test-unit test-review  # -k: one failure hides no other (ADR-351)
             minutes: 30
     services:
       postgres:

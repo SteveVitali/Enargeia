@@ -3643,3 +3643,40 @@ Read the DATA06A note above with these changes (kept as written).
 - **Sets before** are compared with the accepted rows, never read for a seal. One unavailable object closes its set for every reader. Another tenant is told nothing that it would not be told without a set.
 - **Whoever writes `entity_anchor` or `assertion_closure` first** writes each row at a commit that a group made, or its scope gets no further set (D-DATA06A-9).
 - **Tests**: `SegmentWorld.authority(uses=…)` and `narrowed(member, *kept)` for a use of less; `FixtureStore(named=…)` names versions.
+
+## 2027-01-02T08:11:21Z — RES02A engine.resolution_candidates and the RES-C02 owner (ADR-342 to ADR-349)
+
+- **`engine.resolution_candidates`** (Django-free; grants nothing) is the one search for candidates: which pairs of entities share a declared key, and what was not searched. It matches nothing, makes nothing a member and measures no recall.
+- **Nobody in production writes an entity** (D-RES02A-1), and nobody says that a resolution policy is active (`PolicyStanding`, RES02B, D-RES02A-2). So in a real installation a population is empty and every task is refused. Never answer an empty or open search as "no match": ask `outcome_of`, and show every row of the account.
+- **Before a task**: `declare_policy`, `freeze_population` (accepted assertions by name, at the tenant's latest vector). **The task**: `admit`, one kernel child job (`normalize`, payload `candidate-run:<id>`), run by `CandidateRunHandler`. The same task under another command continues it, partition by partition.
+- **Passes**: `declared.RUNNABLE` (scoped identifier, native cross-reference) and `declared.UNAVAILABLE` with the reason of each other family. Whoever registers what a family needs moves it in the same change. A null is no key; a key is searched whole or left whole and counted; an unknown number is `null`, never 0.
+- **Check 3 of D202** is `run_problems`: use it wherever a `CandidateRun` is written or read.
+- **Telling**: a run is told whole while every assertion of its population may be used, and otherwise never was (ADR-347).
+- **Locks**: the tenant's (advisory, class 164), then the kernel's.
+- **Routes**: owner `engine.workbench.resolution_candidates` (purpose "resolution candidates"; `routes.RESOLUTION_CANDIDATE_ROUTES`; `Runtime.resolution_candidates` is `None` in the shipped runtime, so each is a typed 503). View: `frontend/src/knowledge/candidate-run-records.ts`.
+- **Tests**: `tests/support/resolution_candidates.py` (frames and features in memory), `resolution_candidate_rows.py` (entities on PostgreSQL), `resolution_candidate_routes.py` (`MountedCandidates`, `CandidatesProvider`); the browser server adds `connect_candidates` and `end_candidate_run` (mirrored in `ServerCommand`). Removal mutants: `docs/build/reports/RES02A-proof/mutants.py`.
+
+## 2027-01-02T08:56:23Z — RES02A repair round 1: what "complete" means (ADR-350)
+
+Read the RES02A note above with these changes (kept as written).
+
+- **Complete** (`algorithm_complete`, `candidates`, `no_candidates_in_searched_frame`) is said only when every eligible entity was looked at by every pass that has to look at it, and nothing is unknown. Change it in `accounting.outcome_of` only, and let `run_problems` and `runs.frame_problems` refuse what is false; the writer and each reader ask both.
+- **An entity without a key**: *unseen* (the index does not hold its value, or its native state is no true absence) makes every partition of that pass `partial` with `null`; with a key in another pass that runs it is covered there; without one in any it is an `overflow`.
+- **The index is not trusted**: eligibility is read from `assertion_version`. A row that is missing or differs is damage (`accepted_index_differs`): the freeze refuses, a run fails as transient, and the same task goes on after `canonical_projections.build` at the same vector. In tests build the generation after the data.
+- **A side without anybody** is `blocked` and named. **How much there was** (`Frame.eligible`) is fixed in the frame and told first in the state.
+- **A used-up limit of the task** is `deferred_budget` if pairs were found, and a new task with a larger limit goes on. Time: the same task.
+- **A run without an outcome** is told with what was recorded up to its own number, never as complete (`told_of`, which gives a `Statement`). Past its deadline and without a live lease it is not open.
+- **The lock** (class 164) is of the effect key, not of the tenant. Each transaction of an attempt, the last one too, asks uses, repairs, policy and generation (`CandidateRunHandler._stands`).
+- The cross-reference family is `native_cross_reference_same_target` (`SAME_TARGET`).
+
+## 2027-01-02T09:05:51Z — `make lint` is twelve targets (ADR-351)
+
+`lint` depends on `LINT_STEPS` (`lint-ruff`, `lint-format`, `lint-mypy`, `lint-wire`, `lint-frontend`, `lint-prettier`, `lint-review-*`), and each can be run alone. `make lint` stops at the first failure; `make -k lint` reports them all, and so does the CI part `records`. A new check is a target in that list and a line in `LINT` of `tests/harness/test_harness_config.py`. Never pass `-j`.
+
+## 2027-01-02T09:14:27Z — RES02A repair round 2: a stated value without a key (ADR-352)
+
+Read the RES02A notes above with these changes (kept as written).
+
+- **Unseen** is also an entity whose identifier lacks a part that the pass takes into the key (a declared qualifier, issuer, namespace or literal that is null or empty), whatever another pass has of it. ADR-352 §2 lists every way in which a stated value ends without a key: extend it with `passes._keys`.
+- `Statement.unseen` says whether a searched partition met one; the state's word comes from it. Do not derive it from the status of the rows.
+- `record_store.store_record` refuses a name that was taken meanwhile as `candidate_record_taken` (conflict, 409).

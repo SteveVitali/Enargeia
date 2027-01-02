@@ -327,3 +327,14 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-339](ADR-339-what-reviews-found-and-how-the-segment-library-answers.md) | What reviews of recent tickets found, and how the segment library answers | DATA06A | Accepted |
 | [ADR-340](ADR-340-the-uses-cover-the-records-and-nothing-is-stored-that-cannot-be-sealed.md) | The uses cover the records, and nothing is stored that cannot be sealed | DATA06A (repair round 1) | Accepted |
 | [ADR-341](ADR-341-a-plan-asks-twice-and-is-never-recorded-if-it-could-not-be-listed.md) | A plan asks twice, and is never recorded if it could not be listed | DATA06A (repair round 2) | Accepted |
+| [ADR-342](ADR-342-nobody-in-production-writes-an-entity.md) | Nobody in production writes an entity, so a real search has nothing to search | RES02A | Accepted |
+| [ADR-343](ADR-343-a-blocking-policy-declares-its-passes-and-two-families-can-be-run.md) | A blocking policy declares its passes, and two of the six families can be run | RES02A | Accepted |
+| [ADR-344](ADR-344-what-a-frame-fixes-and-where-it-is-kept.md) | What a frame fixes, and where it is kept | RES02A | Accepted |
+| [ADR-345](ADR-345-keys-partitions-pairs-and-what-is-not-searched.md) | Keys, partitions, pairs, and the account of what was not searched | RES02A | Accepted |
+| [ADR-346](ADR-346-a-run-is-a-job-and-the-same-task-continues-it.md) | A run is one kernel job, each partition is kept, and the same task continues it | RES02A | Accepted |
+| [ADR-347](ADR-347-a-run-is-told-whole-or-it-never-was.md) | A run is told whole or it never was | RES02A | Accepted |
+| [ADR-348](ADR-348-the-owner-of-res-c02-and-its-view.md) | The owner of RES-C02, and its view | RES02A | Accepted |
+| [ADR-349](ADR-349-what-reviews-found-and-how-candidate-runs-answer.md) | What reviews of recent tickets found, and how candidate runs answer | RES02A | Accepted |
+| [ADR-350](ADR-350-complete-is-said-only-when-every-entity-was-looked-at.md) | "Complete" is said only when every eligible entity was looked at, and nothing is unknown | RES02A (repair round 1) | Accepted |
+| [ADR-351](ADR-351-lint-reports-every-failure-in-one-run.md) | `make lint` is twelve steps, and CI reports every one that fails | RES02A (164), change to the build tooling on the coordinator's order | Accepted |
+| [ADR-352](ADR-352-a-stated-value-without-a-key-keeps-its-pass-open.md) | A stated value that makes no key keeps its pass open | RES02A (repair round 2) | Accepted |

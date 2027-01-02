@@ -426,6 +426,14 @@ GENERATION_RELEASE_ROUTES = (
     ("/v1/engine/serving-heads", "GET", "arch_c05_5"),
 )
 
+# The RES-C02 candidate run reads and command (ADR-348).
+RESOLUTION_CANDIDATE_ROUTES = (
+    ("/v1/engine/resolution-candidates", "GET", "res_c02_1"),
+    ("/v1/engine/resolution-candidates/runs", "POST", "res_c02_5"),
+    ("/v1/engine/resolution-candidates/{id}", "GET", "res_c02_2"),
+    ("/v1/engine/resolution-candidates/{id}/history", "GET", "res_c02_3"),
+)
+
 # The RES-C07 relation plan reads and commands (ADR-313).
 RELATION_PLANNING_ROUTES = (
     ("/v1/engine/relation-plans", "GET", "res_c07_1"),
@@ -596,6 +604,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *RELATION_PLANNING_ROUTES,
         *INDEX_ROUTES,
         *GENERATION_RELEASE_ROUTES,
+        *RESOLUTION_CANDIDATE_ROUTES,
         *CONTENT_ROUTES,
         *ECONOMICS_ROUTES,
         *EVALUATION_DESIGN_ROUTES,

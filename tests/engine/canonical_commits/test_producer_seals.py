@@ -49,6 +49,7 @@ MINTERS = {
     "canonical projections": "engine/canonical_projections/record_store.py",
     "generation releases": "engine/generation_releases/record_store.py",
     "canonical segments": "engine/canonical_segments/record_store.py",
+    "resolution candidates": "engine/resolution_candidates/record_store.py",
 }
 PRODUCER_REF = {"kind": "SubtypeValidator", "id": "v", "version": "1", "digest": "a" * 64}
 OWNER_PACKAGES = (
@@ -59,6 +60,7 @@ OWNER_PACKAGES = (
     "engine.canonical_projections",
     "engine.generation_releases",
     "engine.canonical_segments",
+    "engine.resolution_candidates",
 )
 
 
@@ -295,6 +297,7 @@ def _writers() -> dict[str, Any]:
     from engine.canonical_segments import record_store as segment_records
     from engine.generation_releases import record_store as release_records
     from engine.repair_runs import plans
+    from engine.resolution_candidates import record_store as candidate_records
 
     return {
         "canonical commits": kernel_artifacts._store_kernel_record,
@@ -304,6 +307,7 @@ def _writers() -> dict[str, Any]:
         "canonical projections": record_store.store_record,
         "generation releases": release_records.store_record,
         "canonical segments": segment_records.store_record,
+        "resolution candidates": candidate_records.store_record,
     }
 
 

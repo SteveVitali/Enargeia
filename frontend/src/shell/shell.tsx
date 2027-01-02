@@ -80,6 +80,7 @@ const PANELS: readonly (readonly [
   ["knowledge", "reconciliation", records("Assertion reconciliation")],
   ["knowledge", "lineage", records("Artifact lineage")],
   ["knowledge", "relations", records("Relation plans")],
+  ["knowledge", "candidates", records("Resolution candidates")],
   ["knowledge", "content", records("Accepted content")],
   ["knowledge", "releases", records("Releases")],
   ["operations", "commits", records("Commits and dependencies")],
