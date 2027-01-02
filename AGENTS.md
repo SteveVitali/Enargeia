@@ -2972,3 +2972,89 @@ evaluation. `locked_at <= ended_at` always holds: pass one true `now`, never an 
 names). A replacement lock keeps the duties of the locks it replaced: read them with
 `engine.evaluation_runs.locking.owed_obligations(outcome)`, never from the current lock's review alone.
 Clock tests are in `tests/engine/evaluation_runs/test_lock_instants.py`.
+
+## 2026-12-30T02:53:14Z — EVAL02B engine.method_comparison and the baseline-comparison owner (ADR-259, ADR-260)
+
+`engine.method_comparison` (layer `method_comparison -> evaluation_runs, evaluation_design, economics`)
+compares the arms of one completed run on their one frozen frame, in process (D-EVAL02B-1).
+`MethodComparisons(runs, methods, costs)`:
+
+- `comparison`/`compared` judge every arm again at `now` from one unchanged stored run (503
+  `instant_before_record` before what it rests on, `evaluation_changed` when it never settles). Arms that
+  do not prove the same frame are 409 `arms_not_same_frame:<members>:<arm>`.
+- Eligibility names every blocker in order. No threshold policy is adopted, so every comparison is
+  `inconclusive`; never add one here.
+- `ArmMethods` and `ArmCosts` are seams with no production owner (D-EVAL02B-3): an unknown method is 503,
+  no cost owner is `cost_unavailable`. Never compute a metric or a cost here; the ratios are nearest
+  binary floats with exact counts.
+- `propose` appends one `ReviewInput` by an independent appointed reviewer on exactly every arm's latest
+  readout; only `approve` must pass `claims`. It promotes nothing: C202/SEM04E activates.
+- `record_investigation` appends versions of the "continuing bounded investigation" (library only; no
+  contract operation exists).
+
+`engine.evaluation_runs` exports the one reviewer, appointment, evidence and readout checks
+(`barred_reviewers`, `reviewer_appointed`, `require_evidence`, `check_readout`, `answered`) and
+`recorded_rows`; reuse them. The workbench owner is `engine.workbench.method_comparison` (purpose
+`method comparison`; `e201_comparison_inspect`, `c201_ui18_2`, `c201_ui18_4`; routes
+`routes.METHOD_COMPARISON_ROUTES`; `Runtime.method_comparison` is `None` in the shipped runtime: typed
+503; no panel, F-054). List windows use `engine.workbench.resources.page_window`. Tests:
+`tests/engine/method_comparison/`, `tests/engine/workbench/method_comparison/` (fixture
+`comparison_routes`), support `tests/support/method_comparison.py`. No grant (F-018).
+
+## 2026-12-30T04:11:30Z — EVAL02B repair round 1: groups, whole costs, scope and one state judged and recorded (ADR-261)
+
+Read the EVAL02B note above with these changes (kept as written). A frozen stratum's `count`/`state` counts
+rows: for independent groups use `engine.evaluation_design.untouched_groups`. An approval also needs a known
+whole cost (no owner verifies one, D-EVAL03-2), every arm's scope within the predicate's `max_scope`
+(`scopes.scope_beyond`), a current charter (409) and no pending milestone duty. What a cost readout charges is
+`engine.economics.charges_of`; two arms sharing a receipt, attempt or effect have no cost of their own.
+`MethodComparisons.standing(realm, proposal, comparison, now)` judges a proposal again (reviewer, citations,
+locks, readouts) and `next_action_blocker` an investigation's next action. Only an actor outside
+`barred_reviewers` decides `adopt`, `reject` or `continue`; an author may only add evidence. A draft also needs
+`evidence_scope`, `limitations`, `acceptance_refs` and `stop_limit` (at least `effort_limit`). Write only
+inside `EvaluationRuns.still(realm, state)`, and never ask an outside owner inside it: judge first, twice.
+`owed_obligations(*outcomes)` and `obligation_name(ref)` are the one owner of duties and their names. Test
+support: `next_study(world)` (a study a run could still bind), `verify_whole_costs`, `ARM_SCOPE`,
+`ComparisonWorld.standing`/`action_blocker`.
+
+## 2026-12-30T05:49:11Z — EVAL02B repair round 2: whole groups first, open investigations, recorded falls (ADR-262)
+
+Read the two EVAL02B notes above with these changes (kept as written). The one grouping of a frame is
+`engine.evaluation_design.dependence_groups(opportunities, split)`: it joins every opportunity of the frame
+first. `untouched_groups(rows, opportunities, split)` now returns the whole groups that are untouched
+evidence, not a number for one cell; count the ones that reach a stratum. A power plan's `n` is checked against
+the same groups in `study_frame`. The readout's `independent_group_count` still counts split keys
+(D-EVAL02B-6): do not read it as independent groups. A next investigation version resolves only the
+references it adds (`investigations.added_refs`); `MethodComparisons.basis_changes` says which held ones are
+no longer current, and only a deciding version is judged on current state. `standing` records the first
+observed fall on the stored proposal (`fallen`, `fallen_at`) and it never stands again; an unknown answer is
+no fall, and its reviewer may propose again. `contrary_search` may only be continued. `Comparison.at` is the
+instant it was judged. `_fresh` returns the command key: take it only together with the record.
+
+## 2026-12-30T07:35:26Z — EVAL02B repair round 3: one count of independent groups (ADR-263)
+
+Read the EVAL02A, EVAL02C and EVAL02B notes above with these changes (kept as written). Independent groups are counted
+only by `engine/evaluation_design/independence.py`; never count `dependence_group_id`s or rows. For a recorded protocol
+ask `EvaluationDesigns.study_groups(realm, protocol_ref, tenant_id=)` (from the run owner:
+`engine.evaluation_runs.independent_groups`, 503 without an answer), then `StudyGroups.count(ids, plan)` or
+`.untouched`. `stated_groups(body)` is what a protocol shows before its frame is read. Rows join by split key, the split's
+grouping dimensions, sampling unit, and copy, entity, revision or correction cluster; an interval plan's own dimensions
+join for its count. A null joins nothing and proves nothing. `dependence_groups` and `untouched_groups` are gone.
+`compute_metric(..., groups=)`, `metric_problems(document, groups)` and `check_readout(designs, realm, run, outcome)`
+need them. Linked rows get no exact-binomial bound, and a readout counted by another rule is 409 at the lock and the
+comparison. A later read of a run whose producer reports nothing, or something undeclared (`declared_observation`), is
+503; only a declared non-emission is `invalidated:observation_changed`. Test support: `compute_stated`,
+`count_by_split_keys` (`tests/support/evaluation_runs.py`); `over_sources`, `sharing`, `one_unit_protocol`
+(`tests/support/evaluation_design.py`).
+
+## 2026-12-30T08:37:46Z — EVAL02B repair round 4: what a bound needs, and old locks (ADR-264)
+
+Read the round-3 note above with these changes (kept as written). Read all interval plans of an estimand together, never
+the first one: `estimation.plans_of`, `counted_groups` (the fewest groups, `StudyGroups.fewest`) and `bound_allowed` are
+the one rule for the metric and the lock. A plan's dimension that any counted row leaves null gives no bound
+(`unstated_dimensions`), and authoring refuses it for exact-binomial plans as for the bootstrap; a null no plan names
+still joins nothing and removes no bound. A lock recorded on an earlier count is named by every read
+(`EARLIER_COUNT`, `lock_counted_by_earlier_rule:`) and its bound and `eligible_scoped` are not served; stored bytes stay.
+Pass the judged reasons to `lock_omissions(outcome, reasons)` when you serve a lock. An emitted report that later leaves
+out a member it stated to the run is 503 `observation_incomplete:<member>:` (`stated_members`): add a new report member
+there, or say why its silence means nothing. `count_by_split_keys` now applies the old rule at the lock too.

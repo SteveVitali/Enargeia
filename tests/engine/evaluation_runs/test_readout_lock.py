@@ -6,11 +6,12 @@ from __future__ import annotations
 import copy
 import dataclasses
 from datetime import timedelta
+from decimal import Decimal
 from typing import Any
 
 import pytest
 
-from engine.evaluation_design import digest_of
+from engine.evaluation_design import digest_of, stated_groups
 from engine.evaluation_runs import (
     LockRequest,
     Observation,
@@ -27,7 +28,9 @@ from tests.support.evaluation_design import (
     ext_ref,
     fixture_protocol,
     http_protocol,
+    one_unit_protocol,
     plain_ref,
+    sharing,
     study_fixtures,
 )
 from tests.support.evaluation_runs import (
@@ -280,6 +283,11 @@ def test_an_evaluation_no_longer_current_is_not_locked(world: RunWorld) -> None:
     _refused(world, lambda: world.lock(run), "unavailable", "artifact_authority_unknown")
 
 
+def _problems(document: Any) -> list[str]:
+    """The structural problems of a readout whose frame links nothing its rows do not state."""
+    return metric_problems(document, stated_groups(document["protocol"]))
+
+
 def _tamper(world: RunWorld, run: Any, rehash: bool, change: Any) -> Any:
     """The run stored with its first readout body changed (and, ``rehash``, its digest too)."""
     key = (REALM, world.design.tenant, run.run_id)
@@ -342,9 +350,9 @@ def test_metrics_implement_their_frozen_estimands(
     readout = world.completed().outcomes[0].readout
     assert readout is not None
     document = readout.document()["document"]
-    assert metric_problems(document) == []
+    assert _problems(document) == []
     document["metrics"][0] |= change
-    assert problem in metric_problems(document)
+    assert problem in _problems(document)
 
 
 @pytest.mark.parametrize(
@@ -368,6 +376,23 @@ def test_a_metric_that_departs_from_the_stored_rows_never_locks(
     """What the stored rows settle without the metric owner's arithmetic (ADR-256 §6)."""
     run = _tamper(world, world.reviewed(), True, lambda d: d["metrics"][0].update(change))
     _refused(world, lambda: world.lock(run), "conflict", f"readout_not_frozen:{problem}:accuracy")
+
+
+def test_a_bound_over_linked_rows_never_locks_even_with_the_right_count() -> None:
+    """u1 and u2 are copies and the readout says one group; only its bound is forged."""
+
+    def protocol(refs: Any) -> Any:
+        body = sharing(one_unit_protocol(refs), "copy_cluster_id", "u1", "u2")
+        body["interval_plans"][0]["minimum_independent_groups"] = 1
+        return body
+
+    world = run_world("A", protocol=protocol)
+    run = world.reviewed({"u1": "supported", "u2": "supported"})
+    forged = {"confidence_lower": Decimal("0.5"), "confidence_upper": 1}
+    run = _tamper(world, run, True, lambda d: d["metrics"][0].update(forged))
+    metric = run.outcomes[0].readout.document()["document"]["metrics"][0]
+    assert metric["independent_group_count"] == 1
+    _refused(world, lambda: world.lock(run), "conflict", "readout_not_frozen:confidence:accuracy")
 
 
 def test_what_a_lock_trusts_from_the_metric_owner(world: RunWorld) -> None:
@@ -405,14 +430,14 @@ def test_every_readout_the_metric_owner_makes_is_lockable(
     world.design.appoint(REVIEWER, REVIEWER_ROLE)
     world.evidence.hold("impact", ext_ref("ImpactAssessment", "impact-1"))
     document = run.outcomes[0].readout.document()["document"]  # type: ignore[union-attr]
-    assert metric_problems(document) == []
+    assert _problems(document) == []
     world.lock(run)
 
 
 def test_an_unread_look_is_a_problem(world: RunWorld) -> None:
     document = world.completed().outcomes[0].readout.document()["document"]  # type: ignore[union-attr]
     document["look_id"] = "look-x"
-    assert metric_problems(document) == ["look_id"]
+    assert _problems(document) == ["look_id"]
 
 
 def test_an_eligible_descriptive_role_is_a_problem(world: RunWorld) -> None:
@@ -421,7 +446,7 @@ def test_an_eligible_descriptive_role_is_a_problem(world: RunWorld) -> None:
     for holder in (document["metrics"][0], protocol["estimands"][0], *protocol["opportunities"]):
         holder["analytic_role"] = "development"
     document["metrics"][0] |= {"disposition": "eligible_scoped", "reason_codes": ["none"]}
-    assert "analytic_role:accuracy" in metric_problems(document)
+    assert "analytic_role:accuracy" in _problems(document)
 
 
 def test_a_run_with_no_protocol_takes_only_a_legacy_review() -> None:

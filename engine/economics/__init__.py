@@ -62,6 +62,7 @@ from .accounting import (
 from .control_demand import ControlDemand, RetainedObjects, control_demand
 from .documents import (
     EconomicsRefusal,
+    charges_of,
     decode_cost_readout,
     decode_economic_scenario,
     exact_decimal,
@@ -242,6 +243,7 @@ __all__ = [
     "backfill_work",
     "branch_table",
     "cash_report",
+    "charges_of",
     "control_demand",
     "convert_subtotals",
     "correction_work",

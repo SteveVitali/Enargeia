@@ -51,7 +51,8 @@ server's (``scoped_id`` from the command identity, never from a name, URL or dig
 from __future__ import annotations
 
 import threading
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 from fractions import Fraction
@@ -70,6 +71,7 @@ from .documents import (
     scoped_id,
 )
 from .freezing import FROZEN_VERSION, derive_split, freeze_frame, gating_thresholds_undefined
+from .independence import StudyGroups, study_groups
 from .milestone_documents import decode_milestone_protocol
 from .milestone_rules import (
     MilestoneRoleInputs,
@@ -277,6 +279,8 @@ class EvaluationDesigns:
         # (realm, tenant, frame id, opportunity id) -> its first outcome exposure (append-only:
         # the first exposure is kept; ``record_outcome_exposure`` is the one writer).
         self._exposures: dict[tuple[str, str, str, str], OutcomeExposure] = {}
+        # (realm, tenant) -> how many records and exposures were ever written (``revision``).
+        self._revisions: dict[tuple[str, str], int] = {}
 
     # --- reads ------------------------------------------------------------------------------
 
@@ -339,6 +343,18 @@ class EvaluationDesigns:
                     raise DesignRefusal("unavailable", f"authorship_unknown:{name}")
                 found += [(v.author_id, v.recorded_at) for v in state.versions]
             return tuple(found)
+
+    def revision(self, realm: str, tenant_id: str) -> int:
+        """Changes with every record version, event, label and exposure this tenant writes: equal
+        before and after a judgement, nothing recorded here changed while it was made."""
+        with self._lock:
+            return self._revisions.get((realm, tenant_id), 0)
+
+    @contextmanager
+    def still(self) -> Iterator[None]:
+        """Nothing is written here while the caller records what it judged (ADR-261 §7)."""
+        with self._lock:
+            yield
 
     def records(self, realm: str, kind: str, *, tenant_id: str) -> tuple[RecordState, ...]:
         with self._lock:
@@ -732,14 +748,13 @@ class EvaluationDesigns:
                 raise DesignRefusal("invalid", "frozen_before_frame", "/frozen_at")
             frame_body = frame.head.body()
             bound = self._bound_frame(realm, tenant_id, frame_body, current=False)
-            split = self._records[(realm, tenant_id, str(frame_body["split_policy_ref"]["id"]))]
             frame_problems(
                 body,
                 frame.frozen or {},
                 frame_body,
                 bound["manifest"],
                 bound["strata"],
-                split.head.body(),
+                bound["split_policy"],
             )
             for pointer, item in cited_evidence(body):
                 access = self.evidence.access(realm, tenant_id, actor, item, now)
@@ -1099,6 +1114,25 @@ class EvaluationDesigns:
             chosen = state.version(str(cited.get("version")))
             return chosen if chosen is not None and same(cited, chosen.ref) else None
 
+    def study_groups(
+        self, realm: str, cited: Mapping[str, Any], *, tenant_id: str
+    ) -> StudyGroups | None:
+        """The independent groups of the exact recorded study protocol ``cited`` names (``None``:
+        not exact), over exactly the manifest and split versions its frozen frame cites. The one
+        read every count of independent groups uses (``independence``; ADR-263 §2)."""
+        with self._lock:
+            protocol = self.study_protocol(realm, cited, tenant_id=tenant_id)
+            if protocol is None:
+                return None
+            body = protocol.body()
+            frame = self._frozen_frame(realm, tenant_id, body["frame_ref"]).head.body()
+            manifest, split = (
+                self._resolve(realm, tenant_id, frame[member], _FRAME_KINDS[member], f"/{member}")
+                for member in ("opportunity_manifest_ref", "split_policy_ref")
+            )
+        opportunities = {str(o["opportunity_id"]): o for o in manifest.body()["opportunities"]}
+        return study_groups(body, opportunities, split.body())
+
     def record_outcome_exposure(
         self,
         realm: str,
@@ -1130,6 +1164,7 @@ class EvaluationDesigns:
             for opportunity_id in opportunity_ids:
                 key = (realm, tenant_id, state.record_id, opportunity_id)
                 self._exposures.setdefault(key, exposure)
+            self._written(realm, tenant_id)
 
     def outcome_exposure(
         self, realm: str, frame_id: str, opportunity_id: str, *, tenant_id: str
@@ -1717,6 +1752,7 @@ class EvaluationDesigns:
             "inclusion": found["inclusion_rules_ref"].body(),
             "exclusion": found["exclusion_rules_ref"].body(),
             "split": split,
+            "split_policy": found["split_policy_ref"].body(),
             "metric_inputs": metric_inputs,
         }
 
@@ -1806,4 +1842,8 @@ class EvaluationDesigns:
 
     def _store(self, realm: str, state: RecordState) -> RecordState:
         self._records[(realm, state.tenant_id, state.record_id)] = state
+        self._written(realm, state.tenant_id)
         return state
+
+    def _written(self, realm: str, tenant_id: str) -> None:
+        self._revisions[(realm, tenant_id)] = self._revisions.get((realm, tenant_id), 0) + 1

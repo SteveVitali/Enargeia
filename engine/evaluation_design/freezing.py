@@ -34,7 +34,8 @@ frozen document, or refuses with the protocol's failure (``overlap``, ``unaccoun
   never filled with a default);
 * the promotion predicate names only metrics the metric policy gives a threshold and strata the
   strata policy declares (else ``promotion_metric_undefined``/``promotion_stratum_unknown``);
-* strata counts are computed over the included opportunities; a cell below its minimum count
+* strata counts are computed over the included opportunities of every role (rows, never
+  independent groups: ``independence`` counts those); a cell below its minimum count
   (the larger of the cell's and the minimum-sample policy's), or with no opportunity at all, is
   ``inconclusive``, never pooled;
 * a value the confidence method or promotion predicate leaves null that its own act needs (a
@@ -50,6 +51,7 @@ from datetime import date, datetime
 from typing import Any, Final
 
 from .documents import content_digest, ref
+from .independence import dependence_values
 from .records import DesignRefusal
 from .vocabulary import (
     ASSIGNMENT_MANIFEST_KIND,
@@ -217,13 +219,7 @@ def _dependence(
             )
         partitions_of: dict[str, set[str]] = {}
         for opportunity_id, partition in assigned.items():
-            raw = opportunities[opportunity_id][member]
-            # A source is one dependence value whatever its version or digest.
-            values = (
-                [f"{r['schema_uri']}|{r['kind']}|{r['id']}" for r in raw]
-                if member == "source_refs"
-                else ([] if raw is None else [raw])
-            )
+            values = dependence_values(member, opportunities[opportunity_id])
             if not values:
                 raise DesignRefusal(
                     "invalid", f"dependence_unverifiable:{dimension}", "/split_policy_ref"
@@ -283,7 +279,9 @@ def _strata(
     for cell in cells:
         count = sum(1 for o in included if matches(cell, o))
         floor = max(cell["minimum_count"], floors.get(cell["cell_id"], 0))
-        # A cell with no opportunity has a zero denominator: undefined, so inconclusive.
+        # ``count`` and ``state`` count opportunities of every role, never independent groups
+        # (``independence``). A cell with none has a zero denominator: undefined, so
+        # inconclusive.
         counted_cell = {
             "cell_id": cell["cell_id"],
             "count": count,

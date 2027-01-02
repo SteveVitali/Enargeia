@@ -73,7 +73,8 @@
   "tests.support": "test_support",
   "engine.semantic_tasks": "semantic_tasks",
   "engine.evaluation_runs": "evaluation_runs",
-  "engine.economics": "economics"
+  "engine.economics": "economics",
+  "engine.method_comparison": "method_comparison"
  },
  "allowed": {
   "root": [],
@@ -135,7 +136,8 @@
    "evaluation_design",
    "semantic_tasks",
    "evaluation_runs",
-   "economics"
+   "economics",
+   "method_comparison"
   ],
   "execution": [
    "control",
@@ -326,7 +328,8 @@
    "workload_profiles",
    "semantic_tasks",
    "evaluation_runs",
-   "economics"
+   "economics",
+   "method_comparison"
   ],
   "release": [
    "control",
@@ -357,6 +360,11 @@
   ],
   "economics": [
    "codec"
+  ],
+  "method_comparison": [
+   "evaluation_runs",
+   "evaluation_design",
+   "economics"
   ]
  },
  "removed_edges": [

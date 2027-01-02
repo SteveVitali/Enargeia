@@ -760,6 +760,9 @@ engine/
   economics/           all-in accounting, scenario branches and lifecycle/reuse decisions (library):
                        vocabulary, documents (closed EconomicScenario/CostReadout), scenarios
                        (ScenarioBook, branch readouts), accounting, growth, lifecycle
+  method_comparison/   same-frame method comparison, promotion proposals and bounded
+                       investigations (library): vocabulary, records (seams), frames, scopes, metrics, costs,
+                       comparison, claims, investigations, registry (MethodComparisons)
   release/             runtime qualification and release control (library): evidence, compatibility
                        (the sole matrix), records (closed G4 records), guard (check_release), repair
                        (RepairLedger), operational (OperationalBook), licenses (LicenseInventory)
@@ -824,6 +827,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.semantic_tasks` | the trusted C202 semantic task orchestrator and broker: a `TaskInvocation` admitted only under its exact current task policy (that policy's own method, a subset of its tools, its sink, scope, result schema and budget, an exact allowed and available model program) before any untrusted input is read; each attempt a kernel child job of the task's one budget root inside a reservation of what remains of the one profile (an unknown outcome held at its whole reservation); zero caps, unknown prices and unauthorized cash dispatch nothing; packet sections are data envelopes; every answered model call a server-judged receipt; outputs checked by the one validator and never coerced; the `TaskResult`, trace and usage records and, from them only, the O207 `DraftProductionV1` (in process; no model is called; ADR-242) | `SemanticTasks`, `Broker`, `IntakePackets`, `KernelTasks`, `SemanticTaskHandler`, `TaskRefusal` (all from `engine.semantic_tasks`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.evaluation_runs` | the E201 evaluation charters (exact frozen frame, its split and metric policy, current arms and oracle, an exactly matching study protocol), SP-RUN run admission (exact current charter and protocol at the server's now, one final look, independent evaluator, the admitted root, a kernel job before any record) and the trusted per-arm accounting, C202 `EvaluationBinding` and E201 `StudyReadout` (truth only from the label owner; no lock, promotion or invented value; in process; ADR-246) | `EvaluationRuns`, `RunRefusal`, `compute_metric`, `released_bounds` (all from `engine.evaluation_runs`) | library only |
 | `engine.economics` | the one arithmetic owner of all-in accounting (attempts, effects and payments apart; payments once with allocation views that never add; physical-person hours once; founder valuation separate; unknown wholes and unverified denominators null), the six-branch E201 `EconomicScenario`/`CostReadout` scenario arithmetic that never adds alternatives, the adopted-cap growth gate and shared-versus-specialized/reuse decisions (in process; ADR-250) | `ScenarioBook`, `scenario_readout`, `branch_table`, `attempt_totals`, `cash_report`, `work_hours`, `growth_readiness`, `method_decision`, `reuse_claim` (all from `engine.economics`) | library only |
+| `engine.method_comparison` | the E201 same-frame comparison of one completed run's arms, judged again on every read (protocol, frame, split, oracle, truth basis, counted opportunities, groups, weights and units equal, or refused; the feature cutoff only inside the protocol, no evidence view; ADR-261 §5), its claim eligibility with every blocker named, append-only promotion proposals by an independent appointed reviewer on exactly the current readouts, and revisions of the "continuing bounded investigation" record; it activates nothing and writes no threshold, method, cost or exposure (in process; ADR-259) | `MethodComparisons`, `Comparison`, `PromotionProposal`, `InvestigationDraft`, `ArmMethods`, `ArmCosts` | library; tests `tests/engine/method_comparison/` |
 
 The support modes were measured, not assumed: the wheel was built at `df428f29`, installed outside the
 checkout and each entry point probed ([review/baseline-support.json](review/baseline-support.json)).
@@ -879,6 +883,8 @@ codec      control     checkout          (depend on no engine package)
                      (workbench -> semantic_tasks, ADR-242)
    evaluation_runs -> evaluation_design, codec   (workbench -> evaluation_runs, ADR-246)
    economics -> codec   (workbench -> economics, ADR-250)
+   method_comparison -> evaluation_runs, evaluation_design, economics
+                        (workbench -> method_comparison, ADR-259)
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
@@ -1110,3 +1116,35 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > computed quantity with the inputs that kept it unknown), `repair_burden` (correction, deletion and
 > backfill work), `workload` (coverage, latency, query and storage) and `control_demand` (the G6
 > planning fixture). They are library only, with no production caller (D-EVAL03-5).
+>
+> **Update (EVAL02B, ADR-259, ADR-260; 2026-12-30):** a new library package `engine/method_comparison/`
+> (layer `method_comparison -> evaluation_runs, evaluation_design, economics`; Django-free, in process,
+> no writer, no grant). It reads the evaluation registry's judged readouts, the frozen frame and the cost
+> readouts, and never recomputes a metric. `engine.evaluation_runs` now exports its reviewer, appointment
+> and evidence checks (`barred_reviewers`, `reviewer_appointed`, `require_evidence`, `check_readout`,
+> `answered`) and `recorded_rows`. Tests `tests/engine/method_comparison/`; support
+> `tests/support/method_comparison.py`. The owner of `e201_comparison_inspect`, `c201_ui18_2` and
+> `c201_ui18_4` is `engine/workbench/method_comparison/` (purpose `method comparison`; routes
+> `routes.METHOD_COMPARISON_ROUTES`; `Runtime.method_comparison` is `None` in the shipped runtime: typed
+> 503; tests `tests/engine/workbench/method_comparison/`). List windows share
+> `engine.workbench.resources.page_window`. No panel (F-054).
+>
+> **Update (EVAL02B repair round 1, ADR-261; 2026-12-30):** `engine/method_comparison/` adds `scopes` (an arm's
+> scope against the predicate's `max_scope`). `engine.evaluation_design` adds `untouched_groups` (independent
+> groups; a frozen stratum's `count` is rows) and `EvaluationDesigns.revision`/`still`;
+> `engine.evaluation_runs` adds `EvaluatedState`, `evaluated_state`, `still` and `obligation_name`;
+> `engine.economics` adds `charges_of`. No layer changes.
+>
+> **Update (EVAL02B repair round 2, ADR-262; 2026-12-30):** `engine.evaluation_design` adds
+> `dependence_groups`, the one grouping of a whole frame. `untouched_groups` returns groups instead of a count
+> for one cell, and `study_frame` checks a power plan's `n` with the same grouping. `engine.evaluation_runs`
+> exports `reviewed_authorship`. No layer changes.
+>
+> **Update (EVAL02B repair round 3, ADR-263; 2026-12-30):** `engine/evaluation_design/` adds `independence`
+> (`StudyGroups`, `study_groups`, `stated_groups`), the only count of independent groups, read through
+> `EvaluationDesigns.study_groups`. `dependence_groups` and `untouched_groups` are removed. `engine.evaluation_runs`
+> exports `independent_groups`; its metric, its lock and `engine.method_comparison` use that read. No layer changes.
+>
+> **Update (EVAL02B repair round 4, ADR-264; 2026-12-30):** `engine.evaluation_design` exports `unstated_dimensions`, and
+> `engine.evaluation_runs` exports `EARLIER_COUNT`. The metric and the lock share one rule for a bound over all interval
+> plans of an estimand (`engine/evaluation_runs/estimation.py`). No layer changes.

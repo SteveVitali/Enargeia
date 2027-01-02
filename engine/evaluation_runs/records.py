@@ -7,7 +7,8 @@
 * ``RunObservations`` is the producer's report of what each arm did on each frozen opportunity
   (the claim it emitted, an abstention, a failure, a cancellation, nothing): the observed output
   and its cost references, never a verdict. Truth comes only from the label owner
-  (``EvaluationDesigns.resolved_truth``). ``None`` means the producer has not reported.
+  (``EvaluationDesigns.resolved_truth``). ``None`` means the producer has not reported;
+  an answer its contract does not declare is no answer (``declared_observation``).
 * ``RunJobs`` admits a run as a kernel child job of its charter's one budget root, answers the
   root's state read-only before anything is recorded, and the job's state with its last recorded
   attempt outcome (``outcome``), from which alone a staged result is served (``KernelRuns`` in
@@ -29,6 +30,10 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Literal, Protocol
+
+from engine.evaluation_design import FIELDS, DesignRefusal
+
+from .vocabulary import OBSERVATIONS
 
 RefusalKind = Literal[
     "absent", "conflict", "forbidden", "invalid", "stale", "exhausted", "unavailable"
@@ -92,6 +97,30 @@ class Observation:
     cost_refs: tuple[Mapping[str, Any], ...] = ()
     harm_stop: bool = False
     features_at: datetime | None = None
+
+
+def declared_observation(report: Observation) -> bool:
+    """Whether every member a run judges by is one the contract declares: the status, the claim (a
+    complete typed ref), the harm stop and an instant with its offset."""
+    claim, seen = report.claim_ref, report.features_at
+    if type(report.status) is not str or report.status not in OBSERVATIONS:
+        return False
+    if type(report.harm_stop) is not bool:
+        return False
+    if seen is not None and (not isinstance(seen, datetime) or seen.utcoffset() is None):
+        return False
+    try:
+        return claim is None or bool(FIELDS.ref(dict(claim), "/claim_ref"))
+    except (DesignRefusal, TypeError, ValueError):
+        return False
+
+
+def stated_members(report: Observation) -> tuple[str, ...]:
+    """What an emitted report said besides its status, so that a later read can tell a producer that
+    leaves it out from one that says something else (ADR-264 §1). ``harm_stop`` always has an
+    answer, and ``useful`` is never read."""
+    members = ("claim_ref", "features_at", "output_refs", "cost_refs")
+    return tuple(member for member in members if getattr(report, member))
 
 
 @dataclass(frozen=True, slots=True)

@@ -49,7 +49,8 @@ from __future__ import annotations
 
 import copy
 import threading
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import replace
 from datetime import datetime
 from typing import Any, Final
@@ -60,6 +61,7 @@ from engine.evaluation_design import (
     METRIC_POLICY_REFS,
     DesignRefusal,
     EvaluationDesigns,
+    StudyGroups,
     content_digest,
     digest_of,
     instant_of,
@@ -78,6 +80,8 @@ from .locking import (
     check_branch,
     check_identity,
     check_readout,
+    earlier_counts,
+    independent_groups,
     invalidated_members,
     judge_lock,
     locked_members,
@@ -85,6 +89,7 @@ from .locking import (
     owed_obligations,
     require_evidence,
     reviewer_appointed,
+    without_earlier_bounds,
 )
 from .records import (
     LockEvidence,
@@ -95,10 +100,13 @@ from .records import (
     RunObservations,
     RunRefusal,
     answered,
+    declared_observation,
+    stated_members,
 )
 from .states import (
     ArmOutcome,
     CharterState,
+    EvaluatedState,
     HistoryEvent,
     Invalidation,
     JudgedEvaluation,
@@ -154,6 +162,18 @@ def _usefulness(bucket: str, basis: str) -> bool | None:
     return None
 
 
+def recorded_rows(accounting: Mapping[str, Any]) -> dict[str, RowOutcome]:
+    """The estimation row of each opportunity one arm's recorded accounting names (``_usefulness``
+    of its bucket and truth basis), so a reader recomputes any subset by the one metric rule."""
+    basis = str(accounting["truth_basis"])
+    return {
+        str(row["opportunity_id"]): RowOutcome(
+            str(row["bucket"]), _usefulness(str(row["bucket"]), basis)
+        )
+        for row in accounting["rows"]
+    }
+
+
 def _keys(refs: Sequence[Mapping[str, Any]]) -> list[tuple[str, ...]]:
     return sorted(ref_key(r) for r in refs)
 
@@ -205,6 +225,26 @@ class EvaluationRuns:
             return copy.deepcopy(
                 tuple(self._runs[k] for k in self._order if k[:2] == (realm, tenant_id))
             )
+
+    def evaluated_state(self, realm: str, run_id: str, *, tenant_id: str) -> EvaluatedState | None:
+        """What a judgement of this run rests on now (``EvaluatedState``)."""
+        with self._lock, self.designs.still():
+            run = self._runs.get((realm, tenant_id, run_id))
+            if run is None:
+                return None
+            charter = self._charters[(realm, tenant_id, str(run.charter_ref["id"]))]
+            return copy.deepcopy(
+                EvaluatedState(run, charter, self.designs.revision(realm, tenant_id))
+            )
+
+    @contextmanager
+    def still(self, realm: str, judged: EvaluatedState) -> Iterator[bool]:
+        """Hold this registry and the design registry still and say whether they are exactly as
+        ``judged``: what the caller records inside rests on the state it judged. Never ask an
+        outside owner inside."""
+        with self._lock, self.designs.still():
+            run = judged.run
+            yield self.evaluated_state(realm, run.run_id, tenant_id=run.tenant_id) == judged
 
     def evaluation(
         self, realm: str, evaluation_id: str, *, tenant_id: str
@@ -339,13 +379,15 @@ class EvaluationRuns:
     def _observed(
         self, realm: str, tenant_id: str, run_id: str, arm: Mapping[str, Any], identifier: str
     ) -> Observation | None:
-        """The producer's report (``None``: none; a producer that raises, or answers with no
-        ``Observation``: 503)."""
+        """The producer's report (``None``: none). A producer that raises, or answers with anything
+        its contract does not declare (``declared_observation``), is unknown: 503."""
         unknown = "observation_authority_unknown"
         report: object = answered(
             lambda: self.observations.observe(realm, tenant_id, run_id, arm, identifier), unknown
         )
-        if report is not None and not isinstance(report, Observation):
+        if report is None:
+            return None
+        if not isinstance(report, Observation) or not declared_observation(report):
             raise RunRefusal("unavailable", unknown)
         return report
 
@@ -656,7 +698,9 @@ class EvaluationRuns:
             else:
                 bucket = observed.status
             rows[identifier] = RowOutcome(bucket, _usefulness(bucket, basis))
-            truth[identifier] = {"bucket": bucket, "label_refs": labels}
+            truth[identifier] = {
+                "bucket": bucket, "label_refs": labels, "stated": stated_members(observed)
+            }  # fmt: skip
             cost_refs += [copy.deepcopy(dict(r)) for r in observed.cost_refs]
             detail.append({
                 "opportunity_id": identifier, "bucket": bucket, "reason": reason,
@@ -671,7 +715,8 @@ class EvaluationRuns:
         binding = self._binding(realm, tenant_id, run, charter, arm, now)
         readout = None
         if protocol is not None:
-            readout = self._readout(run, charter, arm, binding, protocol, rows, harm)
+            groups = independent_groups(self.designs, realm, tenant_id, protocol.ref)
+            readout = self._readout(run, charter, arm, binding, protocol, groups, rows, harm)
         return ArmOutcome(copy.deepcopy(dict(arm)), accounting, binding, readout, truth)
 
     def _binding(
@@ -722,11 +767,11 @@ class EvaluationRuns:
 
     def _readout(
         self, run: RunState, charter: Recorded, arm: Mapping[str, Any], binding: Recorded,
-        protocol: Any, rows: Mapping[str, RowOutcome], harm: bool,
+        protocol: Any, groups: StudyGroups, rows: Mapping[str, RowOutcome], harm: bool,
     ) -> Recorded:  # fmt: skip
         body = protocol.body()
         metrics = [
-            compute_metric(body, estimand, rows, harm_stopped=harm)
+            compute_metric(body, estimand, rows, groups=groups, harm_stopped=harm)
             for estimand in body["estimands"]
         ]
         results = [m.result for m in metrics]
@@ -858,7 +903,7 @@ class EvaluationRuns:
                 raise RunRefusal("invalid", "review_does_not_lock", "/decision")
             if str(bound["budget_root_id"]) != admitted_root:
                 raise RunRefusal("invalid", "budget_root_not_admitted")
-            check_readout(run, outcome)
+            check_readout(self.designs, realm, run, outcome)
             for fallen in self._evaluation_reasons(realm, tenant_id, run, outcome, now):
                 if not fallen.startswith(_INVALIDATED):
                     continue  # a promotion that is blocked stays named; the lock is no pass
@@ -964,7 +1009,7 @@ class EvaluationRuns:
                     return "charter_superseded"
                 if not self._milestone_current(realm, tenant_id, bound):
                     return "milestone_protocol_superseded"
-                check_readout(run, outcome)
+                check_readout(self.designs, realm, run, outcome)
                 reasons = self._evaluation_reasons(realm, tenant_id, run, outcome, now)
                 if any(r.startswith(_INVALIDATED) for r in reasons):
                     return "readout_not_current"
@@ -1082,7 +1127,8 @@ class EvaluationRuns:
         current, a changed truth resolution, a revised threshold predicate, an expired promotion
         or a lock that no longer stands (ADR-254) each names ``invalidated:<reason>``; a charter
         revised since is named and ends nothing (ADR-256 §7); unknown authority refuses (503).
-        A recorded invalidation is final and is the one reason given."""
+        A recorded invalidation is final and ends the judgment. A lock whose readout an earlier rule
+        counted is named whatever else stands (``earlier_counts``)."""
         with self._lock:
             return self._consistently(
                 realm, run, outcome, lambda o: self._reliance(realm, tenant_id, run, o, now)
@@ -1106,9 +1152,12 @@ class EvaluationRuns:
         self, realm: str, tenant_id: str, run: RunState, outcome: ArmOutcome, now: datetime
     ) -> list[str]:
         if outcome.invalidation is not None:
-            return [f"{_INVALIDATED}recorded:{outcome.invalidation.control.ref['id']}"]
-        fallen, named = self._judged_lock(realm, tenant_id, run, outcome, now)
-        return [*fallen, *self._evaluation_reasons(realm, tenant_id, run, outcome, now), *named]
+            reasons = [f"{_INVALIDATED}recorded:{outcome.invalidation.control.ref['id']}"]
+        else:
+            fallen, named = self._judged_lock(realm, tenant_id, run, outcome, now)
+            held = self._evaluation_reasons(realm, tenant_id, run, outcome, now)
+            reasons = [*fallen, *held, *named]
+        return [*reasons, *earlier_counts(self.designs, realm, tenant_id, outcome)]
 
     def _evaluation_reasons(
         self, realm: str, tenant_id: str, run: RunState, outcome: ArmOutcome, now: datetime
@@ -1152,9 +1201,20 @@ class EvaluationRuns:
             if held["bucket"] not in ("correct", "incorrect", "unknown_truth"):
                 continue  # not an emitted output: no truth was resolved for it
             observed = self._observed(realm, tenant_id, run.run_id, outcome.arm_ref, identifier)
-            if observed is None or observed.claim_ref is None:
-                reasons.append(f"invalidated:observation_unavailable:{identifier}")
+            name = f"{outcome.arm_ref['id']}/{identifier}"
+            if observed is None:
+                # The producer says nothing now, which is unknown, never a change (ADR-263 §5).
+                raise RunRefusal("unavailable", f"observations_unreported:{name}")
+            if observed.status != "emitted":
+                reasons.append(f"invalidated:observation_changed:{identifier}")
                 continue
+            if observed.claim_ref is None:
+                raise RunRefusal("unavailable", f"claim_missing:{name}")
+            silent = set(held["stated"]) - set(stated_members(observed))
+            if silent:
+                # The producer leaves out what it told the run: unknown, never a change
+                # (ADR-264 §1).
+                raise RunRefusal("unavailable", f"observation_incomplete:{min(silent)}:{name}")
             bucket, _, _ = self._truth(
                 realm, tenant_id, by_id[identifier], observed, basis, protocol_body, now,
                 frozenset({run.request.author_id}),
@@ -1184,7 +1244,7 @@ class EvaluationRuns:
         if head is None:
             return None, reliance
         stored = head.document()
-        document: dict[str, Any] = stored["document"]
+        document = without_earlier_bounds(stored["document"], reliance)
         if any(r.startswith(_INVALIDATED) for r in reliance):
             document["current_eligibility"] = "invalidated"
         elif PROMOTION_BLOCKED in reliance:

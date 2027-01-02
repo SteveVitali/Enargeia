@@ -60,6 +60,9 @@ from .inventory import READS as INVENTORY_READS
 from .jobs import JOBS_PURPOSE, JobsOwner
 from .jobs import OWNED as JOBS_OWNED
 from .jobs import READS as JOBS_READS
+from .method_comparison import COMMANDS as METHOD_COMPARISON_COMMANDS
+from .method_comparison import METHOD_COMPARISON_PURPOSE, MethodComparisonOwner
+from .method_comparison import READS as METHOD_COMPARISON_READS
 from .native_acceptance import COMMANDS as NATIVE_ACCEPTANCE_COMMANDS
 from .native_acceptance import NATIVE_ACCEPTANCE_PURPOSE, NativeAcceptanceOwner
 from .native_acceptance import READS as NATIVE_ACCEPTANCE_READS
@@ -142,6 +145,9 @@ OWNED_PURPOSES: Final = MappingProxyType(
             (*EVALUATION_RUNS_READS, *EVALUATION_RUNS_COMMANDS), EVALUATION_RUNS_PURPOSE
         ),
         **dict.fromkeys(
+            (*METHOD_COMPARISON_READS, *METHOD_COMPARISON_COMMANDS), METHOD_COMPARISON_PURPOSE
+        ),
+        **dict.fromkeys(
             (*EVALUATION_DESIGN_READS, *EVALUATION_DESIGN_COMMANDS), EVALUATION_DESIGN_PURPOSE
         ),
         **dict.fromkeys((*ECONOMICS_READS, *ECONOMICS_COMMANDS), ECONOMICS_PURPOSE),
@@ -219,6 +225,9 @@ class Runtime:
     # 503); its model gateway, procedures, tools and kernel bridge are fixtures only.
     semantic_tasks: SemanticTasksOwner | None = None
     evaluation_runs: EvaluationRunsOwner | None = None
+    # The baseline comparison and promotion proposal owner (ADR-260): ``None`` in the shipped
+    # runtime (typed 503); its arm-method and arm-cost seams are fixtures only.
+    method_comparison: MethodComparisonOwner | None = None
     economics: EconomicsOwner | None = None
     # The E201-EVAL frame, label and policy owner (ADR-225): ``None`` in the shipped runtime
     # (typed 503); its reviewer-appointment and evidence-access seams are fixtures only.
@@ -308,6 +317,8 @@ class Runtime:
             return False
         if operation_id in EVALUATION_RUNS_COMMANDS and self.evaluation_runs is None:
             return False
+        if operation_id in METHOD_COMPARISON_COMMANDS and self.method_comparison is None:
+            return False
         if operation_id in ECONOMICS_COMMANDS and self.economics is None:
             return False
         if operation_id in EVALUATION_DESIGN_COMMANDS and self.evaluation_design is None:
@@ -362,6 +373,7 @@ class Runtime:
         connected |= dict.fromkeys(TASK_CONFIGURATION_READS, self.task_configuration is not None)
         connected |= dict.fromkeys(SEMANTIC_TASKS_READS, self.semantic_tasks is not None)
         connected |= dict.fromkeys(EVALUATION_RUNS_READS, self.evaluation_runs is not None)
+        connected |= dict.fromkeys(METHOD_COMPARISON_READS, self.method_comparison is not None)
         connected |= dict.fromkeys(ECONOMICS_READS, self.economics is not None)
         connected |= dict.fromkeys(EVALUATION_DESIGN_READS, self.evaluation_design is not None)
         connected |= dict.fromkeys(SEMANTIC_RULES_READS, self.semantic_rules is not None)

@@ -5,7 +5,11 @@ record nothing until every one has passed.
 A lock never computes a metric: it checks that the trusted readout is exactly the recorded one
 (its digest and its embedded protocol's digest recomputed) and that each metric result is bound to
 its frozen estimand, role, design, estimator, interval plan, opportunities, denominator and
-groups, over the stored rows (``metric_problems``). The numerator, the estimate, the bounds and the
+independent groups, over the stored rows (``metric_problems``). The groups are the design owner's
+(``independent_groups``, ADR-263), so a readout counted by any other rule is refused, never read
+again under this one. A lock already recorded on such a readout stays recorded; a read of it names
+that and withholds what the rule does not allow (``earlier_counts``, ``without_earlier_bounds``;
+ADR-264 §2). The numerator, the estimate, the bounds and the
 missing-power judgment stay ``estimation``'s word (ADR-256 §6).
 
 Every member of a request is resolved against its owner's current record, never taken as stated:
@@ -29,7 +33,7 @@ earlier than the lock and than what the end rests on (ADR-257 §1, §2); anythin
 from __future__ import annotations
 
 import copy
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, Final, Literal
@@ -38,13 +42,14 @@ from engine.evaluation_design import (
     PROTOCOL_KIND,
     DesignRefusal,
     EvaluationDesigns,
+    StudyGroups,
     content_digest,
     digest_of,
     same,
 )
 
 from .documents import ref_key
-from .estimation import RELEASED, exact, number, rows_of
+from .estimation import RELEASED, bound_allowed, counted_groups, exact, number, plans_of, rows_of
 from .records import (
     ArmBinding,
     EvidenceRole,
@@ -55,12 +60,16 @@ from .records import (
     answered,
 )
 from .states import ArmOutcome, CharterState, ReadoutLock, Recorded, RunState
-from .vocabulary import DESCRIPTIVE_ROLES, E201, READOUT_KIND
+from .vocabulary import DESCRIPTIVE_ROLES, E201, READOUT_KIND, REASON_CODES
 
 Branch = Literal["milestone", "protocol", "legacy"]
 LOCKING_DECISION: Final = "approve"
 OMISSION_MAX: Final = 256  # E201 ``ResourceState.omissions`` items
 EARLY_INSTANT: Final = "instant_before_record"
+# A served lock whose readout was counted or bounded by an earlier rule of independent groups, by
+# estimand (ADR-264 §2).
+EARLIER_COUNT: Final = "lock_counted_by_earlier_rule:"
+_GROUP_PROBLEMS: Final = ("independent_group_count", "confidence")
 _STANDINGS: Final = ("current", "superseded", "absent")
 _WEIGHTED: Final = frozenset({"hajek_ipw_ratio", "horvitz_thompson_total"})
 
@@ -147,10 +156,26 @@ def check_identity(
         raise RunRefusal("conflict", "readout_not_evaluation", "/readout_refs")
 
 
-def check_readout(run: RunState, outcome: ArmOutcome) -> None:
+def independent_groups(
+    designs: EvaluationDesigns, realm: str, tenant_id: str, protocol_ref: Mapping[str, Any]
+) -> StudyGroups:
+    """The independent groups of an exact study protocol by the design owner's one read. No answer
+    is unknown (503): a count is never made up here."""
+    try:
+        found = designs.study_groups(realm, protocol_ref, tenant_id=tenant_id)
+    except DesignRefusal:
+        found = None
+    if found is None:
+        raise RunRefusal("unavailable", "independent_groups_unavailable")
+    return found
+
+
+def check_readout(
+    designs: EvaluationDesigns, realm: str, run: RunState, outcome: ArmOutcome
+) -> None:
     """The readout is the trusted one, whole: its digest and its embedded protocol's digest are
     recomputed, it names this charter, run and binding, and its metrics implement the frozen
-    estimands (``metric_problems``)."""
+    estimands over the protocol's independent groups (``metric_problems``)."""
     readout = outcome.head_readout
     if readout is None:
         return
@@ -170,14 +195,55 @@ def check_readout(run: RunState, outcome: ArmOutcome) -> None:
     ):
         if not same(document[member], stored):
             raise RunRefusal("conflict", f"readout_mismatch:{member}", "/study_readout_ref")
-    buckets = {str(row["opportunity_id"]): str(row["bucket"]) for row in outcome.accounting["rows"]}
-    problems = metric_problems(document, buckets)
+    problems = _recorded_problems(designs, realm, run.tenant_id, outcome, document)
     if problems:
         raise RunRefusal("conflict", f"readout_not_frozen:{problems[0]}", "/study_readout_ref")
 
 
+def _recorded_problems(
+    designs: EvaluationDesigns, realm: str, tenant_id: str, outcome: ArmOutcome,
+    document: Mapping[str, Any],
+) -> list[str]:  # fmt: skip
+    """``metric_problems`` of a recorded readout over its protocol's groups and stored rows."""
+    buckets = {str(row["opportunity_id"]): str(row["bucket"]) for row in outcome.accounting["rows"]}
+    groups = independent_groups(designs, realm, tenant_id, document["study_protocol_ref"])
+    return metric_problems(document, groups, buckets)
+
+
+def earlier_counts(
+    designs: EvaluationDesigns, realm: str, tenant_id: str, outcome: ArmOutcome
+) -> list[str]:
+    """``EARLIER_COUNT`` and the estimand, for each result of a locked readout whose group count or
+    confidence bound the rule in force does not give (none: no lock, or no study protocol)."""
+    readout = outcome.head_readout
+    if outcome.lock is None or readout is None:
+        return []
+    found = _recorded_problems(designs, realm, tenant_id, outcome, readout.body["document"])
+    parted = [problem.partition(":") for problem in found]
+    names = [name for member, _, name in parted if member in _GROUP_PROBLEMS]
+    return [f"{EARLIER_COUNT}{name}" for name in dict.fromkeys(names)]
+
+
+def without_earlier_bounds(document: dict[str, Any], reasons: Collection[str]) -> dict[str, Any]:
+    """The served copy of a readout ``earlier_counts`` names (in ``reasons``): those results have no
+    confidence bound and are not eligible, and nor is the readout. The recorded version is
+    untouched and nothing is counted again; the recorded group count stays, named as what it is."""
+    named = {r.removeprefix(EARLIER_COUNT) for r in reasons if r.startswith(EARLIER_COUNT)}
+    for metric in document["metrics"]:
+        if metric["estimand_id"] not in named:
+            continue
+        metric["confidence_lower"] = metric["confidence_upper"] = None
+        if metric["disposition"] == "eligible_scoped":
+            metric["disposition"] = "inconclusive"
+            held = {*metric["reason_codes"], "invalid_sampling_design"} - {"none"}
+            metric["reason_codes"] = [code for code in REASON_CODES if code in held]
+    if named and document["current_eligibility"] == "eligible_scoped":
+        document["current_eligibility"] = "inconclusive"
+    return document
+
+
 def metric_problems(
-    document: Mapping[str, Any], buckets: Mapping[str, str] | None = None
+    document: Mapping[str, Any], groups: StudyGroups, buckets: Mapping[str, str] | None = None
 ) -> list[str]:
     """Where a readout's metric results depart from its frozen protocol, structurally: one result
     per estimand in order; the estimand's role, design and estimator; only the frozen rows of that
@@ -201,8 +267,8 @@ def metric_problems(
         used, unknown = metric["opportunity_ids"], metric["unknown_outcome_ids"]
         if len(set(used)) != len(used) or not set(used) <= rows or not set(unknown) <= set(used):
             problems.append(f"opportunity_ids:{name}")
-        plans, index = protocol["interval_plans"], metric["interval_plan_index"]
-        if index >= len(plans) or plans[index]["estimand_id"] != name:
+        plans = plans_of(protocol, name)
+        if metric["interval_plan_index"] not in plans:
             problems.append(f"interval_plan_index:{name}")
         reasons, disposition = metric["reason_codes"], metric["disposition"]
         clean = reasons == ["none"]
@@ -214,22 +280,22 @@ def metric_problems(
             problems.append(f"disposition:{name}")
         if disposition == "eligible_scoped" and estimand["analytic_role"] in DESCRIPTIVE_ROLES:
             problems.append(f"analytic_role:{name}")
-        method = plans[index]["method"] if index < len(plans) else None
-        rowwise = _row_problems(metric, estimand, frozen, method, buckets)
+        rowwise = _row_problems(metric, estimand, frozen, plans, buckets, groups)
         problems += [f"{member}:{name}" for member in rowwise]
     return problems
 
 
 def _row_problems(
     metric: Mapping[str, Any], estimand: Mapping[str, Any], frozen: Sequence[Mapping[str, Any]],
-    method: str | None, buckets: Mapping[str, str] | None,
+    plans: Mapping[int, Mapping[str, Any]], buckets: Mapping[str, str] | None,
+    groups: StudyGroups,
 ) -> list[str]:  # fmt: skip
     """The members of one metric result the stored rows alone settle: every frozen row counted
     (only a coding over released outputs may leave one out, and then exactly the unreleased
-    ones); the unknown outcomes; the distinct dependence groups; the denominator over the frozen
-    weights; no estimate without a denominator or with an unknown, and always one otherwise; the
-    identification bounds in order and equal to the estimate; no confidence bound from a plan that
-    gives none."""
+    ones); the unknown outcomes; the independent groups (the fewest any of the estimand's plans
+    counts); the denominator over the frozen weights; no estimate without a denominator or with an
+    unknown, and always one otherwise; the identification bounds in order and equal to the estimate;
+    no confidence bound that some plan of the estimand does not allow (``bound_allowed``)."""
     coding, problems = str(estimand["outcome_coding"]), []
     released_only = coding == "material_error_is_one"
     used, unknown = set(metric["opportunity_ids"]), metric["unknown_outcome_ids"]
@@ -244,7 +310,8 @@ def _row_problems(
         named = {i for i in used if buckets.get(str(i)) == "unknown_truth"}
         if set(unknown) != named:
             problems.append("unknown_outcome_ids")
-    if metric["independent_group_count"] != len({r["dependence_group_id"] for r in counted}):
+    _, independent = counted_groups(plans, groups, [str(r["opportunity_id"]) for r in counted])
+    if metric["independent_group_count"] != independent:
         problems.append("independent_group_count")
     weights = [row["analysis_weight"] for row in counted]
     total = exact(len(counted))
@@ -263,7 +330,7 @@ def _row_problems(
         identified = low is not None and high is not None and low <= high and settled
     if not identified:
         problems.append("identification")
-    bounded = method == "exact_binomial_independent" and metric["estimate"] is not None
+    bounded = metric["estimate"] is not None and bound_allowed(plans, counted, independent)
     if not bounded and (metric["confidence_lower"], metric["confidence_upper"]) != (None, None):
         problems.append("confidence")
     return problems
@@ -482,7 +549,7 @@ def bounded_omission(text: str) -> str:
     return text[: OMISSION_MAX - len(suffix)] + suffix
 
 
-def _obligation(ref: Mapping[str, Any]) -> str:
+def obligation_name(ref: Mapping[str, Any]) -> str:
     """One owed duty: its kind, ID and version and, always whole, a digest of the complete ref
     (the complete refs are in the evaluation's history)."""
     suffix = f"@{ref['version']}"
@@ -502,10 +569,10 @@ def act_reasons(outcome: ArmOutcome) -> list[str]:
     return [bounded_omission(text) for text in named]
 
 
-def owed_obligations(outcome: ArmOutcome) -> list[Mapping[str, Any]]:
-    """The duties a locked evaluation still owes, each once: those its lock names, then those only
-    an ended lock it replaced named. A replacement discharges nothing (ADR-257 §3)."""
-    locks = [k for k in (outcome.lock, *outcome.former_locks) if k is not None]
+def owed_obligations(*outcomes: ArmOutcome) -> list[Mapping[str, Any]]:
+    """The duties locked evaluations still owe, each once: those a lock names, then those only an
+    ended lock it replaced named. A replacement discharges nothing (ADR-257 §3)."""
+    locks = [k for o in outcomes for k in (o.lock, *o.former_locks) if k is not None]
     owed: dict[tuple[str, ...], Mapping[str, Any]] = {}
     for lock in locks:
         for ref in lock.review.body["remaining_obligation_refs"]:
@@ -513,9 +580,11 @@ def owed_obligations(outcome: ArmOutcome) -> list[Mapping[str, Any]]:
     return list(owed.values())
 
 
-def lock_omissions(outcome: ArmOutcome) -> list[str]:
+def lock_omissions(outcome: ArmOutcome, reasons: Collection[str] = ()) -> list[str]:
     """What a served lock must keep saying: it is not a pass, whatever eligibility the readout it
-    locked was stored with, and the duties still owed, a replaced lock's included."""
+    locked was stored with, and the duties still owed, a replaced lock's included. ``reasons``: what
+    the read names already; an eligibility that rests on an earlier count (``earlier_counts``) is
+    not repeated."""
     lock: ReadoutLock | None = outcome.lock
     if lock is None:
         return []
@@ -523,6 +592,8 @@ def lock_omissions(outcome: ArmOutcome) -> list[str]:
     eligibility = "legacy_descriptive"
     if lock.readout is not None:
         eligibility = str(lock.readout.body["document"]["current_eligibility"])
+        if eligibility == "eligible_scoped" and any(r.startswith(EARLIER_COUNT) for r in reasons):
+            eligibility = "inconclusive"
     named.append(f"locked_without_pass:{eligibility}")
     owed = sorted(owed_obligations(outcome), key=ref_key)
-    return [bounded_omission(text) for text in named] + [_obligation(ref) for ref in owed]
+    return [bounded_omission(text) for text in named] + [obligation_name(ref) for ref in owed]

@@ -91,7 +91,7 @@ class ArmOutcome:
     accounting: Mapping[str, Any]
     binding: Recorded
     readout: Recorded | None
-    truth: Mapping[str, Any]  # opportunity id -> (bucket, label refs) at production
+    truth: Mapping[str, Any]  # opportunity id -> (bucket, label refs, members stated) at production
     lock: ReadoutLock | None = None
     invalidation: Invalidation | None = None
     former_locks: tuple[ReadoutLock, ...] = ()
@@ -142,3 +142,14 @@ class RunState:
     outcomes: tuple[ArmOutcome, ...] = field(default=())
     omissions: tuple[str, ...] = field(default=())
     staged: Staged | None = field(default=None, repr=False)
+
+
+@dataclass(frozen=True, slots=True)
+class EvaluatedState:
+    """Everything recorded in process that a judgement of one run rests on, at one moment: the
+    run, its charter with every version, and the design registry's ``revision`` (frames, policies,
+    protocols, labels, exposures). Two equal ones: nothing recorded changed between them."""
+
+    run: RunState
+    charter: CharterState
+    design_revision: int

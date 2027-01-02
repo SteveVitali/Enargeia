@@ -33,6 +33,7 @@ from . import (
     filters,
     inventory,
     jobs,
+    method_comparison,
     native_acceptance,
     native_contracts,
     native_handles,
@@ -113,6 +114,8 @@ def route_view(route: str) -> View:
             return economics.serve(request, runtime(), route)
         if route in evaluation_runs.ROUTES:
             return evaluation_runs.serve(request, runtime(), route)
+        if route in method_comparison.ROUTES:
+            return method_comparison.serve(request, runtime(), route)
         if route in evaluation_design.ROUTES:
             return evaluation_design.serve(request, runtime(), route)
         if route in semantic_rules.ROUTES:

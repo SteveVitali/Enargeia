@@ -229,6 +229,43 @@ def test_a_grouped_bootstrap_resamples_only_carried_groups(
     )
 
 
+@pytest.mark.parametrize(
+    ("dimension", "change"),
+    [
+        ("copy_cluster", None),
+        ("source_cycle", None),
+        ("publisher_lineage", lambda b: b["opportunities"][U2].update(publisher_lineage_id=None)),
+    ],
+)
+def test_an_exact_binomial_plan_groups_only_by_what_every_row_states(
+    world: DesignWorld,
+    study_refs: Doc,
+    dimension: str,
+    change: Callable[[Doc], Any] | None,
+) -> None:
+    """Stated by no row, carried by no member, or missing on one row only: no actual evidence of
+    independent units under that plan (ADR-264 §4)."""
+
+    def grouped(body: Doc) -> None:
+        body["interval_plans"][0]["grouping_dimensions"] = ["sampling_unit", dimension]
+        if change is not None:
+            change(body)
+
+    assert _invalid(world, _binomial(study_refs, grouped)) == (
+        "grouping_dimension_not_carried",
+        "/interval_plans/0/grouping_dimensions/1",
+    )
+
+
+def test_a_row_the_estimand_does_not_read_may_leave_its_dimension_out(
+    world: DesignWorld, study_refs: Doc
+) -> None:
+    body = _binomial(
+        study_refs, lambda b: b["opportunities"][DEV].update(publisher_lineage_id=None)
+    )
+    assert world.protocol(body).lifecycle == "proposed"
+
+
 def test_a_grouped_bootstrap_on_carried_groups_is_kept(world: DesignWorld, study_refs: Doc) -> None:
     def grouped(body: Doc) -> None:
         body["interval_plans"][0]["grouping_dimensions"] = ["publisher_lineage", "sampling_unit"]
@@ -281,6 +318,35 @@ def test_the_target_is_judged_on_the_recomputed_power(world: DesignWorld, study_
     assert _invalid(world, missed) == ("power_below_target", "/power/0/target_power")
     beyond = _declared(study_refs, achieved_power=Decimal("0.82"))
     assert _invalid(world, beyond) == ("power_not_recomputed", "/power/0/achieved_power")
+
+
+# --- a power n counts the frame's independent groups (ADR-262 §3) -------------------------------
+
+
+@pytest.mark.parametrize(
+    "sources",
+    [
+        {"u1": ("s-1",), "u2": ("s-1",)},
+        {"u1": ("s-1",), "u2": ("s-2",), "challenge": ("s-1", "s-2")},
+    ],
+    ids=["shared", "through a row of another role"],
+)
+def test_rows_that_share_a_source_are_no_two_power_units(
+    world: DesignWorld, sources: dict[str, tuple[str, ...]]
+) -> None:
+    """u1 and u2 keep two split group keys, but the frame's own grouping makes them one group."""
+    refs = world.study(**s.over_sources(**sources))
+    assert _invalid(world, _binomial(refs)) == (
+        "power_n_exceeds_independent_groups",
+        "/power/0/planned_independent_n",
+    )
+    # The same rows with no power claim are accepted: only the claimed n is wrong.
+    assert world.protocol(_a(refs)).lifecycle == "proposed"
+
+
+def test_exactly_the_groups_the_rows_are_can_be_planned(world: DesignWorld) -> None:
+    refs = world.study(**s.over_sources(u1=("s-1",), u2=("s-2",), challenge=("s-3", "s-4")))
+    assert world.protocol(_binomial(refs)).lifecycle == "proposed"
 
 
 # --- the exact-power work bound (L5) -----------------------------------------------------------

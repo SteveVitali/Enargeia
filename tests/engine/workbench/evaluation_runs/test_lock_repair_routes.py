@@ -29,8 +29,8 @@ from tests.engine.workbench.evaluation_runs.support import (
     shown_action,
     wire_valid,
 )
-from tests.support.evaluation_design import ext_ref
-from tests.support.evaluation_runs import REVIEWER, REVIEWER_ROLE
+from tests.support.evaluation_design import ext_ref, one_unit_protocol, sharing
+from tests.support.evaluation_runs import REVIEWER, REVIEWER_ROLE, count_by_split_keys
 from tests.support.milestone import TASK_KINDS
 from tests.support.source_catalog import BUDGET_ROOT, REALM
 
@@ -483,3 +483,38 @@ def test_a_wrong_kind_milestone_readout_is_400_even_when_it_resolves(
     assert response.status_code == 400, response.content
     at = "/input/milestone_readout_ref"
     assert error_codes(response) == {(f"{at}/schema_uri", "const"), (f"{at}/kind", "const")}
+
+
+def test_every_read_of_a_lock_on_an_earlier_count_names_it_and_serves_no_bound(
+    workbench_mount: Any, workbench_client: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """u1 and u2 are copies, and the lock was recorded while split keys alone counted: a bound of
+    0.5 and ``eligible_scoped``. Neither is served by any read (ADR-264 §2)."""
+
+    def copies(refs: Any) -> Any:
+        body = sharing(one_unit_protocol(refs), "copy_cluster_id", "u1", "u2")
+        body["interval_plans"][0]["minimum_independent_groups"] = 1
+        return body
+
+    w = EvaluationRouteWorld(workbench_mount, workbench_client, protocol=copies)
+    with monkeypatch.context() as earlier:
+        count_by_split_keys(earlier)
+        run = w.world.reviewed({"u1": "supported", "u2": "supported"})
+        run, _ = w.world.lock(run)
+    head = run.outcomes[0].head_readout
+    assert head is not None
+    assert head.document()["document"]["current_eligibility"] == "eligible_scoped"
+    identifier = w.evaluation_id(run)
+    evaluation, alias, listed = _reads(w, identifier)
+    for omissions in (evaluation, alias):
+        assert omissions.count("lock_counted_by_earlier_rule:accuracy") == 1
+        assert "locked_without_pass:inconclusive" in omissions
+    assert listed == [f"lock_counted_by_earlier_rule:{identifier}"]
+    served = w.json(f"{EVALUATIONS}/{identifier}")
+    assert wire_valid(served, "Wire_sem_c07_2") == []
+    assert served["state"]["lifecycle"] == "locked"
+    assert served["study_readout"]["current_eligibility"] == "inconclusive"
+    (metric,) = served["study_readout"]["metrics"]
+    assert (metric["confidence_lower"], metric["confidence_upper"]) == (None, None)
+    for path in (f"{EVALUATIONS}/{identifier}", f"{READOUTS}/{identifier}", EVALUATIONS):
+        assert b"eligible_scoped" not in w.get(path).content

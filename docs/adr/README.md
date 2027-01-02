@@ -249,3 +249,9 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-255](ADR-255-the-shared-protocol-reads-the-stored-author-of-a-judged-record.md) | The shared command protocol reads the stored author of a judged record | EVAL02C (149), branch `eval02c-work` | Accepted |
 | [ADR-256](ADR-256-lock-independence-by-one-list-ended-locks-and-owners-that-fail.md) | Lock independence by one list, ended locks and owners that fail | EVAL02C (149), repair round 1, branch `eval02c-fix1` | Accepted |
 | [ADR-257](ADR-257-a-lock-ends-only-on-a-declared-answer-at-an-instant-that-can-be-true.md) | A lock ends only on a declared answer, at an instant that can be true | EVAL02C (149), repair round 2, branch `eval02c-fix2` | Accepted |
+| [ADR-259](ADR-259-same-frame-comparison-claims-proposals-and-bounded-investigations.md) | Same-frame comparison, claim eligibility, promotion proposals and bounded investigations | EVAL02B (150) | Accepted |
+| [ADR-260](ADR-260-method-comparison-routes-and-one-list-window.md) | Method comparison routes and one list window | EVAL02B (150) | Accepted |
+| [ADR-261](ADR-261-independent-groups-whole-costs-scope-and-one-state-judged-and-recorded.md) | Independent groups, whole costs, a maximum scope, and one state judged and recorded | EVAL02B (150), repair round 1, branch `eval02b-fix1` | Accepted |
+| [ADR-262](ADR-262-investigations-stay-open-whole-groups-first-and-recorded-falls.md) | Investigations stay open, whole groups first, and a proposal's fall is recorded | EVAL02B (150), repair round 2, branch `eval02b-fix2` | Accepted |
+| [ADR-263](ADR-263-one-count-of-independent-groups-everywhere.md) | One count of independent groups, everywhere | EVAL02B (150), repair round 3, branch `eval02b-fix3` | Accepted |
+| [ADR-264](ADR-264-what-a-bound-needs-from-every-plan-row-and-report.md) | What a bound needs from every plan, every row and every report | EVAL02B (150), repair round 4, branch `eval02b-fix4` | Accepted |

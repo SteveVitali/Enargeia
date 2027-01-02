@@ -624,6 +624,36 @@ def study_bodies() -> dict[str, Doc]:
     }
 
 
+def over_sources(**sources: tuple[str, ...]) -> dict[str, Doc]:
+    """The ``study_bodies`` override whose named opportunities have these sources instead of their
+    own; every split group key stays distinct."""
+    manifest = study_bodies()["manifest"]
+    rows = [dict(o) for o in manifest["opportunities"]]
+    for row in rows:
+        if row["opportunity_id"] in sources:
+            row["source_refs"] = [ext_ref("Source", n) for n in sources[row["opportunity_id"]]]
+    return {"manifest": manifest | {"opportunities": rows}}
+
+
+def sharing(body: Doc, member: str, *names: str) -> Doc:
+    """``body`` whose named rows state one value of ``member`` (a cluster, lineage or unit)."""
+    for row in body["opportunities"]:
+        if row["opportunity_id"] in names:
+            row[member] = f"shared-{member}"
+    return body
+
+
+def one_unit_protocol(refs: Mapping[str, Any]) -> Doc:
+    """The binomial study with a power plan of one unit (reject on it: type I error 0.25 under
+    rate 0.25, power 0.875 under rate 0.875), so its author claims no second independent unit."""
+    body = binomial_protocol(http_protocol(refs))
+    body["power"][0] |= {
+        "null_rate": 0.25, "meaningful_difference": 0.625, "planned_independent_n": 1,
+        "rejection_counts": [1], "achieved_power": 0.875, "achieved_type_i_error": 0.25,
+    }  # fmt: skip
+    return body
+
+
 _PROTOCOL_INSTANTS = (
     "frozen_at", "evidence_cutoff", "feature_cutoff", "label_cutoff", "candidate_selection_at",
     "first_outcome_exposure_at", "expires_at",

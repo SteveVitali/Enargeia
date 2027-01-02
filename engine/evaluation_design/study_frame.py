@@ -20,7 +20,11 @@ first (an unresolvable one is 404); this module compares the protocol with them 
   opportunity holds (``freezing.cell_matches``). An included opportunity outside every cell
   (the frame's ``unstratified`` count) has no stratum a row can name: such a frame is refused
   ``frame_opportunity_unstratified`` at ``/frame_ref``, a named reason, never an unexplained
-  refusal (D-EVAL01B-3).
+  refusal (D-EVAL01B-3);
+* a power plan's ``n`` is at most the independent groups its estimand's rows really are
+  (``independence.study_groups``: rows under two split group keys that share a grouping value,
+  also through a row the estimand does not read, are one). ``study_methods`` first judges the
+  same rule by what the protocol alone shows (ADR-262 §3, ADR-263 §2).
 """
 
 from __future__ import annotations
@@ -30,7 +34,9 @@ from typing import Any
 
 from .documents import same
 from .freezing import cell_matches
+from .independence import study_groups
 from .records import DesignRefusal
+from .study_methods import planned_groups
 
 
 def _fail(code: str, pointer: str) -> DesignRefusal:
@@ -98,3 +104,21 @@ def frame_problems(
     ]
     if missing:
         raise _fail("opportunity_unaccounted", "/opportunities")
+    _power_groups(body, opportunities, split)
+
+
+def _power_groups(
+    body: Mapping[str, Any],
+    opportunities: Mapping[str, Mapping[str, Any]],
+    split: Mapping[str, Any],
+) -> None:
+    planned = [(i, p) for i, p in enumerate(body["power"]) if "planned_independent_n" in p]
+    if not planned:
+        return
+    groups = study_groups(body, opportunities, split)
+    estimands = {e["estimand_id"]: e for e in body["estimands"]}
+    for index, plan in planned:
+        held = planned_groups(body, estimands[plan["estimand_id"]], groups)
+        if plan["planned_independent_n"] > held:
+            pointer = f"/power/{index}/planned_independent_n"
+            raise _fail("power_n_exceeds_independent_groups", pointer)
