@@ -20,6 +20,7 @@ from engine.native_acceptance import (
     StagedBatch,
     proposal_of,
 )
+from engine.repair_runs import StoredHolds
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.native_acceptance import NativeAcceptanceOwner
 from engine.workbench.native_handles import NativeHandleStore
@@ -58,7 +59,7 @@ class AcceptanceMount:
         self.intake = losing
         self.jobs = KernelAcceptances(losing, connect, available_witness, "A", AUTHORITY)
         self.owner = NativeAcceptanceOwner(
-            losing, catalog(), jobs=self.jobs, store=NativeHandleStore(connect)
+            losing, catalog(), jobs=self.jobs, store=NativeHandleStore(connect), holds=StoredHolds()
         )
 
     def staged(self, numbers: Sequence[int] = (1, 2)) -> StagedBatch:

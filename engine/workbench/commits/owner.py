@@ -21,6 +21,10 @@ accepted). A lost commit acknowledgement leaves the command's outcome unknown; t
 and body reconcile it through the shared lookup, and the same proposal (any key) resolves the
 original receipt after the current gates.
 
+A group that an open repair names, by its receipt, its effect or anything it accepted, is absent in
+every read and is no cursor (``held_records``; ADR-356). Lineage that such a repair names is an
+unknown page. What a list leaves out it does not say.
+
 Every record is the caller's tenant's: a grant with no tenant would read or act platform-wide,
 which no grant may (403 ``platform_scope_required``, D-OPS03-10). Nothing is connected in the
 shipped runtime (``Runtime.commits`` is ``None``): every ARCH-C03 route is a typed 503.
@@ -56,6 +60,7 @@ from ..commands import (
     Progress,
     Ref,
 )
+from ..held_records import HeldRecords, held_records
 from ..registration import GrantScope
 from ..resources import E201, history_page, page, query_parameters, wire_time
 from .store import CommitStore
@@ -66,6 +71,7 @@ READS: Final = ("arch_c03_1", "arch_c03_2", "arch_c03_3", "arch_c03_4")
 OUTBOX_SCHEMA: Final = "urn:enargeia:schema:G2:outbox"
 WRITER_DISPLAY: Final = "the canonical transaction"
 _E201_ID_MAX: Final = 256
+LOOKED_MAX: Final = 1000  # groups that one page looks at, when open repairs hold most of them
 _STATUS: Final = {
     "invalid": ("invalid_semantics", 422),
     "conflict": ("conflict", 409),
@@ -194,10 +200,12 @@ class CommitsOwner:
             )
 
         def snapshot(conn: Any) -> tuple[GroupView | None, list[Any] | None]:
-            found = read_group(conn, tenant, identifier)
+            held = held_records(self.store.holds, conn, tenant)
+            found = _told(conn, held, tenant, identifier)
             if found is None or operation_id != "arch_c03_4":
                 return found, None
-            return found, group_dependencies(conn, found)
+            edges = group_dependencies(conn, found)
+            return found, None if edges is None or _names_held(held, found, edges) else edges
 
         view, edges = self.store.read(tenant, snapshot)
         if view is None:
@@ -212,11 +220,20 @@ class CommitsOwner:
         self, conn: Any, grant: GrantScope, cursor: str | None, limit: int, only: str | None
     ) -> dict[str, Any]:
         tenant = _tenant(grant.tenant_id)
-        if cursor is not None and read_group(conn, tenant, cursor) is None:
+        held = held_records(self.store.holds, conn, tenant)
+        if cursor is not None and _told(conn, held, tenant, cursor) is None:
             raise CommandRefusal("invalid_request", 400, "cursor_parameter")
-        groups, more = list_groups(conn, tenant, scope_id=only, after=cursor, limit=limit)
-        items = [dict(g.receipt) for g in groups]
-        return page(items, groups[-1].group_id if more else None, [], grant, "CommitGroupPage")
+        told, after, looked, more = list[GroupView](), cursor, 0, True
+        while more and len(told) <= limit:  # one more than the page: a cursor is a told group
+            if looked > LOOKED_MAX:
+                raise CommandRefusal("dependency_unavailable", 503, "commit_list_too_long")
+            groups, more = list_groups(conn, tenant, scope_id=only, after=after, limit=limit + 1)
+            told += [g for g in groups if not held.group(g)]
+            looked += len(groups)
+            after = groups[-1].group_id if groups else after
+        following = told[limit - 1].group_id if len(told) > limit else None
+        items = [dict(g.receipt) for g in told[:limit]]
+        return page(items, following, [], grant, "CommitGroupPage")
 
     def _state(self, view: GroupView, grant: GrantScope, now: datetime) -> dict[str, Any]:
         owed = [o for o, state in view.outboxes if state != "done"]
@@ -234,6 +251,24 @@ class CommitsOwner:
                 {"rel": "dependencies", "operation_id": "arch_c03_4", "resource_id": view.group_id},
             ],
         }
+
+
+def _told(conn: Any, held: HeldRecords, tenant_id: str, group_id: str) -> GroupView | None:
+    """The tenant's group, unless an open repair names it."""
+    found = read_group(conn, tenant_id, group_id)
+    return None if found is None or held.group(found) else found
+
+
+def _names_held(held: HeldRecords, view: GroupView, edges: list[Any]) -> bool:
+    """Whether a repair names either end of an edge. One that is no edge is the page's to refuse."""
+    scopes = [scope for scope, _ in view.members]
+    for edge in filter(_lineage_edge, edges):
+        ends = [
+            (r["kind"], r["id"], r.get("version") or "") for r in (edge["child"], edge["parent"])
+        ]
+        if held.any_of(ends, {*scopes, edge["parent_scope"]}):
+            return True
+    return False
 
 
 def _history(view: GroupView) -> list[dict[str, Any]]:

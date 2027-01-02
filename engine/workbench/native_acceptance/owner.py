@@ -19,7 +19,8 @@ staged 409, unknown current authority 503. The deciding job is admitted through 
 ``ready`` with that job, never a success from queue acceptance: the decision is the job's, under
 its fence (``engine.native_acceptance``). The native batch read is one fresh read-only snapshot
 of the stored batch, its members, store sidecar and adapter records; another tenant's batch, or
-an unknown one, is a uniform 404. Nothing is connected in the shipped runtime
+an unknown one, is a uniform 404, and so is one that an open repair names, itself or by one of its
+observations (``held_records``; ADR-356). Nothing is connected in the shipped runtime
 (``Runtime.native_acceptance`` is ``None``): every UI13 route refuses with a typed 503 (ADR-170).
 """
 
@@ -36,12 +37,14 @@ from engine.native_acceptance import (
     REBASELINE_KIND,
     SCHEMA_OF,
     AcceptanceRefusal,
+    BatchInspection,
     NativeIntake,
     Proposal,
     read_native_batch,
     rebaseline_problems,
     store_binding_problems,
 )
+from engine.normalization import ReleaseHolds
 from engine.security import DigestKey, SecurityContext
 
 from ..capability_catalog import Catalog
@@ -62,6 +65,7 @@ from ..commands import (
     Ref,
     TargetHead,
 )
+from ..held_records import BATCH, OBSERVATION, held_records
 from ..native_handles import NativeHandleStore
 from ..registration import GrantScope
 from ..resources import E201, history_page, page, query_parameters
@@ -192,12 +196,14 @@ class NativeAcceptanceOwner:
         *,
         jobs: AcceptanceJobs | None = None,
         store: NativeHandleStore | None = None,
+        holds: ReleaseHolds | None = None,
         pseudonyms: DigestKey | None = None,
     ) -> None:
         self.intake = intake
         self.operations = operations
         self.jobs = jobs
         self.store = store
+        self.holds = holds  # the owner of open repairs; without one no batch is read
         self.pseudonyms = pseudonyms or DigestKey.generate()
 
     def install(
@@ -400,6 +406,16 @@ class NativeAcceptanceOwner:
             kind = "AcceptanceDecisionPage"
         return _paged(items, cursor, limit, only, grant, kind)
 
+    def _told(self, conn: Any, tenant: str, identifier: str) -> BatchInspection | None:
+        """The batch, unless an open repair names it or one of its observations."""
+        held = held_records(self.holds, conn, tenant)
+        found = read_native_batch(conn, tenant, identifier)
+        if found is None:
+            return None
+        members = found.document["batch"]["observation_refs"]
+        nodes = [(BATCH, identifier, ""), *((OBSERVATION, str(m), "") for m in members)]
+        return None if held.any_of(nodes, [found.scope_id]) else found
+
     def _inspect(
         self, grant: GrantScope, tenant: str, identifier: str, now: datetime
     ) -> dict[str, Any]:
@@ -409,7 +425,7 @@ class NativeAcceptanceOwner:
         if store is None:
             raise CommandRefusal("dependency_unavailable", 503, "native_batch_store")
         try:
-            found = store.read(tenant, lambda conn: read_native_batch(conn, tenant, identifier))
+            found = store.read(tenant, lambda conn: self._told(conn, tenant, identifier))
         except AcceptanceRefusal as refusal:
             raise _refused(refusal) from None
         if found is None:

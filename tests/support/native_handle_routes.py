@@ -10,6 +10,7 @@ from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from typing import Any
 
+from engine.repair_runs import StoredHolds
 from engine.security import SecurityContext
 from engine.workbench import GrantScope
 from engine.workbench.native_handles import (
@@ -86,4 +87,4 @@ def mount_native_handles(
         registration = register(conn, tenant=tenant)
     finally:
         conn.close()
-    return NativeHandlesOwner(NativeHandleStore(connect)), registration
+    return NativeHandlesOwner(NativeHandleStore(connect), StoredHolds()), registration

@@ -434,6 +434,23 @@ RESOLUTION_CANDIDATE_ROUTES = (
     ("/v1/engine/resolution-candidates/{id}/history", "GET", "res_c02_3"),
 )
 
+# The RES-C09 repair runs and the RES-C14 repair obligations (ADR-355).
+REPAIR_ROUTES = (
+    ("/v1/engine/repair-runs", "GET", "res_c09_1"),
+    ("/v1/engine/repair-runs", "POST", "res_c09_4"),
+    ("/v1/engine/repair-runs/{id}", "GET", "res_c09_2"),
+    ("/v1/engine/repair-runs/{id}/history", "GET", "res_c09_3"),
+    ("/v1/engine/repair-runs/{id}/pause", "POST", "res_c09_5"),
+    ("/v1/engine/repair-runs/{id}/resume", "POST", "res_c09_6"),
+    ("/v1/engine/repair-runs/{id}/cancel", "POST", "res_c09_7"),
+    ("/v1/engine/repair-runs/{id}/replan", "POST", "res_c09_8"),
+    ("/v1/engine/repair-runs/{id}/obligations", "GET", "res_c14_4"),
+    ("/v1/engine/repair-obligations", "GET", "res_c14_1"),
+    ("/v1/engine/repair-obligations/{id}", "GET", "res_c14_2"),
+    ("/v1/engine/repair-obligations/{id}/history", "GET", "res_c14_3"),
+    ("/v1/engine/repair-obligations/{id}/disposition", "POST", "res_c14_5"),
+)
+
 # The RES-C07 relation plan reads and commands (ADR-313).
 RELATION_PLANNING_ROUTES = (
     ("/v1/engine/relation-plans", "GET", "res_c07_1"),
@@ -605,6 +622,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *INDEX_ROUTES,
         *GENERATION_RELEASE_ROUTES,
         *RESOLUTION_CANDIDATE_ROUTES,
+        *REPAIR_ROUTES,
         *CONTENT_ROUTES,
         *ECONOMICS_ROUTES,
         *EVALUATION_DESIGN_ROUTES,

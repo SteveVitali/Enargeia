@@ -38,6 +38,7 @@ from .owner import (
 )
 from .rate_policies import RateReferences
 from .store import Connection, JobStore, OutcomeUnknown, refused
+from .work_assignment import WorkDisposition, decode_disposition
 
 __all__ = [
     "COMMANDS",
@@ -61,7 +62,9 @@ __all__ = [
     "PageCursors",
     "RateReferences",
     "Reconciler",
+    "WorkDisposition",
     "decode_budget_request",
+    "decode_disposition",
     "read_jobs",
     "refused",
     "serve_page",

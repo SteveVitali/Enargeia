@@ -163,6 +163,7 @@ class RepairWorld:
 
     commits: CommitWorld
     fixture: FixtureOwners = field(default_factory=FixtureOwners)
+    tenant: str = TENANT
 
     @property
     def conn(self) -> Any:
@@ -174,8 +175,8 @@ class RepairWorld:
 
     def actor(self, job: str = "job-A", scope: str = "A", **changes: Any) -> Actor:
         producer = VersionRef("SoftwareVersion", "repair-worker", "1", "a" * 64)
-        actor = Actor(context(scope), job, self.commits.claims[job].fence, "fixture-control-owner",
-                      producer, RETENTION)  # fmt: skip
+        actor = Actor(context(scope, self.tenant), job, self.commits.claims[job].fence,
+                      "fixture-control-owner", producer, RETENTION)  # fmt: skip
         return replace(actor, **changes)
 
     def request(self, plan: NewPlan | None = None, *, run: str = RUN, effect: str = EFFECT,

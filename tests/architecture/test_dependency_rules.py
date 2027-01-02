@@ -257,6 +257,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "canonical_projections",
                 "generation_releases",
                 "resolution_candidates",
+                "repair_runs",
             }
         ),
         "execution": frozenset({"control", "codec"}),

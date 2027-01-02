@@ -35,6 +35,7 @@ from tests.engine.workbench.native_acceptance.support import (
 )
 from tests.support.acquisition import ok, page
 from tests.support.native_acceptance import permits, rows_page
+from tests.support.release_holds import FixtureHolds
 from tests.support.use_policy import FP_R2, R2, resource_json
 
 pytestmark = pytest.mark.pg
@@ -128,6 +129,16 @@ def test_a_proposal_is_decided_by_its_job_and_the_batch_reads_back(
     assert [d["id"] for d in listed] == [staged.decision_id]
     again = world.json(f"{COVERAGE}/{_coverage_id(staged)}")
     assert again["state"]["actions"][0]["state"] == "blocked"
+    path = f"{BATCHES}/{staged.batch_id}"
+    batch_node = ("C201.NativeAcceptedBatchV2", staged.batch_id, "")
+    observed = ("C201.NativeObservationV2", staged.observations[-1]["id"], "")
+    for named in (batch_node, observed):  # an open repair names it, or one of its observations
+        world.owner.holds = FixtureHolds(
+            lambda node: False, lambda node, scope, named=named: node == named
+        )
+        assert world.get(path).status_code == 404
+    world.owner.holds = None
+    assert world.get(path).status_code == 503
 
 
 def test_a_missing_required_partition_is_decided_reject_over_http(
