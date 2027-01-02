@@ -3576,3 +3576,12 @@ Read the DATA03A note above with these changes (kept as written).
 - **Links**: a stated target type that is not the registered one is `native_only`; `relation_scope` is named as not held. Coverage leaves out what is closed by the cut, and has neither unit nor currency.
 - **The query compiler is DATA04A (174).** Text is DATA03B's, spatial provisionally DATA04B's, vector nobody's.
 - **Tests**: a database case that registers a job pays from `fresh_root(conn)`, never from the root of a shared state. `damage(...)` in `test_generations_pg.py` asserts how many rows it changed. `accept_later` is in `tests/support/support_attachments.py`.
+
+## 2027-01-02T00:48:06Z — CI runs in three parallel parts (B78, ADR-322)
+
+Read the CI bullets of "Engineering commands" with this change (kept as written). `.github/workflows/ci.yml`
+runs one matrix job with the parts `python` (`make test-python`), `browser` (`make test-browser`) and
+`records` (`make lint test-unit test-review`, then the validator in both modes). The job `check` passes only
+if all three did: read `check`, never a part, as the result of a head. `make test` runs the same commands as
+before. A new kind of test gets its own make target, called by `make test` and named in exactly one part;
+`tests/harness/test_harness_config.py` enforces it.

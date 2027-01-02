@@ -116,4 +116,8 @@ Evidence of the round:
 
 Opened D-DATA03A-6 and -7. Notes and corrections on D-DATA03A-1 to -5, D-DATA02D-4, D-RES01C-3 and D-RES04A-1.
 
+## CI in three parallel parts (ADR-322, operator decision B78)
+
+This PR also changes `.github/workflows/ci.yml`: Python, browser and records (lint, frontend unit tests, checker, validator) run side by side, and `check` passes only if all three did. `make test` runs the same commands as before. The 90-minute limit had stopped two runs of this PR in which nothing had failed (F-061).
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

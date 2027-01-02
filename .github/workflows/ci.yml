@@ -1,4 +1,5 @@
-# Lint, type-check and test against an isolated PostgreSQL 18 service, then validate build memory.
+# Lint, type-check, test against an isolated PostgreSQL 18 service and validate build memory, in
+# three parallel parts (ADR-322). `check` is the one result to read: it passes only if all three did.
 # Action versions are pinned by commit SHA; the PG image by digest (same as tests/support/postgres.py).
 name: ci
 
@@ -20,9 +21,23 @@ env:
   AGENT_SKILLS_SHA: ca89962e470e9f025a81e99161d59fbcf614a48b  # ADR-173
 
 jobs:
-  check:
+  part:
+    name: ${{ matrix.part }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90  # operator decision B75 (F-058): the single job reached 58.5 of 60 minutes
+    timeout-minutes: ${{ matrix.minutes }}
+    strategy:
+      fail-fast: false  # a failure in one part never hides what the others find
+      matrix:
+        include:
+          - part: python
+            targets: test-python
+            minutes: 90  # the limit of B75; the slowest run so far took 71 (F-061)
+          - part: browser
+            targets: test-browser
+            minutes: 45
+          - part: records
+            targets: lint test-unit test-review
+            minutes: 30
     services:
       postgres:
         image: postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4
@@ -59,18 +74,19 @@ jobs:
         env:
           BROWSER_SYSTEM_DEPS: --with-deps
         run: make setup
-      - name: Lint and type-check
-        run: make lint
-      - name: Test (PostgreSQL 18 service)
-        run: make test
+      - name: Lint and test (this part's targets)
+        run: make ${{ matrix.targets }}
       - name: Fetch build-memory validator (pinned)
+        if: matrix.part == 'records'
         run: |
           git init -q "$RUNNER_TEMP/agent-skills"
           git -C "$RUNNER_TEMP/agent-skills" fetch -q --depth 1 "$AGENT_SKILLS_REPO" "$AGENT_SKILLS_SHA"
           git -C "$RUNNER_TEMP/agent-skills" checkout -q FETCH_HEAD
       - name: Build-memory validator (tree)
+        if: matrix.part == 'records'
         run: bash "$RUNNER_TEMP/agent-skills/skills/build-memory/scripts/check-build-memory.sh" .
       - name: Build-memory validator (history)
+        if: matrix.part == 'records'
         env:
           RANGE_PR: ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
         run: |
@@ -80,3 +96,12 @@ jobs:
           else
             bash "$check" . --first-parent "$GITHUB_SHA"
           fi
+
+  check:
+    needs: part
+    if: always()  # a skipped job would read as a pass
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every part passed
+        run: test "${{ needs.part.result }}" = success

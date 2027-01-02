@@ -19,11 +19,44 @@ def test_ci_service_uses_the_harness_image() -> None:
     assert ci == harness
 
 
+def _job(name: str) -> str:
+    """The text of one job of the workflow."""
+    jobs = (REPO_ROOT / ".github/workflows/ci.yml").read_text().split("\njobs:\n", 1)[1]
+    return re.split(r"^  (?=\w+:$)", jobs, flags=re.M)[1:][
+        re.findall(r"^  (\w+):$", jobs, flags=re.M).index(name)
+    ]
+
+
 def test_ci_runs_the_makefile_targets() -> None:
-    workflow = (REPO_ROOT / ".github/workflows/ci.yml").read_text()
-    for target in ("make setup", "make lint", "make test"):
-        assert f"run: {target}" in workflow
-    assert "ENARGEIA_TEST_PG_DSN" in workflow
+    """The parts of the run together are `make lint` and the whole of `make test`, each once."""
+    part = _job("part")
+    assert "run: make setup" in part
+    assert part.count("run: make ${{ matrix.targets }}") == 1
+    assert "ENARGEIA_TEST_PG_DSN" in part
+    parts = [t for line in re.findall(r"^ +targets: (.+)$", part, flags=re.M) for t in line.split()]
+    recipe = (REPO_ROOT / "Makefile").read_text().split("\ntest:", 1)[1].split("\n\n", 1)[0]
+    lines = recipe.splitlines()[1:]
+    whole = [line.removeprefix("\t$(MAKE) ") for line in lines]
+    assert all(line.startswith("\t$(MAKE) ") for line in lines)
+    assert sorted(parts) == sorted(["lint", *whole])
+
+
+def test_check_passes_only_if_every_part_did() -> None:
+    """One part's failure, time limit or skip fails `check`, which is what the merge gate reads."""
+    part, check = _job("part"), _job("check")
+    assert "fail-fast: false" in part
+    assert "continue-on-error" not in part + check
+    assert "needs: part\n    if: always()" in check
+    assert 'run: test "${{ needs.part.result }}" = success' in check
+
+
+def test_the_part_that_validates_the_records_runs() -> None:
+    """A condition on a part that does not exist would skip its steps in silence."""
+    part = _job("part")
+    conditions = re.findall(r"if: (.+)", part)
+    assert conditions == ["matrix.part == 'records'"] * 3
+    assert part.count("- part: records\n") == 1
+    assert "--range" in part
 
 
 def test_every_action_is_pinned_by_commit() -> None:

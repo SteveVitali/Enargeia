@@ -307,3 +307,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-319](ADR-319-a-rebuild-or-validation-is-one-job-of-the-kernel.md) | A rebuild or validation is one job of the kernel | DATA03A | Accepted |
 | [ADR-320](ADR-320-what-the-six-index-operations-say-and-refuse.md) | What the six index operations say and refuse | DATA03A | Accepted |
 | [ADR-321](ADR-321-a-recorded-generation-keeps-its-cut-its-registry-and-its-numbers-to-itself.md) | A recorded generation keeps its cut and its registry, and no told digest gives a number away | DATA03A (repair round 1) | Accepted |
+| [ADR-322](ADR-322-ci-runs-three-parallel-parts-and-one-check.md) | CI runs three parallel parts and one check (amends ADR-001 and ADR-129) | DATA03A (161), coordinator change on operator decision B78 | Accepted |
