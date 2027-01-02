@@ -91,6 +91,9 @@ from .qualification import READS as QUALIFICATION_READS
 from .reconciliation import READS as RECONCILIATION_READS
 from .reconciliation import RECONCILIATION_PURPOSE, ReconciliationOwner
 from .registration import DiscoveryProvider
+from .relation_planning import COMMANDS as RELATION_PLANNING_COMMANDS
+from .relation_planning import READS as RELATION_PLANNING_READS
+from .relation_planning import RELATION_PLANNING_PURPOSE, RelationPlansOwner
 from .review_decisions import COMMAND as REVIEW_COMMAND
 from .review_decisions import REVIEW_PURPOSE, ReviewDecisionsOwner
 from .semantic_intake import COMMANDS as SEMANTIC_INTAKE_COMMANDS
@@ -160,6 +163,9 @@ OWNED_PURPOSES: Final = MappingProxyType(
         **dict.fromkeys((*NORMALIZATION_READS, *NORMALIZATION_COMMANDS), NORMALIZATION_PURPOSE),
         **dict.fromkeys(RECONCILIATION_READS, RECONCILIATION_PURPOSE),
         **dict.fromkeys((*LINEAGE_READS, *LINEAGE_COMMANDS), LINEAGE_PURPOSE),
+        **dict.fromkeys(
+            (*RELATION_PLANNING_READS, *RELATION_PLANNING_COMMANDS), RELATION_PLANNING_PURPOSE
+        ),
         **dict.fromkeys(
             (*EVALUATION_DESIGN_READS, *EVALUATION_DESIGN_COMMANDS), EVALUATION_DESIGN_PURPOSE
         ),
@@ -250,6 +256,9 @@ class Runtime:
     # The artifact lineage reads and questions (ADR-296): ``None`` in the shipped runtime (typed
     # 503). No consumer domain and no index generation is connected there either.
     causal_lineage: LineageOwner | None = None
+    # The relation plan reads and commands (ADR-313): ``None`` in the shipped runtime (typed 503).
+    # Nobody is connected there who has the observed records or stages a change either.
+    relation_planning: RelationPlansOwner | None = None
     # The stored content reads (ADR-309): ``None`` in the shipped runtime (typed 503). Nobody is
     # connected there who says which records an open repair holds.
     content_inspection: ContentInspectionOwner | None = None
@@ -348,6 +357,8 @@ class Runtime:
             return False
         if operation_id in LINEAGE_COMMANDS and self.causal_lineage is None:
             return False
+        if operation_id in RELATION_PLANNING_COMMANDS and self.relation_planning is None:
+            return False
         if operation_id in ECONOMICS_COMMANDS and self.economics is None:
             return False
         if operation_id in EVALUATION_DESIGN_COMMANDS and self.evaluation_design is None:
@@ -406,6 +417,7 @@ class Runtime:
         connected |= dict.fromkeys(NORMALIZATION_READS, self.normalization is not None)
         connected |= dict.fromkeys(RECONCILIATION_READS, self.reconciliation is not None)
         connected |= dict.fromkeys(LINEAGE_READS, self.causal_lineage is not None)
+        connected |= dict.fromkeys(RELATION_PLANNING_READS, self.relation_planning is not None)
         connected |= dict.fromkeys(CONTENT_READS, self.content_inspection is not None)
         connected |= dict.fromkeys(ECONOMICS_READS, self.economics is not None)
         connected |= dict.fromkeys(EVALUATION_DESIGN_READS, self.evaluation_design is not None)

@@ -2,7 +2,8 @@
 
 **Who may be told.** Content is told of while every record of its change may be: each assertion by
 the use it was accepted under, each attachment by the uses of the change and with the assertion it
-supports, and the change itself by its own ``derive`` uses in every scope it wrote. An open repair
+supports, each relation plan with the assertion that is its effect, and the change itself by its own
+``derive`` uses in every scope it wrote. An open repair
 that holds one of the records holds all, and so does one that names the manifest, a partition,
 another artifact that the change accepted or its receipt (``UsesNow``, ADR-310 §2). It is judged
 twice: by the stored rows in the snapshot it comes from, and by ``released`` with the current
@@ -71,6 +72,8 @@ UNSTATED: Final = "content_use_unstated"
 KINDS: Final = (MANIFEST_KIND, PARTITION_KIND, ATTACHMENT)
 _PROFILE: Final = "logical-artifact/1"
 _EFFECTS, _SUPPORT = "assertion_effects", "support_attachments"
+_PLANS: Final = "relation_plans"
+_JUDGED: Final = (_EFFECTS, _SUPPORT, _PLANS)  # of these a landed owner says who may be told
 _ENDS: Final = ("first_effect_key", "last_effect_key")
 _MISSING: Final = "partition_unavailable"
 _CHANGES: Final[tuple[type[Change | Partly], ...]] = (Change, Partly)
@@ -256,9 +259,10 @@ class Reading:
         judged = dict.fromkeys(COUNT_NAMES.values(), 0) | {
             COUNT_NAMES[_EFFECTS]: len(change.effects),
             COUNT_NAMES[_SUPPORT]: len(change.attachments),
+            COUNT_NAMES[_PLANS]: len(change.plans),
         }
         for category in CATEGORIES:
-            if category not in (_EFFECTS, _SUPPORT):  # no landed owner says who may be told of it
+            if category not in _JUDGED:
                 require(counts[COUNT_NAMES[category]] == 0, UNSTATED, category)
         require(counts == judged, "accepted_rows_differ", change.group_id)
         if body["storage_form"] == "inline":
@@ -310,18 +314,11 @@ def _counts(manifest: Doc) -> dict[str, int]:
 
 def _keys(change: Change) -> set[str]:
     """The effect keys of the records that were judged."""
+    support = [(ATTACHMENT, one.attachment_id, one.version) for one in change.attachments]
+    versioned = [(_SUPPORT, node) for node in support] + [(_PLANS, node) for node in change.plans]
     return {effect_key(_EFFECTS, {"effect_id": name}) for name in change.effects} | {
-        effect_key(
-            _SUPPORT,
-            {
-                "artifact": {
-                    "kind": ATTACHMENT,
-                    "id": one.attachment_id,
-                    "version": one.version,
-                }
-            },
-        )
-        for one in change.attachments
+        effect_key(category, {"artifact": dict(zip(("kind", "id", "version"), node, strict=True))})
+        for category, node in versioned
     }
 
 
@@ -333,10 +330,14 @@ def _require_judged(change: Change, body: Mapping[str, Any]) -> None:
                  item["assertion_ref"]["version"])
         for item in body.get(_SUPPORT, ())
     }  # fmt: skip
+    plans = {tuple(item["artifact"][n] for n in ("kind", "id", "version"))
+             for item in body.get(_PLANS, ())}  # fmt: skip
+    edges = {(item["effect"] or {}).get("effect_id") for item in body.get(_PLANS, ())}
     for category in CATEGORIES:
-        if category not in (_EFFECTS, _SUPPORT):
+        if category not in _JUDGED:
             require(not body.get(category), UNSTATED, category)
-    judged = effects <= change.effects and support <= change.attachments
+    judged = effects | edges <= change.effects and support <= change.attachments
+    judged = judged and plans <= set(change.plans)
     require(judged, "accepted_rows_differ", change.group_id)
 
 

@@ -207,13 +207,15 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     assert Runtime.__dataclass_fields__["reconciliation"].default is None
     assert Runtime.__dataclass_fields__["causal_lineage"].default is None
     assert Runtime.__dataclass_fields__["content_inspection"].default is None
+    assert Runtime.__dataclass_fields__["relation_planning"].default is None
 
 
 def test_nothing_in_production_constructs_the_semantic_acceptance_act() -> None:
     """The act that accepts semantic proposals is a library, and it takes nothing of the kernel
     itself (ADR-285). Outside its package only reconciliation and the causal lineage import it: its
     values and its readers of accepted assertions, never the act (ADR-289, ADR-294). The reader of
-    accepted content takes the name of a kind (ADR-308)."""
+    accepted content takes the name of a kind (ADR-308). Relation planning is handed the act by its
+    installer and takes its readers and values only (ADR-312)."""
     engine = REPO_ROOT / "engine"
     package = engine / "semantic_acceptance"
     readers = [engine / name for name in ACCEPTANCE_NAMES]
@@ -257,6 +259,10 @@ ACCEPTANCE_NAMES = {
         "read_accepted", "stated_digests", "use_dependencies",
     },
     "content_inspection": {"ASSERTION"},
+    "relation_planning": {
+        "AcceptedChange", "AssertionIdentity", "OntologySignatures", "Proposed", "change_content",
+        "key_of", "read_accepted", "stated_retention", "subject_key",
+    },
 }  # fmt: skip
 NORMALIZATION = REPO_ROOT / "engine" / "normalization"
 NORMALIZATION_NAMES = {

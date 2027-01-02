@@ -16,7 +16,7 @@ activation and closes no assertion, so a change that would replace one is refuse
 assertion is a recorded claim with its evidence, never a verified fact.
 """
 
-from .accepted_content import Proposed
+from .accepted_content import ChangeContent, Proposed, change_content
 from .act import SemanticAcceptance
 from .content_rows import ContentRows
 from .dependencies import (
@@ -30,6 +30,7 @@ from .dependencies import (
     key_of,
     stated_dependencies,
     stated_digests,
+    subject_key,
     undeclared_parents,
     use_dependencies,
 )
@@ -50,6 +51,7 @@ __all__ = [
     "AcceptedAssertion",
     "AcceptedChange",
     "AssertionIdentity",
+    "ChangeContent",
     "ContentRows",
     "Dependency",
     "OntologySignatures",
@@ -65,6 +67,7 @@ __all__ = [
     "accepted_lineage",
     "as_stored",
     "body_dependencies",
+    "change_content",
     "edge_problem",
     "has_cycle",
     "key_of",
@@ -73,6 +76,7 @@ __all__ = [
     "stated_dependencies",
     "stated_digests",
     "stated_retention",
+    "subject_key",
     "undeclared_parents",
     "use_dependencies",
 ]

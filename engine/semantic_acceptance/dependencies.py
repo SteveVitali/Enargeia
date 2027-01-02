@@ -151,9 +151,13 @@ def _versioned(kind: str, ref: Doc) -> Key:
     return kind, str(ref["id"]), str(ref["version"])
 
 
+def subject_key(ref: Doc) -> Key:
+    """The identity under which the graph has the subject ``ref``."""
+    return (HANDLE if ref["kind"] == "source_record" else ENTITY), str(ref["id"]), ""
+
+
 def _subject(ref: Doc, pointer: str) -> Iterator[tuple[Key, str, str, str]]:
-    kind = HANDLE if ref["kind"] == "source_record" else ENTITY
-    yield (kind, str(ref["id"]), ""), "membership", "identity", pointer
+    yield subject_key(ref), "membership", "identity", pointer
     if "type" in ref:
         yield _versioned("type_revision", ref["type"]), "inference", "ontology", f"{pointer}/type"
 

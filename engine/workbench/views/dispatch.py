@@ -44,6 +44,7 @@ from . import (
     operations,
     qualification,
     reconciliation,
+    relation_planning,
     review_decisions,
     semantic_intake,
     semantic_knowledge,
@@ -126,6 +127,8 @@ def route_view(route: str) -> View:
             return reconciliation.serve(request, runtime(), route)
         if route in causal_lineage.ROUTES:
             return causal_lineage.serve(request, runtime(), route)
+        if route in relation_planning.ROUTES:
+            return relation_planning.serve(request, runtime(), route)
         if route in content_inspection.ROUTES:
             return content_inspection.serve(request, runtime(), route)
         if route in evaluation_design.ROUTES:

@@ -534,6 +534,14 @@ def test_a_text_that_names_no_partition_is_400_by_its_spelling(routes, identifie
     assert routes.records.asked == []
 
 
+def test_an_identifier_too_long_for_any_record_is_400_before_anything_is_read(routes) -> None:
+    identifier = "a" * 300
+    pages = f"/v1/engine/artifacts/{identifier}/content-pages?kind=ContentManifest&version=1"
+    for path in (commit_path(identifier), pages):
+        assert routes.problem(path) == (400, "invalid_request")
+    assert routes.records.asked == []
+
+
 def test_a_manifest_is_no_partition(routes) -> None:
     assert routes.problem(partition_path(routes.pinned)) == (404, "absent")
     assert routes.records.asked == []

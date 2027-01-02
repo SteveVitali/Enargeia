@@ -5,14 +5,18 @@ are computed by the kernel. Synthetic only."""
 from __future__ import annotations
 
 import contextlib
-from collections.abc import Iterator, Sequence
+import copy
+from collections.abc import Iterator, Mapping, Sequence
 from types import SimpleNamespace
 from typing import Any, Final
 
 from engine.canonical_commits import ChangeProposal, SubtypeValidators, frontier
 from engine.canonical_commits import acceptance as kernel
+from engine.canonical_content import ContentLimits, assemble
+from engine.codec import owner_digest
 
 from .canonical_commits import EPOCH, TENANT, _staged, gates
+from .change_cases import Staging
 from .semantic_eligibility import FakeConnection
 
 Cut = tuple[str, int]
@@ -81,6 +85,32 @@ class FirstChange(FakeConnection):
             return super().execute(query, params)
         rows = self._rows(query.decode(), params)
         return SimpleNamespace(fetchall=lambda: rows, fetchone=lambda: rows[0] if rows else None)
+
+
+class Later(Staging):
+    """The staging of a change on what the first one left."""
+
+    def value(self, query: str, *_: Any) -> Any:
+        return super().value() if "'ContentManifest'" in query else None
+
+    def stage_sealed(self, kind: str, name: str, body: Mapping[str, Any], *_: Any) -> Any:
+        record = copy.deepcopy(dict(body))
+        record["artifact"] = {"kind": kind, "id": name, "version": "1", "digest": "0" * 64}
+        record["artifact"]["digest"] = owner_digest("logical-artifact/1", record).hex
+        self.stage(record)
+        return dict(record["artifact"])
+
+    def head(self, scope: str) -> tuple[str, int]:
+        return HEAD
+
+    def content(self) -> Any:
+        (body,) = [s for s in self.staged if s["artifact"]["kind"] == "ContentManifest"]
+        return assemble(body, lambda _: None, ContentLimits())
+
+    def allocated(self) -> set[str]:
+        (last,) = [s for s in self.staged if s["artifact"]["id"].startswith("allocation-")
+                   and s["artifact"]["id"] != "allocation-A"]  # fmt: skip
+        return {a["effect_key"] for a in last["allocations"]}
 
 
 class _Guard:
