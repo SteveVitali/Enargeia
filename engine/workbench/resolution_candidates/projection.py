@@ -53,8 +53,9 @@ def exact(ref: VersionRef, uri: str = D202.uri) -> Ref:
     return Ref(uri, ref.kind, ref.id, ref.version, ref.digest)
 
 
-def omissions(document: Mapping[str, Any], frame: Frame) -> list[str]:
-    """What the account says was not searched, in words."""
+def omissions(document: Mapping[str, Any], frame: Frame, *, ended: bool) -> list[str]:
+    """What the account says was not searched, in words. In a run that ended, a partition is only
+    ``partial`` without a continuation when it met a value that the index does not hold."""
     rows, said = document["passes"], []
     if all(row["eligible_records"] == 0 for row in rows) and not document["algorithm_complete"]:
         said.append(NO_POPULATION)
@@ -63,9 +64,8 @@ def omissions(document: Mapping[str, Any], frame: Frame) -> list[str]:
             said.append(f"pass {one.pass_id} is unavailable: {one.unavailable}")
     left = [row for row in rows if row["status"] == "partial"]
     said += [LEFT] if any(row["continuation_ref"] is not None for row in left) else []
-    searched = [row for row in left if row["continuation_ref"] is None]
-    said += [UNSEEN] if any(row["partition_id"] == "no-key" for row in searched) else []
-    said += [WAITING] if any(row["partition_id"] != "no-key" for row in searched) else []
+    if any(row["continuation_ref"] is None for row in left):
+        said.append(UNSEEN if ended else WAITING)
     said += [BLOCKED] if any(row["status"] == "blocked" and row["eligible_records"]
                              for row in rows) else []  # fmt: skip
     said += [TOO_COMMON] if any(row["status"] == "overflow" for row in rows) else []
@@ -85,7 +85,7 @@ def state(
         "observed_at": wire_time(now),
         "policy_epoch": grant.policy_epoch,
         "availability": "available",
-        "omissions": [*omissions(document, frame), *ALWAYS],
+        "omissions": [*omissions(document, frame, ended=run.outcome is not None), *ALWAYS],
         "actions": [action(catalog, grant, RUN, None, OWNER_ROLE)],
         "links": [
             {"rel": "history", "operation_id": HISTORY, "resource_id": run.run_id},

@@ -160,6 +160,7 @@ def test_a_run_finds_the_pairs_and_accounts_for_every_partition(connect: Connect
     (kept,) = read_runs(conn, TENANT, 10)
     assert kept.outcome is not None and kept.outcome["run"] == found
     assert read_runs(conn, "t2", 10) == () and read_run(conn, "t2", run.run_id) is None
+    assert read_frame(conn, "t2", run.frame_id) is None
     conn.rollback()
     assert refused(lambda: asked(conn, asking(population, policy, "again"))) == (
         "task_already_searched"
@@ -234,6 +235,7 @@ def test_nothing_is_searched_that_may_not_be_used(connect: Connect) -> None:
     assert refused(lambda: asked(conn, asking(population, policy), use=unknown)) == (
         "current_use_unknown"
     )
+    assert refused(lambda: prepared(conn, name="unknown", use=unknown)) == "current_use_unknown"
     held = FixtureHolds(lambda node: node[1] == "e1-number")
     frozen = lambda: freeze_population(  # noqa: E731
         conn, TENANT, "held", POPULATION, None, judge(holds=held), BUILDER

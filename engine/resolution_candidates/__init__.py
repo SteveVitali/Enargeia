@@ -43,7 +43,6 @@ from .record_store import FRAME_KIND, PLAN_KIND, RUN_KIND, TASK_KIND
 from .runs import (
     JOB_KIND,
     PAYLOAD_PREFIX,
-    RUNS_MAX,
     Frame,
     PolicyStanding,
     Population,
@@ -71,7 +70,6 @@ __all__ = [
     "PAYLOAD_PREFIX",
     "PLAN_KIND",
     "RUNNABLE",
-    "RUNS_MAX",
     "RUN_KIND",
     "TASK_KIND",
     "UNAVAILABLE",

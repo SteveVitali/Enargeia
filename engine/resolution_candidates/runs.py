@@ -90,7 +90,6 @@ JOB_KIND: Final = "normalize"
 PAYLOAD_PREFIX: Final = "candidate-run:"
 WINDOW: Final = timedelta(hours=6)
 IDENTITY: Final = "identity"
-RUNS_MAX: Final = 100  # the runs of one tenant that a list looks at, the newest first
 ENDED: Final = ("succeeded", "dead_letter", "quarantined", "cancelled")
 _LOCK: Final = b"SELECT pg_advisory_xact_lock(hashtextextended(%s, 164))"
 _TRY_LOCK: Final = b"SELECT pg_try_advisory_xact_lock(hashtextextended(%s, 164))"
@@ -585,7 +584,6 @@ def compose(
 __all__ = [
     "JOB_KIND",
     "PAYLOAD_PREFIX",
-    "RUNS_MAX",
     "Frame",
     "PolicyStanding",
     "Population",

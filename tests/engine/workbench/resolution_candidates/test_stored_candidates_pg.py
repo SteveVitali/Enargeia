@@ -49,7 +49,8 @@ def connect(pg_cluster: PgCluster, observed_again: RowSecurityDb) -> Iterator[Co
 
 
 def test_a_search_over_the_mounted_owner_is_told_by_every_read(connect: Connect) -> None:
-    use, holds = FixtureUse(), FixtureHolds(lambda node: False)
+    use, repaired = FixtureUse(), set[str]()
+    holds = FixtureHolds(lambda node: False, lambda node, scope_id: node[1] in repaired)
     records = StoredCandidates(BUILDER, AUTHORITY, judge(use, holds), Standing())
     store = JobStore(connect, available_witness, lambda grant: frozenset({"A"}))
     owner = ResolutionCandidatesOwner(
@@ -87,7 +88,11 @@ def test_a_search_over_the_mounted_owner_is_told_by_every_read(connect: Connect)
     assert read("res_c02_1")["items"] == [found["document"]]
     assert [e["sequence"] for e in read("res_c02_3", run.run_id)["items"]] == [1, 2]
 
-    # one input may not be used any more: the run never was
+    # an open repair names the run itself, and then one input may not be used: it never was
+    repaired.add(run.run_id)
+    assert read("res_c02_1")["items"] == []
+    repaired.clear()
+    assert len(read("res_c02_1")["items"]) == 1
     use.denied.add("use-e3-number")
     assert read("res_c02_1")["items"] == []
     for operation in ("res_c02_2", "res_c02_3"):
