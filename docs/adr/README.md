@@ -317,3 +317,11 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-329](ADR-329-the-python-suite-runs-in-two-parallel-parts.md) | The Python suite runs in two parallel parts (amends ADR-322) | DATA03B (162), coordinator change on operator decision B81 | Accepted |
 | [ADR-330](ADR-330-a-head-only-moves-forward-and-is-told-by-the-uses-of-now.md) | A head only moves forward, and a release is told by the uses of now | DATA03B | Accepted |
 | [ADR-331](ADR-331-a-generation-without-its-build-epochs-is-built-again.md) | A generation without its build epochs is built again, and what the job tells (corrects ADR-330) | DATA03B | Accepted |
+| [ADR-332](ADR-332-segment-files-are-parquet-with-this-codes-own-schema.md) | Segment files are Parquet, and everything that they mean is this code's | DATA06A | Accepted |
+| [ADR-333](ADR-333-a-semantic-digest-covers-the-records-and-nothing-of-the-file.md) | A semantic digest covers the records in order, and nothing of the file | DATA06A | Accepted |
+| [ADR-334](ADR-334-a-set-is-one-range-of-commits-of-one-scope-tenant-and-policy.md) | A set is one range of commits of one scope, one tenant and one retention policy | DATA06A | Accepted |
+| [ADR-335](ADR-335-a-set-is-proved-whole-and-sealed-in-one-transaction.md) | A set is proved whole against everything before it, and sealed in one transaction | DATA06A | Accepted |
+| [ADR-336](ADR-336-a-plan-is-recorded-before-a-byte-is-written.md) | A plan is recorded before a byte is written, and the same work goes on with it | DATA06A | Accepted |
+| [ADR-337](ADR-337-the-bytes-are-behind-one-port-and-every-location-is-accounted-for.md) | The bytes are behind one port, and every location is accounted for before it is used | DATA06A | Accepted |
+| [ADR-338](ADR-338-a-record-is-read-through-the-indexes-or-not-told.md) | A record is read through the exact indexes, or nothing is told; the rows stay the one authority | DATA06A | Accepted |
+| [ADR-339](ADR-339-what-reviews-found-and-how-the-segment-library-answers.md) | What reviews of recent tickets found, and how the segment library answers | DATA06A | Accepted |
