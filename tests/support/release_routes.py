@@ -128,8 +128,10 @@ class ReleaseRecordsInMemory:
     def marks(
         self, conn: Any, tenant_id: str, name: str | None, heads: bool
     ) -> tuple[Mark, ...]:  # fmt: skip
-        found = [m for r, m in self._marks(tenant_id)
-                 if name in (None, r.release_id) and (r.revision is not None or not heads)]  # fmt: skip
+        found = [
+            m for r, m in self._marks(tenant_id)
+            if name in (None, r.release_id) and (r.revision is not None or not heads)
+        ]  # fmt: skip
         return (*found, *(self.more if name is None and not heads else ()))
 
     def head(self, conn: Any, tenant_id: str, home: str) -> Mark | None:
