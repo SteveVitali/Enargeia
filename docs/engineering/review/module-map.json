@@ -78,7 +78,8 @@
   "engine.semantic_eligibility": "semantic_eligibility",
   "engine.normalization": "normalization",
   "engine.semantic_acceptance": "semantic_acceptance",
-  "engine.reconciliation": "reconciliation"
+  "engine.reconciliation": "reconciliation",
+  "engine.causal_lineage": "causal_lineage"
  },
  "allowed": {
   "root": [],
@@ -149,7 +150,8 @@
    "economics",
    "method_comparison",
    "normalization",
-   "reconciliation"
+   "reconciliation",
+   "causal_lineage"
   ],
   "execution": [
    "control",
@@ -345,7 +347,8 @@
    "semantic_eligibility",
    "normalization",
    "semantic_acceptance",
-   "reconciliation"
+   "reconciliation",
+   "causal_lineage"
   ],
   "release": [
    "control",
@@ -436,6 +439,17 @@
    "native_handles",
    "canonical_content",
    "canonical_commits",
+   "schemas",
+   "codec"
+  ],
+  "causal_lineage": [
+   "reconciliation",
+   "semantic_acceptance",
+   "semantic_eligibility",
+   "normalization",
+   "provenance",
+   "canonical_commits",
+   "use_policy",
    "schemas",
    "codec"
   ]

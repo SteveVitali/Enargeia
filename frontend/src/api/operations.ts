@@ -2,9 +2,9 @@
 // `Wire_arch_c15_1`…`_3`, `Wire_arch_c16_1`…`_3`). Each predicate accepts
 // exactly the members the definition requires and nothing else, so a changed
 // response is refused (a transport refusal), never half-shown. The view never
-// claims a restore manifest, restore readiness or repair obligation: those
-// members accept only `null` / `[]` until their owners exist (D-OPS01-3,
-// RES04A), and anything else fails closed (ADR-112).
+// claims a restore manifest or restore readiness: those members accept only
+// `null` until their owner exists (D-OPS01-3), and anything else fails closed
+// (ADR-112).
 import {
   isOperation,
   isRef,
@@ -22,13 +22,32 @@ import {
   text,
 } from "./resources.ts";
 
+// What a layer owes before a barrier may go (D202 `RepairObligation`).
+type Obligation = { layer: string; owner: string; state: string };
+const isObligation = (v: unknown): v is Obligation =>
+  exact(v, [
+    "layer",
+    "action_id",
+    "target_refs",
+    "scope_ref",
+    "basis_ref",
+    "state",
+    "evidence_refs",
+    "owner",
+    "next_action",
+    "completed_at",
+  ]) &&
+  text(v.layer) &&
+  text(v.owner) &&
+  text(v.state);
+
 export type Barrier = {
   id: string;
   scope_refs: Ref[];
   reason: string;
   installed_at: string;
   current_generation: number;
-  required_obligations: [];
+  required_obligations: Obligation[];
   repair_refs: Ref[];
   reopen_eligible: boolean;
   evidence_refs: Ref[];
@@ -51,8 +70,7 @@ function isBarrier(v: unknown): v is Barrier {
     text(v.reason, 4096) &&
     text(v.installed_at) &&
     count(v.current_generation) &&
-    Array.isArray(v.required_obligations) &&
-    v.required_obligations.length === 0 &&
+    all(v.required_obligations, isObligation) &&
     all(v.repair_refs, isRef) &&
     typeof v.reopen_eligible === "boolean" &&
     all(v.evidence_refs, isRef)

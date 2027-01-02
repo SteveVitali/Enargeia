@@ -33,7 +33,6 @@ COMMAND_ROUTES = (
 
 
 # The ARCH-C15 recovery and ARCH-C16 barrier routes: (route pattern, method, E201 operation).
-# Barrier impact (``arch_c16_4``) is not mounted until its semantic owner lands (RES04A).
 OPERATION_ROUTES = (
     ("/v1/engine/recovery", "GET", "arch_c15_1"),
     # Before ``{id}``: a literal segment is matched first.
@@ -45,6 +44,7 @@ OPERATION_ROUTES = (
     ("/v1/engine/barriers", "GET", "arch_c16_1"),
     ("/v1/engine/barriers/{id}", "GET", "arch_c16_2"),
     ("/v1/engine/barriers/{id}/history", "GET", "arch_c16_3"),
+    ("/v1/engine/barriers/{id}/impact", "POST", "arch_c16_4"),
     ("/v1/engine/barrier-actions", "POST", "arch_c16_5"),
 )
 
@@ -392,6 +392,15 @@ RECONCILIATION_ROUTES = (
     ("/v1/engine/assertions/{id}/reconciliation", "GET", "res_c08_4"),
 )
 
+# The RES-C10 artifact lineage reads and questions (ADR-296).
+CAUSAL_LINEAGE_ROUTES = (
+    ("/v1/engine/artifacts", "GET", "res_c10_1"),
+    ("/v1/engine/artifacts/{id}", "GET", "res_c10_2"),
+    ("/v1/engine/artifacts/{id}/history", "GET", "res_c10_3"),
+    ("/v1/engine/artifacts/{id}/impact", "POST", "res_c10_4"),
+    ("/v1/engine/artifacts/{id}/lineage", "POST", "res_c10_5"),
+)
+
 # The E201-EVAL frame, label, metric-policy, split-policy and rubric routes (ADR-225).
 EVALUATION_DESIGN_ROUTES = (
     ("/v1/engine/workloads", "GET", "e201_eval_1"),
@@ -542,6 +551,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *METHOD_COMPARISON_ROUTES,
         *NORMALIZATION_ROUTES,
         *RECONCILIATION_ROUTES,
+        *CAUSAL_LINEAGE_ROUTES,
         *ECONOMICS_ROUTES,
         *EVALUATION_DESIGN_ROUTES,
         *SEMANTIC_RULES_ROUTES,

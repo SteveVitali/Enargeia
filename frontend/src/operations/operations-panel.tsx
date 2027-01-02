@@ -5,8 +5,8 @@
 // the server did not answer. It shows each scope's control phase, current
 // generation and recovery floor, its barrier, its control history, every
 // refusal, the recovery decision and the caller's actual scoped permission
-// (each action's state and reason). Barrier impact stays unavailable until its
-// semantic owner is connected. A restore cutover is never offered; under a
+// (each action's state and reason). Barrier impact is asked for in the view of
+// its own (barrier-impact-records.ts). A restore cutover is never offered; under a
 // reset-only recovery decision the server offers RB7 reset and readmission
 // (arch_c15_5), reviewed against exactly that decision before it is sent. RB7
 // retires every scope of the plan for good and readmits new scopes into the new
@@ -62,7 +62,7 @@ function Actions({ state }: { state: ResourceState }) {
         >
           {actionWords[a.operation_id] ?? a.operation_id}: {a.state}
           {a.reason_code ? ` (${a.reason_code.replaceAll("_", " ")})` : ""}
-          {a.operation_id === "arch_c16_4" && <> — {IMPACT}</>}
+          {a.state === "unsupported" && <> — {IMPACT}</>}
         </li>
       ))}
     </ul>
@@ -133,6 +133,12 @@ function BarrierDetail({
         <dd data-field="generation">{document.current_generation}</dd>
         <dt>Current floor</dt>
         <dd data-field="floor">{floorText(document)}</dd>
+        <dt>Owed before it may go</dt>
+        <dd data-field="owed">
+          {document.required_obligations
+            .map((o) => `${o.layer} ${o.owner}: ${o.state}`)
+            .join(", ") || "not known"}
+        </dd>
         <dt>Reopen eligible</dt>
         <dd>{document.reopen_eligible ? "yes" : "no"}</dd>
         <dt>Observed</dt>

@@ -279,7 +279,9 @@ class ScriptedAdapter:
 class CompleteSemantic:
     """A semantic impact owner stand-in whose answer is complete for every node."""
 
-    def affected(self, nodes: tuple[RecordVersion, ...]) -> SemanticImpactReport:
+    def affected(
+        self, nodes: tuple[RecordVersion, ...], tenant_id: str | None
+    ) -> SemanticImpactReport:
         return SemanticImpactReport(True, nodes)
 
 

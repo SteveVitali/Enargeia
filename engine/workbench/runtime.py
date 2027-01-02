@@ -24,6 +24,9 @@ from .bulk import BULK_PURPOSE, BulkOwner
 from .bulk import COMMANDS as BULK_COMMANDS
 from .bulk import READS as BULK_READS
 from .capability_catalog import catalog
+from .causal_lineage import COMMANDS as LINEAGE_COMMANDS
+from .causal_lineage import LINEAGE_PURPOSE, LineageOwner
+from .causal_lineage import READS as LINEAGE_READS
 from .commands import (
     CommandProvider,
     CommandRefusal,
@@ -154,6 +157,7 @@ OWNED_PURPOSES: Final = MappingProxyType(
         ),
         **dict.fromkeys((*NORMALIZATION_READS, *NORMALIZATION_COMMANDS), NORMALIZATION_PURPOSE),
         **dict.fromkeys(RECONCILIATION_READS, RECONCILIATION_PURPOSE),
+        **dict.fromkeys((*LINEAGE_READS, *LINEAGE_COMMANDS), LINEAGE_PURPOSE),
         **dict.fromkeys(
             (*EVALUATION_DESIGN_READS, *EVALUATION_DESIGN_COMMANDS), EVALUATION_DESIGN_PURPOSE
         ),
@@ -241,6 +245,9 @@ class Runtime:
     # The assertion reconciliation reads (ADR-290): ``None`` in the shipped runtime (typed 503).
     # Nobody is connected there who states a dependence or a scoped authority either.
     reconciliation: ReconciliationOwner | None = None
+    # The artifact lineage reads and questions (ADR-296): ``None`` in the shipped runtime (typed
+    # 503). No consumer domain and no index generation is connected there either.
+    causal_lineage: LineageOwner | None = None
     economics: EconomicsOwner | None = None
     # The E201-EVAL frame, label and policy owner (ADR-225): ``None`` in the shipped runtime
     # (typed 503); its reviewer-appointment and evidence-access seams are fixtures only.
@@ -334,6 +341,8 @@ class Runtime:
             return False
         if operation_id in NORMALIZATION_COMMANDS and self.normalization is None:
             return False
+        if operation_id in LINEAGE_COMMANDS and self.causal_lineage is None:
+            return False
         if operation_id in ECONOMICS_COMMANDS and self.economics is None:
             return False
         if operation_id in EVALUATION_DESIGN_COMMANDS and self.evaluation_design is None:
@@ -391,6 +400,7 @@ class Runtime:
         connected |= dict.fromkeys(METHOD_COMPARISON_READS, self.method_comparison is not None)
         connected |= dict.fromkeys(NORMALIZATION_READS, self.normalization is not None)
         connected |= dict.fromkeys(RECONCILIATION_READS, self.reconciliation is not None)
+        connected |= dict.fromkeys(LINEAGE_READS, self.causal_lineage is not None)
         connected |= dict.fromkeys(ECONOMICS_READS, self.economics is not None)
         connected |= dict.fromkeys(EVALUATION_DESIGN_READS, self.evaluation_design is not None)
         connected |= dict.fromkeys(SEMANTIC_RULES_READS, self.semantic_rules is not None)

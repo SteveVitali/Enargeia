@@ -326,3 +326,20 @@ def test_what_the_owner_writes_of_an_attachment_is_what_it_reads(
     ))  # fmt: skip
     assert (found.assertion, found.observations) == (status.ref, ("again",))
     assert (found.scope_id, found.sequence) == ("A", 3)
+
+
+@pytest.mark.parametrize("lineage", [
+    {"edges": []}, {"edges": [], "unknown_influence_reason": "labels not recorded"},
+])  # fmt: skip
+def test_a_change_with_a_lineage_of_its_own_reaches_the_act(
+    kernel: Kernel, lineage: dict[str, Any]
+) -> None:
+    """``test_claims_pg`` commits such changes; what their manifest says is judged by the act."""
+    proposal = attach(
+        kernel.world, kernel.assertions, kernel.status, "again", name="own", lineage=lineage
+    )
+    named = proposal.references["lineage_manifest"]
+    assert named.id == "lineage-own"
+    (item,) = kernel.world.content().items
+    assert item.body["dependency_manifest_ref"] == named.to_json()
+    assert kernel.outcome(proposal) is None

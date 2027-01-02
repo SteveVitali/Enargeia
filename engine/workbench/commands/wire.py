@@ -379,6 +379,44 @@ def decode_control_input(plain: object, pointer: str = "/input") -> ControlInput
     return ControlInput(target, checked, basis)
 
 
+DIRECTIONS: Final = ("inbound", "outbound", "both")
+_GRAPH: Final = ("root_refs", "direction", "edge_kinds", "max_depth", "max_nodes", "max_edges",
+                 "cut_ref")  # fmt: skip
+
+
+def _bounded(reader: FieldReader, value: object, pointer: str, low: int, high: int) -> int:
+    if type(value) is not int or not low <= value <= high:
+        reader.fail(pointer, "range")
+        return low
+    return value
+
+
+def decode_graph_input(plain: object, pointer: str = "/input") -> dict[str, Any]:
+    """The E201 ``GraphInput`` at ``pointer`` (400 with every field error otherwise)."""
+    reader = FieldReader()
+    got = reader.members(plain, pointer, _GRAPH)
+    roots = reader.refs(got.get("root_refs"), f"{pointer}/root_refs")
+    if not 1 <= len(roots) <= 20:
+        reader.fail(f"{pointer}/root_refs", "items")
+    direction = got.get("direction")
+    if direction not in DIRECTIONS:
+        reader.fail(f"{pointer}/direction", "enum")
+    kinds = reader.items(got.get("edge_kinds"), f"{pointer}/edge_kinds")
+    for index, kind in enumerate(kinds):
+        reader.text(kind, f"{pointer}/edge_kinds/{index}")
+    graph = {
+        "roots": roots,
+        "direction": direction,
+        "edge_kinds": tuple(k for k in kinds if type(k) is str),
+        "max_depth": _bounded(reader, got.get("max_depth"), f"{pointer}/max_depth", 0, 3),
+        "max_nodes": _bounded(reader, got.get("max_nodes"), f"{pointer}/max_nodes", 1, 200),
+        "max_edges": _bounded(reader, got.get("max_edges"), f"{pointer}/max_edges", 0, 500),
+        "cut": reader.ref(got.get("cut_ref"), f"{pointer}/cut_ref"),
+    }
+    reader.done("graph_input_shape")
+    return graph
+
+
 def decode_review_input(plain: object, pointer: str = "/input") -> ReviewInput:
     """The E201 ``ReviewInput`` at ``pointer`` (400 with every field error otherwise)."""
     reader = _Reader()

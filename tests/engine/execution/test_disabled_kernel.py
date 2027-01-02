@@ -203,21 +203,24 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     assert Runtime.__dataclass_fields__["evaluation_runs"].default is None
     assert Runtime.__dataclass_fields__["normalization"].default is None
     assert Runtime.__dataclass_fields__["reconciliation"].default is None
+    assert Runtime.__dataclass_fields__["causal_lineage"].default is None
 
 
 def test_nothing_in_production_constructs_the_semantic_acceptance_act() -> None:
     """The act that accepts semantic proposals is a library, and it takes nothing of the kernel
-    itself (ADR-285). Outside its package only reconciliation imports it: its values and its readers
-    of accepted assertions, never the act (ADR-289)."""
-    package = REPO_ROOT / "engine" / "semantic_acceptance"
-    reconciliation = REPO_ROOT / "engine" / "reconciliation"
-    assert _importers("engine.semantic_acceptance", (package, reconciliation)) == []
-    taken: set[str] = set()
-    for path in sorted(reconciliation.rglob("*.py")):
-        names, rest = _named(path.read_text(encoding="utf-8"), "engine.semantic_acceptance")
-        taken |= names
-        assert reaching(rest, "engine.semantic_acceptance") == [], path.name
-    assert taken == RECONCILIATION_NAMES
+    itself (ADR-285). Outside its package only reconciliation and the causal lineage import it: its
+    values and its readers of accepted assertions, never the act (ADR-289, ADR-294)."""
+    engine = REPO_ROOT / "engine"
+    package = engine / "semantic_acceptance"
+    readers = [engine / name for name in ACCEPTANCE_NAMES]
+    assert _importers("engine.semantic_acceptance", (package, *readers)) == []
+    for reader in readers:
+        taken: set[str] = set()
+        for path in sorted(reader.rglob("*.py")):
+            names, rest = _named(path.read_text(encoding="utf-8"), "engine.semantic_acceptance")
+            taken |= names
+            assert reaching(rest, "engine.semantic_acceptance") == [], path.name
+        assert taken == ACCEPTANCE_NAMES[reader.name]
     named = [p.name for p in package.glob("*.py") if "engine.execution" in p.read_text("utf-8")]
     assert named == []
 
@@ -239,9 +242,16 @@ def test_the_scan_sees_every_way_to_the_module_that_holds_the_act(line: str) -> 
                         "engine.semantic_acceptance")  # fmt: skip
 
 
-RECONCILIATION_NAMES = {
-    "ASSERTION", "AcceptedAssertion", "AssertionIdentity", "Proposed", "read_accepted",
-    "read_accepted_assertion", "stated_retention",
+ACCEPTANCE_NAMES = {
+    "reconciliation": {
+        "ASSERTION", "AcceptedAssertion", "AssertionIdentity", "Proposed", "read_accepted",
+        "read_accepted_assertion", "stated_retention",
+    },
+    "causal_lineage": {
+        "ASSERTION", "REFINES", "ROLES", "AcceptedAssertion", "AssertionIdentity",
+        "accepted_lineage", "as_stored", "body_dependencies", "edge_problem", "key_of",
+        "read_accepted", "stated_digests", "use_dependencies",
+    },
 }  # fmt: skip
 NORMALIZATION = REPO_ROOT / "engine" / "normalization"
 NORMALIZATION_NAMES = {

@@ -118,3 +118,78 @@ The exact30-record shared static fixture factory DATA00F1 supplies the complete 
 - Sole operation handlers: res_c10_1, res_c10_2, res_c10_3, res_c10_4, res_c10_5, arch_c16_4. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/RES04A.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+
+## 2026-12-31T17:09:26Z — coordinator dispatch note (DATA02D ready; RES01C's version green in CI)
+
+PR-Identity: RES04A
+
+**Branch.** `stevenvitali/enargeia-v09-res04a` forks from the RES01C head 43dc0670240e929d3f7b169f41b3eaa5c7a07f24 (B74 O1: pipeline depth 2). The coordinator merges later RES01C changes forward. The PR targets `stevenvitali/enargeia-v09-res01c` while that PR is open.
+
+**What this is.** The one answer to two questions about an exact accepted version: what does it rest on, and what rests on it. And the plan of what must be contained when something it rests on changes. An index that does not prove it covers the range asked for never says "zero impacted": it falls back to the authoritative manifests within bounds, or it contains the smallest known safe superset. Beside it six operations: `res_c10_1` to `res_c10_5` and `arch_c16_4`.
+
+**What has landed, and stays the only one of its kind:**
+
+| Part | Owner |
+|---|---|
+| Accepted assertions, exact envelopes, the one acceptance act with an owner of rows per content category | `engine.semantic_acceptance` (ADR-285 to ADR-287, ADR-289) |
+| Transaction, group receipt, cumulative frontier, vector validation; accepted lineage edges as shown today | `engine.canonical_commits`, `engine.workbench.commits` |
+| The content union, sealed artifacts, D202 `DependencyManifest` documents and their closure rules (`dependency_incomplete`) | `engine.canonical_content` (ADR-191 to ADR-194) |
+| The judgement of assertions, support attachments, twice-judged released reads | `engine.reconciliation`, `engine.workbench.released_reads` (ADR-288 on) |
+| F6: lineage of released outputs to admitted roots, barriers, dispositions, propagation runs, and the port `SemanticImpact` / `SemanticImpactReport` that **nobody implements yet** | `engine.provenance` (ADR-130 to ADR-135) |
+| Current control and the barrier documents; the operations view, where `arch_c16_4` is `unsupported` until this ticket | `engine.current_control`, `engine.workbench.operations` (ADR-112, ADR-113) |
+| Program manifests, normalization runs, identity and native handles, codec, schemas, use policy | as in AGENTS.md |
+
+Never write a second one. F6 lineage and semantic lineage are two things: say in the ADR where each ends, and connect them through the port that exists. Where a landed owner lacks something, extend it narrowly in the same change and say so.
+
+**What this ticket owns:**
+- **The dependency semantics** of 09 §7.1: ten roles, the refinement by `dependency_kind`, both edges where publication or projection plays two parts, contrary evidence that changed a conclusion, a field that only excluded a record, negative coverage bound to its exact search frame. Acyclic by version and activity; a later artifact is never a parent of an earlier commit.
+- **`assertion_dependency` rows** (D-DATA02D-10): written by the one act in the accepting transaction, one for each dependency the body states, and compared with the body when read. `parent_version` is `''` only for a truly unversioned identity.
+- **The index and its coverage**: parent domains, knowledge cut, codec, completeness, checksum. A stale, partial or unproved one is said and never read as absence.
+- **Impact and containment planning**: finite node, edge, byte, time and page limits; discovered, processed, remaining and unknown counted apart; whole components, never the first N; the F6 `SemanticImpact` port implemented over it.
+- **The same-base oracle**: the incremental answer equals a full scan at the same base, compared by values, membership, uncertainty, dependency sets and causes, never by counts.
+- **The six operations** with their view. `arch_c16_4` goes into the operations owner that exists, not a second one.
+
+**Not this ticket's.** `RepairRun`, its transitions, obligations P01 to P12 and completion are RES04B (158); restaging and acceptance of a correction are RES04C (166); a public plan application is refused until its owner lands. The composed stateful acceptance is DATA08 (198). Check in the storage SQL which tables are installed; it is byte-pinned.
+
+**Where the contracts leave a gap. Decide none of these in silence:**
+- Nothing in the storage SQL may hold what an index generation covers for row mode. Look at the segment and manifest tables first. If nothing can, the reverse index of the database is an index of rows with no proved coverage: the fallback is then the rule, and the record of a generation is a row for its schema owner.
+- Several parents of 09 §7.1 have no landed producer (labels, features, calibration, publications, projections). An influence that nobody states is unknown, and unknown is contained, never left out.
+- Which E201 document each operation answers with, and what it cannot say. Never invent a wire: keep the full answer in the library's result and give each lost member a row for REC.2 with its owner.
+- What `{id}` names in `/artifacts/{id}`, where kind and version are also part of an identity.
+- `res_c10_4`, `res_c10_5` and `arch_c16_4` are POST and read-only: check their effect contract and the permission `engine.knowledge.inspect` before choosing how they are mounted.
+
+**This ticket is the accountable owner of two requirements:** REQ-EVENT-0002 and REQ-P2-RES-0009. Read requirements-owner.json in full. Stamp each with the layer truly reached, and leave every other leg to a named row: customer events, actual sources and deliveries are not reached here. Name for each clause the test that shows it.
+
+**Rows to answer by name** (read them in full, with every later note): D-DATA02D-10, D-DATA02D-3, D-OPS01-1 and D-OPS01-9 (required obligations of a barrier), D-DISC02-7, D-DATA00F1-1 (lineage manifests with no static body), D-DATA02C-2 and -5, D-RES01C-3 (no index by subject), D-RES01C-5 and D-RES01E-3 (readings of what a reader may be told), D-DATA02A-1 and -10 (operator decisions, not yours), D-ADMIN01A2-2 (panels load on demand).
+
+**Oracle.** `oracle_rules`, scenarios R10, R11, R12, R13, R18 and R26, and schema example 7 of D202-fixtures.json. R18 is this ticket's in full: a restricted input that only selected still blocks the output and its count, and a new public citation does not launder it. For each other one say what a landed owner already shows, what this ticket adds, and what stays with RES04B, RES04C or DATA08. Say of the schema example that it is schema only.
+
+**What reviews of recent tickets found.** Name in the ADR how this ticket answers each:
+- **A withheld record is said of by nothing beyond one word**: no count, code, gap, cursor, edge or list bound tells of it. Here that is hard: lineage names parents a reader may not see. The answer says `partial` or `unavailable`, without what, how many or whose; and an impact with a withheld part is never "none".
+- **Nothing asked of another owner is made from rows that may be withheld.** RES01C made a cut from all rows and passed it on, so a withheld row chose what was known (ADR-292). Prove it by comparing whole replies with and without the withheld row, below a stated bound.
+- **A test helper that judges offline says exactly which of the kernel's checks it runs** (ADR-292 §4), and a later change states the complete knowledge vector of the group it reads: 19 database cases stopped at that.
+- **A read is judged twice**, the second time after its last wait, with every scope observed once in ascending order, and the answer is built when nothing is locked (ADR-282, ADR-283).
+- **An owner that raises, answers nothing or answers another type** has said nothing: unknown, so contained.
+- **A read is complete or refused** (ADR-286, ADR-287): rows are compared with the body and stored content with its own digest.
+- **A fixture can stop every database test.** Use `writer_database` (tests/support/native_handles.py) where a row has no tenant, and judge each case's proposal and later change offline first (`tests/support/change_cases.py`, `scripted_registry.py`).
+- **Hostile sizes** are bounded before work is done: deep chains, wide fans, cycles, repeated parents. A bound says itself on every page.
+- **Every member of every interpreted body**: where it is judged, or why it is not this ticket's. A table in the ADR.
+- **Every guard has a test that fails without it.** Write the removal mutant as you write the guard.
+- **Statements to the operator** quote the design at its place, on both sides, and never say more than the code does.
+
+**The mounted shell is full.** About 265 of its 153,600 compressed bytes are left (D-ADMIN01A2-2, note of 2026-12-31T13:22:08Z). Before any new control or panel, move code of an existing panel out of the shell into an on-demand asset, in a commit of its own that changes no behaviour, and record the bytes before and after. Never raise the limit.
+
+**A new package** goes into the dependency-rules table, the module map, docs/engineering/architecture.md, the review checker and the disabled-kernel test in the same change.
+
+**ADR numbers.** RES04A's ADRs start at ADR-293. Validate with the CI-pinned validator in BOTH tree and range mode. PHASE LOG entries stay under 2 KiB, use the layout's closed kinds in canonical shape (`- <time> — <kind> — <ID> …`; never `first run`, and never `done` before the BUILD_INDEX row exists), and carry a `**Deferrals:**` field. When a row closes, flip its own status cell too, not only a note. Never edit LEDGER CURRENT STATE, OPEN FINDINGS or GATE DECISIONS. Date every record from `date -u` at the moment of writing.
+
+**Testing: the host is shared and short of memory.**
+- Run offline tests (`-m "not pg"`) only through briefs/durable-tools/one_pytest.py, and PostgreSQL tests only through its `--guarded` form.
+- Exit codes 75 (too little disk or memory), 76 (paused) and 99 (the run used over 2 GiB) are never results. Hosted CI runs the PostgreSQL files: write them early, commit them, and hand back with what has not run rather than wait for memory.
+- Share one installation per file, and keep new tests cheap: hosted CI took 82 of its 90 minutes on the last run (F-061). State in the hand-back how many seconds your tests add.
+- Run no local full `make test`; CI is the full-suite gate.
+- Before handing back, run every test that scans all of `engine/` (`tests/architecture`, `tests/engine/egress/test_library_boundary.py`, the disabled-kernel test and the review checker).
+- Under operator decision B76, remove only the scratch copies you create yourself.
+
+**Scope and isolation.** No network, source contact, held data or metadata, paid or model call, message, deployment or production mutation. Never edit pinned fixtures, digests, byte-pinned SQL or expected values to pass a test.

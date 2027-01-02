@@ -58,11 +58,13 @@ OPERATIONS = frozenset(
         "arch_c16_1",
         "arch_c16_2",
         "arch_c16_3",
+        "arch_c16_4",
         "arch_c16_5",
     }
 )
 PERMISSIONS = frozenset(
     {
+        "engine.operations.inspect",
         "engine.commands.inspect",
         "engine.operations.read",
         "engine.operations.lookup",
@@ -296,6 +298,7 @@ class MemoryControlState:
         self.reset_only = False  # the frontier is incomplete: RB7 is the only way back
         self.incarnation = "inc-1"
         self.retired: tuple[str, ...] = ()
+        self.barriers: set[str] = set()  # the scopes a semantic barrier contains
         self.at = datetime(2026, 11, 29, tzinfo=UTC)
 
     def lose_next(self) -> None:
@@ -315,7 +318,7 @@ class MemoryControlState:
                 deployment_blocked=self.fenced,
                 recovery_fenced=self.fenced,
                 control_available=s.available,
-                barrier_installed=False,
+                barrier_installed=i in self.barriers,
                 mirror_pending=s.open_phase is not None,
                 witness_revision=s.settled,
                 prepare_generation=s.prepare,

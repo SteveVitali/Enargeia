@@ -10,6 +10,7 @@ compared with the stored content its change accepted.
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import replace
 from typing import Any, Final
 
 from engine.canonical_commits import (
@@ -24,10 +25,17 @@ from engine.codec import CodecError, VersionRef, encode, owner_digest
 from engine.schemas import D201
 from engine.semantic_rules import freeze
 
-from .accepted_content import ChangeContent, change_content, fits_digest, require_complete
+from .accepted_content import (
+    ChangeContent,
+    change_content,
+    change_lineage,
+    fits_digest,
+    require_complete,
+)
 from .accepted_rows import ENVELOPE, extent_id_of, semantic_digest, support_state
+from .dependencies import edges_by_child, stated_dependencies, stored_dependencies
 from .projection import VALUE_COLUMNS, extent_columns, stated
-from .records import AcceptedAssertion, AssertionIdentity, Connection, refuse, require
+from .records import ASSERTION, AcceptedAssertion, AssertionIdentity, Connection, refuse, require
 
 RECORD_PROFILE: Final = "accepted-assertion-record/1"
 RETENTION_KIND: Final = "retention_policy"
@@ -103,7 +111,23 @@ def read_accepted(
     if change.references["proposed_content_manifest"].kind == MANIFEST_KIND:
         content = change_content(conn, change, limits or ContentLimits())
     require_complete(found, content, cuts, group_id)
-    return found
+    return _with_dependencies(conn, change, group_id, None, found)
+
+
+def accepted_lineage(
+    conn: Connection, tenant_id: str, group_id: str
+) -> tuple[VersionRef, tuple[Mapping[str, Any], ...]] | None:
+    """The lineage manifest of the tenant's commit group and its edges, exactly as accepted,
+    whatever content the group has. A registration of native handles has another manifest, which
+    states no edge. ``None``: absent, or another tenant's (the same answer)."""
+    stored = _change(conn, tenant_id, group_id)
+    if stored is None:
+        return None
+    change = stored[0]
+    named = change.references["lineage_manifest"]
+    if change.references["proposed_content_manifest"].kind != MANIFEST_KIND:
+        return named, ()
+    return named, tuple(change_lineage(conn, change)["edges"])
 
 
 def read_accepted_assertion(
@@ -121,8 +145,32 @@ def read_accepted_assertion(
     stored = None if group_id is None else _change(conn, tenant_id, group_id)
     if stored is None or group_id is None:
         return None
-    found = _rows(conn, stored[0], group_id, identity.assertion_id)
+    name = identity.assertion_id
+    found = _rows(conn, stored[0], group_id, name)
+    found = _with_dependencies(conn, stored[0], group_id, name, found)
     return next((a for a in found if a.identity == identity), None)
+
+
+def _with_dependencies(
+    conn: Connection, change: ChangeProposal, group_id: str, assertion_id: str | None,
+    found: tuple[AcceptedAssertion, ...],
+) -> tuple[AcceptedAssertion, ...]:  # fmt: skip
+    """``found``, each with its dependencies, whose rows are exactly those that its body and the
+    lineage manifest state."""
+    if not found:
+        return ()
+    edges = edges_by_child(change_lineage(conn, change)["edges"])
+    stated = {}
+    for a in found:
+        mine = edges.get((ASSERTION, a.identity.assertion_id, a.identity.version), ())
+        body = a.envelope()["proposal"]
+        stated[a.identity] = stated_dependencies(a.identity, body, mine, a.scope_id)
+    most = sum(map(len, stated.values())) + 1  # one more shows that there is one too many
+    stored = stored_dependencies(conn, group_id, assertion_id, most)
+    same = all(sorted(stored.get(i, ())) == list(rows) for i, rows in stated.items())
+    require(same and stored.keys() <= stated.keys(), "accepted_dependencies_differ", "unavailable",
+            group_id)  # fmt: skip
+    return tuple(replace(a, dependencies=stated[a.identity]) for a in found)
 
 
 def _change(

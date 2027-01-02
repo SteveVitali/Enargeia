@@ -3424,3 +3424,42 @@ Read the two RES01C notes above with these changes.
 - **"No trace" holds below the bound**: withheld attachments and closed assertions use up the 1,000 that a pass reads (D-RES01C-3).
 - **`go_through` runs only a part of the kernel's checks**: read bindings, vector, prefixes, references, manifest, allocation, validator and handlers, fingerprint. Not the locks,
   participants (jobs, leases, fences, own bindings), budget root, group check, effect lookup or phase guard, and its head row is a fixed answer.
+
+## 2026-12-31T18:08:13Z — RES04A engine.causal_lineage, assertion dependencies and the RES-C10 routes (ADR-293 to ADR-297)
+
+- **What an assertion rests on** has one reading: `engine.semantic_acceptance.dependencies` (`body_dependencies`, `stated_dependencies`). The one act writes the rows
+  `engine_p2.assertion_dependency` and every reading of a group compares them with the body and the lineage manifest (`accepted_dependencies_differ`). A new member of an
+  assertion body that names a record needs its role there. A manifest must declare or follow each accepted assertion it has as a parent, and may name none that was accepted after the change's base.
+- **`engine.causal_lineage`** (library) is the one graph: `DependencyGraph(records, coverage, domains, limits)`; `impact(conn, tenant, roots, cut)`. Never add a second reverse
+  index. An impact is `none` only if it is `complete`, and today it never is: nobody proves an index (`NO_COVERAGE`) and none of the nine `DOMAINS` is connected. A
+  consumer of accepted assertions implements `ConsumerDomain` and is passed in `domains`. `full_impact` and `differences` are the same-base oracle: use them in the tests of any new domain.
+- **Causes and containment**: `cause_of(Evidence)` never guesses; `Unclassified` is held as a withdrawal is. `contain` plans whole components; `whole_scope` is the coarse form. `RepairRun` is RES04B's.
+- **F6** meets this graph only in `TenantSemanticImpact`, the implementation of `engine.provenance.SemanticImpact`, one for each tenant.
+- **Workbench**: `engine.workbench.causal_lineage` (purpose `causal lineage`, routes `routes.CAUSAL_LINEAGE_ROUTES`, `Runtime.causal_lineage` is `None` when shipped: typed 503). `res_c10_4`, `res_c10_5` and
+  `arch_c16_4` are admitted commands. Every document and receipt says the same constant words (`ALWAYS`): never add one that varies with a withheld record. `arch_c16_4` is in
+  `OperationsOwner(state, catalog, impact=whole_scope)`. `decode_graph_input` is in `engine.workbench.commands`.
+- **Tests**: `tests/engine/causal_lineage/`, `tests/engine/workbench/causal_lineage/`; in memory `tests/support/causal_lineage.py` (`LineageWorld`) and `lineage_routes.py`; the browser server adds
+  `connect_lineage`, `lose_lineage_answer` and `contain_scope`. Removal mutants: `docs/build/reports/RES04A-proof/mutants.py`. The mounted shell has 305 compressed bytes left; a new view goes to the on-demand asset.
+
+## 2026-12-31T19:35:58Z — RES04A repair round 1 (ADR-298)
+
+Read the RES04A note above with these changes (kept as written).
+
+- **The manifest of a change** is judged whether or not the change has assertions: `require_sound` and `engine.semantic_acceptance.claims.require_claims`. It has no `unknown_influence_reason`, contradicts neither a body nor an accepted record,
+  has a parent's true digest, and adds nothing to what an earlier change accepted. Test manifests take their digests from the bodies.
+- **A new kind of parent** is held (`parent_not_read`) until `engine/causal_lineage/nodes.py` lists it: in `LEAVES` with the owner who says what it rests on, and in `VERSIONLESS` if its records have no version. A root has a version exactly when its kind has one.
+- **Causes**: `cause_of` answers `Unclassified` for two causes that do not explain each other, for a word nobody listed and for a comparison nobody made.
+- **F6**: `SemanticImpact.affected(nodes, tenant_id)` answers for one tenant. For another, or for none, it says incomplete.
+- **A cut is found by its receipt** (`StoredLineage.received`). A receipt's ID is `receipt:<group>`; never take it apart, and give doubles that form (`tests.support.causal_lineage.receipt_of`).
+- **Together, an impact and a lineage show that something withheld lies between.** One answer alone does not. Never write that nothing varies with a withheld record (D-RES04A-4).
+- **Receipts**: `result_visibility` gets the target of the receipt as well as its results. The shared protocol still prints both (D-RES04A-7).
+- A change of the browser protocol needs `tests/engine/workbench/test_workbench_server.py`: each member of `ServerCommand` is one line.
+
+## 2026-12-31T21:37:38Z — RES04A repair round 2: a correction (ADR-299)
+
+Read the two RES04A notes above with these changes (kept as written).
+
+- **What the act judges of a manifest.** "Adds nothing to what an earlier change accepted" is true of assertions only. An edge about an attachment or another artifact that was accepted earlier is not compared with anything, and a cycle through stored rows is not found.
+- **An artifact is read** only where the change that accepted it describes it in its own manifest, an activation's closure lists it, or a consumer domain answers with it. What another change says of it is an edge and leaves it `parent_not_read`.
+- `Graph.accepted_in` and `Graph.stated_in` keep the facts, and `impact` and `full_impact` judge them separately: never let the scan decide for both. In tests, `Records.commit(..., artifacts=[node])` accepts an artifact.
+- **A model in an activation's closure** counts as read even when its `requires` is empty.

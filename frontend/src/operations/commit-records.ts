@@ -5,15 +5,10 @@
 // D201 CanonicalChangeProposal sent through the shared protocol; the server
 // decides, and it is refused while no change subtype is installed. The
 // dedicated proposal, sidecar and partition views are owed.
-import {
-  COMMIT_COMMANDS,
-  COMMIT_FAMILIES,
-  type CommandClient,
-} from "../workbench-client.ts";
-import type { CommandScope } from "../workbench-commands.ts";
-import { RecordPanel, type RecordConfig } from "../catalog/record-panel.tsx";
+import type { RecordConfig } from "../catalog/record-panel.tsx";
+import { COMMIT_COMMANDS, COMMIT_FAMILIES } from "../workbench-client.ts";
 
-const COMMITS: RecordConfig = {
+export const COMMITS: RecordConfig = {
   title: "Commits and dependencies",
   intro: "A commit group is accepted whole or not at all.",
   unavailable:
@@ -24,11 +19,3 @@ const COMMITS: RecordConfig = {
   listed: true,
   template: () => ({}),
 };
-
-export function CommitsPanel(props: {
-  client: CommandClient;
-  scope: CommandScope;
-  purpose: string;
-}) {
-  return <RecordPanel {...props} config={COMMITS} />;
-}

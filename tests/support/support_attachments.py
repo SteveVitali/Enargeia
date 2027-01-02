@@ -28,6 +28,7 @@ from engine.semantic_rules import freeze
 from .canonical_commits import (
     D202_SCHEMA_ID,
     CommitWorld,
+    _staged,
     d201_example,
     decoded,
     gates,
@@ -115,15 +116,16 @@ def support_act(assertions: AssertionWorld, restatements: Any = None) -> Semanti
 def attach(
     conn: Any, assertions: AssertionWorld, assertion: AcceptedAssertion,
     *names: str, base: int = 2, name: str = "attach",
-    items: Callable[[Doc], Sequence[Doc]] | None = None,
+    items: Callable[[Doc], Sequence[Doc]] | None = None, lineage: Doc | None = None,
 ) -> ChangeProposal:  # fmt: skip
     """A change that owns scope A and attaches the observations ``names`` to ``assertion``.
-    ``items`` makes its attachments of the lineage reference instead."""
+    ``items`` makes its attachments of the lineage reference instead. ``lineage``: members of its
+    lineage manifest that differ from the journey's."""
 
     def attached(lineage: Doc) -> Sequence[Doc]:
         return [attachment(assertion.ref.to_json(), names, lineage, f"attachment-{name}")]
 
-    return later_change(conn, assertions, CATEGORY, items or attached, base, name)
+    return later_change(conn, assertions, CATEGORY, items or attached, base, name, lineage)
 
 
 def native_status(value: str) -> Doc:
@@ -145,7 +147,7 @@ def later_status(
 
 def later_change(
     conn: Any, assertions: AssertionWorld, category: str,
-    items: Callable[[Doc], Sequence[Doc]], base: int, name: str,
+    items: Callable[[Doc], Sequence[Doc]], base: int, name: str, lineage: Doc | None = None,
 ) -> ChangeProposal:  # fmt: skip
     """A change that owns scope A and reads B, at A:``base`` and all it requires, that holds
     ``items`` of one content category. ``conn`` may be a world that only stages."""
@@ -153,6 +155,11 @@ def later_change(
     body = {k: v for k, v in staged_manifest(world).items() if k != "artifact"}
     vector = [{"scope_id": s, "sequence": n} for s, n in (("A", base), BESIDE)]
     body |= {"assertion_effects": [], "base_snapshot": vector}
+    if lineage is not None:
+        stated = dict(_staged()["lineage_manifest"][0]) | lineage
+        body["dependency_manifest_ref"] = world.stage_sealed(
+            "DependencyManifest", f"lineage-{name}", stated
+        )
     body[category] = list(items(body["dependency_manifest_ref"]))
     record = sealed("ContentManifest", f"content-{name}", copy.deepcopy(body))
     world.stage(record, "A", D202_SCHEMA_ID)
@@ -166,6 +173,7 @@ def later_change(
     effect |= {
         "group_id": f"group-{name}", "effect_key": f"accept-{name}",
         "proposed_content_manifest": record["artifact"],
+        "lineage_manifest": body["dependency_manifest_ref"],
         "allocation_manifest_ref": world.stage_sealed(
             "EffectAllocationManifest", f"allocation-{name}", allocation
         ),

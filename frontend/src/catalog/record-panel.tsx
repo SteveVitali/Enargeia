@@ -53,10 +53,12 @@ export type RecordConfig = {
   readonly leads?: (
     document: Readonly<Record<string, unknown>>,
   ) => { family: string; part: string; id: string } | null;
-  // The input a command starts from, given the selected record.
+  // The input a command starts from, given the selected record and what the
+  // collection lists.
   readonly template: (
     operation: string,
     current: AcquisitionInspection | null,
+    listed: AcquisitionPage["items"],
   ) => unknown;
 };
 
@@ -179,10 +181,12 @@ export function RecordPanel({
     setSub(to.part);
     setSelected(to.id);
   };
-  const itself = current?.state.ref.id ?? selected;
+  // The identifier the record's own reads take: its state links to them.
+  const itself = current?.state.links[0]?.resource_id ?? selected;
   const fill = (op: string) => {
     setOperation(op);
-    setInput(JSON.stringify(config.template(op, current)));
+    const items = list?.kind === "current" ? list.value.items : [];
+    setInput(JSON.stringify(config.template(op, current, items)));
   };
   return (
     <section className="panel command-panel" aria-label={config.title}>

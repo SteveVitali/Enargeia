@@ -14,7 +14,6 @@ from .owner import (
     CONTAINMENT_PURPOSE,
     READS,
     ContainmentOwner,
-    decode_graph_input,
     read_containment,
 )
 from .plans import PLAN_KIND, PlanBook, PlanVersion, plan_id_of
@@ -27,7 +26,6 @@ __all__ = [
     "ContainmentOwner",
     "PlanBook",
     "PlanVersion",
-    "decode_graph_input",
     "plan_id_of",
     "read_containment",
 ]

@@ -5,7 +5,7 @@ activation owner's sidecar, a retention policy). Synthetic fixture state only.""
 from __future__ import annotations
 
 import copy
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Final
 
@@ -15,13 +15,20 @@ from engine.canonical_commits import ChangeProposal
 from engine.canonical_content import ContentHandlers
 from engine.codec import encode
 from engine.schemas import C202
-from engine.semantic_acceptance import AcceptedChange, AssertionIdentity, SemanticAcceptance
+from engine.semantic_acceptance import (
+    AcceptedChange,
+    AssertionIdentity,
+    SemanticAcceptance,
+    key_of,
+    stated_digests,
+)
 
 from .canonical_commits import (
     D202_SCHEMA_ID,
     RETENTION,
     TENANT,
     CommitWorld,
+    _staged,
     decoded,
     gates,
     refingerprint,
@@ -237,18 +244,35 @@ def change(
     body["assertion_effects"] = effects
     for cut in body["base_snapshot"]:
         cut["sequence"] = base
+    lineage = agreeing_lineage(effects, f"lineage-{name}")
+    world.stage(lineage, "A", D202_SCHEMA_ID)
+    body["dependency_manifest_ref"] = lineage["artifact"]
     record = sealed("ContentManifest", name, copy.deepcopy(body))
     world.stage(record, "A", D202_SCHEMA_ID)
     proposal = with_manifest(record["artifact"])
+    proposal["effect"]["lineage_manifest"] = lineage["artifact"]
     proposal["effect"]["activation_refs"] = [assertions.chain.ref(ACTIVATION)]
     edit(proposal)
     return decoded(refingerprint(proposal))
 
 
+def agreeing_lineage(bodies: Sequence[Doc], name: str) -> Doc:
+    """D201's manifest ``lineage-AB``, which its schema examples 10 and 11 agree with, where it
+    names each parent by the digest that ``bodies`` name it by."""
+    body = {k: v for k, v in _staged()["lineage_manifest"][0].items() if k != "artifact"}
+    body = copy.deepcopy(body)
+    named = stated_digests(bodies)
+    for edge in body["edges"]:
+        found = named.get(key_of(edge["parent"]), set())
+        if len(found) == 1 and "digest" in edge["parent"]:
+            (edge["parent"]["digest"],) = found
+    return sealed("DependencyManifest", name, body)
+
+
 def rows_written(conn: psycopg.Connection[Any]) -> dict[str, int]:
     """The count of every row the act writes, the kernel's included."""
     world = CommitWorld(conn)
-    own = ("assertion_version", "assertion_index", "temporal_extent")
+    own = ("assertion_version", "assertion_index", "temporal_extent", "assertion_dependency")
     found = world.written() | {t: world.count(f"engine_p2.{t}") for t in own}
     conn.rollback()
     return found

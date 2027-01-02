@@ -75,6 +75,9 @@ export type ServerCommand =
   | { op: "judge_normalization_use"; answer: string }
   | { op: "connect_reconciliation"; mailbox: string; password: string }
   | { op: "judge_assertion_use"; assertion: string; answer: string }
+  | { op: "connect_lineage"; mailbox: string; password: string; empty: boolean }
+  | { op: "lose_lineage_answer" }
+  | { op: "contain_scope"; scope: string }
   | { op: "stale_commit_head" }
   | { op: "connect_native_handles"; mailbox: string; password: string }
   | { op: "connect_native_acceptance"; mailbox: string; password: string }
@@ -171,6 +174,9 @@ type Replies = {
   judge_normalization_use: { ok: true };
   connect_reconciliation: { question: string };
   judge_assertion_use: { ok: true };
+  connect_lineage: { base: string; middle: string; last: string };
+  lose_lineage_answer: { ok: true };
+  contain_scope: { ok: true };
   stale_commit_head: { ok: true };
   connect_native_handles: { ok: true; handles: string[] };
   connect_native_acceptance: {
