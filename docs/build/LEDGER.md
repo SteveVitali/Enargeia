@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES04E              # 165 (worker running); inFlight: RES02A #109 ready, with the merge loop
+nextTicket:      RES04E              # 165 (first run merged; hosted CI, review and audit follow); RES02A #109 merged
 lastCompleted:   RES02A              # ready #109, engineered/fixture layers (D-RES02A-1..11 owed: entities, policy owner, readings, scale, evidence)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-02T10:54:57Z
+updatedAt:       2027-01-02T11:35:06Z
 ```
 
 ## OPEN FINDINGS
@@ -1756,3 +1756,5 @@ updatedAt:       2027-01-02T10:54:57Z
 - 2027-01-02T10:54:57Z — dispatch — RES04E # 165 dispatched to a fresh worker on stevenvitali/enargeia-v09-res04e (forked from the RES02A head 43dc7c3f, B74 O1); ADRs from ADR-353; packet about 260 KB; contributor to REQ-P2-RES-0013, -0014 and -0016 · **Deferrals:** none opened at dispatch; the note names D-RES04B-1, -2, -4, -5, -7, -9, -10 and -11, D-OPS01-9, D-DATA02A-5, D-DATA02C-3, D-DATA02E-4 and D-RES04A-7 · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2027-01-02T11:32:55Z — worker-close — RES04E # 165 implementation ready for lint, hosted CI and independent review (res04e-work 81f968bc..HEAD): the thirteen operations of repairs and their obligations with a view in the knowledge module, over the one writer of RES04B. A command acts as a job of its own in one transaction (ADR-353), so its receipt is true when it is sent. A pause is refused, because no transition is one. Commit receipts, native handles and native batches withhold what an open repair names (ADR-356). Nothing makes a repair plan before RES04C, so nobody can ask for a first repair in a real installation; every route is a typed 503 in the shipped runtime. **Verify:** validator in both modes; Ruff; one frontend unit file (4 passed); mutants `check` 42 offline and 7 `pg`, 0 lost. **No Python test, database case, browser spec, mutant or type check has run** (12 to 14% of memory free): hosted CI is their first run · ci: pending (coordinator records) · **Deferrals:** opened D-RES04E-1 to -5; D-RES04B-1 and -2 PARTIAL; notes on D-RES04B-4, -5, -7, -9, -10, -11, D-OPS01-9, D-OPS02-2, D-DATA02A-5, D-DATA02E-4, -7, D-RES04A-7, D-OPS03-10, D-ADMIN01A2-2; none closed · harness: claude-code/claude-opus-5-6/subagent
+
+- 2027-01-02T11:35:06Z — coordinator — RES04E # 165: first run merged (ADR-353 to ADR-357). Thirteen operations over the one repair writer; a command acts as a child job of the named root, within one transaction. Pause is refused, since no transition of a repair is one. Without a planner (166) nobody can ask for a first repair in a real installation. Confirmed, provisional: RES04C (166) owns damaged content (D-DATA02E-4) with its planner. **Verify:** validator in both modes, Ruff, Prettier and the mutant anchors (the worker). No Python or browser test, type check or mutant has run: memory was 12 to 14% free. Hosted CI is their first run · **Deferrals:** D-RES04E-1 to -5 opened; D-RES04B-1 and -2 PARTIAL; none closed · harness: claude-code/claude-opus-5-6/coordinator
