@@ -20,6 +20,7 @@ from engine.security.identity import sessions
 from engine.security.identity.store import snapshot
 from engine.security.limits import LIMITS
 from engine.security.tokens import well_formed_secret
+from tests.support.identity_store import in_process_only
 
 from ..support import T0, later
 from .support import MAILBOX, PASSWORD, refused
@@ -128,6 +129,7 @@ def test_garbage_codes_never_reach_the_password_hasher(authority: IdentityAuthor
             )
 
 
+@in_process_only
 @pytest.mark.parametrize("public", [False, True])
 @pytest.mark.parametrize(
     "field", ["index_missing", "index_other", "principal_id", "pending_mailbox"]

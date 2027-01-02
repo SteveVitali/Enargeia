@@ -83,3 +83,26 @@ REQ-P2-ADMIN-0019
 
 The durable identity store this ticket places in engine/database (D-FUND03-2; ADR-070 §4, ADR-071 §4) implements engine.security.identity.store. After CODEORG07, engine.security.identity is an internal subpackage (the INTERNAL_SUBPACKAGES table in tests/architecture/test_dependency_rules.py), so importing its store from engine/database is reported as an internal import. Decide it in this ticket's ADR: export the store interface through a public seam, or record a narrow, seeded exception. Keep store.py Django-free (the child-process test). Harness: claude-code/claude-opus-5-5/coordinator.
 
+## 2026-12-26T16:36:10Z — coordinator dispatch note (while DATA00J2 is in re-review)
+
+PR-Identity: ADMIN02
+
+**Branch.** stevenvitali/enargeia-v09-admin02 forks from the DATA00J2 tip (PR #84, 4fd5f30e), which is in its focused re-review (B74 O1: pipeline depth 2; #83 is ready). The coordinator merges later DATA00J2 changes forward. The PR targets stevenvitali/enargeia-v09-data00j2 while #84 is open.
+
+**Paths.** The header's `base_branch: current checkout` and any ticket-named anchors are superseded: name code by responsibility (docs/engineering/architecture.md, conventions.md). The workbench owners go under `engine/workbench/` beside the existing owners (`with_handler`, `serve_owned`, `owned-resource.tsx`); the durable identity store extends `engine.security.identity` behind the same `IdentityAuthority` API (no second identity authority). Add every new module to the dependency-rules table, the module map and the review checker in the same change.
+
+**ADR numbers.** ADR-211 is reserved for a DATA00J2 repair round; ADMIN02's ADRs start at ADR-212. Validate with the CI-pinned validator ca89962 (ADR-173). PHASE LOG entries stay under 2 KiB (BM-LEDGER-06).
+
+**Packet.** About 168 KB (normative.json, prose.md, requirements, requirements-owner); context profile docs/build/planning/v09/context-profiles/ADMIN02.json. Read the mandatory files and every normative value in full; provenance.json selectively.
+
+**Owned legs (amended 2026-11-17, B22).** The durable identity store (D-FUND03-2) and the writer grants on the principal tables it writes (its leg of D-AMEND01-2). **Grants:** no operator decision on F-018 is recorded, so no runtime grant ships, as for OPS02/OPS03 (D-OPS02-1, ADR-132): tests grant only in throwaway databases, and the shipped-grant leg stays a recorded deferral. Never infer a grant decision.
+
+**Interfaces to consume, never duplicate** (dated AGENTS.md notes): the shared command protocol (`engine.workbench.commands`: `CommandRegistry.with_handler`, `with_kind`, `StoredKinds`, `CommandProvider`), `engine.security` (permissions, `SecurityContext`, identity flows), `engine.control`, `engine.execution` and `engine.workbench.jobs` (OPS02: jobs, work items, origins, budget roots), `engine.provenance` and `engine.use_policy` (OPS03, FUND04), `engine.schemas` (the one validator), `engine.codec`, the database installers and `tests/support/` fixtures. Never a second registry, ledger, validator or scheduler.
+
+**AC-UI and the bundle.** The shell bundle has about 6 bytes of compressed headroom (F-054). If a mounted panel cannot fit, prove AC-UI by direct HTTP and record the mounted leg as a deferral (as SEM01C/SEM02B did); never raise the budget yourself.
+
+**DEFERRALS.** Read the rows naming ADMIN02 (140), D-FUND03-2, D-AMEND01-2, D-ADMIN01B-2, D-OPS02-*, D-OPS03-* and D-FUND05-* consumers; close or note each one this ticket serves. DEFERRALS is about 600 KB: read by section and row, and record that.
+
+**Testing (host CLEAR 2026-12-25T19:32Z, with limits).** Targeted suites normally; anything against old code (fail-before) and every bound-removing mutant through the coordinator's guarded runner; NO local full `make test` (disk): CI is the full-suite gate. One pytest process at a time on the host. If free disk falls below 14 GiB, stop, commit and hand back.
+
+**Scope and isolation.** Fixtures only: no network, source contact, held data/metadata, paid or model call, messages, deployment or production mutation. Never edit pinned fixtures, digests or expected values to pass a test. Run `make lint`. Keep reads selective.

@@ -344,6 +344,29 @@ REVIEW_DECISION_ROUTES = (
     ("/v1/engine/semantic/review-decisions", "POST", "sem_review_decisions_create"),
 )
 
+# The E201-BULK routes (ADR-212): (route pattern, method, E201 operation).
+BULK_ROUTES = (
+    ("/v1/engine/bulk-plans", "POST", "e201_bulk_1"),
+    ("/v1/engine/bulk-plans/{id}", "GET", "e201_bulk_3"),
+    ("/v1/engine/bulk-plans/{id}/execute", "POST", "e201_bulk_2"),
+)
+
+# The E201-ACCESS routes (ADR-212): (route pattern, method, E201 operation).
+ACCESS_ROUTES = (
+    ("/v1/engine/authority-grants", "GET", "e201_access_1"),
+    ("/v1/engine/authority-grants", "POST", "e201_access_4"),
+    ("/v1/engine/authority-grants/{id}", "GET", "e201_access_2"),
+    ("/v1/engine/authority-grants/{id}/history", "GET", "e201_access_3"),
+    ("/v1/engine/authority-grants/{id}/revoke", "POST", "e201_access_5"),
+    ("/v1/engine/inherited-duties", "GET", "e201_access_6"),
+)
+
+# The saved-filter routes (ADR-212): (route pattern, method, E201 operation).
+FILTER_ROUTES = (
+    ("/v1/engine/filters", "POST", "e201_filters_create"),
+    ("/v1/engine/filters/{id}", "GET", "e201_filters_read"),
+)
+
 # The ARCH-C01 inventory routes (reads only): (route pattern, method, E201 operation).
 INVENTORY_ROUTES = (
     ("/v1/engine/capabilities", "GET", "arch_c01_4"),
@@ -414,6 +437,9 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *SEMANTIC_RULES_ROUTES,
         *SEMANTIC_PROPOSALS_ROUTES,
         *SEMANTIC_PROGRAMS_ROUTES,
+        *BULK_ROUTES,
+        *ACCESS_ROUTES,
+        *FILTER_ROUTES,
     ):
         kind = RequestClass.UNSAFE_JSON if method == "POST" else RequestClass.SAFE_JSON
         add(path, method, kind, (operation,))

@@ -355,6 +355,10 @@ ORIGINAL_BUILTIN_BASE = {
     "RowSecurityFailedError": RuntimeError,
     "RowSecurityVerificationError": RuntimeError,
     "_PreStateUnavailableError": RuntimeError,
+    # The durable identity records (ADR-215, ADR-216 §R2).
+    "_Refused": RuntimeError,
+    "IdentityRecordsConfigurationError": ValueError,
+    "IdentityChangeTypeError": TypeError,
 }
 
 

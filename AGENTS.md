@@ -2288,3 +2288,103 @@ refusal and is not pinned. The seal is type-exact for numbers: a `JsonNumber` wh
 `int` fails `passed`. `checks.ADMISSION_LOCATOR` and `checks.HANDLE_BATCH_LOCATOR` are the journey's own
 spellings, kept as relations among the members (the value-free pin cannot see a further change); they belong to
 D-DATA00J2-3's change set and fire when the journey is corrected (ADR-211 §2). Never re-spell them to pass a test.
+
+## 2026-12-26T17:39:45Z — ADMIN02 operator work and access surfaces: the grant book, bulk, the duty register, filters (ADR-212, ADR-213, ADR-214)
+
+ADMIN02 is partial: the durable identity store is continuation 3 (D-ADMIN02-1). Landed so far:
+- `engine.security.AuthorityGrants` (`engine/security/grants.py`) is the root security owner's scoped-grant book.
+  It is not a second identity authority. A grant is one principal, tenant, realm and purpose with exact operations
+  and their catalog permissions (`permission_of`). It needs independent recorded approval, the issuer's step-up and
+  the subject's current `IdentityStore.membership_generation`. There is at most one active grant per subject and
+  purpose (never unioned), no roles, and a final revocation. It is in process (D-ADMIN02-2), and only a command
+  provider applies it (fixture only, D-ADMIN02-8).
+- `Invocation.security` (ADR-213) is the minted context `submit` authenticated. Only the bulk owner (per-member
+  `scope_for`, passed on to each member's handler) and the access owner (step-up proof) read it. Any other reader
+  needs its own ADR. `require_budget_root`, `Guard` and `Scope` are public in `engine.workbench.commands`.
+- `engine.workbench.bulk.BulkOwner` (purpose `operations bulk`; `e201_bulk_1/2`, read `e201_bulk_3`; routes
+  `routes.BULK_ROUTES`). A plan has at most 100 members, each with a server-recomputed `membership_digest`. Only an
+  explicit `selection:<digest>` manifest is accepted (D-ADMIN02-4). Every member is rechecked at its own act and
+  dispatched to its one installed handler as `<plan>:<index>`. Outcomes are
+  `succeeded`/`accepted`/`blocked`/`failed`/`skipped`/`outcome_unknown`. An owner's `cancelled` is `accepted`
+  (D-ADMIN02-9).
+- `engine.workbench.access.AccessOwner` (purpose `access administration`; `e201_access_4/5`, reads
+  `e201_access_1/2/3/6`; routes `routes.ACCESS_ROUTES`). Approvals come through the `Approvals` seam, with none in
+  production (503 `approvals_unavailable`, D-ADMIN02-6).
+- The duty register (`engine.workbench.access.duties.DUTIES`) holds the 28 H5 duties, pinned to the H5 and E201
+  bytes by `test_duty_register.py` (never edit the pins). Each duty's work comes from `JobsOwner.duty_work` (new;
+  SQL helper `work_items.duty_heads`). Without a work source every duty is `unknown`; the later customer-service
+  duties stay `restricted`.
+- `engine.workbench.filters.FiltersOwner` (purpose `catalog filters`; `e201_filters_create`, read
+  `e201_filters_read`; routes `routes.FILTER_ROUTES`) stores closed `FilterDraft`s. The first is `first-filter`.
+  Drafts are immutable and never evaluated (no SQL).
+- `Runtime.bulk`, `.access` and `.filters` are `None` in the shipped runtime, so every route is a typed 503. There
+  is no panel (F-054, D-ADMIN02-5) and no grant (F-018, D-ADMIN02-7).
+- Tests: `tests/engine/workbench/operator_surfaces/` (fixtures in its conftest; `SurfaceWorld` in its
+  `support.py`), `tests/engine/security/test_authority_grants.py`,
+  `tests/engine/security/identity/test_membership_generation.py`, and the PostgreSQL
+  `tests/engine/workbench/jobs/test_operator_surfaces_pg.py` and `test_duty_work_pg.py`. Support
+  `tests/support/operator_surfaces.py` holds `SurfaceProvider` and `RealOwnersProvider`.
+- The durable identity store follows ADR-214: `engine/database/`, a public store seam, the same
+  `IdentityAuthority` API.
+
+## 2026-12-28T16:56:08Z — ADMIN02 continuations 3-4: grants re-check the membership generation; the durable identity records (ADR-215)
+
+- `engine.security.AuthorityGrants(permission_of, membership_generation=...)` takes the identity store's
+  reader (`IdentityAuthority.membership_generation`) and asks it again at every use (`in_force`): a grant issued
+  under an older membership generation is out of force (G1). Compromise recovery keeps the membership revision,
+  so a grant comes back after it (D-ADMIN02-12, operator).
+- `IdentityAuthority(..., store=...)` takes an `engine.security.IdentityRecords` backend (default
+  `IN_PROCESS_RECORDS`). The J1 backend is `engine.database.identity_records.IdentityRecordStore(conn,
+  policy_binding_id=, retention_disposition_id=, nested=)`, acting as the validated writer. Each outermost hold of
+  the store lock is one act: its tenant, principal, membership, credential metadata, mailbox verification and
+  recovery-request records are written in one transaction (compare-and-set on the current rows); a refusal
+  restores the act and is 503 `identity_store_unavailable`; an unknown commit outcome fails the authority closed.
+  Checks re-read the stored rows. Verifiers, hashes, sessions, challenges and rate windows stay in process (no J1
+  home, D-FUND03-2). `RateWindow` is bounded (`RATE_KEYS_MAX`). Nothing is wired into the workbench
+  (D-ADMIN02-10); no grant ships (D-ADMIN02-7).
+- Tests: build identity authorities with `tests.support.identity_store.new_authority` so they follow the
+  `identity_backend` fixture (the identity and authorization suites run on both backends, with a teardown mirror
+  check). A test that plants or tampers with in-process rows outside an act takes `@in_process_only`. Durable-only
+  cases are `tests/engine/security/identity/durable/` (fixtures `identity_store_db`, `committed_identity_db`).
+
+## 2026-12-28T18:14:22Z — ADMIN02 repair round 1: bulk outcomes kept, exact grants, a fail-safe rate window (ADR-216)
+
+Read the ADMIN02 notes above with these changes. They are kept as written, and ADR-216 wins where they differ.
+
+- **Bulk** (`engine.workbench.bulk`):
+  - A member's whole check, guard and dispatch run inside `BulkOwner._member`, which never raises.
+  - `execute` re-reads the head under its claim (412 `plan_head_changed`) and appends the version reached in a
+    `finally`.
+  - Members bypass the namespace ledger (no receipt; D-ADMIN02-3). Their identity is `<plan>:<index>`, then
+    `<plan>:<index>:<n>` (`member_identity`, `PlanVersion.attempts`). A recorded dispatch is never resent under
+    one identity.
+  - A member owner's typed refusal adds no work. A refusal outside the closed codes is typed, never a `KeyError`.
+  - A never-run member reads `skipped`. `cancelled` is `succeeded` only for `CANCEL_OPERATIONS`. An all-failed
+    plan is `partial`.
+- **Invocation.security** is `None` unless the owner registers with `with_handler(..., reads_security=True)`.
+  Only the bulk and access owners do. A new reader must be added to `tests/architecture/test_invocation_security_readers.py`.
+- **Grants** (`engine.security.AuthorityGrants(permission_of, *, purpose_of, membership_generation)`):
+  - `issue(..., issuer_operations=, approvals=)` takes `Approval` records that bind subject, tenant, realm,
+    purpose and exact operations. Each one backs one grant.
+  - The operations must be of the purpose and held by the issuer.
+  - Expiry is at most `GRANT_SECONDS_MAX` (90 days).
+  - A closed tenant ends a grant. A grant opens exactly its operations (`GrantVersion.opens`).
+- **Access owner:** `AccessOwner(..., service=mount.commands)`. The `Approvals` seam answers
+  `approval(realm, tenant, ref)`. An identity outage on issue is 503 `current_authority_unknown` and keeps the key.
+- **`RateWindow`:** each key keeps at most `limit` hits. At the key cap the least recently hit key is evicted, and
+  an untracked key is never throttled.
+- **Database errors:** `IdentityRecordsConfigurationError` and `IdentityChangeTypeError` (ADR-080). A nested
+  identity act restores the caller's `app.tenant_id`.
+- **Tests:** `tests/engine/workbench/operator_surfaces/test_bulk_member_outcomes.py` (`FixtureMembers.calls`,
+  `steady`, `answers`, `securities`) and `test_access_grant_bindings.py` (`FixtureApprovals` records
+  `Approval`s).
+
+## 2026-12-28T19:20:51Z — ADMIN02 repair round 2: an approval's own identity (ADR-217)
+
+Read the round-1 grants bullet with this change. `engine.security.Approval` has a first field, `approval_id`: the
+source's identifier of the approval itself. The grant book consumes and de-duplicates approvals by
+`(realm, tenant, approval_id)`, never by the form of the reference. An `Approvals` source answers the same
+`approval_id` for every reference form that resolves to one approval (D-ADMIN02-6). The 90-day
+`GRANT_SECONDS_MAX` is a reading taken from G3's default API-key lifetime; the operator confirms it
+(D-ADMIN02-14). A duty row's `required_handler_operation_ids` comes only from the duty's work items; the
+duty-to-handler source is D-ADMIN02-15.

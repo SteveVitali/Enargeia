@@ -17,7 +17,7 @@ from engine.security import IdentityAuthority, SafeFailure
 from engine.security.identity import sessions
 from engine.security.identity.store import snapshot
 from engine.security.limits import LIMITS
-from engine.security.tokens import DigestKey
+from tests.support.identity_store import new_authority
 
 from ..support import ORIGIN, T0, AlwaysAvailable
 from .support import PASSWORD, Owner, make_owner, redeem, refused
@@ -113,7 +113,7 @@ def test_compromise_recovery_with_verified_enrolled_proof_revokes_keys() -> None
     def verifier(principal_id: str, kind: str, ref: str) -> bool:
         return (kind, ref) in accepted
 
-    a = IdentityAuthority(DigestKey.generate(), origin=ORIGIN, control=AlwaysAvailable(),
+    a = new_authority(ORIGIN, control=AlwaysAvailable(),
                           proof_verifier=verifier)  # fmt: skip
     o = make_owner(a)
     reauth = a.authenticate_session(o.reauth_session, T0)

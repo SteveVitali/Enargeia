@@ -166,6 +166,12 @@ class SessionFlows(ChallengeFlows):
             context.principal_id, context.membership_id, context.tenant_id,
         ):  # fmt: skip
             c = None
+        if (
+            c is not None
+            and self._records.durable
+            and (p is None or m is None or t is None or not self._stored_current(c, p, m, t))
+        ):
+            c = None  # durable backend: the stored rows no longer say this (ADR-215)
         return CurrentAuthority(
             readable=True,
             principal_state=p.state if p else None,
@@ -210,6 +216,8 @@ class SessionFlows(ChallengeFlows):
             principal = self._principals[cred.principal_id]
             membership = self._memberships[cred.membership_id]
             tenant = self._tenants[cred.tenant_id]
+            if not self._stored_current(cred, principal, membership, tenant):
+                raise _refuse()  # a stored revocation or generation advance (ADR-215)
             if kind == SESSION:
                 cred.last_seen_at = now
             # No API-key permission can exceed the current active membership.

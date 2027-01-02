@@ -11,6 +11,7 @@ J1 effective-security and E201 authoring additions:
 * ``identity``: principal, membership, credential and challenge generation, verification,
   recovery, revocation and generation advance, one module per account flow over one
   in-process restricted store (``identity.store``, Django-free) behind ``IdentityAuthority``;
+* ``grants``: the scoped engine authority grant book (E201-ACCESS, ADR-212);
 * ``tokens``: 256-bit opaque secrets and keyed verifier digests;
 * ``passwords``: password policy over Django's maintained hashers;
 * ``service_credentials``: separate per-function service credentials, capability envelopes,
@@ -62,6 +63,15 @@ from .browser import (
     security_headers,
 )
 from .context import TRUSTED_AUTHENTICATOR, ContextShapeError, SecurityContext, is_minted
+from .grants import (
+    GRANT_SECONDS_MAX,
+    Approval,
+    AuthorityGrants,
+    GrantRefusal,
+    GrantRequest,
+    GrantState,
+    GrantVersion,
+)
 from .limits import LIMITS, Limits
 from .permissions import (
     API_KEY,
@@ -115,13 +125,19 @@ from .tokens import (
 if TYPE_CHECKING:  # the type checker sees the identity names; at run time they load lazily
     from .identity import (
         ADVANCING,
+        IN_PROCESS_RECORDS,
         UNSUPPORTED_ACTIONS,
         Delivery,
         Grant,
         IdentityAuthority,
+        IdentityChange,
+        IdentityRecords,
+        IdentityRecordsUnavailable,
         ProofVerifier,
         RateWindow,
+        RecordChange,
         SafeFailure,
+        StoredIdentity,
     )
 
 # Identity imports ``passwords`` (Django), so its names resolve on first access only.
@@ -131,10 +147,16 @@ _IDENTITY_NAMES: Final = frozenset(
         "UNSUPPORTED_ACTIONS",
         "Delivery",
         "Grant",
+        "IN_PROCESS_RECORDS",
         "IdentityAuthority",
+        "IdentityChange",
+        "IdentityRecords",
+        "IdentityRecordsUnavailable",
         "ProofVerifier",
         "RateWindow",
+        "RecordChange",
         "SafeFailure",
+        "StoredIdentity",
     }
 )
 
@@ -166,6 +188,8 @@ __all__ = [
     "DISABLED_ROLES",
     "G3_PERMISSIONS",
     "G3_ROLE_PERMISSIONS",
+    "GRANT_SECONDS_MAX",
+    "IN_PROCESS_RECORDS",
     "J1_CUSTOMER_PERMISSIONS",
     "LIFECYCLES",
     "LIMITS",
@@ -187,6 +211,8 @@ __all__ = [
     "TRUSTED_AUTHENTICATOR",
     "UNSAFE_METHODS",
     "UNSUPPORTED_ACTIONS",
+    "Approval",
+    "AuthorityGrants",
     "Capability",
     "ContextShapeError",
     "CorrectionAuthority",
@@ -195,13 +221,21 @@ __all__ = [
     "Delivery",
     "DigestKey",
     "Grant",
+    "GrantRefusal",
+    "GrantRequest",
+    "GrantState",
+    "GrantVersion",
     "IdentityAuthority",
+    "IdentityChange",
+    "IdentityRecords",
+    "IdentityRecordsUnavailable",
     "Limits",
     "NoticeCheck",
     "Operation",
     "ProofVerifier",
     "Purpose",
     "RateWindow",
+    "RecordChange",
     "ReleaseRequest",
     "RequestClass",
     "Route",
@@ -212,6 +246,7 @@ __all__ = [
     "ServiceAuthError",
     "ServicePrincipal",
     "ServiceRegistry",
+    "StoredIdentity",
     "SupportGrant",
     "TransitionRefusedError",
     "TransportDecision",

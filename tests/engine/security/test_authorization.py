@@ -24,9 +24,13 @@ from engine.security import (
 from engine.security.context import ContextShapeError
 from engine.security.service_credentials import ServicePrincipal, ServiceRegistry
 from engine.security.tokens import DigestKey
+from tests.support.identity_store import new_authority
 
 from .identity.support import Owner, make_owner
 from .support import ORIGIN, T0, AlwaysAvailable, later
+
+# Every authorization test runs on both identity store backends (ADR-215).
+pytestmark = pytest.mark.usefixtures("identity_backend")
 
 OK = ReleaseRequest(
     object_tenant_id="", ordinary_entitlement=True, current_policy="allowed",
@@ -51,7 +55,7 @@ def test_positive_control_own_tenant_read(authority: IdentityAuthority, owner: O
 
 def test_default_witness_denies_every_check_until_ops01(owner: Owner) -> None:
     del owner
-    plain = IdentityAuthority(DigestKey.generate(), origin=ORIGIN)
+    plain = new_authority(ORIGIN)
     assert plain.control is CONTROL_UNAVAILABLE
     o = make_owner(plain)
     d = plain.authorize(plain.authenticate_session(o.session, T0), "getUsage", ok_for(o), T0)
@@ -319,7 +323,7 @@ class _Answer:
 
 @pytest.mark.parametrize("answer", ["yes", 1, None, object(), TimeoutError("witness timed out")])
 def test_release_check_fails_closed_on_any_witness_answer_but_true(answer: object) -> None:
-    plain = IdentityAuthority(DigestKey.generate(), origin=ORIGIN, control=_Answer(answer))
+    plain = new_authority(ORIGIN, control=_Answer(answer))
     o = make_owner(plain)
     d = plain.authorize(plain.authenticate_session(o.session, T0), "getUsage", ok_for(o), T0)
     assert (d.allowed, d.code, d.status) == (False, "unavailable", 503)

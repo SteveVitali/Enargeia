@@ -35,6 +35,8 @@ from datetime import datetime
 from types import MappingProxyType
 from typing import Any, Final, Protocol
 
+from engine.security import SecurityContext
+
 from ..capability_catalog import Catalog
 from ..registration import GrantScope
 from .status import Progress
@@ -60,6 +62,11 @@ class Invocation:
     input: Any = field(repr=False)
     scope: GrantScope = field(repr=False)
     now: datetime = field(repr=False)
+    # The minted context the command was authenticated under, for an owner that must re-check
+    # current authority inside its own act (the bulk owner, ADR-212 §3; the grant issuer's
+    # step-up); never a claim. Only an owner installed with ``reads_security=True`` receives
+    # it (ADR-216 §R6); every other owner gets ``None``.
+    security: SecurityContext | None = field(default=None, repr=False)
 
 
 @dataclass(frozen=True, slots=True)
@@ -139,6 +146,7 @@ class CommandRegistry:
         "_mutations",
         "_phases",
         "_purposes",
+        "_reads_security",
         "_stored_kinds",
     )
 
@@ -150,6 +158,7 @@ class CommandRegistry:
         stored_kinds: AuthoredKinds | None = None,
         purposes: Mapping[str, str] | None = None,
         exhausted_root: frozenset[str] = frozenset(),
+        reads_security: frozenset[str] = frozenset(),
     ) -> None:
         self._catalog = catalog
         self._mutations = frozenset(
@@ -163,6 +172,7 @@ class CommandRegistry:
         self._stored_kinds = stored_kinds
         self._purposes = MappingProxyType(dict(purposes or {}))
         self._exhausted_root = frozenset(exhausted_root)
+        self._reads_security = frozenset(reads_security)
 
     @property
     def catalog(self) -> Catalog:
@@ -183,16 +193,22 @@ class CommandRegistry:
         *,
         purpose: str | None = None,
         accepts_exhausted_root: bool = False,
+        reads_security: bool = False,
     ) -> CommandRegistry:
         """A registry with ``handler`` installed as the owner of ``operation_id`` (and, when
         given, ``purpose`` the only purpose it runs under). ``accepts_exhausted_root``: the
         owner declares that the operation spends nothing the limit bounds or records its own
         spending past it, so a recorded but exhausted budget root reaches the handler instead of
-        the protocol's 429 (an absent or unanswerable root is still refused)."""
+        the protocol's 429 (an absent or unanswerable root is still refused).
+        ``reads_security``: the owner must re-check current authority inside its own act, so its
+        ``Invocation.security`` carries the minted context; every other owner receives ``None``
+        (ADR-216 §R6; the declaring owners are pinned by ``tests/architecture``)."""
         if purpose is not None and (type(purpose) is not str or not purpose):
             raise ValueError("a declared purpose is a non-empty string")
         if type(accepts_exhausted_root) is not bool:
             raise ValueError("accepts_exhausted_root is a bool")
+        if type(reads_security) is not bool:
+            raise ValueError("reads_security is a bool")
         if operation_id not in self._mutations:
             raise ValueError(f"{operation_id!r} is not an admitted catalog mutation")
         if operation_id == "e201_authoring_create":
@@ -203,6 +219,7 @@ class CommandRegistry:
         if purpose is not None:
             purposes[operation_id] = purpose
         exhausted = self._exhausted_root | ({operation_id} if accepts_exhausted_root else set())
+        reading = self._reads_security | ({operation_id} if reads_security else set())
         return CommandRegistry(
             self._catalog,
             {**self._handlers, operation_id: handler},
@@ -210,6 +227,7 @@ class CommandRegistry:
             self._stored_kinds,
             purposes,
             exhausted,
+            reading,
         )
 
     def with_kind(
@@ -230,6 +248,7 @@ class CommandRegistry:
             stored_kinds,
             self._purposes,
             self._exhausted_root,
+            self._reads_security,
         )
 
     def require_mutation(self, operation_id: str) -> None:
@@ -246,6 +265,11 @@ class CommandRegistry:
         """Whether ``operation_id``'s installed owner declared that it accepts a recorded but
         exhausted budget root (``False`` for every operation not so declared)."""
         return operation_id in self._exhausted_root and operation_id in self._handlers
+
+    def reads_security(self, operation_id: str) -> bool:
+        """Whether ``operation_id``'s installed owner declared that it reads the minted context
+        (``Invocation.security``; ``False`` for every operation not so declared)."""
+        return operation_id in self._reads_security and operation_id in self._handlers
 
     def require_purpose(self, operation_id: str, purpose: str) -> None:
         """Refuse (403) a purpose other than the one ``operation_id``'s owner declared."""

@@ -17,7 +17,8 @@ from typing import Any
 import pytest
 from django.test import override_settings
 
-from engine.security import DigestKey, IdentityAuthority
+from engine.database.identity_records import IdentityRecordStore
+from engine.security import IdentityAuthority
 from tests.engine.security.identity.support import Owner, make_owner
 from tests.engine.security.support import (
     ORIGIN,
@@ -27,6 +28,15 @@ from tests.engine.security.support import (
     build_views,
     packet_contracts,
 )
+from tests.support.identity_store import (
+    IdentityStoreDb,
+    build_identity_store_database,
+    durable_authorities,
+    mirror_problems,
+    new_authority,
+    store_in,
+)
+from tests.support.postgres import PgCluster, RowSecurityFactory
 
 
 @pytest.fixture(scope="session")
@@ -67,9 +77,37 @@ def packet_root(packet_roots: list[Any]) -> Callable[[str], Any]:
     return lookup
 
 
+@pytest.fixture(scope="session")
+def identity_store_db(
+    pg_cluster: PgCluster, row_security_factory: RowSecurityFactory
+) -> IdentityStoreDb:
+    """A row-security database whose validated writer holds the identity store's test-only
+    grants (``tests.support.identity_store``)."""
+    return build_identity_store_database(pg_cluster, row_security_factory)
+
+
+@pytest.fixture(params=["in_process", pytest.param("postgres", marks=pytest.mark.pg)])
+def identity_backend(request: pytest.FixtureRequest) -> Iterator[str]:
+    """The identity store backend of this run of the test (``new_authority`` uses it): in
+    process, or the durable ``IdentityRecordStore`` acting as the validated writer, rolled back
+    at the end. At teardown every durable store must hold exactly its authority's records."""
+    if request.param == "in_process":
+        yield "in_process"
+        return
+    cluster: PgCluster = request.getfixturevalue("pg_cluster")
+    database: IdentityStoreDb = request.getfixturevalue("identity_store_db")
+    with cluster.role_conn(database.name, database.writer) as conn:
+        conn.execute("SET CONSTRAINTS ALL IMMEDIATE")  # check deferred keys at each act
+        with durable_authorities(lambda: store_in(conn)) as made:
+            yield "postgres"
+            for made_authority, store in made:
+                assert isinstance(store, IdentityRecordStore)
+                assert mirror_problems(made_authority, store) == []
+
+
 @pytest.fixture
 def authority() -> IdentityAuthority:
-    return IdentityAuthority(DigestKey.generate(), origin=ORIGIN, control=AlwaysAvailable())
+    return new_authority(ORIGIN, control=AlwaysAvailable())
 
 
 @pytest.fixture

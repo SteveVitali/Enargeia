@@ -35,7 +35,8 @@ from tests.support.paths import REPO_ROOT
 # (ADR-122, ADR-123), the acquisition library and its workbench owner (ADR-152), the
 # extraction library and its workbench owner (ADR-158), the canonical transaction kernel and
 # its workbench owner (ADR-162, ADR-163), and the native handle registration library and its
-# workbench owner (ADR-166, ADR-167).
+# workbench owner (ADR-166, ADR-167), and the durable identity records backend, which resolves
+# the identity store interface names through the security package root (ADR-214, ADR-215).
 DJANGO_FREE_MODULES = (
     "engine.database",
     "engine.database.core_contract",
@@ -74,6 +75,11 @@ DJANGO_FREE_MODULES = (
     "engine.interpreter",
     "engine.semantic_programs",
     "engine.workbench.native_handles",
+    "engine.security.grants",
+    "engine.workbench.bulk",
+    "engine.workbench.access",
+    "engine.workbench.filters",
+    "engine.database.identity_records",
 )
 
 _CHILD = """

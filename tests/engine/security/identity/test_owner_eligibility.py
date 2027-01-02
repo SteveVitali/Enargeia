@@ -9,10 +9,11 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
-from engine.security import DigestKey, IdentityAuthority, SafeFailure, context_problem
+from engine.security import SafeFailure, context_problem
 from engine.security.identity import sessions, store
 from engine.security.identity.store import snapshot
 from engine.security.limits import LIMITS
+from tests.support.identity_store import in_process_only, new_authority
 
 # Deliberate copies of the workbench fixture values these tests used before the move
 # (now in tests/engine/workbench/support.py): the local origin, a fresh
@@ -27,7 +28,7 @@ NEW = "fixture-only holder password"
 @pytest.fixture
 def workbench_authority():
     """A fresh in-process authority configured as the workbench runtime builds it."""
-    return IdentityAuthority(DigestKey.generate(), origin=ORIGIN)
+    return new_authority(ORIGIN)
 
 
 @pytest.fixture
@@ -85,6 +86,7 @@ def test_replay_needs_the_matching_consumed_challenge(workbench_authority, owner
         a.complete_password_reset(reset.code, NEW, key, T0)
 
 
+@in_process_only
 @pytest.mark.parametrize("missing", ["former_tenant", "credential_tenant", "credential_principal"])
 def test_generation_preparation_resolves_all_dependencies_without_effects(
     workbench_authority, owner_rows, missing
@@ -111,6 +113,7 @@ def test_generation_preparation_resolves_all_dependencies_without_effects(
     assert (principal.security_generation, tenant.auth_generation, cred.state) == before
 
 
+@in_process_only
 def test_reset_advances_distinct_current_and_former_tenants_once(workbench_authority, owner_rows):
     from dataclasses import replace
     from datetime import timedelta
@@ -234,6 +237,7 @@ def test_authenticator_and_current_context_share_inclusive_idle_deadline(
         assert cred.last_seen_at == T0
 
 
+@in_process_only
 @pytest.mark.parametrize("row", ["principal", "tenant"])
 @pytest.mark.parametrize("fault", ["wrong_id", "negative", "boolean"])
 def test_generation_preparation_requires_bound_integer_generations(
