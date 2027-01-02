@@ -23,8 +23,8 @@ from engine.canonical_projections import (
 from engine.causal_lineage import ASSERTION
 from engine.execution import AttemptOutcome, Usage, cancel, claim, finish, read_job
 from engine.generation_releases import (
-    Operation,
     Mark,
+    Operation,
     PublishedReleases,
     Release,
     ReleaseOperationHandler,
@@ -43,8 +43,8 @@ from engine.generation_releases import (
     read_validation,
     record_comparison,
     require_rows,
-    validation as validations,
 )
+from engine.generation_releases import validation as validations
 from tests.support.canonical_commits import (
     EPOCH,
     TENANT,
