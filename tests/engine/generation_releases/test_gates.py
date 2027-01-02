@@ -39,7 +39,8 @@ class Rows:
     def execute(self, query: bytes, params: Any = ()) -> Any:
         rows: list[Any] = [(NOW,)]
         if b"control_scope" in query:
-            self.locked.append(f"{params[0]}:{query.split(b' FOR ')[-1].decode()}")
+            if b" FOR " in query:
+                self.locked.append(f"{params[0]}:{query.split(b' FOR ')[-1].decode()}")
             found = self.scopes.get(params[0])
             rows = [] if found is None else [found]
         elif b"assertion_version" in query:
@@ -65,6 +66,12 @@ def test_the_scopes_are_locked_in_one_order_and_only_the_own_one_to_write() -> N
     found = scope_epochs(rows, release_gates(), TENANT, ["publication", "B", "A", "B"], NOW,
                          owned=HOME)  # fmt: skip
     assert found == EPOCHS and rows.locked == ["A:SHARE", "B:SHARE", "publication:UPDATE"]
+
+
+def test_a_reader_locks_nothing_for_its_snapshot_is_read_only() -> None:
+    rows: Any = Rows()
+    assert scope_epochs(rows, release_gates(), TENANT, EPOCHS, NOW) == EPOCHS
+    assert rows.locked == []
 
 
 def test_every_scope_needs_current_control_and_no_barrier() -> None:
