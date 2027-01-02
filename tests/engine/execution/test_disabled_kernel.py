@@ -287,6 +287,7 @@ ACCEPTANCE_NAMES = {
     },
     "canonical_segments": {
         "AssertionIdentity", "has_cycle", "read_accepted", "semantic_digest", "stated_retention",
+        "storable_id",
     },
 }  # fmt: skip
 NORMALIZATION = REPO_ROOT / "engine" / "normalization"
