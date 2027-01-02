@@ -3106,3 +3106,13 @@ Notes on earlier rows:
 - D-RES01C-3 → status unchanged (OPEN 2026-12-31T13:22:08Z). Correction 2027-01-02T08:56:01Z: the note of 2027-01-02T08:11:06Z is no longer true. A freeze reads the accepted assertions of the tenant's scopes themselves, because the index could lack one, and nothing indexes them by entity. One more reason for this row.
 - D-DATA02D-4 → status unchanged (PARTIAL). Correction 2027-01-02T08:56:01Z: where a pass meets a value that the index does not hold, every partition of that pass is `partial` with an unknown number, and not only `no-key`.
 - D-DATA03B-9 → status unchanged (OPEN 2027-01-02T04:25:20Z). Note 2027-01-02T08:56:01Z: the read of effect keys goes over the tenant's own runs now, by its jobs.
+
+## 2027-01-02T09:14:27Z — RES02A repair round 2
+
+No row opened or closed. ADR-352.
+
+Notes on earlier rows:
+
+- D-RES02A-4 → status unchanged (OPEN 2027-01-02T08:11:06Z). Note 2027-01-02T09:14:27Z: **(8)** asks two more things. 09 §5.1: "Empty or common keys are heavy hitters requiring another supported partition or explicit overflow, not silently dropped records." **(8b)** One entity has a number only and another a link only. Each has a key, in different passes, so no pass ever compares them, and the run is complete for the declared passes; each row `no-key` tells how many entities had no key there. Is that the "another supported partition" of the sentence, or must such a pair be an overflow? **(8c)** A value that is stated without a qualifier that its pass takes (a number without an epoch) keeps every partition of that pass open with an unknown number, also where another pass compares the entity (ADR-352 §1). Is that wanted, or may a pass that is declared for it cover the entity?
+- D-RES02A-10 → status unchanged (OPEN 2027-01-02T08:56:01Z). Note 2027-01-02T09:14:27Z: the coordinator confirmed DATA04A (174), provisional. Its measurement also owes the time in which up to 5,000 uses are judged before a partition, against the length of the lease.
+- D-RES02A-9 → status unchanged (OPEN 2027-01-02T08:11:06Z). Note 2027-01-02T09:14:27Z: the tests and mutants of repair round 2 are owed with the others.

@@ -44,6 +44,8 @@ An independent review and an adversarial audit found that a search could be call
 - **One document bounds a run**: some hundred to a few thousand pairs, not the 100,000 of D202 (D-RES02A-7).
 - **The numbers of pairs not searched are exact for keys**: a pair that two keys share is in both.
 - **A generation that is replaced ends a task**: a new one is needed. A repaired row does not.
+- **A number without a qualifier that its pass takes keeps that pass open**, also where another pass compares the entity (ADR-352).
+- **Two entities with a key in different passes only are compared by none**, and the run is complete for the declared passes. Each row `no-key` tells how many had none (D-RES02A-4 (8)).
 - **One entity without any key keeps a search open.** The operator is asked whether the design means that (D-RES02A-4 (8)).
 - **A freeze reads the tenant's accepted assertions themselves**, because the index could lack one, and no index serves that read (D-RES01C-3). More than 5,000 are refused (D-RES02A-10).
 
@@ -53,11 +55,12 @@ AC1 engineered: met. AC2 fixture-verified: met-engineered(D-RES02A-9). AC3 stagi
 
 ## Evidence
 
-- **`make lint` has not run on the finished code**: the host had too little free memory. Ruff passed on the library and the owner only. mypy and every frontend check are owed.
+- **`make lint` has run in hosted CI only**, and stopped at one Ruff line each time; both are corrected. What the steps after it say was not known when this was written. `make lint` is now twelve targets and CI reports every one that fails (ADR-351).
 - The assets were within their limits in the hosted build of the first head. No frontend source has changed since.
 - Every statement was read against the DDL with its CHECKs and foreign keys.
-- Mutants: 129 offline and 49 `pg`, each finds its guard; none has run.
+- Mutants: 134 offline and 50 `pg`, each finds its guard; none has run.
 - Validator (CI-pinned) against 65523f1c: 0 violations in tree mode and in range mode.
+- **Nothing has run on the changes of repair round 2** (ADR-352): no test, lint or type check. Hosted CI is their first run.
 - Tests added, estimated: about 35 s offline, 45 to 75 s with a database, 10 to 15 s in Chromium.
 
 ## Deferrals

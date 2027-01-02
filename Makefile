@@ -11,18 +11,49 @@ setup:  ## install the locked toolchain into .venv
 
 REVIEW := docs/engineering/review
 
-lint:  ## ruff + format check + mypy (strict: engine/, tools/, tests/support/), Prettier, review checker (incl. live tree)
+# Each step is a target of its own, so that `make -k lint` goes on after one that failed and reports
+# them all (ADR-351). Without `-j` they run one after another.
+LINT_STEPS := lint-ruff lint-format lint-mypy lint-wire lint-frontend lint-prettier \
+	lint-review-ruff lint-review-format lint-review-mypy \
+	lint-review-inventory lint-review-map lint-review-live
+.PHONY: $(LINT_STEPS)
+
+lint: $(LINT_STEPS)  ## ruff + format check + mypy (strict: engine/, tools/, tests/support/), Prettier, review checker (incl. live tree)
+
+lint-ruff:
 	uv run ruff check .
+
+lint-format:
 	uv run ruff format --check .
+
+lint-mypy:
 	uv run mypy
+
+lint-wire:
 	uv run python tools/generate_workbench_wire.py --check
+
+lint-frontend:
 	npm --prefix frontend run lint
+
+lint-prettier:
 	cd frontend && npx --no-install prettier --check src tests playwright.config.ts eslint.config.js
+
+lint-review-ruff:
 	uv run ruff check $(REVIEW)
+
+lint-review-format:
 	uv run ruff format --check $(REVIEW)
+
+lint-review-mypy:
 	uv run mypy --strict $(REVIEW)
+
+lint-review-inventory:
 	uv run python $(REVIEW)/check_review.py inventory
+
+lint-review-map:
 	uv run python $(REVIEW)/check_review.py map
+
+lint-review-live:
 	uv run python $(REVIEW)/check_review.py live
 
 format:  ## apply ruff fixes and formatting

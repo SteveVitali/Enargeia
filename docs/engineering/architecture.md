@@ -1320,5 +1320,5 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 
 > **Update (RES02A, ADR-342 to ADR-349; 2027-01-02):** a new library package `engine/resolution_candidates/` (Django-free; no worker started, no route or grant). Its layer is in the dependency table of `tests/architecture/test_dependency_rules.py`.
 > `engine.canonical_commits` reserves seven artifact kinds for it. The owner of `res_c02_1`, `_2`, `_3` and `_5` is `engine/workbench/resolution_candidates/` with `views/resolution_candidates.py` (`Runtime.resolution_candidates` is `None` in the shipped runtime).
-> Repair round 1 (ADR-350): a search is complete only when every eligible entity was looked at by every declared pass and nothing is unknown; an index row that is missing stops it.
+> Repair round 1 (ADR-350): a search is complete only when every eligible entity was looked at by every declared pass that has to look at it and nothing is unknown; an index row that is missing stops it.
 > The view is `frontend/src/knowledge/candidate-run-records.ts`, in the asset loaded on demand. Tests `tests/engine/resolution_candidates/`, `tests/engine/workbench/resolution_candidates/`; support `tests/support/resolution_candidates.py`, `resolution_candidate_rows.py`, `resolution_candidate_routes.py`.

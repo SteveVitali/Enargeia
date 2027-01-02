@@ -258,7 +258,12 @@ def test_a_run_that_stopped_is_continued_where_it_stopped(connect: Connect) -> N
     assert (second.position, second.frame_id) == (2, first.frame_id)
     attempt(connect, second, elapsed=steps(0, 9))
     assert blocks(conn) == 4 and told(connect, second)["outcome"] == "deferred_budget"
+    # by its number it is the last one, also where the clock went back before it was recorded
+    changed(conn, "UPDATE engine_p2.artifact_version SET recorded_at = recorded_at"
+            " - interval '1 day' WHERE kind = 'CandidateRunPlan' AND artifact_id = %s",
+            second.run_id)  # fmt: skip
     third = asked(conn, asking(population, policy, "three", limits=limits))
+    assert third.position == 3
     attempt(connect, third, elapsed=steps(0))
     whole = told(connect, third)
     assert (whole["outcome"], whole["algorithm_complete"]) == ("candidates", True)

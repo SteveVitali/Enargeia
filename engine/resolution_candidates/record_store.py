@@ -10,6 +10,8 @@ from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
 from typing import Any, Final
 
+import psycopg
+
 from engine.canonical_commits import CommitRefusal, producer_seal, seal_artifact, store_artifact
 from engine.canonical_projections import RECORD_OCTETS, Builder, is_sealed, record_octets
 from engine.codec import VersionRef
@@ -48,11 +50,14 @@ def _record_writer() -> Callable[..., VersionRef]:
         sealed = seal_artifact(body, kind, name)
         if record_octets(sealed) > RECORD_OCTETS:  # before the database refuses it as an error
             raise CommitRefusal("candidate_record_exceeds_bound", "unavailable", kind)
-        return store_artifact(
-            conn, builder.scope_id, sealed, producer=own,
-            producer_ref=builder.producer.to_json(), retention_ref=builder.retention_ref,
-            recorded_at=now,
-        )  # fmt: skip
+        try:
+            return store_artifact(
+                conn, builder.scope_id, sealed, producer=own,
+                producer_ref=builder.producer.to_json(), retention_ref=builder.retention_ref,
+                recorded_at=now,
+            )  # fmt: skip
+        except psycopg.errors.UniqueViolation:  # one of its name since it was looked for
+            raise CommitRefusal("candidate_record_taken", "conflict", kind) from None
 
     return store
 

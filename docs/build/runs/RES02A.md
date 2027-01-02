@@ -153,5 +153,27 @@ What a wrong account could be is in two tables of `test_accounting.py`, one for 
 - **Nothing of the code after the first head has run**: no test, database case, browser spec or mutant. All statements were printed whole and read again, with their aliases, after the finding.
 - Mutants: `mutants.py check`: 129 offline and 49 `pg`, 0 without their guard. They include the ten of the reviewer. The guard "an unknown joins" is gone, and its mutant with it.
 - Time added, estimated: about 15 s offline, 30 to 45 s with a database (13 more cases; one sleeps about 2 s).
-- Lint, assets and validator: in the last lines of this file.
+- **`make lint` has run in hosted CI only.** The script that waits for 20% free memory waited from 08:54Z to past 09:00Z at 12 to 18%, and no step ran. CI on be369f79 stopped at one Ruff line (RUF022, the order of `__all__` in `declared.py`), which is corrected. So the format check, mypy, TypeScript, ESLint, Prettier, the wire check and the review checker had not been seen for this ticket when this was written.
+- The changed files were looked through for sorting, unused names, line length, trailing commas and blank lines by a small script of this worker. It is no Ruff. It found one more place, in `tests/support/resolution_candidates.py`.
+- **The tooling changed** on the coordinator's order (ADR-351): `make lint` is twelve targets, and CI runs them with `-k`. Tried with stand-ins for `uv`, `npm` and `npx`, two of which failed: every step ran and make ended with 2. The new case of `test_harness_config.py` has not run.
+- Validator (CI-pinned), tree mode and range mode from bd1e920e: see the PHASE LOG entry of this round.
+- ci: pending (the coordinator records it at the push)
+
+## Repair round 2
+
+Recorded: 2027-01-02T09:14:27Z. Brief: briefs/res02a-fix2.md. Base of the round: fed5a0ff. The re-review says READY WITH MINORS; ADR-352 answers its nine minors.
+
+- **A stated value without a qualifier of its pass** is unseen in that pass and keeps it open. `test_a_qualifier_that_is_not_stated_is_no_key_and_joins_no_other` expected a complete run for this; its expectation is turned round because the rule is, on the coordinator's order.
+- **Two who record one name at once** get a closed conflict (409). Tested offline only.
+- **Words**: three say "may"; the word for an unseen value is said whenever there was one.
+- Three tests take over the reviewer's probes: a run without an outcome that has pairs, an entity with a key and an unseen value, a pair that another pass found. The fourth probe expected a complete run for the missing qualifier, so its test expects the opposite.
+- The typing that the reviewer expected mypy to refuse is changed.
+
+**Evidence of this round**
+
+- **No test, lint, type check, browser spec or mutant has run on these changes.** They were read against the code. All changed Python files parse, and the formatting script of round 1 finds nothing; it is no Ruff.
+- Mutants: `mutants.py check`: 134 offline and 50 `pg`, 0 without their guard. None has run. Without a mutant: `frame_stands_no_more` and the transient retry of `candidate_record_taken`.
+- The CI test results of be369f79 had not arrived when this was written.
+- Time added, estimated: under 1 s offline; one more statement in a PostgreSQL case that was there.
+- Validator: see the PHASE LOG entry of this round.
 - ci: pending (the coordinator records it at the push)

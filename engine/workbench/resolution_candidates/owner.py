@@ -90,6 +90,7 @@ _STATUS: Final = {
     "unavailable": ("dependency_unavailable", 503),
 }
 _DETAILS: Final = {
+    "candidate_record_taken": "Another command recorded the same at this moment: ask again.",
     "index_generation_absent": "There is no index at the population's commits: rebuild it first.",
     "resolution_policy_not_active": "Nobody says that this resolution policy is activated.",
     "effect_key_taken": "Another task of this tenant has used this effect key.",
@@ -292,8 +293,10 @@ class ResolutionCandidatesOwner:
                 raise CommandRefusal("absent", 404, "candidate_run_absent")
             frame = self.records.frame(conn, tenant, run)
             _require_told(self.records.told(conn, tenant, [(run, frame)], witnessed=False), run)
-            told = self.records.statements(conn, tenant, [(run, frame)]) if whole else [None]
-            return Told(run, frame), told[0]
+            one = Told(run, frame)
+            if not whole:
+                return one, None
+            return one, self.records.statements(conn, tenant, [(run, frame)])[0]
 
         def release(
             conn: Connection, found: tuple[Told, Statement | None]

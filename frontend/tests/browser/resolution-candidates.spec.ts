@@ -152,7 +152,7 @@ test("the same task continues a search that stopped", async ({
   await press(page, "candidate-run-1");
   await expect(record(page)).toContainText("deferred_budget (available)");
   await expect(record(page)).toContainText(
-    "partitions are left and the same task continues them",
+    "partitions are left and the same task may continue them",
   );
   await press(page, "res_c02_5");
   const input = view.getByLabel("Input (closed E201 document)");

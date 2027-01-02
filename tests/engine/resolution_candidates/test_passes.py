@@ -21,6 +21,7 @@ from tests.support.resolution_candidates import (
     rows_by,
     schema_problems,
     searched,
+    stated,
 )
 
 LICENCE = ("License", "1")
@@ -60,11 +61,37 @@ def test_a_qualifier_that_is_not_stated_is_no_key_and_joins_no_other() -> None:
     by_epoch = one_pass("by-epoch", qualifiers=["epoch"])
     found = run(features, by_epoch)
     assert pairs_of(found) == [("c", "d")]
-    none = rows_by(found)["by-epoch", "no-key"]
-    assert (none["missing_feature_records"], none["status"]) == (2, "overflow")
-    assert none["unsearched_pair_count"] == 5  # every pair but the one of c and d
-    also = run(features, by_epoch, one_pass())  # the other pass has a key of each of them
-    assert pairs_of(also) == list(combinations("abcd", 2)) and also["algorithm_complete"]
+    also = run(features, by_epoch, one_pass())  # the other pass compares each of them
+    assert pairs_of(also) == list(combinations("abcd", 2))
+    for one in (found, also):  # whether a and b have an epoch, and which, nobody knows
+        rows = [r for r in one["passes"] if r["pass_id"] == "by-epoch"]
+        assert {(r["status"], r["unsearched_pair_count"]) for r in rows} == {("partial", None)}
+        assert rows[-1]["eligible_records"] == 2 and not one["algorithm_complete"]
+
+
+def test_a_number_without_the_wanted_qualifier_is_open_whatever_another_pass_has() -> None:
+    features = [feature("a", "7"), feature("a", target="r"), feature("c", "7", epoch="2026"),
+                feature("c", target="q")]  # fmt: skip
+    by_epoch = one_pass("by-epoch", qualifiers=["epoch"])
+    found = run(features, by_epoch, one_pass("by-link", LINK))
+    assert (found["outcome"], found["algorithm_complete"]) == ("incomplete_search", False)
+    # an issuer that is no text is a part that is lacking too
+    nobodys = run([feature("a", "7", issuer=""), feature("c", "7", issuer="")])
+    assert (nobodys["pairs"], nobodys["outcome"]) == ([], "incomplete_search")
+
+
+def test_two_entities_with_a_key_in_different_passes_are_compared_by_none() -> None:
+    """The declared passes are complete, and the rows say how many each has no key of
+    (D-RES02A-4 (8))."""
+    features = [feature("a", "7"), feature("b", target="r")]
+    found = run(features, one_pass(), one_pass("by-link", LINK))
+    assert (found["outcome"], found["algorithm_complete"]) == (
+        "no_candidates_in_searched_frame", True
+    )  # fmt: skip
+    rows = rows_by(found)
+    for name in ("by-number", "by-link"):
+        row = rows[name, "no-key"]
+        assert (row["eligible_records"], row["missing_feature_records"]) == (1, 1)
 
 
 @pytest.mark.parametrize(
@@ -102,6 +129,8 @@ def test_a_value_that_the_index_does_not_hold_leaves_every_partition_open() -> N
     assert (found["outcome"], found["algorithm_complete"]) == ("incomplete_search", False)
     also = run([feature("a", "7"), feature("b", "7"), feature("b", "9", held=False)])
     assert pairs_of(also) == [("a", "b")] and also["outcome"] == "incomplete_search"
+    row = rows_by(also)["by-number", "no-key"]  # b is there for the value that is unseen
+    assert (row["eligible_records"], row["missing_feature_records"]) == (1, 0)
     # and a key that was left says so, without a number that it does not know
     features = [feature(e, "7") for e in "abc"] + [feature("d", "7", held=False)]
     left = run(features, one_pass(max_key_records=2, partitions=1))
@@ -220,10 +249,14 @@ def test_the_pairs_of_the_partitions_before_count_against_the_policy() -> None:
 
 
 def test_a_pair_that_is_there_already_takes_no_room() -> None:
-    """Two keys give one pair, and the task may hold one."""
+    """Two keys give one pair, or two passes do, and the task may hold one."""
     features = [feature(e, n) for e in "ab" for n in ("7", "8")]
     found = run(features, one_pass(partitions=1), limits={"max_candidate_pairs": 1})
     assert found["algorithm_complete"] and len(found["pairs"]) == 1
+    features = [feature("a", "7"), feature("b", "7"), feature("a", target="r"),
+                feature("b", target="r")]  # fmt: skip
+    also = run(features, one_pass(), one_pass("by-link", LINK), limits={"max_candidate_pairs": 1})
+    assert also["algorithm_complete"] and len(also["pairs"]) == 1
 
 
 def test_no_pair_is_made_of_a_key_before_the_policy_lets_it() -> None:
@@ -264,6 +297,23 @@ def test_partitions_that_were_not_reached_are_told_as_left() -> None:
     # the same with nothing found yet: check 3 has one word for it
     empty = run(features, one_pass("by-link", LINK), one_pass(), rows=3)
     assert (empty["pairs"], empty["outcome"]) == ([], "incomplete_search")
+
+
+def test_a_run_that_was_not_recorded_is_no_deferred_one_though_it_has_pairs() -> None:
+    features = [feature("a", "7"), feature("b", "7")]
+    found = run(features, one_pass(partitions=1), rows=1, recorded=False)
+    assert pairs_of(found) == [("a", "b")]
+    assert (found["outcome"], found["algorithm_complete"]) == ("incomplete_search", False)
+
+
+def test_a_partition_that_was_searched_says_whether_it_met_a_value_without_a_key() -> None:
+    """One that was not searched has an unknown number for another reason."""
+    features = [feature("a", "7"), feature("b", "7", held=False)]
+    frame = frame_of(features=features)
+    for rows, unseen in ((0, False), (1, True), (None, True)):
+        assert stated(frame, features, rows=rows, rest="waiting").unseen is unseen
+    seen = features[:1]
+    assert stated(frame_of(features=seen), seen, rows=1).unseen is False
 
 
 def test_partitions_that_may_not_be_searched_any_more_are_blocked() -> None:

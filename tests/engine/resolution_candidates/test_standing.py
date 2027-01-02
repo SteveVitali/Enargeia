@@ -4,13 +4,17 @@ The statements themselves are ``test_runs_pg.py``."""
 from __future__ import annotations
 
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import Any
 
+import psycopg
 import pytest
 
 from engine.canonical_commits import CommitRefusal
 from engine.resolution_candidates import Side, runs
+from engine.resolution_candidates.record_store import TASK_KIND, store_record
+from tests.support.canonical_projections import BUILDER
 from tests.support.resolution_candidates import PERMIT_TYPE, frame_of, ref
 
 OTHER = Side(PERMIT_TYPE, "another")
@@ -63,3 +67,15 @@ def test_a_generation_that_was_rebuilt_or_lost_does_not_stand(monkeypatch) -> No
     for found, stands in ((same, True), (another, False), (None, False)):
         monkeypatch.setattr(runs, "current_generation", lambda *_, _found=found: _found)
         assert runs.generation_stands(conn, "t1", frame) is stands  # type: ignore[arg-type]
+
+
+def test_a_name_that_somebody_took_since_it_was_read_is_a_conflict() -> None:
+    """Two first commands of one task with two effect keys: no lock holds the second one back."""
+
+    def taken(query: Any, params: Any = None) -> Any:
+        raise psycopg.errors.UniqueViolation("artifact_version_pkey")
+
+    conn: Any = SimpleNamespace(execute=taken)
+    with pytest.raises(CommitRefusal) as refused:
+        store_record(conn, BUILDER, {"tenant_id": "t1"}, TASK_KIND, "task-1", datetime.now(UTC))
+    assert (refused.value.code, refused.value.disposition) == ("candidate_record_taken", "conflict")
