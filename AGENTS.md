@@ -3585,3 +3585,15 @@ runs one matrix job with the parts `python` (`make test-python`), `browser` (`ma
 if all three did: read `check`, never a part, as the result of a head. `make test` runs the same commands as
 before. A new kind of test gets its own make target, called by `make test` and named in exactly one part;
 `tests/harness/test_harness_config.py` enforces it.
+
+## 2027-01-02T02:49:28Z — DATA03B engine.generation_releases and the ARCH-C04/C05 owner (ADR-323 to ADR-328)
+
+- **`engine.generation_releases`** (Django-free; grants nothing) is the only writer of a release: `validate` (the sealed candidate), `publish` (TX-P; its order is ADR-325 §1), `observe`. `engine.release` is the guard of a read and another thing. Validating and publishing are one kernel job each (`admit`, `ReleaseOperationHandler`, payload `release-operation:<id>`, kind `publish`); an unknown COMMIT is settled by `recorded`, never by running again.
+- **Nobody states yet** the resolution view, the coverage, the exact compiler or the serve uses of a release (`PublicationSources`, D-DATA03B-1). Never fill one in: without them nothing is published.
+- **A rebuild may not take the rows from under a published head** (`release_rests_on_rows`) unless `arch_c10_4` names that release in `basis_refs`. Whoever answers a question from the rows of a release asks `require_rows` in the same snapshot.
+- **Telling**: judge every manifest with `may_be_told`, last, in a snapshot of its own. One that may not be told is as if it never was; nothing says that one was left out. Readers lock nothing (their snapshot is READ ONLY).
+- **Locks**: the tenant's, control rows by ascending ID, the release head, then the kernel's.
+- **A publication scope** is a control scope of exactly one tenant, given by the composition (`homes`).
+- **`fixed_generation.py`** is the one production module that imports `engine.synthetic`, for the five names of ADR-071 §1. Import it by its own path; the package root does not. An unreadable binding is `GenerationInputsError("binding-altered")` now.
+- **Routes**: owner `engine.workbench.generation_releases` (purpose "generation releases"; `routes.GENERATION_RELEASE_ROUTES`; `Runtime.generation_releases` is `None` in the shipped runtime, so each is a typed 503). Views: `frontend/src/operations/release-records.ts`.
+- **Tests**: `tests/support/release_routes.py` (`MountedReleases`, `ReleaseRecordsInMemory`, `ReleasesProvider`); the browser server adds `connect_releases`, `end_release_operation` and `lose_releases_answer` (mirrored in `ServerCommand`). Removal mutants: `docs/build/reports/DATA03B-proof/mutants.py`.
