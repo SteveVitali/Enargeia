@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA06A             # 163 (repair round 2 merged, reviews finished; hosted CI follows); DATA03B #107 ready
-lastCompleted:   DATA03B             # ready #107, engineered/fixture layers (D-DATA03B-1..9 owed: who states a release, row checks, runtime, readings, evidence)
+nextTicket:      RES02A              # 164 (dispatched from the DATA06A #108 head; #108 leaves draft when CI passes on its closing head)
+lastCompleted:   DATA06A             # ready #108, engineered/fixture layers (D-DATA06A-1..10 owed: authority, store, orphans, consumer, readings, evidence)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-data03b  # PR #107 ready → …data03a #106 → …res01d #105; the operator's merge loop is landing #74 on
+chainTip:        stevenvitali/enargeia-v09-data06a  # PR #108 ready → …data03b #107 → …data03a #106; the operator's merge loop is landing #74 on
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-02T06:52:34Z
+updatedAt:       2027-01-02T07:36:48Z
 ```
 
 ## OPEN FINDINGS
@@ -1736,3 +1736,5 @@ updatedAt:       2027-01-02T06:52:34Z
 - 2027-01-02T06:51:12Z — repair — DATA06A # 163 repair round 2 (data06a-work, c48995ae..HEAD; ADR-341), the small findings of the re-review: a plan asks who may before its long work and again before it is recorded, and holds only the lock of the scope's sets between; PostgreSQL cases for the second question of plan and seal and for the locks that are given back; a caller who takes the steps itself can say that other octets were found; no more plans are recorded than can be listed; five sentences of ADR-340 corrected. **Verify:** `make lint` whole exit 0; mutants `check` 139 offline and 40 `pg`, 0 lost; validator in both modes. **No test or mutant of this round has run** (host reserved until 07:45Z). ci: pending (coordinator records at push) · **Deferrals:** notes on D-DATA06A-3, -6, -7, -8; none opened, none closed · harness: claude-code/claude-opus-5-6/subagent
 
 - 2027-01-02T06:52:34Z — coordinator — DATA06A # 163: the focused re-review of c48995ae says READY WITH MINORS: the major finding is closed, four small ones and three nits are left. Repair round 2 (ADR-341) answers them, read by the coordinator; no further review follows. CI 53261323883 on c48995ae was replaced by the run on this head before it ended, and is no evidence. **Verify:** `make lint` exit 0 and validator in both modes (the worker); the tests of both rounds have not finished a run, and hosted CI on this head is their first · **Deferrals:** notes on D-DATA06A-3 and -8; none opened, none closed · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2027-01-02T07:36:48Z — ready — DATA06A # 163 ready for the operator (engineered and fixture layers; a library without a route, a production caller or an object store; the accepted rows stay the authority). First run (ADR-332 to ADR-339), independent review and adversarial audit, repair round 1 (ADR-340), a focused re-review by reading, and round 2 for its small findings (ADR-341). Hosted CI 53263037126 passed on 6741355d (repair rounds 1 and 2): 19,103 passed and 3 skipped in Python and PostgreSQL, checker 356, Chromium 213, validator clean in both modes. This head adds records only; the PR leaves draft once CI has passed on it. Not run anywhere, because the host refuses local runs for lack of memory: the 139 offline and 40 `pg` removal mutants, and the probes of the reviewer and the auditor. The operator is asked about the readings of D-DATA06A-2 · **Deferrals:** D-DATA06A-1 to -10 open (-6 PARTIAL); F-062 open (owner 166); none closed · harness: claude-code/claude-opus-5-6/coordinator

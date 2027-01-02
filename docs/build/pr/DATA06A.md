@@ -66,4 +66,11 @@ Opened D-DATA06A-8 to -10. For the operator: D-DATA06A-2 (4), the module, and (8
 
 The re-review found the major defect closed, and four small ones from the repair. **A plan now holds no lock but that of the scope's sets while it works**, and asks again before it is recorded, as the seal does. Who plans, stages and seals in steps can say that other octets were found. No more plans are recorded than can be listed. To be exact about round 1: a plan proves what the rows show; that the stored files are those, and that their indexes lead to the records, is proved by the seal. Mutants now: 139 offline and 40 `pg`, 0 without their guard. `make lint` whole: exit 0. No test of this round had run when this was written.
 
+## Hosted CI (replaces what the evidence above calls not run)
+
+- **Hosted CI 53263037126 passed on 6741355d (repair rounds 1 and 2): 19,103 passed and 3 skipped in Python and PostgreSQL, checker 356, Chromium 213, validator clean in both modes.**
+- Before it: 53257271965 on f77729bd, the first run ever, failed on one test (a docstring named the format of the codec; 19,006 passed in Python and PostgreSQL, Chromium 213); 53261323883 on c48995ae was replaced before it ended and had shown one failure (the list of names that the segments may take from semantic acceptance); 53262720097 on 2b508c59 was replaced by its correction.
+- Not run anywhere, because the host refuses local runs for lack of memory: the 139 offline and 40 `pg` removal mutants, and the probes of the reviewer and the auditor.
+- CI on the closing head is a condition of leaving draft.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

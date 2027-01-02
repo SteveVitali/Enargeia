@@ -171,3 +171,8 @@ Order: briefs/data06a-fix2.md, after the focused re-review (READY WITH MINORS). 
 **Not run**: every test and every mutant of this round (no run is allowed on this host before 07:45Z). Hosted CI on c48995ae had not reported to this worker.
 
 Time added, estimated and not measured: 5 to 8 s with a database (five more cases).
+
+## Hosted CI (2027-01-02T07:36:48Z)
+
+- ci: 53257271965 on f77729bd, the first run ever, failed on one test (a docstring named the format of the codec; 19,006 passed in Python and PostgreSQL, Chromium 213); 53261323883 on c48995ae was replaced before it ended and had shown one failure (the list of names that the segments may take from semantic acceptance); 53262720097 on 2b508c59 was replaced by its correction; 53263037126 on 6741355d passed (19,103 passed and 3 skipped in Python and PostgreSQL, checker 356, Chromium 213, validator clean in both modes).
+- Not run anywhere, because the host refuses local runs for lack of memory: the 139 offline and 40 `pg` removal mutants, and the probes of the reviewer and the auditor.
