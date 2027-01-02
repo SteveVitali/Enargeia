@@ -1563,15 +1563,16 @@ def main() -> None:
                     ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
                     rt.identity.logout(ctx.secret, rt.now())
                     rt.identity.control = Control()
+                    principal = str(ctx.metadata["principal_id"])
                     repairing = MountedRepairs(
                         SimpleNamespace(setattr=setattr), str(ctx.metadata["tenant_id"])
                     )
-                    repairing.member(str(ctx.principal_id))
+                    repairing.member(principal)
                     repairing.begin()
                     rt.command_provider = RepairsProvider(None, repairs=repairing.owner)
                     rt.command_registry = repairing.owner.install(CommandRegistry(catalog()))
                     rt.repairs = repairing.owner
-                    reply = {"principal": str(ctx.principal_id)}
+                    reply = {"principal": principal}
                 elif op is Op.CONNECT_RELEASES:
                     # Connects the release owner for the signed-in owner's tenant, which has one
                     # generation that nobody validated, over records in memory.
