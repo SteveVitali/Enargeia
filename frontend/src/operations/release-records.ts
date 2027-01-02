@@ -10,13 +10,8 @@ type Body = Readonly<Record<string, unknown>>;
 const D201 = "urn:enargeia:phase2:D201:contracts:1";
 const E201 = "urn:enargeia:phase2:E201:contracts:1";
 
-const release = (manifest: Body) => ({
-  schema_uri: D201,
-  kind: "EngineReleaseManifest",
-  id: manifest.release_id,
-  version: "1",
-  digest: manifest.manifest_digest,
-});
+const named = (kind: string, id: unknown) => ({ schema_uri: D201, kind, id });
+const RELEASE = "EngineReleaseManifest";
 
 // The control scope a manifest is published in.
 const home = (manifest: Body | undefined) => {
@@ -46,13 +41,7 @@ export const GENERATIONS: RecordConfig = {
     const manifest = current?.document;
     if (operation === "arch_c04_4")
       return {
-        target_ref: current?.state.ref ?? {
-          schema_uri: D201,
-          kind: "GenerationManifest",
-          id: "",
-          version: null,
-          digest: null,
-        },
+        target_ref: current?.state.ref ?? named("GenerationManifest", ""),
         checkpoint_ref: null,
         basis_refs: [],
       };
@@ -60,7 +49,14 @@ export const GENERATIONS: RecordConfig = {
       return {
         release_manifest: manifest ?? null,
         review: {
-          candidate_ref: manifest ? release(manifest) : null,
+          // A candidate is named by the digest that it states of itself.
+          candidate_ref: manifest
+            ? {
+                ...named(RELEASE, manifest.release_id),
+                version: "1",
+                digest: manifest.manifest_digest,
+              }
+            : null,
           decision: null,
           rubric_ref: null,
           readout_refs: [],
@@ -68,7 +64,7 @@ export const GENERATIONS: RecordConfig = {
           remaining_obligation_refs: [],
         },
       };
-    // The revision of the serving head is on its record: nothing guesses it here.
+    // Which release is served, and its revision, is on its record: nothing guesses it here.
     const scopes = manifest?.scope_vector as readonly unknown[] | undefined;
     return {
       scope: scopes?.[0] ?? null,
@@ -78,7 +74,7 @@ export const GENERATIONS: RecordConfig = {
           scope_id: home(manifest),
           kind: "release_head",
           object_id: home(manifest),
-          version: manifest?.expected_prior_release ?? null,
+          version: null,
           revision: null,
         },
       ],
@@ -86,8 +82,6 @@ export const GENERATIONS: RecordConfig = {
         schema_uri: E201,
         kind: "ValidationPlan",
         id: "row-query/1",
-        version: null,
-        digest: null,
       },
     };
   },
@@ -115,8 +109,8 @@ export const RELEASES: RecordConfig = {
         ? listed.find((one) => one.release_id === prior)
         : undefined;
     return {
-      before_ref: before ? release(before) : null,
-      after_ref: current ? release(current.document) : null,
+      before_ref: before ? named(RELEASE, before.release_id) : null,
+      after_ref: current?.state.ref ?? null,
       query_ref: null,
       temporal_mode: "as_published",
       max_rows: 500,

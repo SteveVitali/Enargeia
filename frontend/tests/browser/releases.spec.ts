@@ -83,8 +83,6 @@ async function validate(page: Page, server: Server) {
         schema_uri: "urn:enargeia:phase2:D201:contracts:1",
         kind: "GenerationManifest",
         id: "generation-1",
-        version: null,
-        digest: null,
       },
       checkpoint_ref: null,
       basis_refs: [],
@@ -109,8 +107,6 @@ async function publish(page: Page) {
     schema_uri: "urn:enargeia:phase2:E201:contracts:1",
     kind,
     id: `synthetic-${kind}`,
-    version: null,
-    digest: null,
   });
   Object.assign(sent.review, {
     decision: "approve",
