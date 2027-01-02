@@ -2561,3 +2561,41 @@ labels the claim on that opportunity. A caller the read rules refuse gets the sa
 serve a label digest to anyone else: it is the verdict under a dictionary. Tests:
 `tests/engine/workbench/evaluation_design/test_label_ref_disclosure_routes.py` and
 `tests/engine/evaluation_design/test_label_index_and_read_scope.py`.
+
+## 2026-12-29T03:37:46Z — EVAL01B prospective study protocols (ADR-230)
+
+`StudyProtocolV1` is a closed authoring kind of the one evaluation design registry
+(`engine.evaluation_design`, `PROTOCOL_KIND`). It is recorded only through `EvaluationDesigns.author`
+on the generic `e201_authoring_create` / `e201_authoring_read`, behind SP-AUTHOR (422 at the body
+pointer): `study_documents.decode_study_protocol` (exact numbers, asserted date-times),
+`study_methods.method_problems` (designs, weights = 1/pi exactly, roles, protected groups, estimators,
+intervals with alpha = 1 − confidence, Bonferroni allocations, looks and stopping, exact-binomial power
+recomputed by `tail_probability`, freeze order) and `study_frame.frame_problems` (rows exactly the frozen
+frame's, partitions and groups the split's, strata the frame's). An undecided cap, count, end, seed or
+resample count, or an exposed or unknown-exposure untouched row, keeps the protocol a `draft`
+(`protocol_blockers`, named on read). Run, lock and readout owners call
+`EvaluationDesigns.runnable_protocol` (404 inexact, 409 `protocol_blocked:<reason>`) or `study_protocol`.
+Never re-check the body rules or default a null. Cited evidence must be readable by the author, and on
+read each unreadable item is named (`evidence_inaccessible:<pointer>`), never dropped. The fixture's
+non-binary decimals (0.1, 0.05, 0.95) cannot cross the shared transport (D-SEM03A-5): HTTP tests use
+`tests.support.evaluation_design.http_protocol`, library tests use `fixture_protocol` (exact decimals),
+and both are rebound to a frame frozen from `study_bodies()` (`DesignWorld.study()`,
+`DesignRouteWorld.study()`). `binomial_protocol` is the exact-binomial variant. No panel (F-054,
+D-EVAL01B-1); no grant (F-018).
+
+## 2026-12-29T07:38:09Z — EVAL01B repair round 1: reliance at now, included rows, exact time (ADR-231)
+
+Read the EVAL01B note above with these changes (kept as written). The signature is now
+`EvaluationDesigns.runnable_protocol(realm, ref, *, tenant_id, now)`. Pass the server's admission time.
+A superseded version is 409 `protocol_superseded`, and an expired one is 409 `protocol_expired`;
+the blockers come after both. A protocol's rows are the frozen frame's **included** opportunities only.
+An excluded one is refused `opportunity_excluded_by_frame`, and a frame with an unstratified included
+opportunity is refused `frame_opportunity_unstratified`. `frozen_at` may not predate the frame's freeze
+(`frozen_before_frame`). `study_documents.parse_instant` returns exact POSIX seconds (a `Fraction`, never
+truncated); compare a `datetime` through `instant_of`. Every reference location of the schema is
+classified once in `study_methods.REF_FIELDS`: a new evidence location goes there and into
+`cited_evidence`. `EXACT_POWER_BITS` (2^17) is a total per body, checked first. Test worlds:
+`DesignWorld.study(**overrides)` freezes the frame at `STUDY_FRAME_AT` (2026-01-01), before the
+fixture's freeze. `DesignRouteWorld.study()` adds `frame_frozen_at`, and `s.rebind` then moves a body's
+instants with `retime`. Tests: `test_study_protocol_reliance_and_frame_join.py`,
+`test_study_protocol_inference_consistency.py` and `test_study_protocol_evidence_and_time.py`.

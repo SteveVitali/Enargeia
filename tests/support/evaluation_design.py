@@ -11,11 +11,13 @@ an isolated synthetic fixture: never a source, a human label, an adopted thresho
 from __future__ import annotations
 
 import copy
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from engine.codec import load_pinned_json
 from engine.evaluation_design import (
     AUTHORED_KINDS,
     CONFIDENCE_KIND,
@@ -25,6 +27,7 @@ from engine.evaluation_design import (
     METRIC_KIND,
     MINIMUM_SAMPLE_KIND,
     PROMOTION_KIND,
+    PROTOCOL_KIND,
     RUBRIC_KIND,
     RULES_KIND,
     SPLIT_KIND,
@@ -38,6 +41,7 @@ from engine.security import authoring_permission
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.evaluation_design import COMMANDS, EVALUATION_DESIGN_PURPOSE, READS
 
+from .paths import REPO_ROOT
 from .source_catalog import CatalogProvider, grant
 
 REALM = "synthetic-fixture"
@@ -409,6 +413,26 @@ class DesignWorld:
         state, _ = self.freeze(frame)
         return state
 
+    def study(self, **overrides: Doc) -> dict[str, Doc]:
+        """The two-study fixture's frame (``study_bodies``, with ``overrides``), designed and
+        frozen by an appointed independent freezer at ``STUDY_FRAME_AT`` (before the fixture
+        protocols' own ``frozen_at``, which a protocol may not predate: ADR-231 §4); the clock
+        then returns to where it was. Returns the refs a protocol binds (``frame`` is the
+        frozen version)."""
+        self.appoint(FREEZER, "freezer")
+        resume, self.clock = self.clock, STUDY_FRAME_AT
+        try:
+            frame = self.build(**(study_bodies() | overrides))
+            state, _ = self.freeze(frame)
+        finally:
+            self.clock = max(resume, self.clock)
+        self.refs["frame"] = self.ref_of(state)
+        return {name: self.refs[name] for name in ("frame", "split", "manifest", "rubric")}
+
+    def protocol(self, body: Doc, actor: str = AUTHOR) -> RecordState:
+        """Author one ``StudyProtocolV1`` version through the registry's one author entry."""
+        return self.author(PROTOCOL_KIND, body, actor)
+
     def opportunity_ref(self, frame: RecordState, opportunity_id: str = "o1") -> Doc:
         entries = (frame.frozen or {})["opportunities"]
         entry = next(e for e in entries if e["opportunity_id"] == opportunity_id)
@@ -466,7 +490,8 @@ def evaluation_grant(
     principal_id: str, tenant_id: str, scope_ref: str, now: datetime, purpose: str, **changes: Any
 ) -> Any:
     """The fixture grant: the evaluation design purpose's own operations and permissions, the
-    generic authoring create and read and the six authored kinds' permissions (any other purpose
+    generic authoring create and read and the six authored kinds' and the study protocol's
+    permissions (any other purpose
     is the catalog provider's grant)."""
     scope = grant(principal_id, tenant_id, scope_ref, now, purpose)
     if purpose == EVALUATION_DESIGN_PURPOSE:
@@ -476,7 +501,9 @@ def evaluation_grant(
         )  # fmt: skip
         permissions = {catalog().operation(op).permission for op in operations}
         permissions |= {
-            authoring_permission(kind, act) for kind in AUTHORED_KINDS for act in ("author", "read")
+            authoring_permission(kind, act)
+            for kind in (*AUTHORED_KINDS, PROTOCOL_KIND)
+            for act in ("author", "read")
         }
         scope = replace(scope, operations=operations, permissions=scope.permissions | permissions)
     return replace(scope, **changes)
@@ -502,3 +529,201 @@ class EvaluationDesignProvider(CatalogProvider):
         if self.design_owner is None:
             return None
         return self.design_owner.target_head(operation_id, path_parameters, scope)
+
+
+# --- the prospective study protocol (EVAL01B, ADR-230) ----------------------------------------
+# The two-study, four-role fixture of E201-study-fixtures.json: opportunities dev, cal, u1, u2 and
+# challenge of one frozen frame (``study_bodies``), and its two protocols (``fixture_protocol``)
+# with the fixture's exact numbers (pi 0.1 and weight 10 travel only as exact decimals: the
+# shared transport refuses a number that is not exactly a binary float, D-SEM03A-5), rebound to
+# the frozen frame the registry actually holds (the fixture's frame, split and manifest refs are
+# design stand-ins; its candidate arm refs stay as they are: cited, never resolved).
+
+STUDY_FIXTURES = "docs/design/engine-phase2/E201-study-fixtures.json"
+STUDY_FIXTURES_SHA256 = "c46e086fbb24f89066feb0b94f1fedcc19d0666448240456cbd02ba36ef561e1"
+STUDY_IDS = ("dev", "cal", "u1", "u2", "challenge")
+# When the library world freezes the study frame: before the fixture protocols' ``frozen_at``
+# (2026-01-02T00:00:00Z), which ADR-231 §4 requires to be at or after the frame's own freeze.
+STUDY_FRAME_AT = datetime(2026, 1, 1, tzinfo=UTC)
+STUDY_PARTITIONS = {
+    "dev": "training",
+    "cal": "development",
+    "u1": "heldout",
+    "u2": "heldout",
+    "challenge": "heldout",
+}
+
+
+def study_fixtures() -> Any:
+    """The pinned study fixture document with its exact numbers (codec ``JsonNumber``)."""
+    data = (REPO_ROOT / STUDY_FIXTURES).read_bytes()
+    return load_pinned_json(data, STUDY_FIXTURES_SHA256, STUDY_FIXTURES)
+
+
+def study_bodies() -> dict[str, Doc]:
+    """``DesignWorld.build`` overrides of the study frame: the five fixture opportunities (the
+    fixture manifest's own members, each with its own source so the split's ``source`` grouping
+    is verifiable), the fixture split's assignments and group keys, one stratum
+    ``S`` and an inclusion rule over the fixture task kind."""
+    manifest = manifest_body(
+        name="study opportunities",
+        opportunities=[
+            opportunity(
+                identifier, family_id="H3", jurisdiction="synthetic",
+                time_window="2026-01", entity_cluster=None, task_kind="fixture accuracy",
+            )
+            for identifier in STUDY_IDS
+        ],
+    )  # fmt: skip
+    cell = {
+        "cell_id": "S",
+        "dimension_values": [{"dimension": "jurisdiction", "value": "synthetic"}],
+        "minimum_count": 1,
+        "required": True,
+    }
+    include = {
+        "field": "task_kind",
+        "operator": "eq",
+        "values": ["fixture accuracy"],
+        "reason": "synthetic: fixture accuracy opportunities only",
+    }
+    promotion = promotion_body(required_strata_ids=["S"])
+    promotion["max_scope"]["jurisdictions"] = ["synthetic"]
+    return {
+        "manifest": manifest,
+        "strata": strata_body(dimensions=["jurisdiction"], cells=[cell]),
+        "inclusion": rules_body("all", rules=[include]),
+        "minimum": minimum_sample_body(
+            per_stratum=[{"stratum_id": "S", "minimum_count": 1, "on_shortfall": "inconclusive"}]
+        ),
+        "promotion": promotion,
+        "split": split_body(
+            grouping_dimensions=["source"],
+            assignments=[
+                {"opportunity_id": o, "partition": p, "group_key": f"g-{o}"}
+                for o, p in STUDY_PARTITIONS.items()
+            ],
+        ),
+    }
+
+
+_PROTOCOL_INSTANTS = (
+    "frozen_at", "evidence_cutoff", "feature_cutoff", "label_cutoff", "candidate_selection_at",
+    "first_outcome_exposure_at", "expires_at",
+)  # fmt: skip
+
+
+def retime(body: Doc, frozen_at: datetime) -> Doc:
+    """``body`` with every instant moved by one shift that makes its ``frozen_at`` exactly
+    ``frozen_at``: the fixture's own order and gaps are kept (a route world freezes its frame at
+    the server's now, after the fixture's 2026-01-02 freeze; ADR-231 §4)."""
+    out: Doc = unshared(body)
+    shift = frozen_at - datetime.fromisoformat(out["frozen_at"].replace("Z", "+00:00"))
+
+    def moved(text: str | None) -> str | None:
+        if text is None:
+            return None
+        return (datetime.fromisoformat(text.replace("Z", "+00:00")) + shift).isoformat()
+
+    for name in _PROTOCOL_INSTANTS:
+        out[name] = moved(out[name])
+    for row in out["opportunities"]:
+        for name in ("first_exposed_at", "exposure_cutoff"):
+            row["exposure"][name] = moved(row["exposure"][name])
+    out["stopping"]["end_at"] = moved(out["stopping"]["end_at"])
+    for look in out["stopping"]["looks"]:
+        look["at"] = moved(look["at"])
+    return out
+
+
+def rebind(body: Doc, refs: Mapping[str, Any]) -> Doc:
+    """A protocol body bound to the registry's frozen frame (``refs``: ``frame``, ``split``,
+    ``manifest``, ``rubric``): every frame, split, manifest and rubric ref is replaced. When
+    ``refs`` also names ``frame_frozen_at`` (a route world's frame, frozen at the server's now),
+    the body is ``retime``d to that instant."""
+    out: Doc = unshared(body)
+    if "frame_frozen_at" in refs:
+        out = retime(out, refs["frame_frozen_at"])
+    out["frame_ref"] = unshared(refs["frame"])
+    out["split_manifest_ref"] = unshared(refs["split"])
+    out["opportunity_manifest_ref"] = unshared(refs["manifest"])
+    out["truth_rubric_ref"] = unshared(refs["rubric"])
+    for member in ("sampling_designs", "estimands"):
+        for item in out[member]:
+            item["frame_ref"] = unshared(refs["frame"])
+    return out
+
+
+def fixture_protocol(study: str, refs: Mapping[str, Any]) -> Doc:
+    """Study ``A`` or ``B``'s exact authored protocol body, rebound to ``refs``."""
+    found = next(s for s in study_fixtures()["studies"] if s["id"] == study)
+    return rebind(found["author"]["input"]["body"], refs)
+
+
+def http_protocol(refs: Mapping[str, Any], **changes: Any) -> Doc:
+    """Study A's protocol with every non-integer number exactly a binary float (the transport
+    refuses any other): pi 0.125 and weight 8 for u2, confidence 0.75 and alpha 0.25."""
+    document = json.loads((REPO_ROOT / STUDY_FIXTURES).read_bytes())
+    found = next(s for s in document["studies"] if s["id"] == "A")
+    body = rebind(found["author"]["input"]["body"], refs)
+    u2 = next(o for o in body["opportunities"] if o["opportunity_id"] == "u2")
+    u2["inclusion_probability"], u2["analysis_weight"] = 0.125, 8.0
+    plan = body["interval_plans"][0]
+    plan["confidence_level"], plan["alpha"] = 0.75, 0.25
+    body["multiplicity"]["family_alpha"] = 0.25
+    body["multiplicity"]["allocations"][0]["alpha"] = 0.25
+    return body | changes
+
+
+def binomial_protocol(body: Doc) -> Doc:
+    """``body`` made an exact-binomial study of its two untouched rows (u1, u2 at pi 1, weight 1,
+    an independent Bernoulli sample): a one-sided lower exact-binomial bound at confidence
+    0.75 (alpha 0.25, the whole Bonferroni family; ``tail`` names the bound reported, ADR-232 §2)
+    and its exact power plan for n = 2 (an upper region, reject on 2 successes: type I error 0.25
+    under rate 0.5, power 0.765625 under rate 0.875). Every number is exactly a binary float, so
+    the body also travels over HTTP."""
+    out: Doc = unshared(body)
+    for row in out["opportunities"]:
+        if row["opportunity_id"] in ("u1", "u2"):
+            row["inclusion_probability"], row["analysis_weight"] = 1, 1
+    independence = [ext_ref("IndependenceEvidence", "independent-units")]
+    out["interval_plans"] = [
+        {
+            "estimand_id": "accuracy",
+            "method": "exact_binomial_independent",
+            "confidence_level": 0.75,
+            "alpha": 0.25,
+            "tail": "lower",
+            "dependence_unit": "opportunity",
+            "grouping_dimensions": ["publisher_lineage"],
+            "minimum_independent_groups": 2,
+            "bootstrap_resamples": None,
+            "bootstrap_seed": None,
+            "independence_evidence_refs": independence,
+            "variance_basis": "independent_units",
+            "insufficient_groups_action": "descriptive_inconclusive",
+        }
+    ]
+    out["multiplicity"]["family_alpha"] = 0.25
+    out["multiplicity"]["allocations"][0]["alpha"] = 0.25
+    out["stopping"]["planned_units"] = 2
+    out["stopping"]["looks"][0]["after_units"] = 2
+    out["power"] = [
+        {
+            "method": "exact_binomial_rejection_region",
+            "estimand_id": "accuracy",
+            "null_rate": 0.5,
+            "alternative_rate": 0.875,
+            "meaningful_difference": 0.375,
+            "alpha": 0.25,
+            "target_power": 0.75,
+            "planned_independent_n": 2,
+            "rejection_counts": [2],
+            "achieved_power": 0.765625,
+            "achieved_type_i_error": 0.25,
+            "development_basis_refs": [ext_ref("DevelopmentReadout", "pilot")],
+            "independence_evidence_refs": independence,
+            "claim": "superiority",
+        }
+    ]
+    return out

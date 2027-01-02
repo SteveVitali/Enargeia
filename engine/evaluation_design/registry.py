@@ -70,6 +70,9 @@ from .documents import (
 )
 from .freezing import FROZEN_VERSION, derive_split, freeze_frame, gating_thresholds_undefined
 from .records import DesignRefusal, Event, EvidenceAccess, ReviewerAuthorities, Version
+from .study_documents import decode_study_protocol, instant_of, parse_instant
+from .study_frame import frame_problems
+from .study_methods import cited_evidence, method_problems, protocol_blockers
 from .vocabulary import (
     ADJUDICATION_KIND,
     AUTHORED_KINDS,
@@ -83,6 +86,7 @@ from .vocabulary import (
     METRIC_KIND,
     MINIMUM_SAMPLE_KIND,
     PROMOTION_KIND,
+    PROTOCOL_KIND,
     RUBRIC_KIND,
     RULES_KIND,
     SPLIT_KIND,
@@ -96,6 +100,7 @@ _PREFIX: Final = {
     MINIMUM_SAMPLE_KIND: "minimum-sample-policy",
     CONFIDENCE_KIND: "confidence-method",
     PROMOTION_KIND: "promotion-predicate",
+    PROTOCOL_KIND: "study-protocol",
     FRAME_KIND: "frame",
     LABEL_KIND: "label",
     METRIC_KIND: "metric-policy",
@@ -411,24 +416,18 @@ class EvaluationDesigns:
         operation_id: str,
         now: datetime,
     ) -> RecordState:
-        """Record one authored-kind version (module docstring)."""
+        """Record one authored-kind version (module docstring); a ``StudyProtocolV1`` also
+        passes its own SP-AUTHOR gate (``_author_protocol``)."""
+        if kind == PROTOCOL_KIND:
+            return self._author_protocol(
+                realm, raw, tenant_id=tenant_id, actor=actor, command_id=command_id,
+                operation_id=operation_id, now=now,
+            )  # fmt: skip
         if kind not in AUTHORED_KINDS:
             raise DesignRefusal("invalid", "kind_not_owned")
         body = AUTHORED_DECODERS[kind](raw)
         with self._lock:
-            previous = body["expected_previous"]
-            if previous is None:
-                record_id = self._fresh_id(realm, tenant_id, kind, command_id)
-                state = None
-            else:
-                state = self._records.get((realm, tenant_id, str(previous.get("id"))))
-                if state is None or state.kind != kind:
-                    raise DesignRefusal("absent", "expected_previous_absent", "/expected_previous")
-                if not same(previous, state.head.ref):
-                    raise DesignRefusal("conflict", "expected_previous_stale", "/expected_previous")
-                if state.version(body["version"]) is not None:
-                    raise DesignRefusal("conflict", "version_exists", "/version")
-                record_id = state.record_id
+            record_id, state = self._authored_target(realm, tenant_id, kind, body, command_id)
             version = self._version(
                 kind,
                 record_id,
@@ -443,6 +442,145 @@ class EvaluationDesigns:
             return self._append(
                 realm, tenant_id, kind, record_id, state, version, action, operation_id, "draft"
             )
+
+    def _authored_target(
+        self, realm: str, tenant_id: str, kind: str, body: Mapping[str, Any], command_id: str
+    ) -> tuple[str, RecordState | None]:
+        """The record an authored body creates or revises (``expected_previous`` CAS)."""
+        previous = body["expected_previous"]
+        if previous is None:
+            return self._fresh_id(realm, tenant_id, kind, command_id), None
+        state = self._records.get((realm, tenant_id, str(previous.get("id"))))
+        if state is None or state.kind != kind:
+            raise DesignRefusal("absent", "expected_previous_absent", "/expected_previous")
+        if not same(previous, state.head.ref):
+            raise DesignRefusal("conflict", "expected_previous_stale", "/expected_previous")
+        if state.version(body["version"]) is not None:
+            raise DesignRefusal("conflict", "version_exists", "/version")
+        return state.record_id, state
+
+    def _author_protocol(
+        self,
+        realm: str,
+        raw: Any,
+        *,
+        tenant_id: str,
+        actor: str,
+        command_id: str,
+        operation_id: str,
+        now: datetime,
+    ) -> RecordState:
+        """Record one ``StudyProtocolV1`` version behind the SP-AUTHOR gate: the closed body,
+        its own method rules (``study_methods``), a freeze time not after now and not before
+        the frame's own freeze (``frozen_before_frame``, ADR-231 §4), the exact frozen frame it
+        joins (``study_frame``; an unresolvable frame is 404) and every evidence item
+        it cites readable by its author (never dropped). A protocol with a blocker is kept a
+        ``draft`` (``protocol_blockers``), else ``proposed``."""
+        body = decode_study_protocol(raw)
+        method_problems(body)
+        frozen_at = parse_instant(body["frozen_at"])
+        if frozen_at > instant_of(now):
+            raise DesignRefusal("invalid", "frozen_at_in_future", "/frozen_at")
+        with self._lock:
+            record_id, state = self._authored_target(
+                realm, tenant_id, PROTOCOL_KIND, body, command_id
+            )
+            frame = self._frozen_frame(realm, tenant_id, body["frame_ref"])
+            if frozen_at < instant_of(
+                datetime.fromisoformat(str((frame.frozen or {})["frozen_at"]))
+            ):
+                # A protocol is frozen over a frame that was already frozen (ADR-231 §4).
+                raise DesignRefusal("invalid", "frozen_before_frame", "/frozen_at")
+            frame_body = frame.head.body()
+            bound = self._bound_frame(realm, tenant_id, frame_body, current=False)
+            split = self._records[(realm, tenant_id, str(frame_body["split_policy_ref"]["id"]))]
+            frame_problems(
+                body,
+                frame.frozen or {},
+                frame_body,
+                bound["manifest"],
+                bound["strata"],
+                split.head.body(),
+            )
+            for pointer, item in cited_evidence(body):
+                access = self.evidence.access(realm, tenant_id, actor, item, now)
+                if access is None:
+                    raise DesignRefusal("unavailable", "evidence_access_unknown", pointer)
+                if access != "accessible":
+                    raise DesignRefusal("invalid", "evidence_inaccessible", pointer)
+            version = self._version(
+                PROTOCOL_KIND,
+                record_id,
+                body["version"],
+                body,
+                actor,
+                command_id,
+                now,
+                None if state is None else state.head.ref,
+            )
+            lifecycle = "draft" if protocol_blockers(body) else "proposed"
+            action = "created" if state is None else "revised"
+            return self._append(
+                realm, tenant_id, PROTOCOL_KIND, record_id, state, version, action, operation_id,
+                lifecycle,
+            )  # fmt: skip
+
+    def _frozen_frame(self, realm: str, tenant_id: str, cited: Mapping[str, Any]) -> RecordState:
+        """The frozen frame an exact frame ref names: an unresolvable one is the safe 404, a
+        draft version is not a frame a protocol can join."""
+        state = self._records.get((realm, tenant_id, str(cited.get("id"))))
+        chosen = None if state is None else state.version(str(cited.get("version")))
+        if (
+            state is None
+            or state.kind != FRAME_KIND
+            or cited.get("schema_uri") != E201
+            or chosen is None
+            or not same(cited, chosen.ref)
+        ):
+            raise DesignRefusal("absent", "frame_unresolved", "/frame_ref")
+        if chosen.version != FROZEN_VERSION or state.frozen is None:
+            raise DesignRefusal("invalid", "frame_not_frozen", "/frame_ref")
+        return state
+
+    def study_protocol(
+        self, realm: str, cited: Mapping[str, Any], *, tenant_id: str
+    ) -> Version | None:
+        """The exact recorded ``StudyProtocolV1`` version ``cited`` names (``None``: not
+        exact), for the run, lock and readout owners (SP-RUN, SP-LOCK, SP-READ)."""
+        with self._lock:
+            state = self._records.get((realm, tenant_id, str(cited.get("id"))))
+            if state is None or state.kind != PROTOCOL_KIND:
+                return None
+            chosen = state.version(str(cited.get("version")))
+            return chosen if chosen is not None and same(cited, chosen.ref) else None
+
+    def runnable_protocol(
+        self, realm: str, cited: Mapping[str, Any], *, tenant_id: str, now: datetime
+    ) -> Version:
+        """The exact protocol version a run admitted at ``now`` may bind: refused absent (404)
+        when ``cited`` names none; conflict (409) ``protocol_superseded`` when a later version
+        of the record is its head, ``protocol_expired`` when its ``expires_at`` is not after
+        ``now`` (guard_order: "current rights, expiry ... invalidate current reliance"), then at
+        its first blocker (an undecided cap, seed or design evidence, an exposed, unknown or
+        unestablished-exposure untouched row: ``protocol_blockers``). The run owner's own SP-RUN
+        checks (charter, frame, split and candidate equality, current exposure and cutoffs,
+        budget and admission) follow; this is only the protocol's own part (ADR-231 §1)."""
+        with self._lock:
+            version = self.study_protocol(realm, cited, tenant_id=tenant_id)
+            if version is None:
+                raise DesignRefusal("absent", "study_protocol_unresolved", "/study_protocol_ref")
+            state = self._records[(realm, tenant_id, str(cited.get("id")))]
+            if not same(state.head.ref, version.ref):
+                raise DesignRefusal("conflict", "protocol_superseded", "/study_protocol_ref")
+        body = version.body()
+        expires = body["expires_at"]
+        if expires is not None and not parse_instant(expires) > instant_of(now):
+            raise DesignRefusal("conflict", "protocol_expired", "/expires_at")
+        blockers = protocol_blockers(body)
+        if blockers:
+            reason, pointer = blockers[0].split(":", 1)
+            raise DesignRefusal("conflict", f"protocol_blocked:{reason}", pointer)
+        return version
 
     def create(
         self,

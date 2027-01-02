@@ -42,6 +42,7 @@ from engine.evaluation_design import (
     LABEL_KIND,
     METRIC_KIND,
     PROMOTION_KIND,
+    PROTOCOL_KIND,
     RUBRIC_KIND,
     SPLIT_KIND,
     Event,
@@ -50,6 +51,7 @@ from engine.evaluation_design import (
     confidence_undefined,
     gating_thresholds_undefined,
     promotion_undefined,
+    protocol_blockers,
 )
 from engine.security import DigestKey
 
@@ -101,13 +103,18 @@ def split_omissions(state: RecordState) -> list[str]:
 
 
 def authored_omissions(version: Version) -> list[str]:
-    """A confidence method or promotion predicate's null value that its act needs: kept null and
+    """A confidence method, promotion predicate or study protocol's null value that its act needs
+    (a protocol's blockers too): kept null and
     named (``undefined:<pointer>``); the readout or promotion it blocks is its owner's."""
     kind, body = str(version.ref["kind"]), version.body()
     if kind == CONFIDENCE_KIND:
         return [f"undefined:{p}" for p in confidence_undefined(body)]
     if kind == PROMOTION_KIND:
         return [f"undefined:{p}" for p in promotion_undefined(body)]
+    if kind == PROTOCOL_KIND:
+        # An undecided cap, count or seed (``undefined:``) or an exposed untouched row: kept as
+        # authored and named; the run it blocks is its owner's (ADR-230).
+        return protocol_blockers(body)
     return []
 
 
