@@ -3372,3 +3372,55 @@ Read the notes of 2026-12-31T08:40:30Z and 2026-12-31T09:39:27Z with these chang
 - **`None` from `read_accepted` settles nothing while the first COMMIT may still run.** It takes no lock. A group that it finds settles a lost answer.
 - A test that changes a stored content manifest gets `content_digest_differs` unless it seals the body again.
 - A `first` given to `commit_change` must not swallow a database error (`transaction_left`).
+
+## 2026-12-31T13:22:08Z — RES01C engine.reconciliation and the RES-C08 reads (ADR-288, ADR-289, ADR-290)
+
+`engine.reconciliation` (library) is the one owner of what accepted assertions say together and of support attachments. Never add a
+second judgement, grouping or attachment writer.
+
+- **`judge`** is pure: a question (one subject, one exact predicate version, one exact extent), its statements, the registered facts, a
+  policy and the known dependence give `supported_single`, `supported_set`, `conflict`, `unknown` or `unavailable`. It elects no winner,
+  counts nothing and makes no identity. `REASONS` holds every reason code: add one there with its sentence.
+- **Values** are compared only by `engine.interpreter.compare`; `values.py` decides what it may be asked. Never convert or normalize one.
+- **Ports without an owner** (D-RES01C-2): `DependenceOwner`, `PolicyOwner`, `Restatements`. Unconnected or failing, they have said
+  nothing. Two groups are never called independent.
+- **Attachments** go through `SemanticAcceptance(validator, gates, rows)` with `SupportHandler`, `SupportReferences`,
+  `StoredAssertions` and `SupportRows` (`tests/support/support_attachments.py`: `support_act`, `attach`). The owner of another content
+  category implements `ContentRows` and is passed in `rows`; never a second act.
+- **Reads**: `AcceptedQuestions(records, use, controls)`; `reading(conn, tenant, now)` is one pass (`listing`, `about`, `read(cut=)`), then
+  `released` and `Found.answer()`. A missing assertion makes the answer `unavailable`, a missing attachment only not whole. Never tell which.
+- **Shared rules**: `UsesNow`, `last_pass` and `every` (`engine.normalization`) judge a use for a reader; `ReleasedReads`
+  (`engine/workbench/released_reads.py`) holds the two transactions of a read. Use both for the next reader of kept or accepted records.
+- **Workbench**: `engine.workbench.reconciliation` (purpose `assertion reconciliation`, routes `routes.RECONCILIATION_ROUTES`,
+  `Runtime.reconciliation` is `None` in the shipped runtime: typed 503). The view is `frontend/src/knowledge/reconciliation-records.ts`;
+  `RecordConfig.leads` opens a listed document that cannot name itself. The mounted shell has 265 compressed bytes left.
+- **Tests**: `tests/engine/reconciliation/`, `tests/engine/workbench/reconciliation/`; in memory `tests/support/accepted_questions.py`
+  (`QuestionWorld`) and `reconciliation_routes.py`; the browser server adds `connect_reconciliation` and `judge_assertion_use`. Put each
+  new database change through `test_later_changes.py` first. Removal mutants: `docs/build/reports/RES01C-proof/mutants.py`.
+
+## 2026-12-31T14:41:45Z — RES01C repair round 1: silence, one time and dissent (ADR-291)
+
+Read the note of 2026-12-31T13:22:08Z with these changes.
+
+- **Two cases of missing.** What could change the answer gives `unavailable` with `evidence_unavailable`. What cannot (a closed assertion, an attachment) leaves no
+  trace in any reason, omission, history, cut or ETag. Every answer and list has the constant words `ALWAYS` and, for a list, `COVERS`. Never add a word that varies with a
+  withheld record. `base_vector` is the last told commit in each scope, not a frontier.
+- **A stated cut is judged first** (`validate_vector`): one that tears an atomic group is refused. A whole one must name each scope that has an assertion of the question, or the answer is `unavailable`.
+- **One time** (`values.one_time`): an instant, or a state's period with both ends known and apart. The precision is read by `engine.interpreter.is_moment`; make no second
+  reading. Tests take extents from `point`, `period` and `YEAR` in `tests/support/reconciliation.py`, never a bare text.
+- **An unread source is never dissent**, and everything others say is (`Alternative.undecided` for what neither asserts nor denies).
+- **Attachments**: `support_at` starts at the accepted artifact and returns `Attached` or `Unread`. Only a reader who may be told of an `Unread` learns of it. `capture_of` is the one
+  reading of a capture. What an attachment cites counts for dependence and never for the state.
+- **A later change in a test** states the whole cut its base requires (`BESIDE` in `tests/support/support_attachments.py`). Put it through `go_through` in
+  `tests/support/first_change.py` first: the kernel's own checks up to its first write, without a database.
+- **An owner of rows** (`ContentRows`) must name one activation reference for each item, and a replay reads the content too.
+
+## 2026-12-31T16:06:55Z — RES01C repair round 2: what the owners are asked, and two corrections (ADR-292)
+
+Read the two RES01C notes above with these changes.
+
+- **`PolicyOwner.policy` and `DependenceOwner.assignments` take `Cut | None`.** `None` is the latest state of the snapshot: whatever it holds is known, in any scope. A
+  stated cut is passed on as it is. Never make a cut of rows for an owner: a withheld row would choose what is known.
+- **"No trace" holds below the bound**: withheld attachments and closed assertions use up the 1,000 that a pass reads (D-RES01C-3).
+- **`go_through` runs only a part of the kernel's checks**: read bindings, vector, prefixes, references, manifest, allocation, validator and handlers, fingerprint. Not the locks,
+  participants (jobs, leases, fences, own bindings), budget root, group check, effect lookup or phase guard, and its head row is a fixed answer.

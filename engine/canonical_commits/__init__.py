@@ -81,6 +81,7 @@ from .inspection import (
     group_history,
     list_groups,
     read_group,
+    visible_group,
 )
 from .phase_guard import KERNEL_TABLES, PhaseView, kernel_writes
 from .phase_guard import active as active_phase
@@ -184,4 +185,5 @@ __all__ = [
     "store_artifact",
     "stored_frontier",
     "validate_vector",
+    "visible_group",
 ]

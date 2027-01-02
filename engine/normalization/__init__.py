@@ -19,6 +19,7 @@ ADR-280.
 """
 
 from .admission import covers
+from .current_use import UsesNow, Verdict, every, last_pass
 from .documents import decode_request, result_digest
 from .jobs import JOB_KIND, PAYLOAD_PREFIX, job_plan, payload_of
 from .kept import AUTHORITIES_MAX, LISTED_MAX, KeptRuns, Listing, RecordedAs, Told, listed_record
@@ -75,10 +76,14 @@ __all__ = [
     "StoredJobs",
     "StoredNative",
     "Told",
+    "UsesNow",
+    "Verdict",
     "covers",
     "database_clock",
     "decode_request",
+    "every",
     "job_plan",
+    "last_pass",
     "listed_record",
     "payload_of",
     "result_digest",

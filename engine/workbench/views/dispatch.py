@@ -41,6 +41,7 @@ from . import (
     ontology_registry,
     operations,
     qualification,
+    reconciliation,
     review_decisions,
     semantic_intake,
     semantic_knowledge,
@@ -119,6 +120,8 @@ def route_view(route: str) -> View:
             return method_comparison.serve(request, runtime(), route)
         if route in normalization.ROUTES:
             return normalization.serve(request, runtime(), route)
+        if route in reconciliation.ROUTES:
+            return reconciliation.serve(request, runtime(), route)
         if route in evaluation_design.ROUTES:
             return evaluation_design.serve(request, runtime(), route)
         if route in semantic_rules.ROUTES:

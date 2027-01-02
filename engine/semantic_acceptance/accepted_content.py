@@ -25,7 +25,7 @@ _PROFILE: Final = (
 
 @dataclass(frozen=True, slots=True)
 class Proposed:
-    """One proposed assertion and the scope that owns it."""
+    """One proposed item and the scope that owns it."""
 
     scope_id: str
     body: dict[str, Any] = field(repr=False)
@@ -33,10 +33,12 @@ class Proposed:
 
 @dataclass(frozen=True, slots=True)
 class ChangeContent:
-    """The proposed assertions by effect ID, and the other categories that have content."""
+    """The proposed assertions by effect ID, and the other categories that have content, with
+    their items."""
 
     assertions: Mapping[str, Proposed]
     others: tuple[str, ...] = ()
+    items: Mapping[str, tuple[Proposed, ...]] = field(default_factory=dict, repr=False)
 
 
 def fits_digest(profile: object, body: Mapping[str, Any] | None, digest: str) -> bool:
@@ -67,11 +69,12 @@ def change_content(
                                   max_rows=limits.max_items))  # fmt: skip
     require(owners.keys() == {i.key for i in union.items}, "allocation_differs", "unavailable",
             allocation.ref.id)  # fmt: skip
-    others = {i.category for i in union.items} - {CATEGORY}
+    others = tuple(sorted({i.category for i in union.items} - {CATEGORY}))
+    items = {c: tuple(Proposed(owners[i.key], plain(i.body)) for i in union.of(c)) for c in others}
     assertions = {
         i.body["effect_id"]: Proposed(owners[i.key], plain(i.body)) for i in union.of(CATEGORY)
     }
-    return ChangeContent(assertions, tuple(sorted(others)))
+    return ChangeContent(assertions, others, items)
 
 
 def require_complete(

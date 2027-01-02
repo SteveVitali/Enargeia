@@ -12,7 +12,12 @@ import pytest
 from engine.canonical_content import NativeRef
 from engine.codec import VersionRef
 from engine.ontology import OntologyRegistry
-from engine.semantic_acceptance import OntologySignatures, StoredEvidence, StoredHandles
+from engine.semantic_acceptance import (
+    OntologySignatures,
+    StoredAssertions,
+    StoredEvidence,
+    StoredHandles,
+)
 from engine.semantic_acceptance import owners as landed
 from tests.engine.ontology.support import REALM, activated
 from tests.support.canonical_commits import TENANT, d201_example
@@ -200,3 +205,29 @@ def test_a_registered_signature_is_kept_or_broken() -> None:
     wrong = body | {"value": {"kind": "literal", "literal": {"kind": "text", "value": "Issued"}}}
     assert signatures.conforms(REALM, wrong, {}) is False
     assert signatures.conforms("another-realm", body, {}) is None
+
+
+@pytest.mark.parametrize(
+    ("asked", "base", "resolves"),
+    [
+        ({}, 2, True),
+        ({}, 1, False),  # accepted after the base
+        ({"digest": "0" * 64}, 2, False),
+        ({"version": "2"}, 2, False),
+        ({"id": "absent"}, 2, False),
+    ],
+)
+def test_an_assertion_resolves_by_its_exact_record_at_the_base(
+    monkeypatch: pytest.MonkeyPatch, asked: dict[str, str], base: int, resolves: bool
+) -> None:
+    ref = VersionRef("AssertionVersion", "a", "1", "d" * 64)
+    held = SimpleNamespace(ref=ref, scope_id="A", sequence=2)
+    monkeypatch.setattr(
+        landed, "read_accepted_assertion",
+        lambda _, tenant, name: held if name.assertion_id == "a" else None,
+    )  # fmt: skip
+    wanted = VersionRef.from_json(ref.to_json() | asked)
+    owner, connection = StoredAssertions(), None
+    found = owner.accepted(connection, (wanted,), (("A", base),), TENANT)  # type: ignore[arg-type]
+    assert found == ({wanted} if resolves else frozenset())
+    assert owner.accepted(connection, (wanted,), (("B", 9),), TENANT) == frozenset()  # type: ignore[arg-type]

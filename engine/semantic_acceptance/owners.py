@@ -21,11 +21,10 @@ from engine.semantic_eligibility import AssertionEvidence, Replaced
 from engine.semantic_rules import plain
 
 from .envelopes import read_accepted_assertion
-from .records import AssertionIdentity, Connection
+from .records import ASSERTION, AssertionIdentity, Connection
 
 SOURCE_RECORD: Final = "source_record"
 OBSERVATION: Final = "C201.NativeObservationV2"
-ASSERTION: Final = "AssertionVersion"
 UNREGISTERED: Final = "predicate_unregistered"
 
 
@@ -46,6 +45,28 @@ class StoredHandles:
         for ref in refs:
             held = read_handle(conn, tenant_id, ref.id) if ref.kind == SOURCE_RECORD else None
             if held and held.verified and held.created_sequence <= base.get(held.scope_id, 0):
+                found.add(ref)
+        return frozenset(found)
+
+
+@dataclass(frozen=True, slots=True)
+class StoredAssertions:
+    """``RecordReferences`` over the accepted assertions: a reference names one by its identity and
+    its record digest, and it was accepted by the base snapshot."""
+
+    @property
+    def kinds(self) -> frozenset[str]:
+        return frozenset({ASSERTION})
+
+    def accepted(
+        self, conn: Connection, refs: tuple[VersionRef, ...],
+        base_snapshot: tuple[tuple[str, int], ...], tenant_id: str,
+    ) -> frozenset[VersionRef]:  # fmt: skip
+        base = dict(base_snapshot)
+        found = set()
+        for ref in refs:
+            held = read_accepted_assertion(conn, tenant_id, AssertionIdentity(ref.id, ref.version))
+            if held and held.ref == ref and held.sequence <= base.get(held.scope_id, 0):
                 found.add(ref)
         return frozenset(found)
 

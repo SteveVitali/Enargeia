@@ -47,6 +47,12 @@ export type RecordConfig = {
   // What the list's one filter names, when the view offers it. What it finds is
   // shown whole: it may be a record its identifier alone does not lead to.
   readonly filter?: string;
+  // Where a document that has no identifier of its own is opened from: the
+  // collection, the part and the identifier it names. The record found there is
+  // then one of the first collection, under the identifier its state gives.
+  readonly leads?: (
+    document: Readonly<Record<string, unknown>>,
+  ) => { family: string; part: string; id: string } | null;
   // The input a command starts from, given the selected record.
   readonly template: (
     operation: string,
@@ -168,6 +174,12 @@ export function RecordPanel({
   const route = config.commands[operation] ?? "";
   const body = parsed(input);
   const refs = cited(authority);
+  const open = (to: { family: string; part: string; id: string }) => {
+    setFamily(to.family);
+    setSub(to.part);
+    setSelected(to.id);
+  };
+  const itself = current?.state.ref.id ?? selected;
   const fill = (op: string) => {
     setOperation(op);
     setInput(JSON.stringify(config.template(op, current)));
@@ -192,7 +204,7 @@ export function RecordPanel({
           ))}
         </select>
       </label>
-      {config.filter && (
+      {config.filter && listed && (
         // The list is asked for when the operator submits, not at each key.
         <form
           onSubmit={(e) => {
@@ -224,6 +236,7 @@ export function RecordPanel({
           <ul>
             {list.value.items.map((d, i) => {
               const named = d[config.idMember ?? "id"];
+              const lead = config.leads?.(d);
               return (
                 <li key={i}>
                   {typeof named === "string" && !filter ? (
@@ -232,6 +245,11 @@ export function RecordPanel({
                     </button>
                   ) : (
                     <Members value={d} />
+                  )}
+                  {lead && (
+                    <button type="button" onClick={() => open(lead)}>
+                      Open by {lead.id}
+                    </button>
                   )}
                 </li>
               );
@@ -283,6 +301,16 @@ export function RecordPanel({
             </ul>
           )}
           <Members value={current.document} />
+          {config.leads && itself !== selected && (
+            <button
+              type="button"
+              onClick={() =>
+                open({ family: names[0] ?? "", part: "", id: itself })
+              }
+            >
+              Open {itself} with its history
+            </button>
+          )}
           {current.state.actions.map((a) => (
             <button
               key={a.operation_id}

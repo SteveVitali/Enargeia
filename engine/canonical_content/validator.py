@@ -21,7 +21,7 @@ references and the expected heads, and before any write. In this order it refuse
    transaction's ``manifest_accepted``: before any handler runs, ADR-193 §7);
 4. every cross-item reference of the union (closures, support, identity and relationship
    references) resolves across the whole generation: in the union itself, accepted in the base
-   snapshot, or through the installed native-reference seam (``closure_unknown``,
+   snapshot, or through the installed native and record reference seams (``closure_unknown``,
    ``reference_unresolved``, ``reference_resolver_unavailable``;
    ``engine.canonical_content.references``, ADR-193 §1);
 5. the registered category handlers (``engine.canonical_content.handlers``): a category with
@@ -72,7 +72,14 @@ from engine.codec import VersionRef, encode
 
 from .documents import decode_dependencies, refuse
 from .handlers import ContentContext, ContentHandlers, judge_union
-from .references import NativeRef, NativeReferences, accepted_in_base, require_references
+from .references import (
+    NativeRef,
+    NativeReferences,
+    RecordReferences,
+    accepted_in_base,
+    require_references,
+    with_records,
+)
 from .union import ContentLimits, ContentUnion, PartitionView, Resolved, assemble
 
 Connection = psycopg.Connection[Any]
@@ -106,7 +113,7 @@ def head_version(manifest: VersionRef) -> str:
 class ContentValidator:
     """The ``ContentManifest`` subtype validator (module docstring)."""
 
-    __slots__ = ("handlers", "identity", "limits", "native_references")
+    __slots__ = ("handlers", "identity", "limits", "native_references", "record_references")
 
     def __init__(
         self,
@@ -114,6 +121,7 @@ class ContentValidator:
         handlers: ContentHandlers,
         limits: ContentLimits | None = None,
         native_references: NativeReferences | None = None,
+        record_references: RecordReferences | None = None,
     ) -> None:
         if type(handlers) is not ContentHandlers:
             raise TypeError("content handlers are a ContentHandlers registry")
@@ -121,6 +129,7 @@ class ContentValidator:
         self.handlers = handlers
         self.limits = ContentLimits() if limits is None else limits
         self.native_references = native_references
+        self.record_references = record_references
 
     @property
     def allocation_bounds(self) -> tuple[int, int]:
@@ -174,10 +183,11 @@ class ContentValidator:
                 tenant_id=change.tenant_id,
             )  # fmt: skip
 
-        require_references(
-            union, accepted_in_base(conn, scopes, union.base_snapshot),
-            None if seam is None else native, self.limits,
+        accepted = with_records(
+            conn, accepted_in_base(conn, scopes, union.base_snapshot), self.record_references,
+            union.base_snapshot, change.tenant_id,
         )  # fmt: skip
+        require_references(union, accepted, None if seam is None else native, self.limits)
         return union
 
     def apply(self, conn: Connection, change: PendingChange, acceptance: Acceptance) -> None:

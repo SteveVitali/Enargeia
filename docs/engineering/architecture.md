@@ -1241,3 +1241,11 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > `scripted_registry.py`.
 >
 > **Update (DATA02D repair round 2, ADR-287; 2026-12-31):** no new module, layer or edge. A read judges the stored content by its digest.
+>
+> **Update (RES01C, ADR-288 to ADR-290; 2026-12-31):** a new library package `engine/reconciliation/` (Django-free, no worker or grant):
+> what accepted assertions say together, and support attachments. It is the one importer of `engine.semantic_acceptance`, and never of
+> its act. The owner of `res_c08_1` to `res_c08_4` is `engine/workbench/reconciliation/` (edge `workbench -> reconciliation`; `Runtime.reconciliation`
+> is `None` in the shipped runtime: typed 503). `engine/workbench/released_reads.py` holds the twice-judged read of normalization and
+> reconciliation. Landed packages gain: `engine.semantic_acceptance` `ContentRows`, `StoredAssertions` and `SemanticAcceptance(rows=)`;
+> `engine.canonical_content` `RecordReferences`; `engine.native_handles` `read_attachments`; `engine.normalization` `UsesNow`, `last_pass`
+> and `every`; `engine.canonical_commits` `visible_group`. Tests `tests/engine/reconciliation/` and `tests/engine/workbench/reconciliation/`.

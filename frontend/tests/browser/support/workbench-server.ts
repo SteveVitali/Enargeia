@@ -73,6 +73,8 @@ export type ServerCommand =
   | { op: "connect_normalization"; mailbox: string; password: string }
   | { op: "lose_normalization_answer" }
   | { op: "judge_normalization_use"; answer: string }
+  | { op: "connect_reconciliation"; mailbox: string; password: string }
+  | { op: "judge_assertion_use"; assertion: string; answer: string }
   | { op: "stale_commit_head" }
   | { op: "connect_native_handles"; mailbox: string; password: string }
   | { op: "connect_native_acceptance"; mailbox: string; password: string }
@@ -167,6 +169,8 @@ type Replies = {
   connect_normalization: { input: Record<string, unknown>; root: string };
   lose_normalization_answer: { ok: true };
   judge_normalization_use: { ok: true };
+  connect_reconciliation: { question: string };
+  judge_assertion_use: { ok: true };
   stale_commit_head: { ok: true };
   connect_native_handles: { ok: true; handles: string[] };
   connect_native_acceptance: {

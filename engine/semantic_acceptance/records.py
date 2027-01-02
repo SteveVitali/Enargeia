@@ -9,10 +9,12 @@ from typing import Any, Final
 import psycopg
 
 from engine.canonical_commits import Acceptance, CommitRefusal, Disposition
+from engine.codec import VersionRef
 from engine.semantic_rules import plain
 
 Connection = psycopg.Connection[Any]
 ID_OCTETS: Final = 512  # engine_p2.id
+ASSERTION: Final = "AssertionVersion"  # the kind of a reference to an accepted assertion
 
 
 def refuse(code: str, disposition: Disposition, detail: str = "") -> CommitRefusal:
@@ -59,6 +61,13 @@ class AcceptedAssertion:
     def envelope(self) -> dict[str, Any]:
         """A private copy of the D201 ``AcceptedAssertionEnvelope``."""
         return dict(plain(self._envelope))
+
+    @property
+    def ref(self) -> VersionRef:
+        """The exact reference to it: its identity and its record digest."""
+        name = self.identity
+        digest = self._envelope["record_digest"]
+        return VersionRef(ASSERTION, name.assertion_id, name.version, digest)
 
 
 @dataclass(frozen=True, slots=True)

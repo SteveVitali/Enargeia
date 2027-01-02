@@ -384,6 +384,14 @@ NORMALIZATION_ROUTES = (
     ("/v1/engine/semantic/executions", "POST", "e201_semantic_execute"),
 )
 
+# The RES-C08 assertion reconciliation reads (ADR-290).
+RECONCILIATION_ROUTES = (
+    ("/v1/engine/assertion-reconciliations", "GET", "res_c08_1"),
+    ("/v1/engine/assertion-reconciliations/{id}", "GET", "res_c08_2"),
+    ("/v1/engine/assertion-reconciliations/{id}/history", "GET", "res_c08_3"),
+    ("/v1/engine/assertions/{id}/reconciliation", "GET", "res_c08_4"),
+)
+
 # The E201-EVAL frame, label, metric-policy, split-policy and rubric routes (ADR-225).
 EVALUATION_DESIGN_ROUTES = (
     ("/v1/engine/workloads", "GET", "e201_eval_1"),
@@ -533,6 +541,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *EVALUATION_RUNS_ROUTES,
         *METHOD_COMPARISON_ROUTES,
         *NORMALIZATION_ROUTES,
+        *RECONCILIATION_ROUTES,
         *ECONOMICS_ROUTES,
         *EVALUATION_DESIGN_ROUTES,
         *SEMANTIC_RULES_ROUTES,

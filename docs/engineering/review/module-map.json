@@ -77,7 +77,8 @@
   "engine.method_comparison": "method_comparison",
   "engine.semantic_eligibility": "semantic_eligibility",
   "engine.normalization": "normalization",
-  "engine.semantic_acceptance": "semantic_acceptance"
+  "engine.semantic_acceptance": "semantic_acceptance",
+  "engine.reconciliation": "reconciliation"
  },
  "allowed": {
   "root": [],
@@ -147,7 +148,8 @@
    "evaluation_runs",
    "economics",
    "method_comparison",
-   "normalization"
+   "normalization",
+   "reconciliation"
   ],
   "execution": [
    "control",
@@ -342,7 +344,8 @@
    "method_comparison",
    "semantic_eligibility",
    "normalization",
-   "semantic_acceptance"
+   "semantic_acceptance",
+   "reconciliation"
   ],
   "release": [
    "control",
@@ -419,6 +422,20 @@
    "canonical_commits",
    "use_policy",
    "control",
+   "schemas",
+   "codec"
+  ],
+  "reconciliation": [
+   "semantic_acceptance",
+   "semantic_eligibility",
+   "semantic_rules",
+   "interpreter",
+   "evaluation_design",
+   "normalization",
+   "native_acceptance",
+   "native_handles",
+   "canonical_content",
+   "canonical_commits",
    "schemas",
    "codec"
   ]

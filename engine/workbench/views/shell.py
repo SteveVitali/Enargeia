@@ -23,6 +23,7 @@ from ..native_handles import NATIVE_HANDLES_PURPOSE
 from ..normalization import NORMALIZATION_PURPOSE
 from ..ontology_registry import MEANING_PURPOSE
 from ..operations import OPERATIONS_PURPOSE
+from ..reconciliation import RECONCILIATION_PURPOSE
 from ..registration import ReadFailure, read_registration
 from ..review_decisions import REVIEW_PURPOSE
 from ..routes import MODULES
@@ -134,6 +135,8 @@ def _module_page(
             ),
             # The normalization purpose (empty while no normalization owner is connected).
             "normalization_purpose": NORMALIZATION_PURPOSE if rt.normalization else "",
+            # The reconciliation purpose (empty while no reconciliation owner is connected).
+            "reconciliation_purpose": RECONCILIATION_PURPOSE if rt.reconciliation else "",
             # The semantic intake purpose (empty while no semantic intake owner is connected).
             "semantic_intake_purpose": SEMANTIC_INTAKE_PURPOSE if rt.semantic_intake else "",
             # The ontology registry's purpose (empty while no registry owner is connected) and its

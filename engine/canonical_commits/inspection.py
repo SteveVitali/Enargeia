@@ -22,17 +22,24 @@ from . import artifacts
 from .frontier import Cut
 
 Connection = psycopg.Connection[Any]
-_VISIBLE: Final = (
-    " EXISTS (SELECT 1 FROM engine_p2.commit_group_member m WHERE m.group_id = g.group_id)"
-    " AND NOT EXISTS (SELECT 1 FROM engine_p2.commit_group_member m"
-    "  JOIN j1_contract.job j ON j.job_id = m.job_id"
-    "  WHERE m.group_id = g.group_id AND j.tenant_id IS DISTINCT FROM %s)"
-)
+
+
+def visible_group(tenant: str) -> str:
+    """The SQL condition that ``engine_p2.commit_group g`` is the tenant's (module docstring), for
+    a query over accepted rows. ``tenant``: the placeholder of the tenant's ID."""
+    return (
+        " EXISTS (SELECT 1 FROM engine_p2.commit_group_member m WHERE m.group_id = g.group_id)"
+        " AND NOT EXISTS (SELECT 1 FROM engine_p2.commit_group_member m"
+        "  JOIN j1_contract.job j ON j.job_id = m.job_id"
+        f"  WHERE m.group_id = g.group_id AND j.tenant_id IS DISTINCT FROM {tenant})"
+    )
+
+
 _GROUP: Final = (
     "SELECT g.group_id, g.accepted_at, v.body, v.digest FROM engine_p2.commit_group g"
     " JOIN engine_p2.artifact_version v ON v.scope_id = g.receipt_scope"
     " AND v.kind = g.receipt_kind AND v.artifact_id = g.receipt_id"
-    " AND v.version = g.receipt_version WHERE" + _VISIBLE
+    " AND v.version = g.receipt_version WHERE" + visible_group("%s")
 )
 
 

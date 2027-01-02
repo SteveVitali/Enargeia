@@ -78,6 +78,7 @@ const PANELS: readonly (readonly [
   ["operations", "containment", ContainmentPanel],
   ["knowledge", "nativeHandles", SourceRecordsPanel],
   ["knowledge", "normalization", records("Normalization preview")],
+  ["knowledge", "reconciliation", records("Assertion reconciliation")],
   ["operations", "commits", CommitsPanel],
   ["operations", "recovery", RecoveryPanel],
 ];
