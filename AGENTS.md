@@ -2236,3 +2236,55 @@ was `edges`): a program-level rule reading a selector the proposal lists unmappe
 `selector_mapped_and_unmapped`; its direct tests are `tests/engine/semantic_proposals/test_program_emission.py`.
 `ProgramState.misconfigured` names a server-side misconfiguration: the item and history answer 503
 `dependency_unavailable` (the compile's code) and the list omits it with `dependency_unavailable`.
+
+## 2026-12-25T23:59:03Z — DATA00J2 engine.synthetic.native_starting_state, the D203 native starting state (ADR-209)
+
+`engine.synthetic.native_starting_state` (synthetic realm; production never imports it; layer `synthetic ->
+native_handles, canonical_commits, semantic_intake, schemas, codec, checkout`) owns the twelve native members of
+the SHA-256-pinned `docs/design/engine-phase2/D203-execution-journey.json` (`OWNED_SELECTORS`: `/evidence_class`,
+`/codec`, source document and registry, native observations, accepted batch, native handles, bindings, parent
+packet, consumer receipt, policy authority, locators). `/artifacts` and `/imports` are DATA00J1's and the other ten
+DATA00J3's (`OTHER_PRODUCER_SELECTORS`): never read or replace them. `build_native_starting_state()` returns a
+`NativeStartingState`: `passed` only for the sealed build of the pinned bytes with exactly `schema_validator()`;
+`selection(selector)` copies; `oracle_problems(selector, candidate)` is the exact typed original;
+`selection_problems(selected)` runs every check over a caller's selection (`selector -> stdlib body`): the one
+validator (`SCHEMA_ASSIGNMENTS`; the packet is the registered C201 `SemanticPacket`, `NativeBatchReady` is
+unregistered), the owners (`engine.native_handles.decode_plan`/`handle_body`/`subject_binding`, now exported with
+`SEED_MEMBERS`; `engine.semantic_intake.decode_packet`, kind `native_batch_ready`) and `checks.CHECKS` (digests under
+the fixture codec, references, joins, clocks, recorded policy bindings) plus the workload-binding files. Pinned
+oracles: `UNRESOLVED_IN_SOURCE` (two bodiless native-continuity evidence refs) and `OTHER_PRODUCER_OBSERVATIONS`
+(two correction observations cited by locators). Static only: no registration, acceptance, admission or current
+authority (D-DATA00J2-1 for DATA00J3/PROOF04; readings D-DATA00J2-2). Tests: `tests/engine/synthetic/native_starting_state/`
+(fixtures `native_state`, `owned_selection`; mutation helpers `put`/`drop`/`swap`/`edit`/`combined`/`resealed` in its
+`support.py`; every static check has a sole-reporter case in `test_decisive_checks.py`).
+
+## 2026-12-26T00:51:01Z — DATA00J2 repair round 1: intake conflicts, exact seal, bounded checks (ADR-210)
+
+Read the DATA00J2 note above with these changes (kept as written). Correction: DATA00J3 owns the other
+**eight** members (besides the two shared ones), not ten. The packet now also goes through the semantic-intake
+owner's static consumption rules (`owners.intake_problems`: `SemanticIntake.packet_refusal`, new, and
+`admission`/`batch_binding` over seams answering only with owned members). The committed journey breaks them
+(admission and batch locators; behind them the stream kind), so `SOURCE_CONFLICTS` pins the three reports
+(D-DATA00J2-3, the operator's): a state carries them in `source_conflicts` and passes only with exactly those, and
+the receipt's `accepted` is not vouched for. `selection_problems` reports any other refusal, or a pinned one no
+longer holding. Never edit the journey or its pins to clear them. Handles' derive bindings are judged by the
+registration's own rule, `engine.native_handles.use_binding` (now public; `_binding` calls it). The seal binds
+every field `passed` reads and an exact private copy of the bodies (member order, types, list not tuple).
+`selection_problems` never raises: members are bounded (`MAX_MEMBER_DEPTH` 127, `MAX_MEMBER_VALUES` 100,000), every
+leg runs in the `checks.UNEVALUABLE` wrapper, and workload files are read only by `read_checkout_file` (relative,
+inside the root, a regular file, non-blocking, at most 16 MiB). Instants are strict RFC 3339 `...Z`; the oracle
+refuses a `JsonNumber` for the original's int. New check `join:packet_bindings`. Every condition has its own case
+in `tests/engine/synthetic/native_starting_state/test_condition_coverage.py` (exact check, pointer and detail):
+add one with any new condition. Other new tests: `test_intake_owner.py`, `test_bounds_and_inputs.py`; support
+adds `reported` and `reverse_members`. Importing the package loads control, policy, admission and execution
+through its owners; nothing in it calls them.
+
+## 2026-12-26T17:03:10Z — DATA00J2 repair round 2: type-exact seal, journey-spelling relations (ADR-211)
+
+Read the DATA00J2 notes above with these changes (kept as written). Correction to the round-1 note's "the three
+reports": the three pinned `SOURCE_CONFLICTS` are the admission refusal (`admission_locator_mismatch`), the
+batch refusal (`batch_locator_mismatch`) and the receipt's `accepted`; the stream kind stands behind the batch
+refusal and is not pinned. The seal is type-exact for numbers: a `JsonNumber` where the sealed copy holds an
+`int` fails `passed`. `checks.ADMISSION_LOCATOR` and `checks.HANDLE_BATCH_LOCATOR` are the journey's own
+spellings, kept as relations among the members (the value-free pin cannot see a further change); they belong to
+D-DATA00J2-3's change set and fire when the journey is corrected (ADR-211 §2). Never re-spell them to pass a test.

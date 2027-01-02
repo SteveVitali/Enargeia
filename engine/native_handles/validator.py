@@ -45,7 +45,7 @@ phase through the call's private slot.
 from __future__ import annotations
 
 import contextvars
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any, Final, Literal
 
@@ -154,7 +154,17 @@ def _legacy_adapter(conn: Any, seed: Seed, observation: str, storage: str) -> st
 
 def _binding(change: PendingChange, scope: str, act: str, seed: Seed) -> dict[str, Any]:
     participant = next(p for p in change.proposal.participants if p.scope_id == scope)
-    found = [plain(b) for b in participant.bindings if b.get("gate_act") == act]
+    return use_binding(participant.bindings, scope, act, seed)
+
+
+def use_binding(
+    bindings: Iterable[Mapping[str, Any]], scope: str, act: str, seed: Seed
+) -> dict[str, Any]:
+    """The one ``act`` binding of ``bindings`` (a participant's current-use bindings), which must
+    name the seed's resource: ``use_binding_ambiguous`` unless exactly one binding is of the act,
+    ``use_binding_scope`` when its F1 request scope does not hold the seed's resource version. The
+    registration's own rule (``_seed``), also applied to a recorded binding (ADR-210)."""
+    found = [plain(b) for b in bindings if b.get("gate_act") == act]
     if len(found) != 1:
         raise _invalid("use_binding_ambiguous", f"{scope}: exactly one {act} binding")
     resources = found[0]["f1_evaluation"]["request_scope"]["resource_versions"]

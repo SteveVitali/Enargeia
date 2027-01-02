@@ -481,6 +481,15 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `task_configuration`: task policies, model programs and budget profiles are read exactly through
 > `TaskConfigurations`. Only edge-cited emission rules and closure-reached model programs enter a
 > program; the manifest states C201 refs and D202 VersionRefs; one `CurrentnessWalk` per compile.
+> **Update (DATA00J2, ADR-209; 2026-12-25):** a new synthetic-fixture package
+> `engine/synthetic/native_starting_state/` builds the D203 native starting state
+> (`build_native_starting_state`: the twelve owned members of the pinned
+> `D203-execution-journey.json`, checked through the one validator, the native-handle and packet
+> intake owners' document rules, and the journey's digest, reference, join, clock and policy
+> relations). It is the first synthetic package that consumes production owners: `synthetic`
+> also depends on `native_handles`, `canonical_commits` (its `CommitRefusal`) and
+> `semantic_intake`. `engine.native_handles` exports `SEED_MEMBERS` and `subject_binding`.
+> Production still never imports `engine.synthetic`. Tests `tests/engine/synthetic/native_starting_state/`.
 
 ## What the engine is
 
@@ -650,7 +659,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.security` | permissions, security context, release checks, identity authority, browser transport policy | `IdentityAuthority`, `SecurityContext`, `evaluate`, `RouteTable`; the public framework modules (Django-loading, never imported by the root): `engine.security.middleware` (`BrowserSecurityMiddleware`, `DJANGO_SECURITY_SETTINGS`) and `engine.security.passwords` (the password policy and its `MIN_LENGTH`/`MAX_LENGTH`) | wheel-owned |
 | `engine.use_policy` | F1/F2/F3 use evaluation, gate, registry | `evaluate_use`, `gate`, `PolicyRegistry` | wheel-owned (JSON via `importlib.resources`) |
 | `engine.schemas` | pinned schema documents, the registry, the validator | `schema_registry()`, `schema_validator()`, `json_instance` | checkout-only (reads `docs/design`) |
-| `engine.synthetic` | synthetic-fixture realm loaders and conformance | `review_journey.load_journey`, `contract_cases.check_contract_cases`, `corpus.build_corpus`, `corpus.prepare_generation_inputs` | checkout-only |
+| `engine.synthetic` | synthetic-fixture realm loaders and conformance | `review_journey.load_journey`, `contract_cases.check_contract_cases`, `corpus.build_corpus`, `corpus.prepare_generation_inputs`, `native_starting_state.build_native_starting_state` | checkout-only |
 | `engine.workbench` | the workbench Django app | `python -m engine.workbench`, `engine.workbench.settings`, `engine.workbench.urls`; the Django-free package root: `catalog`, `Catalog`, `read_registration`, `RegistrationRead`, `ReadFailure`, `DiscoveryProvider`, `GrantScope`, `Subject`, `Evidence` | checkout-only (`docs/` contracts, `frontend/dist`) |
 | `engine.scheduling` | the one job scheduler over the kernel: one scope's and tenant's ticks (reclaim, adopted dispatch, heartbeat, outcome) and the run loop | `JobWorker`, `JobHandler`, `Tick`, `Dispatch` (all from `engine.scheduling`) | wheel-owned by construction (library only; no entry point in the shipped runtime) |
 | `engine.ontology` | the operational ontology and type registry: the eight families and the separate application map, closed module versions and their identity, the guarded lifecycle, compatibility and consumer incompatibility, count frames, proposal conformance and codebook intervals (in-process store) | `OntologyRegistry`, `decode_module_version`, `check_proposal`, `check_consumer`, `frame_count`, `ProfileBindings` (all from `engine.ontology`) | wheel-owned by construction (reads no checkout file; library only) |
@@ -692,7 +701,7 @@ codec      control     checkout          (depend on no engine package)
    |  use_policy -> control, codec   |
    +-- schemas -> codec, checkout    |
         ^                            |
-   synthetic -> schemas, codec, checkout
+   synthetic -> native_handles, canonical_commits, semantic_intake, schemas, codec, checkout
    workbench -> security, schemas, control, codec, checkout, current_control, ontology, execution,
                 provenance, source_catalog, review_decisions, admission, discovery,
                 native_contracts, acquisition, extraction, canonical_commits,
@@ -730,7 +739,7 @@ codec      control     checkout          (depend on no engine package)
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
   `use_policy → control, codec`; `schemas → codec, checkout`;
-  `synthetic → schemas, codec, checkout`; `workbench → security, schemas, control, codec, checkout, current_control, ontology, execution` (ADR-125: the job
+  `synthetic → native_handles, canonical_commits, semantic_intake, schemas, codec, checkout` (ADR-209); `workbench → security, schemas, control, codec, checkout, current_control, ontology, execution` (ADR-125: the job
   owner `engine.workbench.jobs` mounts the kernel; ADR-112: the
   recovery and barrier owner `engine.workbench.operations` drives the controller; ADR-123: the
   ONT-REG owner `engine.workbench.ontology_registry` drives the registry);

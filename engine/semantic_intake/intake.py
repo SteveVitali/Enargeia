@@ -312,15 +312,25 @@ class SemanticIntake:
 
     # --- consumption ---------------------------------------------------------------------
 
+    @staticmethod
+    def packet_refusal(packet: Mapping[str, Any]) -> str | None:
+        """The packet's own permanent rejection, judged before any recorded or current state is
+        read (module docstring, 2 and 3): ``envelope_schema_unsupported`` or
+        ``metadata_packet_names_batch``; ``None`` when neither applies."""
+        if packet["envelope"]["schema_version"] not in SUPPORTED_ENVELOPE_VERSIONS:
+            return "envelope_schema_unsupported"
+        if packet["kind"] == SOURCE_UNDERSTANDING and packet["accepted_batch"] is not None:
+            return "metadata_packet_names_batch"
+        return None
+
     def _consume(
         self, realm: str, tenant_id: str, packet: Mapping[str, Any], now: datetime
     ) -> Consumption:
         kind = packet["kind"]
         batch = packet["accepted_batch"]
-        if packet["envelope"]["schema_version"] not in SUPPORTED_ENVELOPE_VERSIONS:
-            return Consumption("rejected", "envelope_schema_unsupported")
-        if kind == SOURCE_UNDERSTANDING and batch is not None:
-            return Consumption("rejected", "metadata_packet_names_batch")
+        refusal = self.packet_refusal(packet)
+        if refusal is not None:
+            return Consumption("rejected", refusal)
         use = self.use_state(realm, tenant_id, packet, now)
         if rejects(use):
             return Consumption("rejected", use)
