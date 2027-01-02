@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA06A             # 163 (repair round 1 merged; focused re-review and hosted CI follow); DATA03B #107 ready
+nextTicket:      DATA06A             # 163 (repair round 2 merged, reviews finished; hosted CI follows); DATA03B #107 ready
 lastCompleted:   DATA03B             # ready #107, engineered/fixture layers (D-DATA03B-1..9 owed: who states a release, row checks, runtime, readings, evidence)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-02T06:38:47Z
+updatedAt:       2027-01-02T06:52:34Z
 ```
 
 ## OPEN FINDINGS
@@ -1734,3 +1734,5 @@ updatedAt:       2027-01-02T06:38:47Z
 - 2027-01-02T06:38:47Z — coordinator — DATA06A # 163: hosted CI 53257271965 on f77729bd, the first run ever, failed on one test (a docstring named the codec's format; reworded): 19,006 passed and 3 skipped in Python and PostgreSQL, checker 356, Chromium 213, validator clean in both modes. Independent review: CHANGES REQUIRED, one MAJOR (the `store` use was not compared with the records), 14 MINOR; adversarial audit: the same one as high, 3 medium, 10 low. Repair round 1 (ADR-340) answers each, read by the coordinator; a focused re-review by reading follows. **Verify:** `make lint` exit 0 and validator in both modes (the worker); the new tests have not run, and hosted CI on this head is their first run · **Deferrals:** D-DATA06A-8 to -10 opened by the worker; F-062 opened; none closed · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2027-01-02T06:51:12Z — repair — DATA06A # 163 repair round 2 (data06a-work, c48995ae..HEAD; ADR-341), the small findings of the re-review: a plan asks who may before its long work and again before it is recorded, and holds only the lock of the scope's sets between; PostgreSQL cases for the second question of plan and seal and for the locks that are given back; a caller who takes the steps itself can say that other octets were found; no more plans are recorded than can be listed; five sentences of ADR-340 corrected. **Verify:** `make lint` whole exit 0; mutants `check` 139 offline and 40 `pg`, 0 lost; validator in both modes. **No test or mutant of this round has run** (host reserved until 07:45Z). ci: pending (coordinator records at push) · **Deferrals:** notes on D-DATA06A-3, -6, -7, -8; none opened, none closed · harness: claude-code/claude-opus-5-6/subagent
+
+- 2027-01-02T06:52:34Z — coordinator — DATA06A # 163: the focused re-review of c48995ae says READY WITH MINORS: the major finding is closed, four small ones and three nits are left. Repair round 2 (ADR-341) answers them, read by the coordinator; no further review follows. CI 53261323883 on c48995ae was replaced by the run on this head before it ended, and is no evidence. **Verify:** `make lint` exit 0 and validator in both modes (the worker); the tests of both rounds have not finished a run, and hosted CI on this head is their first · **Deferrals:** notes on D-DATA06A-3 and -8; none opened, none closed · harness: claude-code/claude-opus-5-6/coordinator
