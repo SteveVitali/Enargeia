@@ -1,0 +1,50 @@
+PR-Identity: RES02A
+
+# RES02A: candidate pairs, and a true account of what was not searched
+
+A new library, `engine.resolution_candidates`, with its workbench owner for `res_c02_1`, `_2`, `_3` and `_5` and a view in the knowledge module. A task freezes a population, a blocking policy and an index generation. Each declared pass is searched in partitions. The answer has every pair once, with all that gave it, and a row for every partition, searched or not.
+
+Requirements: REQ-P2-RES-0003 (its candidate part; the independent recall is the evaluation owners').
+
+**No test of this PR had run when it was written**, offline, with a database or in a browser, and none of its mutants. Hosted CI is their first run.
+
+**In a real installation it finds nothing yet, and says why.** Nobody writes an entity (RES03, 173), and nobody says that a resolution policy is active (RES02B, 171), so every task is refused. Nothing is connected in the shipped runtime: each route is a typed 503. No grant and no migration.
+
+## Which passes run
+
+| family | |
+|---|---|
+| scoped identifier | runs |
+| native cross-reference | runs |
+| normalized name, address and time, lexical or embedding, spatial | `unavailable`, each with its reason; a search under a policy with one of them is never complete |
+
+## What to review
+
+- `passes.py`, `accounting.py`: keys, whole keys or none, the numbers, check 3 and the words of an outcome (ADR-345).
+- `runs.py`: what is frozen, and what a task is refused for (ADR-343, ADR-344).
+- `attempts.py`: one transaction for each partition, and what stops a run (ADR-346).
+- `inputs.py`: the statements, and who says whether a record may be used.
+- `engine/workbench/resolution_candidates/`: what is told, and what is not (ADR-347, ADR-348).
+
+## Points worth a second look
+
+- **A run is withheld whole** when one input of its population may not be used any more.
+- **The time limit of a task is for each attempt**, and the kernel's root counts an attempt and no pairs (D-RES02A-5).
+- **One document bounds a run**: some hundred to a few thousand pairs, not the 100,000 of D202 (D-RES02A-7).
+- **The numbers of pairs not searched are exact for keys**: a pair that two keys share is in both.
+- **A rebuilt index ends a task**: a new one is needed.
+- **The effect key of a task is looked up without an index** (D-DATA03B-9).
+
+## Acceptance layers
+
+AC1 engineered: met. AC2 fixture-verified: met-engineered(D-RES02A-9). AC3 staging: met-engineered(D-RES02A-2, D-RES02A-9). AC4 staging: met-engineered(D-RES02A-9). AC5: met.
+
+## Evidence
+
+@@PR@@
+
+## Deferrals
+
+Opened D-RES02A-1 to -9. D-RES01C-4 is routed to RES03 (173). Notes on D-RES01C-3 and -7, D-DATA03A-1 and -3, D-DATA02D-4, D-DATA06A-1 and -9, D-DATA02E-2, D-DATA03B-1, -4 and -9, D-RES04A-3, D-RES04B-1, D-DATA02A-4, D-OPS03-10 and D-ADMIN01A2-2. None closed. For the operator: D-RES02A-4 and D-RES02A-5.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
