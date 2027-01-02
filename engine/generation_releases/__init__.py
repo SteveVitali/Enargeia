@@ -1,7 +1,8 @@
-"""Releases of generations (DATA03B; canonical §11.1, §11.3, §11.4; 08 §5; ADR-323 to ADR-327): the
-one writer that publishes a generation, and what may be told of what was published.
+"""Releases of generations (DATA03B; canonical §11.1, §11.3, §11.4; 08 §5; ADR-323 to ADR-327 and
+ADR-330): the one writer that publishes a generation, and what may be told of what was published.
 
 * ``manifests``: the D201 release manifest, its two digests, and what makes one false;
+* ``heads``: the serving head, and when a generation is behind it;
 * ``references``: what each scope of a release pins, and who states what nobody has recorded;
 * ``validation``: whether the rows hold what the generation recorded, and the one candidate of it;
 * ``publication``: TX-P, which writes the release, its scopes, the head, the effect and the outbox;
@@ -22,11 +23,13 @@ from .comparison import (
     Difference,
     comparison_id_of,
     differences,
+    read_comparison,
     read_comparisons,
     record_comparison,
 )
 from .consumers import DOMAIN, PublishedReleases
 from .gates import HeldNow, Holds, ReleaseGates
+from .heads import Head, behind, read_head
 from .manifests import (
     MANIFEST,
     GenerationFacts,
@@ -53,13 +56,18 @@ from .operations import (
 )
 from .publication import Published, observe, publish
 from .reading import (
-    RELEASES_MAX,
+    MARKS_MAX,
+    Mark,
     Release,
+    candidate_marks,
     cuts,
     manifest_ref,
+    mark_of,
     may_be_told,
     read_releases,
-    read_validated,
+    release_marks,
+    release_may_be_told,
+    release_ref,
     require_rows,
 )
 from .record_store import database_now
@@ -71,14 +79,16 @@ __all__ = [
     "DOMAIN",
     "JOB_KIND",
     "MANIFEST",
+    "MARKS_MAX",
     "OPERATIONS_MAX",
     "PAYLOAD_PREFIX",
-    "RELEASES_MAX",
     "Action",
     "Difference",
     "GenerationFacts",
+    "Head",
     "HeldNow",
     "Holds",
+    "Mark",
     "Operation",
     "PublicationSources",
     "Published",
@@ -90,6 +100,8 @@ __all__ = [
     "ScopeViews",
     "Validation",
     "admit",
+    "behind",
+    "candidate_marks",
     "candidate_problem",
     "comparison_id_of",
     "cuts",
@@ -101,18 +113,23 @@ __all__ = [
     "manifest_digest",
     "manifest_problem",
     "manifest_ref",
+    "mark_of",
     "may_be_told",
     "observe",
     "operation_id_of",
     "publish",
+    "read_comparison",
     "read_comparisons",
+    "read_head",
     "read_operation",
     "read_operations",
     "read_releases",
-    "read_validated",
     "read_validation",
     "record_comparison",
     "release_manifest",
+    "release_marks",
+    "release_may_be_told",
+    "release_ref",
     "require_rows",
     "same",
     "scope_vector",

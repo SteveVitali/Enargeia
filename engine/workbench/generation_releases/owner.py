@@ -9,9 +9,13 @@ something was published: its receipt names the job.
 two tenants never share one.
 
 Every manifest that is told was judged in a snapshot of its own after everything else was read
-(``reading``). One that may not be told now is absent: it is in no list, its ID answers as one that
-never was, and a generation whose candidate may not be told answers as one without a candidate.
-When nobody can say, the answer is 503. A kept receipt is judged again by ``result_visibility``.
+(``reading``). One that may not be told now is absent, for a command as for a read: it is in no
+list, its ID answers as one that never was, a head is as none, and a generation whose candidate may
+not be told answers as one without a candidate. When nobody can say, the answer is 503 for every
+ID, also for one that never was. A kept receipt is judged again by ``result_visibility``.
+
+A list asks about one mark of each manifest (``reading``) and reads one page of manifests. Whether
+it is whole is a matter of how many there are, and never of what was withheld.
 
 ``arch_c04_5`` is a proof branch of the operation catalog, so the milestone guard is asked first
 (BR-PROOF, MP-CLAIM; ADR-240). An ordinary publication is never a complete claim, whatever its
@@ -30,15 +34,19 @@ from engine.codec import VersionRef
 from engine.execution import ExecutionRefusal, JobView, Usage
 from engine.generation_releases import (
     MANIFEST,
+    MARKS_MAX,
     OPERATIONS_MAX,
-    RELEASES_MAX,
+    Mark,
     Operation,
     Release,
     ReleaseOperationHandler,
     Request,
     Validation,
+    behind,
     comparison_id_of,
     database_now,
+    manifest_ref,
+    mark_of,
     operation_id_of,
     same,
 )
@@ -58,7 +66,7 @@ from ..commands import (
     TargetHead,
 )
 from ..evaluation_design import MilestonePhases
-from ..jobs import Connection, JobStore, ListQuery, Lookup, PageCursors, refused, serve_page
+from ..jobs import Connection, Frame, JobStore, ListQuery, Lookup, PageCursors, refused, serve_page
 from ..registration import GrantScope
 from ..resources import E201, query_parameters
 from .projection import ALWAYS as ALWAYS
@@ -83,11 +91,10 @@ from .projection import (
     in_order,
     named,
     operation_entries,
-    release_ref,
     release_state,
     seen_entry,
 )
-from .records import Creation, ReleaseRecords
+from .records import COMPARISONS_MAX, Creation, ReleaseRecords
 from .requests import (
     comparison_input,
     creation_input,
@@ -100,6 +107,8 @@ READS: Final = (GENERATIONS, GENERATION, GENERATION_HISTORY, RELEASES, RELEASE, 
                 HEADS)  # fmt: skip
 COMMANDS: Final = (VALIDATE, PUBLISH, CREATE, COMPARE)
 LATEST: Final = f"at_most_the_latest_{OPERATIONS_MAX}_operations"
+COMPARED: Final = f"at_most_the_latest_{COMPARISONS_MAX}_comparisons"
+NEWEST: Final = f"at_most_the_newest_{MARKS_MAX}"
 _LISTS: Final = {GENERATIONS: "GenerationPage", RELEASES: "ReleasePage", HEADS: "ServingHeadPage"}
 _STATUS: Final = {
     "absent": ("absent", 404),
@@ -239,7 +248,8 @@ class ReleasesOwner:
                 raise CommitRefusal("generation_changed", "stale")
             candidate = None
             if sent is not None:
-                candidate = self._candidate(conn, tenant, held, invocation.command_id, sent[0])
+                command = invocation.command_id
+                candidate = self._candidate(conn, tenant, home, held, command, sent[0])
             done = self.records.admit(conn, Request(
                 "validate" if sent is None else "publish", held.ref, candidate,
                 invocation.command_id, invocation.principal_id,
@@ -251,14 +261,17 @@ class ReleasesOwner:
         return self._act(tenant, act)
 
     def _candidate(
-        self, conn: Connection, tenant: str, held: Generation, command_id: str, sent: Doc
-    ) -> VersionRef:
-        """The validation whose candidate was sent, all of it: the last one, or the one that this
-        very command was recorded with before its answer was lost."""
+        self, conn: Connection, tenant: str, home: str, held: Generation, command_id: str,
+        sent: Doc,
+    ) -> VersionRef:  # fmt: skip
+        """The validation whose candidate was sent, all of it: the last one, if it may be told now,
+        or the one that this very command was recorded with before its answer was lost."""
         before = self.records.operation(conn, tenant, operation_id_of(tenant, command_id))
         recorded = None if before is None else before.plan["validation_ref"]
         if recorded is None:
-            found = self.records.validation(conn, tenant, held)
+            last = self.records.validation(conn, tenant, held)
+            marks = [] if last is None else [_candidate_mark(last)]
+            found = last if self.records.told(conn, tenant, home, marks) == (True,) else None
         else:
             found = self.records.validation_of(conn, tenant, recorded["id"])
         if found is None:
@@ -292,24 +305,25 @@ class ReleasesOwner:
         name = comparison_id_of(tenant, invocation.command_id)
 
         def act(conn: Connection) -> OwnerResult:
-            found = []
-            for ref in (asked.before, asked.after):
-                one = next(iter(self.records.releases(conn, tenant, ref.id, False)), None)
-                if one is None or ref not in (_plain(one), release_ref(one.manifest)):
-                    raise CommitRefusal("release_absent", "absent", ref.id)
-                found.append(one.manifest)
-            if not all(self.records.told(conn, tenant, home, found)):
+            refs = (asked.before, asked.after)
+            found = [
+                one for ref in refs
+                if (one := self.records.release(conn, tenant, ref.id)) is not None
+                and ref in (_plain(one), exact(one.ref))
+            ]  # fmt: skip
+            told = self.records.told(conn, tenant, home, [_mark(one) for one in found])
+            if len(found) != len(refs) or not all(told):
                 raise CommitRefusal("release_absent", "absent")
+            before, after = exact(found[0].ref), exact(found[1].ref)
             _, body = self.records.compare(
-                conn, tenant, home, name, found[0], found[1], asked.most, invocation.principal_id
+                conn, tenant, home, name, found[0].manifest, found[1].manifest, asked.most,
+                invocation.principal_id,
             )
             shown, total = len(body["rows"]), int(body["total"])
-            after = release_ref(found[1])
             return OwnerResult(
                 target_ref=after, job_id=None, producer_state="succeeded",
                 progress=Progress(shown, total, "differing members recorded", None),
-                result_refs=(release_ref(found[0]), after,
-                             Ref(D201.uri, "ReleaseComparison", name)),
+                result_refs=(before, after, Ref(D201.uri, "ReleaseComparison", name)),
                 audit_ref=Ref(E201, "AuditRecord", invocation.command_id),
             )  # fmt: skip
 
@@ -359,65 +373,81 @@ class ReleasesOwner:
             raise _refusal(refusal) from None
 
     def _told(
-        self, tenant: str, home: str, manifests: Sequence[Doc]
+        self, tenant: str, home: str, marks: Sequence[Mark]
     ) -> tuple[tuple[bool, ...], datetime]:
         """The last question of every read, in a snapshot of its own (module docstring)."""
         return self._snapshot(
             tenant,
-            lambda conn: (self.records.told(conn, tenant, home, manifests), database_now(conn)),
+            lambda conn: (self.records.told(conn, tenant, home, marks), database_now(conn)),
         )
 
     def _release(self, tenant: str, home: str, name: str) -> tuple[Release, datetime] | None:
         """A release that may be told now."""
-        rows = self._snapshot(tenant, lambda c: self.records.releases(c, tenant, name, False))
-        (told, now) = self._told(tenant, home, [r.manifest for r in rows])
-        return (rows[0], now) if rows and told[0] else None
+        found = self._snapshot(tenant, lambda conn: self.records.release(conn, tenant, name))
+        told, now = self._told(tenant, home, [] if found is None else [_mark(found)])
+        return (found, now) if found is not None and told == (True,) else None
 
     def _list(self, tenant: str, home: str, asked: ListQuery) -> dict[str, Any]:
         """``filter_ref``: one release or generation by its ID."""
         operation, only = asked.operation_id, asked.filter_ref
+        of_generations = operation == GENERATIONS
 
-        def find(conn: Connection) -> list[Doc]:
-            if operation == GENERATIONS:
-                return [one.candidate for one in self.records.validated(conn, tenant)]
-            heads = operation == HEADS
-            return [r.manifest for r in self.records.releases(conn, tenant, None, heads)]
+        def manifest(conn: Connection, mark: Mark) -> dict[str, Any] | None:
+            if not of_generations:
+                release = self.records.release(conn, tenant, mark.release_id)
+                return None if release is None else dict(release.manifest)
+            held = self.records.generation(conn, tenant, mark.generation_id)
+            last = None if held is None else self.records.validation(conn, tenant, held)
+            return None if last is None else last.candidate
 
-        found = self._snapshot(tenant, find)
-        told, _ = self._told(tenant, home, found)
-        key = "generation_id" if operation == GENERATIONS else "release_id"
-        rows = {
-            str(one[key]): dict(one) for one, may in zip(found, told, strict=True)
-            if may and only in (None, one["generation_id"], one["release_id"])
-        }  # fmt: skip
-        frame = self.cursors.frame(asked, list(rows))
+        def find(conn: Connection) -> tuple[Frame, list[Mark], list[dict[str, Any] | None], int]:
+            if of_generations:
+                marks = self.records.candidates(conn, tenant)
+            else:
+                marks = self.records.marks(conn, tenant, None, operation == HEADS)
+            first = marks[:MARKS_MAX]
+            told = self.records.told(conn, tenant, home, first)
+            kept = {
+                mark.generation_id if of_generations else mark.release_id: mark
+                for mark, may in zip(first, told, strict=True)
+                if may and only in (None, mark.generation_id, mark.release_id)
+            }
+            frame = self.cursors.frame(asked, list(kept))
+            shown = [kept[i] for i in frame.window]
+            return frame, shown, [manifest(conn, mark) for mark in shown], len(marks)
+
+        frame, shown, rows, count = self._snapshot(tenant, find)
+        told, _ = self._told(tenant, home, shown)
         own = {GENERATIONS: [CANDIDATES], HEADS: [ROWS]}.get(operation, [])
-        page = serve_page(frame, [rows[i] for i in frame.window], [*ALWAYS, *own],
-                          _LISTS[operation])  # fmt: skip
-        whole = len(found) < RELEASES_MAX
-        return page | {"completeness": "complete_in_frame" if whole else "partial"}
+        items = [row if may else None for row, may in zip(rows, told, strict=True)]
+        page = serve_page(frame, items, [*ALWAYS, NEWEST, *own], _LISTS[operation])
+        return page | {"completeness": _completeness(count <= MARKS_MAX)}
 
     def _generation(self, tenant: str, home: str, grant: GrantScope, name: str) -> dict[str, Any]:
         """A generation that is not there, has no candidate or has one that may not be told now:
         one answer for the three, for two would tell of the third."""
 
         def find(conn: Connection) -> Any:
+            served = self.records.head(conn, tenant, home)
             found = self._held(conn, tenant, name)
             if found is None or found[1] is None:
-                return None
+                return served, None
             release = str(found[1].candidate["release_id"])
-            published = self.records.releases(conn, tenant, release, False)
+            published = self.records.marks(conn, tenant, release, False)
             busy = any(one.open for one in self.records.operations(conn, tenant))
-            return *found, bool(published), busy
+            return served, (*found, bool(published), busy)
 
-        found = self._snapshot(tenant, find)
-        candidates = [] if found is None else [found[1].candidate]
-        told, now = self._told(tenant, home, candidates)
+        served, found = self._snapshot(tenant, find)
+        marks = [] if found is None else [_candidate_mark(found[1])]
+        told, now = self._told(tenant, home, [*marks, *([] if served is None else [served])])
         if found is None or not told[0]:
             raise _refusal(CommitRefusal("candidate_absent", "absent", name))
         held, last, operations, published, busy = found
-        state = generation_state(held, last, operations, published, busy, grant, now, self.catalog)
-        return {"state": state, "document": candidates[0]}
+        head_told = served is not None and told[1]
+        superseded = head_told and behind(held.vector, served.cuts)
+        state = generation_state(held, last, operations, published, busy, superseded, head_told,
+                                 grant, now, self.catalog)  # fmt: skip
+        return {"state": state, "document": last.candidate}
 
     def _inspect(self, tenant: str, home: str, grant: GrantScope, name: str) -> dict[str, Any]:
         found = self._release(tenant, home, name)
@@ -433,26 +463,27 @@ class ReleasesOwner:
         name = asked.resource_id
 
         def find(conn: Connection) -> Any:
+            served = self.records.head(conn, tenant, home)
             held = self.records.generation(conn, tenant, name)
             if held is None:
-                return None
+                return served, None
             every = self.records.operations(conn, tenant)
             mine = [one for one in every if one.generation_id == name]
-            ids = sorted({one.release_id for one in mine if one.release_id is not None})
-            rows = [r for i in ids for r in self.records.releases(conn, tenant, i, False)]
-            return held, mine, rows, len(every)
+            ids = {one.release_id for one in mine if one.release_id is not None}
+            marks = [m for i in sorted(ids) for m in self.records.marks(conn, tenant, i, False)]
+            return served, (held, mine, marks, _whole(every))
 
-        found = self._snapshot(tenant, find)
+        served, found = self._snapshot(tenant, find)
+        named = [] if found is None else found[2]
+        told, _ = self._told(tenant, home, [*named, *([] if served is None else [served])])
         if found is None:
             raise _refusal(CommitRefusal("generation_absent", "absent", name))
-        held, mine, rows, count = found
-        told, _ = self._told(tenant, home, [r.manifest for r in rows])
-        refs = {r.release_id: release_ref(r.manifest)
-                for r, may in zip(rows, told, strict=True) if may}  # fmt: skip
-        subject = exact(held.ref)
+        held, mine, _, whole = found
+        refs = {m.release_id: exact(m.ref) for m, may in zip(named, told, strict=False) if may}
+        subject, head_told = exact(held.ref), served is not None and told[-1]
         entries = [e for one in mine for e in operation_entries(
-            one, subject, refs.get, asked.grant, self.pseudonyms)]  # fmt: skip
-        return self._history(asked, entries, count, "GenerationHistory")
+            one, subject, refs.get, head_told, asked.grant, self.pseudonyms)]  # fmt: skip
+        return self._history(asked, entries, whole, "GenerationHistory", [])
 
     def _release_history(self, tenant: str, home: str, asked: ListQuery) -> dict[str, Any]:
         """The validation and the publications of the release, when it was seen, and what it was
@@ -460,42 +491,45 @@ class ReleasesOwner:
         name = asked.resource_id
 
         def find(conn: Connection) -> Any:
-            (release,) = self.records.releases(conn, tenant, name, False) or (None,)
+            release = self.records.release(conn, tenant, name)
             if release is None:
                 return None
             every = self.records.operations(conn, tenant)
-            compared = self.records.comparisons(conn, tenant, name)
-            before = {
-                i: self.records.releases(conn, tenant, i, False)
-                for i in {str(body["before_ref"]["id"]) for _, body, _ in compared}
-            }
-            earlier = [r for found in before.values() for r in found]
-            return release, every, compared, earlier
+            others = self.records.marks(conn, tenant, None, False)
+            told = self.records.told(conn, tenant, home, others[:MARKS_MAX])
+            may = {m.release_id: m for m, yes in zip(others, told, strict=False) if yes}
+            compared = self.records.comparisons(conn, tenant, name, sorted(may))
+            first = compared[:COMPARISONS_MAX]
+            earlier = [may[i] for i in sorted({body["before_ref"]["id"] for _, body, _ in first})]
+            whole = (_whole(every) and len(others) <= MARKS_MAX
+                     and len(compared) <= COMPARISONS_MAX)  # fmt: skip
+            return release, every, first, earlier, whole
 
         found = self._snapshot(tenant, find)
-        manifests = [] if found is None else [r.manifest for r in (found[0], *found[3])]
-        told, _ = self._told(tenant, home, manifests)
+        marks = [] if found is None else [_mark(found[0]), *found[3]]
+        told, _ = self._told(tenant, home, marks)
         if found is None or not told[0]:
             raise _refusal(CommitRefusal("release_absent", "absent", name))
-        release, every, compared, earlier = found
-        shown = {r.release_id for r, may in zip(earlier, told[1:], strict=True) if may}
-        subject = release_ref(release.manifest)
+        release, every, compared, earlier, whole = found
+        shown = {m.release_id for m, may in zip(earlier, told[1:], strict=True) if may}
+        subject = exact(release.ref)
         published = [one for one in every if one.release_id == name]
         made = {one.plan["validation_ref"]["id"] for one in published}
         own = [one for one in every if one in published or one.operation_id in made]
+        # All of these completed, so none has a failure to tell.
         entries = [e for one in own for e in operation_entries(
-            one, subject, lambda _: subject, asked.grant, self.pseudonyms)]  # fmt: skip
+            one, subject, lambda _: subject, False, asked.grant, self.pseudonyms)]  # fmt: skip
         entries += seen_entry(release)
         entries += [
             (at, comparison_entry(key, body, at, asked.grant, self.pseudonyms))
             for key, body, at in compared
             if body["before_ref"]["id"] in shown
         ]
-        return self._history(asked, entries, len(every), "ReleaseHistory")
+        return self._history(asked, entries, whole, "ReleaseHistory", [COMPARED])
 
     def _history(
-        self, asked: ListQuery, entries: list[tuple[datetime, dict[str, Any]]], read: int,
-        kind: str,
+        self, asked: ListQuery, entries: list[tuple[datetime, dict[str, Any]]], whole: bool,
+        kind: str, bounds: list[str],
     ) -> dict[str, Any]:  # fmt: skip
         """``filter_ref`` keeps the entries that name this ID."""
         only, kept = asked.filter_ref, {}
@@ -505,9 +539,8 @@ class ReleasesOwner:
                 kept[str(entry["sequence"])] = entry
         frame = self.cursors.frame(asked, list(kept), append_only=True)
         rows = [kept[key] for key in frame.window]
-        page = serve_page(frame, rows, [*ALWAYS, LATEST], kind)
-        whole = read < OPERATIONS_MAX
-        return page | {"completeness": "complete_in_frame" if whole else "partial"}
+        page = serve_page(frame, rows, [*ALWAYS, LATEST, *bounds], kind)
+        return page | {"completeness": _completeness(whole)}
 
 
 class ReleaseOperationReconciler:
@@ -529,6 +562,23 @@ def _tenant(tenant_id: str | None) -> str:
 
 def _identifier(parameters: tuple[PathParameter, ...]) -> str:
     return {p.name: p.value for p in parameters}.get("id", "")
+
+
+def _whole(operations: Sequence[Operation]) -> bool:
+    """Whether the newest ones that were read are all there are."""
+    return not operations or operations[-1].position == 1
+
+
+def _completeness(whole: bool) -> str:
+    return "complete_in_frame" if whole else "partial"
+
+
+def _mark(release: Release) -> Mark:
+    return mark_of(release.ref, release.manifest)
+
+
+def _candidate_mark(last: Validation) -> Mark:
+    return mark_of(manifest_ref(last.candidate), last.candidate)
 
 
 def _plain(release: Release) -> Ref:

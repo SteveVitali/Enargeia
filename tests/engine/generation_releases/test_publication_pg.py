@@ -1,6 +1,6 @@
-"""Validation and TX-P as jobs of the kernel on PostgreSQL (ADR-323 to ADR-326). Each test commits
-in a copy of its own, with a budget root of its own. Synthetic fixture state only: a release here
-was approved by nobody and delivered to nobody."""
+"""Validation and TX-P as jobs of the kernel on PostgreSQL (ADR-323 to ADR-326, ADR-330). Each test
+commits in a copy of its own, with a budget root of its own. Synthetic fixture state only: a release
+here was approved by nobody and delivered to nobody."""
 
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ from engine.canonical_projections import (
 from engine.causal_lineage import ASSERTION
 from engine.execution import AttemptOutcome, Usage, cancel, claim, finish, read_job
 from engine.generation_releases import (
+    Mark,
     Operation,
     PublishedReleases,
     Release,
@@ -30,16 +31,20 @@ from engine.generation_releases import (
     Request,
     Validation,
     admit,
+    candidate_marks,
     last_validation,
+    mark_of,
     may_be_told,
+    observe,
     publication,
     read_comparisons,
     read_operation,
     read_releases,
-    read_validated,
+    read_validation,
     record_comparison,
     require_rows,
 )
+from engine.generation_releases import validation as validations
 from tests.support.canonical_commits import (
     EPOCH,
     TENANT,
@@ -55,17 +60,22 @@ from tests.support.generation_releases import (
     FixtureSources,
     publication_scope,
     release_gates,
+    resealed,
+    serve_binding,
 )
 from tests.support.postgres import PgCluster, RowSecurityDb
 from tests.support.release_holds import FixtureHolds
-from tests.support.semantic_acceptance import connections
+from tests.support.semantic_acceptance import LICENCE, connections, standing_world
+from tests.support.support_attachments import accept_later
 
 pytestmark = pytest.mark.pg
 Connect = Callable[[], psycopg.Connection[Any]]
 CUT = (("A", 2), ("B", 2))
 SERVE = "correction-fixture-use-serve"
 WRITTEN = ("engine_p2.engine_release", "engine_p2.release_scope", "engine_p2.release_head",
-           "engine_p2.operation_effect", "g2_contract.outbox")  # fmt: skip
+           "engine_p2.operation_effect", "engine_p2.operation_effect_outcome",
+           "g2_contract.outbox")  # fmt: skip
+HELD = FixtureHolds(lambda node: node[1] == "fixture-assertion-1")
 
 
 @pytest.fixture
@@ -114,8 +124,9 @@ def asked(conn: Any, wanted: Request) -> Operation:
     return done
 
 
-def handler(connect: Connect, **gates: Any) -> ReleaseOperationHandler:
-    return ReleaseOperationHandler(connect, release_gates(**gates), PUBLISHER, FixtureSources())
+def handler(connect: Connect, sources: Any = None, **gates: Any) -> ReleaseOperationHandler:
+    said = sources or FixtureSources()
+    return ReleaseOperationHandler(connect, release_gates(**gates), PUBLISHER, said)
 
 
 def claimed(conn: Any, operation: Operation) -> tuple[Any, Any]:
@@ -141,9 +152,9 @@ def run(connect: Connect, operation: Operation, **gates: Any) -> Operation:
     return found
 
 
-def validated(connect: Connect, command: str = "v1") -> Validation:
+def validated(connect: Connect, command: str = "v1", **gates: Any) -> Validation:
     conn = connect()
-    done = run(connect, asked(conn, request(conn, command)))
+    done = run(connect, asked(conn, request(conn, command)), **gates)
     assert (done.state, done.failure) == ("completed", None)
     return validation(conn)
 
@@ -163,6 +174,16 @@ def releases(conn: Any, **options: Any) -> tuple[Release, ...]:
     found = read_releases(conn, TENANT, **options)
     conn.commit()
     return found
+
+
+def marks(*found: Release) -> list[Mark]:
+    return [mark_of(release.ref, release.manifest) for release in found]
+
+
+def told(conn: Any, sources: FixtureSources, *found: Release) -> tuple[bool, ...]:
+    said = may_be_told(conn, release_gates(), sources, TENANT, HOME, marks(*found))
+    conn.commit()
+    return said
 
 
 def refused(act: Callable[[], Any]) -> str:
@@ -186,7 +207,7 @@ def test_a_validated_generation_is_published_as_one_release(connect: Connect) ->
     done = published(connect)
     assert (done.state, done.failure) == ("completed", None)
     added = {t: n - before[t] for t, n in written(conn).items()}
-    assert added == dict(zip(WRITTEN, (1, 2, 1, 1, 1), strict=True))
+    assert added == dict(zip(WRITTEN, (1, 2, 1, 1, 1, 1), strict=True))
     (release,) = releases(conn, heads=True)
     assert release.release_id == done.release_id == candidate["release_id"]
     assert (release.ordinal, release.revision, release.publication_scope) == (1, 1, HOME)
@@ -196,13 +217,30 @@ def test_a_validated_generation_is_published_as_one_release(connect: Connect) ->
     (own,) = release.manifest["publish_attempt"]["participants"]
     assert own["job_id"] == done.operation_id
     row = conn.execute(
-        "SELECT kind, state, dependency_id FROM g2_contract.outbox WHERE effect_key = %s",
-        (release.manifest["effect_key"],),
+        "SELECT kind, state, dependency_id, max_attempts FROM g2_contract.outbox"
+        " WHERE effect_key = %s", (release.manifest["effect_key"],),
+    ).fetchone()  # fmt: skip
+    assert row == ("publish", "pending", release.release_id, 5)  # owed, and delivered to nobody
+    # the accepted manifest is registered as it is, by the digest of all of it (ADR-330 §3)
+    row = conn.execute(
+        "SELECT body, digest, digest_subject FROM engine_p2.artifact_version"
+        " WHERE kind = 'EngineReleaseManifest'"
     ).fetchone()
-    assert row == ("publish", "pending", release.release_id)  # owed, and delivered to nobody
+    assert row == (release.manifest, release.ref.digest, "release-record/1")
+    assert release.ref.digest != release.manifest["manifest_digest"]
+    receipt = conn.execute(
+        "SELECT outcome_id, outcome_ref FROM engine_p2.operation_effect_outcome"
+        " WHERE effect_key = %s", (release.manifest["effect_key"],),
+    ).fetchone()  # fmt: skip
+    assert receipt == ("accepted", release.ref.to_json())
     assert require_rows(conn, TENANT, release).generation_id == generation(conn).generation_id
-    assert may_be_told(conn, release_gates(), TENANT, HOME, [release.manifest]) == (True,)
-    assert not read_releases(conn, "another-tenant") and not read_validated(conn, "another-tenant")
+    assert told(conn, FixtureSources(), release) == (True,)
+    assert not observe(conn, release.release_id)  # what was seen first stands
+    assert releases(conn)[0].observed_at == release.observed_at
+    (mark,) = candidate_marks(conn, TENANT)
+    assert (mark.ref.digest, mark.cuts) == (candidate["manifest_digest"], CUT)
+    assert not read_releases(conn, "another") and not candidate_marks(conn, "another")
+    assert read_validation(conn, "another", validation(conn).validation_id) is None
 
 
 def test_a_lost_answer_is_settled_and_the_same_effect_is_published_once(connect: Connect) -> None:
@@ -244,6 +282,10 @@ def test_a_lost_answer_is_settled_and_the_same_effect_is_published_once(connect:
     again = published(connect, "p2")  # another command for the same candidate
     assert again.outcome is not None and again.outcome["replayed"] is True
     assert again.release_id == release.release_id and written(conn) == before
+    damage(conn, "UPDATE engine_p2.engine_release SET fingerprint = repeat('a', 64)")
+    other = published(connect, "p3")  # the same key for another effect
+    assert (other.state, other.failure) == ("failed", "effect_conflict")
+    assert refused(lambda: releases(conn)) == "release_records_differ"
 
 
 def test_a_publication_that_was_cancelled_before_it_writes_nothing(connect: Connect) -> None:
@@ -348,7 +390,8 @@ def test_rows_that_are_not_the_generations_are_not_validated(connect: Connect) -
 
 
 def test_a_build_keeps_the_rows_that_a_published_head_rests_on(connect: Connect) -> None:
-    """ADR-323 §3: it is refused unless its caller names the release that gives way."""
+    """ADR-323 §3: it is refused unless its caller names the release that gives way. A failure of
+    the rows makes nothing of the validation that the release had (ADR-330 §7)."""
     conn = connect()
     validated(connect)
     release = published(connect).release_id
@@ -358,10 +401,27 @@ def test_a_build_keeps_the_rows_that_a_published_head_rests_on(connect: Connect)
     (head,) = releases(conn, heads=True)
     assert refused(lambda: require_rows(conn, TENANT, head)) == "release_rows_differ"
     conn.rollback()
+    failed = run(connect, asked(conn, request(conn, "v2")))
+    assert failed.failure == "components_differ" and generation(conn).state == "validated"
     built = build(conn, TENANT, CUT, BUILDER, capabilities=ROW_QUERY, now=now())
     conn.commit()
     assert built.rewritten == 1  # what it wrote is what the release had
     assert require_rows(conn, TENANT, head).generation_id == head.manifest["generation_id"]
+    # the target of the link is no longer registered, so a build writes another row of it
+    damage(conn, "DELETE FROM engine_p2.source_link_index")
+    damage(conn, f"DELETE FROM engine_p2.source_subject WHERE source_record_id = '{LICENCE}'")
+
+    def again(*yielding: Any) -> Any:
+        return build(conn, TENANT, CUT, BUILDER, capabilities=ROW_QUERY, now=now(),
+                     yielding=yielding)  # fmt: skip
+
+    assert refused(again) == "release_rests_on_rows"
+    conn.rollback()
+    assert refused(lambda: again(replace(head.ref, digest="a" * 64))) == "release_rests_on_rows"
+    conn.rollback()
+    assert again(head.ref).rewritten == 1
+    assert refused(lambda: require_rows(conn, TENANT, head)) == "release_rows_differ"
+    conn.rollback()
 
 
 def test_one_operation_at_a_time_and_each_once(connect: Connect) -> None:
@@ -380,6 +440,14 @@ def test_one_operation_at_a_time_and_each_once(connect: Connect) -> None:
     gone = replace(wanted.generation, id="generation-none")
     absent = replace(wanted, command_id="v4", generation=gone)
     assert refused(lambda: asked(conn, absent)) == "generation_absent"
+    left = asked(conn, replace(wanted, command_id="v5"))
+    job = read_job(conn, left.operation_id, [HOME], TENANT)
+    assert job is not None
+    cancel(conn, job.cancellation_scope_id, "authority", context(HOME))
+    conn.commit()
+    ended = read_operation(conn, TENANT, left.operation_id)
+    assert ended is not None and (ended.state, ended.job_state) == ("unanswered", "cancelled")
+    assert ended.ended_at is not None and ended.ended_at >= left.recorded_at
 
 
 def test_a_scope_publishes_for_one_tenant(connect: Connect) -> None:
@@ -419,17 +487,85 @@ def test_a_comparison_is_kept_with_its_bound(connect: Connect) -> None:
         conn, PUBLISHER, "comparison-1", TENANT, before, after, 1, "p1", now()
     )
     assert body["total"] == len(body["rows"]) == 0  # the same cut: only the act differs
-    other = dict(before) | {"generation_id": "another", "storage_mode": "immutable_segments"}
+    other = resealed(before, generation_id="another", storage_mode="canonical_segments")
     _, body = record_comparison(
         conn, PUBLISHER, "comparison-2", TENANT, other, after, 1, "p1", now()
     )
     assert (body["total"], len(body["rows"])) == (2, 1)
-    found = read_comparisons(conn, TENANT, after["release_id"], 10)
-    assert [name for name, _, _ in found] == ["comparison-1", "comparison-2"]
-    assert read_comparisons(conn, "another", after["release_id"], 10) == ()
+
+    def found(tenant: str = TENANT, earlier: str = before["release_id"], most: int = 10) -> Any:
+        kept = read_comparisons(conn, tenant, after["release_id"], [earlier], most)
+        return [name for name, _, _ in kept]
+
+    assert found() == ["comparison-2", "comparison-1"] and found(most=1) == ["comparison-2"]
+    assert found("another") == found(earlier="release-none") == []
+    damage(conn, "UPDATE engine_p2.artifact_version SET body = body || '{\"total\": 7}'"
+           " WHERE artifact_id = 'comparison-2'")  # fmt: skip
+    assert refused(found) == "release_records_differ"
     conn.rollback()
 
 
-def test_the_epoch_at_validation_is_the_stored_one(connect: Connect) -> None:
-    found = validated(connect).candidate["scope_vector"]
+def test_an_older_generation_never_takes_the_head(
+    connect: Connect, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Neither while a repair holds what it has nor after that (ADR-330 §1)."""
+    conn = connect()
+    validated(connect)
+    older = generation(conn)
+    first = published(connect).release_id
+    accept_later(connect(), standing_world())
+    vector = (("A", 3), ("B", 2))
+    newer = build(conn, TENANT, vector, BUILDER, capabilities=ROW_QUERY, now=now()).generation
+    conn.commit()
+    # nobody states what the proof of a vector over two groups is (D-DATA02A-6)
+    undefined = run(connect, asked(conn, request(conn, "v2")))
+    assert undefined.failure == "group_membership_undefined"
+    one = validations._GROUPS + b" ORDER BY 1 LIMIT 1"
+    monkeypatch.setattr(validations, "_GROUPS", one)
+    validated(connect, "v3")
+    second = published(connect, "p2").release_id
+    before = written(conn)
+    for command, holds in (("v4", HELD), ("v5", FixtureHolds(lambda node: False))):
+        wanted = Request("validate", older.ref, None, command, "p1", ROOT)
+        done = run(connect, asked(conn, wanted), holds=holds)
+        assert (done.state, done.failure) == ("failed", "generation_superseded")
+    (head,) = releases(conn, heads=True)
+    assert (head.release_id, head.manifest["generation_id"]) == (second, newer.generation_id)
+    assert written(conn) == before and [r.release_id for r in releases(conn)] == [second, first]
+    later = PublishedReleases().dependents(conn, TENANT, [(ASSERTION, "later", "1")], {}, 10)
+    assert later is not None and [edge.child[1] for edge in later] == [second]  # by its own cut
+
+
+def test_a_generation_without_a_scope_of_the_head_never_follows_it(connect: Connect) -> None:
+    """Both when it is validated and, had that been before, under the lock of the head."""
+    conn = connect()
+    validated(connect)
+    first = published(connect).release_id
+    validated(connect, "v2")
+    operation = asked(conn, request(conn, "p2", "publish"))
+    pins = ("policy_epoch_at_build, native_acceptance_vector_digest, ontology_vector_digest,"
+            " mapping_vector_digest, resolution_vector_digest, coverage_manifest_ref")  # fmt: skip
+    damage(conn, f"INSERT INTO engine_p2.release_scope (release_id, scope_id, knowledge_sequence,"
+           f" {pins}) SELECT release_id, '{HOME}', 0, {pins} FROM engine_p2.release_scope"
+           f" WHERE release_id = '{first}' AND scope_id = 'A'")  # fmt: skip
+    before = written(conn)
+    assert run(connect, operation).failure == "generation_superseded"
+    assert run(connect, asked(conn, request(conn, "v3"))).failure == "generation_superseded"
+    assert written(conn) == before
+
+
+def test_scopes_at_different_epochs_publish_and_are_told_by_the_uses_of_now(
+    connect: Connect,
+) -> None:
+    """The epoch of B moved after the build: the release says the one that the build had."""
+    conn = connect()
+    damage(conn, "UPDATE g2_contract.control_scope SET policy_epoch = policy_epoch + 1"
+           " WHERE scope_id = 'B'")  # fmt: skip
+    both = FixtureSources({"serving": lambda: [serve_binding(), serve_binding(EPOCH + 1)]})
+    found = validated(connect, sources=both).candidate["scope_vector"]
     assert [scope["policy_epoch_at_build"] for scope in found] == [EPOCH, EPOCH]
+    done = published(connect, sources=both)
+    assert (done.state, done.failure) == ("completed", None)
+    (release,) = releases(conn)
+    assert told(conn, both, release) == (True,)
+    assert told(conn, FixtureSources(), release) == (False,)  # nobody states a use for B now

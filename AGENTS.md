@@ -3603,3 +3603,15 @@ before. A new kind of test gets its own make target, called by `make test` and n
 Read the note on CI of 2027-01-02T00:48:06Z with this change (kept as written). The part `python` is now `python-1`
 (`make test-python-1`, the directories in the Makefile's `PYTHON_PART_1`) and `python-2` (`make test-python-2`,
 everything else through `--ignore` of the same list). A new test directory needs no entry. `make test-python` runs both.
+
+## 2027-01-02T04:09:51Z — DATA03B repair round 1 (ADR-330)
+
+Read the DATA03B note above with these changes (kept as written).
+
+- **Heads** (`heads.py`): `require_ahead` refuses `generation_superseded` unless a generation has every scope of the served release at the same commit or a later one. Ask it wherever a head could move. A rollback needs an operator decision.
+- **Uses and epochs**: each scope needs a serve use at its own stored epoch (`gates.require_served`). A reader is judged by the uses that `PublicationSources.serving` states now, never by the ones in the manifest (`reading.standing_of`, `Mark`). Mark a release with `release_ref`, a candidate with `manifest_ref`.
+- **Exact records**: a kind in `engine.canonical_commits.EXACT_PROFILES` is stored by `store_exact_record` with its exact body; `store_artifact` refuses it. The release manifest is the one such kind (`release-record/1`).
+- **Withheld is as never was, for commands too**: a name that is there and one that is not get one answer, also while nobody can say. The codes of the head go through `projection.told(code, head_told)`.
+- **The build keeps each scope's policy epoch** in its account (`epochs_at_build`); a generation from before is `build_epoch_unstated`.
+- **References on the wire** have three members or all five: never send a null version or digest. A container must stand in one place of a document only: copy what is named twice.
+- **Tests**: `tests/support/schemas.reaching_by_name` lets an oracle follow E201's references to C201. `action(...)` gives `blocked` for an owner's reason and `disabled` only for a missing permission.

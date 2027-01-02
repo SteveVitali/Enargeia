@@ -315,3 +315,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-327](ADR-327-the-fixed-synthetic-generation-and-its-one-import.md) | The fixed synthetic generation and its one import | DATA03B | Accepted |
 | [ADR-328](ADR-328-the-eleven-operations-on-generations-and-releases.md) | The eleven operations on generations and releases | DATA03B | Accepted |
 | [ADR-329](ADR-329-the-python-suite-runs-in-two-parallel-parts.md) | The Python suite runs in two parallel parts (amends ADR-322) | DATA03B (162), coordinator change on operator decision B81 | Accepted |
+| [ADR-330](ADR-330-a-head-only-moves-forward-and-is-told-by-the-uses-of-now.md) | A head only moves forward, and a release is told by the uses of now | DATA03B | Accepted |

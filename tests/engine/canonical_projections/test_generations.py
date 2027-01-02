@@ -14,6 +14,7 @@ from engine.canonical_projections import (
     build,
     compare,
     current_generation,
+    epochs_at_build,
     generations,
     read_generation,
     record_store,
@@ -28,6 +29,7 @@ from tests.support.canonical_projections import (
     ScriptedProjections,
     body,
     edge_of,
+    head_ref,
     read_row,
 )
 from tests.support.change_cases import decimal
@@ -145,11 +147,12 @@ def test_a_release_that_is_named_gives_way_and_no_other(stored: Any) -> None:
     held = made(stored).generation.generation_id
     stored.conn.heads |= {"release-1": held, "release-2": held}
     stored.missing = set()
-    with pytest.raises(CommitRefusal, match="release_rests_on_rows"):
-        made(stored, yielding=["release-1"])
+    for named in (head_ref("release-1"), head_ref("release-2", "0" * 64)):
+        with pytest.raises(CommitRefusal, match="release_rests_on_rows"):
+            made(stored, yielding=[named])
     with_unit(stored, registered=False)  # what PostgreSQL gives back with the transaction
     stored.missing, stored.conn.heads = set(), {"release-1": held}
-    assert made(stored, yielding=["release-1"]).rewritten == 1
+    assert made(stored, yielding=[head_ref("release-1")]).rewritten == 1
 
 
 @pytest.mark.parametrize("damaged", [{}, {"projection_receipt_ref": "another"}])
@@ -244,6 +247,19 @@ def sealed_again(stored: Any, kind: str, name: str, **changes: Any) -> str:
     stored.conn.artifacts[kind, name] = sealed
     digest = stored.conn.digests[kind, name] = str(sealed["artifact"]["digest"])
     return digest
+
+
+def test_the_epoch_of_each_scope_is_kept_as_the_build_found_it(stored: Any) -> None:
+    """ADR-330 §7. Nobody is told of it here: the candidate of the generation says it."""
+    stored.conn.epochs["A"] = 4
+    held = made(stored).generation
+    stored.conn.epochs["A"] = 5
+    assert made(stored).resumed
+    assert epochs_at_build(stored.conn, held.ref) == {"A": 4}
+    assert "policy_epochs" not in held.body()
+    sealed_again(stored, "GenerationAccount", held.generation_id, policy_epochs=None)
+    with pytest.raises(CommitRefusal, match="build_epoch_unstated"):
+        epochs_at_build(stored.conn, held.ref)
 
 
 def test_an_account_of_another_generation_stands_for_none(stored: Any) -> None:

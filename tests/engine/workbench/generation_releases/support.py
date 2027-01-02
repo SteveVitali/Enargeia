@@ -28,6 +28,7 @@ from tests.support.release_routes import (
     command_target,
     context_body,
 )
+from tests.support.schemas import reaching_by_name
 
 VALIDATE, PUBLISH, CREATE, COMPARE = "arch_c04_4", "arch_c04_5", "arch_c04_6", "arch_c05_4"
 WIRES = ("Wire_arch_c04_1", "Wire_arch_c04_2", "Wire_arch_c04_3", "Wire_arch_c05_1",
@@ -93,8 +94,7 @@ class ReleaseRouteWorld:
         version, revision = (heads[0].release_id, heads[0].revision) if heads else (None, 0)
         head = {"scope_id": HOME, "kind": "release_head", "object_id": HOME, "version": version,
                 "revision": revision}  # fmt: skip
-        plan = {"schema_uri": E201, "kind": "ValidationPlan", "id": "row-query/1",
-                "version": None, "digest": None}  # fmt: skip
+        plan = {"schema_uri": E201, "kind": "ValidationPlan", "id": "row-query/1"}
         return {"scope": example()["scope_vector"][0], "component_refs": [],
                 "expected_heads": [head], "validation_plan_ref": plan}  # fmt: skip
 
@@ -176,7 +176,8 @@ def _oracle() -> SchemaValidator:
         for name in closure((*ROOTS, *WIRES))
         if f"{E201}#/$defs/{name}" not in registered
     ]
-    return SchemaValidator(schema_registry().extend("RELEASES-TEST-ORACLE", selections))
+    registry = schema_registry().extend("RELEASES-TEST-ORACLE", selections)
+    return reaching_by_name(SchemaValidator(registry))
 
 
 def wire_valid(instance: Any, definition: str) -> list[str]:

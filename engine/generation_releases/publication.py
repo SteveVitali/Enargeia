@@ -1,4 +1,5 @@
-"""TX-P: the one transaction that publishes a release (D201 §5 step 6; canonical §11.1; ADR-325).
+"""TX-P: the one transaction that publishes a release (D201 §5 step 6; canonical §11.1; ADR-325,
+ADR-330).
 
 "TX-P uses publisher's own job/fence and sorted scope/release locks. Verify all required
 components, current policies, accepted vector and expected prior head, then publish one immutable
@@ -13,12 +14,14 @@ it with the generation, so that no scope waits for that.
 An effect key that was published before is answered first: the same fingerprint gives the release
 that is there, another one conflicts. Then the prior head must be exactly the one that the
 candidate names. A candidate that lost that comparison is not repaired: the generation is
-validated again, which makes another candidate (``stale_head``).
+validated again, which makes another candidate (``stale_head``). And the generation must not be
+behind the head, whatever its candidate names (``generation_superseded``; ``heads``).
 
-It writes the sealed manifest, the release, its scopes, the head, the effect and one pending outbox
-row, or nothing. ``published_lower_bound`` is the database clock after the locks: nobody saw the
-release before it. Whether and when it became visible is another question, which only a later
-transaction can answer (``observe``). That a release is published says nothing of a delivery.
+It writes the exact accepted manifest, the release, its scopes, the head, the effect with its
+receipt, and one pending outbox row, or nothing. ``published_lower_bound`` is the database clock
+after the locks: nobody saw the release before it. Whether and when it became visible is another
+question, which only a later transaction can answer (``observe``). That a release is published says
+nothing of a delivery.
 """
 
 from __future__ import annotations
@@ -34,19 +37,21 @@ from engine.codec import VersionRef, encode, owner_digest
 from engine.execution import scoped_ref
 from engine.schemas import D201
 
-from .gates import ReleaseGates, held_cuts, require_free, require_served, scope_epochs
-from .manifests import MANIFEST, Cuts, Doc, candidate_problem, manifest_problem, same
-from .record_store import Connection, database_now, read_record, store_record
-from .validation import (
-    VECTOR,
-    Validation,
-    attempted,
-    generation_facts,
-    last_validation,
-    require_covered,
+from .gates import (
+    ReleaseGates,
+    held_cuts,
+    require_free,
+    require_served,
+    scope_epochs,
+    scopes_of,
 )
+from .heads import read_head, require_ahead
+from .manifests import MANIFEST, Doc, candidate_problem, manifest_problem, same
+from .record_store import Connection, database_now, read_record, store_manifest
+from .validation import VECTOR, Validation, attempted, generation_facts, require_covered
 
 EFFECT: Final = "engine_release"
+ACCEPTED: Final = "accepted"  # the one outcome of a publication, recorded with it
 OUTBOX_ATTEMPTS: Final = 5
 
 
@@ -59,37 +64,30 @@ class Published:
     replayed: bool
 
 
-def scopes_of(publication_scope: str, vector: Cuts) -> tuple[str, ...]:
-    return tuple(sorted({publication_scope, *(scope for scope, _ in vector)}))
-
-
 def publish(
     conn: Connection, tenant_id: str, held: Generation, validation: Validation,
-    publisher: Builder, gates: ReleaseGates, *, root_id: str,
+    publisher: Builder, gates: ReleaseGates, *,
     authorize: Callable[[int], Mapping[str, Any]], deadline: datetime, bounds: Bounds,
     beat: Any = lambda: None,
 ) -> Published:  # fmt: skip
-    """Publish the candidate of ``validation`` into the scope of ``publisher`` (module docstring).
-    ``authorize``: the kernel's word that the job may still act, at the scope's stored epoch, which
-    gives the participant that it speaks for. It is asked last."""
-    candidate, home = validation.candidate, publisher.scope_id
-    vector = held.vector
-    _require_last(conn, tenant_id, held, validation)
-    if candidate["root_budget_id"] != root_id:
-        raise CommitRefusal("budget_root_differs", "conflict")
+    """Publish the candidate of ``validation``, which the caller found to be the last one of
+    ``held``, into the scope of ``publisher`` (module docstring). ``authorize``: the kernel's word
+    that the job may still act, at the scope's stored epoch, which gives the participant that it
+    speaks for. It is asked last."""
+    candidate, home, vector = validation.candidate, publisher.scope_id, held.vector
     rows = _require_whole(conn, tenant_id, held, candidate, bounds, beat)
-    now = database_now(conn)
-    epochs = scope_epochs(conn, gates, tenant_id, scopes_of(home, vector), now, owned=home)
+    epochs = scope_epochs(conn, gates, tenant_id, scopes_of(home, vector), owned=home)
     _require_own_scope(conn, home, tenant_id)
-    prior, revision = _locked_head(conn, home)
+    head = read_head(conn, home, lock=True)
     now = database_now(conn)  # whatever was waited for, the questions are asked after it
     bindings = candidate["publish_attempt"]["read_policy_bindings"]
     require_served(gates, tenant_id, bindings, epochs, now)
     require_free(held_cuts(conn, gates, tenant_id), vector)
     if (before := _published(conn, home, candidate)) is not None:
         return before
-    if prior != candidate["expected_prior_release"]:
+    if head.release_id != candidate["expected_prior_release"]:
         raise CommitRefusal("stale_head", "stale")
+    require_ahead(vector, head)
     require_covered(rows, bindings)
     if not validate_vector(conn, vector).coherent:
         raise CommitRefusal("vector_not_coherent", "unavailable")
@@ -98,18 +96,7 @@ def publish(
     manifest = candidate | {"publish_attempt": attempted(own, bindings, now)}
     if (problem := manifest_problem(manifest)) is not None:
         raise CommitRefusal(problem, "unavailable")
-    return _write(conn, tenant_id, publisher, manifest, own, revision, deadline, now)
-
-
-def _require_last(
-    conn: Connection, tenant_id: str, held: Generation, validation: Validation
-) -> None:
-    """Only the last validation of a validated generation may be published."""
-    last = last_validation(conn, tenant_id, held)
-    if last is None:
-        raise CommitRefusal("generation_not_validated", "conflict")
-    if last.ref != validation.ref:
-        raise CommitRefusal("candidate_superseded", "stale")
+    return _write(conn, tenant_id, publisher, manifest, own, head.revision, deadline, now)
 
 
 def _require_whole(
@@ -128,10 +115,6 @@ def _require_whole(
     return read_rows(conn, tenant_id, held.vector, bounds, beat)
 
 
-_HEAD: Final = (
-    b"SELECT release_id, revision FROM engine_p2.release_head WHERE publication_scope = %s"
-    b" FOR UPDATE"
-)
 _FOREIGN: Final = (
     b"SELECT EXISTS (SELECT 1 FROM engine_p2.engine_release r JOIN j1_contract.job j"
     b" ON j.job_id = r.publisher_job_id WHERE r.publication_scope = %s"
@@ -144,13 +127,6 @@ def _require_own_scope(conn: Connection, home: str, tenant_id: str) -> None:
     row = conn.execute(_FOREIGN, (home, tenant_id)).fetchone()
     if row is None or row[0] is not False:
         raise CommitRefusal("publication_scope_taken", "forbidden")
-
-
-def _locked_head(conn: Connection, home: str) -> tuple[str | None, int]:
-    """The head and its revision. The control row of the scope is held, so a scope without a head
-    gets none until this transaction ends."""
-    row = conn.execute(_HEAD, (home,)).fetchone()
-    return (None, 0) if row is None else (str(row[0]), int(row[1]))
 
 
 def _published(conn: Connection, home: str, candidate: Doc) -> Published | None:
@@ -172,7 +148,7 @@ def _write(
 ) -> Published:  # fmt: skip
     home, release = publisher.scope_id, str(manifest["release_id"])
     root, effect = manifest["root_budget_id"], manifest["effect_key"]
-    store_record(conn, publisher, {"manifest": dict(manifest)}, MANIFEST, release, now)
+    accepted = store_manifest(conn, publisher, manifest, now)
     row = conn.execute(
         b"UPDATE g2_contract.control_scope SET publication_high_water = publication_high_water + 1"
         b" WHERE scope_id = %s RETURNING publication_high_water",
@@ -209,6 +185,12 @@ def _write(
         b" fingerprint, subject_scope, subject_kind, subject_id, subject_version, recorded_at)"
         b" VALUES (%s, %s, %s, %s, %s, %s, %s, '1', %s)",
         (root, EFFECT, effect, manifest["fingerprint"], home, MANIFEST, release, now),
+    )
+    conn.execute(  # its receipt (canonical §11.4)
+        b"INSERT INTO engine_p2.operation_effect_outcome (root_ledger_id, operation_kind,"
+        b" effect_key, outcome_id, outcome_ref, recorded_at)"
+        b" VALUES (%s, %s, %s, %s, %s::jsonb, %s)",
+        (root, EFFECT, effect, ACCEPTED, _json(accepted.to_json()), now),
     )
     conn.execute(
         b"INSERT INTO g2_contract.outbox (outbox_id, scope_id, tenant_id, kind, effect_key,"
@@ -259,4 +241,4 @@ def observe(conn: Connection, release_id: str) -> bool:
     ).rowcount == 1  # fmt: skip
 
 
-__all__ = ["EFFECT", "Published", "observe", "publish", "scopes_of"]
+__all__ = ["ACCEPTED", "EFFECT", "Published", "observe", "publish"]

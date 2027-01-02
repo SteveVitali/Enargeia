@@ -102,3 +102,55 @@ Each is engineered with written tests. None of those tests has run, and the runt
 | Composed stateful acceptance, A0 to A6 | DATA08 (198), PROOF04 |
 | Code map and conventions (B45) | followed: architecture.md has the packages; names by responsibility |
 | Operating clauses | dates from `date -u`; harness in the header and trailers; append-only records; layers stated; hosted CI is the coordinator's |
+
+## Repair round 1 (2027-01-02T04:09:51Z)
+
+Order: briefs/data03b-fix1.md. Base 21522df4. Inputs: the independent review (R: 4 major, 12 minor), the adversarial audit (A: F1 to F17) and the failures of hosted CI 53241271977. Each finding was confirmed in the code first, and none was found wrong. The decisions are in ADR-330.
+
+**Nothing of this round has run.** The host was reserved, so the order was to start no pytest, lint, type check or frontend test. Every new and changed test was read to its end against the code, the fixtures and the DDL.
+
+| finding | answer | test |
+|---|---|---|
+| F1, R-M3: a head goes back | refused `generation_superseded` at the validation and under the head lock (ADR-330 §1) | `test_an_older_generation_never_takes_the_head` and `test_a_generation_without_a_scope_of_the_head_never_follows_it` (PostgreSQL); `test_publication.py` |
+| F2, R-M2: one epoch for all scopes | the landed rule; readers are judged by the uses of now (§2) | `test_gates.py`; `test_scopes_at_different_epochs_publish_and_are_told_by_the_uses_of_now` (PostgreSQL) |
+| R-M4: `release-record/1` | the exact body under its profile (§3) | `test_a_validated_generation_is_published_as_one_release`, `test_producer_seals.py` |
+| R-M1, R-m11: corpus errors | both reads typed (§8) | `test_checkout.py` |
+| R-m1: no receipt of the effect | one row, `accepted` (§4) | the same PostgreSQL case |
+| F3: `arch_c04_6` tells of a withheld head | compares as no head (§5) | `test_stored_releases_pg.py`, `test_release_commands.py` |
+| F4: `arch_c10_4` confirms a withheld head | the whole reference, one refusal (§5) | `test_index_disclosure.py`, `test_operations.py` of the projections |
+| F9: 404 against 503 | everybody is asked, whatever was asked for (§5) | `test_gates.py`, `test_release_reads.py` |
+| F5, R-m2: channels that stay | listed (§6) and asked (D-DATA03B-4) | none: a declaration |
+| F6: a repair against TX-P | declared (D-RES04A-3); no cheap order closes it | none |
+| F7, R-m4: comparisons | newest first, by key, seal checked | `test_a_comparison_is_kept_with_its_bound` (PostgreSQL), `test_the_newest_comparisons_are_told_and_whether_there_are_more` |
+| F8, F16: completeness and cost | what is withheld does not decide the word below 1,000; one page is read whole. The scan of `body->>'tenant_id'` without an index stays: an index is a migration | `test_a_list_reads_one_page_and_says_truly_whether_it_is_whole` |
+| F10, R-m7: epoch at the build | the build keeps it (§7) | `test_generations.py`, the PostgreSQL case over two epochs |
+| F11: a failed last validation | said, and not offered (§7) | `test_a_generation_whose_last_validation_failed_says_so_and_is_not_offered` |
+| F12: a dead job | told as ended | `test_an_operation_whose_job_ended_without_an_outcome_has_ended` |
+| F13, R-m5, R-m6: locks and clock | read, lock, write; the clock after each lock (§9) | `test_gates.py`, `test_publication.py` |
+| F14: a root that cannot work | refused at the admission | `test_a_publication_is_paid_by_the_root_that_its_candidate_names` |
+| F15: the form names a wrong head | its version is left blank | `release-records.test.ts` |
+| F17: all-zero digests | refused in every reference | `test_release_commands.py` |
+| R-m3: a first build | D-DATA03B-8 | none |
+| R-m8: `restore` and another head | note on D-DATA03A-2 | none |
+| R-m9: a docstring that claims more | the refusal is a PostgreSQL case now | `test_a_build_keeps_the_rows_that_a_published_head_rests_on` |
+| R-m10: D-FUND05-3 | DATA08, provisional | none |
+| R-m12, R-13: guards without a test | cases added, and a mutant for each new guard. Three rows were dropped: two guards moved to the admission, and the third gives the same code as the judgement after it | `mutants.py` |
+
+**Hosted CI 53241271977 on 21522df4**: 90 failed and 5,754 passed in `python-1`, 21 failed and 12,856 passed in `python-2`, 3 failed and 210 passed in Chromium. Lint, the checker and the validator passed.
+
+| cases | cause | answer |
+|---|---|---|
+| most of the route cases | the tests' own E201 oracle could not follow a relative reference to C201 | the oracle names the C201 definitions that it reaches |
+| 19 PostgreSQL cases, `candidate_malformed` | **product fault**: an attempt named the same uses in two places as one container, which the validator refuses | two copies, and an offline case |
+| about 20 route cases, and the 3 in Chromium | **product fault in the forms**, and the same in the tests: `version` and `digest` were sent as null, and E201 wants both or neither | the members are left out |
+| `test_checkout.py` (2) | R-M1 | above |
+| `test_dependency_rules.py` (1) | the control replaces the whole exception table, so the live importer, which exists since this ticket, had no row | the control gives the live importer a text without imports |
+| `test_manifests.py` (1) | a storage mode that D201 does not have | `canonical_segments` |
+
+Since these failures ended the cases early, their later assertions had never run. They were read to their end; five expected the state `disabled` where the landed helper says `blocked`, and were corrected.
+
+Checks of this round: `ast.parse` of every changed Python file; mutants `check`: 107 offline, 37 `pg`, 0 without their guard; `check_review.py live`; the bundle was built once into a scratch folder to measure it: `record-views.js` 5,633 of 8,192 bytes compressed, and no source of `workbench.js` changed; the validator in both modes (below).
+
+Time added, estimated and not measured: 10 to 15 s with a database (two more cases, three more operations in others), 2 s offline, none in Chromium.
+
+Owed beside the list above: everything in this section.

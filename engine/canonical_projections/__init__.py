@@ -20,11 +20,13 @@ truth to them.
 
 from engine.semantic_acceptance import PROJECTION_VERSION
 
+from .accounts import epochs_at_build
 from .coverage import STATES as COVERAGE_STATES
 from .coverage import Coverage, PredicateCoverage
 from .generations import (
     LIVE,
     MANIFEST_KIND,
+    RELEASE_KIND,
     Built,
     Comparison,
     Generation,
@@ -66,6 +68,7 @@ from .operations import (
     Operation,
     Request,
     admit,
+    last_attempts,
     operation_id_of,
     read_operation,
     read_operations,
@@ -96,6 +99,7 @@ __all__ = [
     "PAYLOAD_PREFIX",
     "PROJECTION_VERSION",
     "RECORD_OCTETS",
+    "RELEASE_KIND",
     "ROW_QUERY",
     "STATES",
     "UNBUILT",
@@ -121,8 +125,10 @@ __all__ = [
     "compare",
     "coverage_at",
     "current_generation",
+    "epochs_at_build",
     "index_state",
     "is_sealed",
+    "last_attempts",
     "latest_vector",
     "lock_tenant",
     "operation_id_of",

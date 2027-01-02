@@ -1,4 +1,4 @@
-"""Validating and publishing as operations, each run by one job of the kernel (ADR-323 §2, ADR-326).
+"""Validating and publishing as operations, each run by one job (ADR-323 §2, ADR-326, ADR-330).
 
 ``admit`` records a sealed plan and a job in one transaction. The plan names the exact generation,
 and for a publication the exact validation whose candidate was sent, so nothing that changes later
@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import contextlib
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Any, Final, Literal
 
@@ -32,6 +32,7 @@ from engine.canonical_projections import (
     Builder,
     Generation,
     is_sealed,
+    last_attempts,
     lock_tenant,
     read_generation,
     try_lock_tenant,
@@ -55,7 +56,8 @@ from engine.execution import (
 )
 from engine.schemas import D201
 
-from .gates import ReleaseGates, scope_epochs
+from .gates import ReleaseGates
+from .heads import read_head
 from .manifests import Doc, same
 from .publication import observe, publish
 from .record_store import Connection, database_now, store_record
@@ -92,7 +94,8 @@ class Request:
 @dataclass(frozen=True, slots=True)
 class Operation:
     """One operation as its sealed records and its job state it. ``position``: its place among the
-    tenant's, the oldest first."""
+    tenant's, the oldest first. ``ended_at``: when its outcome was recorded, or, where its job ended
+    without one, when the kernel last wrote of the job."""
 
     position: int
     operation_id: str
@@ -172,7 +175,8 @@ def admit(
 
 
 def _require_named(conn: Connection, tenant: str, plan: Doc) -> Generation:
-    """The generation that the plan names, and its last validation if it names one."""
+    """The generation that the plan names, and for a publication its last validation, which was made
+    under the root that is to pay (the candidate names it)."""
     wanted = plan["generation_ref"]
     held = read_generation(conn, tenant, wanted["id"])
     if held is None:
@@ -185,6 +189,8 @@ def _require_named(conn: Connection, tenant: str, plan: Doc) -> Generation:
             raise CommitRefusal("generation_not_validated", "conflict")
         if last.ref.to_json() != plan["validation_ref"]:
             raise CommitRefusal("candidate_superseded", "stale")
+        if last.candidate["root_budget_id"] != plan["budget_root_id"]:
+            raise CommitRefusal("budget_root_differs", "conflict")
     return held
 
 
@@ -216,8 +222,11 @@ def _register(
 # --- reading --------------------------------------------------------------------------------
 _OPERATIONS: Final = (
     b'SELECT row_number() OVER (ORDER BY p.recorded_at, p.artifact_id COLLATE "C"),'
-    b" p.artifact_id, j.state, p.recorded_at, p.digest, p.body, o.recorded_at, o.digest, o.body"
+    b" p.artifact_id, j.state, p.recorded_at, p.digest, p.body, o.recorded_at, o.digest, o.body,"
+    b" d.created_at"
     b" FROM engine_p2.artifact_version p JOIN j1_contract.job j ON j.job_id = p.artifact_id"
+    b" JOIN j1_contract.cancellation_scope s ON s.cancellation_scope_id = j.cancellation_scope_id"
+    b" LEFT JOIN j1_contract.document d ON d.document_id = s.authority_id"
     b" LEFT JOIN engine_p2.artifact_version o ON o.kind = 'ReleaseOperationOutcome'"
     b" AND o.artifact_id = p.artifact_id AND o.version = '1'"
     b" WHERE p.kind = 'ReleaseOperationPlan' AND p.version = '1' AND j.tenant_id = %s"
@@ -225,7 +234,8 @@ _OPERATIONS: Final = (
 # The place of an operation is found among all of them, and only then one is chosen.
 _CHOSEN: Final = (
     b"SELECT * FROM (" + _OPERATIONS + b") AS one (place, name, job, at, sealed, plan, ended,"
-    b" told, outcome) WHERE %s::text IS NULL OR one.name = %s ORDER BY one.place DESC LIMIT %s"
+    b" told, outcome, stopped) WHERE %s::text IS NULL OR one.name = %s"
+    b" ORDER BY one.place DESC LIMIT %s"
 )
 _OPEN: Final = (
     b"SELECT EXISTS (SELECT 1 FROM engine_p2.artifact_version p JOIN j1_contract.job j"
@@ -240,7 +250,15 @@ def read_operations(
 ) -> tuple[Operation, ...]:
     """The tenant's latest operations, the newest first."""
     rows = conn.execute(_CHOSEN, (tenant_id, name, name, most)).fetchall()
-    return tuple(_operation(tenant_id, row) for row in rows)
+    found = [_operation(tenant_id, row[:-1]) for row in rows]
+    dead = [one.operation_id for one in found if one.state == "unanswered"]
+    tried = last_attempts(conn, tenant_id, dead) if dead else {}
+    for at, one in enumerate(found):
+        if one.state == "unanswered":
+            said = [one.recorded_at, tried.get(one.operation_id)]
+            said += [rows[at][-1]] if one.job_state == "cancelled" else []
+            found[at] = replace(one, ended_at=max(t for t in said if t is not None))
+    return tuple(found)
 
 
 def read_operation(conn: Connection, tenant_id: str, name: str) -> Operation | None:
@@ -400,19 +418,12 @@ class ReleaseOperationHandler:
 
     def _validate(self, at: _Attempt) -> dict[str, Any]:
         conn, held = at.conn, _require_named(at.conn, at.tenant, at.held.plan)
-        home = self.publisher.scope_id
-        prior = _head(conn, home)
-        epochs = {scope: _stored_epoch(conn, scope) for scope, _ in held.vector}
         found = validate(
-            conn, at.tenant, held, self.publisher, self.sources,
+            conn, at.tenant, held, self.publisher, self.sources, self.gates,
             validation_id=at.held.operation_id, root_id=at.held.plan["budget_root_id"],
-            attempt=self._participant(at, None), epochs=epochs, prior=prior, bounds=self.bounds,
-            beat=at.beat,
+            attempt=self._participant(at, None), head=read_head(conn, self.publisher.scope_id),
+            bounds=self.bounds, beat=at.beat,
         )  # fmt: skip
-        now = database_now(conn)
-        current = scope_epochs(conn, self.gates, at.tenant, [*epochs, home], now, owned=home)
-        if any(current[scope] != epoch for scope, epoch in epochs.items()):
-            raise CommitRefusal("policy_epoch_changed", "stale")
         return {"validation_ref": found.ref.to_json(), "release_id": None, "ordinal": None,
                 "replayed": False}  # fmt: skip
 
@@ -424,7 +435,6 @@ class ReleaseOperationHandler:
             raise CommitRefusal("candidate_superseded", "stale")
         done = publish(
             conn, at.tenant, held, wanted, self.publisher, self.gates,
-            root_id=plan["budget_root_id"],
             authorize=lambda epoch: self._participant(at, epoch), deadline=at.job.deadline,
             bounds=self.bounds, beat=at.beat,
         )  # fmt: skip
@@ -472,13 +482,6 @@ def _stored_epoch(conn: Connection, scope_id: str) -> int:
     if row is None:
         raise CommitRefusal("control_unavailable", "unavailable", scope_id)
     return int(row[0])
-
-
-def _head(conn: Connection, scope_id: str) -> str | None:
-    row = conn.execute(
-        b"SELECT release_id FROM engine_p2.release_head WHERE publication_scope = %s", (scope_id,)
-    ).fetchone()
-    return None if row is None else str(row[0])
 
 
 __all__ = [

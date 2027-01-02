@@ -7,12 +7,16 @@ slice only, take the slice from here, derived from the table (never a second lis
 ``closure_registry()`` is a registry of the ``DATA00J0`` slice alone, built by the public
 ``register`` (a separate object from ``schema_registry()``, equal entry by entry to its first 114
 entries), for tests that extend it or validate against fewer entries.
+``reaching_by_name`` is for an oracle that registers E201, which no production registry does.
 """
 
 from __future__ import annotations
 
 import threading
+from pathlib import PurePosixPath
 from typing import Final
+
+from referencing.jsonschema import DRAFT202012
 
 from engine.schemas import (
     C202,
@@ -63,6 +67,18 @@ def closure_registry() -> SchemaRegistry:
         if not _closure:
             _closure.append(register(CLOSURE, [Selection(d, s) for d, s in CLOSURE_SELECTIONS]))
         return _closure[0]
+
+
+def reaching_by_name(validator: SchemaValidator) -> SchemaValidator:
+    """``validator``, new and unused, over the same bodies, in which a document that was reached by
+    its URN reaches the others by their file names as well. E201 names D201 by its URN and D201
+    names C201 by its file, which the URN gives no base for. Every document of the production
+    registry names another one by its file, or F2, so the one validator does not need it."""
+    bodies = {PurePosixPath(d.path).name: body for d, body in validator._projections.items()}
+    assert len(bodies) == len(validator._projections) and not validator._engines
+    named = [(name, DRAFT202012.create_resource(body)) for name, body in bodies.items()]
+    object.__setattr__(validator, "_resources", validator._resources.with_resources(named))
+    return validator
 
 
 def c202_entry(validator: SchemaValidator, selector: str) -> SchemaEntry:

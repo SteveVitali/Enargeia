@@ -119,8 +119,7 @@ class World:
         row = conn.execute("SELECT generation_id FROM engine_p2.generation").fetchone()
         conn.rollback()
         assert row is not None
-        return {"schema_uri": D201.uri, "kind": "GenerationManifest", "id": row[0],
-                "version": None, "digest": None}  # fmt: skip
+        return {"schema_uri": D201.uri, "kind": "GenerationManifest", "id": row[0]}
 
 
 def refused(act: Callable[[], Any]) -> tuple[int, str]:
@@ -156,17 +155,21 @@ def test_a_generation_is_published_over_the_mounted_owner_and_told_by_every_read
     assert "a later transaction saw the release" in said
 
 
-def test_a_build_is_asked_only_with_the_scope_and_the_head_that_there_are(connect: Connect) -> None:
-    world = World(connect)
-    name = world.publish()
+def creation(world: World, name: str) -> dict[str, Any]:
+    """What asks for a build after the release, as the reads tell it."""
     manifest = world.read("arch_c05_2", name)["document"]
-    scope = manifest["scope_vector"][0]
     plan = {"schema_uri": "urn:enargeia:phase2:E201:contracts:1", "kind": "ValidationPlan",
-            "id": "row-query/1", "version": None, "digest": None}  # fmt: skip
+            "id": "row-query/1"}  # fmt: skip
     head = {"scope_id": HOME, "kind": "release_head", "object_id": HOME, "version": name,
             "revision": 1}  # fmt: skip
-    body = {"scope": scope, "component_refs": manifest["components"], "expected_heads": [head],
-            "validation_plan_ref": plan}  # fmt: skip
+    return {"scope": manifest["scope_vector"][0], "component_refs": manifest["components"],
+            "expected_heads": [head], "validation_plan_ref": plan}  # fmt: skip
+
+
+def test_a_build_is_asked_only_with_the_scope_and_the_head_that_there_are(connect: Connect) -> None:
+    world = World(connect)
+    body = creation(world, world.publish())
+    scope, (head,) = body["scope"], body["expected_heads"]
 
     def sent(**changes: Any) -> Any:
         return world.send(CREATE, body | changes, root="ledger-index")
@@ -175,7 +178,7 @@ def test_a_build_is_asked_only_with_the_scope_and_the_head_that_there_are(connec
     assert refused(lambda: sent(scope=other)) == (409, "scope_differs")
     later = scope | {"knowledge_sequence": scope["knowledge_sequence"] + 1}
     assert refused(lambda: sent(scope=later)) == (412, "scope_changed")
-    component = manifest["components"][0] | {"digest": "a" * 64}
+    component = body["component_refs"][0] | {"digest": "a" * 64}
     assert refused(lambda: sent(component_refs=[component])) == (409, "component_differs")
     for wrong in ({"version": None}, {"revision": 2}):
         assert refused(lambda w=wrong: sent(expected_heads=[head | w])) == (412, "stale_head")
@@ -184,12 +187,18 @@ def test_a_build_is_asked_only_with_the_scope_and_the_head_that_there_are(connec
 
 
 def test_a_reader_in_a_read_only_snapshot_asks_every_question(connect: Connect) -> None:
-    """The reads lock nothing, for the database would refuse it there."""
+    """The reads lock nothing, for the database would refuse it there. A head that they do not tell
+    is none for a build too (ADR-330 §5)."""
     world = World(connect)
     name = world.publish()
+    body = creation(world, name)
     conn = connect()
     conn.execute("UPDATE g2_contract.control_scope SET barrier_installed = true"
                  " WHERE scope_id = 'B'")  # fmt: skip
     conn.commit()
     assert world.read("arch_c05_5")["items"] == []
     assert refused(lambda: world.read("arch_c05_2", name)) == (404, "release_absent")
+    assert refused(lambda: world.send(CREATE, body, root="ledger-index")) == (412, "stale_head")
+    none = body["expected_heads"][0] | {"version": None, "revision": 0}
+    asked = body | {"expected_heads": [none]}
+    assert world.send(CREATE, asked, root="ledger-index").producer_state == "ready"

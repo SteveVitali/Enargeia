@@ -10,9 +10,17 @@ from typing import Any
 
 import pytest
 
-from engine.generation_releases import OPERATIONS_MAX
+from engine.codec import VersionRef
+from engine.generation_releases import MARKS_MAX, OPERATIONS_MAX, Mark
 from engine.workbench.generation_releases import READS
-from engine.workbench.generation_releases.projection import ALWAYS, OPEN_CODES, REFUSED, told
+from engine.workbench.generation_releases.projection import (
+    ALWAYS,
+    OF_THE_HEAD,
+    OPEN_CODES,
+    REFUSED,
+    told,
+)
+from engine.workbench.generation_releases.records import COMPARISONS_MAX
 from engine.workbench.routes import GENERATION_RELEASE_ROUTES, addressable
 from engine.workbench.runtime import Runtime
 from tests.engine.workbench.support import T0
@@ -53,7 +61,7 @@ def test_a_release_is_the_serving_head_until_another_is(routes) -> None:
     assert links == {"history": second, "generation": routes.generation}
     shown = routes.json(f"{GENERATIONS}/{routes.generation}", "arch_c04_2")
     assert shown["state"]["lifecycle"] == "published"
-    assert actions(shown)[PUBLISH] == ("disabled", "release_published")
+    assert actions(shown)[PUBLISH] == ("blocked", "release_published")
 
 
 def test_no_answer_claims_a_delivery_or_rows_that_it_did_not_compare(routes) -> None:
@@ -89,7 +97,7 @@ def test_the_history_of_a_generation_says_what_was_asked_and_what_became_of_it(r
         "ReleaseOperationPlan", "Rubric", "Readout", "ImpactPreview"
     }  # fmt: skip
     assert done["after_ref"]["id"] == routes.records.published[-1].release_id
-    assert all(r["digest"] is None for r in done["evidence_refs"])
+    assert done["evidence_refs"] and all("digest" not in r for r in done["evidence_refs"])
 
 
 def test_an_actor_is_shown_by_a_pseudonym(routes) -> None:
@@ -150,8 +158,12 @@ def _said(response: Any) -> Any:
 def test_nobody_who_can_say_is_an_error_and_no_empty_answer(routes) -> None:
     name = routes.publish()
     routes.records.silent = True
-    for path in (RELEASES, HEADS, GENERATIONS, f"{RELEASES}/{name}", f"{RELEASES}/{name}/history",
-                 f"{GENERATIONS}/{routes.generation}"):  # fmt: skip
+    for path in (RELEASES, HEADS, GENERATIONS, *(
+        f"{one}{tail}"
+        for one in (f"{RELEASES}/{name}", f"{RELEASES}/release-never",
+                    f"{GENERATIONS}/{routes.generation}", f"{GENERATIONS}/generation-never")
+        for tail in ("", "/history")
+    )):  # fmt: skip
         response = routes.get(path)
         assert routes.problem(response) == (503, "dependency_unavailable"), path
         assert b"secret" not in response.content
@@ -160,7 +172,6 @@ def test_nobody_who_can_say_is_an_error_and_no_empty_answer(routes) -> None:
 def test_the_question_is_asked_last_and_in_a_snapshot_of_its_own(routes) -> None:
     """What a restriction withholds between the two is withheld."""
     name = routes.publish()
-    routes.mounted.begun.clear()
     fired: list[int] = []
 
     def restrict(transaction: int) -> None:
@@ -168,9 +179,16 @@ def test_the_question_is_asked_last_and_in_a_snapshot_of_its_own(routes) -> None
             routes.records.withheld = {name}
             fired.append(transaction)
 
-    routes.mounted.at_begin = restrict
-    assert routes.problem(routes.get(f"{RELEASES}/{name}")) == (404, "absent")
-    assert fired == [2]
+    for path in (f"{RELEASES}/{name}", RELEASES):
+        routes.records.withheld = set()
+        routes.mounted.begun.clear()
+        routes.mounted.at_begin = restrict
+        response = routes.get(path)
+        if path == RELEASES:
+            assert json.loads(response.content)["items"] == []
+        else:
+            assert routes.problem(response) == (404, "absent")
+    assert fired == [2, 2]
     assert set(routes.mounted.begun) == {"REPEATABLE READ READ ONLY"}
 
 
@@ -210,13 +228,92 @@ def test_a_history_that_reached_its_bound_is_partial(routes) -> None:
     ]
     path = f"{GENERATIONS}/{routes.generation}/history?limit=1"
     assert routes.json(path, "arch_c04_3")["completeness"] == "partial"
+    del routes.records.kept[0]
+    routes.records.kept = [replace(o, position=n) for n, o in enumerate(routes.records.kept, 1)]
+    assert routes.json(path, "arch_c04_3")["completeness"] == "complete_in_frame"
+
+
+def test_a_list_reads_one_page_and_says_truly_whether_it_is_whole(routes) -> None:
+    """What is withheld never decides that word, and neither does an exact fit."""
+    name = routes.publish()
+
+    def others(most: int) -> None:
+        refs = [VersionRef("EngineReleaseManifest", f"other-{n}", "1", "a" * 64)
+                for n in range(most)]  # fmt: skip
+        routes.records.more = tuple(Mark(ref, ref.id, (), frozenset()) for ref in refs)
+        routes.records.withheld = {ref.id for ref in refs}
+
+    for more, word in ((MARKS_MAX - 1, "complete_in_frame"), (MARKS_MAX, "partial")):
+        others(more)
+        for path, wire in ((RELEASES, "arch_c05_1"), (GENERATIONS, "arch_c04_1")):
+            routes.records.read_whole.clear()
+            found = routes.json(path, wire)
+            assert (names(found), found["completeness"]) == ([name], word)
+            assert routes.records.read_whole == ([name] if path == RELEASES else [])
+
+
+def test_the_newest_comparisons_are_told_and_whether_there_are_more(routes) -> None:
+    routes.publish()
+    second = routes.publish_next()
+    routes.done(COMPARE)
+    ((_, body, at),) = routes.records.compared
+    path = f"{RELEASES}/{second}/history"
+    for count, word in ((COMPARISONS_MAX, "complete_in_frame"), (COMPARISONS_MAX + 1, "partial")):
+        routes.records.compared = [(f"comparison-{n}", body, at) for n in range(count)]
+        found = routes.json(path, "arch_c05_3")
+        assert found["completeness"] == word
+        assert f"at_most_the_latest_{COMPARISONS_MAX}_comparisons" in found["omission_codes"]
+    newest = routes.json(f"{path}?filter_ref=comparison-{COMPARISONS_MAX}", "arch_c05_3")
+    oldest = routes.json(f"{path}?filter_ref=comparison-0", "arch_c05_3")
+    assert len(newest["items"]) == 1 and oldest["items"] == []
+
+
+def test_a_generation_behind_a_head_that_is_told_is_not_offered(routes) -> None:
+    """A head that may not be told now is not told by what is offered either."""
+    name = routes.publish()
+    old = routes.generation = routes.records.build(("A", 1), ("B", 2)).generation_id
+    routes.done(VALIDATE)
+    path = f"{GENERATIONS}/{old}"
+    assert actions(routes.json(path, "arch_c04_2")) == {
+        operation: ("blocked", "generation_superseded") for operation in (VALIDATE, PUBLISH)
+    }
+    routes.done(PUBLISH, "generation_superseded")
+    last = "publish failed: generation_superseded"
+    assert entries(routes.json(f"{path}/history", "arch_c04_3"))[-1] == last
+    routes.records.withheld = {name}
+    assert set(actions(routes.json(path, "arch_c04_2")).values()) == {("available", None)}
+    last = f"publish failed: {REFUSED}"
+    assert entries(routes.json(f"{path}/history", "arch_c04_3"))[-1] == last
+
+
+def test_a_generation_whose_last_validation_failed_says_so_and_is_not_offered(routes) -> None:
+    """Its candidate stays told, for a release may rest on it."""
+    routes.done(VALIDATE)
+    routes.done(VALIDATE, "components_differ")
+    shown = routes.json(f"{GENERATIONS}/{routes.generation}", "arch_c04_2")
+    said = "validated, and its last validation failed: components_differ"
+    assert shown["state"]["lifecycle"] == said
+    assert actions(shown) == {
+        VALIDATE: ("available", None), PUBLISH: ("blocked", "last_validation_failed"),
+    }  # fmt: skip
+
+
+def test_an_operation_whose_job_ended_without_an_outcome_has_ended(routes) -> None:
+    routes.send(VALIDATE)
+    records = routes.records
+    records.kept[-1] = replace(records.kept[-1], job_state="dead_letter", ended_at=records.now())
+    found = routes.json(f"{GENERATIONS}/{routes.generation}/history", "arch_c04_3")
+    last = "validate ended without an outcome: job_dead_letter"
+    assert entries(found) == ["validate asked", last]
 
 
 def test_every_failure_but_the_named_ones_has_one_general_code() -> None:
-    assert told(None) is None
-    assert {told(code) for code in OPEN_CODES} == OPEN_CODES
+    assert told(None, True) is None
+    assert {told(code, False) for code in OPEN_CODES} == OPEN_CODES
     for code in ("assertion_quarantined", "serve_use_denied", "scope_barrier", "release_held"):
-        assert told(code) == REFUSED
+        assert told(code, True) == REFUSED
+    for code in OF_THE_HEAD:
+        assert (told(code, True), told(code, False)) == (code, REFUSED)
 
 
 def test_the_epoch_that_moves_while_an_answer_is_built_refuses_it(routes) -> None:
