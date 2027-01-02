@@ -125,6 +125,28 @@ def test_a_command_acts_for_its_own_tenant_under_a_root_of_it(
     assert refused(lambda: _act(repairs, run, _command(run, **changes)), repairs) == code
 
 
+def test_what_is_asked_of_a_new_command_is_not_asked_of_one_that_was_done(
+    repairs: RepairWorld,
+) -> None:
+    """It is asked before the job is there, and only then."""
+    run = repairs.request()
+    command = _command(run)
+
+    def no() -> None:
+        assert _job(repairs, command) is None
+        raise CommitRefusal("repair_policy_superseded", "conflict", "synthetic")
+
+    def asked() -> CommandDone[Any]:
+        with repairs.conn.transaction():
+            return act_as_job(
+                repairs.conn, context("A"), _standing(repairs), command, _no_work, first=no
+            )
+
+    assert refused(asked, repairs) == "repair_policy_superseded"
+    first = _act(repairs, run, command)
+    assert (asked().result_ref, asked().made) == (first.result_ref, None)
+
+
 def _end(world: RowsWorld, how: str) -> None:
     """The root pays for nothing more, in each way that the kernel has."""
     conn = world.conn
@@ -145,7 +167,15 @@ def _end(world: RowsWorld, how: str) -> None:
         conn.ended["job-A"] = how
 
 
-OVER = ("succeeded", "failed", "cancelled", "expired", "wall time", "deadline", "being cancelled")
+OVER = (
+    "succeeded",
+    "dead_letter",
+    "cancelled",
+    "expired",
+    "wall time",
+    "deadline",
+    "being cancelled",
+)
 SPENT = ("attempts", "child_jobs")
 
 

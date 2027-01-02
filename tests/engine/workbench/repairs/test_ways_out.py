@@ -1,5 +1,5 @@
 """Every repair that holds something can be opened, worked on and ended by somebody, and whoever is
-refused is told what to do (ADR-358)."""
+refused is told what to do (ADR-358, ADR-360)."""
 
 from __future__ import annotations
 
@@ -9,13 +9,13 @@ from typing import Any
 import pytest
 
 from engine.execution import Usage
-from engine.repair_runs import holds, writer
+from engine.repair_runs import acting, holds
 from engine.workbench.repairs import projection
 from engine.workbench.repairs.projection import IN_PAGES, ROOT_SPENT, TOO_LARGE
 from engine.workbench.repairs.refusals import TEXTS
 from tests.support.execution import AUTHORITY
 from tests.support.repair_routes import BARRIER_REF, OBLIGATIONS, RUNS, disposition, plan_of
-from tests.support.repair_runs import node_plan, the_change
+from tests.support.repair_runs import CLEANED, node_plan, the_change
 
 from .support import (
     CANCEL,
@@ -96,7 +96,7 @@ def test_a_repair_whose_root_is_dead_is_ended_from_the_root_of_the_next(routes) 
     world.commits.root("job-R2", "A", "cancel-R2", ledger="ledger-2")
     world.commits.claim("job-R2")
     routes.provider.also = frozenset({"ledger-2"})
-    world.conn.ended["job-A"] = "failed"
+    world.conn.ended["job-A"] = "dead_letter"
     response = routes.send(CANCEL, routes.mounted.control_input(), ONE)
     assert routes.problem(response) == (409, "conflict")
     assert "ask for one of the same change under a root that has room" in _said(response)[0]
@@ -119,7 +119,7 @@ def test_one_repair_more_than_can_be_read_is_refused_and_an_heir_still_fits(
 ) -> None:
     """Else every answer of the tenant would be withheld. The last place is kept for a repair of
     the same change as an open one, by which that one can be ended."""
-    monkeypatch.setattr(writer, "HOLDS_MAX", 2)
+    monkeypatch.setattr(acting, "HOLDS_MAX", 2)
     other = plan_of("other", change=lambda body: body["trigger_ref"].update(id="another-change"))
     routes.mounted.planner.made(other)
     before = before_it(routes)
@@ -133,10 +133,50 @@ def test_one_repair_more_than_can_be_read_is_refused_and_an_heir_still_fits(
 
 
 def test_what_is_read_of_open_repairs_is_what_may_be_open() -> None:
-    assert writer.HOLDS_MAX == holds.HOLDS_MAX
+    assert acting.HOLDS_MAX == holds.HOLDS_MAX
+
+
+def test_who_asks_for_a_repair_that_is_there_is_told_which_also_when_none_may_be_added(
+    routes, monkeypatch
+) -> None:
+    plan = routes.mounted.planner.made(plan_of("asked"))
+    name = routes.done(REQUEST, plan.plan)["target_ref"]["id"]
+    monkeypatch.setattr(acting, "HOLDS_MAX", 1)
+    response = routes.send(REQUEST, plan.plan, reason="somebody else wants it too")
+    assert routes.problem(response) == (409, "conflict")
+    assert _said(response)[1] == [f"/repair-runs/{name}"]
+
+
+def test_people_go_on_with_what_workers_recorded_above_the_limit(routes, monkeypatch) -> None:
+    """Above it everything is withheld, until enough of the repairs have ended. A new plan for a
+    repair that is there adds none."""
+    monkeypatch.setattr(acting, "HOLDS_MAX", 1)
+    routes.world.go(routes.mounted.begin("another", "repair-2"), "contained")
+    routes.done(RESUME, routes.mounted.control_input(ONE, BARRIER_REF), ONE)
+    plan = routes.mounted.planner.made(plan_of(version="2"))
+    routes.done(REPLAN, routes.mounted.control_input(ONE, of(plan.plan["artifact"])), ONE)
+    routes.done(CANCEL, routes.mounted.control_input(ONE, _takes(routes)), ONE)
+    assert routes.mounted.run().state == "cancelled"
 
 
 # --- a repair that is too large for one answer ---------------------------------------------------
+
+
+def _wide(body: dict[str, Any]) -> None:
+    """More obligations than one answer has room for, when they are worked on."""
+    first = body["obligations"][0]
+    body["obligations"] += [first | {"action_id": f"more-{n}"} for n in range(400)]
+    body["required_effect_count"] = len(body["obligations"])
+
+
+def _wider(body: dict[str, Any]) -> None:
+    """More than one answer can hold beside the plan, as it is."""
+    first = body["obligations"][0]
+    targets = [CLEANED | {"id": f"target-{n}"} for n in range(5)]
+    body["obligations"] += [
+        first | {"action_id": f"more-{n}", "target_refs": targets} for n in range(700)
+    ]
+    body["required_effect_count"] = len(body["obligations"])
 
 
 def _bound(routes, monkeypatch, octets: int) -> None:
@@ -179,19 +219,36 @@ def test_a_repair_whose_plan_alone_is_too_large_still_says_what_comes_next(
 
 
 def test_a_plan_that_nobody_could_open_is_not_taken(routes) -> None:
-    """It is refused before anything stands: it would hold what it holds for good."""
-
-    def wide(body: dict[str, Any]) -> None:
-        first = body["obligations"][0]
-        body["obligations"] += [first | {"action_id": f"more-{n}"} for n in range(400)]
-        body["required_effect_count"] = len(body["obligations"])
-
-    plan = routes.mounted.planner.made(plan_of("wide", change=wide))
+    """Nothing of it stands: it would hold what it holds for good."""
+    plan = routes.mounted.planner.made(plan_of("wide", change=_wide))
     before = before_it(routes)
     response = routes.send(REQUEST, plan.plan)
     assert kept(routes, response, before) == (422, "invalid_semantics")
     detail, places = _said(response)
     assert places == ["/input/obligations"] and "in parts" in detail
+
+
+def test_a_new_plan_that_nobody_could_open_is_not_taken(routes) -> None:
+    routes.world.ready(routes.mounted.run())
+    plan = routes.mounted.planner.made(plan_of(version="2", change=_wide))
+    asked = routes.mounted.control_input(ONE, of(plan.plan["artifact"]))
+    before = before_it(routes)
+    response = routes.send(REPLAN, asked, ONE)
+    assert kept(routes, response, before) == (422, "invalid_semantics")
+    assert _said(response)[0] == TEXTS["plan_cannot_be_told"]
+
+
+def test_a_worker_records_a_repair_of_any_size_and_it_is_opened_by_its_pages(routes) -> None:
+    """What nobody records is withheld by nobody."""
+    routes.mounted.begin("wide", "repair-2", change=_wider)
+    told = routes.json(f"{RUNS}/repair-2")
+    assert told["state"]["availability"] == "partial" and told["document"]["obligations"] == []
+    assert told["document"]["run"]["state"] == "requested"
+    assert "obligations" in {one["rel"] for one in told["state"]["links"]}
+    page = routes.json(f"{RUNS}/repair-2/obligations?limit=5")
+    assert len(page["items"]) == 5 and page["next_cursor"]
+    name, ref = routes.mounted.obligation("P03", "repair-2")
+    routes.done(DISPOSE, disposition(ref, routes.me), name)
 
 
 # --- a planner that says nothing ------------------------------------------------------------------

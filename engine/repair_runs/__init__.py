@@ -30,6 +30,7 @@ from .acting import (
     RepairCommand,
     RootStanding,
     act_as_job,
+    require_within_limits,
     root_standing,
 )
 from .adapters import BARRIER_KIND, GraphImpacts, PropagationLayers, ServingBarriers, exact_ref
@@ -161,6 +162,7 @@ __all__ = [
     "repair_history",
     "repair_names",
     "require_current",
+    "require_within_limits",
     "root_standing",
     "seal",
     "transact",

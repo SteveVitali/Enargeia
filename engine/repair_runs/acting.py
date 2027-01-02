@@ -11,6 +11,9 @@ The job is named by what was asked, by whom and at which revision. The same comm
 after a COMMIT that did not answer, finds its job before anything else is judged: then the step
 stands, is not taken again, and is told by the name that its own attempt recorded, whatever became
 of the root or of the repair since (ADR-358).
+
+What people may bring about is bounded, and what a worker records is not:
+``require_within_limits`` (ADR-360).
 """
 
 from __future__ import annotations
@@ -43,9 +46,11 @@ from engine.execution import (
 from engine.schemas import D202
 from engine.use_policy import body_sha256
 
+from .holds import HOLDS_MAX
+from .plans import require_tellable
 from .reads import require_current
-from .records import Actor, Connection, identifier, of_kernel, refuse
-from .rows import clock
+from .records import Actor, Connection, RunView, identifier, of_kernel, refuse, require
+from .rows import clock, open_triggers, read_plan
 
 COMMAND_KIND: Final = "RepairCommand"
 JOB_KIND: Final = "repair_replay"
@@ -103,12 +108,16 @@ class CommandDone[T]:
 
 def act_as_job[T](
     conn: Connection, context: CurrentContext, standing: CommandStanding, command: RepairCommand,
-    work: Callable[[Actor], tuple[T, str]],
+    work: Callable[[Actor], tuple[T, str]], *, first: Callable[[], None] | None = None,
 ) -> CommandDone[T]:  # fmt: skip
     """What ``work`` did as the command's own job, or what the same command did before.
     ``work`` answers with what it did and the name of its result. A transition of it names
     ``command.ref`` in its evidence: without that the writer takes the same words of one person in
-    another command for the step that stands already, and answers with that one."""
+    another command for the step that stands already, and answers with that one.
+
+    ``first`` is asked of a command that is new, before anything is written or locked for it. What
+    time or others can change belongs there or into ``work``: asked before this, it would refuse a
+    command that was done."""
     if context.tenant_id != command.tenant_id:
         raise refuse("tenant_required", "forbidden", "the command is of another tenant")
     for name in ("run_id", "root_id"):
@@ -116,6 +125,8 @@ def act_as_job[T](
     before = _done_before(conn, context, command)
     if before is not None:
         return CommandDone(before, None)
+    if first is not None:
+        first()
     try:
         _register(conn, context, standing, command)
         job_id = command.job_id
@@ -206,6 +217,23 @@ def _register(
         raise refuse("repair_job_unfinished", "unavailable", "its job was not there, and now is")
 
 
+def require_within_limits(
+    conn: Connection, context: CurrentContext, run: RunView, *, added: bool
+) -> RunView:  # fmt: skip
+    """``run``, as a person's command just left it in this transaction, unless it has a plan that
+    nobody could open to work on it or, if it was ``added``, no reader could read all open repairs
+    of the tenant any more: that would withhold everything. The last place is kept for a run that
+    can take over from an open one: else a tenant whose runs all have a dead root could end none
+    of them. A worker's repair is not asked (``RepairRuns.request``)."""
+    plan = read_plan(conn, run.scope_id, run.plan_ref)
+    require_tellable(plan)
+    if added and context.tenant_id is not None:
+        others = open_triggers(conn, context.tenant_id, run.run_id, HOLDS_MAX)
+        most = HOLDS_MAX if plan.body["trigger_ref"] in others else HOLDS_MAX - 1
+        require(len(others) < most, "too_many_open_repairs", "conflict", f"at most {HOLDS_MAX}")
+    return run
+
+
 __all__ = [
     "COMMAND_KIND",
     "JOB_KIND",
@@ -215,5 +243,6 @@ __all__ = [
     "RepairCommand",
     "RootStanding",
     "act_as_job",
+    "require_within_limits",
     "root_standing",
 ]

@@ -101,14 +101,13 @@ def planned_actions(plan: Doc) -> dict[Key, dict[str, Any]]:
     require(not missing, "layer_without_action", "invalid", ", ".join(missing))
     claimed = sorted(k for k, a in actions.items() if a["state"] not in PLANNED)
     require(not claimed, "plan_claims_work", "invalid", str(claimed[:3]))
-    full = sorted(k for k, a in actions.items() if not _has_room(a))
-    require(not full, "action_evidence_full", "invalid", str(full[:3]))
     return actions
 
 
 def changed(held: Doc, body: Any) -> dict[str, Any]:
     """The action ``held`` as ``body`` now states it: the same duty, with every reference that was
-    evidence before."""
+    evidence before. What is added leaves room. One that had none already, as it was stored or
+    planned so, takes what the record takes: the bound would else end all work on it."""
     action = require_action(body)
     require(key_of(action) == key_of(held), "action_absent", "absent")
     same = all(action[m] == held[m] for m in ("target_refs", "scope_ref"))
@@ -116,12 +115,12 @@ def changed(held: Doc, body: Any) -> dict[str, Any]:
     require(_within(held["evidence_refs"], action["evidence_refs"]), "action_evidence_dropped",
             "conflict", action["action_id"])  # fmt: skip
     more = action["evidence_refs"] != held["evidence_refs"]
-    require(not more or _has_room(action), "action_evidence_full", "invalid",
-            f"{action['layer']} {action['action_id']}")  # fmt: skip
+    require(not more or leaves_room(action) or not leaves_room(held), "action_evidence_full",
+            "invalid", f"{action['layer']} {action['action_id']}")  # fmt: skip
     return action
 
 
-def _has_room(action: Doc) -> bool:
+def leaves_room(action: Doc) -> bool:
     """Whether the action can be told, and one that is open leaves room for what settles it."""
     open_still = action["state"] not in SETTLED
     most = EVIDENCE_MAX - (SETTLING_ROOM if open_still else 0)
@@ -208,6 +207,7 @@ __all__ = [
     "carried",
     "changed",
     "key_of",
+    "leaves_room",
     "planned_actions",
     "problem",
     "require_action",

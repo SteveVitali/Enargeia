@@ -37,6 +37,7 @@ from engine.execution import (
     CancellationScope,
     EffectAuthority,
     ExecutionRefusal,
+    JobState,
     JobView,
     JournalEntry,
     LeaseScope,
@@ -90,7 +91,7 @@ class RowsConnection:
         self.tables: dict[str, dict[Any, Row]] = {name: {} for name in _TABLES}
         self.jobs = {"job-A": (ROOT, tenant, "A"), "job-B": (ROOT, tenant, "B")}
         self.roots = {ROOT: "job-A"}
-        self.ended: dict[str, str] = {}  # the state of each job that is over
+        self.ended: dict[str, JobState] = {}  # the state of each job that is over
         self.results: dict[str, AttemptOutcome] = {}  # what the attempt of each command recorded
         self.now = datetime(2026, 11, 12, 12, tzinfo=UTC)
         # The fixture root as the kernel would read it. A test ends or spends it here.
@@ -413,11 +414,12 @@ def _planned_containment(conn: RowsConnection, _text: str, params: list[Any]) ->
 def _open_triggers(conn: RowsConnection, _text: str, params: list[Any]) -> Listed:
     found: Listed = []
     for r in conn.tables["repair_run"].values():
-        if conn.jobs[r["job_id"]][1] == params[0] and r["state"] not in _OVER:
+        mine = conn.jobs[r["job_id"]][1] == params[0] and r["run_id"] != params[1]
+        if mine and r["state"] not in _OVER:
             named = {"kind": r["plan_kind"], "id": r["plan_id"], "version": r["plan_version"]}
             plan = conn.artifact(r["plan_scope"], named)
             found.append((None if plan is None else plan["body"]["trigger_ref"],))
-    return found[: params[1]]
+    return found[: params[2]]
 
 
 _P2 = "engine_p2."
@@ -600,7 +602,9 @@ def _command_jobs(monkeypatch: Any, commits: RowsCommits) -> None:
             used = Usage.of(child_jobs=1, attempts=1)
             conn.ledger = conn.ledger.charge(f"command:{plan.job_id}", used, conn.now)
             conn.plans = [*conn.plans, plan]
-        return Registration(plan.job_id, "queued", created)
+        # As the kernel says it: a job without dependencies is ready, one that is there as it is.
+        state: JobState = "ready" if created else conn.ended.get(plan.job_id, "running")
+        return Registration(plan.job_id, state, created)
 
     def finish(conn: Any, job_id: str, _fence: int, outcome: AttemptOutcome, _context: Any) -> str:
         assert outcome.effect_state == "committed" and outcome.result_ref

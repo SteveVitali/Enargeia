@@ -340,6 +340,12 @@ def test_an_open_action_keeps_room_for_what_settles_it(monkeypatch) -> None:
     held = action() | {"evidence_refs": _evidence(most + 5)}  # stored before there was this rule
     other = held | {"next_action": "look again"}
     assert rules.changed(held, other) == other
+    more = held | {"evidence_refs": _evidence(rules.EVIDENCE_MAX - 1)}  # no room to lose
+    assert rules.changed(held, more) == more
+    assert rules.changed(more, settled(more))["state"] == "completed"
+    assert code_of(
+        lambda: rules.changed(more, held | {"evidence_refs": _evidence(rules.EVIDENCE_MAX + 1)})
+    ) == ("action_too_large")
     monkeypatch.setattr(rules, "ACTION_OCTETS", rules.SETTLING_OCTETS + 500)
     assert code_of(
         lambda: rules.changed(action(), action() | {"evidence_refs": _evidence(20)})
@@ -359,11 +365,19 @@ def _wide(count: int, targets: int = 0) -> Any:
 
 
 def test_a_plan_that_no_one_answer_could_hold_is_not_taken() -> None:
-    """It would hold what it holds while nobody can open it to work on it."""
+    """A person's plan: it would hold what it holds while nobody can open it to work on it."""
     plans.require_tellable(_wide(12))
     plans.require_tellable(_wide(200))
     for plan in (_wide(900), _wide(100, 40)):
         assert code_of(lambda plan=plan: plans.require_tellable(plan)) == "plan_cannot_be_told"
+
+
+def test_a_plan_whose_action_has_no_room_is_read_and_is_not_taken_from_people() -> None:
+    def full(body: dict[str, Any]) -> None:
+        body["obligations"][0]["evidence_refs"] = _evidence(rules.EVIDENCE_MAX - 3)
+
+    plan = checked_plan(new_plan(change=full))
+    assert code_of(lambda: plans.require_tellable(plan)) == "action_evidence_full"
 
 
 def test_a_plan_is_only_what_newplan_says() -> None:

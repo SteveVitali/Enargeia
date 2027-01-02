@@ -591,17 +591,18 @@ def read_named_actions(
     return found
 
 
-def open_triggers(conn: Connection, tenant_id: str, most: int) -> list[Any]:
-    """What each open run of the tenant repairs, in all its scopes (``holds``), ``most`` at the
-    most."""
+def open_triggers(conn: Connection, tenant_id: str, but: str, most: int) -> list[Any]:
+    """What each open run of the tenant but the run ``but`` repairs, in all its scopes
+    (``holds``), ``most`` at the most."""
     rows = _rows(
         conn,
         "SELECT p.body -> 'trigger_ref' FROM engine_p2.repair_run r JOIN j1_contract.job j"
         " ON j.job_id = r.job_id AND j.root_ledger_id = r.root_ledger_id"
         " LEFT JOIN engine_p2.artifact_version p ON p.scope_id = r.plan_scope"
         " AND p.kind = r.plan_kind AND p.artifact_id = r.plan_id AND p.version = r.plan_version"
-        " WHERE j.tenant_id = %s AND r.state NOT IN ('completed', 'cancelled') LIMIT %s",
-        tenant_id, most,
+        " WHERE j.tenant_id = %s AND r.run_id <> %s"
+        " AND r.state NOT IN ('completed', 'cancelled') LIMIT %s",
+        tenant_id, but, most,
     )  # fmt: skip
     return [row[0] for row in rows]
 
