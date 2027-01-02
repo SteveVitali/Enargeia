@@ -116,7 +116,8 @@ def frame_of(
     relation = SAME
     body = task_body(limits=limits, task_id=task_id)
     policy = BlockingPolicy(
-        ref("BlockingPolicy"), relation, decode_passes([one_pass()] if passes is None else passes)
+        ref("BlockingPolicy"), relation,
+        decode_passes([one_pass()] if passes is None else list(passes)),
     )
     left = left or Side(PERMIT_TYPE, "fixture")
     counts = [

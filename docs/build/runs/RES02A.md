@@ -146,7 +146,11 @@ What a wrong account could be is in two tables of `test_accounting.py`, one for 
 
 **Evidence of this round**
 
-- **No test, database case, browser spec or mutant has run.** The order is none on this host; hosted CI stopped at Ruff on the first head.
+- **Hosted CI on the first head (350c9684)**: 19,185 Python tests passed and 49 failed; 3 browser tests failed. All are tests of this ticket. The asset tests passed, so the shell was within its limit. Three causes:
+  1. Test support handed the passes of a policy on as a tuple, and the closed decoder takes a list. This broke `test_passes.py`, most route tests and the browser test server, and so the three browser tests. Corrected in `frame_of`.
+  2. **A fault of the library**: the alias `n` stood twice in the statement of `features`, so no search had ever worked on a database. Corrected in `inputs.py`. `test_nothing_is_searched_that_may_not_be_used` and the mounted case failed for the same reason.
+  3. The schema oracle of the route tests registered the command's wire, whose input has an annotation that no registry takes (`x-command-semantics`). Like its neighbours it registers the wires of the reads; of a command it checks the context by E201 and the task by D202.
+- **Nothing of the code after the first head has run**: no test, database case, browser spec or mutant. All statements were printed whole and read again, with their aliases, after the finding.
 - Mutants: `mutants.py check`: 129 offline and 49 `pg`, 0 without their guard. They include the ten of the reviewer. The guard "an unknown joins" is gone, and its mutant with it.
 - Time added, estimated: about 15 s offline, 30 to 45 s with a database (13 more cases; one sleeps about 2 s).
 - Lint, assets and validator: in the last lines of this file.

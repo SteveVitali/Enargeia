@@ -6,7 +6,7 @@ A new library, `engine.resolution_candidates`, with its workbench owner for `res
 
 Requirements: REQ-P2-RES-0003 (its candidate part; the independent recall is the evaluation owners').
 
-**No test of this PR had run when it was written**, offline, with a database or in a browser, and none of its mutants. Hosted CI is their first run.
+**Hosted CI ran the first head only**: 49 Python and 3 browser tests of this PR failed, for three causes. One was a fault of the library: a duplicate SQL alias, so no search had ever worked on a database. All are corrected, and the code since then had not run anywhere when this was written. None of the mutants has run.
 
 **In a real installation it finds nothing yet, and says why.** Nobody writes an entity (RES03, 173), and nobody says that a resolution policy is active (RES02B, 171), so every task is refused. Nothing is connected in the shipped runtime: each route is a typed 503. No grant and no migration.
 
@@ -54,7 +54,7 @@ AC1 engineered: met. AC2 fixture-verified: met-engineered(D-RES02A-9). AC3 stagi
 ## Evidence
 
 - **`make lint` has not run on the finished code**: the host had too little free memory. Ruff passed on the library and the owner only. mypy and every frontend check are owed.
-- The assets were not built, so their sizes are not known. The shell was 216 bytes under its limit before this PR adds one line to it.
+- The assets were within their limits in the hosted build of the first head. No frontend source has changed since.
 - Every statement was read against the DDL with its CHECKs and foreign keys.
 - Mutants: 129 offline and 49 `pg`, each finds its guard; none has run.
 - Validator (CI-pinned) against 65523f1c: 0 violations in tree mode and in range mode.

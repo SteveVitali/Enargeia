@@ -84,8 +84,8 @@ _ELIGIBLE: Final = _BY_USE.format(
     " AND" + visible_group("%(tenant)s") + " LIMIT %(most)s"
 ).encode()  # fmt: skip
 _FROZEN: Final = (
-    " JOIN unnest(%(ids)s::text[], %(versions)s::text[]) AS n (id, version)"
-    " ON v.assertion_id = n.id AND v.version = n.version"
+    " JOIN unnest(%(ids)s::text[], %(versions)s::text[]) AS frozen (id, version)"
+    " ON v.assertion_id = frozen.id AND v.version = frozen.version"
 )
 _USES: Final = _BY_USE.format(
     "", _NAMED + _ACCEPTED + _FROZEN + " WHERE" + visible_group("%(tenant)s")

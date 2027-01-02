@@ -8,7 +8,7 @@
 
 ## Context
 
-An independent review (four major findings) and an adversarial audit (two high, nine medium) read the first head. All of their findings that could be checked against the code are true. Most have one root: a run could say `algorithm_complete` although an entity was never looked at, or although something was unknown.
+An independent review (four major findings) and an adversarial audit (two high, nine medium) read the first head. All of their findings that could be checked against the code are true. Hosted CI then ran the first head, and found a third kind of fault (§13). Most have one root: a run could say `algorithm_complete` although an entity was never looked at, or although something was unknown.
 
 ## Decision
 
@@ -107,6 +107,8 @@ An attempt searches one partition at least, whatever its time limit. The lease i
 ### 13. Tests and mutants
 
 AC4's negatives are written: a stale fence, a lost lease, a cancelled job, an unknown COMMIT of the run, a changed digest, a missing generation, a population above its bound, another task under one command, and another root. A change of a digest is tested on the reader and not in a database. ADR-349's "Each guard has a mutant" was not true: the reviewer named ten guards without one, and four mutants that no test would have killed. Each guard named there, and each one of this round, now has one. **Whether the tests kill them is not known before they run.**
+
+**No search had ever worked on a database.** The statement that reads the frozen assertions gave its list of names the alias `n`, which the landed index joins use for identifiers, so PostgreSQL refused it (`DuplicateAlias`). Reading it against the DDL did not show that; the first hosted run did. The list is called `frozen` now.
 
 ### 14. Corrections by section
 

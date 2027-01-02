@@ -26,11 +26,11 @@ from tests.support.resolution_candidate_routes import (
     context_body,
     task,
 )
-from tests.support.resolution_candidates import UNREGISTERED
+from tests.support.resolution_candidates import UNREGISTERED, schema_problems
 from tests.support.schemas import reaching_by_name
 
 RUN = "res_c02_5"
-WIRES = ("Wire_res_c02_1", "Wire_res_c02_2", "Wire_res_c02_3", "Wire_res_c02_5", "Operation",
+WIRES = ("Wire_res_c02_1", "Wire_res_c02_2", "Wire_res_c02_3", "CommandContext", "Operation",
          "Problem")  # fmt: skip
 
 
@@ -84,6 +84,10 @@ class CandidateRouteWorld:
             if_match = str(json.loads(admitted.content)["admission_etag"])
         sent = {"context": context_body(context.tenant_id, **guard),
                 "input": task() if body is None else body}  # fmt: skip
+        # ``Wire_res_c02_5`` is exactly these two; its own body has an annotation that no registry
+        # takes. A test that sends another input says itself what is wrong with it.
+        assert wire_valid(sent["context"], "CommandContext") == []
+        assert body is not None or schema_problems(sent["input"], "ResolutionTask") == []
         key = key or f"key-{self.keys}"
         response = session.post(RUNS, sent, HTTP_IDEMPOTENCY_KEY=key, HTTP_IF_MATCH=if_match)
         return response, if_match, key
