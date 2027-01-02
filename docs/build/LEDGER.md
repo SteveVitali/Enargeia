@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA03B             # 162 (first run merged; hosted CI, independent review and audit follow); DATA03A #106 ready
+nextTicket:      DATA03B             # 162 (repair round 1 merged; hosted CI and a focused re-review follow); DATA03A #106 ready
 lastCompleted:   DATA03A             # ready #106, engineered/fixture layers (D-DATA03A-1..7 owed: text/spatial/vector, rows in place, readings, runtime, mutants)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-02T03:18:51Z
+updatedAt:       2027-01-02T04:12:14Z
 ```
 
 ## OPEN FINDINGS
@@ -1713,3 +1713,5 @@ updatedAt:       2027-01-02T03:18:51Z
 - 2027-01-02T03:18:51Z — coordinator — DATA03B # 162: first run merged; none of its Python tests, database cases or browser specs has run, and hosted CI on this head is their first run. DATA03A # 161: hosted CI 53233746657 on 80b95568 passed (18,506 passed and 3 skipped in Python and PostgreSQL, checker 356, all 209 Chromium tests, one of them at its second try: the known F-047), and PR #106 left draft. CI runs the Python suite in two parts from this head on (B81, ADR-329). Correction to B79: the empty closeout commits on #85 and #96 had turned both red, because the history check dates a record line that came in by a merge commit by the newest commit (BM-CLOCK-01 R2, over 48 h); the coordinator had pushed them without that check. Both are removed (B80). **Verify:** validator in both modes; the changed harness test has not run · **Deferrals:** none opened or closed · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2027-01-02T04:09:51Z — repair — DATA03B # 162 repair round 1 (data03b-work 21522df4..HEAD, ADR-330): every finding of the independent review (4 major, 12 minor) and of the audit (1 high, 4 medium, 12 low) answered, with the failures of hosted CI 53241271977 (111 in Python, 3 in Chromium). A head only moves forward; each scope needs a use at its own epoch, and readers are judged by the uses of now; the accepted manifest is registered under `release-record/1` with a receipt of its effect; a withheld release is as if it never was for commands too; the build keeps its policy epochs. CI had found two product faults: no candidate could be recorded, and the forms sent null versions. **Verify:** read only. No pytest, lint, type check or frontend test ran, because the host was reserved; mutants `check` 107 offline and 37 `pg`, 0 lost, none run; validator in both modes · **Deferrals:** opened D-DATA03B-8; notes on D-DATA03B-1, -4 to -7, D-RES04A-3, D-DATA03A-2, -5, -6, D-FUND05-3, D-DATA00F1-4, D-ADMIN01B-2; none closed · harness: claude-code/claude-opus-5-6/subagent
+
+- 2027-01-02T04:12:14Z — coordinator — DATA03B # 162: hosted CI 53241271977 on 21522df4 failed (python-1 90 failed and 5,754 passed, python-2 21 failed and 12,856 passed with 3 skipped, Chromium 3 failed and 210 passed; lint, checker and validator passed). Two product faults were behind it: no candidate could be recorded, and the browser forms sent null versions. The independent review asked for changes (4 MAJOR, 12 MINOR), and the audit found 1 high, 4 medium and 12 low. Repair round 1 (ADR-330) is merged; neither its tests nor its lint has run, because another project used the host, so hosted CI on this head is their first run. A focused re-review follows. CI with the Python suite in two parts took 26 minutes (B81, ADR-329). **Verify:** validator in both modes · **Deferrals:** D-DATA03B-8 opened by the worker; none closed · harness: claude-code/claude-opus-5-6/coordinator
