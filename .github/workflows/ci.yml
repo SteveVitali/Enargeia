@@ -33,6 +33,7 @@ jobs:
         options: >-
           --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
           --health-interval 2s --health-timeout 5s --health-retries 60
+          --shm-size 1g
     env:
       ENARGEIA_TEST_PG_DSN: postgresql://postgres:postgres@localhost:5432/postgres
     steps:

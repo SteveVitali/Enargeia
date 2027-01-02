@@ -186,6 +186,9 @@ COMMIT_ROUTES = (
     ("/v1/engine/commits/{id}/dependencies", "GET", "arch_c03_4"),
 )
 
+# The ARCH-C09 native handle read (ADR-167).
+NATIVE_HANDLE_ROUTES = (("/v1/engine/source-records/{id}", "GET", "e201_native_handle_read"),)
+
 # The C201-UI08 refresh schedule, C201-UI09 run and C201-UI11 evidence routes (ADR-152).
 ACQUISITION_ROUTES = (
     ("/v1/engine/refresh-schedules", "GET", "c201_ui08_1"),
@@ -292,6 +295,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *ACQUISITION_ROUTES,
         *EXTRACTION_ROUTES,
         *COMMIT_ROUTES,
+        *NATIVE_HANDLE_ROUTES,
     ):
         kind = RequestClass.UNSAFE_JSON if method == "POST" else RequestClass.SAFE_JSON
         add(path, method, kind, (operation,))

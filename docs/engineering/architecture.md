@@ -335,6 +335,18 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > as a configuration of `frontend/src/catalog/record-panel.tsx`. Tests
 > `tests/engine/canonical_commits/`, `tests/engine/workbench/commits/`; support
 > `tests/support/canonical_commits.py`.
+> **Update (DATA02B, ADR-166, ADR-167; 2026-12-23):** a new library package
+> `engine/native_handles/` (`-> canonical_commits, schemas, codec`), the `native_handle_registration`
+> subtype of the canonical transaction: `documents` (the closed `NativeHandlePlan` decoder, the
+> final `SourceRecordHandleV2`, the `NativeHandleAttachment` artifact, the C202 subject binding),
+> `registry` (reads of the sole occurrence registry and accepted V2 batch members), `validator`
+> (`NativeRegistrationValidator`), `registration` (`accept_registration`,
+> `register_native_handles`: TX-A plus the handle rows in one transaction) and `reads`. The
+> workbench owner is `engine/workbench/native_handles/` (`owner`; `workbench -> native_handles`),
+> view `views/native_handles.py`; the knowledge module mounts the source-record drawer as a
+> configuration of `frontend/src/catalog/record-panel.tsx`. Tests `tests/engine/native_handles/`,
+> `tests/engine/workbench/native_handles/`; support `tests/support/native_handles.py`,
+> `tests/support/native_handle_routes.py`.
 > Nineteen
 > corrective tickets implement the target before ADMIN01A2, in this order: CODEORG02, 03A, 03B, 04, 05A,
 > 05B, 06, 07, 08, 09, 10A, 10B, 11A, 11B, 12A, 12B, 13A, 13B, 14 (ADR-070 §7, ADR-071 §3). Where this guide says a rule is
@@ -439,6 +451,9 @@ engine/
                        refusals, proposal (CanonicalChangeProposal v2), frontier (vectors),
                        subtypes (the one validator dispatch port), artifacts, acceptance (TX-A),
                        inspection (tenant snapshots)
+  native_handles/      native handle registration and explicit legacy attachment (library):
+                       documents (plan, handle, attachment), registry (occurrence reads),
+                       validator (the native subtype), registration (TX-A + handle rows), reads
   ontology/            the operational ontology and type registry (library): vocabulary (H1-H8,
                        D1-D8 application map, lifecycle), signatures (E201 OntologyVersion,
                        identity), compatibility, registry, conformance (C202 proposals), profiles
@@ -486,6 +501,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.native_contracts` | versioned native contracts and connector capability qualification: closed C201 stream contract, native schema and preservation decoders, the in-process registry of stream contracts, native schemas, connector profiles and capability probe plans (tenant-private, head compare-and-set), qualification against one exact stream, deployment and epoch (sealed; observations re-read; the use review judged again), the `EgressPlan` of a qualified stream plan over its admitted route, and the source-group stream member resolver (ADR-150) | `NativeContracts`, `Qualification`, `QualificationRefused`, `ContractRefusal`, `plan_egress`, `AdmittedRoute`, `CapabilityObservation`, `decode_stream_contract`, `decode_native_schema`, `decode_preservation_profile` (all from `engine.native_contracts`) | wheel-owned by construction (reads no checkout file; library only, no network) |
 | `engine.acquisition` | known-stream refresh schedules separate from discovery (versioned E201 `ScheduleDraft`, due-slot identity, coalesced and missed slots recorded, run-now), acquisition runs of one exact qualified stream version (F2 plans, partitions, attempts and evidence; C201 checkpoints committed atomically with counters and the evidence manifest under the claim's fence; resume bindings; coverage with an unknown denominator), every request through the egress guard with a fresh egress plan and one origin token, and the kernel bridge (each run attempt a child job of its budget root; in-process store; ADR-152) | `RefreshSchedules`, `AcquisitionRuns`, `Collector`, `KernelRuns`, `AcquisitionRunHandler`, `AcquisitionRefusal` (all from `engine.acquisition`) | wheel-owned by construction (reads no checkout file; library only, no network of its own) |
 | `engine.extraction` | document observations of retained acquisition evidence (read by exact identity and digest, never fetched), planned and executed extraction runs with R3 honesty (no invented page, geometry, box or time; a dishonest report quarantined whole), page and segment observations, task-critical field abstention, source locators resolved against the exact retained representation, independent extraction reviews, the one sandboxed parse of evidence and acquisition's sandboxed page reader (in-process store; ADR-158) | `DocumentExtractions`, `resolve`, `parse_evidence_json`, `JsonPageReader`, `PageShape`, `ExtractionRefusal` (all from `engine.extraction`) | wheel-owned by construction (reads no checkout file; library only, no network) |
+| `engine.native_handles` | the `native_handle_registration` subtype: D201 `SourceRecordHandleV2` handles registered at actual positive commits through the sole occurrence registry, explicit V2 attachments of legacy F3 and registered handles, source and observation subjects, no semantic activation (ADR-166) | `NativeRegistrationValidator`, `accept_registration`, `register_native_handles`, `read_handle`, `decode_plan` (all from `engine.native_handles`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.canonical_commits` | the sole TX-A writer: canonical commit groups and members, change sets, `canonical_change` effects and outcomes, accepted manifests, canonical heads and cumulative dependency frontiers; knowledge-vector validation; the one subtype-validator dispatch port (no installed subtype: never executed; ADR-162) | `decode_proposal`, `accept_change`, `commit_change`, `validate_vector`, `SubtypeValidators`, `CommitRefusal` (all from `engine.canonical_commits`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.execution` | the one durable-execution kernel: job states and transitions, root budget ledgers, dependencies, lease scopes and fences, cancellation scopes, effect identity, retry decisions, the atomic transactions over the installed J1/G2 job rows, read-only snapshots and budget adoption (mounted by `engine.scheduling` and `engine.workbench.jobs`; nothing granted) | `register_job`, `claim`, `renew`, `finish`, `cancel`, `reclaim`, `reconcile`, `promote`, `require_effect_authority`, `root_budget_state`, `RootLedger`, `LeaseScope`, `CurrentContext` (all from `engine.execution`) | wheel-owned by construction (reads no checkout file; library only, no entry point; not yet measured by a wheel build) |
 
@@ -507,7 +523,8 @@ codec      control     checkout          (depend on no engine package)
    synthetic -> schemas, codec, checkout
    workbench -> security, schemas, control, codec, checkout, current_control, ontology, execution,
                 provenance, source_catalog, review_decisions, admission, discovery,
-                native_contracts, acquisition, extraction, canonical_commits
+                native_contracts, acquisition, extraction, canonical_commits,
+                native_handles
    execution -> control, codec
    scheduling -> execution, control
    ontology -> codec
@@ -523,6 +540,7 @@ codec      control     checkout          (depend on no engine package)
                   security, codec
    extraction -> acquisition, admission, use_policy, parser_sandbox, security, codec
    canonical_commits -> execution, schemas, control, codec
+   native_handles -> canonical_commits, schemas, codec
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
@@ -565,7 +583,10 @@ codec      control     checkout          (depend on no engine package)
   `canonical_commits -> execution, schemas, control, codec` and `workbench -> canonical_commits`
   (ADR-162, ADR-163: the one TX-A writer over the kernel's effect guard, the one current-control
   witness, the one codec and the one schema validator; the ARCH-C03 owner
-  `engine.workbench.commits`).
+  `engine.workbench.commits`); `native_handles -> canonical_commits, schemas, codec` and
+  `workbench -> native_handles` (ADR-166, ADR-167: the native subtype installed in the kernel's
+  one validator registry, the handle rows written in the kernel's TX-A transaction; the ARCH-C09
+  read owner `engine.workbench.native_handles`).
 - Forbidden examples: `security → database` (until CODEORG04 `fund03.isolation` imported the installers),
   `use_policy → security` (until CODEORG06 the evaluator imported `fund03.authorization`; it now
   imports `engine.control`), any production

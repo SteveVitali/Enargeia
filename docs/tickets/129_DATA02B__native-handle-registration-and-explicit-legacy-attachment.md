@@ -114,3 +114,34 @@ The exact30-record shared static fixture factory DATA00F1 supplies the complete 
 - Sole operation handlers: e201_native_handle_read. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/DATA02B.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+## 2026-12-23T23:15:59Z — coordinator dispatch note (after DATA02A)
+
+PR-Identity: DATA02B
+
+**Branch.** Branch stevenvitali/enargeia-v09-data02b forks from the DATA02A tip (PR #73, 2909fe1b), which is in repair round 1 (operator decision B74 O1: pipeline depth 2). The coordinator merges the DATA02A repair forward into this branch. Ancestors through #72 are merged into main. The PR targets stevenvitali/enargeia-v09-data02a while #73 is open, else main.
+
+**The kernel you plug into is being repaired.** DATA02B is the first subtype owner of `engine.canonical_commits`. Its repair round (ADR-164) is fixing, among others: an input vector must name exactly the owning and read scopes (no extra cut is merged, and refusals never disclose another scope's high-water mark); read-scope bindings judged per scope with their policy epoch; `accept_change` leaves nothing behind on a late refusal; a subtype validator receives frozen or copied inputs and cannot change what the transaction checks, stores or fingerprints; references resolve only within readable scopes; derived IDs are unambiguous. Write your subtype validator so it never mutates its inputs, never relies on an extra vector cut, and reads only what the commit may read. Keep your use of the kernel's API narrow, and list in your report every kernel symbol you use, so the merge-forward is mechanical. Don't fix the kernel yourself: report any kernel defect you hit.
+
+**Paths.** The header's `base_branch: current checkout` is historical, and the contract's runtime anchors were never inspected. Name new code by responsibility, never by ticket; in the same change add its layer to the dependency-rules table, the module map and the review checker.
+
+**ADR numbers.** ADR-164 and ADR-165 are reserved for DATA02A repair rounds. DATA02B's ADRs start at ADR-166.
+
+**Closure audit (coordinator, before dispatch).** `closure.json` has no unresolved edges. Every object in the packet's `schema.sql` (`native_handle_v2`, `native_handle_attachment`, `observation_subject`, `source_subject`, `temporal_extent`) is already installed by the pinned storage SQL. Never edit pinned SQL, never re-create or alter those objects, never add objects to `g2_contract`/`j1_contract`. The exact g2 native occurrence registry stays the sole tuple registry: consume it, never a second one. If a writer function, policy or grant the contract needs is missing, stop at an ADR and a deferral.
+
+**Interfaces to consume, never duplicate** (read through the dated AGENTS.md notes): `engine.canonical_commits` (register exactly the `native_handle_registration` subtype through its one subtype-validator registry; the commit transaction is its, never a copy), `engine.codec`/`engine.schemas`, `engine.database`, `engine.security`/`engine.control`/`engine.current_control`, `engine.execution`, `engine.use_policy`, `engine.native_contracts` and `engine.acquisition` where native streams and staged runs are referenced (by exact identity; never refetch), `engine.synthetic.corpus` from tests only, `engine.workbench.commands` and the frontend inspection/command libraries (the native drawer and `e201_native_handle_read`). Native-only registration needs no ActivationBinding; positive native registration precedes any semantic execution.
+
+**Known kernel limit (D-DATA02A-1).** The job kernel refuses a child job outside its parent's scope, so a multi-owner commit cannot be set up through the kernel yet; DATA02A's two-scope tests use a test-only root rebinding. Use single-owner commits where the contract allows; where it needs more, use the same test-only helper and say so.
+
+**Grants.** F-018 is still open: add no grant, role or policy to the shipped installation; tests grant only in throwaway databases.
+
+**Bundle.** The shell bundle is about 153,071 of 153,600 compressed bytes (about 529 left). The native drawer loads only when selected (10 §7), or its dedicated forms are a deferral with the budget measured. Never raise the budget.
+
+**DEFERRALS.** Read DEFERRALS in full. Close or note every row naming DATA02B, native handles or legacy attachment, `e201_native_handle_read`, D-DATA02A-* where this ticket is the subtype owner, D-DISC03A-5/D-DISC03B rows naming native batches, and D-DATA00F1-* that this ticket consumes.
+
+**Scope and isolation:**
+- **Tenant scope:** ADR-133 §5 and ADR-139 §1; shared records need the platform scope of D-OPS03-10 and are refused 403 until it exists.
+- **Fixtures only:** no network of any kind (no git fetch, no DNS, no UDP, no package download), no source contact, no held data or metadata, no paid or model call.
+- **PostgreSQL tests:** use the shared fixtures and DATA02A's test support; never commit to the shared `storage_db`. Disk is tight (about 18 GB free, and the DATA02A repair worker also runs PostgreSQL tests): check `df -g /` before every PostgreSQL or browser run and stop below 12 GB. Do not run the full `make test`. Run `tests/engine/execution` and `tests/architecture` as well as your suites (DATA02A's first CI run failed `test_disabled_kernel.py`, which the coordinator caught only in CI), and `uv run mypy --platform linux` as well as `make lint`.
+- **Known flake F-051:** `tests/engine/scheduling/test_worker_release_gate_pg.py` under load; not yours.
+- **Context:** keep reads selective; earlier workers peaked between 420k and 780k tokens.

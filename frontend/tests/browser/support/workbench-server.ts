@@ -63,6 +63,7 @@ export type ServerCommand =
   | { op: "connect_commits"; mailbox: string; password: string }
   | { op: "lose_commits_answer" }
   | { op: "stale_commit_head" }
+  | { op: "connect_native_handles"; mailbox: string; password: string }
   | { op: "lose_catalog_answer" }
   | { op: "revoke_catalog"; permission: string }
   | { op: "advance_catalog_epoch" }
@@ -150,6 +151,7 @@ type Replies = {
   connect_commits: { proposal: Record<string, unknown>; root: string };
   lose_commits_answer: { ok: true };
   stale_commit_head: { ok: true };
+  connect_native_handles: { ok: true; handles: string[] };
   lose_catalog_answer: { ok: true };
   revoke_catalog: { ok: true };
   advance_catalog_epoch: { ok: true };

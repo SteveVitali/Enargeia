@@ -368,6 +368,7 @@ def session_server() -> Iterator[str]:
         container = _docker(
             "run", "--detach", "--rm", "--platform", "linux/amd64",
             "--label", "enargeia-test=1",
+            "--shm-size", "1g",  # as CI (ADR-169): the default 64 MB fills late in a full run
             "--env", f"POSTGRES_PASSWORD={password}",
             "--publish", "127.0.0.1::5432",
             PG_IMAGE,

@@ -68,6 +68,7 @@ export {
 } from "./api/acquisition.ts";
 export { EXTRACTION_COMMANDS, EXTRACTION_FAMILIES } from "./api/extraction.ts";
 export { COMMIT_COMMANDS, COMMIT_FAMILIES } from "./api/commits.ts";
+export { NATIVE_HANDLE_FAMILIES } from "./api/native-handles.ts";
 export { isRatePage, isRateState, type RateInspection } from "./api/origins.ts";
 export { isCostPage, type CostReadout } from "./api/cost-readouts.ts";
 export {
