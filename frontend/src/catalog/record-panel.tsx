@@ -180,7 +180,10 @@ export function RecordPanel({
   );
   const history = useRead(
     client,
-    item && listed ? `${item}/history` : null,
+    // A collection whose history is a part of its own shows it there.
+    item && listed && !config.families[family]?.includes("history")
+      ? `${item}/history`
+      : null,
     isAcquisitionHistory,
     generation,
   );

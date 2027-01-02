@@ -24,6 +24,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta
 from enum import StrEnum
 from functools import partial
+from types import SimpleNamespace
 from typing import Any
 from wsgiref.simple_server import make_server
 
@@ -155,6 +156,7 @@ from .reconciliation_routes import MountedReconciliation, ReconciliationProvider
 from .relation_plan_routes import MountedPlans, PlansProvider
 from .relation_planning import LICENCE, entity
 from .release_routes import MountedReleases, ReleasesProvider
+from .repair_routes import MountedRepairs, RepairsProvider
 from .resolution_candidate_routes import CandidatesProvider, MountedCandidates
 from .source_catalog import BUDGET_ROOT as CATALOG_ROOT
 from .source_catalog import (
@@ -551,6 +553,7 @@ class Op(StrEnum):
     LOSE_RELEASES_ANSWER = "lose_releases_answer"
     CONNECT_CANDIDATES = "connect_candidates"
     END_CANDIDATE_RUN = "end_candidate_run"
+    CONNECT_REPAIRS = "connect_repairs"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -629,6 +632,7 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.LOSE_RELEASES_ANSWER: frozenset(),
     Op.CONNECT_CANDIDATES: frozenset({"mailbox", "password"}),
     Op.END_CANDIDATE_RUN: frozenset({"rows"}),
+    Op.CONNECT_REPAIRS: frozenset({"mailbox", "password"}),
 }
 
 # Statuses whose response has no body, so it declares no length (RFC 9110 §8.6).
@@ -1552,6 +1556,22 @@ def main() -> None:
                     # The job of the last run ends after ``rows`` partitions, or all (``null``).
                     candidates[0].records.finish(req["rows"])
                     reply = {"ok": True}
+                elif op is Op.CONNECT_REPAIRS:
+                    # Connects the repair owner for the signed-in owner's tenant, which has one
+                    # repair that was only asked for, over rows in memory: the stand-ins of
+                    # ``tests/support/repair_rows.py`` stay for the life of this process.
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    rt.identity.control = Control()
+                    repairing = MountedRepairs(
+                        SimpleNamespace(setattr=setattr), str(ctx.metadata["tenant_id"])
+                    )
+                    repairing.member(str(ctx.principal_id))
+                    repairing.begin()
+                    rt.command_provider = RepairsProvider(None, repairs=repairing.owner)
+                    rt.command_registry = repairing.owner.install(CommandRegistry(catalog()))
+                    rt.repairs = repairing.owner
+                    reply = {"principal": str(ctx.principal_id)}
                 elif op is Op.CONNECT_RELEASES:
                     # Connects the release owner for the signed-in owner's tenant, which has one
                     # generation that nobody validated, over records in memory.
