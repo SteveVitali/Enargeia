@@ -143,3 +143,8 @@ No test, no mutant (`check` only: 87 offline and 9 `pg`, 0 without their guard) 
 | A plan of more than 16 KiB cannot be sent | F-055; D-RES04E-2 (166) |
 | A resend after the root was used up is 429 | D-RES04E-7, question 4 |
 | A change beyond 32 open repairs is not withheld by the readers of stored records | ADR-358 §5; D-RES04E-7, question 7 |
+
+### Checks of the round (2027-01-02T12:26:44Z)
+
+- Passed: Ruff check and format over the whole tree, Prettier, `mutants.py check` (87 and 9, 0 lost), the validator in tree mode and in range mode from 43dc7c3f. Every changed test module can be imported. Every name that `record-panel.js` takes from `workbench.js` is exported there.
+- **Not run: mypy, the wire check, TypeScript, ESLint and the review checker.** `lint_when_free.sh` started no step: 12 to 13% of memory was free, and 20% is the rule. It was stopped. So the nine type errors are corrected by reading only, and `frontend/build.ts` has been run but not type-checked.
