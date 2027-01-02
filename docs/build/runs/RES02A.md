@@ -3,7 +3,7 @@
 Harness: claude-code/claude-opus-5-6/subagent
 Skills: implement-spec, self-review, build-memory (validator pinned per briefs/durable-tools)
 Started: 2027-01-02T07:38:00Z (dispatch to this worker, to the minute)
-Closed: @@CLOSED@@ (provisional; the coordinator confirms after independent review and CI)
+Closed: 2027-01-02T08:16:23Z (provisional; the coordinator confirms after independent review and CI)
 
 ## Spec / Base / Branch / Config
 
@@ -106,7 +106,16 @@ Library, owner, view and tests: fabfbb26, 54875ba0. ADRs and the tests of fit: 5
 
 ## Evidence log
 
-@@EVIDENCE@@
+- **Lint has not run on the finished code.** Ruff (check and format) passed on the library, the owner and the changed files before the tests and their support were written. Since then the host had 12 to 16% free memory, and the order is 20%. Not run at all: mypy, TypeScript, ESLint, Prettier, the wire check and the review checker. `make lint` whole is owed.
+- **The frontend packages are not installed here**, so the two assets were not built and their sizes are not known: the shell (limit 153,600 compressed bytes, 153,384 before this ticket, which adds one line to it) and the on-demand asset (limit 8,192, 5,589 before). The shell may be over its limit.
+- Every statement was read against the DDL with its CHECKs and foreign keys. None has run.
+- Each test was read against the code, and the browser spec against what the panel renders. All new and changed Python files parse.
+- Mutants: `docs/build/reports/RES02A-proof/mutants.py check`: 72 offline and 26 `pg`, 0 without their guard. **None has run.**
+- Owed, offline: `tests/engine/resolution_candidates`, `tests/engine/workbench/resolution_candidates`, `tests/engine/workbench/test_workbench_server.py`, `tests/engine/execution/test_disabled_kernel.py`, `tests/engine/canonical_commits/test_producer_seals.py`, `tests/architecture`.
+- Owed, with a database: `test_runs_pg.py` and `test_stored_candidates_pg.py`. In a browser: `resolution-candidates.spec.ts` and `layout-accessibility.spec.ts` (the budgets).
+- Time added, estimated and not measured: about 20 s offline, 15 to 30 s with a database (8 cases, each in a copy of its own), 10 to 15 s in Chromium (4 tests).
+- Validator (CI-pinned) against 65523f1c: 0 violations in tree mode and in range mode (2027-01-02T08:16:23Z, on the records before this entry, and again after it).
+- ci: pending (the coordinator records it at the push)
 
 ## Evidence report
 

@@ -41,7 +41,12 @@ AC1 engineered: met. AC2 fixture-verified: met-engineered(D-RES02A-9). AC3 stagi
 
 ## Evidence
 
-@@PR@@
+- **`make lint` has not run on the finished code**: the host had too little free memory. Ruff passed on the library and the owner only. mypy and every frontend check are owed.
+- The assets were not built, so their sizes are not known. The shell was 216 bytes under its limit before this PR adds one line to it.
+- Every statement was read against the DDL with its CHECKs and foreign keys.
+- Mutants: 72 offline and 26 `pg`, each finds its guard; none has run.
+- Validator (CI-pinned) against 65523f1c: 0 violations in tree mode and in range mode.
+- Tests added, estimated: about 20 s offline, 15 to 30 s with a database, 10 to 15 s in Chromium.
 
 ## Deferrals
 
