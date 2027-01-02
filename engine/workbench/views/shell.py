@@ -30,6 +30,7 @@ from ..operations import OPERATIONS_PURPOSE
 from ..reconciliation import RECONCILIATION_PURPOSE
 from ..registration import ReadFailure, read_registration
 from ..relation_planning import RELATION_PLANNING_PURPOSE
+from ..resolution_candidates import RESOLUTION_CANDIDATES_PURPOSE
 from ..review_decisions import REVIEW_PURPOSE
 from ..routes import MODULES
 from ..runtime import Runtime
@@ -150,6 +151,8 @@ def _module_page(
             "indexes_purpose": INDEXES_PURPOSE if rt.indexes else "",
             # The release purpose (empty while no release owner is connected).
             "releases_purpose": RELEASES_PURPOSE if rt.generation_releases else "",
+            # The candidate run purpose (empty while no candidate owner is connected).
+            "candidates_purpose": RESOLUTION_CANDIDATES_PURPOSE if rt.resolution_candidates else "",
             # The stored content purpose (empty while no content owner is connected).
             "content_purpose": CONTENT_PURPOSE if rt.content_inspection else "",
             # The semantic intake purpose (empty while no semantic intake owner is connected).

@@ -108,6 +108,13 @@ ARTIFACT_KIND_PRODUCERS: Final[Mapping[str, str]] = MappingProxyType(
         "SegmentSetPlan": "canonical segments",
         "SegmentValidation": "canonical segments",
         "SegmentManifest": "canonical segments",
+        "BlockingPolicy": "resolution candidates",
+        "EligiblePopulation": "resolution candidates",
+        "ResolutionTask": "resolution candidates",
+        "ResolutionFrame": "resolution candidates",
+        "CandidateRunPlan": "resolution candidates",
+        "CandidateBlock": "resolution candidates",
+        "CandidateRun": "resolution candidates",
     }
 )
 

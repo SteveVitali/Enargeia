@@ -3643,3 +3643,15 @@ Read the DATA06A note above with these changes (kept as written).
 - **Sets before** are compared with the accepted rows, never read for a seal. One unavailable object closes its set for every reader. Another tenant is told nothing that it would not be told without a set.
 - **Whoever writes `entity_anchor` or `assertion_closure` first** writes each row at a commit that a group made, or its scope gets no further set (D-DATA06A-9).
 - **Tests**: `SegmentWorld.authority(uses=…)` and `narrowed(member, *kept)` for a use of less; `FixtureStore(named=…)` names versions.
+
+## 2027-01-02T08:11:21Z — RES02A engine.resolution_candidates and the RES-C02 owner (ADR-342 to ADR-349)
+
+- **`engine.resolution_candidates`** (Django-free; grants nothing) is the one search for candidates: which pairs of entities share a declared key, and what was not searched. It matches nothing, makes nothing a member and measures no recall.
+- **Nobody in production writes an entity** (D-RES02A-1), and nobody says that a resolution policy is active (`PolicyStanding`, RES02B, D-RES02A-2). So in a real installation a population is empty and every task is refused. Never answer an empty or open search as "no match": ask `outcome_of`, and show every row of the account.
+- **Before a task**: `declare_policy`, `freeze_population` (accepted assertions by name, at the tenant's latest vector). **The task**: `admit`, one kernel child job (`normalize`, payload `candidate-run:<id>`), run by `CandidateRunHandler`. The same task under another command continues it, partition by partition.
+- **Passes**: `declared.RUNNABLE` (scoped identifier, native cross-reference) and `declared.UNAVAILABLE` with the reason of each other family. Whoever registers what a family needs moves it in the same change. A null is no key; a key is searched whole or left whole and counted; an unknown number is `null`, never 0.
+- **Check 3 of D202** is `run_problems`: use it wherever a `CandidateRun` is written or read.
+- **Telling**: a run is told whole while every assertion of its population may be used, and otherwise never was (ADR-347).
+- **Locks**: the tenant's (advisory, class 164), then the kernel's.
+- **Routes**: owner `engine.workbench.resolution_candidates` (purpose "resolution candidates"; `routes.RESOLUTION_CANDIDATE_ROUTES`; `Runtime.resolution_candidates` is `None` in the shipped runtime, so each is a typed 503). View: `frontend/src/knowledge/candidate-run-records.ts`.
+- **Tests**: `tests/support/resolution_candidates.py` (frames and features in memory), `resolution_candidate_rows.py` (entities on PostgreSQL), `resolution_candidate_routes.py` (`MountedCandidates`, `CandidatesProvider`); the browser server adds `connect_candidates` and `end_candidate_run` (mirrored in `ServerCommand`). Removal mutants: `docs/build/reports/RES02A-proof/mutants.py`.

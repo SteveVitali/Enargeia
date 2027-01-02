@@ -155,6 +155,7 @@ from .reconciliation_routes import MountedReconciliation, ReconciliationProvider
 from .relation_plan_routes import MountedPlans, PlansProvider
 from .relation_planning import LICENCE, entity
 from .release_routes import MountedReleases, ReleasesProvider
+from .resolution_candidate_routes import CandidatesProvider, MountedCandidates
 from .source_catalog import BUDGET_ROOT as CATALOG_ROOT
 from .source_catalog import (
     FIXTURE_KIND,
@@ -548,6 +549,8 @@ class Op(StrEnum):
     CONNECT_RELEASES = "connect_releases"
     END_RELEASE_OPERATION = "end_release_operation"
     LOSE_RELEASES_ANSWER = "lose_releases_answer"
+    CONNECT_CANDIDATES = "connect_candidates"
+    END_CANDIDATE_RUN = "end_candidate_run"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -624,6 +627,8 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.CONNECT_RELEASES: frozenset({"mailbox", "password"}),
     Op.END_RELEASE_OPERATION: frozenset({"code"}),
     Op.LOSE_RELEASES_ANSWER: frozenset(),
+    Op.CONNECT_CANDIDATES: frozenset({"mailbox", "password"}),
+    Op.END_CANDIDATE_RUN: frozenset({"rows"}),
 }
 
 # Statuses whose response has no body, so it declares no length (RFC 9110 §8.6).
@@ -738,6 +743,7 @@ def main() -> None:
         normalizations: list[MountedNormalization] = []
         # the owner over accepted assertions in memory that was connected last
         indexes: list[MountedIndexes] = []
+        candidates: list[MountedCandidates] = []
         releases: list[MountedReleases] = []
         accepted: list[MountedReconciliation | MountedLineage | MountedContent] = []
         try:
@@ -1527,6 +1533,24 @@ def main() -> None:
                 elif op is Op.LOSE_INDEXES_ANSWER:
                     # The next index command is recorded and its commit does not answer.
                     indexes[0].commits.append((True, False))
+                    reply = {"ok": True}
+                elif op is Op.CONNECT_CANDIDATES:
+                    # Connects the candidate owner for the signed-in owner's tenant, which has three
+                    # entities and one run that did not end, over records in memory.
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    rt.identity.control = Control()
+                    tenant = str(ctx.metadata["tenant_id"])
+                    searching = MountedCandidates(tenant=tenant, clock=rt.now)
+                    searching.records.begin()
+                    candidates[:] = [searching]
+                    rt.command_provider = CandidatesProvider(None, candidates=searching.owner)
+                    rt.command_registry = searching.owner.install(CommandRegistry(catalog()))
+                    rt.resolution_candidates = searching.owner
+                    reply = {"ok": True}
+                elif op is Op.END_CANDIDATE_RUN:
+                    # The job of the last run ends after ``rows`` partitions, or all (``null``).
+                    candidates[0].records.finish(req["rows"])
                     reply = {"ok": True}
                 elif op is Op.CONNECT_RELEASES:
                     # Connects the release owner for the signed-in owner's tenant, which has one
