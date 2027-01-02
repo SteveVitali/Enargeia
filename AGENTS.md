@@ -3680,3 +3680,15 @@ Read the RES02A notes above with these changes (kept as written).
 - **Unseen** is also an entity whose identifier lacks a part that the pass takes into the key (a declared qualifier, issuer, namespace or literal that is null or empty), whatever another pass has of it. ADR-352 §2 lists every way in which a stated value ends without a key: extend it with `passes._keys`.
 - `Statement.unseen` says whether a searched partition met one; the state's word comes from it. Do not derive it from the status of the rows.
 - `record_store.store_record` refuses a name that was taken meanwhile as `candidate_record_taken` (conflict, 409).
+
+## 2027-01-02T11:28:54Z — RES04E the mounted repairs (ADR-353 to ADR-357)
+
+`engine.workbench.repairs` (`RepairsOwner`, purpose `repairs`) mounts `res_c09_1` to `_8` and `res_c14_1` to `_5` over the one writer `engine.repair_runs`; `Runtime.repairs` is `None` in the shipped runtime (typed 503).
+
+- **A command on a repair acts through `repair_runs.act_as_job` only**: a child job of the named root that is registered, claimed, used and finished in the command's one SERIALIZABLE transaction. Never queue a step for a person, and never write one without a job.
+- **A reader takes `witnessed=False` in its snapshot and then `require_current`** in a second transaction (`RepairStore.read`).
+- **Pause is refused** (`g4_transition_unapproved`). What a command rests on is in `basis_refs`, by kind: `ServingBarrier`, `RepairPlan`, `RepairRun`. An obligation's path ID is `projection.obligation_id`.
+- **A planner of repairs** implements `PlannedRepairs` and is passed as `planner=`; without one a replan is 503.
+- **A reader of stored records that no causal graph reads** (a receipt, a handle, a batch) asks `engine.workbench.held_records.held_records`. `CommitStore(holds=)`, `NativeHandlesOwner(store, holds)` and `NativeAcceptanceOwner(holds=)` take who answers; `None` refuses every such read. A new path that tells of a record asks the same.
+- A record view whose collection has the part `history` shows its history there and not as the common table (`record-panel.tsx`).
+- Tests: `tests/support/repair_routes.py` (`MountedRepairs` in memory, `StoredRepairs` on PostgreSQL); the browser server's `connect_repairs`.

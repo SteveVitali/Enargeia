@@ -338,3 +338,8 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-350](ADR-350-complete-is-said-only-when-every-entity-was-looked-at.md) | "Complete" is said only when every eligible entity was looked at, and nothing is unknown | RES02A (repair round 1) | Accepted |
 | [ADR-351](ADR-351-lint-reports-every-failure-in-one-run.md) | `make lint` is twelve steps, and CI reports every one that fails | RES02A (164), change to the build tooling on the coordinator's order | Accepted |
 | [ADR-352](ADR-352-a-stated-value-without-a-key-keeps-its-pass-open.md) | A stated value that makes no key keeps its pass open | RES02A (repair round 2) | Accepted |
+| [ADR-353](ADR-353-a-command-acts-on-a-repair-as-a-job-of-its-own-in-one-transaction.md) | A command acts on a repair as a job of its own, in one transaction | RES04E | Accepted |
+| [ADR-354](ADR-354-a-repair-is-told-after-the-witness-was-asked-in-a-second-transaction.md) | A repair is told after the witness was asked in a second transaction, and its names are told whole | RES04E | Accepted |
+| [ADR-355](ADR-355-what-each-command-on-a-repair-means-and-what-has-no-transition.md) | What each command on a repair means, and what has no transition | RES04E | Accepted |
+| [ADR-356](ADR-356-what-an-open-repair-names-is-absent-in-the-readers-of-stored-records.md) | What an open repair names is absent in the readers of stored records, and which ways stay open | RES04E | Accepted |
+| [ADR-357](ADR-357-what-a-mounted-repair-can-reach-and-the-findings-of-earlier-reviews.md) | What a mounted repair can reach today, and how this ticket answers the findings of earlier reviews | RES04E | Accepted |
