@@ -214,7 +214,7 @@ class CandidateRunHandler:
         """What the task lets the run hold, and what one closed document can."""
         empty = compose("r" * 512, frame, read, {}, "deferred").document
         rows = len(json.dumps(empty)) + 100 * len(empty["passes"])  # the numbers of a row grow
-        ends = {f.entity_id: {"type": {"id": f.type[0], "version": f.type[1]},
+        ends: dict[str, Any] = {f.entity_id: {"type": {"id": f.type[0], "version": f.type[1]},
                               "identity_scope": f.identity_scope} for f in read}  # fmt: skip
         passes = [one.pass_id for one in frame.policy.passes]
         sizes = {

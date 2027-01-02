@@ -327,7 +327,7 @@ def test_a_run_that_nobody_took_before_its_deadline_is_in_nobodys_way(connect: C
     population, policy = prepared(conn)
     soon = CommitWorld(conn).value(
         "SELECT to_char(clock_timestamp() AT TIME ZONE 'UTC' + interval '2 seconds',"
-        " 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')"
+        ' \'YYYY-MM-DD"T"HH24:MI:SS.US"Z"\')'
     )
     first = asked(conn, asking(population, policy, limits={"expires_at": soon}))
     other = asking(population, policy, "two", task_id="task-2")  # it has the same effect key

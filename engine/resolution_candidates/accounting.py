@@ -211,7 +211,7 @@ def _gives(
     only once, and two of them may have the same."""
     named = sum(name in pair["generating_pass_ids"] for pair in pairs)
     own = [p["generated_pairs"] - p["duplicate_pairs"] for p in passes if p["pass_id"] == name]
-    return max(own) <= named <= sum(own)
+    return bool(max(own) <= named <= sum(own))
 
 
 def require_run(run: Mapping[str, Any]) -> None:
