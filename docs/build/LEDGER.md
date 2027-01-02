@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES04E              # 165 (forks from the RES02A #109 head once CI has passed on it; #109 leaves draft then)
+nextTicket:      RES04E              # 165 (worker running); inFlight: RES02A #109 ready, with the merge loop
 lastCompleted:   RES02A              # ready #109, engineered/fixture layers (D-RES02A-1..11 owed: entities, policy owner, readings, scale, evidence)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-02T10:13:51Z
+updatedAt:       2027-01-02T10:54:57Z
 ```
 
 ## OPEN FINDINGS
@@ -1752,3 +1752,5 @@ updatedAt:       2027-01-02T10:13:51Z
 - 2027-01-02T09:38:12Z — coordinator — RES02A # 164: independent review (CHANGES REQUIRED) and adversarial audit (2 high) found that a run could say `algorithm_complete` too early. Repair round 1 (ADR-350) closes that; the focused re-review of be369f79 says READY WITH MINORS, and round 2 (ADR-352) answers its nine small findings, read by the coordinator. No further review follows. ADR-351: `make lint` is twelve steps and CI reports each that fails. D-RES02A-10 is with DATA04A (174), provisional. **Verify:** CI 53271244288 on 350c9684 failed (49 Python tests and 3 browser tests of this ticket, and one Ruff line); CI 53275687688 on be369f79 passed every test (19,346 passed and 3 skipped, Chromium 217) and failed on one Ruff line, so no later lint step has run. Hosted CI on this head is the first run of round 2 and the first whole lint · **Deferrals:** D-RES02A-10 and -11 opened by round 1; notes on -2, -4, -7 and -10; none closed · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2027-01-02T10:13:51Z — ready — RES02A # 164 ready for the operator (engineered and fixture layers; two of six pass families run; nothing is connected in the shipped runtime, no entity has a writer and no resolution policy an owner, so a real task is refused). First run (ADR-342 to ADR-349), independent review and adversarial audit, repair round 1 (ADR-350, ADR-351), a focused re-review by reading, and round 2 for its small findings (ADR-352). Hosted CI 53280173201 on 5a1d25cd (repair rounds 1 and 2) passed every test of this ticket and failed on one older test by chance: 19,353 passed, 3 skipped and 1 failed in Python and PostgreSQL, checker 356, Chromium 217, lint whole, validator clean in both modes; the one failure is DATA03A's index disclosure test, which searched the answer for the digits 5001 and met them in a random operation ID; it looks for the number alone now. This head adds records and the correction of that test only; the PR leaves draft once CI has passed on it. Not run anywhere, because the host refuses local runs for lack of memory: the 134 offline and 50 `pg` removal mutants, and the probes of the reviewer and the auditor. The operator is asked about the readings of D-RES02A-4 and D-RES02A-5 · **Deferrals:** D-RES02A-1 to -11 open (-9 PARTIAL); D-RES01C-4 rerouted to 173; none closed · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2027-01-02T10:54:57Z — dispatch — RES04E # 165 dispatched to a fresh worker on stevenvitali/enargeia-v09-res04e (forked from the RES02A head 43dc7c3f, B74 O1); ADRs from ADR-353; packet about 260 KB; contributor to REQ-P2-RES-0013, -0014 and -0016 · **Deferrals:** none opened at dispatch; the note names D-RES04B-1, -2, -4, -5, -7, -9, -10 and -11, D-OPS01-9, D-DATA02A-5, D-DATA02C-3, D-DATA02E-4 and D-RES04A-7 · harness: claude-code/claude-opus-5-6/coordinator
