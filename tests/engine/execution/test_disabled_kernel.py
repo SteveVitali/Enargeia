@@ -336,6 +336,27 @@ def test_the_index_operations_take_these_kernel_names() -> None:
     assert names == INDEX_OPERATION_NAMES and reaching(rest, "engine.execution") == []
 
 
+RELEASES = REPO_ROOT / "engine" / "generation_releases"
+RELEASE_NAMES = {
+    "AttemptOutcome", "Claim", "CurrentContext", "ExecutionRefusal", "JobPlan", "JobView",
+    "RecordAuthority", "Usage", "read_job", "read_ledger", "register_job",
+    "require_effect_authority", "scoped_ref",
+}  # fmt: skip
+
+
+def test_the_release_operations_take_these_kernel_names() -> None:
+    """A validation or publication is one job of the kernel: registered, and its outcome and the
+    release written under the effect guard. The package never claims, renews, finishes, cancels or
+    schedules one, and only its handler module registers one (ADR-326)."""
+    taken = set[str]()
+    for path in sorted(RELEASES.rglob("*.py")):
+        names, rest = _named(path.read_text(encoding="utf-8"), "engine.execution")
+        assert path.name == "operations.py" or names <= {"scoped_ref"}, path.name
+        taken |= names
+        assert reaching(rest, "engine.execution") == [], path.name
+    assert taken == RELEASE_NAMES
+
+
 INDEX_OWNER = REPO_ROOT / "engine" / "workbench" / "indexes" / "owner.py"
 INDEX_OWNER_NAMES = {"CurrentContext", "ExecutionRefusal", "JobView", "RecordAuthority", "Usage"}
 

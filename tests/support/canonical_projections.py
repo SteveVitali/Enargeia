@@ -118,6 +118,7 @@ class ProjectionRecords:
         self.states: dict[str, str] = {}
         self.operations: dict[str, Doc] = {}
         self.vector: list[tuple[str, int]] = [("A", 1)]
+        self.heads: dict[str, str] = {}  # the generation of each published head, by its release
 
     def keep(self, conn: Any, scope_id: str, sealed: Mapping[str, Any], **_: Any) -> VersionRef:
         ref = VersionRef.from_json(sealed["artifact"])
@@ -177,6 +178,8 @@ class ProjectionRecords:
             return list(reversed(kept))[:most]
         if query.startswith(b"WITH last AS"):
             return [*self.vector]
+        if query.startswith(b"SELECT r.release_id, r.generation_id"):
+            return [*self.heads.items()]
         if b"clock_timestamp" in query:
             return [(AT,)]
         return [(True,)]

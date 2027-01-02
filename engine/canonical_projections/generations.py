@@ -11,8 +11,11 @@ What the registry had is an input too. The account of a generation (``accounts``
 registry has more, the same work is another revision of the generation beside the first one, and
 ``restore`` writes damaged rows again exactly as the generation that is named had them.
 
-A generation stays ``building``. Whether it is validated, published or abandoned is decided by the
-release owner (DATA03B), who has ``build``, ``restore``, ``compare`` and ``read_generation`` for it.
+A generation stays ``building``. Whether it is validated or published is decided by
+``engine.generation_releases``, which has ``compare`` and ``read_generation`` for it. The rows that
+a published head rests on are kept: a build that would change one is refused
+``release_rests_on_rows`` unless its caller names that release as one that gives way
+(``yielding``; ADR-323 §3).
 Nothing here moves a head or touches an accepted assertion, and a build that is refused leaves
 nothing.
 """
@@ -188,6 +191,24 @@ def _edges(
     return edges
 
 
+def served_generations(conn: Connection, tenant_id: str) -> dict[str, str]:
+    """The generation of each published head of the tenant, by the ID of its release."""
+    rows = conn.execute(_SERVED, (tenant_id,)).fetchall()
+    return {str(release): str(generation) for release, generation in rows}
+
+
+def _require_served(
+    conn: Connection, tenant_id: str, yielding: frozenset[str], bounds: Bounds, beat: Beat
+) -> None:
+    """Refuse rows that were just written if a published head does not hold with them."""
+    for release, name in sorted(served_generations(conn, tenant_id).items()):
+        if release in yielding:
+            continue
+        held = read_generation(conn, tenant_id, name)
+        if held is None or compare(conn, tenant_id, held, bounds, beat).differing:
+            raise CommitRefusal("release_rests_on_rows", "conflict", release)
+
+
 def _due(row: Row, registry: Registry) -> bool:
     """Whether the row is to be written again: it does not hold its body, or the registry had
     another answer when it was written."""
@@ -224,14 +245,18 @@ def _projected(
 def build(
     conn: Connection, tenant_id: str, vector: Vector, builder: Builder, *,
     capabilities: Iterable[str], now: datetime, bounds: Bounds | None = None,
-    beat: Beat = lambda: None,
+    beat: Beat = lambda: None, yielding: Iterable[str] = (),
 ) -> Built:  # fmt: skip
     """Build the generation of ``vector`` for ``capabilities`` with what the registry has now, or
     find it (module docstring). The caller holds the transaction, and commits or undoes all of it.
     One who chose ``vector`` otherwise than by ``latest_vector`` asks ``require_every_scope`` in
-    the same snapshot. ``beat`` is called between the steps of a long build."""
-    required = require_buildable(capabilities)
-    return _build(conn, tenant_id, vector, builder, required, now, bounds or Bounds(), beat, None)
+    the same snapshot. ``beat`` is called between the steps of a long build. ``yielding``: the
+    releases that may lose their rows by it (module docstring)."""
+    required, bounds = require_buildable(capabilities), bounds or Bounds()
+    built = _build(conn, tenant_id, vector, builder, required, now, bounds, beat, None)
+    if built.rewritten:
+        _require_served(conn, tenant_id, frozenset(yielding), bounds, beat)
+    return built
 
 
 def restore(
@@ -376,6 +401,12 @@ _BY_ID: Final = _GENERATION + b"g.generation_id = %s"
 _NEWEST: Final = _GENERATION + (
     b'g.state = ANY(%s::text[]) ORDER BY g.created_at DESC, g.generation_id COLLATE "C" LIMIT 1'
 )
+_SERVED: Final = (
+    b"SELECT r.release_id, r.generation_id FROM engine_p2.release_head h"
+    b" JOIN engine_p2.engine_release r ON r.release_id = h.release_id"
+    b" JOIN engine_p2.artifact_version a ON a.kind = 'GenerationManifest'"
+    b" AND a.artifact_id = r.generation_id AND a.version = '1' WHERE a.body->>'tenant_id' = %s"
+)
 _RECORDED: Final = (
     b"SELECT count(*) FROM engine_p2.generation WHERE generation_id = ANY(%s::text[])"
 )
@@ -465,6 +496,7 @@ __all__ = [
     "read_generation",
     "restore",
     "revision_id",
+    "served_generations",
     "try_lock_tenant",
     "work_of",
 ]

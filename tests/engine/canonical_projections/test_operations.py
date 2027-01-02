@@ -43,7 +43,7 @@ class Connection:
 
     def execute(self, query: bytes, params: Any = ()) -> Any:
         self.asked.append((query, params))
-        return SimpleNamespace(fetchone=lambda: (AT,))
+        return SimpleNamespace(fetchone=lambda: (AT,), fetchall=lambda: [])
 
     def commit(self) -> None:
         if self.lost and self.ended:
@@ -291,6 +291,29 @@ def test_a_rebuild_goes_on_only_from_what_it_was_given_for(
         worked(planned())
 
 
+def test_the_rows_of_a_published_head_are_written_as_it_had_them(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """ADR-323 §3. Another build needs the name of the release that gives way."""
+    done = SimpleNamespace(generation=HELD, coverage=SimpleNamespace(counts={}), resumed=True,
+                           rewritten=0)  # fmt: skip
+    told: list[tuple[str, Any]] = []
+    heads = {"release-1": HELD.generation_id}
+    monkeypatch.setattr(operations, "served_generations", lambda *_: heads)
+    monkeypatch.setattr(operations, "current_generation", lambda *_: HELD)
+    for name in ("build", "restore"):
+        monkeypatch.setattr(operations, name, lambda *_, act=name, **options: (
+            told.append((act, options.get("yielding"))), done)[1])  # fmt: skip
+    worked(planned())
+    worked(planned(yields="release-1"))
+    assert told == [("restore", None), ("build", ("release-1",))]
+    with pytest.raises(CommitRefusal, match="release_changed"):
+        worked(planned(yields="release-0"))
+    heads.clear()
+    worked(planned())
+    assert told[2:] == [("build", ())]
+
+
 # --- the admission --------------------------------------------------------------------------
 @pytest.fixture
 def admission(monkeypatch: pytest.MonkeyPatch) -> Any:
@@ -340,8 +363,9 @@ def admission(monkeypatch: pytest.MonkeyPatch) -> Any:
     return found
 
 
-def asked(action: Any = "rebuild", expected: Any = HELD) -> Any:
-    wanted = Request(action, "key", None if expected is None else expected.ref, "c1", "p1", "r")
+def asked(action: Any = "rebuild", expected: Any = HELD, yields: str | None = None) -> Any:
+    named = None if expected is None else expected.ref
+    wanted = Request(action, "key", named, "c1", "p1", "r", yields)
     conn: Any = Connection()
     return admit(conn, wanted, context=context("A"), authority=AUTHORITY, builder=BUILDER)
 
@@ -386,6 +410,17 @@ def test_nothing_to_validate_and_another_generation_are_refused(admission: Any) 
     admission.held = None
     with pytest.raises(CommitRefusal, match="generation_absent"):
         asked("validate", None)
+
+
+def test_only_a_published_head_can_give_way(
+    admission: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(operations, "served_generations", lambda *_: {"release-1": "generation-1"})
+    with pytest.raises(CommitRefusal, match="release_changed"):
+        asked(yields="release-0")
+    assert "vector" not in admission.steps and not admission.plans
+    asked(yields="release-1")
+    assert admission.plans[0]["yields"] == "release-1"
 
 
 @pytest.mark.parametrize(("left", "given"), [(1, 1), (100, 6)], ids=["the root's", "its own"])
