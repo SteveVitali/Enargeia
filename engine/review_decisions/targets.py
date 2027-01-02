@@ -53,7 +53,9 @@ class ReviewSubject:
 
 
 class ReviewTarget(Protocol):
-    """A reviewable kind's owner. Every answer is about the caller's realm and tenant now."""
+    """A reviewable kind's owner. Every answer is about the caller's realm and tenant now. A
+    target may also declare ``single_decision = True``: each exact version then takes one
+    decision, refused under the book's lock (``candidate_already_decided``; ADR-179 §6)."""
 
     @property
     def permission(self) -> str:
