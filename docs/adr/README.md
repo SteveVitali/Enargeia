@@ -325,3 +325,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-337](ADR-337-the-bytes-are-behind-one-port-and-every-location-is-accounted-for.md) | The bytes are behind one port, and every location is accounted for before it is used | DATA06A | Accepted |
 | [ADR-338](ADR-338-a-record-is-read-through-the-indexes-or-not-told.md) | A record is read through the exact indexes, or nothing is told; the rows stay the one authority | DATA06A | Accepted |
 | [ADR-339](ADR-339-what-reviews-found-and-how-the-segment-library-answers.md) | What reviews of recent tickets found, and how the segment library answers | DATA06A | Accepted |
+| [ADR-340](ADR-340-the-uses-cover-the-records-and-nothing-is-stored-that-cannot-be-sealed.md) | The uses cover the records, and nothing is stored that cannot be sealed | DATA06A (repair round 1) | Accepted |

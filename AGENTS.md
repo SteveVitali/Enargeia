@@ -3632,3 +3632,14 @@ are: a loop over refused builds resets them in each turn.
 - **Octets** are behind `SegmentStore` (create-only `put`, bounded `get`); no store is connected. Nothing is deleted: `SegmentSets.staged` lists every location that an attempt named, for 181.
 - **PyArrow** is pinned and used in `files.py` only, loaded by the first file. A change of a column, field ID or order is a new `FORMAT`; `test_segment_files.py` pins the digest of the layouts.
 - **Tests**: `tests/engine/canonical_segments/` (fixture `segment_world`, one database copy for each test); `tests/support/canonical_segments.py` has `FixtureStore`, which loses, damages, truncates and replaces.
+
+## 2027-01-02T06:34:56Z — DATA06A repair round 1 (ADR-340)
+
+Read the DATA06A note above with these changes (kept as written).
+
+- **The uses of a caller have to name what they store.** `Authority(uses=(…))`: together every resource and field policy of the range, else `use_not_covering`. Any owner that stores, serves or copies records asks `engine.canonical_commits.require_parts_covered(needed, uses)` with `parts_of(binding)`; never compare them anew. An entity or a closure is covered by the `store` uses of the change of its commit.
+- **Writing**: `SegmentSets.stage` needs a connection with no transaction open; it asks before each file whether the plan is the last one and the caller still may. `set_aside(..., decision)` is the way out of a plan that was never sealed. A plan proves the whole set before a byte is stored.
+- **The store** gets a time limit with each call (`put(location, data, seconds)`, `get(location, version, most, seconds)`) and its late answers are none. Pass a `Traffic` to learn what was sent and read.
+- **Sets before** are compared with the accepted rows, never read for a seal. One unavailable object closes its set for every reader. Another tenant is told nothing that it would not be told without a set.
+- **Whoever writes `entity_anchor` or `assertion_closure` first** writes each row at a commit that a group made, or its scope gets no further set (D-DATA06A-9).
+- **Tests**: `SegmentWorld.authority(uses=…)` and `narrowed(member, *kept)` for a use of less; `FixtureStore(named=…)` names versions.

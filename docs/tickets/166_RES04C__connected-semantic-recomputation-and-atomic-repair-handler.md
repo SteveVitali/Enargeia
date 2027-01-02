@@ -135,3 +135,8 @@ The exact30-record shared static fixture factory DATA00F1 supplies the complete 
   (08 §4), and states the version of a correction. D-DATA02D-1.
 - It needs a recorded use with its exact request and retention version (D-DATA02D-5), and content with a fraction cannot be staged
   today (D-DATA02D-7).
+
+## 2027-01-02T06:34:56Z — note from DATA06A (163) repair round 1 (ADR-340)
+
+- A closure is written at a commit that a commit group made, or its scope gets no further segment set. Nothing compares a closure with the change that made it: D-DATA06A-9.
+- The acceptance act does not ask whether the `store` use of a participant is of what is accepted: D-DATA06A-8 (owner provisional, the coordinator's to assign).

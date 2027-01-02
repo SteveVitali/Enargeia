@@ -130,10 +130,10 @@ def test_a_record_without_a_use_is_no_record_of_nothing() -> None:
 
 
 def test_what_no_file_holds_is_counted_by_kind_and_an_attachment_once() -> None:
-    rows = [("SupportAttachment", 2), ("NativeHandleAttachment", 1), ("D201.SourceRecordHandleV2", 0),
-            ("NativeHandleAttachment", 3)]  # fmt: skip
+    attached = "NativeHandleAttachment"
+    rows = [("SupportAttachment", 2), (attached, 1), ("native_entity_link", 0), (attached, 3)]
     found = accepted.left_out(answering(rows), Range("A", 0, 2))
-    assert found == {"SupportAttachment": 2, "NativeHandleAttachment": 3}
+    assert found == {"SupportAttachment": 2, attached: 3}
 
 
 def test_what_an_index_says_of_a_record_is_told_by_its_row_alone() -> None:

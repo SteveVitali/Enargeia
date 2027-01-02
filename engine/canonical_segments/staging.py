@@ -1,4 +1,4 @@
-"""Planning a set and writing its files (08 §5, "Stage"; ADR-336, ADR-337, ADR-340 §§3-9).
+"""Planning a set and writing its files (08 §5, "Stage"; ADR-336, ADR-337, ADR-340 §§3-6).
 
 The plan is recorded and committed before a byte is written. It names the range, what the set
 before it is, what each file will mean, and the random IDs and locations of the six files, minted

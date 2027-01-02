@@ -209,8 +209,8 @@ def test_files_that_no_set_of_the_tenant_names_stop_its_writer(segment_world: Se
     world = segment_world
     world.write()
     for kind in ("SegmentManifest", "SegmentValidation"):
-        world.x("UPDATE engine_p2.artifact_version"
-                " SET body = jsonb_set(body, '{tenant_id}', '\"t2\"') WHERE kind = %s", kind)  # fmt: skip
+        world.x("UPDATE engine_p2.artifact_version SET body ="
+                " jsonb_set(body, '{tenant_id}', '\"t2\"') WHERE kind = %s", kind)  # fmt: skip
     assert refused(world, world.write) == ("segment_records_differ", "unavailable")
     read = partial(world.reader.entities, world.conn, TENANT, "A", 2, ["x"])
     assert refused(world, read) == ("segment_coverage_incomplete", "unavailable")
