@@ -62,4 +62,8 @@ An independent review and an audit, both by reading, found one major defect and 
 
 Opened D-DATA06A-8 to -10. For the operator: D-DATA06A-2 (4), the module, and (8), the digest profile. Mutants now: 139 offline and 36 `pg`, 0 without their guard. `make lint` whole: exit 0. No test and no mutant had run when this was written.
 
+## Repair round 2 (ADR-341)
+
+The re-review found the major defect closed, and four small ones from the repair. **A plan now holds no lock but that of the scope's sets while it works**, and asks again before it is recorded, as the seal does. Who plans, stages and seals in steps can say that other octets were found. No more plans are recorded than can be listed. To be exact about round 1: a plan proves what the rows show; that the stored files are those, and that their indexes lead to the records, is proved by the seal. Mutants now: 139 offline and 40 `pg`, 0 without their guard. `make lint` whole: exit 0. No test of this round had run when this was written.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

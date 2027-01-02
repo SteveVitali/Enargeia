@@ -63,6 +63,7 @@ class FixtureStore:
     seconds: list[float] = field(default_factory=list)  # how long each call was given
     answers: Any = None  # what ``get`` says instead, or raises
     after_put: Callable[[], None] = lambda: None  # what happens once a file was written
+    before_get: Callable[[], None] = lambda: None  # once, before the next file is read
 
     def put(self, location: str, data: bytes, seconds: float) -> None:
         self.seconds.append(seconds)
@@ -82,6 +83,8 @@ class FixtureStore:
         self, location: str, version: str | None, most: int, seconds: float
     ) -> StoredBytes | None:
         self.seconds.append(seconds)
+        happens, self.before_get = self.before_get, lambda: None
+        happens()
         if isinstance(self.answers, BaseException):
             raise self.answers
         if self.answers is not None:
@@ -244,10 +247,12 @@ class SegmentWorld:
         found = conn or self.conn
         return self.sets.write(found, TENANT, Range(scope, after, upto), self.authority(scope))
 
-    def planned(self, sets: SegmentSets | None = None, after: int = 0, upto: int = 2) -> Plan:
+    def planned(
+        self, sets: SegmentSets | None = None, after: int = 0, upto: int = 2, **changes: Any
+    ) -> Plan:
         """A recorded plan of the range whose files are all in the store."""
         found, authority = sets or self.sets, self.authority()
-        prepared = found.plan(self.conn, TENANT, Range("A", after, upto), authority)
+        prepared = found.plan(self.conn, TENANT, Range("A", after, upto), authority, **changes)
         self.conn.commit()
         found.stage(self.conn, TENANT, prepared, authority)
         assert prepared.plan is not None

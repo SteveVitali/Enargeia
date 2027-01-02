@@ -3038,3 +3038,12 @@ Notes:
 - D-DATA06A-7 → status unchanged (OPEN 2027-01-02T05:51:40Z). Note 2027-01-02T06:34:56Z: the owner of the first job kind also owes: **the budget** (08 §5 step 1: "reserve original root capacity", "record attempted length/counters"): the library gives the calls and octets in `Traffic` and charges nobody; and **who may set a plan aside**: `set_aside` keeps the reference of a decision and does not look it up.
 - D-DATA02A-3 → status unchanged (OPEN 2026-12-23). Note 2027-01-02T06:34:56Z: the coordinator's assignment, provisional: **DATA08 (198)**, the first ticket that composes a whole installation ("Full installed producer imports"), at the latest PROOF04. It replaces the proposal of 2027-01-02T05:51:40Z (183).
 - D-DATA02D-3 → status unchanged (OPEN 2026-12-31T08:40:04Z). Note 2027-01-02T06:34:56Z: a closure has to be written at a commit that a group made, and is then part of the scope's next segment set (D-DATA06A-9).
+
+## 2027-01-02T06:51:12Z — DATA06A (163), repair round 2
+
+Written by the worker of the repair (ADR-341). None opened, none closed.
+
+- D-DATA06A-3 → status unchanged (OPEN 2027-01-02T05:51:40Z). Note 2027-01-02T06:51:12Z: corrects the note of 2027-01-02T06:34:56Z. A plan reads the keys of the scope and its own content **once**, and so does a seal; twice is both together. What cannot be sealed also includes: **a range whose plan or seal takes longer than the lease lasts** (60 s by default), unless somebody renews it meanwhile. Nothing here renews it, and nothing here keeps it from being renewed. A commit with an entity or closure at no group is in D-DATA06A-9. A new plan is refused above 10,000 plans of a scope.
+- D-DATA06A-6 → status unchanged (OPEN 2027-01-02T05:51:40Z). Note 2027-01-02T06:51:12Z: the removal mutants are 139 offline and 40 `pg`. What has run is in the run ledger.
+- D-DATA06A-7 → status unchanged (OPEN 2027-01-02T05:51:40Z). Note 2027-01-02T06:51:12Z: the owner of the first job kind takes the steps itself (`plan`, `stage`, `seal`) if it has to renew the lease between them, and calls `plan(..., differing=...)` after `StagedDiffers`.
+- D-DATA06A-8 → status unchanged (OPEN 2027-01-02T06:34:56Z). Note 2027-01-02T06:51:12Z: "against its own current exact tuple" is in canonical §0.5, not §10.1. It is finding F-062 of the ledger, owner RES04C (166).

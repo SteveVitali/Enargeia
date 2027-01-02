@@ -59,6 +59,14 @@ def read_records(
     return {str(name): _exact(kind, name, digest, body) for name, digest, body in rows}
 
 
+def count_records(conn: Connection, scope_id: str, kind: str, tenant_id: str) -> int:
+    """How many there are, and no body is read."""
+    row = conn.execute(
+        b"SELECT count(*) FROM (" + _RECORDS + b") r", (scope_id, kind, tenant_id)
+    ).fetchone()
+    return 0 if row is None else int(row[0])
+
+
 def read_last_attempt(
     conn: Connection, scope_id: str, kind: str, tenant_id: str, set_id: str
 ) -> tuple[VersionRef, dict[str, Any]] | None:
@@ -85,6 +93,7 @@ __all__ = [
     "PLAN",
     "PRODUCER",
     "VALIDATION",
+    "count_records",
     "database_now",
     "read_last_attempt",
     "read_records",

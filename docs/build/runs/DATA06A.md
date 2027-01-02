@@ -150,3 +150,24 @@ Order: briefs/data06a-fix1.md, after an independent review (R, one major finding
 **Owed beside the list above**: `tests/engine/generation_releases` (the rule of coverage moved) and `tests/engine/canonical_content`.
 
 Time added, estimated and not measured: 2 to 5 s offline, 20 to 30 s with a database (14 more test functions, some with several cases).
+
+## Repair round 2 (2027-01-02T06:51:12Z)
+
+Order: briefs/data06a-fix2.md, after the focused re-review (READY WITH MINORS). Base c48995ae. Decisions: ADR-341.
+
+| finding | answer |
+|---|---|
+| N1: a plan holds locks during its long work | fixed: asked twice, recorded last (`sealing._plan`, `_permitted`) |
+| N2: the second question had no test | `test_what_happens_during_the_long_work_waits_for_nothing_and_stops_it`, four cases after the reviewer's two probes |
+| N3: only `write` could say that other octets were found | fixed: `plan(..., differing=)`; the `truncate` case of `test_a_staged_file_that_changed_is_never_sealed_and_a_new_attempt_has_new_names` |
+| N4: the list of orphans can close | fixed: `test_no_more_plans_are_recorded_than_can_be_listed`, after the reviewer's probe |
+| N5 | answered, ADR-341 §4 |
+| N6, N7 | fixed in `test_sets_follow_each_other_without_a_gap` and `test_two_writers_make_one_set` |
+| R-m12, R-m13 | answered, ADR-341 §4 |
+| R1 to R5 | corrected, ADR-341 §5, notes on D-DATA06A-3 and -8 |
+
+**Checks of this round**: `make lint` whole, exit 0; mutants `check`: 139 offline and 40 `pg`, 0 without their guard; the changed tests traced by hand.
+
+**Not run**: every test and every mutant of this round (no run is allowed on this host before 07:45Z). Hosted CI on c48995ae had not reported to this worker.
+
+Time added, estimated and not measured: 5 to 8 s with a database (five more cases).

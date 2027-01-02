@@ -326,3 +326,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-338](ADR-338-a-record-is-read-through-the-indexes-or-not-told.md) | A record is read through the exact indexes, or nothing is told; the rows stay the one authority | DATA06A | Accepted |
 | [ADR-339](ADR-339-what-reviews-found-and-how-the-segment-library-answers.md) | What reviews of recent tickets found, and how the segment library answers | DATA06A | Accepted |
 | [ADR-340](ADR-340-the-uses-cover-the-records-and-nothing-is-stored-that-cannot-be-sealed.md) | The uses cover the records, and nothing is stored that cannot be sealed | DATA06A (repair round 1) | Accepted |
+| [ADR-341](ADR-341-a-plan-asks-twice-and-is-never-recorded-if-it-could-not-be-listed.md) | A plan asks twice, and is never recorded if it could not be listed | DATA06A (repair round 2) | Accepted |

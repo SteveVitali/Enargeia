@@ -211,7 +211,7 @@ PG = [
     ("plan: files that no set of the tenant names", SEAL, '        if not base and has_members(conn, scope):', '        if False:'),
     ("plan: sets of the scope", SEAL, '            if len(base) >= self.bounds.sets:\n', '            if False:\n'),
     ("plan: keys of the scope", SEAL, '            if sum(one.segments[KEY_INDEX].records for one in base) > self.bounds.base_keys:\n', '            if False:\n'),
-    ("plan: proved before a byte is stored", SEAL, '            self._proved(conn, asked, work, files)\n', ''),
+    ("plan: proved before a byte is stored", SEAL, '        self._proved(conn, asked, work, files)\n', ''),
     ("seal: proved again", SEAL, '        checked = self._proved(conn, asked, work, expected) | followed | {\n', '        checked = dict.fromkeys(CHECKS, 1) | followed | {\n'),
     ("stage: the last plan, before each file", SEAL, '            with conn.transaction():\n                self._require_last(conn, tenant_id, plan, authority)\n', '            with conn.transaction():\n'),
     ("stage: who may, before each file", SEAL, '                permitted = require_writable(\n                    conn, self.gates, tenant_id, plan.asked.scope_id, authority, plan.retention,\n                    prepared.parts,\n                )  # fmt: skip\n', '                permitted = Permitted(datetime.now().astimezone(), 60.0)\n'),
@@ -220,6 +220,11 @@ PG = [
     ("orphan: a range that was taken", STAGING, '            and plan.asked.after == end\n', ''),
     ("orphan: another epoch", STAGING, '            and plan.body()["policy_epoch"] == epoch\n', ''),
     ("proof: a parent of another scope, by the rows", PROOF, '        if missing := [name for name in named if name not in found]:\n', '        if missing := []:\n'),
+    # repair round 2 (ADR-341)
+    ("plan: who may, before it is recorded", SEAL, '        now = self._require_writable(conn, tenant_id, asked, authority, work).at\n        plan = record_attempt(', '        now = datetime.now().astimezone()\n        plan = record_attempt('),
+    ("long work: the locks are given back", SEAL, '        with conn.transaction(force_rollback=True):\n            return self._require_writable(', '        with conn.transaction():\n            return self._require_writable('),
+    ("plan: one that could not be listed", SEAL, '(conn, asked.scope_id, PLAN, tenant_id) >= self.bounds.plans\n', '(conn, asked.scope_id, PLAN, tenant_id) < 0\n'),
+    ("plan: what was found, for who takes each step", SEAL, 'self._plan(conn, tenant_id, asked, authority, differing=differing)', 'self._plan(conn, tenant_id, asked, authority)'),
 ]  # fmt: skip
 
 

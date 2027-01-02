@@ -7,8 +7,10 @@ second, verified representation of rows that stay the authority, and its members
 those commits in the one table that says so. No commit, head, group or acceptance is written or
 changed.
 
-``plan`` refuses whatever can be refused before a byte is stored: the files are made and the whole
-set is proved (``validation``) in the transaction that records the plan. ``stage`` asks before each
+``plan`` refuses what the rows can show before a byte is stored: it makes the files, proves the
+whole set (``validation``) and only then records the plan. ``plan`` and ``seal`` each ask twice who
+may: before their long work, without keeping a lock for it, and right before they write. In between
+they hold the lock of the scope's sets and no other. ``stage`` asks before each
 file whether the plan is still the last one and the caller may still store. ``seal`` trusts nothing
 that was said before. It reads the accepted rows again, makes each file again and compares it with
 what the store has, octet by octet; reads the stored files with the reader; proves the whole set
@@ -56,7 +58,7 @@ from .content import semantic_digest
 from .current import Authority, Permitted, lock_scope, require_open, require_writable
 from .files import SegmentDamaged, SegmentFile, library, open_file
 from .layouts import FORMAT, KEY_INDEX, KINDS, LAYOUT_DIGEST, LAYOUTS, MEDIA_TYPE, Row
-from .record_store import MANIFEST, VALIDATION, store_record
+from .record_store import MANIFEST, PLAN, VALIDATION, count_records, store_record
 from .sets import (
     ADD,
     AVAILABLE,
@@ -72,9 +74,11 @@ from .staging import (
     PlannedFile,
     StagedDiffers,
     StagedFile,
-    plan_attempt,
+    files_of,
+    next_attempt,
     planned_files,
     read_last_plan,
+    record_attempt,
     stage_file,
     staged_bytes,
     staged_files,
@@ -159,11 +163,13 @@ class SegmentSets:
     limits: ContentLimits = field(default_factory=ContentLimits)
 
     def plan(
-        self, conn: Connection, tenant_id: str, asked: Range, authority: Authority
-    ) -> Prepared:
-        """Record the plan to go on with (``plan_attempt``) in the caller's transaction, if the set
-        can be sealed."""
-        return self._plan(conn, tenant_id, asked, authority)
+        self, conn: Connection, tenant_id: str, asked: Range, authority: Authority, *,
+        differing: VersionRef | None = None,
+    ) -> Prepared:  # fmt: skip
+        """Record the plan to go on with (``next_attempt``) in the caller's transaction, if the set
+        can be sealed. ``differing``: the plan for which ``stage`` or ``seal`` has just said
+        ``StagedDiffers``. If it is still the last one, a new plan replaces it."""
+        return self._plan(conn, tenant_id, asked, authority, differing=differing)
 
     def set_aside(
         self, conn: Connection, tenant_id: str, asked: Range, authority: Authority,
@@ -214,10 +220,7 @@ class SegmentSets:
             self._require_last(conn, tenant_id, plan, authority)
             if plan.body()["base"] != (work.base[-1].manifest.to_json() if work.base else None):
                 raise CommitRefusal("segment_base_changed", "stale", plan.set_id)
-        # Asked twice: now, for the time that the store may take, without keeping a lock for which
-        # an accepting writer would wait meanwhile; and at the end, for what is written then.
-        with conn.transaction(force_rollback=True):
-            permitted = self._require_writable(conn, tenant_id, asked, authority, work)
+        permitted = self._permitted(conn, tenant_id, asked, authority, work)
         if work.held is not None:
             return work.held
         content = self._content(conn, tenant_id, asked, work)
@@ -285,18 +288,23 @@ class SegmentSets:
         differing: VersionRef | None = None, decision: VersionRef | None = None,
     ) -> Prepared:  # fmt: skip
         work = self._work(conn, tenant_id, asked)
-        now = self._require_writable(conn, tenant_id, asked, authority, work).at
+        self._permitted(conn, tenant_id, asked, authority, work)
         if work.held is not None or work.retention is None:
             return Prepared(None, sealed=work.held)
         content = self._content(conn, tenant_id, asked, work)
-        with conn.transaction():  # a plan of a set that is refused below is not recorded
-            plan = plan_attempt(
-                conn, tenant_id, asked, content, work.retention,
-                work.base[-1] if work.base else None, self.producer, self.store.store_id,
-                authority.policy_epoch, now, differing=differing, decision=decision,
-            )  # fmt: skip
-            files = planned_files(content, plan.files(), self.bounds)
-            self._proved(conn, asked, work, files)
+        last, body = next_attempt(
+            conn, tenant_id, asked, content, work.retention,
+            work.base[-1] if work.base else None, self.producer, self.store.store_id,
+            authority.policy_epoch, differing=differing, decision=decision,
+        )  # fmt: skip
+        if last is None and (
+            count_records(conn, asked.scope_id, PLAN, tenant_id) >= self.bounds.plans
+        ):  # one more could not be listed (``staged``), and its files not be found
+            raise CommitRefusal("segment_exceeds_bound", "unavailable", "plans of the scope")
+        files = planned_files(content, files_of(body), self.bounds)
+        self._proved(conn, asked, work, files)
+        now = self._require_writable(conn, tenant_id, asked, authority, work).at
+        plan = record_attempt(conn, self.producer, body, now) if last is None else last
         return Prepared(plan, files, work.parts)
 
     def _work(self, conn: Connection, tenant_id: str, asked: Range) -> _Work:
@@ -318,6 +326,14 @@ class SegmentSets:
         if not base and has_members(conn, scope):  # every commit is the tenant's, and no set is
             raise CommitRefusal("segment_records_differ", "unavailable", scope)
         return _Work(base, held, commits, retention_of(asked, commits), stored_parts(conn, asked))
+
+    def _permitted(
+        self, conn: Connection, tenant_id: str, asked: Range, authority: Authority, work: _Work
+    ) -> Permitted:
+        """Asked before long work, with every lock given back: nobody who accepts, sets a barrier or
+        keeps the lease alive waits for that work. It is asked again before anything is written."""
+        with conn.transaction(force_rollback=True):
+            return self._require_writable(conn, tenant_id, asked, authority, work)
 
     def _require_writable(
         self, conn: Connection, tenant_id: str, asked: Range, authority: Authority, work: _Work

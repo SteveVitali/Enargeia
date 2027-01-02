@@ -1,8 +1,9 @@
 """Planning a set and writing its files (08 §5, "Stage"; ADR-336, ADR-337, ADR-340 §§3-6).
 
-The plan is recorded and committed before a byte is written. It names the range, what the set
-before it is, what each file will mean, and the random IDs and locations of the six files, minted
-once. So whatever is in the store afterwards is accounted for, whoever stopped and wherever.
+The plan is recorded and committed before a byte is written, and made before it is recorded: what
+can be refused is refused between the two. It names the range, what the set before it is, what each
+file will mean, and the random IDs and locations of the six files, minted once. So whatever is in
+the store afterwards is accounted for, whoever stopped and wherever.
 
 Nothing that is staged can be read: a reader starts from the members of a sealed set, and a plan is
 none. The same work finds its last plan again and goes on with it. A file that is there already is
@@ -79,7 +80,11 @@ class Plan:
         return dict(self._body)
 
     def files(self) -> dict[str, Doc]:
-        return {str(f["kind"]): f for f in self._body["files"]}
+        return files_of(self._body)
+
+
+def files_of(body: Doc) -> dict[str, Doc]:
+    return {str(f["kind"]): f for f in body["files"]}
 
 
 @dataclass(frozen=True, slots=True)
@@ -130,15 +135,16 @@ def read_last_plan(
     return None if found is None else Plan(*found)
 
 
-def plan_attempt(
+def next_attempt(
     conn: Connection, tenant_id: str, asked: Range, content: Content, retention: Retention,
-    base: SegmentSet | None, producer: VersionRef, store_id: str, epoch: int, now: datetime, *,
+    base: SegmentSet | None, producer: VersionRef, store_id: str, epoch: int, *,
     differing: VersionRef | None = None, decision: VersionRef | None = None,
-) -> Plan:  # fmt: skip
-    """The plan to go on with, or a new one that replaces the last: if it stood on something else,
-    if other octets were found at its locations (``differing`` names it), or if ``decision`` sets it
-    aside. The same range always has the same records, so a last plan that expected others is
-    refused, for one of the two readings was wrong; only a decision passes over it."""
+) -> tuple[Plan | None, Doc]:  # fmt: skip
+    """The last plan, to go on with, and its body; or none and the body of one that is to replace
+    it (``record_attempt``): if it stood on something else, if other octets were found at its
+    locations (``differing`` names it), or if ``decision`` sets it aside. The same range always has
+    the same records, so a last plan that expected others is refused, for one of the two readings
+    was wrong; only a decision passes over it."""
     set_id = set_id_of(tenant_id, asked)
     last = read_last_plan(conn, tenant_id, asked.scope_id, set_id)
     meant = {kind: {"records": len(rows), "semantic_digest": semantic_digest(LAYOUTS[kind], rows)}
@@ -161,7 +167,7 @@ def plan_attempt(
             raise CommitRefusal("segment_content_differs", "conflict", set_id)
         damaged = last.ref == differing
         if not damaged and all(before[name] == value for name, value in standing.items()):
-            return last
+            return last, before
         faults, plans = before["faults"] + damaged, before["plans"] + 1
         replaces = _replaced(last, "other_octets" if damaged else "standing_changed", None)
     if faults >= FAULTS_MAX:
@@ -169,7 +175,7 @@ def plan_attempt(
     if plans > PLANS_MAX:
         raise CommitRefusal("segment_plans_exhausted", "unavailable", set_id)
     attempt = 1 if last is None else last.attempt + 1
-    body = {
+    return None, {
         "set_id": set_id, "attempt": attempt, "tenant_id": tenant_id, "scope_id": asked.scope_id,
         "after": asked.after, "upto": asked.upto, "format": FORMAT,
         "retention": retention.to_json(), "content": meant,
@@ -177,9 +183,13 @@ def plan_attempt(
                    "copy_id": _minted("copy"), "location": _minted("s")} for kind in KINDS],
         "faults": faults, "plans": plans, "replaces": replaces, **standing,
     }  # fmt: skip
-    writer = Builder(asked.scope_id, producer, retention.policy_id)
-    ref = store_record(conn, writer, body, PLAN, f"{set_id}-{attempt}", now)
-    recorded = read_last_plan(conn, tenant_id, asked.scope_id, set_id)
+
+
+def record_attempt(conn: Connection, producer: VersionRef, body: Doc, now: datetime) -> Plan:
+    scope_id, set_id = str(body["scope_id"]), str(body["set_id"])
+    writer = Builder(scope_id, producer, str(body["retention"]["id"]))
+    ref = store_record(conn, writer, dict(body), PLAN, f"{set_id}-{body['attempt']}", now)
+    recorded = read_last_plan(conn, str(body["tenant_id"]), scope_id, set_id)
     if recorded is None or recorded.ref != ref:
         raise CommitRefusal("segment_plan_unrecorded", "unavailable", set_id)
     return recorded
@@ -256,9 +266,11 @@ __all__ = [
     "StagedDiffers",
     "StagedFile",
     "State",
-    "plan_attempt",
+    "files_of",
+    "next_attempt",
     "planned_files",
     "read_last_plan",
+    "record_attempt",
     "stage_file",
     "staged_bytes",
     "staged_files",
