@@ -184,7 +184,7 @@ def current_scope(
     lookup: Callable[[], object] | None,
     purpose: str = "workbench_registration",
     operation_id: str = "arch_c01_4",
-    subject: Subject | None = None,
+    subject: Subject | Callable[[], Subject] | None = None,
 ) -> GrantScope:
     """The current checked grant scope of ``context`` for ``purpose``, in order: the identity's
     current authority (401/503), the current-control witness and a provider ``lookup`` (503),
@@ -219,7 +219,7 @@ def _checked_scope(
     now: datetime,
     purpose: str = "workbench_registration",
     operation_id: str = "arch_c01_4",
-    subject: Subject | None = None,
+    subject: Subject | Callable[[], Subject] | None = None,
 ) -> GrantScope:
     if (
         type(scope) is not GrantScope

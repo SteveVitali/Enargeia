@@ -20,6 +20,7 @@ from typing import Any
 
 from engine.evaluation_design import (
     MILESTONE_KIND,
+    O207,
     EvaluationDesigns,
     RecordState,
 )
@@ -56,6 +57,11 @@ E201_METRICS = ("recall", "yield", "latency", "abstention", "human_work", "cash_
                 "fabrication")  # fmt: skip
 THRESHOLD_METRIC = {"draft": "correctness", "resolution": "pair_correctness",
                     "business": "correctness"}  # fmt: skip
+
+
+def o207_ref(kind: str, identifier: str, version: str = "1") -> Doc:
+    """An exact ref under the O207 contract (cited only: it names no recorded artifact)."""
+    return s.ext_ref(kind, identifier, version) | {"schema_uri": O207}
 
 
 def fixture_protocol() -> Doc:

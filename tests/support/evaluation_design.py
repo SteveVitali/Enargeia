@@ -74,10 +74,12 @@ def plain_ref(ref: Mapping[str, Any]) -> Doc:
 
 @dataclass
 class FixtureAuthorities:
-    """Appoints exactly ``appointed`` (``(principal, role)``); ``unknown`` answers ``None``."""
+    """Appoints exactly ``appointed`` (``(principal, role)``); ``unknown`` answers ``None``,
+    ``fails`` raises."""
 
     appointed: set[tuple[str, str]] = field(default_factory=set)
     unknown: bool = False
+    fails: bool = False
     calls: list[tuple[str, str]] = field(default_factory=list)
 
     def judge(
@@ -91,6 +93,8 @@ class FixtureAuthorities:
         now: datetime,
     ) -> Standing | None:
         self.calls.append((principal_id, role))
+        if self.fails:
+            raise ConnectionError("synthetic: the appointment owner is unreachable")
         if self.unknown:
             return None
         return "appointed" if (principal_id, role) in self.appointed else "not_appointed"

@@ -82,11 +82,13 @@ from .milestone_rules import (
     undecided_thresholds,
 )
 from .records import (
+    STANDINGS,
     CitedReferences,
     DesignRefusal,
     Event,
     EvidenceAccess,
     ReviewerAuthorities,
+    Standing,
     Version,
 )
 from .study_documents import decode_study_protocol, instant_of, parse_instant
@@ -224,6 +226,20 @@ def _claim_identity(claim: Mapping[str, Any]) -> tuple[str, str, str]:
     return (str(claim["schema_uri"]), str(claim["kind"]), str(claim["id"]))
 
 
+def _frame_inputs(
+    body: Mapping[str, Any],
+    rubric: Mapping[str, Any],
+    metric: Mapping[str, Any],
+    metric_body: Mapping[str, Any],
+) -> list[tuple[str, Mapping[str, Any]]]:
+    """Every record a frozen frame rests on, each ``(name, ref)``: its manifest, strata, split and
+    rules, the rubric, the metric policy and the policies that one cites. The one list for who may
+    freeze a frame and who authored it (``_independent_freezer``, ``frame_authors``)."""
+    cited: list[tuple[str, Mapping[str, Any]]] = [(name, body[name]) for name in _FRAME_KINDS]
+    cited += [("rubric", rubric), ("metric_policy", metric)]
+    return [*cited, *((member, metric_body[member]) for member in METRIC_POLICY_REFS)]
+
+
 def _disagree(counting: Sequence[RecordState]) -> bool:
     """Whether the counting labels of at least two principals give different answers."""
     answers = {
@@ -267,6 +283,62 @@ class EvaluationDesigns:
     def record(self, realm: str, record_id: str, *, tenant_id: str) -> RecordState | None:
         with self._lock:
             return self._records.get((realm, tenant_id, record_id))
+
+    def appointment(
+        self,
+        realm: str,
+        tenant_id: str,
+        principal_id: str,
+        role: str,
+        authority: Mapping[str, Any] | None,
+        rubric: Mapping[str, Any],
+        now: datetime,
+    ) -> Standing | None:
+        """The appointment owner's word (``ReviewerAuthorities.judge``): exactly one of the
+        declared ``STANDINGS``. An owner that raises, or answers anything else, said nothing:
+        ``None``, unknown standing, exactly as when it answers so (every caller refuses it 503;
+        only a declared "not_appointed" is a lapse, ADR-257 §2)."""
+        try:
+            answer: object = self.authorities.judge(
+                realm, tenant_id, principal_id, role, authority, rubric, now
+            )
+        except Exception:
+            return None
+        if type(answer) is not str:
+            return None
+        return next((standing for standing in STANDINGS if standing == answer), None)
+
+    def frame_authors(self, realm: str, frame: RecordState) -> frozenset[str]:
+        """Everyone who made a frozen frame (``frame_authorship``)."""
+        return frozenset(author for author, _ in self.frame_authorship(realm, frame))
+
+    def frame_authorship(self, realm: str, frame: RecordState) -> tuple[tuple[str, datetime], ...]:
+        """Who made a frozen frame, and when: the author of any version of it (its draft and its
+        freeze), the actor of every freeze decision and the author of any version of every input
+        it was frozen with (``_frame_inputs``, the list its freezer was judged by). An input with
+        no record here has unknown authorship and refuses (503)."""
+        with self._lock:
+            frozen = frame.frozen
+            if frozen is None:
+                raise DesignRefusal("conflict", "frame_not_frozen")
+            key = (realm, frame.tenant_id)
+            metric = self._records.get((*key, str(frozen["metric_policy_ref"]["id"])))
+            cited = str(frozen["metric_policy_ref"]["version"])
+            bound = None if metric is None else metric.version(cited)
+            if bound is None:
+                raise DesignRefusal("unavailable", "authorship_unknown:metric_policy")
+            found = [(v.author_id, v.recorded_at) for v in frame.versions]
+            found += [
+                (str(d["actor_id"]), datetime.fromisoformat(str(d["at"]))) for d in frame.decisions
+            ]
+            for name, ref_ in _frame_inputs(
+                frame.head.body(), frozen["rubric_ref"], frozen["metric_policy_ref"], bound.body()
+            ):
+                state = self._records.get((*key, str(ref_["id"])))
+                if state is None:
+                    raise DesignRefusal("unavailable", f"authorship_unknown:{name}")
+                found += [(v.author_id, v.recorded_at) for v in state.versions]
+            return tuple(found)
 
     def records(self, realm: str, kind: str, *, tenant_id: str) -> tuple[RecordState, ...]:
         with self._lock:
@@ -361,7 +433,7 @@ class EvaluationDesigns:
             counting = self._counting(realm, label.tenant_id, current, now)
             if not _disagree(counting):
                 return False
-        standing = self.authorities.judge(
+        standing = self.appointment(
             realm, label.tenant_id, reader, "adjudicator", None, body["rubric_ref"], now
         )
         if standing is None:
@@ -493,7 +565,7 @@ class EvaluationDesigns:
     ) -> bool:
         """Whether the adjudicator of ``decision`` still holds the appointment it decided under
         (judged now, as a counting label's labeler is; an unknown appointment refuses)."""
-        standing = self.authorities.judge(
+        standing = self.appointment(
             realm, tenant_id, str(decision["actor_id"]), "adjudicator", None,
             decision["review"]["rubric_ref"], now,
         )  # fmt: skip
@@ -505,7 +577,7 @@ class EvaluationDesigns:
         self, realm: str, tenant_id: str, state: RecordState, now: datetime
     ) -> bool:
         body = state.head.body()
-        standing = self.authorities.judge(
+        standing = self.appointment(
             realm, tenant_id, state.author_id, "labeler", body["reviewer_authority_ref"],
             body["rubric_ref"], now,
         )  # fmt: skip
@@ -1412,7 +1484,7 @@ class EvaluationDesigns:
             body = state.head.body()
             if body["truth_basis"] not in INDEPENDENT_BASES:
                 continue
-            standing = self.authorities.judge(
+            standing = self.appointment(
                 realm,
                 tenant_id,
                 state.author_id,
@@ -1438,12 +1510,7 @@ class EvaluationDesigns:
     ) -> None:
         """The freezer authored no version (up to the cited one) of any input it freezes; each
         input is judged on its own (``independent_freezer_required:<input>``)."""
-        cited: list[tuple[str, Mapping[str, Any]]] = [
-            (member, body[member]) for member in _FRAME_KINDS
-        ]
-        cited += [("rubric", rubric.ref), ("metric_policy", metric.ref)]
-        cited += [(member, metric.body()[member]) for member in METRIC_POLICY_REFS]
-        for name, ref_ in cited:
+        for name, ref_ in _frame_inputs(body, rubric.ref, metric.ref, metric.body()):
             state = self._records.get((realm, tenant_id, str(ref_.get("id"))))
             if state is None:
                 continue
@@ -1586,7 +1653,7 @@ class EvaluationDesigns:
         rubric: Mapping[str, Any],
         now: datetime,
     ) -> None:
-        standing = self.authorities.judge(realm, tenant_id, actor, role, authority, rubric, now)
+        standing = self.appointment(realm, tenant_id, actor, role, authority, rubric, now)
         if standing is None:
             raise DesignRefusal("unavailable", f"{role}_authority_unknown")
         if standing != "appointed":

@@ -8,9 +8,11 @@ C202 ``EvaluationBinding`` and, for a run bound to a ``StudyProtocolV1``, one E2
 ``records`` the refusal and the three seams it reads but never owns (``RunArtifacts``,
 ``RunObservations``, ``RunJobs``; none connected in production), ``stepping`` the kernel bridge
 (``KernelRuns`` implements ``RunJobs`` over ``engine.execution``; ``EvaluationRunHandler`` is the
-``JobHandler`` the one scheduler runs; imported by its own path, ADR-247). The readout lock,
-invalidation and comparison are EVAL02C's and EVAL02B's; nothing here locks, promotes or
-activates. No truth label, metric value, weight, threshold, cost or budget is invented or defaulted.
+``JobHandler`` the one scheduler runs; imported by its own path, ADR-247). ``locking`` holds the
+rules of the independent readout lock and invalidation (ADR-254, ADR-256), whose cited records
+``LockEvidence`` resolves. Comparison is EVAL02B's; a lock is never a pass and nothing here
+promotes or activates. No truth label, metric value, weight, threshold, cost or budget is invented
+or defaulted.
 Layer ``evaluation_runs -> evaluation_design, execution, control, codec`` (``execution`` and
 ``control`` only in ``stepping``).
 """
@@ -25,9 +27,19 @@ from .estimation import (
     exact_upper_bound,
     released_bounds,
 )
+from .locking import (
+    LockRequest,
+    act_reasons,
+    bounded_omission,
+    check_branch,
+    lock_omissions,
+)
 from .records import (
     ArmBinding,
+    EvidenceRole,
+    EvidenceStanding,
     JobOutcome,
+    LockEvidence,
     Observation,
     RefusalKind,
     RunAdmission,
@@ -40,10 +52,15 @@ from .registry import (
     ADMITTED,
     COMPLETED,
     WITHHELD,
+    EvaluationRuns,
+)
+from .states import (
     ArmOutcome,
     CharterState,
-    EvaluationRuns,
     HistoryEvent,
+    Invalidation,
+    JudgedEvaluation,
+    ReadoutLock,
     Recorded,
     RunState,
     Staged,
@@ -53,10 +70,14 @@ from .vocabulary import (
     BUCKETS,
     CHARTER_KIND,
     JOB_KIND,
+    MILESTONE_PROTOCOL_KIND,
+    MILESTONE_READOUT_KIND,
+    MILESTONE_ROLES,
     PAYLOAD_PREFIX,
     READOUT_KIND,
     REASON_CODES,
     RUN_KIND,
+    STUDY_PROTOCOL_KIND,
 )
 
 __all__ = [
@@ -66,19 +87,30 @@ __all__ = [
     "CHARTER_KIND",
     "COMPLETED",
     "JOB_KIND",
+    "MILESTONE_PROTOCOL_KIND",
+    "MILESTONE_READOUT_KIND",
+    "MILESTONE_ROLES",
     "PAYLOAD_PREFIX",
     "READOUT_KIND",
     "REASON_CODES",
     "RUN_KIND",
+    "STUDY_PROTOCOL_KIND",
     "WITHHELD",
     "ArmBinding",
     "ArmOutcome",
     "CharterState",
     "EvaluationRuns",
+    "EvidenceRole",
+    "EvidenceStanding",
     "HistoryEvent",
+    "Invalidation",
     "JobOutcome",
+    "JudgedEvaluation",
+    "LockEvidence",
+    "LockRequest",
     "MetricComputation",
     "Observation",
+    "ReadoutLock",
     "Recorded",
     "RefusalKind",
     "RowOutcome",
@@ -89,13 +121,17 @@ __all__ = [
     "RunRefusal",
     "RunState",
     "Staged",
+    "act_reasons",
     "artifact_ref",
     "binomial_cdf",
+    "bounded_omission",
+    "check_branch",
     "compute_metric",
     "decode_charter",
     "decode_run_request",
     "exact_lower_bound",
     "exact_upper_bound",
+    "lock_omissions",
     "ref_key",
     "released_bounds",
 ]

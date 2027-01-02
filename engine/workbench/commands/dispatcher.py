@@ -111,6 +111,16 @@ class CommandHandler(Protocol):
     def __call__(self, invocation: Invocation) -> OwnerResult: ...
 
 
+class StoredSubject(Protocol):
+    """An owner's stored word on who made the record an operation judges: its recorded author's
+    principal ID (``None``: none is recorded). A record that is absent in the tenant is the
+    owner's own 404; nothing here comes from the request."""
+
+    def __call__(
+        self, realm: str, tenant_id: str | None, path_parameters: tuple[PathParameter, ...]
+    ) -> str | None: ...
+
+
 class AuthoredReader(Protocol):
     """A kind owner's immutable read: ``(state, document)`` or ``None`` when absent;
     ``invocation`` is the trusted read the shared protocol minted (its BR-PROOF ``read`` phase)."""
@@ -181,6 +191,7 @@ class CommandRegistry:
         "_purposes",
         "_reads_security",
         "_stored_kinds",
+        "_stored_subjects",
     )
 
     def __init__(
@@ -192,6 +203,7 @@ class CommandRegistry:
         purposes: Mapping[str, str] | None = None,
         exhausted_root: frozenset[str] = frozenset(),
         reads_security: frozenset[str] = frozenset(),
+        stored_subjects: Mapping[str, StoredSubject] | None = None,
     ) -> None:
         self._catalog = catalog
         self._mutations = frozenset(
@@ -206,6 +218,7 @@ class CommandRegistry:
         self._purposes = MappingProxyType(dict(purposes or {}))
         self._exhausted_root = frozenset(exhausted_root)
         self._reads_security = frozenset(reads_security)
+        self._stored_subjects = MappingProxyType(dict(stored_subjects or {}))
 
     @property
     def catalog(self) -> Catalog:
@@ -227,6 +240,7 @@ class CommandRegistry:
         purpose: str | None = None,
         accepts_exhausted_root: bool = False,
         reads_security: bool = False,
+        stored_subject: StoredSubject | None = None,
     ) -> CommandRegistry:
         """A registry with ``handler`` installed as the owner of ``operation_id`` (and, when
         given, ``purpose`` the only purpose it runs under). ``accepts_exhausted_root``: the
@@ -235,7 +249,10 @@ class CommandRegistry:
         the protocol's 429 (an absent or unanswerable root is still refused).
         ``reads_security``: the owner must re-check current authority inside its own act, so its
         ``Invocation.security`` carries the minted context; every other owner receives ``None``
-        (ADR-216 §R6; the declaring owners are pinned by ``tests/architecture``)."""
+        (ADR-216 §R6; the declaring owners are pinned by ``tests/architecture``).
+        ``stored_subject``: who made the record the operation judges, for the shared
+        independent-actor check (``require_operation``); an owner that declares none leaves that
+        check nothing to compare, so it refuses (ADR-255)."""
         if purpose is not None and (type(purpose) is not str or not purpose):
             raise ValueError("a declared purpose is a non-empty string")
         if type(accepts_exhausted_root) is not bool:
@@ -253,6 +270,9 @@ class CommandRegistry:
             purposes[operation_id] = purpose
         exhausted = self._exhausted_root | ({operation_id} if accepts_exhausted_root else set())
         reading = self._reads_security | ({operation_id} if reads_security else set())
+        subjects = dict(self._stored_subjects)
+        if stored_subject is not None:
+            subjects[operation_id] = stored_subject
         return CommandRegistry(
             self._catalog,
             {**self._handlers, operation_id: handler},
@@ -261,6 +281,7 @@ class CommandRegistry:
             purposes,
             exhausted,
             reading,
+            subjects,
         )
 
     def with_kind(
@@ -282,6 +303,7 @@ class CommandRegistry:
             self._purposes,
             self._exhausted_root,
             self._reads_security,
+            self._stored_subjects,
         )
 
     def require_mutation(self, operation_id: str) -> None:
@@ -303,6 +325,18 @@ class CommandRegistry:
         """Whether ``operation_id``'s installed owner declared that it reads the minted context
         (``Invocation.security``; ``False`` for every operation not so declared)."""
         return operation_id in self._reads_security and operation_id in self._handlers
+
+    def stored_actor(
+        self,
+        operation_id: str,
+        realm: str,
+        tenant_id: str | None,
+        path_parameters: tuple[PathParameter, ...],
+    ) -> str | None:
+        """Who made the record ``operation_id`` judges, by its installed owner's stored word
+        (``None``: no such word, so an independent-actor check refuses)."""
+        lookup = self._stored_subjects.get(operation_id)
+        return None if lookup is None else lookup(realm, tenant_id, path_parameters)
 
     def require_purpose(self, operation_id: str, purpose: str) -> None:
         """Refuse (403) a purpose other than the one ``operation_id``'s owner declared."""

@@ -2924,3 +2924,51 @@ zero. In a `CostReadout`, a line of unknown cost and an actual amount without a 
 stage in `unpriced_categories`, and that amount is in no subtotal. `ActualCostReadouts.readout` answers
 `(document, omissions)`, the shape of `jobs.cost_readouts.readout`: `cost_lines_restricted` is served in
 `state.omissions`, `(None, omissions)` is 503 `cost_readout_withheld` and `(None, ())` is 404.
+
+## 2026-12-30T00:36:47Z — EVAL02C readout lock and invalidation (ADR-254, ADR-255)
+
+`EvaluationRuns.lock_readout` and `invalidate` are the only writers of a readout lock and its
+invalidation; the rules are pure functions in `engine/evaluation_runs/locking.py`, the recorded
+states are in `states.py`. The run's stored charter selects the lock shape (`check_branch`), never
+the request. Independence is recorded authorship (`barred_reviewers`) plus the appointment owner's
+current answer. Items other owners hold resolve through `LockEvidence` (`EvaluationRuns(...,
+evidence)`; unconnected: 503). Each act appends a `StudyReadout` version: read the latest with
+`ArmOutcome.head_readout` (`readout` stays the produced one), and judge reliance only with
+`current_reliance`/`current_readout`, never from a stored `locked` or `current_eligibility`. A lock
+is never a pass (`lock_omissions`). An eligible readout with no defined promotion expiry is served
+`inconclusive`. Routes: `sem_c07_6` lock, `sem_c07_7` invalidate (accepts an exhausted root) on
+`EvaluationRunsOwner`; typed 503 in the shipped runtime; no panel (F-054, D-EVAL02C-3), no grant
+(F-018). An operation needing an independent actor declares
+`CommandRegistry.with_handler(..., stored_subject=)`; without it the shared check refuses 403.
+Tests: `tests/engine/evaluation_runs/test_readout_lock.py`, `test_lock_reliance.py`,
+`tests/engine/workbench/evaluation_runs/test_readout_lock_routes.py`; support
+`RunWorld.reviewed/lock/invalidate/current` and `FixtureLockEvidence` (nothing resolves by default)
+in `tests/support/evaluation_runs.py`.
+
+## 2026-12-30T01:38:32Z — EVAL02C repair round 1: one independence list, ended locks, failing owners (ADR-256)
+
+Read the EVAL02C note above with these changes (kept as written). What a frozen frame rests on has one
+list, `_frame_inputs` in the design registry: use `EvaluationDesigns.frame_authors(realm, frame)` for who
+made it, never a second list. `LockEvidence.resolves` answers `"current"`, `"superseded"` or `"absent"`
+(`None`: unknown), never a boolean. Ask an outside owner through `engine.evaluation_runs.records.answered`
+and the appointment owner through `EvaluationDesigns.appointment`: a raising owner is unknown authority
+(503). `lock_readout(reason=)` is required. A lock first seen fallen is recorded as ended (`ReadoutLock.ended`,
+`former_locks`) and can be replaced; a read can therefore record a `lock_ended:` event. Serve an evaluation
+from `EvaluationRuns.judged(...)` (one consistent state), never from separate calls. Study roles are
+`engine.evaluation_runs.MILESTONE_ROLES`. Put an omission through `bounded_omission` (256 characters). Test
+support: `run_world(by={input: person})`, `FixtureLockEvidence.supersede/fails/during`,
+`FixtureArtifacts.fails/arm_authors`, `FixtureAuthorities.fails`, `tests.support.milestone.o207_ref`,
+`milestone_run(w, role)` and `FixtureRoleChain` in the evaluation run route support.
+
+## 2026-12-30T02:13:24Z — EVAL02C repair round 2: instants, declared answers and lasting duties (ADR-257)
+
+Read the two EVAL02C notes above with these changes (kept as written). A judgment at an instant before the
+lock, or before the reviewer's authorship that would end it, is 503 `instant_before_record` and records
+nothing (a list names the row `reliance_unknown:`); so is a new lock older than anything recorded of its
+evaluation. `locked_at <= ended_at` always holds: pass one true `now`, never an older saved one.
+`EvaluationDesigns.appointment` returns exactly `"appointed"` or `"not_appointed"` (`STANDINGS`), else
+`None` (503) for every role; hold any new owner answer to its declared values and exact type the same way.
+`EvaluationDesigns.frame_authorship(realm, frame)` gives each author with the instant (`frame_authors` is its
+names). A replacement lock keeps the duties of the locks it replaced: read them with
+`engine.evaluation_runs.locking.owed_obligations(outcome)`, never from the current lock's review alone.
+Clock tests are in `tests/engine/evaluation_runs/test_lock_instants.py`.
