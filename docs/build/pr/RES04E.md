@@ -75,4 +75,11 @@ AC1 engineered: met. AC2 fixture-verified: met-engineered(D-RES04E-1). AC3 stagi
 
 Opened D-RES04E-1 to -7. D-RES04B-1 and D-RES04B-2 are PARTIAL. None closed.
 
+## Hosted CI (replaces what the evidence above calls not run)
+
+- **Hosted CI 53311593818 passed on 7da1e5e3 (repair rounds 1 and 2): 19,586 Python cases passed and 3 skipped, Chromium 228, lint, the checker and the validator.**
+- Before it: 53291755049 on 900080a2, the first run ever, failed (34 Python and 7 browser tests, mypy); 53297451736 on 56f9d6c5 failed (13 Python tests and 1 browser test, one type in a double); 53302266972 on 2d44bd75 failed in nine Python cases by one fault of a double in memory; 53307202323 on a66ba517 failed in one case of DATA03A, a race of landed code that this ticket corrects (F-063).
+- Not run anywhere, because the host refuses local runs for lack of memory: the 98 offline and 9 `pg` removal mutants, and the probes of the reviewer and the auditor.
+- CI on the closing head is a condition of leaving draft.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

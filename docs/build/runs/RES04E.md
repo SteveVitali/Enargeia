@@ -182,3 +182,8 @@ Run 53297451736. It came after the section above was written.
 | `test_ways_out.py`, evidence named exactly, two | E201 `Ref` has a version and a digest or neither, so half a reference is malformed (400, shared decoder). The 422 is for a well formed reference with neither | the case asks for all three |
 
 **Checks:** Ruff, Prettier on the changed folders, the validator in both modes, `mutants.py check`. The eight cases of `test_held_records.py` that need only a monkeypatch were called once as plain functions, and the wording function once in Node; they hold. **Not run:** every test as a test, the cases over the routes, mypy, TypeScript, ESLint and the browser (13% of memory free). What follows the corrected line in a case over the routes has never run, and was read only.
+
+## Hosted CI (2027-01-02T15:04:54Z)
+
+- ci: 53291755049 on 900080a2, the first run ever, failed (34 Python and 7 browser tests, mypy); 53297451736 on 56f9d6c5 failed (13 Python tests and 1 browser test, one type in a double); 53302266972 on 2d44bd75 failed in nine Python cases by one fault of a double in memory; 53307202323 on a66ba517 failed in one case of DATA03A, a race of landed code that this ticket corrects (F-063); 53311593818 on 7da1e5e3 passed (19,586 Python cases passed and 3 skipped, Chromium 228, lint, the checker and the validator).
+- Not run anywhere, because the host refuses local runs for lack of memory: the 98 offline and 9 `pg` removal mutants, and the probes of the reviewer and the auditor.

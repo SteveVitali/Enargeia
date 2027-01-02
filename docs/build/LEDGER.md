@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES04E              # 165 (repair rounds 1 and 2 merged, reviews finished; hosted CI follows)
-lastCompleted:   RES02A              # ready #109, engineered/fixture layers (D-RES02A-1..11 owed: entities, policy owner, readings, scale, evidence)
+nextTicket:      RES04C              # 166 (forks from the RES04E #110 head once CI has passed on it; #110 leaves draft then)
+lastCompleted:   RES04E              # ready #110, engineered/fixture layers (D-RES04E-1..7 owed: evidence, planner, readings, due times, views)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-res02a  # PR #109 ready; everything to DATA06A #108 is merged to main
+chainTip:        stevenvitali/enargeia-v09-res04e  # PR #110 ready; everything to RES02A #109 is merged to main
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-02T14:36:02Z
+updatedAt:       2027-01-02T15:04:54Z
 ```
 
 ## OPEN FINDINGS
@@ -1773,3 +1773,5 @@ updatedAt:       2027-01-02T14:36:02Z
 - 2027-01-02T13:58:11Z — coordinator — RES04E # 165: hosted CI 53302266972 on 2d44bd75 failed in nine Python cases with one cause. The double of the rows in memory read `run_id` from the row of a repair, which has it as its key, so each request for a new repair by a person ended there. The double is corrected (`tests/support/repair_rows.py`, by the coordinator); no production code changed. **Verify:** in that run 19,577 Python cases passed and 3 were skipped, the same rule passed on PostgreSQL, Chromium passed (228), and lint, unit tests, the checker and the validator passed. Not run: the corrected cases, until hosted CI on this head · **Deferrals:** none · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2027-01-02T14:36:02Z — coordinator — RES04E # 165: hosted CI 53307202323 on a66ba517 passed every case of this ticket and failed in one of DATA03A, `test_a_rebuild_is_admitted_once_run_and_then_validated`, which had passed in every run before. It is a race of landed code and not of the test: F-063. Corrected here in two handlers (`engine/canonical_projections/operations.py`, `engine/resolution_candidates/attempts.py`), each with a test that the transaction ends before the connection closes. **Verify:** that run had 19,585 Python cases passed, 1 failed and 3 skipped, and Chromium passed (228), as did lint, the checker and the validator. Not run: the correction, until hosted CI on this head · **Deferrals:** none; F-063 opened, its rest with DATA08 (198) · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2027-01-02T15:04:54Z — ready — RES04E # 165 ready for the operator (engineered and fixture layers; thirteen operations over the one repair writer; pause is refused; nobody makes a repair plan before RES04C (166), so no first repair can be asked for in a real installation, and nothing is connected in the shipped runtime). First run (ADR-353 to ADR-357), independent review and adversarial audit, repair round 1 (ADR-358, ADR-359), a focused re-review by reading, and round 2 for its small findings and those of CI (ADR-360). Hosted CI 53311593818 passed on 7da1e5e3 (repair rounds 1 and 2): 19,586 Python cases passed and 3 skipped, Chromium 228, lint, the checker and the validator. This head adds records only; the PR leaves draft once CI has passed on it. Not run anywhere, because the host refuses local runs for lack of memory: the 98 offline and 9 `pg` removal mutants, and the probes of the reviewer and the auditor. The operator is asked about the readings of D-RES04E-3 and D-RES04E-7 · **Deferrals:** D-RES04E-1 to -7 open (-1 PARTIAL); D-RES04B-1 and -2 PARTIAL; none closed · harness: claude-code/claude-opus-5-6/coordinator
