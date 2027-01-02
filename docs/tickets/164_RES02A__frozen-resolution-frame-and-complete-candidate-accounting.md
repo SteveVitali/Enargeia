@@ -108,3 +108,78 @@ Read requirements-owner.json in full: exact root-conserved original compound bod
 - Sole operation handlers: res_c02_1, res_c02_2, res_c02_3, res_c02_5. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/RES02A.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+
+## 2027-01-02T07:37:21Z — coordinator dispatch note (DATA06A's repaired version green in CI)
+
+PR-Identity: RES02A
+
+**Branch.** `stevenvitali/enargeia-v09-res02a` forks from the DATA06A head bd1e920e (B74 O1: pipeline depth 2). The coordinator merges later DATA06A changes forward. The PR targets `stevenvitali/enargeia-v09-data06a` while that PR is open.
+
+**What this is.** Candidate generation with complete accounting: a frozen task and frame, a declared union of blocking passes, every pair kept once with all the passes that made it, and a true account of what was not searched. It finds candidates only. It judges no pair (171), makes nothing a member (173) and measures no recall.
+
+**What has landed, and stays the only one of its kind:**
+
+| Part | Owner |
+|---|---|
+| Accepted assertions, closures, index rows | `engine.semantic_acceptance`, `engine.canonical_content` |
+| Commits, causal cuts, heads | `engine.canonical_commits` |
+| Lineage, causes, what a cut covers | `engine.causal_lineage` |
+| Built generations and their indexes | `engine.canonical_projections` |
+| Reconciliation of accepted assertions; planned relations | `engine.reconciliation`, `engine.relation_planning` |
+| Native handles and source subjects | `engine.native_handles`, `engine.native_acceptance` |
+| Evaluation protocols, frames, samples, runs | `engine.evaluation_design`, `engine.evaluation_runs` |
+| Jobs, fences, roots; current control | `engine.execution`, `engine.scheduling`; `engine.control`, `engine.current_control` |
+| Use, retention, dispositions | `engine.use_policy`, `engine.provenance` |
+| Digests, canonical JSON, schema validation | `engine.codec`, `engine.schemas` |
+| Commands, receipts, cursors, owned routes, record view | `engine.workbench.commands`, `views/owned_routes`, `frontend/src/commands`, `frontend/src/catalog/record-panel.tsx` |
+
+Never write a second one. Check each name against AGENTS.md and the code before you rely on it.
+
+**What this ticket owns:** the operations `res_c02_1`, `_2`, `_3` and `_5` with their view in the knowledge module; the `ResolutionTask` as accepted input; the frozen frame and the eligible population manifest; the blocking policy and its passes; `CandidateRun` and every `BlockAccounting` row; continuations.
+
+**Questions that decide the design. Answer each in an ADR:**
+1. **Entities.** A `Candidate` joins two `EntitySubject`s, and no production code writes `engine_p2.entity_anchor`. Whose duty is an anchor: this ticket, RES03 (173), TX-A, or nobody in the chain? Search the packets, D202 and the manifest. Until one exists, the population of a real installation is empty. That has to be said as what it is, never as "no match".
+2. **The frame.** `eligible_population_manifest`, `frame_ref`, `blocking_policy_ref` and `policy_ref` are bare references, and the packet has no body for them. Which landed artifact holds each? Who may write it, and what exactly is frozen (relation, type, scope, both populations, valid and knowledge cuts, source, mapping, feature and method versions, permissions, root)? What does a run do when one of them changes while it works?
+3. **The blocking policy** and the resolution policy are two references. The lifecycle of the resolution policy is RES02B's (171). What may this ticket accept as a policy before 171 exists, and how is a policy that nobody activated kept from a real run?
+4. **The passes.** 09 §5.1 lists six families. Say for each whether landed data support it exactly (scoped identifier, native cross-reference, normalized name with a scope, address and time, lexical or embedding, spatial), and make the others `unavailable` with a reason, not `complete` with zero. A pass that is declared and not run is in the account.
+5. **Null, unknown and common keys.** Nulls never join. A heavy key goes to a supported partition or is an explicit overflow, with the pairs not searched counted where that can be computed, else `null`. `null` and `0` are never the same answer.
+6. **One pair once.** The order of a directed pair, and the canonical order of an unordered identity pair; all generating passes kept; a self pair; the two sides overlapping; the identity of a pair that two runs find.
+7. **The words of an outcome.** `algorithm_complete` needs every partition complete, no overflow and no unknown search. Say when each of `candidates`, `no_candidates_in_searched_frame`, `incomplete_search` and `deferred_budget` is given, also when some pairs were found in an incomplete search. Top-k is always truncated. `true_link_recall_claim` is `null`, and nothing in an answer or the view reads as recall.
+8. **Budget and continuation.** A run is a kernel job of the original root. What is durable when the budget ends, where does a continuation start, and why can a continued run not count a partition twice or lose one? No first N is ever a complete set.
+9. **Customer-private references** are never seeds of a shared search. What enforces that here, and who owns the private path of F4?
+10. **Withheld records.** Counts, heavy keys, passes, unsearched numbers and the order of pairs can show that a withheld record exists. What is judged at the freeze, what at the run and what at each read, and what does a reader learn from two runs side by side? Follow the landed readings (D-DATA02E-2, D-DATA03A-3, D-DATA03B-4) and name what is left.
+11. **Scale.** Each pass is an indexed equality or range, not a product of two tables, and its volume is bounded before the work. State the cost of each statement for a large tenant.
+
+**Oracle.** `oracle_rules`, `scenarios/20` (R21), `scenarios/23` (R24), `schema_examples/3` (valid) and `/4` (shape valid, count wrong). Write out the full initial state, the expected result and the forbidden effects. R21 speaks of copies and of expired assurance: say which part of it a candidate run can show, and who owns the rest. The required check `x_required_semantic_checks/3` is one function that the writer and every reader use.
+
+**Rows to answer by name** (read them in full, with every later note): D-RES01C-4 (it names this ticket for membership; 09 §5.3 and the chain give membership to RES03, 173: say which is right and route it), D-RES01C-7, D-RES01C-3, D-DATA03A-1, D-DATA02D-4, D-DATA06A-1, D-DATA06A-9 (the rule for whoever writes an entity first). Read all of DEFERRALS.md, in parts if needed.
+
+**Not this ticket's.** Features, scores, thresholds and the life of a policy (171); membership, merge and split (173); the query compiler (174, 175); recall, labels and samples of pairs that were not found (the EVAL owners); the full stateful composition (DATA08, 198); any runtime grant (F-018).
+
+**What reviews of recent tickets found.** Name in the ADR how this ticket answers each:
+- **The design may have a field, a profile or an owner for it.** Search the packet, `x-digest-profiles` and the DDL before you choose a digest, a kind or a receipt.
+- **A landed rule is reused**, not written again more strictly.
+- **The schema validator** refuses a container that stands in two places of one document, and cannot follow a relative reference from a URN document. This cost DATA03B its first CI run.
+- **A recorded thing is judged by its own cut**, never by what the tenant has now.
+- **An owner that raises, answers nothing, a truthy value or another type** has said nothing.
+- **What may not be told answers as what never was**, and so do its history, its digest, its count, its cursor and the refusal of a command.
+- **Hostile sizes** are bounded before work is done. A page stays under 1 MiB: a `CandidateRun` has up to 100,000 pairs, and a list shows whole runs.
+- **One order of locks**, written down once. The clock is read after a wait.
+- **Doubles hide what a database does.** Check each statement against the DDL with its CHECKs and foreign keys, and give it a PostgreSQL case. A setup that damages a row asserts that it changed exactly one. A loop over a changed state resets it in every turn.
+- **A case that registers a job pays from a root of its own** (`fresh_root`).
+- **What a route really answers:** the problem body has a random `request_id`; the isolation text is `REPEATABLE READ, READ ONLY`; a tenantless grant is refused by the shared scope check before the owner, so ask the owner directly in a test.
+- **The browser sends what the schema wants:** a form that sent `null` versions failed in CI. Read each spec against what the page renders.
+- **Whole-tree scans** fail for a new package: the disabled-kernel list, the seal writers, the dependency table, internal imports, the Django-free list, the egress and interpreter boundaries, the review checker. Update each in the same change.
+- **Every guard has a test that fails without it.** Write the removal mutant as you write the guard.
+- **Records and statements to the operator** quote the design at its place and never say more than the code does.
+
+**ADR numbers.** RES02A's ADRs start at ADR-342. Validate with the CI-pinned validator in BOTH tree and range mode. PHASE LOG entries stay under 2 KiB, use the layout's closed kinds in canonical shape (`- <time> — <kind> — <ID> …`; never `first run`, and never `done` before the BUILD_INDEX row exists), and carry a `**Deferrals:**` field. When a row closes, flip its own status cell too, not only a note. Never edit LEDGER CURRENT STATE, OPEN FINDINGS or GATE DECISIONS. Date every record from `date -u` at the moment of writing.
+
+**Testing: the host is short of memory, so hosted CI is the only complete test run.**
+- Try offline tests (`-m "not pg"`) only through briefs/durable-tools/one_pytest.py, and never wait for memory. Exit codes 75, 76 and 99 are never results. Start no PostgreSQL run.
+- So read each test against the code, the fixture and the DDL line by line before you commit it, and run `make lint` in full. Name in the run ledger what has not run.
+- CI runs the Python suite in two parts (ADR-329), each up to 35 minutes. Keep new database cases few and cheap, and state in the hand-back how many seconds your tests add.
+- Under operator decision B76, remove only the scratch copies you create yourself.
+
+**Scope and isolation.** No network besides the package index for a locked dependency, no source contact, held data or metadata, paid or model call, message, deployment or production mutation. Never edit pinned fixtures, digests, byte-pinned SQL or expected values to pass a test.
