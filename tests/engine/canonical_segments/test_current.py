@@ -23,15 +23,17 @@ OPEN = (3, True, False)
 
 
 class Connection:
-    """It answers the control row and the clock, and keeps what it was asked."""
+    """It answers the control row, the clock and the isolation, and keeps what it was asked."""
 
-    def __init__(self, row: Any = OPEN) -> None:
-        self.row = row
+    def __init__(self, row: Any = OPEN, isolation: str = "read committed") -> None:
+        self.row, self.isolation = row, isolation
         self.asked: list[str] = []
 
     def execute(self, query: bytes, params: Any = ()) -> Any:
         self.asked.append(query.decode())
         row = (NOW,) if b"clock_timestamp" in query else self.row
+        if query.startswith(b"SHOW"):
+            row = (self.isolation,)
         return SimpleNamespace(fetchone=lambda: row)
 
 
@@ -61,6 +63,12 @@ def test_an_open_scope_has_its_epoch_and_only_a_writer_locks_it() -> None:
 )  # fmt: skip
 def test_a_scope_that_is_not_plainly_open_is_closed(row: Any, code: str) -> None:
     assert refusal(lambda: opened(Connection(row), gates()))[0] == code
+
+
+@pytest.mark.parametrize("isolation", ["repeatable read", "serializable"])
+def test_with_one_snapshot_for_everything_nothing_is_current(isolation: str) -> None:
+    found = refusal(lambda: opened(Connection(isolation=isolation), gates()))
+    assert found == ("read_committed_required", "invalid")
 
 
 def _raises(*_: object) -> Any:

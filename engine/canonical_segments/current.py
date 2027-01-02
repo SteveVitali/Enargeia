@@ -3,7 +3,8 @@
 The order of locks, for everything in this package: the advisory lock of the scope, then its
 control row, then what the execution kernel locks (the cancellation scope, the lease, the job and
 the ledger). The clock is read after each wait. An owner that raises or answers anything but a
-plain yes or no has not answered.
+plain yes or no has not answered. All of it runs at READ COMMITTED only: with one snapshot for the
+whole transaction, a barrier or a set that came after its first statement would never be seen.
 """
 
 from __future__ import annotations
@@ -43,6 +44,12 @@ class Authority:
     use: Mapping[str, Any] = field(repr=False)
 
 
+def _require_read_committed(conn: Connection) -> None:
+    row = conn.execute(b"SHOW transaction_isolation").fetchone()
+    if row is None or row[0] != "read committed":
+        raise CommitRefusal("read_committed_required", "invalid", "what is asked now is asked twice")
+
+
 def lock_scope(conn: Connection, scope_id: str) -> None:
     conn.execute(_LOCK, (scope_id,))
 
@@ -52,6 +59,7 @@ def require_open(
 ) -> tuple[int, CurrentControl]:
     """The stored policy epoch of the scope and its witness, if the scope has current control and no
     barrier. ``lock``: nobody changes that until the transaction ends."""
+    _require_read_committed(conn)
     query = _CONTROL + (" FOR SHARE" if lock else "")
     row = conn.execute(query.encode(), (scope_id,)).fetchone()
     now = database_now(conn)

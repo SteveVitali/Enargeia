@@ -5,12 +5,23 @@ only: nothing here was ever accepted, and no object store was ever asked."""
 from __future__ import annotations
 
 import copy
-from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field, replace
 from types import SimpleNamespace
 from typing import Any, Final
 
-from engine.canonical_segments import LAYOUTS, LocationTaken, StoredBytes
+from psycopg import sql
+
+from engine.canonical_segments import (
+    LAYOUTS,
+    Authority,
+    LocationTaken,
+    Range,
+    SegmentReader,
+    SegmentSet,
+    SegmentSets,
+    StoredBytes,
+)
 from engine.canonical_segments.accepted import Content, Retention
 from engine.canonical_segments.content import ordered
 from engine.canonical_segments.layouts import (
@@ -25,8 +36,8 @@ from engine.codec import VersionRef, encode
 from engine.semantic_acceptance import ASSERTION, AssertionIdentity
 from engine.semantic_acceptance.envelopes import envelope_of
 
+from .canonical_commits import TENANT, CommitWorld, FixtureUse, d201_example, gates
 from .canonical_commits import _d201 as d201_fixtures
-from .canonical_commits import d201_example
 
 Doc = dict[str, Any]
 STORE: Final = "fixture-store"
@@ -167,3 +178,72 @@ def answering(rows: Sequence[Any]) -> Any:
     found = [*rows]
     return SimpleNamespace(execute=lambda *_: SimpleNamespace(
         fetchall=lambda: found, fetchone=lambda: found[0] if found else None))  # fmt: skip
+
+
+SEGMENT_TABLES: Final = (
+    "object_representation", "object_copy", "canonical_segment", "segment_member",
+)  # fmt: skip
+
+
+class SegmentWorld:
+    """Accepted records on PostgreSQL (A:2, B:2), a store in memory, and a running job for each
+    scope whose budget root is opened now: whatever ran before, it still pays."""
+
+    def __init__(self, connect: Callable[[], Any]) -> None:
+        self.connect = connect
+        self.conn = connect()
+        self.store = FixtureStore()
+        self.use = FixtureUse()
+        world = CommitWorld(self.conn)
+        self.fences = {}
+        for scope in ("A", "B"):
+            job = f"job-segment-{scope}"
+            world.root(job, scope, f"cancel-{job}", ledger=f"ledger-{job}")
+            self.fences[scope] = world.claim(job, scope=scope).fence
+        self.conn.commit()
+
+    @property
+    def sets(self) -> SegmentSets:
+        return SegmentSets(self.store, gates(self.use), PRODUCER)
+
+    @property
+    def reader(self) -> SegmentReader:
+        return SegmentReader(self.store, gates(self.use))
+
+    def authority(self, scope: str = "A", **changes: Any) -> Authority:
+        given = Authority(f"job-segment-{scope}", self.fences[scope], 3, store_use())
+        return replace(given, **changes)
+
+    def write(
+        self, scope: str = "A", after: int = 0, upto: int = 2, conn: Any = None
+    ) -> SegmentSet:
+        found = conn or self.conn
+        return self.sets.write(found, TENANT, Range(scope, after, upto), self.authority(scope))
+
+    def staged(self, conn: Any = None) -> list[tuple[int, str]]:
+        """Each attempt in scope A with what became of its files."""
+        given = conn or self.conn
+        found = self.sets.staged(given, TENANT, "A")
+        given.commit()
+        assert len(found) % len(KINDS) == 0
+        return sorted({(one.attempt, one.state) for one in found})
+
+    def x(self, query: str, *params: object) -> None:
+        """One change of one row, committed: what nobody is to do, and the tests do."""
+        assert self.conn.execute(query.encode(), params).rowcount == 1, query
+        self.conn.commit()
+
+    def counts(self) -> dict[str, int]:
+        """The rows of every table of the two contracts and of the engine."""
+        tables = self.conn.execute(
+            b"SELECT schemaname, tablename FROM pg_tables"
+            b" WHERE schemaname IN ('engine_p2', 'g2_contract', 'j1_contract')"
+        ).fetchall()
+        found = {}
+        for schema, table in tables:
+            row = self.conn.execute(
+                sql.SQL("SELECT count(*) FROM {}").format(sql.Identifier(schema, table))
+            ).fetchone()
+            found[f"{schema}.{table}"] = int(row[0])
+        self.conn.commit()
+        return found

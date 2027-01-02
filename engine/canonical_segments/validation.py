@@ -140,6 +140,8 @@ def _require_accepted_elsewhere(conn: Connection, asked: Range, parents: Mapping
     }
     for kind, query in _PLACES.items():
         named = sorted(parent for parent in parents if parent[0] == kind)
+        if not named:
+            continue
         values = (asked.scope_id, [name for _, name, _ in named], [v for *_, v in named])
         found = set()
         for name, version, scope, known in conn.execute(query, values).fetchall():

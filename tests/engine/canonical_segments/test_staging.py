@@ -3,12 +3,15 @@ them (D201-V07). The plan and the seal are on PostgreSQL in the database tests."
 
 from __future__ import annotations
 
+import re
+from dataclasses import replace
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
 
 from engine.canonical_commits import CommitRefusal
-from engine.canonical_segments import KINDS, Bounds, StoredBytes
+from engine.canonical_segments import KINDS, Bounds, Range, Retention, StoredBytes, staging
 from engine.canonical_segments.staging import (
     PlannedFile,
     StagedDiffers,
@@ -17,7 +20,15 @@ from engine.canonical_segments.staging import (
     staged_bytes,
 )
 from engine.canonical_segments.stores import fetch
-from tests.support.canonical_segments import FixtureStore, content_of, file_names
+from engine.codec import VersionRef
+from tests.support.canonical_segments import (
+    PRODUCER,
+    RETAINED,
+    STORE,
+    FixtureStore,
+    content_of,
+    file_names,
+)
 
 PLANNED = file_names()
 
@@ -96,3 +107,77 @@ def test_a_store_that_raises_or_answers_something_else_has_said_nothing(answer: 
 def test_a_file_that_is_larger_than_a_reader_may_open_is_not_written() -> None:
     found = refusal(planned_files, content_of(), PLANNED, Bounds(octets=1_000))
     assert found == ("segment_exceeds_bound", "unavailable")
+
+
+# --- which attempt is gone on with ------------------------------------------------------------
+
+
+class Plans:
+    """The recorded attempts, in memory."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        self.kept: list[staging.Plan] = []
+        monkeypatch.setattr(staging, "read_plans", lambda *_: tuple(self.kept))
+        monkeypatch.setattr(staging, "store_record", self.store)
+
+    def store(self, conn: Any, writer: Any, body: Any, kind: str, name: str, now: Any) -> None:
+        self.kept.append(staging.Plan(VersionRef(kind, name, "1", "1" * 64), body))
+
+    def attempt(self, *, fresh: bool = False, **changes: Any) -> staging.Plan:
+        given: dict[str, Any] = {
+            "content": content_of(), "retention": RETAINED, "base": None, "producer": PRODUCER,
+            "store_id": STORE, "epoch": 3, "now": datetime(2026, 1, 1, tzinfo=UTC),
+        } | changes  # fmt: skip
+        conn: Any = object()
+        return staging.plan_attempt(conn, "t1", Range("A", 0, 2), *given.values(), fresh=fresh)
+
+
+@pytest.fixture
+def plans(monkeypatch: pytest.MonkeyPatch) -> Plans:
+    return Plans(monkeypatch)
+
+
+def test_the_same_work_goes_on_with_its_last_attempt(plans: Plans) -> None:
+    first = plans.attempt()
+    assert plans.attempt() is first and first.attempt == 1
+    second = plans.attempt(fresh=True)
+    assert (second.attempt, plans.attempt()) == (2, second)
+    names = [f[name] for plan in (first, second) for f in plan.files().values()
+             for name in ("segment_id", "object_id", "copy_id", "location")]  # fmt: skip
+    assert len(set(names)) == len(names) == 2 * 6 * 4
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [{"epoch": 4}, {"store_id": "another-store"}, {"producer": replace(PRODUCER, version="2")}],
+)
+def test_an_attempt_for_something_else_is_left_and_a_new_one_is_made(
+    plans: Plans, changes: Any
+) -> None:
+    first = plans.attempt()
+    second = plans.attempt(**changes)
+    assert (second.set_id, second.attempt) == (first.set_id, 2)
+
+
+@pytest.mark.parametrize(
+    "changes", [{"content": content_of(["one"])}, {"retention": Retention("another", "1")}]
+)
+def test_one_range_never_has_two_contents(plans: Plans, changes: Any) -> None:
+    plans.attempt()
+    found = refusal(lambda: plans.attempt(**changes))
+    assert found == ("segment_content_differs", "conflict")
+    assert len(plans.kept) == 1
+
+
+def test_attempts_end(plans: Plans) -> None:
+    for _ in range(staging.ATTEMPTS_MAX):
+        plans.attempt(fresh=True)
+    found = refusal(lambda: plans.attempt(fresh=True))
+    assert found == ("segment_attempts_exhausted", "unavailable")
+
+
+def test_names_say_nothing_of_what_the_files_are_about(plans: Plans) -> None:
+    plan = plans.attempt()
+    for file in plan.files().values():
+        for name in ("segment_id", "object_id", "copy_id", "location"):
+            assert re.fullmatch(r"(segment|object|copy|s)-[0-9a-f]{32}", file[name])
