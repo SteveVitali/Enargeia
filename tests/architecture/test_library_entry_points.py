@@ -26,6 +26,7 @@ import engine.database.hygiene as hygiene
 import engine.database.isolation as isolation
 import engine.database.migration as migration
 import engine.database.pinned_sql as pinned_sql
+import engine.database.policy_registry as policy_registry
 import engine.database.row_security as row_security
 import engine.database.sql_script as sql_script
 import engine.database.storage as storage
@@ -143,6 +144,30 @@ PACKAGES = [
             callables_only=False,
         ),
         id="storage",
+    ),
+    pytest.param(
+        LibraryPackage(
+            policy_registry,
+            frozenset(
+                {
+                    "JOURNAL",
+                    "POLICY_REGISTRY_DEFINITION_DIGEST",
+                    "POLICY_REGISTRY_SQL",
+                    "SCHEMA",
+                    "PolicyRegistryFailedError",
+                    "PolicyRegistryRefusedError",
+                    "PolicyRegistryVerificationError",
+                    "declared_policies",
+                    "install_policy_registry",
+                    "load_statements",
+                    "normalized_definition",
+                    "require_policy_registry",
+                    "verify_policy_registry",
+                }
+            ),
+            callables_only=False,
+        ),
+        id="policy_registry",
     ),
     pytest.param(
         LibraryPackage(

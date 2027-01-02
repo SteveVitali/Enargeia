@@ -22,7 +22,7 @@ env:
 jobs:
   check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 90  # operator decision B75 (F-058): the single job reached 58.5 of 60 minutes
     services:
       postgres:
         image: postgis/postgis:18-3.6@sha256:4a43e3c3e5d55b9208240fc71db543b79c638766280c625a425bd0a2390989c4

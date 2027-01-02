@@ -2388,3 +2388,106 @@ source's identifier of the approval itself. The grant book consumes and de-dupli
 `GRANT_SECONDS_MAX` is a reading taken from G3's default API-key lifetime; the operator confirms it
 (D-ADMIN02-14). A duty row's `required_handler_operation_ids` comes only from the duty's work items; the
 duty-to-handler source is D-ADMIN02-15.
+
+## 2026-12-28T20:25:57Z — OPS04 the policy-registry journal schema (B71, ADR-219)
+
+Setup step 6 is `engine.database.policy_registry.install_policy_registry(conn, binding)` (after row
+security; pinned SQL `sql/policy_registry.sql`, pinned definition with the writer normalized; verify
+with `require_policy_registry`, which composes `require_row_security`). Its one table
+`policy_registry.registry_write` is the append-only journal of every `PolicyRegistry` write
+(`engine.use_policy.RegistryFact`, nine kinds in `FACT_KINDS`), with forced row security (writer-only
+tenantless SELECT/INSERT) and a trigger refusing UPDATE/DELETE/TRUNCATE for every role. Every write
+applies its fact through `PolicyRegistry._apply`, the one state transition replay also uses; rebuild
+with `PolicyRegistry.load(appointments, store=)` and catch up with `refresh()`; a registry behind the
+journal is refused ("refresh the registry from the store"). `UNSTORED_WRITES` is empty. The use-policy
+suite's postgres run rebuilds every registry at teardown (`tests.support.policy_store.rebuild_problems`);
+a test that plants private registry state is marked `planted_registry_state`. Tests grant the writer
+USAGE on `policy_registry` and SELECT, INSERT on the journal only in throwaway databases (F-018). Tests:
+`tests/engine/database/policy_registry/`, `tests/engine/use_policy/durable/test_registry_journal*.py`.
+
+## 2026-12-28T21:03:35Z — OPS04 continuation: engine.release and the ARCH-C17/C18 owner (ADR-220, ADR-221)
+
+`engine.release` (layer `release -> control, codec`; Django-free, in process, fixture layer) owns runtime
+qualification and release control. Never add a second matrix, guard or repair ledger.
+- `evidence`: `design`/`fixture`/`staging`/`live`/`human`; only the exact class satisfies a check and design never
+  passes. This package produces `fixture` only.
+- `compatibility`: `build_matrix(...)` over `CANDIDATES` (historical pins are candidates), `locked_packages(lock
+  bytes)`, `observe_runtime`/`observe_installed`/`observe_database(conn)`/`observe_roles(conn, names)`;
+  `require_verified(matrix, components, evidence_class=)`; PostgreSQL is the only canonical plane
+  (`require_canonical_authority`). Gunicorn and the MFA library are not locked: `candidate_only`.
+- `records`: closed G4 decoders (`RecordError(pointer, code)`) and `proposal_digest` (G4's own JSON
+  serialization; codec-guard ALLOWLIST entry). `guard.check_release(decision, phase, now, registries, current)`
+  returns every reason; unknown denies. `repair.RepairLedger` runs the nine G4 steps (appointed owners,
+  evidence, kept failing results, no self-admission or agent authority, rollback or forward repair after a
+  denied post-deploy check). `operational.OperationalBook`, `licenses.LicenseInventory` and
+  `check_public_artifact` (the shipped `NO_PUBLICATION` refuses every public artifact).
+The ARCH-C17/C18 owner is `engine.workbench.qualification.QualificationOwner` (purpose `operations
+qualification`; `arch_c17_4`/`arch_c18_6` via `with_handler`; eight reads; seams `CaseResults` and
+`OperationalSources`; routes `routes.QUALIFICATION_ROUTES`, view `views/qualification.py`). `Runtime.qualification`
+is `None` in the shipped runtime (typed 503). `engine.workbench.inventory.metric_observation` is the one closed G5
+metric check. No panel (F-054): AC-UI is direct HTTP. Tests `tests/engine/release/`,
+`tests/engine/workbench/qualification/` (fixtures `qualification`, `unconnected`); support
+`tests/support/qualification.py`. No grant (F-018). Owed: D-OPS04-2…D-OPS04-9.
+
+## 2026-12-28T22:18:07Z — OPS04 repair round 1 (ADR-222)
+
+Read the two OPS04 notes above with these changes (kept as written). Release: `RepairLedger` binds the
+authorized decision by `engine.release.decision_digest` (only state and deployed digest may differ),
+spends proposal digests and decision IDs ledger-wide, keeps a failing result per artifact (a pass needs a
+new artifact version), requires strictly increasing aware step times, refuses the author on regression,
+replay and impact (`self_review`), takes the authorization from the decision's `release_owner_id` with
+`deployer_id=` (only that deployer observes the deploy), and checks rollback against current control and
+`Current.schema_compatibility_ref` (new, default `None`); an unplanned recovery is recorded, then
+raises. `check_release` needs three distinct principals for the two approvals and the release owner.
+Evidence: only `design`/`fixture` are minted (`evidence.require_mintable`; `staging`/`live`/`human` are
+refused until D-OPS04-11). Compatibility redacts every secret-like configuration value (`REDACTED`,
+`secret_reason`) and `observe_roles` reports reachable privileged roles (`RoleObservation.reaches`).
+`OperationalBook` withdraws a pass on any later failure and resolves an incident only on a canary after
+detection and a review after it (`Incident.resolved_class`, `resolved_on`). `check_public_artifact`
+matches held paths after `normalize_path`, checks `path_category` and the manifest (`manifest_digest`).
+Policy registry: replay runs the live write rules with the loading registry's appointments
+(`ReplayRefused`), so load with the appointments the history was written under; `writes_after`,
+`journal_head`, `load` and `refresh` refuse a tenant context (`TenantContextRefused`); `snapshot()`
+refreshes from `journal_head` first and answers `None` when it cannot (`require_fresh` raises
+`StaleRegistry`). The journal trigger guards ordinary roles only: the owner and a superuser can bypass it
+(the notes above saying "the superuser included" overstate; D-OPS04-13). ARCH-C17 records are per author
+within the tenant for reads, history, list and the compare-and-set; any failing source is a typed 503 and
+a NUL in a Ref is 400 `nul_character`. Tests: `tests/engine/release/test_repair_bindings.py`,
+`test_record_controls.py`, `test_role_reach_pg.py`, `tests/engine/workbench/qualification/
+test_owner_boundaries.py`; repair helpers (`Appointed`, `step`, `through_impact`, `authorized`) moved to
+`tests/engine/release/support.py`. Owed: D-OPS04-10…13.
+
+## 2026-12-29T01:27:26Z — OPS04 repair round 2 (ADR-223)
+
+Read the three OPS04 notes above with these changes (kept as written). Policy registry: every store call,
+reads included, runs under the registry lock (and `DatabaseRecordStore`'s own lock), so never call a
+store from inside one of its callbacks. `PolicyRegistry.load(appointments, store=, appointment_history=)`
+takes `((last_epoch, appointments), ...)`: each replayed row is judged by the appointments in force
+through its epoch, later rows by `appointments` (the journal does not record them: D-OPS04-14).
+`ReplayRefused` has `.fact`; `PolicyRegistry.unavailable_cause` says why `snapshot()` answered `None`
+(`StaleRegistry` chains it). `journal_head`/`writes_after` raise `JournalReaderRefused` unless the
+role is named by the journal's SELECT policy (the binding's writer) or is a superuser/BYPASSRLS role.
+Release: a failing result binds its artifact digest for good (every later regression of it carries the
+test, still failing). `CompatibilityMatrix` refuses an unmintable class and `require_verified` an
+unminted matrix. `OperationalBook(clock)` stamps records and transitions; `detect(id, subject,
+severity, actor)` and `advance(id, state, actor, *, evidence_class)` take no time; a record's `at`
+after the clock is `time_in_future`; tests inject `tests.engine.release.support.BookClock`.
+`path_category` returns `None` for an unknown extension (`category_unknown`) and reads every suffix.
+Secret-like configuration adds `key_value_pair` and the names `pass`, `pwd`, `private`, `auth`,
+`cookie`, `session`. ARCH-C17 capacity is per author (`RECORDS_PER_AUTHOR`). The suite's rebuild
+comparison skips only a failed-closed registry and never refreshes it (`tests/support/policy_store.py`,
+`journaled_world` there too). Owed: D-OPS04-14.
+
+## 2026-12-29T02:20:14Z — OPS04 repair round 3 (ADR-224)
+
+Read the OPS04 notes above with these changes (kept as written). Secret-like configuration names are
+matched by exact token (`engine.release.compatibility.name_tokens`, `SECRET_TOKENS`; `session` and
+`oauth` are not secret tokens), and values add quoted pair keys, `flag` (`--name value`; `-p x` only in
+a `PASSWORD_CONTEXT`) and `oracle_credential`; the module docstring states the rules. `RepairLedger`
+regressions take `manifest=` (the test IDs whose `regression_manifest_digest` is the proposal's
+`test_manifest_digest`; every listed test runs, nothing outside counts); a failing test ID binds every
+later regression of its repair and of its `base_release_digest`. Release tests' `step` defaults the
+manifest to `MANIFEST` (`TESTS`); two-test cases use `MANIFEST2`/`TESTS2`. `PolicyRegistry.load`
+refuses an `appointment_history` entry past the journal head, and a registry loaded with one refuses
+later rows (`appointment_history_not_covering`) until reloaded. `OperationalBook.advance` is one
+critical section.

@@ -509,6 +509,16 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > (`with_handler(..., reads_security=True)`). Only the bulk and access owners read it, as pinned by
 > `tests/architecture/test_invocation_security_readers.py`. `engine.security.Approval` and
 > `GRANT_SECONDS_MAX` join the grant book.
+>
+> **Update (OPS04 continuation, ADR-220, ADR-221; 2026-12-28):** a new library package `engine/release/`
+> (layer `release -> control, codec`; Django-free, in process): `evidence` (exact evidence classes),
+> `compatibility` (the sole compatibility matrix), `records` (closed G4 records and the G4 proposal digest,
+> a reviewed codec-guard ALLOWLIST entry), `guard` (`check_release`), `repair` (`RepairLedger`, the nine G4
+> steps), `operational` (`OperationalBook`) and `licenses` (`LicenseInventory`, `check_public_artifact`).
+> New edge `workbench -> release`. The ARCH-C17/C18 owner is `engine/workbench/qualification/` (`owner`),
+> view `views/qualification.py`, routes `routes.QUALIFICATION_ROUTES`; `inventory.metric_observation` (the
+> closed G5 check) is now public. No panel (F-054, D-OPS04-8). Tests `tests/engine/release/`,
+> `tests/engine/workbench/qualification/`; support `tests/support/qualification.py`.
 
 ## What the engine is
 
@@ -547,6 +557,7 @@ engine/
     storage/             2. platform overlay + D201 engine storage objects
     isolation.py         3. runtime roles, PUBLIC revocations, isolation verifier, tenant_transaction
     row_security/        4. tenant row-level-security and the writer-only tenantless path (AM-02)
+    policy_registry/     5. policy-registry journal schema with its own row security (B71, ADR-219)
     migration.py         shared: lock key, report, runner, errors, connection alias, executor
     pinned_sql.py        shared: packaged-SQL reader, pinned-SQL verifier, sequence digests
     definition.py        shared: definition snapshot and digest machinery
@@ -648,6 +659,9 @@ engine/
   ontology/            the operational ontology and type registry (library): vocabulary (H1-H8,
                        D1-D8 application map, lifecycle), signatures (E201 OntologyVersion,
                        identity), compatibility, registry, conformance (C202 proposals), profiles
+  release/             runtime qualification and release control (library): evidence, compatibility
+                       (the sole matrix), records (closed G4 records), guard (check_release), repair
+                       (RepairLedger), operational (OperationalBook), licenses (LicenseInventory)
   workbench/           Django engineering workbench: __main__, settings, urls (table only),
                        views/ (dispatch, accounts, shell, assets, problems), routes, messages,
                        account_forms, account_operations, capability_catalog, registration,
@@ -704,6 +718,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.semantic_programs` | the closed IR compiler and IR registry: immutable C202 `EmissionRule` versions (the logical emission ABI an edge names; every cited rule and expression citation judged by the rule owner), pinned `DependencyManifest` versions (each `(kind, id)` once, closed, acyclic, never naming the program, compile, evaluation or activation that binds them; C201 refs kept by shape), and the compile act: a current compilable `MappingProposal` head, an exact current operator registry version, the compiler's pinned targets, the exact transitive closure (every reached reference an exact manifest entry, each body read and judged current by its own owner, each leaf a pinned artifact), approved joins of the proposal's joinability proposals, the IR bound by the one interpreter and determinism computed over the closure, recorded as an immutable `interpreted_ir_v1` `SemanticProgram` and its passed `CompileRecord` (never an activation); the interpreter's `CompiledPrograms` seam answering the exact program only while its compile still holds (in-process; ADR-203) | `SemanticPrograms`, `Compiler`, `DependencyManifests`, `EmissionRuleRegistry`, `walk_closure`, `ProgramRefusal` (all from `engine.semantic_programs`) | checkout-only (library only; validates through `engine.schemas`) |
 | `engine.canonical_commits` | the sole TX-A writer: canonical commit groups and members, change sets, `canonical_change` effects and outcomes, accepted manifests, canonical heads and cumulative dependency frontiers; knowledge-vector validation; the one subtype-validator dispatch port (no installed subtype: never executed; ADR-162) | `decode_proposal`, `accept_change`, `commit_change`, `validate_vector`, `SubtypeValidators`, `CommitRefusal` (all from `engine.canonical_commits`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.execution` | the one durable-execution kernel: job states and transitions, root budget ledgers, dependencies, lease scopes and fences, cancellation scopes, effect identity, retry decisions, the atomic transactions over the installed J1/G2 job rows, read-only snapshots and budget adoption (mounted by `engine.scheduling` and `engine.workbench.jobs`; nothing granted) | `register_job`, `claim`, `renew`, `finish`, `cancel`, `reclaim`, `reconcile`, `promote`, `require_effect_authority`, `root_budget_state`, `RootLedger`, `LeaseScope`, `CurrentContext` (all from `engine.execution`) | wheel-owned by construction (reads no checkout file; library only, no entry point; not yet measured by a wheel build) |
+| `engine.release` | runtime qualification and release control at the fixture layer: exact evidence classes, the sole runtime/configuration/schema/role compatibility matrix (candidates, lock, installed, observed database and roles), closed G4 repair, approval, release-decision and agent records with the G4 proposal digest, the release guard before and after deploy, the nine-step bounded repair ledger, operational records that keep their class, the separate software/data/fixture license inventory and the public-artifact control (in process; ADR-220) | `build_matrix`, `require_verified`, `check_release`, `RepairLedger`, `OperationalBook`, `LicenseInventory`, `check_public_artifact` (all from `engine.release`) | wheel-owned by construction (reads no checkout file; the caller passes the lock bytes; library only) |
 
 The support modes were measured, not assumed: the wheel was built at `df428f29`, installed outside the
 checkout and each entry point probed ([review/baseline-support.json](review/baseline-support.json)).

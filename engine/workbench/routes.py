@@ -367,6 +367,22 @@ FILTER_ROUTES = (
     ("/v1/engine/filters/{id}", "GET", "e201_filters_read"),
 )
 
+# The ARCH-C17 compatibility and ARCH-C18 metrics, costs, audit and diagnostic-bundle routes
+# (ADR-221): (route pattern, method, E201 operation).
+QUALIFICATION_ROUTES = (
+    ("/v1/engine/compatibility", "GET", "arch_c17_1"),
+    # before ``{id}``: the URL table mounts the first matching pattern
+    ("/v1/engine/compatibility/evaluations", "POST", "arch_c17_4"),
+    ("/v1/engine/compatibility/{id}", "GET", "arch_c17_2"),
+    ("/v1/engine/compatibility/{id}/history", "GET", "arch_c17_3"),
+    ("/v1/engine/metrics", "GET", "arch_c18_1"),
+    ("/v1/engine/metrics/{id}", "GET", "arch_c18_2"),
+    ("/v1/engine/metrics/{id}/history", "GET", "arch_c18_3"),
+    ("/v1/engine/costs", "GET", "arch_c18_4"),
+    ("/v1/engine/audit", "GET", "arch_c18_5"),
+    ("/v1/engine/diagnostic-bundles", "POST", "arch_c18_6"),
+)
+
 # The ARCH-C01 inventory routes (reads only): (route pattern, method, E201 operation).
 INVENTORY_ROUTES = (
     ("/v1/engine/capabilities", "GET", "arch_c01_4"),
@@ -440,6 +456,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *BULK_ROUTES,
         *ACCESS_ROUTES,
         *FILTER_ROUTES,
+        *QUALIFICATION_ROUTES,
     ):
         kind = RequestClass.UNSAFE_JSON if method == "POST" else RequestClass.SAFE_JSON
         add(path, method, kind, (operation,))

@@ -1,11 +1,12 @@
 """The sole versioned policy registry: append-only F1 records, delegation, holds, entitlements.
 
-``PolicyRegistry`` is an in-process restricted store (fixture-level authority, like the security
-package's ``IdentityAuthority``). Its ``store`` (``durable_records``) keeps, in PostgreSQL, the
-records of each accepted write that the installed schema can hold; transitions, exceptions,
-delegations, holds, entitlements, catalog source identities and the registry's own facts about a
-record have no installed home, so the authority itself stays in process (DEFERRALS D-FUND04-2,
-ADR-132). Every write:
+``PolicyRegistry`` holds its authority under one lock in process. Its ``store``
+(``durable_records``) keeps every accepted write in PostgreSQL: the F1 records the core schema
+holds as validated records (ADR-132) and, for every write, its ``RegistryFact`` in the separate
+policy-registry journal (operator decision B71, ADR-219). ``PolicyRegistry.load`` rebuilds a
+registry from that journal (a restart, another process) and ``refresh`` catches one up; a stale
+registry's write is refused by the journal's epoch compare-and-set, so no two registries fork one
+history. The in-process store keeps nothing. Every write:
 
 * comes from an actor holding a *supplied* appointment (``appointments``) or a current
   delegation from such an appointee; the registry never infers an appointment, so the default
@@ -63,6 +64,7 @@ from .records import (
     aware,
     thaw,
 )
+from .registry_facts import RegistryFact, SourceIdentity
 from .registry_records import (
     CustomerEntitlement,
     DecisionEntry,
@@ -95,6 +97,41 @@ class AuthorityError(PermissionError):
 
 class HistoryError(ValueError):
     """The write would rewrite, fork or backdate history (nothing is recorded)."""
+
+
+class ReplayRefused(HistoryError):
+    """A journal row the live write rules refuse (ADR-222 §2): ``load``/``refresh`` fail whole
+    and nothing is applied. ``epoch`` is the row, ``fact`` the recorded ``RegistryFact`` (``None``
+    only for a row that never reached replay), ``kind`` its kind and ``reason`` the live rule's
+    refusal (ADR-223 §5)."""
+
+    def __init__(
+        self, epoch: int, kind: str, reason: str, fact: RegistryFact | None = None
+    ) -> None:
+        super().__init__(f"journal epoch {epoch} ({kind}) is refused by the live rules: {reason}")
+        self.epoch, self.kind, self.reason, self.fact = epoch, kind, reason, fact
+
+
+class StaleRegistry(HistoryError):
+    """The registry cannot confirm it stands at the journal's head (ADR-222 §2). The cause (the
+    store's refusal, or the ``ReplayRefused`` of a refresh) is chained as ``__cause__`` and kept
+    as ``PolicyRegistry.unavailable_cause`` (ADR-223 §5)."""
+
+
+# The appointments in force through each epoch (ADR-223 §5): ``(last epoch, appointments)``,
+# last epochs strictly increasing; an epoch after the last entry, up to the journal head the
+# history was given at, is judged by the current ones; past that head, by nothing (ADR-224 §3).
+AppointmentHistory = tuple[tuple[int, Mapping[str, frozenset[str]]], ...]
+
+
+def _checked_appointments(
+    appointments: Mapping[str, frozenset[str]] | None,
+) -> Mapping[str, frozenset[str]]:
+    supplied = dict(appointments or {})
+    for actor, roles in supplied.items():
+        if not roles <= ROLES:
+            raise ValueError(f"unknown roles for {actor!r}: {sorted(roles - ROLES)}")
+    return MappingProxyType(supplied)
 
 
 class EpochChanged(HistoryError):
@@ -142,13 +179,13 @@ class _State:
 
 
 class PolicyRegistry:
-    """The sole policy authority (in-process; see the module docstring).
+    """The sole policy authority (see the module docstring).
 
-    ``store`` keeps the records of every accepted write that the installed schema can hold
-    (``durable_records``; ADR-132). A write is committed to the in-process state only after the
-    store accepted it, so a write the store refuses is refused whole. When the store cannot say
-    whether a write was stored, the registry fails closed: it refuses every later write and its
-    ``snapshot`` is ``None`` (an unavailable policy source).
+    ``store`` keeps every accepted write (``durable_records``; ADR-132, ADR-219). A write is
+    committed to the in-process state only after the store accepted it, so a write the store
+    refuses is refused whole. When the store cannot say whether a write was stored, the registry
+    fails closed: it refuses every later write and its ``snapshot`` is ``None`` (an unavailable
+    policy source); recovery is a new registry ``load``ed from the store.
     """
 
     def __init__(
@@ -157,33 +194,64 @@ class PolicyRegistry:
         *,
         store: RecordStore = IN_PROCESS,
     ) -> None:
-        supplied = dict(appointments or {})
-        for actor, roles in supplied.items():
-            if not roles <= ROLES:
-                raise ValueError(f"unknown roles for {actor!r}: {sorted(roles - ROLES)}")
-        self._appointments: Final = MappingProxyType(supplied)
+        self._appointments: Final = _checked_appointments(appointments)
+        # Each journal epoch's appointments when they differ from the current ones (``load``'s
+        # ``appointment_history``); a replayed write is judged by its own epoch's.
+        self._history: AppointmentHistory = ()
+        # The journal head ``load`` stood at when the history was given: the history is never
+        # applied past it, and while a history is held a later row fails closed (ADR-224 §3).
+        self._history_head: int | None = None
+        self._replay_epoch: int | None = None
+        # Why ``snapshot`` last answered ``None`` (or ``require_fresh`` raised), else ``None``.
+        self._cause: BaseException | None = None
+        # Every store call (reads included) runs under this one lock: the store's connection is
+        # shared and never carries two transactions at once (ADR-223 §1).
         self._lock = threading.Lock()
         # Epochs are per-registry counters: an evaluation is bound to the registry instance.
         self._authority_id: Final = f"policy-registry-{secrets.token_hex(16)}"
         self._store: Final = store
         self._failed = False
         self._s = _State()
+        # The thread replaying the journal in ``refresh`` (its writes take no second lock), and
+        # the recorded fact the replayed write must reproduce exactly.
+        self._replaying: int | None = None
+        self._expected: RegistryFact | None = None
 
     @contextmanager
     def _writing(self) -> Iterator[None]:
         """One write under the lock on a working copy of the state: the copy becomes the state
         only when the write returns (a refused write, or one the store refuses, leaves nothing
         behind)."""
-        with self._lock:
-            if self._failed:
-                raise StoreUnavailable("the record store lost a write's outcome", unknown=True)
-            prior = self._s
-            self._s = prior.copy()
-            try:
-                yield
-            except BaseException:
-                self._s = prior
-                raise
+        if self._replaying == threading.get_ident():
+            # A replayed write runs inside ``refresh``'s own working copy and lock.
+            yield
+            return
+        with self._lock, self._working_copy():
+            yield
+
+    @contextmanager
+    def _working_copy(self) -> Iterator[None]:
+        """The working copy of one write (the caller holds ``_lock``)."""
+        if self._failed:
+            raise StoreUnavailable("the record store lost a write's outcome", unknown=True)
+        prior = self._s
+        self._s = prior.copy()
+        try:
+            yield
+        except BaseException:
+            self._s = prior
+            raise
+
+    def _appointed(self, actor: str) -> frozenset[str]:
+        """The roles ``actor`` holds by appointment for this write: during replay, those in force
+        at the replayed row's epoch (``appointment_history``), else the current ones."""
+        appointments: Mapping[str, frozenset[str]] = self._appointments
+        if self._replay_epoch is not None and self._replaying == threading.get_ident():
+            for last, recorded in self._history:
+                if self._replay_epoch <= last:
+                    appointments = recorded
+                    break
+        return appointments.get(actor, frozenset())
 
     # -- authority -----------------------------------------------------------------------
     def _authority(
@@ -197,7 +265,7 @@ class PolicyRegistry:
         delegable: bool = True,
     ) -> tuple[str, bool]:
         """The first of ``roles`` the actor holds now: ``(role, delegated)``."""
-        appointed = self._appointments.get(actor, frozenset())
+        appointed = self._appointed(actor)
         for role in sorted(roles & appointed):
             return role, False
         if not delegable:
@@ -214,23 +282,280 @@ class PolicyRegistry:
                 return d.role, True
         raise AuthorityError(f"{actor!r} holds none of {sorted(roles)} now")
 
-    def _commit(self, now: datetime, *records: StoredRecord) -> int:
-        """Accept the write: the store keeps its durable records, then the epoch advances."""
+    @classmethod
+    def load(
+        cls,
+        appointments: Mapping[str, frozenset[str]] | None = None,
+        *,
+        store: RecordStore,
+        appointment_history: AppointmentHistory | None = None,
+    ) -> PolicyRegistry:
+        """A registry rebuilt from every write ``store`` keeps (a restart or another process).
+
+        Each journal row is replayed through the live write it records (``_replay``): the same
+        appointments, delegations, transition table, independence, time and hold-history rules a
+        live write meets, judged at the row's recorded time, and the write must reproduce the row
+        exactly. A row is judged by the appointments in force at its epoch: the first entry of
+        ``appointment_history`` (``(last epoch, appointments)`` pairs, last epochs strictly
+        increasing) whose last epoch is at or after the row's, else this registry's
+        ``appointments``; so removing an appointment later never makes the history it
+        authorized unloadable (ADR-223 §5). The journal does not record appointments
+        (D-OPS04-14): the operator supplies their history. A row those rules refuse fails the
+        load (``ReplayRefused`` with its epoch, fact and reason); it never loads as authority
+        (ADR-222 §2). New writes are judged by ``appointments`` alone.
+
+        The history is bounded by the journal head it is given at (ADR-224 §3): ``load`` reads
+        the head first and refuses (``ValueError``) an entry whose last epoch lies beyond it.
+        The history covers exactly the epochs up to that head. A row past it, which another
+        process wrote later, is never judged by the history: a later ``refresh`` refuses it
+        (``ReplayRefused`` with reason ``appointment_history_not_covering``; ``snapshot`` is
+        ``None`` and ``require_fresh`` raises ``StaleRegistry``) until a new ``load`` gives a
+        history covering it. Without a history every row is judged by ``appointments``."""
+        registry = cls(appointments, store=store)
+        history = _checked_history(appointment_history)
+        if history:
+            read_head = getattr(store, "journal_head", None)
+            if read_head is None:
+                raise TypeError("an appointment history needs a store that reads its head")
+            head = read_head()
+            if history[-1][0] > head:
+                raise ValueError(
+                    f"appointment history covers epoch {history[-1][0]}, beyond the journal "
+                    f"head {head}"
+                )
+            registry._history, registry._history_head = history, head
+        registry.refresh()
+        return registry
+
+    def refresh(self) -> int:
+        """Apply every write the store keeps after this registry's epoch, all or none, and
+        return the epoch reached. A journal that skips an epoch, or a row the live rules refuse
+        (``ReplayRefused``), is refused and nothing is applied. A store that cannot read its
+        journal (for example under a tenant context) raises its own refusal, never an empty
+        journal (``durable_records.TenantContextRefused``)."""
+        if getattr(self._store, "writes_after", None) is None:
+            raise TypeError("this record store keeps no registry journal")
+        with self._lock:
+            return self._refresh_held()
+
+    def _refresh_held(self) -> int:
+        """``refresh`` with ``_lock`` held: the journal read and the replay run under it."""
+        read = self._store.writes_after  # type: ignore[attr-defined]
+        with self._working_copy():
+            self._replaying = threading.get_ident()
+            try:
+                for epoch, fact in read(self._s.epoch):
+                    if epoch != self._s.epoch + 1:
+                        raise HistoryError(
+                            f"the journal skips from epoch {self._s.epoch} to {epoch}"
+                        )
+                    if self._history_head is not None and epoch > self._history_head:
+                        raise ReplayRefused(
+                            epoch, fact.kind, "appointment_history_not_covering", fact
+                        )
+                    self._replay_epoch = epoch
+                    self._replay(fact, epoch)
+            finally:
+                self._replaying = None
+                self._replay_epoch = None
+                self._expected = None
+            return self._s.epoch
+
+    def _replay(self, fact: RegistryFact, epoch: int) -> None:
+        """Re-make one journal row's write through its live method at the recorded time."""
+        self._expected = fact
+        now, actor = fact.recorded_at, fact.actor
+        value = fact.decode()  # a row that is not its kind's record: ``RecordError``
         try:
-            self._store.persist(PolicyWrite(records, now))
+            if (fact.object_id, fact.version_key) != self._identity(fact.kind, value):
+                raise HistoryError(
+                    f"{fact.kind} fact {fact.object_id}@{fact.version_key} is out of place"
+                )
+            match fact.kind:
+                case "F1.SourceResource":
+                    self.record_resource(thaw(fact.body), actor=actor, now=now)
+                case "F1.LifecycleTransition":
+                    self.record_transition(thaw(fact.body), now=now, reviewer=fact.reviewer)
+                case "F1.FieldPolicy":
+                    self.record_field_policy(thaw(fact.body), actor=actor, now=now)
+                case "F1.AdmissionDecision":
+                    assert fact.purpose_class is not None  # RegistryFact requires it
+                    self.record_decision(
+                        thaw(fact.body), actor=actor, purpose_class=fact.purpose_class, now=now
+                    )
+                case "F1.ExceptionCase":
+                    self.record_exception(thaw(fact.body), actor=actor, now=now)
+                case "registry.SourceHold":
+                    if value.released_at is None:
+                        self.install_hold(value, now=now)
+                    else:
+                        self.release_hold(value.id, actor=actor, now=now)
+                case "registry.Delegation":
+                    if value.revoked:
+                        if value.supersedes is None:
+                            raise HistoryError("a revocation supersedes a delegation version")
+                        self.revoke_delegation(
+                            value.supersedes, value.ref.version, actor=actor, now=now
+                        )
+                    else:
+                        self.record_delegation(value, now=now)
+                case "registry.CustomerEntitlement":
+                    if value.revoked:
+                        if value.supersedes is None:
+                            raise HistoryError("a revocation supersedes an entitlement version")
+                        self.revoke_entitlement(
+                            value.supersedes, value.ref.version, actor=actor, now=now
+                        )
+                    else:
+                        self.record_entitlement(value, actor=actor, now=now)
+                case "registry.SourceIdentity":
+                    self.record_source_identity(
+                        value.resource_id, value.source_id, actor=actor, now=now
+                    )
+        except (AuthorityError, HistoryError, RecordError) as error:
+            if isinstance(error, ReplayRefused):
+                raise
+            raise ReplayRefused(epoch, fact.kind, str(error), fact) from error
+        if self._s.epoch != epoch:
+            raise ReplayRefused(epoch, fact.kind, "the row was not replayed", fact)
+
+    def _accept(self, fact: RegistryFact, *records: StoredRecord) -> int:
+        """Accept a fully checked write: apply its fact to the working copy, then persist. A
+        replayed write persists nothing; it must reproduce the journal row exactly."""
+        epoch = self._s.epoch + 1
+        if self._replaying == threading.get_ident():
+            if fact != self._expected:
+                raise HistoryError("the live write does not reproduce the journal row")
+            self._apply(fact, epoch)
+            self._s.epoch = epoch
+            return epoch
+        self._apply(fact, epoch)
+        return self._commit(fact.recorded_at, epoch, fact, records)
+
+    def _fact(
+        self,
+        kind: str,
+        value: Any,
+        *,
+        actor: str,
+        now: datetime,
+        purpose_class: str | None = None,
+        reviewer: str | None = None,
+    ) -> RegistryFact:
+        object_id, version_key = self._identity(kind, value)
+        body = value.raw if hasattr(value, "raw") else value.to_json()
+        return RegistryFact(
+            kind, object_id, version_key, body, actor, now,
+            purpose_class=purpose_class, reviewer=reviewer,
+        )  # fmt: skip
+
+    def _identity(self, kind: str, value: Any) -> tuple[str, str]:
+        """A record's identity in the registry's history (``registry_facts``)."""
+        s = self._s
+        match kind:
+            case "F1.LifecycleTransition":
+                ref = value.resource_ref
+                return ref.id, f"{ref.version}#{len(s.transitions.get(ref, ()))}"
+            case "F1.ExceptionCase":
+                return value.id, str(len(s.exceptions.get(value.id, ())))
+            case "registry.SourceHold":
+                return value.id, str(len(s.holds.get(value.id, ())))
+            case "registry.SourceIdentity":
+                return value.resource_id, value.source_id
+        return value.ref.id, value.ref.version
+
+    def _apply(self, fact: RegistryFact, epoch: int) -> None:
+        """The one state transition of an accepted write (a live write, or one replayed from
+        the journal through its live method). It refuses a fact the current history cannot
+        take: a version already recorded, one that does not supersede the current version, a
+        transition from another state, or a fact whose identity is not its record's place in
+        the history."""
+        s, value = self._s, fact.decode()
+        if (fact.object_id, fact.version_key) != self._identity(fact.kind, value):
+            raise HistoryError(
+                f"{fact.kind} fact {fact.object_id}@{fact.version_key} is out of place"
+            )
+        match fact.kind:
+            case "F1.SourceResource":
+                if value.ref in s.resources or value.lifecycle != "discovered":
+                    raise HistoryError("a resource version is new and starts discovered")
+                s.resources[value.ref] = value
+                s.proposer[value.ref] = fact.actor
+                s.recorded_at[value.ref] = fact.recorded_at
+                s.lifecycle[value.ref] = "discovered"
+                s.transitions[value.ref] = []
+            case "F1.LifecycleTransition":
+                state = s.lifecycle.get(value.resource_ref)
+                if state is None or value.from_state != state:
+                    raise HistoryError(
+                        f"transition from {value.from_state!r}, current is {state!r}"
+                    )
+                if value.to_state in ("quarantined", "suspended") and state not in BLOCKING_STATES:
+                    s.paused_from[value.resource_ref] = state
+                s.lifecycle[value.resource_ref] = value.to_state
+                s.transitions[value.resource_ref].append(value)
+            case "F1.FieldPolicy":
+                if value.ref in s.field_policies:
+                    raise HistoryError("field policy version already recorded (immutable)")
+                s.field_policies[value.ref] = value
+                s.current_field[value.ref.id] = value.ref
+            case "F1.AdmissionDecision":
+                self._version(value.ref, value.supersedes, s.current_decision, s.decisions)
+                if value.supersedes is not None:
+                    s.superseded.add(value.supersedes)
+                assert fact.purpose_class is not None  # RegistryFact requires it of a decision
+                s.decisions[value.ref] = DecisionEntry(
+                    value, fact.purpose_class, fact.actor, fact.recorded_at
+                )
+                s.current_decision[value.ref.id] = value.ref
+                s.decision_epoch[value.ref] = epoch
+            case "F1.ExceptionCase":
+                s.exceptions[value.id] = [*s.exceptions.get(value.id, []), value]
+                s.exception_opened.setdefault(value.id, epoch)
+            case "registry.SourceHold":
+                # The hold history (a new hold once, then one release of an active hold) is
+                # ``install_hold``/``release_hold``'s, which replay runs too (ADR-222 §2).
+                s.holds[value.id] = [*s.holds.get(value.id, []), value]
+            case "registry.Delegation":
+                self._version(value.ref, value.supersedes, s.current_delegation, s.delegations)
+                s.delegations[value.ref] = value
+                s.current_delegation[value.ref.id] = value.ref
+            case "registry.CustomerEntitlement":
+                self._version(value.ref, value.supersedes, s.current_entitlement, s.entitlements)
+                s.entitlements[value.ref] = value
+                s.current_entitlement[value.ref.id] = value.ref
+            case "registry.SourceIdentity":
+                recorded = s.source_identity.get(value.resource_id, frozenset())
+                if value.source_id in recorded:
+                    raise HistoryError("this source identity is already recorded")
+                s.source_identity[value.resource_id] = recorded | {value.source_id}
+
+    def _commit(
+        self,
+        now: datetime,
+        epoch: int,
+        fact: RegistryFact,
+        records: tuple[StoredRecord, ...],
+    ) -> int:
+        """Accept the write: the store keeps its fact and durable records, then the epoch
+        advances to ``epoch``."""
+        try:
+            self._store.persist(PolicyWrite(records, now, fact=fact, epoch=epoch))
         except StoreUnavailable as error:
-            self._failed = self._failed or error.unknown
+            if error.unknown and not self._failed:
+                self._failed, self._cause = True, error
             raise
         except StoreConflict:
             raise
-        except BaseException:
+        except BaseException as error:
             # Any other interruption: fail closed unless the store knows nothing was stored
             # (an exception before any write reached it, ADR-134 §6).
             known = getattr(self._store, "last_outcome_unknown", True) is False
-            self._failed = self._failed or not known
+            if not known and not self._failed:
+                self._failed, self._cause = True, error
             raise
-        self._s.epoch += 1
-        return self._s.epoch
+        self._s.epoch = epoch
+        return epoch
 
     # -- delegation ----------------------------------------------------------------------
     def record_delegation(self, delegation: Delegation, *, now: datetime) -> int:
@@ -239,12 +564,12 @@ class PolicyRegistry:
             d = delegation
             if d.role not in ROLES or d.role in NON_DELEGABLE_ROLES:
                 raise AuthorityError(f"role {d.role!r} cannot be delegated")
-            if d.role not in self._appointments.get(d.delegator, frozenset()):
+            if d.role not in self._appointed(d.delegator):
                 raise AuthorityError("the delegator must hold the role by appointment")
             if d.role in DECISION_RECORDING_ROLES:
                 # A collector making a rights judgment is not a delegated assessor (F1 section 5),
                 # and an actor with no appointment is nobody the registry knows.
-                held = self._appointments.get(d.delegate, frozenset())
+                held = self._appointed(d.delegate)
                 if "collector" in held:
                     raise AuthorityError(
                         "a decision-recording role is not delegated to a collector"
@@ -266,9 +591,7 @@ class PolicyRegistry:
                     d.delegator, d.delegate, d.role,
                 ):  # fmt: skip
                     raise HistoryError("a delegation version keeps its delegator/delegate/role")
-            self._s.delegations[d.ref] = d
-            self._s.current_delegation[d.ref.id] = d.ref
-            return self._commit(now)
+            return self._accept(self._fact("registry.Delegation", d, actor=d.delegator, now=now))
 
     def revoke_delegation(
         self, ref: RecordVersion, version: str, *, actor: str, now: datetime
@@ -285,9 +608,7 @@ class PolicyRegistry:
                 current, ref=RecordVersion(ref.id, version), supersedes=ref, revoked=True
             )
             self._version(revoked.ref, ref, self._s.current_delegation, self._s.delegations)
-            self._s.delegations[revoked.ref] = revoked
-            self._s.current_delegation[ref.id] = revoked.ref
-            return self._commit(now)
+            return self._accept(self._fact("registry.Delegation", revoked, actor=actor, now=now))
 
     @staticmethod
     def _version(
@@ -311,12 +632,8 @@ class PolicyRegistry:
                 raise HistoryError("resource version already recorded (immutable)")
             if resource.lifecycle != "discovered":
                 raise HistoryError("a new resource version starts discovered (no carried state)")
-            self._s.resources[resource.ref] = resource
-            self._s.proposer[resource.ref] = actor
-            self._s.recorded_at[resource.ref] = now
-            self._s.lifecycle[resource.ref] = "discovered"
-            self._s.transitions[resource.ref] = []
-            return self._commit(now, _stored("F1.SourceResource", resource.ref, resource.raw))
+            fact = self._fact("F1.SourceResource", resource, actor=actor, now=now)
+            return self._accept(fact, _stored("F1.SourceResource", resource.ref, resource.raw))
 
     def record_transition(
         self,
@@ -353,11 +670,11 @@ class PolicyRegistry:
             if role != t.delegated_role:
                 raise AuthorityError("delegated_role must be the role actually exercised")
             self._transition_guards(t, state, role, delegated, reviewer, now)
-            if t.to_state in ("quarantined", "suspended") and state not in BLOCKING_STATES:
-                self._s.paused_from[t.resource_ref] = state
-            self._s.lifecycle[t.resource_ref] = t.to_state
-            prior.append(t)
-            return self._commit(now)
+            fact = self._fact(
+                "F1.LifecycleTransition", t, actor=t.actor, now=now,
+                reviewer=reviewer if t.to_state == "qualified" else None,
+            )  # fmt: skip
+            return self._accept(fact)
 
     def _transition_roles(self, t: LifecycleTransition, state: str) -> frozenset[str]:
         if state == "retired":
@@ -397,7 +714,7 @@ class PolicyRegistry:
             forward
             and t.to_state != "sampled"
             and t.actor == proposer
-            and (delegated or self._appointments.get(t.actor, frozenset()) & AGENT_ROLES)
+            and (delegated or self._appointed(t.actor) & AGENT_ROLES)
         ):
             raise AuthorityError("an agent cannot promote the source it proposed")
         if t.to_state == "qualified":
@@ -428,10 +745,8 @@ class PolicyRegistry:
             if not policy.resource_versions <= set(self._s.resources):
                 raise HistoryError("field policy names an unrecorded resource version")
             prior_field = self._s.current_field.get(policy.ref.id)
-            self._s.field_policies[policy.ref] = policy
-            self._s.current_field[policy.ref.id] = policy.ref
-            return self._commit(
-                now,
+            return self._accept(
+                self._fact("F1.FieldPolicy", policy, actor=actor, now=now),
                 _stored("F1.FieldPolicy", policy.ref, policy.raw, head=True, expected=prior_field),
             )
 
@@ -448,7 +763,7 @@ class PolicyRegistry:
             )
             if actor not in (decision.assessor, decision.accountable_operator):
                 raise AuthorityError("only the named assessor or operator records a decision")
-            if delegated and "collector" in self._appointments.get(actor, frozenset()):
+            if delegated and "collector" in self._appointed(actor):
                 raise AuthorityError("a collector records no decision under a delegation")
             reviewer = decision.reviewer
             if reviewer.known and reviewer.value in (decision.assessor, actor):
@@ -456,9 +771,7 @@ class PolicyRegistry:
             if delegated and not scope.channels <= INTERNAL_CHANNELS:
                 raise AuthorityError("delegated authority records internal-channel decisions only")
             self._no_self_admission(actor, scope.resource_versions, delegated=delegated)
-            if "accountable_operator" not in self._appointments.get(
-                decision.accountable_operator, frozenset()
-            ):
+            if "accountable_operator" not in self._appointed(decision.accountable_operator):
                 raise AuthorityError("the named accountable operator is not appointed")
             if purpose_class not in PURPOSE_CLASSES:
                 raise RecordError(f"unknown purpose class {purpose_class!r}")
@@ -473,23 +786,20 @@ class PolicyRegistry:
             self._version(
                 decision.ref, decision.supersedes, self._s.current_decision, self._s.decisions
             )
-            if decision.supersedes is not None:
-                self._s.superseded.add(decision.supersedes)
-            self._s.decisions[decision.ref] = DecisionEntry(decision, purpose_class, actor, now)
-            self._s.current_decision[decision.ref.id] = decision.ref
             stored = _stored(
                 "F1.AdmissionDecision", decision.ref, decision.raw, head=True,
                 expected=decision.supersedes, supersedes=decision.supersedes,
             )  # fmt: skip
-            epoch = self._commit(now, stored)
-            self._s.decision_epoch[decision.ref] = epoch
-            return epoch
+            fact = self._fact(
+                "F1.AdmissionDecision", decision, actor=actor, now=now, purpose_class=purpose_class
+            )
+            return self._accept(fact, stored)
 
     def _no_self_admission(
         self, actor: str, resources: frozenset[RecordVersion], *, delegated: bool
     ) -> None:
         """An agent (or a delegate) never admits a source it proposed itself."""
-        agent = bool(self._appointments.get(actor, frozenset()) & AGENT_ROLES)
+        agent = bool(self._appointed(actor) & AGENT_ROLES)
         if (agent or delegated) and any(self._s.proposer.get(r) == actor for r in resources):
             raise AuthorityError("an agent cannot admit the source it proposed")
 
@@ -515,10 +825,7 @@ class PolicyRegistry:
             if ref is not None:
                 self._resolution_guards(case, ref, now)
             # Only a fully checked write touches state (a refused write leaves nothing behind).
-            self._s.exceptions[case.id] = [*history, case]
-            epoch = self._commit(now)
-            self._s.exception_opened.setdefault(case.id, epoch)
-            return epoch
+            return self._accept(self._fact("F1.ExceptionCase", case, actor=actor, now=now))
 
     def _resolution_guards(self, case: ExceptionCase, ref: RecordVersion, now: datetime) -> None:
         """A resolution names a current (unexpired, not superseded) effective decision recorded
@@ -553,8 +860,9 @@ class PolicyRegistry:
                 raise HistoryError("a hold is new, names resources and takes effect now")
             if hold.released_at is not None or not hold.acts <= set(vocabulary.ACTS):
                 raise HistoryError("a new hold is unreleased with exact acts")
-            self._s.holds[hold.id] = [hold]
-            return self._commit(now)
+            return self._accept(
+                self._fact("registry.SourceHold", hold, actor=hold.installed_by, now=now)
+            )
 
     def release_hold(self, hold_id: str, *, actor: str, now: datetime) -> int:
         now = aware(now)
@@ -565,8 +873,8 @@ class PolicyRegistry:
             if history[-1].protected:
                 raise AuthorityError("a protected hold is not released by policy authority")
             self._authority(actor, frozenset({"accountable_operator"}), now)
-            history.append(replace(history[-1], released_at=now, released_by=actor))
-            return self._commit(now)
+            released = replace(history[-1], released_at=now, released_by=actor)
+            return self._accept(self._fact("registry.SourceHold", released, actor=actor, now=now))
 
     # -- catalog source identity (ADR-136) -------------------------------------------------
     def record_source_identity(
@@ -588,8 +896,10 @@ class PolicyRegistry:
             recorded = self._s.source_identity.get(resource_id, frozenset())
             if source_id in recorded:
                 raise HistoryError("this source identity is already recorded")
-            self._s.source_identity[resource_id] = recorded | {source_id}
-            return self._commit(now)
+            identity = SourceIdentity(resource_id, source_id)
+            return self._accept(
+                self._fact("registry.SourceIdentity", identity, actor=actor, now=now)
+            )
 
     # -- customer entitlements (REQ-POL-0009) --------------------------------------------
     def record_entitlement(
@@ -611,9 +921,7 @@ class PolicyRegistry:
             if excess:
                 raise AuthorityError(f"entitlement broader than upstream decisions: {excess}")
             self._version(e.ref, e.supersedes, self._s.current_entitlement, self._s.entitlements)
-            self._s.entitlements[e.ref] = e
-            self._s.current_entitlement[e.ref.id] = e.ref
-            return self._commit(now)
+            return self._accept(self._fact("registry.CustomerEntitlement", e, actor=actor, now=now))
 
     def revoke_entitlement(
         self, ref: RecordVersion, version: str, *, actor: str, now: datetime
@@ -634,9 +942,9 @@ class PolicyRegistry:
                 current, ref=RecordVersion(ref.id, version), supersedes=ref, revoked=True
             )
             self._version(revoked.ref, ref, self._s.current_entitlement, self._s.entitlements)
-            self._s.entitlements[revoked.ref] = revoked
-            self._s.current_entitlement[ref.id] = revoked.ref
-            return self._commit(now)
+            return self._accept(
+                self._fact("registry.CustomerEntitlement", revoked, actor=actor, now=now)
+            )
 
     # -- reads ---------------------------------------------------------------------------
     def history(self, kind: str, object_id: str) -> tuple[Any, ...]:
@@ -670,9 +978,61 @@ class PolicyRegistry:
             return self._s.epoch
 
     def snapshot(self) -> PolicySnapshot | None:
-        """The current policy, or ``None`` once the registry failed closed (see the class)."""
+        """The current policy, or ``None`` when it cannot be served: the registry failed closed
+        (see the class), or it cannot stand at its journal's head.
+
+        Freshness (ADR-222 §2): before serving, a registry whose store keeps a journal
+        (``journal_head``) reads the head; behind it, the registry refreshes first (another
+        process wrote). A head that cannot be read, or a refresh that fails, is an unavailable
+        policy source (``None``), never the stale state. A store without a journal
+        (``IN_PROCESS``) is a single-process registry: its state is the whole history."""
         with self._lock:
-            return None if self._failed else self._snapshot()
+            if not self._fresh_held():
+                return None
+            return self._snapshot()
+
+    def require_fresh(self) -> int:
+        """The epoch after confirming the registry stands at its journal's head (refreshing
+        first); ``StaleRegistry`` when it cannot, its cause chained."""
+        with self._lock:
+            if not self._fresh_held():
+                raise StaleRegistry(
+                    f"the registry cannot confirm the journal's head: {self._cause!r}"
+                ) from self._cause
+            return self._s.epoch
+
+    @property
+    def unavailable_cause(self) -> BaseException | None:
+        """Why the last ``snapshot`` answered ``None`` (or ``require_fresh`` raised): the store's
+        refusal, a refresh's ``ReplayRefused``, or the lost outcome that failed the registry
+        closed; ``None`` once it serves again (ADR-223 §5)."""
+        with self._lock:
+            return self._cause
+
+    def _fresh_held(self) -> bool:
+        """Whether the registry stands at its journal's head (refreshing first), ``_lock`` held:
+        the head read, the refresh and the snapshot are one critical section, so no store call
+        of a reader ever shares the connection with a write (ADR-223 §1)."""
+        if self._failed:
+            # Failed closed: the store is not asked again.
+            self._cause = self._cause or StoreUnavailable(
+                "the record store lost a write's outcome", unknown=True
+            )
+            return False
+        head = getattr(self._store, "journal_head", None)
+        if head is None:
+            self._cause = None
+            return True
+        try:
+            if head() != self._s.epoch:
+                self._refresh_held()
+                if head() != self._s.epoch:
+                    raise StaleRegistry("the journal moved during the refresh")
+        except Exception as error:
+            self._cause = error
+            return False
+        self._cause = None
+        return True
 
     def _snapshot(self) -> PolicySnapshot:
         s = self._s
@@ -704,6 +1064,17 @@ class PolicyRegistry:
         )
 
 
+def _checked_history(history: AppointmentHistory | None) -> AppointmentHistory:
+    """``appointment_history`` checked: last epochs positive and strictly increasing, each
+    entry's appointments of known roles."""
+    out: list[tuple[int, Mapping[str, frozenset[str]]]] = []
+    for last, appointments in history or ():
+        if type(last) is not int or last < 1 or (out and last <= out[-1][0]):
+            raise ValueError("appointment history epochs are positive and strictly increase")
+        out.append((last, _checked_appointments(appointments)))
+    return tuple(out)
+
+
 def _stored(
     record_type: str,
     ref: RecordVersion,
@@ -723,7 +1094,10 @@ def _stored(
 
 __all__ = [
     "NON_DELEGABLE_ROLES",
+    "AppointmentHistory",
     "AuthorityError",
     "HistoryError",
     "PolicyRegistry",
+    "ReplayRefused",
+    "StaleRegistry",
 ]

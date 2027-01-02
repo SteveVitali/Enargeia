@@ -9,9 +9,11 @@ The sole F1 UseEvaluation evaluator and F6 all-input policy composition (REQ-POL
   dimensions, U01-U06 guards, lifecycle authority, safe reason codes; ADR-009);
 * ``records``: typed F1 views parsed after validation, with the F1 semantic invariants;
 * ``registry`` and ``registry_records``: the append-only versioned policy registry and its
-  value types (delegation, holds, lifecycle, customer entitlements; in-process authority);
-* ``durable_records``: the registry's durable sink for the records the installed schema holds
-  (F1 resources, field policies, decisions and evaluations as validated records; ADR-132);
+  value types (delegation, holds, lifecycle, customer entitlements); ``registry_facts``: the
+  one fact each accepted write records (ADR-219);
+* ``durable_records``: the registry's durable store: the F1 records the core schema holds as
+  validated records (ADR-132) and every write's fact in the policy-registry journal, from which
+  ``PolicyRegistry.load`` rebuilds the registry (operator decision B71, ADR-219);
 * ``scope_rules`` and ``entitlement``: exact scope matching, mandatory dimensions and the
   upstream-bounded entitlement comparison;
 * ``evaluation``: ``evaluate_use`` (real permit/deny/needs_review or the exact F3
@@ -44,14 +46,17 @@ from typing import TYPE_CHECKING, Any, Final
 from .durable_records import (
     DURABLE_TYPES,
     IN_PROCESS,
+    JOURNAL,
     UNSTORED_WRITES,
     DatabaseRecordStore,
+    JournalReaderRefused,
     PersistedRecord,
     PolicyWrite,
     RecordStore,
     StoreConflict,
     StoredRecord,
     StoreUnavailable,
+    TenantContextRefused,
     body_sha256,
 )
 from .entitlement import (
@@ -124,6 +129,13 @@ from .registry import (
     EpochChanged,
     HistoryError,
     PolicyRegistry,
+    ReplayRefused,
+    StaleRegistry,
+)
+from .registry_facts import (
+    FACT_KINDS,
+    RegistryFact,
+    SourceIdentity,
 )
 from .registry_records import (
     CustomerEntitlement,
@@ -229,11 +241,13 @@ __all__ = [
     "F2_URI",
     "F3_URI",
     "F6_URI",
+    "FACT_KINDS",
     "FORWARD_ORDER",
     "FORWARD_TRANSITIONS",
     "GENERAL",
     "INTERNAL_CHANNELS",
     "IN_PROCESS",
+    "JOURNAL",
     "LIFECYCLE_STATES",
     "NEEDS_REVIEW_REASONS",
     "NON_DELEGABLE_ROLES",
@@ -271,6 +285,7 @@ __all__ = [
     "FieldPolicy",
     "GateFailure",
     "HistoryError",
+    "JournalReaderRefused",
     "KnownValue",
     "LifecycleTransition",
     "PersistedRecord",
@@ -282,13 +297,18 @@ __all__ = [
     "RecordError",
     "RecordStore",
     "RecordVersion",
+    "RegistryFact",
     "ReleaseAudience",
+    "ReplayRefused",
     "SchemaError",
     "SourceHold",
+    "SourceIdentity",
     "SourceResource",
+    "StaleRegistry",
     "StoreConflict",
     "StoreUnavailable",
     "StoredRecord",
+    "TenantContextRefused",
     "UnresolvedUse",
     "UseRequest",
     "UseScope",

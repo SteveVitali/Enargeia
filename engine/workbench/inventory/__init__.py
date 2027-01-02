@@ -14,6 +14,7 @@ from .owner import (
     ComponentEvent,
     ComponentRecord,
     ComponentSource,
+    metric_observation,
     read_inventory,
 )
 
@@ -24,5 +25,6 @@ __all__ = [
     "ComponentEvent",
     "ComponentRecord",
     "ComponentSource",
+    "metric_observation",
     "read_inventory",
 ]

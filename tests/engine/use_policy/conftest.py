@@ -4,7 +4,8 @@
 Every test of the package runs once per registry backend (``policy_backend``): in process, and
 with the durable record store over PostgreSQL acting as the validated writer, rolled back at the
 end; at teardown each store must hold exactly the registry's resource, field-policy and decision
-versions, bodies, supersessions and current heads (ADR-132).
+versions, bodies, supersessions and current heads (ADR-132), and a registry rebuilt from its
+journal must equal the registry in every part of its state (ADR-219).
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from tests.support.policy_store import (
     PolicyStoreDb,
     build_policy_store_database,
     mirror_problems,
+    rebuild_problems,
     store_factory,
 )
 from tests.support.postgres import PgCluster, RowSecurityFactory
@@ -51,6 +53,8 @@ def policy_backend(request: pytest.FixtureRequest) -> Iterator[str]:
             for registry, store in made:
                 assert isinstance(store, DatabaseRecordStore)
                 assert mirror_problems(registry, store) == []
+                if request.node.get_closest_marker("planted_registry_state") is None:
+                    assert rebuild_problems(registry, store) == []
 
 
 @pytest.fixture
