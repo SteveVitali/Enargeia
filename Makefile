@@ -1,5 +1,5 @@
 # One obvious entrypoint per task; CI runs the same targets. See AGENTS.md "Engineering commands".
-.PHONY: setup lint format test test-offline check workbench workbench-build test-browser test-pg-teardown
+.PHONY: setup lint format test test-python test-review test-unit test-offline check workbench workbench-build test-browser test-pg-teardown
 
 # Every `uv run` fails instead of silently re-locking when pyproject.toml and uv.lock disagree.
 export UV_LOCKED := 1
@@ -31,10 +31,19 @@ format:  ## apply ruff fixes and formatting
 	cd frontend && npx --no-install prettier --write src tests playwright.config.ts eslint.config.js
 
 test:  ## all tests; PostgreSQL tests need Docker or ENARGEIA_TEST_PG_DSN (never skipped)
-	uv run pytest
-	uv run pytest $(REVIEW)/test_check_review.py
-	npm --prefix frontend run test:unit
+	$(MAKE) test-python
+	$(MAKE) test-review
+	$(MAKE) test-unit
 	$(MAKE) test-browser
+
+test-python:  ## the Python suite, PostgreSQL tests included
+	uv run pytest
+
+test-review:  ## the self-test of the review checker
+	uv run pytest $(REVIEW)/test_check_review.py
+
+test-unit:  ## the frontend unit tests
+	npm --prefix frontend run test:unit
 
 test-offline:  ## only tests that need no database
 	uv run pytest -m "not pg"

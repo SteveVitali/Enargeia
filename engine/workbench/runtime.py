@@ -60,6 +60,9 @@ from .extraction import READS as EXTRACTION_READS
 from .filters import COMMANDS as FILTERS_COMMANDS
 from .filters import FILTERS_PURPOSE, FiltersOwner
 from .filters import READS as FILTERS_READS
+from .indexes import COMMANDS as INDEX_COMMANDS
+from .indexes import INDEXES_PURPOSE, IndexesOwner
+from .indexes import READS as INDEX_READS
 from .inventory import INVENTORY_PURPOSE, CapabilityInventory, ComponentSource
 from .inventory import READS as INVENTORY_READS
 from .jobs import JOBS_PURPOSE, JobsOwner
@@ -166,6 +169,7 @@ OWNED_PURPOSES: Final = MappingProxyType(
         **dict.fromkeys(
             (*RELATION_PLANNING_READS, *RELATION_PLANNING_COMMANDS), RELATION_PLANNING_PURPOSE
         ),
+        **dict.fromkeys((*INDEX_READS, *INDEX_COMMANDS), INDEXES_PURPOSE),
         **dict.fromkeys(
             (*EVALUATION_DESIGN_READS, *EVALUATION_DESIGN_COMMANDS), EVALUATION_DESIGN_PURPOSE
         ),
@@ -259,6 +263,9 @@ class Runtime:
     # The relation plan reads and commands (ADR-313): ``None`` in the shipped runtime (typed 503).
     # Nobody is connected there who has the observed records or stages a change either.
     relation_planning: RelationPlansOwner | None = None
+    # The index reads and commands and a generation's components (ADR-320): ``None`` in the
+    # shipped runtime (typed 503). No worker runs an index operation there either.
+    indexes: IndexesOwner | None = None
     # The stored content reads (ADR-309): ``None`` in the shipped runtime (typed 503). Nobody is
     # connected there who says which records an open repair holds.
     content_inspection: ContentInspectionOwner | None = None
@@ -359,6 +366,8 @@ class Runtime:
             return False
         if operation_id in RELATION_PLANNING_COMMANDS and self.relation_planning is None:
             return False
+        if operation_id in INDEX_COMMANDS and self.indexes is None:
+            return False
         if operation_id in ECONOMICS_COMMANDS and self.economics is None:
             return False
         if operation_id in EVALUATION_DESIGN_COMMANDS and self.evaluation_design is None:
@@ -418,6 +427,7 @@ class Runtime:
         connected |= dict.fromkeys(RECONCILIATION_READS, self.reconciliation is not None)
         connected |= dict.fromkeys(LINEAGE_READS, self.causal_lineage is not None)
         connected |= dict.fromkeys(RELATION_PLANNING_READS, self.relation_planning is not None)
+        connected |= dict.fromkeys(INDEX_READS, self.indexes is not None)
         connected |= dict.fromkeys(CONTENT_READS, self.content_inspection is not None)
         connected |= dict.fromkeys(ECONOMICS_READS, self.economics is not None)
         connected |= dict.fromkeys(EVALUATION_DESIGN_READS, self.evaluation_design is not None)

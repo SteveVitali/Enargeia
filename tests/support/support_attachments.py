@@ -27,6 +27,7 @@ from engine.semantic_rules import freeze
 
 from .canonical_commits import (
     D202_SCHEMA_ID,
+    TENANT,
     CommitWorld,
     _staged,
     d201_example,
@@ -149,6 +150,14 @@ def later_status(
     ``effect-<name>``."""
     body = assertions.standing_assertion(STATUS, UNTIL) | {"effect_id": f"effect-{name}"} | members
     return later_change(conn, assertions, "assertion_effects", lambda _: [body], base, name)
+
+
+def accept_later(conn: Any, assertions: AssertionWorld) -> None:
+    """One more assertion, ``later`` 1, accepted alone in a group of its own (A:3)."""
+    proposal = later_status(conn, assertions, "later", 2)
+    support_act(assertions).commit(
+        conn, proposal, {"effect-later": AssertionIdentity("later", "1")}, tenant_id=TENANT
+    )
 
 
 def _inline(world: Any, body: Doc, artifact_id: str) -> Doc:

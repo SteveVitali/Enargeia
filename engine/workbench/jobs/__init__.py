@@ -37,7 +37,7 @@ from .owner import (
     read_jobs,
 )
 from .rate_policies import RateReferences
-from .store import JobStore, OutcomeUnknown
+from .store import Connection, JobStore, OutcomeUnknown, refused
 
 __all__ = [
     "COMMANDS",
@@ -48,6 +48,7 @@ __all__ = [
     "READS",
     "RESPONSE_BYTES",
     "BudgetDecisionRequest",
+    "Connection",
     "DecisionEvidence",
     "Frame",
     "JobStore",
@@ -62,5 +63,6 @@ __all__ = [
     "Reconciler",
     "decode_budget_request",
     "read_jobs",
+    "refused",
     "serve_page",
 ]

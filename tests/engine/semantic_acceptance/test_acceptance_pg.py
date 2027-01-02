@@ -99,10 +99,10 @@ def test_the_change_is_accepted_with_its_exact_envelopes(
     assert read_accepted_assertion(reader, TENANT, STATUS_ID) == by_id[STATUS_ID]
     row = accepted_world.value(
         "SELECT value_state, projection_status, valid_extent_id IS NOT NULL,"
-        " projection_receipt_ref, lineage_ref, support_state, temporal_role,"
+        " split_part(projection_receipt_ref, ':', 2), lineage_ref, support_state, temporal_role,"
         " unknown_reason FROM engine_p2.assertion_index WHERE assertion_id = 'fixture-assertion-1'"
     )
-    assert row == ("present", "native_only", True, "unissued:assertion-index/1",
+    assert row == ("present", "native_only", True, "assertion-index/2",
                    "lineage-acceptance-content", "supported", "source_effective",
                    "literal only; no canonical meaning asserted")  # fmt: skip
 
@@ -138,7 +138,8 @@ def test_an_accepted_assertion_of_another_tenant_is_absent(accepted_world: Commi
 
 
 NOT_WHOLE = [
-    (("DELETE FROM engine_p2.assertion_index WHERE assertion_id = 'fixture-assertion-2'",
+    (("DELETE FROM engine_p2.source_link_index",
+      "DELETE FROM engine_p2.assertion_index WHERE assertion_id = 'fixture-assertion-2'",
       "DELETE FROM engine_p2.assertion_dependency WHERE assertion_id = 'fixture-assertion-2'",
       "DELETE FROM engine_p2.assertion_version WHERE assertion_id = 'fixture-assertion-2'"),
      "accepted_rows_differ"),
@@ -150,6 +151,20 @@ NOT_WHOLE = [
     (("UPDATE engine_p2.assertion_index SET conflict_group = 'g'",), "accepted_index_differs"),
     (("UPDATE engine_p2.assertion_index SET valid_extent_id = NULL",), "accepted_index_differs"),
     (("UPDATE engine_p2.temporal_extent SET bounds = '[)'",), "accepted_index_differs"),
+    # the relation's link, its receipt and the version that decides how both are read
+    (("DELETE FROM engine_p2.source_link_index",), "accepted_index_differs"),
+    (("UPDATE engine_p2.source_link_index SET target_record_id = source_record_id,"
+      " target_type = subject_type",),
+     "accepted_index_differs"),
+    (("UPDATE engine_p2.source_link_index SET projection_receipt_ref = 'other'",),
+     "accepted_index_differs"),
+    (("UPDATE engine_p2.assertion_index SET projection_receipt_ref = 'other'",),
+     "accepted_index_differs"),
+    (("UPDATE engine_p2.assertion_index SET unknown_reason = 'other'",), "accepted_index_differs"),
+    (("UPDATE engine_p2.assertion_index SET projection_version = 'assertion-index/1'",),
+     "accepted_index_differs"),
+    (("UPDATE engine_p2.assertion_index SET projection_version = 'assertion-index/3'",),
+     "accepted_index_differs"),
     (("UPDATE engine_p2.assertion_version SET retention_ref = 'other'",),
      "accepted_retention_differs"),
     ((f"UPDATE engine_p2.assertion_index SET semantic_digest = '{'0' * 64}'",),

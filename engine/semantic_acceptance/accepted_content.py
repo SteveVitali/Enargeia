@@ -12,7 +12,7 @@ from engine.canonical_content import ContentLimits, assemble, decode_dependencie
 from engine.codec import CodecError, SubjectError, owner_digest
 from engine.semantic_rules import plain
 
-from .accepted_rows import semantic_digest
+from .index_rows import semantic_digest
 from .records import AcceptedAssertion, Connection, refuse, require
 
 CATEGORY: Final = "assertion_effects"

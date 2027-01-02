@@ -33,6 +33,7 @@ from . import (
     evaluation_runs,
     extraction,
     filters,
+    indexes,
     inventory,
     jobs,
     method_comparison,
@@ -129,6 +130,8 @@ def route_view(route: str) -> View:
             return causal_lineage.serve(request, runtime(), route)
         if route in relation_planning.ROUTES:
             return relation_planning.serve(request, runtime(), route)
+        if route in indexes.ROUTES:
+            return indexes.serve(request, runtime(), route)
         if route in content_inspection.ROUTES:
             return content_inspection.serve(request, runtime(), route)
         if route in evaluation_design.ROUTES:

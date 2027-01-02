@@ -159,7 +159,12 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     ``test_the_normalization_kernel_takes_reads_and_the_effect_guard_only`` pins its names,
     ADR-270), the repair writer (``engine/repair_runs``: the effect guard inside the caller's
     transaction and the caller's context; ``test_the_repair_writer_takes_the_effect_guard_only``
-    pins its names, ADR-301), and
+    pins its names, ADR-301), the index operation bridge
+    (``engine/canonical_projections/operations.py``: each rebuild or validation admitted as a
+    child job of the root that pays for it and its ``JobHandler``, which
+    ``test_the_index_operations_take_these_kernel_names`` pins, ADR-319), the owner of its routes
+    (``engine/workbench/indexes/owner.py``: kernel values only, which
+    ``test_the_index_owner_takes_kernel_values_only`` pins, ADR-321), and
     one vocabulary reader
     (``engine/task_configuration/budget.py``: a task policy's budget read as the kernel's own
     ``BUDGET_DIMENSIONS``, ``DECISION_CURRENCIES``, ``Usage`` and ``Limits``, so no second
@@ -169,12 +174,12 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     the controller but its one command owner (``engine.workbench.operations``). The shipped
     runtime connects none of these owners (``Runtime.operations``, ``Runtime.jobs``,
     ``Runtime.discovery``, ``Runtime.acquisition``, ``Runtime.commits``,
-    ``Runtime.native_acceptance``, ``Runtime.semantic_tasks`` and ``Runtime.evaluation_runs``
-    are ``None``) and starts no
+    ``Runtime.native_acceptance``, ``Runtime.semantic_tasks``, ``Runtime.evaluation_runs`` and
+    ``Runtime.indexes`` are ``None``) and starts no
     worker, so no headless scheduler or admission exists outside tests. Intent kept from ADR-106;
     the permitted importers are flagged in ADR-110, ADR-112, ADR-125, ADR-142, ADR-152, ADR-164,
-    ADR-170, ADR-183, ADR-191, ADR-242, ADR-247, ADR-270 and ADR-301 (the bridges named by file:
-    D-DISC02-8 (e))."""
+    ADR-170, ADR-183, ADR-191, ADR-242, ADR-247, ADR-270, ADR-301, ADR-319 and ADR-321 (the
+    bridges named by file: D-DISC02-8 (e))."""
     controller = REPO_ROOT / "engine" / "current_control"
     operations = REPO_ROOT / "engine" / "workbench" / "operations"
     scheduler = REPO_ROOT / "engine" / "scheduling"
@@ -189,7 +194,7 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     evaluation_runs = REPO_ROOT / "engine" / "evaluation_runs" / "stepping.py"
     allowed = (PACKAGE, controller, scheduler, jobs, discovery, acquisition, commits, accepting,
                accepted, staging, semantic_tasks, evaluation_runs, NORMALIZATION,
-               REPAIR_RUNS, TASK_BUDGET)  # fmt: skip
+               REPAIR_RUNS, INDEX_OPERATIONS, INDEX_OWNER, TASK_BUDGET)  # fmt: skip
     assert _importers("engine.execution", allowed) == []
     assert _importers("engine.current_control", (controller, operations)) == []
     assert _importers("engine.scheduling", (scheduler,)) == []
@@ -208,6 +213,7 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     assert Runtime.__dataclass_fields__["causal_lineage"].default is None
     assert Runtime.__dataclass_fields__["content_inspection"].default is None
     assert Runtime.__dataclass_fields__["relation_planning"].default is None
+    assert Runtime.__dataclass_fields__["indexes"].default is None
 
 
 def test_nothing_in_production_constructs_the_semantic_acceptance_act() -> None:
@@ -215,7 +221,8 @@ def test_nothing_in_production_constructs_the_semantic_acceptance_act() -> None:
     itself (ADR-285). Outside its package only reconciliation and the causal lineage import it: its
     values and its readers of accepted assertions, never the act (ADR-289, ADR-294). The reader of
     accepted content takes the name of a kind (ADR-308). Relation planning is handed the act by its
-    installer and takes its readers and values only (ADR-312)."""
+    installer and takes its readers and values only (ADR-312). The projections take what an index
+    row is and the one function that writes it again, never an accepted version (ADR-316)."""
     engine = REPO_ROOT / "engine"
     package = engine / "semantic_acceptance"
     readers = [engine / name for name in ACCEPTANCE_NAMES]
@@ -263,6 +270,12 @@ ACCEPTANCE_NAMES = {
         "AcceptedChange", "AssertionIdentity", "OntologySignatures", "Proposed", "change_content",
         "key_of", "read_accepted", "stated_retention", "subject_key",
     },
+    "canonical_projections": {
+        "HELD", "INDEX_COLUMNS", "INDEX_JOINS", "NOT_PROJECTED", "PREDICATE",
+        "PROJECTION_VERSION", "RECORD", "AssertionIdentity", "IndexedAssertion", "RegistryEntry",
+        "asked_entry", "found_absent", "index_row_operators", "index_row_state", "project_again",
+        "registered", "semantic_digest",
+    },
 }  # fmt: skip
 NORMALIZATION = REPO_ROOT / "engine" / "normalization"
 NORMALIZATION_NAMES = {
@@ -306,6 +319,33 @@ def test_the_repair_writer_takes_the_effect_guard_only() -> None:
         assert reaching(rest, "engine.execution") == [], path.name
     assert taken == REPAIR_NAMES
     assert _importers("engine.repair_runs", (REPAIR_RUNS,)) == []
+
+
+INDEX_OPERATIONS = REPO_ROOT / "engine" / "canonical_projections" / "operations.py"
+INDEX_OPERATION_NAMES = {
+    "AttemptOutcome", "Claim", "CurrentContext", "ExecutionRefusal", "JobPlan", "JobView",
+    "RecordAuthority", "Usage", "read_job", "read_ledger", "register_job",
+    "require_effect_authority", "scoped_ref", "stored_policy_epoch",
+}  # fmt: skip
+
+
+def test_the_index_operations_take_these_kernel_names() -> None:
+    """A rebuild or validation is one job of the kernel: registered, and its outcome written under
+    the effect guard. It never claims, renews, finishes, cancels or schedules one (ADR-319)."""
+    names, rest = _named(INDEX_OPERATIONS.read_text(encoding="utf-8"), "engine.execution")
+    assert names == INDEX_OPERATION_NAMES and reaching(rest, "engine.execution") == []
+
+
+INDEX_OWNER = REPO_ROOT / "engine" / "workbench" / "indexes" / "owner.py"
+INDEX_OWNER_NAMES = {"CurrentContext", "ExecutionRefusal", "JobView", "RecordAuthority", "Usage"}
+
+
+def test_the_index_owner_takes_kernel_values_only() -> None:
+    """The mounted owner passes on the caller's context and the record authority, tells a refusal
+    and says what a settled attempt used. It calls no act of the kernel, and the rest of its package
+    takes nothing of it (ADR-321 §4)."""
+    names, rest = _named(INDEX_OWNER.read_text(encoding="utf-8"), "engine.execution")
+    assert names == INDEX_OWNER_NAMES and reaching(rest, "engine.execution") == []
 
 
 TASK_BUDGET = REPO_ROOT / "engine" / "task_configuration" / "budget.py"

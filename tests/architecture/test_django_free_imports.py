@@ -89,6 +89,7 @@ DJANGO_FREE_MODULES = (
     "engine.semantic_acceptance",
     "engine.reconciliation",
     "engine.relation_planning",
+    "engine.canonical_projections",
 )
 
 _CHILD = """

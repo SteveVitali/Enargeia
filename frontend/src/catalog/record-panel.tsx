@@ -112,6 +112,16 @@ function Members({ value }: { value: Record<string, unknown> }) {
   );
 }
 
+function Omissions({ codes }: { codes: readonly string[] }) {
+  return codes.length > 0 ? (
+    <ul aria-label="Omissions">
+      {codes.map((o) => (
+        <li key={o}>{o.replaceAll("_", " ")}</li>
+      ))}
+    </ul>
+  ) : null;
+}
+
 // A page that says it is not whole is never called empty, whatever it holds.
 const isEmpty = (page: AcquisitionPage) =>
   !page.items.length && page.completeness === "complete_in_frame";
@@ -313,6 +323,10 @@ export function RecordPanel({
       {value && "items" in value && (
         <section aria-label="Listed records">
           <PageNotice page={value} />
+          {value.completeness === "complete_in_frame" && !value.next_cursor && (
+            // The notice is for a partial page: a whole one says here what it leaves out.
+            <Omissions codes={value.omission_codes} />
+          )}
           {isEmpty(value) && (
             <StateNotice state={{ kind: "empty", frame: "this part" }} />
           )}
@@ -326,13 +340,7 @@ export function RecordPanel({
           <h3>
             {current.state.lifecycle} ({current.state.availability})
           </h3>
-          {current.state.omissions.length > 0 && (
-            <ul aria-label="Omissions">
-              {current.state.omissions.map((o) => (
-                <li key={o}>{o.replaceAll("_", " ")}</li>
-              ))}
-            </ul>
-          )}
+          <Omissions codes={current.state.omissions} />
           <Members value={shown?.document ?? current.document} />
           {shown?.opens.map((to) => (
             <button

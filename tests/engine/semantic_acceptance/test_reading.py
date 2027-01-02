@@ -12,8 +12,15 @@ from engine.canonical_commits import CommitRefusal
 from engine.canonical_content import ContentLimits
 from engine.codec import owner_digest
 from engine.semantic_acceptance import AssertionIdentity, read_accepted, read_accepted_assertion
-from engine.semantic_acceptance.accepted_rows import Provenance, semantic_digest, write_assertion
-from engine.semantic_acceptance.projection import VALUE_COLUMNS, stated
+from engine.semantic_acceptance.accepted_rows import Provenance, write_assertion
+from engine.semantic_acceptance.index_rows import receipt_of, receipt_ref, semantic_digest
+from engine.semantic_acceptance.projection import (
+    POINTERS,
+    VALUE_COLUMNS,
+    Projection,
+    extent_columns,
+    stated,
+)
 from tests.support.accepted_group import AcceptedGroup, written_row
 from tests.support.canonical_commits import TENANT, refingerprint
 from tests.support.change_cases import VALUES, decimal, literal, proposal
@@ -147,10 +154,10 @@ def test_an_assertion_whose_value_the_index_holds_is_read_back(
 
 
 def test_every_value_column_is_read_back_by_some_case() -> None:
-    held = {c for _, value, changes in HELD
-            for c, v in stated({"value": value, "object": None} | changes).columns.items()
-            if v is not None}  # fmt: skip
-    assert held == set(VALUE_COLUMNS)
+    found = [stated({"value": value, "object": None} | changes) for _, value, changes in HELD]
+    held = {c for one in found for c, v in one.columns.items() if v is not None}
+    held |= {POINTERS[one.table][0] for one in found if one.table is not None}
+    assert held == set(VALUE_COLUMNS) - {"geometry_id"}  # no rule projects a geometry
 
 
 def test_an_index_row_holds_a_value_exactly_when_it_says_so(
@@ -161,7 +168,14 @@ def test_an_index_row_holds_a_value_exactly_when_it_says_so(
     group.rows[0] = row | {"projection_status": "native_only"}  # and the value beside it
     with pytest.raises(CommitRefusal, match="accepted_index_differs"):
         read_one(group)
-    group.rows[0] |= {"text_value": None}  # it says less than it could, truly
+    group.rows[0] |= {"text_value": None}  # it says less than it could, under another's receipt
+    with pytest.raises(CommitRefusal, match="accepted_index_differs"):
+        read_one(group)
+    registry_kept = Projection("native_only", "present", "the registry kept it out")
+    receipt = receipt_of(row["semantic_digest"], "text", registry_kept,
+                         extent_columns(row["proposal_body"]["valid_extent"]))  # fmt: skip
+    group.rows[0] |= {"unknown_reason": registry_kept.reason,
+                      "projection_receipt_ref": receipt_ref(receipt)}  # fmt: skip
     assert read_one(group).projection_status == "native_only"
     group.rows[0] = row
     unstated = copy.deepcopy(STATUS["valid_extent"]) | {"uncertainty_reason": None}
