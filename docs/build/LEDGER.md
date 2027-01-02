@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES02A              # 164 (worker running); inFlight: DATA06A #108 under review (B74 O1)
+nextTicket:      RES02A              # 164 (first run merged; review, audit and hosted CI follow); DATA06A #108 ready
 lastCompleted:   DATA06A             # ready #108, engineered/fixture layers (D-DATA06A-1..10 owed: authority, store, orphans, consumer, readings, evidence)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-02T07:37:21Z
+updatedAt:       2027-01-02T08:17:32Z
 ```
 
 ## OPEN FINDINGS
@@ -1742,3 +1742,5 @@ updatedAt:       2027-01-02T07:37:21Z
 - 2027-01-02T07:37:21Z — dispatch — RES02A # 164 dispatched to a fresh worker on stevenvitali/enargeia-v09-res02a (forked from the DATA06A head bd1e920e, B74 O1); ADRs from ADR-342; packet about 110 KB; REQ-P2-RES-0003 · **Deferrals:** none opened at dispatch; the note names D-RES01C-3, -4 and -7, D-DATA03A-1, D-DATA02D-4, D-DATA06A-1 and -9 · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2027-01-02T08:16:23Z — worker-close — RES02A # 164 implementation ready for lint, hosted CI and independent review (res02a-work 65523f1c..HEAD): `engine.resolution_candidates`, a frozen frame, two blocking families that run and four that say why not, each pair once, a row for every partition, and a run as one kernel job that the same task continues; the owner of `res_c02_1`, `_2`, `_3` and `_5` and its view (ADR-342 to ADR-349). Nobody writes an entity or says that a resolution policy is active, so a real installation finds nothing and says so; each route is a typed 503 in the shipped runtime. No grant, no migration. **Verify:** validator in both modes; mutants `check` 72 offline and 26 `pg`, 0 lost. **`make lint` has not run on the finished code, and no test, database case, browser spec or mutant has run**: the host had 12 to 16% free memory, and no start was given. The assets were not built, so the size of the shell is not known. ci: pending (coordinator records at push) · **Deferrals:** opened D-RES02A-1 to -9; D-RES01C-4 routed to RES03 (173); notes on 16 other rows; none closed · harness: claude-code/claude-opus-5-6/subagent
+
+- 2027-01-02T08:17:32Z — coordinator — RES02A # 164: first run merged (ADR-342 to ADR-349). Two of six pass families run (scoped identifier, native cross-reference); the others are `unavailable` with their reason. Nobody in production writes an entity and nobody says that a resolution policy is active, so a real task is refused, never answered "no match". Confirmed, provisional: RES03 (173) owns the first writer of `entity_anchor` and membership (D-RES02A-1, D-RES01C-4, D-DATA06A-9); RES02B (171) owns the policy port and the callers of `declare_policy` and `freeze_population` (D-RES02A-2). **Verify:** validator in both modes and the mutant anchors (the worker). `make lint` and every test have not run: memory was 12 to 19% free, under the floor for a check on this host, so hosted CI is their first run · **Deferrals:** D-RES02A-1 to -9 opened; D-RES01C-4 rerouted to 173; none closed · harness: claude-code/claude-opus-5-6/coordinator
