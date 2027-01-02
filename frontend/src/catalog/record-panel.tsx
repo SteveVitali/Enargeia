@@ -55,7 +55,8 @@ export type RecordConfig = {
   readonly filter?: string;
   // Where a document that has no identifier of its own is opened from: the
   // collection, the part and the identifier it names. The record found there is
-  // then one of the first collection, under the identifier its state gives.
+  // then one of the first collection, under the identifier its state gives. A
+  // document listed by its own name opens there too.
   readonly leads?: (
     document: Readonly<Record<string, unknown>>,
   ) => RecordPlace | null;
@@ -276,13 +277,16 @@ export function RecordPanel({
               return (
                 <li key={i}>
                   {typeof named === "string" && !filter ? (
-                    <button type="button" onClick={() => choose(named)}>
+                    <button
+                      type="button"
+                      onClick={() => (lead ? open(lead) : choose(named))}
+                    >
                       {named}
                     </button>
                   ) : (
                     <Members value={d} />
                   )}
-                  {lead && (
+                  {lead && (filter || lead.id !== named) && (
                     <button type="button" onClick={() => open(lead)}>
                       Open by {lead.id}
                     </button>
