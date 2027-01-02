@@ -415,6 +415,23 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > of an exact decimal is now `engine.workbench.resources.servable` (shared with
 > `engine.workbench.task_configuration`). Tests `tests/engine/semantic_rules/`,
 > `tests/engine/workbench/semantic_rules/`; support `tests/support/semantic_rules.py`.
+>
+> **Update (SEM01C, ADR-188; 2026-12-24):** a new library package `engine/semantic_proposals/`
+> (`-> semantic_knowledge, semantic_rules, review_decisions, ontology, schemas, codec`), the owner
+> of mapping, joinability and ontology-extension proposals: `vocabulary`, `records` (refusal,
+> versions, the `ProposalReferences` and `EmissionRules` seams), `documents` (C202 decoding through
+> the rule owner's `decode_c202`, the closed E201 `OntologyExtensionDraft` decoder, identity),
+> `book` (the append-only version store), `checks` (exact references through the rule, profile and
+> evidence owners), `mappings` (`MappingProposals`, `MappingReviewTarget`), `joins`
+> (`JoinabilityProposals`, `JoinReviewTarget`, `JoinContracts`), `pairs` (`judge_pair`, the per-pair
+> guard), `extensions` (`OntologyExtensions`, `ExtensionTarget`; a shared candidate is handed to the
+> one `OntologyRegistry`) and `references` (`ProposalProfileReferences`), in process; no mapping or
+> join is executed. `engine.semantic_rules` gains `decode_c202`, `value_citations`,
+> `value_selectors`, `freeze` and `SemanticRules.judge_citations` (its own judge, shared). The
+> workbench owner is `engine/workbench/semantic_proposals/` (`owner`, `projection`;
+> `workbench -> semantic_proposals`), view `views/semantic_proposals.py`; no panel is mounted (F-054).
+> Tests `tests/engine/semantic_proposals/`, `tests/engine/workbench/semantic_proposals/`; support
+> `tests/support/semantic_proposals.py`.
 > **Update (SEM01A repair round 1, ADR-176; 2026-12-24):** current use is judged again at every act
 > (redelivery and repeated delivery included) and read, over an admission bound to the packet's own
 > sources (`SemanticIntake.admission`; the `References` seam adds `stream_sources`) and, for a native
@@ -544,6 +561,10 @@ engine/
                        vocabulary, records (refusal, PinnedArtifacts seam), documents (closed
                        decoding, identity), expressions (bounded condition walk), registry
                        (SemanticRules)
+  semantic_proposals/  mapping, joinability and ontology-extension proposals (library): vocabulary,
+                       records (refusal, seams), documents (decoding, identity), book, checks,
+                       mappings, joins (and approved join contracts), pairs (per-pair guard),
+                       extensions (ontology owner adjudication), references
   ontology/            the operational ontology and type registry (library): vocabulary (H1-H8,
                        D1-D8 application map, lifecycle), signatures (E201 OntologyVersion,
                        identity), compatibility, registry, conformance (C202 proposals), profiles
@@ -597,6 +618,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.semantic_knowledge` | the C202 owner of source meaning profiles (immutable `SemanticMappingProfile` versions keeping unresolved, hypothesis and contradicted claims, every support and contrary item cited from the exact current evidence view, the declared `propose` transition, the profile kind's review target in the one review-decision book: `reviewed` only over complete validated current evidence) and domain knowledge packages (immutable `DomainKnowledgePackage` versions over exact served ontology versions and exact authored artifacts, explicit definition conflicts and scoped overlays, retirement that stops new use, bounded retrieval traces keeping contrary hits, searched, unsearched and truncated entries and `no_candidate`; precedence by declared ontology scope, never rank) (in-process; ADR-178) | `SourceProfiles`, `ProfileReviewTarget`, `KnowledgePackages`, `IntakeEvidence`, `RetrievalTrace`, `KnowledgeRefusal` (all from `engine.semantic_knowledge`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.task_configuration` | the C202 owner of task configuration: immutable `TaskPolicyVersion` versions (finite and typed: an exact current `BudgetProfile` read in the kernel's dimensions, method and model budget agreeing, tools with tool calls, model programs exact, not awaiting revalidation, with the policy's input and result schemas and a current processor permission), `ModelProgramVersion` versions (a digest over our own configuration that never claims fixed hidden weights; an unknown provider revision stays null; every revision a challenger, a provider substitution visible), E201 `PromptVersion` versions (`expected_previous` compare-and-set) and `ModelCallReceipt` observations judged by the server against the declared identity (a changed observable requires revalidation) (in-process; no model is called; ADR-182) | `TaskConfigurations`, `kernel_ceiling`, `DeskProcessorAuthority`, `ConfigurationRefusal` (all from `engine.task_configuration`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.semantic_rules` | the C202 owner of typed semantic rules, transforms and pinned operator registry versions: immutable `OperatorRegistryVersion` versions binding each operator of the closed IR, condition and emission vocabulary once to exact reviewed contract and implementation artifacts and exact schemas (no SQL, Python, shell or network operator; a model operator is never deterministic), `TransformRule` versions bound to the exact contract a recorded registry version binds for their operator, with that operator's own closed parameter variant, and `SemanticRule` versions whose conditions are bounded and typed (a trusted native-subject handle never feeds a deriving operator); every reference exact, never a latest fallback; cited artifacts judged again at every read (in-process; nothing is compiled or executed; ADR-185) | `SemanticRules`, `decode_rule`, `decode_transform`, `decode_registry`, `RuleRefusal`, `PinnedArtifacts` (all from `engine.semantic_rules`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
+| `engine.semantic_proposals` | mapping, joinability and ontology-extension proposals: immutable C202 `MappingProposal` versions whose edges keep direction, partial and no-supported mappings and source-local extensions distinct (an unsupported narrowing abstains: a broad, approximate or unmapped edge emits only a source-qualified native value or nothing), `JoinabilityProposal` relation schemas (unknown cardinality or time and missing key authority refused), `ApprovedJoinContract` admissibility separate from pair truth with the per-pair shortcut guard (`judge_pair`: null-null, ambiguity, cardinality, unknown time and endpoint type refused), and E201 `OntologyExtensionDraft` drafts adjudicated by the ontology owner through the one review book (a shared candidate handed to the one ontology registry as a draft module version); every reference exact; nothing executed (in-process; ADR-188) | `MappingProposals`, `JoinabilityProposals`, `JoinContracts`, `OntologyExtensions`, `judge_pair`, `ProposalRefusal` (all from `engine.semantic_proposals`) | checkout-only (library only; validates through `engine.schemas`) |
 | `engine.canonical_commits` | the sole TX-A writer: canonical commit groups and members, change sets, `canonical_change` effects and outcomes, accepted manifests, canonical heads and cumulative dependency frontiers; knowledge-vector validation; the one subtype-validator dispatch port (no installed subtype: never executed; ADR-162) | `decode_proposal`, `accept_change`, `commit_change`, `validate_vector`, `SubtypeValidators`, `CommitRefusal` (all from `engine.canonical_commits`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.execution` | the one durable-execution kernel: job states and transitions, root budget ledgers, dependencies, lease scopes and fences, cancellation scopes, effect identity, retry decisions, the atomic transactions over the installed J1/G2 job rows, read-only snapshots and budget adoption (mounted by `engine.scheduling` and `engine.workbench.jobs`; nothing granted) | `register_job`, `claim`, `renew`, `finish`, `cancel`, `reclaim`, `reconcile`, `promote`, `require_effect_authority`, `root_budget_state`, `RootLedger`, `LeaseScope`, `CurrentContext` (all from `engine.execution`) | wheel-owned by construction (reads no checkout file; library only, no entry point; not yet measured by a wheel build) |
 
@@ -620,7 +642,7 @@ codec      control     checkout          (depend on no engine package)
                 provenance, source_catalog, review_decisions, admission, discovery,
                 native_contracts, acquisition, extraction, canonical_commits,
                 native_handles, native_acceptance, semantic_intake, semantic_knowledge,
-                task_configuration, semantic_rules
+                task_configuration, semantic_rules, semantic_proposals
    execution -> control, codec
    scheduling -> execution, control
    ontology -> codec
@@ -644,6 +666,8 @@ codec      control     checkout          (depend on no engine package)
                          schemas, codec
    task_configuration -> semantic_knowledge, admission, use_policy, execution, schemas, codec
    semantic_rules -> schemas, codec
+   semantic_proposals -> semantic_knowledge, semantic_rules, review_decisions, ontology, schemas,
+                         codec
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
@@ -713,7 +737,13 @@ codec      control     checkout          (depend on no engine package)
   `semantic_rules -> schemas, codec` and `workbench -> semantic_rules` (ADR-185: rules and
   registry versions checked by the one schema validator; every other cited artifact compared by
   exact identity through the `PinnedArtifacts` seam, never read; the SEM-C05 owner
-  `engine.workbench.semantic_rules`).
+  `engine.workbench.semantic_rules`);
+  `semantic_proposals -> semantic_knowledge, semantic_rules, review_decisions, ontology, schemas,
+  codec` and `workbench -> semantic_proposals` (ADR-188: proposals decoded by the one schema
+  validator through the rule owner; rules, profiles and evidence views resolved exactly by their
+  owners; reviews in the one review-decision book; extension signatures checked and shared
+  candidates registered by the one ontology registry; the SEM-C04/SEM-C12 owner
+  `engine.workbench.semantic_proposals`).
 - Forbidden examples: `security → database` (until CODEORG04 `fund03.isolation` imported the installers),
   `use_policy → security` (until CODEORG06 the evaluator imported `fund03.authorization`; it now
   imports `engine.control`), any production

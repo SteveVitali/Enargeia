@@ -67,3 +67,44 @@ REQ-NORM-0001: complete original definition, original acceptance/layer/gate body
 - Sole operation handlers: e201_semantic_join_proposals_get, e201_semantic_join_proposals_post, e201_semantic_joins_get, sem_c04_1, sem_c04_2, sem_c04_3, sem_c04_4, sem_c04_5, sem_c04_6, sem_c04_7, sem_c12_1, sem_c12_2, sem_c12_3, sem_c12_4, sem_c12_5, sem_c12_6. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/SEM01C.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+## 2026-12-24T22:17:16Z — coordinator dispatch note (after SEM02A)
+
+PR-Identity: SEM01C
+
+**Branch.** Branch stevenvitali/enargeia-v09-sem01c forks from the SEM02A tip (PR #79, ded97844). SEM02A's repair round 1 is merged; its CI and focused re-review are running (operator decision B74 O1: pipeline depth 2). The coordinator merges any later SEM02A change forward into this branch. Ancestors through #73 are merged into main, and #74–#78 are ready. The PR targets stevenvitali/enargeia-v09-sem02a while #79 is open, else its successor base.
+
+**Paths.** The header's `base_branch: current checkout` is historical, and the Notes' proposed anchors are superseded. Name new code by responsibility, never by ticket (docs/engineering/architecture.md and conventions.md). Never add code under `engine/semantics`. In the same change, add the new layer to the dependency-rules table, the module map and the review checker.
+
+**ADR numbers.** ADR-187 is reserved for a SEM02A round 2. SEM01C's ADRs start at ADR-188. Validate with the CI-pinned validator ca89962 (ADR-173), not the installed copy.
+
+**Packet.** The packet is about 184 KB, with its context profile at docs/build/planning/v09/context-profiles/SEM01C.json. Read the five companions per the Load section and the normative values in full. Read the rest selectively.
+
+**Interfaces to consume, never duplicate.** Read them through the dated AGENTS.md notes, ADR-104..186.
+- `engine.ontology` (FUND05): the one ontology and type registry, which reviews, activates and supersedes ontology versions. Ontology-extension review records proposals and reviews through it, never through a second registry.
+- `engine.review_decisions` (DISC01A): one owner per exact reviewable kind; use `single_decision` if the packet allows one decision per version.
+- `engine.semantic_knowledge` (SEM01B, ADR-178..180): meaning profiles; their `joinability_proposal_refs`/`mapping_proposal_refs` and D-SEM01B-6 (joins) are yours to close or note.
+- `engine.semantic_rules` (SEM02A, ADR-185/186): typed rules and transforms, structural selectors (`parse_selector`) and the exact-number rule. Reuse them; never write a second selector parser or number check.
+- `engine.semantic_intake` (SEM01A): evidence views.
+- `engine.schemas`/`engine.codec` and `engine.workbench.commands` (with SEM03A's typed expected-head pattern, ADR-183, and its open HTTP gap D-SEM03A-8).
+- **No mapping or join is ever executed** against source data. Proposals are recorded, reviewed and resolved by exact identity.
+
+Never add objects to the locked core-contract schemas or edit pinned SQL. If a writer function, policy or grant is missing, stop at an ADR and a deferral.
+
+**Grants.** F-018 is still open. Add no grant, role or policy to the shipped installation. Tests grant only in throwaway databases.
+
+**Bundle (F-054).** 6 compressed bytes are left. Code splitting is D-ADMIN01A2-2, not yours. Never raise the budget or shrink other owners' panels. Ship the 16 operations' library, owner and direct-HTTP routes. Defer the panels to an owned row naming D-ADMIN01A2-2 with their measured size, unless they really fit. AC-UI is then met at direct HTTP only; say so.
+
+**Request size and decimals (F-055, F-056).** Shared transport refuses bodies over 16 KiB with an HTML 400 (D-SEM01B-8), and refuses every decimal no binary float holds exactly (F-056, D-SEM03A-5). Measure your largest realistic documents and note it there if they exceed it. Do not change the shared transport.
+
+**DEFERRALS.** Read DEFERRALS in full. Close or note every row that names SEM01C, mappings, joins, joinability, ontology extension or `sem_c04`/`sem_c12`/`e201_semantic_join*`, and every D-FUND05 / D-SEM01B / D-SEM02A / D-DISC01A row whose consumer is this ticket.
+
+**Full suite.** Run the full `make test` exactly once, just before handing back. Each run's PostGIS volume grows by about 8 GB, so the host allows one full run per ticket. Before starting it, check `df -g /` shows at least 16 GB free, and stop if it drops below 12 GB.
+
+**Scope and isolation:**
+- **Tenant scope:** ADR-133 §5 and ADR-139 §1. Shared records need the platform scope of D-OPS03-10 and are refused 403 until it exists.
+- **Fixtures only:** no network of any kind (no DNS, no package download), no source contact, no held data or metadata, no paid or model call.
+- **Disk is volatile:** check `df -g /` immediately before every PostgreSQL or browser run, and don't start one below 12 GB. Apart from the one full run above, run `tests/engine/semantic_knowledge`, `tests/engine/semantic_rules`, `tests/engine/ontology`, `tests/engine/review_decisions`, `tests/architecture` and `tests/engine/workbench` as well as your suites, and run `uv run mypy --platform linux` as well as `make lint`.
+- **Known flake F-051:** `tests/engine/scheduling/test_worker_release_gate_pg.py` under load; not yours.
+- **One pytest process at a time** on this host. If `pgrep -f 'python -m pytest'` shows another run, wait.
+- **Context:** keep reads selective. Earlier workers peaked between 366k and 780k tokens.

@@ -275,6 +275,14 @@ def _validated(raw: Any, kind: str, code: str) -> dict[str, Any]:
     return body
 
 
+def decode_c202(raw: Any, kind: str, code: str) -> dict[str, Any]:
+    """A closed instance of the registered C202 definition ``kind`` (``invalid`` ``code`` at the
+    first failing location), after ``require_plain``: the one decoding path of every C202 body
+    the semantic owners record (``engine.semantic_proposals`` decodes its mapping, joinability,
+    join-contract and emission bodies here, ADR-188 §1)."""
+    return _validated(raw, kind, code)
+
+
 def decode_rule(raw: Any) -> dict[str, Any]:
     """A closed C202 ``SemanticRule`` (``rule_schema_invalid`` at the first failing location)."""
     return _validated(raw, RULE_KIND, "rule_schema_invalid")
