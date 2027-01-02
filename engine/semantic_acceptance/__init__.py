@@ -56,7 +56,13 @@ from .index_rows import (
 from .owners import OntologySignatures, StoredAssertions, StoredEvidence, StoredHandles
 from .projection import VERSION as PROJECTION_VERSION
 from .projection import asked_entry, found_absent
-from .records import ASSERTION, AcceptedAssertion, AcceptedChange, AssertionIdentity
+from .records import (
+    ASSERTION,
+    AcceptedAssertion,
+    AcceptedChange,
+    AssertionIdentity,
+    storable_id,
+)
 from .registry_entries import PREDICATE, RECORD, RegistryEntry, registered
 from .use_gate import PolicyUseGate, RecordedUse, RecordedUses, ReviewedUses
 
@@ -108,6 +114,7 @@ __all__ = [
     "stated_dependencies",
     "stated_digests",
     "stated_retention",
+    "storable_id",
     "subject_key",
     "undeclared_parents",
     "use_dependencies",

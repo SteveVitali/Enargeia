@@ -21,7 +21,7 @@ from typing import Any, Final, Protocol
 
 import psycopg
 
-from engine.canonical_commits import CommitRefusal, UseGate, visible_group
+from engine.canonical_commits import CommitRefusal, Part, UseGate, parts_of, visible_group
 from engine.causal_lineage import ASSERTION
 from engine.control import CurrentControl, is_available, serves
 
@@ -29,7 +29,6 @@ from .manifests import Cuts, Doc
 from .record_store import Connection, database_now
 
 Named = tuple[str, str, str]  # kind, ID and version
-Part = tuple[str, str, str]  # what a use is of: its member of the request scope, ID and version
 AT: Final = "current_policy_epoch_at_gate"
 HELD_MAX: Final = 100_000  # accepted assertions of one tenant that one question may be about
 
@@ -98,16 +97,6 @@ def scope_epochs(
             raise CommitRefusal("control_unavailable", "unavailable", scope)
         epochs[scope] = int(row[0])
     return epochs
-
-
-def parts_of(binding: Doc) -> frozenset[Part]:
-    """The resources and the field policies that a use is of."""
-    scope = binding["f1_evaluation"]["request_scope"]
-    return frozenset(
-        (member, str(r["id"]), str(r["version"]))
-        for member in ("resource_versions", "field_policy_versions")
-        for r in scope[member]
-    )
 
 
 def judged(

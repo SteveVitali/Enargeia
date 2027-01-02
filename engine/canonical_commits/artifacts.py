@@ -105,6 +105,9 @@ ARTIFACT_KIND_PRODUCERS: Final[Mapping[str, str]] = MappingProxyType(
         "ReleaseComparison": "generation releases",
         "ReleaseOperationPlan": "generation releases",
         "ReleaseOperationOutcome": "generation releases",
+        "SegmentSetPlan": "canonical segments",
+        "SegmentValidation": "canonical segments",
+        "SegmentManifest": "canonical segments",
     }
 )
 

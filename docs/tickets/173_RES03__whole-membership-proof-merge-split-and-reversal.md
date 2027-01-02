@@ -121,3 +121,9 @@ The exact30-record shared static fixture factory DATA00F1 supplies the complete 
 - Sole operation handlers: res_c04_1, res_c04_2, res_c04_3, res_c04_4, res_c04_5, res_c05_5, res_c06_1, res_c06_2, res_c06_3, res_c06_4. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/RES03.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+## 2027-01-02T06:34:56Z — note from DATA06A (163) repair round 1 (ADR-340)
+
+- No production code writes `engine_p2.entity_anchor` yet. Whoever does it first writes each row **at a commit that a commit group made**. An entity at any other commit is refused when its scope is
+  stored in segments, and no later range of that scope can be sealed.
+- Nothing compares an entity with the change that made it. That check is its first writer's: D-DATA06A-9.

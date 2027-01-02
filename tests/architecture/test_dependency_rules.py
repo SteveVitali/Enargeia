@@ -167,6 +167,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.canonical_projections": "canonical_projections",
         # publishing a generation, and what may be told of what was published (ADR-323)
         "engine.generation_releases": "generation_releases",
+        # accepted records in sealed files with exact indexes (ADR-332)
+        "engine.canonical_segments": "canonical_segments",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
@@ -182,7 +184,7 @@ PRODUCTION_LAYERS = frozenset(
      "semantic_tasks", "evaluation_runs", "economics", "method_comparison",
      "semantic_eligibility", "normalization", "semantic_acceptance", "reconciliation",
      "causal_lineage", "content_inspection", "repair_runs", "relation_planning",
-     "canonical_projections", "generation_releases"}
+     "canonical_projections", "generation_releases", "canonical_segments"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -477,6 +479,19 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "canonical_projections",
                 "causal_lineage",
                 "native_acceptance",
+                "canonical_commits",
+                "execution",
+                "control",
+                "schemas",
+                "codec",
+            }
+        ),
+        "canonical_segments": frozenset(
+            {
+                "canonical_content",
+                "canonical_projections",
+                "causal_lineage",
+                "semantic_acceptance",
                 "canonical_commits",
                 "execution",
                 "control",

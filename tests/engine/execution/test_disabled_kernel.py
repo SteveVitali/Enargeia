@@ -167,8 +167,10 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     ``test_the_index_owner_takes_kernel_values_only`` pins, ADR-321), the release operations and
     their routes (``engine/generation_releases`` and ``engine/workbench/generation_releases``:
     each validation or publication admitted as a child job of the root that pays for it and its
-    ``JobHandler``; two tests pin their names, ADR-326, ADR-328), and
-    one vocabulary reader
+    ``JobHandler``; two tests pin their names, ADR-326, ADR-328), the segment writer
+    (``engine/canonical_segments``: the effect guard inside the caller's transaction and the
+    caller's context; ``test_the_segment_writer_takes_the_effect_guard_and_the_lease`` pins its
+    names, ADR-335, ADR-340), and one vocabulary reader
     (``engine/task_configuration/budget.py``: a task policy's budget read as the kernel's own
     ``BUDGET_DIMENSIONS``, ``DECISION_CURRENCIES``, ``Usage`` and ``Limits``, so no second
     dimension list exists; it registers, claims, schedules, reserves, adopts and mounts nothing,
@@ -181,8 +183,8 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     ``Runtime.indexes`` and ``Runtime.generation_releases`` are ``None``) and starts no
     worker, so no headless scheduler or admission exists outside tests. Intent kept from ADR-106;
     the permitted importers are flagged in ADR-110, ADR-112, ADR-125, ADR-142, ADR-152, ADR-164,
-    ADR-170, ADR-183, ADR-191, ADR-242, ADR-247, ADR-270, ADR-301, ADR-319, ADR-321, ADR-326 and
-    ADR-328 (the
+    ADR-170, ADR-183, ADR-191, ADR-242, ADR-247, ADR-270, ADR-301, ADR-319, ADR-321, ADR-326,
+    ADR-328 and ADR-335 (the
     bridges named by file: D-DISC02-8 (e))."""
     controller = REPO_ROOT / "engine" / "current_control"
     operations = REPO_ROOT / "engine" / "workbench" / "operations"
@@ -199,7 +201,7 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     allowed = (PACKAGE, controller, scheduler, jobs, discovery, acquisition, commits, accepting,
                accepted, staging, semantic_tasks, evaluation_runs, NORMALIZATION,
                REPAIR_RUNS, INDEX_OPERATIONS, INDEX_OWNER, RELEASES, RELEASE_ROUTES,
-               TASK_BUDGET)  # fmt: skip
+               SEGMENTS, TASK_BUDGET)  # fmt: skip
     assert _importers("engine.execution", allowed) == []
     assert _importers("engine.current_control", (controller, operations)) == []
     assert _importers("engine.scheduling", (scheduler,)) == []
@@ -228,7 +230,8 @@ def test_nothing_in_production_constructs_the_semantic_acceptance_act() -> None:
     values and its readers of accepted assertions, never the act (ADR-289, ADR-294). The reader of
     accepted content takes the name of a kind (ADR-308). Relation planning is handed the act by its
     installer and takes its readers and values only (ADR-312). The projections take what an index
-    row is and the one function that writes it again, never an accepted version (ADR-316)."""
+    row is and the one function that writes it again, never an accepted version (ADR-316). The
+    segments are made of what its readers read, and are judged by its digest (ADR-334)."""
     engine = REPO_ROOT / "engine"
     package = engine / "semantic_acceptance"
     readers = [engine / name for name in ACCEPTANCE_NAMES]
@@ -281,6 +284,10 @@ ACCEPTANCE_NAMES = {
         "PROJECTION_VERSION", "RECORD", "AssertionIdentity", "IndexedAssertion", "RegistryEntry",
         "asked_entry", "found_absent", "index_row_operators", "index_row_state", "project_again",
         "registered", "semantic_digest",
+    },
+    "canonical_segments": {
+        "AssertionIdentity", "has_cycle", "read_accepted", "semantic_digest", "stated_retention",
+        "storable_id",
     },
 }  # fmt: skip
 NORMALIZATION = REPO_ROOT / "engine" / "normalization"
@@ -387,6 +394,22 @@ def test_the_release_owner_takes_kernel_values_only() -> None:
         taken |= names
         assert reaching(rest, "engine.execution") == [], path.name
     assert taken == INDEX_OWNER_NAMES
+
+
+SEGMENTS = REPO_ROOT / "engine" / "canonical_segments"
+
+
+def test_the_segment_writer_takes_the_effect_guard_and_the_lease() -> None:
+    """A set is sealed by whoever holds a job already. The package asks for effect authority, and
+    reads how long that lease still runs (ADR-340 §6), in one place. It never registers, claims,
+    renews, finishes or schedules a job, and nothing in production constructs it (ADR-335)."""
+    taken = dict[str, set[str]]()
+    for path in sorted(SEGMENTS.rglob("*.py")):
+        names, rest = _named(path.read_text(encoding="utf-8"), "engine.execution")
+        taken |= {path.name: names} if names else {}
+        assert reaching(rest, "engine.execution") == [], path.name
+    assert taken == {"current.py": {"CurrentContext", "read_job", "require_effect_authority"}}
+    assert _importers("engine.canonical_segments", (SEGMENTS,)) == []
 
 
 TASK_BUDGET = REPO_ROOT / "engine" / "task_configuration" / "budget.py"
