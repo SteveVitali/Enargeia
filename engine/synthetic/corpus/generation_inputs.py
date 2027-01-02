@@ -147,10 +147,10 @@ class GenerationInputs:
 
 
 def load_binding(data: bytes | None = None) -> Any:
-    """The pinned binding (stdlib view) from ``data`` or the committed file; any other bytes are
-    refused with ``GenerationInputsError('binding-altered')``."""
-    raw = read_bytes(A3_BINDING) if data is None else data
+    """The pinned binding (stdlib view) from ``data`` or the committed file; any other bytes, and a
+    file that cannot be read, are refused with ``GenerationInputsError('binding-altered')``."""
     try:
+        raw = read_bytes(A3_BINDING) if data is None else data
         binding = load(A3_BINDING, raw).plain
     except CorpusSourceError as exc:
         raise GenerationInputsError("binding-altered", str(exc)) from exc

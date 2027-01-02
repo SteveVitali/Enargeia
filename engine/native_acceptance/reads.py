@@ -138,6 +138,15 @@ def read_corrections(
     return tuple((str(r[0]), str(r[1])) for r in rows)
 
 
+def accepted_batch_ref(batch_id: str) -> dict[str, str]:
+    """The D201 ``NativeAcceptedBatchRef`` of an accepted batch."""
+    return {
+        "contract_owner": BATCH_OWNER,
+        "id": batch_id,
+        "evidence_locator": f"native-batch:{batch_id}",
+    }
+
+
 def handle_seeds(
     conn: Connection,
     tenant_id: str,
@@ -169,11 +178,7 @@ def handle_seeds(
         )
         groups.setdefault(key, []).append(str(observation["id"]))
         first.setdefault(key, observation)
-    batch_ref = {
-        "contract_owner": BATCH_OWNER,
-        "id": batch_id,
-        "evidence_locator": f"native-batch:{batch_id}",
-    }
+    batch_ref = accepted_batch_ref(batch_id)
     return [
         {
             "id": _seed_id(batch_id, key),

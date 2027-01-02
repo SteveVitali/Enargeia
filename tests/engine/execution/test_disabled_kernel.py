@@ -164,7 +164,10 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     child job of the root that pays for it and its ``JobHandler``, which
     ``test_the_index_operations_take_these_kernel_names`` pins, ADR-319), the owner of its routes
     (``engine/workbench/indexes/owner.py``: kernel values only, which
-    ``test_the_index_owner_takes_kernel_values_only`` pins, ADR-321), and
+    ``test_the_index_owner_takes_kernel_values_only`` pins, ADR-321), the release operations and
+    their routes (``engine/generation_releases`` and ``engine/workbench/generation_releases``:
+    each validation or publication admitted as a child job of the root that pays for it and its
+    ``JobHandler``; two tests pin their names, ADR-326, ADR-328), and
     one vocabulary reader
     (``engine/task_configuration/budget.py``: a task policy's budget read as the kernel's own
     ``BUDGET_DIMENSIONS``, ``DECISION_CURRENCIES``, ``Usage`` and ``Limits``, so no second
@@ -174,11 +177,12 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     the controller but its one command owner (``engine.workbench.operations``). The shipped
     runtime connects none of these owners (``Runtime.operations``, ``Runtime.jobs``,
     ``Runtime.discovery``, ``Runtime.acquisition``, ``Runtime.commits``,
-    ``Runtime.native_acceptance``, ``Runtime.semantic_tasks``, ``Runtime.evaluation_runs`` and
-    ``Runtime.indexes`` are ``None``) and starts no
+    ``Runtime.native_acceptance``, ``Runtime.semantic_tasks``, ``Runtime.evaluation_runs``,
+    ``Runtime.indexes`` and ``Runtime.generation_releases`` are ``None``) and starts no
     worker, so no headless scheduler or admission exists outside tests. Intent kept from ADR-106;
     the permitted importers are flagged in ADR-110, ADR-112, ADR-125, ADR-142, ADR-152, ADR-164,
-    ADR-170, ADR-183, ADR-191, ADR-242, ADR-247, ADR-270, ADR-301, ADR-319 and ADR-321 (the
+    ADR-170, ADR-183, ADR-191, ADR-242, ADR-247, ADR-270, ADR-301, ADR-319, ADR-321, ADR-326 and
+    ADR-328 (the
     bridges named by file: D-DISC02-8 (e))."""
     controller = REPO_ROOT / "engine" / "current_control"
     operations = REPO_ROOT / "engine" / "workbench" / "operations"
@@ -194,7 +198,8 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     evaluation_runs = REPO_ROOT / "engine" / "evaluation_runs" / "stepping.py"
     allowed = (PACKAGE, controller, scheduler, jobs, discovery, acquisition, commits, accepting,
                accepted, staging, semantic_tasks, evaluation_runs, NORMALIZATION,
-               REPAIR_RUNS, INDEX_OPERATIONS, INDEX_OWNER, TASK_BUDGET)  # fmt: skip
+               REPAIR_RUNS, INDEX_OPERATIONS, INDEX_OWNER, RELEASES, RELEASE_ROUTES,
+               TASK_BUDGET)  # fmt: skip
     assert _importers("engine.execution", allowed) == []
     assert _importers("engine.current_control", (controller, operations)) == []
     assert _importers("engine.scheduling", (scheduler,)) == []
@@ -214,6 +219,7 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     assert Runtime.__dataclass_fields__["content_inspection"].default is None
     assert Runtime.__dataclass_fields__["relation_planning"].default is None
     assert Runtime.__dataclass_fields__["indexes"].default is None
+    assert Runtime.__dataclass_fields__["generation_releases"].default is None
 
 
 def test_nothing_in_production_constructs_the_semantic_acceptance_act() -> None:
@@ -336,6 +342,27 @@ def test_the_index_operations_take_these_kernel_names() -> None:
     assert names == INDEX_OPERATION_NAMES and reaching(rest, "engine.execution") == []
 
 
+RELEASES = REPO_ROOT / "engine" / "generation_releases"
+RELEASE_NAMES = {
+    "AttemptOutcome", "Claim", "CurrentContext", "ExecutionRefusal", "JobPlan", "JobView",
+    "RecordAuthority", "Usage", "read_job", "read_ledger", "register_job",
+    "require_effect_authority", "scoped_ref",
+}  # fmt: skip
+
+
+def test_the_release_operations_take_these_kernel_names() -> None:
+    """A validation or publication is one job of the kernel: registered, and its outcome and the
+    release written under the effect guard. The package never claims, renews, finishes, cancels or
+    schedules one, and only its handler module registers one (ADR-326)."""
+    taken = set[str]()
+    for path in sorted(RELEASES.rglob("*.py")):
+        names, rest = _named(path.read_text(encoding="utf-8"), "engine.execution")
+        assert path.name == "operations.py" or names <= {"scoped_ref"}, path.name
+        taken |= names
+        assert reaching(rest, "engine.execution") == [], path.name
+    assert taken == RELEASE_NAMES
+
+
 INDEX_OWNER = REPO_ROOT / "engine" / "workbench" / "indexes" / "owner.py"
 INDEX_OWNER_NAMES = {"CurrentContext", "ExecutionRefusal", "JobView", "RecordAuthority", "Usage"}
 
@@ -346,6 +373,20 @@ def test_the_index_owner_takes_kernel_values_only() -> None:
     takes nothing of it (ADR-321 §4)."""
     names, rest = _named(INDEX_OWNER.read_text(encoding="utf-8"), "engine.execution")
     assert names == INDEX_OWNER_NAMES and reaching(rest, "engine.execution") == []
+
+
+RELEASE_ROUTES = REPO_ROOT / "engine" / "workbench" / "generation_releases"
+
+
+def test_the_release_owner_takes_kernel_values_only() -> None:
+    """As the index owner: it passes on the context and the record authority, tells a refusal and
+    says what a settled attempt used (ADR-328)."""
+    taken = set[str]()
+    for path in sorted(RELEASE_ROUTES.rglob("*.py")):
+        names, rest = _named(path.read_text(encoding="utf-8"), "engine.execution")
+        taken |= names
+        assert reaching(rest, "engine.execution") == [], path.name
+    assert taken == INDEX_OWNER_NAMES
 
 
 TASK_BUDGET = REPO_ROOT / "engine" / "task_configuration" / "budget.py"

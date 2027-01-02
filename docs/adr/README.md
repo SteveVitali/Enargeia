@@ -308,3 +308,9 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-320](ADR-320-what-the-six-index-operations-say-and-refuse.md) | What the six index operations say and refuse | DATA03A | Accepted |
 | [ADR-321](ADR-321-a-recorded-generation-keeps-its-cut-its-registry-and-its-numbers-to-itself.md) | A recorded generation keeps its cut and its registry, and no told digest gives a number away | DATA03A (repair round 1) | Accepted |
 | [ADR-322](ADR-322-ci-runs-three-parallel-parts-and-one-check.md) | CI runs three parallel parts and one check (amends ADR-001 and ADR-129) | DATA03A (161), coordinator change on operator decision B78 | Accepted |
+| [ADR-323](ADR-323-a-release-rests-on-rows-in-place-and-is-made-by-one-job.md) | A release rests on rows in place, and is made by one job | DATA03B | Accepted |
+| [ADR-324](ADR-324-what-a-release-manifest-pins-and-who-states-each-part.md) | What a release manifest pins, and who states each part | DATA03B | Accepted |
+| [ADR-325](ADR-325-tx-p-is-one-transaction-of-the-publishers-own-job.md) | TX-P is one transaction of the publisher's own job | DATA03B | Accepted |
+| [ADR-326](ADR-326-release-operations-what-is-told-and-what-two-releases-differ-in.md) | Release operations, what is told, and what two releases differ in | DATA03B | Accepted |
+| [ADR-327](ADR-327-the-fixed-synthetic-generation-and-its-one-import.md) | The fixed synthetic generation and its one import | DATA03B | Accepted |
+| [ADR-328](ADR-328-the-eleven-operations-on-generations-and-releases.md) | The eleven operations on generations and releases | DATA03B | Accepted |

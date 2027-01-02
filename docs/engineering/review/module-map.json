@@ -83,7 +83,8 @@
   "engine.content_inspection": "content_inspection",
   "engine.repair_runs": "repair_runs",
   "engine.relation_planning": "relation_planning",
-  "engine.canonical_projections": "canonical_projections"
+  "engine.canonical_projections": "canonical_projections",
+  "engine.generation_releases": "generation_releases"
  },
  "allowed": {
   "root": [],
@@ -158,7 +159,8 @@
    "causal_lineage",
    "content_inspection",
    "relation_planning",
-   "canonical_projections"
+   "canonical_projections",
+   "generation_releases"
   ],
   "execution": [
    "control",
@@ -359,7 +361,8 @@
    "content_inspection",
    "repair_runs",
    "relation_planning",
-   "canonical_projections"
+   "canonical_projections",
+   "generation_releases"
   ],
   "release": [
    "control",
@@ -499,6 +502,16 @@
   "canonical_projections": [
    "causal_lineage",
    "semantic_acceptance",
+   "canonical_commits",
+   "execution",
+   "control",
+   "schemas",
+   "codec"
+  ],
+  "generation_releases": [
+   "canonical_projections",
+   "causal_lineage",
+   "native_acceptance",
    "canonical_commits",
    "execution",
    "control",
@@ -2964,7 +2977,7 @@
     "resolve_historical_scope_vector",
     "HistoricalScopeUnavailable"
    ],
-   "importer": "exactly one production module: the fixed A3 fixture adapter DATA03B creates (DATA03B records its dotted path here and in the dependency-rules test's exception table)",
+   "importer": "engine.generation_releases.fixed_generation",
    "ticket": "DATA03B",
    "adr": "ADR-070, ADR-071",
    "reason": "D-DATA00F1-4: DATA03B consumes the prepared generation inputs at its trusted adapter boundary; it receives the sealed corpus from its caller and never builds or loads fixtures itself; resolve_historical_scope_vector is the only raiser of HistoricalScopeUnavailable and answers the A3-OLD-SCOPE-AS-CURRENT history request (ADR-071 \u00a71)"

@@ -61,6 +61,8 @@ from .generations import (
     generation_id_of,
     lock_tenant,
     read_generation,
+    restore,
+    served_generations,
     try_lock_tenant,
     work_of,
 )
@@ -87,7 +89,8 @@ ALIVE: Final = ("waiting", "ready", "running", "retry_wait", "suspended", "cance
 @dataclass(frozen=True, slots=True)
 class Request:
     """``expected``: the generation the command was given for, or ``None`` for an index that has
-    none. ``root_id``: the budget root that pays."""
+    none. ``root_id``: the budget root that pays. ``yields``: the published release that may lose
+    its rows by a rebuild (``generations.build``)."""
 
     action: Action
     index: str
@@ -95,6 +98,7 @@ class Request:
     command_id: str
     actor_ref: str
     root_id: str
+    yields: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -164,16 +168,17 @@ def admit(
         "expected_ref": None if request.expected is None else request.expected.to_json(),
         "command_id": request.command_id, "actor_ref": request.actor_ref,
         "budget_root_id": request.root_id, "capabilities": list(ROW_QUERY),
-        "projection_version": VERSION,
+        "projection_version": VERSION, "yields": request.yields,
     }  # fmt: skip
     held = read_operation(conn, tenant, name)
     if held is not None:
-        same = all(held.plan[member] == value for member, value in plan.items())
+        same = all(held.plan.get(member) == value for member, value in plan.items())
         if not same:
             raise CommitRefusal("index_operation_differs", "conflict", name)
         return held
     if not free or has_open_operation(conn, tenant):
         raise CommitRefusal("index_operation_open", "conflict")
+    _require_yielding(conn, tenant, request.yields)
     vector = latest_vector(conn, tenant)
     current = current_generation(conn, tenant, vector)
     if (None if current is None else current.ref) != request.expected:
@@ -432,11 +437,21 @@ class IndexOperationHandler:
                 "differing": list(found.differing),
                 "counts": found.coverage.counts, "resumed": True, "rewritten": 0,
             }  # fmt: skip
-        _require_unchanged(tenant, plan, vector, current_generation(conn, tenant, vector))
-        built = build(
-            conn, tenant, vector, self.builder, capabilities=plan["capabilities"], now=now,
-            bounds=self.bounds, beat=beat,
-        )  # fmt: skip
+        current = current_generation(conn, tenant, vector)
+        _require_unchanged(tenant, plan, vector, current)
+        yields = _require_yielding(conn, tenant, plan.get("yields"))
+        if current is not None and current.vector == vector and not yields and (
+            current.generation_id in served_generations(conn, tenant).values()
+        ):  # fmt: skip
+            # a published head rests on these very rows: they are written as it had them
+            built = restore(
+                conn, tenant, current, self.builder, now=now, bounds=self.bounds, beat=beat
+            )
+        else:
+            built = build(
+                conn, tenant, vector, self.builder, capabilities=plan["capabilities"], now=now,
+                bounds=self.bounds, beat=beat, yielding=yields,
+            )  # fmt: skip
         return {
             "state": "completed", "code": None, "generation_id": built.generation.generation_id,
             "generation_ref": built.generation.ref.to_json(),
@@ -482,6 +497,15 @@ def _require_unchanged(tenant: str, plan: Doc, vector: Vector, current: Generati
         return
     if current is None or work_of(current.generation_id) != mine:
         raise CommitRefusal("generation_changed", "stale")
+
+
+def _require_yielding(conn: Connection, tenant: str, release: str | None) -> tuple[str, ...]:
+    """The release that gives way, once it is a published head of the tenant."""
+    if release is None:
+        return ()
+    if release not in served_generations(conn, tenant):
+        raise CommitRefusal("release_changed", "stale")
+    return (release,)
 
 
 def _now(conn: Connection) -> datetime:

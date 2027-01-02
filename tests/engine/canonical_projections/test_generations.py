@@ -128,6 +128,30 @@ def test_a_registration_gives_another_revision_and_leaves_the_first(stored: Any)
     assert compare(stored.conn, TENANT, first.generation).differing == ("pg_serving",)
 
 
+def test_a_build_that_would_change_a_published_heads_rows_is_refused(stored: Any) -> None:
+    """Index rows are in place, so the newer generation has them and the head does not
+    (ADR-323 §3)."""
+    with_unit(stored, registered=False)
+    stored.conn.heads["release-1"] = made(stored).generation.generation_id
+    assert made(stored).resumed  # nothing was written
+    stored.missing = set()
+    with pytest.raises(CommitRefusal, match="release_rests_on_rows") as caught:
+        made(stored)
+    assert caught.value.disposition == "conflict"
+
+
+def test_a_release_that_is_named_gives_way_and_no_other(stored: Any) -> None:
+    with_unit(stored, registered=False)
+    held = made(stored).generation.generation_id
+    stored.conn.heads |= {"release-1": held, "release-2": held}
+    stored.missing = set()
+    with pytest.raises(CommitRefusal, match="release_rests_on_rows"):
+        made(stored, yielding=["release-1"])
+    with_unit(stored, registered=False)  # what PostgreSQL gives back with the transaction
+    stored.missing, stored.conn.heads = set(), {"release-1": held}
+    assert made(stored, yielding=["release-1"]).rewritten == 1
+
+
 @pytest.mark.parametrize("damaged", [{}, {"projection_receipt_ref": "another"}])
 def test_rows_are_written_again_as_the_generation_had_them(
     stored: Any, damaged: dict[str, Any]

@@ -44,6 +44,7 @@ MINTERS = {
     "native handles": "engine/native_handles/registration.py",
     "repair runs": "engine/repair_runs/plans.py",
     "canonical projections": "engine/canonical_projections/record_store.py",
+    "generation releases": "engine/generation_releases/record_store.py",
 }
 PRODUCER_REF = {"kind": "SubtypeValidator", "id": "v", "version": "1", "digest": "a" * 64}
 OWNER_PACKAGES = (
@@ -52,6 +53,7 @@ OWNER_PACKAGES = (
     "engine.native_handles",
     "engine.repair_runs",
     "engine.canonical_projections",
+    "engine.generation_releases",
 )
 
 
@@ -285,6 +287,7 @@ def _closure_seal(writer: Any) -> ProducerSeal:
 def _writers() -> dict[str, Any]:
     from engine.canonical_content import stage_content
     from engine.canonical_projections import record_store
+    from engine.generation_releases import record_store as release_records
     from engine.repair_runs import plans
 
     return {
@@ -293,6 +296,7 @@ def _writers() -> dict[str, Any]:
         "native handles": registration._store_attachment,
         "repair runs": plans.store_record,
         "canonical projections": record_store.store_record,
+        "generation releases": release_records.store_record,
     }
 
 

@@ -51,7 +51,7 @@ _COMMANDS: Final = {"rebuild": REBUILD, "validate": VALIDATE}
 # result of the job's attempt has the exact code (``arch_c11_2``, for the operator of the jobs).
 OPEN_CODES: Final = frozenset({
     "components_differ", "generation_changed", "job_dead_letter", "job_quarantined",
-    "job_succeeded", "projection_version_changed",
+    "job_succeeded", "projection_version_changed", "release_changed", "release_rests_on_rows",
 })  # fmt: skip
 REFUSED: Final = "refused"
 
