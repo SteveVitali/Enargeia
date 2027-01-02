@@ -189,6 +189,8 @@ def test_a_run_that_stopped_is_continued_where_it_stopped(connect: Connect) -> N
 
     changed = asking(population, policy, "three", limits=limits | {"max_bytes": 5})
     assert refused(lambda: asked(conn, changed)) == "task_differs"
+    another = asking(population, policy, "four", task_id="task-2")  # with the effect of the first
+    assert refused(lambda: asked(conn, another)) == "effect_key_taken"
     second = asked(conn, asking(population, policy, "two", limits=limits))
     assert (second.position, second.frame_id) == (2, first.frame_id)
     attempt(connect, second, elapsed=steps(0))

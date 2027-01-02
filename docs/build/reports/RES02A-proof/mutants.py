@@ -81,6 +81,12 @@ OFFLINE = [
     ("check 3: complete", ACCOUNT, "not complete or whole,", "True,"),
     ("check 3: an empty open frame", ACCOUNT, "            complete or bool(pairs) or outcome == INCOMPLETE,\n", "            True,\n"),
     ("check 3: recall", ACCOUNT, '            run["true_link_recall_claim"] is None,\n', "            True,\n"),
+    # what a task has to fit
+    ("fit: an identity has one population", RUNS, '        raise CommitRefusal("identity_has_one_population", "invalid", "/relation")\n', "        pass\n"),
+    ("fit: the ends of the relation", RUNS, '            raise CommitRefusal("relation_endpoint_differs", "invalid", "/relation")\n', "            pass\n"),
+    ("fit: a registered relation", RUNS, '        raise CommitRefusal("relation_unregistered", "invalid", relation[0])\n', "        pass\n"),
+    ("frame: its generation", RUNS, "found is not None and found.ref == frame.generation", "found is not None"),
+    ("frame: a generation that is gone", RUNS, "found is not None and found.ref == frame.generation", "found is None or found.ref == frame.generation"),
     # what the owner tells
     ("told: when it is found", OWNER, "            _require_told(self.records.told(conn, tenant, [(run, frame)], witnessed=False), run)\n", ""),
     ("told: when it is released", OWNER, "            _require_told(self.records.told(conn, tenant, pair, witnessed=True), found.run)\n", ""),
@@ -125,6 +131,7 @@ PG = [
     ("read: another tenant's run", RUNS, ' WHERE j.tenant_id = %s"\n', ' WHERE %s::text IS NOT NULL"\n'),
     ("record: another tenant's", RECORDS, '    b" AND body->>\'tenant_id\' = %s"\n', '    b" AND %s::text IS NOT NULL"\n'),
     ("record: exactly the one that is named", RECORDS, "None if found is None or found[0] != ref else found[1]", "None if found is None else found[1]"),
+    ("admit: an effect that is taken", RUNS, '        raise CommitRefusal("effect_key_taken", "conflict", "/effect_key")\n', "        pass\n"),
     ("attempt: what is there is taken", ATTEMPT, "            if (declared.pass_id, partition_id) in blocks:\n", "            if False:\n"),
     ("attempt: its time", ATTEMPT, "            if (self._elapsed() - began) * 1000 >= frame.task.max_elapsed_ms:\n", "            if False:\n"),
     ("attempt: the frame stands", ATTEMPT, "            if not self._stands(conn, tenant, frame):\n", "            if False:\n"),
