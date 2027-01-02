@@ -254,3 +254,24 @@ def test_a_refusal_inside_the_write_leaves_nothing_in_the_callers_transaction(
     refused = _refused(lambda: accept_here(world, rows, proposal))
     assert (refused.kind, refused.code) == ("conflict", "evidence_object_conflict")
     assert native_counts(rows) == before
+
+
+def test_a_frame_captured_at_the_heads_own_instant_never_advances_it(
+    comparable_world: IntakeWorld, native_rows: CommitWorld
+) -> None:
+    """D-DISC03C-14 (c): the head advances only for a capture strictly after its latest one; a
+    second complete frame whose capture ends at exactly the head's latest capture instant is
+    refused (``capture_not_after_head``) and nothing is written."""
+    world, rows = comparable_world, native_rows
+    start = world.acquisition.clock_at[0]
+    first = world.stage(world.staged_run(permits(1, 2)))
+    accept_here(world, rows, world.propose(first))
+    world.acquisition.clock_at[0] = start  # the second run captures at the same instants
+    same = world.stage(world.staged_run(permits(1, 2, 3)))
+    ends = {str(o["observation_clock"]["upper"]) for o in (*first.observations, *same.observations)}
+    assert len(ends) == 1
+    before = native_counts(rows)
+    refused = _refused(lambda: accept_here(world, rows, world.propose(same, head=first.batch_id)))
+    assert (refused.kind, refused.code) == ("conflict", "capture_not_after_head")
+    assert native_counts(rows) == before
+    assert _head(rows, world) == first.batch_id

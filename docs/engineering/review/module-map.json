@@ -59,6 +59,7 @@
   "engine.canonical_commits": "canonical_commits",
   "engine.native_handles": "native_handles",
   "engine.native_acceptance": "native_acceptance",
+  "engine.semantic_intake": "semantic_intake",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -107,7 +108,8 @@
    "extraction",
    "canonical_commits",
    "native_handles",
-   "native_acceptance"
+   "native_acceptance",
+   "semantic_intake"
   ],
   "execution": [
    "control",
@@ -204,6 +206,12 @@
    "schemas",
    "codec"
   ],
+  "semantic_intake": [
+   "admission",
+   "use_policy",
+   "schemas",
+   "codec"
+  ],
   "test_support": [
    "database",
    "security",
@@ -230,7 +238,8 @@
    "extraction",
    "canonical_commits",
    "native_handles",
-   "native_acceptance"
+   "native_acceptance",
+   "semantic_intake"
   ]
  },
  "removed_edges": [

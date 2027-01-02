@@ -118,3 +118,27 @@ def test_a_documented_native_key_is_a_source_scoped_seed(
         rows.conn, TENANT, staged.batch_id, record_kind="Permit", discriminator="frame-1"
     )
     assert [s["continuity"] for s in seeds] == ["source_scoped"]
+
+
+def test_one_native_tuple_in_two_batches_has_two_seed_identities(
+    comparable_world: IntakeWorld, handle_rows: NativeWorld
+) -> None:
+    """D-DISC03C-14 (b): a seed's stable identity includes its batch, so the same native key tuple
+    accepted in two batches (the head and the next frame) never shares one seed identity; within
+    one batch the identity is stable across reads."""
+    world, rows = comparable_world, handle_rows
+    first = world.stage(world.staged_run(permits(1)))
+    accept_here(world, rows, world.propose(first, job="native-job-A"), job="native-job-A")
+    world.tick(60)
+    second = world.stage(world.staged_run(permits(1)))
+    proposal = world.propose(second, head=first.batch_id, job="native-job-A")
+    accept_here(world, rows, proposal, job="native-job-A")
+
+    def seeds(batch_id: str) -> list[dict[str, Any]]:
+        return handle_seeds(rows.conn, TENANT, batch_id, record_kind="Permit",
+                            discriminator="documented-native-frame-1")  # fmt: skip
+
+    (one,), (two,) = seeds(first.batch_id), seeds(second.batch_id)
+    assert one["native_key_values"] == two["native_key_values"] == ["P-1"]
+    assert one["id"] != two["id"]
+    assert [s["id"] for s in seeds(first.batch_id)] == [one["id"]]

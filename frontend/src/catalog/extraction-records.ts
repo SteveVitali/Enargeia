@@ -7,12 +7,10 @@
 import {
   EXTRACTION_COMMANDS,
   EXTRACTION_FAMILIES,
-  type CommandClient,
 } from "../workbench-client.ts";
-import type { CommandScope } from "../workbench-commands.ts";
-import { RecordPanel, type RecordConfig } from "./record-panel.tsx";
+import type { RecordConfig } from "./record-panel.tsx";
 
-const EXTRACTION: RecordConfig = {
+export const EXTRACTION_RECORDS: RecordConfig = {
   title: "Documents and extraction",
   intro: "Locators resolve only against the exact retained evidence.",
   unavailable:
@@ -23,11 +21,3 @@ const EXTRACTION: RecordConfig = {
   listed: false,
   template: () => ({}),
 };
-
-export function ExtractionPanel(props: {
-  client: CommandClient;
-  scope: CommandScope;
-  purpose: string;
-}) {
-  return <RecordPanel {...props} config={EXTRACTION} />;
-}

@@ -1611,3 +1611,68 @@ act=, **scope)` records another use review of the world's tenant. New tests:
 `tests/engine/native_acceptance/test_store_scope.py`, `test_interpretation_order_pg.py`,
 `test_head_isolation_pg.py`. Owed: D-DISC03C-8 (stranded `proposed` intake), -9 (F6 retention at
 acceptance), -10 (production stager), -11 (`NativeBatchReady` packet), -12 (REQ-ACQ-0001/0002 legs).
+
+## 2026-12-24T10:46:57Z — SEM01A engine.semantic_intake and the C201-UI14/SEM-C01 owner (ADR-175)
+
+`engine.semantic_intake` (layer `semantic_intake -> admission, use_policy, schemas, codec`) is the one
+C201 -> C202 seam owner, in process (D-SEM01A-1): `SemanticIntake(desk, references, batches)` consumes
+closed C201 `SemanticPacket`s (`deliver`, `redeliver`) into `ConsumerReceipt`s that never claim
+activation, and `EvidenceViews(intake, inbox)` assembles task-scoped C202 `SemanticEvidenceView`s
+(`assemble`, one source packet per view; `profile_ref`/`knowledge_package_refs` refused) with a
+selection receipt and `EvidenceNeed` proposals, and validates them (`validate`). Seams: `References`
+(checked C201 ref resolution; fixture only, D-SEM01A-2), `NativeBatches` (production
+`engine.workbench.semantic_intake.StoredBatches` over `read_native_batch`) and `EvidenceInbox` (the
+admission owner's, D-SEM01A-3). A packet's admission is a desk use review of the caller's tenant
+whose act is the kind's (`ACT_OF`) and whose purpose is the packet's, re-judged now by the one
+evaluator; a batch is resolved by exact ID, locator, stream version and coverage. It imports no
+fetching package (`test_no_fetch_boundary.py`): an evidence need never fetches. The workbench owner
+is `engine.workbench.semantic_intake` (purpose `semantic intake`; `c201_ui14_5`, `sem_c01_5`,
+`sem_c01_6` via `with_handler`, reads `c201_ui14_1`-`4`, `sem_c01_1`-`3`; routes
+`routes.SEMANTIC_INTAKE_ROUTES`; `Runtime.semantic_intake` is `None` in the shipped runtime: typed
+503; tenantless 403). Frontend: the acquisition, extraction and native acceptance panels are now
+`RecordPanel` configurations (`frontend/src/catalog/*-records.ts`, mounted by the shell), as is
+`SEMANTIC_INTAKE_RECORDS` in the meaning module (`data-semantic-intake-purpose`); the bundle is
+153,594 of 153,600 compressed bytes. Tests: `tests/engine/semantic_intake/` (fixture `world`; PG
+`test_native_batch_ready_pg.py`; AC-AUTH `test_materialized_closure.py`),
+`tests/engine/workbench/semantic_intake/` (fixture `semantic_routes`); support
+`tests/support/semantic_intake.py` (`intake_world`, `IntakeWorld`, `FixtureReferences`,
+`FixtureBatches`, `FixtureInbox`, `SemanticIntakeProvider`). Owed: D-SEM01A-1..7; D-DISC03C-3 open.
+No grant (F-018).
+
+## 2026-12-24T11:51:42Z — SEM01A repair round 1: the admission bound to the packet's sources, every act re-judged (ADR-176)
+
+Read the SEM01A note above with these changes (kept as written). Every act on a recorded packet judges
+its use again now. A redelivery, or a repeated delivery, of an accepted packet whose use is withdrawn is
+403 with nothing recorded (an unverified ref is 412). The `c201_ui14_5` precondition read is 403 like the
+item read: `SemanticIntakeOwner(..., clock=)` is the runtime clock for it. A validation still records
+`blocked`.
+
+`SemanticIntake.admission` binds the review to the packet:
+- its candidates cover every `catalog_refs` object and every source of the stream version. The sources
+  come from the new `References.stream_sources` method (`FixtureReferences.add(..., sources=)`; the
+  builder registers the dataset). An uncovered object is rejected `admission_not_covering:<pointer>`;
+- the locator is `f1-use-evaluation:<id>`;
+- `policy_epoch` is the review's epoch, as a canonical decimal;
+- the envelope `schema_version` is `1`;
+- a NUL in any packet string is refused at decode.
+
+`SemanticIntake.batch_binding` checks a native packet at consumption, assembly and validation:
+- the stored inspection's `store_binding` embeds exactly the packet's admission evaluation, at the batch's
+  policy epoch, covering every observation's resource;
+- the batch's `resource_epoch` is the packet's source epoch;
+- `stream_ref.kind` is `STREAM_REF_KIND` (`acquisition_stream`).
+
+Test worlds build this with `IntakeWorld.store_batch(packet, id, binding=, observations=)`.
+
+Views and needs:
+- a command's view is never replaced: the same request answers it, another is 409 `view_identity_reused`;
+- need ids never depend on the command, and a recorded need is reused;
+- the coverage bound as `population_ref` is a consumed ref;
+- extraction selectors stop at `MAX_SELECTORS`, and the rest are named as an exclusion.
+
+History names each entry's own operation. `projection.record_ref` refuses a kind with no contract schema
+(503).
+
+New tests: `tests/engine/semantic_intake/test_admission_binding.py`, `test_view_identity_and_needs.py`
+and `tests/engine/workbench/semantic_intake/test_currency_and_guards.py`. The omitted producer bodies are
+listed in `test_materialized_closure.py::OMITTED_PRODUCER_BODIES`.
