@@ -2854,3 +2854,73 @@ which an excluded actor recorded and never lets one's adjudication decide (only 
 lock owner passes its bound run's admission instant so that run's own served outcomes never block
 its lock; a run passes none. "Confirmed useful" = independently supported is an operator
 ratification item (D-EVAL02A-7).
+
+## 2026-12-29T23:12:00Z — EVAL03 engine.economics and the scenario/cost readout owner (ADR-250)
+
+`engine.economics` (layer `economics -> codec`; Django-free, in process, D-EVAL03-1) is the one
+arithmetic owner of all-in accounting, scenario branches and lifecycle/reuse decisions. It never
+reserves, charges or authorizes spending (`engine.execution` stays the only spend record). Modules:
+`documents` (`decode_economic_scenario`, `decode_cost_readout`, their owner rules; `EconomicsRefusal`
+with kind invalid/conflict/absent/stale/forbidden), `scenarios` (`ScenarioBook`, `scenario_readout`,
+`branch_table`: alternatives are separate versions and never add), `accounting` (`attempt_totals`,
+`cash_report`, `convert_subtotals`, `work_hours`, `whole_cost`, `cost_per_correct_useful`: unknowns
+and unverified denominators stay null with a reason), `growth` (sensitivities, `growth_readiness`
+only under adopted caps) and `lifecycle` (`method_decision`, `reuse_orders`, `reuse_claim`,
+`expansion_increment`). Never add a second cost arithmetic or invent a price, rate, conversion,
+hours, valuation, cap or scenario value. The owner is `engine.workbench.economics` (purpose `cost
+accounting`; `e201_economicscenario_propose` via `with_handler`, reads `e201_economicscenario_inspect`
+and `e201_cost_inspect`; actual readouts only through the re-checked `ActualCostReadouts` seam,
+D-EVAL03-2; routes `routes.ECONOMICS_ROUTES`; `Runtime.economics` is `None` in the shipped runtime:
+typed 503; no panel, F-054, D-EVAL03-3; no grant, F-018). Tests: `tests/engine/economics/`,
+`tests/engine/workbench/economics/` (fixture `economics_routes`; one command per instant, HTTP numbers
+binary floats only); support `tests/support/economics.py` (SHA-256-pinned F201 and G6 oracles).
+
+## 2026-12-29T23:57:12Z — EVAL03 repair round 1: exact numbers, counting once, the caller's word (ADR-251)
+
+Read the EVAL03 note above with these changes (kept as written; its stamp 2026-12-29T23:12:00Z is a
+rounded time, see DEFERRALS). Arithmetic in `engine.economics` is `Fraction` throughout, never a
+`Decimal` context: read a library input with `documents.exact_value` (exact `int`/finite `Decimal`
+only; floats and bools refused; non-negative unless `minimum=None`) and write a result with
+`exact_decimal` (`None` when no finite decimal exists: report its reason, never zero) or
+`decimal_of`; both refuse values outside `engine.codec.MAX_NUMERIC_TOKEN` (`number_out_of_range`).
+References are decoded with `require_ref` (a full E201 Ref). API changes: `convert_subtotals(...,
+at=)` (latest dated policy per pair); `ModelCost.subtotals` is basis → currency → amount
+(`per_attempt_basis`); `noncash_valuation` returns `Valuation(value, reason)`; `PeakWeek` and
+`ScenarioFigures` carry a `reason`/`founder_value_reason`; `ReuseStep` takes `source_id` after
+`domain`; `BurdenFigure` takes `evidence_refs`; `CashReport.missing_categories`;
+`AttemptTotals.unresolved_attempts`; `ScenarioBook.propose(admit=)` (the owner refuses an
+unservable readout 422). Cash: one `entry_id` once, paid cash names its payment event, categories are
+F201 `C_all`. The seam withholds a self-reported count (503 `denominator_unverified`); every owner
+503 has its own detail (`owner.DETAILS`). Test builders `actual_body`/`receipted_line` are in
+`tests/support/economics.py`.
+
+## 2026-12-30T00:29:10Z — EVAL03 repair round 2: unverified wholes, declared volumes, remaining instruments (ADR-252)
+
+Read the EVAL03 notes above with these changes (kept as written). The actual-readout seam withholds
+`whole_cost_known: true` (503 `whole_cost_unverified`); a known whole needs lines. API changes:
+`whole_cost(entries)` and `cost_per_correct_useful(entries, useful)` take `CashEntry` values and
+derive their exclusions; a category is covered only by paid spend, or by one committed outflow of
+exactly zero (`tests.support.economics.no_spend`, `whole_entries`, `cash_entry`). `CashEntry.entry_id`
+is the invoice line; the key is line plus `payment_event_id`. `documents.volume_role` is gone: only
+`attempted_task` and `semantic_tasks_month` are known all-attempt volumes, and what any other volume
+counts is the caller's unchecked declaration. `require_ref` decodes a reference and never resolves it:
+a result resting on one carries `qualification` (`EVIDENCE_UNRESOLVED`); add it to any new such
+result. `reuse_delta` returns `ReuseDelta`; `ModelCost.reasons`. Read a seam document's floats with
+`stated_decimals`. New modules: `quantities` (`Quantity`, `Tally`: a null names its unknown inputs),
+`repair_burden` (`correction_work`, `deletion_work`, `backfill_work`), `workload` (`opportunity_yield`,
+`discovery_recall`, `latency_total`, `latency_quantile`, `query_work`, `storage_byte_months`) and
+`control_demand` (the G6 planning fixture; its storage total has no finite decimal, read `.exact`).
+They are arithmetic over the caller's inputs, never a measurement, price or cap.
+
+## 2026-12-30T01:15:23Z — EVAL03 repair round 3: one semantic rate, omitted inputs, disclosed exclusions (ADR-253)
+
+Read the EVAL03 notes above with these changes (kept as written). A semantic rate on `attempted_task` or
+`semantic_tasks_month` excludes every other semantic rate of that scenario
+(`alternative_rates_in_one_scenario`); token, storage and review charges on their own volumes stay
+accepted. API changes: `latency_quantile(outcomes, q, assigned=...)` (null `assigned_unknown` or
+`assigned_outcomes_missing`; more outcomes than assigned are refused); `expected_recovery_work(items,
+unit=...)` returns a `Quantity`; `correction_work` with no steps is unknown unless every work count is
+zero. In a `CostReadout`, a line of unknown cost and an actual amount without a receipt must have their
+stage in `unpriced_categories`, and that amount is in no subtotal. `ActualCostReadouts.readout` answers
+`(document, omissions)`, the shape of `jobs.cost_readouts.readout`: `cost_lines_restricted` is served in
+`state.omissions`, `(None, omissions)` is 503 `cost_readout_withheld` and `(None, ())` is 404.

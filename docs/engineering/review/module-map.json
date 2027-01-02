@@ -72,7 +72,8 @@
   "engine.workload_profiles": "workload_profiles",
   "tests.support": "test_support",
   "engine.semantic_tasks": "semantic_tasks",
-  "engine.evaluation_runs": "evaluation_runs"
+  "engine.evaluation_runs": "evaluation_runs",
+  "engine.economics": "economics"
  },
  "allowed": {
   "root": [],
@@ -133,7 +134,8 @@
    "release",
    "evaluation_design",
    "semantic_tasks",
-   "evaluation_runs"
+   "evaluation_runs",
+   "economics"
   ],
   "execution": [
    "control",
@@ -323,7 +325,8 @@
    "evaluation_design",
    "workload_profiles",
    "semantic_tasks",
-   "evaluation_runs"
+   "evaluation_runs",
+   "economics"
   ],
   "release": [
    "control",
@@ -350,6 +353,9 @@
    "evaluation_design",
    "execution",
    "control",
+   "codec"
+  ],
+  "economics": [
    "codec"
   ]
  },
