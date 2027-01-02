@@ -154,6 +154,7 @@ from .provenance import authority as provenance_authority
 from .reconciliation_routes import MountedReconciliation, ReconciliationProvider
 from .relation_plan_routes import MountedPlans, PlansProvider
 from .relation_planning import LICENCE, entity
+from .release_routes import MountedReleases, ReleasesProvider
 from .source_catalog import BUDGET_ROOT as CATALOG_ROOT
 from .source_catalog import (
     FIXTURE_KIND,
@@ -544,6 +545,9 @@ class Op(StrEnum):
     CONNECT_INDEXES = "connect_indexes"
     END_INDEX_OPERATION = "end_index_operation"
     LOSE_INDEXES_ANSWER = "lose_indexes_answer"
+    CONNECT_RELEASES = "connect_releases"
+    END_RELEASE_OPERATION = "end_release_operation"
+    LOSE_RELEASES_ANSWER = "lose_releases_answer"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -617,6 +621,9 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.CONNECT_INDEXES: frozenset({"mailbox", "password"}),
     Op.END_INDEX_OPERATION: frozenset({"code"}),
     Op.LOSE_INDEXES_ANSWER: frozenset(),
+    Op.CONNECT_RELEASES: frozenset({"mailbox", "password"}),
+    Op.END_RELEASE_OPERATION: frozenset({"code"}),
+    Op.LOSE_RELEASES_ANSWER: frozenset(),
 }
 
 # Statuses whose response has no body, so it declares no length (RFC 9110 §8.6).
@@ -731,6 +738,7 @@ def main() -> None:
         normalizations: list[MountedNormalization] = []
         # the owner over accepted assertions in memory that was connected last
         indexes: list[MountedIndexes] = []
+        releases: list[MountedReleases] = []
         accepted: list[MountedReconciliation | MountedLineage | MountedContent] = []
         try:
             for line in sys.stdin:
@@ -1519,6 +1527,27 @@ def main() -> None:
                 elif op is Op.LOSE_INDEXES_ANSWER:
                     # The next index command is recorded and its commit does not answer.
                     indexes[0].commits.append((True, False))
+                    reply = {"ok": True}
+                elif op is Op.CONNECT_RELEASES:
+                    # Connects the release owner for the signed-in owner's tenant, which has one
+                    # generation that nobody validated, over records in memory.
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    rt.identity.control = Control()
+                    owned = MountedReleases(tenant=str(ctx.metadata["tenant_id"]), clock=rt.now)
+                    owned.records.build()
+                    releases[:] = [owned]
+                    rt.command_provider = ReleasesProvider(None, releases=owned.owner)
+                    rt.command_registry = owned.owner.install(CommandRegistry(catalog()))
+                    rt.generation_releases = owned.owner
+                    reply = {"ok": True}
+                elif op is Op.END_RELEASE_OPERATION:
+                    # The job of the last validation or publication ends: done, or failed.
+                    releases[0].records.finish(req["code"] or None)
+                    reply = {"ok": True}
+                elif op is Op.LOSE_RELEASES_ANSWER:
+                    # The next release command is recorded and its commit does not answer.
+                    releases[0].commits.append((True, False))
                     reply = {"ok": True}
                 elif op is Op.CONNECT_LINEAGE:
                     # Connects the lineage owner for the signed-in owner's tenant over accepted

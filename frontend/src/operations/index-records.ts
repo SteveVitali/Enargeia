@@ -9,7 +9,7 @@ type Body = Readonly<Record<string, unknown>>;
 export const INDEXES: RecordConfig = {
   title: "Indexes",
   intro:
-    "What can be found of the accepted assertions, and as of which commits. A valid index agrees with everything accepted up to the last commit. It is not a published release. Rebuilding or validating an index does so for the whole generation that it is part of, and changes no accepted assertion.",
+    "What can be found of the accepted assertions, and as of which commits. A valid index agrees with everything accepted up to the last commit. It is not a published release. Rebuilding or validating an index does so for the whole generation that it is part of, and changes no accepted assertion. Rows that the served release rests on are kept: a rebuild that changes them names that release in its basis.",
   unavailable: "Indexes are unavailable: the index owner is not connected.",
   service: "the canonical projections",
   families: { indexes: [""], generations: ["components"] },

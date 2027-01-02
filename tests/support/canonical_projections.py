@@ -40,7 +40,13 @@ from .semantic_acceptance import standing_world
 Doc = dict[str, Any]
 AT = datetime(2026, 1, 1, tzinfo=UTC)
 TENANT = "t1"
+HEAD_DIGEST = "d" * 64
 BUILDER = Builder("A", VersionRef("CanonicalProjector", "projector", "1", "a" * 64), "keep")
+
+
+def head_ref(release: str, digest: str = HEAD_DIGEST) -> VersionRef:
+    """The release of a head of ``ProjectionRecords``."""
+    return VersionRef("EngineReleaseManifest", release, "1", digest)
 
 
 def fresh_root(conn: Any) -> str:
@@ -118,6 +124,8 @@ class ProjectionRecords:
         self.states: dict[str, str] = {}
         self.operations: dict[str, Doc] = {}
         self.vector: list[tuple[str, int]] = [("A", 1)]
+        self.heads: dict[str, str] = {}  # the generation of each published head, by its release
+        self.epochs: dict[str, int] = {}  # the policy epoch of a scope that has another than 3
 
     def keep(self, conn: Any, scope_id: str, sealed: Mapping[str, Any], **_: Any) -> VersionRef:
         ref = VersionRef.from_json(sealed["artifact"])
@@ -177,6 +185,10 @@ class ProjectionRecords:
             return list(reversed(kept))[:most]
         if query.startswith(b"WITH last AS"):
             return [*self.vector]
+        if query.startswith(b"SELECT r.release_id, r.generation_id"):
+            return [(*head, HEAD_DIGEST) for head in self.heads.items()]
+        if b"policy_epoch" in query:
+            return [(scope, self.epochs.get(scope, 3)) for scope in params[0]]
         if b"clock_timestamp" in query:
             return [(AT,)]
         return [(True,)]

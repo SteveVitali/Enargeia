@@ -36,7 +36,7 @@ UNBUILT: Final[Mapping[str, Unbuilt]] = MappingProxyType({
     "iceberg_table": Unbuilt("the growth table writer is not built", "the growth migration"),
     "parquet_analytics": Unbuilt("the analytical file writer is not built", "the sealed segments"),
     "spatial": Unbuilt("no registered transform makes an index geometry", "the spatial queries"),
-    "text": Unbuilt("no text configuration is registered", "the release of generations"),
+    "text": Unbuilt("no text configuration is registered", "the operator, who registers one"),
     "vector": Unbuilt("no embedding model is registered", "nobody, for it is optional"),
 })  # fmt: skip
 COMPONENTS: Final = frozenset({*BUILT, *UNBUILT})  # D201 ``Component.kind``, entire

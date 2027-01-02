@@ -1,5 +1,5 @@
 # Lint, type-check, test against an isolated PostgreSQL 18 service and validate build memory, in
-# three parallel parts (ADR-322). `check` is the one result to read: it passes only if all three did.
+# four parallel parts (ADR-322, ADR-329). `check` is the one result to read: it passes only if all did.
 # Action versions are pinned by commit SHA; the PG image by digest (same as tests/support/postgres.py).
 name: ci
 
@@ -29,9 +29,12 @@ jobs:
       fail-fast: false  # a failure in one part never hides what the others find
       matrix:
         include:
-          - part: python
-            targets: test-python
-            minutes: 90  # the limit of B75; the slowest run so far took 71 (F-061)
+          - part: python-1
+            targets: test-python-1
+            minutes: 90  # the limit of B75; the whole suite took up to 72 (F-061)
+          - part: python-2
+            targets: test-python-2
+            minutes: 90
           - part: browser
             targets: test-browser
             minutes: 45

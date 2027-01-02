@@ -18,17 +18,26 @@ head and changes no accepted assertion. A generation is derived from accepted cl
 truth to them.
 """
 
+from engine.semantic_acceptance import PROJECTION_VERSION
+
+from .accounts import epochs_at_build
 from .coverage import STATES as COVERAGE_STATES
 from .coverage import Coverage, PredicateCoverage
 from .generations import (
+    LIVE,
+    MANIFEST_KIND,
+    RELEASE_KIND,
     Built,
     Comparison,
     Generation,
     build,
     compare,
     current_generation,
+    lock_tenant,
     read_generation,
     restore,
+    served_generations,
+    try_lock_tenant,
 )
 from .inspection import (
     OPERATIONS_MAX,
@@ -59,13 +68,22 @@ from .operations import (
     Operation,
     Request,
     admit,
+    last_attempts,
     operation_id_of,
     read_operation,
     read_operations,
     require_index,
 )
-from .record_store import Builder
-from .stored import Bounds, Vector, latest_vector, require_every_scope
+from .record_store import RECORD_OCTETS, Builder, is_sealed, record_octets
+from .stored import (
+    Bounds,
+    Row,
+    Vector,
+    latest_vector,
+    read_rows,
+    require_every_scope,
+    require_vector,
+)
 
 __all__ = [
     "BUILT",
@@ -75,8 +93,13 @@ __all__ = [
     "COVERAGE_STATES",
     "INDEXES",
     "JOB_KIND",
+    "LIVE",
+    "MANIFEST_KIND",
     "OPERATIONS_MAX",
     "PAYLOAD_PREFIX",
+    "PROJECTION_VERSION",
+    "RECORD_OCTETS",
+    "RELEASE_KIND",
     "ROW_QUERY",
     "STATES",
     "UNBUILT",
@@ -93,6 +116,7 @@ __all__ = [
     "Operation",
     "PredicateCoverage",
     "Request",
+    "Row",
     "Standing",
     "Unbuilt",
     "Vector",
@@ -101,15 +125,24 @@ __all__ = [
     "compare",
     "coverage_at",
     "current_generation",
+    "epochs_at_build",
     "index_state",
+    "is_sealed",
+    "last_attempts",
     "latest_vector",
+    "lock_tenant",
     "operation_id_of",
     "read_generation",
     "read_operation",
     "read_operations",
+    "read_rows",
+    "record_octets",
     "require_buildable",
     "require_every_scope",
     "require_index",
+    "require_vector",
     "restore",
+    "served_generations",
     "standing",
+    "try_lock_tenant",
 ]

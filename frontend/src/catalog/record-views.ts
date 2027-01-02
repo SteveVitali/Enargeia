@@ -20,6 +20,7 @@ import { SOURCE_RECORDS } from "../knowledge/source-records.ts";
 import { BARRIER_IMPACT } from "../operations/barrier-impact-records.ts";
 import { COMMITS } from "../operations/commit-records.ts";
 import { INDEXES } from "../operations/index-records.ts";
+import { GENERATIONS, RELEASES } from "../operations/release-records.ts";
 
 const VIEWS: Readonly<Record<string, RecordConfig>> = {
   "catalog/acquisition": ACQUISITION_RECORDS,
@@ -36,5 +37,7 @@ const VIEWS: Readonly<Record<string, RecordConfig>> = {
   "operations/operations": BARRIER_IMPACT,
   "operations/commits": COMMITS,
   "operations/indexes": INDEXES,
+  "operations/releases": GENERATIONS,
+  "knowledge/releases": RELEASES,
 };
 export default VIEWS;

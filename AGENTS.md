@@ -3585,3 +3585,40 @@ runs one matrix job with the parts `python` (`make test-python`), `browser` (`ma
 if all three did: read `check`, never a part, as the result of a head. `make test` runs the same commands as
 before. A new kind of test gets its own make target, called by `make test` and named in exactly one part;
 `tests/harness/test_harness_config.py` enforces it.
+
+## 2027-01-02T02:49:28Z — DATA03B engine.generation_releases and the ARCH-C04/C05 owner (ADR-323 to ADR-328)
+
+- **`engine.generation_releases`** (Django-free; grants nothing) is the only writer of a release: `validate` (the sealed candidate), `publish` (TX-P; its order is ADR-325 §1), `observe`. `engine.release` is the guard of a read and another thing. Validating and publishing are one kernel job each (`admit`, `ReleaseOperationHandler`, payload `release-operation:<id>`, kind `publish`); an unknown COMMIT is settled by `recorded`, never by running again.
+- **Nobody states yet** the resolution view, the coverage, the exact compiler or the serve uses of a release (`PublicationSources`, D-DATA03B-1). Never fill one in: without them nothing is published.
+- **A rebuild may not take the rows from under a published head** (`release_rests_on_rows`) unless `arch_c10_4` names that release in `basis_refs`. Whoever answers a question from the rows of a release asks `require_rows` in the same snapshot.
+- **Telling**: judge every manifest with `may_be_told`, last, in a snapshot of its own. One that may not be told is as if it never was; nothing says that one was left out. Readers lock nothing (their snapshot is READ ONLY).
+- **Locks**: the tenant's, control rows by ascending ID, the release head, then the kernel's.
+- **A publication scope** is a control scope of exactly one tenant, given by the composition (`homes`).
+- **`fixed_generation.py`** is the one production module that imports `engine.synthetic`, for the five names of ADR-071 §1. Import it by its own path; the package root does not. An unreadable binding is `GenerationInputsError("binding-altered")` now.
+- **Routes**: owner `engine.workbench.generation_releases` (purpose "generation releases"; `routes.GENERATION_RELEASE_ROUTES`; `Runtime.generation_releases` is `None` in the shipped runtime, so each is a typed 503). Views: `frontend/src/operations/release-records.ts`.
+- **Tests**: `tests/support/release_routes.py` (`MountedReleases`, `ReleaseRecordsInMemory`, `ReleasesProvider`); the browser server adds `connect_releases`, `end_release_operation` and `lose_releases_answer` (mirrored in `ServerCommand`). Removal mutants: `docs/build/reports/DATA03B-proof/mutants.py`.
+
+## 2027-01-02T03:18:51Z — the Python suite runs in two parts (B81, ADR-329)
+
+Read the note on CI of 2027-01-02T00:48:06Z with this change (kept as written). The part `python` is now `python-1`
+(`make test-python-1`, the directories in the Makefile's `PYTHON_PART_1`) and `python-2` (`make test-python-2`,
+everything else through `--ignore` of the same list). A new test directory needs no entry. `make test-python` runs both.
+
+## 2027-01-02T04:09:51Z — DATA03B repair round 1 (ADR-330)
+
+Read the DATA03B note above with these changes (kept as written).
+
+- **Heads** (`heads.py`): `require_ahead` refuses `generation_superseded` unless a generation has every scope of the served release at the same commit or a later one. Ask it wherever a head could move. A rollback needs an operator decision.
+- **Uses and epochs**: each scope needs a serve use at its own stored epoch (`gates.require_served`). A reader is judged by the uses that `PublicationSources.serving` states now, never by the ones in the manifest (`reading.standing_of`, `Mark`). Mark a release with `release_ref`, a candidate with `manifest_ref`.
+- **Exact records**: a kind in `engine.canonical_commits.EXACT_PROFILES` is stored by `store_exact_record` with its exact body; `store_artifact` refuses it. The release manifest is the one such kind (`release-record/1`).
+- **Withheld is as never was, for commands too**: a name that is there and one that is not get one answer, also while nobody can say. The codes of the head go through `projection.told(code, head_told)`.
+- **The build keeps each scope's policy epoch** in its account (`epochs_at_build`); a generation from before is `build_epoch_unstated`.
+- **References on the wire** have three members or all five: never send a null version or digest. A container must stand in one place of a document only: copy what is named twice.
+- **Tests**: `tests/support/schemas.reaching_by_name` lets an oracle follow E201's references to C201. `action(...)` gives `blocked` for an owner's reason and `disabled` only for a missing permission.
+
+## 2027-01-02T04:25:20Z — DATA03B repair round 2 (ADR-331)
+
+A build finds a generation again only through `accounts.rests_on`: the same registry, and the policy epochs of its
+build stated. Otherwise the same work is another revision. Whoever calls `publish` holds the tenant's lock and has asked
+for the last validation and its root in the same transaction. Scripted rows are not undone by a refusal as PostgreSQL's
+are: a loop over refused builds resets them in each turn.

@@ -1,5 +1,5 @@
 # One obvious entrypoint per task; CI runs the same targets. See AGENTS.md "Engineering commands".
-.PHONY: setup lint format test test-python test-review test-unit test-offline check workbench workbench-build test-browser test-pg-teardown
+.PHONY: setup lint format test test-python test-python-1 test-python-2 test-review test-unit test-offline check workbench workbench-build test-browser test-pg-teardown
 
 # Every `uv run` fails instead of silently re-locking when pyproject.toml and uv.lock disagree.
 export UV_LOCKED := 1
@@ -31,13 +31,24 @@ format:  ## apply ruff fixes and formatting
 	cd frontend && npx --no-install prettier --write src tests playwright.config.ts eslint.config.js
 
 test:  ## all tests; PostgreSQL tests need Docker or ENARGEIA_TEST_PG_DSN (never skipped)
-	$(MAKE) test-python
+	$(MAKE) test-python-1
+	$(MAKE) test-python-2
 	$(MAKE) test-review
 	$(MAKE) test-unit
 	$(MAKE) test-browser
 
-test-python:  ## the Python suite, PostgreSQL tests included
-	uv run pytest
+# About half of the suite's time (ADR-329). The second part is everything else under tests/, so a
+# new directory is always in exactly one of the two.
+PYTHON_PART_1 := tests/engine/workbench tests/engine/synthetic tests/engine/current_control \
+	tests/engine/canonical_commits tests/engine/use_policy
+
+test-python: test-python-1 test-python-2  ## the Python suite, PostgreSQL tests included
+
+test-python-1:  ## the directories of PYTHON_PART_1
+	uv run pytest $(PYTHON_PART_1)
+
+test-python-2:  ## every other Python test
+	uv run pytest $(addprefix --ignore=,$(PYTHON_PART_1))
 
 test-review:  ## the self-test of the review checker
 	uv run pytest $(REVIEW)/test_check_review.py

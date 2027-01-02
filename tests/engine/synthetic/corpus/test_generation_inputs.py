@@ -33,7 +33,12 @@ from engine.synthetic.corpus.references import (
     ResolutionStatus,
     reference_occurrences,
 )
-from engine.synthetic.corpus.sources import E201_STATE, LoadedSource, freeze
+from engine.synthetic.corpus.sources import (
+    E201_STATE,
+    FixtureDocument,
+    LoadedSource,
+    freeze,
+)
 from engine.synthetic.corpus.specs import CORPUS
 from tests.engine.synthetic.support import (
     BINDING,
@@ -259,6 +264,16 @@ def test_caller_binding_bytes_are_refused_by_the_pin(fixture_corpus: FixtureCorp
         with pytest.raises(GenerationInputsError, match="binding-altered"):
             prepare_generation_inputs(fixture_corpus, binding_bytes=data)
     assert prepare_generation_inputs(fixture_corpus, binding_bytes=BINDING.read_bytes()).closure
+
+
+def test_a_binding_that_cannot_be_read_is_refused_as_an_altered_one(
+    fixture_corpus: FixtureCorpus, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The consumer may import five names, and the source error is none of them (ADR-327)."""
+    gone = FixtureDocument("docs/none.json", generation_inputs.A3_BINDING.sha256)
+    monkeypatch.setattr(generation_inputs, "A3_BINDING", gone)
+    with pytest.raises(GenerationInputsError, match="binding-altered"):
+        prepare_generation_inputs(fixture_corpus)
 
 
 @pytest.mark.parametrize(

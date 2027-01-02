@@ -20,12 +20,12 @@ under any alias), and fails on:
   today's names in ``KNOWN_TICKET_NAMES``, which each move ticket deletes;
 * a production import of the synthetic-fixture layer (``engine.synthetic`` and today's modules the
   layer table maps to it), unless its exact importer and exact names are a row of
-  ``SYNTHETIC_IMPORT_EXCEPTIONS`` citing an ADR; no known edge may cover one. That table is empty
-  and fails closed:
+  ``SYNTHETIC_IMPORT_EXCEPTIONS`` citing an ADR; no known edge may cover one. That table has the
+  one row of the fixed generation (ADR-327) and fails closed:
   a row may name only ``SYNTHETIC_EXCEPTION_MODULE`` and only ``SYNTHETIC_EXCEPTION_NAMES``, at most
   one importer may exist, and the table must equal the ``import_exceptions`` rows of
   ``docs/engineering/review/module-map.json`` that record a dotted importer (ADR-070 §1, ADR-071
-  §1; DATA03B adds the only planned row to both in one commit).
+  §1).
 
 Every known departure pins the exact names its importer takes (``names_taken``: the imported
 names, or for a module import the attributes read through it), so a new name behind a listed
@@ -165,6 +165,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.relation_planning": "relation_planning",
         # what the indexes hold, and the components of one generation (ADR-318)
         "engine.canonical_projections": "canonical_projections",
+        # publishing a generation, and what may be told of what was published (ADR-323)
+        "engine.generation_releases": "generation_releases",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
@@ -180,7 +182,7 @@ PRODUCTION_LAYERS = frozenset(
      "semantic_tasks", "evaluation_runs", "economics", "method_comparison",
      "semantic_eligibility", "normalization", "semantic_acceptance", "reconciliation",
      "causal_lineage", "content_inspection", "repair_runs", "relation_planning",
-     "canonical_projections"}
+     "canonical_projections", "generation_releases"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -248,6 +250,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "content_inspection",
                 "relation_planning",
                 "canonical_projections",
+                "generation_releases",
             }
         ),
         "execution": frozenset({"control", "codec"}),
@@ -469,6 +472,18 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "codec",
             }
         ),
+        "generation_releases": frozenset(
+            {
+                "canonical_projections",
+                "causal_lineage",
+                "native_acceptance",
+                "canonical_commits",
+                "execution",
+                "control",
+                "schemas",
+                "codec",
+            }
+        ),
         "test_support": PRODUCTION_LAYERS - {"root"},
     }
 )
@@ -587,8 +602,15 @@ class SyntheticImportException:
     adr: str
 
 
-# Empty until DATA03B adds its fixed A3 adapter here and in module-map.json in one commit.
-SYNTHETIC_IMPORT_EXCEPTIONS: tuple[SyntheticImportException, ...] = ()
+# The fixed generation of ``arch_c04_4`` (D-DATA00F1-4, ADR-327), here and in module-map.json.
+SYNTHETIC_IMPORT_EXCEPTIONS: tuple[SyntheticImportException, ...] = (
+    SyntheticImportException(
+        importer="engine.generation_releases.fixed_generation",
+        module=SYNTHETIC_EXCEPTION_MODULE,
+        names=SYNTHETIC_EXCEPTION_NAMES,
+        adr="ADR-070, ADR-071",
+    ),
+)
 
 # --- the scan ---------------------------------------------------------------------------------
 
@@ -1241,8 +1263,9 @@ DOTTED_MODULE = re.compile(r"engine(?:\.[a-z_][a-z0-9_]*)+")
 
 
 def test_the_exception_table_equals_the_module_map_rows_that_record_an_importer() -> None:
-    """DATA03B records its adapter in both places in one commit; until then neither names a
-    dotted importer, and the table is empty."""
+    """The one adapter (ADR-327) is recorded in both places, and nothing else is."""
+    (own,) = SYNTHETIC_IMPORT_EXCEPTIONS
+    assert own.importer == "engine.generation_releases.fixed_generation"
     recorded = {
         (row["importer"], row["target"], frozenset(row["names"]), row["adr"])
         for row in _module_map()["import_exceptions"]  # type: ignore[attr-defined]
@@ -1939,8 +1962,11 @@ def test_a_listed_importer_may_read_exported_names_through_the_module() -> None:
 
 
 def test_an_exact_exception_row_admits_exactly_its_importer_and_names() -> None:
-    """The positive control: the one exact row lets its importer take its listed names."""
-    tree = seeded((ADAPTER, ADAPTER_SOURCE), exceptions=(ALLOWED_ROW,))
+    """The positive control: the one exact row lets its importer take its listed names. The live
+    importer, whose row it replaces, takes nothing here."""
+    (live,) = SYNTHETIC_IMPORT_EXCEPTIONS
+    nothing = (live_tree().sources[live.importer].path, "from __future__ import annotations\n")
+    tree = seeded((ADAPTER, ADAPTER_SOURCE), nothing, exceptions=(ALLOWED_ROW,))
     assert synthetic_import_violations(tree) == []
     assert layer_violations(tree) == []
 

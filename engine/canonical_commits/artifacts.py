@@ -36,7 +36,7 @@ assigned the commits (never on a replay), and only an artifact produced for the 
 validator: a reserved kind only when the dispatched validator is exactly the type its producer
 bound, an unreserved kind only when its stored ``producer_ref`` is the dispatched validator's
 reference (``acceptance_producer``, forbidden). Both are counted by the phase guard through the
-one counting call it issues, held only in these two functions' closure (ADR-194 §1, ADR-197 §6).
+one counting call it issues, held only in these functions' closure (ADR-194 §1, ADR-197 §6).
 ``store_artifact`` refuses, before writing, a reserved kind
 stored with anything but its producer's own seal object, and a plain producer name that is a
 reserved producer's (``artifact_kind_owned``): a caller cannot borrow an owner's name for its own
@@ -45,6 +45,11 @@ records either. Unreserved kinds take a plain, non-empty producer name.
 A record is registered under the D201 contract schema revision unless its producer names another
 registered schema document (``schema=``; the D202 content documents of the content owner), whose
 revision must already be registered with its pinned digest.
+
+A kind of ``EXACT_PROFILES`` is no logical artifact: D201 gives its accepted record a digest
+profile of its own and no ``artifact`` member (``release-record/1``: "Registry digest is outside
+body"). ``store_exact_record`` stores such a body as it is, with its digest beside it, by the same
+rules for its producer and phase; ``store_artifact`` refuses the kind (``artifact_profile``).
 """
 
 from __future__ import annotations
@@ -73,6 +78,10 @@ from .subtypes import StoredArtifact
 Connection = psycopg.Connection[Any]
 D201_SCHEMA_VERSION: Final = "1"
 ARTIFACT_PROFILE: Final = "logical-artifact/1"
+# Each kind that is stored as its exact body, and the digest profile of it (module docstring).
+EXACT_PROFILES: Final[Mapping[str, str]] = MappingProxyType(
+    {"EngineReleaseManifest": "release-record/1"}
+)
 PRODUCER: Final = "canonical commits"
 # Each reserved logical-artifact kind and the one producer that may store it (module docstring).
 ARTIFACT_KIND_PRODUCERS: Final[Mapping[str, str]] = MappingProxyType(
@@ -90,6 +99,12 @@ ARTIFACT_KIND_PRODUCERS: Final[Mapping[str, str]] = MappingProxyType(
         "GenerationAccount": "canonical projections",
         "IndexOperationPlan": "canonical projections",
         "IndexOperationOutcome": "canonical projections",
+        "EngineReleaseManifest": "generation releases",
+        "GenerationValidation": "generation releases",
+        "KnowledgeVectorValidation": "generation releases",
+        "ReleaseComparison": "generation releases",
+        "ReleaseOperationPlan": "generation releases",
+        "ReleaseOperationOutcome": "generation releases",
     }
 )
 
@@ -255,14 +270,71 @@ class _StoreArtifact(Protocol):
     ) -> VersionRef: ...
 
 
+class _StoreExactRecord(Protocol):
+    def __call__(
+        self,
+        conn: Connection,
+        scope_id: str,
+        kind: str,
+        record_id: str,
+        record: Mapping[str, Any],
+        *,
+        producer: ProducerSeal,
+        producer_ref: Mapping[str, Any],
+        retention_ref: str,
+        recorded_at: datetime,
+    ) -> VersionRef: ...
+
+
 class _AcceptArtifact(Protocol):
     def __call__(self, conn: Connection, ref: VersionRef) -> tuple[str, int]: ...
 
 
-def _kernel_paths() -> tuple[_StoreArtifact, _AcceptArtifact]:
-    """``store_artifact`` and ``accept_artifact``, holding the phase guard's one counting call
-    in their closure (ADR-197 §6): no module attribute holds it."""
+def exact_digest(kind: str, record: Mapping[str, Any]) -> str:
+    """The digest of a record of ``EXACT_PROFILES``, over its whole body."""
+    profile = EXACT_PROFILES.get(kind)
+    if profile is None:
+        raise CommitRefusal("artifact_profile", "invalid", f"{kind} has no profile of its own")
+    try:
+        return owner_digest(profile, record).hex
+    except ValueError as error:  # the codec's refusals
+        raise CommitRefusal("artifact_shape", "invalid", str(error)) from None
+
+
+def _kernel_paths() -> tuple[_StoreArtifact, _StoreExactRecord, _AcceptArtifact]:
+    """``store_artifact``, ``store_exact_record`` and ``accept_artifact``, holding the phase
+    guard's one counting call in their closure (ADR-197 §6): no module attribute holds it."""
     count = phase_guard.counter()
+
+    def insert(
+        conn: Connection,
+        scope_id: str,
+        ref: VersionRef,
+        record: Mapping[str, Any],
+        *,
+        profile: str,
+        name: str,
+        producer_ref: Mapping[str, Any],
+        retention_ref: str,
+        recorded_at: datetime,
+        schema: SchemaDocument,
+    ) -> VersionRef:
+        if schema != D201:
+            require_schema_revision(conn, schema)
+        view = phase_guard.active(conn)
+        in_phase = view is not None and view.in_phase
+        if view is not None and in_phase and scope_id not in view.owning_scopes:
+            raise CommitRefusal(
+                "phase_write_scope", "forbidden",
+                "a phase stores only in its change's owning scopes",
+            )  # fmt: skip
+        rows = _insert_artifact(
+            conn, scope_id, ref, record, schema, producer_ref, retention_ref, recorded_at, name,
+            profile,
+        )  # fmt: skip
+        if in_phase:
+            count(conn, phase_guard.ARTIFACTS, rows)  # a phase's kernel-path insert (ADR-194 §1)
+        return ref
 
     def store_artifact(
         conn: Connection,
@@ -279,29 +351,41 @@ def _kernel_paths() -> tuple[_StoreArtifact, _AcceptArtifact]:
         its provenance: ``producer`` (a reserved producer's seal, or a plain non-empty name) and
         ``producer_ref`` (the exact ``VersionRef`` of the producing validator, as JSON); a
         reserved kind only with its producer's seal, under ``schema`` (module docstring)."""
-        try:
-            VersionRef.from_json(dict(producer_ref))
-        except (CodecError, KeyError, TypeError, ValueError):
-            raise CommitRefusal("artifact_provenance", "invalid", "no producer reference") from None
+        _require_provenance(producer_ref)
         ref = ref_of(record)
         name = _producer_name(producer, ref.kind)
+        if ref.kind in EXACT_PROFILES:
+            raise CommitRefusal("artifact_profile", "invalid", f"{ref.kind} is stored as it is")
         if _logical_digest(record) != ref.digest:
             raise CommitRefusal("artifact_digest", "invalid", "not a sealed logical artifact")
-        if schema != D201:
-            require_schema_revision(conn, schema)
-        view = phase_guard.active(conn)
-        in_phase = view is not None and view.in_phase
-        if view is not None and in_phase and scope_id not in view.owning_scopes:
-            raise CommitRefusal(
-                "phase_write_scope", "forbidden",
-                "a phase stores only in its change's owning scopes",
-            )  # fmt: skip
-        rows = _insert_artifact(
-            conn, scope_id, ref, record, schema, producer_ref, retention_ref, recorded_at, name
-        )
-        if in_phase:
-            count(conn, phase_guard.ARTIFACTS, rows)  # a phase's kernel-path insert (ADR-194 §1)
-        return ref
+        return insert(
+            conn, scope_id, ref, record, profile=ARTIFACT_PROFILE, name=name,
+            producer_ref=producer_ref, retention_ref=retention_ref, recorded_at=recorded_at,
+            schema=schema,
+        )  # fmt: skip
+
+    def store_exact_record(
+        conn: Connection,
+        scope_id: str,
+        kind: str,
+        record_id: str,
+        record: Mapping[str, Any],
+        *,
+        producer: ProducerSeal,
+        producer_ref: Mapping[str, Any],
+        retention_ref: str,
+        recorded_at: datetime,
+    ) -> VersionRef:
+        """Insert ``record`` as it is, as ``kind`` ``record_id`` version 1, with the digest of the
+        kind's own profile beside it (module docstring). Returned: its reference by that digest."""
+        _require_provenance(producer_ref)
+        name = _producer_name(producer, kind)
+        ref = VersionRef(kind, record_id, "1", exact_digest(kind, record))
+        return insert(
+            conn, scope_id, ref, record, profile=EXACT_PROFILES[kind], name=name,
+            producer_ref=producer_ref, retention_ref=retention_ref, recorded_at=recorded_at,
+            schema=D201,
+        )  # fmt: skip
 
     def accept_artifact(conn: Connection, ref: VersionRef) -> tuple[str, int]:
         """Bind the artifact of exactly ``ref`` to its change's assigned commit (module
@@ -356,10 +440,17 @@ def _kernel_paths() -> tuple[_StoreArtifact, _AcceptArtifact]:
         count(conn, phase_guard.ACCEPTANCES, rows)
         return scope_id, sequence
 
-    return store_artifact, accept_artifact
+    return store_artifact, store_exact_record, accept_artifact
 
 
-store_artifact, accept_artifact = _kernel_paths()
+store_artifact, store_exact_record, accept_artifact = _kernel_paths()
+
+
+def _require_provenance(producer_ref: Mapping[str, Any]) -> None:
+    try:
+        VersionRef.from_json(dict(producer_ref))
+    except (CodecError, KeyError, TypeError, ValueError):
+        raise CommitRefusal("artifact_provenance", "invalid", "no producer reference") from None
 
 
 def _insert_artifact(
@@ -372,6 +463,7 @@ def _insert_artifact(
     retention_ref: str,
     recorded_at: datetime,
     name: str,
+    profile: str,
 ) -> int:
     return conn.execute(
         b"INSERT INTO engine_p2.artifact_version (scope_id, kind, artifact_id, version,"
@@ -380,7 +472,7 @@ def _insert_artifact(
         b" VALUES (%s, %s, %s, %s, %s, %s, %s::jsonb, NULL, %s, %s, %s, %s::jsonb, %s, %s, %s)",
         (
             scope_id, ref.kind, ref.id, ref.version, schema.uri, schema.version,
-            jsonb(record), ref.digest, ARTIFACT_PROFILE, CODEC_ID,
+            jsonb(record), ref.digest, profile, CODEC_ID,
             jsonb(dict(producer_ref)), retention_ref, recorded_at, name,
         ),
     ).rowcount  # fmt: skip

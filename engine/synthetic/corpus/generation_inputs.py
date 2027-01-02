@@ -147,10 +147,10 @@ class GenerationInputs:
 
 
 def load_binding(data: bytes | None = None) -> Any:
-    """The pinned binding (stdlib view) from ``data`` or the committed file; any other bytes are
-    refused with ``GenerationInputsError('binding-altered')``."""
-    raw = read_bytes(A3_BINDING) if data is None else data
+    """The pinned binding (stdlib view) from ``data`` or the committed file; any other bytes, and a
+    file that cannot be read, are refused with ``GenerationInputsError('binding-altered')``."""
     try:
+        raw = read_bytes(A3_BINDING) if data is None else data
         binding = load(A3_BINDING, raw).plain
     except CorpusSourceError as exc:
         raise GenerationInputsError("binding-altered", str(exc)) from exc
@@ -271,8 +271,12 @@ def _own_resolver(
     corpus: FixtureCorpus, documents: Mapping[str, LoadedSource]
 ) -> ReferenceResolver:
     """A3's own resolver over the committed pinned bytes. Only the sealed corpus's C202 locator
-    is taken, and the resolver verifies every one of its answers (ADR-032)."""
-    return ReferenceResolver(documents, corpus.resolver.c202_locator)
+    is taken, and the resolver verifies every one of its answers (ADR-032). It reads the pinned C202
+    document itself."""
+    try:
+        return ReferenceResolver(documents, corpus.resolver.c202_locator)
+    except CorpusSourceError as exc:
+        raise GenerationInputsError("wrapper", f"pinned sources: {exc}") from exc
 
 
 def _check_candidate(

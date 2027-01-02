@@ -29,6 +29,7 @@ from .documents import CLAIMS, rebaseline_problems, store_binding_problems
 from .intake import FINISHED, NativeIntake
 from .reads import (
     BatchInspection,
+    accepted_batch_ref,
     handle_seeds,
     read_corrections,
     read_native_batch,
@@ -107,6 +108,7 @@ __all__ = [
     "Proposal",
     "StagedBatch",
     "accept_batch",
+    "accepted_batch_ref",
     "comparable_head",
     "decide",
     "fingerprint",

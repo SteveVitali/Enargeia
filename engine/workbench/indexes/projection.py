@@ -47,8 +47,9 @@ ALWAYS: Final = (
     "how_far_an_index_covers_the_accepted_assertions_is_not_told",
 )
 _COMMANDS: Final = {"rebuild": REBUILD, "validate": VALIDATE}
-# Failures whose code says nothing of what was accepted. Every other one is told as ``REFUSED``; the
-# result of the job's attempt has the exact code (``arch_c11_2``, for the operator of the jobs).
+# Failures whose code says nothing of what was accepted or published. Every other one is told as
+# ``REFUSED``; the result of the job's attempt has the exact code (``arch_c11_2``, for the operator
+# of the jobs).
 OPEN_CODES: Final = frozenset({
     "components_differ", "generation_changed", "job_dead_letter", "job_quarantined",
     "job_succeeded", "projection_version_changed",
