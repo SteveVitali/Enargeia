@@ -1,12 +1,15 @@
 """The accepted assertions that a search reads, on PostgreSQL, and whether they may be used
-(ADR-344, ADR-347).
+(ADR-344, ADR-347, ADR-350).
 
 A population is every registered entity of one type and identity scope of which the tenant may use
-at least one accepted assertion at the cut. ``eligible`` finds those assertions by the index
-``assertion_population`` (scope, type), so its cost is that of the assertions about the type and not
-of the tenant; it takes their names and, once each, their uses, and no body. What it finds is frozen
-by name. ``features`` reads exactly the frozen ones by their key, each with its index row, which the
-one landed rule compares with the body (``index_row_state``).
+at least one accepted assertion at the cut. ``eligible`` finds those assertions in the accepted rows
+themselves, never in the index, which could lack one: it takes their names and, once each, their
+uses, and no body. Nothing indexes those rows by entity, so it reads all of the tenant's. What it
+finds is frozen by name. ``features`` reads exactly the frozen ones by their key, each with its
+index row, which the one landed rule compares with the body (``index_row_state``). Two things can be
+wrong with such a row. The index may not hold a value of this kind, and say so: the entity is then
+``unseen`` in the pass that wanted it. Or the row is missing or is not its body's: that is damage,
+and nothing is searched or told before the index is repaired.
 
 Whether an assertion may be used is asked of the landed judge (``UsesNow``): its ``derive`` use is
 current and no open repair holds it. Where nobody can say, nothing is searched or told.
@@ -41,6 +44,13 @@ Connection = psycopg.Connection[Any]
 Name = tuple[str, str]  # the ID and version of an accepted assertion
 Clock = Callable[[Connection], datetime]
 HELD: Final = "held"  # ``index_row_state``: the index holds the value
+DAMAGED: Final = "not_projected"  # there is no row, or one that is not its body's
+# The states of a value that say that there is none. The others say that one may be there.
+ABSENT: Final = frozenset(
+    {"explicit_null", "empty_string", "source_omitted", "not_in_schema", "xml_nil"}
+)
+_PARTS: Final = ("issuer", "namespace", "program", "epoch", "literal")
+CHUNK: Final = 250  # how many assertions are read before the lease is renewed
 
 _ACCEPTED: Final = (
     " FROM engine_p2.assertion_version v"
@@ -50,26 +60,25 @@ _ACCEPTED: Final = (
     " JOIN engine_p2.commit_group g ON g.group_id = k.group_id"
 )
 _CUT: Final = "(%(cut)s::jsonb->>{}.scope_id)::bigint"
-# One row for each use of a scope: the names it lets out, and what their bodies take.
+# One row for each use of a scope: the names it lets out.
 _BY_USE: Final = (
     "SELECT r.scope_id, r.use,"
     ' array_agg(r.id ORDER BY r.id COLLATE "C", r.version COLLATE "C"),'
-    ' array_agg(r.version ORDER BY r.id COLLATE "C", r.version COLLATE "C"),'
-    " coalesce(sum(r.octets), 0)::bigint FROM ({}) r GROUP BY 1, 2"
+    ' array_agg(r.version ORDER BY r.id COLLATE "C", r.version COLLATE "C"){}'
+    " FROM ({}) r GROUP BY 1, 2"
 )
 _NAMED: Final = (
     "SELECT v.scope_id::text AS scope_id, v.proposal_body->'current_policy_binding' AS use,"
-    " v.assertion_id::text AS id, v.version::text AS version,"
-    " octet_length(v.proposal_body::text) AS octets"
+    " v.assertion_id::text AS id, v.version::text AS version"
 )
 _ELIGIBLE: Final = _BY_USE.format(
-    _NAMED + _ACCEPTED + " JOIN engine_p2.assertion_index i"
-    " ON i.assertion_id = v.assertion_id AND i.version = v.version"
-    " LEFT JOIN engine_p2.assertion_closure c"
+    ", sum(r.octets)::bigint",
+    _NAMED + ", octet_length(v.proposal_body::text) AS octets" + _ACCEPTED
+    + " LEFT JOIN engine_p2.assertion_closure c"
     " ON c.assertion_id = v.assertion_id AND c.version = v.version"
-    " WHERE i.scope_id = ANY(%(scopes)s::text[]) AND i.subject_type = %(type)s"
-    " AND i.subject_type_version = %(type_version)s AND e.identity_scope = %(identity_scope)s"
-    " AND i.known_from <= " + _CUT.format("i")
+    " WHERE v.scope_id = ANY(%(scopes)s::text[]) AND e.type_id = %(type)s"
+    " AND e.type_version = %(type_version)s AND e.identity_scope = %(identity_scope)s"
+    " AND v.known_from <= " + _CUT.format("v")
     + " AND e.created_sequence <= " + _CUT.format("e")
     + " AND (c.known_to IS NULL OR c.known_to > " + _CUT.format("v") + ")"
     " AND" + visible_group("%(tenant)s") + " LIMIT %(most)s"
@@ -79,7 +88,7 @@ _FROZEN: Final = (
     " ON v.assertion_id = n.id AND v.version = n.version"
 )
 _USES: Final = _BY_USE.format(
-    _NAMED + _ACCEPTED + _FROZEN + " WHERE" + visible_group("%(tenant)s")
+    "", _NAMED + _ACCEPTED + _FROZEN + " WHERE" + visible_group("%(tenant)s")
 ).encode()
 _OWN: Final[Mapping[str, str]] = {
     "assertion_id": "v.assertion_id", "version": "v.version",
@@ -106,26 +115,32 @@ class Under:
 
 @dataclass(frozen=True, slots=True)
 class Bounds:
-    """What one population may take. A larger one is refused whole: nothing is a first part."""
+    """What one population may take, both of its sides together. A larger one is refused whole:
+    nothing is a first part."""
 
     assertions: int = 5_000
     octets: int = 64 * 1024 * 1024
 
 
 def eligible(
-    conn: Connection, tenant_id: str, side: Side, vector: Sequence[tuple[str, int]], bounds: Bounds
-) -> tuple[Under, ...]:
-    """Every accepted assertion about an entity of ``side`` that is open at the cut."""
-    rows = conn.execute(_ELIGIBLE, {
-        "scopes": [scope for scope, _ in vector], "type": side.type[0],
-        "type_version": side.type[1], "identity_scope": side.identity_scope,
-        "cut": encode(dict(vector)).decode(), "tenant": tenant_id, "most": bounds.assertions + 1,
-    }).fetchall()  # fmt: skip
-    found = tuple(map(_under, rows))
-    octets = sum(int(row[4]) for row in rows)
-    if sum(len(one.names) for one in found) > bounds.assertions or octets > bounds.octets:
-        raise CommitRefusal("population_exceeds_bound", "unavailable")
-    return found
+    conn: Connection, tenant_id: str, sides: Sequence[Side], vector: Sequence[tuple[str, int]],
+    bounds: Bounds,
+) -> tuple[Under, ...]:  # fmt: skip
+    """Every accepted assertion about an entity of one of ``sides`` that is open at the cut."""
+    found, assertions, octets = list[Under](), 0, 0
+    for side in sides:
+        rows = conn.execute(_ELIGIBLE, {
+            "scopes": [scope for scope, _ in vector], "type": side.type[0],
+            "type_version": side.type[1], "identity_scope": side.identity_scope,
+            "cut": encode(dict(vector)).decode(), "tenant": tenant_id,
+            "most": bounds.assertions + 1,
+        }).fetchall()  # fmt: skip
+        found += map(_under, rows)
+        assertions += sum(len(row[2]) for row in rows)
+        octets += sum(int(row[4]) for row in rows)
+        if assertions > bounds.assertions or octets > bounds.octets:
+            raise CommitRefusal("population_exceeds_bound", "unavailable")
+    return tuple(found)
 
 
 def uses_of(conn: Connection, tenant_id: str, names: Sequence[Name]) -> tuple[Under, ...]:
@@ -145,11 +160,18 @@ def _named(tenant_id: str, names: Sequence[Name]) -> dict[str, Any]:
     return {"ids": ids, "versions": versions, "tenant": tenant_id}
 
 
-def features(conn: Connection, tenant_id: str, names: Sequence[Name]) -> tuple[Feature, ...]:
-    """What exactly ``names`` state, each compared with its own digest."""
-    rows = conn.execute(_FEATURES, _named(tenant_id, names)).fetchall()
-    found = [_feature(dict(zip(_COLUMNS, row, strict=True))) for row in rows]
-    if [one.source[:2] for one in found] != sorted(names):
+def features(
+    conn: Connection, tenant_id: str, names: Sequence[Name],
+    beat: Callable[[], object] = lambda: None,
+) -> tuple[Feature, ...]:  # fmt: skip
+    """What exactly ``names`` state, each compared with its own digest and its own index row.
+    ``beat`` is called before each part that is read."""
+    wanted, found = sorted(names), list[Feature]()
+    for at in range(0, len(wanted), CHUNK):
+        beat()
+        rows = conn.execute(_FEATURES, _named(tenant_id, wanted[at : at + CHUNK])).fetchall()
+        found += (_feature(dict(zip(_COLUMNS, row, strict=True))) for row in rows)
+    if [one.source[:2] for one in found] != wanted:
         raise CommitRefusal("accepted_rows_differ", "unavailable")
     return tuple(found)
 
@@ -160,27 +182,32 @@ def _feature(got: Mapping[str, Any]) -> Feature:
     if semantic_digest(AssertionIdentity(name, version), body) != digest:
         raise CommitRefusal("accepted_digest_differs", "unavailable", name)
     state = index_row_state(got, body, digest)
-    held, identifier, target = state == HELD, None, None
-    if held and got["identifier_id"] is not None:
-        identifier = {
-            part: got[f"identifier_{part}"]
-            for part in ("issuer", "namespace", "program", "epoch", "literal", "unknown_reason")
-        }
-    if held and got["target_record_id"] is not None:
-        target = str(got["target_type"]), str(got["target_record_id"])
+    if state == DAMAGED:
+        raise CommitRefusal("accepted_index_differs", "unavailable", name)
+    polarity, identifier, target = str(body["polarity"]), None, None
+    if state == HELD and polarity == "asserts" and got["identifier_id"] is not None:
+        identifier = {part: got[f"identifier_{part}"] for part in _PARTS}
+    if state == HELD and polarity == "asserts" and got["target_record_id"] is not None:
+        target = str(got["target_record_id"])
     predicate = body["predicate"]
     return Feature(
         str(got["entity_id"]), (str(got["type_id"]), str(got["type_version"])),
         str(got["identity_scope"]), (name, version, digest),
-        (str(predicate["id"]), str(predicate["version"])), body["polarity"] == "asserts",
-        # a row that is not its body's says nothing of it: the value is stated as far as is known
-        stated=got["value_state"] in (None, "present", "empty_string") or not _projected(state),
-        held=held, identifier=identifier, target=target,
+        (str(predicate["id"]), str(predicate["version"])),
+        unseen_value(polarity, str(got["value_state"]), held=state == HELD),
+        identifier, target,
     )  # fmt: skip
 
 
-def _projected(state: str) -> bool:
-    return state in (HELD, "native_only", "unavailable")
+def unseen_value(polarity: str, value_state: str, *, held: bool) -> bool:
+    """Whether the assertion may state a value that is not here: it states one that the index does
+    not hold, its state is no true absence (``ABSENT``), or nobody knows whether it holds. What it
+    denies is no value that it has."""
+    if polarity == "denies":
+        return False
+    if polarity != "asserts":
+        return True
+    return value_state not in ABSENT and not (held and value_state == "present")
 
 
 @dataclass(frozen=True, slots=True)
@@ -246,6 +273,7 @@ def _judged(uses: UsesNow, under: Sequence[Under]) -> list[tuple[Name, Verdict]]
 
 
 __all__ = [
+    "ABSENT",
     "Bounds",
     "Clock",
     "Connection",
@@ -254,5 +282,6 @@ __all__ = [
     "Under",
     "eligible",
     "features",
+    "unseen_value",
     "uses_of",
 ]

@@ -11,6 +11,7 @@ from engine.canonical_commits import CommitRefusal
 from engine.resolution_candidates import outcome_of, pair_id, run_problems
 from engine.resolution_candidates.accounting import Account, require_run
 from engine.resolution_candidates.declared import Side
+from engine.resolution_candidates.runs import frame_problems
 from tests.support.canonical_commits import d202_scenario
 from tests.support.canonical_content import d202_example
 from tests.support.resolution_candidates import (
@@ -66,7 +67,11 @@ def test_a_required_feature_that_is_unavailable_is_an_incomplete_search() -> Non
     features = [feature("a", "7")]
     also = searched(frame_of([one_pass(), one_pass("near", "spatial_neighbourhood")],
                              features=features), features)  # fmt: skip
-    for run in (found, also):
+    # the feature itself, of a pass that can be run, is unavailable at the source
+    features = [feature(e, "7", held=False) for e in "ab"]
+    unavailable = searched(frame_of(features=features), features)
+    assert all(row["unsearched_pair_count"] is None for row in unavailable["passes"])
+    for run in (found, also, unavailable):
         assert run["candidate_count"] == scenario["input"]["candidate_count"]
         assert run["outcome"] == scenario["expected"]["outcome"]
         assert run["algorithm_complete"] is False
@@ -115,6 +120,129 @@ WRONG: dict[str, tuple[Callable[[dict[str, Any]], Any], str]] = {
 }  # fmt: skip
 
 
+def opened(status: str, left: int | None, outcome: str = "incomplete_search") -> Any:
+    """The designed run with one row that was not searched whole."""
+
+    def change(run: dict[str, Any]) -> None:
+        run["passes"][0].update(status=status, unsearched_pair_count=left)
+        run.update(algorithm_complete=False, outcome=outcome)
+
+    return change
+
+
+def counted(**numbers: Any) -> Any:
+    return lambda run: run["passes"][0].update(numbers)
+
+
+ROW = "a_row_contradicts_itself"
+GIVEN = "the_pairs_of_a_pass_are_not_those_of_its_account"
+# Accounts of which each member alone is well formed, and the one thing that is false of them.
+FALSE: dict[str, tuple[Callable[[dict[str, Any]], Any], str]] = {
+    "blocked and nothing left": (opened("blocked", 0), ROW),
+    "unavailable and nothing left": (opened("unavailable", 0), ROW),
+    "an overflow of nothing": (opened("overflow", 0), ROW),
+    "complete and unknown": (opened("complete", None), ROW),
+    "open and nothing open": (opened("complete", 0), "open_though_every_partition_is_complete"),
+    "more without a key than there are": (counted(missing_feature_records=3), ROW),
+    "a pair of a pass that made none": (counted(generated_pairs=0), GIVEN),
+    "fewer pairs than were made": (counted(generated_pairs=2), GIVEN),
+    "deferred to nowhere": (opened("partial", None, "deferred_budget"),
+                            "deferred_and_nowhere_to_go_on"),
+    "a continuation of what is complete": (
+        lambda r: r["passes"][0].update(continuation_ref=dict(r["task_ref"])),
+        "a_continuation_of_what_is_not_left"),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("case", FALSE)
+def test_an_account_that_cannot_be_true_is_refused(case: str) -> None:
+    change, problem = FALSE[case]
+    run = example()
+    change(run)
+    assert schema_problems(run, "CandidateRun") == []
+    assert run_problems(run) == (problem,)
+
+
+@pytest.mark.parametrize("duplicates", [1, 2])
+def test_the_first_of_a_pair_is_no_duplicate(duplicates: int) -> None:
+    """Of one pair that was made, none is. Without it the row says that it found nothing."""
+    run = example()
+    counted(duplicate_pairs=duplicates)(run)
+    assert run_problems(run) == (ROW, GIVEN)
+    run.update(pairs=[], candidate_count=0, outcome="no_candidates_in_searched_frame")
+    assert ROW in run_problems(run)
+
+
+def test_a_continuation_goes_on_with_the_same_task() -> None:
+    run = example()
+    opened("partial", None, "deferred_budget")(run)
+    run["passes"][0]["continuation_ref"] = dict(run["task_ref"])
+    assert run_problems(run) == ()
+    run["passes"][0]["continuation_ref"] = dict(run["frame_ref"])
+    assert run_problems(run) == ("a_continuation_of_what_is_not_left",)
+
+
+TWO = [feature("a", "7"), feature("b", "7")]
+LICENCE = ("License", "1")
+
+
+def swapped(run: dict[str, Any]) -> None:
+    pair = first(run)
+    pair["left"], pair["right"] = pair["right"], pair["left"]
+
+
+OF_THE_FRAME: dict[str, tuple[Callable[[dict[str, Any]], Any], str]] = {
+    "another task": (lambda r: r["task_ref"].update(id="another"), "it_is_of_another_frame"),
+    "another frame": (lambda r: r["frame_ref"].update(id="another"), "it_is_of_another_frame"),
+    "another generation": (lambda r: r["passes"][1]["index_generation_ref"].update(id="another"),
+                           "it_is_of_another_frame"),
+    "a partition less": (lambda r: r["passes"].pop(), "its_partitions_are_not_those_of_the_frame"),
+    "more records than there are": (counted(eligible_records=3),
+                                    "a_partition_looked_at_more_than_there_is"),
+    "more pairs than the policy lets": (counted(generated_pairs=1001),
+                                        "a_pass_made_more_pairs_than_it_may"),
+    "a pass that can be run": (opened("unavailable", None), "a_pass_that_cannot_be_run_was_run"),
+    "the ends the other way": (swapped, "a_pair_is_not_of_the_frame"),
+    "an end of another scope": (lambda r: first(r)["left"].update(identity_scope="other"),
+                                "a_pair_is_not_of_the_frame"),
+    "another relation": (lambda r: first(r)["relation"].update(id="other"),
+                         "a_pair_is_not_of_the_frame"),
+    "the name of another pair": (lambda r: first(r).update(id="other"),
+                                 "a_pair_is_not_of_the_frame"),
+    "a limit that left nothing": (opened("overflow", 3, "deferred_budget"),
+                                  "deferred_though_no_limit_of_the_task_left_a_pair"),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("case", OF_THE_FRAME)
+def test_an_account_that_cannot_be_true_of_its_frame_is_refused(case: str) -> None:
+    change, problem = OF_THE_FRAME[case]
+    frame = frame_of([one_pass(partitions=1)], features=TWO)
+    run = searched(frame, TWO)
+    assert frame_problems(run, frame) == ()
+    change(run)
+    assert frame_problems(run, frame) == (problem,)
+
+
+def test_what_a_frame_lets_is_asked_of_the_same_run_under_another_limit() -> None:
+    frame = frame_of([one_pass(partitions=1)], features=TWO)
+    run = searched(frame, TWO)
+    none = frame_of([one_pass(partitions=1)], features=TWO, limits={"max_candidate_pairs": 0})
+    assert frame_problems(run, none) == ("there_are_more_pairs_than_there_can_be",)
+    opened("overflow", 3, "deferred_budget")(run)
+    for limits in ({"max_candidate_pairs": 3}, {"max_bytes": 999_999}):
+        used = frame_of([one_pass(partitions=1)], features=TWO, limits=limits)
+        assert frame_problems(run, used) == ()
+
+
+def test_a_side_without_anybody_was_never_searched() -> None:
+    frame = frame_of(features=TWO, right=Side(LICENCE, "fixture"), ordered=True)
+    run = searched(frame, TWO)
+    assert frame_problems(run, frame) == ()
+    run["passes"][0]["status"] = "partial"
+    assert frame_problems(run, frame) == ("a_side_without_anybody_was_searched",)
+
+
 @pytest.mark.parametrize("case", WRONG)
 def test_each_thing_that_a_run_may_not_say_is_found(case: str) -> None:
     change, problem = WRONG[case]
@@ -123,8 +251,8 @@ def test_each_thing_that_a_run_may_not_say_is_found(case: str) -> None:
     assert problem in run_problems(run)
 
 
-def row(status: Any, unsearched: int | None, *, resumes: bool = False) -> Account:
-    return Account("p", status, 2, 0, 0, 0, unsearched, status, resumes)
+def row(status: Any, unsearched: int | None, **stopped: bool) -> Account:
+    return Account("p", status, 2, 0, 0, 0, unsearched, status, **stopped)
 
 
 @pytest.mark.parametrize(
@@ -139,6 +267,10 @@ def row(status: Any, unsearched: int | None, *, resumes: bool = False) -> Accoun
         (0, [row("partial", None, resumes=True)], (False, "incomplete_search")),
         (1, [row("partial", None)], (False, "incomplete_search")),
         (0, [row("blocked", None)], (False, "incomplete_search")),
+        (0, [row("partial", 0)], (False, "incomplete_search")),
+        (1, [row("complete", 0), row("partial", 0)], (False, "incomplete_search")),
+        (1, [row("overflow", 3, spent=True)], (False, "deferred_budget")),
+        (0, [row("overflow", 3, spent=True)], (False, "incomplete_search")),
     ],
 )
 def test_the_word_of_an_outcome(

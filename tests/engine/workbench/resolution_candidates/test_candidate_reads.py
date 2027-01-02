@@ -8,30 +8,33 @@ from typing import Any
 
 import pytest
 
-from engine.canonical_commits import CommitRefusal
 from engine.workbench.commands import CommandRefusal
 from engine.workbench.resolution_candidates import READS
 from engine.workbench.resolution_candidates.owner import JUDGE_MAX, LATEST, UNREAD
 from engine.workbench.resolution_candidates.projection import (
     ALWAYS,
     BLOCKED,
+    KEYLESS,
+    KEYS_LEFT,
     LEFT,
-    NO_POPULATION,
-    TOO_COMMON,
+    NO_OUTCOME,
+    NOBODY,
+    SPENT,
     UNSEEN,
     WAITING,
 )
 from engine.workbench.routes import RESOLUTION_CANDIDATE_ROUTES, addressable
 from engine.workbench.runtime import Runtime
 from tests.support.resolution_candidate_routes import CANDIDATES
-from tests.support.resolution_candidates import feature, one_pass, pairs_of
+from tests.support.resolution_candidates import LINK, feature, one_pass, pairs_of
 
 NEAR = "pass near is unavailable: no_rule_that_normalizes_a_geometry_is_registered"
 
 
 def said(found: Any) -> list[str]:
-    """What the state says beside what it always says."""
-    omissions = found["state"]["omissions"]
+    """What the state says beside what it always says: how much there was, and the words."""
+    first, *omissions = found["state"]["omissions"]
+    assert first.startswith("eligible entities: ") and ", eligible pairs: " in first
     assert omissions[-len(ALWAYS) :] == list(ALWAYS)
     return omissions[: -len(ALWAYS)]
 
@@ -44,6 +47,7 @@ def test_a_run_is_told_with_what_was_not_searched(routes) -> None:
     assert pairs_of(found["document"]) == [("permit-a", "permit-b")]
     assert found["state"]["lifecycle"] == found["document"]["outcome"] == "incomplete_search"
     assert said(found) == [NEAR]
+    assert found["state"]["omissions"][0] == "eligible entities: 3, eligible pairs: 3"
     assert found["state"]["ref"]["digest"] == run.outcome_ref.digest
     (action,) = found["state"]["actions"]
     assert (action["operation_id"], action["state"]) == ("res_c02_5", "available")
@@ -60,23 +64,45 @@ def test_a_run_whose_job_did_not_end_is_told_as_waiting(routes) -> None:
     assert routes.json(f"{CANDIDATES}/{run.run_id}")["state"]["etag"] != etag
 
 
+def test_a_run_that_ended_without_an_outcome_never_says_what_it_found(routes) -> None:
+    routes.records.passes = [one_pass()]
+    routes.records.begin()
+    run = routes.records.lose()
+    found = routes.json(f"{CANDIDATES}/{run.run_id}")
+    assert found["state"]["lifecycle"] == "quarantined" and said(found) == [NO_OUTCOME]
+    document = found["document"]
+    assert (document["outcome"], document["algorithm_complete"]) == ("incomplete_search", False)
+    assert len(routes.json(f"{CANDIDATES}/{run.run_id}/history")["items"]) == 1
+
+
+TWO = [feature("a", "7"), feature("b", "7")]
+NONE = {"max_candidate_pairs": 0}
+
+
 @pytest.mark.parametrize(
-    ("features", "passes", "options", "word"),
+    ("features", "passes", "limits", "options", "words"),
     [
-        ([], [one_pass()], {}, NO_POPULATION),
-        ([feature("a", "7"), feature("b", "7")], [one_pass()], {"rows": 1}, LEFT),
-        ([feature("a", "7")], [one_pass()], {"rows": 0, "rest": "blocked"}, BLOCKED),
-        ([feature(e, "7") for e in "abc"], [one_pass(max_key_records=2)], {}, TOO_COMMON),
-        ([feature("a", "7", held=False)], [one_pass()], {}, UNSEEN),
+        ([], [one_pass()], {}, {}, [NOBODY["population"]]),
+        (TWO, [one_pass()], {}, {"rows": 1}, [LEFT]),
+        (TWO[:1], [one_pass()], {}, {"rows": 0, "rest": "blocked"}, [BLOCKED]),
+        ([feature(e, "7") for e in "abc"], [one_pass(max_key_records=2)], {}, {}, [KEYS_LEFT]),
+        (TWO, [one_pass()], NONE, {}, [KEYS_LEFT, SPENT]),
+        ([feature("a", "7", held=False)], [one_pass()], {}, {}, [UNSEEN]),
+        ([*TWO, feature("c", "7", asserts=False)], [one_pass()], {}, {}, [KEYLESS]),
+        ([feature("c", "7", asserts=False)], [one_pass()], {}, {}, [KEYLESS]),
+        ([feature("a", target="r")], [one_pass("by-link", LINK)], {}, {"rows": 0}, [
+            "pass by-link finds only entities that link to one same record", LEFT]),
     ],
-)
+)  # fmt: skip
 def test_each_reason_for_an_open_search_has_its_word(
-    routes, features: Any, passes: Any, options: Any, word: str
+    routes, features: Any, passes: Any, limits: Any, options: Any, words: list[str]
 ) -> None:
     routes.records.features, routes.records.passes = features, passes
+    routes.records.limits = limits
     run = routes.records.begin() and routes.records.finish(**options)
     found = routes.json(f"{CANDIDATES}/{run.run_id}")
-    assert said(found) == [word] and not found["document"]["algorithm_complete"]
+    assert said(found) == words and not found["document"]["algorithm_complete"]
+    assert found["document"]["outcome"] in ("incomplete_search", "deferred_budget")
 
 
 def test_a_complete_search_says_nothing_more_than_every_one(routes) -> None:
@@ -111,6 +137,7 @@ def test_the_list_looks_at_the_latest_runs_only_and_says_so(routes) -> None:
         routes.records.begin()
     page = routes.json(f"{CANDIDATES}?limit=5")
     assert len(page["items"]) == 5 and page["next_cursor"]
+    assert len(routes.records.composed) == 5  # of a page only, and not of each run it looked at
     names = [r["run_id"] for r in page["items"]]
     while page["next_cursor"]:
         page = routes.json(f"{CANDIDATES}?limit=5&cursor={page['next_cursor']}")
@@ -179,13 +206,17 @@ def test_another_tenant_sees_nothing_and_no_tenant_is_refused(routes) -> None:
         assert (told.value.status, told.value.guard) == (400, "nul_character")
 
 
-def test_records_that_disagree_are_not_half_told(routes) -> None:
-    run = routes.records.begin()
-    routes.records.unreadable = CommitRefusal("candidate_records_differ", "unavailable", "secret")
-    for path in (CANDIDATES, f"{CANDIDATES}/{run.run_id}"):
-        response = routes.get(path)
-        assert routes.problem(response) == (503, "dependency_unavailable")
-        assert b"secret" not in response.content
+@pytest.mark.parametrize("part", ["unreadable", "torn"])
+def test_records_that_disagree_are_not_half_told_and_hide_no_other_run(routes, part: str) -> None:
+    whole, run = routes.records.begin(), routes.records.begin()
+    setattr(routes.records, part, {run.run_id})
+    response = routes.get(f"{CANDIDATES}/{run.run_id}")
+    assert routes.problem(response) == (503, "dependency_unavailable")
+    assert b"secret" not in response.content
+    page = routes.json()
+    assert [r["run_id"] for r in page["items"]] == [whole.run_id]
+    assert page["completeness"] == "unknown" and UNREAD in page["omission_codes"]
+    assert "secret" not in json.dumps(page)
 
 
 def test_a_question_that_is_none_is_refused(routes) -> None:

@@ -13,7 +13,7 @@ from typing import Any
 from engine.canonical_commits import CommitRefusal
 from engine.codec import VersionRef
 from engine.execution import CurrentContext
-from engine.resolution_candidates import Frame, Request, Run, decode_task
+from engine.resolution_candidates import Frame, Request, Run, Statement, decode_task
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.commands import PathParameter, TargetHead
 from engine.workbench.jobs import JobStore
@@ -30,13 +30,13 @@ from .canonical_commits import available_witness
 from .index_routes import IndexConnection
 from .normalization_routes import ROOT, MountedReads, NormalizationProvider, ReadConnection
 from .normalization_routes import context_body as normalization_context
-from .resolution_candidates import Doc, feature, frame_of, one_pass, searched, task_body
+from .resolution_candidates import Doc, feature, frame_of, one_pass, stated, task_body
 from .semantic_knowledge import REALM
 
 CANDIDATES = "/v1/engine/resolution-candidates"
 RUNS = f"{CANDIDATES}/runs"
 PROTOCOL = ("e201_precondition_read", "e201_ops_1", "e201_ops_2")
-# Two permits of one number, a third without one, and a pass that nobody can run.
+# Two permits of one number, a third of another, and a pass that nobody can run.
 FEATURES = (feature("permit-a", "0007"), feature("permit-b", "0007"), feature("permit-c", "0008"))
 PASSES = (one_pass(partitions=1), one_pass("near", "spatial_neighbourhood"))
 
@@ -65,12 +65,15 @@ class CandidateRecordsInMemory:
     clock: Callable[[], datetime]
     features: Sequence[Any] = FEATURES
     passes: Sequence[Doc] = PASSES
+    limits: Doc = field(default_factory=dict)  # those of the next task that differ
     operations: list[Run] = field(default_factory=list)  # the runs; ``IndexConnection`` adds them
     frames: dict[str, Frame] = field(default_factory=dict)
     rows: dict[str, int] = field(default_factory=dict)  # how many partitions a run searched
     verdicts: dict[str, tuple[Any, Any]] = field(default_factory=dict)
     refuses: Exception | None = None
-    unreadable: Exception | None = None
+    unreadable: set[str] = field(default_factory=set)  # the runs whose records disagree
+    torn: set[str] = field(default_factory=set)  # those of which only the account does
+    composed: list[str] = field(default_factory=list)  # the runs whose statements were asked for
     asked: list[Request] = field(default_factory=list)
     contexts: list[CurrentContext] = field(default_factory=list)
 
@@ -82,8 +85,8 @@ class CandidateRecordsInMemory:
         return next((r for r in self.runs(conn, tenant_id, 1000) if r.run_id == run_id), None)
 
     def frame(self, conn: Any, tenant_id: str, run: Run) -> Frame:
-        if self.unreadable is not None:
-            raise self.unreadable
+        if run.run_id in self.unreadable:
+            raise CommitRefusal("candidate_records_differ", "unavailable", "secret")
         return self.frames[run.run_id]
 
     def told(
@@ -92,13 +95,24 @@ class CandidateRecordsInMemory:
         told = (True, True)
         return {r.run_id: self.verdicts.get(r.run_id, told)[int(witnessed)] for r, _ in found}
 
-    def document(self, conn: Any, tenant_id: str, run: Run, frame: Frame) -> Doc:
-        if run.outcome is not None:
-            return dict(run.outcome["run"])
-        return self._document(run, frame, 0, "waiting")
+    def statements(
+        self, conn: Any, tenant_id: str, found: Sequence[tuple[Run, Frame]]
+    ) -> Sequence[Statement]:
+        self.composed += [run.run_id for run, _ in found]
+        if self.torn.intersection(run.run_id for run, _ in found):
+            raise CommitRefusal("candidate_run_inconsistent", "unavailable", "secret")
+        return [self._statement(run, frame) for run, frame in found]
 
-    def _document(self, run: Run, frame: Frame, rows: int | None, rest: str) -> Doc:
-        return searched(frame, self.features, rows=rows, rest=rest, run_id=run.run_id)
+    def _statement(self, run: Run, frame: Frame) -> Statement:
+        if run.outcome is not None:
+            return Statement(dict(run.outcome["run"]), run.outcome["spent"])
+        return self._stated(run, frame, 0, "waiting" if run.open else "deferred", recorded=False)
+
+    def _stated(
+        self, run: Run, frame: Frame, rows: int | None, rest: str, *, recorded: bool = True
+    ) -> Statement:
+        return stated(frame, self.features, rows=rows, rest=rest, run_id=run.run_id,
+                      recorded=recorded)  # fmt: skip
 
     def now(self, conn: Any = None) -> datetime:
         return self.clock()
@@ -117,25 +131,33 @@ class CandidateRecordsInMemory:
     def made(self, task_id: str, actor: str) -> Run:
         """A new run of the task, whose job did not begin."""
         name = f"candidate-run-{len(self.operations) + 1}"
-        frame = frame_of(self.passes, features=self.features, task_id=task_id)
+        frame = frame_of(self.passes, features=self.features, task_id=task_id,
+                         limits=self.limits)  # fmt: skip
         of_task = [r for r in self.operations if self.frames[r.run_id].task.task_id == task_id]
         plan = {"tenant_id": self.tenant, "run_id": name, "actor_ref": actor,
                 "position": len(of_task) + 1, "frame_ref": frame.ref.to_json()}  # fmt: skip
         self.frames[name] = frame
         told = VersionRef("CandidateRunPlan", name, "1", "d" * 64)
-        return Run(name, "ready", self.clock(), plan, told, None, None, None)
+        return Run(name, "ready", True, self.clock(), plan, told, None, None, None)
 
     def begin(self, task_id: str = "task-1", actor: str = "someone") -> Run:
         self.operations.append(self.made(task_id, actor))
         return self.operations[-1]
 
+    def lose(self) -> Run:
+        """The job of the last run ends, and nothing was recorded of what it came to."""
+        self.operations[-1] = replace(self.operations[-1], job_state="quarantined", open=False)
+        return self.operations[-1]
+
     def finish(self, rows: int | None = None, rest: str = "deferred") -> Run:
         """The last run ends, after ``rows`` partitions when its time was over."""
         last = self.operations[-1]
-        document = self._document(last, self.frames[last.run_id], rows, rest)
+        found = self._stated(last, self.frames[last.run_id], rows, rest)
         told = VersionRef("CandidateRun", last.run_id, "1", "e" * 64)
-        ended = replace(last, job_state="succeeded", outcome={"run": document}, outcome_ref=told,
-                        ended_at=self.clock())  # fmt: skip
+        ended = replace(
+            last, job_state="succeeded", open=False, outcome_ref=told, ended_at=self.clock(),
+            outcome={"run": found.document, "spent": found.spent},
+        )  # fmt: skip
         self.operations[-1] = ended
         return ended
 

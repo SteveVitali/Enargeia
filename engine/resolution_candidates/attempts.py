@@ -1,19 +1,21 @@
-"""Running a search: one attempt of the run's job (ADR-346).
+"""Running a search: one attempt of the run's job (ADR-346, ADR-350).
 
 Each partition is searched and recorded in a transaction of its own, after the kernel said again
 that the job may act. What was recorded stays, whatever happens to the attempt, and is never
 searched again: its record is named by the frame, the pass and the partition. An attempt that begins
 again, and a run that continues the task, take what is there and go on with the first partition that
-is not.
+is not. The last partition is recorded with the run itself, in one transaction.
 
-Before every partition it is asked again whether the frame stands: every input may still be used,
-the resolution policy is still activated and the generation is the one that was fixed. If one of
-them says no, the run ends there, and the partitions that are left are ``blocked``. If nobody can
-say, the attempt fails and may be tried again. If the time that the task allows an attempt is over,
-the run ends ``deferred``, and the same task continues it.
+Every one of these transactions, the last one too, first asks whether the frame stands: every input
+may still be used and no open repair names it, the resolution policy is still activated and the
+generation is the one that was fixed. If one of them says no, the run ends there, and the partitions
+that are left are ``blocked``. If nobody can say, or an index row is not its assertion's any more,
+nothing is recorded as final: the attempt fails and may be tried again, and so may the task.
 
-The last transaction records the run. Only its commit can have an unknown outcome, which
-``recorded`` settles.
+An attempt searches one partition at least. If the time that the task allows an attempt is over
+after it, the run ends ``deferred``, and the same task continues it.
+
+Only the commit of the last transaction can have an unknown outcome, which ``recorded`` settles.
 """
 
 from __future__ import annotations
@@ -21,9 +23,9 @@ from __future__ import annotations
 import contextlib
 import json
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import datetime
-from typing import Any, Final, Literal
+from typing import Final, Literal
 
 from engine.canonical_commits import CommitRefusal
 from engine.canonical_projections import Builder
@@ -40,20 +42,22 @@ from engine.execution import (
 )
 
 from .accounting import candidate
-from .inputs import Connection, Feature, Judge, features, uses_of
-from .passes import WHOLE, Keys, Rest, Room, keys_of, search, unsearched
+from .inputs import Connection, Judge, Under, features, uses_of
+from .passes import WHOLE, Feature, Rest, Room, keys_of, search, unsearched
 from .record_store import BLOCK_KIND, RUN_KIND, store_record
 from .runs import (
+    DOCUMENT_OCTETS,
     PAYLOAD_PREFIX,
     Frame,
     PolicyStanding,
     Run,
+    Statement,
     block_body,
     block_id,
     compose,
     database_now,
     generation_stands,
-    lock_tenant,
+    lock_effect,
     policy_stands,
     read_blocks,
     read_frame,
@@ -62,8 +66,11 @@ from .runs import (
 )
 
 LOCK_WAIT: Final = "5s"
-# What one answer may take, less what a page or an inspection puts around a document.
-DOCUMENT_OCTETS: Final = 1_000_000
+# What nobody can say now, and a row that the index lost, may be there when it is asked again.
+# Records that disagree stay so.
+_LATER: Final = frozenset(
+    {"current_use_unknown", "current_policy_unknown", "accepted_index_differs"}
+)
 Finding = Literal["absent", "completed", "unknown"]
 Failure = Literal["stale_fence", "deadline", "transient"]
 _FAILURES: Final[dict[str, Failure]] = {
@@ -103,10 +110,9 @@ class CandidateRunHandler:
             failure = _FAILURES.get(refusal.code, "transient")
             return AttemptOutcome(claim.attempt_id, "known_no_effect", failure, used)
         except CommitRefusal as refusal:
-            # what nobody can say now may be said later; records that disagree stay so
-            unknown = refusal.code == "current_use_unknown"
+            later = refusal.code in _LATER
             return AttemptOutcome(claim.attempt_id, "known_no_effect",
-                                  "transient" if unknown else "payload", used)  # fmt: skip
+                                  "transient" if later else "payload", used)  # fmt: skip
         except Exception as fault:
             with contextlib.suppress(Exception):  # reporting changes no outcome
                 self._on_fault(fault)
@@ -119,15 +125,14 @@ class CandidateRunHandler:
         return AttemptOutcome(claim.attempt_id, "committed", None, used, result_ref=name)
 
     def recorded(self, job: JobView) -> Finding:
-        """Whether the run was recorded, for a job whose attempt did not say. The tenant's lock is
+        """Whether the run was recorded, for a job whose attempt did not say. The effect's lock is
         free only once the transaction that may have recorded it has ended."""
         if job.tenant_id is None:
             return "unknown"
         try:
             conn = self._open(job.tenant_id)
             try:
-                self._lock(conn, job.tenant_id)
-                held = read_run(conn, job.tenant_id, job.job_id)
+                held = self._held(conn, job.tenant_id, job.job_id)
             finally:
                 conn.close()
         except Exception:
@@ -142,9 +147,17 @@ class CandidateRunHandler:
         conn.commit()
         return conn
 
-    def _lock(self, conn: Connection, tenant_id: str) -> None:
+    def _lock(self, conn: Connection, tenant_id: str, effect_key: str) -> None:
         conn.execute(b"SELECT set_config('lock_timeout', %s, true)", (LOCK_WAIT,))
-        lock_tenant(conn, tenant_id)
+        lock_effect(conn, tenant_id, effect_key)
+
+    def _held(self, conn: Connection, tenant_id: str, name: str) -> Run | None:
+        """The run as it is once nobody else can act for its effect key."""
+        run = read_run(conn, tenant_id, name)
+        if run is None:
+            return None
+        self._lock(conn, tenant_id, run.effect_key)
+        return read_run(conn, tenant_id, name)
 
     def _searched(
         self, conn: Connection, tenant: str, name: str, fence: int, beat: Callable[[], datetime]
@@ -152,52 +165,52 @@ class CandidateRunHandler:
         """Search what is left and write the run, which the caller commits. ``False``: there is no
         such run. One that is already recorded is left as it is."""
         began = self._elapsed()
-        self._lock(conn, tenant)
-        run = read_run(conn, tenant, name)
+        run = self._held(conn, tenant, name)
         frame = None if run is None else read_frame(conn, tenant, run.frame_id)
         if run is None or frame is None:
             return False
         if run.outcome is not None:
             return True
-        read = features(conn, tenant, frame.population.inputs)
+        names = frame.population.inputs
+        read = features(conn, tenant, names, beat)
+        under = uses_of(conn, tenant, names)  # an accepted row keeps the use it was accepted with
         populations, blocks = frame.populations(read), read_blocks(conn, tenant, frame)
-        rows = rows_of(frame, empty=not populations.all)
-        room, keys = self._room(frame, read), dict[str, Keys]()
+        room, keys = self._room(frame, read), keys_of(frame.policy.passes, read, populations)
         for block in blocks.values():
             room.take(block)
+        left = [row for row in rows_of(frame) if (row[0].pass_id, row[1]) not in blocks]
         rest: Rest = "deferred"
-        for declared, partition_id in rows:
-            if (declared.pass_id, partition_id) in blocks:
-                continue
-            if (self._elapsed() - began) * 1000 >= frame.task.max_elapsed_ms:
-                break
+        for at, (declared, partition_id) in enumerate(left, start=1):
             beat()
-            if not self._stands(conn, tenant, frame):
+            if not self._stands(conn, tenant, frame, under):
                 rest = "blocked"
+                break
+            if at > 1 and (self._elapsed() - began) * 1000 >= frame.task.max_elapsed_ms:
                 break
             if partition_id == WHOLE:
                 found = unsearched(declared, partition_id, populations, "blocked")
             else:
-                if declared.pass_id not in keys:
-                    keys[declared.pass_id] = keys_of(declared, read, populations)
                 made = sum(b.account.generated for (pass_id, _), b in blocks.items()
                            if pass_id == declared.pass_id)  # fmt: skip
                 found = search(
                     declared, partition_id, keys[declared.pass_id], populations, room, made
                 )
             self._authorized(conn, tenant, name, fence)
-            store_record(conn, self.builder, block_body(tenant, frame, found), BLOCK_KIND,
+            store_record(conn, self.builder, block_body(tenant, frame, run, found), BLOCK_KIND,
                          block_id(frame, declared, partition_id), database_now(conn))  # fmt: skip
-            conn.commit()
             room.take(found)
             blocks[declared.pass_id, partition_id] = found
-            self._lock(conn, tenant)  # it ended with the transaction
+            if at < len(left):
+                conn.commit()
+                self._lock(conn, tenant, run.effect_key)  # it ended with the transaction
+        if not left and not self._stands(conn, tenant, frame, under):
+            raise CommitRefusal("frame_stands_no_more", "unavailable")
         self._record(conn, tenant, run, compose(name, frame, read, blocks, rest), fence)
         return True
 
     def _room(self, frame: Frame, read: tuple[Feature, ...]) -> Room:
         """What the task lets the run hold, and what one closed document can."""
-        empty = compose("r" * 512, frame, read, {}, "deferred")
+        empty = compose("r" * 512, frame, read, {}, "deferred").document
         rows = len(json.dumps(empty)) + 100 * len(empty["passes"])  # the numbers of a row grow
         ends = {f.entity_id: {"type": {"id": f.type[0], "version": f.type[1]},
                               "identity_scope": f.identity_scope} for f in read}  # fmt: skip
@@ -208,16 +221,21 @@ class CandidateRunHandler:
         }  # one entity of each kind of end
         each = max((len(json.dumps(candidate(frame.task.relation, (a, b), ends, passes, ())))
                     for a in sizes.values() for b in sizes.values()), default=0)  # fmt: skip
-        return Room(frame.task.max_pairs, min(frame.task.max_octets, DOCUMENT_OCTETS) - rows, each)
+        own = frame.task.max_octets
+        return Room(frame.task.max_pairs, min(own, DOCUMENT_OCTETS) - rows, each,
+                    own_octets=own < DOCUMENT_OCTETS)  # fmt: skip
 
-    def _stands(self, conn: Connection, tenant: str, frame: Frame) -> bool:
-        under = uses_of(conn, tenant, frame.population.inputs)
+    def _stands(
+        self, conn: Connection, tenant: str, frame: Frame, under: Sequence[Under]
+    ) -> bool:  # fmt: skip
+        """Whether all that the frame rests on may still be used. Refused where nobody can say."""
         verdict = self.judge.all_stand(conn, tenant, under, database_now)
         if verdict is None:
             raise CommitRefusal("current_use_unknown", "unavailable")
-        if verdict is not True or not policy_stands(conn, tenant, frame.task, self.policies):
-            return False
-        return generation_stands(conn, tenant, frame)
+        policy = policy_stands(conn, tenant, frame.task, self.policies)
+        if policy is None:
+            raise CommitRefusal("current_policy_unknown", "unavailable")
+        return verdict and policy and generation_stands(conn, tenant, frame)
 
     def _authorized(self, conn: Connection, tenant: str, job_id: str, fence: int) -> None:
         epoch = stored_policy_epoch(conn, self.scope_id)
@@ -228,11 +246,12 @@ class CandidateRunHandler:
         require_effect_authority(conn, job_id, fence, context)
 
     def _record(
-        self, conn: Connection, tenant: str, run: Run, document: dict[str, Any], fence: int
+        self, conn: Connection, tenant: str, run: Run, found: Statement, fence: int
     ) -> None:
         self._authorized(conn, tenant, run.run_id, fence)
-        body = {"tenant_id": tenant, "plan_ref": run.plan_ref.to_json(), "run": document}
+        body = {"tenant_id": tenant, "plan_ref": run.plan_ref.to_json(), "run": found.document,
+                "spent": found.spent}  # fmt: skip
         store_record(conn, self.builder, body, RUN_KIND, run.run_id, database_now(conn))
 
 
-__all__ = ["DOCUMENT_OCTETS", "CandidateRunHandler", "Finding"]
+__all__ = ["CandidateRunHandler", "Finding"]

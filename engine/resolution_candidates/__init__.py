@@ -1,9 +1,10 @@
 """Finding the pairs of entities that are worth judging, with a whole account of what was searched
-and what was not (09 §5.1; REQ-P2-RES-0003; ADR-342 to ADR-347).
+and what was not (09 §5.1; REQ-P2-RES-0003; ADR-342 to ADR-347, ADR-350).
 
 It finds candidates. It judges no pair, makes nothing a member of anything and measures no recall: a
-complete search is complete for the declared passes over the declared frame, and a pair that it does
-not have may still be one entity (``true_link_recall_claim`` is always null).
+search is complete when each declared pass looked at every eligible record of the declared frame and
+nothing is unknown, and a pair that it does not have may still be one entity
+(``true_link_recall_claim`` is always null).
 
 Modules by responsibility:
 
@@ -26,10 +27,11 @@ from .accounting import (
     pair_id,
     run_problems,
 )
-from .attempts import DOCUMENT_OCTETS, CandidateRunHandler
+from .attempts import CandidateRunHandler
 from .declared import (
     FAMILIES,
     RUNNABLE,
+    SAME_TARGET,
     UNAVAILABLE,
     BlockingPass,
     BlockingPolicy,
@@ -38,9 +40,11 @@ from .declared import (
     decode_passes,
     decode_task,
 )
-from .inputs import Bounds, Judge, uses_of
+from .inputs import Bounds, Judge, features, uses_of
+from .passes import NO_KEY, Eligible, Feature
 from .record_store import FRAME_KIND, PLAN_KIND, RUN_KIND, TASK_KIND
 from .runs import (
+    DOCUMENT_OCTETS,
     JOB_KIND,
     PAYLOAD_PREFIX,
     Frame,
@@ -48,14 +52,16 @@ from .runs import (
     Population,
     Request,
     Run,
+    Statement,
     admit,
     database_now,
     declare_policy,
-    document_of,
     freeze_population,
     read_frame,
     read_run,
     read_runs,
+    runs_as_read,
+    told_of,
 )
 
 __all__ = [
@@ -67,16 +73,20 @@ __all__ = [
     "INCOMPLETE",
     "JOB_KIND",
     "NONE_FOUND",
+    "NO_KEY",
     "PAYLOAD_PREFIX",
     "PLAN_KIND",
     "RUNNABLE",
     "RUN_KIND",
+    "SAME_TARGET",
     "TASK_KIND",
     "UNAVAILABLE",
     "BlockingPass",
     "BlockingPolicy",
     "Bounds",
     "CandidateRunHandler",
+    "Eligible",
+    "Feature",
     "Frame",
     "Judge",
     "PolicyStanding",
@@ -84,13 +94,14 @@ __all__ = [
     "Request",
     "Run",
     "Side",
+    "Statement",
     "Task",
     "admit",
     "database_now",
     "declare_policy",
     "decode_passes",
     "decode_task",
-    "document_of",
+    "features",
     "freeze_population",
     "outcome_of",
     "pair_id",
@@ -98,5 +109,7 @@ __all__ = [
     "read_run",
     "read_runs",
     "run_problems",
+    "runs_as_read",
+    "told_of",
     "uses_of",
 ]

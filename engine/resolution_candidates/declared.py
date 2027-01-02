@@ -4,9 +4,10 @@ and the D202 ``ResolutionTask`` that asks for it (ADR-343, ADR-344).
 A **blocking policy** is a union of passes (09 §5.1). Each names the one registered predicate whose
 value is its key, which qualifiers of an identifier are part of the key, into how many partitions
 its keys go, how many records one key may have and how many pairs the pass may make. A null is never
-a key and joins nothing. Of the six families of 09 §5.1 two can be run on what has landed
-(``RUNNABLE``); the others are ``UNAVAILABLE``, each with its reason. A policy may declare one of
-those: it then stands in every account as unavailable.
+a key and joins nothing. The pass over native cross-references finds the entities that link to the
+same record, and not two that link to each other. Of the six families of 09 §5.1 two can be run on
+what has landed (``RUNNABLE``); the others are ``UNAVAILABLE``, each with its reason. A policy may
+declare one of those: it then stands in every account as unavailable.
 
 A document is decoded whole or refused; nothing is added to it.
 """
@@ -28,15 +29,15 @@ Doc = Mapping[str, Any]
 Named = tuple[str, str]  # the ID and the version of a registered type or predicate
 
 IDENTIFIER: Final = "scoped_identifier"
-CROSS_REFERENCE: Final = "native_cross_reference"
+SAME_TARGET: Final = "native_cross_reference_same_target"
 NAME: Final = "normalized_name_in_scope"
 ADDRESS: Final = "address_and_time"
 LEXICAL: Final = "lexical_or_embedding"
 SPATIAL: Final = "spatial_neighbourhood"
-FAMILIES: Final = (IDENTIFIER, CROSS_REFERENCE, NAME, ADDRESS, LEXICAL, SPATIAL)
+FAMILIES: Final = (IDENTIFIER, SAME_TARGET, NAME, ADDRESS, LEXICAL, SPATIAL)
 # The value kind of the predicate that gives a family its keys.
 RUNNABLE: Final[Mapping[str, str]] = MappingProxyType(
-    {IDENTIFIER: "identifier", CROSS_REFERENCE: "source_link"}
+    {IDENTIFIER: "identifier", SAME_TARGET: "source_link"}
 )
 UNAVAILABLE: Final[Mapping[str, str]] = MappingProxyType({
     NAME: "no_name_normalization_is_registered",
@@ -223,9 +224,9 @@ def decode_task(value: Any) -> Task:
     shape.ref(limits["binding_ref"], "/limits/binding_ref")
     counts = {name: shape.count(limits[name], f"/limits/{name}") for name in _LIMITS}
     extent = body["valid_scope"]
-    if (extent["shape"], extent["lower_state"], extent["upper_state"]) != (
-        "state_interval", "unbounded", "unbounded",
-    ):  # fmt: skip
+    whole = {"shape": "state_interval", "lower_state": "unbounded", "upper_state": "unbounded",
+             "lower": None, "upper": None, "uncertainty_reason": None}  # fmt: skip
+    if {name: extent[name] for name in whole} != whole:
         raise refuse("valid_scope_unsupported", "invalid", "/valid_scope")
     return Task(
         shape.text(body["task_id"], "/task_id"), shape.text(body["effect_key"], "/effect_key"),
@@ -250,7 +251,7 @@ def _instant(shape: _Shape, value: Any) -> datetime:
 
 __all__ = [
     "ADDRESS",
-    "CROSS_REFERENCE",
+    "SAME_TARGET",
     "FAMILIES",
     "IDENTIFIER",
     "LEXICAL",

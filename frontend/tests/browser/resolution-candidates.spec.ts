@@ -129,6 +129,7 @@ test("a run says what it found, what it left and that nothing is a match", async
   await expect(shown).toContainText("incomplete_search (available)");
   await expect(shown).toContainText("permit-a");
   await expect(shown).toContainText("a candidate is no match");
+  await expect(shown).toContainText("eligible entities: 3, eligible pairs: 3");
   await expect(shown).toContainText(
     "pass near is unavailable: no rule that normalizes a geometry is registered",
   );

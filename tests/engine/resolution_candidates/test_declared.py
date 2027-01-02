@@ -9,7 +9,7 @@ import pytest
 
 from engine.canonical_commits import CommitRefusal
 from engine.resolution_candidates import FAMILIES, RUNNABLE, UNAVAILABLE, decode_passes, decode_task
-from tests.support.resolution_candidates import one_pass, schema_problems, task_body
+from tests.support.resolution_candidates import LINK, one_pass, schema_problems, task_body
 
 
 def refused(act: Callable[[], Any]) -> tuple[str, str]:
@@ -72,6 +72,25 @@ def test_a_narrower_valid_time_is_refused_and_not_ignored() -> None:
     assert refused(lambda: decode_task(body)) == ("valid_scope_unsupported", "/valid_scope")
 
 
+@pytest.mark.parametrize(
+    "stated",
+    [
+        {"shape": "change_window"},
+        {"lower_state": "unknown"},
+        {"upper_state": "unknown"},
+        {"lower": {"domain": "date", "literal": "2026-01-01", "precision": "day",
+                   "timezone_basis": None}},
+        {"upper": {"domain": "date", "literal": "2026-01-01", "precision": "day",
+                   "timezone_basis": None}},
+        {"uncertainty_reason": "the end is not known"},
+    ],
+)  # fmt: skip
+def test_an_end_or_a_doubt_beside_the_whole_time_is_not_passed_over(stated: Any) -> None:
+    extent = task_body()["valid_scope"] | stated
+    found = refused(lambda: decode_task(task_body(valid_scope=extent)))
+    assert found in {("valid_scope_unsupported", "/valid_scope"), ("task_shape", "/valid_scope")}
+
+
 def test_the_passes_of_a_policy_are_read_in_their_order() -> None:
     named = [one_pass("a", qualifiers=["epoch", "program"]), one_pass("b", "spatial_neighbourhood")]
     first, second = decode_passes(named)
@@ -87,7 +106,7 @@ WRONG_PASSES = {
     "another family": ([one_pass(family="fuzzy")], "/passes/0/family"),
     "no predicate": ([one_pass(predicate=None)], "/passes/0/predicate"),
     "another qualifier": ([one_pass(qualifiers=["issuer"])], "/passes/0/qualifiers"),
-    "a qualifier of a link": ([one_pass("l", "native_cross_reference", qualifiers=["epoch"])],
+    "a qualifier of a link": ([one_pass("l", LINK, qualifiers=["epoch"])],
                               "/passes/0/qualifiers"),
     "no partition": ([one_pass(partitions=0)], "/passes/0/partitions"),
     "a key of one record": ([one_pass(max_key_records=1)], "/passes/0/max_key_records"),

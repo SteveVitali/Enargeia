@@ -13,7 +13,9 @@ the one that the task names. A commit that did not answer leaves the command's o
 the same command asked again finds what was recorded.
 
 The list judges the latest ``JUDGE_MAX`` runs of the tenant and says so whatever it holds. It shows
-whole runs: one that no page can hold is withheld with the reason, as every page does.
+whole runs, and makes the documents of one page only: a run that no page can hold is withheld with
+the reason, as every page does, and one whose records disagree, or whose index row is missing, is
+withheld as one of which nobody knows whether it may be told.
 
 A tenantless grant is 403 ``platform_scope_required`` (D-OPS03-10). Nothing is connected in the
 shipped runtime (``Runtime.resolution_candidates`` is ``None``): every route is a typed 503.
@@ -24,25 +26,30 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from functools import partial
 from typing import Any, Final, Protocol
 
 from engine.canonical_commits import CommitRefusal
 from engine.canonical_projections import Builder
 from engine.execution import CurrentContext, ExecutionRefusal, JobView, RecordAuthority, Usage
 from engine.resolution_candidates import (
+    INCOMPLETE,
     RUN_KIND,
     CandidateRunHandler,
+    Feature,
     Frame,
     Judge,
     PolicyStanding,
     Request,
     Run,
+    Statement,
     admit,
     database_now,
-    document_of,
+    features,
     read_frame,
     read_run,
-    read_runs,
+    runs_as_read,
+    told_of,
     uses_of,
 )
 from engine.schemas import D202
@@ -85,8 +92,10 @@ _STATUS: Final = {
 _DETAILS: Final = {
     "index_generation_absent": "There is no index at the population's commits: rebuild it first.",
     "resolution_policy_not_active": "Nobody says that this resolution policy is activated.",
-    "task_already_searched": "Every partition of this task was searched.",
-    "task_run_open": "A run of this tenant is not finished.",
+    "effect_key_taken": "Another task of this tenant has used this effect key.",
+    "task_already_searched": "A recorded run has the row of every partition of this task: another"
+    " search needs another task.",
+    "task_run_open": "A run of this task, or of another one with its effect key, is not finished.",
     "valid_scope_unsupported": "Only a search over the whole valid time can be run.",
 }
 Verdicts = Mapping[str, bool | None]  # by run; ``None``: nobody can say
@@ -95,7 +104,9 @@ Verdicts = Mapping[str, bool | None]  # by run; ``None``: nobody can say
 class CandidateRecords(Protocol):
     """What the owner asks of the stored records, on the tenant's connection."""
 
-    def runs(self, conn: Connection, tenant_id: str, most: int) -> Sequence[Run]: ...
+    def runs(self, conn: Connection, tenant_id: str, most: int) -> Sequence[Run | None]:
+        """The latest runs. ``None``: one whose records disagree."""
+        ...
 
     def run(self, conn: Connection, tenant_id: str, run_id: str) -> Run | None: ...
 
@@ -104,8 +115,9 @@ class CandidateRecords(Protocol):
     def told(self, conn: Connection, tenant_id: str, found: Sequence[tuple[Run, Frame]],
              *, witnessed: bool) -> Verdicts: ...  # fmt: skip
 
-    def document(self, conn: Connection, tenant_id: str, run: Run, frame: Frame
-                 ) -> dict[str, Any]: ...  # fmt: skip
+    def statements(
+        self, conn: Connection, tenant_id: str, found: Sequence[tuple[Run, Frame]]
+    ) -> Sequence[Statement]: ...
 
     def now(self, conn: Connection) -> datetime: ...
 
@@ -122,8 +134,8 @@ class StoredCandidates:
     judge: Judge
     policies: PolicyStanding | None = None
 
-    def runs(self, conn: Connection, tenant_id: str, most: int) -> Sequence[Run]:
-        return read_runs(conn, tenant_id, most)
+    def runs(self, conn: Connection, tenant_id: str, most: int) -> Sequence[Run | None]:
+        return runs_as_read(conn, tenant_id, most)
 
     def run(self, conn: Connection, tenant_id: str, run_id: str) -> Run | None:
         return read_run(conn, tenant_id, run_id)
@@ -138,17 +150,14 @@ class StoredCandidates:
         self, conn: Connection, tenant_id: str, found: Sequence[tuple[Run, Frame]], *,
         witnessed: bool,
     ) -> Verdicts:  # fmt: skip
-        """Runs over one population are judged by it once."""
+        """Runs over one population are judged by it once. Where its records disagree nobody can
+        say."""
         by_population: dict[str, bool | None] = {}
         verdicts: dict[str, bool | None] = {}
         for run, frame in found:
             name = frame.population.ref.id
             if name not in by_population:
-                under = uses_of(conn, tenant_id, frame.population.inputs)
-                by_population[name] = (
-                    self.judge.all_stand(conn, tenant_id, under, database_now) if witnessed
-                    else self.judge.stored(conn, tenant_id, under, database_now(conn))
-                )  # fmt: skip
+                by_population[name] = self._stands(conn, tenant_id, frame, witnessed)
             verdicts[run.run_id] = by_population[name]
             if witnessed and verdicts[run.run_id] is True:
                 own = (self.builder.scope_id, (RUN_KIND, run.run_id, "1"))
@@ -157,10 +166,28 @@ class StoredCandidates:
                 )
         return verdicts
 
-    def document(
-        self, conn: Connection, tenant_id: str, run: Run, frame: Frame
-    ) -> dict[str, Any]:  # fmt: skip
-        return document_of(conn, tenant_id, run, frame)
+    def _stands(
+        self, conn: Connection, tenant_id: str, frame: Frame, witnessed: bool
+    ) -> bool | None:
+        try:
+            under = uses_of(conn, tenant_id, frame.population.inputs)
+        except CommitRefusal:
+            return None
+        if witnessed:
+            return self.judge.all_stand(conn, tenant_id, under, database_now)
+        return self.judge.stored(conn, tenant_id, under, database_now(conn))
+
+    def statements(
+        self, conn: Connection, tenant_id: str, found: Sequence[tuple[Run, Frame]]
+    ) -> Sequence[Statement]:
+        """What is read of a population is read once for all its runs."""
+        read, told = dict[str, tuple[Feature, ...]](), []
+        for run, frame in found:
+            name = frame.population.ref.id
+            if run.outcome is None and name not in read:
+                read[name] = features(conn, tenant_id, frame.population.inputs)
+            told.append(told_of(conn, tenant_id, run, frame, read.get(name)))
+        return told
 
     def now(self, conn: Connection) -> datetime:
         return database_now(conn)
@@ -174,11 +201,15 @@ class StoredCandidates:
 
 @dataclass(frozen=True, slots=True)
 class Told:
-    """One run that may be told, with its frame and its document."""
+    """One run that may be told, with its frame."""
 
     run: Run
     frame: Frame
-    document: dict[str, Any]
+
+    @property
+    def outcome(self) -> str:
+        """The word of the run's outcome. One that has none is an incomplete search."""
+        return INCOMPLETE if self.run.outcome is None else str(self.run.outcome["run"]["outcome"])
 
 
 class ResolutionCandidatesOwner:
@@ -238,9 +269,10 @@ class ResolutionCandidatesOwner:
         if operation_id == INSPECT:
             if query:
                 raise CommandRefusal("invalid_request", 400, "query_parameters")
-            one, now = self._one(tenant, identifier)
-            shown = state(one.run, one.frame, one.document, grant, now, self.catalog)
-            return {"state": shown, "document": one.document}
+            one, told, now = self._one(tenant, identifier, whole=True)
+            assert told is not None
+            shown = state(one.run, one.frame, told, grant, now, self.catalog)
+            return {"state": shown, "document": told.document}
         cursor, limit, only = query_parameters(query)
         asked = ListQuery(operation_id, grant, identifier, only, cursor, limit)
         self.cursors.verify(asked)
@@ -248,21 +280,28 @@ class ResolutionCandidatesOwner:
             return self._list(tenant, asked)
         return self._history(tenant, asked)
 
-    def _one(self, tenant: str, identifier: str) -> tuple[Told, datetime]:
-        """The run, judged twice, and the moment after the second judgement."""
+    def _one(
+        self, tenant: str, identifier: str, *, whole: bool
+    ) -> tuple[Told, Statement | None, datetime]:  # fmt: skip
+        """The run, judged twice, its statement if it is wanted ``whole``, and the moment after the
+        second judgement."""
 
-        def find(conn: Connection) -> Told:
+        def find(conn: Connection) -> tuple[Told, Statement | None]:
             run = self.records.run(conn, tenant, identifier)
             if run is None:
                 raise CommandRefusal("absent", 404, "candidate_run_absent")
             frame = self.records.frame(conn, tenant, run)
             _require_told(self.records.told(conn, tenant, [(run, frame)], witnessed=False), run)
-            return Told(run, frame, self.records.document(conn, tenant, run, frame))
+            told = self.records.statements(conn, tenant, [(run, frame)]) if whole else [None]
+            return Told(run, frame), told[0]
 
-        def release(conn: Connection, found: Told) -> tuple[Told, datetime]:
-            pair = [(found.run, found.frame)]
-            _require_told(self.records.told(conn, tenant, pair, witnessed=True), found.run)
-            return found, self.records.now(conn)
+        def release(
+            conn: Connection, found: tuple[Told, Statement | None]
+        ) -> tuple[Told, Statement | None, datetime]:
+            one, told = found
+            pair = [(one.run, one.frame)]
+            _require_told(self.records.told(conn, tenant, pair, witnessed=True), one.run)
+            return one, told, self.records.now(conn)
 
         return self._read(tenant, find, release)
 
@@ -279,37 +318,52 @@ class ResolutionCandidatesOwner:
         """``filter_ref`` takes the ID of a run or of a task, or the word of an outcome."""
         only, records = asked.filter_ref, self.records
 
-        def find(conn: Connection) -> tuple[Page, list[Told], bool]:
-            latest = [(r, records.frame(conn, tenant, r))
-                      for r in records.runs(conn, tenant, JUDGE_MAX)]  # fmt: skip
-            said = records.told(conn, tenant, latest, witnessed=False)
-            told = [
-                Told(run, frame, records.document(conn, tenant, run, frame))
-                for run, frame in latest if said[run.run_id] is True
-            ]  # fmt: skip
+        def find(conn: Connection) -> tuple[Page, list[tuple[Told, Statement | None]], bool]:
+            runs = records.runs(conn, tenant, JUDGE_MAX)
+            latest = [(run, _or_none(partial(records.frame, conn, tenant, run)))
+                      for run in runs if run is not None]  # fmt: skip
+            whole = [(run, frame) for run, frame in latest if frame is not None]
+            said = records.told(conn, tenant, whole, witnessed=False)
+            told = [Told(*pair) for pair in whole if said[pair[0].run_id] is True]
             kept = {
-                one.run.run_id: one for one in told
-                if only in (None, one.run.run_id, one.frame.task.task_id, one.document["outcome"])
-            }  # fmt: skip
+                one.run.run_id: one
+                for one in told
+                if only in (None, one.run.run_id, one.frame.task.task_id, one.outcome)
+            }
             page = self.cursors.frame(asked, list(kept))
-            return page, [kept[name] for name in page.window], None in said.values()
+            window = [kept[name] for name in page.window]
+            unknown = len(whole) < len(runs) or None in said.values()
+            return page, self._stated(conn, tenant, window), unknown
 
         def release(
-            conn: Connection, found: tuple[Page, list[Told], bool]
-        ) -> tuple[Page, list[Told], bool, Verdicts]:
-            pairs = [(one.run, one.frame) for one in found[1]]
+            conn: Connection, found: tuple[Page, list[tuple[Told, Statement | None]], bool]
+        ) -> tuple[Page, list[tuple[Told, Statement | None]], bool, Verdicts]:
+            pairs = [(one.run, one.frame) for one, _ in found[1]]
             return *found, records.told(conn, tenant, pairs, witnessed=True)
 
         page, window, unknown, last = self._read(tenant, find, release)
-        unknown = unknown or None in last.values()
-        rows = [one.document if last[one.run.run_id] is True else None for one in window]
+        rows = [told.document if told is not None and last[one.run.run_id] is True else None
+                for one, told in window]  # fmt: skip
+        unknown = unknown or None in last.values() or any(told is None for _, told in window)
         codes = [*ALWAYS, LATEST, *([UNREAD] if unknown else ())]
         served = serve_page(page, rows, sorted(codes), "CandidateRunPage")
         return served | {"completeness": _completeness(served)}
 
+    def _stated(
+        self, conn: Connection, tenant: str, window: Sequence[Told]
+    ) -> list[tuple[Told, Statement | None]]:
+        """The statements of one page. Where one cannot be read, each is asked for alone."""
+        pairs = [(one.run, one.frame) for one in window]
+        told = _or_none(partial(self.records.statements, conn, tenant, pairs))
+        if told is not None:
+            return list(zip(window, told, strict=True))
+        alone = (_or_none(partial(self.records.statements, conn, tenant, [pair])) for pair in pairs)
+        return [(one, None if found is None else found[0])
+                for one, found in zip(window, alone, strict=True)]  # fmt: skip
+
     def _history(self, tenant: str, asked: ListQuery) -> dict[str, Any]:
         """``filter_ref`` keeps the entries that name this ID."""
-        one, _ = self._one(tenant, asked.resource_id)
+        one, _, _ = self._one(tenant, asked.resource_id, whole=False)
         entries = {}
         for entry in history(one.run, one.frame, asked.grant, self.pseudonyms):
             refs = [entry["after_ref"], *entry["evidence_refs"]]
@@ -330,6 +384,14 @@ class CandidateRunReconciler:
     def lookup(self, job: JobView) -> Lookup:
         finding = self._handler.recorded(job)
         return Lookup(finding, None if finding == "unknown" else Usage.of(attempts=1))
+
+
+def _or_none[Found](read: Callable[[], Found]) -> Found | None:
+    """What ``read`` finds, or ``None`` where the records disagree."""
+    try:
+        return read()
+    except CommitRefusal:
+        return None
 
 
 def _tenant(tenant_id: str | None) -> str:
