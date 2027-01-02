@@ -67,4 +67,11 @@ AC1 engineered: met. AC2 fixture-verified: met-engineered(D-RES02A-9). AC3 stagi
 
 Opened D-RES02A-1 to -11. D-RES01C-4 is routed to RES03 (173). Notes on D-RES01C-3 and -7, D-DATA03A-1 and -3, D-DATA02D-4, D-DATA06A-1 and -9, D-DATA02E-2, D-DATA03B-1, -4 and -9, D-RES04A-3, D-RES04B-1, D-DATA02A-4, D-OPS03-10 and D-ADMIN01A2-2. None closed. For the operator: D-RES02A-4 and D-RES02A-5.
 
+## Hosted CI (replaces what the evidence above calls not run)
+
+- **Hosted CI 53280173201 on 5a1d25cd (repair rounds 1 and 2) passed every test of this ticket and failed on one older test by chance: 19,353 passed, 3 skipped and 1 failed in Python and PostgreSQL, checker 356, Chromium 217, lint whole, validator clean in both modes; the one failure is DATA03A's index disclosure test, which searched the answer for the digits 5001 and met them in a random operation ID; it looks for the number alone now.**
+- Before it: 53271244288 on 350c9684, the first run ever, failed (49 Python and 3 browser tests of this ticket, and one Ruff line); 53275687688 on be369f79 passed every test (19,346 passed and 3 skipped, Chromium 217) and failed on one Ruff line; 53279545137 on fcf364e8 gave the first whole lint report (two types and one line of format) and was replaced by the correction.
+- Not run anywhere, because the host refuses local runs for lack of memory: the 134 offline and 50 `pg` removal mutants, and the probes of the reviewer and the auditor.
+- CI on the closing head is a condition of leaving draft.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

@@ -177,3 +177,8 @@ Recorded: 2027-01-02T09:14:27Z. Brief: briefs/res02a-fix2.md. Base of the round:
 - Time added, estimated: under 1 s offline; one more statement in a PostgreSQL case that was there.
 - Validator: see the PHASE LOG entry of this round.
 - ci: pending (the coordinator records it at the push)
+
+## Hosted CI (2027-01-02T10:13:51Z)
+
+- ci: 53271244288 on 350c9684, the first run ever, failed (49 Python and 3 browser tests of this ticket, and one Ruff line); 53275687688 on be369f79 passed every test (19,346 passed and 3 skipped, Chromium 217) and failed on one Ruff line; 53279545137 on fcf364e8 gave the first whole lint report (two types and one line of format) and was replaced by the correction; 53280173201 on 5a1d25cd passed every test of this ticket (19,353 passed, 3 skipped and 1 failed in Python and PostgreSQL, checker 356, Chromium 217, lint whole, validator clean in both modes; the one failure is DATA03A's index disclosure test, which searched the answer for the digits 5001 and met them in a random operation ID; it looks for the number alone now).
+- Not run anywhere, because the host refuses local runs for lack of memory: the 134 offline and 50 `pg` removal mutants, and the probes of the reviewer and the auditor.
