@@ -52,4 +52,8 @@ AC1 engineered: met. AC2 fixture-verified: met-engineered(D-DATA03B-6). AC3 and 
 
 Opened D-DATA03B-1 to -7. PARTIAL: D-DATA00F1-4, D-DATA02A-6, D-DATA03A-2, D-DATA03A-6. Notes on D-PROOF03A-3, D-RES04A-3, D-RES04B-1, D-DATA03A-1, -3, -4, -5 and -7, D-DATA02D-4, D-RES01C-5, D-RES04A-4, D-DATA02E-2, D-FUND05-3, D-FUND06-4, D-OPS03-3, D-AMEND01-3, D-SEM01B-8 and D-ADMIN01A2-2. None closed.
 
+## The Python suite in two CI parts (ADR-329, operator decision B81)
+
+This PR also changes `.github/workflows/ci.yml` and the `Makefile`: the part `python` is split into `python-1` (five directories that take about half of the time) and `python-2` (everything else, by `--ignore` of the same list). No test is left out. `check` passes only if all four parts did.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

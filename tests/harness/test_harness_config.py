@@ -41,6 +41,18 @@ def test_ci_runs_the_makefile_targets() -> None:
     assert sorted(parts) == sorted(["lint", *whole])
 
 
+def test_the_two_python_parts_are_the_whole_suite() -> None:
+    """The second part is whatever the first one leaves out, so no test is in neither or in both."""
+    makefile = (REPO_ROOT / "Makefile").read_text()
+    first = re.findall(r"^PYTHON_PART_1 := ((?:.*\\\n)*.*)$", makefile, flags=re.M)
+    assert len(first) == 1
+    paths = first[0].replace("\\\n", " ").split()
+    assert paths and len(set(paths)) == len(paths)
+    assert all(re.fullmatch(r"tests(/\w+)+", p) and (REPO_ROOT / p).is_dir() for p in paths), paths
+    assert "\n\tuv run pytest $(PYTHON_PART_1)\n" in makefile
+    assert "\n\tuv run pytest $(addprefix --ignore=,$(PYTHON_PART_1))\n" in makefile
+
+
 def test_check_passes_only_if_every_part_did() -> None:
     """One part's failure, time limit or skip fails `check`, which is what the merge gate reads."""
     part, check = _job("part"), _job("check")

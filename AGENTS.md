@@ -3597,3 +3597,9 @@ before. A new kind of test gets its own make target, called by `make test` and n
 - **`fixed_generation.py`** is the one production module that imports `engine.synthetic`, for the five names of ADR-071 §1. Import it by its own path; the package root does not. An unreadable binding is `GenerationInputsError("binding-altered")` now.
 - **Routes**: owner `engine.workbench.generation_releases` (purpose "generation releases"; `routes.GENERATION_RELEASE_ROUTES`; `Runtime.generation_releases` is `None` in the shipped runtime, so each is a typed 503). Views: `frontend/src/operations/release-records.ts`.
 - **Tests**: `tests/support/release_routes.py` (`MountedReleases`, `ReleaseRecordsInMemory`, `ReleasesProvider`); the browser server adds `connect_releases`, `end_release_operation` and `lose_releases_answer` (mirrored in `ServerCommand`). Removal mutants: `docs/build/reports/DATA03B-proof/mutants.py`.
+
+## 2027-01-02T03:18:51Z — the Python suite runs in two parts (B81, ADR-329)
+
+Read the note on CI of 2027-01-02T00:48:06Z with this change (kept as written). The part `python` is now `python-1`
+(`make test-python-1`, the directories in the Makefile's `PYTHON_PART_1`) and `python-2` (`make test-python-2`,
+everything else through `--ignore` of the same list). A new test directory needs no entry. `make test-python` runs both.
