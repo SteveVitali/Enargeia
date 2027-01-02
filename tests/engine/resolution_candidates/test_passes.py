@@ -179,4 +179,4 @@ def test_no_population_is_no_search_and_never_no_match() -> None:
 def test_an_entity_of_another_identity_scope_is_not_in_the_population() -> None:
     features = [feature("a", "7"), feature("b", "7"), feature("c", "7", identity_scope="other")]
     assert pairs_of(run(features)) == [("a", "b")]
-    assert PERMIT_TYPE == features[0].type
+    assert features[0].type == PERMIT_TYPE
