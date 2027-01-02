@@ -27,7 +27,6 @@ from engine.schemas import D201, D202
 from engine.use_policy import format_time, thaw
 
 from . import rows
-from .holds import HOLDS_MAX
 from .obligations import (
     RECIPIENTS,
     SETTLED,
@@ -38,7 +37,7 @@ from .obligations import (
     key_of,
     taken_over,
 )
-from .plans import TRANSITION_KIND, Plan, checked_plan, require_tellable, seal, store_record
+from .plans import TRANSITION_KIND, Plan, checked_plan, seal, store_record
 from .ports import (
     ComparisonReceipt,
     ControlReceipt,
@@ -111,14 +110,18 @@ class RepairRuns:
     # --- the public steps ---------------------------------------------------------------------
 
     def request(self, conn: Connection, actor: Actor, asked: Request) -> RunView:
-        """Record a new run at revision 0, its effect reserved under the acting job's root."""
+        """Record a new run at revision 0, its effect reserved under the acting job's root.
+
+        However many repairs are open and however large the plan is: a change that gets no run is
+        withheld by no reader, and one run more than ``holds`` reads withholds everything. So a
+        worker is never refused for either. Whoever acts for a person asks
+        ``require_within_limits`` in the same transaction."""
         require_run_id(asked.run_id)
         for name in ("effect_key", "owner"):
             identifier(name, getattr(asked, name))
         note(asked.next_action)
         evidence = [request_ref(asked), *evidence_of(asked.evidence)]
         plan = checked_plan(asked.plan)
-        require_tellable(plan)
         with _writing(conn):
             authority = _authority(conn, actor)
             context, now = actor.context, rows.clock(conn)
@@ -129,7 +132,6 @@ class RepairRuns:
                 return _requested_before(conn, actor, asked, found, effect, evidence)
             reserved = rows.reserved_effect(conn, root, asked.effect_key)
             require(reserved is None, "effect_conflict", "conflict", asked.effect_key)
-            _require_place(conn, context.tenant_id, plan)
             body = {
                 "contract_type": "RepairRun", "run_id": asked.run_id,
                 "effect_key": asked.effect_key, "plan_ref": plan.ref.to_json(),
@@ -148,12 +150,11 @@ class RepairRuns:
         """Record one transition, or answer the one that was recorded for exactly this step.
 
         A completion first keeps every scope of the tenant as it is, so that what is read of the
-        impact is still so when it commits."""
+        impact is still so when it commits. The size of a new plan is asked of people only, as in
+        ``request``."""
         require_step(step)
         evidence = evidence_of(step.evidence)
         new = None if step.replan is None else checked_plan(step.replan.plan)
-        if new is not None:
-            require_tellable(new)
         with _writing(conn):
             if step.to_state == "completed":  # before the kernel's locks: scopes come first
                 rows.hold_scopes(conn, actor.context)
@@ -659,16 +660,6 @@ class _Writing:
 
 
 _writing: Final = _Writing
-
-
-def _require_place(conn: Connection, tenant_id: str, plan: Plan) -> None:
-    """More open runs than ``holds`` reads hold everything of the tenant, so one more is refused.
-    The last place is kept for a run that can take over from an open one: without it a tenant whose
-    runs all have a dead root could end none of them."""
-    now = rows.open_triggers(conn, tenant_id, HOLDS_MAX)
-    heir = plan.body["trigger_ref"] in now
-    most = HOLDS_MAX if heir else HOLDS_MAX - 1
-    require(len(now) < most, "too_many_open_repairs", "conflict", f"at most {HOLDS_MAX}")
 
 
 def _authority(conn: Connection, actor: Actor) -> EffectAuthority:

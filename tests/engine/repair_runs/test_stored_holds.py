@@ -8,8 +8,15 @@ from typing import Any
 import pytest
 
 from engine.codec import encode
-from engine.repair_runs import StoredHolds, checked_plan, holds, seal, writer
-from tests.support.canonical_commits import TENANT
+from engine.repair_runs import (
+    StoredHolds,
+    acting,
+    checked_plan,
+    holds,
+    require_within_limits,
+    seal,
+)
+from tests.support.canonical_commits import TENANT, context
 from tests.support.repair_runs import (
     FREE,
     ROOT_NODE,
@@ -83,31 +90,49 @@ def test_more_open_repairs_than_are_read_hold_everything(
     assert not held(repairs).nothing
 
 
-def test_there_are_never_more_open_repairs_than_are_read(
+def _of_another(body: dict[str, Any]) -> None:
+    body["trigger_ref"] = dict(body["trigger_ref"]) | {"id": "another-change"}
+
+
+def test_a_worker_records_one_repair_more_than_are_read_and_it_holds_everything(
+    repairs: RepairWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Refused, its change would be withheld by no reader."""
+    monkeypatch.setattr(holds, "HOLDS_MAX", 1)
+    monkeypatch.setattr(acting, "HOLDS_MAX", 1)
+    narrow = node_plan(known=(ROOT_NODE, FREE), complete=True)
+    repairs.request(new_plan(narrow))
+    assert not held(repairs).blocks(FREE)
+    other = new_plan(narrow, name="other", change=_of_another)
+    repairs.request(other, run="other", effect="other-1")
+    assert held(repairs).whole and held(repairs).blocks(FREE)
+
+
+def test_people_add_no_more_open_repairs_than_are_read(
     repairs: RepairWorld, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The last place is kept for a repair of a change that an open one repairs already: it can
     take over, so the one that it ends gives the place back."""
 
-    def of_another(body: dict[str, Any]) -> None:
-        body["trigger_ref"] = dict(body["trigger_ref"]) | {"id": "another-change"}
+    def ask(name: str, actor: Any = None, **plan: Any) -> Any:
+        with repairs.conn.transaction():
+            run = repairs.request(
+                new_plan(name=name, **plan), run=name, effect=f"{name}-1", actor=actor
+            )
+            return require_within_limits(repairs.conn, context("A"), run, added=True)
 
-    monkeypatch.setattr(writer, "HOLDS_MAX", 2)
+    monkeypatch.setattr(acting, "HOLDS_MAX", 2)
     run = repairs.go(repairs.request(), "contained")
-    other = new_plan(name="other", change=of_another)
-    ask = lambda: repairs.request(other, run="other", effect="other-1")  # noqa: E731
-    assert refused(ask, repairs) == "too_many_open_repairs"
+    another = lambda: ask("other", change=_of_another)  # noqa: E731
+    assert refused(another, repairs) == "too_many_open_repairs"
     actor = repairs.another_job()
-    heir = repairs.request(new_plan(name="heir"), run="heir", effect="heir-1", actor=actor)
-    third = new_plan(name="third")
-    assert refused(lambda: repairs.request(third, run="third", effect="third-1"), repairs) == (
-        "too_many_open_repairs"
-    )
-    assert repairs.request().replayed  # one that is there already is answered
+    heir = ask("heir", actor)
+    assert refused(lambda: ask("third"), repairs) == "too_many_open_repairs"
+    require_within_limits(repairs.conn, context("A"), run, added=False)  # a new plan adds none
     repairs.go(heir, "contained", actor=actor)
     repairs.go(run, "cancelled", replacement="heir")
-    monkeypatch.setattr(writer, "HOLDS_MAX", 3)
-    assert ask().state == "requested"
+    monkeypatch.setattr(acting, "HOLDS_MAX", 3)
+    assert another().state == "requested"
 
 
 @pytest.mark.parametrize("sealed", [None, False, True])

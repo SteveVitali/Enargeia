@@ -83,7 +83,9 @@ def _groups(monkeypatch: Any, count: int) -> list[Any]:
     groups = [
         SimpleNamespace(
             group_id=f"g{n:04d}", members=(("A", n),),
-            receipt={"n": n, "effect_ref": {"kind": "Effect", "id": f"e{n}", "version": "1"}},
+            receipt={"n": n, "effect_ref": _Ref(
+                kind="Effect", id=f"e{n}", version="1", digest="e" * 64
+            ).to_json()},
             receipt_ref=_Ref(kind="Receipt", id=f"r{n}", version="1", digest="a" * 64),
         )
         for n in range(count)
@@ -186,9 +188,14 @@ def test_a_page_is_bounded_by_the_records_that_it_has_to_ask_about(monkeypatch) 
     assert found == list(range(30))
 
 
+def _place(owner: Any, grant: Any = GRANT, **query: str) -> str:
+    """The cursor of a first page that ends behind what is withheld."""
+    return owner.read("arch_c03_1", grant, "", {"limit": "3"} | query, T0)["next_cursor"]
+
+
 def test_a_place_is_of_one_list_of_one_caller_and_may_be_forgotten(monkeypatch) -> None:
     monkeypatch.setattr(commits, "LOOKED_MAX", 5)
-    monkeypatch.setattr(commits, "PLACES_MAX", 2)
+    monkeypatch.setattr(commits, "PLACES_EACH", 2)
     _groups(monkeypatch, 40)
     owner = _owner(lambda node: True)
     places = [_page(owner, limit="3")["next_cursor"] for _ in range(3)]
@@ -197,14 +204,33 @@ def test_a_place_is_of_one_list_of_one_caller_and_may_be_forgotten(monkeypatch) 
             _page(owner, cursor=cursor)
         assert (refused.value.status, refused.value.guard) == (status, "cursor_reset")
     others = [
-        (commit_grant("another", "t1", "scope", T0), {}),
-        (commit_grant("principal", "t2", "scope", T0), {}), (GRANT, {"filter_ref": "A"}),
-    ]  # fmt: skip
-    for grant, more in others:
+        (commit_grant("another", "t1", "scope", T0), {}, (410, "cursor_reset")),
+        (commit_grant("principal", "t2", "scope", T0), {}, (410, "cursor_reset")),
+        (GRANT, {"filter_ref": "A"}, (400, "cursor_parameter")),
+    ]
+    for grant, more, told in others:
         with pytest.raises(CommandRefusal) as refused:
             owner.read("arch_c03_1", grant, "", {"cursor": places[2]} | more, T0)
-        assert (refused.value.status, refused.value.guard) == (400, "cursor_parameter")
+        assert (refused.value.status, refused.value.guard) == told
     assert _page(owner, cursor=places[2])["next_cursor"] not in places
+
+
+def test_nobody_takes_the_place_of_another_but_the_longest_silent_caller_goes(monkeypatch) -> None:
+    monkeypatch.setattr(commits, "LOOKED_MAX", 5)
+    monkeypatch.setattr(commits, "PLACES_EACH", 2)
+    monkeypatch.setattr(commits, "CALLERS_MAX", 2)
+    _groups(monkeypatch, 40)
+    owner = _owner(lambda node: True)
+    second, third = (commit_grant(name, "t1", "scope", T0) for name in ("second", "third"))
+    mine = _place(owner)
+    theirs = [_place(owner, second) for _ in range(5)][-1]
+    assert _place(owner, second, cursor=theirs)
+    mine = _place(owner, cursor=mine)  # it is there still, and its caller is heard of again
+    _place(owner, third)
+    assert _place(owner, cursor=mine)
+    with pytest.raises(CommandRefusal) as refused:
+        _place(owner, second, cursor=theirs)
+    assert refused.value.guard == "cursor_reset"
 
 
 def test_an_empty_list_ends(monkeypatch) -> None:

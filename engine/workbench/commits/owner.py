@@ -25,7 +25,7 @@ A group that an open repair names, by its receipt, its effect or anything it acc
 every read and is no cursor (``held_records``; ADR-356). Lineage that such a repair names is an
 unknown page. What a list leaves out it does not say. A list page that had to look at too much of
 what is withheld ends early, with a cursor of this process that goes on behind it and names nothing
-(``_Places``; ADR-358).
+(``_Places``; ADR-358, ADR-360).
 
 Every record is the caller's tenant's: a grant with no tenant would read or act platform-wide,
 which no grant may (403 ``platform_scope_required``, D-OPS03-10). Nothing is connected in the
@@ -82,7 +82,8 @@ _PLACE_NAME: Final = re.compile(_PLACE + "[0-9a-f]{64}")
 CURSOR_RESET: Final = "This list cannot be continued here any more: read it again from the start."
 LOOKED_MAX: Final = 1000  # groups that one page looks at, when open repairs hold most of them
 WEIGHED_MAX: Final = 20_000  # records of these groups that it asks about: a receipt may have 5,000
-PLACES_MAX: Final = 1000  # unfinished lists that one process remembers
+PLACES_EACH: Final = 50  # unfinished lists that one process remembers of one caller
+CALLERS_MAX: Final = 1000  # and of how many callers
 _STATUS: Final = {
     "invalid": ("invalid_semantics", 422),
     "conflict": ("conflict", 409),
@@ -278,19 +279,26 @@ class CommitsOwner:
 
 class _Places:
     """Where a list goes on that ended behind a withheld group: its cursor is a random name of the
-    place, good for this process, this caller and this filter, so that it tells of no group. One
-    that is remembered no more is the explicit reset: the list is read again from the start."""
+    place, good for this process, this caller and this filter, so that it tells of no group. Each
+    caller has places of their own, and the caller who made none for the longest time is forgotten
+    first. One that is not remembered is the explicit reset, and so is another caller's: the list
+    is read again from the start."""
 
     def __init__(self) -> None:
-        self._at: OrderedDict[str, tuple[tuple[Any, ...], str]] = OrderedDict()
+        self._of: OrderedDict[tuple[Any, ...], OrderedDict[str, tuple[str | None, str]]]
+        self._of = OrderedDict()
         self._lock = Lock()
 
     def keep(self, grant: GrantScope, only: str | None, after: str) -> str:
         name = f"{_PLACE}{token_hex(32)}"
         with self._lock:
-            self._at[name] = (_caller(grant, only), after)
-            while len(self._at) > PLACES_MAX:
-                self._at.popitem(last=False)
+            mine = self._of.setdefault(_caller(grant), OrderedDict())
+            self._of.move_to_end(_caller(grant))
+            mine[name] = (only, after)
+            if len(mine) > PLACES_EACH:
+                mine.popitem(last=False)
+            if len(self._of) > CALLERS_MAX:
+                self._of.popitem(last=False)
         return name
 
     def behind(self, grant: GrantScope, only: str | None, cursor: str) -> str | None:
@@ -298,17 +306,19 @@ class _Places:
         if not _PLACE_NAME.fullmatch(cursor):
             return None
         with self._lock:
-            caller, after = self._at.get(cursor, (None, ""))
-        if caller is None:
+            mine = self._of.get(_caller(grant))
+            found = None if mine is None else mine.get(cursor)
+        if found is None:
             raise CommandRefusal("expired", 410, "cursor_reset", detail=CURSOR_RESET,
                                  next_operation_ids=("arch_c03_1",))  # fmt: skip
-        if caller != _caller(grant, only):
+        filtered, after = found
+        if filtered != only:
             raise CommandRefusal("invalid_request", 400, "cursor_parameter")
         return after
 
 
-def _caller(grant: GrantScope, only: str | None) -> tuple[Any, ...]:
-    return grant.principal_id, grant.tenant_id, grant.realm, only
+def _caller(grant: GrantScope) -> tuple[Any, ...]:
+    return grant.principal_id, grant.tenant_id, grant.realm
 
 
 def _told(conn: Any, held: HeldRecords, tenant_id: str, group_id: str) -> GroupView | None:

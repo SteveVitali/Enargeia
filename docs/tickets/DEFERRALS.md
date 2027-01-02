@@ -3169,3 +3169,19 @@ Notes on earlier rows:
 - D-OPS02-2 → status unchanged (OPEN 2026-12-02). Note 2027-01-02T12:24:19Z: resume belongs to it too. The texts call both a control of the job. For a repair that is the job of the worker that has its lease, or the job that owns its root; a command's own job is over at once (ADR-358 §4).
 - D-OPS02-18 → status unchanged. Note 2027-01-02T12:24:19Z: a repair that is not decided, under an expired or used-up root, can be ended from the root of the repair that takes over, also after somebody worked on it (ADR-358 §3).
 - D-ADMIN01A2-2 → status unchanged (PARTIAL 2026-12-31T05:40:39Z). Note 2027-01-02T12:24:19Z: the component of the record views is an asset of its own (ADR-359). Compressed: `workbench.js` 148,574 (150,120 before), `record-views.js` 6,737 of 8,192, `record-panel.js` 2,293 of 4,096; the page with its script and styles about 152,065 of 153,600.
+
+## 2027-01-02T12:41:18Z — RES04E repair round 2
+
+No row opened or closed. ADR-360.
+
+- D-RES04E-1 → status unchanged (OPEN 2027-01-02T11:28:54Z). Note 2027-01-02T12:41:18Z: the head of this round has not run. Mutants: 98 offline and 9 `pg`; none has run.
+- D-RES04E-2 → status unchanged (OPEN 2027-01-02T11:28:54Z). Note 2027-01-02T12:41:18Z: RES04C's worker is refused neither for the number of open repairs nor for the size of a plan. If it acts for a person, it asks `repair_runs.require_within_limits` after the step, in the same transaction.
+- D-RES04E-7 → status unchanged (OPEN 2027-01-02T12:24:19Z). Note 2027-01-02T12:41:18Z, a correction of question (7): **above 32 open repairs there are two cases.** A person who asks for one more is refused (409 `too_many_open_repairs`; the last place is for a repair of the same change as an open one). A worker's repair is recorded whatever the number, and then everything of the tenant is withheld until there are 32 or fewer. So no change is left that only F6's barrier withholds because of this limit. Recommended: keep both until the readers can page. The other answer for people, no limit, lets one person withhold everything of a tenant by asking often.
+- D-ADMIN01B-2 → status unchanged (OPEN). Note 2027-01-02T12:41:18Z: the places of a commit list that ended early (`arch_c03_1`, ADR-360 §5) are in the process too, 50 for each of 1,000 callers. With several server processes a list goes on only at the one that gave its cursor, and is 410 `cursor_reset` at the others. They need one store for all processes, and it belongs to this row.
+
+## 2027-01-02T13:12:06Z — RES04E repair round 2, after the CI of 56f9d6c5
+
+No row opened or closed. ADR-360 §8, §9.
+
+- D-RES04E-1 → status unchanged (OPEN 2027-01-02T11:28:54Z). Note 2027-01-02T13:12:06Z: hosted CI ran on 56f9d6c5 (run 53297451736): every database case of the repairs passed; 13 Python cases and 1 browser case failed, each with its cause in the run ledger. The corrected head has not run, and no mutant has.
+- D-SEM01B-8 → status unchanged (OPEN). Note 2027-01-02T13:12:06Z: measured by what a person sees (ADR-360 §9). The HTML 400 for a body of more than 16 KiB is no answer that the workbench client can read, so the client says `outcome_unknown` and offers the lookup, although nothing was admitted. A typed 413 corrects both. It concerns each form of the workbench.

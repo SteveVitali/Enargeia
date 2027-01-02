@@ -30,6 +30,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "../shell/shared.ts";
+import { omission } from "./omission.ts";
 
 const BASE = "/v1/engine/";
 
@@ -123,7 +124,7 @@ function Omissions({ codes }: { codes: readonly string[] }) {
   return codes.length > 0 ? (
     <ul aria-label="Omissions">
       {codes.map((o) => (
-        <li key={o}>{o.includes(": ") ? o : o.replaceAll("_", " ")}</li>
+        <li key={o}>{omission(o)}</li>
       ))}
     </ul>
   ) : null;

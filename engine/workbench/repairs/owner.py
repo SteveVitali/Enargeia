@@ -58,6 +58,7 @@ from engine.repair_runs import (
     read_run,
     repair_history,
     repair_names,
+    require_within_limits,
     root_standing,
 )
 from engine.schemas import D202
@@ -225,7 +226,8 @@ class RepairsOwner:
             asked = Request(f"repair-{name}", f"repair-effect-{name}", NewPlan(plan, held),
                             [*evidence, seen.to_json()], WORKS_ON_IT,
                             "install the containment that the plan asks for")  # fmt: skip
-            return self.runs.request(conn, actor, asked)
+            run = self.runs.request(conn, actor, asked)
+            return require_within_limits(conn, actor.context, run, added=True)
 
         said = {"plan": ref.to_json(), "content": digest_of(plan)}
         try:
@@ -298,10 +300,11 @@ class RepairsOwner:
                     "go on with the new plan",
                 ))  # fmt: skip
             effect = digest_of({"run_id": run.run_id, "plan": wanted.to_json()})
-            return self.runs.advance(conn, actor, Step(
+            run = self.runs.advance(conn, actor, Step(
                 run.run_id, run.revision, "contained", evidence, WORKS_ON_IT, "plan the repair",
                 barrier=barrier, replan=Replan(f"repair-effect-{effect}", new),
             ))  # fmt: skip
+            return require_within_limits(conn, actor.context, run, added=False)
 
         return self._control(invocation, asked, basis, step)
 
@@ -318,10 +321,10 @@ class RepairsOwner:
         if asked.disposition == "completed_with_evidence" and not asked.effect_receipt_refs:
             raise refused("invalid_semantics", 422, "completion_without_receipt",
                           "/input/effect_receipt_refs")  # fmt: skip
-        if asked.next_due_at <= invocation.now:
-            raise refused("invalid_semantics", 422, "next_due_at_past", "/input/next_due_at")
 
         def step(conn: Connection, actor: Actor, evidence: list[Any]) -> tuple[None, str]:
+            if asked.next_due_at <= invocation.now:
+                raise refused("invalid_semantics", 422, "next_due_at_past", "/input/next_due_at")
             detail, key = _obligation(conn, actor.context, identifier)
             held = detail.actions[key]
             _require_target(asked.obligation_ref, obligation_ref(identifier, detail.run, held))
@@ -388,11 +391,10 @@ class RepairsOwner:
         evidence = [ref.to_json() for ref in dict.fromkeys(map(_exact, named))]
 
         def work(conn: Connection, current: CurrentContext) -> OwnerResult:
-            def acted(actor: Actor) -> tuple[Made, str]:
-                self.store.require_standing(conn, self.standing)
-                return step(conn, actor, evidence)
-
-            done = act_as_job(conn, current, self.standing, command, acted)
+            done = act_as_job(
+                conn, current, self.standing, command, lambda actor: step(conn, actor, evidence),
+                first=lambda: self.store.require_standing(conn, self.standing),
+            )  # fmt: skip
             return _result(invocation, command, *told(conn, current, done))
 
         try:

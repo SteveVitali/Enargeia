@@ -4,10 +4,13 @@ neither that nothing stands nor that somebody else's step was this command's (AD
 
 from __future__ import annotations
 
+from datetime import timedelta
 from typing import Any
 
 import pytest
 
+from tests.engine.workbench.support import T0
+from tests.support.execution import AUTHORITY
 from tests.support.repair_routes import BARRIER_REF, disposition, plan_of
 from tests.support.repair_runs import settled
 
@@ -103,6 +106,27 @@ def test_an_obligation_is_told_as_the_command_left_it(routes) -> None:
     again = routes.done(DISPOSE, asked, name)
     assert (again["result_refs"], again["target_ref"]) == ([left], now) and left != now
     assert before_it(routes) == before
+
+
+def test_an_obligation_that_was_disposed_of_is_told_after_its_due_time(routes) -> None:
+    """What the clock can change is judged of a new command only."""
+    name, ref = routes.mounted.obligation("P03")
+    due = T0 + timedelta(seconds=routes.keys + 1, milliseconds=500)  # past at the next command
+    said = {"next_due_at": due.isoformat().replace("+00:00", "Z")}
+    asked = disposition(ref, routes.me, **said)
+    _lost(routes, DISPOSE, asked, name)
+    _, left = routes.mounted.obligation("P03")
+    assert routes.done(DISPOSE, asked, name)["result_refs"] == [left]
+    other = disposition(left, routes.me, **said)
+    assert routes.problem(routes.send(DISPOSE, other, name)) == (422, "invalid_semantics")
+
+
+def test_a_step_is_told_after_the_policy_records_of_the_workbench_were_replaced(routes) -> None:
+    asked = routes.mounted.control_input(ONE, BARRIER_REF)
+    _lost(routes, RESUME, asked)
+    routes.world.conn.superseded = {AUTHORITY.policy_binding_id}
+    again = routes.done(RESUME, asked, ONE)
+    assert again["result_refs"] == [of(routes.mounted.run().last.body["artifact"])]
 
 
 def test_a_step_that_did_not_stand_is_taken_when_it_is_sent_again(routes) -> None:

@@ -148,3 +148,37 @@ No test, no mutant (`check` only: 87 offline and 9 `pg`, 0 without their guard) 
 
 - Passed: Ruff check and format over the whole tree, Prettier, `mutants.py check` (87 and 9, 0 lost), the validator in tree mode and in range mode from 43dc7c3f. Every changed test module can be imported. Every name that `record-panel.js` takes from `workbench.js` is exported there.
 - **Not run: mypy, the wire check, TypeScript, ESLint and the review checker.** `lint_when_free.sh` started no step: 12 to 13% of memory was free, and 20% is the rule. It was stopped. So the nine type errors are corrected by reading only, and `frontend/build.ts` has been run but not type-checked.
+
+## Repair round 2 (2027-01-02T12:41:18Z)
+
+Order: briefs/res04e-fix2.md, after the focused re-review of 56f9d6c5 (READY WITH MINORS). Code in f4677da7; decisions in ADR-360. No further review follows; the coordinator reads the diff.
+
+| item | answer |
+|---|---|
+| 1 who the two limits refuse | people only, by `require_within_limits` after the step; the writer refuses nobody for them. Cases: a worker's repair above the limit holds everything; a worker's repair that is too large is opened by its pages; people are refused for both. Mutants for both sides |
+| 2 a disposition after its due time | the time is judged inside the step. The one other check of this kind, the policy records, was inside already and is asked before the job is registered now; what is left before the look-up is the shape of the request, and the shared protocol |
+| 3 a replan that is too large | the reviewer's probe is a route test, and the mutant has it |
+| 4 an action beyond the bounds | worked on as before, and a stored plan with one can be read |
+| 5 which command left an obligation so | ADR-360 §4: only the job, at `arch_c11_9` |
+| 6 places per caller | 50 each, 1,000 callers; several processes: note on D-ADMIN01B-2 |
+| 7 nits | the order of the locks is changed; the other two are a sentence each in ADR-360 §6 |
+| 8 mypy | the double gives `ready` or the present state (`JobState`). No test rested on `queued`: only `created` is read. Found beside it: two cases ended a job as `failed`, which the kernel has not, and say `dead_letter` now |
+| 9 CI of 56f9d6c5 | not received by the end of this round |
+
+**Checks:** Ruff check and format, the validator in tree mode and in range mode from 43dc7c3f, `mutants.py check` (98 offline, 9 `pg`, 0 without their guard). Each changed test module can be imported. The cases of the new bounds of an action were called once as plain functions, in memory. **Not run:** every test, every mutant, mypy and the browser (12% of memory free; the rule is 20%). No frontend file was changed.
+
+### The CI of 56f9d6c5, each with its cause (2027-01-02T13:12:06Z)
+
+Run 53297451736. It came after the section above was written.
+
+| case | cause | answer |
+|---|---|---|
+| `resolution-candidates.spec.ts:115` | **a fault of the product, from round 1**: each code with ": " in it was shown as it is, in every record view | only `item <number>: <identifier>` is (ADR-360 §8); unit test. The expectation of the spec was right and is unchanged |
+| `test_acting.py`, two `[failed]` | `failed` is no state of a kernel job | corrected in f4677da7: `dead_letter` |
+| `test_ways_out.py`, a dead root | the same wrong state: the root was not over for the code, so it gave the text for a living root. For each terminal state of the root's job the refusal is `repair_root_over`, whose text has the way out | `dead_letter`, in f4677da7; the expected text is unchanged |
+| `test_held_records.py`, six | the double's `effect_ref` had no digest. D201 `CommitGroupReceipt` requires a `VersionRef`, which requires one; the writer seals the receipt with it. The DDL keeps the body as JSON and does not check it | the double has a digest; the reader is unchanged |
+| `test_ways_out.py`, a plan that nobody could open | the body was over 16 KiB, so the transport refused it with an HTML 400 (F-055) | the case has a small limit for a plan that can be sent; one more case shows that nothing stands when it cannot; what a person sees is in ADR-360 §9 |
+| `test_ways_out.py`, an accepted change | the set-up: its plan says that the impact is not complete, and a run is ready with a change only if it is | a plan with a complete impact |
+| `test_ways_out.py`, evidence named exactly, two | E201 `Ref` has a version and a digest or neither, so half a reference is malformed (400, shared decoder). The 422 is for a well formed reference with neither | the case asks for all three |
+
+**Checks:** Ruff, Prettier on the changed folders, the validator in both modes, `mutants.py check`. The eight cases of `test_held_records.py` that need only a monkeypatch were called once as plain functions, and the wording function once in Node; they hold. **Not run:** every test as a test, the cases over the routes, mypy, TypeScript, ESLint and the browser (13% of memory free). What follows the corrected line in a case over the routes has never run, and was read only.

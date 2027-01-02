@@ -3704,3 +3704,14 @@ Read the RES04E note above with these changes (kept as written).
 - **`held_records`**: use `weighed`, `batch` and `handle`, and ask nothing when `nothing`. `StoredBatches(store, holds)` takes who answers too. `ReleaseHolds`' `HeldNow` has `nothing`; a double needs it.
 - **A planner that raises or gives another record is 503** `repair_planner_unavailable`, for `containment` and `plan`.
 - **The assets are built by `frontend/build.ts`** (`npm run build`). A component that is loaded on demand takes React and the shared parts from `src/shell/shared.ts` only, gets an entry with the plugin `fromShell` and a route in `engine.workbench.routes`, and has a limit in `layout-accessibility.spec.ts`. `record-panel.tsx` is the first.
+
+## 2027-01-02T12:41:18Z — RES04E repair round 2 (ADR-360)
+
+Read the two RES04E notes above with these changes (kept as written).
+
+- **The limits are asked of people only.** `RepairRuns.request` and `advance` record a worker's repair whatever the number of open ones (above `HOLDS_MAX` everything of the tenant is withheld) and whatever the size of its plan. Whoever acts for a person calls `repair_runs.require_within_limits(conn, context, run, added=)` after the step, in the same transaction. Never put such a limit into the writer.
+- **What time or others can change is judged of a new command only**: in `work`, or in `act_as_job(..., first=)`, which is asked before the job is registered.
+- The room of an open action (`leaves_room`) is asked of what is added, never of what is stored.
+- A place of the commit list is its caller's (`PLACES_EACH`, `CALLERS_MAX`); another caller's is 410.
+- A double of the kernel gives `JobState` values only.
+- A code in a record view is worded by `frontend/src/catalog/omission.ts` only; the one code left as it is names an item of a page.
