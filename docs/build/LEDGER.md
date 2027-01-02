@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA06A             # 163 (dispatched from the DATA03B #107 head; #107 leaves draft when CI passes on its closing head)
+nextTicket:      DATA06A             # 163 (worker running); inFlight: DATA03B #107 under review (B74 O1)
 lastCompleted:   DATA03B             # ready #107, engineered/fixture layers (D-DATA03B-1..9 owed: who states a release, row checks, runtime, readings, evidence)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-02T05:18:51Z
+updatedAt:       2027-01-02T05:19:53Z
 ```
 
 ## OPEN FINDINGS
@@ -1721,3 +1721,5 @@ updatedAt:       2027-01-02T05:18:51Z
 - 2027-01-02T04:41:43Z — coordinator — DATA03B # 162: hosted CI 53246634541 on a3986991 (repair round 1) failed on six tests and on the formatting of five files; 18,753 passed and 3 were skipped in Python and PostgreSQL, every database case of the ticket among them, and all 213 Chromium tests passed. The six were faults of the tests: one setup, which the focused re-review had named, and five expectations (the random request ID, the text of an isolation level, and a tenantless grant that the shared scope check answers first). The re-review closed every major and high finding; its small ones are answered in round 2 (ADR-331), read by the coordinator, so no further review follows. **Verify:** `make lint` exit 0 and validator in both modes; the corrected tests have not run, and hosted CI on this head is their first run · **Deferrals:** D-DATA03B-9 opened by the worker; none closed · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2027-01-02T05:18:51Z — ready — DATA03B # 162 ready for the operator (engineered and fixture layers; nothing is connected in production, and nothing real can be published before D-DATA03B-1 is answered). First run (ADR-323 to ADR-328), the Python suite in two CI parts (ADR-329), independent review and adversarial audit, repair round 1 (ADR-330), a focused re-review by reading, and round 2 for its small findings (ADR-331). Hosted CI 53249639902 passed on b2eab1ed (repair rounds 1 and 2): 18,759 passed and 3 skipped in Python and PostgreSQL, checker 356, Chromium 213, validator clean in both modes. This head adds records only; the PR leaves draft once CI has passed on it. Not run anywhere, because the host refuses local runs for lack of memory: the 109 offline and 37 `pg` removal mutants, and the probes of the reviewer and the auditor. The operator is asked about the readings of D-DATA03B-4 · **Deferrals:** D-DATA03B-1 to -9 open (-6 PARTIAL); none closed · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2027-01-02T05:19:53Z — dispatch — DATA06A # 163 dispatched to a fresh worker on stevenvitali/enargeia-v09-data06a (forked from the DATA03B head f1cc3fb0, B74 O1); ADRs from ADR-332; packet about 113 KB; contributor only, no sole requirement · **Deferrals:** none opened at dispatch; the note names D-DATA03B-1, -2 and -9, D-DATA03A-2, D-DATA02A-3, D-OPS03-3 and D-DATA00F1-4 · harness: claude-code/claude-opus-5-6/coordinator
