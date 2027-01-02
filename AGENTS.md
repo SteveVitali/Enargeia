@@ -2694,3 +2694,112 @@ Read the PROOF03A note above with these changes (kept as written):
 
 Test support: `milestone_world(fixture=True)` / `fixture_chains` / `fixture_milestone` (the whole O208 protocol, 21 thresholds);
 `DesignWorld.study(metrics=)` / `build(metrics=)` replace a metric policy's entries.
+
+## 2026-12-29T12:42:02Z — SEM03B engine.semantic_tasks and the SEM-C06/SEM-C13 task execution owner (ADR-242)
+
+`engine.semantic_tasks` (layer `semantic_tasks -> semantic_intake, task_configuration, execution, control, schemas, codec`)
+runs bounded semantic tasks, in process (D-SEM03B-1). There is no provider client: a model call goes only through the
+`ModelGateway` seam, and nothing connects it. Test doubles answer it (no model, provider, paid or network call).
+- `SemanticTasks(configurations, packets, jobs, *, gateway, procedures, tools)`:
+  - `invoke` judges the exact current policy head, method, tools, scope, budget and deadline **before** `Packets.packet`
+    reads the accepted packet (`IntakePackets` over `SemanticIntake`). It replaces the client's task id and effect
+    fingerprint, then admits attempt 1 at the kernel before recording it. A refusal records nothing.
+  - `cancel(expected=)` and `retry(expected=)` (only after `failed_transient`); `run_attempt`; the reads `task`, `tasks`
+    and `reservation`.
+  - Lifecycle names are G4 job states (`ready`, `running`, `succeeded`, `failed`, `cancelled`, `reconciliation_hold`).
+- `Broker` meters every dimension from the frozen reservation:
+  - a zero or missing cap dispatches nothing; an unknown charge bound is `price_unknown`; a bound above the cash left is
+    `paid_dispatch_blocked`; a lost send or over-reservation usage is `outcome_unknown`;
+  - it records every answered call with `TaskConfigurations.record_receipt` and stops on a required revalidation;
+  - it never dispatches `submit_proposal`; packet sections are data envelopes.
+- Outputs are one closed envelope of C202 drafts, each checked by `schema_validator()` and sealed server-side.
+- `KernelTasks(connect, witness, scope_id, authority)` admits each attempt as a child job of the job owning the task's
+  root ledger: G4 kind `normalize` (D-SEM03B-5), payload `semantic-task:<realm>/<tenant>/<task>`, and a job id scoped by
+  the ledger. `SemanticTaskHandler` is its `JobHandler` for the one `JobWorker`; compose it by payload prefix.
+- A recorded attempt yields the O207 `DraftProductionV1` (`TaskState.draft()`), built only from the stored invocation,
+  result, trace and accounting (origin `trusted_semantic_task_owner`). No route takes a client draft.
+
+The owner is `engine.workbench.semantic_tasks`:
+- purpose `semantic tasks`; commands `sem_c06_4`, `sem_c06_6` (accepts the task's own exhausted root) and `sem_c13_5`,
+  installed with `with_handler`; reads `sem_c06_1/2/3` and `sem_c13_1/2/3/6/7`; routes `routes.SEMANTIC_TASKS_ROUTES`;
+- `sem_c06_4`/`sem_c06_2` call `MilestonePhases.admit` with association `None` (D-SEM03B-3), so a milestone task kind
+  is 409 `milestone_protocol_required`;
+- the task's root must be the admitted root; refusal codes are field errors;
+- `Runtime.semantic_tasks` is `None` in the shipped runtime: typed 503. There is no panel (F-054, D-SEM03B-2) and no
+  grant (F-018).
+
+Tests:
+- `tests/engine/semantic_tasks/` (fixture `world`; PostgreSQL `test_attempt_jobs_pg.py`, fixture `semantic_jobs`);
+- `tests/engine/workbench/semantic_tasks/` (fixture `task_runs`);
+- support `tests/support/semantic_tasks.py`: `semantic_task_world(tenant=, start=)`, `ScriptedGateway`,
+  `FixtureProcedures`, `FixtureJobs`, `SemanticTasksProvider`, and the O207 oracle `o207_valid`.
+
+## 2026-12-29T14:14:21Z — SEM03B repair round 1: held charges, packet-resolved support, G4 attempts (ADR-243)
+
+Read the SEM03B note above with these changes (kept as written):
+
+- **Unknown charges are held.** `Meter.hold(bound)` takes a call's whole bound from the cash left.
+  An unknown spend is `outcome_unknown` (`charge_unknown`) and the task waits in
+  `reconciliation_hold` with no result and no draft. A bound that is not a non-negative `int` is
+  `price_invalid`. Negative or non-`int` tokens are `usage_unreported`.
+- **Evidence resolves against the packet.** Support, contrary and join `namespace_evidence` resolve
+  through `engine.semantic_tasks.resolve_evidence(item, packet, receipt_ref)`:
+  - `capture_ref` must be one of the packet's `catalog_refs`/`extraction_refs`;
+  - `representation_ref` its `projection_ref`/`schema_ref`;
+  - `locator` one of its locator ids;
+  - `current_use_ref` the accepted receipt (`documents.receipt_artifact`).
+
+  The class is derived from the capture's source. An entry that does not resolve keeps
+  `needs_evidence`. The owner sets each draft's `author_task_id` and `production_trace_refs`
+  (`seal_outputs`). A draft that leaves its scope or claims a review or activation is
+  `failed_contract`.
+- **Fixtures.** Test evidence comes from `SemanticTaskWorld.evidence()`. `envelope(world, ...)`
+  takes the world. `unverified_evidence()` is the old invented one.
+- **States are G4's.** The `SemanticTasks` states are `ready`, `running`, `cancel_requested`,
+  `retry_wait`, `succeeded`, `cancelled`, `dead_letter` and `reconciliation_hold`. The exports are
+  `CANCEL_REQUESTED`, `RETRY_WAIT`, `DEAD_LETTER` and `TERMINAL`; `FAILED` is gone.
+  `TaskState.results()`/`drafts()` keep every attempt's records, and retries append.
+- **Attempt context.** `AttemptContext` needs `deadline`, `scope`, `receipt` and `receipt_ref`.
+  Build it in tests with `attempt_context(world, ...)`. Each step checks cancel and then the
+  deadline (the invocation's, capped by the profile's wall time).
+- **Tools.** Only `ADAPTIVE` (`adaptive_proposal`) is offered tools. `submit_proposal` is refused
+  at invoke (`sink_tool_not_brokered`).
+- **Before the packet is read.** `TaskJobs.root_state(realm, tenant_id, budget_root_id)` is asked
+  first (fixture `FixtureJobs.root`).
+- **Lease key.** The lease key includes the root ledger.
+
+New tests:
+- `tests/engine/semantic_tasks/test_unknown_charges.py`;
+- `test_trusted_support.py`;
+- `test_attempt_exceptions_and_receipts.py`;
+- `test_attempt_limits_and_discretion.py`.
+
+Owed: D-SEM03B-7 (evidence the packet cannot resolve), D-SEM03B-8 (fixed-model evidence
+assembly), D-SEM03B-9 (the SEM-C13 `{id}` reading).
+
+## 2026-12-29T15:55:18Z — SEM03B repair round 2: kernel agreement, nested evidence, whole-item matching (ADR-244)
+
+Read the two SEM03B notes above with these changes (kept as written):
+
+- **The store follows the kernel job.** `SemanticTaskHandler` passes the worker's own heartbeat to
+  `run_attempt(..., heartbeat=)`; the broker renews before every step, and a refusal
+  (`engine.semantic_tasks.LeaseLost`) stops the attempt `outcome_unknown` (`lease_lost:<code>`). A
+  known report is `staged` (task `running`) and recorded with its draft only once
+  `TaskJobs.job_state(realm, tenant_id, job_id)` is `succeeded`, at the next read or control; any
+  other final kernel state leaves the task in that state (or `reconciliation_hold`) with no result
+  or draft. `FixtureJobs.kernel_state` (default `succeeded`) is the offline answer.
+- **Every EvidenceRef is resolved.** Profile claims' and mapping edges' `support`/`contrary` too
+  (`NESTED_EVIDENCE`), and their own `scope` must lie within the task's (`scope_within`).
+  `resolve_evidence(item, packet, receipt_ref, role)` matches one item of
+  `packet_evidence(packet, role)` as a whole: capture, its own representation (`schema_ref` for a
+  schema capture, else `projection_ref`), a locator of the role (never the packet's opposed list),
+  schema version, SHA-256 digest, the receipt in every member.
+- **Fixtures.** `mapping_draft(scope, evidence)` and `profile_draft(world)` cite only packet
+  evidence; `envelope(world)` uses them.
+- **Recheck failures** are `failed_transient` (`recheck_error:<type>`). A lost admission offers
+  `sem_c13_5` (`TaskState.admission_unknown`).
+- **PostgreSQL tests** install the handler by payload prefix (`PayloadHandlers`) and use an
+  `accept` root, which stays `ready`.
+
+New tests: `tests/engine/semantic_tasks/test_kernel_agreement.py`, `test_nested_evidence.py`, and
+four kernel-agreement tests in `test_attempt_jobs_pg.py`.

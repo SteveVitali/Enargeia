@@ -324,6 +324,20 @@ TASK_CONFIGURATION_ROUTES = (
     ("/v1/engine/semantic/models/{id}", "GET", "sem_c06_23"),
     ("/v1/engine/semantic/models/{id}/history", "GET", "sem_c06_24"),
 )
+# The SEM-C06/SEM-C13 task execution owner (SEM03B, ADR-242): invoke, cancel, retry and reads.
+SEMANTIC_TASKS_ROUTES = (
+    ("/v1/engine/semantic/tasks", "GET", "sem_c06_1"),
+    ("/v1/engine/semantic/tasks", "POST", "sem_c06_4"),
+    ("/v1/engine/semantic/tasks/{id}", "GET", "sem_c06_2"),
+    ("/v1/engine/semantic/tasks/{id}/history", "GET", "sem_c06_3"),
+    ("/v1/engine/semantic/tasks/{id}/cancel", "POST", "sem_c06_6"),
+    ("/v1/engine/semantic/operations", "GET", "sem_c13_1"),
+    ("/v1/engine/semantic/operations/{id}", "GET", "sem_c13_2"),
+    ("/v1/engine/semantic/operations/{id}/history", "GET", "sem_c13_3"),
+    ("/v1/engine/semantic/operations/{id}/retry", "POST", "sem_c13_5"),
+    ("/v1/engine/semantic/operations/{id}/attempts", "GET", "sem_c13_6"),
+    ("/v1/engine/semantic/operations/{id}/trace", "GET", "sem_c13_7"),
+)
 
 # The E201-EVAL frame, label, metric-policy, split-policy and rubric routes (ADR-225).
 EVALUATION_DESIGN_ROUTES = (
@@ -469,6 +483,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *SEMANTIC_INTAKE_ROUTES,
         *SEMANTIC_KNOWLEDGE_ROUTES,
         *TASK_CONFIGURATION_ROUTES,
+        *SEMANTIC_TASKS_ROUTES,
         *EVALUATION_DESIGN_ROUTES,
         *SEMANTIC_RULES_ROUTES,
         *SEMANTIC_PROPOSALS_ROUTES,
