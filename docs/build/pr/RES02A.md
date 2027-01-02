@@ -10,17 +10,28 @@ Requirements: REQ-P2-RES-0003 (its candidate part; the independent recall is the
 
 **In a real installation it finds nothing yet, and says why.** Nobody writes an entity (RES03, 173), and nobody says that a resolution policy is active (RES02B, 171), so every task is refused. Nothing is connected in the shipped runtime: each route is a typed 503. No grant and no migration.
 
+## What "complete" means (repair round 1, ADR-350)
+
+An independent review and an adversarial audit found that a search could be called complete when it was not. Now it is complete only if every eligible entity was looked at by every pass that has to look at it, and nothing is unknown:
+
+- a side without anybody is `blocked` and named;
+- a value that the index does not hold leaves every partition of its pass open; a missing index row stops the search until it is repaired;
+- an entity without a key in any pass is an `overflow`;
+- a used-up limit of the task is `deferred_budget` if pairs were found;
+- how many entities and pairs there were is told with every run;
+- a run that broke off is never told as complete, and the last transaction asks all that the others ask.
+
 ## Which passes run
 
 | family | |
 |---|---|
 | scoped identifier | runs |
-| native cross-reference | runs |
+| native cross-reference, to one same record | runs |
 | normalized name, address and time, lexical or embedding, spatial | `unavailable`, each with its reason; a search under a policy with one of them is never complete |
 
 ## What to review
 
-- `passes.py`, `accounting.py`: keys, whole keys or none, the numbers, check 3 and the words of an outcome (ADR-345).
+- `passes.py`, `accounting.py`: keys, whole keys or none, the numbers, check 3 and the words of an outcome (ADR-345, ADR-350).
 - `runs.py`: what is frozen, and what a task is refused for (ADR-343, ADR-344).
 - `attempts.py`: one transaction for each partition, and what stops a run (ADR-346).
 - `inputs.py`: the statements, and who says whether a record may be used.
@@ -32,8 +43,9 @@ Requirements: REQ-P2-RES-0003 (its candidate part; the independent recall is the
 - **The time limit of a task is for each attempt**, and the kernel's root counts an attempt and no pairs (D-RES02A-5).
 - **One document bounds a run**: some hundred to a few thousand pairs, not the 100,000 of D202 (D-RES02A-7).
 - **The numbers of pairs not searched are exact for keys**: a pair that two keys share is in both.
-- **A rebuilt index ends a task**: a new one is needed.
-- **The effect key of a task is looked up without an index** (D-DATA03B-9).
+- **A generation that is replaced ends a task**: a new one is needed. A repaired row does not.
+- **One entity without any key keeps a search open.** The operator is asked whether the design means that (D-RES02A-4 (8)).
+- **A freeze reads the tenant's accepted assertions themselves**, because the index could lack one, and no index serves that read (D-RES01C-3). More than 5,000 are refused (D-RES02A-10).
 
 ## Acceptance layers
 
@@ -44,12 +56,12 @@ AC1 engineered: met. AC2 fixture-verified: met-engineered(D-RES02A-9). AC3 stagi
 - **`make lint` has not run on the finished code**: the host had too little free memory. Ruff passed on the library and the owner only. mypy and every frontend check are owed.
 - The assets were not built, so their sizes are not known. The shell was 216 bytes under its limit before this PR adds one line to it.
 - Every statement was read against the DDL with its CHECKs and foreign keys.
-- Mutants: 72 offline and 26 `pg`, each finds its guard; none has run.
+- Mutants: 129 offline and 49 `pg`, each finds its guard; none has run.
 - Validator (CI-pinned) against 65523f1c: 0 violations in tree mode and in range mode.
-- Tests added, estimated: about 20 s offline, 15 to 30 s with a database, 10 to 15 s in Chromium.
+- Tests added, estimated: about 35 s offline, 45 to 75 s with a database, 10 to 15 s in Chromium.
 
 ## Deferrals
 
-Opened D-RES02A-1 to -9. D-RES01C-4 is routed to RES03 (173). Notes on D-RES01C-3 and -7, D-DATA03A-1 and -3, D-DATA02D-4, D-DATA06A-1 and -9, D-DATA02E-2, D-DATA03B-1, -4 and -9, D-RES04A-3, D-RES04B-1, D-DATA02A-4, D-OPS03-10 and D-ADMIN01A2-2. None closed. For the operator: D-RES02A-4 and D-RES02A-5.
+Opened D-RES02A-1 to -11. D-RES01C-4 is routed to RES03 (173). Notes on D-RES01C-3 and -7, D-DATA03A-1 and -3, D-DATA02D-4, D-DATA06A-1 and -9, D-DATA02E-2, D-DATA03B-1, -4 and -9, D-RES04A-3, D-RES04B-1, D-DATA02A-4, D-OPS03-10 and D-ADMIN01A2-2. None closed. For the operator: D-RES02A-4 and D-RES02A-5.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

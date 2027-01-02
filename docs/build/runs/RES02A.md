@@ -31,7 +31,7 @@ REQ-P2-RES-0003, sole owner of its candidate part: "Preserve candidate frame, ev
 | AC1: the owned symbols and checks, exact identities | engineered | engineered | met | `engine/resolution_candidates/`; ADR-342 to ADR-349; D202 by URI, version and digest |
 | AC2: each local oracle | fixture-verified | engineered | met-engineered(D-RES02A-9) | the table below; the tests have not run |
 | AC3: the four operations, the view, first use with nothing there | staging-verified | engineered | met-engineered(D-RES02A-2, D-RES02A-9) | `engine/workbench/resolution_candidates/`, `resolution-candidates.spec.ts`; not run |
-| AC4: current authority, fences, lost answers, repeats | staging-verified | engineered | met-engineered(D-RES02A-9) | `test_runs_pg.py`, `test_candidate_commands.py`; not run |
+| AC4: current authority, fences, lost answers, repeats | staging-verified | engineered | met-engineered(D-RES02A-9) | `test_runs_pg.py`, `test_inputs.py`, `test_candidate_commands.py`; not run. In the first head most of its negatives were not written; see repair round 1 |
 | AC5: the gap analysis | engineered | engineered | met | this file |
 
 ## The oracles
@@ -120,3 +120,34 @@ Library, owner, view and tests: fabfbb26, 54875ba0. ADRs and the tests of fit: 5
 ## Evidence report
 
 Engineered, and nothing more until hosted CI has run. Synthetic fixtures only: no source, label, entity or person is real here. Nothing here is a claim about recall, about a match or about a real installation.
+
+## Repair round 1
+
+Recorded: 2027-01-02T08:56:23Z. Brief: briefs/res02a-fix1.md. Base of the round: bd1e920e; the work begins after 5e774d4b (the coordinator's Ruff line). ADR-350 is the answer to each finding of the independent review (CHANGES REQUIRED: 4 major, 11 minor) and of the adversarial audit (2 high, 9 medium, 12 low).
+
+**All high, major and medium findings were true and are changed in the code.** Of the low ones, L4, L6 and L11 are kept with their reason (ADR-350 §12).
+
+| AC4's negative | test |
+|---|---|
+| stale fence, lost lease, cancelled job | `test_runs_pg.py::test_an_attempt_that_may_not_act_any_more_records_nothing` |
+| unknown COMMIT of the run | `test_runs_pg.py::test_a_commit_of_the_run_that_did_not_answer_is_settled_by_its_record` |
+| changed digest | `test_inputs.py`, on the reader and without a database |
+| missing generation | `test_runs_pg.py::test_a_generation_that_is_lost_ends_a_run_and_refuses_a_task` |
+| a row that the index lost | `test_runs_pg.py::test_an_index_row_that_is_missing_stops_everything_until_it_is_repaired` |
+| population above its bound; one name for two | `test_runs_pg.py::test_a_name_is_one_policy_and_one_population` |
+| another task under one command; another root | `test_runs_pg.py::test_what_a_task_names_has_to_fit_together` |
+| a change after the last partition | `test_runs_pg.py::test_the_last_partition_is_asked_for_like_every_other` |
+
+What a wrong account could be is in two tables of `test_accounting.py`, one for `run_problems` and one for `frame_problems`.
+
+**The fixture was wrong.** It built the generation before its data, and its tests expected a complete run. Its entities are accepted by the real kernel now, and the generation is built after them.
+
+**Own readings**, beside the coordinator's decisions: the octet limit of a task is treated like its limit of pairs; one name of a policy or population is one record; the key of a link is the ID of the record alone; an entity without any key that makes no pair leaves `no-key` `partial` with 0.
+
+**Evidence of this round**
+
+- **No test, database case, browser spec or mutant has run.** The order is none on this host; hosted CI stopped at Ruff on the first head.
+- Mutants: `mutants.py check`: 129 offline and 49 `pg`, 0 without their guard. They include the ten of the reviewer. The guard "an unknown joins" is gone, and its mutant with it.
+- Time added, estimated: about 15 s offline, 30 to 45 s with a database (13 more cases; one sleeps about 2 s).
+- Lint, assets and validator: in the last lines of this file.
+- ci: pending (the coordinator records it at the push)

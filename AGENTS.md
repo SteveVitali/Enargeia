@@ -3655,3 +3655,16 @@ Read the DATA06A note above with these changes (kept as written).
 - **Locks**: the tenant's (advisory, class 164), then the kernel's.
 - **Routes**: owner `engine.workbench.resolution_candidates` (purpose "resolution candidates"; `routes.RESOLUTION_CANDIDATE_ROUTES`; `Runtime.resolution_candidates` is `None` in the shipped runtime, so each is a typed 503). View: `frontend/src/knowledge/candidate-run-records.ts`.
 - **Tests**: `tests/support/resolution_candidates.py` (frames and features in memory), `resolution_candidate_rows.py` (entities on PostgreSQL), `resolution_candidate_routes.py` (`MountedCandidates`, `CandidatesProvider`); the browser server adds `connect_candidates` and `end_candidate_run` (mirrored in `ServerCommand`). Removal mutants: `docs/build/reports/RES02A-proof/mutants.py`.
+
+## 2027-01-02T08:56:23Z — RES02A repair round 1: what "complete" means (ADR-350)
+
+Read the RES02A note above with these changes (kept as written).
+
+- **Complete** (`algorithm_complete`, `candidates`, `no_candidates_in_searched_frame`) is said only when every eligible entity was looked at by every pass that has to look at it, and nothing is unknown. Change it in `accounting.outcome_of` only, and let `run_problems` and `runs.frame_problems` refuse what is false; the writer and each reader ask both.
+- **An entity without a key**: *unseen* (the index does not hold its value, or its native state is no true absence) makes every partition of that pass `partial` with `null`; with a key in another pass that runs it is covered there; without one in any it is an `overflow`.
+- **The index is not trusted**: eligibility is read from `assertion_version`. A row that is missing or differs is damage (`accepted_index_differs`): the freeze refuses, a run fails as transient, and the same task goes on after `canonical_projections.build` at the same vector. In tests build the generation after the data.
+- **A side without anybody** is `blocked` and named. **How much there was** (`Frame.eligible`) is fixed in the frame and told first in the state.
+- **A used-up limit of the task** is `deferred_budget` if pairs were found, and a new task with a larger limit goes on. Time: the same task.
+- **A run without an outcome** is told with what was recorded up to its own number, never as complete (`told_of`, which gives a `Statement`). Past its deadline and without a live lease it is not open.
+- **The lock** (class 164) is of the effect key, not of the tenant. Each transaction of an attempt, the last one too, asks uses, repairs, policy and generation (`CandidateRunHandler._stands`).
+- The cross-reference family is `native_cross_reference_same_target` (`SAME_TARGET`).
