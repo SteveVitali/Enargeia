@@ -171,3 +171,8 @@ Order: briefs/data03b-fix2.md, after the focused re-review (one major finding in
 **What has run since repair round 1**: `ruff format` changed five files (7ae81da9, the coordinator). `make lint` whole: exit 0 on the code of this round (2027-01-02T04:25:20Z): ruff, format (1,707 files), mypy (786 files), the wire, tsc, ESLint, Prettier, and the checker's inventory, map and live. So the sentence of round 1 that no lint or type check had run holds only for that round.
 
 **Not run**: pytest, database cases, frontend unit tests, browser specs and mutants (109 offline, 37 `pg`; `check`: 0 lost). Hosted CI on a3986991 had not reported to this worker when this was written.
+
+## Hosted CI (2027-01-02T05:18:51Z)
+
+- ci: 53241271977 on 21522df4, the first run ever, failed (18,610 passed and 111 failed in Python and PostgreSQL, Chromium 210 passed and 3 failed): no candidate could be recorded, and the browser forms sent null versions; 53246634541 on a3986991 failed on six tests, all faults of the tests, and on the formatting of five files (18,753 passed in Python and PostgreSQL, Chromium 213); 53249639902 on b2eab1ed passed (18,759 passed and 3 skipped in Python and PostgreSQL, checker 356, Chromium 213, validator clean in both modes).
+- Not run anywhere, because the host refuses local runs for lack of memory: the 109 offline and 37 `pg` removal mutants, and the probes of the reviewer and the auditor.

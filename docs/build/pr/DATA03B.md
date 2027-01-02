@@ -81,4 +81,11 @@ After a focused re-review, which closed every major finding of the first review 
 
 2027-01-02T04:25:20Z: `make lint` whole has run since repair round 1, exit 0. Tests, browser specs and mutants of both rounds have not run locally; hosted CI is their first run.
 
+## Hosted CI (replaces what the evidence above calls not run)
+
+- **Hosted CI 53249639902 passed on b2eab1ed (repair rounds 1 and 2): 18,759 passed and 3 skipped in Python and PostgreSQL, checker 356, Chromium 213, validator clean in both modes.**
+- Before it: 53241271977 on 21522df4, the first run ever, failed (18,610 passed and 111 failed in Python and PostgreSQL, Chromium 210 passed and 3 failed): no candidate could be recorded, and the browser forms sent null versions; 53246634541 on a3986991 failed on six tests, all faults of the tests, and on the formatting of five files (18,753 passed in Python and PostgreSQL, Chromium 213).
+- Not run anywhere, because the host refuses local runs for lack of memory: the 109 offline and 37 `pg` removal mutants, and the probes of the reviewer and the auditor.
+- CI on the closing head is a condition of leaving draft.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
