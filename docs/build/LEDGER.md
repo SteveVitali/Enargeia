@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      RES02A              # 164 (first run merged; review, audit and hosted CI follow); DATA06A #108 ready
+nextTicket:      RES02A              # 164 (repair rounds 1 and 2 merged, reviews finished; hosted CI follows); DATA06A #108 merged
 lastCompleted:   DATA06A             # ready #108, engineered/fixture layers (D-DATA06A-1..10 owed: authority, store, orphans, consumer, readings, evidence)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-02T08:17:32Z
+updatedAt:       2027-01-02T09:38:12Z
 ```
 
 ## OPEN FINDINGS
@@ -1748,3 +1748,5 @@ updatedAt:       2027-01-02T08:17:32Z
 - 2027-01-02T09:05:51Z — repair — RES02A # 164 repair round 1 (res02a-work, bd1e920e..HEAD; ADR-350, ADR-351): a search is complete only when every eligible entity was looked at and nothing is unknown. A side without anybody is blocked; an index row that is missing stops a search until it is repaired; an entity without any key is an overflow; a used-up limit of the task is deferred; each run tells how much there was. All high, major and medium findings were confirmed and changed. Hosted CI on 350c9684 failed 49 Python and 3 browser tests of this ticket for three causes, one of them in the library: an SQL alias twice, so no search had ever worked on a database. All corrected. `make lint` is twelve targets and CI reports each that fails. **Verify:** validator in both modes, 0 violations; mutants `check` 129 offline and 49 `pg`, 0 lost. **Lint ran in hosted CI only and stopped at its first step; no test, database case, browser spec or mutant of the repaired code had run at this entry** (host short of memory). ci: pending on be369f79; the coordinator records it · **Deferrals:** opened D-RES02A-10 and -11; notes on D-RES02A-1, -2, -4, -5, -7, -9, D-OPS02-2, D-RES01C-3, D-DATA02D-4, D-DATA03B-9; none closed · harness: claude-code/claude-opus-5-6/subagent
 
 - 2027-01-02T09:14:27Z — repair — RES02A # 164 repair round 2 (res02a-work, fed5a0ff..HEAD; ADR-352): a value that is stated without a qualifier of its pass leaves its entity unseen there, so every partition of the pass is open with an unknown number and the run is never complete. ADR-352 §2 lists every way in which a stated value ends without a key. Two who record one name at once get a closed conflict (409) and not 503. The word for an unseen value is said whenever there was one; three words say "may". The nine minors of the re-review are fixed or answered. **Verify:** validator in both modes; mutants `check` 134 offline and 50 `pg`, none run; no test, lint or type check has run on these changes (the coordinator's order: hosted CI only) · ci: pending (coordinator records) · **Deferrals:** D-RES02A-4 (8) asks two more things; D-RES02A-10 stays with DATA04A (174), confirmed, provisional; none opened or closed · harness: claude-code/claude-opus-5-6/subagent
+
+- 2027-01-02T09:38:12Z — coordinator — RES02A # 164: independent review (CHANGES REQUIRED) and adversarial audit (2 high) found that a run could say `algorithm_complete` too early. Repair round 1 (ADR-350) closes that; the focused re-review of be369f79 says READY WITH MINORS, and round 2 (ADR-352) answers its nine small findings, read by the coordinator. No further review follows. ADR-351: `make lint` is twelve steps and CI reports each that fails. D-RES02A-10 is with DATA04A (174), provisional. **Verify:** CI 53271244288 on 350c9684 failed (49 Python tests and 3 browser tests of this ticket, and one Ruff line); CI 53275687688 on be369f79 passed every test (19,346 passed and 3 skipped, Chromium 217) and failed on one Ruff line, so no later lint step has run. Hosted CI on this head is the first run of round 2 and the first whole lint · **Deferrals:** D-RES02A-10 and -11 opened by round 1; notes on -2, -4, -7 and -10; none closed · harness: claude-code/claude-opus-5-6/coordinator
