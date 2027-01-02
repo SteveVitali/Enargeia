@@ -11,7 +11,7 @@ import pytest
 
 from engine.canonical_commits import CommitRefusal
 from engine.canonical_projections import Bounds
-from engine.generation_releases import Published, publication, publish
+from engine.generation_releases import Published, behind, publication, publish
 from tests.support.canonical_commits import EPOCH, TENANT
 from tests.support.generation_releases import HOME, PUBLISHER, example, release_gates
 
@@ -124,6 +124,18 @@ def test_the_head_and_the_vector_stop_it_too(script: Script) -> None:
     assert refused(script) == "stale_head"
     script.head = SimpleNamespace(release_id=None, revision=0, cuts=(("A", 3),))
     assert refused(script) == "generation_superseded"
+
+
+@pytest.mark.parametrize(
+    ("vector", "head", "expected"),
+    [(CUT, (), False), (CUT, CUT, False), ((("A", 3), ("B", 2)), CUT, False),
+     ((*CUT, ("C", 1)), CUT, False), ((("A", 1), ("B", 9)), CUT, True),
+     (CUT[:1], CUT, True), (CUT, (*CUT, ("C", 0)), True)],
+)  # fmt: skip
+def test_a_vector_is_behind_with_one_earlier_or_missing_scope(
+    vector: Any, head: Any, expected: bool
+) -> None:
+    assert behind(vector, head) is expected
 
 
 def test_what_was_published_before_is_answered_whatever_is_served_since(script: Script) -> None:

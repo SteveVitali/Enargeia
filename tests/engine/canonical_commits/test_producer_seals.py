@@ -421,7 +421,7 @@ def test_a_record_with_a_profile_of_its_own_is_stored_as_it_is_or_not_at_all() -
         return store_exact_record(conn, "A", named, "r-1", record, producer=producer, **given)
 
     assert refused(lambda: exact("FixtureRecord", manifest)) == "artifact_profile"
-    assert refused(lambda: exact(kind, manifest, "generation releases")) == "artifact_kind_owned"
+    assert refused(lambda: exact(kind, manifest, "fixture subtype")) == "artifact_kind_owned"
     other = manifest | {"fingerprint": "a" * 64}  # not the one of its own members
     assert refused(lambda: exact(kind, other)) == "artifact_shape"
     sealed = seal_artifact({"manifest": manifest}, kind, "r-1")

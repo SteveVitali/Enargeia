@@ -184,6 +184,22 @@ def test_an_attempt_after_the_outcome_does_nothing_again(scripted: Any) -> None:
     assert outcome.result_ref == f"{NAME}:stale_head" and not scripted.recorded
 
 
+def test_a_publication_is_paid_by_the_root_that_its_candidate_names(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Another root is refused when it is asked, and not by the attempt (ADR-330 §5)."""
+    made, said = (VersionRef(k, "x", "1", "a" * 64) for k in ("GenerationManifest", "Validation"))
+    last = SimpleNamespace(ref=said, candidate={"root_budget_id": "root-1"})
+    monkeypatch.setattr(operations, "read_generation", lambda *_: SimpleNamespace(ref=made))
+    monkeypatch.setattr(operations, "last_validation", lambda *_: last)
+    plan = {"action": "publish", "generation_ref": made.to_json(), "budget_root_id": "root-1",
+            "validation_ref": said.to_json()}  # fmt: skip
+    nobody: Any = None
+    assert operations._require_named(nobody, "t1", plan).ref == made
+    with pytest.raises(CommitRefusal, match="budget_root_differs"):
+        operations._require_named(nobody, "t1", plan | {"budget_root_id": "root-2"})
+
+
 def test_only_the_jobs_own_operation_of_the_own_scope_is_run(scripted: Any) -> None:
     for job in (job_of("another"), job_of(tenant=None), job_of(scope="A")):
         assert told(run(scripted, job)) == ("known_no_effect", "payload")

@@ -440,6 +440,14 @@ def test_one_operation_at_a_time_and_each_once(connect: Connect) -> None:
     gone = replace(wanted.generation, id="generation-none")
     absent = replace(wanted, command_id="v4", generation=gone)
     assert refused(lambda: asked(conn, absent)) == "generation_absent"
+    left = asked(conn, replace(wanted, command_id="v5"))
+    job = read_job(conn, left.operation_id, [HOME], TENANT)
+    assert job is not None
+    cancel(conn, job.cancellation_scope_id, "authority", context(HOME))
+    conn.commit()
+    ended = read_operation(conn, TENANT, left.operation_id)
+    assert ended is not None and (ended.state, ended.job_state) == ("unanswered", "cancelled")
+    assert ended.ended_at is not None and ended.ended_at >= left.recorded_at
 
 
 def test_a_scope_publishes_for_one_tenant(connect: Connect) -> None:

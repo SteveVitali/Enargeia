@@ -20,6 +20,7 @@ from engine.workbench.generation_releases.projection import (
     REFUSED,
     told,
 )
+from engine.workbench.generation_releases.records import COMPARISONS_MAX
 from engine.workbench.routes import GENERATION_RELEASE_ROUTES, addressable
 from engine.workbench.runtime import Runtime
 from tests.engine.workbench.support import T0
@@ -249,6 +250,22 @@ def test_a_list_reads_one_page_and_says_truly_whether_it_is_whole(routes) -> Non
             found = routes.json(path, wire)
             assert (names(found), found["completeness"]) == ([name], word)
             assert routes.records.read_whole == ([name] if path == RELEASES else [])
+
+
+def test_the_newest_comparisons_are_told_and_whether_there_are_more(routes) -> None:
+    routes.publish()
+    second = routes.publish_next()
+    routes.done(COMPARE)
+    ((_, body, at),) = routes.records.compared
+    path = f"{RELEASES}/{second}/history"
+    for count, word in ((COMPARISONS_MAX, "complete_in_frame"), (COMPARISONS_MAX + 1, "partial")):
+        routes.records.compared = [(f"comparison-{n}", body, at) for n in range(count)]
+        found = routes.json(path, "arch_c05_3")
+        assert found["completeness"] == word
+        assert f"at_most_the_latest_{COMPARISONS_MAX}_comparisons" in found["omission_codes"]
+    newest = routes.json(f"{path}?filter_ref=comparison-{COMPARISONS_MAX}", "arch_c05_3")
+    oldest = routes.json(f"{path}?filter_ref=comparison-0", "arch_c05_3")
+    assert len(newest["items"]) == 1 and oldest["items"] == []
 
 
 def test_a_generation_behind_a_head_that_is_told_is_not_offered(routes) -> None:
