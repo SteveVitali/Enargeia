@@ -50,7 +50,8 @@ context.
 
 Outcomes: a write the database refuses before its commit is a ``StoreConflict`` (a history or
 identity conflict, or a deadlock abort between two scopes' writers: ADR-134 §6) or a
-``StoreUnavailable`` (anything else), and nothing is stored. A write whose commit outcome is
+``StoreUnavailable`` (anything else, a lock not granted within ``LOCK_WAIT`` included: the caller
+may make the same write again), and nothing is stored. A write whose commit outcome is
 unknown (an error after the last statement) is a ``StoreUnavailable`` with ``unknown`` set: the
 store refuses every later write, and the registry stops serving policy. Any other interruption
 propagates unchanged; ``last_outcome_unknown`` says whether it came after the last statement (a
@@ -83,6 +84,11 @@ if TYPE_CHECKING:
 # The advisory lock class of an object's head (the two-key form; the second key is the object's
 # identity hash): serializes head moves of one object across every registry scope (ADR-133 §7).
 HEAD_LOCK_CLASS: Final = 0x504F4C48  # "POLH"
+# How long a write waits for any one lock before it is refused, unless its connection sets a bound
+# of its own. A write may wait for more than one, and queued writes each have it (ADR-269 §2). The
+# registry's lock is held meanwhile, and a caller that holds the scope's row may be waiting for that
+# lock: PostgreSQL sees one of the two waits (ADR-268 §1).
+LOCK_WAIT: Final = "5s"
 
 # The F1 record types the installed schema holds as validated records (core_base.sql:502-505).
 DURABLE_TYPES: Final = frozenset(
@@ -340,6 +346,7 @@ class DatabaseRecordStore:
         self.last_outcome_unknown = False
         try:
             with conn.transaction():
+                bound = self._bound_lock_waits()
                 setting = conn.execute(
                     "SELECT nullif(current_setting('app.tenant_id', true), '')"
                 ).fetchone()
@@ -358,6 +365,8 @@ class DatabaseRecordStore:
                     self._insert(record, sequence, recorded_at, tenant_id, retention)
                 if journal is not None:
                     self._journal(*journal, sequence)
+                # The caller's own bound again: a nested write shares the caller's transaction.
+                conn.execute("SELECT set_config('lock_timeout', %s, true)", (bound,))
                 written = True
         except StoreConflict:
             raise
@@ -381,6 +390,15 @@ class DatabaseRecordStore:
             if written and not self._nested:
                 self._broken = True
             raise
+
+    def _bound_lock_waits(self) -> str:
+        """Bound this transaction's lock waits by ``LOCK_WAIT`` where its connection sets no
+        bound, and return the setting found."""
+        row = self._conn.execute("SELECT current_setting('lock_timeout')").fetchone()
+        found = "0" if row is None else str(row[0])
+        if found == "0":
+            self._conn.execute("SELECT set_config('lock_timeout', %s, true)", (LOCK_WAIT,))
+        return found
 
     def _commit_point(
         self,

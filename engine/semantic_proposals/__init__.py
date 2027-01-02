@@ -24,6 +24,7 @@ from .checks import (
     lineage_decision,
     meaning_lineage,
     profile_meaning,
+    scope_problems,
     scopes_disjoint,
     unless_withheld,
 )
@@ -111,6 +112,7 @@ __all__ = [
     "meaning_lineage",
     "profile_meaning",
     "rubric_ref",
+    "scope_problems",
     "scopes_disjoint",
     "unless_withheld",
 ]

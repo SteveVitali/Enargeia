@@ -19,6 +19,11 @@
   milestone readout, each ``current``, ``superseded`` (recorded, but no longer its owner's
   current version) or ``absent``. ``None`` is unknown authority (503).
 
+``RunArtifacts``, ``RunObservations`` and ``LockEvidence`` are asked under the registry's lock, and
+by the current eligibility check while it holds control scope rows: each answers without waiting for
+a control scope row, or for any lock whose holder may wait for one (ADR-268 §1). The kernel cannot
+promise that, so ``RunJobs`` is never asked under that lock.
+
 An owner that raises has not answered: ``answered`` turns that into its typed unknown (503).
 
 None of them is connected in production: every run is then unavailable (F-018, D-EVAL02A-2).
@@ -176,7 +181,7 @@ class RunJobs(Protocol):
 
     def register(self, admission: RunAdmission) -> str:
         """Admit the run as a kernel child job of its root; returns the job ID or raises
-        ``RunRefusal``."""
+        ``RunRefusal`` (``JOB_ENDED``: the run's job exists and will run no attempt)."""
         ...
 
     def outcome(self, realm: str, tenant_id: str, job_id: str) -> JobOutcome | None:

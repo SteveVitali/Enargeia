@@ -18,7 +18,11 @@ owns (``records``). It is tenant-private and per realm.
   outcome exposure, and bound by no earlier run (one frozen final look), outside artifacts
   current, an environment no gate admits refused 503, the charter's root the admitted root and
   recorded (``RunJobs.root_state``: absent 422, exhausted 429, unknown 503). The run is
-  admitted as a kernel child job **before** it is recorded; a refusal records nothing.
+  admitted as a kernel child job **before** it is recorded; a refusal records nothing. The kernel
+  is asked outside this registry's lock and every rule is judged again before the run is recorded
+  (ADR-268 §1); a job whose run is then refused is named (``refused_admissions``) and runs
+  nothing. The same command may be admitted later on that job, but never once the job has ended
+  or its handler was told that it has no run (409 ``run_job_ended``, ADR-269 §1).
 * **Readouts** (``stage`` then ``settle``: the trusted job handler's act, never a route; ADR-247):
   ``stage`` computes them inside a claimed kernel attempt and keeps them unserved; ``settle``
   serves them only once the kernel committed exactly that attempt (``RunJobs.outcome``:
@@ -48,6 +52,7 @@ owns (``records``). It is tenant-private and per realm.
 from __future__ import annotations
 
 import copy
+import itertools
 import threading
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
@@ -112,6 +117,7 @@ from .states import (
     JudgedEvaluation,
     ReadoutLock,
     Recorded,
+    RefusedAdmission,
     RunState,
     Staged,
 )
@@ -123,6 +129,7 @@ from .vocabulary import (
     E201,
     EVIDENCE_CLASS,
     GATED_ENVIRONMENTS,
+    JOB_ENDED,
     PAYLOAD_PREFIX,
     PROMOTION_BLOCKED,
     READOUT_KIND,
@@ -142,6 +149,9 @@ _INVALIDATED: Final = "invalidated:"
 _OWNER: Final = "evaluation run owner"
 # How often a read judges again when the evaluation changed while it was judged.
 _JUDGMENTS: Final = 4
+# How long (seconds) an act on a run waits for the admission of that same run to end; past it the
+# admission's outcome is unknown (503).
+_ADMISSION_WAIT: Final = 30.0
 
 
 def _versioned(ref: Mapping[str, Any], pointer: str) -> None:
@@ -183,7 +193,9 @@ def _refused(refusal: DesignRefusal) -> RunRefusal:
 
 
 class EvaluationRuns:
-    """The registry (module docstring)."""
+    """The registry (module docstring). Its lock is never held while the kernel is asked
+    (``RunJobs``, or a job's heartbeat): the kernel waits for control scope rows, and a caller
+    holding those rows waits for this lock (the current eligibility check; ADR-268 §1)."""
 
     def __init__(
         self,
@@ -203,6 +215,14 @@ class EvaluationRuns:
         self._runs: dict[tuple[str, str, str], RunState] = {}
         self._order: list[tuple[str, str, str]] = []
         self._commands: set[tuple[str, str, str]] = set()
+        # The runs being registered with the kernel now, the jobs whose run was then refused and
+        # the order attempts started to stage in.
+        self._admitting: set[tuple[str, str, str]] = set()
+        self._admission_ended = threading.Condition(self._lock)
+        self._refused: dict[tuple[str, str, str], RefusedAdmission] = {}
+        # Runs whose job a worker already took and found no run for: the kernel ends that job.
+        self._turned_away: set[tuple[str, str, str]] = set()
+        self._starts = itertools.count(1)
 
     # --- reads --------------------------------------------------------------------------------
 
@@ -225,6 +245,12 @@ class EvaluationRuns:
             return copy.deepcopy(
                 tuple(self._runs[k] for k in self._order if k[:2] == (realm, tenant_id))
             )
+
+    def refused_admissions(self, realm: str, *, tenant_id: str) -> tuple[RefusedAdmission, ...]:
+        """The kernel jobs registered for runs that were then refused: each names no recorded
+        run, so its handler stops before any step (``run_absent``)."""
+        with self._lock:
+            return tuple(r for k, r in self._refused.items() if k[:2] == (realm, tenant_id))
 
     def evaluated_state(self, realm: str, run_id: str, *, tenant_id: str) -> EvaluatedState | None:
         """What a judgement of this run rests on now (``EvaluatedState``)."""
@@ -404,6 +430,70 @@ class EvaluationRuns:
             _versioned(body[name], f"/{name}")
         for index, arm in enumerate(body["arm_refs"]):
             _versioned(arm, f"/arm_refs/{index}")
+        _, root = self._judged_admission(realm, tenant_id, body, actor, now, admitted_root)
+        root_state = answered(
+            lambda: self.jobs.root_state(realm, tenant_id, root), "budget_root_unknown"
+        )
+        if root_state is None:
+            raise RunRefusal("unavailable", "budget_root_unknown")
+        if root_state == "absent":
+            raise RunRefusal("invalid", "budget_root_absent")
+        if root_state != "admitted":
+            raise RunRefusal("exhausted", "budget_exhausted")
+        with self._lock:
+            run_id = self._identifier(realm, tenant_id, "run", command_id)
+            key = (realm, tenant_id, run_id)
+            if self._admission_waited(key):  # the same command's admission ended meanwhile
+                self._judged_admission(realm, tenant_id, body, actor, now, admitted_root)
+                self._identifier(realm, tenant_id, "run", command_id)
+            self._admitting.add(key)
+        try:
+            job_id = self.jobs.register(
+                RunAdmission(realm, tenant_id, run_id, root, f"{operation_id}:{command_id}")
+            )
+            with self._lock:
+                try:
+                    chosen, _ = self._judged_admission(
+                        realm, tenant_id, body, actor, now, admitted_root
+                    )
+                    if key in self._turned_away:
+                        raise RunRefusal("conflict", JOB_ENDED)
+                except Exception as failure:
+                    code = failure.code if isinstance(failure, RunRefusal) else "judgement_failed"
+                    self._refused[key] = RefusedAdmission(run_id, job_id, code, operation_id, now)
+                    raise
+                self._fresh(realm, tenant_id, "run", command_id)
+                self._refused.pop(key, None)
+                recorded = self._recorded(RUN_KIND, run_id, "1", body, actor, now, command_id)
+                event = HistoryEvent("admitted", actor, now, operation_id, recorded.ref)
+                state = RunState(run_id, tenant_id, recorded, copy.deepcopy(dict(chosen.ref)),
+                                 job_id, ADMITTED, (event,))  # fmt: skip
+                self._runs[key] = state
+                self._order.append(key)
+                return copy.deepcopy(state)
+        finally:
+            with self._lock:
+                self._admitting.discard(key)
+                self._admission_ended.notify_all()
+
+    def _admission_waited(self, key: tuple[str, str, str]) -> bool:
+        """Wait, with this registry's lock released, until no admission of run ``key`` is in
+        progress; whether there was one."""
+        if key not in self._admitting:
+            return False
+        if not self._admission_ended.wait_for(
+            lambda: key not in self._admitting, timeout=_ADMISSION_WAIT
+        ):
+            raise RunRefusal("unavailable", "run_admission_pending")
+        return True
+
+    def _judged_admission(
+        self, realm: str, tenant_id: str, body: Mapping[str, Any], actor: str, now: datetime,
+        admitted_root: str,
+    ) -> tuple[Recorded, str]:  # fmt: skip
+        """Every rule of an admission this registry judges itself, on current state: the exact
+        charter version and its budget root. Asked before the kernel is, and again before the
+        run is recorded."""
         with self._lock:
             charter = self._charters.get((realm, tenant_id, str(body["charter_ref"]["id"])))
             chosen = (
@@ -439,27 +529,7 @@ class EvaluationRuns:
             root = str(bound["budget_root_id"])
             if root != admitted_root:
                 raise RunRefusal("invalid", "budget_root_not_admitted", "/charter_ref")
-            root_state = answered(
-                lambda: self.jobs.root_state(realm, tenant_id, root), "budget_root_unknown"
-            )
-            if root_state is None:
-                raise RunRefusal("unavailable", "budget_root_unknown")
-            if root_state == "absent":
-                raise RunRefusal("invalid", "budget_root_absent")
-            if root_state != "admitted":
-                raise RunRefusal("exhausted", "budget_exhausted")
-            run_id = self._identifier(realm, tenant_id, "run", command_id)
-            job_id = self.jobs.register(
-                RunAdmission(realm, tenant_id, run_id, root, f"{operation_id}:{command_id}")
-            )
-            self._fresh(realm, tenant_id, "run", command_id)
-            recorded = self._recorded(RUN_KIND, run_id, "1", body, actor, now, command_id)
-            event = HistoryEvent("admitted", actor, now, operation_id, recorded.ref)
-            state = RunState(run_id, tenant_id, recorded, copy.deepcopy(dict(chosen.ref)), job_id,
-                             ADMITTED, (event,))  # fmt: skip
-            self._runs[(realm, tenant_id, run_id)] = state
-            self._order.append((realm, tenant_id, run_id))
-            return copy.deepcopy(state)
+            return chosen, root
 
     def _independent(self, realm: str, tenant_id: str, body: Mapping[str, Any], actor: str) -> None:
         """The evaluator judges truth and candidates someone else made (ADR-248 §5): never a
@@ -528,16 +598,16 @@ class EvaluationRuns:
         now: datetime, step: Callable[[], object] = lambda: None,
     ) -> Staged:  # fmt: skip
         """Compute an admitted run's trusted results inside the kernel attempt ``attempt_id`` of
-        its own job, calling ``step`` (the attempt's heartbeat) before each arm; nothing is
-        kept when it raises. The results stay unserved until ``settle`` (module docstring)."""
+        its own job, calling ``step`` (the attempt's heartbeat) before each arm, outside this
+        registry's lock; nothing is kept when it raises, or when an attempt that started later
+        already staged. The results stay unserved until ``settle`` (module docstring)."""
+        key = (realm, tenant_id, run_id)
         with self._lock:
-            run = self._runs.get((realm, tenant_id, run_id))
-            if run is None:
-                raise RunRefusal("absent", "run_absent")
-            if run.state != ADMITTED:
-                raise RunRefusal("conflict", "run_not_admitted")
-            if job_id != run.job_id:
-                raise RunRefusal("conflict", "job_not_the_runs")
+            self._admission_waited(key)  # its job may be claimed before the run is recorded
+            if key not in self._runs:
+                self._turned_away.add(key)
+            run = self._stageable(key, job_id)
+            started = next(self._starts)
             charter = self._charter_version(realm, tenant_id, run.charter_ref)
             frozen = self._frozen_frame(realm, tenant_id, run.request.body["frame_ref"])
             entries = [e for e in frozen["opportunities"] if e["disposition"] == "included"]
@@ -548,21 +618,33 @@ class EvaluationRuns:
                 )
                 if protocol is None:
                     raise RunRefusal("unavailable", "study_protocol_unavailable")
-            outcomes = []
-            for arm in run.request.body["arm_refs"]:
-                step()
-                outcomes.append(
-                    self._arm(realm, tenant_id, run, charter, arm, entries, protocol, now)
-                )
-            # Within G4's 256-character reference bound whatever the realm and tenant names.
-            digest = content_digest([realm, tenant_id, run_id, attempt_id, [
-                [o.binding.ref, None if o.readout is None else o.readout.ref] for o in outcomes
-            ]])  # fmt: skip
-            result_ref = f"{PAYLOAD_PREFIX}{digest}"
-            used = tuple(str(e["opportunity_id"]) for e in entries)
-            staged = Staged(job_id, attempt_id, result_ref, tuple(outcomes), now, used)
-            self._runs[(realm, tenant_id, run_id)] = replace(run, staged=staged)
+        outcomes = []
+        for arm in run.request.body["arm_refs"]:
+            step()
+            outcomes.append(self._arm(realm, tenant_id, run, charter, arm, entries, protocol, now))
+        # Within G4's 256-character reference bound whatever the realm and tenant names.
+        digest = content_digest([realm, tenant_id, run_id, attempt_id, [
+            [o.binding.ref, None if o.readout is None else o.readout.ref] for o in outcomes
+        ]])  # fmt: skip
+        result_ref = f"{PAYLOAD_PREFIX}{digest}"
+        used = tuple(str(e["opportunity_id"]) for e in entries)
+        staged = Staged(job_id, attempt_id, result_ref, tuple(outcomes), now, used, started)
+        with self._lock:
+            held = self._stageable(key, job_id)
+            if held.staged is not None and held.staged.started > started:
+                raise RunRefusal("conflict", "attempt_superseded")
+            self._runs[key] = replace(held, staged=staged)
             return copy.deepcopy(staged)
+
+    def _stageable(self, key: tuple[str, str, str], job_id: str) -> RunState:
+        run = self._runs.get(key)
+        if run is None:
+            raise RunRefusal("absent", "run_absent")
+        if run.state != ADMITTED:
+            raise RunRefusal("conflict", "run_not_admitted")
+        if job_id != run.job_id:
+            raise RunRefusal("conflict", "job_not_the_runs")
+        return run
 
     def discard(self, realm: str, tenant_id: str, run_id: str, attempt_id: str) -> None:
         """Drop what attempt ``attempt_id`` staged (its attempt stopped before it reported)."""
@@ -574,22 +656,24 @@ class EvaluationRuns:
     def settle(self, realm: str, tenant_id: str, run_id: str, *, now: datetime) -> RunState:
         """Serve a staged result once the kernel committed exactly its attempt, withhold it when
         the job ended otherwise, else keep it unserved (module docstring). Unknown kernel state
-        changes nothing."""
+        changes nothing. The kernel is asked outside this registry's lock and its answer, final
+        once given, is applied to the run as it then stands."""
+        asked = self.run(realm, run_id, tenant_id=tenant_id)
+        if asked is None:
+            raise RunRefusal("absent", "run_absent")
+        if asked.state != ADMITTED:
+            return asked
+        try:
+            answer = self.jobs.outcome(realm, tenant_id, asked.job_id)
+        except RunRefusal:
+            raise
+        except Exception:
+            # The kernel could not be read (a connection or execution error): its state is
+            # unknown authority, a typed 503, never an untyped failure (ADR-248 §6).
+            raise RunRefusal("unavailable", "kernel_unavailable") from None
         with self._lock:
-            run = self._runs.get((realm, tenant_id, run_id))
-            if run is None:
-                raise RunRefusal("absent", "run_absent")
-            if run.state != ADMITTED:
-                return copy.deepcopy(run)
-            try:
-                answer = self.jobs.outcome(realm, tenant_id, run.job_id)
-            except RunRefusal:
-                raise
-            except Exception:
-                # The kernel could not be read (a connection or execution error): its state is
-                # unknown authority, a typed 503, never an untyped failure (ADR-248 §6).
-                raise RunRefusal("unavailable", "kernel_unavailable") from None
-            if answer is None or answer.state not in _KERNEL_FINAL:
+            run = self._runs[(realm, tenant_id, run_id)]  # a recorded run is never removed
+            if run.state != ADMITTED or answer is None or answer.state not in _KERNEL_FINAL:
                 return copy.deepcopy(run)
             staged = run.staged
             committed = (

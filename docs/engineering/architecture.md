@@ -763,6 +763,9 @@ engine/
   method_comparison/   same-frame method comparison, promotion proposals and bounded
                        investigations (library): vocabulary, records (seams), frames, scopes, metrics, costs,
                        comparison, claims, investigations, registry (MethodComparisons)
+  semantic_eligibility/ the one current semantic eligibility check (library): vocabulary, records,
+                       ports, owners (LandedOwners), controls (StoredControls), check
+                       (SemanticEligibility), assertions (AssertionEligibility handler)
   release/             runtime qualification and release control (library): evidence, compatibility
                        (the sole matrix), records (closed G4 records), guard (check_release), repair
                        (RepairLedger), operational (OperationalBook), licenses (LicenseInventory)
@@ -828,6 +831,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.evaluation_runs` | the E201 evaluation charters (exact frozen frame, its split and metric policy, current arms and oracle, an exactly matching study protocol), SP-RUN run admission (exact current charter and protocol at the server's now, one final look, independent evaluator, the admitted root, a kernel job before any record) and the trusted per-arm accounting, C202 `EvaluationBinding` and E201 `StudyReadout` (truth only from the label owner; no lock, promotion or invented value; in process; ADR-246) | `EvaluationRuns`, `RunRefusal`, `compute_metric`, `released_bounds` (all from `engine.evaluation_runs`) | library only |
 | `engine.economics` | the one arithmetic owner of all-in accounting (attempts, effects and payments apart; payments once with allocation views that never add; physical-person hours once; founder valuation separate; unknown wholes and unverified denominators null), the six-branch E201 `EconomicScenario`/`CostReadout` scenario arithmetic that never adds alternatives, the adopted-cap growth gate and shared-versus-specialized/reuse decisions (in process; ADR-250) | `ScenarioBook`, `scenario_readout`, `branch_table`, `attempt_totals`, `cash_report`, `work_hours`, `growth_readiness`, `method_decision`, `reuse_claim` (all from `engine.economics`) | library only |
 | `engine.method_comparison` | the E201 same-frame comparison of one completed run's arms, judged again on every read (protocol, frame, split, oracle, truth basis, counted opportunities, groups, weights and units equal, or refused; the feature cutoff only inside the protocol, no evidence view; ADR-261 §5), its claim eligibility with every blocker named, append-only promotion proposals by an independent appointed reviewer on exactly the current readouts, and revisions of the "continuing bounded investigation" record; it activates nothing and writes no threshold, method, cost or exposure (in process; ADR-259) | `MethodComparisons`, `Comparison`, `PromotionProposal`, `InvestigationDraft`, `ArmMethods`, `ArmCosts` | library; tests `tests/engine/method_comparison/` |
+| `engine.semantic_eligibility` | the one current eligibility check of a C202 activation: the whole pinned chain and every original head judged again on every call, inside the caller's transaction, never an operation, record, token or cached answer; the `assertion_effects` content handler over it; the unconnected owners (activation, promotion, replay, plans, authority, reviewer standing, control generation) are ports that answer unknown (ADR-265) | `SemanticEligibility`, `Act`, `Eligible`, `EligibilityRefusal`, `LandedOwners`, `StoredControls`, `UNCONNECTED`, `AssertionEligibility`, `PredicateOwners` | library; tests `tests/engine/semantic_eligibility/`, support `tests/support/semantic_eligibility.py` |
 
 The support modes were measured, not assumed: the wheel was built at `df428f29`, installed outside the
 checkout and each entry point probed ([review/baseline-support.json](review/baseline-support.json)).
@@ -885,6 +889,9 @@ codec      control     checkout          (depend on no engine package)
    economics -> codec   (workbench -> economics, ADR-250)
    method_comparison -> evaluation_runs, evaluation_design, economics
                         (workbench -> method_comparison, ADR-259)
+   semantic_eligibility -> semantic_programs, semantic_proposals, semantic_knowledge,
+                        semantic_rules, task_configuration, evaluation_runs, evaluation_design,
+                        canonical_content, canonical_commits, control, codec   (ADR-265)
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
@@ -1148,3 +1155,16 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > **Update (EVAL02B repair round 4, ADR-264; 2026-12-30):** `engine.evaluation_design` exports `unstated_dimensions`, and
 > `engine.evaluation_runs` exports `EARLIER_COUNT`. The metric and the lock share one rule for a bound over all interval
 > plans of an estimand (`engine/evaluation_runs/estimation.py`). No layer changes.
+> **Update (SEM04E, ADR-265; 2026-12-30):** a new library package `engine/semantic_eligibility/` (Django-free,
+> no writer, no operation, no grant): the one current semantic eligibility check of a C202 activation and
+> the `assertion_effects` content handler over it. `engine.semantic_proposals` now exports
+> `scope_problems`. Tests `tests/engine/semantic_eligibility/`; support
+> `tests/support/semantic_eligibility.py`. Nothing constructs it in the shipped runtime (D-SEM04E-1).
+>
+> **Update (SEM04E repair round 1, ADR-267; 2026-12-30):** the check locks control scope rows as the canonical
+> kernel does, and the handler compares each assertion's own scope with the activation's. The package exports
+> `Replaced`. No layer changes.
+>
+> **Update (SEM04E repair round 2, ADR-268; 2026-12-30):** `engine/evaluation_runs/` asks the execution kernel outside
+> its registry's lock, and a policy write in `engine/use_policy/durable_records.py` waits for a lock for a bounded time,
+> so neither can wait for ever for a caller that holds control scope rows. No new module or layer.

@@ -20,6 +20,7 @@ from engine.evaluation_runs import (
     JOB_KIND,
     PAYLOAD_PREFIX,
     Observation,
+    RunAdmission,
     RunRefusal,
     RunState,
 )
@@ -185,3 +186,22 @@ def test_the_outcome_names_the_committed_attempt(evaluation_jobs: JobsWorld) -> 
     assert after.effect_state == "committed" and after.result_ref is not None
     assert after.result_ref.startswith(PAYLOAD_PREFIX) and len(after.result_ref) <= 256
     assert kernel.outcome(world.design.realm, run.tenant_id, "job-not-recorded") is None
+
+
+def test_the_kernel_never_gives_an_ended_job_to_a_new_admission(
+    evaluation_jobs: JobsWorld,
+) -> None:
+    """A worker took a job whose run was never recorded, and the kernel ended it: the same
+    admission is refused by the kernel's own state, with nothing of the registry's asked."""
+    root = _root(evaluation_jobs)
+    world, kernel, _ = _world(evaluation_jobs)
+    asked = RunAdmission(world.design.realm, evaluation_jobs.tenant_id, "run-never-recorded",
+                         f"ledger-{root}", "sem_c07_4:cmd-run")  # fmt: skip
+    job = kernel.register(asked)
+    assert kernel.register(asked) == job  # a repeated admission of a live job
+    _worker(evaluation_jobs, world).run_once()
+    # A payload that names no run quarantines its job (G4 section 3): no attempt follows by itself.
+    assert _job(evaluation_jobs, job)[3] == "quarantined"
+    with pytest.raises(RunRefusal) as caught:
+        kernel.register(asked)
+    assert (caught.value.kind, caught.value.code) == ("conflict", "run_job_ended")

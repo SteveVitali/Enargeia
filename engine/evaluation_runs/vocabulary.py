@@ -70,5 +70,7 @@ DESCRIPTIVE_ROLES: Final = frozenset({"development", "calibration", "purposive_c
 # exact payload prefix, composed with the semantic task owner's through ``PayloadHandlers``
 # (ADR-247 §2, D-EVAL02A-2, as D-SEM03B-5).
 JOB_KIND: Final = "normalize"
+# The refusal of an admission whose job exists already and will run no attempt (ADR-269 §1).
+JOB_ENDED: Final = "run_job_ended"
 RUN_SCHEMA_URI: Final = f"{E201}#/$defs/{RUN_KIND}"
 PAYLOAD_PREFIX: Final = "evaluation-run:"

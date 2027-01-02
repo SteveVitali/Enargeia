@@ -75,6 +75,7 @@ from .states import (
     JudgedEvaluation,
     ReadoutLock,
     Recorded,
+    RefusedAdmission,
     RunState,
     Staged,
 )
@@ -128,6 +129,7 @@ __all__ = [
     "ReadoutLock",
     "Recorded",
     "RefusalKind",
+    "RefusedAdmission",
     "RowOutcome",
     "RunAdmission",
     "RunArtifacts",

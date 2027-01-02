@@ -3058,3 +3058,95 @@ still joins nothing and removes no bound. A lock recorded on an earlier count is
 Pass the judged reasons to `lock_omissions(outcome, reasons)` when you serve a lock. An emitted report that later leaves
 out a member it stated to the run is 503 `observation_incomplete:<member>:` (`stated_members`): add a new report member
 there, or say why its silence means nothing. `count_by_split_keys` now applies the old rule at the lock too.
+
+## 2026-12-30T05:07:53Z — SEM04E engine.semantic_eligibility (ADR-265)
+
+`engine.semantic_eligibility` is the one current eligibility check of a C202 activation. It adds no
+operation, record, token or grant, and nothing constructs it in the shipped runtime (D-SEM04E-1).
+
+- `SemanticEligibility(owners, stores, standing, controls)`: `require_activatable(conn, candidate, act)`
+  for a binding about to be activated, `require_current(conn, binding_ref, act)` for one a caller relies
+  on, and `confirm(conn, held, now)` right before the caller's first write. All run inside the caller's
+  open transaction and raise `EligibilityRefusal(kind, code, pointer)`. `Eligible` is never permission.
+- Call it again on every path. The canonical kernel returns a completed effect's receipt without asking
+  the content handler, so DATA02D must call it first (D-SEM04E-3).
+- `LandedOwners` reads the program, review, join, policy and evaluation registries. Activation, promotion
+  and replay stores, authority, reviewer roles and the control generation are ports; `UNCONNECTED`
+  answers unknown. Never default one of them.
+- Locks: control scope rows ascending `FOR SHARE`, then the stores' locks on `conn`, then the in-process
+  registries.
+- `AssertionEligibility` is the `assertion_effects` content handler. It reads no native table: evidence,
+  clocks and replaced assertions come from `AssertionEvidence`.
+- A new member of an interpreted body goes into ADR-265 §7's table in a new ADR, with its rule or its
+  owner.
+
+`engine.semantic_proposals` now exports `scope_problems`. Tests: `tests/engine/semantic_eligibility/`;
+support `tests/support/semantic_eligibility.py` (`journey_chain`, `standing_chain`, `reseal`, `change`,
+`AssertionWorld`).
+
+## 2026-12-30T05:46:44Z — SEM04E verification run (ADR-266)
+
+Read the SEM04E note above with these changes (kept as written).
+
+- An owner's answer value cannot be made with a member of another type: build `Held`, `PolicyHeld`,
+  `EvaluationHeld` and the others with every member stated. `EvaluationHeld` now carries `against` (the
+  reasons not to rely on the result), `eligibility` (its study readout's current word) and
+  `charter_superseded`.
+- A replay and a promotion need `Held.recorded_at`, and the activation takes effect no earlier.
+- An evaluation counts only when its study readout says `eligible_scoped` and its lock has no pending
+  duty.
+- A new unprefixed reason in `engine.evaluation_runs` refuses every activation until it is listed in
+  `engine.semantic_eligibility.vocabulary.NAMED_ONLY`.
+- Every failure is an `EligibilityRefusal`, a database error on a control row included.
+- ADR-266 §6 holds the rows it adds to ADR-265 §7's table.
+
+## 2026-12-30T07:40:19Z — SEM04E repair round 1 (ADR-267)
+
+Read the two SEM04E notes above with these changes (kept as written).
+
+- **Locks.** The check takes control scope rows as the kernel does: `Act.scope_ids` (owned) `FOR UPDATE`,
+  `Act.read_scope_ids` `FOR SHARE`, ascending over both. Pass the proposal's owning and read scopes, call the
+  check before any other lock, and accept in the same transaction. An `Eligible` is good for no other one.
+- **Promoter.** `Standing.may_promote` is asked for each person who recorded the promotion.
+- **Scope.** `AssertionEvidence.placed` states the C202 `Scope` one assertion falls in, and the handler compares
+  it with the activation's. Return facts, never a copy of the scope you are given.
+- **Replacement.** `AssertionEvidence.replaced` returns a `Replaced` (subject, predicate, owner, effective).
+- **Time.** Evidence, then promotion, then activation. `EvaluationHeld.locked_at` replaces `locked`.
+- **Errors.** A serialization failure or a deadlock passes through the check and the handler as itself; every
+  other failure is an `EligibilityRefusal`.
+- ADR-267 §8 corrects ADR-265 §7's table; members nobody judges are in D-SEM04E-6.
+
+Support: `succeeding`, `modelled`, `approved_for` build variants of a chain, and `asked_with(question)` returns
+what each question was asked with. Test a new port argument there.
+
+## 2026-12-30T08:46:44Z — SEM04E repair round 2 (ADR-268)
+
+Read the SEM04E and EVAL02A notes above with these changes (kept as written).
+
+- **Never ask the kernel under a registry's lock** when a caller that holds control scope rows may read that registry.
+  PostgreSQL sees one of the two waits and aborts nothing. Ask first, then judge again under the lock and record.
+  `EvaluationRuns` does this for admission, staging and settlement.
+- `EvaluationRuns.refused_admissions(realm, tenant_id=)` names a kernel job whose run was refused after it was
+  registered. Such a job stops at `run_absent`. `stage` refuses `attempt_superseded` when a later attempt has staged.
+- A policy write waits at most `durable_records.LOCK_WAIT` (5 s) for a lock, unless its connection sets
+  `lock_timeout`. Past it: `StoreUnavailable(unknown=False)`, nothing stored; make the same write again.
+- `ActivationStores.active` takes `activating`. A store locks what it reads `FOR SHARE`, and the slot row
+  `FOR UPDATE` when `activating`. `ports.py` says what no port may do.
+- A point has both ends known and equal, with `closed_point` bounds. A predecessor activation needs
+  `Held.recorded_at` and is no later than the promotion that cites it.
+- After rolling back to a savepoint set before the check, call `confirm` or hold nothing.
+
+Tests: `test_kernel_outside_the_lock.py` and `test_kernel_and_scope_rows_pg.py` (evaluation runs),
+`test_write_lock_wait_pg.py` (policy store), `test_scope_of_the_journeys_own_evidence.py`. Support:
+`evidence_scope()` is where the journey's evidence falls; `AssertionWorld`'s default `placed` answer is a stand-in.
+Registries that still ask the kernel under their lock are in D-SEM04E-7.
+
+## 2026-12-30T10:38:17Z — SEM04E repair round 3 (ADR-269)
+
+Read the round 2 note above with these changes (kept as written).
+
+- `admit_run` refuses 409 `run_job_ended` when the command's job has ended or its handler found no run. Send a new
+  command. A `RunJobs` implementation raises `RunRefusal("conflict", JOB_ENDED)` for a job that will run no attempt.
+- `LOCK_WAIT` (5 s) is for each lock and each queued policy write, not a total.
+- A hold or revocation refused `StoreUnavailable(unknown=False)` is **not in force**, and nothing repeats it. Its caller
+  must.
