@@ -188,8 +188,10 @@ def test_a_rebuild_says_nothing_of_a_release_that_may_not_be_told(routes, monkey
         ref = {"schema_uri": D201.uri, **head_ref(name).to_json()}
         return routes.send(body=routes.body(basis_refs=[ref]))[0]
 
-    said = [json.loads(asked(lambda *_, may=may: may, name).content)
-            for may, name in ((False, "release-1"), (False, "release-0"), (True, "release-0"))]
+    said = [
+        json.loads(asked(lambda *_, may=may: may, name).content)
+        for may, name in ((False, "release-1"), (False, "release-0"), (True, "release-0"))
+    ]
     assert {(one["status"], one["code"], one["detail"]) for one in said} == {
         (412, "stale_version", said[0]["detail"])
     }

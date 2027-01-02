@@ -293,9 +293,7 @@ def read_operations(
     return tuple(found)
 
 
-def last_attempts(
-    conn: Connection, tenant_id: str, job_ids: Sequence[str]
-) -> dict[str, datetime]:
+def last_attempts(conn: Connection, tenant_id: str, job_ids: Sequence[str]) -> dict[str, datetime]:
     """When the kernel last wrote of an attempt of each job. One that had none is left out."""
     return dict(conn.execute(_ATTEMPTED, (tenant_id, list(job_ids))).fetchall())
 

@@ -169,9 +169,7 @@ class ReleaseRecordsInMemory:
         return tuple(c for c in mine if c[1]["after_ref"]["id"] == release_id
                      and c[1]["before_ref"]["id"] in with_one_of)[:COMPARISONS_MAX + 1]  # fmt: skip
 
-    def told(
-        self, conn: Any, tenant_id: str, home: str, marks: Sequence[Mark]
-    ) -> tuple[bool, ...]:
+    def told(self, conn: Any, tenant_id: str, home: str, marks: Sequence[Mark]) -> tuple[bool, ...]:
         self.told_of.append(tuple(m.release_id for m in marks))
         if self.silent:
             raise CommitRefusal("serve_use_unknown", "unavailable", "secret")

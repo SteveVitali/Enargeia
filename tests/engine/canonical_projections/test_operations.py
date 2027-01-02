@@ -372,9 +372,7 @@ def admission(monkeypatch: pytest.MonkeyPatch) -> Any:
     return found
 
 
-def asked(
-    action: Any = "rebuild", expected: Any = HELD, yields: Any = None, **options: Any
-) -> Any:
+def asked(action: Any = "rebuild", expected: Any = HELD, yields: Any = None, **options: Any) -> Any:
     named = None if expected is None else expected.ref
     wanted = Request(action, "key", named, "c1", "p1", "r", yields)
     conn: Any = Connection()

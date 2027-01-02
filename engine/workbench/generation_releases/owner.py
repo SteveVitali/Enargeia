@@ -316,7 +316,13 @@ class ReleasesOwner:
                 raise CommitRefusal("release_absent", "absent")
             before, after = exact(found[0].ref), exact(found[1].ref)
             _, body = self.records.compare(
-                conn, tenant, home, name, found[0].manifest, found[1].manifest, asked.most,
+                conn,
+                tenant,
+                home,
+                name,
+                found[0].manifest,
+                found[1].manifest,
+                asked.most,
                 invocation.principal_id,
             )
             shown, total = len(body["rows"]), int(body["total"])
