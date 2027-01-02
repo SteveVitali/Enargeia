@@ -1,10 +1,10 @@
 """Builders of the repair route tests: ``RepairRouteWorld`` signs in the owner account and a
-principal of another tenant and mounts the owner of ``tests.support.repair_routes`` for the first
-one's tenant."""
+principal of another tenant and mounts the owner that ``build`` makes for the first one's tenant."""
 
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from datetime import timedelta
 from functools import cache
 from typing import Any
@@ -33,7 +33,7 @@ WIRES = (*(f"Wire_res_c09_{n}" for n in (1, 2, 3)), *(f"Wire_res_c14_{n}" for n 
 
 
 class RepairRouteWorld:
-    def __init__(self, mount: Any, client: Any, monkeypatch: Any) -> None:
+    def __init__(self, mount: Any, client: Any, build: Callable[[str], MountedRepairs]) -> None:
         active(mount, client)
         token = Fields(client.get("/workbench").content).csrf
         context = mount.identity.authenticate_session(client.session["workbench_credential"], T0)
@@ -41,11 +41,10 @@ class RepairRouteWorld:
         self.mount, self.tenant = mount, context.tenant_id
         self.sessions = {"author": (Session(client, token, ORIGIN), context)}
         self.sessions["other"] = _second_session(mount, "other-tenant@example.invalid")
-        self.mounted = MountedRepairs(monkeypatch, self.tenant)
-        self.world, self.store = self.mounted.world, self.mounted.store
+        self.mounted = build(self.tenant)
+        self.world, self.store = self.mounted.world, self.mounted.owner.store
         self.me = str(context.principal_id)
-        self.store.members.add(self.me)
-        self.mounted.begin()
+        self.mounted.member(self.me)
         self.owner = mount.repairs = self.mounted.owner
         self.provider = mount.command_provider = RepairsProvider(None, repairs=self.owner)
         mount.command_registry = self.owner.install(CommandRegistry(catalog()))

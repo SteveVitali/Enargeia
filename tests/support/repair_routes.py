@@ -24,17 +24,19 @@ from engine.repair_runs import (
 )
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.commands import OwnerResult, PathParameter, TargetHead, require_owner_result
+from engine.workbench.jobs import JobStore
 from engine.workbench.registration import GrantScope
 from engine.workbench.repairs import COMMANDS, READS, REPAIRS_PURPOSE, RepairsOwner, RepairStore
 from engine.workbench.repairs.projection import obligation_id, obligation_ref, run_ref
 from engine.workbench.routes import REPAIR_ROUTES
 
-from .canonical_commits import RETENTION, ROOT, context
+from .canonical_commits import RETENTION, ROOT, CommitWorld, available_witness, context
 from .execution import AUTHORITY
+from .jobs import budget_member
 from .normalization_routes import NormalizationProvider
 from .normalization_routes import context_body as normalization_context
 from .repair_rows import RowsWorld, rows_world
-from .repair_runs import BARRIER, new_plan
+from .repair_runs import BARRIER, RepairWorld, new_plan
 from .semantic_knowledge import REALM
 
 Doc = dict[str, Any]
@@ -145,12 +147,19 @@ class MountedRepairs:
         self.tenant = tenant
         self.world = rows_world(monkeypatch, tenant)
         self.store = StoreInMemory(self.world)
+        self._mount(self.store, planner)
+
+    def _mount(self, store: RepairStore, planner: bool) -> None:
         self.planner = PlannerInMemory()
         standing = CommandStanding(AUTHORITY, self.world.actor().producer, RETENTION)
         self.owner = RepairsOwner(
-            self.store, standing, catalog(), runs=self.world.runs,
+            store, standing, catalog(), runs=self.world.runs,
             planner=self.planner if planner else None,
         )  # fmt: skip
+
+    def member(self, principal_id: str) -> None:
+        """Somebody who may have the next step of an obligation."""
+        self.store.members.add(principal_id)
 
     def begin(self, name: str = "policy-plan", run: str = "repair-1", **members: Any) -> RunView:
         """A repair that a worker asked for, each by a job of its own."""
@@ -175,6 +184,40 @@ class MountedRepairs:
         """A control of the run at its present revision."""
         target = run_ref(self.run(run_id)).wire()
         return {"target_ref": target, "checkpoint_ref": None, "basis_refs": list(basis)} | changes
+
+
+class StoredRepairs(MountedRepairs):
+    """The same owner over PostgreSQL, by its own store: a fresh installation in the canonical
+    transaction's starting state, committed for ``tenant``. ``connect`` opens a connection of its
+    owner, whom no row is withheld from."""
+
+    world: RepairWorld  # type: ignore[assignment]
+
+    def __init__(self, connect: Callable[[], Any], tenant: str) -> None:
+        self.tenant = tenant
+        conn = connect()
+        conn.execute("SELECT set_config('app.tenant_id', %s, false)", (tenant,))
+        conn.commit()
+        self.world = RepairWorld(CommitWorld(conn, tenant=tenant).seed(), tenant=tenant)
+        conn.commit()
+        jobs = JobStore(connect, available_witness, lambda grant: frozenset({"A"}))
+        self._mount(RepairStore(jobs, connect, "A"), planner=True)
+
+    def member(self, principal_id: str) -> None:
+        budget_member(self.world.conn, principal_id, self.tenant, AUTHORITY)
+        self.world.conn.commit()
+
+    def run(self, run_id: str = "repair-1") -> RunView:
+        try:
+            return super().run(run_id)
+        finally:
+            self.world.conn.rollback()
+
+    def obligation(self, layer: str, run_id: str = "repair-1") -> tuple[str, Doc]:
+        try:
+            return super().obligation(layer, run_id)
+        finally:
+            self.world.conn.rollback()
 
 
 def disposition(
@@ -210,6 +253,7 @@ __all__ = [
     "PlannerInMemory",
     "RepairsProvider",
     "StoreInMemory",
+    "StoredRepairs",
     "command_target",
     "context_body",
     "disposition",
