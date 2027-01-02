@@ -57,7 +57,7 @@ class Bounds:
     frontier: int = 512  # scopes that the commits of a set stand on
     sets: int = 1_000  # of one scope
     base_keys: int = 200_000  # of the sets before
-    plans: int = 10_000  # of one scope, as they are listed
+    plans: int = 10_000  # of one scope: as many as are listed, and no more are recorded
 
 
 @dataclass(frozen=True, slots=True)

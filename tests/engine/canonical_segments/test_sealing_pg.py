@@ -35,6 +35,7 @@ from tests.support.canonical_segments import (
     PRODUCER,
     RETAINED,
     SEGMENT_TABLES,
+    STORE,
     SegmentWorld,
     narrowed,
     store_use,
@@ -179,7 +180,11 @@ def test_a_staged_file_that_changed_is_never_sealed_and_a_new_attempt_has_new_na
     found = refused(world, lambda: sets.seal(world.conn, TENANT, plan, authority))
     assert found == ("segment_staged_bytes_differ", "unavailable")
     assert world.counts() == before
-    done = world.write()
+    if fault == "damage":
+        done = world.write()
+    else:  # the same way on for who takes each step
+        done = sets.seal(world.conn, TENANT, world.planned(differing=plan.ref), authority)
+        world.conn.commit()
     assert world.staged() == [(1, "superseded"), (2, "sealed")]
     last = read_last_plan(world.conn, TENANT, "A", done.set_id)
     assert last is not None and last.ref == done.plan
@@ -194,11 +199,16 @@ def test_a_staged_file_that_changed_is_never_sealed_and_a_new_attempt_has_new_na
 def test_two_writers_make_one_set(segment_world: SegmentWorld) -> None:
     world, other = segment_world, segment_world.connect()
     sets, authority, plan = world.sets, world.authority(), world.planned()
-    done = sets.seal(world.conn, TENANT, plan, authority)  # not committed yet
     other.execute("SET lock_timeout = '200ms'")
     other.commit()
-    with pytest.raises(psycopg.errors.LockNotAvailable):
-        sets.write(other, TENANT, ASKED, authority)
+
+    def waits() -> None:
+        with pytest.raises(psycopg.errors.LockNotAvailable):
+            sets.write(other, TENANT, ASKED, authority)
+
+    world.store.before_get = waits  # also while nothing but the sets of the scope is locked
+    done = sets.seal(world.conn, TENANT, plan, authority)
+    waits()  # it is not committed yet
     world.conn.commit()
     assert sets.write(other, TENANT, ASKED, authority) == done
     assert sets.seal(other, TENANT, plan, authority) == done
@@ -216,10 +226,11 @@ def test_sets_follow_each_other_without_a_gap(segment_world: SegmentWorld) -> No
         assert found == ("segment_range_taken", "conflict")
     assert refused(world, lambda: world.write(after=2, upto=4))[0] == "segment_commits_missing"
     puts = [*world.store.puts]
-    for bounds in (Bounds(sets=1), Bounds(base_keys=0)):
+    for bounds, what in ((Bounds(sets=1), "sets"), (Bounds(base_keys=0), "keys")):
         full = SegmentSets(world.store, world.sets.gates, PRODUCER, bounds)
-        act = partial(full.write, world.conn, TENANT, Range("A", 2, 3), world.authority())
-        assert refused(world, act) == ("segment_exceeds_bound", "unavailable")
+        with pytest.raises(CommitRefusal, match="segment_exceeds_bound") as caught:
+            full.write(world.conn, TENANT, Range("A", 2, 3), world.authority())
+        assert caught.value.detail == f"{what} of the scope"  # which is asked first
     assert world.store.puts == puts  # before a byte was stored
     second = world.write(after=2, upto=3)
     assert second.body()["base"] == first.manifest.to_json()
@@ -379,15 +390,22 @@ def _set_aside_by_another(world: SegmentWorld) -> None:
     other.commit()
 
 
-def _barred(world: SegmentWorld) -> None:
+def _impatient(world: SegmentWorld) -> Any:
     other = world.connect()
+    other.execute("SET lock_timeout = '500ms'")
+    return other
+
+
+def _barred(world: SegmentWorld) -> None:
+    other = _impatient(world)
+    other.execute("SELECT 1 FROM g2_contract.control_scope WHERE scope_id = 'A' FOR UPDATE")
     other.execute("UPDATE g2_contract.control_scope SET barrier_installed = true"
                   " WHERE scope_id = 'A'")  # fmt: skip
     other.commit()
 
 
 def _cancelled_by_another(world: SegmentWorld) -> None:
-    other = world.connect()
+    other = _impatient(world)
     cancel(other, "cancel-job-segment-A", AUTHORITY.policy_binding_id, context("A"))
     other.commit()
 
@@ -407,6 +425,44 @@ def test_what_happened_between_two_files_stops_the_second(
     assert code is None or getattr(caught.value, "code", None) == code
     assert len(world.store.puts) == 1
     assert world.store.seconds and 0 < world.store.seconds[0] <= 3_600  # what the lease had left
+
+
+@pytest.mark.parametrize("happened", [_barred, _cancelled_by_another])
+@pytest.mark.parametrize("act", ["plan", "seal"])
+def test_what_happens_during_the_long_work_waits_for_nothing_and_stops_it(
+    segment_world: SegmentWorld, monkeypatch: pytest.MonkeyPatch, act: str,
+    happened: Callable[[SegmentWorld], None],
+) -> None:  # fmt: skip
+    """Nobody waits for the files that are made or read, and the last question sees what came."""
+    world, make = segment_world, sealing.planned_files
+    plan = world.planned() if act == "seal" else None
+    own = lambda: {t: n for t, n in world.counts().items() if t.startswith("engine_p2.")}  # noqa: E731
+    before = own()
+    if plan is not None:
+        world.store.before_get = lambda: happened(world)
+        long = partial(world.sets.seal, world.conn, TENANT, plan, world.authority())
+    else:
+        monkeypatch.setattr(
+            sealing, "planned_files", lambda *given: happened(world) or make(*given)
+        )  # fmt: skip
+        long = partial(world.sets.plan, world.conn, TENANT, ASKED, world.authority())
+    with pytest.raises(CommitRefusal if happened is _barred else ExecutionRefusal) as caught:
+        long()
+    world.conn.commit()  # whatever it had written would stay
+    assert happened is not _barred or getattr(caught.value, "code", None) == "scope_barrier"
+    assert own() == before
+
+
+def test_no_more_plans_are_recorded_than_can_be_listed(segment_world: SegmentWorld) -> None:
+    world = segment_world
+    small = SegmentSets(world.store, world.sets.gates, PRODUCER, Bounds(plans=1))
+    world.planned(small)
+    world.store.store_id = "another-store"
+    found = refused(world, lambda: world.planned(small))
+    assert found == ("segment_exceeds_bound", "unavailable")
+    assert [one.state for one in small.staged(world.conn, TENANT, "A")] == ["open"] * len(KINDS)
+    world.store.store_id = STORE
+    assert world.planned(small).attempt == 1  # the last one can still be gone on with
 
 
 def test_files_are_written_for_a_plan_that_is_committed(segment_world: SegmentWorld) -> None:

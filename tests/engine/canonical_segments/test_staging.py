@@ -205,14 +205,16 @@ class Plans:
     def attempt(self, *, decided: bool = False, **changes: Any) -> staging.Plan:
         given: dict[str, Any] = {
             "content": content_of(), "retention": RETAINED, "base": None, "producer": PRODUCER,
-            "store_id": STORE, "epoch": 3, "now": datetime(2026, 1, 1, tzinfo=UTC),
+            "store_id": STORE, "epoch": 3,
         } | changes  # fmt: skip
         conn: Any = object()
         differing = given.pop("differing", None)
-        return staging.plan_attempt(
+        last, body = staging.next_attempt(
             conn, "t1", Range("A", 0, 2), *given.values(), differing=differing,
             decision=DECISION if decided else None,
         )  # fmt: skip
+        now = datetime(2026, 1, 1, tzinfo=UTC)
+        return last or staging.record_attempt(conn, given["producer"], body, now)
 
     def spoiled(self) -> staging.Plan:
         """The plan after the last one, at whose locations were other octets."""

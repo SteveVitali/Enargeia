@@ -1,5 +1,5 @@
 """Sealed canonical segments: accepted records in immutable files with exact indexes (ADR-332 to
-ADR-340).
+ADR-341).
 
 A set holds what one scope accepted in one range of commits, under one retention policy, in six
 files: entities, assertions, closures and lineage, an index by exact logical key and one by exact
