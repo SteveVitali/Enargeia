@@ -11,7 +11,7 @@ import pytest
 import engine.checkout
 from engine import synthetic
 from engine.synthetic import REALM, corpus, review_journey
-from engine.synthetic.corpus import generation_inputs
+from engine.synthetic.corpus import generation_inputs, references
 from engine.synthetic.corpus import sources as corpus_sources
 from engine.synthetic.review_journey import source as journey_source
 from tests.support.paths import REPO_ROOT
@@ -75,9 +75,10 @@ def test_the_corpus_reads_through_the_checkout_locator(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """With the locator pointing at an empty directory, building the corpus is a ``source-path``
-    refusal naming that directory, and so is preparing the generation inputs (its binding is
-    unreadable there); nothing is read from the real checkout. The patch target is the corpus
-    sources module's own binding of ``repository_root`` (a declared seam)."""
+    refusal naming that directory. Preparing the generation inputs is refused in their own one
+    error, for their binding cannot be read there (ADR-330 §8); nothing is read from the real
+    checkout. The patch target is the corpus sources module's own binding of ``repository_root``
+    (a declared seam)."""
     journey = review_journey.load_journey(realm=REALM)
     built = corpus.build_corpus(journey)
     seen: list[Path] = []
@@ -90,9 +91,9 @@ def test_the_corpus_reads_through_the_checkout_locator(
     with pytest.raises(corpus.CorpusSourceError) as caught:
         corpus.build_corpus(journey)
     assert caught.value.code == "source-path" and str(tmp_path) in caught.value.detail
-    with pytest.raises(corpus.CorpusSourceError) as refused:
+    with pytest.raises(corpus.GenerationInputsError) as refused:
         corpus.prepare_generation_inputs(built)
-    assert refused.value.code == "source-path" and str(tmp_path) in refused.value.detail
+    assert refused.value.code == "binding-altered" and str(tmp_path) in refused.value.detail
     assert seen
 
 
@@ -100,7 +101,7 @@ def test_a_missing_checkout_refuses_the_corpus_and_generation_inputs(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Outside a checkout the locator raises; building the corpus and preparing the generation
-    inputs both report it as an unreadable source (no other tree is read)."""
+    inputs both report it, each in its own error (no other tree is read)."""
     journey = review_journey.load_journey(realm=REALM)
     built = corpus.build_corpus(journey)
 
@@ -111,9 +112,24 @@ def test_a_missing_checkout_refuses_the_corpus_and_generation_inputs(
     with pytest.raises(corpus.CorpusSourceError) as caught:
         corpus.build_corpus(journey)
     assert caught.value.code == "source-path" and "not a checkout" in caught.value.detail
-    with pytest.raises(corpus.CorpusSourceError) as refused:
+    with pytest.raises(corpus.GenerationInputsError) as refused:
         corpus.prepare_generation_inputs(built)
-    assert refused.value.code == "source-path" and "not a checkout" in refused.value.detail
+    assert refused.value.code == "binding-altered" and "not a checkout" in refused.value.detail
+
+
+def test_an_unreadable_c202_document_refuses_the_generation_inputs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The resolver of the generation inputs reads that document itself, after the others."""
+    built = corpus.build_corpus(review_journey.load_journey(realm=REALM))
+
+    def unreadable() -> None:
+        raise corpus.CorpusSourceError("source-path", "the document is gone")
+
+    monkeypatch.setattr(references, "c202_document", unreadable)
+    with pytest.raises(corpus.GenerationInputsError) as refused:
+        corpus.prepare_generation_inputs(built)
+    assert refused.value.code == "wrapper" and "the document is gone" in refused.value.detail
 
 
 def test_no_synthetic_module_counts_parent_directories() -> None:

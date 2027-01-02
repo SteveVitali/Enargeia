@@ -1962,8 +1962,11 @@ def test_a_listed_importer_may_read_exported_names_through_the_module() -> None:
 
 
 def test_an_exact_exception_row_admits_exactly_its_importer_and_names() -> None:
-    """The positive control: the one exact row lets its importer take its listed names."""
-    tree = seeded((ADAPTER, ADAPTER_SOURCE), exceptions=(ALLOWED_ROW,))
+    """The positive control: the one exact row lets its importer take its listed names. The live
+    importer, whose row it replaces, takes nothing here."""
+    (live,) = SYNTHETIC_IMPORT_EXCEPTIONS
+    nothing = (live_tree().sources[live.importer].path, "from __future__ import annotations\n")
+    tree = seeded((ADAPTER, ADAPTER_SOURCE), nothing, exceptions=(ALLOWED_ROW,))
     assert synthetic_import_violations(tree) == []
     assert layer_violations(tree) == []
 
