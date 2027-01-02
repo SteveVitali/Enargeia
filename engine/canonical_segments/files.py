@@ -6,9 +6,9 @@ bounds. The library is loaded by the first file, not by importing this package.
 
 Beside its rows a file tells how many there are, how long each column is and which library wrote it:
 no statistics of values, no page index, no Bloom filter, no dictionary and no schema of the
-writer's own. What the footer claims is compared with what is expected before a
-row is decoded. The bytes themselves were compared with their recorded SHA-256 before that, by
-whoever calls ``open_file``; so a footer that lies about a page is a file that nobody sealed.
+writer's own. What the footer claims is compared with what is expected before a row is decoded. The
+bytes themselves were compared with their recorded SHA-256 before that, by whoever calls
+``open_file``; so a footer that lies about a page is a file that nobody sealed.
 """
 
 from __future__ import annotations
@@ -106,12 +106,6 @@ class SegmentFile:
         except _unreadable() as error:
             raise SegmentDamaged(f"{self.layout.kind}: {type(error).__name__}") from None
         return list(zip(*columns, strict=True))
-
-    def row(self, group: int, at: int) -> Row:
-        rows = self.row_group(group)
-        if not 0 <= at < len(rows):
-            raise SegmentDamaged(f"{self.layout.kind}: no row {at} in group {group}")
-        return rows[at]
 
 
 def open_file(

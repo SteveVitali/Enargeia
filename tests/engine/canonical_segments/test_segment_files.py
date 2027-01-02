@@ -69,7 +69,7 @@ def test_another_grouping_or_compression_is_another_file_of_the_same_meaning(wri
 @pytest.mark.parametrize(
     ("value", "other"),
     [("1.10", "1.1"), ("0.1", "0.1000000000000000055"), (None, "missing"), ("", None),
-     ("2026-11-12T00:00:00Z", "2026-11-12T00:00:00.000Z"), ("é", "é")],
+     ("2026-11-12T00:00:00Z", "2026-11-12T00:00:00.000Z"), ("\u00e9", "e\u0301")],
 )  # fmt: skip
 def test_what_looks_the_same_and_is_not_has_another_digest(value: Any, other: Any) -> None:
     """A digit, a null beside a member that is not there, a clock, a normal form."""
@@ -210,9 +210,9 @@ def test_what_the_footer_claims_is_bounded_before_a_row_is_decoded() -> None:
     assert open_file(ENTITY, data, records=5, decoded_max=3_000_000).rows() == tuple(rows)
 
 
-def test_an_address_outside_the_file_is_damage() -> None:
+def test_a_row_group_outside_the_file_is_damage() -> None:
     found = open_file(ENTITY, write_file(ENTITY, ENTITIES, row_group_rows=2), records=5)
-    assert found.row(1, 1) == ENTITIES[3]
-    for group, at in ((3, 0), (-1, 0), (2, 1), (0, -1)):
+    assert found.row_group(1) == [*ENTITIES[2:4]]
+    for group in (3, -1):
         with pytest.raises(SegmentDamaged):
-            found.row(group, at)
+            found.row_group(group)

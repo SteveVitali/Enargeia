@@ -98,6 +98,7 @@ class _View:
     open: Callable[[SegmentSet, str], SegmentFile]
     files: dict[tuple[str, str], SegmentFile] = field(default_factory=dict)
     indexes: dict[tuple[str, str], tuple[Row, ...]] = field(default_factory=dict)
+    groups: dict[tuple[str, str, int], list[Row]] = field(default_factory=dict)
 
     def file(self, one: SegmentSet, kind: str) -> SegmentFile:
         name = (one.set_id, kind)
@@ -116,17 +117,20 @@ class _View:
             self.indexes[name] = rows
         return self.indexes[name]
 
-    def record(self, one: SegmentSet, index: str, row: Row) -> tuple[str, dict[str, Any]]:
+    def record(self, one: SegmentSet, index: str, row: Row) -> dict[str, Any]:
         """The record at the address of an index entry, which is the one that the entry names."""
         entry = LAYOUTS[index].named(row)
         kind = next((s.kind for s in one.segments.values()
                      if s.segment_id == entry["segment_id"]), None)  # fmt: skip
         if kind is None:
             raise SegmentDamaged(index)
-        found = self.file(one, kind).row(entry["row_group"], entry["row"])
-        if not entry_names(index, entry, kind, found):
+        group = (one.set_id, kind, entry["row_group"])
+        if group not in self.groups:
+            self.groups[group] = self.file(one, kind).row_group(entry["row_group"])
+        rows, at = self.groups[group], entry["row"]
+        if not 0 <= at < len(rows) or not entry_names(index, entry, kind, rows[at]):
             raise SegmentDamaged(kind)
-        return kind, LAYOUTS[kind].named(found)
+        return LAYOUTS[kind].named(rows[at])
 
     def find(self, key: Key) -> tuple[SegmentSet, dict[str, Any]] | None:
         """The one record of the key that was known by the cut. Every set that covers the cut is
@@ -138,7 +142,7 @@ class _View:
             if at == len(rows) or layout.key_of(rows[at]) != key:
                 continue
             if layout.named(rows[at])["known_from"] <= self.cut:
-                found.append((one, self.record(one, KEY_INDEX, rows[at])[1]))
+                found.append((one, self.record(one, KEY_INDEX, rows[at])))
         if len(found) > 1:
             raise CommitRefusal("segment_records_differ", "unavailable", key[1])
         return found[0] if found else None
@@ -277,7 +281,7 @@ def _edges(view: _View, parent: Node | None) -> list[Edge]:
             entry = layout.named(row)
             if entry["known_from"] > view.cut:
                 continue
-            edge = view.record(one, REVERSE_INDEX, row)[1]
+            edge = view.record(one, REVERSE_INDEX, row)
             child = (ASSERTION, edge["assertion_id"], edge["version"])
             found.append(Edge(child, (row[0], row[1], row[2]), edge["role"],
                               edge["dependency_kind"], edge["field_selector"]))  # fmt: skip
