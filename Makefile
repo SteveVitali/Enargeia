@@ -36,7 +36,7 @@ lint-frontend:
 	npm --prefix frontend run lint
 
 lint-prettier:
-	cd frontend && npx --no-install prettier --check src tests playwright.config.ts eslint.config.js
+	cd frontend && npx --no-install prettier --check build.ts src tests playwright.config.ts eslint.config.js
 
 lint-review-ruff:
 	uv run ruff check $(REVIEW)
@@ -59,7 +59,7 @@ lint-review-live:
 format:  ## apply ruff fixes and formatting
 	uv run ruff check --fix .
 	uv run ruff format .
-	cd frontend && npx --no-install prettier --write src tests playwright.config.ts eslint.config.js
+	cd frontend && npx --no-install prettier --write build.ts src tests playwright.config.ts eslint.config.js
 
 test:  ## all tests; PostgreSQL tests need Docker or ENARGEIA_TEST_PG_DSN (never skipped)
 	$(MAKE) test-python-1

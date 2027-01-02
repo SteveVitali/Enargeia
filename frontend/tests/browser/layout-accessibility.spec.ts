@@ -90,13 +90,33 @@ for (const { journey, credential, start } of JOURNEY_OWNERS) {
       owner,
       server,
     }) => {
-      const asset = await owner.context.request.get(
-        server.origin + "/workbench/assets/record-views.js",
-      );
-      expect(asset.status()).toBe(200);
-      const size = gzipSync(await asset.body()).length;
-      console.info("Record views [gzip]", size);
-      expect(size).toBeLessThanOrEqual(8192);
+      for (const [name, most] of [
+        ["record-views", 8192],
+        ["record-panel", 4096],
+      ] as const) {
+        const asset = await owner.context.request.get(
+          `${server.origin}/workbench/assets/${name}.js`,
+        );
+        expect(asset.status()).toBe(200);
+        const size = gzipSync(await asset.body()).length;
+        console.info(`${name} [gzip]`, size);
+        expect(size).toBeLessThanOrEqual(most);
+      }
+    });
+
+    test("the script names the licences of what is built into it, and they are served", async ({
+      owner,
+      server,
+    }) => {
+      const read = async (path: string) =>
+        owner.context.request.get(server.origin + path);
+      const notices = `${ROUTES.script}.LEGAL.txt`;
+      const served = await (await read(ROUTES.script)).text();
+      expect(served).toContain("workbench.js.LEGAL.txt");
+      const licences = await read(notices);
+      expect(licences.status()).toBe(200);
+      expect(licences.headers()["content-type"]).toContain("text/plain");
+      expect(await licences.text()).toContain("MIT license");
     });
 
     test("the shell reflows at 200% text in a 720 px viewport", async ({

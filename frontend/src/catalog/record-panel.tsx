@@ -4,29 +4,32 @@
 // Each read shows the producer's whole document and its state (omissions,
 // actions); every command is a closed E201 body sent through the shared
 // protocol, and the server decides. The refresh, acquisition, extraction and
-// native acceptance panels are configurations of it.
-import { Fragment, useState, useSyncExternalStore } from "react";
+// native acceptance panels are configurations of it. It is an asset of its own
+// (`record-panel.js`), loaded with the first configuration that is open.
+import type {
+  AcquisitionInspection,
+  AcquisitionPage,
+  CommandClient,
+  CommandJson,
+} from "../workbench-client.ts";
+import type { CommandContext } from "../wire.generated.ts";
+import type { CommandScope } from "../workbench-commands.ts";
 import {
+  CommandReview,
+  Fragment,
+  History,
+  PageNotice,
+  PendingView,
+  ReadNotice,
+  StateNotice,
   isAcquisitionHistory,
   isAcquisitionInspection,
   isAcquisitionPage,
-  type AcquisitionInspection,
-  type AcquisitionPage,
-  type CommandClient,
-  type CommandJson,
-} from "../workbench-client.ts";
-import type { CommandContext } from "../wire.generated.ts";
-import { StateNotice } from "../workbench-inspection.ts";
-import {
-  CommandReview,
-  History,
-  PendingView,
-  PageNotice,
-  ReadNotice,
   prepare,
   useRead,
-  type CommandScope,
-} from "../workbench-commands.ts";
+  useState,
+  useSyncExternalStore,
+} from "../shell/shared.ts";
 
 const BASE = "/v1/engine/";
 

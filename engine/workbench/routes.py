@@ -583,7 +583,9 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *(f"/workbench/{key}" for key in MODULES),
         "/workbench/assets/account.js",
         "/workbench/assets/workbench.js",
-        "/workbench/assets/record-views.js",  # loaded by its panels
+        "/workbench/assets/workbench.js.LEGAL.txt",  # the licences of what is built into it
+        "/workbench/assets/record-panel.js",  # loaded when a record view is open
+        "/workbench/assets/record-views.js",  # and with it
         "/workbench/assets/workbench.css",
     ):
         add(path, "GET", RequestClass.HTML_GET)

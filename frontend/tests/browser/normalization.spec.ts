@@ -18,6 +18,7 @@ declare global {
 const RUNS = "/v1/engine/normalizations";
 const RUN = "d202-normalize-AB";
 const VIEWS = "**/workbench/assets/record-views.js";
+const PANEL = "**/workbench/assets/record-panel.js";
 const PREVIEW = { module: "knowledge", title: "Normalization preview" };
 const EXECUTION = { module: "meaning", title: "Semantic execution" };
 
@@ -103,19 +104,21 @@ test("the other view served with this one still opens in its module", async ({
 });
 
 const script = (body: string) => ({ contentType: "text/javascript", body });
-for (const [how, answer] of [
-  ["is not served", null],
-  ["does not hold the view", script("export default {};")],
-  ["exports nothing", script("export const other = 1;")],
+for (const [how, asset, answer] of [
+  ["its asset is not served", VIEWS, null],
+  ["its asset does not hold the view", VIEWS, script("export default {};")],
+  ["its asset exports nothing", VIEWS, script("export const other = 1;")],
+  ["the component of all views is not served", PANEL, null],
+  ["the component is not there", PANEL, script("export const other = 1;")],
 ] as const)
-  test(`while its asset loads a view says so under its own heading, and when the asset ${how} that it is missing`, async ({
+  test(`while it loads a view says so under its own heading, and when ${how} that it is missing`, async ({
     owner,
     server,
   }) => {
     const { page } = owner;
     let go = () => {};
     const asked = new Promise<void>((resolve) => (go = resolve));
-    await page.route(VIEWS, async (route) => {
+    await page.route(asset, async (route) => {
       await asked;
       await (answer ? route.fulfill(answer) : route.abort());
     });
