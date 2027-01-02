@@ -55,7 +55,8 @@ The clock is read after each wait. All of it, and every read, is refused outside
 ## Consequences
 
 - A seal reads the key indexes of all sets before it. The time grows with the scope.
-- One file of an earlier set that is damaged stops every later set of the scope. It fails closed; repair from a copy is 181's and 182's.
+- A damaged key index of an earlier set stops every later set of the scope. It fails closed, and nothing is repaired here (181, 182).
+- Damage to another file of an earlier set is found when that file is read: a seal reads only the key indexes of the sets before.
 
 ## Revisit trigger
 

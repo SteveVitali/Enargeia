@@ -3622,3 +3622,13 @@ A build finds a generation again only through `accounts.rests_on`: the same regi
 build stated. Otherwise the same work is another revision. Whoever calls `publish` holds the tenant's lock and has asked
 for the last validation and its root in the same transaction. Scripted rows are not undone by a refusal as PostgreSQL's
 are: a loop over refused builds resets them in each turn.
+
+## 2027-01-02T05:52:59Z — DATA06A engine.canonical_segments (ADR-332 to ADR-339)
+
+- **`engine.canonical_segments`** (Django-free; no route, job kind or grant; nothing in production imports it) is the only writer of `canonical_segment` and `segment_member`. A set is one range of commits of one scope, one tenant and one exact retention policy, in six Parquet files: entities, assertions, closures, lineage, `key_index`, `reverse_index`. What no set holds is in `UNHELD`.
+- **The rows stay the authority.** Ask `body_authority(generation)`: `relational_rows` or a refusal. Never make one list of accepted rows and `SegmentAssertion`s. The migration is 183's.
+- **Writing**: `SegmentSets.write` (plan, stage, seal; call it again after any interruption) or its three parts. `cohorts` says how to cut a longer range. It needs a running job of the scope, a current `store` use under the range's policy, and READ COMMITTED. Locks: the scope's sets, its control row, then the kernel's.
+- **Reading**: `SegmentReader.assertions`, `entities`, `resting_on`, `index_coverage`, at one cut. `None` is "there is no such record"; whatever is not known is refused. It does not judge the use of a record: the caller does.
+- **Octets** are behind `SegmentStore` (create-only `put`, bounded `get`); no store is connected. Nothing is deleted: `SegmentSets.staged` lists every location that an attempt named, for 181.
+- **PyArrow** is pinned and used in `files.py` only, loaded by the first file. A change of a column, field ID or order is a new `FORMAT`; `test_segment_files.py` pins the digest of the layouts.
+- **Tests**: `tests/engine/canonical_segments/` (fixture `segment_world`, one database copy for each test); `tests/support/canonical_segments.py` has `FixtureStore`, which loses, damages, truncates and replaces.

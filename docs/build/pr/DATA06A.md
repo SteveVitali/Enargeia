@@ -1,0 +1,51 @@
+PR-Identity: DATA06A
+
+# DATA06A: sealed segments, a second and verified copy of accepted records
+
+A new library, `engine.canonical_segments`: what one scope accepted in one range of commits, in six immutable Parquet files with an exact key index and an exact reverse index, sealed as a whole in one transaction and read at one cut.
+
+Requirements: none of its own; consumer of REQ-P2-RES-0015.
+
+**No test of this PR had run when it was written**, offline or with a database, and none of its mutants. Hosted CI is their first run.
+
+**The accepted rows stay the one authority.** Nothing in production imports the library, no object store is connected, and it has no route, job kind, migration or grant.
+
+**New locked dependency: PyArrow 27.0.0** (Apache-2.0, needs nothing else). 62.7 MB to download on Linux for each CI part, 130 MB installed on macOS. One module uses it, and it is loaded by the first file only.
+
+## What to review
+
+- `engine/canonical_segments/layouts.py`, `content.py`, `files.py`: columns and field IDs, what a digest covers, what a file is refused for (ADR-332, ADR-333).
+- `accepted.py`: one tenant, one exact retention policy, whole groups (ADR-334).
+- `staging.py`, `validation.py`, `sealing.py`: the recorded plan, the proof, the seal (ADR-335, ADR-336).
+- `sets.py`, `lookup.py`: what makes a scope's sets unavailable; absence by an exact sorted index (ADR-338).
+- `current.py`: what is asked now, and the order of locks.
+- ADR-337 (the store's port and orphans), ADR-339 (the answers to earlier reviews).
+
+## Points worth a second look
+
+- **Members are added at a commit that was accepted before.** TX-A is unchanged but for three reserved artifact kinds.
+- **The reverse index has the parent's scope after its key**, not before, as 08 §6 words it: a scope that nobody stated is the child's own.
+- **A set is not everything that a scope has accepted** (`UNHELD`, D-DATA06A-1).
+- **The sealing code is the validator.** `validation_receipt_id` names its own record.
+- **The store is read inside the sealing transaction**, which holds the scope's segment lock then, and the locks that accepting writers need only at its end.
+- **A reader does not judge the use of a record.** Its caller does.
+- **A lookup opens the key index of every set that covers the cut**; above 200,000 keys a scope can get no further set (D-DATA06A-3).
+- **Nothing is deleted**: files of given-up attempts hold accepted records until DATA06B disposes of them (D-DATA06A-5).
+
+## Acceptance layers
+
+AC1 engineered: met. AC2 fixture-verified: met-engineered(D-DATA06A-6). AC3 fixture-verified: met-engineered(D-DATA06A-7). AC4 staging: met-engineered(D-DATA06A-4, D-DATA06A-6). AC5: met.
+
+## Evidence
+
+- `make lint` whole: exit 0.
+- Every statement and insert was read against the DDL with its CHECKs and foreign keys.
+- Not run: the offline and database suites that `docs/build/runs/DATA06A.md` lists, and all 97 offline and 20 `pg` removal mutants in `docs/build/reports/DATA06A-proof/mutants.py`.
+- Validator (CI-pinned) against fbd0dccc: 0 violations in tree mode and in range mode.
+- Tests added: about 10 s offline and 40 to 70 s with a database, estimated.
+
+## Deferrals
+
+Opened D-DATA06A-1 to -7. Notes on D-DATA03B-1, -2 and -9, D-DATA03A-2, D-DATA02A-3 and -4, D-OPS03-3, D-DATA00F1-4 and D-RES04A-1. None closed.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)

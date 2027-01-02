@@ -45,7 +45,7 @@ What 08 §5 step 4 describes, members that TX-A appends with the commit itself, 
 
 ### 5. Bounds
 
-10,000 commits, 1,000 groups, 5,000 assertions, 64 MiB of bodies, 200,000 edges, and 64 MiB for each file. They are asked before a body is read or a file is written. More is `segment_exceeds_bound`; nothing is sampled or cut.
+10,000 commits, 1,000 groups, 5,000 assertions, 64 MiB of bodies, 200,000 edges, and 64 MiB for each file. The commits, groups, assertions and bodies are counted before a body is read; the edges while they are read; a file when it is made, before it is stored. More is `segment_exceeds_bound`; nothing is sampled or cut.
 
 ### 6. Partitioning
 
@@ -53,7 +53,7 @@ What 08 §5 step 4 describes, members that TX-A appends with the commit itself, 
 
 ## Consequences
 
-- A scope in which two tenants have commits cannot be stored in segments.
+- A scope in which two tenants have commits cannot be stored in segments beyond the first commit of the second one.
 - A policy that changes often gives many small sets, until they are compacted (182).
 
 ## Revisit trigger

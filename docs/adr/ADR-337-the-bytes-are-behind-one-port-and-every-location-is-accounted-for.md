@@ -24,6 +24,7 @@ There is no store in production code. The tests have one in memory, which loses,
 |---|---|
 | before any file | each location, in the committed plan |
 | after a file | nothing more, until the seal reads the octets again |
+| | the files are written under the use and control that held when the plan was recorded. If those end before the seal, the seal is refused and the files stay where they are, as an open attempt |
 | after the seal | object and copy, `verified`, at the time of that reading |
 
 `object_copy.state` has `staged`, and it is not used: a staged file is in its plan, and no row says more than is known.
