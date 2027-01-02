@@ -68,3 +68,39 @@ REQ-ACQ-0001, REQ-ACQ-0002, REQ-ACQ-0003: complete original definition, original
 - Sole operation handlers: c201_ui13_1, c201_ui13_2, c201_ui13_3, c201_ui13_4, c201_ui13_5, c201_ui13_6, c201_ui13_7, c201_ui13_8, e201_native_intake_inspect. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/DISC03C.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+## 2026-12-24T04:42:55Z — coordinator dispatch note (after DATA02B)
+
+PR-Identity: DISC03C
+
+**Branch.** Branch stevenvitali/enargeia-v09-disc03c forks from the DATA02B tip (PR #74, 676bfba1), which is in its focused re-review after repair round 1 (operator decision B74 O1: pipeline depth 2). The coordinator merges any later DATA02B change forward into this branch. Ancestors through #73 are merged into main. The PR targets stevenvitali/enargeia-v09-data02b while #74 is open, else main.
+
+**Paths.** The header's `base_branch: current checkout` is historical, and the Notes' proposed anchors are superseded. Name new code by responsibility, never by ticket (docs/engineering/architecture.md and conventions.md); in the same change add its layer to the dependency-rules table, the module map and the review checker.
+
+**ADR numbers.** ADR-169 is reserved for a DATA02B round 2. DISC03C's ADRs start at ADR-170.
+
+**Packet.** This packet has no `closure.json`: its closure is carried inside `contract.factored.json` and `interface-contracts.json` (as for DISC04). It is about 188 KB (context profile docs/build/planning/v09/context-profiles/DISC03C.json). Read the five companions per the Load section, the normative values in full, and the rest selectively.
+
+**Interfaces to consume, never duplicate** (read through the dated AGENTS.md notes, ADR-125..168):
+- `engine.acquisition` (DISC03B, ADR-152/153): a run ends `staged`; native acceptance consumes its retained evidence, checkpoints and partition outcomes by exact identity (AC1: a missing required partition prevents comparable head advancement; never a retrospective narrower plan);
+- `engine.native_contracts` (DISC03A): stream versions, native schemas and preservation profiles (`decode_preservation_profile`); D-DISC03A-5 (a `NativePreservationProfile` bound to the accepted native batch) is this ticket's;
+- `engine.extraction` (DISC04) where re-extraction changes interpretation while capture clocks are preserved (AC3);
+- `engine.native_handles` (DATA02B, ADR-166..168) and `engine.canonical_commits` (DATA02A, ADR-162..165): native registration and the V2 batch handoff go through the one kernel (`commit_change(..., then=)`, exclusive subtype reservation, `store_artifact` with provenance); never copy the transaction; issue no transaction-control SQL inside a hook (D-DATA02A-12). Native batches are fixture rows until this ticket (D-DATA02B-3): close or note it;
+- `engine.use_policy` (AC2: separate extract and store evaluations; reject a missing or wrong sidecar, wrong actual act, epoch, head, cancellation or fence), `engine.execution`/`engine.scheduling`, `engine.provenance`, `engine.codec`/`engine.schemas`, `engine.database`, `engine.security`/`engine.control`/`engine.current_control`, `engine.synthetic.corpus` from tests only, `engine.workbench.commands` and the frontend inspection/command libraries.
+
+Never add objects to the locked core-contract schemas or edit pinned SQL; if a writer function, policy or grant is missing, stop at an ADR and a deferral.
+
+**Known kernel limits.** D-DATA02A-1 (no cross-scope child jobs; multi-owner commits use the test-only rebinding), D-DATA02A-12 (a hook must not issue transaction-control SQL), D-DATA02B-9 (artifact-kind ownership). Report kernel defects; don't fix the kernel yourself.
+
+**Grants.** F-018 is still open: add no grant, role or policy to the shipped installation; tests grant only in throwaway databases.
+
+**Bundle.** The shell bundle is 153,197 of 153,600 compressed bytes (403 left). The C201-UI13 panel loads only when selected (10 §7), or its dedicated forms are a deferral with the budget measured. Never raise the budget.
+
+**DEFERRALS.** Read DEFERRALS in full. Close or note every row naming DISC03C, native acceptance, native batches, preservation profiles, C201-UI13 or `e201_native_intake_inspect`: at least D-DISC03A-5, D-DATA02B-3, the D-DISC03B rows that end at a staged run, and D-DISC04 rows that name re-extraction.
+
+**Scope and isolation:**
+- **Tenant scope:** ADR-133 §5 and ADR-139 §1; shared records need the platform scope of D-OPS03-10 and are refused 403 until it exists.
+- **Fixtures only:** no network of any kind (no git fetch, no DNS, no UDP, no package download), no source contact, no held data or metadata, no paid or model call.
+- **Disk is volatile** (17 GB now; it fell to 9 GB earlier today because of other sessions): check `df -g /` immediately before every PostgreSQL or browser run and do not start one below 12 GB; wait and re-check; if it stays below for about 30 minutes, commit what you have, report the unrun checks plainly and stop. Do not run the full `make test`. Run `tests/engine/execution` and `tests/architecture` as well as your suites, and `uv run mypy --platform linux` as well as `make lint`.
+- **Known flake F-051:** `tests/engine/scheduling/test_worker_release_gate_pg.py` under load; not yours.
+- **Context:** keep reads selective; earlier workers peaked between 420k and 780k tokens.

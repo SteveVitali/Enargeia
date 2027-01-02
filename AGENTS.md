@@ -1555,3 +1555,59 @@ member needs its batch and observation in readable scopes. Two legacy intake ada
 `test_registration_identity_pg.py`, `test_cross_tenant_pg.py` (support `SecondTenant`, `permit_observation`,
 `native_proposal(..., observation_ids=)`), `tests/engine/workbench/native_handles/test_identifier_bounds.py`.
 Owed: D-DATA02B-9 (artifact-kind ownership).
+
+## 2026-12-24T06:26:51Z — DISC03C engine.native_acceptance and the C201-UI13 owner (ADR-170, ADR-171)
+
+`engine.native_acceptance` (layer `native_acceptance -> acquisition, native_contracts, extraction,
+use_policy, execution, control, schemas, codec`) is the one completeness validator and acceptor of C201
+§3: `NativeIntake` (in process, D-DISC03C-1) records `NativePreservationProfile`s of exact stream
+versions (`record_profile`, through `decode_preservation_profile`), stages a finished run's retained
+evidence as `NativeObservationV2` intakes under a current `extract` evaluation through
+`engine.extraction`'s one sandboxed parse (`stage`; duplicates kept, conflicts `conflicting`,
+`supersedes_batch_id=` is a re-extraction keeping the capture clock), records the run's
+`CoverageAssessment`, checks acceptance proposals against the `NativeAcceptancePolicyBinding` sidecar
+and a separate current `store` evaluation (`propose`, recorded only after the kernel admitted its
+deciding job) and records immutable `RebaselineDraft` versions (`author_rebaseline`; exact stream and
+checkpoint identity; applying one is D-DISC03C-5). `KernelAcceptances` admits one G4 `accept` job per
+proposal as a child of the run's budget root; `NativeAcceptanceHandler` decides under the claim's fence
+through `accept_batch`, which writes the `engine_p2.native_*` rows and one `NativeBatchReady` outbox row
+together and moves the comparable head only for a complete comparable frame. `read_native_batch` and
+`handle_seeds` are the reads (registration stays `engine.native_handles`'; the outbox consumer is
+D-DISC03C-3). `SCHEMA_OF` names each kind's `#/$defs/<Kind>` URI; only the observation and batch are in
+the production registry (D-DISC03C-2). The workbench owner is `engine.workbench.native_acceptance`
+(purpose `native acceptance`; `c201_ui13_7`/`8` via `with_handler`, kind `RebaselineDraft` via
+`with_kind` for its read, reads `c201_ui13_1`-`6` and `e201_native_intake_inspect`; routes
+`routes.NATIVE_ACCEPTANCE_ROUTES`; `Runtime.native_acceptance` is `None` in the shipped runtime: typed
+503; a tenantless grant is 403 `platform_scope_required`; the shell serves
+`data-native-acceptance-purpose`). The catalog module mounts it as a `RecordPanel` configuration
+(`frontend/src/catalog/native-acceptance-panel.tsx`, wire `frontend/src/api/native-acceptance.ts`);
+`RecordConfig.listed` also takes the list of collections that have a list and a history. The shell is
+at 153,354 of 153,600 compressed bytes: the next panel needs load-on-selection (D-ADMIN01A2-2).
+`engine.native_handles.accept_registration` now refuses `serializable_required` unless its caller's
+transaction is SERIALIZABLE (ADR-171, D-DATA02B-10). Tests: `tests/engine/native_acceptance/`,
+`tests/engine/workbench/native_acceptance/` (fixture `acceptance_routes`),
+`tests/engine/native_handles/test_concurrent_registration_pg.py`; support
+`tests/support/native_acceptance.py` (`intake_world`, `IntakeWorld`, `LosingIntake`,
+`AcceptanceProvider`) and `tests/support/native_acceptance_routes.py` (`AcceptanceMount`, shared with the
+browser server); the browser server adds `connect_native_acceptance`, `decide_native_acceptance` and
+`lose_native_acceptance_answer` (mirrored in `ServerCommand`); spec `native-acceptance.spec.ts`. No
+grant (F-018).
+
+## 2026-12-24T08:11:05Z — DISC03C repair round 1: what native acceptance stores and where the head moves (ADR-172)
+
+Read the DISC03C note above with these changes (kept as written). The `store` gate covers the batch:
+the recorded `store` evaluation's scope must contain the intake's resource and every projected field
+policy (`resource_not_in_store_scope`, `field_policy_not_in_store_scope:<field>`; `StagedBatch.spec`).
+A run has one live interpretation (`run_already_staged`; a stored batch of the run refuses another,
+`run_already_accepted`); a re-extraction supersedes the current interpretation only
+(`reextraction_superseded`) and keeps the run's epoch, namespace and key (`REEXTRACTION_KEEPS`). A
+comparable frame moves a head only when captured after it (`capture_not_after_head`; a re-extraction
+of the head is exempt). `accept_batch` refuses a retired stream, bytes no longer retained
+(`check_retained`) and any isolation but READ COMMITTED or SERIALIZABLE
+(`isolation_level_unsupported`), and writes in a savepoint. Profiles are keyed by tenant.
+`handle_seeds` has no `continuity` keyword: continuity comes from the key status (`CONTINUITY_OF`) and
+seed identities are derived from the batch and tuple. `IntakeWorld.use_review(resources, field_policies,
+act=, **scope)` records another use review of the world's tenant. New tests:
+`tests/engine/native_acceptance/test_store_scope.py`, `test_interpretation_order_pg.py`,
+`test_head_isolation_pg.py`. Owed: D-DISC03C-8 (stranded `proposed` intake), -9 (F6 retention at
+acceptance), -10 (production stager), -11 (`NativeBatchReady` packet), -12 (REQ-ACQ-0001/0002 legs).

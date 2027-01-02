@@ -107,6 +107,8 @@ from .jobs import (
     jobs_grant,
     origin_record,
 )
+from .native_acceptance import AcceptanceProvider, permits
+from .native_acceptance_routes import AcceptanceMount
 from .native_contracts import REALM as CONTRACT_REALM
 from .native_contracts import (
     ContractsProvider,
@@ -135,6 +137,7 @@ from .postgres import (
     session_server,
 )
 from .provenance import authority as provenance_authority
+from .source_catalog import BUDGET_ROOT as CATALOG_ROOT
 from .source_catalog import (
     FIXTURE_KIND,
     CatalogProvider,
@@ -500,6 +503,9 @@ class Op(StrEnum):
     LOSE_COMMITS_ANSWER = "lose_commits_answer"
     STALE_COMMIT_HEAD = "stale_commit_head"
     CONNECT_NATIVE_HANDLES = "connect_native_handles"
+    CONNECT_NATIVE_ACCEPTANCE = "connect_native_acceptance"
+    DECIDE_NATIVE_ACCEPTANCE = "decide_native_acceptance"
+    LOSE_NATIVE_ACCEPTANCE_ANSWER = "lose_native_acceptance_answer"
 
 
 # The request fields each command carries besides ``op``; the server refuses any other set, and
@@ -555,6 +561,9 @@ OP_FIELDS: dict[Op, frozenset[str]] = {
     Op.LOSE_COMMITS_ANSWER: frozenset(),
     Op.STALE_COMMIT_HEAD: frozenset(),
     Op.CONNECT_NATIVE_HANDLES: frozenset({"mailbox", "password"}),
+    Op.CONNECT_NATIVE_ACCEPTANCE: frozenset({"mailbox", "password"}),
+    Op.DECIDE_NATIVE_ACCEPTANCE: frozenset(),
+    Op.LOSE_NATIVE_ACCEPTANCE_ANSWER: frozenset(),
     Op.LOSE_ADMISSION_ANSWER: frozenset(),
 }
 
@@ -666,6 +675,7 @@ def main() -> None:
         extraction_worlds: list[ExtractionWorld] = []  # the connected extraction world
         extraction_documents: list[str] = []  # and its observed document
         commit_worlds: list[tuple[LosingStore, PgCluster, StorageDb]] = []  # the commit store
+        acceptance_mounts: list[AcceptanceMount] = []  # the connected native acceptance owner
         try:
             for line in sys.stdin:
                 req = json.loads(line)
@@ -1197,6 +1207,54 @@ def main() -> None:
                     rt.command_provider = NativeHandlesProvider(None)
                     rt.native_handles = handles_owner
                     reply = {"ok": True, "handles": [h[0] for h in registration.handles]}
+                elif op is Op.CONNECT_NATIVE_ACCEPTANCE:
+                    # Connects the native acceptance owner for the signed-in owner's tenant: the
+                    # in-process native intake over a stream qualified for ``snapshot`` (scripted
+                    # fixture pages, its preservation profile recorded), the kernel bridge and the
+                    # batch store over a throwaway PostgreSQL storage installation (Docker, or
+                    # ``ENARGEIA_TEST_PG_DSN``) holding the run's budget root job. Two intakes are
+                    # staged: a complete comparable frame (permits 1, 2) and a conflicting one
+                    # (permit 3 twice, with two statuses). The reply carries each one's closed
+                    # proposal request and identifiers. It also passes the registration read.
+                    ctx = rt.identity.login(req["mailbox"], req["password"], rt.now(), "fixture")
+                    rt.identity.logout(ctx.secret, rt.now())
+                    principal = str(ctx.metadata["principal_id"])
+                    tenant = str(ctx.metadata["tenant_id"])
+                    assert isinstance(rt.provider, Provider)
+                    rt.provider.also.add((principal, tenant))
+                    rt.identity.control = Control()
+                    dsn = stack.enter_context(contextmanager(session_server)())
+                    cluster = stack.enter_context(contextmanager(open_cluster)(dsn))
+                    database = build_storage_database(cluster, "acceptance")
+                    accepting = AcceptanceMount(cluster, database, tenant, rt.now())
+                    acceptance_mounts[:] = [accepting]
+                    staged = {
+                        "complete": accepting.staged(),
+                        "conflicting": accepting.world.stage(
+                            accepting.world.staged_run([*permits(3), *permits(3, status="X")])
+                        ),
+                    }  # fmt: skip
+                    rt.command_provider = AcceptanceProvider(None)
+                    rt.command_registry = accepting.owner.install(CommandRegistry(catalog()))
+                    rt.native_acceptance = accepting.owner
+                    reply = {
+                        name: {
+                            "input": accepting.request_body(batch),
+                            "coverage": batch.coverage["envelope"]["id"],
+                            "decision": batch.decision_id,
+                            "batch": batch.batch_id,
+                        }
+                        for name, batch in staged.items()
+                    } | {"root": CATALOG_ROOT}
+                elif op is Op.DECIDE_NATIVE_ACCEPTANCE:
+                    # As the one scheduler would: run every deciding job not yet run once.
+                    accepting = acceptance_mounts[0]
+                    decided = [accepting.decide(job) for job in accepting.pending_jobs()]
+                    reply = {"decided": len(decided)}
+                elif op is Op.LOSE_NATIVE_ACCEPTANCE_ANSWER:
+                    # The intake's next proposal is recorded and then loses its answer.
+                    acceptance_mounts[0].intake.lose_next = True
+                    reply = {"ok": True}
                 elif op is Op.EXECUTE_EXTRACTION:
                     # As the worker would: execute every planned run of the tenant once.
                     extracting = extraction_worlds[0]

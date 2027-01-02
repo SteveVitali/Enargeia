@@ -326,10 +326,14 @@ def acquisition_world(
     crash_at: str | None = None,
     tenant: str = TENANT,
     extract_processors: Sequence[str] = (),
+    native_acts: Sequence[str] = (),
     **limits: int,
 ) -> AcquisitionWorld:
     routes = FixtureRoutes()
-    world = contract_world(now, tenant=tenant, routes=routes, extract_processors=extract_processors)
+    world = contract_world(
+        now, tenant=tenant, routes=routes, extract_processors=extract_processors,
+        native_acts=native_acts,
+    )  # fmt: skip
     routes.routes.append(route(world, templates, **limits))
     stream, connector = qualify(world, capabilities)
     exchange = ScriptedExchange()

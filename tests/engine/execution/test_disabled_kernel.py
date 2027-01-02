@@ -120,22 +120,26 @@ def _importers(prefix: str, skip: tuple[Path, ...]) -> list[Path]:
 
 
 def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
-    """Exactly these production modules import ``engine.execution``: the current-control
-    controller (its restrictive budget read and the G5/G4 integration, ADR-110 §4), the one
-    scheduler (``engine.scheduling``), the job owner (``engine.workbench.jobs``) that mounts
-    the kernel on the shared command protocol (ADR-125), and the three kernel bridges, each one
-    module: discovery's (``engine/discovery/stepping.py``: iteration attempts admitted as child
-    jobs and their ``JobHandler``, ADR-142), acquisition's (``engine/acquisition/stepping.py``:
-    run attempts, ADR-152) and the canonical transaction's (``engine/canonical_commits/
-    acceptance.py``: TX-A reads each participant job and root ledger and runs the effect guard
+    """Exactly these production modules import ``engine.execution``: the current-control controller
+    (its restrictive budget read and the G5/G4 integration, ADR-110 §4), the one scheduler
+    (``engine.scheduling``), the job owner (``engine.workbench.jobs``) that mounts the kernel on
+    the shared command protocol (ADR-125), and the four kernel bridges: discovery's
+    (``engine/discovery/stepping.py``: iteration attempts admitted as child jobs and their
+    ``JobHandler``, ADR-142), acquisition's (``engine/acquisition/stepping.py``: run attempts,
+    ADR-152), the canonical transaction's (``engine/canonical_commits/ acceptance.py``: TX-A
+    reads each participant job and root ledger and runs the effect guard
     ``require_effect_authority`` inside its own transaction; it registers, claims or schedules
-    nothing, ADR-162 §§4-5, ADR-164 §8); no production module imports the controller but its one
-    command owner (``engine.workbench.operations``). The shipped runtime connects none of these
-    owners (``Runtime.operations``, ``Runtime.jobs``, ``Runtime.discovery``,
-    ``Runtime.acquisition`` and ``Runtime.commits`` are ``None``) and starts no worker, so no
-    headless scheduler or admission exists outside tests. Intent kept from ADR-106; the
-    permitted importers are flagged in ADR-110, ADR-112, ADR-125, ADR-142, ADR-152 and ADR-164
-    (the bridges named by file: D-DISC02-8 (e))."""
+    nothing, ADR-162 §§4-5, ADR-164 §8) and native acceptance's, two modules
+    (``engine/native_acceptance/stepping.py``: one deciding job per proposal admitted as a child
+    of the run's root, and its ``JobHandler``; ``engine/native_acceptance/acceptance.py``: the
+    effect guard inside the acceptance transaction, ADR-170 §5); no production module imports
+    the controller but its one command owner (``engine.workbench.operations``). The shipped
+    runtime connects none of these owners (``Runtime.operations``, ``Runtime.jobs``,
+    ``Runtime.discovery``, ``Runtime.acquisition``, ``Runtime.commits`` and
+    ``Runtime.native_acceptance`` are ``None``) and starts no worker, so no headless scheduler
+    or admission exists outside tests. Intent kept from ADR-106; the permitted importers are
+    flagged in ADR-110, ADR-112, ADR-125, ADR-142, ADR-152, ADR-164 and ADR-170 (the bridges
+    named by file: D-DISC02-8 (e))."""
     controller = REPO_ROOT / "engine" / "current_control"
     operations = REPO_ROOT / "engine" / "workbench" / "operations"
     scheduler = REPO_ROOT / "engine" / "scheduling"
@@ -143,7 +147,10 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     discovery = REPO_ROOT / "engine" / "discovery" / "stepping.py"
     acquisition = REPO_ROOT / "engine" / "acquisition" / "stepping.py"
     commits = REPO_ROOT / "engine" / "canonical_commits" / "acceptance.py"
-    allowed = (PACKAGE, controller, scheduler, jobs, discovery, acquisition, commits)
+    accepting = REPO_ROOT / "engine" / "native_acceptance" / "stepping.py"
+    accepted = REPO_ROOT / "engine" / "native_acceptance" / "acceptance.py"
+    allowed = (PACKAGE, controller, scheduler, jobs, discovery, acquisition, commits, accepting,
+               accepted)  # fmt: skip
     assert _importers("engine.execution", allowed) == []
     assert _importers("engine.current_control", (controller, operations)) == []
     assert _importers("engine.scheduling", (scheduler,)) == []
@@ -154,6 +161,7 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     assert Runtime.__dataclass_fields__["discovery"].default is None
     assert Runtime.__dataclass_fields__["acquisition"].default is None
     assert Runtime.__dataclass_fields__["commits"].default is None
+    assert Runtime.__dataclass_fields__["native_acceptance"].default is None
 
 
 _IMPORT_PROBE = """

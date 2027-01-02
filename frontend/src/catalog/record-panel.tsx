@@ -3,8 +3,8 @@
 // record found by identifier, and its parts (each a record or a bounded page).
 // Each read shows the producer's whole document and its state (omissions,
 // actions); every command is a closed E201 body sent through the shared
-// protocol, and the server decides. The refresh, acquisition and extraction
-// panels are configurations of it.
+// protocol, and the server decides. The refresh, acquisition, extraction and
+// native acceptance panels are configurations of it.
 import { Fragment, useState, useSyncExternalStore } from "react";
 import {
   isAcquisitionHistory,
@@ -40,8 +40,8 @@ export type RecordConfig = {
   readonly families: Readonly<Record<string, readonly string[]>>;
   // The command routes by operation ("{id}" is the selected record).
   readonly commands: Readonly<Record<string, string>>;
-  // Whether each collection has a list and a history read.
-  readonly listed: boolean;
+  // Whether each collection has a list and a history read (or which ones do).
+  readonly listed: boolean | readonly string[];
   // The input a command starts from, given the selected record.
   readonly template: (
     operation: string,
@@ -118,9 +118,12 @@ export function RecordPanel({
   // An operator-entered identifier is one path segment, never a path of its own.
   const id = encodeURIComponent(selected);
   const item = on && selected ? `${BASE}${family}/${id}` : null;
+  const listed =
+    config.listed === true ||
+    (config.listed !== false && config.listed.includes(family));
   const list = useRead(
     client,
-    on && config.listed ? BASE + family : null,
+    on && listed ? BASE + family : null,
     isAcquisitionPage,
     generation,
   );
@@ -132,7 +135,7 @@ export function RecordPanel({
   );
   const history = useRead(
     client,
-    item && config.listed ? `${item}/history` : null,
+    item && listed ? `${item}/history` : null,
     isAcquisitionHistory,
     generation,
   );

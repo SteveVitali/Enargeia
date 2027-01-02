@@ -228,6 +228,20 @@ EXTRACTION_ROUTES = (
     ("/v1/engine/locators/{id}/resolve", "GET", "c201_ui12_7"),
 )
 
+# The C201-UI13 coverage, acceptance-decision, proposal and rebaseline routes and the native
+# batch inspection (ADR-170).
+NATIVE_ACCEPTANCE_ROUTES = (
+    ("/v1/engine/coverage", "GET", "c201_ui13_1"),
+    ("/v1/engine/coverage/{id}", "GET", "c201_ui13_2"),
+    ("/v1/engine/coverage/{id}/history", "GET", "c201_ui13_3"),
+    ("/v1/engine/acceptance-decisions", "GET", "c201_ui13_4"),
+    ("/v1/engine/acceptance-decisions/{id}", "GET", "c201_ui13_5"),
+    ("/v1/engine/acceptance-decisions/{id}/history", "GET", "c201_ui13_6"),
+    ("/v1/engine/acceptance-proposals", "POST", "c201_ui13_7"),
+    ("/v1/engine/rebaseline-plans", "POST", "c201_ui13_8"),
+    ("/v1/engine/native-batches/{id}", "GET", "e201_native_intake_inspect"),
+)
+
 # The one shared semantic review-decision command (ADR-138).
 REVIEW_DECISION_ROUTES = (
     ("/v1/engine/semantic/review-decisions", "POST", "sem_review_decisions_create"),
@@ -296,6 +310,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *EXTRACTION_ROUTES,
         *COMMIT_ROUTES,
         *NATIVE_HANDLE_ROUTES,
+        *NATIVE_ACCEPTANCE_ROUTES,
     ):
         kind = RequestClass.UNSAFE_JSON if method == "POST" else RequestClass.SAFE_JSON
         add(path, method, kind, (operation,))

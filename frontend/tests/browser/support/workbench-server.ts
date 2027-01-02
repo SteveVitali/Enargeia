@@ -16,6 +16,14 @@ const WORKBENCH_SERVER_MODULE = "tests.support.workbench_server";
  * in tests/support/workbench_server.py names the same set (checked by
  * tests/engine/workbench/test_workbench_server.py).
  */
+/** One staged native intake: its closed proposal request and identifiers. */
+type StagedIntake = {
+  input: Record<string, unknown>;
+  coverage: string;
+  decision: string;
+  batch: string;
+};
+
 export type ServerCommand =
   | { op: "delivery"; mailbox: string; path: "/verify" | "/recover" }
   | { op: "render_ack"; request_id: string }
@@ -64,6 +72,9 @@ export type ServerCommand =
   | { op: "lose_commits_answer" }
   | { op: "stale_commit_head" }
   | { op: "connect_native_handles"; mailbox: string; password: string }
+  | { op: "connect_native_acceptance"; mailbox: string; password: string }
+  | { op: "decide_native_acceptance" }
+  | { op: "lose_native_acceptance_answer" }
   | { op: "lose_catalog_answer" }
   | { op: "revoke_catalog"; permission: string }
   | { op: "advance_catalog_epoch" }
@@ -152,6 +163,13 @@ type Replies = {
   lose_commits_answer: { ok: true };
   stale_commit_head: { ok: true };
   connect_native_handles: { ok: true; handles: string[] };
+  connect_native_acceptance: {
+    complete: StagedIntake;
+    conflicting: StagedIntake;
+    root: string;
+  };
+  decide_native_acceptance: { decided: number };
+  lose_native_acceptance_answer: { ok: true };
   lose_catalog_answer: { ok: true };
   revoke_catalog: { ok: true };
   advance_catalog_epoch: { ok: true };

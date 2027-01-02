@@ -17,7 +17,7 @@ concurrency:
 
 env:
   AGENT_SKILLS_REPO: https://github.com/SteveVitali/agent-skills.git
-  AGENT_SKILLS_SHA: a135161ab22ed3b007100b83748e6f3a497fc0a0
+  AGENT_SKILLS_SHA: ca89962e470e9f025a81e99161d59fbcf614a48b  # ADR-173
 
 jobs:
   check:

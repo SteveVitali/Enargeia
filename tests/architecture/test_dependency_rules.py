@@ -115,6 +115,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.canonical_commits": "canonical_commits",
         # native handle registration and explicit legacy attachment (ADR-166)
         "engine.native_handles": "native_handles",
+        # native acceptance and the V2 batch handoff (ADR-170)
+        "engine.native_acceptance": "native_acceptance",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
@@ -124,7 +126,7 @@ PRODUCTION_LAYERS = frozenset(
      "synthetic", "workbench", "execution", "current_control", "ontology", "scheduling",
      "provenance", "source_catalog", "review_decisions", "admission", "discovery", "egress",
      "parser_sandbox", "native_contracts", "acquisition", "extraction", "canonical_commits",
-     "native_handles"}
+     "native_handles", "native_acceptance"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -158,6 +160,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "extraction",
                 "canonical_commits",
                 "native_handles",
+                "native_acceptance",
             }
         ),
         "execution": frozenset({"control", "codec"}),
@@ -193,6 +196,18 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
         ),
         "canonical_commits": frozenset({"execution", "schemas", "control", "codec"}),
         "native_handles": frozenset({"canonical_commits", "schemas", "codec"}),
+        "native_acceptance": frozenset(
+            {
+                "acquisition",
+                "native_contracts",
+                "extraction",
+                "use_policy",
+                "execution",
+                "control",
+                "schemas",
+                "codec",
+            }
+        ),
         "test_support": PRODUCTION_LAYERS - {"root"},
     }
 )

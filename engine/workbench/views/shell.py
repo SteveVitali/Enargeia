@@ -17,6 +17,7 @@ from ..containment import CONTAINMENT_PURPOSE
 from ..discovery import DISCOVERY_PURPOSE
 from ..extraction import EXTRACTION_PURPOSE
 from ..jobs import JOBS_PURPOSE
+from ..native_acceptance import NATIVE_ACCEPTANCE_PURPOSE
 from ..native_contracts import NATIVE_CONTRACTS_PURPOSE
 from ..native_handles import NATIVE_HANDLES_PURPOSE
 from ..ontology_registry import MEANING_PURPOSE
@@ -125,6 +126,10 @@ def _module_page(
             "commits_purpose": COMMITS_PURPOSE if rt.commits else "",
             # The native handle read purpose (empty while no native handle owner is connected).
             "native_handles_purpose": NATIVE_HANDLES_PURPOSE if rt.native_handles else "",
+            # The native acceptance purpose (empty while no native acceptance owner is connected).
+            "native_acceptance_purpose": (
+                NATIVE_ACCEPTANCE_PURPOSE if rt.native_acceptance else ""
+            ),
             # The ontology registry's purpose (empty while no registry owner is connected) and its
             # one family table: the eight horizons and the separate application map.
             "meaning_purpose": MEANING_PURPOSE if rt.ontology else "",

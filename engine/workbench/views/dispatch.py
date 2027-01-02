@@ -27,6 +27,7 @@ from . import (
     extraction,
     inventory,
     jobs,
+    native_acceptance,
     native_contracts,
     native_handles,
     ontology_registry,
@@ -84,6 +85,8 @@ def route_view(route: str) -> View:
             return commits.serve(request, runtime(), route)
         if route in native_handles.ROUTES:
             return native_handles.serve(request, runtime(), route)
+        if route in native_acceptance.ROUTES:
+            return native_acceptance.serve(request, runtime(), route)
         if route.startswith(commands.PREFIX):
             return commands.command(request, runtime(), route)
         if "HTTP_X_ENARGEIA_ENGINE_KEY" in request.META:

@@ -98,8 +98,12 @@ def member(
 def observation_holders(conn: Connection, observation_id: str) -> frozenset[str]:
     """Every handle identity ``observation_id`` is already attached or subject-bound to. The
     observation row is locked first (``FOR NO KEY UPDATE``: foreign-key checks still pass), so two
-    registrations of one observation are ordered and the later one reads the earlier one's rows
-    (one accepted observation is the subject of one native identity, ADR-168 §4)."""
+    registrations of one observation are ordered: the later one waits for the earlier one's end.
+    Registration runs only at SERIALIZABLE (``registration._require_serializable``), where the
+    later one then fails with a serialization failure (40001) instead of reading the earlier
+    one's rows as absent from its snapshot; the kernel's whole-transaction retry reads them and
+    refuses it (one accepted observation is the subject of one native identity, ADR-168 §4,
+    ADR-171; a REPEATABLE READ transaction would fork it, D-DATA02B-10)."""
     conn.execute(
         b"SELECT 1 FROM engine_p2.native_observation WHERE observation_id = %s FOR NO KEY UPDATE",
         (observation_id,),

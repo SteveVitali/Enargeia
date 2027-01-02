@@ -5,7 +5,8 @@
 * ``records``: inputs, recorded values, the collector's seams (``Exchange``, ``PageReader``,
   ``OriginBudget``) and the one refusal type;
 * ``documents``: the F2 and C201 documents of runs (``RunPlan``, ``PartitionPlan``,
-  ``FetchAttempt``, ``EvidenceObject``, ``TemporalAvailability``, ``Checkpoint``);
+  ``FetchAttempt``, ``EvidenceObject``, ``TemporalAvailability``, ``Checkpoint``) and the one F2
+  ``PolicyBinding`` builder (``policy_binding``, public for the native acceptance owner);
 * ``checkpoints``: the checkpoint bindings a resume verifies and the response checks of its
   first read (validator, coding, media type, cursor, exact byte range);
 * ``collector``: one page request, through the one egress guard only (a fresh egress plan of the
@@ -34,6 +35,7 @@ from .checkpoints import (
     response_problems,
 )
 from .collector import KEPT_HEADERS, Collector, FetchResult, route_digest
+from .documents import policy_binding
 from .records import (
     AcquisitionError,
     AcquisitionRefusal,
@@ -119,6 +121,7 @@ __all__ = [
     "coverage",
     "cursor_reference",
     "payload_of",
+    "policy_binding",
     "range_problems",
     "representation_of",
     "response_problems",
