@@ -139,7 +139,7 @@ Order: briefs/data06a-fix1.md, after an independent review (R, one major finding
 | R-m12: cost of many sets | copies in one statement; the rest stated | §11, D-DATA06A-3 |
 | R-m13: thirteen guards without a test | eleven have one; one was no guard; one is a second net | §12 |
 | R-m14: a statement without a PostgreSQL case | case added | `test_a_parent_in_another_scope_is_looked_up_in_the_rows` |
-| NITs | eight attempts: §3, §4; `schema_uri`, the incident: §10; base of the plan: §12; `segment_plan_missing` is gone | |
+| NITs | eight attempts: §3, §4; `schema_uri`, the incident: §10; base of the plan: §12; `segment_plan_missing` is now told where there is no plan to set aside, and the one in `_finish` stays as a net that cannot be reached | |
 
 **Found while repairing**: the count by kind of what was left out took the last of two tables for an attachment; it takes the larger one now. A plan for other records used to be compared also when only the layout had changed.
 
@@ -149,4 +149,4 @@ Order: briefs/data06a-fix1.md, after an independent review (R, one major finding
 
 **Owed beside the list above**: `tests/engine/generation_releases` (the rule of coverage moved) and `tests/engine/canonical_content`.
 
-Time added, estimated and not measured: 2 to 5 s offline, 20 to 30 s with a database (19 more cases).
+Time added, estimated and not measured: 2 to 5 s offline, 20 to 30 s with a database (14 more test functions, some with several cases).
