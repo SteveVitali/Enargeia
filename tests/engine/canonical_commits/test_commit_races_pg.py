@@ -23,6 +23,7 @@ from tests.support.canonical_commits import (
     d201_designed_fixture,
     decoded,
     gates,
+    kernel_writes_unguarded,
     validators,
 )
 from tests.support.deadlines import time_limit
@@ -119,7 +120,7 @@ def test_a_commit_with_no_answer_is_outcome_unknown_and_reconciles(
 
 
 def test_a_commit_the_database_refuses_is_a_definite_refusal(
-    committed_world: Callable[[], Connection],
+    committed_world: Callable[[], Connection], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Review NIT-1: a COMMIT the server answers with an error on a live connection (here a
     deferred foreign key a validator's own row breaks) rolled everything back: it is the typed
@@ -134,6 +135,7 @@ def test_a_commit_the_database_refuses_is_a_definite_refusal(
             conn.execute("INSERT INTO engine_p2.commit_requirement VALUES ('A', 1, 'Q', 99)")
             return trusted_handler().validate(conn, change)
 
+    kernel_writes_unguarded(monkeypatch)  # the kernel row stands for a commit-time failure
     conn = committed_world()
     with pytest.raises(CommitRefusal) as caught:
         commit(conn, validators=validators(DeferredBreak()))

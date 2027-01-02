@@ -11,9 +11,12 @@ schema). Modules by responsibility:
   torn atomic groups are inconsistent; a missing retained frontier is unavailable);
 * ``subtypes``: the one registered subtype-validator dispatch port (a change with no installed
   validator is refused, never executed);
+* ``allocations``: the one reading of the stored D201 allocation manifest and its partitions;
 * ``artifacts``: exact artifact resolution and the one sealing/insert path of logical artifacts
   (``seal_artifact``, ``store_artifact``: the transaction's own and a subtype owner's, with
-  producer provenance);
+  producer provenance; ``accept_artifact``: a phase's acceptance of its own artifact);
+* ``phase_guard``: the kernel write guard of a subtype's phases, a detector among cooperating
+  owners, not a sandbox (``KERNEL_TABLES``, ``kernel_writes``; ADR-194 §1, ADR-197);
 * ``acceptance``: ``accept_change``/``commit_change``, the TX-A transaction (with a subtype
   owner's post-assignment ``then`` phase, ADR-165), and same-effect reconciliation;
 * ``inspection``: read-only snapshots of commit groups, their history and dependencies.
@@ -39,8 +42,25 @@ from .acceptance import (
     accept_change,
     commit_change,
 )
+from .allocations import (
+    ALLOCATION_KIND,
+    ALLOCATION_PARTITION_KIND,
+    AllocationDocument,
+    AllocationEntry,
+    AllocationPartitionBody,
+    conforms,
+    decode_allocation,
+    decode_allocation_partition,
+    plain_copy,
+    read_allocation,
+)
 from .artifacts import (
+    ARTIFACT_KIND_PRODUCERS,
     D201_SCHEMA_VERSION,
+    ProducerSeal,
+    accept_artifact,
+    bind_producer_validator,
+    producer_seal,
     require_schema_revision,
     resolve,
     seal_artifact,
@@ -62,6 +82,8 @@ from .inspection import (
     list_groups,
     read_group,
 )
+from .phase_guard import KERNEL_TABLES, PhaseView, kernel_writes
+from .phase_guard import active as active_phase
 from .proposal import (
     FINGERPRINT_PROFILE,
     REFERENCE_ROLES,
@@ -78,6 +100,7 @@ from .subtypes import (
     NO_VALIDATORS,
     OPERATIONS,
     Allocation,
+    Dispatched,
     HeadChange,
     HeadState,
     PendingChange,
@@ -90,10 +113,14 @@ from .subtypes import (
 
 __all__ = [
     "ACCEPTED_OUTCOME",
+    "ALLOCATION_KIND",
+    "ALLOCATION_PARTITION_KIND",
+    "ARTIFACT_KIND_PRODUCERS",
     "D201_SCHEMA_VERSION",
     "DISPOSITIONS",
     "F1_ACTS",
     "FINGERPRINT_PROFILE",
+    "KERNEL_TABLES",
     "MANIFEST_KINDS",
     "NO_VALIDATORS",
     "OPERATIONS",
@@ -103,11 +130,15 @@ __all__ = [
     "REFERENCE_ROLES",
     "Acceptance",
     "Allocation",
+    "AllocationDocument",
+    "AllocationEntry",
+    "AllocationPartitionBody",
     "ChangeProposal",
     "CommitOutcomeUnknown",
     "CommitRefusal",
     "CurrentGates",
     "Cut",
+    "Dispatched",
     "Disposition",
     "ExpectedHead",
     "GroupView",
@@ -115,6 +146,8 @@ __all__ = [
     "HeadState",
     "Participant",
     "PendingChange",
+    "PhaseView",
+    "ProducerSeal",
     "StoredArtifact",
     "SubtypeValidator",
     "SubtypeValidators",
@@ -124,16 +157,26 @@ __all__ = [
     "ValidatorIdentity",
     "VectorCheck",
     "Witness",
+    "accept_artifact",
     "accept_change",
+    "active_phase",
     "allocation_key",
+    "bind_producer_validator",
     "check_vector",
     "commit_change",
+    "conforms",
+    "decode_allocation",
+    "decode_allocation_partition",
     "decode_proposal",
     "group_dependencies",
     "group_history",
+    "kernel_writes",
     "list_groups",
     "member_frontier",
     "merge",
+    "plain_copy",
+    "producer_seal",
+    "read_allocation",
     "read_group",
     "require_schema_revision",
     "resolve",

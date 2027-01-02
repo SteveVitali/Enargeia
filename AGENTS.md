@@ -1970,3 +1970,106 @@ control is still 503). `target_head` serves the head and its ETag for `sem_c04_5
 judgement for `sem_c04_6`/`7`. `JoinContracts.current_use` re-judges the contract's seam statements (key
 authority, endpoints, grains) through `_statements`, the function its recording uses (403 with the reason, 503
 unknown).
+
+## 2026-12-25T07:43:51Z — DATA02C engine.canonical_content: the content subtype (ADR-191)
+
+`engine.canonical_content` (layer `canonical_content -> canonical_commits, execution, schemas, codec`;
+library, Django-free, no route, panel or grant) is the sole `ContentManifest` subtype validator: decode
+content and allocation documents only through its `documents` (`decode_manifest`, `decode_partition`,
+`decode_dependencies`, `decode_allocation`, `decode_allocation_partition`; `PartitionContent` and D201
+`EffectAllocationManifest`/`AllocationPartition` are compositions over registered definitions, so the
+registry stays at 180), assemble with `assemble(manifest, resolve, ContentLimits())` (every partition
+verified in order, bounds before work, an overflow `content_deferred_oversize`), and register semantic
+owners with `ContentHandlers().with_handler(h)` (one `ContentHandler` per D202 category returning a
+`Judgement` of exactly its keys and owning-scope owners). A category with items and no handler refuses
+(`semantic_handler_missing`); none is registered in the shipped runtime (D-DATA02C-2). Install with
+`install_validator(SubtypeValidators(), ContentValidator(ref, handlers))`. Stage content only with
+`stage_content(conn, scope, body, job_id=, fence=, context=, producer_ref=, retention_ref=,
+recorded_at=)`; inspection is `inspect_content(conn, ref, tenant_id=)` / `inspect_staged(conn, ref,
+scopes=)` (internal; DATA02E owns the operational surface, D-DATA02C-3). Kernel changes: an installed
+validator may define `apply(conn, change, acceptance)`, called in TX-A's savepoint after its writes and
+before `then`; a phase that ends the caller's transaction makes the outcome `CommitOutcomeUnknown`
+(reconcile by resubmitting), one that rolls back to the savepoint and returns is `subtype_phase_escaped`;
+`store_artifact(..., schema=)` and `ARTIFACT_KIND_PRODUCERS` reserve each derived kind to its producer
+(`artifact_kind_owned`). Tests: `tests/engine/canonical_content/` (fixture `content_world`),
+`tests/engine/canonical_commits/test_subtype_phase_integrity_pg.py`; support
+`tests/support/canonical_content.py` (`d202_example`, `oracle` (the extended-registry test oracle),
+`RuleOwners`, `content_validator`, `two_partitions`, `with_manifest`).
+
+## 2026-12-25T10:11:57Z — DATA02C repair round 1: resolved references, phase integrity, sealed producers (ADR-193)
+
+Read the DATA02C note above with these changes (kept as written). Every closure, support and plan
+reference in a content union must resolve (`engine.canonical_content.references`: in the union, or the
+exact artifact accepted in a readable scope by the base cut, `accepted_in_base`), else `closure_unknown`
+/ `reference_unresolved`; a native reference needs the owner's seam `ContentValidator(...,
+native_references=)` (none exists: `reference_resolver_unavailable`, D-DATA02C-5). A partition entry's
+`dependency_manifest_ref` must be the manifest's; an already accepted partition is `partition_accepted`
+before any handler. The kernel owns the one allocation reading (`engine.canonical_commits.allocations`,
+`read_allocation`, `plain_copy`; bounded by a validator's `allocation_bounds`) and hands it to the
+validator as `PendingChange.allocation`. A phase that ends the transaction (COMMIT or ROLLBACK, then
+return, error, close or a new transaction) is `CommitOutcomeUnknown`; validate, apply and then may not
+change the kernel's rows of any scope (`KERNEL_TABLES`, per-transaction counters; `subtype_kernel_write`;
+`track_counts` off is `phase_integrity_unavailable`). A test whose phase stands for a concurrent writer
+calls `tests.support.canonical_commits.kernel_writes_unguarded(monkeypatch)`. Content identities are
+`<scope>/<name>` of the staging scope (`staging_identity_scope`); re-staging the identical body returns its
+ref. Reserved artifact kinds are stored only with the owner's `ProducerSeal` (`producer_seal(name)`,
+minted once in `engine.canonical_commits.artifacts`, `engine.canonical_content.staging` and
+`engine.native_handles.registration`); a string producer never stores one. New tests:
+`tests/engine/canonical_content/test_reference_union.py`, `test_reference_resolution_pg.py`,
+`tests/engine/canonical_commits/test_producer_seals.py`.
+
+## 2026-12-25T11:55:27Z — DATA02C repair round 2: complete kernel write guard, closure-held seals (ADR-194)
+
+Read the round-1 note above with these changes (kept as written). The kernel write guard is
+`engine.canonical_commits.phase_guard` (`KERNEL_TABLES` now also lists `engine_p2.schema_revision` and
+`artifact_head`; `kernel_writes(conn)` returns `(table, inserted, updated, deleted, exclusively_locked)`).
+One baseline is read at the kernel's first statement after dispatch (before any validator code runs),
+checked again right before the kernel's own writes and replaced only after them; every phase (validate,
+apply, then) is checked when it returns. A phase may write kernel rows only through the
+kernel's path: `store_artifact` in one of the change's owning scopes (else `phase_write_scope`) and the
+new `engine.canonical_commits.accept_artifact(conn, ref)`, which binds an artifact stored in an owning
+scope to that scope's assigned commit, only in `apply`/`then` (`acceptance_phase_required`,
+`artifact_unavailable`). Any other insert, update, delete, TRUNCATE or DDL of a kernel table, a phase
+leaving the transaction unusable (`subtype_phase_escaped`) or a nested acceptance on the same connection is
+refused; a kernel table already exclusively locked is `phase_integrity_unavailable`. The content
+validator's `apply` binds partitions with `accept_artifact`. `kernel_writes_unguarded` patches
+`phase_guard._require_unwritten`. Seals: `producer_seal` and its registry live in closures; an owner
+keeps its seal only inside the function that stores with it (`stage_content`,
+`registration._store_attachment`, `artifacts._store_kernel_record`); no module attribute holds a seal
+(`artifacts.SEAL`, `_MINTED`, `staging._SEAL`, `registration._SEAL` are gone; a guard among trusted
+owners, not against reflection). `plain_copy` refuses a cyclic or shared container with the caller's code.
+
+## 2026-12-25T13:46:30Z — DATA02C repair round 3: the guard's threat model, definitions, deferred triggers (ADR-197)
+
+Read the DATA02C notes above with these changes (kept as written). The phase guard is a fail-closed
+detector among cooperating owners, not a sandbox (ADR-197 §1): a phase that commits inside itself, a
+second connection from `conn.info`, a thread writing after the last check and deliberate reflection are
+residuals; database containment is D-DATA02C-6 (F-018). Read "TRUNCATE or DDL ... is refused" as: a kernel
+table locked in any mode but `phase_guard.ROW_LOCK_MODES`, or any change of the kernel tables' definition
+fingerprint (`kernel_definitions`: children, triggers and their functions, rules, policies, indexes), is
+`subtype_kernel_write`; already so at the baseline, or with a child table, is
+`phase_integrity_unavailable` (commit DDL before an acceptance). Before `accept_change` returns,
+deferred triggers are fired and checked in a rolled-back savepoint (`Guard.settle_deferred`).
+`SubtypeValidators.dispatch` returns `Dispatched(validator, identity)`; the identity is copied once at
+`with_validator`. `phase_guard.guarding(conn, scopes, *, validator=, validator_type=)` yields a closure
+`Guard`; `active_phase(conn)` (`phase_guard.active`) returns an immutable `PhaseView`; the one
+counting call (`phase_guard.counter()`, issued once) lives in the closure of `store_artifact` and
+`accept_artifact`. `accept_artifact` refuses a replay (`acceptance_phase_required`) and anything not
+produced for the dispatched validator (`acceptance_producer`): a reserved kind needs the validator type
+its producer bound with `bind_producer_validator(seal, type)` (content binds `ContentValidator`); a held
+binding at the same commit is returned, at another `artifact_accepted`. `registration._store_attachment`
+writes only inside the native registration's own phase. `seal_artifact`/`store_artifact` refuse a
+non-tree record `artifact_shape`; `plain_copy` bounds depth while walking.
+
+## 2026-12-25T15:34:48Z — DATA02C repair round 4: deferred failures refuse, declared kernel hooks (ADR-200)
+
+Read the round-3 note above with these changes (kept as written). A deferred check that fails when
+`Guard.settle_deferred` fires the deferred triggers refuses the acceptance: `commit_refused` with the error as
+its cause, for any SQLSTATE but a serialization failure or deadlock (`phase_guard.RETRIED`, retried by
+`commit_change`); a kernel write made before it is still `subtype_kernel_write`. A caller of `accept_change`
+in its own transaction must satisfy its own deferred checks first. A kernel table with a non-internal trigger
+or a rule other than `phase_guard.INSTALLED_HOOKS` (the packaged `KERNEL_TRIGGERS`, enabled, pinned by
+`tests/engine/canonical_commits/test_kernel_hooks.py`) is `phase_integrity_unavailable` at the baseline: a
+migration that adds one to a kernel table updates `KERNEL_TRIGGERS` and needs an ADR. The guard's SQL names
+everything in `pg_catalog` (operators as functions); keep it so. `registration._store_attachment` stores only
+inside the registration's own `then` (`registration._writing`). A supplied `Dispatched` is re-copied.

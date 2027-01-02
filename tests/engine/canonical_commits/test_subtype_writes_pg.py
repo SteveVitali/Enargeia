@@ -45,6 +45,11 @@ SUBTYPE_TABLES = (
     " sequence bigint NOT NULL, FOREIGN KEY (scope_id, sequence) REFERENCES"
     " g2_contract.commit_point)",  # NOT DEFERRABLE: the commit row must already exist
     "CREATE TABLE fixture_subtype.flag (id text PRIMARY KEY, n integer NOT NULL)",
+    # The subtype's own row naming a commit, checked only at COMMIT (ADR-193 §4: a phase never
+    # writes the kernel's frontier rows, so the deferred break is in the subtype's own table).
+    "CREATE TABLE fixture_subtype.pending (scope_id text NOT NULL, sequence bigint NOT NULL,"
+    " FOREIGN KEY (scope_id, sequence) REFERENCES g2_contract.commit_point"
+    " DEFERRABLE INITIALLY DEFERRED)",
     "INSERT INTO fixture_subtype.flag VALUES ('x', 0), ('y', 0)",
 )
 
@@ -86,7 +91,7 @@ class FixtureSubtype:
         if self.duplicate:
             conn.execute("INSERT INTO fixture_subtype.handle VALUES ('handle-A', 'A', 1)")
         if self.deferred_break:  # a deferred foreign key to a commit that does not exist
-            conn.execute("INSERT INTO engine_p2.commit_requirement VALUES ('A', 1, 'Q', 99)")
+            conn.execute("INSERT INTO fixture_subtype.pending VALUES ('Q', 99)")
         scope, sequence = acceptance.members[0]
         record = seal_artifact(
             {"group_id": acceptance.group_id, "commit": [scope, sequence]},
@@ -267,26 +272,31 @@ def test_a_commit_refused_for_a_row_then_wrote_is_a_definite_refusal(
 
 
 def test_then_inside_the_callers_transaction_shares_the_kernels_savepoint(
-    commit_world: CommitWorld,
+    subtype_world: Callable[[], Connection],
 ) -> None:
     """``accept_change(..., then=)``: a refusal in ``then`` takes the kernel's rows with it and
-    leaves the caller's own earlier write and its transaction usable."""
-    for statement in SUBTYPE_TABLES:
-        commit_world.x(statement)
-    commit_world.x("UPDATE fixture_subtype.flag SET n = 7 WHERE id = 'x'")
-    proposal = decoded(single_owner_proposal(commit_world, ["B"]))
-    before = commit_world.written()
+    leaves the caller's own earlier write and its transaction usable.
+
+    The subtype's tables are committed first (ADR-197 §9): created in the caller's transaction,
+    their foreign keys would hold a ``ShareRowExclusiveLock`` on ``commit_point``, a kernel table
+    the guard then cannot watch (``phase_integrity_unavailable``)."""
+    world = CommitWorld(subtype_world())
+    world.x("UPDATE fixture_subtype.flag SET n = 7 WHERE id = 'x'")
+    proposal = decoded(single_owner_proposal(world, ["B"]))
+    before = world.written()
     refusal = CommitRefusal("subtype_refused", "invalid", "fixture")
     with pytest.raises(CommitRefusal) as caught:
         accept_change(
-            commit_world.conn, proposal,
+            world.conn, proposal,
             tenant_id=TENANT, validators=validators(trusted_handler(shape=only_a)),
             gates=gates(), retention_ref=RETENTION, then=FixtureSubtype(raising=refusal),
         )  # fmt: skip
     assert caught.value is refusal
-    assert commit_world.written() == before
-    assert commit_world.count("fixture_subtype.handle") == 0
-    assert commit_world.value("SELECT n FROM fixture_subtype.flag WHERE id = 'x'") == 7
+    assert world.written() == before
+    assert world.count("fixture_subtype.handle") == 0
+    assert world.value("SELECT n FROM fixture_subtype.flag WHERE id = 'x'") == 7
+    world.conn.rollback()
+    world.conn.close()
 
 
 def test_the_kernel_store_refuses_an_artifact_without_provenance(

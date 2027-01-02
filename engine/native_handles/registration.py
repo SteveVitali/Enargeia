@@ -39,7 +39,8 @@ in-TX-A ``SubtypeValidator.apply`` phase stays DATA02C's choice (D-DATA02B-1).
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Final
@@ -54,12 +55,14 @@ from engine.canonical_commits import (
     SubtypeValidators,
     SubtypeWrites,
     accept_change,
+    active_phase,
     commit_change,
     decode_proposal,
+    producer_seal,
     resolve,
     store_artifact,
 )
-from engine.codec import D201_CONTRACTS_SHA256, encode, parse
+from engine.codec import D201_CONTRACTS_SHA256, VersionRef, encode, parse
 from engine.schemas import json_instance
 
 from . import documents
@@ -124,6 +127,78 @@ def _occurrence(conn: Connection, item: Registered) -> None:
         raise
 
 
+type _Writing = Callable[[Connection, _Slot], AbstractContextManager[None]]
+
+
+def _attachment_writer() -> tuple[Callable[..., VersionRef], _Writing]:
+    """The reserved ``NativeHandleAttachment``'s writer, holding this owner's seal in its
+    closure (ADR-193 §6, ADR-194 §2): no module attribute holds the seal, and the seal stores no
+    other owner's reserved kind. It writes only inside this owner's own registration flow
+    (re-review MINOR-4, ADR-197 §7, ADR-200 §7): while a registration's slot is set and that
+    registration's own ``then`` runs on the connection (``writing``, entered only by ``_phase``),
+    inside the kernel's post-assignment phase of an acceptance this transaction assigned and
+    dispatched to exactly a ``NativeRegistrationValidator``, with that validator's reference as
+    the provenance; anything else (also a record or reference that is not a mapping) is
+    ``artifact_kind_owned``, before the connection is touched."""
+    seal = producer_seal(PRODUCER)
+    running: dict[int, tuple[Connection, _Slot]] = {}
+
+    @contextmanager
+    def writing(conn: Connection, slot: _Slot) -> Iterator[None]:
+        """The registration's own ``then`` on ``conn`` for ``slot`` (``_phase``)."""
+        if id(conn) in running:
+            raise CommitRefusal(
+                "artifact_kind_owned", "forbidden", "a registration's writes are already running"
+            )
+        running[id(conn)] = (conn, slot)
+        try:
+            yield
+        finally:
+            del running[id(conn)]
+
+    def own_phase(conn: Connection) -> bool:
+        slot = _ACTIVE.get()
+        entry = running.get(id(conn))
+        return slot is not None and entry is not None and entry[0] is conn and entry[1] is slot
+
+    def store_attachment(
+        conn: Connection,
+        scope_id: str,
+        record: Mapping[str, Any],
+        producer_ref: Mapping[str, Any],
+        retention: str,
+        at: datetime,
+    ) -> VersionRef:
+        artifact = record.get("artifact") if isinstance(record, Mapping) else None
+        kind = artifact.get("kind") if isinstance(artifact, Mapping) else None
+        view = active_phase(conn)
+        if (
+            kind != documents.ATTACHMENT_KIND
+            or not own_phase(conn)
+            or view is None
+            or not view.in_phase
+            or view.cuts is None
+            or view.validator_type is not NativeRegistrationValidator
+            or not isinstance(producer_ref, Mapping)
+            or dict(producer_ref) != view.validator.to_json()
+        ):
+            raise CommitRefusal(
+                "artifact_kind_owned", "forbidden",
+                "only the native registration stores its attachments",
+            )  # fmt: skip
+        return store_artifact(
+            conn, scope_id, record, producer=seal, producer_ref=producer_ref,
+            retention_ref=retention, recorded_at=at,
+        )  # fmt: skip
+
+    return store_attachment, writing
+
+
+_WRITER: Final = _attachment_writer()
+_store_attachment: Final = _WRITER[0]
+_writing: Final = _WRITER[1]
+
+
 def _write(
     conn: Connection,
     item: Registered,
@@ -168,10 +243,7 @@ def _write(
             observation_id=pair.observation_id, batch=pair.batch, adapter_id=pair.adapter_id,
             cut=cut, binding=binding,
         )  # fmt: skip
-        ref = store_artifact(
-            conn, cut[0], record, producer=PRODUCER, producer_ref=producer_ref,
-            retention_ref=retention, recorded_at=at,
-        )  # fmt: skip
+        ref = _store_attachment(conn, cut[0], record, producer_ref, retention, at)
         _x(
             conn,
             b"INSERT INTO engine_p2.native_handle_attachment (scope_id, artifact_kind,"
@@ -239,6 +311,10 @@ def _phase(
     producer_ref = validator.identity.validator.to_json()
 
     def then(conn: Connection, acceptance: Acceptance) -> Registration:
+        with _writing(conn, slot):  # this registration's own writes (ADR-200 §7)
+            return _then(conn, acceptance)
+
+    def _then(conn: Connection, acceptance: Acceptance) -> Registration:
         if acceptance.replayed:
             return Registration(acceptance, _stored(conn, proposal, acceptance))
         plan, slot.plan = slot.plan, None
