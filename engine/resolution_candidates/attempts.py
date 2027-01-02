@@ -134,6 +134,7 @@ class CandidateRunHandler:
             conn = self._open(job.tenant_id)
             try:
                 held = self._held(conn, job.tenant_id, job.job_id)
+                conn.commit()  # a server frees the lock of a closed connection only some time later
             finally:
                 conn.close()
         except Exception:

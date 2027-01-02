@@ -207,6 +207,8 @@ def test_what_was_recorded_is_asked_for_a_bounded_time(scripted: Any) -> None:
     scripted.held = None
     assert handler(scripted).recorded(job_of()) == "unknown"
     assert scripted.locks == [("5s",)] * 3
+    # the lock is free when it answers: whoever asks for an operation then only tries it
+    assert scripted.conn.ended == ["commit", "commit", "close"] * 3
 
 
 def test_a_commit_that_does_not_answer_is_never_called_no_effect(scripted: Any) -> None:

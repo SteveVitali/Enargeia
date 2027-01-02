@@ -397,6 +397,7 @@ class IndexOperationHandler:
             try:
                 self._lock(conn, job.tenant_id)
                 held = read_operation(conn, job.tenant_id, job.job_id)
+                conn.commit()  # a server frees the lock of a closed connection only some time later
             finally:
                 conn.close()
         except Exception:
