@@ -138,7 +138,11 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     semantic task bridge (``engine/semantic_tasks/stepping.py``: each task attempt admitted as a
     child job of the task's root and its ``JobHandler``, ADR-242 §5), the evaluation run bridge
     (``engine/evaluation_runs/stepping.py``: each run admitted as a child job of its charter's
-    root, its outcome read back, and its ``JobHandler``, ADR-247), and
+    root, its outcome read back, and its ``JobHandler``, ADR-247), the normalization kernel
+    (``engine/normalization``: the effect guard, the job it stands on and the effect lookup inside
+    the caller's transaction; it registers, claims or schedules nothing, and
+    ``test_the_normalization_kernel_takes_reads_and_the_effect_guard_only`` pins its names,
+    ADR-270), and
     one vocabulary reader
     (``engine/task_configuration/budget.py``: a task policy's budget read as the kernel's own
     ``BUDGET_DIMENSIONS``, ``DECISION_CURRENCIES``, ``Usage`` and ``Limits``, so no second
@@ -152,7 +156,8 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     are ``None``) and starts no
     worker, so no headless scheduler or admission exists outside tests. Intent kept from ADR-106;
     the permitted importers are flagged in ADR-110, ADR-112, ADR-125, ADR-142, ADR-152, ADR-164,
-    ADR-170, ADR-183, ADR-191, ADR-242 and ADR-247 (the bridges named by file: D-DISC02-8 (e))."""
+    ADR-170, ADR-183, ADR-191, ADR-242, ADR-247 and ADR-270 (the bridges named by file:
+    D-DISC02-8 (e))."""
     controller = REPO_ROOT / "engine" / "current_control"
     operations = REPO_ROOT / "engine" / "workbench" / "operations"
     scheduler = REPO_ROOT / "engine" / "scheduling"
@@ -166,7 +171,8 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     semantic_tasks = REPO_ROOT / "engine" / "semantic_tasks" / "stepping.py"
     evaluation_runs = REPO_ROOT / "engine" / "evaluation_runs" / "stepping.py"
     allowed = (PACKAGE, controller, scheduler, jobs, discovery, acquisition, commits, accepting,
-               accepted, staging, semantic_tasks, evaluation_runs, TASK_BUDGET)  # fmt: skip
+               accepted, staging, semantic_tasks, evaluation_runs, NORMALIZATION,
+               TASK_BUDGET)  # fmt: skip
     assert _importers("engine.execution", allowed) == []
     assert _importers("engine.current_control", (controller, operations)) == []
     assert _importers("engine.scheduling", (scheduler,)) == []
@@ -180,6 +186,29 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     assert Runtime.__dataclass_fields__["native_acceptance"].default is None
     assert Runtime.__dataclass_fields__["semantic_tasks"].default is None
     assert Runtime.__dataclass_fields__["evaluation_runs"].default is None
+
+
+NORMALIZATION = REPO_ROOT / "engine" / "normalization"
+NORMALIZATION_NAMES = {
+    "CurrentContext", "EffectRecord", "ExecutionRefusal", "read_attempts", "read_job",
+    "require_effect_authority", "resolve_effect", "scoped_ref",
+}  # fmt: skip
+
+
+def test_the_normalization_kernel_takes_reads_and_the_effect_guard_only() -> None:
+    """The normalization package takes exactly these names, all from the kernel's root: it reads
+    a job, asks for effect authority and compares effects; it never registers, claims, renews,
+    finishes or schedules a job (ADR-270)."""
+    taken: set[tuple[str | None, str]] = set()
+    for path in sorted(NORMALIZATION.rglob("*.py")):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.ImportFrom) and (node.module or "").startswith(
+                "engine.execution"
+            ):
+                taken |= {(node.module, alias.name) for alias in node.names}
+            if isinstance(node, ast.Import):
+                assert not [a for a in node.names if a.name.startswith("engine.execution")]
+    assert taken == {("engine.execution", name) for name in NORMALIZATION_NAMES}
 
 
 TASK_BUDGET = REPO_ROOT / "engine" / "task_configuration" / "budget.py"

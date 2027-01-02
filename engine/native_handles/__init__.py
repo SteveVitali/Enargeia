@@ -36,7 +36,7 @@ from .documents import (
     handle_digest,
     subject_binding,
 )
-from .reads import Attachment, HandleView, read_handle
+from .reads import Attachment, HandleView, read_handle, read_subject_binding
 from .registration import Registration, accept_registration, register_native_handles
 from .validator import (
     CATEGORY,
@@ -70,6 +70,7 @@ __all__ = [
     "handle_digest",
     "install_validator",
     "read_handle",
+    "read_subject_binding",
     "register_native_handles",
     "subject_binding",
     "use_binding",

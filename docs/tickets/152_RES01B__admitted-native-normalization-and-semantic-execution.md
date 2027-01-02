@@ -115,3 +115,56 @@ Read the complete normalization_F3_contribution in companion.json. DATA07 owns a
 - Sole operation handlers: none; prerequisite or integrated verification contribution. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/RES01B.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+
+## 2026-12-30T13:48:19Z — coordinator dispatch note (SEM04E's first run green; EVAL02B ready)
+
+PR-Identity: RES01B
+
+**Branch.** `stevenvitali/enargeia-v09-res01b` forks from the SEM04E head d4d94afd (PR #96: reviews closed, ready records written; its CI and mutants are finishing; B74 O1: pipeline depth 2). The coordinator merges later SEM04E changes forward. The PR targets `stevenvitali/enargeia-v09-sem04e` while #96 is open.
+
+**What this is.** The one kernel that admits a native record for normalization and executes the admitted semantic program over it, inside the caller's pinned and current transaction. Program, dependencies, activation, native admission, input coverage and the actual inference clock stay exact. The same effect key with a changed program conflicts; renewed authority never rewrites an earlier inference. It adds no operation: RES01E mounts the request and result interface later with the same transaction context, without a second admission. DATA07 keeps the original F3/TIME/IDENT acceptance and DATA08 the composed one; both call this service.
+
+**What earlier tickets left for this one** (read these rows in full):
+- D-RES01A-3: the mounted executor that calls the pure runtime under current authority, with head and fence checks, policy and control re-checks at commit, a wall-clock timeout, a lost acknowledgement and an idempotent replay. Deliver the kernel's engineered and fixture legs; DATA08 keeps the composed ones;
+- D-SEM01C-4: `judge_pair` per candidate pair with the join contract's key, time, authority and endpoint checks is the executor's, so this ticket's;
+- D-SEM04E-1, -3, -4, -6: what the eligibility check asks and nobody answers, the caller's duties on the completed, retried and recovered paths, the lock strengths and order, and who states an assertion's relation class, consequence class and population (that last one names this ticket with the native observation owner). Record a missing producer; never invent an answer;
+- D-DATA00J0-1, D-DATA00J2-1, D-DATA00F1-1, D-SEM00F-2: the act-time legs that name this kernel or its handlers.
+
+**Paths and owners.** Name code by responsibility (docs/engineering/architecture.md, conventions.md), never by ticket and never under `engine/foundation`, `engine/data`, `engine/semantics` or `engine/admin`. Consume the sole owners through their landed interfaces, never a second reader, registry, runtime, ledger or validator:
+- `engine.interpreter` (the pure sealed runtime), `engine.semantic_programs`, `engine.semantic_rules`, `engine.semantic_proposals` (join contracts, `judge_pair`);
+- `engine.native_acceptance`, `engine.native_handles`, `engine.native_contracts` (native admission, handles and coverage);
+- `engine.semantic_eligibility` (`require_activatable`, `require_current`, `confirm`): call it on the normal, retried, idempotent and recovered paths; no earlier pass is ever a substitute;
+- `engine.canonical_content` and `engine.canonical_commits` (the caller's transaction), `engine.execution` (jobs, root budget, fences, effects), `engine.use_policy`, `engine.control` / `engine.current_control`, `engine.codec`, `engine.schemas`;
+- `engine.synthetic` from tests only (production code never imports it).
+
+A new module goes into the dependency-rules table, the module map and the review checker in the same change, and every exact guard table it touches is updated too.
+
+**ADR numbers.** RES01B's ADRs start at ADR-270. Validate with the CI-pinned validator in BOTH tree and range mode. PHASE LOG entries stay under 2 KiB, use the layout's closed kinds in canonical shape (`- <time> — <kind> — <ID> …`; never `first run`, and never `done` before the BUILD_INDEX row exists), and carry a `**Deferrals:**` field. Never edit LEDGER CURRENT STATE, OPEN FINDINGS or GATE DECISIONS. Date every record from `date -u` at the moment of writing, never rounded.
+
+**Never inferred.** No activation, admission, coverage, clock, policy, scope, consequence class or identity is invented or defaulted. Nothing is eligible in the shipped runtime, so the kernel refuses everything there; positive paths are fixture-only. The native registered A1/B1 execution-AB is the operational fixture; the original C202 cut-zero examples stay schema-only.
+
+**What reviews of the last seven tickets found.** Name in the ADR how this ticket answers each, with a test that fails without the guard:
+- **Every link, by exact identity, and every member of every body this kernel interprets:** say where each is enforced, or why it is not this ticket's.
+- **Check to use, and locks.** The state judged is the state acted on. Take scope rows once, in the kernel's order and strength (ADR-162 §4, ADR-267 §3). Never hold a registry lock while a database, the kernel or another owner is asked (ADR-268): PostgreSQL cannot see that cycle, and it hangs. Add two-caller tests with bounded waits.
+- **Effects.** An unknown or lost outcome is never a success or a fresh attempt; an ended job is never taken again (ADR-269); a completed effect is judged again before it is served.
+- **Outages and time.** An unknown, malformed or raising owner is a typed refusal that records nothing. No act is dated before the records it rests on; the inference clock is the actual one.
+- **Scope per item.** Judge each record, pair and assertion against the approved scope, never the batch.
+- **Groups, not rows; an unknown is not a value; a synthetic realm never authorizes production; authorship is re-judged now.**
+
+**Every guard needs a test that fails without it.** Write the removal mutant for each guard as you write the guard, including refusal codes, tenancy (403/404) and boundary instants.
+
+**Owed legs.** Read the FULL DEFERRALS file, line by line (a read-only subagent may help). Close only what this ticket truly delivers. Stamp REQ-P2-RES-0001 and REQ-P2-RES-0002 only as requirements-owner.json allows. AC3 has no operation of its own here, and the staging and human legs stay their own gated deferrals: record `met-engineered(D-id)`.
+
+**Grants.** No operator decision on F-018 is recorded: no runtime grant ships.
+
+**Size.** The packet is about 240 KB; closure.json is the coordinator's audit file, not a mandatory read. Commit at coherent points and hand back with what remains rather than overflow.
+
+**Testing: the host is shared and short of memory.**
+- Run offline tests (`-m "not pg"`) only through the shared runner briefs/durable-tools/one_pytest.py, which holds a host-wide lock.
+- Run EVERY PostgreSQL test only through `one_pytest.py --guarded`, one at a time.
+- Exit codes 75 (too little disk or memory), 76 (paused) and 99 (memory guard) are never results. After 99, stop and report.
+- Run no local full `make test`; CI is the full-suite gate.
+- Under operator decision B76, remove only the scratch copies you create yourself.
+
+**Scope and isolation.** No network, source contact, held data or metadata, paid or model call, message, deployment or production mutation. Never edit pinned fixtures, digests or expected values to pass a test.

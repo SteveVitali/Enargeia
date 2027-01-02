@@ -766,6 +766,9 @@ engine/
   semantic_eligibility/ the one current semantic eligibility check (library): vocabulary, records,
                        ports, owners (LandedOwners), controls (StoredControls), check
                        (SemanticEligibility), assertions (AssertionEligibility handler)
+  normalization/       the one native normalization and semantic execution kernel (library): records,
+                       ports (UNCONNECTED), owners (StoredNative, StoredJobs), documents, admission,
+                       joins, emission, kernel (Normalization)
   release/             runtime qualification and release control (library): evidence, compatibility
                        (the sole matrix), records (closed G4 records), guard (check_release), repair
                        (RepairLedger), operational (OperationalBook), licenses (LicenseInventory)
@@ -832,6 +835,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.economics` | the one arithmetic owner of all-in accounting (attempts, effects and payments apart; payments once with allocation views that never add; physical-person hours once; founder valuation separate; unknown wholes and unverified denominators null), the six-branch E201 `EconomicScenario`/`CostReadout` scenario arithmetic that never adds alternatives, the adopted-cap growth gate and shared-versus-specialized/reuse decisions (in process; ADR-250) | `ScenarioBook`, `scenario_readout`, `branch_table`, `attempt_totals`, `cash_report`, `work_hours`, `growth_readiness`, `method_decision`, `reuse_claim` (all from `engine.economics`) | library only |
 | `engine.method_comparison` | the E201 same-frame comparison of one completed run's arms, judged again on every read (protocol, frame, split, oracle, truth basis, counted opportunities, groups, weights and units equal, or refused; the feature cutoff only inside the protocol, no evidence view; ADR-261 §5), its claim eligibility with every blocker named, append-only promotion proposals by an independent appointed reviewer on exactly the current readouts, and revisions of the "continuing bounded investigation" record; it activates nothing and writes no threshold, method, cost or exposure (in process; ADR-259) | `MethodComparisons`, `Comparison`, `PromotionProposal`, `InvestigationDraft`, `ArmMethods`, `ArmCosts` | library; tests `tests/engine/method_comparison/` |
 | `engine.semantic_eligibility` | the one current eligibility check of a C202 activation: the whole pinned chain and every original head judged again on every call, inside the caller's transaction, never an operation, record, token or cached answer; the `assertion_effects` content handler over it; the unconnected owners (activation, promotion, replay, plans, authority, reviewer standing, control generation) are ports that answer unknown (ADR-265) | `SemanticEligibility`, `Act`, `Eligible`, `EligibilityRefusal`, `LandedOwners`, `StoredControls`, `UNCONNECTED`, `AssertionEligibility`, `PredicateOwners` | library; tests `tests/engine/semantic_eligibility/`, support `tests/support/semantic_eligibility.py` |
+| `engine.normalization` | the one kernel that admits accepted native records and executes the current activated C202 program over them inside the caller's transaction, as the typed proposals of a D202 `NormalizeResult`: current activation, job, fence, root, cancellation and `derive` use judged before and after, one recorded result per effect key, each observation and pair judged by itself; it accepts, commits and grants nothing; the run effect store and the facts no record states are unconnected ports (ADR-270) | `Normalization`, `NormalizationRun`, `NormalizationRefusal`, `StoredNative`, `StoredJobs`, `UNCONNECTED`, `EmissionWords` | library; tests `tests/engine/normalization/`, support `tests/support/normalization.py` |
 
 The support modes were measured, not assumed: the wheel was built at `df428f29`, installed outside the
 checkout and each entry point probed ([review/baseline-support.json](review/baseline-support.json)).
@@ -892,6 +896,9 @@ codec      control     checkout          (depend on no engine package)
    semantic_eligibility -> semantic_programs, semantic_proposals, semantic_knowledge,
                         semantic_rules, task_configuration, evaluation_runs, evaluation_design,
                         canonical_content, canonical_commits, control, codec   (ADR-265)
+   normalization -> semantic_eligibility, semantic_programs, semantic_proposals, semantic_rules,
+                    interpreter, native_acceptance, native_handles, canonical_commits,
+                    evaluation_design, execution, schemas, codec   (ADR-270)
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
@@ -1168,3 +1175,14 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > **Update (SEM04E repair round 2, ADR-268; 2026-12-30):** `engine/evaluation_runs/` asks the execution kernel outside
 > its registry's lock, and a policy write in `engine/use_policy/durable_records.py` waits for a lock for a bounded time,
 > so neither can wait for ever for a caller that holds control scope rows. No new module or layer.
+>
+> **Update (RES01B, ADR-270; 2026-12-30):** a new library package `engine/normalization/` (Django-free, no operation,
+> route, worker or grant): the one kernel that admits accepted native records and executes the activated program over
+> them inside the caller's transaction. `engine.interpreter` exports `BROAD_RELATIONS` and `RecordedRules.rule`,
+> `engine.native_handles` exports `read_subject_binding`, `engine.semantic_eligibility` exports `require_scope`, and
+> `engine.semantic_proposals` exports `UNKNOWN_TIME`. Tests `tests/engine/normalization/`; support
+> `tests/support/normalization.py`. Nothing constructs it in the shipped runtime (D-RES01B-1, D-RES01B-2).
+>
+> **Update (RES01B repair round 1, ADR-271; 2026-12-30):** `engine.native_acceptance` exports `read_corrections`;
+> `engine.semantic_eligibility` exports `current_transaction`, and `Eligible` carries `epochs`, the stored policy epoch
+> of every scope of the act. No new module, layer or edge.

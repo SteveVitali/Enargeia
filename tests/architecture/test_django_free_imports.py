@@ -85,6 +85,7 @@ DJANGO_FREE_MODULES = (
     "engine.release",
     "engine.workbench.qualification",
     "engine.semantic_eligibility",
+    "engine.normalization",
 )
 
 _CHILD = """

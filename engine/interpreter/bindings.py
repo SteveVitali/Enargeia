@@ -89,6 +89,14 @@ class RecordedRules:
     def condition(self, ref: Mapping[str, Any], pointer: str) -> Mapping[str, Any]:
         return self._condition(ref, pointer, self._walk)
 
+    def rule(self, ref: Mapping[str, Any], kind: str, pointer: str) -> Mapping[str, Any]:
+        """The current ``SemanticRule`` ``ref`` names, whose body is of ``kind`` (the evidence,
+        extent, key and join policy rules an executor reads, ADR-270)."""
+        body = self._current(ref, RULE_KIND, pointer, self._walk)
+        if body["body"]["kind"] != kind:
+            raise RuntimeRefusal("invalid", "rule_kind_mismatch", pointer)
+        return body
+
     def _condition(
         self, ref: Mapping[str, Any], pointer: str, walk: CurrentnessWalk | None
     ) -> Mapping[str, Any]:

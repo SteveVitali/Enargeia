@@ -3150,3 +3150,77 @@ Read the round 2 note above with these changes (kept as written).
 - `LOCK_WAIT` (5 s) is for each lock and each queued policy write, not a total.
 - A hold or revocation refused `StoreUnavailable(unknown=False)` is **not in force**, and nothing repeats it. Its caller
   must.
+
+## 2026-12-30T14:24:36Z — RES01B engine.normalization (ADR-270)
+
+`engine.normalization` (a library: no route, worker or grant; Django-free) is the one kernel that admits accepted
+native records and executes an activated program over them. Never add a second admission, executor or run effect.
+
+- `Normalization.run(conn, request, tenant_id=, scope_id=)` takes a D202 `NormalizeRequest` and returns
+  `NormalizationRun(result, replayed)`. The caller owns the transaction, and this call is its first locking act.
+  It commits nothing. After any exception, roll back. After a COMMIT with no answer, send the same effect again.
+- A refusal is `NormalizationRefusal(kind, code, pointer)` and records nothing. A serialization failure or a
+  deadlock passes through as itself: run the whole transaction again.
+- **Withheld** (outside the use or the approved scope), **abstained** (the program cannot state it) and **refused**
+  (false, stale, unknown, over a limit) are three different answers (ADR-270 §9).
+- A new owner question goes through `asked` or `known` (`records.py`), never a bare call.
+- The unlanded owners are the ports `Runs` (D-RES01B-1) and `ExecutionFacts` (D-RES01B-2). `UNCONNECTED` answers
+  unknown, so nothing runs in the shipped runtime. Never give a fact a default.
+- Only `first_mapping`, unknown extents, model-free programs and joins without aggregates run (D-RES01B-3, -4, -7).
+- `test_disabled_kernel.py` pins the names this package takes from `engine.execution`.
+- Also new: `RecordedRules.rule` (one current rule body by kind) and `engine.native_handles.read_subject_binding`.
+
+Tests: `tests/engine/normalization/`. Support: `tests/support/normalization.py`; `NormalizationWorld` runs
+execution-AB, and a test edits one member of it (`world.request`, `world.native`, `world.facts`, `world.changes`).
+
+## 2026-12-30T15:47:37Z — RES01B repair round 1: edge scopes, whole frames, epochs and traces (ADR-271)
+
+Read the RES01B note above with these changes (kept as written).
+
+- **Edges.** An edge applies only where its own `scope` covers the observation's placement (`Admitted.within`). A relation
+  also needs the edges behind it, at both ends. A placement with an unsaid part refuses `observation_scope_unknown`.
+- **Frames.** A batch the reader calls `partial` gives values but no relation. Test batches use the comparable effect key
+  (`tests/support/native_handles.py`); a fake batch must state its `completeness`.
+- **Epochs.** `Eligible.epochs` holds the stored epoch of every scope of the act. The one use must be at all of them.
+- **Corrections.** `engine.native_acceptance.read_corrections` finds every accepted correction. A corrected observation is
+  abstained, never mapped; asking for both is refused.
+- **Traces.** Each refused pair, unmatched record, missing key and collapsed witness is a diagnostic that names its
+  records. Never drop an outcome silently.
+- **Answers.** `records.document` measures an owner's document before it copies it; `known` takes the exact type. Test the
+  bound with a small `MAX_ANSWER_NODES`, never with a large input.
+- **Recorded runs.** `RecordedRun.result_digest` is `documents.result_digest(result)`; a store returns it unchanged.
+- `engine.semantic_eligibility.current_transaction` is exported. Test helpers are in
+  `tests/engine/normalization/support.py`.
+- Not judged yet: a job's payload (D-RES01B-8); grain texts, review limits and the members of D-RES01B-9.
+
+## 2026-12-30T16:47:40Z — RES01B repair round 2: an abstention is never a yes (ADR-272)
+
+Read the two RES01B notes above with these changes (kept as written).
+
+- **A value stands or it does not.** `emission._refusal` is the one rule, for an edge's own assertion and for the relation
+  behind it. Never ask only whether an edge has a value: an abstention is a value object too.
+- **Several edges behind a relation:** one that stands is enough, and any abstaining edge that applies refuses.
+- **Pairs.** `Joined.groups` holds the supported pairs by witness grain. A pair is `stated` only once `_relate` returned
+  `None`, so another contract or another pair of the group can take over. Every refusal is `join_pair_unsupported`.
+- **Edges** are judged by every cell they read (`_Edge.reads`). An empty list in an edge's scope is the activation's list.
+- **Limits.** A batch or a result over the answer bound is `exhausted`, not unknown (`document(..., too_large=)`).
+- **Corrections** outside the request are never named or counted (`Admitted.superseded` is a yes or no). A corrected
+  capture is no witness (`join_witness_superseded`) and stops no other capture of its record.
+- **Clocks.** A bound nobody can read makes only that clock unknown (`Admitted.clock_unreadable`). `earliest_instant`
+  returns `None` for it.
+- Owed: D-RES01B-10 (an index), D-RES01B-11 (`parse_state` in the interpreter). ADR-272 lists eight operator questions.
+- Tests: `test_relation_edges.py`, `test_stated_pairs.py`; the edge helpers moved to `support.py`.
+
+## 2026-12-30T17:26:20Z — RES01B repair round 3 (ADR-273)
+
+Read the RES01B notes above with these changes (kept as written).
+
+- A witness group is settled as soon as **any** of its pairs is stated, by whichever contract.
+- A corrected capture without a whole key is left out of the join when its record has a current capture (`joins._keyed`).
+  One that states a key still counts as a match. ADR-273 §2 has the table for every rule over the whole frame.
+- A pair without current captures on both sides is `pair_witness_superseded`. Only the corrected observation itself is
+  `observation_superseded`, on its key cells too, at either end.
+- Admission asks for corrections only after every requested ID was found in a named batch. Keep that order.
+- A trace of a join names cells of its own records only: the missing key cells for a missing key, else the whole key of each
+  side it names. Add one through `Joined.note(code, reason, lefts, rights)`, never with a selector picked by hand.
+- An edge's condition sees one record. Put a condition over both records in the approved join contract (D-RES01B-12).

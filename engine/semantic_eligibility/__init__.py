@@ -22,7 +22,7 @@ from .assertions import (
     PredicateOwners,
     PredicateSignatures,
 )
-from .check import Act, Eligible, SemanticEligibility
+from .check import Act, Eligible, SemanticEligibility, current_transaction, require_scope
 from .controls import StoredControls
 from .owners import LandedOwners
 from .ports import (
@@ -70,4 +70,6 @@ __all__ = [
     "SemanticEligibility",
     "Standing",
     "StoredControls",
+    "current_transaction",
+    "require_scope",
 ]

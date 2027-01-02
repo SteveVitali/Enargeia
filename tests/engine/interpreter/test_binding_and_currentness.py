@@ -26,7 +26,7 @@ from tests.support.interpreter import (
     literal,
     read,
 )
-from tests.support.semantic_rules import TENANT, artifact_ref
+from tests.support.semantic_rules import TENANT, artifact_ref, rule_body
 
 
 def _decimal(world: InterpreterWorld, grammar: dict[str, Any]) -> dict[str, Any]:
@@ -162,3 +162,24 @@ def test_reevaluation_is_deterministic(interpreter_world: InterpreterWorld) -> N
     cells = {"/n": cell("present", "1.50")}
     first = interpreter_world.value(node, cells)
     assert all(interpreter_world.value(node, cells) == first for _ in range(3))
+
+
+def test_a_rule_is_read_by_the_kind_of_its_body_and_only_while_current(
+    interpreter_world: InterpreterWorld,
+) -> None:
+    """An executor asks for one kind of rule body; another kind under the same reference kind is
+    refused, and so is a rule that is no longer current."""
+    policy = {
+        "kind": "null_policy",
+        "missing_key": "abstain",
+        "missing_value": "preserve_state",
+        "null_equals_null": False,
+    }
+    recorded = interpreter_world.world.rule(rule_body(policy))
+    source = interpreter_world.source()
+    assert source.rule(recorded.ref, "null_policy", "/null")["body"] == policy
+    refusal = _refused(lambda: source.rule(recorded.ref, "ambiguity_policy", "/null"))
+    assert (refusal.kind, refusal.code) == ("invalid", "rule_kind_mismatch")
+    unknown = dict(recorded.ref) | {"digest": "f" * 64}
+    refusal = _refused(lambda: source.rule(unknown, "null_policy", "/null"))
+    assert (refusal.kind, refusal.code) == ("absent", "reference_not_recorded")

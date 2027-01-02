@@ -113,7 +113,9 @@ class Act:
 @dataclass(frozen=True, slots=True)
 class Eligible:
     """What one judgement read (module docstring: never permission). ``basis`` names every exact
-    record and current value it rested on, ``transaction`` the one it was judged in."""
+    record and current value it rested on, ``transaction`` the one it was judged in. ``epochs`` is
+    the stored policy epoch of every control scope of the act, owned or only read, as its locked
+    row held it: only the owned ones are compared with the binding here."""
 
     act: Act
     transaction: str
@@ -122,6 +124,7 @@ class Eligible:
     binding: Mapping[str, Any] = field(repr=False)
     program: Mapping[str, Any] = field(repr=False)
     joins: tuple[Mapping[str, Any], ...] = field(repr=False)
+    epochs: tuple[tuple[str, int], ...]
     basis: tuple[str, ...] = field(repr=False)
 
 
@@ -209,7 +212,7 @@ def _require_open(conn: Connection) -> None:
         raise EligibilityRefusal("invalid", "transaction_required")
 
 
-def _transaction(conn: Connection) -> str:
+def current_transaction(conn: Connection) -> str:
     """The caller's transaction (its top-level ID; a savepoint is inside it)."""
     row = answered(
         lambda: conn.execute(b"SELECT pg_catalog.pg_current_xact_id()::text").fetchone(),
@@ -298,7 +301,7 @@ class SemanticEligibility:
         act = replace(held.act, now=now)
         _require_act(conn, act)
         _refuse_unless(now >= held.act.now, "clock_behind_records", "/", "unavailable")
-        same_one = _transaction(conn) == held.transaction
+        same_one = current_transaction(conn) == held.transaction
         _refuse_unless(same_one, "transaction_changed", "/", "conflict")
         if held.activating:
             candidate = Held(held.binding, str(held.binding_ref["digest"]))
@@ -322,7 +325,7 @@ class SemanticEligibility:
         )  # fmt: skip
         # The last question may have ended the transaction, and its locks with it.
         _require_open(conn)
-        same_one = _transaction(conn) == found.transaction
+        same_one = current_transaction(conn) == found.transaction
         _refuse_unless(same_one, "transaction_changed", "/", "conflict")
         return found
 
@@ -336,7 +339,7 @@ class SemanticEligibility:
         run.basis.extend(f"control|{scope}|{state}" for scope, state in states.items())
         # A scope that is only read has an epoch of its own.
         controls = [state for scope, state in states.items() if scope in owned]
-        transaction = _transaction(conn)
+        transaction = current_transaction(conn)
         activating = candidate is not None
         named = plain(ref) if candidate is None else plain(candidate.body).get("artifact")
         # A native-preservation profile, an intake receipt or any other record is no activation.
@@ -373,7 +376,9 @@ class SemanticEligibility:
         )  # fmt: skip
         return Eligible(
             act, transaction, activating, freeze(named), freeze(binding), freeze(program),
-            tuple(freeze(j) for j in joins), tuple(run.basis),
+            tuple(freeze(j) for j in joins),
+            tuple((scope, state.policy_epoch) for scope, state in states.items()),
+            tuple(run.basis),
         )  # fmt: skip
 
     def _binding(

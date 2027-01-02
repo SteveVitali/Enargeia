@@ -75,7 +75,8 @@
   "engine.evaluation_runs": "evaluation_runs",
   "engine.economics": "economics",
   "engine.method_comparison": "method_comparison",
-  "engine.semantic_eligibility": "semantic_eligibility"
+  "engine.semantic_eligibility": "semantic_eligibility",
+  "engine.normalization": "normalization"
  },
  "allowed": {
   "root": [],
@@ -331,7 +332,8 @@
    "evaluation_runs",
    "economics",
    "method_comparison",
-   "semantic_eligibility"
+   "semantic_eligibility",
+   "normalization"
   ],
   "release": [
    "control",
@@ -379,6 +381,20 @@
    "canonical_content",
    "canonical_commits",
    "control",
+   "codec"
+  ],
+  "normalization": [
+   "semantic_eligibility",
+   "semantic_programs",
+   "semantic_proposals",
+   "semantic_rules",
+   "interpreter",
+   "native_acceptance",
+   "native_handles",
+   "canonical_commits",
+   "evaluation_design",
+   "execution",
+   "schemas",
    "codec"
   ]
  },

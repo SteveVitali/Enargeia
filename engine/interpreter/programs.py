@@ -44,7 +44,7 @@ from typing import Any
 
 from engine.semantic_rules import freeze, plain, same
 
-from .evaluation import BoundExpression, Interpreter, validate_c202
+from .evaluation import BoundExpression, Interpreter, validate_c202, version_ref
 from .frame import ExecutionFrame, require_tree
 from .logic import kleene_and
 from .records import CompiledPrograms, PinnedInputs, RuleSource, RuntimeRefusal, StepBudget
@@ -170,7 +170,7 @@ def run_program(
                         ABSTAINED, "broad_edge_value_not_native", lineage=result.lineage
                     )
             if result.operator_ref is None:
-                result = stamped(result, interpreter.registry_ref)
+                result = stamped(result, version_ref(interpreter.registry_ref))
             target = edge["target_predicate_ref"]
             values.append(
                 ProgramValue(
