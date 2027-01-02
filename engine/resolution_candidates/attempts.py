@@ -69,8 +69,9 @@ LOCK_WAIT: Final = "5s"
 # What nobody can say now, and a row that the index lost, may be there when it is asked again.
 # Records that disagree stay so.
 _LATER: Final = frozenset(
-    {"current_use_unknown", "current_policy_unknown", "accepted_index_differs"}
-)
+    {"current_use_unknown", "current_policy_unknown", "accepted_index_differs",
+     "candidate_record_taken"}
+)  # fmt: skip
 Finding = Literal["absent", "completed", "unknown"]
 Failure = Literal["stale_fence", "deadline", "transient"]
 _FAILURES: Final[dict[str, Failure]] = {
@@ -203,6 +204,7 @@ class CandidateRunHandler:
             if at < len(left):
                 conn.commit()
                 self._lock(conn, tenant, run.effect_key)  # it ended with the transaction
+        # The last partition is committed with the run only, so here are rows of somebody else.
         if not left and not self._stands(conn, tenant, frame, under):
             raise CommitRefusal("frame_stands_no_more", "unavailable")
         self._record(conn, tenant, run, compose(name, frame, read, blocks, rest), fence)

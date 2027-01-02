@@ -158,3 +158,22 @@ What a wrong account could be is in two tables of `test_accounting.py`, one for 
 - **The tooling changed** on the coordinator's order (ADR-351): `make lint` is twelve targets, and CI runs them with `-k`. Tried with stand-ins for `uv`, `npm` and `npx`, two of which failed: every step ran and make ended with 2. The new case of `test_harness_config.py` has not run.
 - Validator (CI-pinned), tree mode and range mode from bd1e920e: see the PHASE LOG entry of this round.
 - ci: pending (the coordinator records it at the push)
+
+## Repair round 2
+
+Recorded: 2027-01-02T09:14:27Z. Brief: briefs/res02a-fix2.md. Base of the round: fed5a0ff. The re-review says READY WITH MINORS; ADR-352 answers its nine minors.
+
+- **A stated value without a qualifier of its pass** is unseen in that pass and keeps it open. `test_a_qualifier_that_is_not_stated_is_no_key_and_joins_no_other` expected a complete run for this; its expectation is turned round because the rule is, on the coordinator's order.
+- **Two who record one name at once** get a closed conflict (409). Tested offline only.
+- **Words**: three say "may"; the word for an unseen value is said whenever there was one.
+- Three tests take over the reviewer's probes: a run without an outcome that has pairs, an entity with a key and an unseen value, a pair that another pass found. The fourth probe expected a complete run for the missing qualifier, so its test expects the opposite.
+- The typing that the reviewer expected mypy to refuse is changed.
+
+**Evidence of this round**
+
+- **No test, lint, type check, browser spec or mutant has run on these changes.** They were read against the code. All changed Python files parse, and the formatting script of round 1 finds nothing; it is no Ruff.
+- Mutants: `mutants.py check`: 134 offline and 50 `pg`, 0 without their guard. None has run. Without a mutant: `frame_stands_no_more` and the transient retry of `candidate_record_taken`.
+- The CI test results of be369f79 had not arrived when this was written.
+- Time added, estimated: under 1 s offline; one more statement in a PostgreSQL case that was there.
+- Validator: see the PHASE LOG entry of this round.
+- ci: pending (the coordinator records it at the push)

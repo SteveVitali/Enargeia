@@ -41,14 +41,16 @@ NOBODY: Final = {
     "left side": "no_eligible_entity_is_on_the_left_side",
     "right side": "no_eligible_entity_is_on_the_right_side",
 }
-LEFT: Final = "partitions_are_left_and_the_same_task_continues_them"
+LEFT: Final = "partitions_are_left_and_the_same_task_may_continue_them"
 WAITING: Final = "partitions_are_not_searched_yet"
 BLOCKED: Final = "partitions_are_left_that_this_run_may_not_search"
 KEYS_LEFT: Final = "keys_were_left_out_whole_for_a_limit_of_the_policy_or_of_the_task"
-SPENT: Final = "a_limit_of_the_task_is_used_up_and_a_new_task_with_a_larger_one_can_search_the_rest"
+SPENT: Final = "a_limit_of_the_task_is_used_up_and_a_new_task_with_a_larger_one_may_find_more"
 KEYLESS: Final = "entities_without_a_key_in_any_pass_were_not_compared"
-NO_OUTCOME: Final = "the_run_ended_without_an_outcome_and_the_same_task_can_be_asked_again"
-UNSEEN: Final = "values_that_the_index_does_not_hold_were_not_searched"
+NO_OUTCOME: Final = "the_run_ended_without_an_outcome_and_the_same_task_may_be_asked_again"
+# One word for a value that the index does not hold, one that the source does not give, and one that
+# lacks a qualifier of its pass.
+UNSEEN: Final = "values_that_the_index_lacks_or_that_lack_a_part_of_the_key_were_not_compared"
 
 
 def run_ref(run: Run) -> Ref:
@@ -64,8 +66,9 @@ def exact(ref: VersionRef, uri: str = D202.uri) -> Ref:
 
 def omissions(run: Run, frame: Frame, told: Statement) -> list[str]:
     """What there was to search and what of it the account says was not searched, in words. In a run
-    that ended, a partition is only ``partial`` without a continuation when it met a value that the
-    index does not hold, or an entity without any key that makes no pair."""
+    that ended, a partition is only ``partial`` without a continuation when it met a value that
+    makes no key, or an entity without any key that makes no pair. How many entities have no key in
+    a pass is in its row ``no-key``."""
     there, rows = frame.eligible, told.document["passes"]
     entities = str(there.left)
     if there.right is not None:
@@ -85,7 +88,7 @@ def omissions(run: Run, frame: Frame, told: Statement) -> list[str]:
         LEFT: run.outcome is not None and any(row["continuation_ref"] for row in rows),
         NO_OUTCOME: run.outcome is None and not run.open,
         WAITING: run.open and unknown,
-        UNSEEN: not run.open and unknown,
+        UNSEEN: told.unseen,
         BLOCKED: not there.lacking and any(row["status"] == "blocked" for row in rows),
         KEYS_LEFT: any(partition != NO_KEY for partition in over),
         SPENT: told.spent,

@@ -68,6 +68,7 @@ class CandidateRecordsInMemory:
     limits: Doc = field(default_factory=dict)  # those of the next task that differ
     operations: list[Run] = field(default_factory=list)  # the runs; ``IndexConnection`` adds them
     frames: dict[str, Frame] = field(default_factory=dict)
+    unseen: dict[str, bool] = field(default_factory=dict)  # of the runs that ended
     rows: dict[str, int] = field(default_factory=dict)  # how many partitions a run searched
     verdicts: dict[str, tuple[Any, Any]] = field(default_factory=dict)
     refuses: Exception | None = None
@@ -105,7 +106,9 @@ class CandidateRecordsInMemory:
 
     def _statement(self, run: Run, frame: Frame) -> Statement:
         if run.outcome is not None:
-            return Statement(dict(run.outcome["run"]), run.outcome["spent"])
+            return Statement(
+                dict(run.outcome["run"]), run.outcome["spent"], self.unseen[run.run_id]
+            )
         return self._stated(run, frame, 0, "waiting" if run.open else "deferred", recorded=False)
 
     def _stated(
@@ -153,6 +156,7 @@ class CandidateRecordsInMemory:
         """The last run ends, after ``rows`` partitions when its time was over."""
         last = self.operations[-1]
         found = self._stated(last, self.frames[last.run_id], rows, rest)
+        self.unseen[last.run_id] = found.unseen
         told = VersionRef("CandidateRun", last.run_id, "1", "e" * 64)
         ended = replace(
             last, job_state="succeeded", open=False, outcome_ref=told, ended_at=self.clock(),

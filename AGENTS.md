@@ -3672,3 +3672,11 @@ Read the RES02A note above with these changes (kept as written).
 ## 2027-01-02T09:05:51Z — `make lint` is twelve targets (ADR-351)
 
 `lint` depends on `LINT_STEPS` (`lint-ruff`, `lint-format`, `lint-mypy`, `lint-wire`, `lint-frontend`, `lint-prettier`, `lint-review-*`), and each can be run alone. `make lint` stops at the first failure; `make -k lint` reports them all, and so does the CI part `records`. A new check is a target in that list and a line in `LINT` of `tests/harness/test_harness_config.py`. Never pass `-j`.
+
+## 2027-01-02T09:14:27Z — RES02A repair round 2: a stated value without a key (ADR-352)
+
+Read the RES02A notes above with these changes (kept as written).
+
+- **Unseen** is also an entity whose identifier lacks a part that the pass takes into the key (a declared qualifier, issuer, namespace or literal that is null or empty), whatever another pass has of it. ADR-352 §2 lists every way in which a stated value ends without a key: extend it with `passes._keys`.
+- `Statement.unseen` says whether a searched partition met one; the state's word comes from it. Do not derive it from the status of the rows.
+- `record_store.store_record` refuses a name that was taken meanwhile as `candidate_record_taken` (conflict, 409).

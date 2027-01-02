@@ -30,7 +30,7 @@ recorded up to its own end. It is then an ``incomplete_search``, whatever they h
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Final, Protocol
@@ -206,11 +206,13 @@ class Frame:
 
 @dataclass(frozen=True, slots=True)
 class Statement:
-    """A run as it is told: its D202 ``CandidateRun``, and whether a limit of the task itself left
-    pairs, for which the document has no member."""
+    """A run as it is told: its D202 ``CandidateRun``, and what the document has no member for:
+    whether a limit of the task itself left pairs (``spent``), and whether a partition that was
+    searched met an entity that is ``unseen`` in its pass."""
 
     document: dict[str, Any]
     spent: bool
+    unseen: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -303,7 +305,8 @@ def freeze_population(
     anybody is recorded as one, and a search over it says so.
 
     A name is one population: frozen again for the same sides it is the one that is there, at the
-    vector it was frozen at, and for others it is refused."""
+    vector it was frozen at, and for others it is refused. Whether its inputs may still be used is
+    not asked again here: every task over it is asked (``admit``)."""
     bounds = bounds or Bounds()
     if right == left:
         right = None
@@ -666,7 +669,8 @@ def told_of(
     if run.outcome is not None:
         found = dict(run.outcome["run"])
         _require(found, frame)
-        return Statement(found, bool(run.outcome["spent"]))
+        searched = (row for row in found["passes"] if row["continuation_ref"] is None)
+        return Statement(found, bool(run.outcome["spent"]), _unseen(searched))
     if read is None:
         read = features(conn, tenant_id, frame.population.inputs)
     blocks = read_blocks(conn, tenant_id, frame, run.position)
@@ -690,7 +694,14 @@ def compose(
     found = candidate_run(run_id, frame.task_ref, frame.ref, frame.task.relation, ends, rows,
                           frame.generation, recorded=recorded)  # fmt: skip
     _require(found, frame)
-    return Statement(found, any(one.account.spent for one in rows))
+    return Statement(found, any(one.account.spent for one in rows),
+                     _unseen(block.account.body() for block in blocks.values()))  # fmt: skip
+
+
+def _unseen(searched: Iterable[Mapping[str, Any]]) -> bool:
+    """A partition that was searched has an unknown number for this reason alone."""
+    return any(row["unsearched_pair_count"] is None and row["status"] in ("partial", "overflow")
+               for row in searched)  # fmt: skip
 
 
 def _require(document: Mapping[str, Any], frame: Frame) -> None:

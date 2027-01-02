@@ -88,6 +88,10 @@ NONE = {"max_candidate_pairs": 0}
         ([feature(e, "7") for e in "abc"], [one_pass(max_key_records=2)], {}, {}, [KEYS_LEFT]),
         (TWO, [one_pass()], NONE, {}, [KEYS_LEFT, SPENT]),
         ([feature("a", "7", held=False)], [one_pass()], {}, {}, [UNSEEN]),
+        (TWO, [one_pass(qualifiers=["epoch"])], {}, {}, [UNSEEN]),
+        ([*(feature(e, "7") for e in "abc"), feature("a", "9", held=False),
+          feature("d", "7", asserts=False)], [one_pass(max_key_records=2, partitions=1)], {}, {},
+         [UNSEEN, KEYS_LEFT, KEYLESS]),  # no row of it is partial
         ([*TWO, feature("c", "7", asserts=False)], [one_pass()], {}, {}, [KEYLESS]),
         ([feature("c", "7", asserts=False)], [one_pass()], {}, {}, [KEYLESS]),
         ([feature("a", target="r")], [one_pass("by-link", LINK)], {}, {"rows": 0}, [

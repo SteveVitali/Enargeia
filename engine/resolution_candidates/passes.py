@@ -9,8 +9,9 @@ counted, and its partition says ``overflow``. Nothing is cut after the first N.
 
 The entities without a key are in the partition ``no-key``. There are three kinds of them:
 
-* ``unseen``: something is stated that no key was made of, or nobody knows whether something is.
-  It may belong to any key, so no partition of the pass is complete and no number of it is known;
+* ``unseen``: something is stated that no key was made of, also because it lacks a part that the
+  pass takes into the key, or nobody knows whether something is. It may belong to any key, so no
+  partition of the pass is complete and no number of it is known;
 * without a key here and with one in another pass that runs: that pass looks at it;
 * ``keyless``: without a key in any pass that runs. Nobody looks at it, so the partition is an
   ``overflow`` of all the pairs that it would be in (09 §5.1).
@@ -149,7 +150,8 @@ class Room:
 
 def key_of(declared: BlockingPass, feature: Feature) -> Key | None:
     """The feature's key for the pass, or ``None``: it has none. A qualifier that the pass takes
-    into the key and the value does not state makes no key: a null joins no other null. Of a link
+    into the key and the value does not state makes no key: a null joins no other null, and does not
+    say whether there is none or nobody knows it (``_keys``: the entity is unseen). Of a link
     it is the record that it names, whatever type the source gives that record."""
     if declared.family == SAME_TARGET:
         return None if feature.target is None else (feature.target,)
@@ -157,7 +159,7 @@ def key_of(declared: BlockingPass, feature: Feature) -> Key | None:
     if declared.family != IDENTIFIER or found is None:
         return None
     parts = [found[name] for name in ("issuer", "namespace", *declared.qualifiers, "literal")]
-    # an empty text says that there is no value, so it is no key that all such entities share
+    # an empty text is no value, so it is no key that all such entities share
     return None if not all(parts) else tuple(str(part) for part in parts)
 
 
@@ -186,7 +188,7 @@ def _keys(
         if key is not None:
             groups[key][one.entity_id].append(one.source)
             keyed.add(one.entity_id)
-        elif one.unseen:
+        elif one.unseen or one.identifier is not None:  # one that lacks a part of the key
             unseen.add(one.entity_id)
     return Keys(
         {key: {e: tuple(sorted(of)) for e, of in group.items()} for key, group in groups.items()},
