@@ -36,7 +36,7 @@ from engine.workbench.repairs.projection import obligation_id, obligation_ref, r
 from engine.workbench.routes import REPAIR_ROUTES
 
 from .canonical_commits import RETENTION, ROOT, CommitWorld, available_witness, context
-from .execution import AUTHORITY
+from .execution import AUTHORITY, limits
 from .jobs import budget_member
 from .normalization_routes import NormalizationProvider
 from .normalization_routes import context_body as normalization_context
@@ -209,7 +209,9 @@ class StoredRepairs(MountedRepairs):
         conn = connect()
         conn.execute("SELECT set_config('app.tenant_id', %s, false)", (tenant,))
         conn.commit()
-        self.world = RepairWorld(CommitWorld(conn, tenant=tenant).seed(), tenant=tenant)
+        room = limits(child_jobs=12, attempts=12)  # each command costs its root one of both
+        commits = CommitWorld(conn, tenant=tenant, approved=room).seed()
+        self.world = RepairWorld(commits, tenant=tenant)
         conn.commit()
         jobs = JobStore(connect, available_witness, lambda grant: frozenset({"A"}))
         self._mount(RepairStore(jobs, connect, "A"), planner=True)

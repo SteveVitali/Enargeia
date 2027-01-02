@@ -19,67 +19,117 @@ import sys
 
 LIB, WEB = "engine/repair_runs/", "engine/workbench/"
 ACTING, ROWS = LIB + "acting.py", LIB + "rows.py"
+WRITER, PLANS, DUTIES = LIB + "writer.py", LIB + "plans.py", LIB + "obligations.py"
 OWN = WEB + "repairs/"
 OWNER, STORE, SHOWN = OWN + "owner.py", OWN + "store.py", OWN + "projection.py"
 HELD, COMMITS = WEB + "held_records.py", WEB + "commits/owner.py"
 HANDLES, BATCHES = WEB + "native_handles/owner.py", WEB + "native_acceptance/owner.py"
-REPAIRS = ("tests/engine/workbench/repairs", "tests/engine/repair_runs/test_acting.py")
+INTAKE = WEB + "semantic_intake/owner.py"
+REPAIRS = ("tests/engine/workbench/repairs", "tests/engine/repair_runs")
 READERS = (
     "tests/engine/workbench/test_held_records.py",
     "tests/engine/workbench/commits",
     "tests/engine/workbench/native_handles",
     "tests/engine/workbench/native_acceptance",
+    "tests/engine/semantic_intake/test_native_batch_ready_pg.py",
 )
 T = (*REPAIRS, *READERS, "tests/engine/execution/test_disabled_kernel.py")
 
 OFFLINE = [
     # who acts
     ("act: another tenant's command", ACTING, '        raise refuse("tenant_required", "forbidden", "the command is of another tenant")\n', "        pass\n"),
-    ("act: the same command again", ACTING, "            return None\n        job_id", "            pass\n        job_id"),
+    ("act: the same command again", ACTING, "    if before is not None:\n", "    if False:\n"),
+    ("act: the same command after its root ended", ACTING, "    before = _done_before(conn, context, command)\n", "    root = root_standing(conn, context, command.root_id)\n    if root is None or root.over:\n        raise refuse('repair_root_over', 'conflict', '')\n    before = _done_before(conn, context, command)\n"),
+    ("act: what was done is told under lost control", ACTING, "        return None\n    require_current(conn, context)\n", "        return None\n"),
     ("act: a job that did not end well", ACTING, '        raise refuse("repair_job_unfinished", "unavailable", ended)\n', "        pass\n"),
-    ("act: no such root", ACTING, '        raise refuse("repair_root_absent", "absent", "no such budget root of the scope")\n', "        pass\n"),
+    ("act: no such root", ACTING, '        raise refuse("repair_root_absent", "absent", "no such budget root of the scope")\n', "        return\n"),
     ("act: a root that is over", ACTING, '        raise refuse("repair_root_over", "conflict", "no job can act under it any more")\n', "        pass\n"),
+    ("act: limits that expired", ACTING, "min(held.limits.expires_at, held.wall_ends_at, job.deadline)", "max(held.wall_ends_at, job.deadline) if held.limits.expires_at <= now else min(held.wall_ends_at, job.deadline)"),
+    ("act: wall time that ran out", ACTING, "min(held.limits.expires_at, held.wall_ends_at, job.deadline)", "min(held.limits.expires_at, job.deadline)"),
+    ("act: a deadline that passed", ACTING, "min(held.limits.expires_at, held.wall_ends_at, job.deadline)", "min(held.limits.expires_at, held.wall_ends_at)"),
+    ("act: a root being cancelled, not over yet", ACTING, " or job.cancellation.cancelled or ", " or "),
+    ("act: a root that pays no more is no root that is over", ACTING, "not over and not _pays(held, now)", "False"),
     ("act: who asked", ACTING, '"actor_ref": self.actor_ref,\n', "\n"),
     ("act: under which root", ACTING, '"root_id": self.root_id, "said"', '"said"'),
+    ("act: one lease for each run", ACTING, 'lease_key=scoped_ref("repair-run", command.tenant_id, command.run_id)', "lease_key=command.job_id"),
+    ("act: no longer than its root", ACTING, "deadline_at=min(limits.expires_at, root.job.deadline)", "deadline_at=limits.expires_at"),
     # what was asked
     ("ask: a grant of no tenant", OWNER, '        raise CommandRefusal("forbidden", 403, "platform_scope_required")\n', '        return "nobody"\n'),
-    ("ask: a reference that is not exact", OWNER, '        raise CommandRefusal("invalid_semantics", 422, "reference_not_exact")\n', "        pass\n"),
+    ("ask: a reference that is not exact", OWNER, '        raise refused("invalid_semantics", 422, "reference_not_exact")\n', '        return VersionRef(ref.kind, ref.id, ref.version or "1", ref.digest or "a" * 64)\n'),
     ("ask: two of one kind", OWNER, "    if len(of_kind) > 1:\n", "    if False:\n"),
     ("ask: a checkpoint that nothing uses", OWNER, "    if asked.checkpoint_ref is not None:\n", "    if False:\n"),
-    ("ask: another target than the path's", OWNER, '        raise CommandRefusal("invalid_semantics", 422, "target_differs")\n', "        pass\n"),
-    ("ask: an older revision", OWNER, '        raise CommandRefusal("stale_version", 412, "repair_head_differs")\n', "        pass\n"),
+    ("ask: a NUL", OWNER, '        raise refused("invalid_request", 400, "nul_character")\n', "        return\n"),
+    ("ask: another target than the path's", OWNER, '        raise refused("invalid_semantics", 422, "target_differs")\n', "        pass\n"),
+    ("ask: an older revision", OWNER, '        raise refused("stale_version", 412, "repair_head_differs")\n', "        pass\n"),
     ("ask: a plan under another root", OWNER, '        if not isinstance(bound, Mapping) or bound.get("id") != root:\n', "        if False:\n"),
-    ("ask: a containment that nobody has", OWNER, "            if held is None:\n                raise CommandRefusal(", "            if False:\n                raise CommandRefusal("),
-    ("ask: the plan is one repair of its root", OWNER, '"root": root, "plan": ref.to_json()', '"plan": ref.to_json()'),
+    ("ask: the authority that was named is part of what was said", OWNER, '        "authority": [ref.wire() for ref in context.guard.authority_refs],\n', ""),
+    ("ask: policy records that were replaced", OWNER, "                self.store.require_standing(conn, self.standing)\n", ""),
+    ("ask: who asked for it first is named", OWNER, '            if refusal.guard == "effect_conflict":\n', "            if False:\n"),
+    ("plan: another record than the one that was named", OWNER, '        if not isinstance(record, Mapping) or record.get("artifact") != ref.to_json():\n', "        if False:\n"),
+    ("plan: a planner that raises", OWNER, "        found = answered(None if planner is None else lambda: ask(planner), kind, code)\n", "        found: Any = None if planner is None else ask(planner)\n"),
     # what each command may do
-    ("pause: there is none", OWNER, '        raise CommandRefusal("invalid_semantics", 422, NO_PAUSE,', "        return None\n        raise CommandRefusal(\"invalid_semantics\", 422, NO_PAUSE,"),
-    ("resume: a repair at work", OWNER, '                raise CommandRefusal("conflict", 409, "repair_not_interrupted")\n', "                pass\n"),
+    ("pause: there is none", OWNER, '        """``res_c09_5``: refused. Nobody is admitted to one either (``target_head``)."""\n        raise', "        return None\n        raise"),
+    ("pause: nobody is admitted to one", OWNER, "            if operation_id == PAUSE:\n", "            if False:\n"),
+    ("resume: a repair at work", OWNER, '                raise refused("conflict", 409, "repair_not_interrupted")\n', "                pass\n"),
     ("resume: a decided one goes on", OWNER, 'to = "contained" if run.decided is None else "propagating"', 'to = "contained"'),
-    ("cancel: who takes over as it was seen", OWNER, '                    raise CommandRefusal("stale_version", 412, "replacement_head_differs")\n', "                    pass\n"),
+    ("cancel: who takes over as it was seen", OWNER, '                    raise refused("stale_version", 412, "replacement_head_differs")\n', "                    pass\n"),
     ("dispose: what is settled", OWNER, '            if held["state"] in SETTLED:\n', "            if False:\n"),
     ("dispose: who is no member", OWNER, "            if not self.store.is_member(conn, asked.owner_id, tenant):\n", "            if False:\n"),
-    ("dispose: completed by word alone", OWNER, '            raise CommandRefusal("invalid_semantics", 422, "completion_without_receipt")\n', "            pass\n"),
-    ("dispose: a time that has passed", OWNER, '            raise CommandRefusal("invalid_semantics", 422, "next_due_at_past")\n', "            pass\n"),
-    ("dispose: children", OWNER, '            raise CommandRefusal("invalid_semantics", 422, "obligation_has_no_children")\n', "            pass\n"),
+    ("dispose: a time that has passed", OWNER, "        if asked.next_due_at <= invocation.now:\n", "        if False:\n"),
+    ("dispose: children", OWNER, "        if asked.remaining_children:\n", "        if False:\n"),
     ("dispose: what was evidence", OWNER, '"evidence_refs": kept + [one for one in evidence if one not in kept]', '"evidence_refs": list(evidence)'),
+    ("dispose: what runs is running", OWNER, '    if state == "pending" and held["state"] == "running":\n', "    if False:\n"),
+    ("dispose: who asked is no evidence of it", OWNER, "                return step(conn, actor, evidence)\n", "                return step(conn, actor, [*evidence, command.ref.to_json()])\n"),
+    # what a command says that it did
+    ("told: the step of this command", OWNER, "            return run, run_ref(run), _transition(conn, context, run, done.result_ref)\n", '            return run, run_ref(run), exact(run.last.body["artifact"])\n'),
+    ("told: the obligation as it left it", OWNER, '            result = Ref(D202.uri, "RepairObligation", identifier, version, digest)\n', "            result = obligation_ref(identifier, detail.run, detail.actions[key])\n"),
     # what is told
     ("told: a record that disagrees", OWNER, "                said.add(RUN_UNREAD)\n", ""),
     ("told: an obligation that contradicts itself", OWNER, "            said.add(OBLIGATION_UNREAD)\n", "            pass\n"),
     ("told: another run's obligation", OWNER, "if i == only and run_id in (None, name[0])", "if i == only"),
     ("told: a history that is not kept", OWNER, 'rows, [PRESENT_ONLY], "RepairObligationHistory"', 'rows, [], "RepairObligationHistory"'),
     ("told: a query that no read has", OWNER, '                raise CommandRefusal("invalid_request", 400, "query_parameters")\n', "                pass\n"),
-    ("told: an epoch that is past", OWNER, '        raise CommandRefusal("stale_version", 412, "policy_epoch_changed")\n', "        pass\n"),
+    ("told: an epoch that is past", OWNER, "    if (again.policy_epoch, again.tenant_id) != (grant.policy_epoch, grant.tenant_id):\n", "    if again.tenant_id != grant.tenant_id:\n"),
+    ("told: another tenant at release", OWNER, "    if (again.policy_epoch, again.tenant_id) != (grant.policy_epoch, grant.tenant_id):\n", "    if again.policy_epoch != grant.policy_epoch:\n"),
+    ("told: one that does not fit", OWNER, "            if fits(body):\n", "            if True:\n"),
     ("shown: a person's own ID", SHOWN, 'return scoped_ref("principal", tenant_id, principal_id)', "return principal_id"),
-    ("shown: a root that is over", SHOWN, "    if root_over:  #", "    if False:  #"),
-    ("shown: a repair that is over", SHOWN, 'return dict.fromkeys(found, "the_repair_is_over") if over else found', "return found"),
-    ("shown: what is still withheld", SHOWN, "        said += [STILL_WITHHELD] if detail.plan.held.effective else []\n", ""),
+    ("shown: one person of two tenants is not one name", SHOWN, 'return scoped_ref("principal", tenant_id, principal_id)', 'return scoped_ref("principal", principal_id)'),
+    ("shown: a root that is over", SHOWN, '        return "its_budget_root_is_over"\n', "        return None\n"),
+    ("shown: a root that pays no more", SHOWN, 'return "its_budget_root_pays_for_nothing_more" if root.spent else None', "return None"),
+    ("shown: a repair that is over", SHOWN, "    if run.state in TERMINAL:\n        return dict(found)\n", ""),
+    ("shown: a change that was accepted", SHOWN, '"an_accepted_change_has_to_be_recorded" if accepted else None', "None"),
+    ("shown: a decided repair", SHOWN, '"a_decided_repair_goes_on" if run.decided is not None else None', "None"),
+    ("shown: an obligation of a root that is over", SHOWN, "else settled or _unpaid(root)", "else settled"),
+    ("shown: what is still withheld", SHOWN, "        said += [STILL_WITHHELD] if holds else []\n", ""),
+    ("shown: that its obligations are elsewhere", SHOWN, "        said.append(IN_PAGES)\n", "        pass\n"),
+    ("shown: which item is which", SHOWN, 'f"item {number}: {identifier}"', 'f"item {number + 1}: {identifier}"'),
+    ("words: places of what takes over", OWN + "refusals.py", 'of_plan or refusal.code == "replacement_unfit"', "of_plan"),
+    ("words: where a place of a plan is", OWN + "refusals.py", '"/input" if of_plan else ""', '""'),
+    # what may be asked for, and what takes over
+    ("plan: one that nobody could open", WRITER, "        require_tellable(plan)\n", ""),
+    ("plan: a new one that nobody could open", WRITER, "        if new is not None:\n            require_tellable(new)\n", ""),
+    ("plan: its actions count", PLANS, "    fits = body + actions + RUN_ROOM <= TOLD_MAX and ", "    fits = "),
+    ("open: as many as are read", WRITER, "            _require_place(conn, context.tenant_id, plan)\n", ""),
+    ("open: the last place is for an heir", WRITER, "    most = HOLDS_MAX if heir else HOLDS_MAX - 1\n", "    most = HOLDS_MAX\n"),
+    ("open: an heir has the last place", WRITER, "    most = HOLDS_MAX if heir else HOLDS_MAX - 1\n", "    most = HOLDS_MAX - 1\n"),
+    ("owed: room for what settles it", DUTIES, "    most = EVIDENCE_MAX - (SETTLING_ROOM if open_still else 0)\n", "    most = EVIDENCE_MAX\n"),
+    ("owed: octets for what settles it", DUTIES, "    octets = ACTION_OCTETS - (SETTLING_OCTETS if open_still else 0)\n", "    octets = ACTION_OCTETS\n"),
+    ("rows: what is damaged is nobody's mistake", ROWS, '        if refusal.disposition != "invalid":\n            raise\n', "        raise\n"),
     # what an open repair holds
     ("held: nobody knows", HELD, "    if now is None:\n        raise _unknown()\n", ""),
     ("held: an answer that is no truth value", HELD, "        if any(type(v) is not bool for v in verdicts):\n            raise _unknown()\n", ""),
+    ("held: nothing that is no truth value", HELD, "        if type(found) is not bool:\n            raise _unknown()\n", ""),
     ("held: each scope", HELD, "for node in nodes for scope in scopes]", "for node in nodes for scope in scopes[:1]]"),
-    ("commits: a page is filled", COMMITS, "            told += [g for g in groups if not held.group(g)]\n", "            told += groups\n"),
-    ("commits: a held group is no cursor", COMMITS, "if cursor is not None and _told(conn, held, tenant, cursor) is None:", "if cursor is not None and read_group(conn, tenant, cursor) is None:"),
-    ("commits: a list without end", COMMITS, "            if looked > LOOKED_MAX:\n", "            if False:\n"),
+    ("held: nothing is asked where nothing is held", HELD, "        if self.nothing:\n            return False, 0\n", ""),
+    ("held: what a handle names", HELD, '((OBSERVATION, "observation_refs"), (BATCH, "accepted_batch_refs"))', '((OBSERVATION, "observation_refs"),)'),
+    ("held: a damaged handle by its own name", HELD, '        named = [(HANDLE, name, "")]\n', "        named = []\n"),
+    ("commits: a held group is told of nowhere", COMMITS, "                told += [] if is_held else [group]\n", "                told += [group]\n"),
+    ("commits: a held group is no cursor", COMMITS, "            if _told(conn, held, tenant, cursor) is None:\n", "            if read_group(conn, tenant, cursor) is None:\n"),
+    ("commits: a page looks at so many groups", COMMITS, "enough = looked >= LOOKED_MAX or weighed >= WEIGHED_MAX", "enough = weighed >= WEIGHED_MAX"),
+    ("commits: a page asks about so many records", COMMITS, "enough = looked >= LOOKED_MAX or weighed >= WEIGHED_MAX", "enough = looked >= LOOKED_MAX"),
+    ("commits: a place is not the name of what is held", COMMITS, "after if at_told else self.places.keep(grant, only, after)", "after"),
+    ("commits: a place is its caller's", COMMITS, "        if caller != _caller(grant, only):\n", "        if False:\n"),
+    ("commits: a forgotten place", COMMITS, "            while len(self._at) > PLACES_MAX:\n", "            while False:\n"),
 ]  # fmt: skip
 
 PG = [
@@ -87,15 +137,17 @@ PG = [
     ("rows: what the group registered", ROWS, "return group_nodes(conn, group_id) | {(str(kind), str(name), \"\") for kind, name in rows}", "return group_nodes(conn, group_id)"),
     ("commits: a held group", COMMITS, "return None if found is None or held.group(found) else found", "return found"),
     ("commits: lineage that names it", COMMITS, "None if edges is None or _names_held(held, found, edges) else edges", "edges"),
-    ("handles: a held one", HANDLES, "            return None if named else found\n", "            return found\n"),
-    ("batches: a held one", BATCHES, "        return None if held.any_of(nodes, [found.scope_id]) else found\n", "        return found\n"),
-    ("batches: one of its observations", BATCHES, '*((OBSERVATION, str(m), "") for m in members)', "*()"),
+    ("handles: a held one", HANDLES, "return None if held.handle(identifier, names, found.scope_id) else found", "return found"),
+    ("batches: a held one", BATCHES, "return None if found is None or held.batch(found.document, found.scope_id) else found", "return found"),
+    ("batches: one of its observations", HELD, '[(BATCH, str(batch["id"]), ""), *members]', '[(BATCH, str(batch["id"]), "")]'),
+    ("batches: one that an intake reads", INTAKE, "            if found is None or held.batch(found.document, found.scope_id):\n", "            if found is None:\n"),
+    ("open: the SQL counts the open ones only", ROWS, "r.state NOT IN ('completed', 'cancelled') LIMIT %s\"", "true LIMIT %s\""),
 ]  # fmt: skip
 
 
 def near(path: str) -> tuple[str, ...]:
     """The tests beside a file."""
-    return REPAIRS if path.startswith((LIB, OWN)) and path != ROWS else READERS
+    return REPAIRS if path.startswith((LIB, OWN)) else READERS
 
 
 def check(root: pathlib.Path) -> int:

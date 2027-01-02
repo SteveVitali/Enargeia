@@ -72,6 +72,9 @@ def test_the_stateful_slice_creates_resumes_and_reads_one_history(journey) -> No
     assert owed == journey.json(f"{OBLIGATIONS}/{obligation}")["document"]
     assert owed["state"] == "pending" and owed["evidence_refs"] == []
     assert owed["owner"] == person(journey.tenant, journey.me)
+    for layer in ("P04", "P05", "P06"):  # each command is a job and an attempt of its root
+        obligation, ref = journey.mounted.obligation(layer, name)
+        journey.done("res_c14_5", disposition(ref, journey.me, "waiting"), obligation)
     assert [r["run_id"] for r in journey.json(f"{RUNS}?filter_ref=contained")["items"]] == [name]
     assert len(journey.json(f"{path}/obligations?filter_ref=pending")["items"]) == 12
     assert journey.json(RUNS, "other")["items"] == []

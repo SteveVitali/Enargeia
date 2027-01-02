@@ -53,6 +53,7 @@ from engine.execution import (
     AttemptOutcome,
     Claim,
     CurrentContext,
+    Limits,
     claim,
     finish,
     register_job,
@@ -259,6 +260,7 @@ class CommitWorld:
     conn: Connection
     tenant: str = TENANT
     claims: dict[str, Claim] = field(default_factory=dict)
+    approved: Limits | None = None  # of each root; by default what ``limits`` gives
 
     def x(self, query: str, *params: object) -> None:
         self.conn.execute(query.encode(), params or None)
@@ -345,7 +347,8 @@ class CommitWorld:
     def root(self, job_id: str, scope: str, cancellation: str, ledger: str = ROOT) -> None:
         job = plan(
             job_id, scope_id=scope, tenant_id=self.tenant, ledger_id=ledger,
-            cancellation=cancellation, lease_key=f"lease-{job_id}", approved=limits(),
+            cancellation=cancellation, lease_key=f"lease-{job_id}",
+            approved=self.approved or limits(),
         )  # fmt: skip
         job = replace(job, created_at=self.now(), not_before=self.now())
         job = replace(job, deadline_at=self.now().replace(year=self.now().year + 5))
@@ -361,7 +364,8 @@ class CommitWorld:
         """A kernel-registered child of ``job-A`` in scope ``A`` (it shares A's cancellation)."""
         job = plan(
             job_id, scope_id="A", tenant_id=self.tenant, ledger_id=ROOT, parent="job-A",
-            cancellation="cancel-A", lease_key=f"lease-{job_id}", approved=limits(),
+            cancellation="cancel-A", lease_key=f"lease-{job_id}",
+            approved=self.approved or limits(),
         )  # fmt: skip
         job = replace(job, created_at=self.now(), not_before=self.now())
         job = replace(job, deadline_at=self.now().replace(year=self.now().year + 5))
