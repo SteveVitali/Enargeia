@@ -91,6 +91,7 @@ DJANGO_FREE_MODULES = (
     "engine.relation_planning",
     "engine.canonical_projections",
     "engine.generation_releases",
+    "engine.canonical_segments",
 )
 
 _CHILD = """

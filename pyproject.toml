@@ -8,6 +8,7 @@ dependencies = [
     "django==5.2.19",
     "jsonschema==4.26.0",
     "psycopg==3.3.8",
+    "pyarrow==27.0.0",
     "referencing==0.37.0",
     "regress==2026.9.1",
 ]
@@ -58,4 +59,9 @@ ignore_missing_imports = true
 # jsonschema 4.26 ships no type hints; it is used only behind typed wrappers (ADR-019).
 [[tool.mypy.overrides]]
 module = ["jsonschema", "jsonschema.*"]
+ignore_missing_imports = true
+
+# pyarrow 27.0 ships no type hints; it is used only behind typed wrappers (ADR-332).
+[[tool.mypy.overrides]]
+module = ["pyarrow", "pyarrow.*"]
 ignore_missing_imports = true

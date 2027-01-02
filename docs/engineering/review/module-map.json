@@ -84,7 +84,8 @@
   "engine.repair_runs": "repair_runs",
   "engine.relation_planning": "relation_planning",
   "engine.canonical_projections": "canonical_projections",
-  "engine.generation_releases": "generation_releases"
+  "engine.generation_releases": "generation_releases",
+  "engine.canonical_segments": "canonical_segments"
  },
  "allowed": {
   "root": [],
@@ -362,7 +363,8 @@
    "repair_runs",
    "relation_planning",
    "canonical_projections",
-   "generation_releases"
+   "generation_releases",
+   "canonical_segments"
   ],
   "release": [
    "control",
@@ -512,6 +514,16 @@
    "canonical_projections",
    "causal_lineage",
    "native_acceptance",
+   "canonical_commits",
+   "execution",
+   "control",
+   "schemas",
+   "codec"
+  ],
+  "canonical_segments": [
+   "canonical_projections",
+   "causal_lineage",
+   "semantic_acceptance",
    "canonical_commits",
    "execution",
    "control",
