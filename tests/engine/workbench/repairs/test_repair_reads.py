@@ -7,7 +7,6 @@ from typing import Any
 
 import pytest
 
-from engine.synthetic import REALM
 from engine.workbench.commands import CommandRefusal
 from engine.workbench.repairs import READS as OPERATIONS
 from engine.workbench.repairs import REPAIRS_PURPOSE
@@ -26,6 +25,7 @@ from engine.workbench.repairs.projection import (
 )
 from tests.support.repair_routes import OBLIGATIONS, RUNS
 from tests.support.repair_runs import settled
+from tests.support.semantic_knowledge import REALM
 
 ONE = f"{RUNS}/repair-1"
 READS = (RUNS, ONE, f"{ONE}/history", f"{ONE}/obligations", OBLIGATIONS)
@@ -252,6 +252,7 @@ def test_a_grant_of_no_tenant_reads_nothing(routes) -> None:
     routes.provider.platform = True  # the shared scope check refuses it, and so does the owner
     assert routes.problem(routes.get()) == (404, "absent")
     grant = routes.provider.current(context, REALM, REPAIRS_PURPOSE, routes.mount.now())
+    assert grant is not None and grant.tenant_id is None
     for operation in OPERATIONS:
         with pytest.raises(CommandRefusal) as refused:
             routes.owner.read(operation, grant, "repair-1", {}, routes.mount.now())
