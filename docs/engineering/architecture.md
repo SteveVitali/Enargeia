@@ -1326,3 +1326,9 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > **Update (RES04E, ADR-353 to ADR-357; 2027-01-02):** the mounted repairs: `engine/workbench/repairs/` with `views/repairs.py` (`res_c09_1` to `_8`, `res_c14_1` to `_5`; `Runtime.repairs` is `None` in the shipped runtime). New edge: the workbench depends on `engine.repair_runs`.
 > `engine/repair_runs/acting.py` gives a command its job, in one transaction. `engine/workbench/held_records.py` asks what open repairs hold, for the readers of commit receipts, native handles and native batches, each of which takes who answers (`holds`).
 > The view is `frontend/src/knowledge/repair-records.ts`, in the asset loaded on demand. Tests `tests/engine/workbench/repairs/`, `tests/engine/repair_runs/test_acting.py`, `tests/engine/workbench/test_held_records.py`; support `tests/support/repair_routes.py`, `repair_rows.py`.
+>
+> **Update (RES04E repair round 1, ADR-358 and ADR-359; 2027-01-02):** `engine/workbench/repairs/refusals.py` has the
+> status and the words of each refusal. `engine.repair_runs` exports `CommandDone`, `RootStanding`, `root_standing`,
+> `change_accepted`, `has_room` and `answered`. The workbench's assets are built by `frontend/build.ts`: the component of
+> the record views is the asset `record-panel.js`, which takes React and the shared parts from the running shell
+> (`frontend/src/shell/shared.ts`). No new layer or edge.

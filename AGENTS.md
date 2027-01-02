@@ -3692,3 +3692,15 @@ Read the RES02A notes above with these changes (kept as written).
 - **A reader of stored records that no causal graph reads** (a receipt, a handle, a batch) asks `engine.workbench.held_records.held_records`. `CommitStore(holds=)`, `NativeHandlesOwner(store, holds)` and `NativeAcceptanceOwner(holds=)` take who answers; `None` refuses every such read. A new path that tells of a record asks the same.
 - A record view whose collection has the part `history` shows its history there and not as the common table (`record-panel.tsx`).
 - Tests: `tests/support/repair_routes.py` (`MountedRepairs` in memory, `StoredRepairs` on PostgreSQL); the browser server's `connect_repairs`.
+
+## 2027-01-02T12:24:50Z — RES04E repair round 1 (ADR-358, ADR-359)
+
+Read the RES04E note above with these changes (kept as written).
+
+- **`act_as_job` returns `CommandDone(result_ref, made)`**; `made` is `None` when the command was done before. A receipt tells `result_ref`, never the run's last transition. A step that appends a transition has `command.ref` in its evidence; an obligation's evidence never has it.
+- **`repair_runs.root_standing` is the one judgement of a root**, for a command and for what a reader is told. `change_accepted` says whether an undecided run waits for the record of its acceptance.
+- **A refusal is made by `repairs.refusals`** (`problem`, `refused`). A new code of the writer needs its words in `TEXTS`; a test reads the codes from the source. `detail` is fixed text; places go into `field_errors`.
+- **Bounds**: `require_tellable` (a plan that one answer could not hold), `SETTLING_ROOM` (evidence of an open action), `HOLDS_MAX` open runs of a tenant (the last place for an heir). What a page says beside an item is `serve_page(beside=)`.
+- **`held_records`**: use `weighed`, `batch` and `handle`, and ask nothing when `nothing`. `StoredBatches(store, holds)` takes who answers too. `ReleaseHolds`' `HeldNow` has `nothing`; a double needs it.
+- **A planner that raises or gives another record is 503** `repair_planner_unavailable`, for `containment` and `plan`.
+- **The assets are built by `frontend/build.ts`** (`npm run build`). A component that is loaded on demand takes React and the shared parts from `src/shell/shared.ts` only, gets an entry with the plugin `fromShell` and a route in `engine.workbench.routes`, and has a limit in `layout-accessibility.spec.ts`. `record-panel.tsx` is the first.
