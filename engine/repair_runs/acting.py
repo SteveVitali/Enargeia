@@ -8,13 +8,16 @@ job and the step stand together or neither does, no other session ever sees such
 over, and a refused step leaves nothing behind, not even the charge.
 
 The job is named by what was asked, by whom and at which revision. The same command sent again,
-after a COMMIT that did not answer, finds its job: then the step stands and is not taken again.
+after a COMMIT that did not answer, finds its job before anything else is judged: then the step
+stands, is not taken again, and is told by the name that its own attempt recorded, whatever became
+of the root or of the repair since (ADR-358).
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any, Final
 
 from engine.codec import VersionRef
@@ -24,10 +27,14 @@ from engine.execution import (
     CurrentContext,
     ExecutionRefusal,
     JobPlan,
+    JobView,
+    LedgerView,
     RecordAuthority,
+    RootLedger,
     Usage,
     claim,
     finish,
+    read_attempts,
     read_job,
     read_ledger,
     register_job,
@@ -36,6 +43,7 @@ from engine.execution import (
 from engine.schemas import D202
 from engine.use_policy import body_sha256
 
+from .reads import require_current
 from .records import Actor, Connection, identifier, of_kernel, refuse
 from .rows import clock
 
@@ -43,6 +51,7 @@ COMMAND_KIND: Final = "RepairCommand"
 JOB_KIND: Final = "repair_replay"
 PAYLOAD_PREFIX: Final = "repair-command:"
 _ONE: Final = Usage.of(attempts=1)
+_COMMAND: Final = Usage.of(attempts=1, child_jobs=1)  # what one command costs its root
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,65 +92,128 @@ class CommandStanding:
     retention_ref: str
 
 
+@dataclass(frozen=True, slots=True)
+class CommandDone[T]:
+    """A command that stands. ``result_ref``: the name of its result, as its attempt recorded it.
+    ``made``: what it did just now; ``None`` when it was done before."""
+
+    result_ref: str
+    made: T | None
+
+
 def act_as_job[T](
     conn: Connection, context: CurrentContext, standing: CommandStanding, command: RepairCommand,
     work: Callable[[Actor], tuple[T, str]],
-) -> T | None:  # fmt: skip
-    """What ``work`` did as the command's own job, or ``None`` when this command was done before.
-    ``work`` answers with what it did and the name of its result."""
+) -> CommandDone[T]:  # fmt: skip
+    """What ``work`` did as the command's own job, or what the same command did before.
+    ``work`` answers with what it did and the name of its result. A transition of it names
+    ``command.ref`` in its evidence: without that the writer takes the same words of one person in
+    another command for the step that stands already, and answers with that one."""
     if context.tenant_id != command.tenant_id:
         raise refuse("tenant_required", "forbidden", "the command is of another tenant")
     for name in ("run_id", "root_id"):
         identifier(name, getattr(command, name))
+    before = _done_before(conn, context, command)
+    if before is not None:
+        return CommandDone(before, None)
     try:
-        if not _registered(conn, context, standing, command):
-            return None
+        _register(conn, context, standing, command)
         job_id = command.job_id
         held = claim(conn, job_id, job_id, _ONE, context)
         actor = Actor(context, job_id, held.fence, command.actor_ref, standing.producer,
                       standing.retention_ref)  # fmt: skip
-        done, result_ref = work(actor)
+        made, result_ref = work(actor)
         outcome = AttemptOutcome(job_id, "committed", None, _ONE, result_ref=result_ref)
         ended = finish(conn, job_id, held.fence, outcome, context)
     except ExecutionRefusal as refusal:
         raise of_kernel(refusal) from None
     if ended != "succeeded":  # it would say that the step is still to come
         raise refuse("repair_job_unfinished", "unavailable", ended)
-    return done
+    return CommandDone(result_ref, made)
 
 
-def _registered(
+def _done_before(conn: Connection, context: CurrentContext, command: RepairCommand) -> str | None:
+    """The result that the command's own attempt recorded, when it was done before. Nothing of the
+    root is asked: what stands was paid for."""
+    job = read_job(conn, command.job_id, (context.scope_id,), command.tenant_id)
+    if job is None:
+        return None
+    require_current(conn, context)
+    attempts = [a for a in read_attempts(conn, job) if a.revision == "outcome"]
+    result = attempts[-1].body.get("result_ref") if attempts else None
+    if job.state != "succeeded" or type(result) is not str:  # no command here leaves such a job
+        raise refuse("repair_job_unfinished", "unavailable", job.state)
+    return result
+
+
+@dataclass(frozen=True, slots=True)
+class RootStanding:
+    """A budget root as a command meets it. ``over``: no job can act under it any more, whatever
+    its budget. ``spent``: it is not over, and pays for nothing more."""
+
+    job: JobView
+    ledger: LedgerView
+    over: bool
+    spent: bool
+
+
+def root_standing(conn: Connection, context: CurrentContext, root_id: str) -> RootStanding | None:
+    """The caller's budget root at the database's time: what admits a command, and what a reader is
+    told of it. ``None``: the scope has none of this name."""
+    scopes, tenant = (context.scope_id,), context.tenant_id
+    if tenant is None:
+        return None
+    ledger = read_ledger(conn, root_id, scopes, tenant)
+    job = None if ledger is None else read_job(conn, ledger.ledger.root_job_id, scopes, tenant)
+    if ledger is None or job is None:
+        return None
+    held, now = ledger.ledger, clock(conn)
+    ends = min(held.limits.expires_at, held.wall_ends_at, job.deadline)
+    over = job.state in TERMINAL_STATES or job.cancellation.cancelled or ends <= now
+    return RootStanding(job, ledger, over, not over and not _pays(held, now))
+
+
+def _pays(ledger: RootLedger, now: datetime) -> bool:
+    """Whether the ledger would admit one more command, by its own rule."""
+    try:
+        ledger.reserve("one more command", _COMMAND, now)
+    except ExecutionRefusal:
+        return False
+    return True
+
+
+def _register(
     conn: Connection, context: CurrentContext, standing: CommandStanding, command: RepairCommand
-) -> bool:
-    """Whether the job is new. It is a child of the job that owns the named root."""
-    scopes = (context.scope_id,)
-    ledger = read_ledger(conn, command.root_id, scopes, command.tenant_id)
-    root = None
-    if ledger is not None:
-        root = read_job(conn, ledger.ledger.root_job_id, scopes, command.tenant_id)
-    if ledger is None or root is None:
+) -> None:
+    """The command's job, a child of the job that owns the named root."""
+    root = root_standing(conn, context, command.root_id)
+    if root is None:
         raise refuse("repair_root_absent", "absent", "no such budget root of the scope")
-    limits, payload, now = ledger.ledger.limits, PAYLOAD_PREFIX + command.job_id, clock(conn)
-    over = root.state in TERMINAL_STATES or root.cancellation.cancelled
-    if over or limits.expires_at <= now or root.deadline <= now:
+    if root.over:
         raise refuse("repair_root_over", "conflict", "no job can act under it any more")
+    limits, now = root.ledger.ledger.limits, clock(conn)
     plan = JobPlan(
         job_id=command.job_id, kind=JOB_KIND, scope_id=context.scope_id,
-        tenant_id=command.tenant_id, effect_key=command.job_id, payload_ref=payload,
+        tenant_id=command.tenant_id, effect_key=command.job_id,
+        payload_ref=PAYLOAD_PREFIX + command.job_id,
         payload_digest=command.digest, contract_refs=(D202.uri,), dependencies=(),
         authority_ref=command.job_id, budget_ledger_id=command.root_id, limits=limits,
-        created_at=now, not_before=now, deadline_at=min(limits.expires_at, root.deadline),
+        created_at=now, not_before=now, deadline_at=min(limits.expires_at, root.job.deadline),
         lease_key=scoped_ref("repair-run", command.tenant_id, command.run_id),
-        parent_job_id=root.job_id, cancellation_scope_id=root.cancellation_scope_id,
+        parent_job_id=root.job.job_id, cancellation_scope_id=root.job.cancellation_scope_id,
     )  # fmt: skip
-    return register_job(conn, plan, standing.authority, context).created
+    if not register_job(conn, plan, standing.authority, context).created:
+        raise refuse("repair_job_unfinished", "unavailable", "its job was not there, and now is")
 
 
 __all__ = [
     "COMMAND_KIND",
     "JOB_KIND",
     "PAYLOAD_PREFIX",
+    "CommandDone",
     "CommandStanding",
     "RepairCommand",
+    "RootStanding",
     "act_as_job",
+    "root_standing",
 ]

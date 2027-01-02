@@ -4,29 +4,32 @@
 // Each read shows the producer's whole document and its state (omissions,
 // actions); every command is a closed E201 body sent through the shared
 // protocol, and the server decides. The refresh, acquisition, extraction and
-// native acceptance panels are configurations of it.
-import { Fragment, useState, useSyncExternalStore } from "react";
+// native acceptance panels are configurations of it. It is an asset of its own
+// (`record-panel.js`), loaded with the first configuration that is open.
+import type {
+  AcquisitionInspection,
+  AcquisitionPage,
+  CommandClient,
+  CommandJson,
+} from "../workbench-client.ts";
+import type { CommandContext } from "../wire.generated.ts";
+import type { CommandScope } from "../workbench-commands.ts";
 import {
+  CommandReview,
+  Fragment,
+  History,
+  PageNotice,
+  PendingView,
+  ReadNotice,
+  StateNotice,
   isAcquisitionHistory,
   isAcquisitionInspection,
   isAcquisitionPage,
-  type AcquisitionInspection,
-  type AcquisitionPage,
-  type CommandClient,
-  type CommandJson,
-} from "../workbench-client.ts";
-import type { CommandContext } from "../wire.generated.ts";
-import { StateNotice } from "../workbench-inspection.ts";
-import {
-  CommandReview,
-  History,
-  PendingView,
-  PageNotice,
-  ReadNotice,
   prepare,
   useRead,
-  type CommandScope,
-} from "../workbench-commands.ts";
+  useState,
+  useSyncExternalStore,
+} from "../shell/shared.ts";
 
 const BASE = "/v1/engine/";
 
@@ -56,9 +59,12 @@ export type RecordConfig = {
   // Where a document that has no identifier of its own is opened from: the
   // collection, the part and the identifier it names. The record found there is
   // then one of the first collection, under the identifier its state gives. A
-  // document listed by its own name opens there too.
+  // document listed by its own name opens there too. What its page says beside its
+  // items, which it numbers from 1, may name it where the document does not.
   readonly leads?: (
     document: Readonly<Record<string, unknown>>,
+    codes?: readonly string[],
+    number?: number,
   ) => RecordPlace | null;
   // How a found record is shown when its document is not shown as it is, and what
   // it opens: a page that follows (of the same record), or another record.
@@ -117,7 +123,7 @@ function Omissions({ codes }: { codes: readonly string[] }) {
   return codes.length > 0 ? (
     <ul aria-label="Omissions">
       {codes.map((o) => (
-        <li key={o}>{o.replaceAll("_", " ")}</li>
+        <li key={o}>{o.includes(": ") ? o : o.replaceAll("_", " ")}</li>
       ))}
     </ul>
   ) : null;
@@ -276,7 +282,7 @@ export function RecordPanel({
           <ul>
             {list.value.items.map((d, i) => {
               const named = d[config.idMember ?? "id"];
-              const lead = config.leads?.(d);
+              const lead = config.leads?.(d, list.value.omission_codes, i + 1);
               return (
                 <li key={i}>
                   {typeof named === "string" && !filter ? (

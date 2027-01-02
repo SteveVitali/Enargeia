@@ -143,6 +143,23 @@ test("an obligation is opened from its run and given to somebody", async ({
   expect(await axeViolations(page)).toEqual([]);
 });
 
+test("an obligation is found in the list of all repairs and opened from it", async ({
+  owner,
+  server,
+}) => {
+  const { page } = owner;
+  await opened(server, owner);
+  await panel(page).getByLabel("Collection").selectOption("repair-obligations");
+  const list = panel(page).getByRole("listitem").filter({ hasText: '"P03"' });
+  await expect(list).toHaveCount(1);
+  await list.getByRole("button", { name: /^Open by / }).focus();
+  await page.keyboard.press("Enter");
+  const shown = record(page);
+  await expect(shown).toContainText("pending (available)");
+  await expect(shown).toContainText("disposition-P03");
+  expect(await axeViolations(page)).toEqual([]);
+});
+
 test("an open repair reflows at 320 px and at 200% text", async ({
   owner,
   server,

@@ -7,19 +7,25 @@ from typing import Any
 
 import pytest
 
+from engine.workbench.commands import CommandRefusal
+from engine.workbench.repairs import READS as OPERATIONS
+from engine.workbench.repairs import REPAIRS_PURPOSE
 from engine.workbench.repairs.projection import (
     HAND_OVER,
+    ITEMS_NAMED,
     OBLIGATION_UNREAD,
-    OPENED_FROM_RUN,
     PRESENT_ONLY,
     ROOT_OVER,
     RUN_UNREAD,
     STILL_WITHHELD,
     YOURS,
+    items_named,
+    obligation_id,
     person,
 )
 from tests.support.repair_routes import OBLIGATIONS, RUNS
 from tests.support.repair_runs import settled
+from tests.support.semantic_knowledge import REALM
 
 ONE = f"{RUNS}/repair-1"
 READS = (RUNS, ONE, f"{ONE}/history", f"{ONE}/obligations", OBLIGATIONS)
@@ -110,7 +116,8 @@ def test_what_is_owed_is_listed_of_all_repairs_or_of_one(routes) -> None:
     first = routes.world.actions("repair-1")["P03"]
     routes.world.act(routes.mounted.run(), first, settled(first))
     every = routes.json(f"{OBLIGATIONS}?limit=200")
-    assert len(every["items"]) == 24 and every["omission_codes"] == [OPENED_FROM_RUN]
+    assert len(every["items"]) == 24 and every["omission_codes"][0] == ITEMS_NAMED
+    assert every["completeness"] == "complete_in_frame"
     assert len(routes.json(f"{OBLIGATIONS}?filter_ref=repair-2")["items"]) == 12
     assert len(routes.json(f"{OBLIGATIONS}?filter_ref=P03")["items"]) == 2
     (done,) = routes.json(f"{OBLIGATIONS}?filter_ref=completed")["items"]
@@ -120,6 +127,37 @@ def test_what_is_owed_is_listed_of_all_repairs_or_of_one(routes) -> None:
     (one,) = routes.json(f"{OBLIGATIONS}?filter_ref={name}")["items"]
     assert one["layer"] == "P05"
     assert routes.json(f"{ONE}/obligations?filter_ref={name}")["items"] == []
+
+
+def test_a_page_says_of_each_item_what_opens_it_and_whose_it_is(routes) -> None:
+    """A D202 action has no identifier and no run, and a page has no links: what a reader needs to
+    go on from one stands beside it, and names exactly this item, on every page."""
+    routes.mounted.begin("another-plan", "repair-2")
+    cursor, seen = "", list[tuple[str, str]]()
+    while cursor is not None:
+        page = routes.json(f"{OBLIGATIONS}?limit=7{cursor and '&cursor='}{cursor}")
+        said = page["omission_codes"]
+        assert len(said) == 1 + 2 * len(page["items"])
+        for number, item in enumerate(page["items"], 1):
+            (opens,) = (c for c in said if c.startswith(f"item {number}: "))
+            (whose,) = (c for c in said if c.startswith(f"item {number} is of the repair "))
+            one = routes.json(f"{OBLIGATIONS}/{opens.partition(': ')[2]}")
+            assert one["document"] == item
+            seen.append((whose.rpartition(" ")[2], item["layer"]))
+            assert _links(one)["repair run"] == ("res_c09_2", seen[-1][0])
+        cursor = page["next_cursor"]
+    assert len(set(seen)) == len(seen) == 24
+
+
+def test_an_item_that_no_path_can_name_says_so() -> None:
+    """A run ID may be longer than what a path can carry of it."""
+    long, short = "r" * 200, "r" * 100
+    said = items_named([(long, "P01", "a"), (short, "P01", "a")])
+    assert said(0, 1) == (
+        "item 1 has no identifier: no path could carry its name", f"item 1 is of the repair {long}",
+    )  # fmt: skip
+    opens, whose = said(1, 2)
+    assert opens == f"item 2: {obligation_id((short, 'P01', 'a'))}" and whose.endswith(short)
 
 
 def test_only_what_the_record_itself_says_is_an_entry_of_its_history(routes) -> None:
@@ -142,6 +180,7 @@ def test_an_obligation_says_only_whether_its_owner_is_the_reader(routes) -> None
     routes.world.act(routes.mounted.run(), held, mine)
     told = routes.json(f"{OBLIGATIONS}/{name}")
     assert YOURS in told["state"]["omissions"] and routes.me not in told["document"]["owner"]
+    assert person(routes.tenant, routes.me) != person("another-tenant", routes.me)
 
 
 def test_another_tenant_reads_none_of_it(routes) -> None:
@@ -185,6 +224,23 @@ def test_an_answer_of_a_past_policy_epoch_is_not_given(routes, path: str) -> Non
     assert routes.problem(routes.get(path)) == (412, "stale_version")
 
 
+@pytest.mark.parametrize("path", READS)
+@pytest.mark.parametrize(
+    ("change", "told"),
+    [({"epoch": "6"}, (412, "stale_version")), ({"platform": True}, (404, "absent"))],
+)
+def test_an_answer_for_another_grant_is_not_given(routes, path: str, change: Any, told) -> None:
+    """The grant is read again once the records were found: of a later epoch, or no longer of the
+    tenant whose records they are (which the shared scope check says), it releases none of them."""
+
+    def moves() -> None:
+        for member, value in change.items():
+            setattr(routes.provider, member, value)
+
+    routes.store.between = moves
+    assert routes.problem(routes.get(path)) == told
+
+
 def test_a_query_that_no_read_has_is_refused(routes) -> None:
     for path in (f"{ONE}?limit=3", f"{RUNS}?state=ready", f"{RUNS}?limit=0", f"{RUNS}?cursor=1",
                  f"{RUNS}?filter_ref=%00"):  # fmt: skip
@@ -192,8 +248,15 @@ def test_a_query_that_no_read_has_is_refused(routes) -> None:
 
 
 def test_a_grant_of_no_tenant_reads_nothing(routes) -> None:
-    routes.provider.platform = True
-    assert routes.problem(routes.get()) == (403, "forbidden")
+    context = routes.sessions["author"][1]
+    routes.provider.platform = True  # the shared scope check refuses it, and so does the owner
+    assert routes.problem(routes.get()) == (404, "absent")
+    grant = routes.provider.current(context, REALM, REPAIRS_PURPOSE, routes.mount.now())
+    assert grant is not None and grant.tenant_id is None
+    for operation in OPERATIONS:
+        with pytest.raises(CommandRefusal) as refused:
+            routes.owner.read(operation, grant, "repair-1", {}, routes.mount.now())
+        assert (refused.value.status, refused.value.guard) == (403, "platform_scope_required")
 
 
 @pytest.mark.parametrize("path", READS)

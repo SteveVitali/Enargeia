@@ -13,6 +13,7 @@ from ..messages import ASSETS_NOT_BUILT
 
 # Repository-relative location of the bundle ``make workbench-build`` writes.
 BUNDLE = "frontend/dist"
+_TYPES = {".css": "text/css", ".txt": "text/plain; charset=utf-8"}
 
 
 @cache
@@ -31,5 +32,5 @@ def asset(route: str) -> HttpResponse:
     file = None if bundle is None else bundle / route.rsplit("/", 1)[1]
     if file is None or not file.is_file():
         return HttpResponse(ASSETS_NOT_BUILT, status=503, content_type="text/plain")
-    mime = "text/css" if file.suffix == ".css" else "text/javascript"
+    mime = _TYPES.get(file.suffix, "text/javascript")
     return FileResponse(file.open("rb"), content_type=mime)

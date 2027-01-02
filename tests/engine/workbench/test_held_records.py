@@ -46,6 +46,27 @@ def test_an_answer_that_is_no_truth_value_is_none(answer: Any) -> None:
     assert refused.value.guard == UNKNOWN
 
 
+def test_nothing_is_read_where_nothing_is_held() -> None:
+    """No open repair holds anything, so no record of a group is read to ask about it."""
+    now = held_records(NO_HOLDS, None, "t1")
+    view: Any = object()  # not even looked at
+    assert now.weighed(view) == (False, 0) and not now.any_of([("kind", "one", "1")], ["A"])
+    for answer in (None, 0, "no"):
+        odd = held_records(FixtureHolds(lambda node: False, nothing=answer), None, "t1")
+        with pytest.raises(CommandRefusal):
+            odd.any_of([], [])
+
+
+@pytest.mark.parametrize("name", ["h", "o", "b"])
+def test_a_native_handle_is_withheld_with_what_it_names(name: str) -> None:
+    document = {"observation_refs": [{"id": "o"}], "accepted_batch_refs": [{"id": "b"}]}
+    kinds = {"h": module.HANDLE, "o": module.OBSERVATION, "b": module.BATCH}
+    holds = FixtureHolds(lambda n: False, lambda node, scope: node == (kinds[name], name, ""))
+    held = held_records(holds, None, "t1")
+    assert held.handle("h", document, "A") and not held.handle("x", {}, "A")
+    assert held.handle("h", {}, "A") == (name == "h")  # damaged: only its own name is known
+
+
 def test_a_record_is_asked_about_in_each_of_its_scopes() -> None:
     held = held_records(FixtureHolds(lambda n: False, lambda n, scope: scope == "B"), None, "t1")
     node = ("kind", "one", "1")
@@ -121,12 +142,69 @@ def test_a_held_group_is_no_cursor(monkeypatch) -> None:
     assert [r["n"] for r in _page(owner, cursor="g0000")["items"]] == [2]
 
 
-def test_a_list_that_is_held_almost_whole_is_not_walked_without_end(monkeypatch) -> None:
+def _walked(owner: Any, limit: str) -> tuple[list[int], list[Any]]:
+    """Every item and every cursor of a list that is read to its end."""
+    found: list[int] = []
+    cursors: list[Any] = [None]
+    while len(cursors) < 50:
+        query = {"limit": limit} | ({"cursor": cursors[-1]} if cursors[-1] else {})
+        page = _page(owner, **query)
+        assert len(page["items"]) <= int(limit) and page["omission_codes"] == []
+        found += [r["n"] for r in page["items"]]
+        cursors.append(page["next_cursor"])
+        if cursors[-1] is None:
+            return found, cursors[1:-1]
+    raise AssertionError("the list has no end")
+
+
+def test_a_page_that_looked_at_enough_ends_early_and_the_list_goes_on(monkeypatch) -> None:
+    """However much is withheld, every group that may be told is, and no cursor names one that
+    may not. A short page does say that there was something to look at."""
     monkeypatch.setattr(commits, "LOOKED_MAX", 20)
-    _groups(monkeypatch, 60)
-    with pytest.raises(CommandRefusal) as refused:
-        _page(_owner(lambda node: True), limit="5")
-    assert (refused.value.status, refused.value.guard) == (503, "commit_list_too_long")
+    _groups(monkeypatch, 100)
+    told = [0, 1, 45, 46, 99]
+    owner = _owner(lambda node: node[0] == "Effect" and int(node[1][1:]) not in told)
+    found, cursors = _walked(owner, "3")
+    assert found == told
+    shown = {f"g{n:04d}" for n in told}
+    assert all(c in shown or commits._PLACE_NAME.fullmatch(c) for c in cursors)
+    assert sum(c not in shown for c in cursors) >= 2 and len(set(cursors)) == len(cursors)
+    assert _walked(_owner(lambda node: True), "5")[0] == []
+
+
+def test_a_page_is_bounded_by_the_records_that_it_has_to_ask_about(monkeypatch) -> None:
+    """One receipt may have accepted 5,000 records."""
+    asked: list[str] = []
+    _groups(monkeypatch, 30)
+    accepted = frozenset(("AssertionVersion", f"a{n}", "1") for n in range(50))
+    monkeypatch.setattr(module, "accepted_by", lambda conn, group: asked.append(group) or accepted)
+    monkeypatch.setattr(commits, "WEIGHED_MAX", 200)
+    page = _page(_owner(lambda node: node[1] == "a7"), limit="10")
+    assert page["items"] == [] and page["next_cursor"] and len(asked) == 4
+    asked.clear()
+    found, _ = _walked(_owner(lambda node: False), "10")
+    assert found == list(range(30))
+
+
+def test_a_place_is_of_one_list_of_one_caller_and_may_be_forgotten(monkeypatch) -> None:
+    monkeypatch.setattr(commits, "LOOKED_MAX", 5)
+    monkeypatch.setattr(commits, "PLACES_MAX", 2)
+    _groups(monkeypatch, 40)
+    owner = _owner(lambda node: True)
+    places = [_page(owner, limit="3")["next_cursor"] for _ in range(3)]
+    for cursor, status in ((places[0], 410), (commits._PLACE + "0" * 64, 410)):
+        with pytest.raises(CommandRefusal) as refused:
+            _page(owner, cursor=cursor)
+        assert (refused.value.status, refused.value.guard) == (status, "cursor_reset")
+    others = [
+        (commit_grant("another", "t1", "scope", T0), {}),
+        (commit_grant("principal", "t2", "scope", T0), {}), (GRANT, {"filter_ref": "A"}),
+    ]  # fmt: skip
+    for grant, more in others:
+        with pytest.raises(CommandRefusal) as refused:
+            owner.read("arch_c03_1", grant, "", {"cursor": places[2]} | more, T0)
+        assert (refused.value.status, refused.value.guard) == (400, "cursor_parameter")
+    assert _page(owner, cursor=places[2])["next_cursor"] not in places
 
 
 def test_an_empty_list_ends(monkeypatch) -> None:

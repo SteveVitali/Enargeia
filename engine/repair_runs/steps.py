@@ -15,12 +15,14 @@ from .records import (
     EVIDENCE_MAX,
     HISTORY_MAX,
     ID_MAX,
+    STEP_OCTETS,
     Doc,
     RunView,
     identifier,
     reference,
     refuse,
     require,
+    told_octets,
 )
 from .rows import RECEIPT_KINDS
 from .transitions import INTERRUPTED, STATES
@@ -134,6 +136,8 @@ def evidence_of(value: object) -> list[dict[str, Any]]:
             raise refuse("evidence_malformed", "invalid", "not a reference") from None
         require(ref.kind != CHANGE_KIND, "evidence_malformed", "invalid", "name the change itself")
         found.append(ref.to_json())
+    require(told_octets(found) <= STEP_OCTETS, "evidence_missing_or_too_large", "invalid",
+            f"at most {STEP_OCTETS} octets")  # fmt: skip
     return found
 
 

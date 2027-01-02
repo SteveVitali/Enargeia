@@ -11,7 +11,7 @@ schema, and the last transition with its own sealed artifact. Rows that disagree
 
 from __future__ import annotations
 
-from collections.abc import Collection, Mapping, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import replace
 from datetime import datetime
 from types import MappingProxyType
@@ -90,6 +90,17 @@ def clock(conn: Connection) -> datetime:
 
 def _differ(what: str) -> Exception:
     return refuse("repair_rows_differ", "unavailable", what)
+
+
+def _stored[T](what: str, read: Callable[..., T], *given: Any) -> T:
+    """What ``read`` makes of stored content. What the schema or a rule of ours refuses there was
+    damaged, because nothing of the kind was ever written: it is nothing that the caller said."""
+    try:
+        return read(*given)
+    except CommitRefusal as refusal:
+        if refusal.disposition != "invalid":
+            raise
+        raise _differ(what) from None
 
 
 # --- a run and its transitions ----------------------------------------------------------------
@@ -236,7 +247,8 @@ def _transition(run_id: str, row: tuple[Any, ...]) -> Transition:
         sound = False
     if not sound:
         raise _differ(f"transition {revision}")
-    return Transition(conforming(body, TRANSITION_KIND, "repair_rows_differ"), at)
+    kept_as = _stored("transition", conforming, body, TRANSITION_KIND, "repair_rows_differ")
+    return Transition(kept_as, at)
 
 
 # The writer puts the receipt of a control-only or unchanged repair first in this one transition.
@@ -246,7 +258,7 @@ _DECIDING: Final = " AND t.from_state = 'ready' AND t.to_state = 'propagating' L
 def _view(conn: Connection, row: tuple[Any, ...]) -> RunView:
     run_id, *values = row
     held = dict(zip(_COLUMNS, values, strict=True))
-    body = conforming(held["body"], "RepairRun", "repair_rows_differ")
+    body = _stored("run", conforming, held["body"], "RepairRun", "repair_rows_differ")
     stated = columns_of(
         body,
         job_id=held["job_id"],
@@ -495,6 +507,10 @@ def take_scopes(conn: Connection, scopes: Collection[str]) -> None:
 
 def read_plan(conn: Connection, scope_id: str, ref: VersionRef) -> Plan:
     """The run's plan and its containment, read whole and judged again."""
+    return _stored("plan", _plan, conn, scope_id, ref)
+
+
+def _plan(conn: Connection, scope_id: str, ref: VersionRef) -> Plan:
 
     def body(kind: str, name: str, version: str) -> Doc:
         row = _one(
@@ -528,7 +544,7 @@ def read_actions(conn: Connection, run_id: str) -> dict[Key, dict[str, Any]]:
         raise _differ("too many actions")
     found = {}
     for layer, action_id, state, body in rows:
-        action = require_action(body)
+        action = _stored(f"action {layer} {action_id}", require_action, body)
         if (*key_of(action), action["state"]) != (layer, action_id, state):
             raise _differ(f"action {layer} {action_id}")
         found[layer, action_id] = action
@@ -573,6 +589,21 @@ def read_named_actions(
             sound = False
         found[str(run_id), str(layer), str(action_id)] = action if sound else None
     return found
+
+
+def open_triggers(conn: Connection, tenant_id: str, most: int) -> list[Any]:
+    """What each open run of the tenant repairs, in all its scopes (``holds``), ``most`` at the
+    most."""
+    rows = _rows(
+        conn,
+        "SELECT p.body -> 'trigger_ref' FROM engine_p2.repair_run r JOIN j1_contract.job j"
+        " ON j.job_id = r.job_id AND j.root_ledger_id = r.root_ledger_id"
+        " LEFT JOIN engine_p2.artifact_version p ON p.scope_id = r.plan_scope"
+        " AND p.kind = r.plan_kind AND p.artifact_id = r.plan_id AND p.version = r.plan_version"
+        " WHERE j.tenant_id = %s AND r.state NOT IN ('completed', 'cancelled') LIMIT %s",
+        tenant_id, most,
+    )  # fmt: skip
+    return [row[0] for row in rows]
 
 
 def planned_containment(conn: Connection, context: CurrentContext, ref: VersionRef) -> Doc | None:
@@ -709,6 +740,7 @@ __all__ = [
     "list_runs",
     "named_changes",
     "named_elsewhere",
+    "open_triggers",
     "read_actions",
     "read_outboxes",
     "read_plan",

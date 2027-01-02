@@ -6,7 +6,7 @@ The workbench owner of `res_c09_1` to `_8` and `res_c14_1` to `_5` with a view i
 
 Contributor to REQ-P2-RES-0013, -0014 and -0016.
 
-**No Python or browser test, mutant or type check had run when this was written**: the host had too little memory. Hosted CI is their first run.
+**No test, mutant or browser case has run on the host**, which has too little memory. Hosted CI ran on the first head, 900080a2: 34 Python and 7 browser cases failed, and each cause is in `docs/build/runs/RES04E.md` ("Repair round 1"). The corrected head has its first run here.
 
 **In a real installation nobody can ask for a first repair yet**: nothing makes a repair plan before RES04C (166). Nothing is connected in the shipped runtime: each route is a typed 503. No grant and no migration.
 
@@ -25,6 +25,16 @@ Each step of a repair needs a job at a live fence, and an HTTP command has none.
 | replan | needs the planner; the old plan is said to be stale first |
 | disposition | assigned, waiting, escalated, failed; completed only if the layer's own owner says so |
 
+## What repair round 1 changed (ADR-358, ADR-359)
+
+- A command that is sent again is told its own result, also after its root ended.
+- An obligation is reachable from every list; a plan that nobody could open is refused; a repair that is too large still says its state.
+- A repair that was worked on can be handed over, also from a root that is over. A refusal names what is missing.
+- Each refusal has words that say what to do, and nothing is shown as available that is always refused.
+- A planner that breaks its word is 503, one damaged repair hides no other, and a tenant cannot open more repairs than can be read.
+- The commit list always goes on. A handle that names a withheld observation or batch is withheld too.
+- The component of the record views is loaded on demand: the page is about 1,530 bytes under its limit.
+
 ## What to review
 
 - `engine/repair_runs/acting.py`: the job of a command.
@@ -36,10 +46,12 @@ Each step of a repair needs a job at a live fence, and an HTTP command has none.
 
 - **The names of records are told whole** to whoever has the purpose `repairs`, also of records that are withheld elsewhere (D-RES04E-3).
 - **A commit receipt is withheld whole** when a repair names one thing that it accepted.
+- **A commit list page that ends early tells that something is withheld** (ADR-358 §9).
+- **After its root was used up, a command that is sent again is told 429** (D-RES04E-7).
 - **Nobody is reminded of a due time** (D-RES04E-4).
 - **A repair that has its receipt cannot be planned again or cancelled** (D-RES04B-5, D-RES04B-11: the operator's).
 - **The receipt of control and the word of the layers are fixtures** in every test that ends a repair.
-- The shared record panel changed in one place: a collection that has the part `history` shows it there.
+- The shared record panel shows `history` where a collection has that part, and is an asset of its own.
 
 ## Acceptance layers
 
@@ -48,12 +60,12 @@ AC1 engineered: met. AC2 fixture-verified: met-engineered(D-RES04E-1). AC3 stagi
 ## Evidence
 
 - Ruff passes. One frontend unit file passed (4 cases).
-- `record-views.js` 6,674 of 8,192 compressed bytes; `workbench.js` 16 bytes larger than before.
-- Each statement was read against the DDL. Mutants: 42 offline and 7 `pg`, each finds its guard; none has run.
+- Compressed: `workbench.js` 148,574 (150,104 before this ticket), `record-views.js` 6,737 of 8,192, `record-panel.js` 2,293 of 4,096.
+- Each statement was read against the DDL. Mutants: 87 offline and 9 `pg`, each finds its guard; none has run.
 - Tests added, estimated: 25 to 40 s offline, 15 to 25 s with a database, about 10 s in Chromium.
 
 ## Deferrals
 
-Opened D-RES04E-1 to -5. D-RES04B-1 and D-RES04B-2 are PARTIAL. None closed.
+Opened D-RES04E-1 to -7. D-RES04B-1 and D-RES04B-2 are PARTIAL. None closed.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

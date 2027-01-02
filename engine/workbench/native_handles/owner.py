@@ -9,7 +9,8 @@ registration group is (``engine.native_handles.read_handle``); any other identif
 body digest no longer verifies is 503 ``handle_body_unverified``, never a
 substitute. A grant with no tenant is 403 ``platform_scope_required`` (D-OPS03-10). The handle is
 immutable, so the state names no action; it links to the registration's commit group receipt.
-One that an open repair names is absent too, and never says why (``held_records``; ADR-356).
+One that an open repair names, itself or by an observation or batch that it names, is absent too,
+and never says why (``held_records``; ADR-356, ADR-358).
 Nothing is connected in the shipped runtime (``Runtime.native_handles`` is ``None``): typed 503.
 """
 
@@ -27,7 +28,7 @@ from engine.normalization import ReleaseHolds
 from engine.security import SecurityContext
 
 from ..commands import CommandRefusal, CommandService, Ref
-from ..held_records import HANDLE, held_records
+from ..held_records import held_records
 from ..registration import GrantScope
 from ..resources import wire_time
 
@@ -84,8 +85,10 @@ class NativeHandlesOwner:
         def told(conn: Any) -> HandleView | None:
             held = held_records(self.holds, conn, tenant)
             found = read_handle(conn, tenant, identifier)
-            named = found is not None and held.any_of([(HANDLE, identifier, "")], [found.scope_id])
-            return None if named else found
+            if found is None:
+                return None
+            names = found.body() if found.verified else {}  # a damaged body names nothing
+            return None if held.handle(identifier, names, found.scope_id) else found
 
         view = self.store.read(tenant, told)
         if view is None:

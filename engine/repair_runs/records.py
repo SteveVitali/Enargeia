@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -23,6 +24,11 @@ ACTIONS_MAX: Final = 1000  # declared actions of one plan
 OUTBOXES_MAX: Final = 256  # members of one receipt (D201 ``CommitGroupReceipt``)
 HISTORY_MAX: Final = 1000  # transitions of one run (``transitions.has_room``)
 PAGE_MAX: Final = 100  # runs or transitions of one read
+# What one answer may hold, as it is written out: ASCII, one octet a character. A step and an
+# action are told whole, so each has a bound of its own (ADR-358).
+TOLD_MAX: Final = 1_000_000
+STEP_OCTETS: Final = 1 << 18  # the evidence that a caller states of one transition
+ACTION_OCTETS: Final = 1 << 19  # one action
 ID_MAX: Final = 256
 # The caller sends the step again; no owner's answer and no refusal hides them.
 RETRIED: Final = (psycopg.errors.SerializationFailure, psycopg.errors.DeadlockDetected)
@@ -137,6 +143,16 @@ def of_kernel(refusal: ExecutionRefusal) -> CommitRefusal:
     )
 
 
+def told_octets(value: object) -> int:
+    """How long JSON is when an answer is written. An exact number has no fewer characters so than
+    as the answer gives it."""
+
+    def plain(one: object) -> object:
+        return dict(one) if isinstance(one, Mapping) else str(one)
+
+    return len(json.dumps(value, default=plain))
+
+
 def identifier(name: str, value: object) -> str:
     """Text that a column and an artifact ID can hold: 1 to 256 octets and no NUL."""
     if type(value) is str and 1 <= len(value) <= ID_MAX and "\0" not in value:
@@ -173,12 +189,15 @@ def conforming(body: Any, definition: str, code: str) -> dict[str, Any]:
 
 __all__ = [
     "ACTIONS_MAX",
+    "ACTION_OCTETS",
     "EVIDENCE_MAX",
     "HISTORY_MAX",
     "ID_MAX",
     "OUTBOXES_MAX",
     "PAGE_MAX",
     "RETRIED",
+    "STEP_OCTETS",
+    "TOLD_MAX",
     "Actor",
     "Completion",
     "Connection",
@@ -192,4 +211,5 @@ __all__ = [
     "reference",
     "refuse",
     "require",
+    "told_octets",
 ]

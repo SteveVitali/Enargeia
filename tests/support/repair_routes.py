@@ -18,12 +18,17 @@ from engine.repair_runs import (
     NewPlan,
     RepairOutcomeUnknown,
     RunView,
-    acting,
     read_repair,
     require_current,
 )
 from engine.workbench.capability_catalog import catalog
-from engine.workbench.commands import OwnerResult, PathParameter, TargetHead, require_owner_result
+from engine.workbench.commands import (
+    BudgetRootState,
+    OwnerResult,
+    PathParameter,
+    TargetHead,
+    require_owner_result,
+)
 from engine.workbench.jobs import JobStore
 from engine.workbench.registration import GrantScope
 from engine.workbench.repairs import COMMANDS, READS, REPAIRS_PURPOSE, RepairsOwner, RepairStore
@@ -31,7 +36,7 @@ from engine.workbench.repairs.projection import obligation_id, obligation_ref, r
 from engine.workbench.routes import REPAIR_ROUTES
 
 from .canonical_commits import RETENTION, ROOT, CommitWorld, available_witness, context
-from .execution import AUTHORITY
+from .execution import AUTHORITY, limits
 from .jobs import budget_member
 from .normalization_routes import NormalizationProvider
 from .normalization_routes import context_body as normalization_context
@@ -47,11 +52,16 @@ PROTOCOL = ("e201_precondition_read", "e201_ops_1", "e201_ops_2")
 BARRIER_REF = {"schema_uri": "urn:enargeia:schema:F6:1.0.0", **BARRIER.to_json()}
 
 
-def plan_of(name: str = "policy-plan", version: str = "1", **members: Any) -> NewPlan:
-    """A whole plan that the fixture root pays for."""
+def plan_of(
+    name: str = "policy-plan", version: str = "1", *, root: str = ROOT,
+    change: Callable[[Doc], None] | None = None, **members: Any,
+) -> NewPlan:  # fmt: skip
+    """A whole plan that ``root`` pays for, by default the fixture root."""
 
     def bound(body: Doc) -> None:
-        body["limits"]["binding_ref"]["id"] = ROOT
+        body["limits"]["binding_ref"]["id"] = root
+        if change is not None:
+            change(body)
 
     return new_plan(name=name, version=version, change=bound, **members)
 
@@ -118,10 +128,6 @@ class StoreInMemory(RepairStore):
             raise RepairOutcomeUnknown("synthetic: no answer, and the step stands")
         return done
 
-    def root_job_state(self, conn: Any, tenant_id: str, job_id: str) -> str | None:
-        found: Any = acting.read_job(conn, job_id, (self.scope_id,), tenant_id)
-        return None if found is None else str(found.state)
-
     def is_member(self, conn: Any, principal_id: str, tenant_id: str) -> bool:
         return principal_id in self.members
 
@@ -132,6 +138,11 @@ class RepairsProvider(NormalizationProvider):
 
     operations: frozenset[str] = frozenset((*READS, *COMMANDS, *PROTOCOL))
     repairs: RepairsOwner | None = None
+    also: frozenset[str] = frozenset()  # further budget roots of the caller, each admitted
+
+    def budget_root(self, scope: GrantScope, budget_root_id: str) -> BudgetRootState | None:
+        known = budget_root_id in self.also
+        return "admitted" if known else super().budget_root(scope, budget_root_id)
 
     def target_head(
         self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope
@@ -198,7 +209,9 @@ class StoredRepairs(MountedRepairs):
         conn = connect()
         conn.execute("SELECT set_config('app.tenant_id', %s, false)", (tenant,))
         conn.commit()
-        self.world = RepairWorld(CommitWorld(conn, tenant=tenant).seed(), tenant=tenant)
+        room = limits(child_jobs=12, attempts=12)  # each command costs its root one of both
+        commits = CommitWorld(conn, tenant=tenant, approved=room).seed()
+        self.world = RepairWorld(commits, tenant=tenant)
         conn.commit()
         jobs = JobStore(connect, available_witness, lambda grant: frozenset({"A"}))
         self._mount(RepairStore(jobs, connect, "A"), planner=True)

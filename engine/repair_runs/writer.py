@@ -27,6 +27,7 @@ from engine.schemas import D201, D202
 from engine.use_policy import format_time, thaw
 
 from . import rows
+from .holds import HOLDS_MAX
 from .obligations import (
     RECIPIENTS,
     SETTLED,
@@ -37,7 +38,7 @@ from .obligations import (
     key_of,
     taken_over,
 )
-from .plans import TRANSITION_KIND, Plan, checked_plan, seal, store_record
+from .plans import TRANSITION_KIND, Plan, checked_plan, require_tellable, seal, store_record
 from .ports import (
     ComparisonReceipt,
     ControlReceipt,
@@ -117,6 +118,7 @@ class RepairRuns:
         note(asked.next_action)
         evidence = [request_ref(asked), *evidence_of(asked.evidence)]
         plan = checked_plan(asked.plan)
+        require_tellable(plan)
         with _writing(conn):
             authority = _authority(conn, actor)
             context, now = actor.context, rows.clock(conn)
@@ -127,6 +129,7 @@ class RepairRuns:
                 return _requested_before(conn, actor, asked, found, effect, evidence)
             reserved = rows.reserved_effect(conn, root, asked.effect_key)
             require(reserved is None, "effect_conflict", "conflict", asked.effect_key)
+            _require_place(conn, context.tenant_id, plan)
             body = {
                 "contract_type": "RepairRun", "run_id": asked.run_id,
                 "effect_key": asked.effect_key, "plan_ref": plan.ref.to_json(),
@@ -149,6 +152,8 @@ class RepairRuns:
         require_step(step)
         evidence = evidence_of(step.evidence)
         new = None if step.replan is None else checked_plan(step.replan.plan)
+        if new is not None:
+            require_tellable(new)
         with _writing(conn):
             if step.to_state == "completed":  # before the kernel's locks: scopes come first
                 rows.hold_scopes(conn, actor.context)
@@ -538,7 +543,7 @@ class RepairRuns:
     ) -> None:  # fmt: skip
         """A cancellation drops no owed action and lets nothing go that is held. The run that
         takes over was requested by another job, repairs the same change as it was classified, and
-        holds and asks about as much."""
+        holds and asks about as much. A refusal names the places where it does not."""
         if other is None:
             owed = any(a["state"] not in SETTLED for a in coming.actions.values())
             require(not owed and not plan.held.effective, "repair_still_owed", "conflict",
@@ -556,11 +561,14 @@ class RepairRuns:
             and plan.held.closed_domains <= theirs.held.closed_domains
         )  # fmt: skip
         lacks = taken_over(coming.actions, took)
-        require(lacks is None, "replacement_unfit", "conflict", str(lacks))
+        require(not lacks, "replacement_unfit", "conflict", "\n".join(lacks))
         jobs = [_requested(conn, one).body["job_id"] for one in (run, other)]
-        require(jobs[0] != jobs[1], "replacement_unfit", "conflict", "the same job")
-        fit = stands and same and asks and holds
-        require(fit, "replacement_unfit", "conflict", other.run_id)
+        require(jobs[0] != jobs[1], "replacement_unfit", "conflict", "/transitions/0/job_id")
+        for fits, place in (
+            (stands, "/state"), (same, "/plan_ref/trigger_ref"), (asks, "/plan_ref/base_snapshot"),
+            (holds, "/containment"),
+        ):  # fmt: skip
+            require(fits, "replacement_unfit", "conflict", place)
         coming.evidence.insert(0, dict(other.last.body["artifact"]))
 
     # --- the write -----------------------------------------------------------------------------
@@ -651,6 +659,16 @@ class _Writing:
 
 
 _writing: Final = _Writing
+
+
+def _require_place(conn: Connection, tenant_id: str, plan: Plan) -> None:
+    """More open runs than ``holds`` reads hold everything of the tenant, so one more is refused.
+    The last place is kept for a run that can take over from an open one: without it a tenant whose
+    runs all have a dead root could end none of them."""
+    now = rows.open_triggers(conn, tenant_id, HOLDS_MAX)
+    heir = plan.body["trigger_ref"] in now
+    most = HOLDS_MAX if heir else HOLDS_MAX - 1
+    require(len(now) < most, "too_many_open_repairs", "conflict", f"at most {HOLDS_MAX}")
 
 
 def _authority(conn: Connection, actor: Actor) -> EffectAuthority:

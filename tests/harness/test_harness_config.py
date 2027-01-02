@@ -42,7 +42,7 @@ def test_ci_runs_the_makefile_targets() -> None:
     assert sorted(parts) == sorted(["lint", *whole])
 
 
-PRETTIER = "prettier --check src tests playwright.config.ts eslint.config.js"
+PRETTIER = "prettier --check build.ts src tests playwright.config.ts eslint.config.js"
 # What `make lint` runs, in its order. A step that is taken away is taken away here as well.
 LINT = {
     "lint-ruff": "uv run ruff check .",

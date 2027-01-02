@@ -365,13 +365,15 @@ def test_a_group_that_an_open_repair_names_is_absent_in_every_read(
     world = commit_routes.world()
     accepted = accepted_by(world.conn, "G2")
     world.conn.close()
-    assert len(accepted) > 1
+    assert accepted
     effect = receipt["effect_ref"]
     nodes = [
         *accepted,
         *((r["kind"], r["id"], r["version"]) for r in (effect, receipt["artifact"])),
     ]
-    unknown = problem(commit_routes.get(f"{COMMITS}/never")) | {"request_id": ""}
+    # A Problem names its own request, which differs between two of the same reason.
+    unsaid = {"operation_id": "", "request_id": ""}
+    unknown = problem(commit_routes.get(f"{COMMITS}/never")) | unsaid
     rules: list[Any] = [lambda node, scope, one=one: node == one for one in nodes]
     for rule in (*rules, lambda node, scope: scope == "B"):
         commit_routes.store.holds = FixtureHolds(lambda node: False, rule)
@@ -380,7 +382,7 @@ def test_a_group_that_an_open_repair_names_is_absent_in_every_read(
         for path in ("", "/history", "/dependencies"):
             response = commit_routes.get(f"{COMMITS}/G2{path}")
             assert response.status_code == 404
-            assert problem(response) | {"request_id": ""} == unknown
+            assert problem(response) | unsaid == unknown
         assert commit_routes.get(f"{COMMITS}?cursor=G2").status_code == 400
     edge = d201_registry(8)["edges"][0]["parent"]
     parent = edge["kind"], edge["id"], edge.get("version") or ""

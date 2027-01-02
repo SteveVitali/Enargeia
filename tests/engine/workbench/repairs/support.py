@@ -10,6 +10,7 @@ from functools import cache
 from typing import Any
 
 from engine.evaluation_design import E201
+from engine.repair_runs import ControlReceipt, Receipt
 from engine.schemas import SchemaValidator, Selection, schema_registry
 from engine.workbench.capability_catalog import catalog
 from engine.workbench.commands import CommandRegistry
@@ -26,10 +27,19 @@ from tests.support.repair_routes import (
     command_target,
     context_body,
 )
+from tests.support.repair_runs import BARRIER, CLEANED, CONTROL, node_plan
 from tests.support.schemas import reaching_by_name
 
 WIRES = (*(f"Wire_res_c09_{n}" for n in (1, 2, 3)), *(f"Wire_res_c14_{n}" for n in (1, 2, 3, 4)),
          "CommandContext", "ControlInput", "WorkDisposition", "Operation", "Problem")  # fmt: skip
+
+
+D202 = "urn:enargeia:engine-phase2:D202:contracts:1"
+REQUEST, PAUSE, RESUME, CANCEL, REPLAN, DISPOSE = (
+    "res_c09_4", "res_c09_5", "res_c09_6", "res_c09_7", "res_c09_8", "res_c14_5",
+)  # fmt: skip
+ONE = "repair-1"
+CLEANED_REF = {"schema_uri": D202, **CLEANED}
 
 
 class RepairRouteWorld:
@@ -108,6 +118,29 @@ class RepairRouteWorld:
         assert response.status_code == 202, receipt
         assert wire_valid(receipt, "Operation") == []
         return receipt
+
+
+def of(ref: Any) -> dict[str, Any]:
+    """A reference of a repair's record as the wire has it."""
+    return {"schema_uri": D202, **ref}
+
+
+def before_it(routes: RepairRouteWorld) -> Any:
+    return routes.world.written(), dict(routes.world.conn.jobs)
+
+
+def kept(routes: RepairRouteWorld, response: Any, before: Any) -> tuple[int, str]:
+    """A refusal that left every row as it was, and no job behind."""
+    assert before_it(routes) == before
+    return routes.problem(response)
+
+
+def decided(routes: RepairRouteWorld) -> Any:
+    """``repair-2`` with the receipt of a repair by control alone."""
+    run = routes.mounted.begin("another", "repair-2", containment=node_plan(complete=True))
+    routes.world.fixture.control = ControlReceipt(CONTROL, "repair-2-effect", BARRIER)
+    ready = routes.world.ready(run)
+    return routes.world.go(ready, "propagating", receipt=Receipt("control_only", CONTROL))
 
 
 def _read_of(path: str) -> str:

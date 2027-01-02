@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import replace
+from datetime import timedelta
 from typing import Any
 
 import pytest
@@ -11,7 +12,9 @@ import pytest
 from engine.canonical_commits import CommitRefusal
 from engine.codec import VersionRef
 from engine.control import CONTROL_UNAVAILABLE
+from engine.execution import Usage
 from engine.repair_runs import (
+    CommandDone,
     CommandStanding,
     RepairCommand,
     RunView,
@@ -25,6 +28,7 @@ from engine.repair_runs import (
     repair_history,
     repair_names,
     require_current,
+    root_standing,
 )
 from tests.support.canonical_commits import RETENTION, ROOT, TENANT, context
 from tests.support.execution import AUTHORITY
@@ -33,6 +37,7 @@ from tests.support.repair_runs import (
     BARRIER,
     EFFECT,
     RUN,
+    SEEN,
     RepairWorld,
     new_plan,
     settled,
@@ -53,11 +58,13 @@ def _standing(world: RepairWorld) -> CommandStanding:
 def _act(
     world: RepairWorld, run: RunView, command: RepairCommand, to: str = "contained",
     **members: Any,
-) -> RunView | None:  # fmt: skip
-    """The step ``to`` of ``run`` as the job of ``command``; a refusal leaves nothing."""
+) -> CommandDone[RunView]:  # fmt: skip
+    """The step ``to`` of ``run`` as the job of ``command``, which the step names as the owner of
+    the routes has it; a refusal leaves nothing."""
 
     def work(actor: Any) -> tuple[RunView, str]:
-        step = world.step(run, to, **({"barrier": BARRIER} | members))
+        named = {"barrier": BARRIER, "evidence": [command.ref.to_json(), SEEN]}
+        step = world.step(run, to, **(named | members))
         done = world.runs.advance(world.conn, actor, step)
         return done, done.last.body["artifact"]["id"]
 
@@ -72,8 +79,10 @@ def _job(world: RepairWorld, command: RepairCommand) -> Any:
 def test_a_command_takes_its_step_as_a_job_that_is_over_with_it(repairs: RepairWorld) -> None:
     run = repairs.request()
     command = _command(run)
-    done = _act(repairs, run, command)
+    told = _act(repairs, run, command)
+    done = told.made
     assert done is not None and (done.revision, done.state) == (run.revision + 1, "contained")
+    assert told.result_ref == done.last.body["artifact"]["id"]
     assert _job(repairs, command).state == "succeeded"
     last = repair_history(repairs.conn, context("A"), RUN)[0][-1]
     assert (last.body["job_id"], last.body["actor_ref"]) == (command.job_id, "person-1")
@@ -83,19 +92,22 @@ def test_a_command_takes_its_step_as_a_job_that_is_over_with_it(repairs: RepairW
 def test_the_same_command_again_takes_no_second_step(repairs: RepairWorld) -> None:
     """As after a COMMIT that did not answer: what was asked is found by what was said."""
     run = repairs.request()
-    _act(repairs, run, _command(run))
+    first = _act(repairs, run, _command(run))
     before = repairs.written()
-    assert _act(repairs, run, _command(run)) is None and repairs.written() == before
+    again = _act(repairs, run, _command(run))
+    assert (again.result_ref, again.made) == (first.result_ref, None)
+    assert repairs.written() == before
     other = _command(run, said={"operation": "resume", "revision": run.revision, "reason": "no"})
     assert other.job_id != _command(run).job_id
     with pytest.raises(CommitRefusal, match="repair_revision_stale"):
         _act(repairs, run, other)
+    assert repairs.written() == before and _job(repairs, other) is None
 
 
 def test_a_refused_step_leaves_no_job(repairs: RepairWorld) -> None:
     run = repairs.request()
     command = _command(run)
-    assert refused(lambda: _act(repairs, run, command, "ready"), repairs) == (
+    assert refused(lambda: _act(repairs, run, command, "ready", barrier=None), repairs) == (
         "repair_state_skipped"
     )
     assert _job(repairs, command) is None
@@ -113,11 +125,95 @@ def test_a_command_acts_for_its_own_tenant_under_a_root_of_it(
     assert refused(lambda: _act(repairs, run, _command(run, **changes)), repairs) == code
 
 
-@pytest.mark.parametrize("ended", ["succeeded", "failed", "cancelled"])
+def _end(world: RowsWorld, how: str) -> None:
+    """The root pays for nothing more, in each way that the kernel has."""
+    conn = world.conn
+    if how == "expired":
+        approved = replace(conn.ledger.limits, expires_at=conn.now)
+        conn.ledger = replace(conn.ledger, limits=approved, opened_at=conn.now - timedelta(hours=1))
+    elif how == "wall time":
+        approved = replace(conn.ledger.limits, wall_seconds=1)
+        conn.ledger = replace(conn.ledger, limits=approved)
+    elif how == "deadline":
+        conn.deadline = conn.now
+    elif how == "being cancelled":
+        conn.cancelling = True
+    elif how in ("attempts", "child_jobs"):
+        left = conn.ledger.remaining().counts[how]
+        conn.ledger = conn.ledger.charge("all of it", Usage.of(**{how: left}), conn.now)
+    else:
+        conn.ended["job-A"] = how
+
+
+OVER = ("succeeded", "failed", "cancelled", "expired", "wall time", "deadline", "being cancelled")
+SPENT = ("attempts", "child_jobs")
+
+
+@pytest.mark.parametrize("ended", OVER)
 def test_nothing_is_recorded_under_a_root_that_is_over(in_memory: RowsWorld, ended: str) -> None:
     run = in_memory.request()
-    in_memory.conn.ended["job-A"] = ended
+    _end(in_memory, ended)
     assert refused(lambda: _act(in_memory, run, _command(run)), in_memory) == "repair_root_over"
+
+
+@pytest.mark.parametrize("ended", [*OVER, *SPENT, None])
+def test_what_is_said_of_a_root_is_what_admits_a_command(in_memory: RowsWorld, ended) -> None:
+    in_memory.request()
+    if ended is not None:
+        _end(in_memory, ended)
+    root = root_standing(in_memory.conn, context("A"), ROOT)
+    assert root is not None and (root.over, root.spent) == (ended in OVER, ended in SPENT)
+    assert root_standing(in_memory.conn, context("A"), "ledger-nobody") is None
+    assert root_standing(in_memory.conn, context("B"), ROOT) is None
+
+
+@pytest.mark.parametrize("ended", [*OVER, *SPENT])
+def test_a_step_that_stands_is_told_whatever_became_of_its_root(
+    in_memory: RowsWorld, ended: str
+) -> None:
+    """And of the repair: somebody went on with it since, and that is not this command's."""
+    run = in_memory.request()
+    first = _act(in_memory, run, _command(run))
+    assert first.made is not None
+    in_memory.go(first.made, "planning")
+    _end(in_memory, ended)
+    before = in_memory.written()
+    again = _act(in_memory, run, _command(run))
+    assert (again.result_ref, again.made) == (first.result_ref, None)
+    assert in_memory.written() == before
+    with pytest.raises(CommitRefusal, match="control_unavailable"):
+        nobody = replace(context("A"), control=CONTROL_UNAVAILABLE)
+        act_as_job(in_memory.conn, nobody, _standing(in_memory), _command(run), _no_work)
+
+
+def _no_work(actor: Any) -> Any:
+    raise AssertionError("the step was taken before")
+
+
+def test_a_command_is_the_person_the_root_and_the_repair_too(repairs: RepairWorld) -> None:
+    command = _command(repairs.request())
+    others = [_command_as(command, **{m: "another"}) for m in ("actor_ref", "root_id", "run_id")]
+    assert len({command.job_id, *(other.job_id for other in others)}) == 4
+
+
+def _command_as(command: RepairCommand, **changes: str) -> RepairCommand:
+    return replace(command, **changes)
+
+
+def test_the_commands_of_one_repair_take_turns_and_none_outlasts_the_root(
+    in_memory: RowsWorld,
+) -> None:
+    run = in_memory.request()
+    other = in_memory.request(new_plan(name="second"), run="another", effect="second-1")
+    done = _act(in_memory, run, _command(run)).made
+    assert done is not None
+    _act(in_memory, done, _command(done), "planning", barrier=None)
+    _act(in_memory, other, _command(other))
+    first, second, third = in_memory.conn.plans
+    assert first.lease_key == second.lease_key != third.lease_key
+    limits = in_memory.conn.ledger.limits
+    assert in_memory.conn.deadline < limits.expires_at
+    assert {p.deadline_at for p in in_memory.conn.plans} == {in_memory.conn.deadline}
 
 
 def test_a_job_that_did_not_end_well_is_not_told_as_done(

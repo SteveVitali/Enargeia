@@ -4,6 +4,9 @@ import { Shell } from "./shell/shell.tsx";
 import { WorkbenchClient } from "./workbench-client.ts";
 import "./workbench.css";
 
+// For the components that are loaded on demand (`build.ts`).
+export * from "./shell/shared.ts";
+
 const root = document.getElementById("workbench");
 if (root) {
   const csrf =

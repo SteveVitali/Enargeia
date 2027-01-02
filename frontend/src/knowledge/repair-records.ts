@@ -31,9 +31,14 @@ export const REPAIRS: RecordConfig = {
   listed: true,
   idMember: "run_id",
   filter: "Find by a run, a state, a plan, an effect or a layer",
-  // An obligation states no identifier: it is opened from its run.
-  leads: ({ run_id: id }) =>
-    typeof id === "string" ? { family: "repair-runs", part: "", id } : null,
+  // An obligation states no identifier: its page says beside it what opens it.
+  leads: ({ run_id: run }, codes = [], number = 0) => {
+    if (typeof run === "string")
+      return { family: "repair-runs", part: "", id: run };
+    const named = `item ${number}: `;
+    const id = codes.find((c) => c.startsWith(named))?.slice(named.length);
+    return id ? { family: "repair-obligations", part: "", id } : null;
+  },
   shown: ({ document, state }) => {
     const { obligations, ...rest } = document;
     const owed = (Array.isArray(obligations) ? obligations : []) as Body[];

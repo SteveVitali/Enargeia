@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 
 from engine.codec import encode
-from engine.repair_runs import StoredHolds, checked_plan, holds, seal
+from engine.repair_runs import StoredHolds, checked_plan, holds, seal, writer
 from tests.support.canonical_commits import TENANT
 from tests.support.repair_runs import (
     FREE,
@@ -19,6 +19,8 @@ from tests.support.repair_runs import (
     node_plan,
 )
 
+from .support import refused
+
 
 def held(world: RepairWorld) -> Any:
     return StoredHolds().held(world.conn, TENANT)
@@ -27,6 +29,7 @@ def held(world: RepairWorld) -> Any:
 def test_a_run_holds_from_its_request_to_its_end(repairs: RepairWorld) -> None:
     run = repairs.request(new_plan(node_plan(known=(ROOT_NODE, FREE), complete=True)))
     assert held(repairs).blocks(ROOT_NODE) and not held(repairs).blocks(FREE)
+    assert not held(repairs).nothing and StoredHolds().held(repairs.conn, "t2").nothing
     run = repairs.go(run, "contained", "failed")
     assert held(repairs).blocks(ROOT_NODE)
     assert StoredHolds().held(repairs.conn, "t2").plans == ()
@@ -77,6 +80,34 @@ def test_more_open_repairs_than_are_read_hold_everything(
     repairs.request(new_plan(node_plan(known=(ROOT_NODE, FREE), complete=True)))
     monkeypatch.setattr(holds, "HOLDS_MAX", 0)
     assert held(repairs).whole and held(repairs).blocks(FREE) and held(repairs).names(FREE, "A")
+    assert not held(repairs).nothing
+
+
+def test_there_are_never_more_open_repairs_than_are_read(
+    repairs: RepairWorld, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The last place is kept for a repair of a change that an open one repairs already: it can
+    take over, so the one that it ends gives the place back."""
+
+    def of_another(body: dict[str, Any]) -> None:
+        body["trigger_ref"] = dict(body["trigger_ref"]) | {"id": "another-change"}
+
+    monkeypatch.setattr(writer, "HOLDS_MAX", 2)
+    run = repairs.go(repairs.request(), "contained")
+    other = new_plan(name="other", change=of_another)
+    ask = lambda: repairs.request(other, run="other", effect="other-1")  # noqa: E731
+    assert refused(ask, repairs) == "too_many_open_repairs"
+    actor = repairs.another_job()
+    heir = repairs.request(new_plan(name="heir"), run="heir", effect="heir-1", actor=actor)
+    third = new_plan(name="third")
+    assert refused(lambda: repairs.request(third, run="third", effect="third-1"), repairs) == (
+        "too_many_open_repairs"
+    )
+    assert repairs.request().replayed  # one that is there already is answered
+    repairs.go(heir, "contained", actor=actor)
+    repairs.go(run, "cancelled", replacement="heir")
+    monkeypatch.setattr(writer, "HOLDS_MAX", 3)
+    assert ask().state == "requested"
 
 
 @pytest.mark.parametrize("sealed", [None, False, True])

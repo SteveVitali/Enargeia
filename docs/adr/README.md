@@ -343,3 +343,5 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-355](ADR-355-what-each-command-on-a-repair-means-and-what-has-no-transition.md) | What each command on a repair means, and what has no transition | RES04E | Accepted |
 | [ADR-356](ADR-356-what-an-open-repair-names-is-absent-in-the-readers-of-stored-records.md) | What an open repair names is absent in the readers of stored records, and which ways stay open | RES04E | Accepted |
 | [ADR-357](ADR-357-what-a-mounted-repair-can-reach-and-the-findings-of-earlier-reviews.md) | What a mounted repair can reach today, and how this ticket answers the findings of earlier reviews | RES04E | Accepted |
+| [ADR-358](ADR-358-what-a-command-on-a-repair-tells-is-true-and-every-repair-has-a-way-on.md) | What a command on a repair tells is true of that command, and every repair that holds something has a way on | RES04E | Accepted |
+| [ADR-359](ADR-359-the-component-of-the-record-views-is-loaded-with-the-first-of-them.md) | The component of the record views is loaded with the first of them, and runs with the shell's React | RES04E | Accepted |

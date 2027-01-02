@@ -3,8 +3,10 @@
 
 Behaviour here: the order of the steps, the compare and set, what is appended and what is not. Shape
 only: the published plan, whose digest does not verify (D-DATA00F1-3) and whose containment nobody
-has, so the plan is the fixture's own. The slice pauses; no transition is a pause (D-OPS02-2), so
-here that step is refused, and its interruption is the run that was only asked for."""
+has, so the plan is the fixture's own. Two things of the slice are not here, because D202 forbids
+them (D-RES04E-6): it pauses, and no transition is a pause, so that step is refused and the
+interruption is the run that was only asked for; and its run is completed at revision 1, and by
+D202's own table none is before revision 7, so here a worker takes the steps between."""
 
 from __future__ import annotations
 
@@ -14,7 +16,8 @@ import pytest
 
 from engine.canonical_commits import CommitRefusal
 from engine.repair_runs import ControlReceipt, Receipt
-from engine.workbench.repairs.projection import STILL_WITHHELD
+from engine.workbench.repairs.projection import STILL_WITHHELD, person
+from tests.support.paths import REPO_ROOT
 from tests.support.repair_routes import (
     BARRIER_REF,
     OBLIGATIONS,
@@ -22,9 +25,11 @@ from tests.support.repair_routes import (
     disposition,
     plan_of,
 )
-from tests.support.repair_runs import BARRIER, CLEANED, CONTROL, node_plan
+from tests.support.repair_runs import BARRIER, CONTROL, node_plan
 
-D202 = "urn:enargeia:engine-phase2:D202:contracts:1"
+from .support import CLEANED_REF
+
+JOURNEYS = REPO_ROOT / "docs/design/engine-phase2/E201-journeys.json"
 
 
 def test_the_stateful_slice_creates_resumes_and_reads_one_history(journey) -> None:
@@ -50,6 +55,7 @@ def test_the_stateful_slice_creates_resumes_and_reads_one_history(journey) -> No
     for again in (
         journey.send("res_c09_6", control, name, if_match=used),
         journey.send("res_c09_6", control, name),
+        journey.send("res_c09_6", resumed, name, reason="the same step for another reason"),
     ):
         assert journey.problem(again) == (412, "stale_version")
     body = journey.json(path)  # B3
@@ -65,11 +71,49 @@ def test_the_stateful_slice_creates_resumes_and_reads_one_history(journey) -> No
     journey.done("res_c14_5", disposition(ref, journey.me), obligation)
     (owed,) = journey.json(f"{OBLIGATIONS}?filter_ref={obligation}")["items"]
     assert owed == journey.json(f"{OBLIGATIONS}/{obligation}")["document"]
-    assert owed["state"] == "pending" and len(owed["evidence_refs"]) == 1
+    assert owed["state"] == "pending" and owed["evidence_refs"] == []
+    assert owed["owner"] == person(journey.tenant, journey.me)
+    for layer in ("P04", "P05", "P06"):  # each command is a job and an attempt of its root
+        obligation, ref = journey.mounted.obligation(layer, name)
+        journey.done("res_c14_5", disposition(ref, journey.me, "waiting"), obligation)
     assert [r["run_id"] for r in journey.json(f"{RUNS}?filter_ref=contained")["items"]] == [name]
     assert len(journey.json(f"{path}/obligations?filter_ref=pending")["items"]) == 12
     assert journey.json(RUNS, "other")["items"] == []
     assert journey.problem(journey.get(path, "other")) == (404, "absent")
+
+
+def test_the_stateful_slice_is_read_as_completed(routes) -> None:
+    """B1, B2R and B3 of the slice, with the steps of the worker between the last two. What the
+    completed read says of the run is what the designed one says, but for the revision."""
+    plan = routes.mounted.planner.made(plan_of("slice", containment=node_plan(complete=True)))
+    name = routes.done("res_c09_4", plan.plan)["target_ref"]["id"]
+    routes.done("res_c09_6", routes.mounted.control_input(name, BARRIER_REF), name)
+    world, run = routes.world, routes.mounted.run(name)
+    world.fixture.control = ControlReceipt(CONTROL, run.effect_key, BARRIER)
+    run = world.go(run, "planning", "planned", "staging", "ready")
+    run = world.go(run, "propagating", receipt=Receipt("control_only", CONTROL))
+    obligation, ref = routes.mounted.obligation("P03", name)
+    done = disposition(ref, routes.me, "completed_with_evidence", CLEANED_REF)
+    routes.done("res_c14_5", done, obligation)
+    world.settle(run)
+    world.go(run, "completed")
+    world.conn.ended["job-A"] = "succeeded"
+
+    told = routes.json(f"{RUNS}/{name}")["document"]
+    slices = json.loads(JOURNEYS.read_bytes())["stateful_slices"]
+    (designed,) = (s["response"]["body"]["document"] for s in slices[1]["steps"] if s["id"] == "B3")
+    same = ("state", "completion_kind", "attempt", "processed_effect_count", "next_action",
+            "remaining_effect_count", "commit", "commit_group_receipt_ref", "commit_vector",
+            "supersedes_effect_key", "frontier_ref", "outbox_refs")  # fmt: skip
+    assert {m: told["run"][m] for m in same} == {m: designed["run"][m] for m in same}
+    assert told["job_state"] == designed["job_state"] == "succeeded"
+    step, last = told["current_transition"], designed["current_transition"]
+    assert (step["from_state"], step["to_state"]) == (last["from_state"], last["to_state"])
+    assert (told["run"]["state_revision"], designed["run"]["state_revision"]) == (7, 1)
+    assert {a["state"] for a in told["obligations"]} == {"completed"}
+    states = [t["to_state"] for t in routes.json(f"{RUNS}/{name}/history")["items"]]
+    assert states == ["requested", "contained", "planning", "planned", "staging", "ready",
+                      "propagating", "completed"]  # fmt: skip
 
 
 def _by_control(routes, but: str | None):
@@ -88,7 +132,7 @@ def test_a_required_backup_that_was_not_deleted_keeps_the_repair_open(routes) ->
     says that only some of it has to be."""
     run = _by_control(routes, "P12")
     name, ref = routes.mounted.obligation("P12", "repair-2")
-    routes.done("res_c14_5", disposition(ref, routes.me, "failed", {"schema_uri": D202, **CLEANED}),
+    routes.done("res_c14_5", disposition(ref, routes.me, "failed", CLEANED_REF),
                 name)  # fmt: skip
     with pytest.raises(CommitRefusal) as refused:
         routes.world.go(run, "completed")

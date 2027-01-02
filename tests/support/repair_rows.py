@@ -10,10 +10,10 @@ savepoints; numbers come back as ``jsonb`` gives them.
 **Not judged here**, so a case that passes says nothing of it: the SQL itself (joins, casts, order,
 collation, NULLs); any other key, CHECK, domain, grant or row security; locks, isolation,
 snapshots, races and COMMIT; the execution kernel's authority (a job here has a fence, a scope, a
-tenant and a root, and no lease, cancellation, control, budget or clock; a command's own job is only
-there or over, and its witness is asked once); the acceptance of a change and the reading of its
-group (one made-up group of the right shape); the installed schema revisions; and the insert of an
-artifact (its seal, schema row and size)."""
+tenant and a root, and no lease, fence of its own or clock; a command's own job is only there or
+over, and its witness is asked once; what it costs the root is charged, and no other use is); the
+acceptance of a change and the reading of its group (one made-up group of the right shape); the
+installed schema revisions; and the insert of an artifact (its seal, schema row and size)."""
 
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ import copy
 import json
 import re
 from collections.abc import Callable, Iterator, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 from types import SimpleNamespace
@@ -32,7 +32,19 @@ import psycopg
 
 from engine.causal_lineage import Node
 from engine.codec import VersionRef, encode
-from engine.execution import EffectAuthority, ExecutionRefusal
+from engine.execution import (
+    AttemptOutcome,
+    CancellationScope,
+    EffectAuthority,
+    ExecutionRefusal,
+    JobView,
+    JournalEntry,
+    LeaseScope,
+    LedgerView,
+    Registration,
+    RootLedger,
+    Usage,
+)
 from engine.repair_runs import acting, plans, rows, seal, writer
 
 from .canonical_commits import ROOT, TENANT
@@ -79,7 +91,17 @@ class RowsConnection:
         self.jobs = {"job-A": (ROOT, tenant, "A"), "job-B": (ROOT, tenant, "B")}
         self.roots = {ROOT: "job-A"}
         self.ended: dict[str, str] = {}  # the state of each job that is over
+        self.results: dict[str, AttemptOutcome] = {}  # what the attempt of each command recorded
         self.now = datetime(2026, 11, 12, 12, tzinfo=UTC)
+        # The fixture root as the kernel would read it. A test ends or spends it here.
+        self.deadline = self.now + timedelta(hours=1)
+        approved = limits(expires_at=self.now + timedelta(hours=2), child_jobs=1000, attempts=1000)
+        self.ledger = RootLedger(
+            ROOT, "job-A", replace(approved, wall_seconds=7200), opened_at=self.now
+        )
+        self.cancelling = False  # the root's scope is cancelled, and its job not over yet
+        self.superseded: set[str] = set()  # policy records that are not current any more
+        self.plans: list[Any] = []  # what was registered for each command
         self.info = SimpleNamespace(transaction_status=psycopg.pq.TransactionStatus.INTRANS)
         self.epoch = 3
         self.closed = self.broken = False
@@ -88,10 +110,12 @@ class RowsConnection:
     @contextlib.contextmanager
     def transaction(self) -> Iterator[None]:
         kept, jobs, ended = copy.deepcopy(self.tables), dict(self.jobs), dict(self.ended)
+        results, ledger, plans_ = dict(self.results), self.ledger, self.plans
         try:
             yield
         except BaseException:
             self.tables, self.jobs, self.ended = kept, jobs, ended
+            self.results, self.ledger, self.plans = results, ledger, plans_
             raise
 
     def execute(self, query: bytes | str, params: Any = ()) -> _Answer:
@@ -386,6 +410,16 @@ def _planned_containment(conn: RowsConnection, _text: str, params: list[Any]) ->
     return []
 
 
+def _open_triggers(conn: RowsConnection, _text: str, params: list[Any]) -> Listed:
+    found: Listed = []
+    for r in conn.tables["repair_run"].values():
+        if conn.jobs[r["job_id"]][1] == params[0] and r["state"] not in _OVER:
+            named = {"kind": r["plan_kind"], "id": r["plan_id"], "version": r["plan_version"]}
+            plan = conn.artifact(r["plan_scope"], named)
+            found.append((None if plan is None else plan["body"]["trigger_ref"],))
+    return found[: params[1]]
+
+
 _P2 = "engine_p2."
 _EFFECT = ("root_ledger_id", "operation_kind", "effect_key")
 _STATEMENTS: tuple[tuple[str, Callable[[RowsConnection, str, list[Any]], Listed | int]], ...] = (
@@ -418,6 +452,10 @@ _STATEMENTS: tuple[tuple[str, Callable[[RowsConnection, str, list[Any]], Listed 
     ("SELECT layer, ", _actions),
     ("SELECT o.outbox_id, o.state", _outboxes),
     ("SELECT r.state, r.body ->> 'state'", _holds),
+    ("SELECT p.body -> 'trigger_ref'", _open_triggers),
+    ("SELECT 1 FROM g2_contract.validated_record", lambda conn, _text, _params: [(1,)]),
+    ("SELECT NOT EXISTS (SELECT 1 FROM g2_contract.validated_record l",
+     lambda conn, _text, params: [(params[0] not in conn.superseded,)]),
     (f"SELECT fingerprint FROM {_P2}operation_effect", _effects),
     (f"SELECT effect_key FROM {_P2}operation_effect ", _effects),
     ("SELECT effect_key, outcome_id, outcome_ref", _outcomes),
@@ -516,39 +554,63 @@ class RowsWorld(RepairWorld):
 
 
 def _command_jobs(monkeypatch: Any, commits: RowsCommits) -> None:
-    """The acts of the kernel that a command's own job needs: it is registered once, under a root
-    whose job goes on, and it is over when it is finished."""
+    """The acts of the kernel that a command's own job needs, in the kernel's own types: it is
+    registered once, under a root that pays for it, and it is over when it is finished."""
 
-    def read_job(conn: Any, job_id: str, _scopes: Any, tenant: str) -> Any:
+    def read_job(conn: Any, job_id: str, scopes: Any, tenant: str) -> Any:
         if job_id not in conn.jobs or conn.jobs[job_id][1] != tenant:
             return None
-        return SimpleNamespace(
-            job_id=job_id, state=conn.ended.get(job_id, "running"), root_ledger_id=ROOT,
-            deadline=conn.now + timedelta(hours=1), cancellation_scope_id="cancel-A",
-            cancellation=SimpleNamespace(cancelled=conn.ended.get(job_id) == "cancelled"),
+        if conn.jobs[job_id][2] not in scopes:
+            return None
+        root, state = conn.ledger.root_job_id == job_id, conn.ended.get(job_id, "running")
+        cancelled = state == "cancelled" or (root and conn.cancelling)
+        return JobView(
+            job_id=job_id, scope_id=conn.jobs[job_id][2], tenant_id=tenant,
+            root_ledger_id=conn.jobs[job_id][0], cancellation_scope_id="cancel-A",
+            lease_key=f"lease:{job_id}", parent_job_id=None, state=state,
+            logical_fingerprint="f" * 64, spec={}, spec_document_id=f"{job_id}#spec",
+            spec_sha256="f" * 64, attempts=1, max_attempts=5, deadline=conn.deadline,
+            next_attempt_at=None, lease=LeaseScope(
+                conn.jobs[job_id][2], f"lease:{job_id}", None, 1, None, "idle", "cancel-A", 0
+            ),
+            cancellation=CancellationScope("cancel-A", 1 if cancelled else 0, cancelled),
         )  # fmt: skip
 
     def read_ledger(conn: Any, ledger_id: str, scopes: Any, tenant: str) -> Any:
         job = conn.roots.get(ledger_id)
         if job is None or conn.jobs[job][1] != tenant or conn.jobs[job][2] not in scopes:
             return None
-        approved = limits(expires_at=conn.now + timedelta(hours=2))
-        return SimpleNamespace(ledger=SimpleNamespace(root_job_id=job, limits=approved))
+        held = replace(conn.ledger, ledger_id=ledger_id, root_job_id=job)
+        return LedgerView(held, f"{ledger_id}#limits", conn.jobs[job][2], tenant, conn.now)
 
-    def register_job(conn: Any, plan: Any, _authority: Any, context: Any) -> Any:
+    def read_attempts(conn: Any, view: JobView) -> list[JournalEntry]:
+        outcome = conn.results.get(view.job_id)
+        claimed = JournalEntry(f"{view.job_id}#claim", "G4.Attempt", {}, "f" * 64, conn.now)
+        if outcome is None:
+            return [claimed]
+        body = {"effect_state": outcome.effect_state, "result_ref": outcome.result_ref}
+        ended = JournalEntry(f"{view.job_id}#outcome", "G4.Attempt", body, "f" * 64, conn.now)
+        return [claimed, ended]
+
+    def register_job(conn: Any, plan: Any, _authority: Any, context: Any) -> Registration:
         context.require(conn.now)  # the one thing of current control that is judged here
         created = plan.job_id not in conn.jobs
         if created:
             conn.jobs[plan.job_id] = (plan.budget_ledger_id, plan.tenant_id, plan.scope_id)
-        return SimpleNamespace(created=created)
+            used = Usage.of(child_jobs=1, attempts=1)
+            conn.ledger = conn.ledger.charge(f"command:{plan.job_id}", used, conn.now)
+            conn.plans = [*conn.plans, plan]
+        return Registration(plan.job_id, "queued", created)
 
-    def finish(conn: Any, job_id: str, _fence: int, outcome: Any, _context: Any) -> str:
-        assert outcome.classification == "committed" and outcome.result_ref
+    def finish(conn: Any, job_id: str, _fence: int, outcome: AttemptOutcome, _context: Any) -> str:
+        assert outcome.effect_state == "committed" and outcome.result_ref
+        conn.results[job_id] = outcome
         conn.ended[job_id] = "succeeded"
         return "succeeded"
 
     acts = {"read_job": read_job, "read_ledger": read_ledger, "register_job": register_job,
-            "claim": lambda conn, job_id, *_: commits.claim(job_id), "finish": finish}  # fmt: skip
+            "read_attempts": read_attempts, "finish": finish,
+            "claim": lambda conn, job_id, *_: commits.claim(job_id)}  # fmt: skip
     for name, act in acts.items():
         monkeypatch.setattr(acting, name, act)
 

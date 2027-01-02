@@ -18,14 +18,16 @@ the pages' rows: each page reports its items' state when it was read (there is n
 snapshot), while the membership and order are the first page's.
 
 ``serve`` bounds the response: a page stops before 1 MiB (its cursor continues with the next
-item), and an item too large for any page is withheld with ``item_exceeds_response_bound``.
+item), and an item too large for any page is withheld with ``item_exceeds_response_bound``. What
+an owner says beside an item, where its record has no member for it, counts with it and stands in
+the page's codes only when the item does.
 """
 
 from __future__ import annotations
 
 import json
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any, Final
 
@@ -165,23 +167,27 @@ def serve(
     rows: Sequence[dict[str, Any] | None],
     omissions: Sequence[str],
     kind: str,
+    beside: Callable[[int, int], Sequence[str]] | None = None,
 ) -> dict[str, Any]:
     """The E201 page of ``frame``'s window: ``rows`` are its items in the window's order
-    (``None``: withheld by its owner). The snapshot reference names the manifest, the same for
-    every page of one frame."""
+    (``None``: withheld by its owner). ``beside``: what is said of a row, by its place in
+    ``rows``, as the page's item of the number that it gets, from 1. The snapshot
+    reference names the manifest, the same for every page of one frame."""
     shown: list[dict[str, Any]] = []
     codes = set(omissions)
     left = RESPONSE_BYTES - ENVELOPE_BYTES
     taken = 0
-    for row in rows:
+    for place, row in enumerate(rows):
+        said = () if row is None or beside is None else beside(place, len(shown) + 1)
         # As the response is written: ASCII-escaped, one byte per character, ``, `` between.
-        size = 0 if row is None else len(json.dumps(row)) + 2
+        size = 0 if row is None else sum(len(json.dumps(part)) + 2 for part in (row, *said))
         if size > RESPONSE_BYTES - ENVELOPE_BYTES:
             codes.add(ITEM_WITHHELD)
         elif size > left:
             break
         elif row is not None:
             shown.append(row)
+            codes.update(said)
             left -= size
         taken += 1
     following = frame.start + taken

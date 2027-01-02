@@ -105,3 +105,46 @@ da76a5e9 who acts; e9865d70 the owner; then the readers and bulk; the journeys; 
 - Mutants: `mutants.py check`: 42 offline and 7 `pg`, 0 without their guard. **None has run.**
 - Tests added, estimated: 25 to 40 s offline, 15 to 25 s with a database (one new database), about 10 s in Chromium.
 - No new dependency.
+
+## Repair round 1 (2027-01-02T12:24:50Z)
+
+Order: briefs/res04e-fix1.md, with the review (3 MAJOR, 14 MINOR), the audit (2 high, 12 medium, 16 low) and hosted CI of 900080a2 (run 53291755049). Work on res04e-work, a6b1aa76..; decisions in ADR-358 and ADR-359.
+
+**Read in parts this time** (minor 12): the manifest's cross-cutting invariants and operating rules, the ledger head with its open findings, and every OPEN row of DEFERRALS that names RES04E, 165 or a repair. DEFERRALS is over 1 MB and was not read whole.
+
+### What CI said, each with its cause
+
+| cases | cause | answer |
+|---|---|---|
+| 22 of `repairs/`: commands, dispositions, bulk, two journeys; 3 of `test_acting.py` in memory; 2 of `repairs.spec.ts` | the double read `outcome.classification`, which `AttemptOutcome` has not | the double reads `effect_state`; every other attribute that a double takes was compared with its type |
+| `test_the_same_command_again_takes_no_second_step[postgres]` | **not a fault of the product.** The test's step did not name its command, so the writer found it standing (`is_replay`) and added nothing | the test names the command as the owner does, and asserts that nothing is added; the journey sends other words at the old revision and gets 412 (ADR-358, context) |
+| `test_a_refused_step_leaves_no_job` (both) | the test gave a barrier to a step that takes none, so `step_member_misplaced` was right | the step has no barrier |
+| `test_the_shipped_runtime_takes_no_command` (5) | the order of neither: the test took the owner away and left the fixture's provider and registry connected, which the shipped runtime has not | the test composes the runtime as it ships |
+| `test_a_grant_of_no_tenant_reads_nothing` | the shared scope check answers first, with the uniform 404 | the route is 404; the owner, asked directly, is 403 |
+| `test_a_group_that_an_open_repair_names_…` | the group of the fixture accepts one record | the assertion asks for one or more; what a group registers natively has its case at the handle |
+| `test_codec_sole_owner` | `hashlib` with `json.dumps` in `projection.py` | the codec's digest (`digest_of`); the same values, no allowance |
+| `test_the_allowed_layers_equal_…` | the module map had no edge to `repair_runs` | added |
+| 5 of the shell's budget | 8 to 13 bytes too many | ADR-359: 1,546 fewer |
+| mypy, 9 errors | wrong types, `policy_epoch` among them | right types, no cast |
+
+### What was not run
+
+No test, no mutant (`check` only: 87 offline and 9 `pg`, 0 without their guard) and no browser. Sizes come from a build into the scratch folder, compressed as the test does it. Lint: see the last entry of this section.
+
+**An incident:** a mistyped command made an empty file `/tmp/null` and waited for input. It was stopped and the file removed; nothing else was there.
+
+### Gap table of the round
+
+| gap | disposition |
+|---|---|
+| The first run of all of it | D-RES04E-1, hosted CI |
+| What the fixture has and D202 forbids | D-RES04E-6 (REC.2) |
+| The readings | D-RES04E-3, D-RES04E-7 (operator) |
+| A plan of more than 16 KiB cannot be sent | F-055; D-RES04E-2 (166) |
+| A resend after the root was used up is 429 | D-RES04E-7, question 4 |
+| A change beyond 32 open repairs is not withheld by the readers of stored records | ADR-358 §5; D-RES04E-7, question 7 |
+
+### Checks of the round (2027-01-02T12:26:44Z)
+
+- Passed: Ruff check and format over the whole tree, Prettier, `mutants.py check` (87 and 9, 0 lost), the validator in tree mode and in range mode from 43dc7c3f. Every changed test module can be imported. Every name that `record-panel.js` takes from `workbench.js` is exported there.
+- **Not run: mypy, the wire check, TypeScript, ESLint and the review checker.** `lint_when_free.sh` started no step: 12 to 13% of memory was free, and 20% is the rule. It was stopped. So the nine type errors are corrected by reading only, and `frontend/build.ts` has been run but not type-checked.
