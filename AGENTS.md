@@ -3323,3 +3323,52 @@ Read the RES01E notes above with these changes (kept as written).
   whichever record has it. `preview_says_nothing_of_an_execution` is gone.
 - The landed witness turns a deadlock into "no", so its scope is unknown and nothing runs again. D-RES01E-3's last note
   alone is to be read.
+
+## 2026-12-31T08:40:30Z — DATA02D engine.semantic_acceptance (ADR-285)
+
+- **`SemanticAcceptance(validator, gates).commit(conn, proposal, identities, tenant_id=)` is the one act that accepts semantic
+  proposals.** Never call `commit_change` with a content validator for them: that writes a group without assertion rows. It
+  needs an idle connection and opens its own transaction. The validator's assertion handler must be an `AssertionEligibility`.
+- The activation is judged first and confirmed last, on every path, also a replay (`commit_change(first=)`). A new locking step
+  goes after that check, never before it.
+- `identities` maps each effect ID to an `AssertionIdentity` the caller states (D-DATA02D-1). A replay states the same ones.
+- Refused for want of an owner: a proposal with `replaces` (`closure_unowned`) and any other content category
+  (`content_rows_unowned`). Their owners extend this package; they write no second act.
+- Read an accepted assertion with `read_accepted` or `read_accepted_assertion`. Its envelope is built from the stored rows and
+  both digests are computed again. Never read `assertion_index` as the authority: a `native_only` row holds no value.
+- `PolicyUseGate(policy, control, uses)` is the `UseGate` over `evaluate_use`. It needs the exact `UseRequest` kept beside its
+  evaluation (`RecordedUses`): never rebuild one from an F1 binding.
+- `StoredHandles`, `OntologySignatures` and `StoredEvidence` are what landed owners answer the assertion handler. `placed` and
+  `located` stay unknown until an owner records them.
+- Nothing constructs any of this in the shipped runtime, and no grant is added.
+- Tests: `tests/engine/semantic_acceptance/`; worlds in `tests/support/semantic_acceptance.py` and `bound_uses.py`. For many
+  tests that commit, seed one database per module and copy it with `pg_cluster.database(prefix, owner=, copy_of=)`; nobody may
+  be connected to the source. Removal mutants: `docs/build/reports/DATA02D-proof/mutants.py`.
+
+## 2026-12-31T09:39:27Z — DATA02D repair round 1 (ADR-286)
+
+Read the note of 2026-12-31T08:40:30Z with these changes.
+
+- **A recorded use counts only inside its own window**, and the new evaluation must give the same answer in every member.
+- **A binding's retention policy is judged.** The governing decisions and field policies must name it. For a `store` use the recorded use
+  must also state its exact version: `RecordedUse(evaluation, request, retention)`. `ReviewedUses` states none, so its store uses are unknown.
+- **After a `CommitOutcomeUnknown`, a refusal of the same request settles nothing** when its detail says that the effect was not looked
+  up. `read_accepted` with the change's group settles it.
+- **`read_accepted` gives the whole group or refuses.** It compares the rows with the kept change and its content, and each index column
+  with the body. After hand-made changes to these rows in a test, expect a refusal. `read_accepted_assertion` says nothing of its group.
+- **The stager mints each `assertion_id` once, at random** (08 §4). Never derive one from content.
+- Content with a fraction cannot be staged yet (D-DATA02D-7). Never turn a stored number into a binary float to get past that.
+- A `first` given to `commit_change` must not end its transaction (`transaction_left`), change the tenant setting or write the kernel's rows.
+- Tests over scripted rows: `tests/support/accepted_group.py` (a stored group), `scripted_registry.py` (the registries) and
+  `change_cases.py` (the edits of the database tests). Put a new database case's edit in `change_cases.py`, and `test_change_cases.py`
+  judges it offline first.
+- The seeded database of these tests comes from `writer_database(cluster, factory, prefix)`: only a row-security installation admits a row
+  without a tenant (an F3 handle), and only to a member of the writer role. A plain `storage_factory` database never does.
+
+## 2026-12-31T10:43:24Z — DATA02D repair round 2 (ADR-287)
+
+Read the notes of 2026-12-31T08:40:30Z and 2026-12-31T09:39:27Z with these changes.
+
+- **`None` from `read_accepted` settles nothing while the first COMMIT may still run.** It takes no lock. A group that it finds settles a lost answer.
+- A test that changes a stored content manifest gets `content_digest_differs` unless it seals the body again.
+- A `first` given to `commit_change` must not swallow a database error (`transaction_left`).

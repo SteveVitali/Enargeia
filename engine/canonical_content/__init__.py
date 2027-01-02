@@ -56,6 +56,7 @@ from .validator import (
     head_version,
     install_validator,
     require_bijection,
+    resolver,
 )
 
 __all__ = [
@@ -98,5 +99,6 @@ __all__ = [
     "references",
     "require_bijection",
     "require_references",
+    "resolver",
     "stage_content",
 ]

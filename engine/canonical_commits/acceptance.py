@@ -952,6 +952,7 @@ def commit_change(
     retention_ref: str,
     attempts: int = 3,
     then: None = None,
+    first: Callable[[Connection], None] | None = None,
 ) -> Acceptance: ...
 
 
@@ -966,6 +967,7 @@ def commit_change[T](
     retention_ref: str,
     attempts: int = 3,
     then: SubtypeWrites[T],
+    first: Callable[[Connection], None] | None = None,
 ) -> T: ...
 
 
@@ -979,11 +981,21 @@ def commit_change[T](
     retention_ref: str,
     attempts: int = 3,
     then: SubtypeWrites[T] | None = None,
+    first: Callable[[Connection], None] | None = None,
 ) -> Acceptance | T:
     """``accept_change`` (with ``then``, if given) in its own SERIALIZABLE transaction on the idle
     ``conn``, committed; the result of ``then``, else the ``Acceptance``.
 
-    A serialization failure or deadlock, in the kernel or in ``then``, retries the whole
+    ``first``, when given, runs in every attempt before anything else in its transaction, also
+    when the effect was accepted before: a caller's own judgement that must hold on every path,
+    whose locks come before the kernel's (ADR-285 §1). What it raises rolls back and propagates.
+    One that ended this transaction, or left it aborted by an error it swallowed, is refused
+    (``transaction_left``; ADR-286 §7, ADR-287 §2): the kernel accepted nothing, but what ``first``
+    itself committed stands. The comparison reads the transaction before and after ``first``, so
+    the transaction's snapshot is taken before ``first`` begins. It must not change the tenant
+    setting or write the kernel's rows either, which is not checked: the phase guard starts later.
+
+    A serialization failure or deadlock, in ``first``, the kernel or ``then``, retries the whole
     transaction under the same immutable proposal, running ``then`` again (at most ``attempts``
     times, then ``serialization_exhausted``); a refusal or any other exception rolls back and
     propagates. A deferred check that fails before the COMMIT, when ``accept_change`` fires the
@@ -998,6 +1010,11 @@ def commit_change[T](
     for _ in range(attempts):
         try:
             conn.execute(b"BEGIN ISOLATION LEVEL SERIALIZABLE")
+            if first is not None:
+                began = _transaction(conn)
+                first(conn)
+                if _transaction(conn) != began:
+                    raise CommitRefusal("transaction_left", "invalid", "first ended or aborted it")
             accepted = accept_change(
                 conn, proposal, tenant_id=tenant_id, validators=validators, gates=gates,
                 retention_ref=retention_ref, then=then,
@@ -1023,6 +1040,14 @@ def commit_change[T](
             raise CommitOutcomeUnknown(str(error)) from error
         return accepted
     raise CommitRefusal("serialization_exhausted", "unavailable", "retry the same proposal")
+
+
+def _transaction(conn: Connection) -> tuple[Any, ...]:
+    """What tells the open transaction from any other on ``conn``."""
+    if conn.info.transaction_status != psycopg.pq.TransactionStatus.INTRANS:
+        return ()  # ended (a statement now would open another one) or aborted
+    row = _one(conn, "SELECT transaction_timestamp(), current_setting('transaction_isolation')")
+    return tuple(row or ())
 
 
 def _definite(conn: Connection, error: psycopg.Error) -> bool:

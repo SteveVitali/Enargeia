@@ -110,3 +110,64 @@ DATA02F owns the complete unchanged D201 two-scope trace, populated correction r
 - Sole operation handlers: none; prerequisite or integrated verification contribution. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/DATA02D.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+
+## 2026-12-31T08:07:09Z — coordinator dispatch note (DATA00J1 ready; RES01E's version green in CI)
+
+PR-Identity: DATA02D
+
+**Branch.** `stevenvitali/enargeia-v09-data02d` forks from the RES01E head 5cc16cd4 (PR #99; B74 O1: pipeline depth 2). The coordinator merges later RES01E changes forward. The PR targets `stevenvitali/enargeia-v09-res01e` while #99 is open.
+
+**What this is.** The one act that accepts a semantic change: it takes the proposals of the normalization kernel as a complete content manifest, judges them now, and commits them through the one canonical transaction, with the exact accepted envelope of each assertion. It is a library act over landed owners. It has no HTTP operation of its own, no grant and no shipped construction.
+
+**What has landed, and stays the only one of its kind:**
+
+| Part | Owner |
+|---|---|
+| Transaction, effect, group receipt, frontier, retry and commit outcome | `engine.canonical_commits` (`commit_change`, `accept_change`, `then=`, a validator's `apply` phase; ADR-162 to ADR-165, ADR-191) |
+| The complete content union, its handlers and staging | `engine.canonical_content` (ADR-191 to ADR-194) |
+| Eligibility of the activation, and the `assertion_effects` handler | `engine.semantic_eligibility` (ADR-265 to ADR-269) |
+| Proposals of a run | `engine.normalization`, and its kept runs (ADR-270 to ADR-273, ADR-280 on) |
+| Codec, digests, schemas, job kernel, root ledger, current control, use policy | as in AGENTS.md |
+
+Never write a second one. Where a landed owner's API lacks something this ticket needs, extend that owner narrowly in the same change and say so in the ADR.
+
+**What this ticket owns:**
+- **ActivationBinding**: the body, the exact reference and the stored sidecar row are equal, member by member (ADR-265 §7 leaves `effect_key`, `effect_fingerprint`, `outbox_ref` and `writer` to this ticket). It reads the row. Writing one is SEM04A's (168): never create an activation outside a test.
+- **The accepted rows** of the packet's schema.sql (`assertion_version`, `assertion_index` and what they need): the exact proposal body, `knowledge_commit` null in it, and the acceptance facts only in the sidecar at the actual cut. A value that the index cannot hold is stated as `native_only` or `unavailable`, never coerced and never left out in silence.
+- **`AcceptedAssertionEnvelope`** read back from the stored rows, with every member checked against its source.
+- **The exact consumed hash subjects**, all through `engine.codec`.
+
+**Rows to answer by name** (read them in full, with every later note):
+- **D-SEM04E-3:** `require_current` runs before the change is accepted and before any receipt is returned: the normal, repeated, completed and recovered paths alike. Follow the order of the notes of 2026-12-30T07:40:19Z and T08:46:44Z exactly: one transaction, the check first with the owning and the read scopes, `confirm` after a rollback to an earlier savepoint, the whole transaction again after a serialization failure or a deadlock.
+- **D-DATA02A-2:** the real current-use gate over `evaluate_use`. This is the first subtype whose purpose is semantic. Deliver the gate if the packet states enough (the two bound cases, `derive` and `store`, are this ticket's oracle), or say exactly which fact is missing and who states it.
+- **D-DATA02C-2, D-DATA02C-5, D-SEM04E-4:** which adapters a landed owner can answer today. Build those over the owner's own reads; leave the others unknown, and unknown refuses.
+- **D-DATA02A-1, D-DATA02A-10:** operator decisions, not yours. A change with two owning scopes is tested as the landed tests do it, and never claimed as operational.
+- **D-DATA02A-3, -4, D-DATA02C-1, D-SEM04E-1, -2, -6 (1), -7, D-RES01B-1, D-RES01E-1:** state what this ticket changes about each, if anything.
+
+**The boundary with DATA02F (197).** The whole two-scope trace, the correction registry entries and the schema examples 7 to 12 are DATA02F's. Here: the two current-use cases in full, and local tests of a changed body or digest, a program, activation or sidecar that does not match, stale heads, policy and fence, a wrong scope, a timeout, a lost acknowledgement and a rollback. Claim no composed pass.
+
+**What reviews of recent tickets found.** Name in the ADR how this ticket answers each:
+- **A refusal records nothing**, and a lost answer is unknown, never refused. The same request then settles it.
+- **Two callers at once** on one effect key, one assertion identity and one head; rows are locked in the kernel's order, and no registry lock is held while a control row is awaited (D-SEM04E-7).
+- **Another tenant's record is not found**, with the same answer as one that does not exist.
+- **Every member of every interpreted body**: where it is judged, or why it is not this ticket's. A table in the ADR.
+- **An owner that raises, answers nothing or answers another type** has said nothing: unavailable, and nothing is written.
+- **Hostile sizes** are bounded before work is done.
+- **Every guard has a test that fails without it.** Write the removal mutant as you write the guard.
+
+**A new package** goes into the dependency-rules table, the module map, docs/engineering/architecture.md, the review checker and the disabled-kernel test in the same change.
+
+**ADR numbers.** ADR-274 stays reserved for RES01B, ADR-279 for DATA00J1, and ADR-281 to ADR-284 for RES01E; DATA02D's ADRs start at ADR-285. Validate with the CI-pinned validator in BOTH tree and range mode. PHASE LOG entries stay under 2 KiB, use the layout's closed kinds in canonical shape (`- <time> — <kind> — <ID> …`; never `first run`, and never `done` before the BUILD_INDEX row exists), and carry a `**Deferrals:**` field. Never edit LEDGER CURRENT STATE, OPEN FINDINGS or GATE DECISIONS. Date every record from `date -u` at the moment of writing.
+
+**Owed legs.** Read the FULL DEFERRALS file (a read-only subagent may help). Close only what this ticket truly delivers. It is a contributor only and stamps no sole requirement. AC3 has no operation here; say so. AC4 at staging is `met-engineered(D-id)` with its owner.
+
+**Testing: the host is shared and short of memory.**
+- Run offline tests (`-m "not pg"`) only through briefs/durable-tools/one_pytest.py, and PostgreSQL tests only through its `--guarded` form.
+- Exit codes 75 (too little disk or memory), 76 (paused) and 99 (the run used over 2 GiB) are never results. Hosted CI runs the PostgreSQL files, and this ticket is mostly database work: write them early, commit them, and hand back early with what has not run rather than wait for memory.
+- Hosted CI took up to 78 of its 90 minutes. Share one installation per file, and keep new tests cheap.
+- Run no local full `make test`; CI is the full-suite gate.
+- Before handing back, run every test that scans all of `engine/` (`tests/architecture`, `tests/engine/egress/test_library_boundary.py`, the disabled-kernel test and the review checker).
+- Under operator decision B76, remove only the scratch copies you create yourself.
+
+**Scope and isolation.** No network, source contact, held data or metadata, paid or model call, message, deployment or production mutation. Never edit pinned fixtures, digests, byte-pinned SQL or expected values to pass a test.

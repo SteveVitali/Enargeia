@@ -1,0 +1,115 @@
+"""D201's accepted two-scope group (schema examples 10 and 11) as the rows PostgreSQL would answer
+with, on a scripted connection. It shows what a reading does with given rows. That PostgreSQL gives
+such rows is shown only by the database tests."""
+
+from __future__ import annotations
+
+import copy
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+
+from engine.semantic_acceptance import envelopes
+
+from .canonical_commits import TENANT, _staged, accepted_proposal, d201_example
+
+Doc = dict[str, Any]
+EXTENT = ("shape", "lower_state", "upper_state", "bounds", "uncertainty_reason")
+
+
+class Answer(list[Any]):
+    def fetchall(self) -> list[Any]:
+        return list(self)
+
+    def fetchone(self) -> Any:
+        return self[0] if self else None
+
+
+def stored_row(envelope: Doc) -> Doc:
+    """The assertion's row, its index row and its extent, as the act writes a native value."""
+    body, digest = envelope["proposal"], envelope["semantic_digest"]
+    row: Doc = dict.fromkeys(envelopes._COLUMNS)
+    cut, extent = envelope["knowledge_commit"], body["valid_extent"]
+    row |= {
+        "assertion_id": envelope["assertion_id"], "version": envelope["version"],
+        "scope_id": cut["scope_id"], "known_from": cut["sequence"],
+        "proposal_effect_id": body["effect_id"], "proposal_body": body, "semantic_digest": digest,
+        "retention_ref": envelope["retention_ref"]["id"], "projection_status": "native_only",
+        "value_state": "present", "support_state": "supported", "mirrored": True,
+        "valid_extent_id": f"valid-extent:{digest}", "extent_domain": "unknown",
+        "extent_precision": "unknown",
+    }  # fmt: skip
+    return row | {f"extent_{m}": extent[m] for m in EXTENT}
+
+
+def written_row(inserted: dict[str, Doc], body: Doc) -> Doc:
+    """What PostgreSQL would answer for the rows the writer inserted for ``body``."""
+    index, version = inserted["assertion_index"], inserted["assertion_version"]
+    extent = inserted.get("temporal_extent", {})
+    row = {c: extent.get(c.removeprefix("extent_")) if c.startswith("extent_")
+           else (index | version).get(c) for c in envelopes._COLUMNS}  # fmt: skip
+    return row | {"proposal_body": body, "mirrored": True}
+
+
+@dataclass
+class AcceptedGroup:
+    """Change any answer, then read ``self.conn``."""
+
+    envelopes: list[Doc] = field(
+        default_factory=lambda: [d201_example(i)["instance"] for i in (10, 11)]
+    )
+    proposal: Doc = field(default_factory=accepted_proposal)
+
+    def __post_init__(self) -> None:
+        one = self.envelopes[0]
+        self.group_id = one["acceptance_group_id"]
+        self.rows = [stored_row(e) for e in self.envelopes]
+        self.members = tuple(sorted((r["scope_id"], r["known_from"]) for r in self.rows))
+        self.kept = {scope: copy.deepcopy(self.proposal) for scope, _ in self.members}
+        self.artifacts = {
+            tuple(body["artifact"][m] for m in ("kind", "id", "version")): ("A", uri, body)
+            for body, uri in _staged().values()
+        }
+        self.retention: Any = (one["retention_ref"]["digest"], "fixture", None)
+        self.content_profile = "logical-artifact/1"
+        self.executed: list[str] = []
+
+    @property
+    def conn(self) -> Any:
+        return SimpleNamespace(execute=self.execute)
+
+    def execute(self, query: bytes, params: Sequence[Any] = ()) -> Answer:
+        text = query.decode()
+        self.executed.append(text)
+        if "engine_p2.change_set" in text:
+            return Answer(self.kept.items())
+        if "engine_p2.assertion_version" in text and "LEFT JOIN" in text:
+            wanted = [r for r in self.rows if params[1] in (None, r["assertion_id"])]
+            return Answer(tuple(r.values()) for r in wanted)
+        if text.startswith("SELECT m.group_id"):
+            named = [r for r in self.rows if (r["assertion_id"], r["version"]) == tuple(params)]
+            return Answer((self.group_id,) for _ in named)
+        if text.startswith("SELECT digest, digest_subject"):
+            return Answer([] if self.retention is None else [self.retention])
+        if text.startswith("SELECT digest_subject"):
+            return Answer([(self.content_profile,)])
+        if "engine_p2.artifact_version" in text:
+            held = self.artifacts.get(tuple(params[:3]))
+            if held is None or held[0] not in params[3]:
+                return Answer()
+            scope, uri, body = held
+            return Answer([(scope, uri, "1", body, None, body["artifact"]["digest"])])
+        raise AssertionError(text)
+
+    def install(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        def group(_: Any, tenant: str, group_id: str) -> Any:
+            mine = (tenant, group_id) == (TENANT, self.group_id)
+            return SimpleNamespace(members=self.members) if mine else None
+
+        monkeypatch.setattr(envelopes, "read_group", group)
+
+
+__all__ = ["AcceptedGroup", "stored_row", "written_row"]

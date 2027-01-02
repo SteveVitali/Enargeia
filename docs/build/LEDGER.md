@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA02D            # 155 (worker running); inFlight: RES01E #99 CI on its ready head, then leaves draft (B74 O1)
-lastCompleted:   RES01E              # ready #99, engineered/fixture layers (D-RES01E-1..5 owed: job, grants, ten operator readings, form, used-up root)
+nextTicket:      RES01C             # 156 (prepared; after CI on DATA02D); inFlight: DATA02D #100 CI on its ready head, then leaves draft (B74 O1)
+lastCompleted:   DATA02D             # ready #100, engineered/fixture layers (D-DATA02D-1..10 owed: identities, closures, use records, fractions)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-res01e  # PR #99 ready → …data00j1 #98 → …res01b #97; #99–#74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-data02d  # PR #100 ready → …res01e #99 → …data00j1 #98; #100–#74 ready; #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2026-12-31T09:06:01Z
+updatedAt:       2026-12-31T11:20:59Z
 ```
 
 ## OPEN FINDINGS
@@ -1586,3 +1586,15 @@ updatedAt:       2026-12-31T09:06:01Z
 - 2026-12-31T08:12:08Z — ready — RES01E # 154 ready for the operator (engineered and fixture layers; nothing is connected in production). First run (ADR-280), independent review and adversarial audit, repair round 1 (ADR-281), a focused re-review, round 2 (ADR-282), a second focused re-review with all nine findings closed in the code, and round 3 (ADR-283), whose one major the coordinator checked against the re-reviewer's probe. CI 52919304103 on 5cc16cd4 (round 1): success; Python 16047 passed and 3 skipped, checker 356, Chromium 175, validator clean in both modes; 70 of 90 minutes. Rounds 2 and 3 changed engine code since, so the PR leaves draft only once CI has passed on this head, with the two real-lock tests in it. The operator confirms the ten readings of D-RES01E-3 (note of 2026-12-31T07:57:28Z) before DATA08 (198) · **Deferrals:** D-RES01E-1..5 open; D-RES01B-8 closed · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2026-12-31T09:06:01Z — coordinator — RES01E # 154: CI 52929435195 on the ready head b3b311be failed in one test (16090 passed): a real-lock test in its first run expected `current_use_unknown` where the store answers 503, as ADR-283 says since round 3. The test is corrected, no engine code changed, and CI runs again on the new head before the PR leaves draft. · **Deferrals:** none · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2026-12-31T08:07:09Z — dispatch — DATA02D # 155 dispatched to a fresh worker on stevenvitali/enargeia-v09-data02d (forked from the RES01E head 5cc16cd4, B74 O1); ADRs from ADR-285 (279 reserved for DATA00J1, 281 to 284 for RES01E); packet about 180 KB · **Deferrals:** none opened at dispatch; the note names D-SEM04E-1 to -4, -6, -7, D-DATA02A-1 to -4, -10, D-DATA02C-1, -2, -5, D-RES01B-1 and D-RES01E-1 · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2026-12-31T08:51:37Z — worker-close — DATA02D # 155 handed back by its worker (data02d-work 56fde8d7..HEAD; ADR-285) · engine.semantic_acceptance: one act accepts semantic proposals, judges the activation first on every path, compares the stored activation, writes the accepted rows and reads back exact D201 envelopes; the real current-use gate; adapters over landed owners. **Verify:** make lint whole; offline 869 passed + 1 skipped and 1639 passed; 26 offline removal mutants killed; validator clean in both modes; guarded PG NOT RUN (exit 75 at every try), so 80 cases and 35 mutants wait for hosted CI and a guarded run · **Deferrals:** opened D-DATA02D-1 to -6; closed none; PARTIAL: D-SEM04E-3, D-SEM04E-4, D-DATA02A-2, D-DATA02C-5 · **Deviations:** no BUILD_INDEX row (needs the PR number) · chainTip → unchanged (coordinator) · next → coordinator review · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-31T10:15:32Z — repair — DATA02D # 155 repair round 1 (same worker; data02d-fix1 168ac210..HEAD; ADR-286) · review 2 major and audit 5 medium answered, with the small ones: a recorded permit counts only inside its own window and only for the retention policy its decisions name; a group is read whole or refused; a refusal after a lost answer says that the effect was not looked up; four database tests that could not pass are corrected. First hosted run (e7029d51): 80 setup errors, no evidence on the act; cause: the fixture wrote rows without a tenant into a plain storage installation, now a row-security one. **Verify:** make lint whole; offline 1352, 1291 and, after the fixture change, 1549 passed; 97 of 98 offline removal mutants killed, the last equivalent; validator clean in both modes; guarded PG NOT RUN (exit 75 twice), so 107 cases and 18 mutants wait for hosted CI · **Deferrals:** opened D-DATA02D-7 to -10; closed none; D-DATA02C-5 back to OPEN; D-DATA02D-1, -2, -4, -5 restated; notes on D-DATA02D-3, -6, D-SEM04E-3, -4, D-DATA02A-2 · **Deviations:** none in scope; one stray empty file in /tmp, removed (run ledger) · chainTip → unchanged (coordinator) · next → coordinator check, push, re-review · harness: claude-code/claude-opus-5-6/subagent · ci: pending (coordinator records at push)
+
+- 2026-12-31T10:17:23Z — coordinator — RES01E # 154: hosted CI 52936670526 on e940c81e passed (Python 16091 passed + 3 skipped; checker 356; Chromium 175; validator clean in both modes); PR #99 left draft. DATA02D # 155: CI 52935372676 on e7029d51 failed (16128 passed, 1 failed, 80 errors): the failure is RES01E's outdated lock test, corrected since; the errors are one fault of the ticket's own database fixture. Its repair round 1 is merged; a fresh hosted run and a focused re-review follow. · **Deferrals:** none opened or closed by this entry · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2026-12-31T11:13:33Z — repair — DATA02D # 155 repair round 2, minors only (same worker; data02d-fix2 fb6ff69f..HEAD; ADR-287) · the re-review's 5 minor and 7 nits answered: stored content is compared with its own digest and its allocation, with typed refusals; a first step that swallowed a database error is refused; tests read back a value for each index column and cover projected fields, notices and both changes that were not judged offline. ADR-287 corrects ADR-286: a file name, what a read after a lost answer proves, and which index columns are not compared. **Verify:** make lint whole; offline 1283 passed; 5 new tests fail on fb6ff69f; 109 of 109 offline removal mutants killed; validator clean in both modes; guarded PG NOT RUN (exit 75), so 108 cases and 18 mutants wait for hosted CI · **Deferrals:** none opened or closed; notes on D-DATA02D-6, -7, -9 · **Deviations:** none · chainTip → unchanged (coordinator) · next → coordinator merge and hosted CI · harness: claude-code/claude-opus-5-6/subagent
+
+- 2026-12-31T11:20:59Z — ready — DATA02D # 155 ready for the operator (engineered and fixture layers; nothing is connected in production). First run (ADR-285), independent review and adversarial audit, repair round 1 (ADR-286), a focused re-review READY WITH MINORS, and round 2 (ADR-287) for the minors, read by the coordinator. Hosted CI 52946893670 on fb6ff69f (repair round 1): 16354 passed, 3 failed; 104 of its 107 database cases passed, and the three stopped in the test's own call, corrected since. Round 2 changed engine code, so the PR leaves draft only once CI has passed on this head. Before any tenant can call the act the operator decides whether tenants may share assertion IDs (D-DATA02D-1) · **Deferrals:** D-DATA02D-1 to -10 open (-6 PARTIAL); none closed · harness: claude-code/claude-opus-5-6/coordinator

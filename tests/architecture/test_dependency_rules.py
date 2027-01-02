@@ -151,6 +151,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.semantic_eligibility": "semantic_eligibility",
         # the one native normalization and semantic execution kernel (ADR-270)
         "engine.normalization": "normalization",
+        # the one act that accepts semantic proposals, and their exact envelopes (ADR-285)
+        "engine.semantic_acceptance": "semantic_acceptance",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
@@ -164,7 +166,7 @@ PRODUCTION_LAYERS = frozenset(
      "task_configuration", "semantic_rules", "semantic_proposals", "canonical_content",
      "interpreter", "semantic_programs", "release", "evaluation_design", "workload_profiles",
      "semantic_tasks", "evaluation_runs", "economics", "method_comparison",
-     "semantic_eligibility", "normalization"}
+     "semantic_eligibility", "normalization", "semantic_acceptance"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -348,6 +350,24 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "canonical_commits",
                 "evaluation_design",
                 "execution",
+                "schemas",
+                "codec",
+            }
+        ),
+        "semantic_acceptance": frozenset(
+            {
+                "semantic_eligibility",
+                "semantic_rules",
+                "evaluation_design",
+                "normalization",
+                "native_acceptance",
+                "native_handles",
+                "ontology",
+                "admission",
+                "canonical_content",
+                "canonical_commits",
+                "use_policy",
+                "control",
                 "schemas",
                 "codec",
             }

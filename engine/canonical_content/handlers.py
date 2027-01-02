@@ -58,8 +58,10 @@ class Judgement:
 
 
 class ContentHandler(Protocol):
-    category: str
-    handler: VersionRef
+    @property
+    def category(self) -> str: ...
+    @property
+    def handler(self) -> VersionRef: ...
 
     def judge(
         self, conn: Connection, context: ContentContext, items: tuple[ContentItem, ...]
