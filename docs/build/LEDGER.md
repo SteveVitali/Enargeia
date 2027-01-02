@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA03B             # 162 (repair round 1 merged; hosted CI and a focused re-review follow); DATA03A #106 ready
+nextTicket:      DATA03B             # 162 (repair round 2 merged, reviews finished; hosted CI follows); DATA03A #106 ready
 lastCompleted:   DATA03A             # ready #106, engineered/fixture layers (D-DATA03A-1..7 owed: text/spatial/vector, rows in place, readings, runtime, mutants)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-02T04:12:14Z
+updatedAt:       2027-01-02T04:41:43Z
 ```
 
 ## OPEN FINDINGS
@@ -1717,3 +1717,5 @@ updatedAt:       2027-01-02T04:12:14Z
 - 2027-01-02T04:12:14Z — coordinator — DATA03B # 162: hosted CI 53241271977 on 21522df4 failed (python-1 90 failed and 5,754 passed, python-2 21 failed and 12,856 passed with 3 skipped, Chromium 3 failed and 210 passed; lint, checker and validator passed). Two product faults were behind it: no candidate could be recorded, and the browser forms sent null versions. The independent review asked for changes (4 MAJOR, 12 MINOR), and the audit found 1 high, 4 medium and 12 low. Repair round 1 (ADR-330) is merged; neither its tests nor its lint has run, because another project used the host, so hosted CI on this head is their first run. A focused re-review follows. CI with the Python suite in two parts took 26 minutes (B81, ADR-329). **Verify:** validator in both modes · **Deferrals:** D-DATA03B-8 opened by the worker; none closed · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2027-01-02T04:25:20Z — repair — DATA03B # 162 repair round 2 (data03b-work 7ae81da9..HEAD, ADR-331): the small findings of the focused re-review. The setup of one test; a generation without the epochs of its build is built again as another revision; what the job of an operation tells is added to the question for the operator; two docstrings; a row for the reads by tenant that have no index. **Verify:** `make lint` whole exit 0; mutants `check` 109 offline and 37 `pg`, 0 lost; validator in both modes; no test, browser spec or mutant has run · **Deferrals:** opened D-DATA03B-9; notes on D-DATA03B-4, -6, D-DATA03A-5, -6; none closed · harness: claude-code/claude-opus-5-6/subagent
+
+- 2027-01-02T04:41:43Z — coordinator — DATA03B # 162: hosted CI 53246634541 on a3986991 (repair round 1) failed on six tests and on the formatting of five files; 18,753 passed and 3 were skipped in Python and PostgreSQL, every database case of the ticket among them, and all 213 Chromium tests passed. The six were faults of the tests: one setup, which the focused re-review had named, and five expectations (the random request ID, the text of an isolation level, and a tenantless grant that the shared scope check answers first). The re-review closed every major and high finding; its small ones are answered in round 2 (ADR-331), read by the coordinator, so no further review follows. **Verify:** `make lint` exit 0 and validator in both modes; the corrected tests have not run, and hosted CI on this head is their first run · **Deferrals:** D-DATA03B-9 opened by the worker; none closed · harness: claude-code/claude-opus-5-6/coordinator
