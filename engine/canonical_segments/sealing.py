@@ -1,46 +1,61 @@
-"""Writing one sealed set of a scope's accepted records (ADR-334 to ADR-337).
+"""Writing one sealed set of a scope's accepted records (ADR-334 to ADR-337, ADR-340).
 
-``plan`` and ``seal`` each run in the caller's transaction and ``stage`` in none; ``write`` does the
-three with a commit after each. TX-A stays the one writer of a commit: a set is sealed after the
-commits that it holds, as a second, verified representation of rows that stay the authority, and its
-members join the last of those commits in the one table that says so. No commit, head, group or
-acceptance is written or changed.
+``plan`` and ``seal`` each run in the caller's transaction; ``stage`` makes short ones of its own
+between the files, and holds none while a file travels; ``write`` does the three with a commit after
+each. TX-A stays the one writer of a commit: a set is sealed after the commits that it holds, as a
+second, verified representation of rows that stay the authority, and its members join the last of
+those commits in the one table that says so. No commit, head, group or acceptance is written or
+changed.
 
-``seal`` trusts nothing that was said before. It reads the accepted rows again, makes each file
-again and compares it with what the store has, octet by octet; reads the stored files with the
-reader; proves the whole set (``validation``); then asks control, the epoch, the job with its fence
-and the use under its locks, and only then writes the objects, their copies, the segments, the
-members, the validation and the manifest, all at once. An execution refusal (``ExecutionRefusal``)
-is passed on as it is.
+``plan`` refuses whatever can be refused before a byte is stored: the files are made and the whole
+set is proved (``validation``) in the transaction that records the plan. ``stage`` asks before each
+file whether the plan is still the last one and the caller may still store. ``seal`` trusts nothing
+that was said before. It reads the accepted rows again, makes each file again and compares it with
+what the store has, octet by octet; reads the stored files with the reader; proves the whole set
+again; then asks control, the job with its fence, the uses and the epoch under its locks, and only
+then writes the objects, their copies, the segments, the members, the validation and the manifest,
+all at once. An execution refusal (``ExecutionRefusal``) is passed on as it is.
+
+Whoever pays for the work gives a ``Traffic`` and finds in it what was asked of the store, also
+after a refusal. Nothing here reserves or charges a budget.
 """
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any, Final
+from typing import Final
 
 import psycopg
 
-from engine.canonical_commits import CommitRefusal, CurrentGates, require_schema_revision
+from engine.canonical_commits import (
+    CommitRefusal,
+    CurrentGates,
+    Part,
+    require_schema_revision,
+)
+from engine.canonical_content import ContentLimits
 from engine.canonical_projections import Builder
 from engine.codec import CODEC_ID, VersionRef, selected_bytes_digest
 from engine.schemas import D201
 
-from .accepted import Bounds, Connection, Content, Range, Retention, read_content
-from .content import semantic_digest
-from .current import Authority, lock_scope, require_open, require_writable
-from .files import SegmentDamaged, SegmentFile, open_file
-from .layouts import (
-    CLOSURES,
-    FORMAT,
-    KEY_INDEX,
-    KINDS,
-    LAYOUT_DIGEST,
-    LAYOUTS,
-    MEDIA_TYPE,
-    Row,
+from .accepted import (
+    Bounds,
+    Commit,
+    Connection,
+    Content,
+    Range,
+    Retention,
+    commits_of,
+    read_content,
+    retention_of,
+    stored_parts,
 )
+from .content import semantic_digest
+from .current import Authority, Permitted, lock_scope, require_open, require_writable
+from .files import SegmentDamaged, SegmentFile, library, open_file
+from .layouts import FORMAT, KEY_INDEX, KINDS, LAYOUT_DIGEST, LAYOUTS, MEDIA_TYPE, Row
 from .record_store import MANIFEST, VALIDATION, store_record
 from .sets import (
     ADD,
@@ -48,32 +63,34 @@ from .sets import (
     Doc,
     SegmentSet,
     digest_subject,
+    has_members,
     read_sets,
     segment_facts,
 )
 from .staging import (
-    ATTEMPTS_MAX,
     Plan,
     PlannedFile,
     StagedDiffers,
     StagedFile,
     plan_attempt,
     planned_files,
-    read_plans,
+    read_last_plan,
     stage_file,
     staged_bytes,
     staged_files,
 )
-from .stores import SegmentStore, StoredBytes, fetch
-from .validation import CHECKS, Known, keys_of, require_index_followed, require_union
+from .stores import SegmentStore, StoreCalls, StoredBytes, Traffic
+from .validation import CHECKS, keys_before, require_index_followed, require_union
 
 
 @dataclass(frozen=True, slots=True)
 class Prepared:
-    """A recorded plan with the content that it was made for, or the set that is sealed already."""
+    """A recorded plan with its files as they are to be and what its records are of, or the set that
+    is sealed already."""
 
     plan: Plan | None
-    content: Content | None = field(repr=False, default=None)
+    files: tuple[PlannedFile, ...] = field(repr=False, default=())
+    parts: frozenset[Part] = frozenset()
     sealed: SegmentSet | None = None
 
 
@@ -103,192 +120,265 @@ def sha256_of(data: bytes) -> str:
     return selected_bytes_digest([data]).hex
 
 
-def read_index(
-    store: SegmentStore, one: SegmentSet, kind: str, bounds: Bounds
-) -> tuple[Any, ...]:  # fmt: skip
-    """The rows of one file of a sealed set."""
-    return open_segment(store, one, kind, bounds).rows()
-
-
-def open_segment(store: SegmentStore, one: SegmentSet, kind: str, bounds: Bounds) -> SegmentFile:
+def open_segment(calls: StoreCalls, one: SegmentSet, kind: str, bounds: Bounds) -> SegmentFile:
     """One file of a sealed set, its octets compared with their recorded length and SHA-256 before
     anything reads them. There is no other file that is looked at instead."""
     segment = one.segments[kind]
-    if not segment.available or segment.store_id != store.store_id:
-        raise CommitRefusal("segment_object_unavailable", "unavailable", kind)
-    if segment.byte_length > bounds.octets:
+    if segment.byte_length > bounds.file_octets:
         raise CommitRefusal("segment_exceeds_bound", "unavailable", kind)
-    found = fetch(store, segment.location, segment.provider_version, segment.byte_length)
+    found = calls.get(segment.location, segment.provider_version, segment.byte_length)
     if len(found.data) != segment.byte_length or sha256_of(found.data) != segment.sha256:
         raise SegmentDamaged(kind)
-    return open_file(LAYOUTS[kind], found.data, records=segment.records)
+    return open_file(
+        LAYOUTS[kind], found.data, records=segment.records, decoded_max=bounds.decoded_octets
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class _Work:
+    """What is known of a range under the lock of its scope, before its records are read. ``held``:
+    the set that it is already."""
+
+    base: tuple[SegmentSet, ...]
+    held: SegmentSet | None
+    commits: tuple[Commit, ...]
+    retention: Retention | None
+    parts: frozenset[Part]
 
 
 @dataclass(frozen=True, slots=True)
 class SegmentSets:
     """The writer of one installation. ``producer``: the exact version of the code that writes and
-    validates, whose digest every segment row names."""
+    validates, whose digest every segment row names. ``limits``: those of the validator by which
+    the installation accepts changes."""
 
     store: SegmentStore
     gates: CurrentGates
     producer: VersionRef
     bounds: Bounds = field(default_factory=Bounds)
+    limits: ContentLimits = field(default_factory=ContentLimits)
 
     def plan(
-        self, conn: Connection, tenant_id: str, asked: Range, authority: Authority, *,
-        fresh: bool = False,
-    ) -> Prepared:  # fmt: skip
-        """Record the attempt to go on with (``plan_attempt``) in the caller's transaction."""
-        lock_scope(conn, asked.scope_id)
-        require_open(conn, self.gates, tenant_id, asked.scope_id)
-        require_schema_revision(conn)
-        base = read_sets(conn, tenant_id, asked.scope_id, self.bounds.sets)
-        held = next((one for one in base if one.asked == asked), None)
-        content = None
-        if held is None:
-            _require_next(asked, base)
-            content = read_content(conn, tenant_id, asked, self.bounds)
-        retention = _retention_of(held) if held is not None else None
-        if content is not None:
-            retention = content.retention
-        now = require_writable(
-            conn, self.gates, tenant_id, asked.scope_id, authority, retention
-        )  # fmt: skip
-        if content is None or retention is None:
-            return Prepared(None, None, held)
-        plan = plan_attempt(
-            conn, tenant_id, asked, content, retention, base[-1] if base else None, self.producer,
-            self.store.store_id, authority.policy_epoch, now, fresh=fresh,
-        )  # fmt: skip
-        return Prepared(plan, content)
+        self, conn: Connection, tenant_id: str, asked: Range, authority: Authority
+    ) -> Prepared:
+        """Record the plan to go on with (``plan_attempt``) in the caller's transaction, if the set
+        can be sealed."""
+        return self._plan(conn, tenant_id, asked, authority)
 
-    def stage(self, prepared: Prepared) -> None:
-        """Write the files that are not there yet. It holds no transaction."""
-        if prepared.plan is None or prepared.content is None:
+    def set_aside(
+        self, conn: Connection, tenant_id: str, asked: Range, authority: Authority,
+        decision: VersionRef,
+    ) -> Prepared:  # fmt: skip
+        """Replace the last plan of a set that was never sealed, whatever it says, by a new one over
+        the records as they are read now, and begin to count anew. ``decision`` is the record by
+        which somebody decided that, kept in the new plan as it is given: who may decide is not
+        known here. Nothing in the store is touched."""
+        if type(decision) is not VersionRef:
+            raise CommitRefusal("segment_decision_invalid", "invalid", asked.scope_id)
+        prepared = self._plan(conn, tenant_id, asked, authority, decision=decision)
+        if prepared.sealed is not None:
+            raise CommitRefusal("segment_range_taken", "conflict", asked.scope_id)
+        return prepared
+
+    def stage(
+        self, conn: Connection, tenant_id: str, prepared: Prepared, authority: Authority,
+        traffic: Traffic | None = None,
+    ) -> None:  # fmt: skip
+        """Write the files that are not there yet. Right before each one, a transaction of its own
+        asks whether the plan is the last one recorded and the caller may store now; then the store
+        has as long as the job had left at that moment."""
+        plan = prepared.plan
+        if plan is None:
             return
-        files = prepared.plan.files()
-        for file in planned_files(prepared.content, files, self.bounds):
-            stage_file(self.store, files[file.kind], file)
+        _require_idle(conn)
+        counted, planned = Traffic() if traffic is None else traffic, plan.files()
+        for file in prepared.files:
+            with conn.transaction():
+                self._require_last(conn, tenant_id, plan, authority)
+                permitted = require_writable(
+                    conn, self.gates, tenant_id, plan.asked.scope_id, authority, plan.retention,
+                    prepared.parts,
+                )  # fmt: skip
+            calls = StoreCalls(self.store, permitted.seconds, counted)
+            stage_file(calls, planned[file.kind], file)
 
     def seal(
-        self, conn: Connection, tenant_id: str, plan: Plan, authority: Authority
+        self, conn: Connection, tenant_id: str, plan: Plan, authority: Authority,
+        traffic: Traffic | None = None,
     ) -> SegmentSet:  # fmt: skip
         """Prove the staged files and record the set in the caller's transaction (module
         docstring). A set that is sealed already is returned, whoever sealed it."""
         asked = plan.asked
-        lock_scope(conn, asked.scope_id)
-        require_open(conn, self.gates, tenant_id, asked.scope_id)
-        require_schema_revision(conn)
-        base = read_sets(conn, tenant_id, asked.scope_id, self.bounds.sets)
-        held = next((one for one in base if one.asked == asked), None)
-        if held is not None:
-            require_writable(
-                conn, self.gates, tenant_id, asked.scope_id, authority, _retention_of(held)
-            )  # fmt: skip
-            return held
-        self._require_last_attempt(conn, tenant_id, plan, base, authority)
-        content = read_content(conn, tenant_id, asked, self.bounds)
+        work = self._work(conn, tenant_id, asked)
+        if work.held is None:
+            self._require_last(conn, tenant_id, plan, authority)
+            if plan.body()["base"] != (work.base[-1].manifest.to_json() if work.base else None):
+                raise CommitRefusal("segment_base_changed", "stale", plan.set_id)
+        # Asked twice: now, for the time that the store may take, without keeping a lock for which
+        # an accepting writer would wait meanwhile; and at the end, for what is written then.
+        with conn.transaction(force_rollback=True):
+            permitted = self._require_writable(conn, tenant_id, asked, authority, work)
+        if work.held is not None:
+            return work.held
+        content = self._content(conn, tenant_id, asked, work)
         meant = {k: [len(r), semantic_digest(LAYOUTS[k], r)] for k, r in content.rows.items()}
-        if content.retention != plan.retention or meant != {
+        if work.retention != plan.retention or meant != {
             kind: [said["records"], said["semantic_digest"]]
             for kind, said in plan.body()["content"].items()
         }:
             raise CommitRefusal("segment_content_differs", "conflict", plan.set_id)
         expected = planned_files(content, plan.files(), self.bounds)
-        stored = self._stored(plan, expected)
-        rows = {file.kind: file.rows for file in expected}
-        require_union(conn, asked, rows, self._base_keys(base))
-        now = require_writable(
-            conn, self.gates, tenant_id, asked.scope_id, authority, plan.retention
+        calls = StoreCalls(
+            self.store, permitted.seconds, Traffic() if traffic is None else traffic
         )  # fmt: skip
-        return self._record(conn, tenant_id, plan, content, expected, stored, authority, now)
+        stored, followed = self._stored(calls, plan, expected)
+        checked = self._proved(conn, asked, work, expected) | followed | {
+            "every_group_read_whole": content.groups,
+            "files_equal_accepted_rows": sum(len(file.rows) for file in expected),
+        }  # fmt: skip
+        now = self._require_writable(conn, tenant_id, asked, authority, work).at
+        return self._record(
+            conn, tenant_id, plan, content, expected, stored, checked, authority, now
+        )  # fmt: skip
 
     def write(
-        self, conn: Connection, tenant_id: str, asked: Range, authority: Authority
+        self, conn: Connection, tenant_id: str, asked: Range, authority: Authority,
+        traffic: Traffic | None = None,
     ) -> SegmentSet:  # fmt: skip
         """Plan, stage and seal, with a commit after the plan and after the seal. Whoever calls it
-        again after any interruption goes on with the same attempt. Octets that are not the file's
-        are left where they are, and one more attempt is made under new names."""
-        if conn.info.transaction_status != psycopg.pq.TransactionStatus.IDLE or conn.autocommit:
-            raise CommitRefusal("transaction_open", "invalid", "write makes its own transactions")
+        again after any interruption goes on with the same plan. Octets that are not the file's are
+        left where they are, and one more plan is made with new names."""
+        _require_idle(conn)
+        counted = Traffic() if traffic is None else traffic
+        with conn.transaction():
+            prepared = self._plan(conn, tenant_id, asked, authority)
         try:
-            return self._attempt(conn, tenant_id, asked, authority, fresh=False)
+            return self._finish(conn, tenant_id, prepared, authority, counted)
         except StagedDiffers:
-            return self._attempt(conn, tenant_id, asked, authority, fresh=True)
+            if prepared.plan is None:
+                raise
+            with conn.transaction():
+                again = self._plan(
+                    conn, tenant_id, asked, authority, differing=prepared.plan.ref
+                )  # fmt: skip
+            return self._finish(conn, tenant_id, again, authority, counted)
 
     def staged(self, conn: Connection, tenant_id: str, scope_id: str) -> tuple[StagedFile, ...]:
         """Every location that an attempt has named, orphans included (``staged_files``)."""
         sealed = read_sets(conn, tenant_id, scope_id, self.bounds.sets)
-        by_id = {one.set_id: one for one in sealed}
-        return staged_files(conn, tenant_id, scope_id, by_id, self.bounds)
+        return staged_files(conn, tenant_id, scope_id, sealed, self.bounds)
 
-    def _attempt(
-        self, conn: Connection, tenant_id: str, asked: Range, authority: Authority, *, fresh: bool
+    def _finish(
+        self, conn: Connection, tenant_id: str, prepared: Prepared, authority: Authority,
+        traffic: Traffic,
     ) -> SegmentSet:  # fmt: skip
-        with conn.transaction():
-            prepared = self.plan(conn, tenant_id, asked, authority, fresh=fresh)
         if prepared.sealed is not None:
             return prepared.sealed
         if prepared.plan is None:
-            raise CommitRefusal("segment_plan_missing", "unavailable", asked.scope_id)
-        self.stage(prepared)
+            raise CommitRefusal("segment_plan_missing", "unavailable")
+        self.stage(conn, tenant_id, prepared, authority, traffic)
         with conn.transaction():
-            return self.seal(conn, tenant_id, prepared.plan, authority)
+            return self.seal(conn, tenant_id, prepared.plan, authority, traffic)
 
-    def _require_last_attempt(
-        self, conn: Connection, tenant_id: str, plan: Plan, base: tuple[SegmentSet, ...],
-        authority: Authority,
+    def _plan(
+        self, conn: Connection, tenant_id: str, asked: Range, authority: Authority, *,
+        differing: VersionRef | None = None, decision: VersionRef | None = None,
+    ) -> Prepared:  # fmt: skip
+        work = self._work(conn, tenant_id, asked)
+        now = self._require_writable(conn, tenant_id, asked, authority, work).at
+        if work.held is not None or work.retention is None:
+            return Prepared(None, sealed=work.held)
+        content = self._content(conn, tenant_id, asked, work)
+        with conn.transaction():  # a plan of a set that is refused below is not recorded
+            plan = plan_attempt(
+                conn, tenant_id, asked, content, work.retention,
+                work.base[-1] if work.base else None, self.producer, self.store.store_id,
+                authority.policy_epoch, now, differing=differing, decision=decision,
+            )  # fmt: skip
+            files = planned_files(content, plan.files(), self.bounds)
+            self._proved(conn, asked, work, files)
+        return Prepared(plan, files, work.parts)
+
+    def _work(self, conn: Connection, tenant_id: str, asked: Range) -> _Work:
+        """Take the lock of the scope and say what the range is. Refused: one that does not follow
+        the last set, and one more set than the scope may have."""
+        scope = asked.scope_id
+        lock_scope(conn, scope)
+        require_open(conn, self.gates, tenant_id, scope)
+        require_schema_revision(conn)
+        base = read_sets(conn, tenant_id, scope, self.bounds.sets)
+        held = next((one for one in base if one.asked == asked), None)
+        if held is None:
+            _require_next(asked, base)
+            if len(base) >= self.bounds.sets:
+                raise CommitRefusal("segment_exceeds_bound", "unavailable", "sets of the scope")
+            if sum(one.segments[KEY_INDEX].records for one in base) > self.bounds.base_keys:
+                raise CommitRefusal("segment_exceeds_bound", "unavailable", "keys of the scope")
+        commits = commits_of(conn, tenant_id, asked, self.bounds)
+        if not base and has_members(conn, scope):  # every commit is the tenant's, and no set is
+            raise CommitRefusal("segment_records_differ", "unavailable", scope)
+        return _Work(base, held, commits, retention_of(asked, commits), stored_parts(conn, asked))
+
+    def _require_writable(
+        self, conn: Connection, tenant_id: str, asked: Range, authority: Authority, work: _Work
+    ) -> Permitted:
+        return require_writable(
+            conn, self.gates, tenant_id, asked.scope_id, authority, work.retention, work.parts
+        )  # fmt: skip
+
+    def _content(self, conn: Connection, tenant_id: str, asked: Range, work: _Work) -> Content:
+        return read_content(conn, tenant_id, asked, work.commits, self.bounds, self.limits)
+
+    def _proved(
+        self, conn: Connection, asked: Range, work: _Work, files: tuple[PlannedFile, ...]
+    ) -> dict[str, int]:
+        """What is proved of the rows, whatever has become of any file (``require_union``)."""
+        before = keys_before(conn, asked.scope_id, work.base, self.bounds.base_keys)
+        return require_union(conn, asked, {file.kind: file.rows for file in files}, before)
+
+    def _require_last(
+        self, conn: Connection, tenant_id: str, plan: Plan, authority: Authority
     ) -> None:  # fmt: skip
-        """Refuse a plan that is not recorded as it is, or that stands on what is no more."""
+        """Refuse a plan that is not recorded as it is, that another one has replaced, or that is
+        for another epoch, store, producer, layout or library than these."""
         asked, body = plan.asked, plan.body()
-        recorded = read_plans(conn, tenant_id, asked.scope_id, plan.set_id, ATTEMPTS_MAX)
-        if not recorded or recorded[-1].ref != plan.ref or recorded[-1].body() != body:
+        recorded = read_last_plan(conn, tenant_id, asked.scope_id, plan.set_id)
+        if recorded is None or recorded.ref != plan.ref or recorded.body() != body:
             raise CommitRefusal("segment_plan_superseded", "stale", plan.set_id)
-        if (body["format"], body["layouts"], body["producer"]) != (
-            FORMAT, LAYOUT_DIGEST, self.producer.to_json(),
-        ) or body["store_id"] != self.store.store_id:  # fmt: skip
+        own = {
+            "format": FORMAT, "layouts": LAYOUT_DIGEST, "producer": self.producer.to_json(),
+            "store_id": self.store.store_id, "library": library(),
+        }  # fmt: skip
+        if any(body[name] != value for name, value in own.items()):
             raise CommitRefusal("segment_plan_superseded", "stale", plan.set_id)
-        _require_next(asked, base)
-        if body["base"] != (base[-1].manifest.to_json() if base else None):
-            raise CommitRefusal("segment_base_changed", "stale", plan.set_id)
         if body["policy_epoch"] != authority.policy_epoch:
             raise CommitRefusal("policy_epoch_changed", "stale", asked.scope_id)
 
     def _stored(
-        self, plan: Plan, expected: tuple[PlannedFile, ...]
-    ) -> dict[str, StoredBytes]:  # fmt: skip
+        self, calls: StoreCalls, plan: Plan, expected: tuple[PlannedFile, ...]
+    ) -> tuple[dict[str, StoredBytes], dict[str, int]]:
         """What the store has of each file now, which is the file, and which the reader reads as
         the rows that were accepted."""
         planned, stored = plan.files(), {}
         opened: dict[str, SegmentFile] = {}
         rows: dict[str, tuple[Row, ...]] = {}
         for file in expected:
-            found = staged_bytes(self.store, planned[file.kind], file)
-            reader = open_file(LAYOUTS[file.kind], found.data, records=len(file.rows))
+            found = staged_bytes(calls, planned[file.kind], file)
+            reader = open_file(
+                LAYOUTS[file.kind], found.data, records=len(file.rows),
+                decoded_max=self.bounds.decoded_octets,
+            )  # fmt: skip
             rows[file.kind] = reader.rows()
             if rows[file.kind] != file.rows:
                 raise CommitRefusal("segment_rows_differ", "unavailable", file.kind)
             stored[file.kind], opened[file.kind] = found, reader
         names = {kind: str(planned[kind]["segment_id"]) for kind in KINDS}
-        require_index_followed(opened, rows, names)
-        return stored
-
-    def _base_keys(self, base: tuple[SegmentSet, ...]) -> Known:
-        """Every record of the sets before, from their verified index files."""
-        if sum(one.segments[KEY_INDEX].records for one in base) > self.bounds.base_keys:
-            raise CommitRefusal("segment_exceeds_bound", "unavailable", "keys of the scope")
-        found: dict[Any, int] = {}
-        for one in base:
-            own = keys_of(read_index(self.store, one, KEY_INDEX, self.bounds))
-            if found.keys() & own.keys():
-                raise CommitRefusal("segment_records_differ", "unavailable", one.set_id)
-            found |= own
-        return found
+        return stored, require_index_followed(opened, rows, names)
 
     def _record(
         self, conn: Connection, tenant_id: str, plan: Plan, content: Content,
-        expected: tuple[PlannedFile, ...], stored: dict[str, StoredBytes], authority: Authority,
-        now: datetime,
+        expected: tuple[PlannedFile, ...], stored: dict[str, StoredBytes],
+        checked: Mapping[str, int], authority: Authority, now: datetime,
     ) -> SegmentSet:  # fmt: skip
         """Every row of the set, in the transaction that holds the locks."""
         asked, retention, planned = plan.asked, plan.retention, plan.files()
@@ -304,17 +394,21 @@ class SegmentSets:
             "after": asked.after, "upto": asked.upto, "base": plan.body()["base"],
             "format": FORMAT, "layouts": LAYOUT_DIGEST, "retention": retention.to_json(),
             "validator": self.producer.to_json(), "plan": plan.ref.to_json(),
-            "segments": segments,
+            "segments": segments, "left_out": dict(content.left_out),
         }  # fmt: skip
         writer = Builder(asked.scope_id, self.producer, retention.policy_id)
         schema = VersionRef("Schema", D201.uri, D201.version, D201.sha256)
         validation = store_record(conn, writer, {
-            **common, "schema_ref": schema.to_json(), "codec": CODEC_ID, "checks": list(CHECKS),
-            "counts": {"commits": content.commits, "groups": content.groups,
-                       "closures": len(content.rows[CLOSURES])},
+            **common, "schema_ref": schema.to_json(), "codec": CODEC_ID,
+            "checks": [{"check": name, "result": "passed", "count": checked[name], "of": of}
+                       for name, of in CHECKS.items()],
+            "knowledge_vector": [{"scope_id": scope, "sequence": at}
+                                 for scope, at in sorted(content.vector.items())],
+            "counts": {"commits": content.commits, "groups": content.groups},
             "guards": {"job_id": authority.job_id, "fence": authority.fence,
                        "policy_epoch": authority.policy_epoch,
-                       "use_evaluation_id": str(authority.use["f1_evaluation"]["id"])},
+                       "use_evaluation_ids": [str(use["f1_evaluation"]["id"])
+                                              for use in authority.uses]},
         }, VALIDATION, plan.set_id, now)  # fmt: skip
         manifest = store_record(
             conn, writer, {**common, "validation": validation.to_json()}, MANIFEST, plan.set_id, now
@@ -347,9 +441,9 @@ class SegmentSets:
         conn.execute(_MEMBER, (scope, asked.upto, s["segment_id"], ADD))
 
 
-def _retention_of(one: SegmentSet) -> Retention:
-    kept = one.body()["retention"]
-    return Retention(kept["id"], kept["version"])
+def _require_idle(conn: Connection) -> None:
+    if conn.info.transaction_status != psycopg.pq.TransactionStatus.IDLE or conn.autocommit:
+        raise CommitRefusal("transaction_open", "invalid", "it makes its own transactions")
 
 
 def _require_next(asked: Range, base: tuple[SegmentSet, ...]) -> None:
@@ -361,4 +455,4 @@ def _require_next(asked: Range, base: tuple[SegmentSet, ...]) -> None:
         raise CommitRefusal("segment_range_gap", "invalid", asked.scope_id)
 
 
-__all__ = ["Prepared", "SegmentSets", "open_segment", "read_index"]
+__all__ = ["Prepared", "SegmentSets", "open_segment"]

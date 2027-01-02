@@ -24,7 +24,14 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Final
 
-from engine.canonical_commits import CommitRefusal, conforms, seal_artifact, validate_vector
+from engine.canonical_commits import (
+    CommitRefusal,
+    conforms,
+    parts_of,
+    require_parts_covered,
+    seal_artifact,
+    validate_vector,
+)
 from engine.canonical_projections import (
     CAPABILITIES,
     LIVE,
@@ -42,7 +49,7 @@ from engine.codec import VersionRef, owner_digest
 from engine.execution import scoped_ref
 from engine.schemas import D201
 
-from .gates import ReleaseGates, parts_of, scope_epochs, scopes_of
+from .gates import ReleaseGates, scope_epochs, scopes_of
 from .heads import Head, require_ahead
 from .manifests import Cuts, Doc, GenerationFacts, candidate_problem, release_manifest
 from .record_store import Connection, database_now, read_record, store_record
@@ -148,10 +155,7 @@ def serve_bindings(
 def require_covered(rows: Sequence[Row], bindings: Sequence[Doc]) -> None:
     """Refuse uses that leave out a resource or a field policy of anything that was accepted. The
     use of an assertion names them; whether they may be served now is judged by the gate."""
-    served = {part for binding in bindings for part in parts_of(binding)}
-    for row in rows:
-        if parts_of(row.body["current_policy_binding"]) - served:
-            raise CommitRefusal("use_not_covering", "forbidden")
+    require_parts_covered((parts_of(r.body["current_policy_binding"]) for r in rows), bindings)
 
 
 def validate(

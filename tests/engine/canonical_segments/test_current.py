@@ -4,18 +4,18 @@ PostgreSQL in the database tests."""
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
-from engine.canonical_commits import CommitRefusal, CurrentGates
+from engine.canonical_commits import CommitRefusal, CurrentGates, parts_of
 from engine.canonical_segments import current
 from engine.canonical_segments.accepted import Retention
 from engine.control import CONTROL_UNAVAILABLE
 from tests.support.canonical_commits import FixtureUse, available_witness, gates
-from tests.support.canonical_segments import RETAINED, store_use
+from tests.support.canonical_segments import RETAINED, narrowed, store_use
 from tests.support.execution import RaisingWitness
 
 NOW = datetime(2026, 1, 1, tzinfo=UTC)
@@ -92,20 +92,34 @@ class Says:
     def judge(self, binding: Any, scope_id: str, tenant_id: str, now: datetime) -> Any:
         if isinstance(self.answer, BaseException):
             raise self.answer
-        binding.clear()  # what an owner does to its copy changes nothing
+        binding["f1_evaluation"]["request_scope"].clear()  # its copy, so nobody else's
+        binding.clear()
         return self.answer
 
 
+LEFT = timedelta(seconds=60)
+
+
 def writable(
-    monkeypatch: pytest.MonkeyPatch, use: Any = None, *, epoch: int = 3,
-    gate: Any = None, retention: Retention | None = RETAINED, kernel: list[Any] | None = None,
-) -> datetime:  # fmt: skip
+    monkeypatch: pytest.MonkeyPatch, *uses: Any, epoch: int = 3, gate: Any = None,
+    retention: Retention | None = RETAINED, kernel: list[Any] | None = None, job: Any = ...,
+    given: CurrentGates | None = None, without: bool = False,
+) -> current.Permitted:  # fmt: skip
+    """``store_use`` alone if no use is given, or none ``without`` it, asked for everything that the
+    fixture's use is of."""
     asked = [] if kernel is None else kernel
+    if job is ...:
+        job = SimpleNamespace(
+            lease=SimpleNamespace(lease_until=NOW + LEFT), deadline=NOW + 2 * LEFT
+        )
     monkeypatch.setattr(current, "require_effect_authority", lambda *given: asked.append(given))
-    given = CurrentGates(available_witness, gate or FixtureUse())
-    authority = current.Authority("job-A", 1, epoch, store_use() if use is None else use)
+    monkeypatch.setattr(current, "read_job", lambda *_: job)
+    given = given or CurrentGates(available_witness, gate or FixtureUse())
+    named = uses if uses or without else (store_use(),)
+    authority = current.Authority("job-A", 1, epoch, named)
     conn: Any = Connection()
-    return current.require_writable(conn, given, "t1", "A", authority, retention)
+    parts = parts_of(store_use())
+    return current.require_writable(conn, given, "t1", "A", authority, retention, parts)
 
 
 def test_who_may_write_was_asked_for_everything_at_that_time(
@@ -113,16 +127,62 @@ def test_who_may_write_was_asked_for_everything_at_that_time(
 ) -> None:
     kernel: list[Any] = []
     use = store_use()
-    assert writable(monkeypatch, use, kernel=kernel, gate=Says(True)) == NOW
+    found = writable(monkeypatch, use, kernel=kernel, gate=Says(True))
+    assert found == current.Permitted(NOW, 60.0)
     assert use == store_use()
     (_, job, fence, context), = kernel  # fmt: skip
     assert (job, fence, context.scope_id, context.policy_epoch) == ("job-A", 1, "A", 3)
 
 
+@pytest.mark.parametrize(
+    ("lease", "deadline", "seconds"),
+    [(LEFT, LEFT / 2, 30.0), (LEFT, 2 * LEFT, 60.0), (-LEFT, LEFT, 0.0)],
+    ids=["the deadline", "the lease", "over"],
+)
+def test_the_time_left_is_that_of_the_lease_or_of_the_deadline(
+    monkeypatch: pytest.MonkeyPatch, lease: timedelta, deadline: timedelta, seconds: float
+) -> None:
+    job = SimpleNamespace(lease=SimpleNamespace(lease_until=NOW + lease), deadline=NOW + deadline)
+    assert writable(monkeypatch, job=job).seconds == seconds
+
+
+@pytest.mark.parametrize("job", [None, SimpleNamespace(lease=SimpleNamespace(lease_until=None))])
+def test_a_job_without_an_end_is_unknown(monkeypatch: pytest.MonkeyPatch, job: Any) -> None:
+    found = refusal(lambda: writable(monkeypatch, job=job))
+    assert found == ("segment_job_unknown", "unavailable")
+
+
+@pytest.mark.parametrize("member", ["resource_versions", "field_policy_versions"])
+def test_a_use_of_something_else_stores_nothing(
+    monkeypatch: pytest.MonkeyPatch, member: str
+) -> None:
+    found = refusal(lambda: writable(monkeypatch, narrowed(member)))
+    assert found == ("use_not_covering", "forbidden")
+
+
+def test_several_uses_cover_together_what_none_does_alone(monkeypatch: pytest.MonkeyPatch) -> None:
+    first, second = narrowed("resource_versions", 0, 1), narrowed("resource_versions", 2, 3)
+    assert writable(monkeypatch, first, second).at == NOW
+    for one in (first, second):
+        assert refusal(lambda one=one: writable(monkeypatch, one))[0] == "use_not_covering"
+
+
+def test_every_use_is_judged_and_one_denial_is_enough(monkeypatch: pytest.MonkeyPatch) -> None:
+    second = store_use()
+    second["f1_evaluation"]["id"] = "second"
+    gate = FixtureUse(denied={"second"})
+    assert refusal(lambda: writable(monkeypatch, store_use(), second, gate=gate))[0] == "use_denied"
+
+
+def test_a_caller_without_a_use_stores_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
+    found = refusal(lambda: writable(monkeypatch, without=True))
+    assert found == ("use_binding_invalid", "invalid")
+
+
 def test_a_caller_of_another_epoch_is_out_of_date(monkeypatch: pytest.MonkeyPatch) -> None:
     found = refusal(lambda: writable(monkeypatch, epoch=2))
     assert found == ("policy_epoch_changed", "stale")
-    found = refusal(lambda: writable(monkeypatch, store_use(2)))
+    found = refusal(lambda: writable(monkeypatch, store_use(), store_use(2)))
     assert found == ("policy_epoch_changed", "stale")
 
 
@@ -165,15 +225,17 @@ def test_only_a_plain_yes_permits(monkeypatch: pytest.MonkeyPatch, answer: Any, 
     assert refusal(lambda: writable(monkeypatch, gate=Says(answer)))[0] == code
 
 
-def test_a_denial_is_told_before_an_old_epoch(monkeypatch: pytest.MonkeyPatch) -> None:
-    found = refusal(lambda: writable(monkeypatch, store_use(2), gate=Says(False)))
+@pytest.mark.parametrize("epochs", [(2, 3), (3, 2)], ids=["of the caller", "of the use"])
+def test_an_epoch_is_told_last(monkeypatch: pytest.MonkeyPatch, epochs: tuple[int, int]) -> None:
+    """Neither a caller that is denied nor one whose uses are of something else learns it."""
+    caller, used = epochs
+    found = refusal(lambda: writable(monkeypatch, store_use(used), epoch=caller, gate=Says(False)))
     assert found[0] == "use_denied"
+    other = narrowed("resource_versions")
+    other["current_policy_epoch_at_gate"] = used
+    assert refusal(lambda: writable(monkeypatch, other, epoch=caller))[0] == "use_not_covering"
 
 
 def test_without_a_gate_nothing_is_stored(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(current, "require_effect_authority", lambda *_: None)
-    given = CurrentGates(available_witness, None)
-    authority = current.Authority("job-A", 1, 3, store_use())
-    conn: Any = Connection()
-    found = refusal(lambda: current.require_writable(conn, given, "t1", "A", authority, RETAINED))
+    found = refusal(lambda: writable(monkeypatch, given=CurrentGates(available_witness, None)))
     assert found == ("current_use_unavailable", "unavailable")

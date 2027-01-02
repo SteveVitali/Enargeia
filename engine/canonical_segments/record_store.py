@@ -42,25 +42,35 @@ store_record: Final = _record_writer()
 _RECORDS: Final = (
     b"SELECT artifact_id, digest, body FROM engine_p2.artifact_version WHERE scope_id = %s"
     b" AND kind = %s AND version = '1' AND body->>'tenant_id' = %s"
-    b" AND (%s::text IS NULL OR body->>'set_id' = %s) LIMIT %s"
 )
+_LAST: Final = b" AND body->>'set_id' = %s ORDER BY (body->>'attempt')::bigint DESC LIMIT 1"
 
 
 def read_records(
-    conn: Connection, scope_id: str, kind: str, tenant_id: str, most: int,
-    set_id: str | None = None,
+    conn: Connection, scope_id: str, kind: str, tenant_id: str, most: int
 ) -> dict[str, tuple[VersionRef, dict[str, Any]]]:  # fmt: skip
     """The tenant's records of one kind in the scope, by ID. Refused: one that is not what its
     digest names, and more than ``most``."""
-    values = (scope_id, kind, tenant_id, set_id, set_id, most + 1)
-    rows = conn.execute(_RECORDS, values).fetchall()
+    rows = conn.execute(
+        _RECORDS + b" LIMIT %s", (scope_id, kind, tenant_id, most + 1)
+    ).fetchall()  # fmt: skip
     if len(rows) > most:
         raise CommitRefusal("segment_exceeds_bound", "unavailable", kind)
-    for name, digest, body in rows:
-        if not is_sealed(body, digest):
-            raise CommitRefusal("segment_records_differ", "unavailable", str(name))
-    return {str(name): (VersionRef(kind, str(name), "1", str(digest)), dict(body))
-            for name, digest, body in rows}  # fmt: skip
+    return {str(name): _exact(kind, name, digest, body) for name, digest, body in rows}
+
+
+def read_last_attempt(
+    conn: Connection, scope_id: str, kind: str, tenant_id: str, set_id: str
+) -> tuple[VersionRef, dict[str, Any]] | None:
+    """The last of the attempts at one set that are recorded."""
+    row = conn.execute(_RECORDS + _LAST, (scope_id, kind, tenant_id, set_id)).fetchone()
+    return None if row is None else _exact(kind, *row)
+
+
+def _exact(kind: str, name: object, digest: str, body: Any) -> tuple[VersionRef, dict[str, Any]]:
+    if not is_sealed(body, digest):
+        raise CommitRefusal("segment_records_differ", "unavailable", str(name))
+    return VersionRef(kind, str(name), "1", str(digest)), dict(body)
 
 
 def database_now(conn: Connection) -> datetime:
@@ -76,6 +86,7 @@ __all__ = [
     "PRODUCER",
     "VALIDATION",
     "database_now",
+    "read_last_attempt",
     "read_records",
     "store_record",
 ]

@@ -5,7 +5,9 @@ the scope may be read, and every file that the answer needs is there with its re
 a sorted index file says whether a key is there, and the record is read at the address that the
 index names and compared with its hash, its key and its own digests. ``None`` means that there is no
 such record at the cut. Whatever is not known is refused; it is never told as "none", and nothing
-else is read instead: not the rows, not another set, not an older copy.
+else is read instead: not the rows, not another set, not an older copy. One file that the database
+says is not to be read closes its whole set, and every cut that the set covers: a key that is there
+and one that is not are answered alike (ADR-340 §7).
 
 These files are a second representation of rows that stay the authority (``authority``). What is
 read here says so, and has another type than an accepted row has, so the two are not one list. The
@@ -42,7 +44,7 @@ from .files import SegmentDamaged, SegmentFile
 from .layouts import KEY_INDEX, LAYOUTS, REVERSE_INDEX, Row
 from .sealing import open_segment
 from .sets import SegmentSet, read_sets
-from .stores import SegmentStore
+from .stores import SegmentStore, StoreCalls, Traffic
 from .validation import entry_names
 
 RECORD_PROFILE: Final = "accepted-assertion-record/1"
@@ -150,24 +152,29 @@ class _View:
 
 @dataclass(frozen=True, slots=True)
 class SegmentReader:
+    """``seconds``: how long one question may wait for the store. ``traffic``, in each question:
+    where to count what was asked of it, also if the question is refused."""
+
     store: SegmentStore
     gates: CurrentGates
     bounds: Bounds = field(default_factory=Bounds)
+    seconds: float = 30.0
 
     def assertions(
         self, conn: Connection, tenant_id: str, scope_id: str, cut: int,
-        identities: Sequence[AssertionIdentity],
+        identities: Sequence[AssertionIdentity], traffic: Traffic | None = None,
     ) -> dict[AssertionIdentity, SegmentAssertion | None]:  # fmt: skip
         """Each of the assertions as it was known at the cut."""
 
         def read(view: _View) -> dict[AssertionIdentity, SegmentAssertion | None]:
             return {name: _assertion(view, name) for name in identities}
 
-        return self._at(conn, tenant_id, scope_id, cut, read)
+        return self._at(conn, tenant_id, scope_id, cut, read, traffic)
 
     def entities(
-        self, conn: Connection, tenant_id: str, scope_id: str, cut: int, names: Sequence[str]
-    ) -> dict[str, SegmentEntity | None]:
+        self, conn: Connection, tenant_id: str, scope_id: str, cut: int, names: Sequence[str],
+        traffic: Traffic | None = None,
+    ) -> dict[str, SegmentEntity | None]:  # fmt: skip
         def read(view: _View) -> dict[str, SegmentEntity | None]:
             found: dict[str, SegmentEntity | None] = {}
             for name in names:
@@ -177,22 +184,24 @@ class SegmentReader:
                 )  # fmt: skip
             return found
 
-        return self._at(conn, tenant_id, scope_id, cut, read)
+        return self._at(conn, tenant_id, scope_id, cut, read, traffic)
 
     def resting_on(
-        self, conn: Connection, tenant_id: str, scope_id: str, cut: int, parents: Sequence[Node]
-    ) -> dict[Node, tuple[Edge, ...]]:
+        self, conn: Connection, tenant_id: str, scope_id: str, cut: int, parents: Sequence[Node],
+        traffic: Traffic | None = None,
+    ) -> dict[Node, tuple[Edge, ...]]:  # fmt: skip
         """What of this scope rests on each of the parents, by the exact reverse index. A source
         record has two kinds by which it is named, and either finds both."""
 
         def read(view: _View) -> dict[Node, tuple[Edge, ...]]:
             return {parent: tuple(sorted(_edges(view, as_stored(parent)))) for parent in parents}
 
-        return self._at(conn, tenant_id, scope_id, cut, read)
+        return self._at(conn, tenant_id, scope_id, cut, read, traffic)
 
     def index_coverage(
-        self, conn: Connection, tenant_id: str, scope_id: str, cut: int
-    ) -> IndexCoverage:
+        self, conn: Connection, tenant_id: str, scope_id: str, cut: int,
+        traffic: Traffic | None = None,
+    ) -> IndexCoverage:  # fmt: skip
         """What the reverse index of the scope covers at the cut, in the terms by which the lineage
         owner believes one (``proof_problems``, ``checksum_problem``)."""
 
@@ -203,11 +212,11 @@ class SegmentReader:
                 edges_checksum(edges),
             )  # fmt: skip
 
-        return self._at(conn, tenant_id, scope_id, cut, read)
+        return self._at(conn, tenant_id, scope_id, cut, read, traffic)
 
     def _at[Answer](
         self, conn: Connection, tenant_id: str, scope_id: str, cut: int,
-        read: Callable[[_View], Answer],
+        read: Callable[[_View], Answer], traffic: Traffic | None,
     ) -> Answer:  # fmt: skip
         """``read`` over the sets that cover the cut. Control is asked before a file is opened and
         again before anything is told: a barrier may have come while the store was read."""
@@ -215,8 +224,9 @@ class SegmentReader:
             raise CommitRefusal("segment_range_invalid", "invalid", scope_id)
         before, _ = require_open(conn, self.gates, tenant_id, scope_id)
         sets = self._covering(conn, tenant_id, scope_id, cut)
+        calls = StoreCalls(self.store, self.seconds, Traffic() if traffic is None else traffic)
         found = read(_View(
-            scope_id, cut, sets, lambda one, kind: open_segment(self.store, one, kind, self.bounds)
+            scope_id, cut, sets, lambda one, kind: open_segment(calls, one, kind, self.bounds)
         ))  # fmt: skip
         after, _ = require_open(conn, self.gates, tenant_id, scope_id)
         if after != before or self._covering(conn, tenant_id, scope_id, cut) != sets:
@@ -229,7 +239,12 @@ class SegmentReader:
         sets = read_sets(conn, tenant_id, scope_id, self.bounds.sets)
         if not sets or sets[-1].asked.upto < cut:
             raise CommitRefusal("segment_coverage_incomplete", "unavailable", scope_id)
-        return tuple(one for one in sets if one.asked.after < cut)
+        covering = tuple(one for one in sets if one.asked.after < cut)
+        for one in covering:
+            for file in one.segments.values():
+                if not file.available or file.store_id != self.store.store_id:
+                    raise CommitRefusal("segment_object_unavailable", "unavailable", scope_id)
+        return covering
 
 
 def _assertion(view: _View, name: AssertionIdentity) -> SegmentAssertion | None:

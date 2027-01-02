@@ -3,7 +3,7 @@
 ``semantic_digest`` is over the logical records in their exact order, written by the one codec.
 Nothing of the file is under it: not its segment ID, row groups, compression, writer or library.
 An index says where a record is; those addresses are left out too, and are proved by going there.
-No number here is ever a float: an accepted body is its exact engine-cjson/1 text, and the codec
+No number here is ever a float: an accepted body is its exact canonical text, and the codec
 refuses a float.
 """
 

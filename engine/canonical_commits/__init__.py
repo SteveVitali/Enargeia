@@ -19,7 +19,8 @@ schema). Modules by responsibility:
   owners, not a sandbox (``KERNEL_TABLES``, ``kernel_writes``; ADR-194 §1, ADR-197);
 * ``acceptance``: ``accept_change``/``commit_change``, the TX-A transaction (with a subtype
   owner's post-assignment ``then`` phase, ADR-165), and same-effect reconciliation;
-* ``inspection``: read-only snapshots of commit groups, their history and dependencies.
+* ``inspection``: read-only snapshots of commit groups, their history and dependencies;
+* ``use_parts``: the resources and field policies that a use is of, and whether uses cover them.
 
 Library only and Django-free: it takes the caller's connection and transaction, consumes the
 execution kernel's effect guard (``require_effect_authority``), the current-control witness, the
@@ -113,6 +114,7 @@ from .subtypes import (
     ValidatedChange,
     ValidatorIdentity,
 )
+from .use_parts import Part, parts_of, require_parts_covered
 
 __all__ = [
     "ACCEPTED_OUTCOME",
@@ -147,6 +149,7 @@ __all__ = [
     "GroupView",
     "HeadChange",
     "HeadState",
+    "Part",
     "Participant",
     "PendingChange",
     "PhaseView",
@@ -178,10 +181,12 @@ __all__ = [
     "list_groups",
     "member_frontier",
     "merge",
+    "parts_of",
     "plain_copy",
     "producer_seal",
     "read_allocation",
     "read_group",
+    "require_parts_covered",
     "require_schema_revision",
     "resolve",
     "seal_artifact",

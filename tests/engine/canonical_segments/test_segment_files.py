@@ -211,8 +211,9 @@ def test_what_the_footer_claims_is_bounded_before_a_row_is_decoded() -> None:
     rows = [(f"entity-{n}", 1, "x" * 400_000, "1", "fixture", "basis") for n in range(5)]
     data = write_file(ENTITY, rows)
     assert len(data) < 20_000
-    with pytest.raises(SegmentDamaged, match="octets decoded"):
+    with pytest.raises(CommitRefusal, match="octets decoded") as caught:
         open_file(ENTITY, data, records=5, decoded_max=1_000_000)
+    assert caught.value.code == "segment_exceeds_bound"  # nothing is wrong with the file
     assert open_file(ENTITY, data, records=5, decoded_max=3_000_000).rows() == tuple(rows)
 
 
@@ -222,3 +223,20 @@ def test_a_row_group_outside_the_file_is_damage() -> None:
     for group in (3, -1):
         with pytest.raises(SegmentDamaged):
             found.row_group(group)
+
+
+def test_a_group_without_a_row_is_refused() -> None:
+    """The rows are right, and a writer of ours never leaves such a group."""
+    rows = [ENTITIES[0]]
+    good = pyarrow.parquet.read_table(pyarrow.BufferReader(write_file(ENTITY, rows)))
+    for groups, stands in (([good], True), ([good, good.slice(1)], False)):
+        sink = pyarrow.BufferOutputStream()
+        with pyarrow.parquet.ParquetWriter(sink, good.schema, compression="zstd") as writer:
+            for table in groups:
+                writer.write_table(table)
+        data = bytes(sink.getvalue().to_pybytes())
+        if stands:
+            assert open_file(ENTITY, data, records=1).rows() == tuple(rows)
+        else:
+            with pytest.raises(SegmentDamaged, match="empty row groups"):
+                open_file(ENTITY, data, records=1)
