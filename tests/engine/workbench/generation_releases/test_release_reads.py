@@ -12,7 +12,8 @@ import pytest
 
 from engine.codec import VersionRef
 from engine.generation_releases import MARKS_MAX, OPERATIONS_MAX, Mark
-from engine.workbench.generation_releases import READS
+from engine.workbench.commands import CommandRefusal
+from engine.workbench.generation_releases import READS, RELEASES_PURPOSE
 from engine.workbench.generation_releases.projection import (
     ALWAYS,
     OF_THE_HEAD,
@@ -151,8 +152,10 @@ def test_what_may_not_be_told_now_answers_as_what_never_was(routes, read: str) -
 
 
 def _said(response: Any) -> Any:
+    """The status and the whole problem, without the random name of the request."""
     body = json.loads(response.content)
-    return response.status_code, {k: v for k, v in body.items() if k != "correlation_id"}
+    assert body.pop("request_id")
+    return response.status_code, body
 
 
 def test_nobody_who_can_say_is_an_error_and_no_empty_answer(routes) -> None:
@@ -189,7 +192,7 @@ def test_the_question_is_asked_last_and_in_a_snapshot_of_its_own(routes) -> None
         else:
             assert routes.problem(response) == (404, "absent")
     assert fired == [2, 2]
-    assert set(routes.mounted.begun) == {"REPEATABLE READ READ ONLY"}
+    assert set(routes.mounted.begun) == {"REPEATABLE READ, READ ONLY"}
 
 
 def test_another_tenant_has_nothing_and_no_scope_is_refused(routes) -> None:
@@ -202,8 +205,13 @@ def test_another_tenant_has_nothing_and_no_scope_is_refused(routes) -> None:
         assert routes.problem(routes.get(path, "other")) == (404, "absent")
     routes.owner.homes.clear()
     assert routes.problem(routes.get(RELEASES)) == (503, "dependency_unavailable")
-    routes.provider.platform = True
-    assert routes.problem(routes.get(RELEASES)) == (403, "forbidden")
+    context = routes.sessions["author"][1]
+    routes.provider.platform = True  # the shared scope check refuses it, and so does the owner
+    grant = routes.provider.current(context, "synthetic", RELEASES_PURPOSE, routes.mount.now())
+    for operation in READS:
+        with pytest.raises(CommandRefusal) as refusal:
+            routes.owner.read(operation, grant, name, {})
+        assert (refusal.value.status, refusal.value.guard) == (403, "platform_scope_required")
 
 
 def test_a_list_is_paged_and_filtered_by_one_id(routes) -> None:
