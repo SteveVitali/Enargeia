@@ -411,6 +411,21 @@ INDEX_ROUTES = (
     ("/v1/engine/generations/{id}/components", "GET", "arch_c04_7"),
 )
 
+# The ARCH-C04 generations and ARCH-C05 releases and serving heads (ADR-328).
+GENERATION_RELEASE_ROUTES = (
+    ("/v1/engine/generations", "GET", "arch_c04_1"),
+    ("/v1/engine/generations", "POST", "arch_c04_6"),
+    ("/v1/engine/generations/{id}", "GET", "arch_c04_2"),
+    ("/v1/engine/generations/{id}/history", "GET", "arch_c04_3"),
+    ("/v1/engine/generations/{id}/validate", "POST", "arch_c04_4"),
+    ("/v1/engine/generations/{id}/publish", "POST", "arch_c04_5"),
+    ("/v1/engine/releases", "GET", "arch_c05_1"),
+    ("/v1/engine/releases/compare", "POST", "arch_c05_4"),
+    ("/v1/engine/releases/{id}", "GET", "arch_c05_2"),
+    ("/v1/engine/releases/{id}/history", "GET", "arch_c05_3"),
+    ("/v1/engine/serving-heads", "GET", "arch_c05_5"),
+)
+
 # The RES-C07 relation plan reads and commands (ADR-313).
 RELATION_PLANNING_ROUTES = (
     ("/v1/engine/relation-plans", "GET", "res_c07_1"),
@@ -580,6 +595,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *CAUSAL_LINEAGE_ROUTES,
         *RELATION_PLANNING_ROUTES,
         *INDEX_ROUTES,
+        *GENERATION_RELEASE_ROUTES,
         *CONTENT_ROUTES,
         *ECONOMICS_ROUTES,
         *EVALUATION_DESIGN_ROUTES,

@@ -67,12 +67,13 @@ def scope_epochs(
     conn: Connection, gates: ReleaseGates, tenant_id: str, scopes: Iterable[str], now: datetime,
     *, owned: str | None = None,
 ) -> dict[str, int]:  # fmt: skip
-    """The stored policy epoch of each scope, each with current control and no barrier. Their rows
-    are taken in the one ascending order in which every owner takes them: ``owned`` to write, and
-    the others to share, so that nothing is accepted in them until the caller ends."""
+    """The stored policy epoch of each scope, each with current control and no barrier. With
+    ``owned``, which is the scope to write, their rows are locked in the one ascending order in
+    which every owner takes them: that one to write and the others to share, so that nothing is
+    accepted in them until the caller ends. A reader locks nothing."""
     epochs = {}
     for scope in sorted(set(scopes)):
-        mode = " FOR UPDATE" if scope == owned else " FOR SHARE"
+        mode = "" if owned is None else " FOR UPDATE" if scope == owned else " FOR SHARE"
         row = conn.execute((_SCOPE + mode).encode(), (scope,)).fetchone()
         if row is None or row[1] is not True:
             raise CommitRefusal("control_unavailable", "unavailable", scope)

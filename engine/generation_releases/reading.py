@@ -8,10 +8,12 @@ may not be told is left out of a list, a head, a comparison and a history alike,
 its ID it is as if it never was. Nothing says that one was left out: every list says the same
 constant words. When nobody can say, nothing is told.
 
-The questions are asked last in the reader's transaction, with the scopes' rows held to share, so
-what was said holds until the answer is built. ``require_rows`` is for whoever answers a question
-from the rows of a release: index rows are written in place, and one whose rows are not what it was
-published with answers nothing (``release_rows_differ``; ADR-323 §3).
+A reader asks ``may_be_told`` in a snapshot of its own after everything else was read, and it locks
+nothing: what is restricted after that snapshot is withheld from the next answer.
+
+``require_rows`` is for whoever answers a question from the rows of a release: index rows are
+written in place, and one whose rows are not what it was published with answers nothing
+(``release_rows_differ``; ADR-323 §3).
 """
 
 from __future__ import annotations

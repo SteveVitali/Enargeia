@@ -33,6 +33,7 @@ from . import (
     evaluation_runs,
     extraction,
     filters,
+    generation_releases,
     indexes,
     inventory,
     jobs,
@@ -132,6 +133,8 @@ def route_view(route: str) -> View:
             return relation_planning.serve(request, runtime(), route)
         if route in indexes.ROUTES:
             return indexes.serve(request, runtime(), route)
+        if route in generation_releases.ROUTES:
+            return generation_releases.serve(request, runtime(), route)
         if route in content_inspection.ROUTES:
             return content_inspection.serve(request, runtime(), route)
         if route in evaluation_design.ROUTES:

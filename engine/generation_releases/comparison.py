@@ -14,6 +14,7 @@ from typing import Any, Final
 
 from engine.canonical_projections import Builder
 from engine.codec import VersionRef
+from engine.execution import scoped_ref
 
 from .manifests import Doc, same
 from .reading import manifest_ref
@@ -51,6 +52,11 @@ def _by(rows: Any, key: str) -> Mapping[str, Doc]:
     return {str(row[key]): row for row in rows}
 
 
+def comparison_id_of(tenant_id: str, command_id: str) -> str:
+    """One command has one comparison."""
+    return scoped_ref("release-comparison", tenant_id, command_id).replace(":", "-")
+
+
 def record_comparison(
     conn: Connection, publisher: Builder, name: str, tenant_id: str, before: Doc, after: Doc,
     most: int, actor_ref: str, now: datetime,
@@ -82,4 +88,11 @@ def read_comparisons(
     return tuple((str(name), body, at) for name, body, at in rows)
 
 
-__all__ = ["COMPARISON", "Difference", "differences", "read_comparisons", "record_comparison"]
+__all__ = [
+    "COMPARISON",
+    "Difference",
+    "comparison_id_of",
+    "differences",
+    "read_comparisons",
+    "record_comparison",
+]

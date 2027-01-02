@@ -17,7 +17,14 @@ Publishing is a row in the installed database: it delivers nothing to anybody, a
 export or acknowledgement is claimed of it.
 """
 
-from .comparison import COMPARISON, Difference, differences, read_comparisons, record_comparison
+from .comparison import (
+    COMPARISON,
+    Difference,
+    comparison_id_of,
+    differences,
+    read_comparisons,
+    record_comparison,
+)
 from .consumers import DOMAIN, PublishedReleases
 from .gates import HeldNow, Holds, ReleaseGates
 from .manifests import (
@@ -55,6 +62,7 @@ from .reading import (
     read_validated,
     require_rows,
 )
+from .record_store import database_now
 from .references import PublicationSources, ScopeViews, scope_vector
 from .validation import Validation, last_validation, read_validation, validate
 
@@ -83,7 +91,9 @@ __all__ = [
     "Validation",
     "admit",
     "candidate_problem",
+    "comparison_id_of",
     "cuts",
+    "database_now",
     "differences",
     "effect_fingerprint",
     "has_open_operation",

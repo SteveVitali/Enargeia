@@ -50,6 +50,7 @@ from engine.execution import (
     RecordAuthority,
     Usage,
 )
+from engine.schemas import D201
 from engine.security import DigestKey, SecurityContext
 
 from ..capability_catalog import Catalog
@@ -106,6 +107,7 @@ _DETAILS: Final = {
     "generation_absent": "There is no generation to validate: rebuild first.",
     "generation_changed": "The index has another generation now: read it again.",
     "index_operation_open": "Another operation on the indexes is not finished.",
+    "release_changed": "The release that was named is not served now.",
     "vector_too_wide": "More control scopes have accepted groups than one index can name.",
     "vector_unbuildable": "Nothing was accepted yet, so there is nothing to build.",
 }
@@ -188,7 +190,9 @@ class IndexesOwner:
             (_plain(asked.target_ref) == (E201, "Index", index), "target_ref",
              "target_ref_is_another"),
             (asked.checkpoint_ref is None, "checkpoint_ref", "checkpoint_ref_unused"),
-            (not asked.basis_refs, "basis_refs", "basis_refs_unused"),
+            (not asked.basis_refs or (invocation.operation_id == REBUILD
+                                      and [_is_release(ref) for ref in asked.basis_refs] == [True]),
+             "basis_refs", "basis_refs_unused"),
         ):  # fmt: skip
             if not holds:
                 errors = [FieldError(f"/input/{member}", code)]
@@ -197,6 +201,7 @@ class IndexesOwner:
             _ACTIONS[invocation.operation_id], index, _expected(asked.target_ref),
             invocation.command_id, invocation.principal_id,
             invocation.context.guard.budget_root_id,
+            asked.basis_refs[0].id if asked.basis_refs else None,
         )  # fmt: skip
 
         def act(conn: Connection) -> OwnerResult:
@@ -322,6 +327,11 @@ def _clock(conn: Connection) -> Any:
 
 def _plain(ref: Ref) -> tuple[str, str, str]:
     return ref.schema_uri, ref.kind, ref.id
+
+
+def _is_release(ref: Ref) -> bool:
+    """The published release that may lose its rows by the rebuild (ADR-323 §3)."""
+    return (ref.schema_uri, ref.kind) == (D201.uri, "EngineReleaseManifest")
 
 
 def _expected(ref: Ref) -> VersionRef | None:

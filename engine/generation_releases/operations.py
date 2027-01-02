@@ -56,7 +56,7 @@ from engine.execution import (
 from engine.schemas import D201
 
 from .gates import ReleaseGates, scope_epochs
-from .manifests import Doc
+from .manifests import Doc, same
 from .publication import observe, publish
 from .record_store import Connection, database_now, store_record
 from .references import PublicationSources
@@ -77,7 +77,8 @@ ALIVE: Final = ("waiting", "ready", "running", "retry_wait", "suspended", "cance
 
 @dataclass(frozen=True, slots=True)
 class Request:
-    """``validation``: for a publication, the validation whose candidate the caller sent."""
+    """``validation``: for a publication, the validation whose candidate the caller sent, and
+    ``review`` what they sent of its review. It is kept word for word, and no gate relies on it."""
 
     action: Action
     generation: VersionRef
@@ -85,6 +86,7 @@ class Request:
     command_id: str
     actor_ref: str
     root_id: str
+    review: Doc | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -148,12 +150,13 @@ def admit(
         "operation_id": name, "tenant_id": tenant, "action": request.action,
         "generation_ref": request.generation.to_json(),
         "validation_ref": None if request.validation is None else request.validation.to_json(),
+        "review": None if request.review is None else dict(request.review),
         "command_id": request.command_id, "actor_ref": request.actor_ref,
         "budget_root_id": request.root_id, "publication_scope": publisher.scope_id,
     }  # fmt: skip
     held = read_operation(conn, tenant, name)
     if held is not None:
-        if any(held.plan[member] != value for member, value in plan.items()):
+        if not all(same(held.plan[member], value) for member, value in plan.items()):
             raise CommitRefusal("release_operation_differs", "conflict", name)
         return held
     if not free or has_open_operation(conn, tenant):
