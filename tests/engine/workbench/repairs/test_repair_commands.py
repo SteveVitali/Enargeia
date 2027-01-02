@@ -372,6 +372,7 @@ def test_a_command_under_lost_control_writes_nothing(routes) -> None:
 def test_the_shipped_runtime_takes_no_command(routes, operation: str) -> None:
     body = plan_of("asked").plan if operation == REQUEST else routes.mounted.control_input()
     before = before_it(routes)
-    routes.mount.repairs = None
-    response = routes.send(operation, body, None if operation == REQUEST else ONE)
+    routes.mount.repairs = routes.mount.command_provider = routes.mount.command_registry = None
+    assert not routes.mount.installed(operation)
+    response = routes.send(operation, body, None if operation == REQUEST else ONE, if_match="m")
     assert kept(routes, response, before) == (503, "dependency_unavailable")

@@ -8,13 +8,12 @@ its items is which. What the owner would refuse in any case is shown as blocked,
 
 from __future__ import annotations
 
-import hashlib
 import json
 from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime
 from typing import Any, Final
 
-from engine.codec import VersionRef, encode
+from engine.codec import VersionRef
 from engine.execution import scoped_ref
 from engine.repair_runs import (
     INTERRUPTED,
@@ -101,13 +100,9 @@ def obligation_id(name: Action) -> str | None:
     caller may rely on: whose the run is decides who may ask."""
     run_id, layer, action_id = name
     try:
-        return path_name((run_id, layer, _told_apart(layer, action_id)))
+        return path_name((run_id, layer, digest_of([layer, action_id])))
     except CommandRefusal:
         return None
-
-
-def _told_apart(layer: str, action_id: str) -> str:
-    return hashlib.sha256(encode([layer, action_id])).hexdigest()
 
 
 def obligation_of(identifier: str, named: Mapping[tuple[str, str], Any]) -> tuple[str, str] | None:
@@ -115,7 +110,7 @@ def obligation_of(identifier: str, named: Mapping[tuple[str, str], Any]) -> tupl
     node = named_by(identifier)
     if node is None:
         return None
-    return next((k for k in named if k[0] == node[1] and _told_apart(*k) == node[2]), None)
+    return next((k for k in named if k[0] == node[1] and digest_of(list(k)) == node[2]), None)
 
 
 def run_of(identifier: str) -> str | None:

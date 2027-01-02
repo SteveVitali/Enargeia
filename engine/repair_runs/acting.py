@@ -106,7 +106,9 @@ def act_as_job[T](
     work: Callable[[Actor], tuple[T, str]],
 ) -> CommandDone[T]:  # fmt: skip
     """What ``work`` did as the command's own job, or what the same command did before.
-    ``work`` answers with what it did and the name of its result."""
+    ``work`` answers with what it did and the name of its result. A transition of it names
+    ``command.ref`` in its evidence: without that the writer takes the same words of one person in
+    another command for the step that stands already, and answers with that one."""
     if context.tenant_id != command.tenant_id:
         raise refuse("tenant_required", "forbidden", "the command is of another tenant")
     for name in ("run_id", "root_id"):

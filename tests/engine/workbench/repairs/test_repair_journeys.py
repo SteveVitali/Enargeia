@@ -55,6 +55,7 @@ def test_the_stateful_slice_creates_resumes_and_reads_one_history(journey) -> No
     for again in (
         journey.send("res_c09_6", control, name, if_match=used),
         journey.send("res_c09_6", control, name),
+        journey.send("res_c09_6", resumed, name, reason="the same step for another reason"),
     ):
         assert journey.problem(again) == (412, "stale_version")
     body = journey.json(path)  # B3

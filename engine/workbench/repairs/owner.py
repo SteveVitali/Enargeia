@@ -755,7 +755,7 @@ def read_repairs(
         raise CommandRefusal("dependency_unavailable", 503, "repairs_unavailable")
     body = owner.read(operation_id, grant, identifier, query, service.clock())
     again = service.scope_for(context, REPAIRS_PURPOSE, operation_id, service.clock())
-    if (again.policy_epoch, again.tenant_id) != (grant.policy_epoch, grant.tenant_id):
+    if again.policy_epoch != grant.policy_epoch:  # of the same tenant, as both were checked
         raise CommandRefusal("stale_version", 412, "policy_epoch_changed")
     return body
 

@@ -37,6 +37,7 @@ from tests.support.repair_runs import (
     BARRIER,
     EFFECT,
     RUN,
+    SEEN,
     RepairWorld,
     new_plan,
     settled,
@@ -58,10 +59,12 @@ def _act(
     world: RepairWorld, run: RunView, command: RepairCommand, to: str = "contained",
     **members: Any,
 ) -> CommandDone[RunView]:  # fmt: skip
-    """The step ``to`` of ``run`` as the job of ``command``; a refusal leaves nothing."""
+    """The step ``to`` of ``run`` as the job of ``command``, which the step names as the owner of
+    the routes has it; a refusal leaves nothing."""
 
     def work(actor: Any) -> tuple[RunView, str]:
-        step = world.step(run, to, **({"barrier": BARRIER} | members))
+        named = {"barrier": BARRIER, "evidence": [command.ref.to_json(), SEEN]}
+        step = world.step(run, to, **(named | members))
         done = world.runs.advance(world.conn, actor, step)
         return done, done.last.body["artifact"]["id"]
 
@@ -98,12 +101,13 @@ def test_the_same_command_again_takes_no_second_step(repairs: RepairWorld) -> No
     assert other.job_id != _command(run).job_id
     with pytest.raises(CommitRefusal, match="repair_revision_stale"):
         _act(repairs, run, other)
+    assert repairs.written() == before and _job(repairs, other) is None
 
 
 def test_a_refused_step_leaves_no_job(repairs: RepairWorld) -> None:
     run = repairs.request()
     command = _command(run)
-    assert refused(lambda: _act(repairs, run, command, "ready"), repairs) == (
+    assert refused(lambda: _act(repairs, run, command, "ready", barrier=None), repairs) == (
         "repair_state_skipped"
     )
     assert _job(repairs, command) is None

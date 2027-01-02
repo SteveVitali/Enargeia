@@ -7,6 +7,10 @@ from typing import Any
 
 import pytest
 
+from engine.synthetic import REALM
+from engine.workbench.commands import CommandRefusal
+from engine.workbench.repairs import READS as OPERATIONS
+from engine.workbench.repairs import REPAIRS_PURPOSE
 from engine.workbench.repairs.projection import (
     HAND_OVER,
     ITEMS_NAMED,
@@ -221,17 +225,20 @@ def test_an_answer_of_a_past_policy_epoch_is_not_given(routes, path: str) -> Non
 
 
 @pytest.mark.parametrize("path", READS)
-@pytest.mark.parametrize("change", [{"epoch": "6"}, {"platform": True}])
-def test_an_answer_for_another_grant_is_not_given(routes, path: str, change: Any) -> None:
+@pytest.mark.parametrize(
+    ("change", "told"),
+    [({"epoch": "6"}, (412, "stale_version")), ({"platform": True}, (404, "absent"))],
+)
+def test_an_answer_for_another_grant_is_not_given(routes, path: str, change: Any, told) -> None:
     """The grant is read again once the records were found: of a later epoch, or no longer of the
-    tenant whose records they are, it releases none of them."""
+    tenant whose records they are (which the shared scope check says), it releases none of them."""
 
     def moves() -> None:
         for member, value in change.items():
             setattr(routes.provider, member, value)
 
     routes.store.between = moves
-    assert routes.problem(routes.get(path)) == (412, "stale_version")
+    assert routes.problem(routes.get(path)) == told
 
 
 def test_a_query_that_no_read_has_is_refused(routes) -> None:
@@ -241,8 +248,14 @@ def test_a_query_that_no_read_has_is_refused(routes) -> None:
 
 
 def test_a_grant_of_no_tenant_reads_nothing(routes) -> None:
-    routes.provider.platform = True
-    assert routes.problem(routes.get()) == (403, "forbidden")
+    context = routes.sessions["author"][1]
+    routes.provider.platform = True  # the shared scope check refuses it, and so does the owner
+    assert routes.problem(routes.get()) == (404, "absent")
+    grant = routes.provider.current(context, REALM, REPAIRS_PURPOSE, routes.mount.now())
+    for operation in OPERATIONS:
+        with pytest.raises(CommandRefusal) as refused:
+            routes.owner.read(operation, grant, "repair-1", {}, routes.mount.now())
+        assert (refused.value.status, refused.value.guard) == (403, "platform_scope_required")
 
 
 @pytest.mark.parametrize("path", READS)

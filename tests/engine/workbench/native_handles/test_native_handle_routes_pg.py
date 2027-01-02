@@ -141,6 +141,7 @@ def test_a_handle_that_an_open_repair_names_is_absent(
     assert scope is not None and handle in accepted
     document = json.loads(routes.get(SOURCE_RECORDS + PERMIT).content)["document"]
     of = [("C201.NativeObservationV2", one["id"], "") for one in document["observation_refs"]]
+    assert of and set(of) <= accepted
     of += [("C201.NativeAcceptedBatchV2", one["id"], "") for one in document["accepted_batch_refs"]]
     assert {"C201.NativeObservationV2", "C201.NativeAcceptedBatchV2"} == {k for k, _, _ in of}
     rules: list[Any] = [lambda n, s, one=one: n == one for one in (handle, *of)]

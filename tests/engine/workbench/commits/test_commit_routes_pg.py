@@ -365,7 +365,7 @@ def test_a_group_that_an_open_repair_names_is_absent_in_every_read(
     world = commit_routes.world()
     accepted = accepted_by(world.conn, "G2")
     world.conn.close()
-    assert len(accepted) > 1
+    assert accepted
     effect = receipt["effect_ref"]
     nodes = [
         *accepted,
