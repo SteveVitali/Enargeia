@@ -213,8 +213,10 @@ def test_a_failure_that_depends_on_the_assertions_has_one_general_code(
     monkeypatch.setattr(generations, "read_rows", refuse)
     outcome = world.operated(REBUILD)
     assert outcome.result_ref.endswith(f":{code}")
-    answers = world.answers()
-    assert code not in json.dumps(answers) and "5001" not in json.dumps(answers)
+    answers = json.dumps(world.answers())
+    assert code not in answers
+    # the number alone: a random ID or a digest may have these four digits within it
+    assert re.search(r"(?<![0-9a-f])5001(?![0-9a-f])", answers) is None
     found = routes.index()
     assert (found["state"]["lifecycle"], found["state"]["omissions"][0]) == ("failed", "refused")
     history = routes.json(f"{INDEXES}/key/history")["items"]
