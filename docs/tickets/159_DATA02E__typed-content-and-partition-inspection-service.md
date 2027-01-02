@@ -106,3 +106,71 @@ Read requirements-owner.json in full: exact root-conserved original compound bod
 - Sole operation handlers: e201_artifact_content, e201_content_partition, e201_commit_content. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/DATA02E.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+
+## 2027-01-01T03:10:35Z — coordinator dispatch note (RES04B ready: hosted CI passed on its ready head)
+
+PR-Identity: DATA02E
+
+**Branch.** `stevenvitali/enargeia-v09-data02e` forks from the RES04B head 4ed11474 (B74 O1: pipeline depth 2). RES04B is ready; any later change to it is merged forward by the coordinator. The PR targets `stevenvitali/enargeia-v09-res04b` while that PR is open.
+
+**What this is.** Three reads over content that is already stored, with their views: `e201_commit_content` (what one commit accepted), `e201_content_partition` (one whole partition) and `e201_artifact_content` (the bytes of one artifact, in pages). It writes nothing, validates no meaning and accepts nothing.
+
+**What has landed, and stays the only one of its kind:**
+
+| Part | Owner |
+|---|---|
+| Decoding, assembly and structural check of manifests and partitions; `inspect_content`, `inspect_staged` | `engine.canonical_content` (DATA02C, ADR-191 to ADR-200) |
+| Groups, receipts, who may see a group (`visible_group`), stored artifacts and their exact resolution | `engine.canonical_commits` (ADR-162 on) |
+| An accepted assertion, whole or refused | `engine.semantic_acceptance` (`read_accepted`, `read_accepted_assertion`; ADR-285 to ADR-287) |
+| Support attachments | `engine.reconciliation` (ADR-289) |
+| What an accepted record rests on | `engine.causal_lineage` (ADR-293 on) |
+| Released reads, problems, signed list cursors, the record views and the asset that is loaded on demand | `engine.workbench` (`released_reads`, `resources`), `frontend/src/knowledge/`, `frontend/src/catalog/` |
+
+Never write a second one. Check every name above against AGENTS.md and the code before you rely on it, and read the two or three newest read owners (RES01E, RES01C, RES04A) for the shape a review now expects.
+
+**The question that decides the design: what a reader may see of a body that is only partly theirs to see.** A manifest or partition holds many assertions, each with its own current use. Three answers are in the build already, and none may be widened in silence:
+- An assertion whose use does not permit now is not told, and neither is that it exists (ADR-280 to ADR-283, ADR-292, ADR-296, ADR-298).
+- The counts, order keys, first and last effect keys, byte counts, digests and dependency references of a partition speak of every assertion in it. So does the number of missing partitions.
+- `ArtifactContentPage` allows `currently_authorized_projection` beside `exact_registered_body`, with its own digest and `complete_projection`. The documents of the other two routes are the closed D202 bodies, with no member that says that something was left out.
+
+- **An open repair holds records back** (`ReleaseHolds`, asked by `UsesNow`; ADR-302). These three routes are release paths, so they ask it too, for every record that a body names, and a held one looks like one whose use has ended. The commit receipt routes do not ask yet (D-RES04B-1): say whether this ticket closes that for `engine/workbench/commits/`, or who does.
+
+State in the ADR, for each member of each of the three answers, what it tells of a record that may not be told, and what is served then. When in doubt refuse the whole answer; never serve a changed body under the digest of the stored one. What the contract cannot say goes into a row for REC.2, and what only the operator can decide goes into a row with both sides quoted at their place.
+
+**What this ticket owns:**
+- **The exact body or a refusal.** What is served as a stored body is that body: its digest computed again, its partition references, order, ranges, counts and bytes compared as their owner compares them. A body that is no longer kept, or no longer agrees, is said to be so by its code, never replaced.
+- **Pages.** A page of partitions and a page of bytes belong to one snapshot of one exact version. A cursor is bound to the caller, the artifact, its digest, the policy epoch and the place, and is refused when any of them changed. Say what an empty body, an offset at the end, a body at the limit and a changed epoch between two pages give. Ask the use again for every page.
+- **Which record an ID names.** The routes take an ID alone, and a stored artifact has a scope, a kind, an ID and a version. Find what the storage allows, choose, and refuse what is ambiguous. An ID of another tenant and one that does not exist get the same answer.
+- **Current state beside the body**: its accepting commit or that it is staged only, its restrictions, its evidence and metadata, as the packet lists them. A staged body is told to nobody but its trusted stager; say what `staging_only` then can ever be on this route.
+- **The views**, in the asset that is loaded on demand: the mounted shell has about 300 compressed bytes left. First use with nothing stored, a missing record, a refused one, a changed one and a lost connection each have their own words; keyboard, axe, 320 px and 200% text.
+
+**Not this ticket's.** Accepting, staging or validating content; the meaning of any item; queries over content (DATA04); erasure and retention (OPS03); a new storage table or index; any POST.
+
+**Rows to answer by name** (read them in full, with every later note): D-DATA02C-3 (this ticket's own), D-DATA02A-5 and D-ADMIN01A2-2 (the dedicated views and their budget), D-DATA02A-11 (paging in commit order), D-DATA02D-7 (a body with a fraction cannot be staged: what does a reader get for one stored otherwise?), D-RES01C-1, D-RES01C-5, D-RES01E-3, D-RES04A-2 and D-RES04A-4 (what may be said of a withheld record), and D-RES04B-1 (release paths that do not ask the holds).
+
+**Oracle.** `oracle_rules` and schema examples 10, 15 and 16 of D202-fixtures.json: one inline manifest and the two partitions. Serve them through the routes and compare the bytes, the digests and the exact members. Say of each what is behaviour and what is schema only.
+
+**What reviews of recent tickets found.** Name in the ADR how this ticket answers each:
+- **A read is complete or refused**, and it is one repeatable-read snapshot.
+- **Nothing withheld is told of**, by a count, an order, a gap, a cursor, a digest, an ETag, a time or a different refusal. Put two answers side by side as well as one: ADR-298 §10 shows what two together gave away.
+- **An owner that raises, answers nothing or answers another type** has said nothing: the answer is 503, never empty.
+- **Hostile sizes** are bounded before work is done: the largest partition the storage admits, 200 partitions, a deep body, a page of zero bytes. Say what one page costs the database; do not read a whole manifest for each page of bytes without saying so.
+- **Doubles hide what a database does.** RES04A's in-memory records gave a receipt its group's ID, and every right question would have been refused; its join `USING (scope_id, …)` had `scope_id` twice on the left and passed every offline test. Check each query against the DDL, and give each one a PostgreSQL case.
+- **The browser protocol**: each member of `ServerCommand` is one line, and `tests/engine/workbench/test_workbench_server.py` runs whenever it changes.
+- **Every guard has a test that fails without it.** Write the removal mutant as you write the guard.
+- **Records and statements to the operator** quote the design at its place and never say more than the code does.
+
+**A new package** goes into the dependency-rules table, the module map, docs/engineering/architecture.md, the review checker and the disabled-kernel test in the same change.
+
+**ADR numbers.** DATA02E's ADRs start at 308. Validate with the CI-pinned validator in BOTH tree and range mode. PHASE LOG entries stay under 2 KiB, use the layout's closed kinds in canonical shape (`- <time> — <kind> — <ID> …`; never `first run`, and never `done` before the BUILD_INDEX row exists), and carry a `**Deferrals:**` field. When a row closes, flip its own status cell too, not only a note. Never edit LEDGER CURRENT STATE, OPEN FINDINGS or GATE DECISIONS. Date every record from `date -u` at the moment of writing.
+
+**Testing: the host is shared and short of memory.**
+- Run offline tests (`-m "not pg"`) only through briefs/durable-tools/one_pytest.py, and PostgreSQL tests only through its `--guarded` form.
+- Exit codes 75 (too little disk or memory), 76 (paused) and 99 (the run used over 2 GiB) are never results. Hosted CI runs the PostgreSQL files: write them early, commit them, and hand back with what has not run rather than wait for memory.
+- Share one installation per file, and keep new tests cheap: hosted CI took between 57 and 82 of its 90 minutes on recent runs (F-061). State in the hand-back how many seconds your tests add.
+- Run no local full `make test`; CI is the full-suite gate.
+- Before handing back, run every test that scans all of `engine/` (`tests/architecture`, `tests/engine/egress/test_library_boundary.py`, the disabled-kernel test and the review checker).
+- Under operator decision B76, remove only the scratch copies you create yourself.
+
+**Scope and isolation.** No network, source contact, held data or metadata, paid or model call, message, deployment or production mutation. Never edit pinned fixtures, digests, byte-pinned SQL or expected values to pass a test.

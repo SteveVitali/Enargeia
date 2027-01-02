@@ -64,6 +64,15 @@ class Installed:
             as_stored(node) not in self.clear or domain in self.closed_domains
         )
 
+    def names(self, node: Node, scope_id: str) -> bool:
+        """Whether the record itself says that ``node`` is held: it is the change or one that the
+        graph reached from it, or its scope is held whole, or all is. Asked of what no graph reads:
+        ``blocks`` holds all of that while any repair is open (ADR-310 §2)."""
+        named = as_stored(node)
+        return self.effective and (
+            self.whole or named in self.held or named in self.roots or scope_id in self.scopes
+        )
+
 
 def containment_record(
     plan: ContainmentPlan, roots: Iterable[Node], *, detected_at: datetime,

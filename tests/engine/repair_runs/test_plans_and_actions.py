@@ -37,6 +37,7 @@ from tests.support.repair_runs import (
 )
 
 LATER = ("AssertionVersion", "accepted-since", "1")
+MANIFEST = ("ContentManifest", "m", "1")
 
 
 def code_of(work: Callable[[], Any]) -> str:
@@ -140,6 +141,33 @@ def test_the_installed_record_blocks_what_the_containment_blocks(plan: Any) -> N
         for domain in (None, "exports", "evaluations"):
             assert found.blocks(node, domain) == plan.blocks(node, domain)
     assert found.effective == plan.effective
+
+
+@pytest.mark.parametrize(
+    ("plan", "roots", "named", "not_named"),
+    [  # of what no graph reads (ADR-310 §2): the record's own words, each in its turn
+        (node_plan(known=(ROOT_NODE, FREE)), [ROOT_NODE], [(ROOT_NODE, "A")],
+         [(FREE, "A"), (MANIFEST, "A")]),
+        (node_plan(known=(ROOT_NODE, FREE)), [MANIFEST], [(MANIFEST, "A")], [(LATER, "A")]),
+        (node_plan(held=(ROOT_NODE, MANIFEST), known=(ROOT_NODE, FREE)), [ROOT_NODE],
+         [(MANIFEST, "A")], [(LATER, "A")]),
+        (node_plan(known=(ROOT_NODE, FREE), scopes=["B"]), [ROOT_NODE], [(MANIFEST, "B")],
+         [(MANIFEST, "A")]),
+        (node_plan(), [ROOT_NODE], [(MANIFEST, "A"), (FREE, "B")], []),
+        (node_plan(None), [ROOT_NODE], [(MANIFEST, "A")], []),
+        (whole_scope("A"), [], [(MANIFEST, "A"), (MANIFEST, "B")], []),
+        (node_plan("historical_addition", held=(MANIFEST,)), [MANIFEST], [], [(MANIFEST, "A")]),
+    ],
+)  # fmt: skip
+def test_what_a_record_names_is_narrower_than_what_it_does_not_call_clear(
+    plan: Any, roots: Any, named: Any, not_named: Any
+) -> None:
+    body = containment_record(plan, roots, detected_at=DETECTED)
+    found = installed(seal(body, "RepairContainment", "c"))
+    assert all(found.names(node, scope) for node, scope in named)
+    assert not any(found.names(node, scope) for node, scope in not_named)
+    # whatever is named is held: the narrower question never hides less than it says
+    assert all(found.blocks(node) for node, scope in named)
 
 
 def test_a_containment_too_large_for_one_record_holds_everything(

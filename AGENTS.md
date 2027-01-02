@@ -3506,3 +3506,31 @@ Read the three RES04B notes above with these changes (kept as written).
 - **`require_acceptable`** takes the acting scope with the `owning_scopes`, which must be a collection of names and never one text.
 - **An heir** is planned at exactly the base of the plan before it, or holds everything; at later commits it calls more clear and is unfit.
 - **Tests**: `tests/engine/repair_runs/test_replaced_plans.py`; `FixtureOwners.never` is what the fixture owner answers.
+
+## 2027-01-01T03:50:22Z — DATA02E engine.content_inspection and the reads of accepted content (ADR-308, ADR-309)
+
+- **`engine.content_inspection`** is the one reader of accepted content: `AcceptedContent.reading(conn, tenant, now)` gives `commit`, `partition` and `artifact`; `released` judges again with the witness before anything is told,
+  a refusal about a stored body included. It writes nothing.
+- **A change is told whole or not at all.** Its own uses, each assertion's use and every open repair are asked about every record. Content of a category without an owner (membership and relation plans, closures, publication
+  obligations) is refused: whoever lands one adds its question here.
+- **A body is told only as the exact one that was accepted**; never serve a part of it, or a changed one, under its digest. One partition is compared with `engine.canonical_content.verify_partition`, never by a second comparison.
+- **`UsesNow.all_stand(use, scopes, nodes)`** asks about many records under one use; `stands` is the same for one.
+- **Routes**: owner `engine.workbench.content_inspection` (purpose "content inspection"; `routes.CONTENT_ROUTES`; nothing connected in the shipped runtime, so each is a typed 503). `{id}` of an artifact is
+  `engine.workbench.path_names.path_name((kind, id, version))`, read back by `named_by`.
+- **View**: `frontend/src/knowledge/content-records.ts`. `RecordConfig.shown` lets a record view choose what is shown and what each link opens. `record-views.js` has a budget of 8,192 compressed bytes; the shell has about 216 left.
+- **Tests**: `tests/support/content_inspection.py` (`ContentWorld`, records in memory) and `content_routes.py`; the browser server adds `connect_content` and `spoil_content` (mirrored in `ServerCommand`). Removal mutants:
+  `docs/build/reports/DATA02E-proof/mutants.py`.
+
+## 2027-01-01T05:30:32Z — DATA02E repair round 1 (ADR-310)
+
+Read the DATA02E note above with these changes (kept as written).
+
+- **The bytes of an artifact are named as E201 has it**: its ID in the path, `kind` and `version` beside it; without `version` 422 `artifact_version_required`. Only the partition route still takes `path_name(...)`; a text that is no such name is 400 there. `{id}` of any route takes only letters, digits, `_` and `-`: check `routes.addressable` before you link.
+- **`HeldNow` has two questions.** `blocks(node)` is for a record that the causal graph reads. `names(node, scope_id)` is for what no graph reads (a manifest, a partition, a receipt): whether an open repair names it, holds its scope whole, or holds everything. `UsesNow` has `current`, `free` and `unnamed` for a reader with many records under one use; `all_stand` is gone.
+- **Who may be told** is `engine.content_inspection.reads.told`. What a change could only half read comes as `Partly`: it can say no and never yes. Bounds: `USES_MAX` different uses, `RECORDS_MAX`, `ARTIFACTS_MAX`. `CHANGE_USES` (`engine.normalization`) is the one path to the uses of a change.
+- **View**: the shared record panel drops the place of a page with the identifier and has "Show from the start".
+- **Tests**: the first change of `observed_again` was accepted under uses that ended on 2026-11-13. A positive case over it needs a change whose participants' bindings reach `UNTIL` (`two_scopes` in `test_stored_content_pg.py`). `FixtureHolds(rule, named=...)` answers both questions. Never look for a short text in `str(...)` of records with random identifiers.
+
+## 2027-01-01T08:02:53Z — DATA02E repair round 2
+
+`FixtureHolds(rule, named=...)`: `named` takes the node and the scope now, as `HeldNow.names` does. `reads.told` asks `blocks` once for each record in a pass, however many uses let it out. New mutants go at the end of their list in `docs/build/reports/DATA02E-proof/mutants.py`: the run ledger names them by number.

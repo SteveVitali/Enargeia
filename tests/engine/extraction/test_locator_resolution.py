@@ -5,6 +5,7 @@ transform chains resolve exactly to the original page, and ``001O`` never become
 from __future__ import annotations
 
 import unicodedata
+from collections.abc import Iterator, Mapping
 from dataclasses import replace
 from typing import Any
 
@@ -265,6 +266,18 @@ def test_json_pointers_resolve_in_evidence_parsed_only_in_the_sandbox(
     assert resolution(world, done, 2) == ("unavailable", ("pointer_absent",))
 
 
+def _values(body: Any) -> Iterator[Any]:
+    """Every text, number and truth value anywhere in ``body``."""
+    if isinstance(body, Mapping):
+        for member in body.values():
+            yield from _values(member)
+    elif isinstance(body, list | tuple):
+        for item in body:
+            yield from _values(item)
+    else:
+        yield body
+
+
 def test_an_ocr_literal_is_never_coerced(extraction: ExtractionWorld) -> None:
     """EX4: the key ``001O`` read with a low, uncalibrated score keeps its literal in every
     record and read; its critical field abstains (no row acceptance needing a proved key), and
@@ -272,7 +285,9 @@ def test_an_ocr_literal_is_never_coerced(extraction: ExtractionWorld) -> None:
     world = extraction
     done = executed(world)
     texts = [s["text"] for s in done.segments]
-    assert texts == ["001O", "001O"] and "0010" not in str(done.segments)
+    assert texts == ["001O", "001O"]
+    # each whole value, never a part of one: a random ID of a segment may contain "0010"
+    assert not {"0010", "10", 10} & set(_values(done.segments))
     (field,) = world.extractions.field_states(REALM, done.run_id, tenant_id=world.tenant)
     assert field.state == "abstain" and field.literals == ("001O",)
     assert "recognition_not_usable" in field.reasons

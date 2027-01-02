@@ -12,7 +12,9 @@ accepted assertions (``engine.reconciliation``) share it (ADR-289 §2).
 
 It also asks whether an open repair holds what the reader is about to tell (``ReleaseHolds``;
 ADR-302): the use of something may stand while the thing itself waits for its correction. Held is
-told like a use that does not stand, and nobody is told which of the two it is.
+told like a use that does not stand, and nobody is told which of the two it is. Of what the causal
+graph never reads, as the manifest of a change, a repair can only say whether it names it
+(``HeldNow.names``, ADR-310 §2).
 """
 
 from __future__ import annotations
@@ -33,12 +35,22 @@ from .records import RETRYABLE, Connection, Doc, NormalizationRefusal, asked, do
 DERIVE: Final = "derive"
 CURRENT_USE: Final = "/execution_request/current_policy_binding"
 _UNKNOWN: Final = "current_use_unknown"
+# The ``derive`` uses of the change of scope ``$scope``, in the body of its proposal.
+CHANGE_USES: Final = (
+    b"$.attempt.participants[*] ? (@.scope_id == $scope).current_policy_bindings[*]"
+    b' ? (@.gate_act == "derive")'
+)
 Verdict = bool | None  # ``None``: nobody can say
 Named = tuple[str, str, str]  # kind, ID and version of what a reader would tell
 
 
 class HeldNow(Protocol):
     def blocks(self, node: Named, domain: str | None = None) -> bool: ...
+
+    def names(self, node: Named, scope_id: str) -> bool:
+        """Whether an open repair says of ``node`` itself that it is held, holds the whole of its
+        scope, or holds everything. Unlike ``blocks``: what no repair ever heard of is not named."""
+        ...
 
 
 class ReleaseHolds(Protocol):
@@ -106,23 +118,49 @@ class UsesNow:
     def stands(self, use: Any, scope_ids: Sequence[str], node: Named) -> Verdict:
         """Whether ``node`` may be told: no open repair holds it, and the ``derive`` use is
         current in each of ``scope_ids``. A deadlock or a serialization failure stays itself."""
-        try:
+
+        def asked() -> Verdict:
             binding = document(lambda: use, _UNKNOWN, "/")
             verdicts = [self._in_scope(binding, scope) for scope in scope_ids]
             return every([*verdicts, self._free(node)]) if verdicts else None
+
+        return self._said(asked)
+
+    def current(self, use: Any, scope_id: str) -> Verdict:
+        """Whether the ``derive`` use is current in the scope, whatever it let out."""
+        return self._said(lambda: self._in_scope(document(lambda: use, _UNKNOWN, "/"), scope_id))
+
+    def free(self, node: Named) -> Verdict:
+        """Whether no open repair holds ``node``."""
+        return self._said(lambda: self._free(node))
+
+    def unnamed(self, node: Named, scope_id: str) -> Verdict:
+        """Whether no open repair names ``node`` of the scope (``HeldNow.names``)."""
+
+        def asked() -> Verdict:
+            held = self._repairs()
+            return _not(None if held is None else held.names(node, scope_id))
+
+        return self._said(asked)
+
+    def _said(self, ask: Callable[[], Verdict]) -> Verdict:
+        try:
+            return ask()
         except RETRYABLE:
             raise
         except Exception:  # whatever an owner raises, it did not say yes
             return None
 
-    def _free(self, node: Named) -> Verdict:
+    def _repairs(self) -> HeldNow | None:
         if not self._held:
             self._held.append(None)
             if self.holds is not None:
                 self._held[0] = self.holds.held(self.conn, self.tenant_id)
-        held = self._held[0]
-        blocked = None if held is None else held.blocks(node)
-        return not blocked if type(blocked) is bool else None
+        return self._held[0]
+
+    def _free(self, node: Named) -> Verdict:
+        held = self._repairs()
+        return _not(None if held is None else held.blocks(node))
 
     def _in_scope(self, binding: Doc, scope_id: str) -> Verdict:
         control = self.control(scope_id)
@@ -161,6 +199,10 @@ def last_pass(uses: Callable[[], UsesNow], scope_ids: Iterable[str]) -> UsesNow:
     for scope_id in sorted(set(scope_ids)):
         uses().control(scope_id)
     return uses()
+
+
+def _not(said: Any) -> Verdict:
+    return not said if type(said) is bool else None
 
 
 def every(verdicts: Sequence[Verdict]) -> Verdict:

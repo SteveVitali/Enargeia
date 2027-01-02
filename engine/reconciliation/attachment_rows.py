@@ -26,6 +26,7 @@ from engine.canonical_commits import (
     store_artifact,
 )
 from engine.codec import CodecError, SubjectError, VersionRef, owner_digest
+from engine.normalization import CHANGE_USES
 from engine.schemas import D202
 from engine.semantic_acceptance import (
     AcceptedAssertion,
@@ -44,8 +45,7 @@ _STORED: Final = (
     b" a.digest, ARRAY(SELECT o.observation_id::text FROM engine_p2.support_observation o"
     b" WHERE o.scope_id = c.scope_id AND o.attachment_id = c.artifact_id"
     b" AND o.version = c.version), m.group_id, c.artifact_id, c.version,"
-    b" (SELECT jsonb_path_query_array(p.proposal_body, '$.attempt.participants[*]"
-    b' ? (@.scope_id == $scope).current_policy_bindings[*] ? (@.gate_act == "derive")\','
+    b" (SELECT jsonb_path_query_array(p.proposal_body, '" + CHANGE_USES + b"',"
     b" jsonb_build_object('scope', c.scope_id)) FROM engine_p2.change_set p"
     b" WHERE p.group_id = m.group_id AND p.scope_id = c.scope_id)"
     b" FROM engine_p2.accepted_artifact c"
