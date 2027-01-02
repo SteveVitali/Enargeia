@@ -156,3 +156,8 @@ Evidence:
 - Time that the round's tests add, estimated and not measured: about 5 s offline and 10 to 20 s with a database (one more copy for a module, three for single cases, about 20 cases, two waits of 0.1 s).
 
 Gaps: D-DATA03A-6, D-DATA03A-7.
+
+## Hosted CI (2027-01-02T02:07:31Z)
+
+- ci: 53177721375 on 0ac97f40 failed on 11 tests (18,361 passed); 53184922155 on 851371ca was replaced by a later push; 53186440090 on 01e4ae22 failed on one wrong expectation (18,503 passed); 53193858909 on 56780c68 failed on one browser test, which found a fault of the page (18,504 passed in Python and PostgreSQL, Chromium 208 of 209); attempts 1 and 2 of 53201840580 on 3a32f647 were stopped by the 90-minute limit with nothing failed (F-061); 53225334417 on d43b79b1 passed (18,506 passed and 3 skipped in Python and PostgreSQL, checker 356, Chromium 209, validator clean in both modes).
+- Not run anywhere, because the host refuses local runs for lack of memory: the 121 offline and 31 `pg` removal mutants, and the probes of the reviewer and the auditor.

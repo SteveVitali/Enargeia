@@ -19,8 +19,8 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA03A             # 161 (repair round 1 merged; focused re-review and CI pending)
-lastCompleted:   RES01D             # ready #105, engineered/fixture layers (D-RES01D-1..6 owed: pair facts, durable store, stager and evidence, readings, mutants)
+nextTicket:      DATA03B             # 162 (dispatched from the DATA03A #106 closing head, which leaves draft when CI passes on it)
+lastCompleted:   DATA03A             # ready #106, engineered/fixture layers (D-DATA03A-1..7 owed: text/spatial/vector, rows in place, readings, runtime, mutants)
 blockedOn:
 pauseRequested:  false            # B77
 returnPass:      (none)             # comma-separated ticket ids only
@@ -31,13 +31,13 @@ dispatchTarget:  headless          # sized for fresh noncompacting runs; now dis
 buildWorktree:   /Users/stevenvitali/Enargeia
 buildBranchBase: stevenvitali/enargeia-v09
 pinnedBaseSha:   8dc9d694e060a2031e3e330ce6895392a10b14c8
-chainTip:        stevenvitali/enargeia-v09-res01d  # PR #105 ready → …data02e #104 → …res04b #103; #104–#74 ready; #73 merged
+chainTip:        stevenvitali/enargeia-v09-data03a  # PR #106 ready → …res01d #105 → …data02e #104; #105–#74 ready; #73 merged
 benchmarkSet:    PENDING_CREATE
 autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-02T00:48:06Z
+updatedAt:       2027-01-02T02:07:31Z
 ```
 
 ## OPEN FINDINGS
@@ -1701,3 +1701,5 @@ updatedAt:       2027-01-02T00:48:06Z
 - 2027-01-01T21:23:31Z — repair — DATA03A # 161 hosted CI 53193858909 on 56780c68: Python and PostgreSQL 18,504 passed and 3 skipped, checker 356, Chromium 208 passed and 1 failed; validator not reached. The failing case of `indexes.spec.ts` ran for the first time and found a fault of the page, not of the test: the shared record view (`frontend/src/catalog/record-panel.tsx`) hid what a whole page says it leaves out, here the kinds that nobody can build and who is to. It lists them now under "Omissions", in every view that uses it. The spec is unchanged. **Verify:** prettier, tsc and ESLint on the changed file clean; `record-views.js` 4,809 of 8,192 bytes compressed; no browser run on the host, so CI on this head is the proof · **Deferrals:** note on D-DATA03A-5 · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2027-01-02T00:48:06Z — coordinator — DATA03A # 161: CI runs in three parallel parts from this head on (operator decision B78, ADR-322), because the 90-minute limit had stopped two more runs on 3a32f647 in which nothing had failed. Until they were stopped, 18,504 tests had passed and 3 were skipped in Python and PostgreSQL, checker 356, and 160 of 209 Chromium tests, all five of `indexes.spec.ts` among them. Attempt 3 is replaced by the run on this head. Empty closeout commits went to #85, #86 and #96 (B79). **Verify:** the six tests of `test_harness_config.py` called directly (no pytest run), ruff clean, `make -n` of every target, the workflow parsed as YAML; the first hosted run is the proof · **Deferrals:** none opened or closed · harness: claude-code/claude-opus-5-6/coordinator
+
+- 2027-01-02T02:07:31Z — ready — DATA03A # 161 ready for the operator (engineered and fixture layers; nothing is connected in production). First run (ADR-316 to ADR-320), independent review and adversarial audit, repair round 1 (ADR-321), CI in parallel parts (ADR-322), a focused re-review by reading, and the answers to its findings. Hosted CI 53225334417 passed on d43b79b1 (repair round 1, the answers to the re-review, and CI in parallel parts): 18,506 passed and 3 skipped in Python and PostgreSQL, checker 356, Chromium 209, validator clean in both modes. This head adds records only; the PR leaves draft once CI has passed on it. Not run anywhere, because the host refuses local runs for lack of memory: the 121 offline and 31 `pg` removal mutants, and the probes of the reviewer and the auditor. The operator is asked about the readings of D-DATA03A-3. Text is assigned to DATA03B (162) and spatial, provisionally, to DATA04B (175) · **Deferrals:** D-DATA03A-1 to -7 open (-5 PARTIAL); none closed · harness: claude-code/claude-opus-5-6/coordinator

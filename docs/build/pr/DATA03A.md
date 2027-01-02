@@ -120,4 +120,11 @@ Opened D-DATA03A-6 and -7. Notes and corrections on D-DATA03A-1 to -5, D-DATA02D
 
 This PR also changes `.github/workflows/ci.yml`: Python, browser and records (lint, frontend unit tests, checker, validator) run side by side, and `check` passes only if all three did. `make test` runs the same commands as before. The 90-minute limit had stopped two runs of this PR in which nothing had failed (F-061).
 
+## Hosted CI (replaces what the evidence above calls not run)
+
+- **Hosted CI 53225334417 passed on d43b79b1 (repair round 1, the answers to the re-review, and CI in parallel parts): 18,506 passed and 3 skipped in Python and PostgreSQL, checker 356, Chromium 209, validator clean in both modes.**
+- Before it: 53177721375 on 0ac97f40 failed on 11 tests (18,361 passed); 53184922155 on 851371ca was replaced by a later push; 53186440090 on 01e4ae22 failed on one wrong expectation (18,503 passed); 53193858909 on 56780c68 failed on one browser test, which found a fault of the page (18,504 passed in Python and PostgreSQL, Chromium 208 of 209); attempts 1 and 2 of 53201840580 on 3a32f647 were stopped by the 90-minute limit with nothing failed (F-061).
+- Not run anywhere, because the host refuses local runs for lack of memory: the 121 offline and 31 `pg` removal mutants, and the probes of the reviewer and the auditor.
+- CI on the closing head is a condition of leaving draft.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
