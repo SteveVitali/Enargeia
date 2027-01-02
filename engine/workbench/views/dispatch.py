@@ -35,6 +35,7 @@ from . import (
     review_decisions,
     semantic_intake,
     semantic_knowledge,
+    semantic_programs,
     semantic_proposals,
     semantic_rules,
     shell,
@@ -102,6 +103,8 @@ def route_view(route: str) -> View:
             return semantic_rules.serve(request, runtime(), route)
         if route in semantic_proposals.ROUTES:
             return semantic_proposals.serve(request, runtime(), route)
+        if route in semantic_programs.ROUTES:
+            return semantic_programs.serve(request, runtime(), route)
         if route.startswith(commands.PREFIX):
             return commands.command(request, runtime(), route)
         if "HTTP_X_ENARGEIA_ENGINE_KEY" in request.META:

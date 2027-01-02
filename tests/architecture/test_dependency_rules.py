@@ -131,6 +131,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.canonical_content": "canonical_content",
         # the pure typed operator and interpreted-program runtime (ADR-195)
         "engine.interpreter": "interpreter",
+        # the closed IR compiler and IR registry: emission rules, manifests, programs (ADR-203)
+        "engine.semantic_programs": "semantic_programs",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
@@ -142,7 +144,7 @@ PRODUCTION_LAYERS = frozenset(
      "parser_sandbox", "native_contracts", "acquisition", "extraction", "canonical_commits",
      "native_handles", "native_acceptance", "semantic_intake", "semantic_knowledge",
      "task_configuration", "semantic_rules", "semantic_proposals", "canonical_content",
-     "interpreter"}
+     "interpreter", "semantic_programs"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -182,6 +184,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "task_configuration",
                 "semantic_rules",
                 "semantic_proposals",
+                "semantic_programs",
             }
         ),
         "execution": frozenset({"control", "codec"}),
@@ -257,6 +260,16 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
             }
         ),
         "interpreter": frozenset({"semantic_rules", "schemas", "codec"}),
+        "semantic_programs": frozenset(
+            {
+                "semantic_proposals",
+                "interpreter",
+                "semantic_rules",
+                "task_configuration",
+                "schemas",
+                "codec",
+            }
+        ),
         "test_support": PRODUCTION_LAYERS - {"root"},
     }
 )

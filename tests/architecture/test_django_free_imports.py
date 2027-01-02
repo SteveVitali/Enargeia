@@ -72,6 +72,7 @@ DJANGO_FREE_MODULES = (
     "engine.native_handles",
     "engine.canonical_content",
     "engine.interpreter",
+    "engine.semantic_programs",
     "engine.workbench.native_handles",
 )
 

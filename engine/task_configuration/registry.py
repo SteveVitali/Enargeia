@@ -514,10 +514,20 @@ class TaskConfigurations:
         for name in ("input_schema_ref", "output_schema_ref"):
             if "version" not in body[name]:
                 raise ConfigurationRefusal("invalid", "ref_not_exact", f"/{name}")
+        for kind, code, pointer in self.prompt_problems(realm, tenant_id, body)[:1]:
+            raise ConfigurationRefusal(kind, code, pointer)
+
+    def prompt_problems(
+        self, realm: str, tenant_id: str, body: Mapping[str, Any]
+    ) -> list[tuple[RefusalKind, str, str]]:
+        """What no longer holds for a prompt version's citations now, as ``(kind, code,
+        pointer)``: its input and output schemas, prohibitions and demonstrations each resolve
+        exactly (the checks its create makes; SEM02B judges a compiled model program's prompt
+        through this, ADR-206 §4)."""
         cited = [(f"/{n}", body[n]) for n in ("input_schema_ref", "output_schema_ref")]
         for member in ("prohibition_refs", "demonstration_refs"):
             cited += [(f"/{member}/{i}", r) for i, r in enumerate(body[member])]
-        self._cited(realm, tenant_id, cited)
+        return self._unresolved(realm, tenant_id, cited)
 
     def _check_program(
         self, realm: str, tenant_id: str, body: Mapping[str, Any], now: datetime

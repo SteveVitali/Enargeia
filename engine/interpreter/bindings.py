@@ -7,7 +7,11 @@ cited artifacts, cited records or operator binding no longer hold is ``stale``; 
 is ``unavailable``. The runtime never keeps a second registry, compiler or currentness rule.
 
 ``rejudge`` replays a binding's judgments in bind's order through one ``CurrentnessWalk`` of the
-rule owner, so a record several judged records reach is judged once per call (ADR-198).
+rule owner, so a record several judged records reach is judged once per call (ADR-198). A
+bind-scoped source (``walk``: one walk the caller starts for one bind or compile) judges every read
+through that walk, so the reads of one bind cost their combined closure, never one closure per
+read (D-RES01A-1; SEM02B, ADR-204 §5); the caller starts a new walk for each bind, and after any
+raise.
 """
 
 from __future__ import annotations
@@ -33,10 +37,18 @@ _KIND_OF: Final = {"registry": REGISTRY_KIND, "transform": TRANSFORM_KIND, "cond
 class RecordedRules:
     """The recorded rules, transforms and registry versions of one tenant in one realm."""
 
-    def __init__(self, rules: SemanticRules, realm: str, tenant_id: str) -> None:
+    def __init__(
+        self,
+        rules: SemanticRules,
+        realm: str,
+        tenant_id: str,
+        *,
+        walk: CurrentnessWalk | None = None,
+    ) -> None:
         self._rules = rules
         self._realm = realm
         self._tenant = tenant_id
+        self._walk = walk
 
     def _current(
         self,
@@ -64,7 +76,7 @@ class RecordedRules:
         return recorded.document()
 
     def transform(self, ref: Mapping[str, Any], operator: str, pointer: str) -> Mapping[str, Any]:
-        return self._transform(ref, operator, pointer, None)
+        return self._transform(ref, operator, pointer, self._walk)
 
     def _transform(
         self, ref: Mapping[str, Any], operator: str, pointer: str, walk: CurrentnessWalk | None
@@ -75,7 +87,7 @@ class RecordedRules:
         return body
 
     def condition(self, ref: Mapping[str, Any], pointer: str) -> Mapping[str, Any]:
-        return self._condition(ref, pointer, None)
+        return self._condition(ref, pointer, self._walk)
 
     def _condition(
         self, ref: Mapping[str, Any], pointer: str, walk: CurrentnessWalk | None
@@ -86,7 +98,7 @@ class RecordedRules:
         return body
 
     def registry(self, ref: Mapping[str, Any], pointer: str) -> Mapping[str, Any]:
-        return self._current(ref, REGISTRY_KIND, pointer)
+        return self._current(ref, REGISTRY_KIND, pointer, self._walk)
 
     def rejudge(self, acts: Sequence[Authority], charge: Callable[[Authority, int], None]) -> None:
         """Every act judged again in order through one shared walk (module docstring)."""

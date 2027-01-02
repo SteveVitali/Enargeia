@@ -65,6 +65,9 @@ from .semantic_intake import SEMANTIC_INTAKE_PURPOSE, SemanticIntakeOwner
 from .semantic_knowledge import COMMANDS as SEMANTIC_KNOWLEDGE_COMMANDS
 from .semantic_knowledge import READS as SEMANTIC_KNOWLEDGE_READS
 from .semantic_knowledge import SEMANTIC_KNOWLEDGE_PURPOSE, SemanticKnowledgeOwner
+from .semantic_programs import COMMANDS as SEMANTIC_PROGRAMS_COMMANDS
+from .semantic_programs import READS as SEMANTIC_PROGRAMS_READS
+from .semantic_programs import SEMANTIC_PROGRAMS_PURPOSE, SemanticProgramsOwner
 from .semantic_proposals import COMMANDS as SEMANTIC_PROPOSALS_COMMANDS
 from .semantic_proposals import READS as SEMANTIC_PROPOSALS_READS
 from .semantic_proposals import SEMANTIC_PROPOSALS_PURPOSE, SemanticProposalsOwner
@@ -113,6 +116,9 @@ OWNED_PURPOSES: Final = MappingProxyType(
         **dict.fromkeys((*SEMANTIC_RULES_READS, *SEMANTIC_RULES_COMMANDS), SEMANTIC_RULES_PURPOSE),
         **dict.fromkeys(
             (*SEMANTIC_PROPOSALS_READS, *SEMANTIC_PROPOSALS_COMMANDS), SEMANTIC_PROPOSALS_PURPOSE
+        ),
+        **dict.fromkeys(
+            (*SEMANTIC_PROGRAMS_READS, *SEMANTIC_PROGRAMS_COMMANDS), SEMANTIC_PROGRAMS_PURPOSE
         ),
     }
 )
@@ -177,6 +183,8 @@ class Runtime:
     # runtime (typed 503).
     semantic_rules: SemanticRulesOwner | None = None
     semantic_proposals: SemanticProposalsOwner | None = None
+    # The SEM-C05 compiled-program owner (ADR-203): ``None`` in the shipped runtime (typed 503).
+    semantic_programs: SemanticProgramsOwner | None = None
     command_state: CommandState = field(
         default_factory=lambda: CommandState.started(DigestKey.generate(), datetime.now(UTC)),
         repr=False,
@@ -249,6 +257,8 @@ class Runtime:
             return False
         if operation_id in SEMANTIC_PROPOSALS_COMMANDS and self.semantic_proposals is None:
             return False
+        if operation_id in SEMANTIC_PROGRAMS_COMMANDS and self.semantic_programs is None:
+            return False
         if operation_id == COMMIT_COMMAND and (
             self.commits is None or not self.commits.provides(operation_id)
         ):
@@ -285,6 +295,7 @@ class Runtime:
         connected |= dict.fromkeys(TASK_CONFIGURATION_READS, self.task_configuration is not None)
         connected |= dict.fromkeys(SEMANTIC_RULES_READS, self.semantic_rules is not None)
         connected |= dict.fromkeys(SEMANTIC_PROPOSALS_READS, self.semantic_proposals is not None)
+        connected |= dict.fromkeys(SEMANTIC_PROGRAMS_READS, self.semantic_programs is not None)
         connected |= dict.fromkeys(JOBS_READS, True)  # the owner provides it (above)
         connected |= dict.fromkeys(INVENTORY_READS, self.components is not None)
         connected["arch_c01_4"] = True  # this read itself

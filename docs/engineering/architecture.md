@@ -464,6 +464,23 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > through the `CompiledPrograms` seam, unavailable until SEM02B) and `pinned` (TZif zone rules and
 > Unicode tables passed in). No route, panel, grant or schema object; nothing imports it in
 > production. Tests `tests/engine/interpreter/`; support `tests/support/interpreter.py`.
+> **Update (SEM02B, ADR-203; 2026-12-25):** a new library package `engine/semantic_programs/`
+> (`-> semantic_proposals, interpreter, semantic_rules, schemas, codec`), the closed IR compiler
+> and IR registry: `emissions` (`EmissionRuleRegistry`, the C202 `EmissionRule` owner and the mapping
+> owner's `EmissionRules` seam), `manifests` (`DependencyManifests`: pinned, closed, acyclic
+> `DependencyManifest` versions), `closure` (`walk_closure`/`draft_closure`: the exact transitive
+> closure over a pinned manifest), `compiler` (`Compiler.prepare`: proposal, registry, compiler
+> target, closure, joins, IR binding, determinism; `project_program`) and `programs`
+> (`SemanticPrograms`: `compile` records an immutable `SemanticProgram` and `CompileRecord`,
+> never an activation; `program` is the interpreter's `CompiledPrograms` seam, re-judged at every
+> answer). The workbench owner `engine.workbench.semantic_programs` mounts `sem_c05_1/2/3/6`
+> (purpose `semantic programs`; `Runtime.semantic_programs` is `None` in the shipped runtime:
+> typed 503). No panel (F-054), schema object or grant. Tests `tests/engine/semantic_programs/`,
+> `tests/engine/workbench/semantic_programs/`; support `tests/support/semantic_programs.py`.
+> **Update (SEM02B repair round 1, ADR-204; 2026-12-25):** `semantic_programs` also depends on
+> `task_configuration`: task policies, model programs and budget profiles are read exactly through
+> `TaskConfigurations`. Only edge-cited emission rules and closure-reached model programs enter a
+> program; the manifest states C201 refs and D202 VersionRefs; one `CurrentnessWalk` per compile.
 
 ## What the engine is
 
@@ -596,6 +613,10 @@ engine/
                        logic, decimals, units, dates, text, geometry, keys, codebooks, joins,
                        frame, evaluation (Interpreter), conditions, bindings (RecordedRules),
                        programs (run_program, compiler seam), pinned (zone and Unicode tables)
+  semantic_programs/   the closed IR compiler and IR registry (library): vocabulary, records
+                       (refusal, CompilerTargets seam), emissions (EmissionRuleRegistry),
+                       manifests (DependencyManifests), closure (exact closure walk), compiler
+                       (Compiler), programs (SemanticPrograms, the CompiledPrograms seam)
   ontology/            the operational ontology and type registry (library): vocabulary (H1-H8,
                        D1-D8 application map, lifecycle), signatures (E201 OntologyVersion,
                        identity), compatibility, registry, conformance (C202 proposals), profiles
@@ -652,6 +673,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.semantic_rules` | the C202 owner of typed semantic rules, transforms and pinned operator registry versions: immutable `OperatorRegistryVersion` versions binding each operator of the closed IR, condition and emission vocabulary once to exact reviewed contract and implementation artifacts and exact schemas (no SQL, Python, shell or network operator; a model operator is never deterministic), `TransformRule` versions bound to the exact contract a recorded registry version binds for their operator, with that operator's own closed parameter variant, and `SemanticRule` versions whose conditions are bounded and typed (a trusted native-subject handle never feeds a deriving operator); every reference exact, never a latest fallback; cited artifacts judged again at every read (in-process; nothing is compiled or executed; ADR-185) | `SemanticRules`, `decode_rule`, `decode_transform`, `decode_registry`, `RuleRefusal`, `PinnedArtifacts` (all from `engine.semantic_rules`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.semantic_proposals` | mapping, joinability and ontology-extension proposals: immutable C202 `MappingProposal` versions whose edges keep direction, partial and no-supported mappings and source-local extensions distinct (an unsupported narrowing abstains: a broad, approximate or unmapped edge emits only a source-qualified native value or nothing), `JoinabilityProposal` relation schemas (unknown cardinality or time and missing key authority refused), `ApprovedJoinContract` admissibility separate from pair truth with the per-pair shortcut guard (`judge_pair`: null-null, ambiguity, cardinality, unknown time and endpoint type refused), and E201 `OntologyExtensionDraft` drafts adjudicated by the ontology owner through the one review book (a shared candidate handed to the one ontology registry as a draft module version); every reference exact; nothing executed (in-process; ADR-188) | `MappingProposals`, `JoinabilityProposals`, `JoinContracts`, `OntologyExtensions`, `judge_pair`, `ProposalRefusal` (all from `engine.semantic_proposals`) | checkout-only (library only; validates through `engine.schemas`) |
 | `engine.interpreter` | the pure typed operator and interpreted-program runtime: the D202 `ValueResult` algebra (five states, seven native nonpresent states, the program `null` constant), three-valued Kleene conditions (unknown and error never false), exact decimals and rational unit conversion, Gregorian dates under pinned TZif zone rules (an unknown zone stays local), pinned Unicode text normalization, pinned CRS/pipeline geometry (an unknown CRS abstains), ordered native keys, codebooks and join frame semantics; operators named by an exact registry version of the one rule registry; no network, file, clock, model or user code; nothing mounted (ADR-195) | `Interpreter`, `RecordedRules`, `run_program`, `value_result`, `join_frame`, `decode_condition_parameters` (all from `engine.interpreter`) | checkout-only (library only; validates through `engine.schemas`) |
+| `engine.semantic_programs` | the closed IR compiler and IR registry: immutable C202 `EmissionRule` versions (the logical emission ABI an edge names; every cited rule and expression citation judged by the rule owner), pinned `DependencyManifest` versions (each `(kind, id)` once, closed, acyclic, never naming the program, compile, evaluation or activation that binds them; C201 refs kept by shape), and the compile act: a current compilable `MappingProposal` head, an exact current operator registry version, the compiler's pinned targets, the exact transitive closure (every reached reference an exact manifest entry, each body read and judged current by its own owner, each leaf a pinned artifact), approved joins of the proposal's joinability proposals, the IR bound by the one interpreter and determinism computed over the closure, recorded as an immutable `interpreted_ir_v1` `SemanticProgram` and its passed `CompileRecord` (never an activation); the interpreter's `CompiledPrograms` seam answering the exact program only while its compile still holds (in-process; ADR-203) | `SemanticPrograms`, `Compiler`, `DependencyManifests`, `EmissionRuleRegistry`, `walk_closure`, `ProgramRefusal` (all from `engine.semantic_programs`) | checkout-only (library only; validates through `engine.schemas`) |
 | `engine.canonical_commits` | the sole TX-A writer: canonical commit groups and members, change sets, `canonical_change` effects and outcomes, accepted manifests, canonical heads and cumulative dependency frontiers; knowledge-vector validation; the one subtype-validator dispatch port (no installed subtype: never executed; ADR-162) | `decode_proposal`, `accept_change`, `commit_change`, `validate_vector`, `SubtypeValidators`, `CommitRefusal` (all from `engine.canonical_commits`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.execution` | the one durable-execution kernel: job states and transitions, root budget ledgers, dependencies, lease scopes and fences, cancellation scopes, effect identity, retry decisions, the atomic transactions over the installed J1/G2 job rows, read-only snapshots and budget adoption (mounted by `engine.scheduling` and `engine.workbench.jobs`; nothing granted) | `register_job`, `claim`, `renew`, `finish`, `cancel`, `reclaim`, `reconcile`, `promote`, `require_effect_authority`, `root_budget_state`, `RootLedger`, `LeaseScope`, `CurrentContext` (all from `engine.execution`) | wheel-owned by construction (reads no checkout file; library only, no entry point; not yet measured by a wheel build) |
 
@@ -703,6 +725,7 @@ codec      control     checkout          (depend on no engine package)
    semantic_proposals -> semantic_knowledge, semantic_rules, review_decisions, ontology, schemas,
                          codec
    interpreter -> semantic_rules, schemas, codec
+   semantic_programs -> semantic_proposals, interpreter, semantic_rules, schemas, codec
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
@@ -785,7 +808,12 @@ codec      control     checkout          (depend on no engine package)
   `interpreter -> semantic_rules, schemas, codec` (ADR-195: expressions, programs, frames and
   results checked by the one schema validator; operators, transforms and condition rules read and
   judged current through the one rule registry, never a second registry, compiler or selector
-  parser; no workbench owner).
+  parser; no workbench owner);
+  `semantic_programs -> semantic_proposals, interpreter, semantic_rules, schemas, codec` and
+  `workbench -> semantic_programs` (ADR-203: programs, manifests, compile records and emission
+  rules decoded by the one schema validator through the rule owner; pointers by the codec; proposals, joins, contracts,
+  profiles and views read exactly by their owners; IR bound by the one interpreter, never a
+  second compiler or evaluator; the SEM-C05 program owner `engine.workbench.semantic_programs`).
 - Forbidden examples: `security → database` (until CODEORG04 `fund03.isolation` imported the installers),
   `use_policy → security` (until CODEORG06 the evaluator imported `fund03.authorization`; it now
   imports `engine.control`), any production
