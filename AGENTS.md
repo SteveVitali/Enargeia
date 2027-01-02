@@ -3714,3 +3714,4 @@ Read the two RES04E notes above with these changes (kept as written).
 - The room of an open action (`leaves_room`) is asked of what is added, never of what is stored.
 - A place of the commit list is its caller's (`PLACES_EACH`, `CALLERS_MAX`); another caller's is 410.
 - A double of the kernel gives `JobState` values only.
+- A code in a record view is worded by `frontend/src/catalog/omission.ts` only; the one code left as it is names an item of a page.

@@ -166,3 +166,19 @@ Order: briefs/res04e-fix2.md, after the focused re-review of 56f9d6c5 (READY WIT
 | 9 CI of 56f9d6c5 | not received by the end of this round |
 
 **Checks:** Ruff check and format, the validator in tree mode and in range mode from 43dc7c3f, `mutants.py check` (98 offline, 9 `pg`, 0 without their guard). Each changed test module can be imported. The cases of the new bounds of an action were called once as plain functions, in memory. **Not run:** every test, every mutant, mypy and the browser (12% of memory free; the rule is 20%). No frontend file was changed.
+
+### The CI of 56f9d6c5, each with its cause (2027-01-02T13:12:06Z)
+
+Run 53297451736. It came after the section above was written.
+
+| case | cause | answer |
+|---|---|---|
+| `resolution-candidates.spec.ts:115` | **a fault of the product, from round 1**: each code with ": " in it was shown as it is, in every record view | only `item <number>: <identifier>` is (ADR-360 §8); unit test. The expectation of the spec was right and is unchanged |
+| `test_acting.py`, two `[failed]` | `failed` is no state of a kernel job | corrected in f4677da7: `dead_letter` |
+| `test_ways_out.py`, a dead root | the same wrong state: the root was not over for the code, so it gave the text for a living root. For each terminal state of the root's job the refusal is `repair_root_over`, whose text has the way out | `dead_letter`, in f4677da7; the expected text is unchanged |
+| `test_held_records.py`, six | the double's `effect_ref` had no digest. D201 `CommitGroupReceipt` requires a `VersionRef`, which requires one; the writer seals the receipt with it. The DDL keeps the body as JSON and does not check it | the double has a digest; the reader is unchanged |
+| `test_ways_out.py`, a plan that nobody could open | the body was over 16 KiB, so the transport refused it with an HTML 400 (F-055) | the case has a small limit for a plan that can be sent; one more case shows that nothing stands when it cannot; what a person sees is in ADR-360 §9 |
+| `test_ways_out.py`, an accepted change | the set-up: its plan says that the impact is not complete, and a run is ready with a change only if it is | a plan with a complete impact |
+| `test_ways_out.py`, evidence named exactly, two | E201 `Ref` has a version and a digest or neither, so half a reference is malformed (400, shared decoder). The 422 is for a well formed reference with neither | the case asks for all three |
+
+**Checks:** Ruff, Prettier on the changed folders, the validator in both modes, `mutants.py check`. The eight cases of `test_held_records.py` that need only a monkeypatch were called once as plain functions, and the wording function once in Node; they hold. **Not run:** every test as a test, the cases over the routes, mypy, TypeScript, ESLint and the browser (13% of memory free). What follows the corrected line in a case over the routes has never run, and was read only.

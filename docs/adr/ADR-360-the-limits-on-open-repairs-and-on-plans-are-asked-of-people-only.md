@@ -36,6 +36,10 @@ Above the limit people can still go on with the repairs that are there and end t
 
 **7. The double of the kernel.** It answered `register_job` with the state `queued`, which the kernel has not. The kernel gives `ready` for a new job without dependencies, and the present state of one that is there. `act_as_job` reads only whether the job was created, so no test rested on the wrong word. Two cases also ended a root's job as `failed`, which is no state either: a job that failed for good is `dead_letter`.
 
+**8. How a code is worded.** Repair round 1 showed every code with ": " in it as it is, so that the identifier of a listed obligation keeps its underscores. The component serves every record view, so "pass near is unavailable: no_rule_…" lost its words in the resolution view. Now only the code by which a page names its item, `item <number>: <identifier>`, is left as it is (`frontend/src/catalog/omission.ts`, with a unit test). No other text changed in round 1: besides imports and what `leads` is given, that line was all that changed in the component. The notice of a page that is not whole still writes that identifier with spaces, as it did before; the button opens by the exact one.
+
+**9. A plan that is too long to be sent.** The transport refuses a body of more than 16 KiB before this owner is asked, by Django's HTML page with status 400 (F-055, D-SEM01B-8). Nothing stands. The client cannot read that page as an answer, so the person is told that the outcome is unknown and is offered the lookup, which is not wrong and is no help. So `plan_cannot_be_told` is met by a person today only where the planner gives the plan by its name, in a replan. The typed 413 is the shared protocol's to make.
+
 ## Consequences
 
 - A worker's repair always holds what it names. The price is that a tenant with more than 32 open repairs reads nothing until some have ended.

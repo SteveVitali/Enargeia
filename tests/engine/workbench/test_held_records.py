@@ -83,7 +83,9 @@ def _groups(monkeypatch: Any, count: int) -> list[Any]:
     groups = [
         SimpleNamespace(
             group_id=f"g{n:04d}", members=(("A", n),),
-            receipt={"n": n, "effect_ref": {"kind": "Effect", "id": f"e{n}", "version": "1"}},
+            receipt={"n": n, "effect_ref": _Ref(
+                kind="Effect", id=f"e{n}", version="1", digest="e" * 64
+            ).to_json()},
             receipt_ref=_Ref(kind="Receipt", id=f"r{n}", version="1", digest="a" * 64),
         )
         for n in range(count)

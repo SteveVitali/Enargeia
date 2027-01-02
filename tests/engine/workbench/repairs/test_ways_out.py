@@ -9,10 +9,11 @@ from typing import Any
 import pytest
 
 from engine.execution import Usage
-from engine.repair_runs import acting, holds
+from engine.repair_runs import acting, holds, plans
 from engine.workbench.repairs import projection
 from engine.workbench.repairs.projection import IN_PAGES, ROOT_SPENT, TOO_LARGE
 from engine.workbench.repairs.refusals import TEXTS
+from engine.workbench.settings import DATA_UPLOAD_MAX_MEMORY_SIZE
 from tests.support.execution import AUTHORITY
 from tests.support.repair_routes import BARRIER_REF, OBLIGATIONS, RUNS, disposition, plan_of
 from tests.support.repair_runs import CLEANED, node_plan, the_change
@@ -218,9 +219,11 @@ def test_a_repair_whose_plan_alone_is_too_large_still_says_what_comes_next(
     assert body["next_operation_ids"] == ["res_c09_3", "res_c14_4"]
 
 
-def test_a_plan_that_nobody_could_open_is_not_taken(routes) -> None:
-    """Nothing of it stands: it would hold what it holds for good."""
-    plan = routes.mounted.planner.made(plan_of("wide", change=_wide))
+def test_a_plan_that_nobody_could_open_is_not_taken(routes, monkeypatch) -> None:
+    """Nothing of it stands: it would hold what it holds for good. The limit is small here: a plan
+    beyond the real one is beyond what a request may have, too (the next case)."""
+    monkeypatch.setattr(plans, "TOLD_MAX", 90_000)
+    plan = routes.mounted.planner.made(plan_of("wide"))
     before = before_it(routes)
     response = routes.send(REQUEST, plan.plan)
     assert kept(routes, response, before) == (422, "invalid_semantics")
@@ -228,7 +231,17 @@ def test_a_plan_that_nobody_could_open_is_not_taken(routes) -> None:
     assert places == ["/input/obligations"] and "in parts" in detail
 
 
+def test_a_plan_that_is_too_long_to_be_sent_reaches_nobody(routes) -> None:
+    """F-055, D-SEM01B-8: the transport refuses it, and not yet by a typed problem."""
+    plan = routes.mounted.planner.made(plan_of("wide", change=_wide))
+    assert len(json.dumps(plan.plan)) > DATA_UPLOAD_MAX_MEMORY_SIZE
+    before = before_it(routes)
+    assert 400 <= routes.send(REQUEST, plan.plan).status_code < 500
+    assert before_it(routes) == before
+
+
 def test_a_new_plan_that_nobody_could_open_is_not_taken(routes) -> None:
+    """A planner gives it by its name, so no limit of a request stands before it."""
     routes.world.ready(routes.mounted.run())
     plan = routes.mounted.planner.made(plan_of(version="2", change=_wide))
     asked = routes.mounted.control_input(ONE, of(plan.plan["artifact"]))
@@ -322,21 +335,25 @@ def test_a_decided_repair_only_goes_on(routes) -> None:
 
 
 def test_a_repair_whose_change_was_accepted_waits_for_its_record(routes) -> None:
-    run = routes.world.ready(routes.mounted.run(), change=the_change())
-    assert _reasons(routes, f"{RUNS}/{ONE}")[REPLAN] is None
+    """A run is ready with a change only where its plan says that the impact is complete."""
+    whole = node_plan(complete=True)
+    asked = routes.mounted.begin("another", "repair-2", containment=whole)
+    run, path = routes.world.ready(asked, change=the_change()), f"{RUNS}/repair-2"
+    assert _reasons(routes, path)[REPLAN] is None
     routes.world.go(run, "failed")
     routes.world.accept()
-    reasons = _reasons(routes, f"{RUNS}/{ONE}")
+    reasons = _reasons(routes, path)
     assert (
         reasons[RESUME]
         == reasons[CANCEL]
         == reasons[REPLAN]
         == ("an_accepted_change_has_to_be_recorded")
     )
-    plan = routes.mounted.planner.made(plan_of(version="2"))
+    plan = routes.mounted.planner.made(plan_of("another", "2", containment=whole))
     before = before_it(routes)
     for operation, basis in ((RESUME, ()), (REPLAN, (of(plan.plan["artifact"]),))):
-        response = routes.send(operation, routes.mounted.control_input(ONE, *basis), ONE)
+        asks = routes.mounted.control_input("repair-2", *basis)
+        response = routes.send(operation, asks, "repair-2")
         assert kept(routes, response, before) == (409, "conflict"), operation
         assert "writes it" in _said(response)[0]
 
@@ -391,11 +408,19 @@ def test_a_text_with_a_nul_is_malformed_wherever_it_stands(routes) -> None:
 # --- what is asked exactly ------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("missing", ["version", "digest"])
-def test_evidence_is_named_exactly(routes, missing: str) -> None:
-    asked = routes.mounted.control_input(ONE, BARRIER_REF, CLEANED_REF | {missing: None})
+def test_evidence_is_named_exactly(routes) -> None:
+    """A reference on the wire has a version and a digest or neither (E201 ``Ref``). One with
+    neither is well formed, and is no evidence; one with a part of it is malformed."""
+    named = {m: CLEANED_REF[m] for m in ("schema_uri", "kind", "id")}
+    half = {m: CLEANED_REF | {m: None} for m in ("version", "digest")}
     before = before_it(routes)
-    assert kept(routes, routes.send(RESUME, asked, ONE), before) == (422, "invalid_semantics")
+    for evidence, told in (
+        (named, (422, "invalid_semantics")),
+        (half["version"], (400, "invalid_request")),
+        (half["digest"], (400, "invalid_request")),
+    ):
+        asked = routes.mounted.control_input(ONE, BARRIER_REF, evidence)
+        assert kept(routes, routes.send(RESUME, asked, ONE), before) == told, evidence
 
 
 def test_two_barriers_are_ambiguous(routes) -> None:
