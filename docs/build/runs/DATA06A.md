@@ -69,6 +69,7 @@ All under `tests/engine/canonical_segments/` but for the last row.
 - **`entity_anchor` is read and copied, not written.** No production code writes it.
 - **One sort in memory under a bound**, not an external sort (ADR-335 §1, D-DATA06A-3).
 - **Found in self-review**: at REPEATABLE READ a barrier that came after the first statement would not have been seen; the code refuses that isolation now. A reader decoded a row group again for each row; it does so once now. Three sentences of the first ADR draft said more than the code does (when bounds are asked, which damage stops a seal, which scopes cannot be stored); corrected before the hand-back.
+- **Found by tracing the offline tests by hand**: two expectations were wrong (a comparison of exact numbers with plain ones, and a row that was too short for its layout). Both are corrected; the facts that the other expectations rest on were asked of the library directly. The tests themselves have still not run.
 - No BUILD_INDEX row is added: it needs the PR number. LEDGER CURRENT STATE is not edited.
 - No fresh-context review was made by this worker. The coordinator's independent review follows.
 

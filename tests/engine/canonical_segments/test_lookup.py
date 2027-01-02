@@ -28,6 +28,7 @@ from engine.canonical_segments.sets import Segment
 from engine.canonical_segments.staging import planned_files
 from engine.causal_lineage import Edge, checksum_problem, proof_problems
 from engine.codec import VersionRef, parse
+from engine.schemas import json_instance
 from engine.semantic_acceptance import AssertionIdentity
 from tests.support.canonical_commits import gates
 from tests.support.canonical_segments import (
@@ -107,7 +108,7 @@ def test_an_assertion_is_found_by_its_exact_key_with_its_exact_body(scope: Scope
         row = next(r for r in content_of([name.assertion_id], known_from=known).rows["assertions"])
         held = found[name]
         assert (held.identity, held.scope_id, held.known_from) == (name, "A", known)
-        assert held.envelope() == parse(row[-1])
+        assert held.envelope() == json_instance(parse(row[-1]))
         assert held.envelope()["semantic_digest"] == row[-3]
         assert held.authority == ROWS  # the rows count, and this is a copy of them
 

@@ -105,7 +105,7 @@ def test_a_number_that_is_no_exact_integer_is_never_written() -> None:
             write_file(ENTITY, [("entity", value, "Permit", "1", "fixture", "source_described")])
         assert caught.value.code == "segment_row_not_exact"
     with pytest.raises(CommitRefusal) as caught:
-        semantic_digest(ENTITY, [("entity", 1.5)])
+        semantic_digest(ENTITY, [("entity", 1.5, "Permit", "1", "fixture", "source_described")])
     assert caught.value.code == "segment_row_not_exact"
 
 
