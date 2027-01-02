@@ -148,3 +148,21 @@ No test, no mutant (`check` only: 87 offline and 9 `pg`, 0 without their guard) 
 
 - Passed: Ruff check and format over the whole tree, Prettier, `mutants.py check` (87 and 9, 0 lost), the validator in tree mode and in range mode from 43dc7c3f. Every changed test module can be imported. Every name that `record-panel.js` takes from `workbench.js` is exported there.
 - **Not run: mypy, the wire check, TypeScript, ESLint and the review checker.** `lint_when_free.sh` started no step: 12 to 13% of memory was free, and 20% is the rule. It was stopped. So the nine type errors are corrected by reading only, and `frontend/build.ts` has been run but not type-checked.
+
+## Repair round 2 (2027-01-02T12:41:18Z)
+
+Order: briefs/res04e-fix2.md, after the focused re-review of 56f9d6c5 (READY WITH MINORS). Code in f4677da7; decisions in ADR-360. No further review follows; the coordinator reads the diff.
+
+| item | answer |
+|---|---|
+| 1 who the two limits refuse | people only, by `require_within_limits` after the step; the writer refuses nobody for them. Cases: a worker's repair above the limit holds everything; a worker's repair that is too large is opened by its pages; people are refused for both. Mutants for both sides |
+| 2 a disposition after its due time | the time is judged inside the step. The one other check of this kind, the policy records, was inside already and is asked before the job is registered now; what is left before the look-up is the shape of the request, and the shared protocol |
+| 3 a replan that is too large | the reviewer's probe is a route test, and the mutant has it |
+| 4 an action beyond the bounds | worked on as before, and a stored plan with one can be read |
+| 5 which command left an obligation so | ADR-360 §4: only the job, at `arch_c11_9` |
+| 6 places per caller | 50 each, 1,000 callers; several processes: note on D-ADMIN01B-2 |
+| 7 nits | the order of the locks is changed; the other two are a sentence each in ADR-360 §6 |
+| 8 mypy | the double gives `ready` or the present state (`JobState`). No test rested on `queued`: only `created` is read. Found beside it: two cases ended a job as `failed`, which the kernel has not, and say `dead_letter` now |
+| 9 CI of 56f9d6c5 | not received by the end of this round |
+
+**Checks:** Ruff check and format, the validator in tree mode and in range mode from 43dc7c3f, `mutants.py check` (98 offline, 9 `pg`, 0 without their guard). Each changed test module can be imported. The cases of the new bounds of an action were called once as plain functions, in memory. **Not run:** every test, every mutant, mypy and the browser (12% of memory free; the rule is 20%). No frontend file was changed.

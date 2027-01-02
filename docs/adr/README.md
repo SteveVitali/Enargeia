@@ -345,3 +345,4 @@ One row per ADR, numeric order. Regenerate with `build-memory adr-index`
 | [ADR-357](ADR-357-what-a-mounted-repair-can-reach-and-the-findings-of-earlier-reviews.md) | What a mounted repair can reach today, and how this ticket answers the findings of earlier reviews | RES04E | Accepted |
 | [ADR-358](ADR-358-what-a-command-on-a-repair-tells-is-true-and-every-repair-has-a-way-on.md) | What a command on a repair tells is true of that command, and every repair that holds something has a way on | RES04E | Accepted |
 | [ADR-359](ADR-359-the-component-of-the-record-views-is-loaded-with-the-first-of-them.md) | The component of the record views is loaded with the first of them, and runs with the shell's React | RES04E | Accepted |
+| [ADR-360](ADR-360-the-limits-on-open-repairs-and-on-plans-are-asked-of-people-only.md) | The limits on open repairs and on the size of a plan are asked of people only | RES04E | Accepted |

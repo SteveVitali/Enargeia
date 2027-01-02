@@ -1332,3 +1332,6 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > `change_accepted`, `has_room` and `answered`. The workbench's assets are built by `frontend/build.ts`: the component of
 > the record views is the asset `record-panel.js`, which takes React and the shared parts from the running shell
 > (`frontend/src/shell/shared.ts`). No new layer or edge.
+>
+> **Update (RES04E repair round 2, ADR-360; 2027-01-02):** `engine.repair_runs` exports `require_within_limits`, the
+> limits that are asked of people's commands only. No new module or edge.

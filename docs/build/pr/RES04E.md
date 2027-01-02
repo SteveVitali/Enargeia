@@ -31,13 +31,20 @@ Each step of a repair needs a job at a live fence, and an HTTP command has none.
 - An obligation is reachable from every list; a plan that nobody could open is refused; a repair that is too large still says its state.
 - A repair that was worked on can be handed over, also from a root that is over. A refusal names what is missing.
 - Each refusal has words that say what to do, and nothing is shown as available that is always refused.
-- A planner that breaks its word is 503, one damaged repair hides no other, and a tenant cannot open more repairs than can be read.
+- A planner that breaks its word is 503, one damaged repair hides no other, and a person cannot open more repairs than can be read.
 - The commit list always goes on. A handle that names a withheld observation or batch is withheld too.
 - The component of the record views is loaded on demand: the page is about 1,530 bytes under its limit.
 
+## What repair round 2 changed (ADR-360)
+
+- **The limits on the number of open repairs and on the size of a plan refuse people only.** A worker's repair is always recorded. Above 32 open ones everything of the tenant is withheld, as before this ticket.
+- A disposition that is sent again after its due time is told its own result.
+- An action that is beyond the bounds of evidence already is worked on as before.
+- The places of the commit list are per caller. Several server processes would need one store for them (D-ADMIN01B-2).
+
 ## What to review
 
-- `engine/repair_runs/acting.py`: the job of a command.
+- `engine/repair_runs/acting.py`: the job of a command, and the limits for people.
 - `engine/workbench/repairs/owner.py`: what a command names, and what it is refused for.
 - `engine/workbench/repairs/store.py`: two transactions for a read, one for a command (ADR-354).
 - `engine/workbench/held_records.py` and `commits/owner.py`: what is withheld, and how a page is filled (ADR-356).
@@ -61,7 +68,7 @@ AC1 engineered: met. AC2 fixture-verified: met-engineered(D-RES04E-1). AC3 stagi
 
 - Ruff passes. One frontend unit file passed (4 cases).
 - Compressed: `workbench.js` 148,574 (150,104 before this ticket), `record-views.js` 6,737 of 8,192, `record-panel.js` 2,293 of 4,096.
-- Each statement was read against the DDL. Mutants: 87 offline and 9 `pg`, each finds its guard; none has run.
+- Each statement was read against the DDL. Mutants: 98 offline and 9 `pg`, each finds its guard; none has run.
 - Tests added, estimated: 25 to 40 s offline, 15 to 25 s with a database, about 10 s in Chromium.
 
 ## Deferrals
