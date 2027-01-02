@@ -138,3 +138,81 @@ Implement only the trusted fixed record150/arch_c04_4 adapter into the original 
 ## 2026-11-27T05:08:32Z — coordinator routing note (CODEORG10B, ADR-070/071/090)
 
 engine.synthetic.corpus.prepare_generation_inputs can raise CorpusSourceError, which is not one of the five names the DATA03B synthetic-import exception allows (ADR-070 §1, ADR-071 §1). The A3 adapter therefore cannot catch it by name. When this ticket adds its single exception-table row, decide how the adapter handles corpus source failures: add the exception class to the allowed names through a reviewed ADR, or have the corpus raise one of the allowed types. Keep the table fail-closed, with a seeded control. Harness: claude-code/claude-opus-5-5/coordinator.
+
+
+## 2027-01-02T02:08:19Z — coordinator dispatch note (DATA03A's repaired version green in CI)
+
+PR-Identity: DATA03B
+
+**Branch.** `stevenvitali/enargeia-v09-data03b` forks from the DATA03A head 80b95568 (B74 O1: pipeline depth 2). The coordinator merges later DATA03A changes forward. The PR targets `stevenvitali/enargeia-v09-data03a` while that PR is open.
+
+**What this is.** The one publication writer: a generation that DATA03A built is validated, and then one transaction (TX-P) publishes one immutable release with its vector, its head and its outbox row, by compare-and-set. With eleven operations: `arch_c04_1` to `arch_c04_6` (generations: list, one, history, validate, publish, build) and `arch_c05_1` to `arch_c05_5` (releases: list, one, history, compare; serving heads).
+
+**What has landed, and stays the only one of its kind:**
+
+| Part | Owner |
+|---|---|
+| The components of a generation, their receipts, its account, `build`, `compare`, `restore`, `read_generation`, `require_every_scope`, `latest_vector`; index operations as kernel jobs; `arch_c04_7` | `engine.canonical_projections` (ADR-316 to ADR-321) |
+| Groups, commits, causal vectors (`validate_vector`), kernel records and seals | `engine.canonical_commits` |
+| The current release guard of a read, and who may be told now (`HeldNow`, `UsesNow`) | `engine.release`, `engine.repair_runs` (ADR-301 to ADR-307) |
+| Jobs, fences, leases, root budgets, effects, outbox rules | `engine.execution`, `engine.scheduling` |
+| Current control | `engine.control`, `engine.current_control` |
+| Ontology and type versions; mappings; resolution (not landed: RES02A on) | `engine.ontology`, `engine.semantic_rules`; 164 on |
+| The prospective milestone guard `MilestonePhases.admit` | `engine.workbench.evaluation_design` (ADR-238) |
+| Digest profiles `release-manifest/2` and `release-effect/2` | `engine.codec` |
+| The fixed generation inputs of the synthetic fixture | `engine.synthetic.corpus.prepare_generation_inputs` |
+| The operations module, commands, released reads, signed cursors, path names | `engine.workbench` |
+
+Never write a second one. Check each name against AGENTS.md and the code before you rely on it. `engine.release` is the read guard, so the new package needs another name.
+
+**What this ticket owns:**
+- **Validation** (`arch_c04_4`): `building` to `validated` or `failed`, from the exact rows, receipts and account; every component of the registered required set; vector, schema and digest agree (rules 12 and 13). A validation is a fact about a generation, never an approval.
+- **TX-P** (`arch_c04_5`; 08 §5 step 6, canonical §11.1 step 6): the publisher's own job and fence, the release head and every included scope locked in one order, the exact accepted vector, manifest digests, complete required components, current policy and the expected prior head, then release, scopes, head and outbox together. A lost compare-and-set needs a full rebase and never overwrites.
+- **`ReleaseScope` in full** (D-DATA03A-6): ontology, mapping, resolution and coverage references, native acceptance references, the policy epoch at the build, and the explicit zero of a scope before its first commit, with its proof. Nothing may be filled in that no owner states. `resolution_ref` and `mapping_refs` are required, and no resolution owner has landed: say what a release can be today, and refuse the rest by name.
+- **The A3 adapter** (D-DATA00F1-4): the one production module that may import from `engine.synthetic`, for exactly the names of ADR-071 §1, record 150 and `arch_c04_4` only. Its row goes into the dependency test's exception table and the module map's `import_exceptions` in the same commit, with a seeded control. The corpus can also raise `CorpusSourceError`, which is not an allowed name: decide it in an ADR (coordinator note of 2026-11-27 above).
+- **Every A3 negative of D-DATA00F1-4** that belongs to this handler, each with no ready transition, receipt, head or outbox row. The composed sequence A0 to A6 is DATA08's and PROOF04's.
+- **Stored vector validations** of a release (D-DATA02A-6). The digest subject of a vector over no or several groups is REC.2's: do not invent one.
+- **Eleven mounted operations** with their views, history, lost answers and refusals.
+
+**Questions that decide the design. Answer each in an ADR:**
+1. **Rows are written in place, and a release must not change** (D-DATA03A-2, ADR-321 §2). A rebuild, a later revision or a projection version can rewrite the rows that a served generation rests on. What does the publisher require, what does a rebuild ask before it writes, and what does a served release answer if its rows no longer compare equal? `restore` exists. Silence is not an answer.
+2. **Build over HTTP** (`arch_c04_6`) against the rebuild of an index (`arch_c10_4`): one builder, two commands. Say what each names, which scopes a caller may choose, who asks `require_every_scope`, and what a request states that the owner must find for itself.
+3. **Who publishes what.** `release_head` is one per publication scope. What is a publication scope of a tenant, who may publish into it, and how does one tenant never see or block another's head?
+4. **The caller sends a whole `EngineReleaseManifest` and a `ReviewInput`.** Which members are proof, which are only compared with what the owner finds, and which review suffices? A caller's word is never evidence. An all-zero digest is the browser's stand-in and never a reference.
+5. **Complete readiness** (MP-CLAIM, BR-PROOF; O207, then O208): ordinary publication keeps its original gates; a release that is to be relied on as complete readiness needs seven duties that are current. The stored, trusted operation and purpose decide which applies, never a switch in the request. `MilestonePhases.admit` is called from the handler (D-PROOF03A-3); its `CompleteReadiness` seam is PROOF03B's and not connected, so that branch is a typed refusal. Rerun the eleven O208 `phase_cases` through this handler.
+6. **After the COMMIT.** `published_lower_bound`, `visibility_observed_at`, a COMMIT that does not answer, a publisher that dies, a cancellation that arrives before or after. What is told at each point, and by which lookup is it settled? Publication is not delivery.
+7. **What is told of a release whose accepted content is partly withheld, held by an open repair, or whose use has ended.** A list, a head, a comparison and a history are each a channel: counts, digests, order, gaps, refusals. Read how ADR-320 and ADR-321 §3 settled it for indexes, and keep to one reading.
+8. **The text component.** `search_projection` is in this packet, so the component `text` is this ticket's (coordinator decision, D-DATA03A-1). It needs a registered text configuration, which nobody has registered. Build it with a registered configuration if the packet and the DDL settle one; otherwise say exactly which registration is missing and who gives it, and leave it refused by name. Never register a language or a configuration on a guess.
+
+**Rows to answer by name** (read them in full, with every later note): D-DATA00F1-4, D-DATA02A-6, D-PROOF03A-3, D-RES04A-3, D-RES04B-1, D-DATA03A-1 to -7, D-DATA02D-4, D-RES01C-5, D-RES04A-4, D-DATA02E-2. Read all of DEFERRALS.md, in parts if needed: a row that the last ticket did not read cost it a red CI run.
+
+**Oracle.** `schema_examples/13` (the release of two scopes), `digest_vectors/5` and `/6`, and `current_use_bindings/serve` of D201-fixtures.json, as the contract lists them; the A3 binding with its four current fields. Give the exact result, and a case for each way in which it would become false. Say of each what is behaviour and what is schema only.
+
+**Not this ticket's.** Sealed segments (163); the query compiler, sessions and results (174, 175); equality views (164 on); repairs over HTTP (165); closures (166); delivery and export; the composed A-stateful run (DATA08, PROOF04); any runtime grant (F-018).
+
+**What reviews of recent tickets found.** Name in the ADR how this ticket answers each:
+- **The design may have a table for it.** Search the packet and the full contract files before you call anything a reading, and quote the place.
+- **A recorded thing is judged by its own cut**, never by what the tenant has now. Test a later commit in the same scope, a first commit in another scope, a closure, and a second tenant.
+- **What an act asked of a registry is an input**: pin it, or the same work later gives another answer.
+- **No digest that is told may cover a small number or a yes/no that is not told.** Try the small values in a test.
+- **An owner that raises, answers nothing, a truthy value or another type** has said nothing.
+- **Hostile sizes** are bounded before work is done. Say what one publication and one list cost on a large tenant.
+- **One order of locks**, written down once and kept everywhere; a busy answer is a 409, not a wait into a 503.
+- **Doubles hide what a database does.** Check each query and each insert against the DDL with its CHECKs, foreign keys and `check_release_scope`, and give each one a PostgreSQL case. A setup that damages a row asserts that it changed exactly one.
+- **A case that registers a job pays from a root of its own** (`fresh_root`): a shared one has 900 seconds.
+- **Commands**: a lost answer, a repeated key with one member changed, a stale head, a changed epoch, a cancelled or exhausted root.
+- **Every name fits a route** (`routes.addressable`): no colon.
+- **Whole-tree scans** fail for a new package: the disabled-kernel list, the seal writers in `test_producer_seals.py`, the dependency table, internal imports (take names from a package, never from its modules), the Django-free list, the egress and interpreter boundaries, the review checker. Update each in the same change.
+- **The browser protocol**: each member of `ServerCommand` is one line. The mounted shell has about 500 bytes left of 153,600, so views belong in the assets that are loaded on demand.
+- **Every guard has a test that fails without it.** Write the removal mutant as you write the guard.
+- **Records and statements to the operator** quote the design at its place and never say more than the code does.
+
+**ADR numbers.** DATA03B's ADRs start at ADR-323. Validate with the CI-pinned validator in BOTH tree and range mode. PHASE LOG entries stay under 2 KiB, use the layout's closed kinds in canonical shape (`- <time> — <kind> — <ID> …`; never `first run`, and never `done` before the BUILD_INDEX row exists), and carry a `**Deferrals:**` field. When a row closes, flip its own status cell too, not only a note. Never edit LEDGER CURRENT STATE, OPEN FINDINGS or GATE DECISIONS. Date every record from `date -u` at the moment of writing.
+
+**Testing: the host is short of memory, so hosted CI is the only test run.**
+- Try offline tests (`-m "not pg"`) only through briefs/durable-tools/one_pytest.py, and never wait for memory. Exit codes 75, 76 and 99 are never results. Start no PostgreSQL run.
+- So read each test against the code, the fixture and the DDL line by line before you commit it, and run ruff, mypy, tsc and ESLint. Name in the run ledger what has not run.
+- Keep new tests cheap: CI's Python part has a limit of 90 minutes (ADR-322) and took 74 minutes in DATA03A's green run, and runs of earlier tickets were stopped by that limit with nothing failed (F-061). State in the hand-back how many seconds your tests add.
+- Under operator decision B76, remove only the scratch copies you create yourself.
+
+**Scope and isolation.** No network, source contact, held data or metadata, paid or model call, message, deployment or production mutation. "Publish" here is a row in an isolated test database, never a release to anybody. Never edit pinned fixtures, digests, byte-pinned SQL or expected values to pass a test.
