@@ -26,7 +26,7 @@ a general one (``engine.workbench.indexes``).
 from __future__ import annotations
 
 import contextlib
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from typing import Any, Final, Literal
@@ -89,8 +89,8 @@ ALIVE: Final = ("waiting", "ready", "running", "retry_wait", "suspended", "cance
 @dataclass(frozen=True, slots=True)
 class Request:
     """``expected``: the generation the command was given for, or ``None`` for an index that has
-    none. ``root_id``: the budget root that pays. ``yields``: the published release that may lose
-    its rows by a rebuild (``generations.build``)."""
+    none. ``root_id``: the budget root that pays. ``yields``: the published release, by its exact
+    reference, that may lose its rows by a rebuild (``generations.build``)."""
 
     action: Action
     index: str
@@ -98,7 +98,7 @@ class Request:
     command_id: str
     actor_ref: str
     root_id: str
-    yields: str | None = None
+    yields: VersionRef | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -156,8 +156,11 @@ def require_index(index: str) -> None:
 def admit(
     conn: Connection, request: Request, *, context: CurrentContext, authority: RecordAuthority,
     builder: Builder, bounds: Bounds | None = None,
+    told: Callable[[VersionRef], bool] = lambda release: True,
 ) -> Operation:  # fmt: skip
-    """Record one operation and its job in the caller's transaction (module docstring)."""
+    """Record one operation and its job in the caller's transaction (module docstring). ``told``:
+    whether the caller may be told of the release that is to give way. One of which they may not is
+    refused as one that is not served, and it is asked of a name that is no release too."""
     tenant, bounds = context.tenant_id, bounds or Bounds()
     require_index(request.index)
     free = try_lock_tenant(conn, tenant)
@@ -168,7 +171,8 @@ def admit(
         "expected_ref": None if request.expected is None else request.expected.to_json(),
         "command_id": request.command_id, "actor_ref": request.actor_ref,
         "budget_root_id": request.root_id, "capabilities": list(ROW_QUERY),
-        "projection_version": VERSION, "yields": request.yields,
+        "projection_version": VERSION,
+        "yields": None if request.yields is None else request.yields.to_json(),
     }  # fmt: skip
     held = read_operation(conn, tenant, name)
     if held is not None:
@@ -178,7 +182,9 @@ def admit(
         return held
     if not free or has_open_operation(conn, tenant):
         raise CommitRefusal("index_operation_open", "conflict")
-    _require_yielding(conn, tenant, request.yields)
+    if request.yields is not None and not told(request.yields):
+        raise CommitRefusal("release_changed", "stale")
+    _require_yielding(conn, tenant, plan["yields"])
     vector = latest_vector(conn, tenant)
     current = current_generation(conn, tenant, vector)
     if (None if current is None else current.ref) != request.expected:
@@ -278,13 +284,20 @@ def read_operations(
     dead = [one.job_id for one in found if one.unanswered]
     if not dead:
         return tuple(found)
-    tried = dict(conn.execute(_ATTEMPTED, (tenant_id, dead)).fetchall())
+    tried = last_attempts(conn, tenant_id, dead)
     for at, one in enumerate(found):
         if one.unanswered:
             said = [one.recorded_at, tried.get(one.job_id)]
             said += [rows[at][-1]] if one.job_state == "cancelled" else []
             found[at] = replace(one, ended_at=max(t for t in said if t is not None))
     return tuple(found)
+
+
+def last_attempts(
+    conn: Connection, tenant_id: str, job_ids: Sequence[str]
+) -> dict[str, datetime]:
+    """When the kernel last wrote of an attempt of each job. One that had none is left out."""
+    return dict(conn.execute(_ATTEMPTED, (tenant_id, list(job_ids))).fetchall())
 
 
 def has_open_operation(conn: Connection, tenant_id: str) -> bool:
@@ -499,10 +512,11 @@ def _require_unchanged(tenant: str, plan: Doc, vector: Vector, current: Generati
         raise CommitRefusal("generation_changed", "stale")
 
 
-def _require_yielding(conn: Connection, tenant: str, release: str | None) -> tuple[str, ...]:
-    """The release that gives way, once it is a published head of the tenant."""
-    if release is None:
+def _require_yielding(conn: Connection, tenant: str, named: Doc | None) -> tuple[VersionRef, ...]:
+    """The release that gives way, once it is exactly a published head of the tenant."""
+    if named is None:
         return ()
+    release = VersionRef.from_json(dict(named))
     if release not in served_generations(conn, tenant):
         raise CommitRefusal("release_changed", "stale")
     return (release,)
@@ -528,6 +542,7 @@ __all__ = [
     "Request",
     "admit",
     "has_open_operation",
+    "last_attempts",
     "operation_id_of",
     "read_operation",
     "read_operations",

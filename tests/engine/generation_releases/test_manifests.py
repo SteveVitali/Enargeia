@@ -4,6 +4,7 @@ the generation as it is now (ADR-324 §§1-2). Nothing here reads a database."""
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
@@ -16,8 +17,9 @@ from engine.generation_releases import (
     manifest_problem,
     release_manifest,
 )
+from engine.generation_releases.validation import attempted
 from tests.support.canonical_commits import d201_registry
-from tests.support.generation_releases import example, facts, resealed
+from tests.support.generation_releases import example, facts, resealed, serve_binding
 
 DIGEST = "1f8fec31f6d891be37453c680a259ab31a4c0255c21cce85da47402714dac411"
 FINGERPRINT = "7221995f938fda456f4ef6b470fa9ef8d594f7271fbdb8aff98acffda0317d33"
@@ -48,6 +50,16 @@ def test_a_manifest_that_is_written_is_the_one_of_the_design() -> None:
     assert made == body
 
 
+def test_an_attempt_that_is_written_makes_a_manifest() -> None:
+    """It names its uses twice, and no part of one is the same object as a part of the other."""
+    body = example()
+    (own,) = body["publish_attempt"]["participants"]
+    own = {k: v for k, v in own.items() if k != "current_policy_bindings"} | {"attempt_id": "x"}
+    made = attempted(own, [serve_binding(3), serve_binding(4)], datetime(2026, 11, 12, tzinfo=UTC))
+    assert made["participants"][0]["current_policy_bindings"] == made["read_policy_bindings"]
+    assert manifest_problem(resealed(body, publish_attempt=made)) is None
+
+
 def test_what_is_no_manifest_is_refused_by_what_is_wrong_with_it() -> None:
     body = example()
     unordered = body | {"scope_vector": list(reversed(body["scope_vector"]))}
@@ -73,7 +85,7 @@ def _component(position: int, **changes: Any) -> list[Any]:
 @pytest.mark.parametrize(
     ("changes", "problem"),
     [({"generation_id": "another"}, "candidate_generation_differs"),
-     ({"storage_mode": "immutable_segments"}, "candidate_generation_differs"),
+     ({"storage_mode": "canonical_segments"}, "candidate_generation_differs"),
      ({"scope_vector": example()["scope_vector"][:1]}, "candidate_vector_differs"),
      ({"vector_validation_ref": d201_registry(10)["artifact"] | {"id": "another"}},
       "vector_validation_differs"),

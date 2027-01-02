@@ -1,11 +1,14 @@
 """Validating one generation: whether its rows hold now what it recorded, and the one manifest
-that may be published of it (``arch_c04_4``; ADR-324 §§2-4).
+that may be published of it (``arch_c04_4``; ADR-324 §§2-4, ADR-330 §§1 and 7).
 
 ``validate`` reads every accepted assertion at the generation's own cut again and compares each
 component. What was accepted later, in any scope, is outside. Then it pins what a release of it
 says: the references of each scope, the stored validation of its vector, the uses it is to be
 served under and the release it would follow. The record holds all of it, so publishing asks
-nobody again what was pinned.
+nobody again what was pinned. Everything is read first. Then the control rows are locked in their
+one order, and only then anything is written: a record of the publication scope holds its row too.
+
+A generation that is behind the served release makes no candidate. It could not be published.
 
 A validation is a fact about a generation at one moment. It approves nothing and publishes
 nothing: every gate is asked again by ``publication``. A generation can be validated again, under
@@ -14,13 +17,14 @@ another root or after another release; its last validation is the one that count
 
 from __future__ import annotations
 
+import copy
 import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any, Final
 
-from engine.canonical_commits import CommitRefusal, conforms, validate_vector
+from engine.canonical_commits import CommitRefusal, conforms, seal_artifact, validate_vector
 from engine.canonical_projections import (
     CAPABILITIES,
     LIVE,
@@ -31,12 +35,15 @@ from engine.canonical_projections import (
     Generation,
     Row,
     compare,
+    epochs_at_build,
     read_rows,
 )
 from engine.codec import VersionRef, owner_digest
 from engine.execution import scoped_ref
 from engine.schemas import D201
 
+from .gates import ReleaseGates, parts_of, scope_epochs, scopes_of
+from .heads import Head, require_ahead
 from .manifests import Cuts, Doc, GenerationFacts, candidate_problem, release_manifest
 from .record_store import Connection, database_now, read_record, store_record
 from .references import PublicationSources, asked, compiler_ref, scope_vector
@@ -97,10 +104,8 @@ _GROUPS: Final = (
 )
 
 
-def vector_proof(
-    conn: Connection, publisher: Builder, name: str, vector: Cuts, now: datetime
-) -> dict[str, Any]:
-    """Store the D201 ``KnowledgeVectorValidation`` of the vector (rules 1 and 33).
+def vector_proof(conn: Connection, name: str, vector: Cuts, now: datetime) -> dict[str, Any]:
+    """The sealed D201 ``KnowledgeVectorValidation`` of the vector (rules 1 and 33).
 
     D201 shows what ``group_membership_digest`` is over for a vector whose cuts are the members of
     one group: the receipt of that group. What it is for several groups is not stated anywhere
@@ -119,11 +124,10 @@ def vector_proof(
         "validated_at": wire_time(now), "result": found.result,
         "missing_or_future_requirements": [],
     }  # fmt: skip
-    store_record(conn, publisher, body, VECTOR, name, now)
-    stored = read_record(conn, VECTOR, name)
-    if stored is None or not conforms(stored, D201, VECTOR):
+    sealed = seal_artifact(body, VECTOR, name)
+    if not conforms(sealed, D201, VECTOR):
         raise CommitRefusal("vector_validation_malformed", "unavailable")
-    return stored
+    return sealed
 
 
 def serve_bindings(
@@ -144,32 +148,26 @@ def serve_bindings(
 def require_covered(rows: Sequence[Row], bindings: Sequence[Doc]) -> None:
     """Refuse uses that leave out a resource or a field policy of anything that was accepted. The
     use of an assertion names them; whether they may be served now is judged by the gate."""
-
-    def named(one: Doc) -> set[tuple[str, str, str]]:
-        scope = one["f1_evaluation"]["request_scope"]
-        return {(member, r["id"], r["version"])
-                for member in ("resource_versions", "field_policy_versions")
-                for r in scope[member]}  # fmt: skip
-
-    served = {part for binding in bindings for part in named(binding)}
+    served = {part for binding in bindings for part in parts_of(binding)}
     for row in rows:
-        if named(row.body["current_policy_binding"]) - served:
+        if parts_of(row.body["current_policy_binding"]) - served:
             raise CommitRefusal("use_not_covering", "forbidden")
 
 
 def validate(
     conn: Connection, tenant_id: str, held: Generation, publisher: Builder,
-    sources: PublicationSources, *, validation_id: str, root_id: str, attempt: Mapping[str, Any],
-    epochs: Mapping[str, int], prior: str | None, bounds: Bounds, beat: Any = lambda: None,
+    sources: PublicationSources, gates: ReleaseGates, *, validation_id: str, root_id: str,
+    attempt: Mapping[str, Any], head: Head, bounds: Bounds, beat: Any = lambda: None,
 ) -> Validation:  # fmt: skip
-    """Validate ``held`` in the caller's transaction, which holds the tenant's lock. ``attempt``:
-    the publication scope's participant without its bindings. ``epochs``: the stored policy epoch
-    of each scope of the vector. Refused: ``components_differ`` when the rows are not the
-    generation's, and by its name whatever nobody states."""
+    """Validate ``held`` in the caller's transaction, which holds the tenant's lock, so nobody moves
+    ``head`` meanwhile. ``attempt``: the publication scope's participant without its bindings.
+    Refused: ``generation_superseded`` behind the head, ``components_differ`` when the rows are not
+    the generation's, and by its name whatever nobody states."""
     if held.state not in LIVE:
         raise CommitRefusal("generation_not_live", "conflict", held.state)
-    now = database_now(conn)
-    proof = vector_proof(conn, publisher, validation_id, held.vector, now)
+    require_ahead(held.vector, head)
+    now, epochs = database_now(conn), epochs_at_build(conn, held.ref)
+    proof = vector_proof(conn, validation_id, held.vector, now)
     facts = generation_facts(conn, tenant_id, held, proof, bounds, beat)
     if any(facts.found.get(c["kind"]) != c["digest"] for c in held.components):
         raise CommitRefusal("components_differ", "conflict")
@@ -180,8 +178,8 @@ def validate(
     release_id = release_id_of(tenant_id, validation_id)
     candidate = release_manifest(
         facts, scopes, compiler_ref(sources, str(held.body()["query_compiler"])),
-        release_id=release_id, effect_key=f"{release_id}:publish", prior=prior, root_id=root_id,
-        attempt=attempted(attempt, bindings, now),
+        release_id=release_id, effect_key=f"{release_id}:publish", prior=head.release_id,
+        root_id=root_id, attempt=attempted(attempt, bindings, now),
     )  # fmt: skip
     if (problem := candidate_problem(facts, candidate)) is not None:
         raise CommitRefusal(problem, "unavailable")
@@ -191,6 +189,9 @@ def validate(
         "knowledge_vector": proof["vector"],
         "component_receipts": [c["validation_receipt"] for c in candidate["components"]],
     }  # fmt: skip
+    home = publisher.scope_id
+    scope_epochs(conn, gates, tenant_id, scopes_of(home, held.vector), owned=home)
+    store_record(conn, publisher, proof, VECTOR, validation_id, now)
     store_record(conn, publisher, body, VALIDATION, validation_id, now)
     moved = conn.execute(
         b"UPDATE engine_p2.generation SET state = 'validated', validation_receipt_id = %s"
@@ -204,12 +205,13 @@ def validate(
 
 
 def attempted(own: Mapping[str, Any], bindings: Sequence[Doc], now: datetime) -> dict[str, Any]:
-    """The D201 ``ChangeAttempt`` of one job's attempt, under ``bindings``."""
+    """The D201 ``ChangeAttempt`` of one job's attempt, under ``bindings``. It names them twice, and
+    each time they are its own: to the one validator a container with two places is no JSON."""
     participant = {k: v for k, v in own.items() if k != "attempt_id"}
     return {
         "attempt_id": own["attempt_id"], "submitted_at": wire_time(now),
-        "participants": [participant | {"current_policy_bindings": [dict(b) for b in bindings]}],
-        "read_policy_bindings": [dict(b) for b in bindings],
+        "participants": [participant | {"current_policy_bindings": copy.deepcopy([*bindings])}],
+        "read_policy_bindings": copy.deepcopy([*bindings]),
     }  # fmt: skip
 
 

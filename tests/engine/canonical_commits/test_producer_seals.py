@@ -32,10 +32,13 @@ from engine.canonical_commits import (
     phase_guard,
     producer_seal,
     seal_artifact,
+    store_artifact,
+    store_exact_record,
 )
 from engine.canonical_commits import artifacts as kernel_artifacts
 from engine.codec import VersionRef
 from engine.native_handles import registration
+from tests.support.generation_releases import example, resealed
 from tests.support.paths import REPO_ROOT
 
 MINTERS = {
@@ -392,3 +395,42 @@ def test_a_seal_writes_only_its_own_kinds_and_its_owner_cannot_be_preempted() ->
 
 def test_every_reserved_kind_has_a_minting_owner() -> None:
     assert set(ARTIFACT_KIND_PRODUCERS.values()) == set(MINTERS)
+
+
+def test_a_record_with_a_profile_of_its_own_is_stored_as_it_is_or_not_at_all() -> None:
+    """``release-record/1`` (ADR-330 §3): the whole manifest, its digest beside it, and only with
+    the seal of its producer. No sealed artifact takes the place of it."""
+    seal, now = _closure_seal(_writers()["generation releases"]), datetime(2026, 1, 1, tzinfo=UTC)
+    written: list[Any] = []
+
+    class Keeps(_IdleConnection):
+        def execute(self, query: bytes, params: Any) -> Any:
+            written.append(params)
+            return SimpleNamespace(rowcount=1)
+
+    conn: Any = Keeps()
+    given: Any = {"producer_ref": PRODUCER_REF, "retention_ref": "r", "recorded_at": now}
+    kind, manifest = "EngineReleaseManifest", resealed(example())
+
+    def refused(act: Any) -> str:
+        with pytest.raises(CommitRefusal) as caught:
+            act()
+        return caught.value.code
+
+    def exact(named: str, record: Any, producer: Any = seal) -> Any:
+        return store_exact_record(conn, "A", named, "r-1", record, producer=producer, **given)
+
+    assert refused(lambda: exact("FixtureRecord", manifest)) == "artifact_profile"
+    assert refused(lambda: exact(kind, manifest, "generation releases")) == "artifact_kind_owned"
+    other = manifest | {"fingerprint": "a" * 64}  # not the one of its own members
+    assert refused(lambda: exact(kind, other)) == "artifact_shape"
+    sealed = seal_artifact({"manifest": manifest}, kind, "r-1")
+
+    def artifact() -> Any:
+        return store_artifact(conn, "A", sealed, producer=seal, **given)
+
+    assert refused(artifact) == "artifact_profile" and written == []
+    ref = exact(kind, manifest)
+    (row,) = written
+    assert json.loads(row[6]) == manifest  # with nothing added
+    assert row[7:10] == (ref.digest, "release-record/1", "engine-cjson/1")

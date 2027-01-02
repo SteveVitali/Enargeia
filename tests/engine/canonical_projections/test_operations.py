@@ -25,7 +25,14 @@ from engine.canonical_projections import (
 from engine.canonical_projections.generations import generation_id_of
 from engine.execution import ExecutionRefusal
 from tests.support.canonical_commits import context
-from tests.support.canonical_projections import AT, BUILDER, TENANT, generation, operation
+from tests.support.canonical_projections import (
+    AT,
+    BUILDER,
+    TENANT,
+    generation,
+    head_ref,
+    operation,
+)
 from tests.support.execution import AUTHORITY, limits
 
 NAME = "index-operation-1"
@@ -298,17 +305,19 @@ def test_the_rows_of_a_published_head_are_written_as_it_had_them(
     done = SimpleNamespace(generation=HELD, coverage=SimpleNamespace(counts={}), resumed=True,
                            rewritten=0)  # fmt: skip
     told: list[tuple[str, Any]] = []
-    heads = {"release-1": HELD.generation_id}
+    served = head_ref("release-1")
+    heads = {served: HELD.generation_id}
     monkeypatch.setattr(operations, "served_generations", lambda *_: heads)
     monkeypatch.setattr(operations, "current_generation", lambda *_: HELD)
     for name in ("build", "restore"):
         monkeypatch.setattr(operations, name, lambda *_, act=name, **options: (
             told.append((act, options.get("yielding"))), done)[1])  # fmt: skip
     worked(planned())
-    worked(planned(yields="release-1"))
-    assert told == [("restore", None), ("build", ("release-1",))]
-    with pytest.raises(CommitRefusal, match="release_changed"):
-        worked(planned(yields="release-0"))
+    worked(planned(yields=served.to_json()))
+    assert told == [("restore", None), ("build", (served,))]
+    for other in (head_ref("release-0"), head_ref("release-1", "0" * 64)):
+        with pytest.raises(CommitRefusal, match="release_changed"):
+            worked(planned(yields=other.to_json()))
     heads.clear()
     worked(planned())
     assert told[2:] == [("build", ())]
@@ -363,11 +372,15 @@ def admission(monkeypatch: pytest.MonkeyPatch) -> Any:
     return found
 
 
-def asked(action: Any = "rebuild", expected: Any = HELD, yields: str | None = None) -> Any:
+def asked(
+    action: Any = "rebuild", expected: Any = HELD, yields: Any = None, **options: Any
+) -> Any:
     named = None if expected is None else expected.ref
     wanted = Request(action, "key", named, "c1", "p1", "r", yields)
     conn: Any = Connection()
-    return admit(conn, wanted, context=context("A"), authority=AUTHORITY, builder=BUILDER)
+    return admit(
+        conn, wanted, context=context("A"), authority=AUTHORITY, builder=BUILDER, **options
+    )  # fmt: skip
 
 
 def test_the_tenants_lock_comes_before_the_kernel_and_the_vector(admission: Any) -> None:
@@ -415,12 +428,36 @@ def test_nothing_to_validate_and_another_generation_are_refused(admission: Any) 
 def test_only_a_published_head_can_give_way(
     admission: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(operations, "served_generations", lambda *_: {"release-1": "generation-1"})
-    with pytest.raises(CommitRefusal, match="release_changed"):
-        asked(yields="release-0")
+    served = head_ref("release-1")
+    monkeypatch.setattr(operations, "served_generations", lambda *_: {served: "generation-1"})
+    for other in (head_ref("release-0"), head_ref("release-1", "0" * 64)):
+        with pytest.raises(CommitRefusal, match="release_changed"):
+            asked(yields=other)
     assert "vector" not in admission.steps and not admission.plans
-    asked(yields="release-1")
-    assert admission.plans[0]["yields"] == "release-1"
+    asked(yields=served)
+    assert admission.plans[0]["yields"] == served.to_json()
+
+
+def test_a_release_that_may_not_be_told_is_refused_as_one_that_is_not_served(
+    admission: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """ADR-330 §5. What was recorded under this very command is answered as before."""
+    served, none = head_ref("release-1"), head_ref("release-0")
+    monkeypatch.setattr(operations, "served_generations", lambda *_: {served: "generation-1"})
+    about: list[Any] = []
+
+    def told(release: Any) -> bool:
+        about.append(release)
+        return False
+
+    said = set()
+    for named in (served, none):
+        with pytest.raises(CommitRefusal) as caught:
+            asked(yields=named, told=told)
+        said.add(str(caught.value))
+    assert about == [served, none] and len(said) == 1 and not admission.plans
+    first = asked(yields=served)
+    assert asked(yields=served, told=told) == first and len(about) == 2
 
 
 @pytest.mark.parametrize(("left", "given"), [(1, 1), (100, 6)], ids=["the root's", "its own"])

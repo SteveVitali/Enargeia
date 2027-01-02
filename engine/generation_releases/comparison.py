@@ -7,18 +7,19 @@ the releases pin, and answers no question from their rows: that needs the query 
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Final
 
-from engine.canonical_projections import Builder
+from engine.canonical_commits import CommitRefusal
+from engine.canonical_projections import Builder, is_sealed
 from engine.codec import VersionRef
 from engine.execution import scoped_ref
 
 from .manifests import Doc, same
-from .reading import manifest_ref
-from .record_store import Connection, store_record
+from .reading import release_ref
+from .record_store import Connection, read_record, store_record
 
 COMPARISON: Final = "ReleaseComparison"
 # What a release pins. The rest names the act that published it, and always differs.
@@ -65,7 +66,7 @@ def record_comparison(
     found = differences(before, after)
     body = {
         "tenant_id": tenant_id, "actor_ref": actor_ref,
-        "before_ref": manifest_ref(before).to_json(), "after_ref": manifest_ref(after).to_json(),
+        "before_ref": release_ref(before).to_json(), "after_ref": release_ref(after).to_json(),
         "rows": [{"path": d.path, "before": d.before, "after": d.after} for d in found[:most]],
         "total": len(found),
     }  # fmt: skip
@@ -73,19 +74,30 @@ def record_comparison(
 
 
 _COMPARISONS: Final = (
-    b"SELECT artifact_id, body, recorded_at FROM engine_p2.artifact_version"
+    b"SELECT artifact_id, digest, body, recorded_at FROM engine_p2.artifact_version"
     b" WHERE kind = 'ReleaseComparison' AND body->>'tenant_id' = %s"
-    b" AND body#>>'{after_ref,id}' = %s"
-    b' ORDER BY recorded_at, artifact_id COLLATE "C" LIMIT %s'
+    b" AND body#>>'{after_ref,id}' = %s AND body#>>'{before_ref,id}' = ANY(%s::text[])"
+    b' ORDER BY recorded_at DESC, artifact_id COLLATE "C" DESC LIMIT %s'
 )
 
 
+def read_comparison(conn: Connection, tenant_id: str, name: str) -> dict[str, Any] | None:
+    """``None``: absent, or another tenant's."""
+    body = read_record(conn, COMPARISON, name)
+    return None if body is None or body["tenant_id"] != tenant_id else body
+
+
 def read_comparisons(
-    conn: Connection, tenant_id: str, release_id: str, most: int
+    conn: Connection, tenant_id: str, release_id: str, with_one_of: Sequence[str], most: int
 ) -> tuple[tuple[str, Doc, datetime], ...]:
-    """The comparisons with an earlier one that were made of the release, the oldest first."""
-    rows = conn.execute(_COMPARISONS, (tenant_id, release_id, most)).fetchall()
-    return tuple((str(name), body, at) for name, body, at in rows)
+    """The comparisons of the release with an earlier one of ``with_one_of``, the newest first."""
+    asked = (tenant_id, release_id, list(with_one_of), most)
+    found = []
+    for name, digest, body, at in conn.execute(_COMPARISONS, asked).fetchall():
+        if not is_sealed(body, digest):
+            raise CommitRefusal("release_records_differ", "unavailable", str(name))
+        found.append((str(name), body, at))
+    return tuple(found)
 
 
 __all__ = [
@@ -93,6 +105,7 @@ __all__ = [
     "Difference",
     "comparison_id_of",
     "differences",
+    "read_comparison",
     "read_comparisons",
     "record_comparison",
 ]

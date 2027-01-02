@@ -41,6 +41,7 @@ from .accounts import (
     held_registry,
     pinned_absent,
     registry_of,
+    stored_epochs,
 )
 from .components import Content, contents
 from .coverage import Coverage, coverage_of
@@ -60,6 +61,7 @@ from .stored import (
 
 MANIFEST_KIND: Final = "GenerationManifest"
 RECEIPT_KIND: Final = "ValidationReceipt"
+RELEASE_KIND: Final = "EngineReleaseManifest"
 STORAGE: Final = "relational_rows"
 EDGES_MAX: Final = 200_000
 # A generation in one of these states still stands for its work. The DDL has two more, ``failed``
@@ -191,22 +193,27 @@ def _edges(
     return edges
 
 
-def served_generations(conn: Connection, tenant_id: str) -> dict[str, str]:
-    """The generation of each published head of the tenant, by the ID of its release."""
+def served_generations(conn: Connection, tenant_id: str) -> dict[VersionRef, str]:
+    """The generation of each published head of the tenant, by the reference of its release: the
+    digest is the one that its manifest is registered with."""
     rows = conn.execute(_SERVED, (tenant_id,)).fetchall()
-    return {str(release): str(generation) for release, generation in rows}
+    return {
+        VersionRef(RELEASE_KIND, str(release), "1", str(digest)): str(generation)
+        for release, generation, digest in rows
+    }
 
 
 def _require_served(
-    conn: Connection, tenant_id: str, yielding: frozenset[str], bounds: Bounds, beat: Beat
+    conn: Connection, tenant_id: str, yielding: frozenset[VersionRef], bounds: Bounds, beat: Beat
 ) -> None:
     """Refuse rows that were just written if a published head does not hold with them."""
-    for release, name in sorted(served_generations(conn, tenant_id).items()):
+    served = served_generations(conn, tenant_id)
+    for release, name in sorted(served.items(), key=lambda head: head[0].id):
         if release in yielding:
             continue
         held = read_generation(conn, tenant_id, name)
         if held is None or compare(conn, tenant_id, held, bounds, beat).differing:
-            raise CommitRefusal("release_rests_on_rows", "conflict", release)
+            raise CommitRefusal("release_rests_on_rows", "conflict", release.id)
 
 
 def _due(row: Row, registry: Registry) -> bool:
@@ -245,7 +252,7 @@ def _projected(
 def build(
     conn: Connection, tenant_id: str, vector: Vector, builder: Builder, *,
     capabilities: Iterable[str], now: datetime, bounds: Bounds | None = None,
-    beat: Beat = lambda: None, yielding: Iterable[str] = (),
+    beat: Beat = lambda: None, yielding: Iterable[VersionRef] = (),
 ) -> Built:  # fmt: skip
     """Build the generation of ``vector`` for ``capabilities`` with what the registry has now, or
     find it (module docstring). The caller holds the transaction, and commits or undoes all of it.
@@ -279,6 +286,7 @@ def _build(
     lock_tenant(conn, tenant_id)
     require_vector(conn, vector, bounds)
     require_schema_revision(conn)
+    epochs = stored_epochs(conn, vector)
     pinned = None if wanted is None else held_registry(conn, wanted.ref)
     rows, registry, rewritten = _projected(conn, tenant_id, vector, bounds, beat, pinned)
     edges = _edges(conn, tenant_id, vector, rows, beat)
@@ -298,7 +306,7 @@ def _build(
     if held is None:
         name = revision_id(work, last + 1)
         held = _record(conn, tenant_id, vector, builder, found, name, now)
-        account = account_body(held.ref, registry, found, coverage)
+        account = account_body(held.ref, registry, found, coverage, epochs)
         store_record(conn, builder, account, ACCOUNT_KIND, name, now)
         return Built(held, coverage, False, rewritten)
     digests = {kind: content.digest for kind, content in found.items()}
@@ -402,8 +410,11 @@ _NEWEST: Final = _GENERATION + (
     b'g.state = ANY(%s::text[]) ORDER BY g.created_at DESC, g.generation_id COLLATE "C" LIMIT 1'
 )
 _SERVED: Final = (
-    b"SELECT r.release_id, r.generation_id FROM engine_p2.release_head h"
+    b"SELECT r.release_id, r.generation_id, m.digest FROM engine_p2.release_head h"
     b" JOIN engine_p2.engine_release r ON r.release_id = h.release_id"
+    b" JOIN engine_p2.artifact_version m ON m.scope_id = r.manifest_scope"
+    b" AND m.kind = r.manifest_kind AND m.artifact_id = r.manifest_id"
+    b" AND m.version = r.manifest_version"
     b" JOIN engine_p2.artifact_version a ON a.kind = 'GenerationManifest'"
     b" AND a.artifact_id = r.generation_id AND a.version = '1' WHERE a.body->>'tenant_id' = %s"
 )
@@ -485,6 +496,7 @@ __all__ = [
     "LIVE",
     "MANIFEST_KIND",
     "RECEIPT_KIND",
+    "RELEASE_KIND",
     "Built",
     "Comparison",
     "Generation",
