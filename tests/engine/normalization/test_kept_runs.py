@@ -35,6 +35,7 @@ from tests.support.normalization import (
     narrowed,
     refingerprinted,
 )
+from tests.support.release_holds import NO_HOLDS, FixtureHolds
 from tests.support.semantic_eligibility import EPOCH, TENANT, FakeConnection
 
 RUN = "d202-normalize-AB"
@@ -48,7 +49,7 @@ class KeptWorld:
         self.world, self.records = world, Records()
         self.controls = world.kernel().eligibility.controls
         self.conn = FakeConnection()
-        self.reader = KeptRuns(self.records, world.use, self.controls)
+        self.reader = KeptRuns(self.records, world.use, self.controls, NO_HOLDS)
 
     def run(self, mode: Any = "execution", actor: str = "alice") -> Any:
         self.world.runs = RecordedAs(self.records, mode, actor, self.world.now)  # type: ignore[assignment]
@@ -100,6 +101,19 @@ def runs(world: NormalizationWorld) -> KeptWorld:
 
 
 ABSENT = ("absent", "normalization_absent")
+
+
+def test_a_repair_is_asked_of_a_run_under_the_runs_own_name(runs: KeptWorld) -> None:
+    """No dependency graph has a kept run in it: only a repair that holds nothing lets it be told,
+    so it must never be asked for as something that a plan could call clear."""
+    done, asked = runs.run(), list[Any]()
+    clear = FixtureHolds(lambda node: bool(asked.append(node)))  # type: ignore[func-returns-value]
+    runs.reader = dataclasses.replace(runs.reader, holds=clear)
+    assert runs.modes() == ["execution"]
+    digest = kept.result_digest(plain(done.result))
+    assert set(asked) == {("NormalizationRun", digest, "1")}
+    runs.reader = dataclasses.replace(runs.reader, holds=FixtureHolds(lambda node: True))
+    assert runs.refusal() == ABSENT
 
 
 def test_a_preview_is_no_execution_and_an_execution_no_preview(runs: KeptWorld) -> None:
@@ -182,7 +196,7 @@ def test_a_use_nobody_can_judge_is_unknown_not_absent(runs: KeptWorld, case: str
 
 def test_a_reader_without_a_gate_is_told_nothing(runs: KeptWorld) -> None:
     runs.run()
-    runs.reader = KeptRuns(runs.records, None, runs.controls)
+    runs.reader = KeptRuns(runs.records, None, runs.controls, NO_HOLDS)
     assert runs.refusal() == ("unavailable", "current_use_unknown")
     assert runs.listed() == ((), True)
 
@@ -193,6 +207,7 @@ def test_an_answer_that_is_only_like_yes_is_no_yes(runs: KeptWorld) -> None:
         runs.records,
         SimpleNamespace(judge=lambda *asked: 1),
         runs.controls,  # type: ignore[arg-type]
+        NO_HOLDS,
     )
     assert runs.refusal() == ("unavailable", "current_use_unknown")
 
@@ -608,7 +623,7 @@ def test_a_store_that_does_not_answer_is_unknown_never_empty(runs: KeptWorld) ->
         with pytest.raises(NormalizationRefusal) as caught:
             runs.listed()
         assert (caught.value.kind, caught.value.code) == ("unavailable", "run_records_unknown")
-    runs.reader = KeptRuns(UNCONNECTED, runs.world.use, runs.controls)
+    runs.reader = KeptRuns(UNCONNECTED, runs.world.use, runs.controls, NO_HOLDS)
     assert runs.refusal() == ("unavailable", "run_records_unknown")
 
 

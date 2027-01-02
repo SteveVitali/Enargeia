@@ -96,6 +96,9 @@ def test_an_attachment_assembles_as_the_one_item_of_its_change(assertions: Asser
     assert proposal.group_id == "group-attach"
 
 
+NODE = ("Assertion", "any", "1")
+
+
 def test_the_reader_judges_what_these_changes_state_as_current(assertions: AssertionWorld) -> None:
     """The uses of the fixture are dated: the database's clock is the real one."""
     world = Later()
@@ -104,7 +107,7 @@ def test_the_reader_judges_what_these_changes_state_as_current(assertions: Asser
     uses.append(assertions.standing_assertion(STATUS, UNTIL)["current_policy_binding"])
     reader = QuestionWorld().reader()
     for use in uses:
-        assert reader._uses(FakeConnection(), TENANT, NOW, True).stands(use, ["A"]) is True  # type: ignore[arg-type]
+        assert reader._uses(FakeConnection(), TENANT, NOW, True).stands(use, ["A"], NODE) is True  # type: ignore[arg-type]
     assert len(uses) == 2
 
 

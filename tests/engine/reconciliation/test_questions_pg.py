@@ -18,6 +18,7 @@ from engine.semantic_acceptance import AssertionIdentity
 from engine.semantic_eligibility import StoredControls
 from tests.support.canonical_commits import TENANT, CommitWorld, FixtureUse, available_witness
 from tests.support.reconciliation import names
+from tests.support.release_holds import NO_HOLDS
 from tests.support.semantic_acceptance import PERMIT, RELATION_ID, STATUS_ID
 from tests.support.semantic_eligibility import STATUS, AssertionWorld
 from tests.support.support_attachments import (
@@ -36,7 +37,7 @@ ABSENT = "reconciliation_absent"
 def reader(use: FixtureUse | None = None) -> AcceptedQuestions:
     generations: Any = SimpleNamespace()
     controls = StoredControls(available_witness, generations)
-    return AcceptedQuestions(StoredQuestions(), use or FixtureUse(), controls)
+    return AcceptedQuestions(StoredQuestions(), use or FixtureUse(), controls, NO_HOLDS)
 
 
 def reading(conn: Any, tenant: str = TENANT, use: FixtureUse | None = None) -> Any:

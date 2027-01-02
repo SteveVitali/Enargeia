@@ -27,6 +27,7 @@ from engine.semantic_rules import freeze
 from .canonical_commits import FixtureUse, available_witness
 from .normalization import AT, Asked
 from .reconciliation import ONE, proposal, text
+from .release_holds import NO_HOLDS
 from .semantic_eligibility import TENANT, FakeConnection
 
 Doc = dict[str, Any]
@@ -224,9 +225,12 @@ class QuestionWorld:
     dependence: Any = None
     policies: Any = None
     witness: Any = available_witness
+    holds: Any = NO_HOLDS
     conn: Any = field(default_factory=FakeConnection)
 
     def reader(self) -> AcceptedQuestions:
         generations: Any = SimpleNamespace()
         controls = StoredControls(self.witness, generations)
-        return AcceptedQuestions(self.records, self.use, controls, self.dependence, self.policies)
+        return AcceptedQuestions(
+            self.records, self.use, controls, self.holds, self.dependence, self.policies
+        )

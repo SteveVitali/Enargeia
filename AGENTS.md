@@ -3463,3 +3463,46 @@ Read the two RES04A notes above with these changes (kept as written).
 - **An artifact is read** only where the change that accepted it describes it in its own manifest, an activation's closure lists it, or a consumer domain answers with it. What another change says of it is an edge and leaves it `parent_not_read`.
 - `Graph.accepted_in` and `Graph.stated_in` keep the facts, and `impact` and `full_impact` judge them separately: never let the scan decide for both. In tests, `Records.commit(..., artifacts=[node])` accepts an artifact.
 - **A model in an activation's closure** counts as read even when its `requires` is empty.
+
+## 2026-12-31T22:26:31Z — RES04B engine.repair_runs and the release holds of open repairs (ADR-301 to ADR-304)
+
+- **`engine.repair_runs`** (library) is the only writer of `repair_run`, `repair_transition`, `repair_action` and `repair_outbox`: `RepairRuns.request`, `advance`, `record_action`, inside the caller's open
+  transaction, or `transact` for one step alone. Never write these tables another way. `PAIRS` (`transitions.py`) is `D202-contracts.json#/x_repair_transitions` as data; a pair of ours is marked `reading`.
+- **RES04C must call `RepairRuns.require_acceptable`** in the transaction that accepts a correction (D-RES04B-9). `RepairOutcomeUnknown` is resolved by `find_repair` or by sending the same step again.
+- **What an open repair holds is told to nobody.** `UsesNow`, `KeptRuns` and the readers of accepted questions and lineage take a required `holds` (`engine.normalization.ReleaseHolds`); `StoredHolds` answers from
+  the rows of the tenant's open runs. A new release path asks it too (D-RES04B-1). Tests pass `tests.support.release_holds.NO_HOLDS`.
+- **Only the owner of a layer settles an action** (`LayerOwner`), and only a real receipt completes a run. No landed owner makes a control or comparison receipt (D-RES04B-4).
+- **The repair tables and `j1_contract.job` have no row security** (D-RES04B-3): each statement joins the run's job by tenant and scope. Keep that join in every new statement.
+- **Tests**: `tests/engine/repair_runs/`; `tests/support/repair_runs.py` (`RepairWorld`, `node_plan`, `new_plan`). Removal mutants: `docs/build/reports/RES04B-proof/mutants.py`.
+
+## 2026-12-31T23:27:03Z — RES04B repair round 1 (ADR-305)
+
+Read the RES04B note above with these changes (kept as written).
+
+- **The end of a repair**: every containment that holds something needs `Impacts.now` at the last commits; what the plan does not hold is `impact_grew`. No kind of repair can be completed today (D-RES04A-3).
+- **A change belongs to one run** under its root, for ever: `change_already_accepted`, `change_is_anothers`, `group_is_anothers`. "Accepted" is key and fingerprint. Whoever takes over names a new key.
+- **An heir** is another run of another job (the root may be the same) with the same trigger, every declared action and the evidence of each failure.
+- **`PropagationLayers` never answers an action without targets** (D-RES04B-12): a plan that F6 is to settle names them. A control receipt is of kind `ControlReceipt` and names the exact barrier; a comparison is of kind `ComparisonReceipt`.
+- **`StoredHolds`** raises when the row and the body of a run, or its plan and its reference, disagree. Test damage has to keep them equal or expect that.
+- `transact` refuses work that ended or broke its transaction (`transaction_left`). `operation_effect_outcome` gets one row when a repair effect ends (`rows.end_effect`).
+- **Tests**: the fixture `repairs` runs each case over rows in memory (`tests/support/repair_rows.py`) and on PostgreSQL (mark `pg`). The first judges the writer's rules only. A new statement in `rows.py` or `holds.py` needs an answer there and a PostgreSQL case. `tests/engine/repair_runs/support.py` has `refused`.
+
+## 2027-01-01T01:04:43Z — RES04B repair round 2 (ADR-306)
+
+Read the two RES04B notes above with these changes (kept as written).
+
+- **A new plan, and the plan of an heir, name every root** of the plan before it and have no older base (`plan_drops_roots`, `plan_base_older`, `replacement_unfit`). A run that ever named a change is planned again only with `impact_complete: true`.
+- **A receipt needs the impact as the end does**: `ready → propagating` asks `Impacts.now`. A test that gives one uses `node_plan(complete=True)`.
+- **`require_acceptable(..., owning_scopes)`** locks the scopes of the change first. Call it before anything that takes the root ledger.
+- **`DependencyGraph.impact_and_graph`** replaces `impact_now`: the impact at a cut, or at the last commits, with the graph it was read from.
+- **Tests**: `GraphWorld` in `tests/engine/repair_runs/support.py` runs a repair over the real graph with records in memory; `new_plan(roots=...)`.
+
+## 2027-01-01T01:25:22Z — RES04B repair round 3 (ADR-307)
+
+Read the three RES04B notes above with these changes (kept as written).
+
+- **A root may be left out only if nothing accepted ever had its name** in this tenant: `Impacts.never_accepted` (assertions and support only; `GraphImpacts` needs everything read and every consumer domain to answer, so none may be left out today). Otherwise `plan_drops_roots` or `replacement_unfit`, never saying why. `checked_plan` refuses a root that `engine.causal_lineage.root_problem` refuses.
+- **A new plan that holds less is also asked what is reached now** (`impact_grew`). Bases are compared by the plans' `base_snapshot` (`Plan.reads_as_late_as`).
+- **`require_acceptable`** takes the acting scope with the `owning_scopes`, which must be a collection of names and never one text.
+- **An heir** is planned at exactly the base of the plan before it, or holds everything; at later commits it calls more clear and is unfit.
+- **Tests**: `tests/engine/repair_runs/test_replaced_plans.py`; `FixtureOwners.never` is what the fixture owner answers.

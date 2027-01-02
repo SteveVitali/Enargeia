@@ -46,8 +46,8 @@ from typing import Any, Final
 
 from engine.canonical_commits import CommitRefusal, UseGate
 from engine.codec import VersionRef, encode
-from engine.normalization import UsesNow, Verdict, every, last_pass
-from engine.semantic_acceptance import AcceptedAssertion, AssertionIdentity
+from engine.normalization import ReleaseHolds, UsesNow, Verdict, every, last_pass
+from engine.semantic_acceptance import ASSERTION, AcceptedAssertion, AssertionIdentity
 from engine.semantic_eligibility import ObservedControl, StoredControls
 from engine.semantic_rules import freeze, plain
 
@@ -70,6 +70,7 @@ from .stored_questions import QuestionRecords, Row
 READ_MAX: Final = 1000  # assertions of one subject and predicate, or of one list
 ROWS_MAX: Final = 5000  # assertions that one pass reads, whatever it lists
 OBSERVATIONS_MAX: Final = 4096  # supporting observations that one pass reads, and attached ones
+UNREAD: Final = "UnreadAttachment"  # one whose own version nobody can read
 ABSENT: Final = "reconciliation_absent"
 UNKNOWN: Final = "reconciliation_unknown"
 
@@ -240,6 +241,7 @@ class AcceptedQuestions:
     records: QuestionRecords
     use: UseGate | None
     controls: StoredControls
+    holds: ReleaseHolds | None
     dependence: DependenceOwner | None = None
     policies: PolicyOwner | None = None
 
@@ -267,7 +269,7 @@ class AcceptedQuestions:
         scopes: dict[str, ObservedControl | None] | None = None,
     ) -> UsesNow:  # fmt: skip
         shared = {} if scopes is None else scopes
-        return UsesNow(self.use, self.controls, conn, tenant_id, now, witnessed, shared)
+        return UsesNow(self.use, self.controls, self.holds, conn, tenant_id, now, witnessed, shared)
 
 
 class _Verdicts:
@@ -279,12 +281,17 @@ class _Verdicts:
 
     def stands(self, row: Row) -> Verdict:
         if row.identity not in self._of:
-            self._of[row.identity] = self.uses.stands(row.use, [row.scope_id])
+            node = (ASSERTION, row.identity.assertion_id, row.identity.version)
+            self._of[row.identity] = self.uses.stands(row.use, [row.scope_id], node)
         return self._of[row.identity]
 
     def told(self, attached: Attached | Unread) -> bool:
         """Whether each use that the attachment was accepted under stands."""
-        verdicts = [self.uses.stands(use, [attached.scope_id]) for use in attached.uses]
+        if isinstance(attached, Unread):
+            node = (UNREAD, attached.name, "")
+        else:
+            node = (attached.ref.kind, attached.ref.id, attached.ref.version)
+        verdicts = [self.uses.stands(use, [attached.scope_id], node) for use in attached.uses]
         return every(verdicts) is True
 
 

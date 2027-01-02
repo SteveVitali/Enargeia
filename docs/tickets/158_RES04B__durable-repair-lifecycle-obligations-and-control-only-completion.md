@@ -112,3 +112,82 @@ The exact30-record shared static fixture factory DATA00F1 supplies the complete 
 - Sole operation handlers: none; prerequisite or integrated verification contribution. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/RES04B.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+
+## 2026-12-31T21:30:32Z — coordinator dispatch note (RES01C ready; RES04A's version green in CI)
+
+PR-Identity: RES04B
+
+**Branch.** `stevenvitali/enargeia-v09-res04b` forks from the RES04A head 599be13206a827e144f36cf465236693ab21c4bf (B74 O1: pipeline depth 2). The coordinator merges later RES04A changes forward. The PR targets `stevenvitali/enargeia-v09-res04a` while that PR is open.
+
+**What this is.** The one durable record of a repair: a `RepairRun`, each of its transitions, the state of its twelve layers of obligations, and the decision that it is complete. It is an internal library. No operation, route or panel is this ticket's: RES04E (165) mounts it and RES04C (166) does the semantic recomputation. Do not touch the shell.
+
+**What has landed, and stays the only one of its kind:**
+
+| Part | Owner |
+|---|---|
+| Causes, impact, containment planning, the twelve `RepairObligation` of a containment, the `SemanticImpact` port | `engine.causal_lineage` (RES04A, ADR-293 on) |
+| Jobs, leases, fences, cancellation, original budget roots, reconciliation | `engine.execution`, `engine.scheduling` (ADR-106, ADR-107, ADR-125 to ADR-128) |
+| `operation_effect` and `operation_effect_outcome` for canonical changes, the group receipt, vector and member outboxes, one acceptance transaction | `engine.canonical_commits` (ADR-162 on) |
+| Sealed and accepted artifacts, their producers and schema revisions | `engine.canonical_commits` artifacts, `engine.canonical_content` |
+| Barriers, control receipts and current control | `engine.current_control`, `engine.provenance` (ADR-112, ADR-130 to ADR-135) |
+| F6 propagation runs over the twelve layers, through `LayerAdapter` | `engine.provenance.PropagationRuns` |
+| Digest profile `repair-effect/1`; the schemas `RepairPlan`, `RepairRun`, `RepairTransition`, `RepairObligation` | `engine.codec`, `engine.schemas` |
+
+Never write a second one. Two records speak of twelve layers: the F6 propagation run and `repair_action`. Say in the ADR which is the authority for what, and how one becomes evidence for the other. Check every name and ADR range above against AGENTS.md before you rely on it.
+
+**What this ticket owns:**
+- **`repair_run`, `repair_transition`, `repair_action` and `repair_outbox`**, with one writer. A transition is appended and the run is changed by compare-and-set in one transaction, with the effect reservation, under the job's current lease, fence, cancellation generation, root and control.
+- **The transition table**, as data, from 09 §7.3 and canonical §13: every state pair is allowed or refused by name, each with the evidence it needs. Revision 0 has no prior state. Containment comes before planning for an unsafe trigger; a harmless addition records `not_required` with evidence.
+- **The interrupted states** (`blocked_authority`, `blocked_evidence`, `deferred_budget`, `stale`, `failed`, `cancelled`) with owner, checkpoint and next action. Before acceptance work resumes contained under fresh guards; after it the whole receipt and vector stay and only propagation resumes. Pause is the job's state, never a repair state.
+- **Replan**: a new plan version, a new effect key that names the one it supersedes, the same run and root; the old key stays reserved. A retry of the same plan keeps its effect, root and spent budget.
+- **Completion**: `semantic_commit`, `control_only` and `no_change`, each with its own real receipt, and every declared action of P01 to P12 with its exact disposition and evidence. A controlled failure stays pending or failed; an external copy admits only a notice or repair outcome.
+- **Cancellation** that cannot drop an admitted, required repair: it stays contained and passes to an owned replacement job.
+
+**Not this ticket's.** Recomputing assertions and accepting the correction (RES04C, 166); routes, views and the whole stateful acceptance (RES04E, 165); the layer adapters of each consumer; a public plan application.
+
+**What RES04A leaves to this ticket** (ADR-298 §12, D-RES04A-6, note of 2026-12-31T19:35:13Z):
+- **R18.** `ContainmentPlan.blocks` has no caller in `engine/`: the plan says which output is blocked, and no release path asks it. The installed plan of a run is this ticket's, and so is the point at which a release asks. Say in the ADR which release path that is, and leave none that a run in containment does not stop. If a path belongs to an owner who has not landed, name it in a row.
+- **R26.** An erasure or deletion that was tried and failed is `failed`, with its evidence and next action; one that nobody tried is `unavailable`. RES04A shows only the second. Recording the first is this ticket's.
+- **An impact is never complete today** (no index generation, no consumer domain), so no run may reach a completion that rests on a complete impact. Show that it does not, and what would let it.
+- A small RES04A round (ADR-299) is under way: a record of an unlisted kind will count as read only when its own group accepted it. The coordinator merges it forward.
+
+**Where the contracts leave a gap. Decide none of these in silence:**
+- The prose names a `LayerOutcome` that D202 does not define; `RepairObligation` and the states of `repair_action` are what exists. Compare the two lists of states member by member.
+- The schema has no table of allowed state pairs, and prose and scenarios may each imply some. Give every pair its source, and mark each reading that is yours.
+- `repair_run.job_id` names one job, while a replacement job after a cancellation is another. Find out what the storage permits before you choose.
+- Who makes a comparison receipt for `no_change`, and who seals a `RepairPlan`. A port without a landed owner is unconnected and refuses; it never supplies a receipt.
+- A run has no tenant column. Say what decides who may read or change it, and prove that row security holds.
+- Whether the corrective reserve has an adopted number. If it has none, never invent one: record it.
+
+**This ticket is the accountable owner of three requirements:** REQ-TIME-0003, REQ-P2-ELE-0005 and REQ-P2-ADMIN-0014. Read requirements-owner.json in full. Their words go beyond a repair lifecycle (backfill told apart from new events; generated against authored mappings under ontology evolution; immutable create, revise and retire). For each clause name the landed test that shows it, the test this ticket adds, or the row that owes it. Stamp only the layer truly reached.
+
+**Rows to answer by name** (read them in full, with every later note): D-DATA02A-7 (a canonical replan cannot name what it supersedes), D-DATA00F1-3 (a repair plan's own digest has no profile), D-OPS03-1, -3 and -8, D-FUND06-6 and -7 (corrective reserve), D-OPS02-18 (holds of an expired or overspent root), D-OPS01-1 and -9 (obligations of a barrier), D-DATA02D-3, and every D-RES04A row.
+
+**Oracle.** `oracle_rules`, scenarios R26 and R30, and schema examples 17, 18, 19, 31 and 34 of D202-fixtures.json. R30 is this ticket's in full: a policy-only repair completes with a real current control receipt, no semantic commit and no invented retraction, and a stale transition writes nothing. For R26 say what a landed owner already shows. Say of each schema example what is behaviour and what is schema only.
+
+**What reviews of recent tickets found.** Name in the ADR how this ticket answers each:
+- **A replay is judged like a first call**: current control, use, lease and fence first, then the stored result (ADR-285, ADR-286).
+- **A lost COMMIT answer is an unknown outcome**, resolved by the effect key and fingerprint before anything is tried again; a refusal after one says that the effect was not looked up.
+- **A read is complete or refused**: stored columns are compared with the stored body, and an artifact with its own digest.
+- **Nothing withheld is told of**, and nothing asked of another owner is made from rows that may be withheld (ADR-292).
+- **An owner that raises, answers nothing or answers another type** has said nothing: the obligation stays open.
+- **A fixture can stop every database test.** Judge each case's transitions offline first, state the complete vector of the group you read, and say exactly which of the kernel's checks the offline judge runs.
+- **Hostile sizes** are bounded before work is done: evidence, actions, history, outboxes.
+- **Every member of every interpreted body**: where it is judged, or why it is not this ticket's. A table in the ADR.
+- **Every guard has a test that fails without it.** Write the removal mutant as you write the guard.
+- **Records and statements to the operator** quote the design at its place, on both sides, and never say more than the code does.
+
+**A new package** goes into the dependency-rules table, the module map, docs/engineering/architecture.md, the review checker and the disabled-kernel test in the same change.
+
+**ADR numbers.** RES04B's ADRs start at 301. Validate with the CI-pinned validator in BOTH tree and range mode. PHASE LOG entries stay under 2 KiB, use the layout's closed kinds in canonical shape (`- <time> — <kind> — <ID> …`; never `first run`, and never `done` before the BUILD_INDEX row exists), and carry a `**Deferrals:**` field. When a row closes, flip its own status cell too, not only a note. Never edit LEDGER CURRENT STATE, OPEN FINDINGS or GATE DECISIONS. Date every record from `date -u` at the moment of writing.
+
+**Testing: the host is shared and short of memory.**
+- Run offline tests (`-m "not pg"`) only through briefs/durable-tools/one_pytest.py, and PostgreSQL tests only through its `--guarded` form.
+- Exit codes 75 (too little disk or memory), 76 (paused) and 99 (the run used over 2 GiB) are never results. Hosted CI runs the PostgreSQL files: write them early, commit them, and hand back with what has not run rather than wait for memory.
+- Share one installation per file, and keep new tests cheap: hosted CI took between 57 and 82 of its 90 minutes on recent runs (F-061). State in the hand-back how many seconds your tests add.
+- Run no local full `make test`; CI is the full-suite gate.
+- Before handing back, run every test that scans all of `engine/` (`tests/architecture`, `tests/engine/egress/test_library_boundary.py`, the disabled-kernel test and the review checker).
+- Under operator decision B76, remove only the scratch copies you create yourself.
+
+**Scope and isolation.** No network, source contact, held data or metadata, paid or model call, message, deployment or production mutation. Never edit pinned fixtures, digests, byte-pinned SQL or expected values to pass a test.

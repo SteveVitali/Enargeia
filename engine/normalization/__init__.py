@@ -19,7 +19,7 @@ ADR-280.
 """
 
 from .admission import covers
-from .current_use import UsesNow, Verdict, every, last_pass
+from .current_use import HeldNow, ReleaseHolds, UsesNow, Verdict, every, last_pass
 from .documents import decode_request, result_digest
 from .jobs import JOB_KIND, PAYLOAD_PREFIX, job_plan, payload_of
 from .kept import AUTHORITIES_MAX, LISTED_MAX, KeptRuns, Listing, RecordedAs, Told, listed_record
@@ -57,6 +57,7 @@ __all__ = [
     "EmissionWords",
     "ExecutionFacts",
     "ExecutionRules",
+    "HeldNow",
     "JobHeld",
     "Jobs",
     "KeptRun",
@@ -71,6 +72,7 @@ __all__ = [
     "NormalizationRun",
     "RecordedAs",
     "RecordedRun",
+    "ReleaseHolds",
     "RunRecords",
     "Runs",
     "StoredJobs",

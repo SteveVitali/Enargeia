@@ -153,8 +153,15 @@ class DependencyGraph:
         self, conn: Connection, tenant_id: str, roots: Iterable[Node], cut: Cut | None = None
     ) -> Impact:
         """What rests on ``roots`` at the base, and what must be held beside it."""
+        return self.impact_and_graph(conn, tenant_id, roots, cut)[0]
+
+    def impact_and_graph(
+        self, conn: Connection, tenant_id: str, roots: Iterable[Node], cut: Cut | None = None
+    ) -> tuple[Impact, Graph]:
+        """``impact``, and the graph it was read from: every node read, and the scope of each."""
         asked = asked_roots(roots)
-        return impact(self.graph(conn, tenant_id, asked, cut), asked)
+        found = self.graph(conn, tenant_id, asked, cut)
+        return impact(found, asked), found
 
     def graph(
         self, conn: Connection, tenant_id: str, roots: Iterable[Node], cut: Cut | None = None
