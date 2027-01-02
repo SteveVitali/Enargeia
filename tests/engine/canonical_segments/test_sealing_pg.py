@@ -25,8 +25,8 @@ from engine.canonical_segments import (
 )
 from engine.canonical_segments import validation as rules
 from engine.canonical_segments.accepted import stored_parts
-from engine.canonical_segments.sets import read_sets
-from engine.canonical_segments.staging import read_last_plan, set_id_of
+from engine.canonical_segments.sets import read_sets, set_id_of
+from engine.canonical_segments.staging import read_last_plan
 from engine.codec import VersionRef
 from engine.execution import ExecutionRefusal, cancel
 from engine.semantic_acceptance import ASSERTION
@@ -116,7 +116,7 @@ def test_a_validation_says_by_what_the_set_was_judged_and_what_it_left_out(
     assert results["every_group_read_whole"] == results["keys_unique_in_scope"] == 1
     assert results["files_equal_accepted_rows"] == 2 + 2 * lineage
     assert results["index_entries_followed"] == 1 + lineage
-    assert others and dict(others).items() <= done.left_out.items()
+    assert others and all(done.left_out[kind] >= count for kind, count in others)
     assert said["left_out"] == done.left_out and 0 not in done.left_out.values()
 
 

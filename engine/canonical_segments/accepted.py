@@ -302,9 +302,12 @@ def _bounded(what: str, rows: list[Row], most: int) -> list[Row]:
 def left_out(conn: Connection, asked: Range) -> dict[str, int]:
     """How many records of other kinds the range accepted, by kind: the accepted artifacts, with
     the manifests themselves, and the native handles, attachments and links. Native observations
-    and batches, coverage and repair records have no commit by which they could be counted."""
-    found = conn.execute(_LEFT_OUT, _values(asked)).fetchall()
-    return {str(kind): int(count) for kind, count in found if count}
+    and batches have no commit by which they could be counted."""
+    found: dict[str, int] = {}
+    for kind, count in conn.execute(_LEFT_OUT, _values(asked)).fetchall():
+        if count:  # an attachment may be in both tables, and is one
+            found[str(kind)] = max(int(count), found.get(str(kind), 0))
+    return found
 
 
 def read_content(

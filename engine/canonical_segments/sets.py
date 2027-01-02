@@ -178,9 +178,8 @@ def _set(
     if [s["kind"] for s in listed] != list(KINDS):
         raise _differ(ref.id)
     states = {str(row[0]): str(row[-1]) for row in rows}
-    if {row[:-1] for row in rows} != {_expected(body, s, ref, schema) for s in listed} or len(
-        rows
-    ) != len(listed):
+    written = {_expected(body, s, ref, schema) for s in listed}
+    if len(rows) != len(listed) or {row[:-1] for row in rows} != written:
         raise _differ(ref.id)
     segments = {}
     for s in listed:

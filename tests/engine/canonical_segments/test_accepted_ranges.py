@@ -129,6 +129,13 @@ def test_a_record_without_a_use_is_no_record_of_nothing() -> None:
         assert refusal(lambda row=row: parts(*row)) == ("accepted_rows_differ", "unavailable")
 
 
+def test_what_no_file_holds_is_counted_by_kind_and_an_attachment_once() -> None:
+    rows = [("SupportAttachment", 2), ("NativeHandleAttachment", 1), ("D201.SourceRecordHandleV2", 0),
+            ("NativeHandleAttachment", 3)]  # fmt: skip
+    found = accepted.left_out(answering(rows), Range("A", 0, 2))
+    assert found == {"SupportAttachment": 2, "NativeHandleAttachment": 3}
+
+
 def test_what_an_index_says_of_a_record_is_told_by_its_row_alone() -> None:
     """Without the body, and the same as from the record itself."""
     asserted, entity = assertion_row("one"), entity_row("place")

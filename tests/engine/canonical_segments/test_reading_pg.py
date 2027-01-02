@@ -204,6 +204,18 @@ def test_rows_that_are_not_what_a_set_before_was_sealed_to_say_stop_the_next_one
     assert found == ("segment_records_differ", "unavailable")
 
 
+def test_files_that_no_set_of_the_tenant_names_stop_its_writer(segment_world: SegmentWorld) -> None:
+    """Every commit is the tenant's, and the records of its set are not."""
+    world = segment_world
+    world.write()
+    for kind in ("SegmentManifest", "SegmentValidation"):
+        world.x("UPDATE engine_p2.artifact_version"
+                " SET body = jsonb_set(body, '{tenant_id}', '\"t2\"') WHERE kind = %s", kind)  # fmt: skip
+    assert refused(world, world.write) == ("segment_records_differ", "unavailable")
+    read = partial(world.reader.entities, world.conn, TENANT, "A", 2, ["x"])
+    assert refused(world, read) == ("segment_coverage_incomplete", "unavailable")
+
+
 def test_a_cut_inside_a_set_knows_nothing_later(segment_world: SegmentWorld) -> None:
     world, conn = segment_world, segment_world.conn
     accept_later(world.connect(), standing_world())
