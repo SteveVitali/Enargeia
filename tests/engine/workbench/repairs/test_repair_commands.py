@@ -334,8 +334,9 @@ def test_a_failure_is_never_dropped_and_a_closed_obligation_stays_closed(routes)
     assert [e["kind"] for e in action["evidence_refs"]] == [
         "RepairCommand", "CleanupRecord", "RepairCommand",
     ]  # fmt: skip
-    routes.world.act(routes.mounted.run(), action, settled(action))
-    _, ref = routes.mounted.obligation("P12")
+    other = routes.world.actions(ONE)["P11"]
+    routes.world.act(routes.mounted.run(), other, settled(other))
+    name, ref = routes.mounted.obligation("P11")
     before = _before(routes)
     response = routes.send(DISPOSE, disposition(ref, routes.me), name)
     assert _kept(routes, response, before) == (409, "conflict")
@@ -379,10 +380,12 @@ def test_a_root_whose_job_is_over_records_no_step(routes) -> None:
 
 
 def test_a_command_under_lost_control_writes_nothing(routes) -> None:
+    """Lost after the command was admitted: the kernel's own job is refused."""
     asked = routes.mounted.control_input(ONE, BARRIER_REF)
-    before = _before(routes)
+    before, admitted = _before(routes), routes.admission(RESUME, ONE)
     routes.store.refuse_control()
-    assert _kept(routes, routes.send(RESUME, asked, ONE), before)[0] == 503
+    response = routes.send(RESUME, asked, ONE, if_match=admitted)
+    assert _kept(routes, response, before) == (503, "current_authority_unknown")
 
 
 @pytest.mark.parametrize("operation", [REQUEST, PAUSE, RESUME, CANCEL, REPLAN])

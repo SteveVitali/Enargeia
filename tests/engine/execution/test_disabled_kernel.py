@@ -187,7 +187,8 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     ``Runtime.discovery``, ``Runtime.acquisition``, ``Runtime.commits``,
     ``Runtime.native_acceptance``, ``Runtime.semantic_tasks``, ``Runtime.evaluation_runs``,
     ``Runtime.indexes``, ``Runtime.generation_releases``, ``Runtime.resolution_candidates`` and
-    ``Runtime.repairs`` are ``None``) and starts no worker, so no headless scheduler or admission exists outside tests.
+    ``Runtime.repairs`` are ``None``) and starts no worker, so no headless scheduler or admission
+    exists outside tests.
     Intent kept from ADR-106; the permitted importers are flagged in ADR-110, ADR-112, ADR-125,
     ADR-142, ADR-152, ADR-164, ADR-170, ADR-183, ADR-191, ADR-242, ADR-247, ADR-270, ADR-301,
     ADR-319, ADR-321, ADR-326, ADR-328, ADR-335, ADR-346, ADR-348, ADR-353 and ADR-355
@@ -353,20 +354,21 @@ def test_the_repair_writer_takes_the_effect_guard_and_one_module_acts_as_a_job()
 
 
 REPAIR_ROUTES = REPO_ROOT / "engine" / "workbench" / "repairs"
+HELD_RECORDS = REPO_ROOT / "engine" / "workbench" / "held_records.py"
 REPAIR_OWNER_NAMES = {"CurrentContext", "TERMINAL_STATES", "is_member", "read_job", "scoped_ref"}
 
 
 def test_the_repair_owner_takes_kernel_values_and_two_reads() -> None:
     """The mounted owner reads the state of a repair's root job and who is a member of a tenant.
-    Its commands act through the package of repairs alone, which nothing else in production
-    imports (ADR-355)."""
+    Its commands act through the package of repairs alone. Nothing else in production imports that,
+    but what the readers of stored records ask of open repairs (ADR-355, ADR-356)."""
     taken = set[str]()
     for path in sorted(REPAIR_ROUTES.rglob("*.py")):
         names, rest = _named(path.read_text(encoding="utf-8"), "engine.execution")
         taken |= names
         assert reaching(rest, "engine.execution") == [], path.name
     assert taken == REPAIR_OWNER_NAMES
-    assert _importers("engine.repair_runs", (REPAIR_RUNS, REPAIR_ROUTES)) == []
+    assert _importers("engine.repair_runs", (REPAIR_RUNS, REPAIR_ROUTES, HELD_RECORDS)) == []
 
 
 INDEX_OPERATIONS = REPO_ROOT / "engine" / "canonical_projections" / "operations.py"

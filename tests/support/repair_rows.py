@@ -11,9 +11,9 @@ savepoints; numbers come back as ``jsonb`` gives them.
 collation, NULLs); any other key, CHECK, domain, grant or row security; locks, isolation,
 snapshots, races and COMMIT; the execution kernel's authority (a job here has a fence, a scope, a
 tenant and a root, and no lease, cancellation, control, budget or clock; a command's own job is only
-there or over); the acceptance of a change and the reading of its group (one made-up group of the
-right shape); the installed schema revisions; and the insert of an artifact (its seal, schema row
-and size)."""
+there or over, and its witness is asked once); the acceptance of a change and the reading of its
+group (one made-up group of the right shape); the installed schema revisions; and the insert of an
+artifact (its seal, schema row and size)."""
 
 from __future__ import annotations
 
@@ -535,7 +535,8 @@ def _command_jobs(monkeypatch: Any, commits: RowsCommits) -> None:
         approved = limits(expires_at=conn.now + timedelta(hours=2))
         return SimpleNamespace(ledger=SimpleNamespace(root_job_id=job, limits=approved))
 
-    def register_job(conn: Any, plan: Any, _authority: Any, _context: Any) -> Any:
+    def register_job(conn: Any, plan: Any, _authority: Any, context: Any) -> Any:
+        context.require(conn.now)  # the one thing of current control that is judged here
         created = plan.job_id not in conn.jobs
         if created:
             conn.jobs[plan.job_id] = (plan.budget_ledger_id, plan.tenant_id, plan.scope_id)

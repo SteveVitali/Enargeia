@@ -18,6 +18,7 @@ from engine.canonical_commits import (
     CurrentGates,
     SubtypeValidators,
 )
+from engine.repair_runs import StoredHolds
 from engine.security import SecurityContext
 from engine.workbench import GrantScope
 from engine.workbench.capability_catalog import catalog
@@ -146,5 +147,5 @@ def mount_commits(
     seed.commit()
     seed.close()
     chosen = validators() if installed else SubtypeValidators()
-    store = LosingStore(connect, current or gates(use), chosen, "rd-synthetic")
+    store = LosingStore(connect, current or gates(use), chosen, "rd-synthetic", holds=StoredHolds())
     return CommitsOwner(store, catalog()), store

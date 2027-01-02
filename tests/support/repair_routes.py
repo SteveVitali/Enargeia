@@ -153,8 +153,11 @@ class MountedRepairs:
         )  # fmt: skip
 
     def begin(self, name: str = "policy-plan", run: str = "repair-1", **members: Any) -> RunView:
-        """A repair that a worker asked for."""
-        return self.world.request(plan_of(name, **members), run=run, effect=f"{run}-effect")
+        """A repair that a worker asked for, each by a job of its own."""
+        actor = self.world.actor() if run == "repair-1" else self.world.another_job(f"job-{run}")
+        return self.world.request(
+            plan_of(name, **members), run=run, effect=f"{run}-effect", actor=actor
+        )
 
     def run(self, run_id: str = "repair-1") -> RunView:
         now = context("A", self.tenant)
@@ -201,6 +204,7 @@ __all__ = [
     "BARRIER_REF",
     "OBLIGATIONS",
     "PATHS",
+    "PROTOCOL",
     "RUNS",
     "MountedRepairs",
     "PlannerInMemory",

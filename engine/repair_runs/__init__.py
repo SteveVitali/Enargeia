@@ -58,7 +58,7 @@ from .reads import (
     require_current,
 )
 from .records import Actor, RepairOutcomeUnknown, RunView, Transition
-from .rows import Action
+from .rows import Action, accepted_by
 from .runner import transact
 from .steps import CHANGE_KIND, ActionUpdate, Receipt, Replan, Request, Step, change_ref
 from .transitions import INITIAL, INTERRUPTED, NORMAL, PAIRS, STATES, TERMINAL, Pair, refusal
@@ -117,6 +117,7 @@ __all__ = [
     "Step",
     "StoredHolds",
     "Transition",
+    "accepted_by",
     "act_as_job",
     "action_names",
     "change_ref",

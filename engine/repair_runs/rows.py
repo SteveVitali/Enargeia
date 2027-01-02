@@ -451,6 +451,23 @@ def group_nodes(conn: Connection, group_id: str) -> frozenset[Node]:
     return frozenset((str(kind), str(name), str(version)) for kind, name, version in rows)
 
 
+def accepted_by(conn: Connection, group_id: str) -> frozenset[Node]:
+    """As ``group_nodes``, with the native identities and observations that the group registered."""
+    rows = _rows(
+        conn,
+        "SELECT 'D201.SourceRecordHandleV2'::text, h.source_record_id"
+        " FROM engine_p2.commit_group_member m JOIN engine_p2.native_handle_v2 h"
+        " ON h.scope_id = m.scope_id AND h.created_sequence = m.knowledge_sequence"
+        " WHERE m.group_id = %s"
+        " UNION ALL SELECT 'C201.NativeObservationV2', a.observation_id"
+        " FROM engine_p2.commit_group_member m JOIN engine_p2.native_handle_attachment a"
+        " ON a.scope_id = m.scope_id AND a.accepted_sequence = m.knowledge_sequence"
+        " WHERE m.group_id = %s",
+        group_id, group_id,
+    )  # fmt: skip
+    return group_nodes(conn, group_id) | {(str(kind), str(name), "") for kind, name in rows}
+
+
 def hold_scopes(conn: Connection, context: CurrentContext) -> None:
     """Keep the acting scope, and every scope in which the tenant has an accepted group, as they
     are until the caller's transaction ends: an acceptance moves its scopes' rows. In the one

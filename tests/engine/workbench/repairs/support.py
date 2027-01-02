@@ -68,6 +68,16 @@ class RepairRouteWorld:
         assert wire_valid(body, "Problem") == []
         return response.status_code, body["code"]
 
+    def _precondition(self, operation: str, identifier: str | None, who: str) -> Any:
+        session, context = self.sessions[who]
+        return session.precondition(command_target(operation, context.tenant_id, identifier))
+
+    def admission(self, operation: str, identifier: str | None = None) -> str:
+        """The ``If-Match`` of a command that is not sent yet."""
+        admitted = self._precondition(operation, identifier, "author")
+        assert admitted.status_code == 200, admitted.content
+        return str(json.loads(admitted.content)["admission_etag"])
+
     def send(
         self, operation: str, body: Any, identifier: str | None = None, *, key: str | None = None,
         if_match: str | None = None, who: str = "author", reason: str | None = None,
@@ -79,8 +89,7 @@ class RepairRouteWorld:
         self.mount.now = lambda: moment
         session, context = self.sessions[who]
         if if_match is None:
-            target = command_target(operation, context.tenant_id, identifier)
-            admitted = session.precondition(target)
+            admitted = self._precondition(operation, identifier, who)
             if admitted.status_code != 200:
                 return admitted
             if_match = str(json.loads(admitted.content)["admission_etag"])
