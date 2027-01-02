@@ -2073,3 +2073,83 @@ or a rule other than `phase_guard.INSTALLED_HOOKS` (the packaged `KERNEL_TRIGGER
 migration that adds one to a kernel table updates `KERNEL_TRIGGERS` and needs an ADR. The guard's SQL names
 everything in `pg_catalog` (operators as functions); keep it so. `registration._store_attachment` stores only
 inside the registration's own `then` (`registration._writing`). A supplied `Dispatched` is re-copied.
+
+## 2026-12-25T11:26:27Z — RES01A engine.interpreter, the pure typed operator and interpreted-program runtime (ADR-195)
+
+`engine.interpreter` (layer `interpreter -> semantic_rules, schemas, codec`) is the one pure runtime of the
+D202 value algebra and validated C202 IR. `Interpreter(rules, registry_ref, pinned, budget)` binds an
+expression (`bind`: the one schema validator, the rule owner's `value_citations`/`judge_citations`, every
+operator bound by the exact registry version, every transform and condition rule read current through the
+`RuleSource` seam, whose implementation is `RecordedRules(SemanticRules, realm, tenant_id)`) and evaluates it
+over an `ExecutionFrame` (`admitted_record`/`execution_frame`: cells checked as C201 `F2_NativeCell`,
+native numbers exact `int`/`JsonNumber`, the subject binding as C202 `NativeSubjectBinding`). Results are the
+five D202 states (`value_result` renders; `value_result_problems` is the semantic check: a schema pass is not
+a semantic pass). Conditions are Kleene with error; `case` abstains on unknown or error and runs neither
+branch. `decode_condition_parameters`/`evaluate_condition_parameters` own the D202 condition artifact.
+`run_program(programs, rules, pinned, budget, ...)` runs a compiled program through `CompiledPrograms`; the
+shipped `NO_COMPILED_PROGRAMS` is `unavailable` until SEM02B (D-RES01A-1). Every table is passed in
+`PinnedInputs` (TZif bytes via `zone_rules`, `interpreter_unicode_tables()`, CRSs, pipelines): never the host
+zone database, locale or clock. Never add a second registry, compiler, selector parser or validator; nothing
+imports it in production and nothing is mounted (D-RES01A-3). Tests: `tests/engine/interpreter/` (fixture
+`interpreter_world`); support `tests/support/interpreter.py` (`interpreter_world`, `pinned_inputs`,
+`fixture_tzif`, `cell`, `frame`, `read`, `literal`, `compose_key`, `validated`).
+
+## 2026-12-25T12:34:20Z — RES01A repair round 1: sealed bindings, one budget per run, typed outcomes (ADR-196)
+
+Read the RES01A note above with these changes (kept as written). A `BoundExpression` is sealed to the
+`Interpreter` that bound it: never construct, copy, pickle or hand one to another interpreter
+(`invalid expression_not_bound_here`); `evaluate`/`holds` re-judge its registry, transforms, condition
+rules and citations as bind does (`stale`/`unavailable`). One `Interpreter` is one run: its
+`StepBudget.max_nodes` spans every bind, `bind_condition`, `evaluate` and `holds` (`Interpreter.steps`),
+binding asks for cancellation, binds each distinct condition rule once and refuses compositions deeper than
+`vocabulary.MAX_COMPOSED_DEPTH` (128) or 32 citations (`exhausted`). Program literals are checked at bind
+(64 digits; floats only when exact). `admitted_record(..., schema_ref=)` states the record's D201 schema
+VersionRef: a `ConditionParameters` selector reads only a record admitted under its `input_schema_ref`.
+`ProgramValue` gains `relation`, `target_predicate_ref`, `emits_target` (SEM01C's relation sets are
+mirrored in `engine.interpreter.vocabulary` and held equal by a test). `collapse` never trims. A test that
+reproduces a runaway fault (exponential binding, deep recursion, huge inputs) takes
+`@tests.support.bounded_process.bounded(seconds=, max_rss_mib=)`: it runs in a child pytest killed past a
+memory or time bound. Program-test helpers `journey_program`, `program_frames`, `run_journey_program` are in
+`tests/support/interpreter.py`.
+
+## 2026-12-25T14:15:45Z — RES01A repair round 2: a charged, ordered re-judge, hostile structures, bounded children (ADR-198)
+
+Read the RES01A notes above with these changes (kept as written). A binding keeps the judgments it rests on as
+ordered `engine.interpreter.Authority` acts; a `RuleSource` must implement `rejudge(acts, charge)` (replay in
+order, report how many records and citations each act judged). `RecordedRules` replays through one
+`engine.semantic_rules.CurrentnessWalk` per call (`SemanticRules.currentness_walk(realm, tenant_id=)`), so each
+record is judged once. The replay is charged to the run's budget, except the registry act. The one digit counter is
+`engine.semantic_rules.number_digits` (the runtime's `plain_digits` is gone). Caller structures pass
+`engine.interpreter.frame.require_tree` before any copy. A cycle or more than 128 nested containers is
+`invalid`: `expression_not_json`, `reference_not_json`, `program_not_json`, `condition_parameters_invalid`
+or the frame's `*_invalid` codes. A non-JSON host literal (a `Decimal`) is `literal_type_unsupported`.
+`parse_decimal` ignores the ambient decimal context. Joins count fan-out across key groups and follow
+`multiple_matches` (`join_subject_repeated` is gone). `Interpreter` refuses attribute assignment.
+`@bounded` children load `tests.support.bounded_child` (parent-death pipe, own memory and deadline watchdog),
+fail closed when `ps` cannot measure, and pass only on exactly one passed test. Harness seam:
+`bounded_process.Guards`, `run_bounded(..., guards=)`. A fixed-offset zone for tests:
+`tests.support.interpreter.fixed_tzif(offset_seconds)`.
+
+## 2026-12-25T16:52:36Z — RES01A repair round 3: structure bound, one join pair, harness sweep (ADR-202)
+
+`engine.interpreter.frame.require_tree` also refuses a value that would copy to more than `MAX_TREE_NODES`
+(2^20) nodes, judging each shared container once. `AdmittedRecord` and `ExecutionFrame` check themselves on
+construction (new refusal `frame_record_not_admitted`); the factories only construct. `join_frame` reports each
+`(left, right)` pair once. Pinned pipelines run under `geometry.PIPELINE_PRECISION` digits (`decimals.exact_context`,
+formerly `_exact`). `engine.semantic_rules.CurrentnessWalk` gains `spent`: after a raise the walk answers nothing more.
+`tests.support.bounded_process` sweeps every descendant and the child's group before reaping (`waitid(WNOWAIT)`);
+new names `DEATH_SIGNAL` (catchable `SIGUSR2` on Linux), `CHANNELS`, `STOP_CHANNELS`, `PS_SECONDS`, `Listed`,
+`process_table`, `descendants`, `kill_quietly`, and `Guards.stop_channels`. A bounded test must not rely on a
+descendant outliving its child.
+
+## 2026-12-25T19:07:47Z — RES01A repair round 4: exact descendant cleanup (ADR-205)
+
+Read the RES01A round-3 note above with these changes (kept as written). `tests.support.bounded_process` no longer
+claims to leave no descendant: its docstring lists exactly what it kills and what it can miss. On Linux the bounded
+child is a child subreaper; the child stops and kills its listed descendants when pytest ends in it
+(`pytest_unconfigure`) and at every stop; the parent's sweep stops the child's group before it lists. New names:
+`STOP_ROUNDS`, `stop_descendants(roots)` (stop, list again until stable; returns what it stopped and whether `ps`
+answered) and `Guards.record_descendants` (a harness seam). The private seam `_ps_listing` returns
+`(listing, ps_pid)`. `engine.interpreter.frame.require_tree` reads a container's members (`_members`) once;
+`deduplicate_witnesses` keeps apart a witness value `require_tree` refuses. Test support `edge_fold_tzif()` builds a
+zone folded on 9999-12-31.

@@ -453,6 +453,17 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > phase, the subtype-phase integrity checks and `ARTIFACT_KIND_PRODUCERS`. No workbench owner and
 > no panel (F-054; DATA02E). Tests `tests/engine/canonical_content/`; support
 > `tests/support/canonical_content.py`.
+> **Update (RES01A, ADR-195; 2026-12-25):** a new library package `engine/interpreter/`
+> (`-> semantic_rules, schemas, codec`), the pure typed operator and interpreted-program runtime:
+> `values` (the D202 `ValueResult` algebra, `value_result` rendering and its semantic checks),
+> `logic` (Kleene logic with error, typed exact comparison), `decimals`, `units`, `dates`,
+> `text`, `geometry`, `keys`, `codebooks`, `joins` (frame join semantics), `frame` (admitted
+> cells checked by the one schema validator), `evaluation` (`Interpreter`: bind then a bounded
+> postorder walk), `conditions` (D202 condition parameter artifacts), `bindings`
+> (`RecordedRules`, the `RuleSource` over the one rule registry), `programs` (`run_program`
+> through the `CompiledPrograms` seam, unavailable until SEM02B) and `pinned` (TZif zone rules and
+> Unicode tables passed in). No route, panel, grant or schema object; nothing imports it in
+> production. Tests `tests/engine/interpreter/`; support `tests/support/interpreter.py`.
 
 ## What the engine is
 
@@ -581,6 +592,10 @@ engine/
                        records (refusal, seams), documents (decoding, identity), book, checks,
                        mappings, joins (and approved join contracts), pairs (per-pair guard),
                        extensions (ontology owner adjudication), references
+  interpreter/         the pure typed operator and interpreted-program runtime (library): values,
+                       logic, decimals, units, dates, text, geometry, keys, codebooks, joins,
+                       frame, evaluation (Interpreter), conditions, bindings (RecordedRules),
+                       programs (run_program, compiler seam), pinned (zone and Unicode tables)
   ontology/            the operational ontology and type registry (library): vocabulary (H1-H8,
                        D1-D8 application map, lifecycle), signatures (E201 OntologyVersion,
                        identity), compatibility, registry, conformance (C202 proposals), profiles
@@ -636,6 +651,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.task_configuration` | the C202 owner of task configuration: immutable `TaskPolicyVersion` versions (finite and typed: an exact current `BudgetProfile` read in the kernel's dimensions, method and model budget agreeing, tools with tool calls, model programs exact, not awaiting revalidation, with the policy's input and result schemas and a current processor permission), `ModelProgramVersion` versions (a digest over our own configuration that never claims fixed hidden weights; an unknown provider revision stays null; every revision a challenger, a provider substitution visible), E201 `PromptVersion` versions (`expected_previous` compare-and-set) and `ModelCallReceipt` observations judged by the server against the declared identity (a changed observable requires revalidation) (in-process; no model is called; ADR-182) | `TaskConfigurations`, `kernel_ceiling`, `DeskProcessorAuthority`, `ConfigurationRefusal` (all from `engine.task_configuration`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.semantic_rules` | the C202 owner of typed semantic rules, transforms and pinned operator registry versions: immutable `OperatorRegistryVersion` versions binding each operator of the closed IR, condition and emission vocabulary once to exact reviewed contract and implementation artifacts and exact schemas (no SQL, Python, shell or network operator; a model operator is never deterministic), `TransformRule` versions bound to the exact contract a recorded registry version binds for their operator, with that operator's own closed parameter variant, and `SemanticRule` versions whose conditions are bounded and typed (a trusted native-subject handle never feeds a deriving operator); every reference exact, never a latest fallback; cited artifacts judged again at every read (in-process; nothing is compiled or executed; ADR-185) | `SemanticRules`, `decode_rule`, `decode_transform`, `decode_registry`, `RuleRefusal`, `PinnedArtifacts` (all from `engine.semantic_rules`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.semantic_proposals` | mapping, joinability and ontology-extension proposals: immutable C202 `MappingProposal` versions whose edges keep direction, partial and no-supported mappings and source-local extensions distinct (an unsupported narrowing abstains: a broad, approximate or unmapped edge emits only a source-qualified native value or nothing), `JoinabilityProposal` relation schemas (unknown cardinality or time and missing key authority refused), `ApprovedJoinContract` admissibility separate from pair truth with the per-pair shortcut guard (`judge_pair`: null-null, ambiguity, cardinality, unknown time and endpoint type refused), and E201 `OntologyExtensionDraft` drafts adjudicated by the ontology owner through the one review book (a shared candidate handed to the one ontology registry as a draft module version); every reference exact; nothing executed (in-process; ADR-188) | `MappingProposals`, `JoinabilityProposals`, `JoinContracts`, `OntologyExtensions`, `judge_pair`, `ProposalRefusal` (all from `engine.semantic_proposals`) | checkout-only (library only; validates through `engine.schemas`) |
+| `engine.interpreter` | the pure typed operator and interpreted-program runtime: the D202 `ValueResult` algebra (five states, seven native nonpresent states, the program `null` constant), three-valued Kleene conditions (unknown and error never false), exact decimals and rational unit conversion, Gregorian dates under pinned TZif zone rules (an unknown zone stays local), pinned Unicode text normalization, pinned CRS/pipeline geometry (an unknown CRS abstains), ordered native keys, codebooks and join frame semantics; operators named by an exact registry version of the one rule registry; no network, file, clock, model or user code; nothing mounted (ADR-195) | `Interpreter`, `RecordedRules`, `run_program`, `value_result`, `join_frame`, `decode_condition_parameters` (all from `engine.interpreter`) | checkout-only (library only; validates through `engine.schemas`) |
 | `engine.canonical_commits` | the sole TX-A writer: canonical commit groups and members, change sets, `canonical_change` effects and outcomes, accepted manifests, canonical heads and cumulative dependency frontiers; knowledge-vector validation; the one subtype-validator dispatch port (no installed subtype: never executed; ADR-162) | `decode_proposal`, `accept_change`, `commit_change`, `validate_vector`, `SubtypeValidators`, `CommitRefusal` (all from `engine.canonical_commits`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
 | `engine.execution` | the one durable-execution kernel: job states and transitions, root budget ledgers, dependencies, lease scopes and fences, cancellation scopes, effect identity, retry decisions, the atomic transactions over the installed J1/G2 job rows, read-only snapshots and budget adoption (mounted by `engine.scheduling` and `engine.workbench.jobs`; nothing granted) | `register_job`, `claim`, `renew`, `finish`, `cancel`, `reclaim`, `reconcile`, `promote`, `require_effect_authority`, `root_budget_state`, `RootLedger`, `LeaseScope`, `CurrentContext` (all from `engine.execution`) | wheel-owned by construction (reads no checkout file; library only, no entry point; not yet measured by a wheel build) |
 
@@ -686,6 +702,7 @@ codec      control     checkout          (depend on no engine package)
    semantic_rules -> schemas, codec
    semantic_proposals -> semantic_knowledge, semantic_rules, review_decisions, ontology, schemas,
                          codec
+   interpreter -> semantic_rules, schemas, codec
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
@@ -764,7 +781,11 @@ codec      control     checkout          (depend on no engine package)
   validator through the rule owner; rules, profiles and evidence views resolved exactly by their
   owners; reviews in the one review-decision book; extension signatures checked and shared
   candidates registered by the one ontology registry; the SEM-C04/SEM-C12 owner
-  `engine.workbench.semantic_proposals`).
+  `engine.workbench.semantic_proposals`);
+  `interpreter -> semantic_rules, schemas, codec` (ADR-195: expressions, programs, frames and
+  results checked by the one schema validator; operators, transforms and condition rules read and
+  judged current through the one rule registry, never a second registry, compiler or selector
+  parser; no workbench owner).
 - Forbidden examples: `security → database` (until CODEORG04 `fund03.isolation` imported the installers),
   `use_policy → security` (until CODEORG06 the evaluator imported `fund03.authorization`; it now
   imports `engine.control`), any production

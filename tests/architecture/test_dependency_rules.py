@@ -129,6 +129,8 @@ LAYERS: Mapping[str, str] = MappingProxyType(
         "engine.semantic_proposals": "semantic_proposals",
         # the content subtype: the streamed content union validator and inspection (ADR-191)
         "engine.canonical_content": "canonical_content",
+        # the pure typed operator and interpreted-program runtime (ADR-195)
+        "engine.interpreter": "interpreter",
         # importable test support (ADR-069 §2: tests may import every engine package)
         "tests.support": "test_support",
     }
@@ -139,7 +141,8 @@ PRODUCTION_LAYERS = frozenset(
      "provenance", "source_catalog", "review_decisions", "admission", "discovery", "egress",
      "parser_sandbox", "native_contracts", "acquisition", "extraction", "canonical_commits",
      "native_handles", "native_acceptance", "semantic_intake", "semantic_knowledge",
-     "task_configuration", "semantic_rules", "semantic_proposals", "canonical_content"}
+     "task_configuration", "semantic_rules", "semantic_proposals", "canonical_content",
+     "interpreter"}
 )  # fmt: skip
 # Which layers each layer may import besides itself (architecture.md "Dependency rules").
 ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
@@ -253,6 +256,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
                 "codec",
             }
         ),
+        "interpreter": frozenset({"semantic_rules", "schemas", "codec"}),
         "test_support": PRODUCTION_LAYERS - {"root"},
     }
 )

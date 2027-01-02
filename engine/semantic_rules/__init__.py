@@ -12,6 +12,7 @@ from .documents import (
     exact,
     exact_number,
     freeze,
+    number_digits,
     plain,
     refuse_text,
     require_plain,
@@ -29,7 +30,7 @@ from .expressions import (
     value_selectors,
 )
 from .records import Citation, PinnedArtifacts, RefusalKind, RuleRefusal, Standing
-from .registry import Currentness, Recorded, SemanticRules
+from .registry import Currentness, CurrentnessWalk, Recorded, SemanticRules
 from .vocabulary import (
     CONDITION_OPERATORS,
     CONFIG_OF,
@@ -72,6 +73,7 @@ __all__ = [
     "VALUE_OPERATORS",
     "Citation",
     "Currentness",
+    "CurrentnessWalk",
     "PinnedArtifacts",
     "Recorded",
     "RefusalKind",
@@ -89,6 +91,7 @@ __all__ = [
     "exact_number",
     "freeze",
     "is_source_handle",
+    "number_digits",
     "parse_selector",
     "plain",
     "refuse_text",

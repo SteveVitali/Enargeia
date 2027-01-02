@@ -65,6 +65,7 @@
   "engine.semantic_rules": "semantic_rules",
   "engine.semantic_proposals": "semantic_proposals",
   "engine.canonical_content": "canonical_content",
+  "engine.interpreter": "interpreter",
   "tests.support": "test_support"
  },
  "allowed": {
@@ -256,6 +257,11 @@
    "schemas",
    "codec"
   ],
+  "interpreter": [
+   "semantic_rules",
+   "schemas",
+   "codec"
+  ],
   "test_support": [
    "database",
    "security",
@@ -288,7 +294,8 @@
    "task_configuration",
    "semantic_rules",
    "semantic_proposals",
-   "canonical_content"
+   "canonical_content",
+   "interpreter"
   ]
  },
  "removed_edges": [
