@@ -488,6 +488,7 @@ ALLOWED: Mapping[str, frozenset[str]] = MappingProxyType(
         ),
         "canonical_segments": frozenset(
             {
+                "canonical_content",
                 "canonical_projections",
                 "causal_lineage",
                 "semantic_acceptance",

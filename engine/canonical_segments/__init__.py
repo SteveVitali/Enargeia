@@ -1,5 +1,5 @@
 """Sealed canonical segments: accepted records in immutable files with exact indexes (ADR-332 to
-ADR-339).
+ADR-340).
 
 A set holds what one scope accepted in one range of commits, under one retention policy, in six
 files: entities, assertions, closures and lineage, an index by exact logical key and one by exact
@@ -31,7 +31,7 @@ from .lookup import Closure, SegmentAssertion, SegmentEntity, SegmentReader
 from .sealing import Prepared, SegmentSets
 from .sets import Segment, SegmentSet
 from .staging import Plan, StagedFile
-from .stores import LocationTaken, SegmentStore, StoredBytes
+from .stores import LocationTaken, SegmentStore, StoredBytes, Traffic
 
 __all__ = [
     "CONTENT",
@@ -62,6 +62,7 @@ __all__ = [
     "SegmentStore",
     "StagedFile",
     "StoredBytes",
+    "Traffic",
     "body_authority",
     "cohorts",
 ]

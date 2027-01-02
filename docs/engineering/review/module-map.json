@@ -521,6 +521,7 @@
    "codec"
   ],
   "canonical_segments": [
+   "canonical_content",
    "canonical_projections",
    "causal_lineage",
    "semantic_acceptance",

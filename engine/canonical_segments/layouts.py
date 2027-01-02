@@ -31,9 +31,11 @@ CONTENT: Final = (ENTITIES, ASSERTIONS, CLOSURES, LINEAGE)
 INDEXES: Final = (KEY_INDEX, REVERSE_INDEX)
 KINDS: Final = (*CONTENT, *INDEXES)  # the order in which the files are written
 UNHELD: Final[Mapping[str, str]] = MappingProxyType({
-    "relations": "a relation is an accepted assertion, and is in that file",
-    "native": "native observations and handles stay with their own registries",
-    "coverage": "coverage, support, membership and repair records stay in the artifact registry",
+    "relations": "an accepted relation is an assertion, and is in that file; the plan that led to"
+                 " it, and every plan that accepted none, stay in the artifact registry",
+    "native": "native observations, batches, handles and attachments stay in their own tables",
+    "coverage": "coverage, support, membership and repair records stay in the artifact registry"
+                " and in the tables of their owners",
 })  # fmt: skip
 
 Type = Literal["text", "integer", "bytes"]

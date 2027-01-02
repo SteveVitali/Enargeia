@@ -24,7 +24,7 @@ from engine.canonical_commits import CommitRefusal
 from .layouts import Layout, Row
 
 ROW_GROUP_ROWS: Final = 1_000
-DECODED_MAX: Final = 256 * 1024 * 1024  # octets that the columns of one file may take
+DECODED_MAX: Final = 512 * 1024 * 1024  # octets that the columns of one file may take
 Compression = Literal["zstd", "none"]
 _READ: Final = frozenset({"ZSTD", "UNCOMPRESSED"})
 _FIELD_ID: Final = b"PARQUET:field_id"
@@ -49,6 +49,12 @@ def _arrow() -> Any:
     import pyarrow.parquet
 
     return SimpleNamespace(arrow=pyarrow, parquet=pyarrow.parquet)
+
+
+def library() -> str:
+    """Which version of the library writes files here. Another one may write other octets for the
+    same rows."""
+    return f"pyarrow {_arrow().arrow.__version__}"
 
 
 def _schema(layout: Layout) -> Any:
@@ -98,8 +104,7 @@ class SegmentFile:
         return tuple(found)
 
     def row_group(self, group: int) -> list[Row]:
-        if not 0 <= group < self._reader.metadata.num_row_groups:
-            raise SegmentDamaged(f"{self.layout.kind}: no row group {group}")
+        """The rows of one group. The library refuses one that is not there."""
         try:
             table = self._reader.read_row_group(group, use_threads=False)
             columns = [column.to_pylist() for column in table.columns]
@@ -111,15 +116,20 @@ class SegmentFile:
 def open_file(
     layout: Layout, data: bytes, *, records: int, decoded_max: int = DECODED_MAX
 ) -> SegmentFile:
-    """``data`` as a file of ``layout`` with ``records`` rows, before any row is decoded."""
+    """``data`` as a file of ``layout`` with ``records`` rows, before any row is decoded. A file
+    that is too large is told to be that, and not to be damaged."""
     library = _arrow()
     try:
         reader = library.parquet.ParquetFile(library.arrow.BufferReader(data))
-        problem = _footer_problem(layout, reader, records, decoded_max)
+        problem = _footer_problem(layout, reader, records)
+        octets = _decoded_octets(reader.metadata)
     except _unreadable() as error:
         raise SegmentDamaged(f"{layout.kind}: {type(error).__name__}") from None
     if problem is not None:
         raise SegmentDamaged(f"{layout.kind}: {problem}")
+    if octets > decoded_max:
+        what = f"{layout.kind}: {octets} octets decoded"
+        raise CommitRefusal("segment_exceeds_bound", "unavailable", what)
     return SegmentFile(layout, reader)
 
 
@@ -128,8 +138,15 @@ def _unreadable() -> tuple[type[Exception], ...]:
     return (_arrow().arrow.ArrowException, OSError, ValueError)
 
 
-def _footer_problem(layout: Layout, reader: Any, records: int, decoded_max: int) -> str | None:
-    """Every size that the footer claims is judged by adding numbers, whatever they are."""
+def _decoded_octets(footer: Any) -> int:
+    """What the footer claims that its columns take, by adding numbers, whatever they are."""
+    return sum(
+        max(footer.row_group(g).column(i).total_uncompressed_size, 0)
+        for g in range(footer.num_row_groups) for i in range(footer.num_columns)
+    )  # fmt: skip
+
+
+def _footer_problem(layout: Layout, reader: Any, records: int) -> str | None:
     footer = reader.metadata
     columns = [reader.schema.column(i) for i in range(footer.num_columns)]
     found = [
@@ -146,14 +163,12 @@ def _footer_problem(layout: Layout, reader: Any, records: int, decoded_max: int)
         return f"{footer.num_rows} rows, not {records}"
     if footer.num_row_groups > max(records, 1):
         return "empty row groups"
-    octets = 0
     for g in range(footer.num_row_groups):
         for i in range(footer.num_columns):
             chunk = footer.row_group(g).column(i)
-            octets += max(chunk.total_uncompressed_size, 0)
             if chunk.compression not in _READ:
                 return f"compression {chunk.compression}"
-    return f"{octets} octets decoded" if octets > decoded_max else None
+    return None
 
 
 __all__ = [
@@ -162,6 +177,7 @@ __all__ = [
     "Compression",
     "SegmentDamaged",
     "SegmentFile",
+    "library",
     "open_file",
     "write_file",
 ]

@@ -1,20 +1,26 @@
-"""Planning a set and writing its files (08 §5, "Stage"; ADR-336, ADR-337).
+"""Planning a set and writing its files (08 §5, "Stage"; ADR-336, ADR-337, ADR-340 §§3-9).
 
 The plan is recorded and committed before a byte is written. It names the range, what the set
 before it is, what each file will mean, and the random IDs and locations of the six files, minted
 once. So whatever is in the store afterwards is accounted for, whoever stopped and wherever.
 
 Nothing that is staged can be read: a reader starts from the members of a sealed set, and a plan is
-none. The same work finds its plan again and goes on with it. A file that is there already is used
-if it is exactly the one that would be written, octet by octet; another one is left where it is, and
-the work goes on under a new attempt with new names. Nothing is ever replaced or deleted here; what
-attempts have left is told by ``staged_files`` to whoever disposes of it.
+none. The same work finds its last plan again and goes on with it. A file that is there already is
+used if it is exactly the one that would be written, octet by octet; another one is left where it
+is, and the work goes on with a new plan that has new names and replaces the last. So it does when
+something changed on which the files or their names stand: the epoch, the base, the store, the
+producer or the library. Each plan says which one it replaces and why. Only one that found other
+octets counts as a fault of the store; of all of them together there are not more than
+``PLANS_MAX`` either, so that two installations that take turns do not go on for ever.
+
+Nothing is ever replaced or deleted in a store here; what attempts have left is told by
+``staged_files`` to whoever disposes of it.
 """
 
 from __future__ import annotations
 
 import secrets
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Final, Literal
@@ -25,13 +31,15 @@ from engine.codec import VersionRef
 
 from .accepted import Bounds, Connection, Content, Range, Retention
 from .content import index_rows, semantic_digest
-from .files import ROW_GROUP_ROWS, write_file
+from .files import ROW_GROUP_ROWS, library, open_file, write_file
 from .layouts import FORMAT, KINDS, LAYOUT_DIGEST, LAYOUTS, Row
-from .record_store import PLAN, read_records, store_record
+from .record_store import PLAN, read_last_attempt, read_records, store_record
 from .sets import Doc, SegmentSet, set_id_of
-from .stores import LocationTaken, SegmentStore, StoredBytes, fetch
+from .stores import LocationTaken, StoreCalls, StoredBytes
 
-ATTEMPTS_MAX: Final = 8  # of one set; then somebody has to look at the store
+# Of one set, since somebody last set a plan of it aside (``decision``):
+FAULTS_MAX: Final = 8  # plans at whose locations were other octets: somebody looks at the store
+PLANS_MAX: Final = 64  # plans at all: somebody looks at who plans
 State = Literal["sealed", "open", "superseded"]
 
 
@@ -44,7 +52,8 @@ class StagedDiffers(CommitRefusal):
 
 @dataclass(frozen=True, slots=True)
 class Plan:
-    """One recorded attempt at a set."""
+    """One recorded attempt at a set. ``faults`` and ``plans``: how many plans of the set found
+    other octets, and how many there are with this one, since one was last set aside."""
 
     ref: VersionRef
     _body: Doc = field(repr=False)
@@ -99,65 +108,86 @@ class StagedFile:
 def planned_files(
     content: Content, files: Mapping[str, Doc], bounds: Bounds
 ) -> tuple[PlannedFile, ...]:
-    """The six files of ``content`` under the names of a plan, in the order of their writing."""
+    """The six files of ``content`` under the names of a plan, in the order of their writing. Each
+    is one that the reader will open: a file above a bound is refused here, before it is stored."""
     names = {kind: str(files[kind]["segment_id"]) for kind in KINDS}
     rows = dict(content.rows) | index_rows(content.rows, names, ROW_GROUP_ROWS)
-    found = tuple(
-        PlannedFile(kind, rows[kind], semantic_digest(LAYOUTS[kind], rows[kind]),
-                    write_file(LAYOUTS[kind], rows[kind]))
-        for kind in KINDS
-    )  # fmt: skip
-    if large := [file.kind for file in found if len(file.data) > bounds.octets]:
-        raise CommitRefusal("segment_exceeds_bound", "unavailable", large[0])
-    return found
+    found = []
+    for kind in KINDS:
+        layout, own = LAYOUTS[kind], rows[kind]
+        file = PlannedFile(kind, own, semantic_digest(layout, own), write_file(layout, own))
+        if len(file.data) > bounds.file_octets:
+            raise CommitRefusal("segment_exceeds_bound", "unavailable", kind)
+        open_file(layout, file.data, records=len(own), decoded_max=bounds.decoded_octets)
+        found.append(file)
+    return tuple(found)
 
 
-def read_plans(
-    conn: Connection, tenant_id: str, scope_id: str, set_id: str | None, most: int
-) -> tuple[Plan, ...]:
-    """The attempts at the set, or at every set of the scope, the last one of each last."""
-    found = read_records(conn, scope_id, PLAN, tenant_id, most, set_id)
-    plans = [Plan(ref, body) for ref, body in found.values()]
-    return tuple(sorted(plans, key=lambda plan: (plan.set_id, plan.attempt)))
+def read_last_plan(
+    conn: Connection, tenant_id: str, scope_id: str, set_id: str
+) -> Plan | None:  # fmt: skip
+    found = read_last_attempt(conn, scope_id, PLAN, tenant_id, set_id)
+    return None if found is None else Plan(*found)
 
 
 def plan_attempt(
     conn: Connection, tenant_id: str, asked: Range, content: Content, retention: Retention,
     base: SegmentSet | None, producer: VersionRef, store_id: str, epoch: int, now: datetime, *,
-    fresh: bool,
+    differing: VersionRef | None = None, decision: VersionRef | None = None,
 ) -> Plan:  # fmt: skip
-    """The attempt to go on with, or a new one: if there is none, if it was for another epoch, base
-    or store, or with ``fresh``. The same range always has the same records, so an attempt that
-    expected others is refused: one of the two readings was wrong."""
+    """The plan to go on with, or a new one that replaces the last: if it stood on something else,
+    if other octets were found at its locations (``differing`` names it), or if ``decision`` sets it
+    aside. The same range always has the same records, so a last plan that expected others is
+    refused, for one of the two readings was wrong; only a decision passes over it."""
     set_id = set_id_of(tenant_id, asked)
-    earlier = read_plans(conn, tenant_id, asked.scope_id, set_id, ATTEMPTS_MAX)
+    last = read_last_plan(conn, tenant_id, asked.scope_id, set_id)
     meant = {kind: {"records": len(rows), "semantic_digest": semantic_digest(LAYOUTS[kind], rows)}
              for kind, rows in content.rows.items()}  # fmt: skip
     standing = {
         "policy_epoch": epoch, "base": None if base is None else base.manifest.to_json(),
         "store_id": store_id, "layouts": LAYOUT_DIGEST, "producer": producer.to_json(),
+        "library": library(),
     }  # fmt: skip
-    for plan in earlier:
-        if plan.body()["content"] != meant or plan.retention != retention:
+    faults, plans, replaces = 0, 1, None
+    if last is None:
+        if decision is not None:
+            raise CommitRefusal("segment_plan_missing", "invalid", set_id)
+    elif decision is not None:
+        replaces = _replaced(last, "set_aside", decision)
+    else:
+        before = last.body()
+        same_layouts = before["layouts"] == LAYOUT_DIGEST  # a digest is over its layout too
+        if last.retention != retention or (same_layouts and before["content"] != meant):
             raise CommitRefusal("segment_content_differs", "conflict", set_id)
-    if earlier and not fresh:
-        last = earlier[-1]
-        if all(last.body()[name] == value for name, value in standing.items()):
+        damaged = last.ref == differing
+        if not damaged and all(before[name] == value for name, value in standing.items()):
             return last
-    attempt = len(earlier) + 1
-    if attempt > ATTEMPTS_MAX:
+        faults, plans = before["faults"] + damaged, before["plans"] + 1
+        replaces = _replaced(last, "other_octets" if damaged else "standing_changed", None)
+    if faults >= FAULTS_MAX:
         raise CommitRefusal("segment_attempts_exhausted", "unavailable", set_id)
+    if plans > PLANS_MAX:
+        raise CommitRefusal("segment_plans_exhausted", "unavailable", set_id)
+    attempt = 1 if last is None else last.attempt + 1
     body = {
         "set_id": set_id, "attempt": attempt, "tenant_id": tenant_id, "scope_id": asked.scope_id,
         "after": asked.after, "upto": asked.upto, "format": FORMAT,
         "retention": retention.to_json(), "content": meant,
         "files": [{"kind": kind, "segment_id": _minted("segment"), "object_id": _minted("object"),
                    "copy_id": _minted("copy"), "location": _minted("s")} for kind in KINDS],
-        **standing,
+        "faults": faults, "plans": plans, "replaces": replaces, **standing,
     }  # fmt: skip
     writer = Builder(asked.scope_id, producer, retention.policy_id)
-    store_record(conn, writer, body, PLAN, f"{set_id}-{attempt}", now)
-    return read_plans(conn, tenant_id, asked.scope_id, set_id, ATTEMPTS_MAX)[-1]
+    ref = store_record(conn, writer, body, PLAN, f"{set_id}-{attempt}", now)
+    recorded = read_last_plan(conn, tenant_id, asked.scope_id, set_id)
+    if recorded is None or recorded.ref != ref:
+        raise CommitRefusal("segment_plan_unrecorded", "unavailable", set_id)
+    return recorded
+
+
+def _replaced(last: Plan, cause: str, decision: VersionRef | None) -> dict[str, Any]:
+    named = None if decision is None else decision.to_json()
+    return {"plan": last.ref.to_json(), "cause": cause, "decision": named}
 
 
 def _minted(what: str) -> str:
@@ -165,40 +195,50 @@ def _minted(what: str) -> str:
     return f"{what}-{secrets.token_hex(16)}"
 
 
-def stage_file(store: SegmentStore, planned: Doc, file: PlannedFile) -> None:
-    """Write one file where the plan says, unless it is there. Whether a write that failed did
-    something is found out by the next one."""
+def stage_file(calls: StoreCalls, planned: Doc, file: PlannedFile) -> None:
+    """Write one file where the plan says, unless it is there."""
     try:
-        store.put(str(planned["location"]), file.data)
+        calls.put(str(planned["location"]), file.data)
     except LocationTaken:
-        staged_bytes(store, planned, file)
-    except Exception:
-        raise CommitRefusal("segment_store_unavailable", "unavailable", file.kind) from None
+        staged_bytes(calls, planned, file)
 
 
-def staged_bytes(store: SegmentStore, planned: Doc, file: PlannedFile) -> StoredBytes:
+def staged_bytes(calls: StoreCalls, planned: Doc, file: PlannedFile) -> StoredBytes:
     """What the store has for the file, which is exactly the file. Refused otherwise."""
-    found = fetch(store, str(planned["location"]), None, len(file.data))
+    found = calls.get(str(planned["location"]), None, len(file.data))
     if found.data != file.data:
         raise StagedDiffers(file.kind)
     return found
 
 
+_EPOCH: Final = b"SELECT policy_epoch FROM g2_contract.control_scope WHERE scope_id = %s"
+
+
 def staged_files(
-    conn: Connection, tenant_id: str, scope_id: str, sealed: Mapping[str, SegmentSet],
-    bounds: Bounds,
+    conn: Connection, tenant_id: str, scope_id: str, sets: Sequence[SegmentSet], bounds: Bounds
 ) -> tuple[StagedFile, ...]:  # fmt: skip
-    """Every location that an attempt in the scope named. ``superseded``: no sealed set has it and
-    nobody will go on with it, so whatever is there is an orphan."""
-    plans = read_plans(conn, tenant_id, scope_id, None, bounds.sets * ATTEMPTS_MAX)
+    """Every location that an attempt in the scope named. ``open``: the last plan of a set that can
+    still be sealed as it is: its range begins where the last set ends, and the policy epoch is its
+    own. ``superseded``: neither sealed nor open, so whatever is there is an orphan. A write that
+    was under way when its plan was replaced may still come there."""
+    sealed = {one.set_id: one.plan for one in sets}
+    end = sets[-1].asked.upto if sets else 0
+    row = conn.execute(_EPOCH, (scope_id,)).fetchone()
+    epoch = None if row is None else row[0]
+    plans = [Plan(*found) for found in
+             read_records(conn, scope_id, PLAN, tenant_id, bounds.plans).values()]  # fmt: skip
+    plans.sort(key=lambda plan: (plan.set_id, plan.attempt))
     last = {plan.set_id: plan.ref for plan in plans}
     found = []
     for plan in plans:
-        own = sealed.get(plan.set_id)
         state: State = "superseded"
-        if own is not None:
-            state = "sealed" if own.plan == plan.ref else "superseded"
-        elif last[plan.set_id] == plan.ref:
+        if sealed.get(plan.set_id) == plan.ref:
+            state = "sealed"
+        elif (
+            last[plan.set_id] == plan.ref
+            and plan.asked.after == end
+            and plan.body()["policy_epoch"] == epoch
+        ):
             state = "open"
         found += [
             StagedFile(plan.set_id, plan.attempt, kind, str(f["object_id"]),
@@ -209,7 +249,8 @@ def staged_files(
 
 
 __all__ = [
-    "ATTEMPTS_MAX",
+    "FAULTS_MAX",
+    "PLANS_MAX",
     "Plan",
     "PlannedFile",
     "StagedDiffers",
@@ -217,7 +258,7 @@ __all__ = [
     "State",
     "plan_attempt",
     "planned_files",
-    "read_plans",
+    "read_last_plan",
     "stage_file",
     "staged_bytes",
     "staged_files",

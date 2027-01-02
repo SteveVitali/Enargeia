@@ -398,16 +398,16 @@ def test_the_release_owner_takes_kernel_values_only() -> None:
 SEGMENTS = REPO_ROOT / "engine" / "canonical_segments"
 
 
-def test_the_segment_writer_takes_the_effect_guard_only() -> None:
-    """A set is sealed by whoever holds a job already. The package asks for effect authority in one
-    place; it never registers, claims, renews, finishes or schedules a job, and nothing in
+def test_the_segment_writer_takes_the_effect_guard_and_the_end_of_the_lease_only() -> None:
+    """A set is sealed by whoever holds a job already. The package asks for effect authority, and
+    reads how long that lease still runs (ADR-340 §6), in one place; it never registers, claims, renews, finishes or schedules a job, and nothing in
     production constructs it (ADR-335)."""
     taken = dict[str, set[str]]()
     for path in sorted(SEGMENTS.rglob("*.py")):
         names, rest = _named(path.read_text(encoding="utf-8"), "engine.execution")
         taken |= {path.name: names} if names else {}
         assert reaching(rest, "engine.execution") == [], path.name
-    assert taken == {"current.py": {"CurrentContext", "require_effect_authority"}}
+    assert taken == {"current.py": {"CurrentContext", "read_job", "require_effect_authority"}}
     assert _importers("engine.canonical_segments", (SEGMENTS,)) == []
 
 
