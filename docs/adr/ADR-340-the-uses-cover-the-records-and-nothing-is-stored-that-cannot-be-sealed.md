@@ -105,7 +105,7 @@ A set is compared with the schema that its own validation recorded. A later vers
 
 ### 12. Guards without a test of their own
 
-Three of the thirteen: **the base of the plan** (`segment_base_changed`) cannot differ when the range begins where the last set ends, for that end has one set; it is a second net. **The policy of each envelope** is gone: the envelope takes it from the same statement by the same function, so the comparison could not fail. **More row groups than rows** is gone: PyArrow refuses each such group by itself (asked of 27.0.0), and that is damage. The other ten have cases. `index: a record of another kind`, of the first list, cannot be seen either: the entry of another kind never equals the record's.
+Two of the thirteen: **the base of the plan** (`segment_base_changed`) cannot differ when the range begins where the last set ends, for that end has one set; it is a second net. **The policy of each envelope** is gone: the envelope takes it from the same statement by the same function, so the comparison could not fail. The other eleven have cases. Beside them, the reader's own guard for **a row group that the file does not have** is gone: PyArrow refuses each of them by itself (asked of 27.0.0), which is told as damage and has a case. `index: a record of another kind`, of the first list, cannot be seen either: the entry of another kind never equals the record's.
 
 The two statements for a parent in another scope have a case that asks them directly. No accepted assertion of the fixture rests on one.
 

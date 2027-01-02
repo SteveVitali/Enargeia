@@ -48,4 +48,18 @@ AC1 engineered: met. AC2 fixture-verified: met-engineered(D-DATA06A-6). AC3 fixt
 
 Opened D-DATA06A-1 to -7. Notes on D-DATA03B-1, -2 and -9, D-DATA03A-2, D-DATA02A-3 and -4, D-OPS03-3, D-DATA00F1-4 and D-RES04A-1. None closed.
 
+## Repair round 1 (ADR-340)
+
+An independent review and an audit, both by reading, found one major defect and thirteen or fourteen smaller ones each. All were confirmed; each is fixed, owed by name or answered in ADR-340. Where this section and the text above differ, this one holds.
+
+- **The caller's uses name every resource and field policy of the records**, at the plan, before each file and at the seal; otherwise nothing is stored. The rule moved down from the release owner to `engine/canonical_commits/use_parts.py`.
+- **A plan proves the whole set before a byte is stored**, and one commit is never too large only because of the bounds on a range.
+- **Only other octets count as a fault of the store**; a plan that was never sealed can be set aside by a recorded decision.
+- **Each store call has a time limit**, and the caller is asked again before each file. One `put` is the window that is left.
+- **Another tenant is told the same with and without a set**; one unavailable object closes its set.
+- **The keys before a set come from the accepted rows**, so an erased or damaged older file stops no later seal.
+- **Found beside this ticket, and not changed**: TX-A accepts content whose resources the participant's `store` use does not name (D-DATA06A-8).
+
+Opened D-DATA06A-8 to -10. For the operator: D-DATA06A-2 (4), the module, and (8), the digest profile. Mutants now: 139 offline and 36 `pg`, 0 without their guard. `make lint` whole: exit 0. No test and no mutant had run when this was written.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

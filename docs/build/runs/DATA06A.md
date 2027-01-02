@@ -107,3 +107,46 @@ All under `tests/engine/canonical_segments/` but for the last row.
 | Operating clause: protected records only appended | validator in range mode |
 | Operating clause: gate words verbatim | no gate is touched |
 | Operating clause: harness in the header | yes |
+
+## Repair round 1 (2027-01-02T06:36:04Z)
+
+Order: briefs/data06a-fix1.md, after an independent review (R, one major finding, 14 minor) and an audit (A, F1 to F14), both by reading. Base f77729bd. Decisions: ADR-340. Each finding was confirmed in the code first; none was wrong.
+
+| finding | answer | where |
+|---|---|---|
+| R-MAJOR 1, F1: the use is not of the records | fixed | ADR-340 §1; `current.require_writable`, `engine/canonical_commits/use_parts.py`; `test_a_use_of_something_else_stores_nothing_and_seals_nothing`, `test_an_entity_and_a_closure_are_covered_by_what_their_change_was_stored_under` |
+| beside it: TX-A and the `store` use | traced, nothing compares; owed | D-DATA06A-8 |
+| F2: ordinary events use up the attempts | fixed | §3; `test_a_plan_of_an_older_epoch_is_replaced_and_is_no_fault`, `test_only_plans_that_found_other_octets_count_as_faults` |
+| F3, R-m8: one commit cannot be sealed; what the octets count | fixed, the rest stated | §2, D-DATA06A-3; `test_what_was_accepted_in_one_commit_can_be_sealed` |
+| F4: orphans listed as open | fixed | §5; `test_a_plan_whose_range_was_taken_is_not_open` |
+| F5, F6, R-m9: refused too late, called damaged | fixed | §2; `test_more_than_a_bound_is_refused_before_a_byte_is_stored`, `test_a_file_that_is_too_large_once_it_is_decoded_is_not_called_damaged` |
+| F7: another tenant learns of a set | fixed | §7; `test_another_tenant_learns_nothing_here` |
+| F8: a withheld record shows that it is there | fixed | §7; `test_one_object_that_may_not_be_read_closes_its_whole_set` |
+| F9: two dead ends | fixed | §§4, 8; `test_a_row_that_changed_between_plan_and_seal_stops_until_somebody_decides`, `test_a_set_that_was_erased_does_not_stop_the_next_one` |
+| F10: staging asks nothing | fixed, the window stated | §6; `test_what_happened_between_two_files_stops_the_second`, `test_files_are_written_for_a_plan_that_is_committed` |
+| F11: the version's name | fixed | §6; `test_a_store_that_has_names_for_what_it_keeps` |
+| F12: a store that hangs | fixed as far as a port can | §6, D-DATA06A-4; `test_every_call_has_what_is_left_of_the_time` |
+| F13: a new document version | fixed | §8; `test_a_set_is_compared_with_the_schema_by_which_it_was_validated` |
+| F14: the rule for the first writer of entities | owed | D-DATA06A-9, notes in tickets 166 and 173 |
+| R-m1: entities and closures | sentence corrected; the check owed | §11, D-DATA06A-9 |
+| R-m2, R-m3: the validation record, heads | fixed | §9; `test_a_validation_says_by_what_the_set_was_judged_and_what_it_left_out`, `test_two_versions_of_one_assertion_are_not_open_at_once` |
+| R-m4: the module | deviation | §10, D-DATA06A-2 (4) |
+| R-m5: cohort metadata | answered | §10 |
+| R-m6: the digest profile | for the operator | D-DATA06A-2 (8) |
+| R-m7: the budget | numbers given back, the rest owed | §10, D-DATA06A-7 |
+| R-m10: what was left out | fixed | §9 |
+| R-m11: V07's "old eligible" | fixed | `test_the_set_before_is_read_while_the_next_one_stops_after_one_file` |
+| R-m12: cost of many sets | copies in one statement; the rest stated | §11, D-DATA06A-3 |
+| R-m13: thirteen guards without a test | eleven have one; one was no guard; one is a second net | §12 |
+| R-m14: a statement without a PostgreSQL case | case added | `test_a_parent_in_another_scope_is_looked_up_in_the_rows` |
+| NITs | eight attempts: §3, §4; `schema_uri`, the incident: §10; base of the plan: §12; `segment_plan_missing` is gone | |
+
+**Found while repairing**: the count by kind of what was left out took the last of two tables for an attachment; it takes the larger one now. A plan for other records used to be compared also when only the layout had changed.
+
+**Checks of this round**: `make lint` whole, exit 0 (ruff, format, mypy over 802 files, the wire, TypeScript, ESLint, Prettier, the review checker); every changed statement read against the DDL; each changed test traced by hand against the code; all test modules import; mutants `check`: 139 offline and 36 `pg`, 0 without their guard.
+
+**Not run**: every test, offline and with a database, and every mutant: no run is allowed on this host before 07:45Z, and the work was done before that. The first hosted CI run on f77729bd had not reported to this worker.
+
+**Owed beside the list above**: `tests/engine/generation_releases` (the rule of coverage moved) and `tests/engine/canonical_content`.
+
+Time added, estimated and not measured: 2 to 5 s offline, 20 to 30 s with a database (19 more cases).
