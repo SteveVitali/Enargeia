@@ -56,4 +56,18 @@ Opened D-DATA03B-1 to -7. PARTIAL: D-DATA00F1-4, D-DATA02A-6, D-DATA03A-2, D-DAT
 
 This PR also changes `.github/workflows/ci.yml` and the `Makefile`: the part `python` is split into `python-1` (five directories that take about half of the time) and `python-2` (everything else, by `--ignore` of the same list). No test is left out. `check` passes only if all four parts did.
 
+## Repair round 1 (ADR-330)
+
+Answers every finding of the independent review and of the adversarial audit, and the failures of the first hosted CI run. The table of findings is in `docs/build/runs/DATA03B.md`.
+
+- **A head only moves forward.** A generation that lacks a scope of the served release, or has an earlier commit of one, is `generation_superseded`, at its validation and again under the head lock. A rollback is not built.
+- **Scopes may have different policy epochs.** Each needs a serve use at its own. A reader is judged by the uses that are current now, so an epoch move no longer hides older releases for good.
+- **The accepted manifest is registered as it is**, under `release-record/1`, and its effect has a receipt.
+- **A release that may not be told is as if it never was for commands too.** What can still be computed about one is listed in ADR-330 §6 and asked of the operator (D-DATA03B-4).
+- **`policy_epoch_at_build` is the epoch at the build**: the build keeps it.
+- **Two product faults that CI found**: a candidate could not be recorded at all (one container in two places), and the browser forms sent null versions.
+- **Known and declared**: a repair that is opened while TX-P runs can lose the race; the head is then withheld at once (D-RES04A-3). A first build cannot be asked through `arch_c04_6` from what the reads tell (D-DATA03B-8, opened).
+
+**None of this round has run locally**: no pytest, lint, type check or frontend test. Hosted CI is its first run. The mutants are 107 offline and 37 `pg`; none has run.
+
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
