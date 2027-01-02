@@ -12,7 +12,7 @@ too large or a subclass says as little as ``None``.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Any, Final, Protocol
 
 from engine.execution import CurrentContext
@@ -20,7 +20,17 @@ from engine.interpreter import RuleSource
 from engine.native_acceptance import BatchInspection
 from engine.native_handles import HandleView
 
-from .records import Connection, Doc, EmissionWords, JobHeld, RecordedRun
+from .records import (
+    Authority,
+    Connection,
+    Doc,
+    EmissionWords,
+    JobHeld,
+    KeptRun,
+    ListedRun,
+    Mode,
+    RecordedRun,
+)
 
 
 class NativeRecords(Protocol):
@@ -49,6 +59,13 @@ class NativeRecords(Protocol):
 
 
 class Jobs(Protocol):
+    def scope_of(
+        self, conn: Connection, job_id: str, scope_ids: Sequence[str], tenant_id: str
+    ) -> str | None:
+        """Which of these scopes the tenant's job runs in, read without a lock (``None``: it has no
+        such job there). It only names the scope ``held`` is asked in; it authorizes nothing."""
+        ...
+
     def held(self, conn: Connection, job_id: str, fence: int, context: CurrentContext) -> JobHeld:
         """The job, after the execution kernel granted it effect authority now; it raises
         ``ExecutionRefusal`` otherwise."""
@@ -71,6 +88,42 @@ class Runs(Protocol):
     def record(self, conn: Connection, tenant_id: str, run: RecordedRun, request: Doc) -> None:
         """Record the completed run in the caller's transaction; a key another transaction
         recorded raises."""
+        ...
+
+    def served(self, conn: Connection, tenant_id: str, request: Doc) -> None:
+        """Keep, in the caller's transaction, that the recorded run of ``request``'s effect was
+        served under the use ``request`` states."""
+        ...
+
+
+class RunRecords(Protocol):
+    """The durable store behind ``Runs``, for both ways a run is asked for, and what a list, an
+    inspection and a history read of it (D-RES01B-1: no landed table; the owner is DATA08 with the
+    storage owner). Its records are one tenant's, and nothing in one changes but its authorities,
+    which are only added to. A tenant has at most one record per mode and effect key and at most
+    one fingerprint per run ID, whoever writes at the same time."""
+
+    def effect(
+        self, conn: Connection, tenant_id: str, mode: Mode, effect_key: str
+    ) -> RecordedRun | None: ...
+
+    def keep(self, conn: Connection, tenant_id: str, kept: KeptRun) -> None:
+        """Keep the record in the caller's transaction; one that breaks a rule above raises."""
+        ...
+
+    def authorize(
+        self, conn: Connection, tenant_id: str, mode: Mode, effect_key: str, authority: Authority
+    ) -> None:
+        """Add ``authority`` after the record's others in the caller's transaction; a record that
+        is not there raises."""
+        ...
+
+    def run(self, conn: Connection, tenant_id: str, run_id: str) -> Sequence[KeptRun] | None:
+        """Every record of the run in the order they were kept (none: empty)."""
+        ...
+
+    def listed(self, conn: Connection, tenant_id: str) -> Iterable[ListedRun] | None:
+        """Every run of the tenant once, the latest first; read only as far as it is asked."""
         ...
 
 
@@ -118,6 +171,28 @@ class _Unconnected:
 
     def record(self, conn: Connection, tenant_id: str, run: RecordedRun, request: Doc) -> None:
         raise ConnectionError("no run effect store is connected")
+
+    def served(self, conn: Connection, tenant_id: str, request: Doc) -> None:
+        raise ConnectionError("no run effect store is connected")
+
+    def effect(
+        self, conn: Connection, tenant_id: str, mode: Mode, effect_key: str
+    ) -> RecordedRun | None:
+        raise ConnectionError("no run effect store is connected")
+
+    def authorize(
+        self, conn: Connection, tenant_id: str, mode: Mode, effect_key: str, authority: Authority
+    ) -> None:
+        raise ConnectionError("no run effect store is connected")
+
+    def keep(self, conn: Connection, tenant_id: str, kept: KeptRun) -> None:
+        raise ConnectionError("no run effect store is connected")
+
+    def run(self, conn: Connection, tenant_id: str, run_id: str) -> Sequence[KeptRun] | None:
+        return None
+
+    def listed(self, conn: Connection, tenant_id: str) -> Iterable[ListedRun] | None:
+        return None
 
     def knowledge_head(
         self, conn: Connection, tenant_id: str, name: str

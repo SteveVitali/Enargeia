@@ -70,6 +70,9 @@ export type ServerCommand =
   | { op: "execute_extraction" }
   | { op: "connect_commits"; mailbox: string; password: string }
   | { op: "lose_commits_answer" }
+  | { op: "connect_normalization"; mailbox: string; password: string }
+  | { op: "lose_normalization_answer" }
+  | { op: "judge_normalization_use"; answer: string }
   | { op: "stale_commit_head" }
   | { op: "connect_native_handles"; mailbox: string; password: string }
   | { op: "connect_native_acceptance"; mailbox: string; password: string }
@@ -161,6 +164,9 @@ type Replies = {
   execute_extraction: { ok: true };
   connect_commits: { proposal: Record<string, unknown>; root: string };
   lose_commits_answer: { ok: true };
+  connect_normalization: { input: Record<string, unknown>; root: string };
+  lose_normalization_answer: { ok: true };
+  judge_normalization_use: { ok: true };
   stale_commit_head: { ok: true };
   connect_native_handles: { ok: true; handles: string[] };
   connect_native_acceptance: {

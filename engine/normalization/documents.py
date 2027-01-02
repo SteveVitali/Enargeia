@@ -38,18 +38,28 @@ _COUNTS: Final[Mapping[str, int]] = {"fence": 1, "cancellation_generation": 0}
 
 
 def _request_valid(raw: Any) -> bool:
-    """Exactly the closed D202 ``NormalizeRequest``."""
+    """Exactly the closed D202 ``NormalizeRequest``, in text a store can keep."""
     names = {"contract_type", "expected_heads", *_MEMBERS, *_TEXTS, *_COUNTS}
     if type(raw) is not dict or raw.keys() != names or raw["contract_type"] != "NormalizeRequest":
         return False
     heads = raw["expected_heads"]
     return (
-        all(type(raw[n]) is str and raw[n] and "\x00" not in raw[n] for n in _TEXTS)
+        all(type(raw[n]) is str and raw[n] for n in _TEXTS)
         and all(type(raw[n]) is int and raw[n] >= low for n, low in _COUNTS.items())
         and type(heads) is list
         and all(_schema_valid(raw[n], *registered) for n, registered in _MEMBERS.items())
         and all(_schema_valid(h, D201, "ExpectedHead") for h in heads)
+        and _without_nul(raw)
     )
+
+
+def _without_nul(value: Any) -> bool:
+    """No text of a schema-valid document, member names included, holds a NUL."""
+    if type(value) is dict:
+        return all(_without_nul(v) for pair in value.items() for v in pair)
+    if type(value) is list:
+        return all(map(_without_nul, value))
+    return type(value) is not str or "\x00" not in value
 
 
 def _schema_valid(value: Any, document: SchemaDocument, definition: str) -> bool:

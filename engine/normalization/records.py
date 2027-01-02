@@ -25,6 +25,7 @@ Connection = psycopg.Connection[Any]
 RefusalKind = Literal[
     "absent", "conflict", "exhausted", "forbidden", "invalid", "stale", "unavailable"
 ]
+Mode = Literal["preview", "execution"]
 RETRYABLE = (psycopg.errors.SerializationFailure, psycopg.errors.DeadlockDetected)
 # What each owner's own words mean here; an execution code not named is unknown authority.
 _RUNTIME: Mapping[str, RefusalKind] = {"cancelled": "exhausted"}
@@ -181,14 +182,61 @@ class RecordedRun:
 
 @dataclass(frozen=True, slots=True)
 class JobHeld:
-    """The running job a run acts for, read under its own locks: what it is authorized to do,
-    under which root and cancellation scope, and when its current attempt was claimed."""
+    """The running job a run acts for, read under its own locks: what it is authorized to do, of
+    which kind and for exactly which payload (``jobs``), under which root and cancellation scope,
+    and when its current attempt was claimed."""
 
     effect_key: str
+    kind: str
+    payload_ref: str
+    payload_digest: str
     root_ledger_id: str
     cancellation_scope_id: str
     cancellation_generation: int
     claimed_at: Any
+
+
+@dataclass(frozen=True, slots=True)
+class Authority:
+    """A current use under which a kept effect was served again: who asked, and when."""
+
+    binding: Doc = field(repr=False)
+    actor_id: str
+    at: Any
+
+
+@dataclass(frozen=True, slots=True)
+class KeptRun:
+    """One run as its store keeps it: how it ran (a preview is never served as an execution), the
+    exact request it answered, who asked for it and when it was recorded. Immutable but for
+    ``authorities``, which only grows: the uses, after the request's own, that the same effect was
+    served under."""
+
+    mode: Mode
+    run: RecordedRun
+    request: Doc = field(repr=False)
+    actor_id: str
+    recorded_at: Any
+    authorities: tuple[Authority, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class ListedRecord:
+    """What is needed to judge whether one record may be told: how it ran, what its result is
+    named by, the scopes of the base it read and every use it was served under, the first first."""
+
+    mode: Mode
+    result_digest: str
+    scope_ids: tuple[str, ...]
+    uses: tuple[Doc, ...] = field(repr=False)
+
+
+@dataclass(frozen=True, slots=True)
+class ListedRun:
+    """One run ID and every record kept of it."""
+
+    run_id: str
+    records: tuple[ListedRecord, ...]
 
 
 @dataclass(frozen=True, slots=True)

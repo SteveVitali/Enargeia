@@ -20,6 +20,7 @@ from ..jobs import JOBS_PURPOSE
 from ..native_acceptance import NATIVE_ACCEPTANCE_PURPOSE
 from ..native_contracts import NATIVE_CONTRACTS_PURPOSE
 from ..native_handles import NATIVE_HANDLES_PURPOSE
+from ..normalization import NORMALIZATION_PURPOSE
 from ..ontology_registry import MEANING_PURPOSE
 from ..operations import OPERATIONS_PURPOSE
 from ..registration import ReadFailure, read_registration
@@ -131,6 +132,8 @@ def _module_page(
             "native_acceptance_purpose": (
                 NATIVE_ACCEPTANCE_PURPOSE if rt.native_acceptance else ""
             ),
+            # The normalization purpose (empty while no normalization owner is connected).
+            "normalization_purpose": NORMALIZATION_PURPOSE if rt.normalization else "",
             # The semantic intake purpose (empty while no semantic intake owner is connected).
             "semantic_intake_purpose": SEMANTIC_INTAKE_PURPOSE if rt.semantic_intake else "",
             # The ontology registry's purpose (empty while no registry owner is connected) and its

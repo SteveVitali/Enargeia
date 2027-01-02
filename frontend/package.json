@@ -2,12 +2,17 @@
   "name": "enargeia-workbench",
   "private": true,
   "type": "module",
+  "sideEffects": [
+    "./src/index.tsx",
+    "./src/account.ts",
+    "*.css"
+  ],
   "engines": {
     "node": "26.13.0",
     "npm": "11.20.0"
   },
   "scripts": {
-    "build": "esbuild workbench=src/index.tsx account=src/account.ts --bundle --minify --format=esm --target=es2022 --outdir=dist",
+    "build": "esbuild workbench=src/index.tsx account=src/account.ts record-views=src/catalog/record-views.ts --bundle --minify --format=esm --target=es2022 --outdir=dist",
     "lint": "tsc --noEmit && eslint src tests",
     "test:unit": "node tests/run-unit-tests.ts",
     "test:browser": "playwright test"

@@ -3255,3 +3255,71 @@ Read the RES01B notes above with these changes (kept as written).
   when it is about that member.
 - Never name a module constant `_ACTIVATION`: `tests/engine/egress/test_library_boundary.py` refuses the name in all of
   `engine/`. A new engine module needs every test that scans `engine/`, not only `tests/architecture`.
+
+## 2026-12-31T05:24:48Z — RES01E the normalization workbench and views loaded on demand (ADR-280)
+
+- `engine.workbench.normalization` owns the five normalization operations over `engine.normalization`, under the purpose
+  `native normalization`. `Runtime.normalization` is `None` in the shipped runtime, so every route is a typed 503.
+- **A preview never spends the effect.** The store is the port `RunRecords` (one namespace of effect keys per mode);
+  `RecordedAs` is the kernel's `Runs` in one mode. Read a kept run only through `KeptRuns`: it asks the current-use gate
+  for every record and scope. A withheld run is absent, never counted; an unknown one is unknown, never an empty list.
+- **Admit a normalization job with `job_plan` / `payload_of`.** Its `payload_digest` is the request's
+  `normalize-effect/1` fingerprint, and the kernel refuses a job of another payload.
+- **A new small record view goes into `frontend/src/catalog/record-views.ts`,** not into the shell: give `PANELS` in
+  `shell.tsx` a row with `LoadedRecordPanel` and the name of its served purpose. The shell has about 90 bytes left.
+  `idMember` names the member that identifies a listed document.
+- Shared list pages are `ListQuery`, `PageCursors` and `serve_page` from `engine.workbench.jobs`.
+- Tests: `tests/engine/workbench/normalization/` (fixture `routes`; PostgreSQL `test_normalization_store_pg.py`), support
+  `tests/support/normalization_routes.py`; the browser server adds `connect_normalization`, `lose_normalization_answer`
+  and `judge_normalization_use`; spec `normalization.spec.ts` (no database).
+
+## 2026-12-31T06:21:34Z — RES01E repair round 1 (ADR-281)
+
+Read the RES01E note above with these changes (kept as written).
+
+- **Who may be told of a run** stands once, at the head of `engine/normalization/kept.py`. Each record is judged by itself; an
+  execution that does not stand takes its run with it; a withheld preview is left out without a word. A record stands by any
+  use it was served under: a replay keeps its use as one more `Authority` (`RunRecords.authorize`, only added to).
+- **`engine/normalization/current_use.py` is the one statement of a run's current use.** The kernel and the reader both
+  call it. A reader takes a scope's epoch, control and barrier from `StoredControls` (`stored` for a read-only transaction,
+  `observed` with the witness), never from a query of its own.
+- **`KeptRuns.listing` and `read` only find.** Nothing they return may leave before `released` judged it in a second
+  transaction (`NormalizationStore.read(tenant, view, released)`).
+- A list covers the latest `LISTED_MAX` runs and says so always. `filter_ref` takes a run ID or the digest of one result.
+- **An identifier that a route must carry** is checked with `engine.security.is_path_segment`, or with
+  `engine.workbench.routes.addressable(pattern, id)`, which also refuses a fixed route's name. Never copy the grammar.
+- `PageCursors.verify(query)` refuses a bad cursor before the store is read; `history_parameters` does so for a history.
+- `JobHeld` has the job's `kind` and `payload_ref`.
+- **Every record view of the shell is in `record-views.ts`.** Give `PANELS` a row with `records("<the view's title>")`. The
+  shell has 3,904 bytes left. `sideEffects` in `frontend/package.json` lists the entry points and CSS: a new module
+  that must run for its effect alone has to be added there. `RecordConfig.filter` gives a view the list's filter.
+- Tests: a second transaction's view is scripted by `MountedNormalization.at_begin` and `control`.
+
+## 2026-12-31T07:26:14Z — RES01E repair round 2 (ADR-282)
+
+Read the two RES01E notes above with these changes (kept as written).
+
+- `KeptRuns.read(conn, tenant, run_id, now, only)` with a result's digest judges only the records that have it (`Told.exact`),
+  so a standing preview is given although its run is not. `Told.named` is gone. Whoever shows an exact preview says so:
+  the page is `partial` with `preview_says_nothing_of_an_execution`.
+- `KeptRuns.released` observes every scope of everything found once, ascending, before it judges a run. Never ask a witness per
+  run. A deadlock or serialization failure passes through; `NormalizationStore.read` runs the second judgement again (three
+  times at most). Build and serialize an answer only after `store.read` has returned.
+- `AUTHORITIES_MAX` counts later uses that have not ended (`current_use.has_ended`).
+- **Correction:** when the policy epoch or the control generation of a base scope moves, a run is absent for good. Serving the
+  effect again cannot bring it back, because the activation states both. The same facts need a new effect key.
+- A normalization's history has signed cursors over its entries (410 when they changed). `history_parameters` is gone.
+- `RecordPanel`'s filter asks on submit. D-RES01E-3's last note alone is to be read.
+
+## 2026-12-31T07:57:38Z — RES01E repair round 3 (ADR-283)
+
+Read the RES01E notes above with these changes (kept as written).
+
+- **Correction:** a moved policy epoch ends reads and replays of a run. A moved control generation ends replays only, and a read goes on.
+  To stop reads use the barrier, the control or the use, never the generation.
+- `KeptRuns.released(conn, tenant, found, clock)` takes the clock and returns `(answers, moment)`. It asks each witness at a moment
+  of its own and judges the uses after the last scope was observed. Never pass a moment read earlier.
+- Every page with a result found by its digest is `partial` with `may_be_a_preview_and_says_nothing_of_its_run` (`owner.ALONE`),
+  whichever record has it. `preview_says_nothing_of_an_execution` is gone.
+- The landed witness turns a deadlock into "no", so its scope is unknown and nothing runs again. D-RES01E-3's last note
+  alone is to be read.

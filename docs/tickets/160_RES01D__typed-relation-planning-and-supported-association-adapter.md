@@ -104,3 +104,12 @@ Every earlier_exact_body_owner row in companion.json is mandatory. The consumer 
 - Sole operation handlers: res_c07_1, res_c07_2, res_c07_3, res_c07_4, res_c07_5. Shared capability aliases consume their current sole owner.
 - Family labels denote complete families. Dependencies and the operation-owner index identify earlier implementers; later family members remain unavailable.
 - Final full-run context record: docs/build/planning/v09/context-profiles/RES01D.json. Supersedes provisional estimates. Before authorized dispatch, preflight actual model/harness/memory/code sizes; no fit or price guarantee.
+
+## 2026-12-31T06:53:53Z — coordinator note: two duties routed here (RES01E, ADR-281 §8)
+
+RES01E (154) showed that neither fits it. RES01D is their owner now, because it owns the full `ApprovedJoinContract` bodies and the relation plans. This adds to the scope above and changes nothing in it.
+
+1. **D-SEM01C-3: the join diagnostics job behind `sem_c04_7`.** The operation and its guards are landed (`engine/semantic_proposals/mappings.py`, SEM01C): it judges the proposal's current use, needs the exact head, a cited joinability proposal that is still recorded and a cited admitted snapshot, and then answers 503 `join_diagnostics_unavailable`. Owed is the job that runs over those admitted snapshots and records null-key, ambiguity, cardinality, unmatched and time diagnostics as evidence. It never asserts a pair and never makes a canonical join. It runs over a draft contract, so it does not go through `engine.normalization`, which runs joins only inside an activated program. Reuse `judge_pair` and the landed key, time and authority checks; never write a second join.
+2. **D-SEM01C-4: a way over HTTP to record an `ApprovedJoinContract`.** `JoinContracts.record` is library-only and E201 has no create route. The five operations of this ticket have none either. Find in the packet which act may record one. If none may, say so in the ADR and put the question to the operator; never add a route silently.
+
+**Inputs beside the packet:** the rows D-SEM01C-3 and D-SEM01C-4 with every note; ADR-188, ADR-189 and ADR-190; SEM01C's packet for `sem_c04_7` and `JoinabilityProposal` (docs/build/planning/v09/packets/SEM01C/); ADR-270 §8 and ADR-281 §8. Preflight the size at dispatch: if both duties do not fit beside the ticket's own scope, deliver the ticket and route the rest by name.

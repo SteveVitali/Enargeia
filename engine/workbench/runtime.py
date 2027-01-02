@@ -71,6 +71,9 @@ from .native_contracts import NATIVE_CONTRACTS_PURPOSE, NativeContractsOwner
 from .native_contracts import READS as NATIVE_CONTRACT_READS
 from .native_handles import NATIVE_HANDLES_PURPOSE, NativeHandlesOwner
 from .native_handles import READS as NATIVE_HANDLE_READS
+from .normalization import COMMANDS as NORMALIZATION_COMMANDS
+from .normalization import NORMALIZATION_PURPOSE, NormalizationOwner
+from .normalization import READS as NORMALIZATION_READS
 from .ontology_registry import COMMANDS as ONTOLOGY_COMMANDS
 from .ontology_registry import MEANING_PURPOSE, OntologyRegistryOwner
 from .ontology_registry import READS as ONTOLOGY_READS
@@ -147,6 +150,7 @@ OWNED_PURPOSES: Final = MappingProxyType(
         **dict.fromkeys(
             (*METHOD_COMPARISON_READS, *METHOD_COMPARISON_COMMANDS), METHOD_COMPARISON_PURPOSE
         ),
+        **dict.fromkeys((*NORMALIZATION_READS, *NORMALIZATION_COMMANDS), NORMALIZATION_PURPOSE),
         **dict.fromkeys(
             (*EVALUATION_DESIGN_READS, *EVALUATION_DESIGN_COMMANDS), EVALUATION_DESIGN_PURPOSE
         ),
@@ -228,6 +232,9 @@ class Runtime:
     # The baseline comparison and promotion proposal owner (ADR-260): ``None`` in the shipped
     # runtime (typed 503); its arm-method and arm-cost seams are fixtures only.
     method_comparison: MethodComparisonOwner | None = None
+    # The normalization read, preview and execution owner (ADR-280): ``None`` in the shipped
+    # runtime (typed 503); its activation chain, facts and run records are fixtures only.
+    normalization: NormalizationOwner | None = None
     economics: EconomicsOwner | None = None
     # The E201-EVAL frame, label and policy owner (ADR-225): ``None`` in the shipped runtime
     # (typed 503); its reviewer-appointment and evidence-access seams are fixtures only.
@@ -319,6 +326,8 @@ class Runtime:
             return False
         if operation_id in METHOD_COMPARISON_COMMANDS and self.method_comparison is None:
             return False
+        if operation_id in NORMALIZATION_COMMANDS and self.normalization is None:
+            return False
         if operation_id in ECONOMICS_COMMANDS and self.economics is None:
             return False
         if operation_id in EVALUATION_DESIGN_COMMANDS and self.evaluation_design is None:
@@ -374,6 +383,7 @@ class Runtime:
         connected |= dict.fromkeys(SEMANTIC_TASKS_READS, self.semantic_tasks is not None)
         connected |= dict.fromkeys(EVALUATION_RUNS_READS, self.evaluation_runs is not None)
         connected |= dict.fromkeys(METHOD_COMPARISON_READS, self.method_comparison is not None)
+        connected |= dict.fromkeys(NORMALIZATION_READS, self.normalization is not None)
         connected |= dict.fromkeys(ECONOMICS_READS, self.economics is not None)
         connected |= dict.fromkeys(EVALUATION_DESIGN_READS, self.evaluation_design is not None)
         connected |= dict.fromkeys(SEMANTIC_RULES_READS, self.semantic_rules is not None)

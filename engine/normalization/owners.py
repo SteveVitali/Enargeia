@@ -46,6 +46,12 @@ class StoredNative:
 
 @dataclass(frozen=True, slots=True)
 class StoredJobs:
+    def scope_of(
+        self, conn: Connection, job_id: str, scope_ids: Sequence[str], tenant_id: str
+    ) -> str | None:
+        view = read_job(conn, job_id, scope_ids, tenant_id)
+        return None if view is None else view.scope_id
+
     def held(self, conn: Connection, job_id: str, fence: int, context: CurrentContext) -> JobHeld:
         """Effect authority first: its locks hold the job, lease and cancellation this reads."""
         authority = require_effect_authority(conn, job_id, fence, context)
@@ -60,6 +66,8 @@ class StoredJobs:
         if not claims:
             raise ExecutionRefusal("attempt_unknown", job_id)
         return JobHeld(
-            authority.effect_key, view.root_ledger_id, view.cancellation_scope_id,
-            authority.cancellation_generation, datetime.fromisoformat(claims[0]["started_at"]),
+            authority.effect_key, view.kind, view.spec["payload_ref"],
+            view.spec["payload_digest"], view.root_ledger_id,
+            view.cancellation_scope_id, authority.cancellation_generation,
+            datetime.fromisoformat(claims[0]["started_at"]),
         )  # fmt: skip

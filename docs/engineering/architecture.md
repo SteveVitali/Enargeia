@@ -783,7 +783,8 @@ engine/
                        (SemanticEligibility), assertions (AssertionEligibility handler)
   normalization/       the one native normalization and semantic execution kernel (library): records,
                        ports (UNCONNECTED), owners (StoredNative, StoredJobs), documents, admission,
-                       joins, emission, kernel (Normalization)
+                       joins, emission, kernel (Normalization), jobs (the payload of a job), kept
+                       (RecordedAs, KeptRuns: previews and executions, and who may be told of them)
   release/             runtime qualification and release control (library): evidence, compatibility
                        (the sole matrix), records (closed G4 records), guard (check_release), repair
                        (RepairLedger), operational (OperationalBook), licenses (LicenseInventory)
@@ -916,6 +917,7 @@ codec      control     checkout          (depend on no engine package)
    normalization -> semantic_eligibility, semantic_programs, semantic_proposals, semantic_rules,
                     interpreter, native_acceptance, native_handles, canonical_commits,
                     evaluation_design, execution, schemas, codec   (ADR-270)
+                    (workbench -> normalization, ADR-280)
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;
@@ -1203,3 +1205,19 @@ a case to `tests/engine/codec/test_digests.py`; the sole-owner guard in
 > **Update (RES01B repair round 1, ADR-271; 2026-12-30):** `engine.native_acceptance` exports `read_corrections`;
 > `engine.semantic_eligibility` exports `current_transaction`, and `Eligible` carries `epochs`, the stored policy epoch
 > of every scope of the act. No new module, layer or edge.
+>
+> **Update (RES01E, ADR-280; 2026-12-31):** the owner of `res_c01_1`, `res_c01_2`, `res_c01_3`, `res_c01_5` and
+> `e201_semantic_execute` is `engine/workbench/normalization/` (purpose `native normalization`; edge `workbench ->
+> normalization`; routes `routes.NORMALIZATION_ROUTES`; `Runtime.normalization` is `None` in the shipped runtime: typed
+> 503). `engine/normalization/` adds `jobs` and `kept`, and `ports` the store `RunRecords`. `engine.workbench.jobs`
+> exports its signed list pages (`ListQuery`, `PageCursors`, `serve_page`). The record views of the semantic packets and of
+> normalization are an asset of their own (`frontend/src/catalog/record-views.ts`), loaded by `LoadedRecordPanel`. Tests
+> `tests/engine/workbench/normalization/`; support `tests/support/normalization_routes.py`.
+>
+> **Update (RES01E repair round 1, ADR-281; 2026-12-31):** `engine/normalization/` adds `current_use`, the one statement
+> of a run's current use; `RunRecords` adds `authorize`, `Runs` adds `served`. `engine.semantic_eligibility` exports
+> `ObservedControl`, `engine.security` exports `is_path_segment`, and `engine.workbench.jobs` exports `Frame`. All record
+> views of the shell are in `record-views.ts`. No new layer or edge.
+
+> **Update (RES01E repair round 2, ADR-282; 2026-12-31):** no new module, layer or edge. `engine/workbench/resources.py`
+> loses `history_parameters`; a normalization's history uses the signed cursors of `list_pages`.

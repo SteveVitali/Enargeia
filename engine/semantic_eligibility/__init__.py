@@ -23,7 +23,7 @@ from .assertions import (
     PredicateSignatures,
 )
 from .check import Act, Eligible, SemanticEligibility, current_transaction, require_scope
-from .controls import StoredControls
+from .controls import ObservedControl, StoredControls
 from .owners import LandedOwners
 from .ports import (
     UNCONNECTED,
@@ -63,6 +63,7 @@ __all__ = [
     "Held",
     "JoinHeld",
     "LandedOwners",
+    "ObservedControl",
     "PolicyHeld",
     "PredicateOwners",
     "PredicateSignatures",
