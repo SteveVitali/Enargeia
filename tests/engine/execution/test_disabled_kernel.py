@@ -169,8 +169,8 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     each validation or publication admitted as a child job of the root that pays for it and its
     ``JobHandler``; two tests pin their names, ADR-326, ADR-328), the segment writer
     (``engine/canonical_segments``: the effect guard inside the caller's transaction and the
-    caller's context; ``test_the_segment_writer_takes_the_effect_guard_only`` pins its names,
-    ADR-335), and one vocabulary reader
+    caller's context; ``test_the_segment_writer_takes_the_effect_guard_and_the_lease`` pins its
+    names, ADR-335, ADR-340), and one vocabulary reader
     (``engine/task_configuration/budget.py``: a task policy's budget read as the kernel's own
     ``BUDGET_DIMENSIONS``, ``DECISION_CURRENCIES``, ``Usage`` and ``Limits``, so no second
     dimension list exists; it registers, claims, schedules, reserves, adopts and mounts nothing,
@@ -398,10 +398,10 @@ def test_the_release_owner_takes_kernel_values_only() -> None:
 SEGMENTS = REPO_ROOT / "engine" / "canonical_segments"
 
 
-def test_the_segment_writer_takes_the_effect_guard_and_the_end_of_the_lease_only() -> None:
+def test_the_segment_writer_takes_the_effect_guard_and_the_lease() -> None:
     """A set is sealed by whoever holds a job already. The package asks for effect authority, and
-    reads how long that lease still runs (ADR-340 §6), in one place; it never registers, claims, renews, finishes or schedules a job, and nothing in
-    production constructs it (ADR-335)."""
+    reads how long that lease still runs (ADR-340 §6), in one place. It never registers, claims,
+    renews, finishes or schedules a job, and nothing in production constructs it (ADR-335)."""
     taken = dict[str, set[str]]()
     for path in sorted(SEGMENTS.rglob("*.py")):
         names, rest = _named(path.read_text(encoding="utf-8"), "engine.execution")

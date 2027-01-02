@@ -12,22 +12,40 @@ import psycopg
 import pytest
 
 from engine.canonical_commits import CommitRefusal
-from engine.canonical_segments import KINDS, Bounds, Cohort, Range, SegmentSets, cohorts
+from engine.canonical_content import ContentLimits
+from engine.canonical_segments import (
+    KINDS,
+    Bounds,
+    Cohort,
+    Range,
+    SegmentSets,
+    Traffic,
+    cohorts,
+    sealing,
+)
+from engine.canonical_segments import validation as rules
+from engine.canonical_segments.accepted import stored_parts
 from engine.canonical_segments.sets import read_sets
+from engine.canonical_segments.staging import read_last_plan, set_id_of
+from engine.codec import VersionRef
 from engine.execution import ExecutionRefusal, cancel
+from engine.semantic_acceptance import ASSERTION
 from tests.support.canonical_commits import TENANT, context
 from tests.support.canonical_segments import (
     PRODUCER,
     RETAINED,
     SEGMENT_TABLES,
     SegmentWorld,
+    narrowed,
+    store_use,
 )
 from tests.support.execution import AUTHORITY
-from tests.support.semantic_acceptance import standing_world
+from tests.support.semantic_acceptance import RELATION_ID, STATUS_ID, standing_world
 from tests.support.support_attachments import accept_later
 
 pytestmark = pytest.mark.pg
 ASKED = Range("A", 0, 2)
+DECISION = VersionRef("Decision", "read the rows again", "1", "7" * 64)
 
 
 def refused(world: SegmentWorld, act: Callable[[], object]) -> tuple[str, str]:
@@ -42,9 +60,11 @@ def grown(before: dict[str, int], after: dict[str, int]) -> dict[str, int]:
 
 
 def test_a_set_adds_its_rows_and_changes_nothing_that_was_accepted(
-    segment_world: SegmentWorld,
+    segment_world: SegmentWorld, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    world = segment_world
+    world, proved = segment_world, []
+    union = sealing.require_union
+    monkeypatch.setattr(sealing, "require_union", lambda *of: proved.append(1) or union(*of))
     accepted = (
         b"SELECT (SELECT jsonb_agg(h ORDER BY scope_id, kind, object_id)"
         b" FROM engine_p2.canonical_head h), (SELECT jsonb_agg(c ORDER BY scope_id)"
@@ -54,7 +74,11 @@ def test_a_set_adds_its_rows_and_changes_nothing_that_was_accepted(
     )
     before, held = world.counts(), world.conn.execute(accepted).fetchone()
     world.conn.commit()
-    done = world.write()
+    counted = Traffic()
+    done = world.sets.write(world.conn, TENANT, ASKED, world.authority(), counted)
+    octets = sum(s.byte_length for s in done.segments.values())
+    assert counted == Traffic(6, 6, octets, octets)
+    assert len(proved) == 2  # before a byte was stored, and again before the seal
     assert (done.asked, tuple(done.segments)) == (ASKED, KINDS)
     assert {kind: s.records for kind, s in done.segments.items()} == {
         "entities": 0, "assertions": 1, "closures": 0, "lineage": done.segments["lineage"].records,
@@ -68,6 +92,32 @@ def test_a_set_adds_its_rows_and_changes_nothing_that_was_accepted(
     assert world.staged() == [(1, "sealed")]
     body = done.body()
     assert body["retention"] == RETAINED.to_json() and body["validator"] == PRODUCER.to_json()
+
+
+def test_a_validation_says_by_what_the_set_was_judged_and_what_it_left_out(
+    segment_world: SegmentWorld,
+) -> None:
+    world = segment_world
+    done = world.write()
+    row = world.conn.execute(
+        b"SELECT body FROM engine_p2.artifact_version WHERE kind = 'SegmentValidation'"
+    ).fetchone()
+    others = world.conn.execute(
+        b"SELECT kind, count(*) FROM engine_p2.accepted_artifact WHERE scope_id = 'A'"
+        b" AND knowledge_sequence <= 2 GROUP BY kind"
+    ).fetchall()
+    said = row[0]
+    assert {"scope_id": "A", "sequence": 2} in said["knowledge_vector"]
+    assert {"scope_id": "B", "sequence": 2} in said["knowledge_vector"]  # the other participant
+    assert [one["check"] for one in said["checks"]] == list(rules.CHECKS)
+    results = {one["check"]: one["count"] for one in said["checks"]}
+    lineage = done.segments["lineage"].records
+    assert {one["result"] for one in said["checks"]} == {"passed"}
+    assert results["every_group_read_whole"] == results["keys_unique_in_scope"] == 1
+    assert results["files_equal_accepted_rows"] == 2 + 2 * lineage
+    assert results["index_entries_followed"] == 1 + lineage
+    assert others and dict(others).items() <= done.left_out.items()
+    assert said["left_out"] == done.left_out and 0 not in done.left_out.values()
 
 
 def test_the_same_work_again_finds_the_set_and_writes_nothing(segment_world: SegmentWorld) -> None:
@@ -102,17 +152,26 @@ def test_a_stop_after_one_of_six_files_shows_nothing_and_the_same_plan_goes_on(
     assert world.staged() == [(1, "sealed")]
 
 
+def test_the_set_before_is_read_while_the_next_one_stops_after_one_file(
+    segment_world: SegmentWorld,
+) -> None:
+    """D201-V07: "old eligible"."""
+    world = segment_world
+    world.write()
+    accept_later(world.connect(), standing_world())
+    world.store.stop_after = 1
+    assert refused(world, lambda: world.write(after=2, upto=3))[0] == "segment_store_unavailable"
+    at = lambda cut: world.reader.assertions(world.conn, TENANT, "A", cut, [STATUS_ID])  # noqa: E731
+    assert at(2)[STATUS_ID] is not None
+    assert refused(world, lambda: at(3)) == ("segment_coverage_incomplete", "unavailable")
+
+
 @pytest.mark.parametrize("fault", ["damage", "truncate"])
 def test_a_staged_file_that_changed_is_never_sealed_and_a_new_attempt_has_new_names(
     segment_world: SegmentWorld, fault: str
 ) -> None:
     world = segment_world
-    sets, authority = world.sets, world.authority()
-    prepared = sets.plan(world.conn, TENANT, ASKED, authority)
-    world.conn.commit()
-    sets.stage(prepared)
-    plan = prepared.plan
-    assert plan is not None
+    sets, authority, plan = world.sets, world.authority(), world.planned()
     spoiled = plan.files()["lineage"]["location"]
     getattr(world.store, fault)(spoiled)
     left = world.store.now(spoiled)
@@ -122,6 +181,9 @@ def test_a_staged_file_that_changed_is_never_sealed_and_a_new_attempt_has_new_na
     assert world.counts() == before
     done = world.write()
     assert world.staged() == [(1, "superseded"), (2, "sealed")]
+    last = read_last_plan(world.conn, TENANT, "A", done.set_id)
+    assert last is not None and last.ref == done.plan
+    assert last.body()["replaces"]["cause"] == "other_octets" and last.body()["faults"] == 1
     assert not {s.location for s in done.segments.values()} & {
         f["location"] for f in plan.files().values()
     }
@@ -131,19 +193,15 @@ def test_a_staged_file_that_changed_is_never_sealed_and_a_new_attempt_has_new_na
 
 def test_two_writers_make_one_set(segment_world: SegmentWorld) -> None:
     world, other = segment_world, segment_world.connect()
-    sets, authority = world.sets, world.authority()
-    prepared = sets.plan(world.conn, TENANT, ASKED, authority)
-    world.conn.commit()
-    sets.stage(prepared)
-    assert prepared.plan is not None
-    done = sets.seal(world.conn, TENANT, prepared.plan, authority)  # not committed yet
+    sets, authority, plan = world.sets, world.authority(), world.planned()
+    done = sets.seal(world.conn, TENANT, plan, authority)  # not committed yet
     other.execute("SET lock_timeout = '200ms'")
     other.commit()
     with pytest.raises(psycopg.errors.LockNotAvailable):
         sets.write(other, TENANT, ASKED, authority)
     world.conn.commit()
     assert sets.write(other, TENANT, ASKED, authority) == done
-    assert sets.seal(other, TENANT, prepared.plan, authority) == done
+    assert sets.seal(other, TENANT, plan, authority) == done
     other.commit()
     assert len(read_sets(world.conn, TENANT, "A", 10)) == 1
 
@@ -157,6 +215,12 @@ def test_sets_follow_each_other_without_a_gap(segment_world: SegmentWorld) -> No
         found = refused(world, partial(world.write, after=after, upto=upto))
         assert found == ("segment_range_taken", "conflict")
     assert refused(world, lambda: world.write(after=2, upto=4))[0] == "segment_commits_missing"
+    puts = [*world.store.puts]
+    for bounds in (Bounds(sets=1), Bounds(base_keys=0)):
+        full = SegmentSets(world.store, world.sets.gates, PRODUCER, bounds)
+        act = partial(full.write, world.conn, TENANT, Range("A", 2, 3), world.authority())
+        assert refused(world, act) == ("segment_exceeds_bound", "unavailable")
+    assert world.store.puts == puts  # before a byte was stored
     second = world.write(after=2, upto=3)
     assert second.body()["base"] == first.manifest.to_json()
     assert read_sets(world.conn, TENANT, "A", 10) == (first, second)
@@ -169,12 +233,7 @@ def test_only_the_recorded_plan_is_sealed_and_only_by_its_own_writer(
     segment_world: SegmentWorld,
 ) -> None:
     world = segment_world
-    sets, authority = world.sets, world.authority()
-    prepared = sets.plan(world.conn, TENANT, ASKED, authority)
-    world.conn.commit()
-    sets.stage(prepared)
-    plan = prepared.plan
-    assert plan is not None
+    sets, authority, plan = world.sets, world.authority(), world.planned()
     names = {**plan.body(), "files": plan.body()["files"][::-1]}
     forged = replace(plan, _body=names)
     other_code = SegmentSets(world.store, sets.gates, replace(PRODUCER, digest="6" * 64))
@@ -187,14 +246,35 @@ def test_only_the_recorded_plan_is_sealed_and_only_by_its_own_writer(
         assert refused(world, act) == ("segment_plan_superseded", "stale")
 
 
-def test_an_attempt_of_an_older_epoch_is_not_gone_on_with(segment_world: SegmentWorld) -> None:
+def test_a_plan_of_an_older_epoch_is_replaced_and_is_no_fault(segment_world: SegmentWorld) -> None:
     world = segment_world
     world.store.stop_after = 2
     refused(world, world.write)
     world.store.stop_after = None
     world.x("UPDATE g2_contract.control_scope SET policy_epoch = 4 WHERE scope_id = 'A'")
     assert refused(world, world.write) == ("policy_epoch_changed", "stale")
+    assert world.staged() == [(1, "superseded")]  # nobody can seal it
+    authority = world.authority(policy_epoch=4, uses=(store_use(4),))
+    done = world.sets.write(world.conn, TENANT, ASKED, authority)
+    assert world.staged() == [(1, "superseded"), (2, "sealed")]
+    last = read_last_plan(world.conn, TENANT, "A", done.set_id)
+    assert last is not None
+    body = last.body()
+    assert (body["replaces"]["cause"], body["faults"], body["plans"]) == ("standing_changed", 0, 2)
+
+
+def test_a_plan_whose_range_was_taken_is_not_open(segment_world: SegmentWorld) -> None:
+    world = segment_world
+    world.store.stop_after = 2
+    refused(world, world.write)
     assert world.staged() == [(1, "open")]
+    world.store.stop_after = None
+    accept_later(world.connect(), standing_world())
+    world.write(upto=3)
+    assert refused(world, world.write) == ("segment_range_taken", "conflict")
+    found = {one.set_id: one.state for one in world.sets.staged(world.conn, TENANT, "A")}
+    assert found == {set_id_of(TENANT, ASKED): "superseded",
+                     set_id_of(TENANT, Range("A", 0, 3)): "sealed"}  # fmt: skip
 
 
 # --- who may write ----------------------------------------------------------------------------
@@ -202,13 +282,9 @@ def test_an_attempt_of_an_older_epoch_is_not_gone_on_with(segment_world: Segment
 
 def _seal_after(world: SegmentWorld, happened: Callable[[], None], **changes: Any) -> None:
     """Seal a staged set after something happened between."""
-    sets = world.sets
-    prepared = sets.plan(world.conn, TENANT, ASKED, world.authority())
-    world.conn.commit()
-    sets.stage(prepared)
+    plan = world.planned()
     happened()
-    assert prepared.plan is not None
-    sets.seal(world.conn, TENANT, prepared.plan, world.authority(**changes))
+    world.sets.seal(world.conn, TENANT, plan, world.authority(**changes))
 
 
 @pytest.mark.parametrize(
@@ -228,12 +304,52 @@ def test_what_changed_after_staging_stops_the_seal(
 
 def test_a_use_that_is_denied_after_staging_stops_the_seal(segment_world: SegmentWorld) -> None:
     world = segment_world
-    evaluation = world.authority().use["f1_evaluation"]["id"]
+    evaluation = store_use()["f1_evaluation"]["id"]
     found = refused(
         world, lambda: _seal_after(world, lambda: world.use.denied.add(evaluation))
     )  # fmt: skip
     assert found == ("use_denied", "forbidden")
     assert read_sets(world.conn, TENANT, "A", 10) == ()
+
+
+@pytest.mark.parametrize("member", ["resource_versions", "field_policy_versions"])
+def test_a_use_of_something_else_stores_nothing_and_seals_nothing(
+    segment_world: SegmentWorld, member: str
+) -> None:
+    world, other = segment_world, (narrowed(member),)
+    expected = ("use_not_covering", "forbidden")
+    act = partial(world.sets.write, world.conn, TENANT, ASKED, world.authority(uses=other))
+    assert refused(world, act) == expected
+    assert world.store.puts == [] and world.staged() == []
+    assert refused(world, lambda: _seal_after(world, lambda: None, uses=other)) == expected
+    world.write()  # with a use that names everything
+    assert refused(world, act) == expected  # nor is it given a set that is sealed
+
+
+def test_an_entity_and_a_closure_are_covered_by_what_their_change_was_stored_under(
+    segment_world: SegmentWorld,
+) -> None:
+    """They name no use of their own (ADR-340 §1)."""
+    world, asked, another = segment_world, Range("A", 2, 3), ("resource_versions", "another", "1")
+    accept_later(world.connect(), standing_world())
+    own = stored_parts(world.conn, asked)
+    world.x("UPDATE engine_p2.change_set SET proposal_body = replace(proposal_body::text,"
+            " '\"synthetic-resource\"', '\"another\"')::jsonb WHERE scope_id = 'A'"
+            " AND knowledge_sequence = 3")  # fmt: skip
+    assert stored_parts(world.conn, asked) == own and another not in own
+    closure = ("INSERT INTO engine_p2.assertion_closure VALUES"
+               " (%s, '1', 'A', 2, %s, 'superseded', 'decision')")  # fmt: skip
+    for query, name in ((_ENTITY, "place"), (closure, "fixture-assertion-1")):
+        world.conn.execute(query.encode(), (name, 3))
+        assert another in stored_parts(world.conn, asked) > own
+        world.conn.rollback()
+
+
+def test_uses_that_cover_the_records_together_are_enough(segment_world: SegmentWorld) -> None:
+    world = segment_world
+    uses = (narrowed("resource_versions", 0, 1), narrowed("resource_versions", 2, 3))
+    done = world.sets.write(world.conn, TENANT, ASKED, world.authority(uses=uses))
+    assert done.asked == ASKED
 
 
 def _superseded_fence(world: SegmentWorld) -> None:
@@ -257,18 +373,79 @@ def test_a_job_that_lost_its_fence_or_was_cancelled_seals_nothing(
     assert read_sets(world.conn, TENANT, "A", 10) == ()
 
 
-def test_another_tenant_writes_and_reads_nothing_here(segment_world: SegmentWorld) -> None:
+def _set_aside_by_another(world: SegmentWorld) -> None:
+    other = world.connect()
+    world.sets.set_aside(other, TENANT, ASKED, world.authority(), DECISION)
+    other.commit()
+
+
+def _barred(world: SegmentWorld) -> None:
+    other = world.connect()
+    other.execute("UPDATE g2_contract.control_scope SET barrier_installed = true"
+                  " WHERE scope_id = 'A'")  # fmt: skip
+    other.commit()
+
+
+def _cancelled_by_another(world: SegmentWorld) -> None:
+    other = world.connect()
+    cancel(other, "cancel-job-segment-A", AUTHORITY.policy_binding_id, context("A"))
+    other.commit()
+
+
+@pytest.mark.parametrize(
+    ("happened", "code"),
+    [(_set_aside_by_another, "segment_plan_superseded"), (_barred, "scope_barrier"),
+     (_cancelled_by_another, None)],
+)  # fmt: skip
+def test_what_happened_between_two_files_stops_the_second(
+    segment_world: SegmentWorld, happened: Callable[[SegmentWorld], None], code: str | None
+) -> None:
+    world = segment_world
+    world.store.after_put = lambda: happened(world)
+    with pytest.raises(CommitRefusal if code else ExecutionRefusal) as caught:
+        world.write()
+    assert code is None or getattr(caught.value, "code", None) == code
+    assert len(world.store.puts) == 1
+    assert world.store.seconds and 0 < world.store.seconds[0] <= 3_600  # what the lease had left
+
+
+def test_files_are_written_for_a_plan_that_is_committed(segment_world: SegmentWorld) -> None:
+    world = segment_world
+    prepared = world.sets.plan(world.conn, TENANT, ASKED, world.authority())
+    act = partial(world.sets.stage, world.conn, TENANT, prepared, world.authority())
+    assert refused(world, act) == ("transaction_open", "invalid")
+    # which also took the plan back
+    assert refused(world, act) == ("segment_plan_superseded", "stale")
+    assert world.store.puts == []
+
+
+def test_another_tenant_learns_nothing_here(segment_world: SegmentWorld) -> None:
+    """Each answer is the same before a set is sealed and after."""
     world, other = segment_world, segment_world.connect()
     other.execute("SELECT set_config('app.tenant_id', 't2', false)")
     other.commit()
-    with pytest.raises(CommitRefusal) as caught:
-        world.sets.plan(other, "t2", ASKED, world.authority())
-    assert caught.value.code == "segment_range_of_another_tenant"
-    other.rollback()
+
+    def told(act: Callable[[], object]) -> tuple[str, str]:
+        with pytest.raises(CommitRefusal) as caught:
+            act()
+        other.rollback()
+        return caught.value.code, caught.value.disposition
+
+    def answers() -> list[tuple[str, str]]:
+        plans = [partial(world.sets.plan, other, "t2", Range("A", *asked), world.authority())
+                 for asked in ((0, 2), (0, 9), (2, 3))]  # fmt: skip
+        reads = [partial(world.reader.entities, other, "t2", "A", cut, ["x"]) for cut in (2, 9)]
+        cuts = [partial(cohorts, other, "t2", Range("A", 0, upto)) for upto in (2, 9)]
+        return [told(act) for act in (*plans, *reads, *cuts)]
+
+    before = answers()
+    missing = ("segment_commits_missing", "unavailable")
+    assert before[:3] == [missing, missing, ("segment_range_gap", "invalid")]
+    assert before[3:] == [("segment_coverage_incomplete", "unavailable")] * 2 + [missing] * 2
     world.write()
-    with pytest.raises(CommitRefusal) as caught:
-        world.reader.entities(other, "t2", "A", 2, ["x"])
-    assert caught.value.disposition == "unavailable"
+    assert answers() == before
+    assert world.sets.staged(other, "t2", "A") == ()
+    other.rollback()
 
 
 def test_a_snapshot_of_the_whole_transaction_is_refused(segment_world: SegmentWorld) -> None:
@@ -303,15 +480,36 @@ def test_an_entity_of_a_commit_that_no_group_made_is_refused(segment_world: Segm
     assert refused(world, world.write) == ("accepted_rows_differ", "unavailable")
 
 
-@pytest.mark.parametrize("bounds", [Bounds(commits=1), Bounds(groups=0), Bounds(assertions=0),
-                                    Bounds(octets=100), Bounds(edges=0)])  # fmt: skip
-def test_more_than_a_bound_is_refused_whole(segment_world: SegmentWorld, bounds: Bounds) -> None:
+@pytest.mark.parametrize(
+    "bounds",
+    [Bounds(commits=2), Bounds(groups=1), Bounds(assertions=1), Bounds(octets=100),
+     Bounds(edges=1), Bounds(frontier=1), Bounds(file_octets=100), Bounds(decoded_octets=100)],
+)  # fmt: skip
+def test_more_than_a_bound_is_refused_before_a_byte_is_stored(
+    segment_world: SegmentWorld, bounds: Bounds
+) -> None:
     world = segment_world
+    accept_later(world.connect(), standing_world())
     before = world.counts()
     small = SegmentSets(world.store, world.sets.gates, PRODUCER, bounds)
-    found = refused(world, lambda: small.write(world.conn, TENANT, ASKED, world.authority()))
+    asked = Range("A", 0, 3)
+    found = refused(world, lambda: small.write(world.conn, TENANT, asked, world.authority()))
     assert found == ("segment_exceeds_bound", "unavailable")
     assert (world.counts(), world.store.puts) == (before, [])
+
+
+def test_what_was_accepted_in_one_commit_can_be_sealed(segment_world: SegmentWorld) -> None:
+    """The bounds of what goes together are no bounds of one change; those of its validator are."""
+    world = segment_world
+    bounds = Bounds(groups=0, assertions=0, octets=0, edges=0)
+    limits = ContentLimits(max_items=1)
+    below = SegmentSets(world.store, world.sets.gates, PRODUCER, bounds, limits)
+    act = partial(below.write, world.conn, TENANT, ASKED, world.authority())
+    assert refused(world, act)[0] not in ("segment_exceeds_bound", "segment_content_differs")
+    assert world.store.puts == []
+    given = SegmentSets(world.store, world.sets.gates, PRODUCER, bounds)
+    done = given.write(world.conn, TENANT, ASKED, world.authority())
+    assert done.segments["assertions"].records == 1
 
 
 @pytest.mark.parametrize(
@@ -335,7 +533,7 @@ def test_rows_that_contradict_each_other_are_never_copied(
     assert world.store.puts == []
 
 
-def test_a_row_that_changed_between_plan_and_seal_is_a_conflict(
+def test_a_row_that_changed_between_plan_and_seal_stops_until_somebody_decides(
     segment_world: SegmentWorld,
 ) -> None:
     world = segment_world
@@ -343,3 +541,41 @@ def test_a_row_that_changed_between_plan_and_seal_is_a_conflict(
     found = refused(world, lambda: _seal_after(world, add))
     assert found == ("segment_content_differs", "conflict")
     assert refused(world, world.write) == ("segment_content_differs", "conflict")
+    aside = partial(world.sets.set_aside, world.conn, TENANT, ASKED, world.authority())
+    prepared = aside(DECISION)
+    world.conn.commit()
+    assert prepared.plan is not None
+    replaces = prepared.plan.body()["replaces"]
+    assert (replaces["cause"], replaces["decision"]) == ("set_aside", DECISION.to_json())
+    done = world.write()
+    assert done.plan == prepared.plan.ref and done.segments["entities"].records == 1
+    assert world.staged() == [(1, "superseded"), (2, "sealed")]
+    assert refused(world, partial(aside, DECISION)) == ("segment_range_taken", "conflict")
+
+
+def test_a_store_that_has_names_for_what_it_keeps(segment_world: SegmentWorld) -> None:
+    """What was sealed is read by its name, whatever came to the location later."""
+    world = segment_world
+    world.store.named = True
+    done = world.write()
+    assert {s.provider_version for s in done.segments.values()} == {"v1"}
+    for one in done.segments.values():
+        world.store.damage(one.location)
+    found = world.reader.assertions(world.conn, TENANT, "A", 2, [STATUS_ID])
+    assert found[STATUS_ID] is not None
+
+
+def test_a_parent_in_another_scope_is_looked_up_in_the_rows(segment_world: SegmentWorld) -> None:
+    """Both statements; no accepted assertion of the fixture rests on another scope."""
+    world = segment_world
+    world.x("INSERT INTO engine_p2.entity_anchor VALUES ('place', 'B', 'Permit', '1', 'fixture',"
+            " 'source_described', 2)")  # fmt: skip
+    there = (
+        (ASSERTION, RELATION_ID.assertion_id, RELATION_ID.version),
+        ("entity_anchor", "place", ""),
+    )
+    look = partial(rules._require_accepted_elsewhere, world.conn, ASKED)
+    look(dict.fromkeys(there, 2))
+    for kind, name, version in there:
+        act = partial(look, {(kind, f"{name}-not", version): 2})
+        assert refused(world, act) == ("segment_reference_missing", "invalid")

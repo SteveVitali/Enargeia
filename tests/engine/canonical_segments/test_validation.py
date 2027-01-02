@@ -5,6 +5,7 @@ database tests show the same over accepted rows."""
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -12,7 +13,7 @@ import pytest
 from engine.canonical_commits import CommitRefusal
 from engine.canonical_segments import KINDS, LAYOUTS, Range
 from engine.canonical_segments import validation as rules
-from engine.canonical_segments.content import index_rows, ordered
+from engine.canonical_segments.content import index_rows, ordered, semantic_digest
 from engine.canonical_segments.files import open_file, write_file
 from engine.semantic_acceptance import ASSERTION
 from tests.support.canonical_segments import (
@@ -35,8 +36,8 @@ def rows_of(**parts: Any) -> dict[str, Any]:
     return {**content, **index_rows(content, NAMES, 2)}
 
 
-def check(rows: Mapping[str, Any], base: Any = None, conn: Any = None) -> None:
-    rules.require_union(conn or answering([]), ASKED, rows, BASE if base is None else base)
+def check(rows: Mapping[str, Any], base: Any = None, conn: Any = None) -> Any:
+    return rules.require_union(conn or answering([]), ASKED, rows, BASE if base is None else base)
 
 
 def refusal(act: Callable[[], object]) -> tuple[str, str]:
@@ -46,11 +47,27 @@ def refusal(act: Callable[[], object]) -> tuple[str, str]:
 
 
 def test_a_set_that_stands_with_the_ones_before_it() -> None:
-    check(rows_of(
+    counted = check(rows_of(
         edges=[edge_row("one", on_assertion("old"), 2), edge_row("one", on_assertion("two"), 2),
                edge_row("two", ON_PLACE, 2)],
         closures=[closure_row("old", 1, 2)], entities=[entity_row("new", 2)],
     ))  # fmt: skip
+    assert counted == {
+        "keys_unique_in_scope": 7,  # three assertions, a closure, an entity and the two before
+        "one_open_version": 4, "references_resolved": 3, "closures_resolved": 1,
+        "lineage_acyclic": 3,
+    }  # fmt: skip
+
+
+def test_two_versions_of_one_assertion_are_not_open_at_once() -> None:
+    """08 §4: duplicate incompatible heads, by whatever set the other one is in."""
+    again = {**BASE, (ASSERTION, "one", "0"): 1}
+    assert refusal(lambda: check(rows_of(), again)) == ("segment_heads_duplicate", "one")
+    closed = {**again, ("assertion_closure", "one", "0"): 2}
+    assert check(rows_of(), closed)["one_open_version"] == 4
+    both = {**BASE, (ASSERTION, "old", "2"): 1}
+    assert refusal(lambda: check(rows_of(), both)) == ("segment_heads_duplicate", "old")
+    assert check(rows_of(closures=[closure_row("old", 1, 2)]), both)["one_open_version"] == 4
 
 
 def test_the_same_identity_twice_is_refused_wherever_the_first_one_is() -> None:
@@ -132,13 +149,13 @@ def test_a_parent_in_another_scope_was_accepted_by_the_cut_of_the_commit(
 # --- the indexes ------------------------------------------------------------------------------
 
 
-def followed(rows: Mapping[str, Any]) -> None:
+def followed(rows: Mapping[str, Any]) -> Any:
     files = {
         kind: open_file(LAYOUTS[kind], write_file(LAYOUTS[kind], rows[kind], row_group_rows=2),
                         records=len(rows[kind]))
         for kind in KINDS
     }  # fmt: skip
-    rules.require_index_followed(files, rows, NAMES)
+    return rules.require_index_followed(files, rows, NAMES)
 
 
 def full() -> dict[str, Any]:
@@ -146,7 +163,7 @@ def full() -> dict[str, Any]:
 
 
 def test_each_entry_leads_to_its_record_and_each_record_has_one() -> None:
-    followed(full())
+    assert followed(full()) == {"index_entries_followed": 5 + 3}
 
 
 def _changed(index: str, column: str, value: Any, at: int = 0) -> Callable[[dict[str, Any]], None]:
@@ -195,3 +212,36 @@ def test_two_entries_of_one_record_do_not_hide_one_that_has_none() -> None:
     rows = full()
     rows["key_index"] = (rows["key_index"][0], *rows["key_index"][:-1])
     assert refusal(lambda: followed(rows))[0] == "segment_index_differs"
+
+
+# --- the sets before --------------------------------------------------------------------------
+
+
+def _sealed(name: str, upto: int, keys: Any) -> Any:
+    """A set as far as its key index is asked for."""
+    layout = LAYOUTS["key_index"]
+    index = SimpleNamespace(records=len(keys), semantic_digest=semantic_digest(layout, keys))
+    return SimpleNamespace(set_id=name, asked=Range("A", 0, upto), segments={"key_index": index})
+
+
+def test_the_records_of_the_sets_before_are_those_of_the_rows(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    first = index_rows(content_of(["one", "two"], entities=[entity_row("place")]).rows, NAMES, 9)
+    second = index_rows(content_of(["three"], known_from=3).rows, NAMES, 9)
+    sets = [_sealed("first", 2, first["key_index"]), _sealed("second", 4, second["key_index"])]
+    now = [row[:5] for row in (*second["key_index"], *first["key_index"])]
+    monkeypatch.setattr(rules, "read_keys", lambda conn, asked, most: [*now])
+    conn: Any = object()
+    assert rules.keys_before(conn, "A", [], 10) == {}
+    assert rules.keys_before(conn, "A", sets, 10) == {
+        (ASSERTION, "one", "1"): 1, (ASSERTION, "two", "1"): 1, ON_PLACE: 1,
+        (ASSERTION, "three", "1"): 3,
+    }  # fmt: skip
+    sealed = [*now]
+    late = (*now[0][:3], 2, now[0][4])  # of the other set by what the row says now
+    for changed in (sealed[1:], [*sealed, (ASSERTION, "more", "1", 2, "0" * 64)],
+                    [(*sealed[0][:4], "0" * 64), *sealed[1:]], [late, *sealed[1:]]):  # fmt: skip
+        now[:] = changed
+        code = refusal(lambda: rules.keys_before(conn, "A", sets, 10))[0]
+        assert code == "segment_records_differ"

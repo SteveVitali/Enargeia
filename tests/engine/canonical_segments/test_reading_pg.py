@@ -10,7 +10,7 @@ from typing import Any
 import pytest
 
 from engine.canonical_commits import CommitRefusal
-from engine.canonical_segments import KINDS
+from engine.canonical_segments import KINDS, Range
 from engine.canonical_segments.sets import read_sets
 from engine.causal_lineage import (
     StoredLineage,
@@ -176,14 +176,48 @@ def test_an_object_that_its_owner_withdrew_is_not_read_though_it_is_there(
     assert refused(world, read) == ("segment_object_unavailable", "unavailable")
 
 
-def test_a_damaged_index_of_the_set_before_stops_the_next_one(segment_world: SegmentWorld) -> None:
+def test_a_set_that_was_erased_does_not_stop_the_next_one(segment_world: SegmentWorld) -> None:
+    """What is proved of the sets before comes from the rows; reading them is another question."""
     world = segment_world
     done = world.write()
     accept_later(world.connect(), standing_world())
-    world.store.damage(done.segments["key_index"].location)
+    for one in done.segments.values():
+        world.x("UPDATE engine_p2.object_representation SET state = 'erased' WHERE object_id = %s",
+                one.object_id)  # fmt: skip
+        world.store.lose(one.location)
+    next_one = world.write(after=2, upto=3)
+    assert next_one.asked == Range("A", 2, 3)
+    for name in (STATUS_ID, LATER, AssertionIdentity("nobody", "1")):
+        read = partial(world.reader.assertions, world.conn, TENANT, "A", 3, [name])
+        assert refused(world, read) == ("segment_object_unavailable", "unavailable")
+
+
+def test_rows_that_are_not_what_a_set_before_was_sealed_to_say_stop_the_next_one(
+    segment_world: SegmentWorld,
+) -> None:
+    world = segment_world
+    world.write()
+    accept_later(world.connect(), standing_world())
+    world.x("INSERT INTO engine_p2.entity_anchor VALUES ('place', 'A', 'Permit', '1', 'fixture',"
+            " 'source_described', 2)")  # fmt: skip
     found = refused(world, partial(world.write, after=2, upto=3))
-    assert found == ("segment_bytes_differ", "unavailable")
-    assert len(read_sets(world.conn, TENANT, "A", 10)) == 1
+    assert found == ("segment_records_differ", "unavailable")
+
+
+def test_a_cut_inside_a_set_knows_nothing_later(segment_world: SegmentWorld) -> None:
+    world, conn = segment_world, segment_world.conn
+    accept_later(world.connect(), standing_world())
+    world.x("INSERT INTO engine_p2.assertion_closure VALUES"
+            " ('fixture-assertion-1', '1', 'A', 2, 3, 'superseded', 'decision')")  # fmt: skip
+    world.write(upto=3)
+    at = {cut: world.reader.assertions(conn, TENANT, "A", cut, [STATUS_ID])[STATUS_ID]
+          for cut in (1, 2, 3)}  # fmt: skip
+    assert at[1] is None and at[2] is not None and at[2].closure is None
+    assert at[3] is not None and at[3].closure is not None
+    for cut in (2, 3):
+        edges = StoredLineage().index(conn, TENANT, {"A": cut}, 1_000)
+        coverage = world.reader.index_coverage(conn, TENANT, "A", cut)
+        assert coverage.checksum == edges_checksum(edges)
 
 
 def test_reading_takes_no_lock_and_writes_nothing(complete: SegmentWorld) -> None:

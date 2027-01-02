@@ -16,6 +16,7 @@ from engine.canonical_segments import (
     LAYOUTS,
     Authority,
     LocationTaken,
+    Plan,
     Range,
     SegmentReader,
     SegmentSet,
@@ -50,16 +51,21 @@ PARENT: Final = ("C201.NativeObservationV2", "native-v2-1", "")
 class FixtureStore:
     """``SegmentStore`` in memory. ``stop_after``: how many more writes succeed before one fails.
     ``kept_then_lost``: whether the one that fails was kept all the same. ``versions``: what a
-    location has had, the last one being there now."""
+    location has had, the last one being there now. ``named``: whether the store has a name for each
+    of them (``v1``, ``v2``), by which it gives an older one too."""
 
     store_id: str = STORE
     stop_after: int | None = None
     kept_then_lost: bool = False
+    named: bool = False
     versions: dict[str, list[bytes]] = field(default_factory=dict)
     puts: list[str] = field(default_factory=list)
+    seconds: list[float] = field(default_factory=list)  # how long each call was given
     answers: Any = None  # what ``get`` says instead, or raises
+    after_put: Callable[[], None] = lambda: None  # what happens once a file was written
 
-    def put(self, location: str, data: bytes) -> None:
+    def put(self, location: str, data: bytes, seconds: float) -> None:
+        self.seconds.append(seconds)
         if self.stop_after == 0:
             if self.kept_then_lost:
                 self.versions.setdefault(location, [data])
@@ -70,14 +76,23 @@ class FixtureStore:
             self.stop_after -= 1
         self.versions[location] = [data]
         self.puts.append(location)
+        self.after_put()
 
-    def get(self, location: str, version: str | None, most: int) -> StoredBytes | None:
+    def get(
+        self, location: str, version: str | None, most: int, seconds: float
+    ) -> StoredBytes | None:
+        self.seconds.append(seconds)
         if isinstance(self.answers, BaseException):
             raise self.answers
         if self.answers is not None:
             return self.answers  # type: ignore[no-any-return]
         held = self.versions.get(location)
-        return StoredBytes(held[-1][:most]) if held else None
+        if not held:
+            return None
+        if not self.named:
+            return StoredBytes(held[-1][:most])
+        at = len(held) if version is None else int(version.removeprefix("v"))
+        return StoredBytes(held[at - 1][:most], f"v{at}")
 
     def now(self, location: str) -> bytes:
         return self.versions[location][-1]
@@ -104,6 +119,15 @@ def store_use(epoch: int = 3, **changes: Any) -> Doc:
     found: Doc = copy.deepcopy(d201_fixtures()["current_use_bindings"]["store"])
     found["f1_evaluation"]["policy_epoch"] = found["current_policy_epoch_at_gate"] = epoch
     return found | changes
+
+
+def narrowed(member: str, *kept: int) -> Doc:
+    """The fixture's store use with only some of its resources or field policies, or, if none is
+    ``kept``, with another one instead."""
+    found = store_use()
+    scope = found["f1_evaluation"]["request_scope"]
+    scope[member] = [scope[member][at] for at in kept] or [{"id": "another", "version": "1"}]
+    return found
 
 
 def proposal(**changes: Any) -> Doc:
@@ -160,7 +184,7 @@ def content_of(
         LINEAGE: [*(edge_row(name, known_from=known_from) for name in names), *edges],
     }  # fmt: skip
     rows = {kind: ordered(LAYOUTS[kind], one) for kind, one in listed.items()}
-    return Content(rows, 1, 1, RETAINED)
+    return Content(rows, 1, 1, {"A": known_from}, {})
 
 
 def file_names(prefix: str = "x") -> dict[str, Doc]:
@@ -211,7 +235,7 @@ class SegmentWorld:
         return SegmentReader(self.store, gates(self.use))
 
     def authority(self, scope: str = "A", **changes: Any) -> Authority:
-        given = Authority(f"job-segment-{scope}", self.fences[scope], 3, store_use())
+        given = Authority(f"job-segment-{scope}", self.fences[scope], 3, (store_use(),))
         return replace(given, **changes)
 
     def write(
@@ -219,6 +243,15 @@ class SegmentWorld:
     ) -> SegmentSet:
         found = conn or self.conn
         return self.sets.write(found, TENANT, Range(scope, after, upto), self.authority(scope))
+
+    def planned(self, sets: SegmentSets | None = None, after: int = 0, upto: int = 2) -> Plan:
+        """A recorded plan of the range whose files are all in the store."""
+        found, authority = sets or self.sets, self.authority()
+        prepared = found.plan(self.conn, TENANT, Range("A", after, upto), authority)
+        self.conn.commit()
+        found.stage(self.conn, TENANT, prepared, authority)
+        assert prepared.plan is not None
+        return prepared.plan
 
     def staged(self, conn: Any = None) -> list[tuple[int, str]]:
         """Each attempt in scope A with what became of its files."""
