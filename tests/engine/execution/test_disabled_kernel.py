@@ -132,14 +132,19 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     nothing, ADR-162 §§4-5, ADR-164 §8) and native acceptance's, two modules
     (``engine/native_acceptance/stepping.py``: one deciding job per proposal admitted as a child
     of the run's root, and its ``JobHandler``; ``engine/native_acceptance/acceptance.py``: the
-    effect guard inside the acceptance transaction, ADR-170 §5); no production module imports
+    effect guard inside the acceptance transaction, ADR-170 §5), and one vocabulary reader
+    (``engine/task_configuration/budget.py``: a task policy's budget read as the kernel's own
+    ``BUDGET_DIMENSIONS``, ``DECISION_CURRENCIES``, ``Usage`` and ``Limits``, so no second
+    dimension list exists; it registers, claims, schedules, reserves, adopts and mounts nothing,
+    and ``test_the_task_budget_reader_takes_kernel_vocabulary_only`` pins its four names, ADR-183
+    §10); no production module imports
     the controller but its one command owner (``engine.workbench.operations``). The shipped
     runtime connects none of these owners (``Runtime.operations``, ``Runtime.jobs``,
     ``Runtime.discovery``, ``Runtime.acquisition``, ``Runtime.commits`` and
     ``Runtime.native_acceptance`` are ``None``) and starts no worker, so no headless scheduler
     or admission exists outside tests. Intent kept from ADR-106; the permitted importers are
-    flagged in ADR-110, ADR-112, ADR-125, ADR-142, ADR-152, ADR-164 and ADR-170 (the bridges
-    named by file: D-DISC02-8 (e))."""
+    flagged in ADR-110, ADR-112, ADR-125, ADR-142, ADR-152, ADR-164, ADR-170 and ADR-183 (the
+    bridges named by file: D-DISC02-8 (e))."""
     controller = REPO_ROOT / "engine" / "current_control"
     operations = REPO_ROOT / "engine" / "workbench" / "operations"
     scheduler = REPO_ROOT / "engine" / "scheduling"
@@ -150,7 +155,7 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     accepting = REPO_ROOT / "engine" / "native_acceptance" / "stepping.py"
     accepted = REPO_ROOT / "engine" / "native_acceptance" / "acceptance.py"
     allowed = (PACKAGE, controller, scheduler, jobs, discovery, acquisition, commits, accepting,
-               accepted)  # fmt: skip
+               accepted, TASK_BUDGET)  # fmt: skip
     assert _importers("engine.execution", allowed) == []
     assert _importers("engine.current_control", (controller, operations)) == []
     assert _importers("engine.scheduling", (scheduler,)) == []
@@ -162,6 +167,36 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     assert Runtime.__dataclass_fields__["acquisition"].default is None
     assert Runtime.__dataclass_fields__["commits"].default is None
     assert Runtime.__dataclass_fields__["native_acceptance"].default is None
+
+
+TASK_BUDGET = REPO_ROOT / "engine" / "task_configuration" / "budget.py"
+TASK_BUDGET_NAMES = {"BUDGET_DIMENSIONS", "DECISION_CURRENCIES", "Limits", "Usage"}
+
+
+def test_the_task_budget_reader_takes_kernel_vocabulary_only() -> None:
+    """The task policy budget reader imports exactly the kernel's dimension and currency
+    vocabulary and its two value types from the package root, and calls none of them but the
+    ``Usage`` constructor: it registers, claims, schedules, reserves, adopts and mounts nothing
+    (ADR-183 §10). Every other module of its package imports nothing from the kernel."""
+    tree = ast.parse(TASK_BUDGET.read_text(encoding="utf-8"))
+    taken = [
+        (node.module, alias.name)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and (node.module or "").startswith("engine.execution")
+        for alias in node.names
+    ]
+    assert taken and {m for m, _ in taken} == {"engine.execution"}
+    assert {name for _, name in taken} == TASK_BUDGET_NAMES
+    called = {
+        node.func.id
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    }
+    assert called & TASK_BUDGET_NAMES == {"Usage"}
+    assert not any(isinstance(node, ast.Import) for node in ast.walk(tree))
+    package = TASK_BUDGET.parent
+    others = [p for p in _importers("engine.execution", ()) if p.parent == package]
+    assert others == [TASK_BUDGET]
 
 
 _IMPORT_PROBE = """

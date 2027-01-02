@@ -37,6 +37,7 @@ from . import (
     semantic_knowledge,
     shell,
     source_catalog,
+    task_configuration,
 )
 from .problems import problem
 
@@ -93,6 +94,8 @@ def route_view(route: str) -> View:
             return semantic_intake.serve(request, runtime(), route)
         if route in semantic_knowledge.ROUTES:
             return semantic_knowledge.serve(request, runtime(), route)
+        if route in task_configuration.ROUTES:
+            return task_configuration.serve(request, runtime(), route)
         if route.startswith(commands.PREFIX):
             return commands.command(request, runtime(), route)
         if "HTTP_X_ENARGEIA_ENGINE_KEY" in request.META:

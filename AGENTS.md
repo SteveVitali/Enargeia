@@ -1746,3 +1746,83 @@ read is 403 once the view's use is withdrawn. A profile's `scope` lies within it
 (`SCOPE_SUBSETS` subsets, `SCOPE_EQUALS` equal: `scope_beyond_view`) and its `workload_binding` is the
 view's (`workload_binding_differs`). Tests: `FixtureEvidence.add(..., scope=, workload_binding=)` (the
 pinned profile's by default); new file `tests/engine/semantic_knowledge/test_counterexample_and_use_scope_binding.py`.
+
+## 2026-12-24T15:23:39Z — SEM03A engine.task_configuration and the SEM-C06 configuration owner (ADR-182)
+
+`engine.task_configuration` (layer `task_configuration -> semantic_knowledge, admission, use_policy,
+execution, schemas, codec`) owns task policies, model programs, prompts and model observations, in process
+and tenant-private (D-SEM03A-1). No model is ever called:
+
+- `TaskConfigurations(budgets, processor, references, packages)` records C202 `TaskPolicyVersion` and
+  `ModelProgramVersion` versions and E201 `PromptVersion` versions (`create`/`revise` by kind; every
+  revision a challenger version, a provider or model change `revised:substitution`). Policies and budgets
+  go through the one `schema_validator()`; programs, receipts and prompts through closed decoders (tests
+  check the C202 ones against `schema_registry().extend("TASK-CONFIGURATION-TEST-ORACLE", ...)`).
+- Budgets are the kernel's dimensions: `kernel_ceiling(profile)` gives an `engine.execution.Usage` over
+  every dimension (`KERNEL_OF`); never add a second budget ledger or adopt a root here (D-FUND06-5).
+- A program's processor permission is `DeskProcessorAuthority(desk)`: its `processor_authority_ref` is
+  exactly `processor_authority_ref(review)` of a desk use review of `process_external`, judged again by
+  `evaluate_use`. Retrieval packages are SEM01B's `KnowledgePackages` versions by exact ref.
+- `record_receipt(realm, observation, ...)` is the executor's (SEM03B's) seam for C202 `ModelCallReceipt`
+  observations: pass the observables only; the server judges `change_status`/`revalidation_state`
+  (`observe`) and a `required` revalidation disables that version for new policies.
+
+The workbench owner is `engine.workbench.task_configuration` (purpose `task configuration`; `sem_c06_10`,
+`11`, `15`, `16`, `20`, `21` via `with_handler`, reads `sem_c06_7`-`9`, `12`-`14`, `17`-`19`,
+`22`-`24`; routes `routes.TASK_CONFIGURATION_ROUTES`; no authoring kind). `Runtime.task_configuration` is
+`None` in the shipped runtime: typed 503. There is no panel (bundle budget, D-SEM03A-3): AC-UI is direct
+HTTP only. Tests: `tests/engine/task_configuration/` (fixture `tasks`),
+`tests/engine/workbench/task_configuration/` (fixture `task_routes`); support
+`tests/support/task_configuration.py` (`task_world`, `TaskWorld`, `FixtureBudgets`, `FixtureReferences`,
+`FixtureProcessor`, `TaskConfigurationProvider`, `task_grant`). No grant (F-018).
+
+## 2026-12-24T16:28:55Z — SEM03A repair round 1: carried revalidation, provider-bound processors, expected heads (ADR-183)
+
+Read the SEM03A note above with these changes (kept as written).
+
+- `TaskConfigurations.revise(..., expected=)` is required: a policy's or program's exact C202 `ArtifactRef`
+  of the head being revised (`None` for a prompt, whose `expected_previous` is its expected head). It is
+  compared inside the lock (409 `<kind>_head_changed`). The workbench owner can pass only the head it reads
+  at handler start (no admitted head reaches a handler): D-SEM03A-8. `TaskWorld.revise` passes the previewed
+  head.
+- `ProcessorAuthority.judge(realm, tenant_id, program, now)` takes the program body.
+  `DeskProcessorAuthority(desk, task_purposes)` also needs the review's `processors` to name the program's
+  `provider` and its `purpose` to be in `task_purposes`, which the operator declares and production does not
+  yet have. Test it over the real desk (`contract_world(native_acts=("process_external",))`, purpose
+  `tests.support.admission.PURPOSE`).
+- A `required` receipt stays with the record. A new version is disabled too unless it answers every outstanding
+  requiring receipt: the same provider, and `observe` of that receipt against it is
+  `same_observable_identity`. A declared revision or fingerprint reported null is `unknown`/`required`.
+- A receipt is never `observed_before_version`. One provider response per version is one receipt, and a
+  replay returns it. Build observations with `TaskWorld.observation` (`observed_at` defaults to the world
+  clock; route tests pass the mount's time).
+- `program_problems` judges a program's prompt, retrieval packages and cited refs at recording, at every
+  `availability`, in `policy_omissions` and when a policy cites it (409 `model_program_dependency_stale`).
+  Policy citations are judged at every read.
+- Decimals are stored and hashed exact (`documents.exact_number`: `JsonNumber`/`Decimal` as given, a float as
+  its own value). The owner serves the equal float, or refuses 503 `exact_number_unservable`.
+  `TaskWorld.create` copies through `json`, so call the library directly to pass a `Decimal`.
+- The `ResourceState` availability is `unavailable` for an expired policy or a disabled program, and
+  `partial` for any other omission or unknown authority.
+- A model view lists its own version's receipts. The model page stops before
+  `engine.workbench.task_configuration.owner.PAGE_BYTES` and names item truncations. A prompt page's cursor
+  always names its last item.
+- `engine/task_configuration/budget.py` is a permitted kernel importer, named by file in
+  `tests/engine/execution/test_disabled_kernel.py`, which pins its four names.
+- New tests: `tests/engine/task_configuration/test_revalidation_carried_to_challengers.py`,
+  `test_expected_heads_and_races.py`, `test_dependency_currentness.py`,
+  `test_exact_numbers_and_instants.py`, and
+  `tests/engine/workbench/task_configuration/test_resource_states_and_pages.py`.
+
+## 2026-12-24T17:54:10Z — SEM03A repair round 2: revalidation by declared identity, withheld list items (ADR-184)
+
+Read the SEM03A notes above with these changes (kept as written).
+
+- There is no record-wide answered set. A requiring receipt disables every version of the record whose declared
+  identity it contradicts, whether recorded before or after it. "Contradicts" means not observed from that
+  version's provider, or judged by `observe` anything but `same_observable_identity`. The block lasts until a
+  receipt observed later matches that identity. Receipts are taken in `observed_at` order. A revert to a
+  contradicted identity stays disabled, and a later matching receipt releases every version declaring it.
+- A list page (`sem_c06_7`/`12`/`17`/`22`) withholds a record holding an exact decimal that no JSON float
+  equals. It names the record as `exact_number_unservable:<record id>` (`partial`) and pages past it.
+  Withheld records do not count toward `limit`. The record's item and model reads stay 503.
