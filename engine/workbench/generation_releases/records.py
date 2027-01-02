@@ -25,7 +25,9 @@ from engine.canonical_projections import admit as admit_index_operation
 from engine.codec import VersionRef
 from engine.execution import CurrentContext, RecordAuthority
 from engine.generation_releases import (
+    MARKS_MAX,
     OPERATIONS_MAX,
+    Mark,
     Operation,
     PublicationSources,
     Release,
@@ -33,16 +35,20 @@ from engine.generation_releases import (
     Request,
     Validation,
     admit,
+    candidate_marks,
     database_now,
     last_validation,
     may_be_told,
+    read_comparison,
     read_comparisons,
+    read_head,
     read_operation,
     read_operations,
     read_releases,
-    read_validated,
     read_validation,
     record_comparison,
+    release_marks,
+    release_ref,
     same,
     scope_vector,
 )
@@ -73,7 +79,20 @@ class ReleaseRecords(Protocol):
         """The control scope in which generations are built and their jobs are kept."""
         ...
 
-    def validated(self, conn: Connection, tenant_id: str) -> tuple[Validation, ...]: ...
+    def candidates(self, conn: Connection, tenant_id: str) -> tuple[Mark, ...]:
+        """Of the last candidate of each generation, the newest first: one more than
+        ``MARKS_MAX`` when there are more."""
+        ...
+
+    def marks(
+        self, conn: Connection, tenant_id: str, name: str | None, heads: bool
+    ) -> tuple[Mark, ...]:
+        """Of the releases, as ``candidates``."""
+        ...
+
+    def head(self, conn: Connection, tenant_id: str, home: str) -> Mark | None:
+        """Of the release that is served."""
+        ...
 
     def generation(self, conn: Connection, tenant_id: str, name: str) -> Generation | None: ...
 
@@ -83,21 +102,23 @@ class ReleaseRecords(Protocol):
 
     def validation_of(self, conn: Connection, tenant_id: str, name: str) -> Validation | None: ...
 
-    def releases(
-        self, conn: Connection, tenant_id: str, name: str | None, heads: bool
-    ) -> tuple[Release, ...]: ...
+    def release(self, conn: Connection, tenant_id: str, name: str) -> Release | None: ...
 
     def operations(self, conn: Connection, tenant_id: str) -> tuple[Operation, ...]: ...
 
     def operation(self, conn: Connection, tenant_id: str, name: str) -> Operation | None: ...
 
     def comparisons(
-        self, conn: Connection, tenant_id: str, release_id: str
-    ) -> tuple[tuple[str, Doc, datetime], ...]: ...
+        self, conn: Connection, tenant_id: str, release_id: str, with_one_of: Sequence[str]
+    ) -> tuple[tuple[str, Doc, datetime], ...]:
+        """The newest first: one more than ``COMPARISONS_MAX`` when there are more."""
+        ...
 
     def told(
-        self, conn: Connection, tenant_id: str, home: str, manifests: Sequence[Doc]
-    ) -> tuple[bool, ...]: ...
+        self, conn: Connection, tenant_id: str, home: str, marks: Sequence[Mark]
+    ) -> tuple[bool, ...]:
+        """Whether each may be told now. When nobody can say it is refused, whatever is asked."""
+        ...
 
     def admit(self, conn: Connection, request: Request, context: CurrentContext) -> Operation: ...
 
@@ -127,8 +148,17 @@ class StoredReleases:
     def build_scope(self) -> str:
         return self.indexes.scope_id
 
-    def validated(self, conn: Connection, tenant_id: str) -> tuple[Validation, ...]:
-        return read_validated(conn, tenant_id)
+    def candidates(self, conn: Connection, tenant_id: str) -> tuple[Mark, ...]:
+        return candidate_marks(conn, tenant_id, MARKS_MAX + 1)
+
+    def marks(
+        self, conn: Connection, tenant_id: str, name: str | None, heads: bool
+    ) -> tuple[Mark, ...]:
+        return release_marks(conn, tenant_id, name=name, heads=heads, most=MARKS_MAX + 1)
+
+    def head(self, conn: Connection, tenant_id: str, home: str) -> Mark | None:
+        name = read_head(conn, home).release_id
+        return None if name is None else next(iter(self.marks(conn, tenant_id, name, True)), None)
 
     def generation(self, conn: Connection, tenant_id: str, name: str) -> Generation | None:
         return read_generation(conn, tenant_id, name)
@@ -139,10 +169,8 @@ class StoredReleases:
     def validation_of(self, conn: Connection, tenant_id: str, name: str) -> Validation | None:
         return read_validation(conn, tenant_id, name)
 
-    def releases(
-        self, conn: Connection, tenant_id: str, name: str | None, heads: bool
-    ) -> tuple[Release, ...]:
-        return read_releases(conn, tenant_id, name=name, heads=heads)
+    def release(self, conn: Connection, tenant_id: str, name: str) -> Release | None:
+        return next(iter(read_releases(conn, tenant_id, name=name)), None)
 
     def operations(self, conn: Connection, tenant_id: str) -> tuple[Operation, ...]:
         return read_operations(conn, tenant_id, OPERATIONS_MAX)
@@ -151,14 +179,14 @@ class StoredReleases:
         return read_operation(conn, tenant_id, name)
 
     def comparisons(
-        self, conn: Connection, tenant_id: str, release_id: str
+        self, conn: Connection, tenant_id: str, release_id: str, with_one_of: Sequence[str]
     ) -> tuple[tuple[str, Doc, datetime], ...]:
-        return read_comparisons(conn, tenant_id, release_id, COMPARISONS_MAX)
+        return read_comparisons(conn, tenant_id, release_id, with_one_of, COMPARISONS_MAX + 1)
 
     def told(
-        self, conn: Connection, tenant_id: str, home: str, manifests: Sequence[Doc]
+        self, conn: Connection, tenant_id: str, home: str, marks: Sequence[Mark]
     ) -> tuple[bool, ...]:
-        return may_be_told(conn, self.gates, tenant_id, home, manifests)
+        return may_be_told(conn, self.gates, self.sources, tenant_id, home, marks)
 
     def admit(self, conn: Connection, request: Request, context: CurrentContext) -> Operation:
         publisher = replace(self.publisher, scope_id=context.scope_id)
@@ -174,9 +202,7 @@ class StoredReleases:
         held = [] if current is None else [dict(c) for c in current.components]
         if any(not any(same(c, own) for own in held) for c in asked.components):
             raise CommitRefusal("component_differs", "conflict")
-        heads = read_releases(conn, tenant, heads=True)
-        now = next(((r.release_id, r.revision) for r in heads), (None, 0))
-        if now != asked.head:
+        if self._served(conn, tenant, wanted.home) != asked.head:
             raise CommitRefusal("stale_head", "stale")
         request = IndexRequest(
             "rebuild", "key", None if current is None else current.ref, wanted.command_id,
@@ -189,6 +215,12 @@ class StoredReleases:
         if [asked.scope["scope_id"], asked.scope["knowledge_sequence"]] not in done.plan["vector"]:
             raise CommitRefusal("scope_changed", "stale")  # it moved between the two readings
         return done
+
+    def _served(self, conn: Connection, tenant: str, home: str) -> tuple[str | None, int]:
+        """The head and its revision. One that may not be told now is as none (ADR-330 §5)."""
+        head, mark = read_head(conn, home), self.head(conn, tenant, home)
+        told = self.told(conn, tenant, home, [] if mark is None else [mark])
+        return (head.release_id, head.revision) if told == (True,) else (None, 0)
 
     def _require_scope(
         self, conn: Connection, tenant: str, vector: Sequence[tuple[str, int]], sent: Doc
@@ -212,9 +244,11 @@ class StoredReleases:
         most: int, actor_ref: str,
     ) -> tuple[VersionRef, Doc]:  # fmt: skip
         """One command has one comparison, also when its answer was lost."""
-        for held, body, _ in self.comparisons(conn, tenant_id, str(after["release_id"])):
-            if held == name:
-                return VersionRef.from_json(body["artifact"]), body
+        if (held := read_comparison(conn, tenant_id, name)) is not None:
+            named = [release_ref(before).to_json(), release_ref(after).to_json()]
+            if [held["before_ref"], held["after_ref"]] != named:
+                raise CommitRefusal("release_comparison_differs", "conflict", name)
+            return VersionRef.from_json(held["artifact"]), held
         publisher = replace(self.publisher, scope_id=home)
         return record_comparison(
             conn, publisher, name, tenant_id, before, after, most, actor_ref, database_now(conn)

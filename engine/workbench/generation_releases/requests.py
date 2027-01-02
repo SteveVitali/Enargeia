@@ -31,6 +31,7 @@ HEAD_KIND: Final = "release_head"
 # Both releases as they were published. E201 names no value of ``temporal_mode``.
 AS_PUBLISHED: Final = "as_published"
 ROWS_MAX: Final = 500
+NO_DIGEST: Final = "0" * 64
 Doc = Mapping[str, Any]
 
 
@@ -63,7 +64,8 @@ class PublicationInput:
 
 
 def publication_input(plain: object, generation_id: str) -> PublicationInput:
-    """``arch_c04_5``: a review that approves exactly the manifest that is sent with it."""
+    """``arch_c04_5``: a review that approves exactly the manifest that is sent with it. What it
+    names was resolved by nobody here, so only a digest that is none is refused."""
     reader = FieldReader()
     got = reader.members(plain, "/input", ("release_manifest", "review"))
     reader.done("publication_input_shape")
@@ -80,6 +82,13 @@ def publication_input(plain: object, generation_id: str) -> PublicationInput:
     exact = (D201.uri, MANIFEST, own.id, own.version, own.digest)
     require(said == exact, "review/candidate_ref", "review_of_another_candidate")
     require(review.decision == "approve", "review/decision", "review_does_not_approve")
+    for member, refs in (
+        ("rubric_ref", (review.rubric_ref,)), ("readout_refs", review.readout_refs),
+        ("impact_ref", (review.impact_ref,)),
+        ("remaining_obligation_refs", review.remaining_obligation_refs),
+    ):  # fmt: skip
+        require(all(ref.digest != NO_DIGEST for ref in refs), f"review/{member}",
+                "digest_of_nothing")  # fmt: skip
     return PublicationInput(manifest, got["review"])
 
 

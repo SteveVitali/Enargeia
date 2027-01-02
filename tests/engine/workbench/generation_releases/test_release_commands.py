@@ -13,10 +13,14 @@ import pytest
 
 from engine.canonical_commits import CommitRefusal
 from engine.execution import ExecutionRefusal
-from engine.workbench.commands import CommandRefusal
+from engine.schemas import D201
+from engine.workbench.commands import CommandRefusal, command_fingerprint, read_body
 from engine.workbench.generation_releases import ReleaseOperationReconciler
+from engine.workbench.resources import E201
 from tests.support.generation_releases import resealed
 from tests.support.paths import REPO_ROOT
+from tests.support.release_routes import command_target, context_body
+from tests.support.semantic_knowledge import REALM
 
 from .support import COMPARE, CREATE, GENERATIONS, PUBLISH, RELEASES, VALIDATE, approval, entries
 
@@ -48,7 +52,8 @@ def test_a_receipt_names_the_job_and_says_nothing_was_done(routes, operation: st
     assert response.status_code == 202 and receipt["job_id"]
     assert receipt["progress"]["completed"] == 0
     assert routes.records.published == []
-    assert all(ref["digest"] is None for ref in receipt["result_refs"])
+    assert receipt["result_refs"]
+    assert all("digest" not in ref for ref in receipt["result_refs"])
 
 
 def test_the_sent_candidate_is_published_with_its_review_word_for_word(routes) -> None:
@@ -92,9 +97,9 @@ def _review(**changes: Any) -> Any:
     return lambda b: b | {"review": b["review"] | changes}
 
 
-OTHER = {"schema_uri": "urn:enargeia:engine-phase2:D201:contracts:1",
-         "kind": "EngineReleaseManifest", "id": "release-1", "version": "1",
-         "digest": "a" * 64}  # fmt: skip
+OTHER = {"schema_uri": D201.uri, "kind": "EngineReleaseManifest", "id": "release-1",
+         "version": "1", "digest": "a" * 64}  # fmt: skip
+NOTHING = {"schema_uri": E201, "kind": "Readout", "id": "r", "version": "1", "digest": "0" * 64}
 WRONG = {
     "a broken digest": (lambda b: b | {"release_manifest": b["release_manifest"]
                                        | {"manifest_digest": "0" * 64}}, "/input/release_manifest"),
@@ -104,6 +109,11 @@ WRONG = {
     "a rejection": (_review(decision="reject"), "/input/review/decision"),
     "an abstention": (_review(decision="abstain"), "/input/review/decision"),
     "a review of another": (_review(candidate_ref=OTHER), "/input/review/candidate_ref"),
+    "a rubric of nothing": (_review(rubric_ref=NOTHING), "/input/review/rubric_ref"),
+    "a readout of nothing": (_review(readout_refs=[NOTHING]), "/input/review/readout_refs"),
+    "an impact of nothing": (_review(impact_ref=NOTHING), "/input/review/impact_ref"),
+    "a duty of nothing": (_review(remaining_obligation_refs=[NOTHING]),
+                          "/input/review/remaining_obligation_refs"),
 }  # fmt: skip
 
 
@@ -126,6 +136,22 @@ def test_a_generation_that_was_not_validated_is_not_published(routes) -> None:
     assert json.loads(response.content)["detail"] == "Validate the generation first."
 
 
+def test_a_candidate_that_may_not_be_told_is_as_none(routes) -> None:
+    """And while nobody can say, nobody is told that there is one or none (ADR-330 §5)."""
+    routes.done(VALIDATE)
+    body = routes.body(PUBLISH)
+    routes.records.withheld = {body["release_manifest"]["release_id"]}
+    response, _, _ = routes.send(PUBLISH, body)
+    assert routes.problem(response) == (409, "conflict")
+    assert json.loads(response.content)["detail"] == "Validate the generation first."
+    routes.records.silent = True
+    for validations in (routes.records.validations, []):
+        routes.records.validations = validations
+        response, _, _ = routes.send(PUBLISH, body)
+        assert routes.problem(response) == (503, "dependency_unavailable")
+    assert admitted(routes, PUBLISH) == 0
+
+
 def test_a_manifest_of_two_scopes_fits_the_transport_and_a_large_one_does_not(routes) -> None:
     """Above 16,384 bytes the shared transport refuses before the owner (D-SEM01B-8)."""
     routes.done(VALIDATE)
@@ -133,7 +159,7 @@ def test_a_manifest_of_two_scopes_fits_the_transport_and_a_large_one_does_not(ro
     size = len(json.dumps(body).encode())
     assert 9_000 < size < 13_000
     large = copy.deepcopy(body)
-    large["release_manifest"]["scope_vector"] *= 4
+    large["release_manifest"]["scope_vector"] *= 8
     response, _, _ = routes.send(PUBLISH, large)
     assert response.status_code == 400 and admitted(routes, PUBLISH) == 0
 
@@ -242,9 +268,23 @@ def test_a_build_is_asked_with_the_head_that_the_caller_read(routes) -> None:
     assert routes.records.created[-1].home == "publication"
 
 
-def test_a_comparison_answers_at_once_and_its_receipt_does_not_outlive_its_releases(
-    routes,
-) -> None:
+def _looked_up(routes: Any, operation: str, body: Any, key: str, if_match: str) -> Any:
+    session, context = routes.sessions["author"]
+    sent = json.dumps({"context": context_body(context.tenant_id), "input": body}).encode()
+    asked = {
+        "target": command_target(operation, routes.path(operation)[0], context.tenant_id),
+        "idempotency_key": key,
+        "request_fingerprint": command_fingerprint(
+            principal_id=context.principal_id, tenant_id=context.tenant_id, realm=REALM,
+            method="POST", operation_id=operation, if_match=if_match, path_parameters=(),
+            input_body=read_body(sent).exact,
+        ),
+    }  # fmt: skip
+    return json.loads(session.lookup(asked).content)
+
+
+def test_a_comparison_answers_at_once_and_its_receipt_is_judged_again(routes) -> None:
+    """The receipt repeats what its own sender named; that it was restricted since is said."""
     ready(routes, COMPARE)
     response, if_match, key = routes.send(COMPARE, body := routes.body(COMPARE))
     receipt = json.loads(response.content)
@@ -253,14 +293,15 @@ def test_a_comparison_answers_at_once_and_its_receipt_does_not_outlive_its_relea
     assert [ref["kind"] for ref in receipt["result_refs"]][-1] == "ReleaseComparison"
     again, _, _ = routes.send(COMPARE, body, key=key, if_match=if_match)
     assert again.status_code == 202 and len(routes.records.compared) == 1
+    assert _looked_up(routes, COMPARE, body, key, if_match)["result_visibility"] == "available"
     routes.records.withheld = {routes.records.published[0].release_id}
-    gone, _, _ = routes.send(COMPARE, body, key=key, if_match=if_match)
-    assert routes.records.published[0].release_id.encode() not in gone.content
+    assert _looked_up(routes, COMPARE, body, key, if_match)["result_visibility"] == "restricted"
+    routes.records.silent = True
+    assert _looked_up(routes, COMPARE, body, key, if_match)["result_visibility"] == "unavailable"
 
 
 COMPARISON_WRONG = {
-    "a question": ("query_ref", {"schema_uri": "x", "kind": "Query", "id": "q", "version": None,
-                                 "digest": None}, 503),
+    "a question": ("query_ref", {"schema_uri": "x", "kind": "Query", "id": "q"}, 503),
     "another time": ("temporal_mode", "as_known_now", 422),
     "no rows": ("max_rows", 0, 400),
     "too many rows": ("max_rows", 501, 400),
@@ -286,6 +327,10 @@ def test_a_release_that_may_not_be_told_is_not_compared(routes, member: str) -> 
     routes.records.withheld = {body[member]["id"]}
     response, _, _ = routes.send(COMPARE, body)
     assert routes.problem(response) == (404, "absent") and routes.records.compared == []
+    routes.records.silent = True
+    for sent in (body, body | {member: body[member] | {"id": "release-never"}}):
+        response, _, _ = routes.send(COMPARE, sent)
+        assert routes.problem(response) == (503, "dependency_unavailable")
 
 
 @pytest.mark.parametrize("operation", [VALIDATE, PUBLISH, COMPARE])
@@ -338,7 +383,7 @@ def test_while_an_operation_is_open_both_actions_say_so(routes) -> None:
     routes.send(VALIDATE)
     shown = routes.json(f"{GENERATIONS}/{routes.generation}", "arch_c04_2")["state"]["actions"]
     assert {(a["state"], a["reason_code"]) for a in shown} == {
-        ("disabled", "release_operation_open")
+        ("blocked", "release_operation_open")
     }  # fmt: skip
 
 

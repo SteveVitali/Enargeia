@@ -8,7 +8,9 @@ same 404. The grant is judged again after the answer is built.
 
 ``arch_c10_4`` and ``arch_c10_5`` record one operation and its kernel job. The command names the
 index at the generation it has (``target_ref``); one that was given for another generation is 412,
-and one beside an operation that is open, or that runs, is 409.
+and one beside an operation that is open, or that runs, is 409. A rebuild may name one published
+release that gives way, by its exact reference; a release that its caller may not be told of now is
+refused like one that is not served (ADR-330 §5).
 The budget root of the command's Guard pays. A receipt says that the operation was recorded, never
 that it was done: the job does it. A commit that did not answer leaves the command's outcome
 unknown.
@@ -27,6 +29,7 @@ from engine.canonical_commits import CommitRefusal
 from engine.canonical_projections import (
     INDEXES,
     OPERATIONS_MAX,
+    RELEASE_KIND,
     UNBUILT,
     Action,
     Bounds,
@@ -125,11 +128,14 @@ class IndexRecords(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class StoredIndexes:
-    """``IndexRecords`` on PostgreSQL."""
+    """``IndexRecords`` on PostgreSQL. ``told``: the owner of the releases, asked whether the tenant
+    may be told of one now (``engine.generation_releases.release_may_be_told``). Without one no
+    release gives way."""
 
     builder: Builder
     authority: RecordAuthority
     bounds: Bounds = field(default_factory=Bounds)
+    told: Callable[[Connection, str, VersionRef], bool] | None = None
 
     def standing(self, conn: Connection, tenant_id: str) -> Standing:
         return standing(conn, tenant_id)
@@ -140,9 +146,15 @@ class StoredIndexes:
     def admit(self, conn: Connection, request: Request, context: CurrentContext) -> Operation:
         """The kernel asks for current control and for the root when it registers the job. Asked
         here before, it would hold its lock in front of the tenant's (``operations``)."""
+
+        def told(release: VersionRef) -> bool:
+            if self.told is None:
+                raise CommitRefusal("releases_unknown", "unavailable")
+            return self.told(conn, context.tenant_id, release)
+
         return admit(
             conn, request, context=context, authority=self.authority, builder=self.builder,
-            bounds=self.bounds,
+            bounds=self.bounds, told=told,
         )  # fmt: skip
 
 
@@ -190,8 +202,9 @@ class IndexesOwner:
             (_plain(asked.target_ref) == (E201, "Index", index), "target_ref",
              "target_ref_is_another"),
             (asked.checkpoint_ref is None, "checkpoint_ref", "checkpoint_ref_unused"),
-            (not asked.basis_refs or (invocation.operation_id == REBUILD
-                                      and [_is_release(ref) for ref in asked.basis_refs] == [True]),
+            (not asked.basis_refs or (
+                invocation.operation_id == REBUILD
+                and [_release(r) is not None for r in asked.basis_refs] == [True]),
              "basis_refs", "basis_refs_unused"),
         ):  # fmt: skip
             if not holds:
@@ -201,7 +214,7 @@ class IndexesOwner:
             _ACTIONS[invocation.operation_id], index, _expected(asked.target_ref),
             invocation.command_id, invocation.principal_id,
             invocation.context.guard.budget_root_id,
-            asked.basis_refs[0].id if asked.basis_refs else None,
+            _release(asked.basis_refs[0]) if asked.basis_refs else None,
         )  # fmt: skip
 
         def act(conn: Connection) -> OwnerResult:
@@ -329,9 +342,12 @@ def _plain(ref: Ref) -> tuple[str, str, str]:
     return ref.schema_uri, ref.kind, ref.id
 
 
-def _is_release(ref: Ref) -> bool:
-    """The published release that may lose its rows by the rebuild (ADR-323 §3)."""
-    return (ref.schema_uri, ref.kind) == (D201.uri, "EngineReleaseManifest")
+def _release(ref: Ref) -> VersionRef | None:
+    """The published release that may lose its rows by the rebuild (ADR-323 §3). ``None``: the
+    reference names no exact release."""
+    if (ref.schema_uri, ref.kind) != (D201.uri, RELEASE_KIND) or ref.version is None:
+        return None
+    return None if ref.digest is None else VersionRef(ref.kind, ref.id, ref.version, ref.digest)
 
 
 def _expected(ref: Ref) -> VersionRef | None:

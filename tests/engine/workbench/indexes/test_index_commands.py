@@ -13,6 +13,7 @@ from engine.canonical_commits import CommitRefusal
 from engine.execution import ExecutionRefusal
 from engine.schemas import D201
 from engine.workbench.indexes import IndexOperationReconciler
+from tests.support.canonical_projections import head_ref
 
 from .support import REBUILD, VALIDATE, wire_valid
 
@@ -98,21 +99,22 @@ def test_what_the_command_has_no_use_for_is_refused(routes, case: str) -> None:
 
 def test_a_rebuild_names_the_release_that_gives_way_and_a_validation_names_none(routes) -> None:
     """The rows that a served release rests on are kept unless the caller names it (ADR-323 §3)."""
-    release = {"schema_uri": D201.uri, "kind": "EngineReleaseManifest", "id": "release-1",
-               "version": None, "digest": None}  # fmt: skip
-    for bases in ([release, release], [release | {"kind": "GenerationManifest"}]):
+    named = {"schema_uri": D201.uri, "kind": "EngineReleaseManifest", "id": "release-1"}
+    release = named | {"version": "1", "digest": "d" * 64}
+    for bases in ([release, release], [release | {"kind": "GenerationManifest"}], [named]):
         response, _, _ = routes.send(body=routes.body(basis_refs=bases))
         assert routes.problem(response) == (422, "invalid_semantics")
     response, _, _ = routes.send(VALIDATE, body=routes.body(basis_refs=[release]))
     assert routes.problem(response) == (422, "invalid_semantics")
     assert routes.records.asked == []
     response, _, _ = routes.send(body=routes.body(basis_refs=[release]))
-    assert response.status_code == 202 and routes.records.asked[-1].yields == "release-1"
+    assert response.status_code == 202 and routes.records.asked[-1].yields == head_ref("release-1")
     routes.records.finish("release_rests_on_rows")
     routes.send()
     assert routes.records.asked[-1].yields is None
     found = routes.json("/v1/engine/indexes/key/history")
-    assert "rebuild failed: release_rests_on_rows" in [e["action"] for e in found["items"]]
+    # that a release is served is not said here: the reader may not be told of it
+    assert "rebuild failed: refused" in [e["action"] for e in found["items"]]
 
 
 def test_an_index_that_nobody_can_build_says_who_is_to(routes) -> None:

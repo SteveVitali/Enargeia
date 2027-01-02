@@ -20,7 +20,13 @@ from engine.canonical_projections import IndexOperationHandler, generations, ope
 from engine.schemas import D201
 from engine.workbench.indexes import StoredIndexes
 from tests.support.canonical_commits import available_witness
-from tests.support.canonical_projections import BUILDER, ScriptedProjections, body, read_row
+from tests.support.canonical_projections import (
+    BUILDER,
+    ScriptedProjections,
+    body,
+    head_ref,
+    read_row,
+)
 from tests.support.change_cases import KNOWN_EXTENT
 from tests.support.execution import AUTHORITY, limits
 from tests.support.index_routes import GENERATIONS, INDEXES
@@ -36,8 +42,8 @@ MOMENT = re.compile(r'"observed_at": "[^"]*"')
 class RealIndexes:
     """``StoredIndexes`` on the connection that keeps the records."""
 
-    def __init__(self, conn: Any) -> None:
-        self._conn, self._own = conn, StoredIndexes(BUILDER, AUTHORITY)
+    def __init__(self, conn: Any, told: Any = None) -> None:
+        self._conn, self._own = conn, StoredIndexes(BUILDER, AUTHORITY, told=told)
 
     def standing(self, _: Any, tenant_id: str) -> Any:
         return self._own.standing(self._conn, tenant_id)
@@ -138,7 +144,8 @@ def test_no_digest_that_is_told_gives_a_withheld_number_away(routes, monkeypatch
     assert not hidden & digests
     assert given_away(world.store, digests | hidden) == {
         ("GenerationAccount", "rows"), ("GenerationAccount", "counts"),
-        ("GenerationAccount", "coverage"), ("IndexOperationOutcome", "counts"),
+        ("GenerationAccount", "coverage"), ("GenerationAccount", "policy_epochs"),
+        ("IndexOperationOutcome", "counts"),
         ("IndexOperationOutcome", "rewritten"),
     }  # fmt: skip
 
@@ -168,6 +175,26 @@ def test_two_populations_differ_in_digests_alone(routes, monkeypatch) -> None:
         assert "native_only" not in text and "projected" not in text
         shown.append(HEX.sub("-", MOMENT.sub("", text)))
     assert shown[0] == shown[1] == shown[2]
+
+
+def test_a_rebuild_says_nothing_of_a_release_that_may_not_be_told(routes, monkeypatch) -> None:
+    """ADR-330 §5: one that is served is answered as a name that never was."""
+    world = RealWorld(routes, monkeypatch, [HELD])
+    world.operated(REBUILD)
+    world.store.conn.heads["release-1"] = next(iter(world.store.conn.generations))
+
+    def asked(told: Any, name: str = "release-1") -> Any:
+        routes.owner.records = RealIndexes(world.store.conn, told)
+        ref = {"schema_uri": D201.uri, **head_ref(name).to_json()}
+        return routes.send(body=routes.body(basis_refs=[ref]))[0]
+
+    said = [json.loads(asked(lambda *_, may=may: may, name).content)
+            for may, name in ((False, "release-1"), (False, "release-0"), (True, "release-0"))]
+    assert {(one["status"], one["code"], one["detail"]) for one in said} == {
+        (412, "stale_version", said[0]["detail"])
+    }
+    assert routes.problem(asked(None)) == (503, "dependency_unavailable")  # nobody can say
+    assert asked(lambda *_: True).status_code == 202
 
 
 @pytest.mark.parametrize("code", ["projection_exceeds_bound", "accepted_digest_differs"])

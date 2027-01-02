@@ -18,13 +18,16 @@ from engine.codec import VersionRef
 from engine.execution import CurrentContext
 from engine.generation_releases import (
     OPERATIONS_MAX,
+    Mark,
     Operation,
     Release,
     Request,
     Validation,
     differences,
     manifest_ref,
+    mark_of,
     operation_id_of,
+    release_ref,
 )
 from engine.schemas import D201
 from engine.workbench.capability_catalog import catalog
@@ -36,7 +39,7 @@ from engine.workbench.generation_releases import (
     RELEASES_PURPOSE,
     ReleasesOwner,
 )
-from engine.workbench.generation_releases.records import Creation
+from engine.workbench.generation_releases.records import COMPARISONS_MAX, Creation
 from engine.workbench.jobs import JobStore
 from engine.workbench.registration import GrantScope
 from engine.workbench.resources import E201
@@ -89,8 +92,9 @@ class ReleasesProvider(NormalizationProvider):
 @dataclass
 class ReleaseRecordsInMemory:
     """What one tenant has. ``refuses``: what the next admission raises. ``withheld``: the releases
-    that may not be told now. ``silent``: nobody can say. The rules of an admission and of TX-P are
-    ``tests/engine/generation_releases/test_publication_pg.py``."""
+    that may not be told now. ``silent``: nobody can say, whatever is asked. ``more``: marks that
+    there are beside the ones here, as in a tenant with too many. The rules of an admission and of
+    TX-P are ``tests/engine/generation_releases/test_publication_pg.py``."""
 
     tenant: str
     now: Callable[[], datetime]
@@ -106,13 +110,31 @@ class ReleaseRecordsInMemory:
     asked: list[Request] = field(default_factory=list)
     created: list[Creation] = field(default_factory=list)
     told_of: list[tuple[str, ...]] = field(default_factory=list)
+    read_whole: list[str] = field(default_factory=list)  # the manifests that were read
+    more: tuple[Mark, ...] = ()
 
     def _mine(self, tenant_id: str) -> bool:
         return tenant_id == self.tenant
 
-    def validated(self, conn: Any, tenant_id: str) -> tuple[Validation, ...]:
-        last = {v.generation_ref.id: v for v in self.validations}
-        return tuple(reversed(last.values())) if self._mine(tenant_id) else ()
+    def candidates(self, conn: Any, tenant_id: str) -> tuple[Mark, ...]:
+        last = {v.generation_ref.id: v.candidate for v in self.validations}
+        mine = reversed(last.values()) if self._mine(tenant_id) else ()
+        return (*(mark_of(manifest_ref(c), c) for c in mine), *self.more)
+
+    def _marks(self, tenant_id: str) -> list[tuple[Release, Mark]]:
+        mine = reversed(self.published) if self._mine(tenant_id) else ()
+        return [(r, mark_of(r.ref, r.manifest)) for r in mine]
+
+    def marks(
+        self, conn: Any, tenant_id: str, name: str | None, heads: bool
+    ) -> tuple[Mark, ...]:  # fmt: skip
+        found = [m for r, m in self._marks(tenant_id)
+                 if name in (None, r.release_id) and (r.revision is not None or not heads)]  # fmt: skip
+        return (*found, *(self.more if name is None and not heads else ()))
+
+    def head(self, conn: Any, tenant_id: str, home: str) -> Mark | None:
+        served = (m for r, m in self._marks(tenant_id) if r.revision is not None)
+        return next(served, None)
 
     def generation(self, conn: Any, tenant_id: str, name: str) -> Generation | None:
         mine = self.generations if self._mine(tenant_id) else []
@@ -126,12 +148,10 @@ class ReleaseRecordsInMemory:
         mine = self.validations if self._mine(tenant_id) else []
         return next((v for v in mine if v.validation_id == name), None)
 
-    def releases(
-        self, conn: Any, tenant_id: str, name: str | None, heads: bool
-    ) -> tuple[Release, ...]:
-        mine = reversed(self.published) if self._mine(tenant_id) else ()
-        return tuple(r for r in mine if name in (None, r.release_id)
-                     and (r.revision is not None or not heads))  # fmt: skip
+    def release(self, conn: Any, tenant_id: str, name: str) -> Release | None:
+        mine = self.published if self._mine(tenant_id) else []
+        self.read_whole.append(name)
+        return next((r for r in mine if r.release_id == name), None)
 
     def operations(self, conn: Any, tenant_id: str) -> tuple[Operation, ...]:
         return tuple(reversed(self.kept))[:OPERATIONS_MAX] if self._mine(tenant_id) else ()
@@ -141,18 +161,19 @@ class ReleaseRecordsInMemory:
         return next((one for one in mine if one.operation_id == name), None)
 
     def comparisons(
-        self, conn: Any, tenant_id: str, release_id: str
+        self, conn: Any, tenant_id: str, release_id: str, with_one_of: Sequence[str]
     ) -> tuple[tuple[str, Doc, datetime], ...]:
-        mine = self.compared if self._mine(tenant_id) else []
-        return tuple(c for c in mine if c[1]["after_ref"]["id"] == release_id)
+        mine = reversed(self.compared) if self._mine(tenant_id) else ()
+        return tuple(c for c in mine if c[1]["after_ref"]["id"] == release_id
+                     and c[1]["before_ref"]["id"] in with_one_of)[:COMPARISONS_MAX + 1]  # fmt: skip
 
     def told(
-        self, conn: Any, tenant_id: str, home: str, manifests: Sequence[Doc]
+        self, conn: Any, tenant_id: str, home: str, marks: Sequence[Mark]
     ) -> tuple[bool, ...]:
-        self.told_of.append(tuple(m["release_id"] for m in manifests))
+        self.told_of.append(tuple(m.release_id for m in marks))
         if self.silent:
             raise CommitRefusal("serve_use_unknown", "unavailable", "secret")
-        return tuple(m["release_id"] not in self.withheld for m in manifests)
+        return tuple(m.release_id not in self.withheld for m in marks)
 
     # --- commands -------------------------------------------------------------------------------
 
@@ -188,13 +209,13 @@ class ReleaseRecordsInMemory:
         most: int, actor_ref: str,
     ) -> tuple[VersionRef, Doc]:  # fmt: skip
         ref = VersionRef("ReleaseComparison", name, "1", "9" * 64)
-        for held, body, _ in self.comparisons(conn, tenant_id, after["release_id"]):
+        for held, body, _ in self.compared:
             if held == name:
                 return ref, body
         found = differences(before, after)
         body = {
-            "actor_ref": actor_ref, "before_ref": manifest_ref(before).to_json(),
-            "after_ref": manifest_ref(after).to_json(), "total": len(found),
+            "actor_ref": actor_ref, "before_ref": release_ref(before).to_json(),
+            "after_ref": release_ref(after).to_json(), "total": len(found),
             "rows": [{"path": d.path, "before": d.before, "after": d.after} for d in found[:most]],
         }  # fmt: skip
         row = (name, body, self.now())
@@ -203,9 +224,9 @@ class ReleaseRecordsInMemory:
 
     # --- what the worker does ---------------------------------------------------------------------
 
-    def build(self) -> Generation:
-        name = f"generation-{len(self.generations) + 1}"
-        made = generation({"key_index": "1" * 64}, (("A", 2), ("B", 2)), name=name, at=self.now())
+    def build(self, *cuts: tuple[str, int]) -> Generation:
+        name, vector = f"generation-{len(self.generations) + 1}", cuts or (("A", 2), ("B", 2))
+        made = generation({"key_index": "1" * 64}, vector, name=name, at=self.now())
         self.generations.append(replace(made, digest=f"{len(self.generations) + 1:064x}"))
         return self.generations[-1]
 
@@ -229,7 +250,7 @@ class ReleaseRecordsInMemory:
     def _validate(self, one: Operation) -> Validation:
         held = self.generation(None, self.tenant, one.generation_id)
         assert held is not None
-        head = next(iter(self.releases(None, self.tenant, None, True)), None)
+        head = self.head(None, self.tenant, HOME)
         body = example()
         place = len(self.validations) + 1
         body["components"][0]["snapshot_id"] = f"AB2-{held.generation_id}"
@@ -331,7 +352,7 @@ def approval(manifest: Doc, **changes: Any) -> dict[str, Any]:
     """An E201 ``ReviewInput`` that approves exactly ``manifest``."""
 
     def ref(kind: str, name: str) -> dict[str, Any]:
-        return {"schema_uri": E201, "kind": kind, "id": name, "version": None, "digest": None}
+        return {"schema_uri": E201, "kind": kind, "id": name}
 
     own = manifest_ref(manifest)
     return {
