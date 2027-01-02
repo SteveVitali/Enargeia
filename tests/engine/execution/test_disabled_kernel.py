@@ -334,9 +334,9 @@ REPAIR_NAMES = {
     "stored_policy_epoch",
 }  # fmt: skip
 ACTING_NAMES = {
-    "AttemptOutcome", "CurrentContext", "ExecutionRefusal", "JobPlan", "RecordAuthority",
-    "TERMINAL_STATES", "Usage", "claim", "finish", "read_job", "read_ledger", "register_job",
-    "scoped_ref",
+    "AttemptOutcome", "CurrentContext", "ExecutionRefusal", "JobPlan", "JobView", "LedgerView",
+    "RecordAuthority", "RootLedger", "TERMINAL_STATES", "Usage", "claim", "finish",
+    "read_attempts", "read_job", "read_ledger", "register_job", "scoped_ref",
 }  # fmt: skip
 
 
@@ -355,13 +355,14 @@ def test_the_repair_writer_takes_the_effect_guard_and_one_module_acts_as_a_job()
 
 REPAIR_ROUTES = REPO_ROOT / "engine" / "workbench" / "repairs"
 HELD_RECORDS = REPO_ROOT / "engine" / "workbench" / "held_records.py"
-REPAIR_OWNER_NAMES = {"CurrentContext", "TERMINAL_STATES", "is_member", "read_job", "scoped_ref"}
+REPAIR_OWNER_NAMES = {"CurrentContext", "is_member", "scoped_ref"}
 
 
-def test_the_repair_owner_takes_kernel_values_and_two_reads() -> None:
-    """The mounted owner reads the state of a repair's root job and who is a member of a tenant.
-    Its commands act through the package of repairs alone. Nothing else in production imports that,
-    but what the readers of stored records ask of open repairs (ADR-355, ADR-356)."""
+def test_the_repair_owner_takes_kernel_values_and_one_read() -> None:
+    """The mounted owner reads who is a member of a tenant. How a repair's root stands it is told
+    by the package of repairs (ADR-358), and its commands act through that alone. Nothing else in
+    production imports that, but what the readers of stored records ask of open repairs (ADR-355,
+    ADR-356)."""
     taken = set[str]()
     for path in sorted(REPAIR_ROUTES.rglob("*.py")):
         names, rest = _named(path.read_text(encoding="utf-8"), "engine.execution")

@@ -56,9 +56,12 @@ export type RecordConfig = {
   // Where a document that has no identifier of its own is opened from: the
   // collection, the part and the identifier it names. The record found there is
   // then one of the first collection, under the identifier its state gives. A
-  // document listed by its own name opens there too.
+  // document listed by its own name opens there too. What its page says beside its
+  // items, which it numbers from 1, may name it where the document does not.
   readonly leads?: (
     document: Readonly<Record<string, unknown>>,
+    codes?: readonly string[],
+    number?: number,
   ) => RecordPlace | null;
   // How a found record is shown when its document is not shown as it is, and what
   // it opens: a page that follows (of the same record), or another record.
@@ -117,7 +120,7 @@ function Omissions({ codes }: { codes: readonly string[] }) {
   return codes.length > 0 ? (
     <ul aria-label="Omissions">
       {codes.map((o) => (
-        <li key={o}>{o.replaceAll("_", " ")}</li>
+        <li key={o}>{o.includes(": ") ? o : o.replaceAll("_", " ")}</li>
       ))}
     </ul>
   ) : null;
@@ -276,7 +279,7 @@ export function RecordPanel({
           <ul>
             {list.value.items.map((d, i) => {
               const named = d[config.idMember ?? "id"];
-              const lead = config.leads?.(d);
+              const lead = config.leads?.(d, list.value.omission_codes, i + 1);
               return (
                 <li key={i}>
                   {typeof named === "string" && !filter ? (

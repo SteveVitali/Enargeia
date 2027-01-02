@@ -1,6 +1,6 @@
 // The forms of the repair view: what a step rests on is never filled in, a command
 // names the record that is shown at its present version, and an obligation, which
-// states no identifier, is opened by the one that its run's state gives.
+// states no identifier, is opened by the one that its run's state or its page gives.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { REPAIRS } from "../../../src/knowledge/repair-records.ts";
@@ -75,10 +75,29 @@ test("a run shows each obligation by its name and opens it", () => {
       label: "Open obligation P03: disposition-P03",
     },
   ]);
-  assert.equal(REPAIRS.leads!(owed), null);
   assert.deepEqual(REPAIRS.leads!({ run_id: "repair-1" }), {
     family: "repair-runs",
     part: "",
     id: "repair-1",
   });
+});
+
+test("a listed obligation opens by what its page says of exactly this item", () => {
+  const said = [
+    "each_item_is_named_here_because_its_record_has_no_identifier",
+    "item 1: o-1",
+    "item 1 is of the repair repair-1",
+    "item 11: o-11",
+    "item 2 has no identifier: no path could carry its name",
+  ];
+  const place = (id: string) => ({
+    family: "repair-obligations",
+    part: "",
+    id,
+  });
+  assert.deepEqual(REPAIRS.leads!(owed, said, 1), place("o-1"));
+  assert.deepEqual(REPAIRS.leads!(owed, said, 11), place("o-11"));
+  for (const number of [2, 3])
+    assert.equal(REPAIRS.leads!(owed, said, number), null);
+  assert.equal(REPAIRS.leads!(owed), null);
 });
