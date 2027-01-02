@@ -87,6 +87,8 @@ export type ServerCommand =
   | { op: "connect_releases"; mailbox: string; password: string }
   | { op: "end_release_operation"; code: string }
   | { op: "lose_releases_answer" }
+  | { op: "connect_candidates"; mailbox: string; password: string }
+  | { op: "end_candidate_run"; rows: number | null }
   | { op: "stale_commit_head" }
   | { op: "connect_native_handles"; mailbox: string; password: string }
   | { op: "connect_native_acceptance"; mailbox: string; password: string }
@@ -203,6 +205,8 @@ type Replies = {
   connect_releases: { ok: true };
   end_release_operation: { ok: true };
   lose_releases_answer: { ok: true };
+  connect_candidates: { ok: true };
+  end_candidate_run: { ok: true };
   stale_commit_head: { ok: true };
   connect_native_handles: { ok: true; handles: string[] };
   connect_native_acceptance: {

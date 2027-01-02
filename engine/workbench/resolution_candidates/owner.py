@@ -1,0 +1,411 @@
+"""The resolution candidate owner: RES-C02's three reads and its one command over
+``engine.resolution_candidates``.
+
+A run is told whole while every accepted assertion that its population rests on may be used, and
+otherwise it is the same 404 as one that never was, in the list, the inspection and the history
+(ADR-347). It is judged by the stored rows when it is found and by the current witness before the
+answer is built; the grant is judged again after it.
+
+``res_c02_5`` takes the D202 ``ResolutionTask`` and records one run and its kernel job. Its receipt
+says that the run was recorded, never that anything was found. The same task asked again under
+another command continues what an earlier run left. The budget root of the command's Guard has to be
+the one that the task names. A commit that did not answer leaves the command's outcome unknown, and
+the same command asked again finds what was recorded.
+
+The list judges the latest ``JUDGE_MAX`` runs of the tenant and says so whatever it holds. It shows
+whole runs: one that no page can hold is withheld with the reason, as every page does.
+
+A tenantless grant is 403 ``platform_scope_required`` (D-OPS03-10). Nothing is connected in the
+shipped runtime (``Runtime.resolution_candidates`` is ``None``): every route is a typed 503.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any, Final, Protocol
+
+from engine.canonical_commits import CommitRefusal
+from engine.canonical_projections import Builder
+from engine.execution import CurrentContext, ExecutionRefusal, JobView, RecordAuthority, Usage
+from engine.resolution_candidates import (
+    RUN_KIND,
+    CandidateRunHandler,
+    Frame,
+    Judge,
+    PolicyStanding,
+    Request,
+    Run,
+    admit,
+    database_now,
+    document_of,
+    read_frame,
+    read_run,
+    read_runs,
+    uses_of,
+)
+from engine.schemas import D202
+from engine.security import DigestKey, SecurityContext
+
+from ..capability_catalog import Catalog
+from ..commands import (
+    CommandRefusal,
+    CommandRegistry,
+    CommandService,
+    FieldError,
+    Invocation,
+    OwnerResult,
+    PathParameter,
+    Progress,
+    Ref,
+    TargetHead,
+)
+from ..jobs import Connection, JobStore, ListQuery, Lookup, PageCursors, refused, serve_page
+from ..jobs import Frame as Page
+from ..registration import GrantScope
+from ..released_reads import ReleasedReads
+from ..resources import E201, query_parameters
+from .projection import ALWAYS, HISTORY, INSPECT, LIST, RUN, exact, history, state
+
+RESOLUTION_CANDIDATES_PURPOSE: Final = "resolution candidates"
+READS: Final = (LIST, INSPECT, HISTORY)
+COMMANDS: Final = (RUN,)
+JUDGE_MAX: Final = 20
+LATEST: Final = f"at_most_the_latest_{JUDGE_MAX}_runs"
+UNREAD: Final = "whether_a_run_may_be_told_is_unknown"
+_STATUS: Final = {
+    "absent": ("absent", 404),
+    "conflict": ("conflict", 409),
+    "forbidden": ("forbidden", 403),
+    "invalid": ("invalid_semantics", 422),
+    "stale": ("stale_version", 412),
+    "unavailable": ("dependency_unavailable", 503),
+}
+_DETAILS: Final = {
+    "index_generation_absent": "There is no index at the population's commits: rebuild it first.",
+    "resolution_policy_not_active": "Nobody says that this resolution policy is activated.",
+    "task_already_searched": "Every partition of this task was searched.",
+    "task_run_open": "A run of this tenant is not finished.",
+    "valid_scope_unsupported": "Only a search over the whole valid time can be run.",
+}
+Verdicts = Mapping[str, bool | None]  # by run; ``None``: nobody can say
+
+
+class CandidateRecords(Protocol):
+    """What the owner asks of the stored records, on the tenant's connection."""
+
+    def runs(self, conn: Connection, tenant_id: str, most: int) -> Sequence[Run]: ...
+
+    def run(self, conn: Connection, tenant_id: str, run_id: str) -> Run | None: ...
+
+    def frame(self, conn: Connection, tenant_id: str, run: Run) -> Frame: ...
+
+    def told(self, conn: Connection, tenant_id: str, found: Sequence[tuple[Run, Frame]],
+             *, witnessed: bool) -> Verdicts: ...  # fmt: skip
+
+    def document(self, conn: Connection, tenant_id: str, run: Run, frame: Frame
+                 ) -> dict[str, Any]: ...  # fmt: skip
+
+    def now(self, conn: Connection) -> datetime: ...
+
+    def admit(self, conn: Connection, request: Request, context: CurrentContext) -> Run: ...
+
+
+@dataclass(frozen=True, slots=True)
+class StoredCandidates:
+    """``CandidateRecords`` on PostgreSQL. ``policies``: the owner of resolution policies (RES02B);
+    without one every task is refused."""
+
+    builder: Builder
+    authority: RecordAuthority
+    judge: Judge
+    policies: PolicyStanding | None = None
+
+    def runs(self, conn: Connection, tenant_id: str, most: int) -> Sequence[Run]:
+        return read_runs(conn, tenant_id, most)
+
+    def run(self, conn: Connection, tenant_id: str, run_id: str) -> Run | None:
+        return read_run(conn, tenant_id, run_id)
+
+    def frame(self, conn: Connection, tenant_id: str, run: Run) -> Frame:
+        found = read_frame(conn, tenant_id, run.frame_id)
+        if found is None:
+            raise CommitRefusal("candidate_records_differ", "unavailable", run.run_id)
+        return found
+
+    def told(
+        self, conn: Connection, tenant_id: str, found: Sequence[tuple[Run, Frame]], *,
+        witnessed: bool,
+    ) -> Verdicts:  # fmt: skip
+        """Runs over one population are judged by it once."""
+        by_population: dict[str, bool | None] = {}
+        verdicts: dict[str, bool | None] = {}
+        for run, frame in found:
+            name = frame.population.ref.id
+            if name not in by_population:
+                under = uses_of(conn, tenant_id, frame.population.inputs)
+                by_population[name] = (
+                    self.judge.all_stand(conn, tenant_id, under, database_now) if witnessed
+                    else self.judge.stored(conn, tenant_id, under, database_now(conn))
+                )  # fmt: skip
+            verdicts[run.run_id] = by_population[name]
+            if witnessed and verdicts[run.run_id] is True:
+                own = (self.builder.scope_id, (RUN_KIND, run.run_id, "1"))
+                verdicts[run.run_id] = self.judge.all_stand(
+                    conn, tenant_id, (), database_now, [own]
+                )
+        return verdicts
+
+    def document(
+        self, conn: Connection, tenant_id: str, run: Run, frame: Frame
+    ) -> dict[str, Any]:  # fmt: skip
+        return document_of(conn, tenant_id, run, frame)
+
+    def now(self, conn: Connection) -> datetime:
+        return database_now(conn)
+
+    def admit(self, conn: Connection, request: Request, context: CurrentContext) -> Run:
+        return admit(
+            conn, request, context=context, authority=self.authority, builder=self.builder,
+            judge=self.judge, policies=self.policies,
+        )  # fmt: skip
+
+
+@dataclass(frozen=True, slots=True)
+class Told:
+    """One run that may be told, with its frame and its document."""
+
+    run: Run
+    frame: Frame
+    document: dict[str, Any]
+
+
+class ResolutionCandidatesOwner:
+    """The owner of the three reads and the command (module docstring). ``scope_id``: the control
+    scope in which the runs and their jobs are kept."""
+
+    def __init__(
+        self, jobs: JobStore, reads: ReleasedReads, records: CandidateRecords, scope_id: str,
+        catalog: Catalog, *, pseudonyms: DigestKey | None = None,
+    ) -> None:  # fmt: skip
+        self.jobs, self.reads, self.records, self.scope_id = jobs, reads, records, scope_id
+        self.catalog = catalog
+        self.pseudonyms = pseudonyms or DigestKey.generate()
+        self.cursors = PageCursors()
+
+    def install(self, registry: CommandRegistry) -> CommandRegistry:
+        return registry.with_handler(RUN, self.search, purpose=RESOLUTION_CANDIDATES_PURPOSE)
+
+    def target_head(
+        self, operation_id: str, path_parameters: tuple[PathParameter, ...], scope: GrantScope
+    ) -> TargetHead | None:
+        """The command makes something new: it has no target yet."""
+        return None
+
+    # --- the command ----------------------------------------------------------------------------
+
+    def search(self, invocation: Invocation) -> OwnerResult:
+        """``res_c02_5``: record one run of the task, and the job that searches."""
+        tenant = _tenant(invocation.tenant_id)
+        wanted = Request(
+            invocation.input, invocation.command_id, invocation.principal_id,
+            invocation.context.guard.budget_root_id,
+        )  # fmt: skip
+
+        def act(conn: Connection) -> OwnerResult:
+            context = self.jobs.context(conn, self.scope_id, tenant)
+            try:
+                done = self.records.admit(conn, wanted, context)
+            except CommitRefusal as refusal:
+                raise _refusal(refusal) from None
+            return _result(invocation, done)
+
+        try:
+            return self.jobs.act(tenant, act)
+        except ExecutionRefusal as refusal:
+            raise refused(refusal) from None
+
+    # --- the reads ------------------------------------------------------------------------------
+
+    def read(
+        self, operation_id: str, grant: GrantScope, identifier: str, query: Mapping[str, str]
+    ) -> dict[str, Any]:
+        """One of the three reads for ``grant`` (already checked for ``operation_id``)."""
+        tenant = _tenant(grant.tenant_id)
+        if any("\x00" in text for text in (identifier, *query.values())):
+            raise CommandRefusal("invalid_request", 400, "nul_character")
+        if operation_id == INSPECT:
+            if query:
+                raise CommandRefusal("invalid_request", 400, "query_parameters")
+            one, now = self._one(tenant, identifier)
+            shown = state(one.run, one.frame, one.document, grant, now, self.catalog)
+            return {"state": shown, "document": one.document}
+        cursor, limit, only = query_parameters(query)
+        asked = ListQuery(operation_id, grant, identifier, only, cursor, limit)
+        self.cursors.verify(asked)
+        if operation_id == LIST:
+            return self._list(tenant, asked)
+        return self._history(tenant, asked)
+
+    def _one(self, tenant: str, identifier: str) -> tuple[Told, datetime]:
+        """The run, judged twice, and the moment after the second judgement."""
+
+        def find(conn: Connection) -> Told:
+            run = self.records.run(conn, tenant, identifier)
+            if run is None:
+                raise CommandRefusal("absent", 404, "candidate_run_absent")
+            frame = self.records.frame(conn, tenant, run)
+            _require_told(self.records.told(conn, tenant, [(run, frame)], witnessed=False), run)
+            return Told(run, frame, self.records.document(conn, tenant, run, frame))
+
+        def release(conn: Connection, found: Told) -> tuple[Told, datetime]:
+            pair = [(found.run, found.frame)]
+            _require_told(self.records.told(conn, tenant, pair, witnessed=True), found.run)
+            return found, self.records.now(conn)
+
+        return self._read(tenant, find, release)
+
+    def _read[Found, Answer](
+        self, tenant: str, find: Callable[[Connection], Found],
+        release: Callable[[Connection, Found], Answer],
+    ) -> Answer:  # fmt: skip
+        try:
+            return self.reads.read(tenant, find, release)
+        except CommitRefusal:  # records that disagree are never half told, nor what differs
+            raise CommandRefusal("dependency_unavailable", 503, "candidate_records") from None
+
+    def _list(self, tenant: str, asked: ListQuery) -> dict[str, Any]:
+        """``filter_ref`` takes the ID of a run or of a task, or the word of an outcome."""
+        only, records = asked.filter_ref, self.records
+
+        def find(conn: Connection) -> tuple[Page, list[Told], bool]:
+            latest = [(r, records.frame(conn, tenant, r))
+                      for r in records.runs(conn, tenant, JUDGE_MAX)]  # fmt: skip
+            said = records.told(conn, tenant, latest, witnessed=False)
+            told = [
+                Told(run, frame, records.document(conn, tenant, run, frame))
+                for run, frame in latest if said[run.run_id] is True
+            ]  # fmt: skip
+            kept = {
+                one.run.run_id: one for one in told
+                if only in (None, one.run.run_id, one.frame.task.task_id, one.document["outcome"])
+            }  # fmt: skip
+            page = self.cursors.frame(asked, list(kept))
+            return page, [kept[name] for name in page.window], None in said.values()
+
+        def release(
+            conn: Connection, found: tuple[Page, list[Told], bool]
+        ) -> tuple[Page, list[Told], bool, Verdicts]:
+            pairs = [(one.run, one.frame) for one in found[1]]
+            return *found, records.told(conn, tenant, pairs, witnessed=True)
+
+        page, window, unknown, last = self._read(tenant, find, release)
+        unknown = unknown or None in last.values()
+        rows = [one.document if last[one.run.run_id] is True else None for one in window]
+        codes = [*ALWAYS, LATEST, *([UNREAD] if unknown else ())]
+        served = serve_page(page, rows, sorted(codes), "CandidateRunPage")
+        return served | {"completeness": _completeness(served)}
+
+    def _history(self, tenant: str, asked: ListQuery) -> dict[str, Any]:
+        """``filter_ref`` keeps the entries that name this ID."""
+        one, _ = self._one(tenant, asked.resource_id)
+        entries = {}
+        for entry in history(one.run, one.frame, asked.grant, self.pseudonyms):
+            refs = [entry["after_ref"], *entry["evidence_refs"]]
+            if asked.filter_ref in (None, *(r["id"] for r in refs if r is not None)):
+                entries[str(entry["sequence"])] = entry
+        page = self.cursors.frame(asked, list(entries), append_only=True)
+        rows = [entries[key] for key in page.window]
+        served = serve_page(page, rows, sorted(ALWAYS), "CandidateRunHistory")
+        return served | {"completeness": _completeness(served)}
+
+
+class CandidateRunReconciler:
+    """Settles a run whose attempt did not say what it did (``jobs.Reconciler``)."""
+
+    def __init__(self, handler: CandidateRunHandler) -> None:
+        self._handler = handler
+
+    def lookup(self, job: JobView) -> Lookup:
+        finding = self._handler.recorded(job)
+        return Lookup(finding, None if finding == "unknown" else Usage.of(attempts=1))
+
+
+def _tenant(tenant_id: str | None) -> str:
+    if tenant_id is None:
+        raise CommandRefusal("forbidden", 403, "platform_scope_required")
+    return tenant_id
+
+
+def _require_told(verdicts: Verdicts, run: Run) -> None:
+    verdict = verdicts.get(run.run_id)
+    if verdict is None:
+        raise CommandRefusal("current_authority_unknown", 503, UNREAD)
+    if verdict is not True:
+        raise CommandRefusal("absent", 404, "candidate_run_absent")
+
+
+def _completeness(page: Mapping[str, Any]) -> str:
+    """A page that says only what every page does is complete in its frame."""
+    said = set(page["omission_codes"])
+    if UNREAD in said:
+        return "unknown"
+    return "complete_in_frame" if said <= {*ALWAYS, LATEST} else str(page["completeness"])
+
+
+def _refusal(refusal: CommitRefusal) -> CommandRefusal:
+    """The closed Problem of a refusal. One that names a place in the task names it; what a deeper
+    owner said of a record stays out of it."""
+    code, status = _STATUS.get(refusal.disposition, _STATUS["unavailable"])
+    if refusal.code == "task_shape":
+        code, status = "invalid_request", 400
+    errors = []
+    if refusal.detail.startswith("/"):
+        errors = [FieldError(f"/input{refusal.detail.rstrip('/')}", refusal.code)]
+    return CommandRefusal(code, status, refusal.code, field_errors=errors,
+                          detail=_DETAILS.get(refusal.code))  # fmt: skip
+
+
+def _result(invocation: Invocation, done: Run) -> OwnerResult:
+    return OwnerResult(
+        target_ref=Ref(D202.uri, "CandidateRun", done.run_id), job_id=done.run_id,
+        producer_state=done.job_state,
+        progress=Progress(0, 1, f"run {done.position} of the task recorded", None),
+        result_refs=(exact(done.plan_ref),),
+        audit_ref=Ref(E201, "AuditRecord", invocation.command_id),
+    )  # fmt: skip
+
+
+def read_resolution_candidates(
+    service: CommandService,
+    owner: ResolutionCandidatesOwner | None,
+    context: SecurityContext,
+    operation_id: str,
+    identifier: str,
+    query: Mapping[str, str],
+) -> dict[str, Any]:
+    """Serve one candidate run read under the authority current when it is released."""
+    if operation_id not in READS:
+        raise CommandRefusal("absent", 404, "unknown_operation")
+    purpose = RESOLUTION_CANDIDATES_PURPOSE
+    grant = service.scope_for(context, purpose, operation_id, service.clock())
+    if owner is None:
+        raise CommandRefusal("dependency_unavailable", 503, "resolution_candidates_unavailable")
+    body = owner.read(operation_id, grant, identifier, query)
+    again = service.scope_for(context, purpose, operation_id, service.clock())
+    if (again.policy_epoch, again.tenant_id) != (grant.policy_epoch, grant.tenant_id):
+        raise CommandRefusal("stale_version", 412, "policy_epoch_changed")
+    return body
+
+
+__all__ = [
+    "COMMANDS",
+    "READS",
+    "RESOLUTION_CANDIDATES_PURPOSE",
+    "CandidateRecords",
+    "CandidateRunReconciler",
+    "ResolutionCandidatesOwner",
+    "StoredCandidates",
+    "read_resolution_candidates",
+]
