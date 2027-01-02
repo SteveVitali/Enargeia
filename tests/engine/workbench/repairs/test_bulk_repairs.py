@@ -108,6 +108,9 @@ def test_each_member_meets_the_checks_of_its_own_command(routes) -> None:
         ("res_c09_7", "repair-3", asked("repair-3")),
         ("res_c09_6", "repair-4", asked("repair-4", BARRIER_REF)),
     ])  # fmt: skip
+    seen = bulk.plans.head(REALM, routes.tenant, plan["id"])  # the preview runs nothing
+    assert seen is not None
+    assert [o.state for o in seen.outcomes] == ["skipped", "blocked", "skipped", "skipped"]
     routes.world.go(routes.mounted.run("repair-4"), "contained")
     assert _executed(routes, bulk, plan) == [
         ("succeeded", None), ("blocked", "invalid_semantics"), ("blocked", "conflict"),

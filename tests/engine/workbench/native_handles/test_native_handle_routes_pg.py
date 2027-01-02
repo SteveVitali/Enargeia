@@ -139,8 +139,12 @@ def test_a_handle_that_an_open_repair_names_is_absent(
         ).fetchone()
         accepted = accepted_by(conn, "G1")
     assert scope is not None and handle in accepted
-    assert {"C201.NativeObservationV2"} < {kind for kind, _, _ in accepted}
-    for named in (lambda n, s: n == handle, lambda n, s: s == scope[0]):
+    document = json.loads(routes.get(SOURCE_RECORDS + PERMIT).content)["document"]
+    of = [("C201.NativeObservationV2", one["id"], "") for one in document["observation_refs"]]
+    of += [("C201.NativeAcceptedBatchV2", one["id"], "") for one in document["accepted_batch_refs"]]
+    assert {"C201.NativeObservationV2", "C201.NativeAcceptedBatchV2"} == {k for k, _, _ in of}
+    rules: list[Any] = [lambda n, s, one=one: n == one for one in (handle, *of)]
+    for named in (*rules, lambda n, s: s == scope[0]):
         routes.owner.holds = FixtureHolds(lambda node: False, named)
         response = routes.get(SOURCE_RECORDS + PERMIT)
         assert response.status_code == 404

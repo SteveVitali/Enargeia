@@ -17,6 +17,7 @@ import pytest
 
 from engine.native_acceptance import read_native_batch
 from engine.semantic_intake import EvidenceViews, SemanticIntake
+from engine.workbench.commands import CommandRefusal
 from engine.workbench.semantic_intake import StoredBatches
 from tests.support.canonical_commits import CommitWorld
 from tests.support.native_acceptance import IntakeWorld as AcceptanceWorld
@@ -24,6 +25,7 @@ from tests.support.native_acceptance import accept_here, permits
 from tests.support.native_acceptance import intake_world as acceptance_world
 from tests.support.native_contracts import REALM, TENANT
 from tests.support.postgres import PgCluster, StorageDb
+from tests.support.release_holds import NO_HOLDS, FixtureHolds
 from tests.support.semantic_intake import (
     FixtureInbox,
     FixtureReferences,
@@ -62,7 +64,7 @@ def _accepted_batch(rows: CommitWorld) -> tuple[AcceptanceWorld, str]:
 
 def _intake(world: AcceptanceWorld, rows: CommitWorld) -> IntakeWorld:
     refs, inbox = FixtureReferences(), FixtureInbox()
-    batches = StoredBatches(_OpenStore(rows.conn))  # type: ignore[arg-type]
+    batches = StoredBatches(_OpenStore(rows.conn), NO_HOLDS)  # type: ignore[arg-type]
     intake = SemanticIntake(world.acquisition.contracts.desk, refs, batches)
     views = EvidenceViews(intake, inbox)
     return IntakeWorld(world.acquisition.contracts, refs, batches, inbox,  # type: ignore[arg-type]
@@ -187,7 +189,21 @@ def test_another_tenant_cannot_resolve_the_batch(native_rows: CommitWorld) -> No
     """The stored inspection joins the batch to its own tenant: for any other tenant the exact
     batch ID resolves to nothing."""
     _, batch_id = _accepted_batch(native_rows)
-    batches = StoredBatches(_OpenStore(native_rows.conn))  # type: ignore[arg-type]
+    batches = StoredBatches(_OpenStore(native_rows.conn), NO_HOLDS)  # type: ignore[arg-type]
     assert batches.inspect(TENANT, batch_id) is not None
     assert batches.inspect("tenant-b", batch_id) is None
     assert REALM == "synthetic"
+
+
+def test_a_batch_that_an_open_repair_withholds_is_not_there(native_rows: CommitWorld) -> None:
+    """Named itself, or by one of its observations; and where nobody knows, nothing is told."""
+    world, batch_id = _accepted_batch(native_rows)
+    store: Any = _OpenStore(native_rows.conn)
+    stored = StoredBatches(store, NO_HOLDS).inspect(TENANT, batch_id)
+    assert stored is not None
+    for name in (batch_id, stored["batch"]["observation_refs"][-1]):
+        holds = FixtureHolds(lambda node: False, lambda node, scope, name=name: node[1] == name)
+        assert StoredBatches(store, holds).inspect(TENANT, batch_id) is None
+    with pytest.raises(CommandRefusal) as refused:
+        StoredBatches(store, None).inspect(TENANT, batch_id)
+    assert refused.value.status == 503 and world.tenant == TENANT
