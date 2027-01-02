@@ -19,7 +19,7 @@
 
 ```
 projectStatus:   IN_PROGRESS        # B77: resumed; B74 rulings apply
-nextTicket:      DATA06A             # 163 (worker running); inFlight: DATA03B #107 under review (B74 O1)
+nextTicket:      DATA06A             # 163 (first run merged; review, audit and hosted CI follow); DATA03B #107 ready
 lastCompleted:   DATA03B             # ready #107, engineered/fixture layers (D-DATA03B-1..9 owed: who states a release, row checks, runtime, readings, evidence)
 blockedOn:
 pauseRequested:  false            # B77
@@ -37,7 +37,7 @@ autonomy:        auto
 mergePolicy:     OPERATOR           # NONE | OPERATOR | AUTO-BOTTOM-UP
 round:           1
 harness:         claude-code/claude-opus-5-6/coordinator
-updatedAt:       2027-01-02T05:19:53Z
+updatedAt:       2027-01-02T05:58:06Z
 ```
 
 ## OPEN FINDINGS
@@ -1725,3 +1725,5 @@ updatedAt:       2027-01-02T05:19:53Z
 - 2027-01-02T05:19:53Z — dispatch — DATA06A # 163 dispatched to a fresh worker on stevenvitali/enargeia-v09-data06a (forked from the DATA03B head f1cc3fb0, B74 O1); ADRs from ADR-332; packet about 113 KB; contributor only, no sole requirement · **Deferrals:** none opened at dispatch; the note names D-DATA03B-1, -2 and -9, D-DATA03A-2, D-DATA02A-3, D-OPS03-3 and D-DATA00F1-4 · harness: claude-code/claude-opus-5-6/coordinator
 
 - 2027-01-02T05:54:11Z — worker-close — DATA06A # 163 implementation ready for independent review (data06a-work fbd0dccc..HEAD): the library `engine.canonical_segments`, sealed Parquet sets of one scope's accepted records with exact key and reverse indexes: layouts and digests, the recorded plan, the proof of the whole set, the seal in one transaction, exact reading at one cut (ADR-332 to ADR-339). The accepted rows stay the one authority. No route, job kind, grant, migration or object store, and no production importer. New locked dependency: PyArrow 27.0.0. **Verify:** `make lint` whole exit 0; mutants `check` 97 offline and 20 `pg`, 0 lost; validator in both modes. **No test, database case or mutant has run**: the host was reserved, and hosted CI is their first run. ci: pending (coordinator records at push) · **Deferrals:** opened D-DATA06A-1 to -7; notes on D-DATA03B-1, -2, -9, D-DATA03A-2, D-DATA02A-3, -4, D-OPS03-3, D-DATA00F1-4, D-RES04A-1; none closed · harness: claude-code/claude-opus-5-6/subagent
+
+- 2027-01-02T05:58:06Z — coordinator — DATA06A # 163: first run merged (ADR-332 to ADR-339); independent review and adversarial audit follow, by reading. Hosted CI 53253370043 passed on the DATA03B closing head f1cc3fb0 (18,759 passed and 3 skipped in Python and PostgreSQL, checker 356, Chromium 213, validator clean in both modes), and #107 left draft. **Verify:** `make lint` exit 0 and validator in both modes (the worker); no test of this ticket has run, and hosted CI is their first run · **Deferrals:** D-DATA06A-1 to -7 opened by the worker; none closed · harness: claude-code/claude-opus-5-6/coordinator
