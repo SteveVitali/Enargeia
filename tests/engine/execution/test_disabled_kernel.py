@@ -136,7 +136,9 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     (``engine/canonical_content/staging.py``: the effect guard ``require_effect_authority`` inside
     the caller's staging transaction; it registers, claims or schedules nothing, ADR-191 §5), the
     semantic task bridge (``engine/semantic_tasks/stepping.py``: each task attempt admitted as a
-    child job of the task's root and its ``JobHandler``, ADR-242 §5), and
+    child job of the task's root and its ``JobHandler``, ADR-242 §5), the evaluation run bridge
+    (``engine/evaluation_runs/stepping.py``: each run admitted as a child job of its charter's
+    root, its outcome read back, and its ``JobHandler``, ADR-247), and
     one vocabulary reader
     (``engine/task_configuration/budget.py``: a task policy's budget read as the kernel's own
     ``BUDGET_DIMENSIONS``, ``DECISION_CURRENCIES``, ``Usage`` and ``Limits``, so no second
@@ -146,10 +148,11 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     the controller but its one command owner (``engine.workbench.operations``). The shipped
     runtime connects none of these owners (``Runtime.operations``, ``Runtime.jobs``,
     ``Runtime.discovery``, ``Runtime.acquisition``, ``Runtime.commits``,
-    ``Runtime.native_acceptance`` and ``Runtime.semantic_tasks`` are ``None``) and starts no
+    ``Runtime.native_acceptance``, ``Runtime.semantic_tasks`` and ``Runtime.evaluation_runs``
+    are ``None``) and starts no
     worker, so no headless scheduler or admission exists outside tests. Intent kept from ADR-106;
     the permitted importers are flagged in ADR-110, ADR-112, ADR-125, ADR-142, ADR-152, ADR-164,
-    ADR-170, ADR-183, ADR-191 and ADR-242 (the bridges named by file: D-DISC02-8 (e))."""
+    ADR-170, ADR-183, ADR-191, ADR-242 and ADR-247 (the bridges named by file: D-DISC02-8 (e))."""
     controller = REPO_ROOT / "engine" / "current_control"
     operations = REPO_ROOT / "engine" / "workbench" / "operations"
     scheduler = REPO_ROOT / "engine" / "scheduling"
@@ -161,8 +164,9 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     accepted = REPO_ROOT / "engine" / "native_acceptance" / "acceptance.py"
     staging = REPO_ROOT / "engine" / "canonical_content" / "staging.py"
     semantic_tasks = REPO_ROOT / "engine" / "semantic_tasks" / "stepping.py"
+    evaluation_runs = REPO_ROOT / "engine" / "evaluation_runs" / "stepping.py"
     allowed = (PACKAGE, controller, scheduler, jobs, discovery, acquisition, commits, accepting,
-               accepted, staging, semantic_tasks, TASK_BUDGET)  # fmt: skip
+               accepted, staging, semantic_tasks, evaluation_runs, TASK_BUDGET)  # fmt: skip
     assert _importers("engine.execution", allowed) == []
     assert _importers("engine.current_control", (controller, operations)) == []
     assert _importers("engine.scheduling", (scheduler,)) == []
@@ -175,6 +179,7 @@ def test_nothing_in_production_mounts_or_imports_the_kernel() -> None:
     assert Runtime.__dataclass_fields__["commits"].default is None
     assert Runtime.__dataclass_fields__["native_acceptance"].default is None
     assert Runtime.__dataclass_fields__["semantic_tasks"].default is None
+    assert Runtime.__dataclass_fields__["evaluation_runs"].default is None
 
 
 TASK_BUDGET = REPO_ROOT / "engine" / "task_configuration" / "budget.py"

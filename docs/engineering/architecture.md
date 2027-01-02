@@ -579,6 +579,24 @@ Conventions: [conventions.md](conventions.md). Exact old-to-new map:
 > `engine/workbench/semantic_tasks/` (`workbench -> semantic_tasks`). Tests
 > `tests/engine/semantic_tasks/`, `tests/engine/workbench/semantic_tasks/`; support
 > `tests/support/semantic_tasks.py`. No panel (F-054, D-SEM03B-2).
+>
+> **Update (EVAL02A, ADR-246; 2026-12-29):** a new library package `engine/evaluation_runs/` (layer
+> `evaluation_runs -> evaluation_design, codec`; Django-free, in process, no writer, no grant):
+> `vocabulary`, `records` (refusal and the `RunArtifacts`, `RunObservations`, `RunJobs` seams),
+> `documents` (closed `EvaluationCharter` and `EvaluationRunRequest` decoders over the evaluation
+> design's one field reader, `FIELDS`), `estimation` (every metric and weighting rule: accounting
+> bounds, estimators, identification bounds, exact binomial bounds, dispositions) and `registry`
+> (`EvaluationRuns`: charters, SP-RUN admission, the trusted C202 `EvaluationBinding` and E201
+> `StudyReadout` per arm, current reliance). Truth comes only from
+> `EvaluationDesigns.resolved_truth` (new). Tests `tests/engine/evaluation_runs/`; support
+> `tests/support/evaluation_runs.py`. The SEM-C07, E201-EVAL readout and C201-UI18 owner is
+> `engine/workbench/evaluation_runs/` (`workbench -> evaluation_runs`; tests
+> `tests/engine/workbench/evaluation_runs/`). No panel (F-054).
+>
+> **Update (EVAL02A continuation 1, ADR-247; 2026-12-29):** the layer is now `evaluation_runs ->
+> evaluation_design, execution, control, codec`: the kernel bridge `stepping` (`KernelRuns`,
+> `EvaluationRunHandler`) is the package's only importer of `engine.execution`/`engine.control`. Runs are
+> `normalize` child jobs of the charter's root; readouts are served only after the kernel commits.
 
 ## What the engine is
 
@@ -729,6 +747,9 @@ engine/
                        seams), documents (closed invocation, output envelope), broker (Broker),
                        tasks (SemanticTasks, the trusted DraftProductionV1), packets
                        (IntakePackets), stepping (KernelTasks, SemanticTaskHandler)
+  evaluation_runs/     evaluation charters, runs and trusted study readouts (library):
+                       vocabulary, records (refusal, seams), documents (closed charter and run),
+                       estimation (metric and weighting rules), registry (EvaluationRuns)
   release/             runtime qualification and release control (library): evidence, compatibility
                        (the sole matrix), records (closed G4 records), guard (check_release), repair
                        (RepairLedger), operational (OperationalBook), licenses (LicenseInventory)
@@ -791,6 +812,7 @@ tools/generate_workbench_wire.py   E201 TypeScript wire generator (path unchange
 | `engine.release` | runtime qualification and release control at the fixture layer: exact evidence classes, the sole runtime/configuration/schema/role compatibility matrix (candidates, lock, installed, observed database and roles), closed G4 repair, approval, release-decision and agent records with the G4 proposal digest, the release guard before and after deploy, the nine-step bounded repair ledger, operational records that keep their class, the separate software/data/fixture license inventory and the public-artifact control (in process; ADR-220) | `build_matrix`, `require_verified`, `check_release`, `RepairLedger`, `OperationalBook`, `LicenseInventory`, `check_public_artifact` (all from `engine.release`) | wheel-owned by construction (reads no checkout file; the caller passes the lock bytes; library only) |
 | `engine.evaluation_design` | the E201 evaluation design: the six closed authored kinds (`expected_previous` compare-and-set), metric policies (an undefined gating threshold keeps a draft, never a default), split policies (server-derived assignment, partition and contamination refs; a failed check kept), rubrics, frame drafts frozen by an independent appointed freezer into an immutable version over every opportunity with disjoint dependence groups, labels of a frozen opportunity under a current appointment with readable evidence (supersession keeps history; a model proxy is never independent truth) and independent adjudication (in process; ADR-225) | `EvaluationDesigns`, `DesignRefusal`, `ReviewerAuthorities`, `EvidenceAccess`, the `decode_*` decoders (all from `engine.evaluation_design`) | wheel-owned by construction (reads no checkout file; library only) |
 | `engine.semantic_tasks` | the trusted C202 semantic task orchestrator and broker: a `TaskInvocation` admitted only under its exact current task policy (that policy's own method, a subset of its tools, its sink, scope, result schema and budget, an exact allowed and available model program) before any untrusted input is read; each attempt a kernel child job of the task's one budget root inside a reservation of what remains of the one profile (an unknown outcome held at its whole reservation); zero caps, unknown prices and unauthorized cash dispatch nothing; packet sections are data envelopes; every answered model call a server-judged receipt; outputs checked by the one validator and never coerced; the `TaskResult`, trace and usage records and, from them only, the O207 `DraftProductionV1` (in process; no model is called; ADR-242) | `SemanticTasks`, `Broker`, `IntakePackets`, `KernelTasks`, `SemanticTaskHandler`, `TaskRefusal` (all from `engine.semantic_tasks`) | checkout-only (library only; validates through `engine.schemas`, which reads `docs/design`) |
+| `engine.evaluation_runs` | the E201 evaluation charters (exact frozen frame, its split and metric policy, current arms and oracle, an exactly matching study protocol), SP-RUN run admission (exact current charter and protocol at the server's now, one final look, independent evaluator, the admitted root, a kernel job before any record) and the trusted per-arm accounting, C202 `EvaluationBinding` and E201 `StudyReadout` (truth only from the label owner; no lock, promotion or invented value; in process; ADR-246) | `EvaluationRuns`, `RunRefusal`, `compute_metric`, `released_bounds` (all from `engine.evaluation_runs`) | library only |
 
 The support modes were measured, not assumed: the wheel was built at `df428f29`, installed outside the
 checkout and each entry point probed ([review/baseline-support.json](review/baseline-support.json)).
@@ -844,6 +866,7 @@ codec      control     checkout          (depend on no engine package)
    evaluation_design -> codec   (workbench -> evaluation_design, ADR-225)
    semantic_tasks -> semantic_intake, task_configuration, execution, control, schemas, codec
                      (workbench -> semantic_tasks, ADR-242)
+   evaluation_runs -> evaluation_design, codec   (workbench -> evaluation_runs, ADR-246)
 ```
 
 - Allowed: `security → control, codec`; `database → security, control, codec`;

@@ -2803,3 +2803,54 @@ Read the two SEM03B notes above with these changes (kept as written):
 
 New tests: `tests/engine/semantic_tasks/test_kernel_agreement.py`, `test_nested_evidence.py`, and
 four kernel-agreement tests in `test_attempt_jobs_pg.py`.
+
+## 2026-12-29T16:07:15Z — EVAL02A engine.evaluation_runs and the SEM-C07 / E201-EVAL / C201-UI18 owner (ADR-246, ADR-247)
+
+`engine.evaluation_runs` (layer `evaluation_runs -> evaluation_design, execution, control, codec`; the
+kernel only in `stepping`) is the one registry of evaluation charters, runs and their trusted readouts:
+`EvaluationRuns(designs, artifacts, observations, jobs)`, in process (D-EVAL02A-1). Charters bind an exact
+frozen frame, its split and metric policy, current arms and oracle and, optionally, a study protocol and a
+milestone binding. `admit_run` is SP-RUN (`runnable_protocol` at the server's now, one run per protocol,
+evaluator neither the charter's nor the protocol's author, the charter's root admitted) and registers the
+run as a kernel job **before** recording it. Truth is read only through
+`EvaluationDesigns.resolved_truth(..., label_cutoff=)`; never read a verdict from a label body. Results
+are produced only by the job handler: `stage` (inside the claimed attempt; `step` is the heartbeat),
+`settle` (served only when `RunJobs.outcome` says the kernel committed exactly that attempt and
+`result_ref`; cancelled or dead-lettered is `withheld`), `discard`; never add a path that serves a
+result before the kernel's `finish`. The bridge is `engine/evaluation_runs/stepping.py` (`KernelRuns`,
+`EvaluationRunHandler`; G4 kind `normalize`, payload `evaluation-run:`, composed through
+`PayloadHandlers`; named in `test_disabled_kernel.py`). Under a protocol an output counts only with
+`Observation.features_at` at or before `feature_cutoff`. The workbench owner is
+`engine.workbench.evaluation_runs` (purpose `evaluation runs`; `sem_c07_4/11/12` and `c201_ui18_3` via
+`with_handler`; ten reads, each settling first; MP-RUN through `MilestonePhases.admit`, the read through
+`CommandRegistry.read_invocation`; `Runtime.evaluation_runs` is `None`: typed 503; no panel, F-054).
+Tests: `tests/engine/evaluation_runs/` (fixture `world`; PostgreSQL `test_run_jobs_pg.py`, fixture
+`evaluation_jobs`), `tests/engine/workbench/evaluation_runs/` (fixture `evaluation_routes`); support
+`tests/support/evaluation_runs.py` (`run_world` retimes the library protocol to the world clock;
+`RunWorld.stage`/`produce`, `FixtureJobs.commit`). No grant (F-018).
+
+## 2026-12-29T16:55:38Z — EVAL02A repair round 1: exposure, usefulness, results, units (ADR-248)
+
+Read the EVAL02A note above with these changes (kept as written). Outcome exposure has one writer,
+`EvaluationDesigns.record_outcome_exposure(realm, frame_ref, ids, *, tenant_id, exposed_by, at)` (read
+`outcome_exposure`); `EvaluationRuns.settle` calls it when it serves a run, and `runnable_protocol`
+then refuses any protocol with that frame's opportunity as an untouched row
+(`protocol_blocked:untouched_exposed`; `exposed_before=` for a reader re-judging an earlier run). A
+pending run over the frame blocks another protocol's run (`untouched_outcomes_pending`); a withheld run
+releases its protocol; `settle_pending` settles every admitted run. Never read `Observation.useful`:
+usefulness is supported truth on an independent basis. A binding's `result` is `inconclusive` until a
+threshold policy is adopted. The exact binomial counts distinct dependence groups. `ArmBinding` takes
+`author_ids` (required); a labeler, adjudicator or arm author never evaluates. Every evaluation read
+calls `EvaluationRuns.current_reliance`. Registry reads and acts return deep copies. A raising kernel
+seam is 503 `kernel_unavailable`. Owed: D-EVAL02A-9 (accounting as MetricReadouts).
+
+## 2026-12-29T17:33:35Z — EVAL02A repair round 2: the evaluator's own truth, a role study's own lock (ADR-249)
+
+`EvaluationDesigns.resolved_truth(..., excluded_actors=)` sets aside every label any version of
+which an excluded actor recorded and never lets one's adjudication decide (only such labels:
+`truth_by_evaluator`); `EvaluationRuns` passes the run's evaluator at `stage` and in
+`current_reliance`. `EvaluationDesigns.milestone_inputs(..., exposed_before=)` and
+`MilestonePhases.admit(..., stored_run_admitted_at=)` (forwarded on `descriptive_lock` only): the
+lock owner passes its bound run's admission instant so that run's own served outcomes never block
+its lock; a run passes none. "Confirmed useful" = independently supported is an operator
+ratification item (D-EVAL02A-7).

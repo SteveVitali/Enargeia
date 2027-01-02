@@ -337,3 +337,44 @@ def test_the_library_records_a_milestone_protocol_only_under_mp_author() -> None
             "unavailable", "milestone_operation_untrusted",
         )  # fmt: skip
     assert world.designs.records(REALM, MILESTONE_KIND, tenant_id=world.world.tenant) == ()
+
+
+def _expose(world: m.MilestoneWorld, role: str, run_id: str) -> datetime:
+    """Record that ``run_id`` served every included outcome of ``role``'s study frame (what
+    ``EvaluationRuns.settle`` does); returns the instant."""
+    frame = world.chains[role]["frame"]
+    found = world.designs.record(REALM, str(frame["id"]), tenant_id=world.world.tenant)
+    assert found is not None and found.frozen is not None
+    ids = [str(e["opportunity_id"]) for e in found.frozen["opportunities"]
+           if e["disposition"] == "included"]  # fmt: skip
+    at = world.world.tick()
+    world.designs.record_outcome_exposure(
+        REALM, frame, ids, tenant_id=world.world.tenant, exposed_by={"id": run_id}, at=at
+    )
+    return at
+
+
+@pytest.mark.parametrize("role", m.ROLES)
+def test_a_role_studys_own_served_run_never_blocks_its_descriptive_lock(role: str) -> None:
+    """Re-review MINOR-2 (probe q1): the lock passes its bound run's admission instant
+    (``exposed_before``), so the outcomes that run served do not block its own lock; a run
+    admission passes none and is blocked (ADR-249 §2)."""
+    world = m.milestone_world()
+    ref = dict(world.author(world.body()).head.ref)
+    admitted = world.world.tick()  # the role study's own run is admitted ...
+    _expose(world, role, "run-own")  # ... then served
+    world.world.tick()
+    assert _inputs(world, ref, role, exposed_before=admitted).role == role
+    found = refusal(lambda: _inputs(world, ref, role))
+    assert (found.kind, found.code) == ("conflict", "protocol_blocked:untouched_exposed")
+
+
+@pytest.mark.parametrize("role", m.ROLES)
+def test_another_runs_earlier_exposure_still_blocks_the_descriptive_lock(role: str) -> None:
+    """Outcomes another run served before the bound run was admitted block the lock."""
+    world = m.milestone_world()
+    ref = dict(world.author(world.body()).head.ref)
+    _expose(world, role, "run-other")
+    admitted = world.world.tick()
+    found = refusal(lambda: _inputs(world, ref, role, exposed_before=admitted))
+    assert (found.kind, found.code) == ("conflict", "protocol_blocked:untouched_exposed")

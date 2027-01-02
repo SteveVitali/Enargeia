@@ -22,6 +22,7 @@ stays a draft and disables the act that depends on it. Layer ``evaluation_design
 
 from .documents import (
     AUTHORED_DECODERS,
+    FIELDS,
     OWNED_DECODERS,
     content_digest,
     decode_confidence,
@@ -60,8 +61,8 @@ from .records import (
     Standing,
     Version,
 )
-from .registry import DECISIONS, EvaluationDesigns, RecordState
-from .study_documents import decode_study_protocol
+from .registry import DECISIONS, EvaluationDesigns, OutcomeExposure, RecordState, ResolvedTruth
+from .study_documents import decode_study_protocol, instant_of, parse_instant
 from .study_methods import (
     EXACT_POWER_BITS,
     cited_evidence,
@@ -103,6 +104,7 @@ __all__ = [
     "DECISIONS",
     "E201",
     "EXACT_POWER_BITS",
+    "FIELDS",
     "FRAME_KIND",
     "FROZEN_VERSION",
     "INDEPENDENT_BASES",
@@ -134,8 +136,10 @@ __all__ = [
     "Event",
     "EvidenceAccess",
     "MilestoneRoleInputs",
+    "OutcomeExposure",
     "RecordState",
     "RefusalKind",
+    "ResolvedTruth",
     "ReviewerAuthorities",
     "Standing",
     "Version",
@@ -159,8 +163,10 @@ __all__ = [
     "digest_of",
     "freeze_frame",
     "gating_thresholds_undefined",
+    "instant_of",
     "method_problems",
     "milestone_ref",
+    "parse_instant",
     "promotion_undefined",
     "protocol_blockers",
     "role_of_task_kind",

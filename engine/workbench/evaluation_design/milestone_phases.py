@@ -18,7 +18,9 @@ demote it.
   role-chain owner's binding of the charter, run, readout and lock closure (``RoleChain``,
   PROOF03D). Until that owner is connected every such call is 503
   ``milestone_role_chain_unavailable`` (the dependent milestone branch fails closed); another
-  role's pending result is never required.
+  role's pending result is never required. A descriptive lock passes the lock owner's stored
+  bound-run admission instant (``stored_run_admitted_at``), so that run's own served outcomes
+  never block its lock; a run ignores it (ADR-249 §2).
 * ``read``: the exact protocol version and its pending decisions and checks judged now (a
   superseded version is ``superseded``); no future result, readout or lock is required, and an
   absent role-chain owner is named (``role_chain_unavailable``), never waited for.
@@ -45,6 +47,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Any, Final, Protocol
 
 from engine.evaluation_design import (
@@ -122,7 +125,12 @@ class MilestonePhases:
         stored_protocol_ref: Mapping[str, Any] | None,
         stored_task_kind: object,
         submitted_role: object,
+        stored_run_admitted_at: datetime | None = None,
     ) -> MilestoneAdmission:
+        """``stored_run_admitted_at``: on a descriptive lock, the admission instant of the bound
+        run its stored readout names (the lock owner's stored word), so that run's own served
+        outcomes never block its lock (ADR-249 §2); every other phase ignores it, so a run
+        admission is blocked by every recorded exposure."""
         allowed = self.phases.get(invocation.operation_id, ())
         if not allowed:
             return MilestoneAdmission(None, False)
@@ -181,6 +189,7 @@ class MilestonePhases:
             inputs = self.designs.milestone_inputs(
                 realm, stored_protocol_ref, tenant_id=tenant_id, principal_id=principal_id,
                 task_kind=stored_task_kind, submitted_role=submitted_role, now=invocation.now,
+                exposed_before=stored_run_admitted_at if phase == "descriptive_lock" else None,
             )  # fmt: skip
             # The other roles' pending decisions stay named: a role run confers no complete
             # status (judged now, as the inputs were).
