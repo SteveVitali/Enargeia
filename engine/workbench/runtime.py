@@ -40,6 +40,9 @@ from .containment import READS as CONTAINMENT_READS
 from .discovery import COMMANDS as DISCOVERY_COMMANDS
 from .discovery import DISCOVERY_PURPOSE, DiscoveryOwner
 from .discovery import READS as DISCOVERY_READS
+from .evaluation_design import COMMANDS as EVALUATION_DESIGN_COMMANDS
+from .evaluation_design import EVALUATION_DESIGN_PURPOSE, EvaluationDesignOwner
+from .evaluation_design import READS as EVALUATION_DESIGN_READS
 from .extraction import COMMANDS as EXTRACTION_COMMANDS
 from .extraction import EXTRACTION_PURPOSE, ExtractionOwner
 from .extraction import READS as EXTRACTION_READS
@@ -125,6 +128,9 @@ OWNED_PURPOSES: Final = MappingProxyType(
         **dict.fromkeys(
             (*TASK_CONFIGURATION_READS, *TASK_CONFIGURATION_COMMANDS), TASK_CONFIGURATION_PURPOSE
         ),
+        **dict.fromkeys(
+            (*EVALUATION_DESIGN_READS, *EVALUATION_DESIGN_COMMANDS), EVALUATION_DESIGN_PURPOSE
+        ),
         **dict.fromkeys((*SEMANTIC_RULES_READS, *SEMANTIC_RULES_COMMANDS), SEMANTIC_RULES_PURPOSE),
         **dict.fromkeys(
             (*SEMANTIC_PROPOSALS_READS, *SEMANTIC_PROPOSALS_COMMANDS), SEMANTIC_PROPOSALS_PURPOSE
@@ -195,6 +201,9 @@ class Runtime:
     semantic_knowledge: SemanticKnowledgeOwner | None = None
     # The SEM-C06 configuration owner (ADR-182): ``None`` in the shipped runtime (typed 503).
     task_configuration: TaskConfigurationOwner | None = None
+    # The E201-EVAL frame, label and policy owner (ADR-225): ``None`` in the shipped runtime
+    # (typed 503); its reviewer-appointment and evidence-access seams are fixtures only.
+    evaluation_design: EvaluationDesignOwner | None = None
     # The SEM-C05 typed rule and operator-registry owner (ADR-185): ``None`` in the shipped
     # runtime (typed 503).
     semantic_rules: SemanticRulesOwner | None = None
@@ -276,6 +285,8 @@ class Runtime:
             return False
         if operation_id in TASK_CONFIGURATION_COMMANDS and self.task_configuration is None:
             return False
+        if operation_id in EVALUATION_DESIGN_COMMANDS and self.evaluation_design is None:
+            return False
         if operation_id in SEMANTIC_RULES_COMMANDS and self.semantic_rules is None:
             return False
         if operation_id in SEMANTIC_PROPOSALS_COMMANDS and self.semantic_proposals is None:
@@ -324,6 +335,7 @@ class Runtime:
         connected |= dict.fromkeys(SEMANTIC_INTAKE_READS, self.semantic_intake is not None)
         connected |= dict.fromkeys(SEMANTIC_KNOWLEDGE_READS, self.semantic_knowledge is not None)
         connected |= dict.fromkeys(TASK_CONFIGURATION_READS, self.task_configuration is not None)
+        connected |= dict.fromkeys(EVALUATION_DESIGN_READS, self.evaluation_design is not None)
         connected |= dict.fromkeys(SEMANTIC_RULES_READS, self.semantic_rules is not None)
         connected |= dict.fromkeys(SEMANTIC_PROPOSALS_READS, self.semantic_proposals is not None)
         connected |= dict.fromkeys(SEMANTIC_PROGRAMS_READS, self.semantic_programs is not None)

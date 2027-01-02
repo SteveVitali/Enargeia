@@ -325,6 +325,25 @@ TASK_CONFIGURATION_ROUTES = (
     ("/v1/engine/semantic/models/{id}/history", "GET", "sem_c06_24"),
 )
 
+# The E201-EVAL frame, label, metric-policy, split-policy and rubric routes (ADR-225).
+EVALUATION_DESIGN_ROUTES = (
+    ("/v1/engine/workloads", "GET", "e201_eval_1"),
+    ("/v1/engine/workloads/{id}", "GET", "e201_eval_2"),
+    ("/v1/engine/workloads/{id}/history", "GET", "e201_eval_3"),
+    ("/v1/engine/evaluation/frames", "POST", "e201_evaluation_frames_create"),
+    ("/v1/engine/evaluation/frames/{id}", "GET", "e201_evaluation_frames_read"),
+    ("/v1/engine/evaluation/frames/{id}/freeze", "POST", "e201_evaluation_frames_decide"),
+    ("/v1/engine/evaluation/labels", "POST", "e201_evaluation_labels_create"),
+    ("/v1/engine/evaluation/labels/{id}", "GET", "e201_evaluation_labels_read"),
+    ("/v1/engine/evaluation/labels/{id}/adjudicate", "POST", "e201_evaluation_labels_decide"),
+    ("/v1/engine/evaluation/metric-policies", "POST", "e201_evaluation_metric_policies_post"),
+    ("/v1/engine/evaluation/metric-policies/{id}", "GET", "e201_evaluation_metric_policies_get"),
+    ("/v1/engine/evaluation/split-policies", "POST", "e201_evaluation_split_policies_post"),
+    ("/v1/engine/evaluation/split-policies/{id}", "GET", "e201_evaluation_split_policies_get"),
+    ("/v1/engine/evaluation/rubrics", "POST", "e201_evaluationrubric_propose"),
+    ("/v1/engine/evaluation/rubrics/{id}", "GET", "e201_evaluationrubric_inspect"),
+)
+
 # The SEM-C05 typed rule, transform and operator-registry routes (ADR-185).
 SEMANTIC_RULES_ROUTES = (
     ("/v1/engine/semantic/operator-registries", "POST", "e201_semantic_operator_registries_post"),
@@ -450,6 +469,7 @@ def _bindings() -> dict[tuple[str, str], Binding]:
         *SEMANTIC_INTAKE_ROUTES,
         *SEMANTIC_KNOWLEDGE_ROUTES,
         *TASK_CONFIGURATION_ROUTES,
+        *EVALUATION_DESIGN_ROUTES,
         *SEMANTIC_RULES_ROUTES,
         *SEMANTIC_PROPOSALS_ROUTES,
         *SEMANTIC_PROGRAMS_ROUTES,

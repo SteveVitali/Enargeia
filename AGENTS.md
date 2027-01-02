@@ -2491,3 +2491,73 @@ manifest to `MANIFEST` (`TESTS`); two-test cases use `MANIFEST2`/`TESTS2`. `Poli
 refuses an `appointment_history` entry past the journal head, and a registry loaded with one refuses
 later rows (`appointment_history_not_covering`) until reloaded. `OperationalBook.advance` is one
 critical section.
+
+## 2026-12-28T23:02:15Z — EVAL01A engine.evaluation_design and the E201-EVAL owner (ADR-225)
+
+`engine.evaluation_design` (layer `evaluation_design -> codec`; in process, tenant-private,
+D-EVAL01A-1) is the one evaluation design registry: `EvaluationDesigns(authorities, evidence)` over two
+required seams it never owns, `ReviewerAuthorities` (actual current appointments: `freezer`, `labeler`,
+`adjudicator`; H103, none in production, never inferred) and `EvidenceAccess` (D-EVAL01A-2); an unknown
+answer refuses. It decodes the eleven closed E201 bodies (`decode_*`; tests check them against the one
+validator over a registry extended with the E201 closure, `tests/engine/evaluation_design/support.py`
+`oracle()`), records the six authored kinds (`expected_previous` compare-and-set), metric policies (a null
+gating threshold keeps a `draft` and refuses every freeze citing it; nothing defaults), split policies
+(server-derived assignment, partition and contamination refs; a failed check is kept), rubrics, frame drafts,
+their freeze (`freezing.freeze_frame`: every opportunity in the denominator, exclusions with reasons, disjoint
+dependence groups, strata `inconclusive` below minimum; an immutable `frozen` version, never re-frozen),
+labels (a frozen included opportunity, its frozen rubric, a permitted basis, readable evidence; supersession
+keeps history; only `independent_native`/`independent_human` count as independent) and adjudications (an
+appointed adjudicator who labeled none of the set, a real disagreement). The workbench owner is
+`engine.workbench.evaluation_design` (purpose `evaluation design`; seven handlers via `with_handler`, the
+six kinds via `with_kind` with a real author under their own permission; eight reads: workloads
+`e201_eval_1`-`3` are frames as `StatusDocument`s, the frame and label reads serve the bare bodies; routes
+`routes.EVALUATION_DESIGN_ROUTES`; `Runtime.evaluation_design` is `None` in the shipped runtime: typed 503;
+no panel, F-054, D-EVAL01A-3). A transport number must be exactly a binary float (use 0.5, never 0.95, in HTTP
+fixtures). Tests: `tests/engine/evaluation_design/` (fixture `world`), `tests/engine/workbench/evaluation_design/`
+(fixture `design_routes`: the author, four members of the author's tenant and another tenant); support
+`tests/support/evaluation_design.py` (`design_world`, `DesignWorld`, `FixtureAuthorities`, `FixtureEvidence`,
+`evaluation_grant`, `EvaluationDesignProvider`, the body builders). No grant (F-018).
+
+## 2026-12-29T01:22:37Z — EVAL01A repair round 1: independent freezer per input, the frozen corpus over HTTP, protected labels (ADR-226)
+
+Read the EVAL01A note above with these changes (kept as written). `EvaluationDesigns.freeze` refuses a
+freezer who authored any version (up to the cited one) of any input: `independent_freezer_required:<input>`
+(the five frame members, `rubric`, `metric_policy` and its three policy refs; the draft itself keeps
+`independent_freezer_required`). Every evidence item of the manifest must be readable by the freezer. The
+freeze refuses `rules_empty` (`all` over no rules), `denominator_undefined` (nothing included),
+`dependence_unverifiable:<dimension>` (an unknown value too), `promotion_metric_undefined` and
+`promotion_stratum_unknown`. A cell with no opportunity is `inconclusive`. The frozen record adds
+`exclusion_rules`, `source_refs`, `evidence_refs`, `partition_refs`, `omitted_opportunity_refs`,
+stratum `ref`s and `undefined` (nulls a readout or promotion needs: `confidence_undefined`,
+`promotion_undefined`; D-EVAL01A-5). Label sets are keyed by the claim's complete typed identity
+(`related_labels` spans every form). `label_readable` lets the labeler read a label, plus an appointed
+independent adjudicator once labeling closed. Only appointed independent bases count. `command_reused` is
+refused. Over HTTP, `e201_eval_1?filter_ref=<frame id>` lists the frame and then its frozen corpus
+(`EvaluationOpportunity`, `EvaluationPartition` and `EvaluationStratum` `StatusDocument`s), and
+`e201_eval_2/<opportunity ref id>` reads one. Any other reader of a label gets 404, and a NUL is 400
+`nul_character`. Route tests read every cited ref over HTTP (`DesignRouteWorld.corpus`, `opportunity_ref`).
+The fixture inclusion rule set holds `INCLUDE_RELATIONS`, and `DesignWorld.build(by={input: principal})`
+names an input's author. Readings: D-EVAL01A-6.
+
+## 2026-12-29T02:32:37Z — EVAL01A repair round 2: labelers and adjudicator separate in both orders (ADR-227)
+
+Read the EVAL01A notes above with these changes (kept as written). Read a label's verdict only through
+`EvaluationDesigns.read_label(realm, label_id, *, tenant_id, reader, now)`. It answers what `label_readable`
+allows and records any reader but the labeler. A label is then refused (403) from a principal who adjudicated
+any form of its claim on that opportunity (`labeler_adjudicated_claim`) or read a label of it as adjudicator
+(`labeler_read_verdicts`). A labeler is still refused the set's adjudication. `e201_eval_1?filter_ref=` naming
+no frame of the caller's tenant is 404. Labels are indexed by opportunity: use `labels_on` / `labels_in`,
+never a scan of the tenant's labels.
+
+## 2026-12-29T03:30:28Z — EVAL01A repair round 3: label refs only to their labeler (ADR-228)
+
+Read the EVAL01A notes above with these changes (kept as written). The corpus and workload reads (`e201_eval_1`,
+`e201_eval_2`) name a label's ref and its evidence omissions only to the label's own labeler. They never name
+another's label, not even to an adjudicator who may read it. Their shape is the same before and after labeling
+closes. A non-labeler gets a label's ref only through `read_label`: the label read, or the adjudication
+precondition, whose `target_head` reads the label as the caller. That hand-over is recorded, so the caller never
+labels the claim on that opportunity. A caller the read rules refuse gets the safe absent 404 there.
+`EvaluationDesignOwner(..., clock=)` takes the shared service's clock (the route world passes `mount.now`). Never
+serve a label digest to anyone else: it is the verdict under a dictionary. Tests:
+`tests/engine/workbench/evaluation_design/test_label_ref_disclosure_routes.py` and
+`tests/engine/evaluation_design/test_label_index_and_read_scope.py`.

@@ -26,6 +26,7 @@ from . import (
     commits,
     containment,
     discovery,
+    evaluation_design,
     extraction,
     filters,
     inventory,
@@ -103,6 +104,8 @@ def route_view(route: str) -> View:
             return semantic_knowledge.serve(request, runtime(), route)
         if route in task_configuration.ROUTES:
             return task_configuration.serve(request, runtime(), route)
+        if route in evaluation_design.ROUTES:
+            return evaluation_design.serve(request, runtime(), route)
         if route in semantic_rules.ROUTES:
             return semantic_rules.serve(request, runtime(), route)
         if route in semantic_proposals.ROUTES:
